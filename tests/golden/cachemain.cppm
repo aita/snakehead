@@ -12,16 +12,19 @@ module;
 export module cachemain;
 
 import snakehead;
+import cachelib;
 import functools;
 
 export namespace snk::cachemain {
 
 inline ::snk::functools::CacheInfo* info{};
+inline ::snk::cachelib::Shape shape{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, info);
+    snakehead::trace(snk_h_tracer, shape);
 }
 
 // cachemain.py's top, which the initialisation runs.

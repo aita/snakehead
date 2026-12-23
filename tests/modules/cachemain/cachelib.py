@@ -1,5 +1,6 @@
 """Cached functions another module calls."""
 
+from dataclasses import dataclass
 from functools import cache, lru_cache
 
 
@@ -17,3 +18,13 @@ def _private(x: int) -> int:
 
 def through(x: int) -> int:
     return _private(x) + square(x)
+
+
+@dataclass(frozen=True)
+class Shape:
+    n: int
+
+    @cache
+    def area(self, k: int = 1) -> int:
+        print("area", self.n, k)
+        return self.n * k

@@ -1273,6 +1273,10 @@ let overrides classes =
             if m.mname <> "__init__" then
               match find_method b m.mname with
               | Some bm when own_post_init bm -> ()
+              | Some bm when (let memo (x : meth) =
+                                List.exists (fun (k : meth) -> k.mname = Syntax.Memo.method_impl x.mcls.cname x.mname) x.mcls.methods in
+                              memo bm || memo m) ->
+                error m.mloc "%s overrides %s.%s, one of them under functools.cache: not supported yet" m.mname bm.mcls.cname m.mname
               | Some bm when String.starts_with ~prefix:"_decorated_" m.mname && Syntax.Ctxmgr.source_name m.mname m.mloc.line <> None ->
                 error m.mloc "a decorated method of %s and one of its base class of the same name, in a file of the same name: not supported yet, rename the class" bm.mcls.cname
               | Some bm when bm.mcls.chost = None && is_user_property bm <> is_user_property m ->

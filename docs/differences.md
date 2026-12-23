@@ -136,7 +136,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` of a function
   of other than two arguments and `zip_longest` of other than two iterables of one type (their
   types depend on the number of iterables), `filterfalse(None, ...)` (truth of a type parameter), `count()` of floats.
-  `functools.partial` (ParamSpec), `cache` and `lru_cache` on methods, `total_ordering`,
+  `functools.partial` (ParamSpec), `total_ordering`,
   `wraps` other than as `@wraps(f)` on a nested function, `cmp_to_key` (sort keys that are objects).
   `operator.itemgetter`, `attrgetter`, `methodcaller` (their types depend on the arguments'
   values) and operator's functions of other types (`concat`, `is_`, `not_`, `truth`, `pow`, the

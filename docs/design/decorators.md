@@ -122,30 +122,23 @@ dynamic code does not pass on yet), as values.
 
 ## 6. Built, and left
 
-Built: sections 2 to 5, methods included, in `compiler/lib/syntax/decorate.ml` (types.md, "Decorators", says what is
+Built: sections 2 to 5 and 7, methods included, in `compiler/lib/syntax/decorate.ml` (types.md, "Decorators", says what is
 supported). Measured, a decorator with one comparison around a function of one line, 10^8 calls in
 the release profile: expanded 0.70 s, the two functions written as one by hand 0.70 s, as values
 0.73 s (clang 18; the function's modulo is most of it).
 
-Left, in the order they are to be built: the first for 0.2, the others for 0.3.
+Left, in the order they are to be built, for 0.3:
 
-1. **`functools.cache` and `lru_cache` of methods** (section 7; of functions: built). typeshed gives an object
-   of its own (`cache_info()`), callable with any hashable arguments, so mypy checks no argument;
-   compiled with the function's own parameters, a call is checked more strictly, which is accepted.
-   Each of `cache_info()`, `cache_clear()`, `maxsize` and the bare `@lru_cache` is supported or
-   rejected by name. As in CPython: an unhashable argument is a `TypeError`, an exception is not
-   cached, the wrapper counts no recursion depth (it is C there), and a method's `self` needs a
-   hash and is kept alive by the cache.
-2. **`ParamSpec` decorators of another module.** The wrapper's names are that module's: the
+1. **`ParamSpec` decorators of another module.** The wrapper's names are that module's: the
    expansion must be made there, or its names written as `module.name`, which the rule on another
    module's private names forbids today.
-3. **State in a `ParamSpec` decorator** (a counter, a cache keyed by the arguments). The expansion can
+2. **State in a `ParamSpec` decorator** (a counter, a cache keyed by the arguments). The expansion can
    give the decorator's variables a module variable each per decorated function. It is compile-time
    only: what the program does stays CPython's.
-4. **On methods**: decorators that keep something, `@staticmethod` and `@classmethod` above a
+3. **On methods**: decorators that keep something, `@staticmethod` and `@classmethod` above a
    decorator.
 
-## 7. `functools.cache` and `lru_cache` (functions: built; methods: planned)
+## 7. `functools.cache` and `lru_cache` (built)
 
 What CPython 3.14 does, measured:
 
@@ -175,8 +168,12 @@ the def's parameters, which mypy does not do.
 | `@lru_cache`, `@lru_cache(maxsize=n)`, `n` a constant | a dict in the order of use: a hit moves its entry to the end, a store past `n` drops the first |
 | `f.cache_clear()`, `f.cache_info()` | supported: the names are read where `f` is a cached function of the program |
 | `typed=True`, `f.__wrapped__`, `f.cache_parameters()` | rejected by name |
-| a method | planned: the same in the class's module, `self` a part of the key: it needs a hash, and the dict keeps it alive |
+| a method | the same after the class, `self` the first parameter and a part of the key: it needs a hash, and the dict keeps it alive |
 
 An int given for the only parameter, a float, is a key apart from the floats, as in CPython (`f(1)` and
 `f(1.0)` are two entries); a bool is not taken where an int is declared. The VM's recursion limit
 leaves out the frames of the lookup (`Func::uncounted`).
+
+A cached method is one for its class: an override of it, or of a method by it, is an error, since a
+call would have to find the object's own method before it looks in a cache. The method itself stays
+beside the lookup for a bound method as a value and for a call through a Protocol.

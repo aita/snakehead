@@ -4276,6 +4276,12 @@ and memo_part fs (fn : func) part =
 
 (* A call of [fn], its arguments bound: of a function under functools.cache, one of its lookup,
    told how the call gives them. *)
+and memo_method fs (m : meth) part =
+  let c = generic_of m.mcls in
+  match Hashtbl.find_opt (module_menv fs c.cmod).globals (part (Syntax.Memo.method_key c.cname m.mname)) with
+  | Some (GFunc g) when g.fmod = c.cmod -> Some g
+  | _ -> None
+
 and memo_call fs loc (fn : func) (args : A.expr list) (kws : A.keyword list) xs order =
   match memo_part fs fn Syntax.Memo.cached with
   | None -> mk (Call (Func fn, xs, order)) fn.fsig.ret loc
@@ -4357,6 +4363,15 @@ and builtin_exception fs loc (c : cls) args kws =
    method. *)
 and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   match base.desc with
+  | A.Attribute ({ desc = A.Name n; _ }, name)
+    when List.mem attr [ "cache_info"; "cache_clear" ]
+      && (match global_of fs n with
+          | Some (GClass c) -> (match find_method c name with Some m -> memo_method fs m Syntax.Memo.cached <> None | None -> false)
+          | _ -> false) ->
+    let m = match global_of fs n with Some (GClass c) -> Option.get (find_method c name) | _ -> assert false in
+    if args <> [] || kws <> [] then error loc "%s() takes no arguments" attr;
+    let g = Option.get (memo_method fs m (if attr = "cache_info" then Syntax.Memo.info else Syntax.Memo.clear)) in
+    mk (Call (Func g, [], [])) g.fsig.ret loc
   | A.Name n when (match global_of fs n with Some (GFunc fn) -> memo_part fs fn Syntax.Memo.cached <> None | _ -> false) ->
     let fn = match global_of fs n with Some (GFunc fn) -> fn | _ -> assert false in
     let part = match attr with
@@ -4599,6 +4614,7 @@ and super_call fs loc attr args kws =
     error loc "super().%s() of an abstract host method: it has no implementation to call (CPython raises NotImplementedError or runs the stub's body)" attr
   | Some m when implicit_meth m -> error loc "super().%s() of a method without hints is not supported yet: annotate %s.%s" attr m.mcls.cname attr
   | Some m when m.mast.type_params <> [] -> error loc "super().%s() of a generic method is not supported yet" attr
+  | Some m when memo_method fs m Syntax.Memo.cached <> None -> error loc "super().%s() of a method under functools.cache is not supported yet: call self.%s()" attr attr
   | Some m ->
     let self = check_expr fs (A.mk (A.Name "self") loc) in
     let params = List.map (fun p -> { p with pty = member_ty b p.pty }) m.msig.params in
@@ -4632,6 +4648,15 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     let iters = if Dunders.trusted m.mcls then `Iter else `No in
     let args, kws = if iters = `Iter then mapping_args fs loc params args kws else (args, kws) in
     let xs, order = bind_args ~iters ~recv:b fs loc params args kws in
+    (match memo_method fs m Syntax.Memo.cached with
+    | Some g ->
+      (* a method under functools.cache: the lookup, told how the call gives self and the others *)
+      let place (k : A.keyword) = 1 + Option.get (List.find_index (fun p -> Some p.pname = k.arg) params) in
+      let how = Syntax.Memo.how_given ~n:(1 + List.length xs) ~np:(1 + List.length (spread_literals args)) ~apart:false (List.map place kws) in
+      if List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) (spread_literals args) then
+        error loc "* in a call of a cached method (%s) is not supported yet" attr;
+      mk (Call (Func g, mk (Int how) TInt loc :: expect_ty b.loc ~target:(TClass m.mcls) b :: xs, 0 :: 1 :: List.map (fun i -> i + 2) order)) mret loc
+    | None ->
     (* an argument left out whose default an override below gives otherwise: the receiver's
        class's default, through the trampoline (Decl.default_trampolines) *)
     let left_out = List.mapi (fun i (p : param) -> match p.pdefault with Some d -> List.nth xs i == d | None -> false) params in
@@ -4640,7 +4665,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     | Some t when List.exists2 (fun l v -> l && v) left_out varying ->
       let mask = List.fold_left (fun acc (i, l) -> if l then acc lor (1 lsl i) else acc) 0 (List.mapi (fun i l -> (i, l)) left_out) in
       mk (Call (Method t, b :: mk (Int (Int64.of_int mask)) TInt loc :: xs, 0 :: 1 :: List.map (fun i -> i + 2) order)) mret loc
-    | _ -> mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)) mret loc)
+    | _ -> mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)) mret loc))
   | None -> (
     match find_field c attr with
     | Some { fty = TFunc _; _ } -> call_value fs loc (field_access fs f.loc b attr) args kws   (* a field holding a function *)

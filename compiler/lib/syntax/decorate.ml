@@ -881,16 +881,25 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
          | _ when memo <> [] ->
            let (d : A.expr), kind = List.hd memo in
            if dynamic then error d.loc "functools.cache is not supported in dynamic code yet";
-           if in_class <> None then error d.loc "functools.cache on a method is not supported yet: cache a function of the module that takes what the result depends on";
-           if not at_top then error d.loc "functools.cache on a nested function is not supported yet: put the function at the module's top";
+           if in_class = None && not at_top then error d.loc "functools.cache on a nested function is not supported yet: put the function at the module's top";
            if List.length f.decorators > 1 then error d.loc "functools.cache with another decorator is not supported yet";
+           let at = { s.sloc with A.line = d.loc.line; col = max 0 (d.loc.col - 1) } in
+           (match in_class with
+            | Some (cname, _) ->
+              if cname = "" then error d.loc "functools.cache on a method of a class inside a function is not supported yet: put the class at the module's top";
+              if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then error d.loc "functools.cache on %s is not supported yet" f.fname;
+              Ctxmgr.name_source (Memo.method_impl cname f.fname) at.line f.fname;
+              cached := true;
+              let defs, after = Memo.expand_method kind f ~cname ~place:at ~cacheinfo:(Lazy.force cacheinfo) d.loc in
+              after_class := !after_class @ after;
+              defs
+            | None ->
            if W.binding_sites m.body f.fname > 1 then error d.loc "%s is cached and defined more than once: not supported" f.fname;
            let impl = fresh f.fname in
-           let at = { s.sloc with A.line = d.loc.line; col = max 0 (d.loc.col - 1) } in
            Ctxmgr.name_source impl at.line f.fname;
            cached := true;
            Memo.expand kind f ~def:{ A.s = A.FunctionDef { f with fname = impl; decorators = [] }; sloc = at } ~impl
-             ~cacheinfo:(Lazy.force cacheinfo) d.loc
+             ~cacheinfo:(Lazy.force cacheinfo) d.loc)
          | _ when user_ds = [] -> [ { s with s = A.FunctionDef f } ]
          | None -> decorated ~at_top locals s f user_ds kept
          | Some (cname, names) ->

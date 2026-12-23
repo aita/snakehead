@@ -1,0 +1,34 @@
+[../../stdlib/functools.py]
+[functools_cache_methods.py]
+Grid._cached_Grid_ways: may raise KeyError; may allocate: line 17 makes an int that has no range (`self.w` is a field of plain int), which may be a big int, which allocates
+Grid.ways: may raise KeyError; may allocate: line 13 calls $cached_method_Grid_ways, which makes an int that has no range (`$hits_method_Grid_ways` is a module variable), which may be a big int, which allocates (line 13)
+Grid._cached_Grid_name: may raise MemoryError, OverflowError; may allocate: line 24 allocates a str
+Grid.name: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, RuntimeError; may allocate: line 21 calls $cached_method_Grid_name, which makes an int that has no range (`$hits_method_Grid_name` is a module variable), which may be a big int, which allocates (line 21)
+Grid._cached_Grid_show: noraise; noalloc
+Grid.show: noraise; may allocate: line 26 calls $cached_method_Grid_show, which makes an int that has no range (`$hits_method_Grid_show` is a module variable), which may be a big int, which allocates (line 26)
+$cached_method_Grid_ways: may raise KeyError; may allocate: line 13 makes an int that has no range (`$hits_method_Grid_ways` is a module variable), which may be a big int, which allocates
+$value_method_Grid_ways: may raise KeyError; may allocate: line 13 calls $cached_method_Grid_ways, which makes an int that has no range (`$hits_method_Grid_ways` is a module variable), which may be a big int, which allocates (line 13)
+$info_method_Grid_ways: noraise; may allocate: line 13 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_method_Grid_ways: noraise; noalloc
+$cached_method_Grid_name: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, RuntimeError; may allocate: line 21 makes an int that has no range (`$hits_method_Grid_name` is a module variable), which may be a big int, which allocates
+$value_method_Grid_name: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, RuntimeError; may allocate: line 21 calls $cached_method_Grid_name, which makes an int that has no range (`$hits_method_Grid_name` is a module variable), which may be a big int, which allocates (line 21)
+$info_method_Grid_name: noraise; may allocate: line 21 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_method_Grid_name: noraise; noalloc
+$cached_method_Grid_show: noraise; may allocate: line 26 makes an int that has no range (`$hits_method_Grid_show` is a module variable), which may be a big int, which allocates
+$value_method_Grid_show: noraise; may allocate: line 26 calls $cached_method_Grid_show, which makes an int that has no range (`$hits_method_Grid_show` is a module variable), which may be a big int, which allocates (line 26)
+$info_method_Grid_show: noraise; may allocate: line 26 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_method_Grid_show: noraise; noalloc
+Node.__init__: noraise; noalloc
+Node.__hash__: noraise; noalloc
+Node.__eq__: noraise; noalloc
+Node._cached_Node_total: noraise; may allocate: line 44 makes an int that has no range (`self.runs` is a field of plain int), which may be a big int, which allocates
+Node.total: may raise KeyError; may allocate: line 42 calls $cached_method_Node_total, which makes an int that has no range (`$hits_method_Node_total` is a module variable), which may be a big int, which allocates (line 42)
+$cached_method_Node_total: may raise KeyError; may allocate: line 42 makes an int that has no range (`$hits_method_Node_total` is a module variable), which may be a big int, which allocates
+$value_method_Node_total: may raise KeyError; may allocate: line 42 calls $cached_method_Node_total, which makes an int that has no range (`$hits_method_Node_total` is a module variable), which may be a big int, which allocates (line 42)
+$info_method_Node_total: noraise; may allocate: line 42 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_method_Node_total: noraise; noalloc
+Leaf.go: may raise KeyError; may allocate: line 50 calls $cached_method_Node_total, which makes an int that has no range (`$hits_method_Node_total` is a module variable), which may be a big int, which allocates (line 42)
+apply: may raise KeyError; may allocate: line 54 calls a function value, which may do anything
+main: may raise KeyError, IndexError, ValueError, MemoryError, OverflowError, RuntimeError; may allocate: line 59 calls $cached_method_Grid_ways, which makes an int that has no range (`$hits_method_Grid_ways` is a module variable), which may be a big int, which allocates (line 13)
+$init: may raise KeyError, IndexError, ValueError, MemoryError, OverflowError, RuntimeError; may allocate: line 13 allocates a dict
+$start: may raise KeyError, IndexError, ValueError, MemoryError, OverflowError, RuntimeError; may allocate: line 1 calls $init, which allocates a dict (line 13)

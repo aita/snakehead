@@ -5,36 +5,49 @@ file functools.impl.cpp ../../../stdlib/functools.py
 g 47
 g 54
 file cachelib.cppm cachelib.py
+29 24 class Shape:
 file cachelib.impl.cpp cachelib.py
-23 6 @cache
-30 8 print("square", x, name)
-33 9 return x * x
-f 24 34 6 square
-41 6 @cache
-f 85 96 6 square
-121 12 @lru_cache(maxsize=1)
-126 14 print("private", x)
-127 15 return x
-f 122 128 12 _private
-135 12 @lru_cache(maxsize=1)
-f 204 215 12 _private
-241 18 def through(x: int) -> int:
-249 19 return _private(x) + square(x)
-f 242 256 18 through
-259 1 """Cached functions another module calls."""
-264 6 @cache
-271 12 @lru_cache(maxsize=1)
-f 260 277 1 <module>
-280 1 """Cached functions another module calls."""
+g 24
+g 30
+36 27 @cache
+43 29 print("area", self.n, k)
+46 30 return self.n * k
+f 37 47 27 area
+50 27 @cache
+f 51 64 27 area
+79 7 @cache
+86 9 print("square", x, name)
+89 10 return x * x
+f 80 90 7 square
+97 7 @cache
+f 141 152 7 square
+177 13 @lru_cache(maxsize=1)
+182 15 print("private", x)
+183 16 return x
+f 178 184 13 _private
+191 13 @lru_cache(maxsize=1)
+f 260 271 13 _private
+297 19 def through(x: int) -> int:
+305 20 return _private(x) + square(x)
+f 298 312 19 through
+315 27 @cache
+381 1 """Cached functions another module calls."""
+386 7 @cache
+393 13 @lru_cache(maxsize=1)
+399 27 @cache
+f 382 406 1 <module>
+409 1 """Cached functions another module calls."""
 file cachemain.cppm cachemain.py
 file cachemain.impl.cpp cachemain.py
 21 3 import cachelib
-34 7 print(square(2), cachelib.square(2), sq(2), square(x=2), square(2, "n"))
-56 8 print(through(2), through(2), through(3))
-68 9 print(square.cache_info(), cachelib.square.cache_info() == sq.cache_info())
-71 10 cachelib.square.cache_clear()
-73 11 print(square.cache_info(), [f(4) for f in [through, through]])
-97 12 info = square.cache_info()
-99 13 print(info.hits, info.misses, info.maxsize is None, info.currsize)
-f 22 103 1 <module>
-106 3 import cachelib
+35 7 print(square(2), cachelib.square(2), sq(2), square(x=2), square(2, "n"))
+57 8 print(through(2), through(2), through(3))
+69 9 print(square.cache_info(), cachelib.square.cache_info() == sq.cache_info())
+72 10 cachelib.square.cache_clear()
+74 11 print(square.cache_info(), [f(4) for f in [through, through]])
+98 12 info = square.cache_info()
+100 13 print(info.hits, info.misses, info.maxsize is None, info.currsize)
+104 14 shape = cachelib.Shape(4)
+107 15 print(shape.area(), shape.area(), shape.area(k=2), cachelib.Shape(4).area(k=2))
+f 22 132 1 <module>
+135 3 import cachelib

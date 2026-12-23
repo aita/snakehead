@@ -1,4 +1,4 @@
-# error: 6:6: functools.cache on a method
+# error: 6:6: a cached function's parameters are its key
 from functools import cache, lru_cache
 
 

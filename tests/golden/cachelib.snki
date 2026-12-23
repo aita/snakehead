@@ -14,5 +14,14 @@ def _private(x: int) -> int: may raise IndexError, KeyError, ValueError, Recursi
 def $info__private() -> CacheInfo: may allocate
 def $clear__private() -> None: noalloc
 def through(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes x
+class Shape: value dataclass frozen
+  field n: int
+  dataclass eq hash repr; init(n: int)
+  def _cached_Shape_area(k: int) -> int: may raise RecursionError; may allocate
+  def area(k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes self, k
+def $cached_method_Shape_area($how: int, $self: Shape, k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $how, $self, k
+def $value_method_Shape_area($self: Shape, k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $self, k
+def $info_method_Shape_area() -> CacheInfo: may allocate
+def $clear_method_Shape_area() -> None: noalloc
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface ffafaf2a01c84360aac6a458a8c777c7
+cpp-interface 0db28567c42b786d4aee0ebb84afdbcf

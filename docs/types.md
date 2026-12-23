@@ -350,14 +350,19 @@ decorator, `__init__`, generic, generator and async methods, classes inside func
 keyed by the arguments and by how the call gives them, as CPython's key is (`f(1)` and `f(x=1)` are
 two entries); the checker makes each call of `f` one of that lookup (`Check.memo_call`), which has
 no frame in a traceback and counts no recursion depth. The parameters are of types a dict's key can
-have. `f.cache_info()` and `f.cache_clear()` work, from another module too. Rejected, each by name:
-`typed=True`, `__wrapped__`, `cache_parameters()`, `*args`, methods, nested, generic, generator and
+have. `f.cache_info()` and `f.cache_clear()` work, from another module too. **On a method** of a class at the
+module's top `self` is the first of the arguments, as in CPython: the class needs a `__hash__` (a
+frozen dataclass has one), the cache is one for all the objects and keeps them alive, and
+`C.m.cache_info()` reads it. A bound method as a value, and a call through a Protocol, are calls that
+give every argument by position, with a frame of their own. Rejected, each by name:
+`typed=True`, `__wrapped__`, `cache_parameters()`, `*args`, an override of or by a cached method,
+`super().m()` of one, methods of generic classes, nested, generic, generator and
 async functions, another decorator beside it, `cache(f)` as a call. `tests/cases/functools_cache*.py`,
 `tests/modules/cachemain`.
 
 Not yet: decorators of generator and async functions (which are not function values),
 of generic functions with a `ParamSpec`, on overloaded functions;
-`functools.cache` on methods, and the others of the standard library.
+the other decorators of the standard library.
 
 `tests/cases/decorat*.py`, `tests/modules/decorated`, `tests/modules/methmain`, `tests/vm/cases/dynamic_decorators.py`,
 `tests/rejects/decorator_*.py`.

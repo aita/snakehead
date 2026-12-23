@@ -88,9 +88,12 @@ let how_given ~n ~np ~apart (kws : int list) =
   let code = List.fold_left (fun c i -> Int64.add (Int64.mul c (Int64.of_int (n + 2))) (Int64.of_int (i + 1))) (Int64.of_int (np + 1)) kws in
   if apart then Int64.neg code else code
 
+let all_by_position at n = A.mk (A.Constant (A.Int (Int64.to_string (how_given ~n ~np:n ~apart:false [])))) at
+
 (* The statements for [f], whose def is [def] under the name [impl]; [at] is the decorator's place,
-   [cacheinfo] the module's name for CacheInfo *)
-let expand (k : kind) (f : A.funcdef) ~(def : A.stmt) ~impl ~cacheinfo (at : A.loc) : A.stmt list =
+   [cacheinfo] the module's name for CacheInfo; [on_self]: [impl] is a method of the first
+   parameter *)
+let expand ?(on_self = false) (k : kind) (f : A.funcdef) ~(def : A.stmt) ~impl ~cacheinfo (at : A.loc) : A.stmt list =
   let a = f.fargs in
   let unsupported fmt = Diag.error at fmt in
   if f.is_async || Ast_walk.contains_yield f.body then
@@ -121,7 +124,9 @@ let expand (k : kind) (f : A.funcdef) ~(def : A.stmt) ~impl ~cacheinfo (at : A.l
   let fn fname fargs returns body = s (A.FunctionDef { fname; fargs; body; decorators = []; returns = Some returns; type_params = []; is_async = false }) in
   let given = List.map (fun (x : A.arg) -> name x.name) params in
   let real =   (* the def called, its keyword-only parameters by keyword *)
-    e (A.Call (name impl, List.map (fun (x : A.arg) -> name x.name) (a.posonlyargs @ a.args),
+    let xs = List.map (fun (x : A.arg) -> name x.name) (a.posonlyargs @ a.args) in
+    let callee, xs = if on_self then (e (A.Attribute (List.hd xs, impl)), List.tl xs) else (name impl, xs) in
+    e (A.Call (callee, xs,
                List.map (fun (x : A.arg) -> { A.arg = Some x.name; value = name x.name; kloc = at }) a.kwonlyargs)) in
   let item = e (A.Subscript (name cache, name key)) in
   let found = e (A.Compare (name key, [ A.In ], [ name cache ])) in
@@ -157,8 +162,7 @@ let expand (k : kind) (f : A.funcdef) ~(def : A.stmt) ~impl ~cacheinfo (at : A.l
                             store ],
                           [])) ])
          @ [ give ]) in
-  let n = List.length params in
-  let all = call (cached f.fname) (e (A.Constant (A.Int (Int64.to_string (how_given ~n ~np:n ~apart:false [])))) :: given) in
+  let all = e (A.Call (name (cached f.fname), all_by_position at (List.length params) :: given, [])) in
   let through = if none then [ s (A.Expr all) ] else [ ret_ all ] in
   (* each at a place of its own, on the decorator's line: a scope is known by its place *)
   let spread i (s : A.stmt) = if i = 0 then s else { s with sloc = { at with col = at.A.col + i; end_line = at.A.line; end_col = at.A.col + i } } in
@@ -174,3 +178,36 @@ let expand (k : kind) (f : A.funcdef) ~(def : A.stmt) ~impl ~cacheinfo (at : A.l
     fn (clear f.fname) (args []) (e (A.Constant A.None_))
       [ s (A.Global [ hits; misses ]); s (A.Expr (e (A.Call (e (A.Attribute (name cache, "clear")), [], []))));
         set hits (int 0); set misses (int 0) ] ]
+
+(* The name $cached_ and the others are given for the method [m] of the class [c], and the
+   method's def's own *)
+let method_key c m = Printf.sprintf "method_%s_%s" c m
+let method_impl c m = Printf.sprintf "_cached_%s_%s" c m
+
+(* The method [f] of the class [cname]: what stands in the class for it (its def under a name of
+   its own, and a method that asks the lookup, for a call that is not one of the lookup itself: of a
+   bound method, through a Protocol), and what follows the class: a function's statements, for one
+   whose first parameter is self *)
+let expand_method (k : kind) (f : A.funcdef) ~cname ~(place : A.loc) ~cacheinfo (at : A.loc) : A.stmt list * A.stmt list =
+  let a = f.fargs in
+  let key = method_key cname f.fname and impl = method_impl cname f.fname in
+  let name n = A.mk (A.Name n) at in
+  let self = "$self" in
+  let first, posonlyargs, rest = match (a.posonlyargs, a.args) with
+    | x :: p, r -> (x, p, r)
+    | [], x :: r -> (x, [], r)
+    | [], [] -> Diag.error at "a method takes self" in
+  let shown_self : A.arg = { first with name = self; annotation = Some (name cname) } in
+  let def = { A.s = A.FunctionDef { f with fname = impl; decorators = [] }; sloc = place } in
+  (* self is the first of the lookup's parameters, whatever the kinds of the others *)
+  let as_function = { f with fname = key; decorators = [];
+                             fargs = { a with posonlyargs = shown_self :: posonlyargs; args = rest } } in
+  let after = match expand ~on_self:true k as_function ~def ~impl ~cacheinfo at with
+    | _ :: after -> List.filter (fun (s : A.stmt) -> match s.s with A.FunctionDef g -> g.fname <> key | _ -> true) after
+    | [] -> [] in
+  let given = List.map (fun (x : A.arg) -> name x.name) (posonlyargs @ rest @ a.kwonlyargs) in
+  let ask = A.mk (A.Call (name (cached key), all_by_position at (1 + List.length given) :: name first.name :: given, [])) at in
+  let body = match f.returns with
+    | Some { desc = A.Constant A.None_; _ } -> [ { A.s = A.Expr ask; sloc = at } ]
+    | _ -> [ { A.s = A.Return (Some ask); sloc = at } ] in
+  ([ def; { A.s = A.FunctionDef { f with decorators = []; body }; sloc = at } ], after)
