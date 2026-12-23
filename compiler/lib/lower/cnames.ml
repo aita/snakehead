@@ -120,7 +120,10 @@ let note_hidden_types ~host (p : program) =
   let types = Hashtbl.create 64 in
   let items f = List.iter (fun (m : module_) -> List.iter f m.items) p.modules in
   items (function
-      | IClass c when c.chost = None && not (host && c.host_export) -> Hashtbl.replace types (N.cpp c.cname) ()
+      | IClass c when c.chost = None && not (host && c.host_export) ->
+        Hashtbl.replace types (N.cpp c.cname) ();
+        (* a Protocol's wrapper class (Types.wrapper_of) *)
+        if is_protocol c then Hashtbl.replace types (N.cpp (c.cname ^ "_of")) ()
       | IEnum en -> Hashtbl.replace types (N.cpp en.ename) ()
       | IConst k -> Hashtbl.replace types (N.cpp k.kname) ()
       | _ -> ());
