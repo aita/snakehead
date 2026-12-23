@@ -55,7 +55,9 @@ let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
    it: a host header that includes the runtime's C++ headers (snakehead/snakehead.hpp and the
    like, for host classes deriving snakehead::Object) would declare them again in the global
    module, which clang refuses ("different definitions in different modules"). Such a program
-   is built in the header form, with a note (build); `snakehead cpp --modules` reports it. A
+   is built in the header form, with a note (build); `snakehead cpp --modules` reports it. (Where the
+   compiler merges the two, [header_hosts], a program whose host has main() is too: main's unit is no
+   module's, so the header has no global module fragment there, and clang 19 does not merge.) A
    header that includes only snakehead/host.h (the C interface) builds in both forms. *)
 exception Runtime_header_host of string
 
@@ -150,7 +152,7 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
 let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
   check_cycle_reads ();
-  if not modules then check_no_module_hosts project p else if not header_hosts then check_header_hosts_in_modules p;
+  if not modules then check_no_module_hosts project p else if not header_hosts || project.runner <> None || project.main <> None then check_header_hosts_in_modules p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
   if not modules && List.mem (p.name ^ "_main") names then
     failwith (Printf.sprintf "the module %s_main would share its file with the entry point of the program %s in a build \

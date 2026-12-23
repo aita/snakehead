@@ -1505,10 +1505,11 @@ SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
     r.role = RecoveryRole::entry;
     push_recovery(&r);
     snakehead::gc::set_unrooted_frames(r.script_depth + 1);   // again after a fault, which restored it
-    for (; i < n; i = i + 1) {
+    while (i < n) {
         body(static_cast<std::int64_t>(i));
         if (detail::host_left() || entry_uncaught())
             on_raised(static_cast<std::int64_t>(i), ctx().fault_object);
+        i = i + 1;
     }
     snakehead::gc::set_unrooted_frames(r.script_depth);
     pop_recovery(&r);
