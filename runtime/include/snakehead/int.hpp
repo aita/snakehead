@@ -158,8 +158,8 @@ SNAKEHEAD_RAISES word pow_mod(word a, word n, word m);
 int compare(word a, word b);
 int compare_double(word a, double x);
 std::int64_t hash(word a);
-SNAKEHEAD_RAISES double to_double(word a);
-SNAKEHEAD_RAISES double truediv(word a, word b);
+double to_double(word a);
+double truediv(word a, word b);
 }  // namespace bigint
 
 namespace detail {
@@ -167,6 +167,10 @@ namespace detail {
 // its value when it fits 64 bits; otherwise OverflowError, as a fault (int.cpp's neighbour,
 // errors.cpp), CPython's text for a Py_ssize_t.
 std::int64_t big_to_i64(bigint::word w);
+// The same as an index (xs[n]) and as a count (s * n, bytes(n)): CPython's other two errors,
+// IndexError and OverflowError "cannot fit 'int' into an index-sized integer".
+std::int64_t big_to_index(bigint::word w);
+std::int64_t big_to_count(bigint::word w);
 // the overflow-checked word arithmetic of two small words: false when the result leaves int64,
 // which is exactly when it leaves the small range (both operands being twice their values)
 SNAKEHEAD_INLINE bool word_add(std::int64_t a, std::int64_t b, std::int64_t& r)
@@ -246,6 +250,10 @@ public:
     // The value as a machine integer: a big one that does not fit 64 bits is an OverflowError
     // fault (detail::big_to_i64).
     inline constexpr std::int64_t value() const { return is_small() ? bigint::small_value(w_) : detail::big_to_i64(w_); }
+    // The value as a sequence's index and as a repeat count: the same fault with CPython's kind
+    // and text for each.
+    inline constexpr std::int64_t index() const { return is_small() ? bigint::small_value(w_) : detail::big_to_index(w_); }
+    inline constexpr std::int64_t count() const { return is_small() ? bigint::small_value(w_) : detail::big_to_count(w_); }
     // The value clamped to 64 bits (a slice's bound, which CPython clamps the same way).
     inline std::int64_t clamped() const
     {
@@ -769,6 +777,8 @@ public:
         requires((std::is_same_v<L, long> || std::is_same_v<L, unsigned long>) && !std::is_same_v<long, std::int64_t>)
     inline constexpr Int(L v) : v_(static_cast<std::int64_t>(v)) {}
     inline constexpr std::int64_t value() const { return v_; }
+    inline constexpr std::int64_t index() const { return v_; }
+    inline constexpr std::int64_t count() const { return v_; }
     // (the word's interface, for code written once for both: every value is small here)
     static inline Int from_u64(std::uint64_t v) { return static_cast<std::int64_t>(v); }
     inline constexpr bool is_small() const { return true; }
@@ -1227,7 +1237,7 @@ SNAKEHEAD_INLINE bool cmp_ge(A a, B b) { const int r = cmp3_(a, b); return r == 
 // float(i)
 #if SNAKEHEAD_BIGINT
 // float(i): OverflowError "int too large to convert to float" past a float's range
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE double to_float(Int i)
+SNAKEHEAD_INLINE double to_float(Int i)
 {
     if (i.is_small()) [[likely]]
         return static_cast<double>(i.value());

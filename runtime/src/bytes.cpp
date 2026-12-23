@@ -270,13 +270,13 @@ bytes::bytes(std::string_view raw) : o_(raw.empty() ? nullptr : new_bytes_object
 
 bytes bytes::make_count(Int n)
 {
-    if (n.value() < 0) [[unlikely]] {
+    if (n.count() < 0) [[unlikely]] {
         detail::defer_fault(FaultKind::ValueError, "negative count", 14);
         return bytes();
     }
-    if (!bytes_fit(static_cast<std::uint64_t>(n.value()), max_bytes_object, "byte string is too large")) [[unlikely]]
+    if (!bytes_fit(static_cast<std::uint64_t>(n.count()), max_bytes_object, "byte string is too large")) [[unlikely]]
         return bytes();
-    return bytes(std::string(static_cast<std::size_t>(n.value()), '\0'));
+    return bytes(std::string(static_cast<std::size_t>(n.count()), '\0'));
 }
 
 bytes bytes::make_ints(const list<Int>& xs)
@@ -284,7 +284,7 @@ bytes bytes::make_ints(const list<Int>& xs)
     std::string out;
     out.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
-        if (static_cast<std::uint64_t>(x.value()) > 255) [[unlikely]] {
+        if (static_cast<std::uint64_t>(x.clamped()) > 255) [[unlikely]] {
             detail::defer_fault(FaultKind::ValueError, "bytes must be in range(0, 256)", 30);
             return bytes();
         }
@@ -296,13 +296,13 @@ bytes bytes::make_ints(const list<Int>& xs)
 bytearray bytearray::make_count(Int n)
 {
     bytearray out;
-    if (n.value() < 0) [[unlikely]] {
+    if (n.count() < 0) [[unlikely]] {
         detail::defer_fault(FaultKind::ValueError, "negative count", 14);
         return out;
     }
-    if (!bytes_fit(static_cast<std::uint64_t>(n.value()), UINT64_MAX, nullptr)) [[unlikely]]
+    if (!bytes_fit(static_cast<std::uint64_t>(n.count()), UINT64_MAX, nullptr)) [[unlikely]]
         return out;
-    out.o_->items.assign(static_cast<std::size_t>(n.value()), 0);
+    out.o_->items.assign(static_cast<std::size_t>(n.count()), 0);
     return out;
 }
 
@@ -311,7 +311,7 @@ bytearray bytearray::make_ints(const list<Int>& xs)
     bytearray out;
     out.o_->items.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
-        if (static_cast<std::uint64_t>(x.value()) > 255) [[unlikely]] {
+        if (static_cast<std::uint64_t>(x.clamped()) > 255) [[unlikely]] {
             detail::defer_fault(FaultKind::ValueError, "byte must be in range(0, 256)", 29);
             return out;
         }
@@ -824,15 +824,15 @@ std::int64_t compare_bytes(std::string_view a, std::string_view b)
 
 std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
 {
-    if (times.value() <= 0 || s.empty())
+    if (times.count() <= 0 || s.empty())
         return std::string();
     // CPython: a bytes past 2**63 - 1 is an OverflowError, a bytearray's a MemoryError
-    const std::uint64_t count = request_bytes(s.size(), static_cast<std::uint64_t>(times.value()));
+    const std::uint64_t count = request_bytes(s.size(), static_cast<std::uint64_t>(times.count()));
     if (!bytes_fit(count, of_bytes ? std::uint64_t{INT64_MAX} : UINT64_MAX, "repeated bytes are too long")) [[unlikely]]
         return std::string();
     std::string out;
-    out.reserve(s.size() * static_cast<std::size_t>(times.value()));
-    for (std::int64_t k = 0; k < times.value(); ++k)
+    out.reserve(s.size() * static_cast<std::size_t>(times.count()));
+    for (std::int64_t k = 0; k < times.count(); ++k)
         out += s;
     return out;
 }

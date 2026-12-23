@@ -500,7 +500,7 @@ double list_fsum(const list<double>& xs, double start) { return neumaier(xs, 0, 
 
 SliceRange slice_range(Bound start, Bound stop, Int step_, std::int64_t n)
 {
-    std::int64_t step = step_.value();
+    std::int64_t step = step_.clamped();
     constexpr std::int64_t max = INT64_MAX;
     if (step < -max)
         step = -max;   // so that -step does not overflow, as CPython clamps it

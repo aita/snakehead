@@ -596,7 +596,7 @@ str str::slice(Int start, Int stop) const
             i += n;
         return i < 0 ? 0 : (i > n ? n : i);
     };
-    const std::int64_t a = clamp(start.value()), b = clamp(stop.value());
+    const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
     if (b <= a)
         return str(std::string_view());
     const std::string_view t = view();
@@ -1278,7 +1278,7 @@ bool str::endswith(const str& suffix, Bound start, Bound end) const
 str str::expandtabs(Int tabsize) const
 {
     // CPython's tabsize is a C int
-    if (tabsize.value() > INT32_MAX || tabsize.value() < INT32_MIN) [[unlikely]]
+    if (tabsize.clamped() > INT32_MAX || tabsize.clamped() < INT32_MIN) [[unlikely]]
         fault(FaultKind::OverflowError, "Python int too large to convert to C int");
     const std::string_view t = view();
     std::string out;

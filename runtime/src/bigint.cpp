@@ -1745,8 +1745,7 @@ double to_double(word a)
     std::int64_t e = 0;
     const double x = frexp_mag(v.m, e);
     if (e > DBL_MAX_EXP) {
-        raise_kind(FaultKind::OverflowError, "int too large to convert to float");
-        return 0.0;
+        fault(FaultKind::OverflowError, "int too large to convert to float");
     }
     const double r = std::ldexp(x, static_cast<int>(e));
     return v.sign < 0 ? -r : r;
@@ -1782,8 +1781,7 @@ double truediv(word aw, word bw)
     const std::int64_t diff = static_cast<std::int64_t>(a.n) * shift + bit_length_digit(a[a.n - 1])
                             - (static_cast<std::int64_t>(b.n) * shift + bit_length_digit(b[b.n - 1]));
     if (diff > DBL_MAX_EXP) {
-        raise_kind(FaultKind::OverflowError, "integer division result too large for a float");
-        return 0.0;
+        fault(FaultKind::OverflowError, "integer division result too large for a float");
     }
     if (diff < DBL_MIN_EXP - DBL_MANT_DIG - 1)
         return negate ? -0.0 : 0.0;
@@ -1814,8 +1812,7 @@ double truediv(word aw, word bw)
     while (x_size > 0)
         dx = dx * digit_base + x[--x_size];
     if (sh + x_bits >= DBL_MAX_EXP && (sh + x_bits > DBL_MAX_EXP || dx == std::ldexp(1.0, static_cast<int>(x_bits)))) {
-        raise_kind(FaultKind::OverflowError, "integer division result too large for a float");
-        return 0.0;
+        fault(FaultKind::OverflowError, "integer division result too large for a float");
     }
     const double result = std::ldexp(dx, static_cast<int>(sh));
     return negate ? -result : result;
@@ -1833,8 +1830,8 @@ std::string to_decimal(word w)
     constexpr std::int64_t threshold = 640;   // _PY_LONG_MAX_STR_DIGITS_THRESHOLD
     if (static_cast<std::int64_t>(size_a) >= 10 * threshold / (3 * shift) + 2
         && max_str_digits / (3 * shift) <= (static_cast<std::int64_t>(size_a) - 11) / 10) {
-        raise_kind(FaultKind::ValueError, exceeds_to_str().c_str());
-        return std::string();
+        const std::string text = exceeds_to_str();
+        fault_message(FaultKind::ValueError, text.data(), text.size());
     }
     // base 10**9 digits (Knuth 4.4, method 1b)
     constexpr int d = (33 * decimal_shift) / (10 * shift - 33 * decimal_shift);
@@ -1859,8 +1856,8 @@ std::string to_decimal(word w)
     for (digit tenpow = 10, rem = pout[size - 1]; rem >= tenpow && tenpow < decimal_base; tenpow *= 10)
         ++length;
     if (length > max_str_digits) {
-        raise_kind(FaultKind::ValueError, exceeds_to_str().c_str());
-        return std::string();
+        const std::string text = exceeds_to_str();
+        fault_message(FaultKind::ValueError, text.data(), text.size());
     }
     std::string out(static_cast<std::size_t>(length) + (v.sign < 0 ? 1 : 0), '0');
     char* p = out.data() + out.size();
@@ -1922,6 +1919,22 @@ std::int64_t big_to_i64(bigint::word w)
     if (bigint::to_i64(w, v))
         return v;
     fault(FaultKind::OverflowError, "Python int too large to convert to C ssize_t");
+}
+
+std::int64_t big_to_index(bigint::word w)
+{
+    std::int64_t v = 0;
+    if (bigint::to_i64(w, v))
+        return v;
+    fault(FaultKind::IndexError, "cannot fit 'int' into an index-sized integer");
+}
+
+std::int64_t big_to_count(bigint::word w)
+{
+    std::int64_t v = 0;
+    if (bigint::to_i64(w, v))
+        return v;
+    fault(FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer");
 }
 
 void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)

@@ -66,7 +66,7 @@ std::int64_t hash_double(double v);   // not a nan
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigits)
 {
     expect_clear();
-    const double r = detail::round_digits(x, ndigits.value());
+    const double r = detail::round_digits(x, ndigits.clamped());
     if (std::isinf(r) && !std::isinf(x)) [[unlikely]]
         return raise_kind(FaultKind::OverflowError, "rounded value too large to represent"), 0.0;
     return r;
