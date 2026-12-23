@@ -1588,6 +1588,18 @@ members are objects held as class attributes, and its `__members__`, a dict of t
 both runtimes read where the class itself is iterated, indexed, called, asked for its length or tested
 with `in` (`enum_members`). What follows is about typed code's Enums, values of the compiler's own.
 
+How the two kinds meet. Typed code that imports an Enum of a dynamic module has the class itself, and its
+members are the same objects. The other way round there are two representations, a position in typed
+code and an object in dynamic code, and one member has to be one object there (`is`, a dict's key,
+`match` on `E.X`). A box made at each crossing is not that, nor is it the same type in two images of a
+REPL's session. The way chosen: a typed module's Enum that dynamic code uses gets a class of the
+dynamic kind beside it, made by the compiler with its members in order, their values and its name and
+module. In dynamic code the Enum's name is that class; a value that crosses is converted by its position,
+to the member object and back. isinstance, iteration, `E(value)`, `E["NAME"]`, aliases and auto() are then
+those of dynamic code's Enums, and neither the image nor the HIR changes. Not built: dynamic code uses
+such an Enum where it is written (`Color.RED is c` of a hinted `c`), and holding its member in an unhinted
+name is refused with an error. Pickling is left out.
+
 An enum's member held as an Any (a set of members, a union with an enum, a dict of dynamic
 code's values) is an object of its type and position, made where it is boxed: equal to a
 member of its type at its position (an IntEnum's or a StrEnum's also to its value), hashed as
