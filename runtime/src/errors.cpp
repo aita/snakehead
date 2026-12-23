@@ -532,24 +532,53 @@ namespace {
 
 // The exceptions a thread holds outside the heap are roots: the one being handled and a fault's
 // object (the pending one is core.cpp's root).
-void trace_exceptions(Tracer& t, void*) noexcept
+void trace_kept(Tracer& t, const Context& c, const std::vector<OuterState>& outer, const std::vector<HostKept>& host) noexcept
 {
-    const Context& c = ctx();
     t.edge(c.handling);
     t.edge(c.fault_object);
     t.edge(c.host_raised);
-    for (const OuterState& o : outer_states) {
+    for (const OuterState& o : outer) {
         t.edge(o.raised);
         t.edge(o.fault_object);
         t.edge(o.handling);
         t.edge(o.host_raised);
     }
-    for (const HostKept& k : host_kept)
+    for (const HostKept& k : host)
         t.edge(k.raised);
+}
+
+void trace_exceptions(Tracer& t, void*) noexcept
+{
+#if defined(SNAKEHEAD_THREADS)
+    // (another thread's stopped heap, where the collecting one says so: threads.cpp)
+    if (const Context* c = detail::traced_context; c != nullptr && c != &ctx()) {
+        trace_kept(t, *c, *static_cast<const std::vector<OuterState>*>(c->outer_kept),
+                   *static_cast<const std::vector<HostKept>*>(c->host_kept));
+        return;
+    }
+#endif
+    trace_kept(t, ctx(), outer_states, host_kept);
 }
 [[maybe_unused]] const bool exceptions_rooted = (snakehead::add_root_tracer(&trace_exceptions, nullptr), true);
 
 }  // namespace
+
+#if defined(SNAKEHEAD_THREADS)
+void detail::register_kept_states()
+{
+    ctx().outer_kept = &outer_states;
+    ctx().host_kept = &host_kept;
+}
+
+void detail::trace_context(Tracer& t, const Context& c) noexcept
+{
+    t.edge(c.raised);
+    for (const auto* f = static_cast<const shadow::Frame*>(c.shadow_frames); f != nullptr; f = f->prev)
+        f->trace(f, t);
+    trace_kept(t, c, *static_cast<const std::vector<OuterState>*>(c.outer_kept),
+               *static_cast<const std::vector<HostKept>*>(c.host_kept));
+}
+#endif
 
 const Descriptor* fault_class(FaultKind kind)
 {

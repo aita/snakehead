@@ -60,6 +60,7 @@
 #endif
 
 #include "snakehead/jobs.hpp"
+#include "snakehead/threads.hpp"
 #endif
 
 #include "fault_state.hpp"
@@ -498,6 +499,7 @@ void wait_job(JobState* s)
         }
     }
 #endif
+    const threading::Blocked waiting;
     while (s->finished.load(std::memory_order_acquire) == 0)
         s->finished.wait(0, std::memory_order_acquire);
 }

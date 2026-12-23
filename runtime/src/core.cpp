@@ -12,6 +12,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
 #include "snakehead/list.hpp"
+#include "snakehead/threads.hpp"
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
@@ -106,7 +107,7 @@ namespace {
 // The pending user exception is a root of the collector.
 void trace_raised(Tracer& t, void*) noexcept
 {
-    t.edge(ctx().raised);
+    t.edge(roots_context().raised);
 }
 [[maybe_unused]] const bool raised_rooted = (snakehead::add_root_tracer(&trace_raised, nullptr), true);
 // The compiled frames' references (the shadow stack, snakehead/gc/shadow.hpp).
@@ -154,7 +155,15 @@ void shared_boundary(bool force)
 
 void detail::check_store_entry()
 {
+#if defined(SNAKEHEAD_THREADS)
+    // (at the program's end: the main thread alone, idle)
+    while (!threading::collect_shared()) {
+    }
+    while (!snakehead::gc::shared_sweep(~std::uint32_t{0})) {
+    }
+#else
     shared_boundary(true);
+#endif
     if (snakehead::gc::shared_stats().violations != 0)
         fatal(Fatal::host_contract, "a shared object refers to an unshared one: a store passed the store entry by");
 }
@@ -167,6 +176,10 @@ void detail::check_store_entry()
 void shadow::step()
 {
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
+#if defined(SNAKEHEAD_THREADS)
+    if (threading::stop_wanted())
+        threading::stopping_point(depth == ctx().rooted_depth);
+#endif
     if (depth != ctx().rooted_depth)
         return;
 #if defined(SNAKEHEAD_GC_STRESS)
@@ -187,6 +200,13 @@ void shadow::step()
     snakehead::gc::set_unrooted_frames(depth);
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_GC_STRESS)
+    (void)threading::collect_shared();   // a stop at every stopping point
+#else
+    threading::shared_step();
+#endif
+#endif
 }
 
 bool collect_step()
@@ -208,6 +228,11 @@ bool collect()
         return false;
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+#if defined(SNAKEHEAD_THREADS)
+    if (threading::current() != nullptr)
+        (void)threading::collect_shared();
+    else
+#endif
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
     shared_boundary(false);
 #endif
@@ -294,6 +319,23 @@ std::size_t close_dropped_generators()
 #endif
     for (auto& b : pad)
         b = 0;
+}
+#endif
+
+#if defined(SNAKEHEAD_THREADS)
+void detail::close_unreached_generators()
+{
+    std::size_t suspended = 0;
+    for (std::size_t i = 0; snakehead::gc::next_keeper(i) != nullptr;)
+        suspended += 1;
+    // (bounded as close_suspended_generators below)
+    for (std::size_t budget = 2 * suspended; budget > 0 && stopped() == Fatal::none;) {
+        const snakehead::gc::Status status = snakehead::gc::collect();
+        if (status != snakehead::gc::Status::ok)
+            gc_failed(status);
+        if (close_handed_over(budget) == 0)
+            break;
+    }
 }
 #endif
 

@@ -457,6 +457,73 @@ void mutator_enter() noexcept;
 void mutator_safepoint() noexcept;
 void mutator_leave() noexcept;
 
+/* -- threads (SPEC.md 5.3 T1, T5, T7; src/gc/world.inc) -------------------------------
+ *
+ * A thread of a program is a region: a Heap of its own. These are what the
+ * runtime's threads (snakehead/threads.hpp) need beside the entries above. They
+ * assume T7's transitive promotion (promote_graph() at every store into a shared
+ * holder), under which no shared object refers to an unpromoted data object. */
+
+/* One region of a stopped world, in a list the caller makes. enter(data), where
+ * given, is called with the region's heap current before its roots are traced
+ * and leave(data) after: the caller's root tracers may read which thread's
+ * roots they are asked for. */
+struct Region {
+    Heap *heap = nullptr;
+    void (*enter)(void *data) noexcept = nullptr;
+    void (*leave)(void *data) noexcept = nullptr;
+    void *data = nullptr;
+    Region *next = nullptr;
+};
+
+/* A whole shared cycle, its marking, on the calling thread, with every mutator
+ * stopped (the full stop: SPEC.md 5.3 T5): the shared roots, a mark of each
+ * region from its roots, the shared trace, the mark's end. No sweep: each
+ * region's is lazy, by the thread that uses it (collect_step()), and the shared
+ * space's is shared_sweep()'s. shared_sweep_pending() must be false (the sweep of
+ * the cycle before is done, outside the stop). */
+[[nodiscard]] Status collect_stopped(Region *regions) noexcept;
+
+/* Whether a shared cycle is due: as much was promoted since the last one as was
+ * live after it (at least the settings' floor_bytes). Read by any thread. */
+bool shared_cycle_due() noexcept;
+
+/* The bytes allocated in the shared space or promoted, so far. */
+std::uint64_t shared_allocated() noexcept;
+/* What was live in the shared heap after the last cycle (bytes). */
+std::uint64_t shared_live() noexcept;
+
+/* The shared space's sweep: up to `pages` pages. True when none is left. Any
+ * thread may call it, one at a time (another caller does nothing: false). */
+bool shared_sweep(std::uint32_t pages) noexcept;
+bool shared_sweep_pending() noexcept;
+
+/* The end of a thread's region (T1): the calling thread's `heap`, not its
+ * current one, with no root left and no frame under way. Its finalizers run
+ * for what is unpromoted; what a shared object refers to of what is bound to
+ * the region (a generator the thread made) is bound to nothing from here on and is
+ * promoted with what it reaches; the pages with promoted objects become the
+ * shared space's at once, the others go back, and the heap's id is free. */
+void hand_over(Heap &heap) noexcept;
+
+/* -- the lock of a shared object (T7) --
+ *
+ * One byte for each cell of a page that has promotion bits, for the runtime to
+ * lock a promoted object with (the collector gives it a place and no meaning):
+ * null for an object that is not promoted, which no other thread can reach, and
+ * for memory outside every heap. p is any address inside the object. */
+namespace detail {
+std::atomic<std::uint8_t> *lock_byte_slow(const void *p, std::uint16_t entry) noexcept;
+}  // namespace detail
+
+SNAKEHEAD_GC_INLINE std::atomic<std::uint8_t> *lock_byte(const void *p) noexcept
+{
+    const std::uint16_t e = detail::entry_of(p);
+    if (e == detail::current->state.id) [[likely]]
+        return nullptr;
+    return detail::lock_byte_slow(p, e);
+}
+
 }  // namespace snakehead::gc
 
 #endif

@@ -10,6 +10,7 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
+#include <atomic>
 #include <bit>
 #include <cmath>
 #include <compare>
@@ -30,6 +31,10 @@
 // with Snakehead's.
 #if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)
 #define SNAKEHEAD_GC_DEBUG 1
+#endif
+// (a program that starts threads promotes at every store: SPEC.md 5.3 T7)
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+#define SNAKEHEAD_GC_STORE_ENTRY 1
 #endif
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"
@@ -71,6 +76,7 @@
 #include "snakehead/errors.hpp"
 #include "snakehead/interrupt.hpp"
 #include "snakehead/int.hpp"
+#include "snakehead/lock.hpp"
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
@@ -671,6 +677,11 @@ void set_generator_closer(const snakehead::gc::Type* type, void (*close)(snakehe
 // on SystemExit; not after a fatal error. A host calls it when it chooses (at script depth 0).
 void close_suspended_generators();
 namespace detail {
+#if defined(SNAKEHEAD_THREADS)
+// A thread's end: the generators its heap holds that nothing reaches any more, suspended where a
+// cleanup waits, closed (threads.cpp); those a shared object holds are not.
+void close_unreached_generators();
+#endif
 // the report of a dropped generator's close left by a fault ("Exception ignored ...")
 SNAKEHEAD_COLD void close_fault_ignored(const char* generator);
 }  // namespace detail

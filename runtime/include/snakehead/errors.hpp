@@ -270,6 +270,12 @@ struct Context {
     // safe point of compiled code may collect (snakehead::shadow::safe_point): the depth inside
     // the program's main entry (run_main), whose frames are all compiled code; ~0 when none.
     std::uint32_t rooted_depth;
+#if defined(SNAKEHEAD_THREADS)
+    // The states save_outer and save_host set aside on this thread (errors.cpp), for another
+    // thread that collects this one's heap (null: none yet).
+    const void* outer_kept;
+    const void* host_kept;
+#endif
 };
 // The heap's state is the collector's (snakehead::gc): the host entries under way are its unrooted
 // frames (script_depth(): 0 at an idle point, where it may run, specification 5), whether a
@@ -317,8 +323,27 @@ inline constinit thread_local Context context = {
 #endif
     .shadow_frames = nullptr,
     .rooted_depth = ~std::uint32_t{0},
+#if defined(SNAKEHEAD_THREADS)
+    .outer_kept = nullptr,
+    .host_kept = nullptr,
+#endif
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
+
+#if defined(SNAKEHEAD_THREADS)
+namespace detail {
+// The Context whose references the root tracers of the main thread's heap trace, while another
+// thread collects that heap in a stopped world (null: the calling thread's). threads.cpp sets it.
+inline constinit thread_local const Context* traced_context = nullptr;
+// The calling thread's states kept aside (errors.cpp) named in its Context, once per thread.
+void register_kept_states();
+// What a thread holds outside the heap: its shadow stack and its exceptions.
+void trace_context(gc::Tracer& t, const Context& c) noexcept;
+}  // namespace detail
+SNAKEHEAD_INLINE const Context& roots_context() { return detail::traced_context != nullptr ? *detail::traced_context : ctx(); }
+#else
+SNAKEHEAD_INLINE const Context& roots_context() { return ctx(); }
+#endif
 
 inline void push_recovery(Recovery* r)
 {

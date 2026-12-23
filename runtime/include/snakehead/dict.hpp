@@ -14,6 +14,8 @@
 #include <atomic>
 #include <cstdint>
 #include <initializer_list>
+#include <new>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -41,12 +43,38 @@ struct NoValue {
 // insertion order, and an open-addressed index of their positions. A removed
 // entry stays where it is, marked dead (and as a tombstone in the index), until
 // an insertion rebuilds the table. An iteration watches `used`, as CPython's does.
+//
+// In a program with threads (T7, SPEC.md 5.3) an operation on a table runs under its holder's lock
+// (locked()), which no user code may run under. Where a key's __hash__ and __eq__ are the program's,
+// the entries keep their hashes, and the key found is compared with the lock let go; `version`,
+// which every change raises, then tells whether the table is still the one it was found in.
+template <class K>
+inline constexpr bool plain_key = std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int> || std::is_same_v<K, str>
+                                  || std::is_same_v<K, std::monostate>;
+template <class A, class B>
+inline constexpr bool plain_key<std::pair<A, B>> = plain_key<A> && plain_key<B>;
+template <class... Ts>
+inline constexpr bool plain_key<std::tuple<Ts...>> = (plain_key<Ts> && ...);
+template <class... Ts>
+inline constexpr bool plain_key<std::variant<Ts...>> = (plain_key<Ts> && ...);
+
+struct KeptHash {
+    std::uint64_t hash;
+};
+struct NoHash {};
+struct TableVersion {
+    std::uint64_t version = 0;
+};
+struct NoVersion {};
+
 template <class K, class V>
-struct Table {
-    struct Entry {
+struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersion, NoVersion> {
+    static constexpr bool keeps_hash = atomic_operations && !plain_key<K>;
+    struct Entry : std::conditional_t<keeps_hash, KeptHash, NoHash> {
         K key;
         V value;
         bool live;
+        Entry(const K& k, V v, bool l) : key(k), value(std::move(v)), live(l) {}
     };
     HeapVec<Entry> entries;
     HeapVec<std::int64_t> index;   // -1 empty, else a position in entries
@@ -70,22 +98,50 @@ struct Table {
         }
     }
 
+    // f(at) under the lock of the table's holder (an address inside the object), with at the
+    // position of key's entry or -1, and the key's hash (0 for a key whose hash is not kept). f
+    // reads or changes the table and raises nothing. (A program with threads.)
+    template <class Lock, class F>
+    SNAKEHEAD_INLINE void locked(const K& key, F&& f)
+    {
+        if constexpr (!keeps_hash) {
+            const Lock hold(this);
+            f(find(key), std::uint64_t{0});
+        } else {
+            locked_by_user_keys<Lock>(key, f);
+        }
+    }
+
     // Insert or replace (a replaced key keeps its position); the entry's position.
     std::int64_t insert(const K& key, V value)
     {
         (void)stored(this, key);   // the write barrier (and T7's store entry: the table is its dict's member)
         (void)stored(this, value);
-        const std::int64_t at = find(key);
+        if constexpr (keeps_hash) {   // (the table of a new object, or one no other thread changes)
+            const std::uint64_t h = hash_key(key);
+            return put(find(key), h, key, std::move(value));
+        } else {
+            return put(find(key), 0, key, std::move(value));
+        }
+    }
+    // The same, where find() gave `at` (what is stored is published and shaded already).
+    std::int64_t put(std::int64_t at, [[maybe_unused]] std::uint64_t hash, const K& key, V value)
+    {
         if (at >= 0) {
             entries[static_cast<std::size_t>(at)].value = std::move(value);
+            changed();
             return at;
         }
         if ((entries.size() + 1) * 3 > index.size() * 2)
             rebuild(used + 1);
-        entries.push_back(Entry{key, std::move(value), true});
+        Entry e(key, std::move(value), true);
+        if constexpr (keeps_hash)
+            e.hash = hash;
+        entries.push_back(e);
         const auto position = static_cast<std::int64_t>(entries.size() - 1);
         place(position);
         used += 1;
+        changed();
         return position;
     }
 
@@ -93,6 +149,7 @@ struct Table {
     {
         entries[static_cast<std::size_t>(at)].live = false;
         used -= 1;
+        changed();
     }
 
     void clear()
@@ -100,13 +157,89 @@ struct Table {
         entries.clear();
         index.clear();
         used = 0;
+        changed();
+    }
+
+    // The entries of another table, as they are (no key is hashed or compared): this one is new.
+    void copy_from(const Table& from)
+    {
+        entries.assign(from.entries.begin(), from.entries.end());
+        index.assign(from.index.begin(), from.index.end());
+        used = from.used;
     }
 
 private:
+    SNAKEHEAD_INLINE void changed()
+    {
+        if constexpr (keeps_hash)
+            this->version += 1;
+    }
+
+    // locked() where comparing two keys runs the program's __eq__.
+    template <class Lock, class F>
+    void locked_by_user_keys(const K& key, F& f)
+    {
+        const std::uint64_t h = hash_key(key);
+        for (;;) {   // (again from the start when the table changed while a key was compared)
+            std::uint64_t seen = 0;
+            std::size_t slot = 0;
+            std::int64_t at = -1;
+            bool again = false;   // slot, seen: where the key compared last was found
+            for (;;) {
+                std::optional<K> candidate;
+                {
+                    const Lock hold(this);
+                    if (again && this->version != seen)
+                        break;
+                    if (index.empty()) {
+                        f(std::int64_t{-1}, h);
+                        return;
+                    }
+                    const std::size_t mask = index.size() - 1;
+                    slot = again ? (slot + 1) & mask : static_cast<std::size_t>(h) & mask;
+                    seen = this->version;
+                    for (;; slot = (slot + 1) & mask) {
+                        at = index[slot];
+                        if (at < 0) {
+                            f(std::int64_t{-1}, h);
+                            return;
+                        }
+                        const Entry& e = entries[static_cast<std::size_t>(at)];
+                        if (e.live && e.hash == h) {
+                            candidate = e.key;
+                            break;
+                        }
+                    }
+                }
+                bool same;
+                {
+                    const shadow::Kept<K> kept(*candidate);   // (another thread may drop it meanwhile)
+                    same = key_equal(*candidate, key);
+                }
+                again = true;
+                if (!same)
+                    continue;
+                const Lock hold(this);
+                if (this->version != seen)
+                    break;
+                f(at, h);
+                return;
+            }
+        }
+    }
+
+    std::uint64_t hash_of(const Entry& e) const
+    {
+        if constexpr (keeps_hash)
+            return e.hash;
+        else
+            return hash_key(e.key);
+    }
+
     void place(std::int64_t position)
     {
         const std::size_t mask = index.size() - 1;
-        auto slot = static_cast<std::size_t>(hash_key(entries[static_cast<std::size_t>(position)].key)) & mask;
+        auto slot = static_cast<std::size_t>(hash_of(entries[static_cast<std::size_t>(position)])) & mask;
         while (index[slot] >= 0)
             slot = (slot + 1) & mask;
         index[slot] = position;
@@ -206,13 +339,32 @@ public:
         }
     }
 
-    Int size() const { return o_->table.used; }
+    Int size() const
+    {
+        const Locked hold(o_);
+        return o_->table.used;
+    }
+
+    // This dict, or, when another thread may change it, a copy as it is now (list::stable).
+    dict stable() const
+    {
+        if constexpr (atomic_operations)
+            if (detail::shared_now(o_)) [[unlikely]]
+                return copy();
+        return *this;
+    }
 
     // d[key]: a KeyError fault when absent. A value, not a reference into the table, which an
     // insertion (another thread's too, SPEC.md 5.3 T7) may move.
     SNAKEHEAD_INLINE V operator[](const K& key) const
     {
         check_key(key);
+        if constexpr (atomic_operations) {
+            const std::optional<V> v = read(key);
+            if (!v) [[unlikely]]
+                detail::fault_key(key);
+            return *v;
+        }
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -223,7 +375,10 @@ public:
     SNAKEHEAD_INLINE void set(const K& key, V value) const
     {
         check_key(key);
-        o_->table.insert(key, std::move(value));
+        if constexpr (atomic_operations)
+            write(key, std::move(value));
+        else
+            o_->table.insert(key, std::move(value));
     }
 
     // d[key] op= x in one lookup, for an operator (aug_add and the others below) that combines
@@ -234,6 +389,19 @@ public:
     SNAKEHEAD_INLINE void update(const K& key, Op op, const X& x) const
     {
         check_key(key);
+        if constexpr (atomic_operations) {
+            bool found = false;
+            o_->table.template locked<LockedWrite>(key, [&](std::int64_t at, std::uint64_t) {
+                if (at < 0)
+                    return;
+                V& slot = o_->table.entries[static_cast<std::size_t>(at)].value;
+                slot = stored(o_, op(static_cast<const V&>(slot), x));
+                found = true;
+            });
+            if (!found) [[unlikely]]
+                detail::fault_key(key);
+            return;
+        }
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -243,6 +411,8 @@ public:
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {
         check_key(key);
+        if constexpr (atomic_operations)
+            return has(key);
         return o_->table.find(key) >= 0;
     }
 
@@ -258,6 +428,8 @@ public:
     SNAKEHEAD_INLINE V get(const K& key, V otherwise) const
     {
         check_key(key);
+        if constexpr (atomic_operations)
+            return read(key).value_or(std::move(otherwise));
         const std::int64_t at = o_->table.find(key);
         return at < 0 ? otherwise : o_->table.entries[static_cast<std::size_t>(at)].value;
     }
@@ -268,6 +440,16 @@ public:
         -> std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>
     {
         check_key(key);
+        if constexpr (atomic_operations) {
+            const std::optional<V> v = read(key);
+            if constexpr (std::is_pointer_v<V>)
+                return v ? *v : V{};
+            else {
+                if (!v)
+                    return std::monostate{};
+                return *v;
+            }
+        }
         const std::int64_t at = o_->table.find(key);
         if constexpr (std::is_pointer_v<V>)
             return at < 0 ? V{} : o_->table.entries[static_cast<std::size_t>(at)].value;
@@ -282,6 +464,11 @@ public:
     SNAKEHEAD_INLINE dict copy() const
     {
         dict out;
+        if constexpr (atomic_operations) {
+            const Locked hold(o_);
+            out.o_->table.copy_from(o_->table);
+            return out;
+        }
         for (auto [key, value] : items())
             out.set(key, value);
         return out;
@@ -291,6 +478,23 @@ public:
     // position and takes other's value
     SNAKEHEAD_INLINE void update(const dict& other) const
     {
+        if constexpr (atomic_operations) {
+            if (other.o_ == o_)
+                return;
+            if constexpr (detail::plain_key<K>) {   // one operation on the two
+                const LockedPairWrite hold(o_, other.o_);
+                for (const auto& e : other.o_->table.entries)
+                    if (e.live)
+                        o_->table.insert(e.key, e.value);
+                return;
+            }
+            const dict from = other.stable();
+            const shadow::Kept<dict> kept(from);
+            for (const auto& e : from.o_->table.entries)
+                if (e.live)
+                    write(e.key, e.value);
+            return;
+        }
         for (auto [key, value] : other.items())
             set(key, std::move(value));
     }
@@ -313,6 +517,12 @@ public:
     SNAKEHEAD_INLINE V pop(const K& key) const
     {
         check_key(key);
+        if constexpr (atomic_operations) {
+            const std::optional<V> v = take_out(key);
+            if (!v) [[unlikely]]
+                detail::fault_key(key);
+            return *v;
+        }
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -321,6 +531,8 @@ public:
     SNAKEHEAD_INLINE V pop(const K& key, V otherwise) const
     {
         check_key(key);
+        if constexpr (atomic_operations)
+            return take_out(key).value_or(std::move(otherwise));
         const std::int64_t at = o_->table.find(key);
         return at < 0 ? otherwise : take(at);
     }
@@ -329,17 +541,37 @@ public:
     SNAKEHEAD_INLINE void erase(const K& key) const
     {
         check_key(key);
+        if constexpr (atomic_operations) {
+            if (!take_out(key)) [[unlikely]]
+                detail::fault_key(key);
+            return;
+        }
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
         o_->table.remove_at(at);
     }
 
-    void clear() const { o_->table.clear(); }
+    void clear() const
+    {
+        const LockedWrite hold(o_);
+        o_->table.clear();
+    }
 
     SNAKEHEAD_INLINE V setdefault(const K& key, V otherwise) const
     {
         check_key(key);
+        if constexpr (atomic_operations) {
+            (void)stored(o_, key);
+            (void)stored(o_, otherwise);
+            o_->table.template locked<LockedWrite>(key, [&](std::int64_t at, std::uint64_t h) {
+                if (at >= 0)
+                    otherwise = o_->table.entries[static_cast<std::size_t>(at)].value;
+                else
+                    o_->table.put(at, h, key, otherwise);
+            });
+            return otherwise;
+        }
         const std::int64_t at = o_->table.find(key);
         if (at >= 0)
             return o_->table.entries[static_cast<std::size_t>(at)].value;
@@ -355,6 +587,56 @@ public:
     class iterator {
     public:
         iterator() = default;  // a generator's field, set before it is used
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        iterator(DictObject<K, V>* o) : o_(o)
+        {
+            const Locked hold(o);
+            used_ = left_ = o->table.used;
+        }
+        // The test and the read are one operation (T7): what the test found is what *it gives.
+        SNAKEHEAD_INLINE bool operator!=(const iterator&)
+        {
+            switch (step()) {
+            case Step::found: return true;
+            case Step::ended: return false;
+            case Step::size_changed: fault(FaultKind::RuntimeError, "dictionary changed size during iteration");
+            case Step::keys_changed: fault(FaultKind::RuntimeError, "dictionary keys changed during iteration");
+            }
+            return false;
+        }
+        using value_type = std::decay_t<decltype(Project{}(std::declval<typename detail::Table<K, V>::Entry&>()))>;
+        value_type operator*() const { return *std::launder(reinterpret_cast<const value_type*>(at_)); }
+        iterator& operator++()
+        {
+            ++i_;
+            --left_;
+            return *this;
+        }
+
+        void trace_fields(Tracer& t) const { t.edge(o_); }
+
+    private:
+        enum class Step : std::uint8_t { found, ended, size_changed, keys_changed };
+        Step step()
+        {
+            const Locked hold(o_);
+            auto& table = o_->table;
+            if (table.used != used_) [[unlikely]]
+                return left_ < 0 ? Step::ended : Step::size_changed;
+            while (i_ < table.entries.size() && !table.entries[i_].live)
+                ++i_;
+            if (i_ >= table.entries.size())
+                return Step::ended;
+            if (left_ == 0) [[unlikely]] {
+                left_ = -1;
+                i_ = static_cast<std::size_t>(-1);
+                return Step::keys_changed;
+            }
+            ::new (static_cast<void*>(at_)) value_type(Project{}(table.entries[i_]));
+            return Step::found;
+        }
+        alignas(value_type) unsigned char at_[sizeof(value_type)] = {};
+#else
         iterator(DictObject<K, V>* o) : o_(o), used_(o->table.used), left_(o->table.used) {}
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
@@ -386,6 +668,7 @@ public:
         void trace_fields(Tracer& t) const { t.edge(o_); }
 
     private:
+#endif
         DictObject<K, V>* o_ = nullptr;
         std::size_t i_ = 0;
         std::int64_t used_ = 0;
@@ -432,6 +715,46 @@ public:
 
 private:
     dict(DictObject<K, V>* o, detail::Adopt) : o_(o) {}
+    // The operations of a program with threads, each under the dict's lock (detail::Table::locked).
+    std::optional<V> read(const K& key) const
+    {
+        std::optional<V> v;
+        o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
+            if (at >= 0)
+                v = o_->table.entries[static_cast<std::size_t>(at)].value;
+        });
+        return v;
+    }
+    bool has(const K& key) const
+    {
+        bool found = false;
+        o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) { found = at >= 0; });
+        return found;
+    }
+    void write(const K& key, V value) const
+    {
+        (void)stored(o_, key);
+        (void)stored(o_, value);
+        o_->table.template locked<LockedWrite>(key, [&](std::int64_t at, std::uint64_t h) {
+            // (published again: comparing keys may have run code that shared the dict)
+            if constexpr (!detail::plain_key<K>) {
+                (void)stored(o_, key);
+                (void)stored(o_, value);
+            }
+            o_->table.put(at, h, key, std::move(value));
+        });
+    }
+    std::optional<V> take_out(const K& key) const
+    {
+        std::optional<V> v;
+        o_->table.template locked<LockedWrite>(key, [&](std::int64_t at, std::uint64_t) {
+            if (at < 0)
+                return;
+            v = o_->table.entries[static_cast<std::size_t>(at)].value;
+            o_->table.remove_at(at);
+        });
+        return v;
+    }
     V take(std::int64_t at) const
     {
         V value = o_->table.entries[static_cast<std::size_t>(at)].value;
@@ -451,8 +774,10 @@ Int len(const dict<K, V>& d)
 
 // print({'a': 1})
 template <class K, class V>
-std::string to_text(const dict<K, V>& d)
+std::string to_text(const dict<K, V>& given)
 {
+    const dict<K, V> d = given.stable();
+    const shadow::Kept<dict<K, V>> kept(d);
     std::string out = "{";
     bool first = true;
     for (auto [key, value] : d.items()) {
@@ -479,16 +804,13 @@ public:
     explicit dict_keys(DictObject<K, V>* o) : o_(o) {}
     iterator begin() const { return {o_}; }
     iterator end() const { return {o_}; }
-    Int size() const { return o_->table.used; }
-    SNAKEHEAD_INLINE bool contains(const K& key) const
-    {
-        check_key(key);
-        return o_->table.find(key) >= 0;
-    }
+    Int size() const { return mapping().size(); }
+    SNAKEHEAD_INLINE bool contains(const K& key) const { return mapping().contains(key); }
     dict<K, V> mapping() const { return dict<K, V>::of_object(o_); }
     ::snakehead::list<K> list() const
     {
         ::snakehead::list<K> out;
+        const Locked hold(o_);
         for (const auto& e : o_->table.entries)
             if (e.live)
                 out.append(e.key);
@@ -520,11 +842,12 @@ public:
     explicit dict_values(DictObject<K, V>* o) : o_(o), serial_(detail::next_view_serial()) {}
     iterator begin() const { return {o_}; }
     iterator end() const { return {o_}; }
-    Int size() const { return o_->table.used; }
+    Int size() const { return dict<K, V>::of_object(o_).size(); }
     std::uint64_t serial() const { return serial_; }
     ::snakehead::list<V> list() const
     {
         ::snakehead::list<V> out;
+        const Locked hold(o_);
         for (const auto& e : o_->table.entries)
             if (e.live)
                 out.append(e.value);
@@ -548,12 +871,13 @@ public:
     explicit dict_items(DictObject<K, V>* o) : o_(o) {}
     iterator begin() const { return {o_}; }
     iterator end() const { return {o_}; }
-    Int size() const { return o_->table.used; }
+    Int size() const { return dict<K, V>::of_object(o_).size(); }
     // (k, v) in d.items(): the key's entry, its value equal (CPython compares the value by ==)
     bool contains(const std::pair<K, V>& kv) const;   // after py_eq, below
     ::snakehead::list<std::pair<K, V>> list() const
     {
         ::snakehead::list<std::pair<K, V>> out;
+        const Locked hold(o_);
         for (const auto& e : o_->table.entries)
             if (e.live)
                 out.append(std::pair<K, V>{e.key, e.value});
@@ -718,22 +1042,39 @@ public:
             add(item);
     }
 
-    Int size() const { return o_->table.used; }
+    Int size() const
+    {
+        const Locked hold(o_);
+        return o_->table.used;
+    }
     SNAKEHEAD_INLINE bool contains(const T& item) const
     {
         check_key(item);
+        if constexpr (atomic_operations) {
+            bool found = false;
+            o_->table.template locked<Locked>(item, [&](std::int64_t at, std::uint64_t) { found = at >= 0; });
+            return found;
+        }
         return o_->table.find(item) >= 0;
     }
     SNAKEHEAD_INLINE void add(T item) const
     {
         check_key(item);
-        o_->table.insert(item, {});
+        if constexpr (atomic_operations)
+            put(item);
+        else
+            o_->table.insert(item, {});
     }
 
     // s.remove(item): a KeyError fault when absent
     SNAKEHEAD_INLINE void remove(const T& item) const
     {
         check_key(item);
+        if constexpr (atomic_operations) {
+            if (!take_out(item)) [[unlikely]]
+                detail::fault_key(item);
+            return;
+        }
         const std::int64_t at = o_->table.find(item);
         if (at < 0) [[unlikely]]
             detail::fault_key(item);
@@ -743,20 +1084,31 @@ public:
     SNAKEHEAD_INLINE void discard(const T& item) const
     {
         check_key(item);
+        if constexpr (atomic_operations) {
+            (void)take_out(item);
+            return;
+        }
         const std::int64_t at = o_->table.find(item);
         if (at >= 0)
             o_->table.remove_at(at);
     }
 
-    void clear() const { o_->table.clear(); }
+    void clear() const
+    {
+        const LockedWrite hold(o_);
+        o_->table.clear();
+    }
 
     // sorted(s): the one way to walk a set
     list<T> sorted() const
     {
         std::vector<T> items;
-        for (const auto& e : o_->table.entries)
-            if (e.live)
-                items.push_back(e.key);
+        {
+            const Locked hold(o_);
+            for (const auto& e : o_->table.entries)
+                if (e.live)
+                    items.push_back(e.key);
+        }
         std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return a < b; });
         list<T> out;
         for (const T& item : items)
@@ -807,19 +1159,56 @@ public:
     // each element in other too (== of two sets, with their sizes)
     bool within(const set& other) const
     {
-        for (const auto& e : o_->table.entries)
+        const set from = stable();
+        const shadow::Kept<set> kept(from);
+        for (const auto& e : from.o_->table.entries)
             if (e.live && !other.contains(e.key))
                 return false;
         return true;
+    }
+
+    // This set, or, when another thread may change it, a copy as it is now (list::stable).
+    set stable() const
+    {
+        if constexpr (atomic_operations)
+            if (detail::shared_now(o_)) [[unlikely]] {
+                set out;
+                const Locked hold(o_);
+                out.o_->table.copy_from(o_->table);
+                return out;
+            }
+        return *this;
     }
 
 private:
     template <class F>
     void each(F&& f) const
     {
-        for (const auto& e : o_->table.entries)
+        const set from = stable();
+        const shadow::Kept<set> kept(from);
+        for (const auto& e : from.o_->table.entries)
             if (e.live)
                 f(e.key);
+    }
+    // The operations of a program with threads, each under the set's lock (detail::Table::locked).
+    void put(const T& item) const
+    {
+        (void)stored(o_, item);
+        o_->table.template locked<LockedWrite>(item, [&](std::int64_t at, std::uint64_t h) {
+            if constexpr (!detail::plain_key<T>)
+                (void)stored(o_, item);
+            o_->table.put(at, h, item, {});
+        });
+    }
+    bool take_out(const T& item) const
+    {
+        bool found = false;
+        o_->table.template locked<LockedWrite>(item, [&](std::int64_t at, std::uint64_t) {
+            found = at >= 0;
+            if (found)
+                o_->table.remove_at(at);
+        });
+        return found;
     }
 
 public:
@@ -873,6 +1262,11 @@ public:
             return *this;
         }
         b.each([&](const T& item) {
+            if constexpr (atomic_operations) {
+                if (!take_out(item))
+                    put(item);
+                return;
+            }
             const std::int64_t at = o_->table.find(item);
             if (at >= 0)
                 o_->table.remove_at(at);
@@ -888,6 +1282,10 @@ public:
             return *this;
         }
         b.each([&](const T& item) {
+            if constexpr (atomic_operations) {
+                (void)take_out(item);
+                return;
+            }
             const std::int64_t at = o_->table.find(item);
             if (at >= 0)
                 o_->table.remove_at(at);
@@ -1038,6 +1436,17 @@ template <class K, class V>
 bool dict_items<K, V>::contains(const std::pair<K, V>& kv) const
 {
     check_key(kv.first);
+    if constexpr (atomic_operations) {
+        std::optional<V> v;
+        o_->table.template locked<Locked>(kv.first, [&](std::int64_t at, std::uint64_t) {
+            if (at >= 0)
+                v = o_->table.entries[static_cast<std::size_t>(at)].value;
+        });
+        if (!v)
+            return false;
+        const shadow::Kept<V> kept(*v);
+        return py_eq(*v, kv.second);
+    }
     const std::int64_t at = o_->table.find(kv.first);
     return at >= 0 && py_eq(o_->table.entries[static_cast<std::size_t>(at)].value, kv.second);
 }
@@ -1088,8 +1497,10 @@ bool py_eq(const member<T>& a, const member<T>& b)
 }
 
 template <class T>
-bool py_eq(const list<T>& a, const list<T>& b)
+bool py_eq(const list<T>& given_a, const list<T>& given_b)
 {
+    const list<T> a = given_a.stable(), b = given_b.stable();
+    const shadow::Kept<list<T>> kept_a(a), kept_b(b);
     if (a.size() != b.size())
         return false;
     for (std::int64_t i = 0; i < a.size().value(); i++)
@@ -1112,8 +1523,10 @@ bool py_eq(const tuple_of<T>& a, const tuple_of<T>& b)
 namespace detail {
 enum class ListOrder { Lt, Le, Gt, Ge };
 template <class T>
-bool list_order(const list<T>& a, const list<T>& b, ListOrder op)
+bool list_order(const list<T>& given_a, const list<T>& given_b, ListOrder op)
 {
+    const list<T> a = given_a.stable(), b = given_b.stable();
+    const shadow::Kept<list<T>> kept_a(a), kept_b(b);
     const std::int64_t n = a.size().value(), m = b.size().value();
     std::int64_t i = 0;
     while (i < n && i < m && py_eq(a.unchecked(i), b.unchecked(i)))
@@ -1160,8 +1573,10 @@ bool operator>=(const list<T>& a, const list<T>& b)
 }
 
 template <class K, class V>
-bool py_eq(const dict<K, V>& a, const dict<K, V>& b)
+bool py_eq(const dict<K, V>& given_a, const dict<K, V>& given_b)
 {
+    const dict<K, V> a = given_a.stable(), b = given_b.stable();
+    const shadow::Kept<dict<K, V>> kept_a(a), kept_b(b);
     if (a.size() != b.size())
         return false;
     for (auto [key, value] : a.items()) {
@@ -1237,8 +1652,10 @@ bool py_eq(const T& a, const T& b)
 // `x in xs`, xs.index(x), xs.count(x) and xs.remove(x) where the elements compare by their
 // __eq__ (dataclasses); x as the elements' type (a literal None: nullptr)
 template <class T>
-bool py_contains(const list<T>& xs, const std::type_identity_t<T>& x)
+bool py_contains(const list<T>& given, const std::type_identity_t<T>& x)
 {
+    const list<T> xs = given.stable();
+    const shadow::Kept<list<T>> kept(xs);
     for (std::int64_t i = 0; i < xs.size().value(); i++)
         if (py_eq(xs.unchecked(i), x))
             return true;
@@ -1246,8 +1663,10 @@ bool py_contains(const list<T>& xs, const std::type_identity_t<T>& x)
 }
 
 template <class T>
-SNAKEHEAD_INLINE Int py_index(const list<T>& xs, const std::type_identity_t<T>& x)
+SNAKEHEAD_INLINE Int py_index(const list<T>& given, const std::type_identity_t<T>& x)
 {
+    const list<T> xs = given.stable();
+    const shadow::Kept<list<T>> kept(xs);
     for (std::int64_t i = 0; i < xs.size().value(); i++)
         if (py_eq(xs.unchecked(i), x))
             return i;
@@ -1255,8 +1674,10 @@ SNAKEHEAD_INLINE Int py_index(const list<T>& xs, const std::type_identity_t<T>& 
 }
 
 template <class T>
-Int py_count(const list<T>& xs, const std::type_identity_t<T>& x)
+Int py_count(const list<T>& given, const std::type_identity_t<T>& x)
 {
+    const list<T> xs = given.stable();
+    const shadow::Kept<list<T>> kept(xs);
     std::int64_t n = 0;
     for (std::int64_t i = 0; i < xs.size().value(); i++)
         if (py_eq(xs.unchecked(i), x))
@@ -1267,6 +1688,17 @@ Int py_count(const list<T>& xs, const std::type_identity_t<T>& x)
 template <class T>
 SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>& x)
 {
+    if constexpr (atomic_operations) {
+        const list<T> now = xs.stable();
+        const shadow::Kept<list<T>> kept(now);
+        for (std::int64_t i = 0; i < now.size().value(); i++)
+            if (py_eq(now.unchecked(i), x)) {
+                if (xs.erase_same(i, now.unchecked(i)))
+                    return;
+                break;   // (another thread took it out meanwhile)
+            }
+        fault(FaultKind::ValueError, "list.remove(x): x not in list");
+    }
     for (std::int64_t i = 0; i < xs.size().value(); i++)
         if (py_eq(xs.unchecked(i), x)) {
             xs.erase(i);

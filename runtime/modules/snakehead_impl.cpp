@@ -103,6 +103,7 @@ extern "C++" {
 #include "../src/report.cpp"
 #include "../src/str.cpp"
 #include "../src/text.cpp"
+#include "../src/threads.cpp"
 #include "../src/unicode_data.cpp"
 #if defined(__clang__) && __clang_major__ >= 19
 }

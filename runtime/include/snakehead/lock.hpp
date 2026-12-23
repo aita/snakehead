@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: MIT
+// Snakehead runtime: the lock of one operation on a shared object (SPEC.md 5.3 T7), and the reads
+// and writes of a shared object's fields. Included by core.hpp, before the containers, not on its
+// own.
+//
+// In a program that imports threading (built with SNAKEHEAD_THREADS), each operation of a
+// container, and each read and store of a field, is atomic, as in CPython. An object that is not
+// promoted is reached by one thread and takes no lock: Locked asks the collector for the
+// object's lock byte (snakehead::gc::lock_byte), which only a promoted one has. In any other
+// program, and under --threads=racy (SNAKEHEAD_THREADS_RACY, T2), Locked is empty and a field is
+// read as it is.
+//
+// The rule of a lock: while a Locked lives, no user code runs, nothing is raised and nothing
+// faults (a jump would leave the lock taken), no safe point is passed, and no other lock is
+// taken but the second of a LockedPair.
+#pragma once
+
+SNAKEHEAD_EXPORT namespace snakehead {
+
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+inline constexpr bool atomic_operations = true;
+
+namespace detail {
+inline constexpr std::uint8_t lock_free = 0, lock_held = 1, lock_waited = 2;
+SNAKEHEAD_COLD void lock_wait(std::atomic<std::uint8_t>& b) noexcept;   // threads.cpp
+SNAKEHEAD_COLD void lock_wake(std::atomic<std::uint8_t>& b) noexcept;
+SNAKEHEAD_INLINE void lock_take(std::atomic<std::uint8_t>& b) noexcept
+{
+    std::uint8_t was = lock_free;
+    if (!b.compare_exchange_strong(was, lock_held, std::memory_order_acquire, std::memory_order_relaxed)) [[unlikely]]
+        lock_wait(b);
+}
+SNAKEHEAD_INLINE void lock_drop(std::atomic<std::uint8_t>& b) noexcept
+{
+    if (b.exchange(lock_free, std::memory_order_release) == lock_waited) [[unlikely]]
+        lock_wake(b);
+}
+// Whether another thread may reach the object p points into.
+SNAKEHEAD_INLINE bool shared_now(const void* p) noexcept { return snakehead::gc::shared_at(p); }
+// The lock of a module variable of several words, which is in no heap: one of a few, by address.
+std::atomic<std::uint8_t>& global_lock(const void* p) noexcept;
+}  // namespace detail
+
+// The lock of the object p points into (its start, or a member's address), while it lives.
+class Locked {
+public:
+    SNAKEHEAD_INLINE explicit Locked(const void* p) noexcept : b_(snakehead::gc::lock_byte(p))
+    {
+        if (b_ != nullptr) [[unlikely]]
+            detail::lock_take(*b_);
+    }
+    SNAKEHEAD_INLINE ~Locked()
+    {
+        if (b_ != nullptr) [[unlikely]]
+            detail::lock_drop(*b_);
+    }
+    Locked(const Locked&) = delete;
+    Locked& operator=(const Locked&) = delete;
+
+private:
+    std::atomic<std::uint8_t>* b_;
+};
+
+// The locks of two objects, in address order; one when they are the same object.
+class LockedPair {
+public:
+    SNAKEHEAD_INLINE LockedPair(const void* a, const void* b) noexcept
+        : a_(snakehead::gc::lock_byte(a)), b_(snakehead::gc::lock_byte(b))
+    {
+        if (a_ == b_)
+            b_ = nullptr;
+        if (a_ != nullptr && b_ != nullptr && b_ < a_)
+            std::swap(a_, b_);
+        if (a_ != nullptr)
+            detail::lock_take(*a_);
+        if (b_ != nullptr)
+            detail::lock_take(*b_);
+    }
+    SNAKEHEAD_INLINE ~LockedPair()
+    {
+        if (b_ != nullptr)
+            detail::lock_drop(*b_);
+        if (a_ != nullptr)
+            detail::lock_drop(*a_);
+    }
+    LockedPair(const LockedPair&) = delete;
+    LockedPair& operator=(const LockedPair&) = delete;
+
+private:
+    std::atomic<std::uint8_t>* a_;
+    std::atomic<std::uint8_t>* b_;
+};
+// The same, for an operation that changes the object.
+class LockedWrite : public Locked {
+public:
+    SNAKEHEAD_INLINE explicit LockedWrite(const void* p) noexcept : Locked(p) {}
+};
+// a is changed, b only read.
+class LockedPairWrite : public LockedPair {
+public:
+    SNAKEHEAD_INLINE LockedPairWrite(const void* a, const void* b) noexcept : LockedPair(a, b) {}
+};
+#else
+inline constexpr bool atomic_operations = false;
+namespace detail {
+inline constexpr bool shared_now(const void*) noexcept { return false; }
+}  // namespace detail
+class Locked {
+public:
+    SNAKEHEAD_INLINE explicit Locked(const void*) noexcept {}
+};
+class LockedPair {
+public:
+    SNAKEHEAD_INLINE LockedPair(const void*, const void*) noexcept {}
+};
+using LockedWrite = Locked;
+using LockedPairWrite = LockedPair;
+#endif
+
+}  // namespace snakehead

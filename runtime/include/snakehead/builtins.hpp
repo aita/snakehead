@@ -731,23 +731,37 @@ struct ReversedViewIter final : Iterator<T> {
     std::int64_t at;
     std::int64_t used;
     explicit ReversedViewIter(View v)
-        : view(v), at(static_cast<std::int64_t>(v.object()->table.entries.size()) - 1), used(v.object()->table.used)
+        : view(v)
     {
+        const Locked hold(v.object());
+        at = static_cast<std::int64_t>(v.object()->table.entries.size()) - 1;
+        used = v.object()->table.used;
     }
     bool next(T& out) override
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
-        const auto& table = view.object()->table;
-        if (table.used != used) [[unlikely]] {
+        if (!step(out)) [[unlikely]] {
             this->state = -1;
             fault(FaultKind::RuntimeError, "dictionary changed size during iteration");
         }
+        return this->state > 0;
+    }
+    void trace_fields(Tracer& t) const { trace(t, view); }
+
+private:
+    // One step, under the dict's lock; false when its size changed.
+    bool step(T& out)
+    {
+        const Locked hold(view.object());
+        const auto& table = view.object()->table;
+        if (table.used != used) [[unlikely]]
+            return false;
         while (at >= 0 && (at >= static_cast<std::int64_t>(table.entries.size()) || !table.entries[static_cast<std::size_t>(at)].live))
             --at;
         if (at < 0) {
             this->state = -1;
-            return false;
+            return true;
         }
         const auto& e = table.entries[static_cast<std::size_t>(at)];
         if constexpr (std::is_same_v<View, dict_keys<typename View::key_type, typename View::mapped_type>>)
@@ -760,7 +774,6 @@ struct ReversedViewIter final : Iterator<T> {
         this->state = 1;
         return true;
     }
-    void trace_fields(Tracer& t) const { trace(t, view); }
 };
 template <class View, class T>
 const GcType ReversedViewIter<View, T>::gc_type = heap_type<ReversedViewIter<View, T>>();

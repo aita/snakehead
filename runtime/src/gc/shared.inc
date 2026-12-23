@@ -39,6 +39,8 @@ struct Bits {
     std::atomic<std::uint64_t> smark[bitmap_words];
     std::atomic<std::uint64_t> local[bitmap_words];
     std::atomic<std::uint64_t> dead[bitmap_words];
+    /* T7's locks, a byte for each cell (shared.hpp, lock_byte()) */
+    std::atomic<std::uint8_t> locks[page_size / alignment];
 };
 
 constinit std::atomic<bool> shared_marking{false};
@@ -74,6 +76,11 @@ using detail::first_heap_id;
 #endif
 
 constexpr std::uint64_t idle_epoch = ~std::uint64_t{0};
+
+/* PageHeader::handed of a page a thread's end handed over (hand_over()): its free
+ * cells are nobody's to allocate, and the page goes back once nothing in it is
+ * live. */
+constexpr std::uint8_t handed_whole = 2;
 
 enum : std::uint8_t { owner_free = 0, owner_live = 1, owner_ended = 2 };
 
@@ -227,6 +234,22 @@ Bits *ensure_bits(PageHeader *pg, std::uint16_t id) noexcept
 void free_bits(PageHeader *pg) noexcept
 {
     std::free(pg->bits.exchange(nullptr, std::memory_order_acq_rel));
+}
+
+void forget_bits(PageHeader *pg) noexcept
+{
+    const std::uint16_t id = detail::side_entry(page_index(pg)).load(std::memory_order_acquire) & id_mask;
+    if (id >= first_heap_id) {
+        Owner &w = owner(id);
+        std::lock_guard<std::mutex> g(w.lock);
+        for (std::size_t i = 0; i < w.bits_pages.size(); ++i)
+            if (w.bits_pages[i] == pg) {
+                w.bits_pages[i] = w.bits_pages.back();
+                w.bits_pages.pop_back();
+                break;
+            }
+    }
+    free_bits(pg);
 }
 
 bool test_bit(const std::atomic<std::uint64_t> *words, const Cell &c) noexcept
@@ -957,7 +980,11 @@ void detail::publish_visit(const Object *o, void *) noexcept
         publish_refused(a, o);
 }
 
-Access promote_graph(const Object *value) noexcept
+namespace {
+
+/* promote_graph(); with `bound`, what is bound to the region is promoted as data
+ * is (the region ends: hand_over()). */
+Access promote_from(const Object *value, bool bound) noexcept
 {
     Heap &h = *detail::current;
     std::vector<Object *> list;
@@ -977,7 +1004,7 @@ Access promote_graph(const Object *value) noexcept
             return Access::ok;
         if (id != h.state.id)
             return refuse(Access::cross_region, x, id);
-        if (region_bound(x->type)) {
+        if (!bound && region_bound(x->type)) {
             inbound_add(owner(id), x);
             return Access::ok;
         }
@@ -999,6 +1026,17 @@ Access promote_graph(const Object *value) noexcept
         set_scanned(o);
     }
     return Access::ok;
+}
+
+}  // namespace
+
+Access promote_graph(const Object *value) noexcept
+{
+    const Access a = promote_from(value, false);
+    /* a shared cycle is due: asked for at the storing thread's next safe point */
+    if (shared_cycle_due()) [[unlikely]]
+        detail::current->state.step_at = 0;
+    return a;
 }
 
 namespace {
@@ -1549,7 +1587,7 @@ bool sweep_shared_page(Shared &s, PageHeader *pg, bool taking) noexcept
         pg->alloc[i] = a & ~d;
         pg->shifted[i] &= ~d;
         live += static_cast<std::uint64_t>(std::popcount(a & ~d));
-        if (pg->kind == detail::PageKind::block)
+        if (pg->kind == detail::PageKind::block && pg->handed != handed_whole)
             while (d != 0) {
                 const int bit = std::countr_zero(d);
                 d &= d - 1;
@@ -1562,7 +1600,7 @@ bool sweep_shared_page(Shared &s, PageHeader *pg, bool taking) noexcept
             }
 #if SNAKEHEAD_GC_POISON
         /* (a small cell is threaded into a free list when a heap takes its page) */
-        if (pg->kind == detail::PageKind::small)
+        if (pg->kind == detail::PageKind::small || (pg->kind == detail::PageKind::block && pg->handed == handed_whole))
             while (d != 0) {
                 const int bit = std::countr_zero(d);
                 d &= d - 1;
@@ -1574,7 +1612,8 @@ bool sweep_shared_page(Shared &s, PageHeader *pg, bool taking) noexcept
         return true;  /* (the sweep's own pass counts the page when it reaches it) */
     s.sweep_objects += live;
     s.sweep_bytes += live * bytes;
-    if (live == 0 && !pg->held && !fresh && (run || (pg->kind == detail::PageKind::small && !pg->listed))) {
+    if (live == 0 && !pg->held && !fresh &&
+        (run || pg->handed == handed_whole || (pg->kind == detail::PageKind::small && !pg->listed))) {
 #if SNAKEHEAD_GC_POISON
         if (run)
             fill_freed_page(pg);  /* (a small page's cells were filled above) */
@@ -1584,7 +1623,8 @@ bool sweep_shared_page(Shared &s, PageHeader *pg, bool taking) noexcept
         release_pages(pg, pg->run_pages, run, pg->used);
         return false;
     }
-    if (pg->kind == detail::PageKind::small && !pg->held && !pg->listed && live < pg->cells) {
+    if (pg->kind == detail::PageKind::small && !pg->held && !pg->listed && live < pg->cells &&
+        pg->handed != handed_whole) {
         s.avail[pg->cell / alignment - 1].push_back(pg);
         pg->listed = 1;
     }

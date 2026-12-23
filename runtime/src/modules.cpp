@@ -61,6 +61,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/modules.hpp"
+#include "snakehead/threads.hpp"
 #endif
 
 namespace snakehead::random {
@@ -210,6 +211,7 @@ void sleep_seconds(double seconds)
     // (a microcontroller's C library has no sleep: the task waits on the OS's clock)
     snakehead_os_sleep_micros(static_cast<std::uint64_t>(seconds * 1e6));
 #else
+    const threading::Blocked waiting;   // (a thread that sleeps holds up no collection)
     std::this_thread::sleep_for(std::chrono::nanoseconds(static_cast<std::int64_t>(seconds * 1e9)));
 #endif
 }

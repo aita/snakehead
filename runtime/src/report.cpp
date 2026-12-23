@@ -5,6 +5,7 @@
 #include "snakehead/os.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/any.hpp"
+#include "snakehead/threads.hpp"
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
@@ -1733,6 +1734,20 @@ void close_fault_ignored(const char* generator)
 
 }  // namespace detail
 
+#if defined(SNAKEHEAD_THREADS)
+// What left a thread's run (the host entry's outcome), as threading.excepthook writes it; nothing
+// for SystemExit.
+void detail::report_thread(const std::string& name)
+{
+    if (ctx().fault.kind == FaultKind::Uncaught && ctx().fault_object != nullptr && is<SystemExit>(ctx().fault_object))
+        return;
+    std::fflush(stdout);
+    const std::string text = "Exception in thread " + name + ":\n" + fault_report_text();
+    std::fwrite(text.data(), 1, text.size(), stderr);
+    std::fflush(stderr);
+}
+#endif
+
 void init_argv(int argc, char** argv);
 
 int run_host(void (*body)(), int argc, char** argv)
@@ -1774,6 +1789,9 @@ int run_main(void (*body)(), int argc, char** argv)
 int run_main(void (*body)(), int argc, char** argv, const Function* top, std::int32_t line)
 {
     init_argv(argc, argv);
+#if defined(SNAKEHEAD_THREADS)
+    threading::open_main();
+#endif
     catch_sigint();   // Ctrl+C: KeyboardInterrupt at the next safe point (SPEC.md 4.6)
     auto run = [&] { body(); };
     const bool faulted = !detail::enter_as(RecoveryRole::main, run);
@@ -1792,6 +1810,10 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     const BaseException* uncaught = faulted ? (ctx().fault.kind == FaultKind::Uncaught ? ctx().fault_object : nullptr) : ctx().raised;
     const bool interrupted = uncaught != nullptr && is<KeyboardInterrupt>(uncaught);
     int status = main_status(faulted);
+#if defined(SNAKEHEAD_THREADS)
+    // the program ends when its last thread does (CPython's threading._shutdown)
+    threading::wait_all();
+#endif
     // then the generators still suspended where a cleanup waits are closed, as CPython closes
     // them at its end (SPEC.md 5.2 A8): the exception that ended the program is done with
     ctx().raised = nullptr;

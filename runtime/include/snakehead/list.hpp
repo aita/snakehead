@@ -9,7 +9,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <initializer_list>
+#include <new>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -143,37 +145,70 @@ public:
     list() : o_(make<ListObject<T>>()) {}
     list(std::initializer_list<T> items) : o_(make<ListObject<T>>()) { o_->items.assign(items.begin(), items.end()); }
 
-    Int size() const { return static_cast<std::int64_t>(o_->items.size()); }
+    // Each operation holds the list's lock while it reads or changes it (Locked, LockedWrite: T7,
+    // in a program with threads; nothing otherwise), and raises only after it let go.
+    Int size() const
+    {
+        const Locked hold(o_);
+        return static_cast<std::int64_t>(o_->items.size());
+    }
+
+    // This list, or, when another thread may change it, a copy as it is now: for an operation that
+    // reads all of it, or runs user code over it. (The caller keeps the copy in a frame while
+    // user code runs: stable_frame.)
+    list stable() const
+    {
+        if constexpr (atomic_operations)
+            if (detail::shared_now(o_)) [[unlikely]]
+                return copy();
+        return *this;
+    }
 
     // Elements are given and taken as values, never as references into the storage, which a
     // resize or a pop (another thread's too, SPEC.md 5.3 T7) would leave pointing at a stale slot.
     SNAKEHEAD_INLINE T operator[](Int index) const
     {
-        const auto n = static_cast<std::int64_t>(o_->items.size());
-        std::int64_t i = index.value();
-        if (i < 0)
-            i += n;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault_index(index.value(), n);
-        return Slot::get(o_->items[static_cast<std::size_t>(i)]);
+        std::int64_t n;
+        {
+            const Locked hold(o_);
+            n = static_cast<std::int64_t>(o_->items.size());
+            std::int64_t i = index.value();
+            if (i < 0)
+                i += n;
+            if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]]
+                return Slot::get(o_->items[static_cast<std::size_t>(i)]);
+        }
+        fault_index(index.value(), n);
     }
 
     // xs[i] = v, with CPython's message for an index out of range in a store; through the barrier
     SNAKEHEAD_INLINE void set(Int index, T value) const
     {
-        const auto n = static_cast<std::int64_t>(o_->items.size());
-        std::int64_t i = index.value();
-        if (i < 0)
-            i += n;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault_store_index(index.value(), n);
-        Slot::get(o_->items[static_cast<std::size_t>(i)]) = stored(o_, std::move(value));
+        std::int64_t n;
+        {
+            (void)stored(o_, value);   // (published before the lock is taken)
+            const LockedWrite hold(o_);
+            n = static_cast<std::int64_t>(o_->items.size());
+            std::int64_t i = index.value();
+            if (i < 0)
+                i += n;
+            if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]] {
+                Slot::get(o_->items[static_cast<std::size_t>(i)]) = std::move(value);
+                return;
+            }
+        }
+        fault_store_index(index.value(), n);
     }
 
+    // (an index proven in range: of a list no other thread can reach, in a program with threads)
     T unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
     // xs[i] = v for an index proven in range
     void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items[static_cast<std::size_t>(i)]) = stored(o_, std::move(value)); }
-    void append(T value) const { o_->items.push_back(shaded(value)); }
+    void append(T value) const
+    {
+        const LockedWrite hold(o_);
+        o_->items.push_back(shaded(value));
+    }
 
     // x in xs (heap objects by identity, which is what a class without __eq__ has)
     bool contains(const T& value) const { return find(value) >= 0; }
@@ -181,32 +216,50 @@ public:
     // xs.pop() and xs.pop(i): IndexError on an empty list or an index past either end
     SNAKEHEAD_INLINE T pop() const
     {
-        if (o_->items.empty()) [[unlikely]]
-            fault(FaultKind::IndexError, "pop from empty list");
-        T v = Slot::get(o_->items.back());
-        o_->items.pop_back();
-        return v;
+        {
+            const LockedWrite hold(o_);
+            if (!o_->items.empty()) [[likely]] {
+                T v = Slot::get(o_->items.back());
+                o_->items.pop_back();
+                return v;
+            }
+        }
+        fault(FaultKind::IndexError, "pop from empty list");
     }
     SNAKEHEAD_INLINE T pop(Int index) const
     {
-        const std::size_t i = position(index, "pop index out of range");
-        moving();
-        T v = Slot::get(o_->items[i]);
-        o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
-        return v;
+        {
+            const LockedWrite hold(o_);
+            const std::int64_t i = position(index);
+            if (i >= 0) [[likely]] {
+                moving();
+                T v = Slot::get(o_->items[static_cast<std::size_t>(i)]);
+                o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+                return v;
+            }
+        }
+        fault(FaultKind::IndexError, "pop index out of range");
     }
 
     // del xs[i]
     SNAKEHEAD_INLINE void erase(Int index) const
     {
-        const std::size_t i = position(index, "list assignment index out of range");
-        moving();
-        o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+        {
+            const LockedWrite hold(o_);
+            const std::int64_t i = position(index);
+            if (i >= 0) [[likely]] {
+                moving();
+                o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+                return;
+            }
+        }
+        fault(FaultKind::IndexError, "list assignment index out of range");
     }
 
     // xs.insert(i, x): the index is clamped to the list, as CPython does
     void insert(Int index, T value) const
     {
+        const LockedWrite hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         std::int64_t i = index.value();
         if (i < 0)
@@ -218,6 +271,7 @@ public:
     // xs.extend(ys), safe when ys is xs
     void extend(const list& other) const
     {
+        const LockedPairWrite hold(o_, other.o_);
         shaded_items(other);   // its elements come into this list
         o_->items.insert(o_->items.end(), other.o_->items.begin(), other.o_->items.end());
     }
@@ -225,11 +279,16 @@ public:
     // xs.remove(x) and xs.index(x): ValueError when x is not there
     void remove(const T& value) const
     {
-        const std::int64_t i = find(value);
-        if (i < 0) [[unlikely]]
-            fault(FaultKind::ValueError, "list.remove(x): x not in list");
-        moving();
-        o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+        {
+            const LockedWrite hold(o_);
+            const std::int64_t i = find_held(value);
+            if (i >= 0) [[likely]] {
+                moving();
+                o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+                return;
+            }
+        }
+        fault(FaultKind::ValueError, "list.remove(x): x not in list");
     }
     Int index(const T& value) const
     {
@@ -241,6 +300,7 @@ public:
 
     Int count(const T& value) const
     {
+        const Locked hold(o_);
         std::int64_t n = 0;
         for (auto& s : o_->items)
             if (Slot::get(s) == value)
@@ -248,13 +308,43 @@ public:
         return n;
     }
 
-    void clear() const { o_->items.clear(); }
+    void clear() const
+    {
+        const LockedWrite hold(o_);
+        o_->items.clear();
+    }
     void reverse() const
     {
+        const LockedWrite hold(o_);
         moving();
         std::reverse(o_->items.begin(), o_->items.end());
     }
-    list copy() const { return slice(0, size()); }
+    list copy() const
+    {
+        list out;
+        const Locked hold(o_);
+        if (!o_->items.empty())
+            out.o_->items.assign(o_->items.begin(), o_->items.end());
+        return out;
+    }
+    // Takes the element at i out if it is x, or else the first that is x (by identity or value, as
+    // ==): whether there was one. (py_remove, which compared the elements with no lock.)
+    bool erase_same(std::int64_t i, const T& x) const
+    {
+        const LockedWrite hold(o_);
+        const auto n = static_cast<std::int64_t>(o_->items.size());
+        const auto same = [&](std::int64_t k) {
+            return std::memcmp(static_cast<const void*>(&o_->items[static_cast<std::size_t>(k)]), static_cast<const void*>(&x), sizeof(x)) == 0;
+        };
+        if (i >= n || !same(i))
+            for (i = 0; i < n && !same(i); ++i) {
+            }
+        if (i >= n)
+            return false;
+        moving();
+        o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+        return true;
+    }
 
     // xs.sort(), xs.sort(reverse=True): CPython's sort (listsort.hpp), so its comparisons and
     // the order of a float list with a nan are CPython's. With reverse=True the list is reversed,
@@ -262,6 +352,8 @@ public:
     // compare by value (row 8).
     void sort(bool descending = false) const
     {
+        // (a comparison of its elements runs no user code: under the lock)
+        const LockedWrite hold(o_);
         moving();
         auto& v = o_->items;
         const auto n = static_cast<std::ptrdiff_t>(v.size());
@@ -277,6 +369,8 @@ public:
     // xs[start:stop]: a new list, the bounds clamped as CPython does
     list slice(Int start, Int stop) const
     {
+        list out;
+        const Locked hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         auto clamp = [n](std::int64_t i) {
             if (i < 0)
@@ -284,7 +378,6 @@ public:
             return std::min(i, n);
         };
         const std::int64_t a = clamp(start.value()), b = clamp(stop.value());
-        list out;
         if (a < b)
             out.o_->items.assign(o_->items.begin() + a, o_->items.begin() + b);
         return out;
@@ -298,8 +391,9 @@ public:
     }
     list slice_stepped(Bound start, Bound stop, Int step) const
     {
-        const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
         list out;
+        const Locked hold(o_);
+        const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
         out.o_->items.reserve(static_cast<std::size_t>(r.count));
         for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
             out.o_->items.push_back(o_->items[static_cast<std::size_t>(i)]);
@@ -312,15 +406,15 @@ public:
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, const list& values) const
     {
         check_step(step);
-        if (step.value() != 1) {
-            const std::int64_t count = slice_range(start, stop, step, size().value()).count;
-            if (values.size().value() != count) [[unlikely]]
-                fault_slice_size(values.size().value(), count);
-        }
-        replace_slice(start, stop, step, values);
+        std::int64_t given = 0, wanted = 0;
+        if (!replace_slice(start, stop, step, values, &given, &wanted)) [[unlikely]]
+            fault_slice_size(given, wanted);
     }
-    void replace_slice(Bound start, Bound stop, Int step, const list& values) const
+    // false, with nothing changed: a step other than 1, and not as many values as positions
+    bool replace_slice(Bound start, Bound stop, Int step, const list& values, std::int64_t* given = nullptr,
+                       std::int64_t* wanted = nullptr) const
     {
+        const LockedPairWrite hold(o_, values.o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         const SliceRange r = slice_range(start, stop, step, n);
         shaded_items(values);   // its elements come into this list (with a step, all this needs)
@@ -334,11 +428,20 @@ public:
             next.insert(next.end(), v.begin(), v.end());
             next.insert(next.end(), o_->items.begin() + hi, o_->items.end());
             o_->items.assign(next.begin(), next.end());
-            return;
+            return true;
         }
-        (void)m;   // as many as the positions (set_slice checked)
-        for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
+        if (m != r.count) [[unlikely]] {
+            if (given != nullptr) {
+                *given = m;
+                *wanted = r.count;
+            }
+            return false;
+        }
+        for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step) {
+            (void)stored(o_, Slot::get(v[static_cast<std::size_t>(k)]));
             o_->items[static_cast<std::size_t>(i)] = v[static_cast<std::size_t>(k)];
+        }
+        return true;
     }
 
     // del xs[start:stop] and del xs[start:stop:step]
@@ -350,6 +453,7 @@ public:
     }
     void erase_stepped(Bound start, Bound stop, Int step) const
     {
+        const LockedWrite hold(o_);
         const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
         if (r.count == 0)
             return;
@@ -404,7 +508,12 @@ public:
         auto* scratch = make<detail::SortScratch<T, K>>();
         auto& items = scratch->items;
         auto& keys = scratch->keys;
-        items.swap(o_->items);
+        // (the scratch is this thread's: the list's lock covers both ends of a swap)
+        const auto exchange = [&] {
+            const LockedWrite hold(o_);
+            items.swap(o_->items);
+        };
+        exchange();
         keys.reserve(items.size());
         bool computed = false;
         try_finally(
@@ -418,7 +527,7 @@ public:
             },
             [&] {
                 if (!computed)
-                    o_->items.swap(items);   // (what a key added is dropped)
+                    exchange();   // (what a key added is dropped)
             });
         if (!computed)
             return nullptr;   // the key's exception pending
@@ -435,15 +544,22 @@ public:
         // changed by a key: what it holds now, or a block it got, as CPython tests that its
         // allocated (-1 during the sort) has changed: an element added and taken out again, the
         // list empty at the end, is a change too
-        const bool modified = o_->items.capacity() != 0;
-        o_->items.swap(items);   // (what a key added is dropped)
+        bool modified;
+        {
+            const LockedWrite hold(o_);
+            modified = o_->items.capacity() != 0;
+            o_->items.swap(items);   // (what a key added is dropped)
+        }
         return modified ? "list modified during sort" : nullptr;
     }
 
     // xs + ys and xs * n (n < 0 gives an empty list)
     friend list operator+(const list& a, const list& b)
     {
-        list out = a.copy();
+        list out;
+        const LockedPair hold(a.o_, b.o_);
+        out.o_->items.reserve(a.o_->items.size() + b.o_->items.size());
+        out.o_->items.insert(out.o_->items.end(), a.o_->items.begin(), a.o_->items.end());
         out.o_->items.insert(out.o_->items.end(), b.o_->items.begin(), b.o_->items.end());
         return out;
     }
@@ -458,8 +574,9 @@ public:
     }
     friend SNAKEHEAD_INLINE list operator*(const list& a, Int n)
     {
-        const std::uint64_t count = checked_repeat(a.o_->items.size(), n);
-        return repeated(a, n.value(), count);
+        const list from = a.stable();
+        const std::uint64_t count = checked_repeat(from.o_->items.size(), n);
+        return repeated(from, n.value(), count);
     }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)
     {
@@ -477,6 +594,7 @@ public:
     // change); xs += xs doubles it
     friend const list& operator+=(const list& a, const list& b)
     {
+        const LockedPairWrite hold(a.o_, b.o_);
         shaded_items(b);   // its elements come into this list
         // by index: with b the same list, insert's own range would move under it
         const std::size_t n = b.o_->items.size();
@@ -487,11 +605,14 @@ public:
     }
     friend SNAKEHEAD_INLINE const list& operator*=(const list& a, Int n)
     {
-        const std::uint64_t count = checked_repeat(a.o_->items.size(), n);
+        const std::uint64_t count = checked_repeat(static_cast<std::size_t>(a.size().value()), n);
         return repeat_in_place(a, n.value(), count);
     }
     static const list& repeat_in_place(const list& a, std::int64_t n, std::uint64_t count)
     {
+        const LockedWrite hold(a.o_);
+        if constexpr (atomic_operations)   // (as many as it holds now)
+            count = a.o_->items.size() * static_cast<std::uint64_t>(n > 0 ? n : 0);
         if (count == 0) {
             a.o_->items.clear();
             return a;
@@ -511,6 +632,29 @@ public:
     public:
         iterator() = default;  // a generator's field, set before it is used
         iterator(ListObject<T>* o, std::size_t i) : o_(o), i_(i) {}
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        // The test and the read are one operation (T7): the element the test found is what *it gives.
+        T operator*() const { return Slot::get(*std::launder(reinterpret_cast<const typename Slot::type*>(at_))); }
+        iterator& operator++()
+        {
+            ++i_;
+            return *this;
+        }
+        bool operator!=(const iterator&)
+        {
+            const Locked hold(o_);
+            if (i_ >= o_->items.size())
+                return false;
+            ::new (static_cast<void*>(at_)) typename Slot::type(o_->items[i_]);
+            return true;
+        }
+        void trace_fields(Tracer& t) const { t.edge(o_); }
+
+    private:
+        ListObject<T>* o_ = nullptr;
+        std::size_t i_ = 0;
+        alignas(typename Slot::type) unsigned char at_[sizeof(typename Slot::type)] = {};
+#else
         T operator*() const { return Slot::get(o_->items[i_]); }
         iterator& operator++()
         {
@@ -523,6 +667,7 @@ public:
     private:
         ListObject<T>* o_ = nullptr;
         std::size_t i_ = 0;
+#endif
     };
     iterator begin() const { return {o_, 0}; }
     iterator end() const { return {o_, 0}; }
@@ -548,20 +693,24 @@ private:
 
     std::int64_t find(const T& value) const
     {
+        const Locked hold(o_);
+        return find_held(value);
+    }
+    std::int64_t find_held(const T& value) const
+    {
         for (std::size_t i = 0; i < o_->items.size(); ++i)
             if (Slot::get(o_->items[i]) == value)
                 return static_cast<std::int64_t>(i);
         return -1;
     }
-    SNAKEHEAD_INLINE std::size_t position(Int index, const char* message) const
+    // the place index names, or -1 (the list's lock held)
+    SNAKEHEAD_INLINE std::int64_t position(Int index) const
     {
         const auto n = static_cast<std::int64_t>(o_->items.size());
         std::int64_t i = index.value();
         if (i < 0)
             i += n;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault(FaultKind::IndexError, message);
-        return static_cast<std::size_t>(i);
+        return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n) ? i : -1;
     }
 
 public:
@@ -606,8 +755,9 @@ list<T> sorted_by(const list<T>& xs, F key, bool descending = false)
 // later one that compares less (min) or greater (max), so a float nan is the result only
 // where it is first; ValueError on an empty list. Tuples compare by value (row 8).
 template <class T>
-T list_min(const list<T>& xs)
+T list_min(const list<T>& given)
 {
+    const list<T> xs = given.stable();
     if (xs.size().value() == 0) [[unlikely]]
         fault(FaultKind::ValueError, "min() iterable argument is empty");
     T best = xs.unchecked(0);
@@ -617,8 +767,9 @@ T list_min(const list<T>& xs)
     return best;
 }
 template <class T>
-T list_max(const list<T>& xs)
+T list_max(const list<T>& given)
 {
+    const list<T> xs = given.stable();
     if (xs.size().value() == 0) [[unlikely]]
         fault(FaultKind::ValueError, "max() iterable argument is empty");
     T best = xs.unchecked(0);
@@ -632,8 +783,9 @@ T list_max(const list<T>& xs)
 // Iterable[float] (math.fsum) is given a list[int] as; CPython's C code converts each element as
 // it reads it.
 template <class T>
-list<double> list_as_floats(const list<T>& xs)
+list<double> list_as_floats(const list<T>& given)
 {
+    const list<T> xs = given.stable();
     list<double> out;
     for (std::int64_t i = 0; i < xs.size().value(); ++i) {
         if constexpr (std::is_same_v<T, bool>)
@@ -648,8 +800,9 @@ list<double> list_as_floats(const list<T>& xs)
 // replaces the best only when its key compares less (greater). With default=, an empty list
 // gives it; without, ValueError.
 template <class T, class F>
-T list_min_by_(const list<T>& xs, F key)
+T list_min_by_(const list<T>& given, F key)
 {
+    const list<T> xs = given.stable();
     const Unrooted held;   // (best and its key are in no root while the next key runs)
     T best = xs.unchecked(0);
     auto best_key = key(best);
@@ -668,8 +821,9 @@ T list_min_by_(const list<T>& xs, F key)
     return best;
 }
 template <class T, class F>
-T list_max_by_(const list<T>& xs, F key)
+T list_max_by_(const list<T>& given, F key)
 {
+    const list<T> xs = given.stable();
     const Unrooted held;   // (best and its key are in no root while the next key runs)
     T best = xs.unchecked(0);
     auto best_key = key(best);
@@ -822,9 +976,11 @@ public:
     }
 
     // args[i]: with CPython's message for a tuple
+    // (a tuple never changes: read with no lock)
+    Int size() const { return static_cast<std::int64_t>(this->object()->items.size()); }
     SNAKEHEAD_INLINE T operator[](Int index) const
     {
-        const std::int64_t n = this->size().value();
+        const std::int64_t n = size().value();
         std::int64_t i = index.value();
         if (i < 0)
             i += n;

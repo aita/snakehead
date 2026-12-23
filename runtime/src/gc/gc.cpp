@@ -7,6 +7,10 @@
  * The records use the standard containers: without exceptions, running out of
  * memory for them stops the program.
  * Running out of memory for the heap itself is a Status.
+ *
+ * It is one translation unit: space.inc (the reserved range), shared.inc (the
+ * shared heap and promotion) and world.inc (a stopped world's cycle, a
+ * thread's end) are its parts.
  */
 /* Snakehead's debug builds (-DSNAKEHEAD_DEBUG, which its driver passes for every source it
  * compiles, this one included) turn the collector's debug checks on, as the runtime's headers
@@ -466,12 +470,18 @@ void *take_block(std::uint16_t id, detail::BlockClass *blocks, std::vector<PageH
     return p;
 }
 
+/* A run about to go back to the range has no promotion bits any more: its owner's
+ * record forgets it (shared.inc). */
+void forget_bits(PageHeader *pg) noexcept;
+
 /* A large object's cell back: a run to the range, a medium cell to its class
  * (*emptied counts the pages whose last taken cell this was). */
 void give_block(detail::BlockClass *blocks, void *p, std::size_t bytes, std::uint32_t *emptied = nullptr) noexcept
 {
     PageHeader *pg = detail::page_of(p);
     if (bytes > medium_max) {
+        if (pg->bits.load(std::memory_order_acquire) != nullptr) [[unlikely]]
+            forget_bits(pg);
         release_pages(pg, pg->run_pages, true, pg->used);
         return;
     }
@@ -2423,4 +2433,6 @@ LogStats log_stats() noexcept
 }
 
 }  // namespace snakehead::gc
+
+#include "world.inc"
 #endif

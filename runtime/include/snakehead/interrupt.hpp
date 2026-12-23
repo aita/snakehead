@@ -39,7 +39,9 @@ namespace detail {
 
 // The interrupt state, shared by every thread: 0 while there is nothing to do, which is all a
 // safe point tests. Bits: a request is waiting; a poll callback is set.
-enum : std::uint32_t { interrupt_requested = 1u, interrupt_poll_set = 2u };
+// Also, in a program with threads: the shared heap's collector asks every thread to stop at its
+// next stopping point (threads.hpp).
+enum : std::uint32_t { interrupt_requested = 1u, interrupt_poll_set = 2u, interrupt_stop = 4u };
 inline constinit std::atomic<std::uint32_t> interrupt_state{0};
 // a signal handler may touch it: it must be lock-free on every target (a microcontroller has no
 // signals; Cortex-M0+ has no atomic read-modify-write, and the board port's atomics turn
@@ -70,6 +72,7 @@ inline bool interrupt_pending() noexcept
 // Whether the calling thread takes interrupt requests at its safe points (every thread does but
 // those that say not: a job's workers).
 void set_takes_interrupts(bool takes) noexcept;
+bool takes_interrupts() noexcept;
 
 // The host's poll callback (null: none). It is called at a safe point of the thread that set it
 // (no other thread polls), once every `every` of its safe points at which no request waits
