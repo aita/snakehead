@@ -1,0 +1,14 @@
+snakehead-interface 1
+module os.path (../../stdlib/os/path.py)
+imports snakehead_sys ntpath posixpath snakehead_files snakehead_osbase
+def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may raise IndexError; may allocate; escapes a
+def splitdrive(p: PathLike | str) -> tuple[str, str]: may allocate; escapes p
+def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
+def basename(p: PathLike | str) -> str: may raise IndexError; may allocate; escapes p
+def dirname(p: PathLike | str) -> str: may raise IndexError, MemoryError, OverflowError; may allocate; escapes p
+def ismount(path: PathLike | str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError; may allocate; escapes path
+def expanduser(path: PathLike | str) -> str: may raise IndexError; may allocate; escapes path
+def abspath(path: PathLike | str) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
+def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate; escapes filename
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+cpp-interface b3c335102c743a3e43738095c922eb3b
