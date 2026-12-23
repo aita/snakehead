@@ -3638,7 +3638,8 @@ let str b s = u32 b (String.length s); Buffer.add_string b s
 
 (* A function's record in the image: its code and tables. *)
 (* A parameter's default as the image keeps it, for a call of a function value from dynamic code:
-   0 none (required), 1 None, 2 False, 3 True, 4 an int, 5 a float, 6 a str, 7 another expression
+   0 none (required), 1 None, 2 False, 3 True, 4 an int, 5 a float, 6 a str, 9 a global that holds it
+   and its type (image version 25), 7 another expression
    (such a call that leaves it out is refused). *)
 let rec default_word b (d : expr option) =
   match d with
@@ -3652,6 +3653,8 @@ let rec default_word b (d : expr option) =
   | Some { e = Float (f, _); _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float f)
   | Some { e = Neg { e = Float (f, _); _ }; _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float (-.f))
   | Some { e = Str x; _ } -> Buffer.add_uint8 b 6; u32 b (String.length x); Buffer.add_string b x
+  | Some { e = Local ({ vglobal = Some _; _ } as v); loc; _ } ->   (* computed where the def ran (Def_defaults) *)
+    Buffer.add_uint8 b 9; u32 b (global_index loc v); u32 b (type_index loc v.vty)
   | Some _ -> Buffer.add_uint8 b 7
 
 (* The source lines a traceback shows (the traceback module's line, an uncaught exception's
@@ -4386,7 +4389,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 23;
+  u16 b 25;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

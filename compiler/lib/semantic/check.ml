@@ -198,6 +198,7 @@ let module_sets : (string, (string list, A.expr list) Hashtbl.t) Hashtbl.t = Has
    not support that yet. (A cycle declares its variables earlier, so the read is found to be the
    module's own by its name rather than by the name's absence from the scope.) *)
 let def_time_var_read loc n =
+  Def_defaults.turn_out_computed ();
   let field = !Decl.in_field_default in
   let where = if field then "a field's default" else "a default value" in
   let read_later =
@@ -12324,7 +12325,9 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
         end in
       (* the statement's uses, its own expressions (its reads of this module's variables are
          Defassign's), then the code it calls *)
-      uses "" mod_name (top_of s.sloc);
+      (* (a default's variable is assigned by the def statement, whose scope is its own) *)
+      let of_default = match s.s with Assign (v, _) -> Def_defaults.is_hidden v.vname | _ -> false in
+      uses "" mod_name (if of_default then W.def_time (top_of s.sloc) else top_of s.sloc);
       List.iter (expr ~direct:true "") (block_exprs [ s ]);
       List.iter (iter_stmt (stmt_ops "")) [ s ];
       (match (!hir, !use) with
@@ -12643,7 +12646,8 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let public n =
       (* (a class's constant held in a variable of the module is as public as its class) *)
       let n = match Hashtbl.find_opt Class_consts.constant_of n with Some (c, _) -> c | None -> n in
-      match all with Some names -> List.mem n names | None -> not (W.is_private n) in
+      (* (a computed default is read where another module's call leaves the argument out) *)
+      Def_defaults.is_hidden n || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
     let doc = W.docstring m.body in
     let closures, method_closures = !bodies in
     let init_fn, init_vars, init_closures = !init_result in

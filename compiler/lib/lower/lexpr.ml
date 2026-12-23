@@ -662,7 +662,7 @@ let box_value (x : expr) ((c : C.expr), k) =
       | BoundMethod (_, m) -> (m.mcls.cname ^ "." ^ m.mname, Some m.msig.params)
       | _ -> ("function", None) in
     let default_of (p : param) = match p.pdefault with
-      | None | Some { e = Local _; _ } -> None
+      | None | Some { e = Local { vglobal = None; _ }; _ } -> None
       | Some d -> !lower_default d in
     (* a module's function: one object, whoever reads it (a generator function's C++ is a class) *)
     let tag = match x.e with

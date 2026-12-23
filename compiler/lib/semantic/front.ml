@@ -644,9 +644,10 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
-          Dynamic.module_ ~known:(if forced then !Dynamic.known else []) (Class_consts.unpacked ast)
+          Dynamic.module_ ~known:(if forced then !Dynamic.known else [])
+            (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.unpacked ast))
         end
-        else Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast in
+        else Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;
@@ -2349,6 +2350,7 @@ let rec load_program ?(again = false) ?(project : Project.t = Project.empty) sou
 and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
   Class_consts.reset ~again;
+  Def_defaults.reset ~again;
   closing := [];
   cycle_rejected := None;
   Guards.reset ();

@@ -576,12 +576,19 @@ struct Func {
     struct Param {
         std::string_view name;
         std::uint8_t kind = 0;   // 0 by position or keyword, 1 by position only, 2 by keyword only, 3 *args
-        std::uint8_t dflt = 0;   // its default: 0 none, 1 None, 2 False, 3 True, 4 int, 5 float, 6 str, 7 not kept
+        std::uint8_t dflt = 0;   // its default: 0 none, 1 None, 2 False, 3 True, 4 int, 5 float, 6 str, 7 not kept,
+                                 // 9 a global that holds it, and its type
         const unsigned char* value = nullptr;   // an int's or a float's 8 bytes, a str's length and bytes
         std::int64_t i() const
         {
             std::int64_t v;
             std::memcpy(&v, value, 8);
+            return v;
+        }
+        std::uint32_t u(int k) const   // (9: the global, the type)
+        {
+            std::uint32_t v;
+            std::memcpy(&v, value + 4 * k, 4);
             return v;
         }
         double f() const
@@ -4588,7 +4595,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 23)
+    if (r.u16() != 25)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -4699,6 +4706,8 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                 r.u64();
             else if (p.dflt == 6)
                 r.vtext();
+            else if (p.dflt == 9)
+                r.u64();
             f->params.push_back(p);
         }
         f->ncode = r.u32();
@@ -6654,7 +6663,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                         for (std::uint32_t i = given; i < f->nparams; i++)
                             base[i].u = 0;
                         for (std::uint32_t i = given; i < f->nparams; i++)
-                            base[i] = default_word(f->params[i]);
+                            base[i] = default_word(f->params[i], f->image);
                     }
                     if ((flags & D_CONVERT) != 0)
                         for (std::uint32_t i = skip; i < f->nparams; i++) {

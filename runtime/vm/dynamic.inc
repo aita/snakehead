@@ -1497,6 +1497,7 @@ std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args,
         case 4: out[i] = box_int(p->i()); break;
         case 5: out[i] = box_float(p->f()); break;
         case 6: out[i] = of_str(str(p->s())); break;
+        case 9: out[i] = box_dynamic(*f->image->globals[p->u(0)], f->image, p->u(1)); break;
         default:
             throw_text<TypeError>(shown + "(): the default of '" + std::string(p->name)
                                   + "' is not a constant, which Snakehead passes in a direct call only");
@@ -2694,7 +2695,7 @@ std::uint8_t direct_flags(const Func* f, std::uint32_t n, std::uint32_t skip)
         const Func::Param* p = i < f->params.size() ? &f->params[i] : nullptr;
         if (f->ptypes[i] == 0)
             return 0;
-        if (i < n ? p != nullptr && p->kind > 1 : p == nullptr || p->kind > 2 || p->dflt == 0 || p->dflt > 6)
+        if (i < n ? p != nullptr && p->kind > 1 : p == nullptr || p->kind > 2 || p->dflt == 0 || p->dflt == 7)
             return 0;
         if (f->image->types[f->ptypes[i] - 1].tag != T_ANY)
             flags |= D_CONVERT;
@@ -2707,7 +2708,7 @@ std::uint8_t direct_flags(const Func* f, std::uint32_t n, std::uint32_t skip)
 }
 
 // A parameter's constant default as an Any (bind_args's)
-Word default_word(const Func::Param& p)
+Word default_word(const Func::Param& p, const Image* im)
 {
     switch (p.dflt) {
     case 2: return box_bool(false);
@@ -2715,6 +2716,7 @@ Word default_word(const Func::Param& p)
     case 4: return box_int(p.i());
     case 5: return box_float(p.f());
     case 6: return of_str(str(p.s()));
+    case 9: return box_dynamic(*im->globals[p.u(0)], im, p.u(1));
     default: return wp(nullptr);
     }
 }
