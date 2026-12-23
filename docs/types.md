@@ -530,6 +530,12 @@ same tree as CPython's `ast`).
   over a dict (`k in d` for each key, then `d[k]`; `**rest` is a dict comprehension of the other
   items, in order); `|` alternatives (names bound in them take the value of the first alternative
   that matched); `as`.
+- A sequence pattern over a `tuple[T, ...]` tests its length as a list's; `*rest` is a list.
+- Alternatives that take parts out, captures in them or not (`case TList(TInt()) | TFun(_, TInt())`),
+  are tried in turn: a flag (`_matched_alt_37_13`) is set by the first that matches, each later one
+  is inside `if (!_matched_alt)`, and what a name binds is held in a hidden local
+  (`_part_capture_x_...`) until the whole pattern has matched, as CPython binds it only then.
+  A subject of a union type is narrowed to the members the alternatives name.
 - A case whose tests need a part of the subject as a local (a nested class pattern, an element
   tested further) takes it into a hidden one first, named after it (`_start_92_18`).
 - Captures are bound once every test passed, and before the guard runs (CPython binds them
@@ -543,8 +549,7 @@ same tree as CPython's `ast`).
   of an Enum or a union, True and False) makes that case the chain's `else`, as mypy's
   exhaustiveness check finds it: no `case _` is needed.
 - Rejected, each with its own message: an irrefutable pattern before other cases, a name bound
-  twice, alternatives binding different names, an alternative that takes parts out (a nested
-  class, sequence or mapping pattern under `|`), a pattern that can never match the subject's
+  twice, alternatives binding different names, a pattern that can never match the subject's
   type (a sequence pattern of a str or of a tuple of another length, True of an int, a value of
   another type), positional sub-patterns of a class with no `__match_args__` (only dataclasses
   and NamedTuples have one here), more of them than it has, an unknown field, two starred names, a built-in

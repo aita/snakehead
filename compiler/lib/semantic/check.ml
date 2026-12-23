@@ -115,6 +115,21 @@ let a_if c b o (l : A.loc) = { A.s = A.If (c, b, o); sloc = l }
 let a_and xs (l : A.loc) = match xs with [ x ] -> x | _ -> A.mk (A.BoolOp (A.And, xs)) l
 let a_or xs (l : A.loc) = match xs with [ x ] -> x | _ -> A.mk (A.BoolOp (A.Or, xs)) l
 
+(* The statements a case's steps are: each run of tests an `if` around the steps after it,
+   [inner] where every test passed. A | pattern's flag is tested by itself, for the narrowing
+   recorded with it (match_narrowing) and for Defassign, which follows it. *)
+let nest_steps (steps : mstep list) (inner : A.stmt list) (l : A.loc) =
+  let flag (e : A.expr) = match e.desc with A.Name n -> Hidden.is_matched_alt n | _ -> false in
+  let rec nest = function
+    | [] -> inner
+    | MLet (s, _) :: r -> s :: nest r
+    | MTest e :: r when flag e -> [ a_if e (nest r) [] l ]
+    | (MTest _ :: _) as r ->
+      let rec take acc = function MTest e :: r when not (flag e) -> take (e :: acc) r | r -> (List.rev acc, r) in
+      let ts, r = take [] r in
+      [ a_if (a_and ts l) (nest r) [] l ] in
+  nest steps
+
 (* Whether a pattern always matches a value of its subject's type (once its class tests pass):
    captures and wildcards. *)
 let rec irrefutable (p : A.pattern) =
@@ -1750,6 +1765,10 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     if op = A.IsNot then mk (Not same) TBool loc else same
   | [ (A.Is | A.IsNot) ], [ x; y ] when (match (x.ty, y.ty) with (TClass c | TOptional (TClass c)), _ | _, (TClass c | TOptional (TClass c)) -> c.value | _ -> false) ->
     error loc "`is` on a frozen dataclass of values is not supported: it is a value here, with no identity of its own (compare with ==)"
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when compared_as_union x.ty y.ty <> None ->
+    let u = union_operands loc x.ty y.ty in
+    let x = expect_ty loc ~target:u x and y = expect_ty loc ~target:u y in
+    mk (Compare (op, x, y)) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && not c.deq && find_method c "__eq__" = None ->
     (* @dataclass(eq=False): object's __eq__, identity *)
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
@@ -1765,10 +1784,6 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     frame_summary_tuple loc x y;
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     if find_method c "__eq__" = None && not (dc_eq_dispatches c) then
-  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when compared_as_union x.ty y.ty <> None ->
-    let u = union_operands loc x.ty y.ty in
-    let x = expect_ty loc ~target:u x and y = expect_ty loc ~target:u y in
-    mk (Compare (op, x, y)) TBool loc
       error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname;
     if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: a field's type cannot be compared as CPython does" c.cname;
     mark_compared x.ty;
@@ -7201,7 +7216,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
   let type_expr (m : ty) (l : A.loc) =
     match m with
     | TInt -> a_name "int" l | TFloat -> a_name "float" l | TBool -> a_name "bool" l | TStr -> a_name "str" l
-    | TList _ -> a_name "list" l | TDict _ -> a_name "dict" l | TTuple _ -> a_name "tuple" l | TSet _ -> a_name "set" l
+    | TList _ -> a_name "list" l | TDict _ -> a_name "dict" l | TTuple _ | TTupleOf _ -> a_name "tuple" l | TSet _ -> a_name "set" l
     | TClass c -> global_name (function GClass d -> d == c | _ -> false) l c.cname
     | TEnum en -> global_name (function GEnum e -> e == en | _ -> false) l en.ename
     | t -> error l "a pattern testing for a %s is not supported" (ty_name t) in
@@ -7253,19 +7268,20 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
     | A.MatchAs (None, Some n) -> [ MLet (a_assign n path l, true) ]
     | A.MatchAs (Some q, n) -> compile path ty q @ (match n with Some n -> [ MLet (a_assign n path l, true) ] | None -> [])
     | A.MatchOr qs ->
-      let names q = List.sort compare (W.pattern_names q) in
+      let names q = List.sort_uniq compare (W.pattern_names q) in   (* (a | inside: its names once) *)
       let first = names (List.hd qs) in
       List.iter (fun (q : A.pattern) -> if names q <> first then error q.ploc "alternative patterns bind different names") qs;
+      let compiled = List.map (fun q -> (q, compile path ty q)) qs in
+      if List.exists (fun (_, steps) -> List.exists takes_apart steps) compiled then alternatives path ty compiled first l
+      else
       (* each alternative: its tests, and the value of each name it binds *)
-      let alts = List.map (fun (q : A.pattern) ->
-          let steps = compile path ty q in
+      let alts = List.map (fun ((_ : A.pattern), steps) ->
           let tests = List.filter_map (function MTest e -> Some e | MLet _ -> None) steps in
           let binds = List.filter_map (function
               | MTest _ -> None
               | MLet ({ s = A.Assign ([ { desc = A.Name n; _ } ], v); _ }, true) -> Some (n, v)
-              | MLet _ ->
-                error q.ploc "an alternative of a | pattern that matches a part of the subject further (a nested class, sequence or mapping pattern, or a tuple taken apart) is not supported yet") steps in
-          (tests, binds)) qs in
+              | MLet _ -> assert false (* takes_apart *)) steps in
+          (tests, binds)) compiled in
       let rec upto = function
         | [] -> []
         | (([], _) as a) :: _ -> [ a ]   (* an irrefutable alternative: the later ones never run *)
@@ -7287,6 +7303,62 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
     | A.MatchSequence ps -> sequence_pattern path ty ps l
     | A.MatchMapping (ks, ps, rest) -> mapping_pattern path ty ks ps rest l
     | A.MatchStar _ -> error l "a starred name is only allowed in a sequence pattern"
+  (* a step an alternative of a | pattern cannot test again to choose a name's value: a part of
+     the subject held in a local, or a tuple unpacked into the captures *)
+  and takes_apart = function
+    | MTest _ | MLet ({ s = A.Assign ([ { desc = A.Name _; _ } ], _); _ }, true) -> false
+    | MLet _ -> true
+  (* alternatives that take parts out, `TList(TInt()) | TFun(_, TInt())`: a flag, set by the
+     first that matches (`if not flag:` around each after it); the names it binds are held in
+     hidden locals until the whole pattern has matched, as CPython binds them only then *)
+  and alternatives path ty compiled names l =
+    let flag = Hidden.matched_alt l in
+    let held n = Hidden.part ("capture_" ^ n) l in
+    let set b = a_assign flag (A.mk (A.Constant (A.Bool b)) l) l in
+    let rec target (t : A.expr) = match t.desc with
+      | A.Name n when List.mem n names -> { t with desc = A.Name (held n) }
+      | A.Tuple ts -> { t with desc = A.Tuple (List.map target ts) }
+      | _ -> t in
+    let alternative ((q : A.pattern), steps) =
+      let captures, steps = List.partition (function MLet (_, true) -> true | _ -> false) steps in
+      let captures = List.map (function
+          | MLet ({ A.s = A.Assign (ts, v); sloc }, _) -> { A.s = A.Assign (List.map target ts, v); sloc }
+          | _ -> assert false) captures in
+      nest_steps steps (captures @ [ set true ]) q.ploc in
+    let rec chain first = function
+      | [] -> []
+      | alt :: rest ->
+        let body = alternative alt in
+        (if first then body else [ a_if (A.mk (A.UnaryOp (A.Not, a_name flag l)) l) body [] l ])
+        @ (if List.exists (function MTest _ -> true | _ -> false) (snd alt) then chain false rest else []) in
+    let test = a_name flag l in
+    (* the members of the subject some alternative takes, where the subject is a local already *)
+    (match path.desc with
+     | A.Name n when lookup_local fs n <> None -> (
+       let left = List.sort_uniq compare (List.concat_map (fun (q, _) -> taken ty q) compiled) in
+       match (narrow_key (check_expr fs path), ty) with
+       | Some id, (TUnion _ | TOptional _) ->
+         let ts = match ty with TUnion ts -> ts | TOptional t -> [ t; TNone ] | _ -> [] in
+         (match List.filter (fun m -> List.mem (ty_name m) left) ts with
+          | [ m ] when m <> TNone -> match_narrowing := (test, [ (id, m) ]) :: !match_narrowing
+          | ms when List.length ms > 1 && List.length ms < List.length ts ->
+            match_narrowing := (test, [ (id, TUnion ms) ]) :: !match_narrowing
+          | _ -> ())
+       | _ -> ())
+     | _ -> ());
+    List.map (fun s -> MLet (s, false)) (set false :: chain true compiled)
+    @ MTest test :: List.map (fun n -> MLet (a_assign n (a_name (held n) l) l, true)) names
+  (* the members of the union [ty] a pattern may match (all of them where it does not say) *)
+  and taken ty (q : A.pattern) =
+    let ms = match ty with TUnion ts -> ts | TOptional t -> [ t; TNone ] | _ -> [] in
+    match q.p with
+    | A.MatchAs (Some q, _) -> taken ty q
+    | A.MatchOr qs -> List.concat_map (taken ty) qs
+    | A.MatchClass ({ desc = A.Name n; _ }, _, _, _) when (match global_of fs n with Some (GClass _) -> true | _ -> false) ->
+      List.filter_map (fun m -> match (global_of fs n, m) with
+          | Some (GClass d), TClass c when subclass (generic_of c) d || subclass d (generic_of c) -> Some (ty_name m)
+          | _ -> None) ms
+    | _ -> List.map ty_name ms
   (* a pattern of a part of the subject: tested on a hidden local holding that part where the
      tests need a local (to narrow it) *)
   and sub (path : A.expr) ty (q : A.pattern) what =
@@ -7337,7 +7409,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
     let matches_builtin m =
       match (n, m) with
       | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr | "list", TList _ | "dict", TDict _
-      | "tuple", TTuple _ | "set", TSet _ -> true
+      | "tuple", (TTuple _ | TTupleOf _) | "set", TSet _ -> true
       | _ -> false in
     let self_sub ty' =
       (* int(x), Color(c): the one positional pattern matches the subject itself *)
@@ -7445,9 +7517,9 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
     let k = match star with [ (k, _) ] -> k | _ -> n in
     let tests, ty' =
       match ty with
-      | TList _ | TTuple _ -> ([], ty)
+      | TList _ | TTuple _ | TTupleOf _ -> ([], ty)
       | TUnion ts -> (
-        match List.filter (function TList _ | TTuple _ -> true | _ -> false) ts with
+        match List.filter (function TList _ | TTuple _ | TTupleOf _ -> true | _ -> false) ts with
         | [ m ] -> ([ MTest (isinstance path (type_expr m l) l) ], m)
         | [] -> error l "a sequence pattern never matches a %s" (ty_name ty)
         | _ -> error l "a sequence pattern on a %s, which has several list or tuple members, is not supported" (ty_name ty))
@@ -7455,7 +7527,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
       | t -> error l "a sequence pattern matches a list or a tuple, never a %s" (ty_name t) in
     let index i = A.mk (A.Subscript (path, if i >= 0 then a_int i l else A.mk (A.UnaryOp (A.USub, a_int (-i) l)) l)) l in
     match ty' with
-    | TList t ->
+    | TList t | TTupleOf t ->
       let len = a_call "len" [ path ] l in
       let size = if star = [] then a_cmp len A.Eq (a_int n l) l else a_cmp len A.GtE (a_int (n - 1) l) l in
       tests @ (if n = 1 && star <> [] then [] else [ MTest size ])   (* [*rest]: any list *)
@@ -7467,7 +7539,10 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
             | A.MatchStar (Some name) ->
               let after = n - 1 - k in
               let stop = if after = 0 then None else Some (A.mk (A.UnaryOp (A.USub, a_int after l)) l) in
-              [ MLet (a_assign name (A.mk (A.Subscript (path, A.mk (A.Slice (Some (a_int k l), stop, None)) l)) l) q.ploc, true) ]
+              let rest = A.mk (A.Subscript (path, A.mk (A.Slice (Some (a_int k l), stop, None)) l)) l in
+              (* (of a tuple[T, ...] too, a starred name is a list) *)
+              let rest = match ty' with TTupleOf _ -> a_call "list" [ rest ] l | _ -> rest in
+              [ MLet (a_assign name rest q.ploc, true) ]
             | _ -> []) indexed
     | TTuple ts ->
       let m = List.length ts in
@@ -7585,7 +7660,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
             | Some (GEnum en), TEnum e -> en == e
             | None, _ -> (match (n, m) with
                 | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr | "list", TList _ | "dict", TDict _
-                | "tuple", TTuple _ | "set", TSet _ -> builtin_name fs n
+                | "tuple", (TTuple _ | TTupleOf _) | "set", TSet _ -> builtin_name fs n
                 | _ -> false)
             | _ -> false in
           if hit then Some (ty_name m) else None) members
@@ -7629,13 +7704,6 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
       let l = c.pattern.ploc in
       let success = (if set_flag then [ a_assign matched (A.mk (A.Constant (A.Bool true)) l) l ] else []) @ c.mbody in
       let success = caps @ (match c.guard with None -> success | Some g -> [ a_if g success [] l ]) in
-      let rec nest = function
-        | [] -> success
-        | MLet (s, _) :: r -> s :: nest r
-        | (MTest _ :: _) as r ->
-          let rec take acc = function MTest e :: r -> take (e :: acc) r | r -> (List.rev acc, r) in
-          let ts, r = take [] r in
-          [ a_if (a_and ts l) (nest r) [] l ] in
       let nothing (st : A.stmt) = match st.s with A.Pass -> true | _ -> false in
       let later = match more with
         | [] -> []
@@ -7647,7 +7715,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
            | None -> ());
           flag_read := true;
           [ a_if cond (build ~set_flag (earlier @ [ c ]) more) [] l ] in
-      nest rest @ later
+      nest_steps rest success l @ later
   in
   let chain = build [] compiled in
   (* no case after the one that would set it: no flag *)

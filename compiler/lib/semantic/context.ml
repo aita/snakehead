@@ -191,6 +191,11 @@ module Hidden = struct
      an `elif`: one with a guard, or one whose pattern takes parts out first) *)
   let matched (loc : A.loc) = h (Printf.sprintf "matched_%d_%d" loc.line loc.col)
 
+  (* whether an alternative of the | pattern at [loc] has matched: a flag as [matched] *)
+  let matched_alt (loc : A.loc) = h (Printf.sprintf "matched_alt_%d_%d" loc.line loc.col)
+
+  let is_matched_alt name = String.starts_with ~prefix:(h "matched_alt_") name
+
   let is_matched name = String.starts_with ~prefix:(h "matched_") name
 
   (* a comprehension's own variable [name] in C++: one per comprehension. A program's name is

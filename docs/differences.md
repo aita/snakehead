@@ -206,7 +206,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   when a function starts, is not one of the generator's fields yet); generic methods and host
   classes' methods as values.
 - match statements beyond the supported part: `__match_args__` written in a class (only
-  dataclasses and NamedTuples have one), value patterns of an `Any`, names bound inside `|` alternatives that take parts out, mapping patterns of
+  dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of
   anything but a dict, and sequence patterns of anything but a list or a tuple (as CPython
   never matches a str).
 - Unions beyond the supported part: `isinstance` on a value that is not a union, operations

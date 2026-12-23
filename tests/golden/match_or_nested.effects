@@ -1,0 +1,11 @@
+ints: noraise; noalloc
+inner: noraise; may allocate: line 51 calls inner, which allocates a str (line 51)
+two: noraise; noalloc
+captured_last: noraise; may allocate: line 82 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+Shape.__init__: noraise; noalloc
+shapes: may raise IndexError; may allocate: line 102 allocates a str
+table: may raise KeyError, IndexError; may allocate: line 111 allocates a list
+loop: noraise; may allocate: line 123 allocates a list
+params: may raise IndexError; may allocate: line 137 allocates a list
+ends: may raise IndexError; may allocate: line 150 allocates a str
+main: may raise IndexError, KeyError; may allocate: line 157 allocates a TList object (its field item is a TFun | TInt | TList | TPair | TStr)
