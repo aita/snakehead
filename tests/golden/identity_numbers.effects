@@ -1,0 +1,4 @@
+P.__init__: noraise; noalloc
+main: may raise KeyError; may allocate: line 10 allocates a list
+$init: may raise KeyError; may allocate: line 29 calls main, which allocates a list (line 10)
+$start: may raise KeyError; may allocate: line 29 calls $init, which calls main, which allocates a list (line 10)

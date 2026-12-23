@@ -800,16 +800,19 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
           | Error why -> error d.loc "this decorator on a method is not supported yet: %s (docs/design/decorators.md)" why) user_ds in
       (* (the class's own name: a subclass's of the same name is in another module; Decl rejects
          two that are alike even so) *)
-      (* an abstract method without a body of its own: no call runs it, or what is around it *)
+      (* an abstract method without a body of its own: no call runs it, or what is around it; but
+         one that returns None is a method as another, which super().m() may call *)
       let bodyless = List.for_all (fun (s : A.stmt) -> match s.s with
           | A.Pass | A.Expr { desc = A.Constant (A.Ellipsis | A.Str _); _ } -> true | _ -> false) f.body in
-      if bodyless && List.exists (named [ "abstractmethod" ]) above then
+      let none = match f.returns with Some { desc = A.Constant (A.None_ | A.Str "None"); _ } -> true | _ -> false in
+      if bodyless && not none && List.exists (named [ "abstractmethod" ]) above then
         ([ { A.s = A.FunctionDef { f with decorators = above @ below_all }; sloc = at } ], [])
       else
       let own k = fresh (Printf.sprintf "%s_%d_%s_%s" (Filename.remove_extension (Filename.basename !Diag.file)) (String.length cname) cname k) in
       let impl = own f.fname in
       Ctxmgr.name_source impl at.line f.fname;
-      let def = { A.s = A.FunctionDef { f with fname = impl; decorators = below }; sloc = at } in
+      let body = if bodyless then [ { A.s = A.Pass; sloc = at } ] else f.body in
+      let def = { A.s = A.FunctionDef { f with fname = impl; decorators = below; body }; sloc = at } in
       let n = List.length user_ds in
       let _, _, _, defs, after =
         List.fold_left (fun (k, target, (shown, (fd : A.funcdef)), defs, after) ((d : A.expr), (w, consts)) ->

@@ -102,54 +102,88 @@ struct HiddenTable {
     }
 };
 
-/* identity(): the numbers given to objects, by address, complemented as in HiddenTable. Sorted by
- * the complemented key, so a lookup is a binary search; a compaction keeps the blocks in address
- * order, so forwarding every key keeps the order, and dropping the dead keeps it too: neither
- * allocates while a collection runs. A new entry is an insertion into the array (a memmove): few
- * objects are asked their identity on a microcontroller, and each only once. Numbers are odd
- * (2n + 1); one heap, under the collector's lock. */
+/* identity(): the numbers given to objects, by address, complemented as in HiddenTable: an array,
+ * and once it holds more than `few`, a hash index of its places. A collection rewrites the array in
+ * place (the dead dropped, the moved forwarded) and marks the index stale, which the next lookup
+ * fills again in the memory it has: neither allocates while a collection runs. On a
+ * microcontroller few objects are asked their identity, and those need no index: a longer table
+ * takes 16 bytes an entry and 8 to 16 more for its index. Numbers are odd (2n + 1); one heap, under
+ * the collector's lock. */
 struct IdEntry {
     std::uintptr_t hidden;
     std::uint64_t number;
 };
 struct IdTable {
+    static constexpr std::size_t few = 16;
+    static constexpr std::uint32_t none = UINT32_MAX;
     IdEntry *v = nullptr;
-    std::size_t n = 0, cap = 0;
+    std::uint32_t *index = nullptr;   /* 2 * cap places in v, or none; probed one by one */
+    std::size_t n = 0, cap = 0;       /* (cap: a power of two) */
     std::uint64_t next = 0;
-    /* the first entry whose key is not below `hidden` */
-    std::size_t lower(std::uintptr_t hidden) const noexcept
+    bool stale = true;
+    /* where the index holds `hidden`, or the free place it would take */
+    std::size_t slot(std::uintptr_t hidden) const noexcept
     {
-        std::size_t lo = 0, hi = n;
-        while (lo < hi) {
-            const std::size_t mid = lo + (hi - lo) / 2;
-            if (v[mid].hidden < hidden)
-                lo = mid + 1;
-            else
-                hi = mid;
+        const std::size_t mask = 2 * cap - 1;
+        std::uint64_t h = static_cast<std::uint64_t>(~hidden >> 3) * 0x9e3779b97f4a7c15ULL;
+        auto i = static_cast<std::size_t>(h >> 32) & mask;
+        while (index[i] != none && v[index[i]].hidden != hidden)
+            i = (i + 1) & mask;
+        return i;
+    }
+    void fill() noexcept
+    {
+        std::memset(index, 0xff, 2 * cap * sizeof *index);
+        for (std::size_t i = 0; i < n; i++)
+            index[slot(v[i].hidden)] = static_cast<std::uint32_t>(i);
+        stale = false;
+    }
+    bool grow() noexcept
+    {
+        const std::size_t c = cap ? cap * 2 : few;
+        if (c > none / 2)
+            return false;
+        if (c > few) {
+            auto *ni = static_cast<std::uint32_t *>(std::malloc(2 * c * sizeof *index));
+            if (ni == nullptr)
+                return false;
+            std::free(index);
+            index = ni;
+            stale = true;
         }
-        return lo;
+        auto *nv = static_cast<IdEntry *>(std::realloc(v, c * sizeof *v));
+        if (nv == nullptr)
+            return false;   /* (a larger index than cap needs, stale: filled for cap) */
+        v = nv;
+        cap = c;
+        return true;
     }
     /* the number of o, given now if it has none; false: no memory for the table */
     bool number_of(const Object *o, std::uint64_t *out) noexcept
     {
         const std::uintptr_t hidden = ~reinterpret_cast<std::uintptr_t>(o);
-        const std::size_t i = lower(hidden);
-        if (i < n && v[i].hidden == hidden) {
-            *out = v[i].number;
-            return true;
+        std::size_t at = n;
+        if (cap <= few) {
+            for (at = 0; at < n && v[at].hidden != hidden;)
+                at++;
+        } else {
+            if (stale)
+                fill();
+            if (const std::uint32_t place = index[slot(hidden)]; place != none)
+                at = place;
         }
-        if (n == cap) {
-            const std::size_t c = cap ? cap * 2 : 16;
-            auto *nv = static_cast<IdEntry *>(std::realloc(v, c * sizeof *v));
-            if (nv == nullptr)
+        if (at == n) {
+            if (n == cap && !grow())
                 return false;
-            v = nv;
-            cap = c;
+            v[n++] = IdEntry{hidden, 2 * next++ + 1};
+            if (cap > few) {
+                if (stale)
+                    fill();
+                else
+                    index[slot(hidden)] = static_cast<std::uint32_t>(at);
+            }
         }
-        std::memmove(v + i + 1, v + i, (n - i) * sizeof *v);
-        v[i] = IdEntry{hidden, 2 * next++ + 1};
-        n += 1;
-        *out = v[i].number;
+        *out = v[at].number;
         return true;
     }
 };
@@ -1013,9 +1047,9 @@ void update_references() noexcept
     for (HiddenTable *h : tables)
         for (std::size_t i = 0; i < h->n; i++)
             h->v[i] = ~forward(~h->v[i]);
-    /* (forward keeps the address order, so the table stays sorted) */
     for (std::size_t i = 0; i < ids.n; i++)
         ids.v[i].hidden = ~forward(~ids.v[i].hidden);
+    ids.stale = true;
     updating = false;
 }
 
@@ -1231,12 +1265,13 @@ void mark_and_sweep(const void *sp, bool compacting) noexcept
         else
             rescans.remove_at(i);
     }
-    /* the identity numbers of the unreached (the order kept) */
+    /* the identity numbers of the unreached */
     std::size_t live_ids = 0;
     for (std::size_t i = 0; i < ids.n; i++) {
         if (marked(~ids.v[i].hidden))
             ids.v[live_ids++] = ids.v[i];
     }
+    ids.stale |= ids.n != live_ids;
     ids.n = live_ids;
 #if defined(SNAKEHEAD_GC_MINI_MEASURE)
     {

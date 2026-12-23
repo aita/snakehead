@@ -1,0 +1,6 @@
+K.__init__: noraise; noalloc
+K.__hash__: noraise; noalloc
+K.__eq__: noraise; noalloc
+main: may raise ValueError, TypeError; may allocate: line 16 allocates a dict
+$init: may raise ValueError, TypeError; may allocate: line 26 calls main, which allocates a dict (line 16)
+$start: may raise ValueError, TypeError; may allocate: line 26 calls $init, which calls main, which allocates a dict (line 16)

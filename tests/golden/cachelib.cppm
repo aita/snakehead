@@ -46,6 +46,7 @@ struct Shape {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Shape& o) { return snakehead::hash_fields(o.n); }
+inline std::int64_t tuple_hash(const Shape& o) { return snakehead::detail::hash_of_fields(o.n); }
 inline bool key_equal(const Shape& a, const Shape& b) { return snakehead::py_eq(a, b); }
 
 inline snakehead::dict<std::tuple<snakehead::Int, snakehead::Int, snakehead::str>, snakehead::Int> snk_h_cache_square = snakehead::dict<std::tuple<snakehead::Int, snakehead::Int, snakehead::str>, snakehead::Int>::of_object(nullptr);

@@ -1,5 +1,5 @@
-main: may raise IndexError, KeyError, ValueError, Exception, StopIteration; may allocate: line 5 allocates a dict
-$init: may raise IndexError, KeyError, ValueError, Exception, StopIteration; may allocate: line 58 calls main, which allocates a dict (line 5)
-$start: may raise IndexError, KeyError, ValueError, Exception, StopIteration; may allocate: line 58 calls $init, which calls main, which allocates a dict (line 5)
+main: may raise ValueError, TypeError, IndexError, KeyError, Exception, StopIteration; may allocate: line 5 allocates a dict
+$init: may raise ValueError, TypeError, IndexError, KeyError, Exception, StopIteration; may allocate: line 58 calls main, which allocates a dict (line 5)
+$start: may raise ValueError, TypeError, IndexError, KeyError, Exception, StopIteration; may allocate: line 58 calls $init, which calls main, which allocates a dict (line 5)
 lambda (line 36): noraise; noalloc
 lambda (line 40): noraise; noalloc
