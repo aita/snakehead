@@ -92,8 +92,8 @@ more with GCC and the same with clang.
 `tests/runtime_test.py` passes with clang and gcc, with `--sanitize` and with `--gc-mini`; so do the
 golden files, `tests/spdx_test.py`, `tests/system_profile_test.py` (clang, gcc) and
 `tests/notices_test.py` with clang. With gcc the notices test fails, as it did before these parts, on
-a warning of `snprintf` in `g_form` and `to_text`. In the module form `int_big` and `unicode` of
-`tests/cases` give CPython's output.
+a warning of `snprintf` in `g_form` and `to_text`. The corpus gives CPython 3.14's results with
+clang and gcc in the header form and with clang 18 in the module form.
 
-Not verified yet: the whole corpus (clang, gcc, the module form); MSVC, Emscripten, the
-microcontroller builds and the register VM's.
+Not verified: MSVC, Emscripten, the microcontroller builds and the register VM's; the corpus with the
+mini collector.
