@@ -1127,7 +1127,8 @@ let text_defaults (cls : cls) =
 let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   fctx.type_vars <- List.map (fun (t : A.type_param) -> t.tname) cls.tparams;
   fctx.cls <- Some cls;
-  Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.cls <- None) @@ fun () ->
+  fctx.type_bounds <- type_param_bounds menv cls.tparams;
+  Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []; fctx.cls <- None) @@ fun () ->
   if cls.ckind = CKProtocol && cls.tparams <> [] then error cls.cloc "a generic Protocol is not supported yet";
   let own = ref [] and kw_marker = ref false in
   let class_kw = List.memq cls !dc_kw_only in
@@ -1471,7 +1472,8 @@ let early_value_structs menv classes =
       if not (cls.frozen && cls.base = None) then (cls, [])
       else begin
         fctx.type_vars <- List.map (fun (t : A.type_param) -> t.tname) cls.tparams;
-        Fun.protect ~finally:(fun () -> fctx.type_vars <- []) @@ fun () ->
+        fctx.type_bounds <- type_param_bounds menv cls.tparams;
+        Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []) @@ fun () ->
         (cls, List.filter_map (fun (s : A.stmt) ->
              match s.s with
              | A.AnnAssign ({ desc = A.Name _; _ }, ann, _, _)

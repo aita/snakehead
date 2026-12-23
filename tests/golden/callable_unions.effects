@@ -1,0 +1,19 @@
+sub: noraise; may allocate: line 9 calls a function value, which may do anything
+opt: noraise; may allocate: line 17 calls a function value, which may do anything
+hexa: noraise; may allocate: line 21 allocates a str
+Adder.__init__: noraise; may allocate: line 27 makes a function value, which allocates
+Adder.text: noraise; may allocate: line 30 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Adder.shown: noraise; may allocate: line 34 allocates a str
+Holder.__init__: noraise; noalloc
+Holder.put: may raise MemoryError, OverflowError; may allocate: line 44 calls a function value, which may do anything
+twice: may raise MemoryError, OverflowError; may allocate: line 48 allocates a str
+main: may raise MemoryError, OverflowError; may allocate: line 53 calls sub, which calls a function value, which may do anything (line 9)
+$init: may raise MemoryError, OverflowError; may allocate: line 71 calls main, which calls sub, which calls a function value, which may do anything (line 9)
+$start: may raise MemoryError, OverflowError; may allocate: line 71 calls $init, which calls main, which calls sub, which calls a function value, which may do anything (line 9)
+lambda (line 53): noraise; may allocate: line 53 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 53): noraise; may allocate: line 53 allocates a str
+lambda (line 58): noraise; may allocate: line 58 allocates a str
+lambda (line 58): noraise; noalloc
+lambda (line 65): noraise; may allocate: line 65 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 67): noraise; may allocate: line 67 allocates a str
+lambda (line 68): noraise; noalloc

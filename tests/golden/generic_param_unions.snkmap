@@ -1,0 +1,62 @@
+snakehead-sourcemap 1
+file generic_param_unions.cppm generic_param_unions.py
+19 5 class Pattern[S: (str, bytes)]:
+34 6 def __init__(self, text: S) -> None:
+39 7 self.text: S = text
+f 35 40 6 __init__
+65 15 def compiled[S: (str, bytes)](p: S | Pattern[S]) -> Pattern[S]:
+72 16 if isinstance(p, Pattern):
+73 17 return p
+77 18 return Pattern(p)
+f 66 84 15 compiled
+88 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
+97 22 return len(compiled(p).text) * 100 + len(s)
+f 90 103 21 size
+105 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
+114 22 return len(compiled(p).text) * 100 + len(s)
+f 107 120 21 size
+124 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
+134 26 if p is None:
+135 27 return other
+139 28 if isinstance(p, Pattern):
+140 29 return p.text[:1]
+143 30 return p[:1]
+f 127 144 25 first
+146 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
+156 26 if p is None:
+157 27 return other
+161 28 if isinstance(p, Pattern):
+162 29 return p.text[:1]
+165 30 return p[:1]
+f 149 166 25 first
+file generic_param_unions.impl.cpp generic_param_unions.py
+19 9 def same(self, other: "S | Pattern[S]") -> bool:
+25 10 if isinstance(other, Pattern):
+26 11 return self.text == other.text
+28 12 return self.text == other
+f 21 29 9 same
+32 9 def same(self, other: "S | Pattern[S]") -> bool:
+38 10 if isinstance(other, Pattern):
+39 11 return self.text == other.text
+41 12 return self.text == other
+f 34 42 9 same
+45 33 def plain(x: str | bytes | Pattern[str] | Pattern[bytes]) -> int:
+51 34 if isinstance(x, str):
+52 35 return 1
+54 36 if isinstance(x, bytes):
+55 37 return 2
+57 38 return 3
+f 47 58 33 plain
+61 41 def main() -> None:
+74 42 a = compiled("xy")
+79 43 b = compiled(b"xyz")
+85 44 print(a.text, b.text, compiled(a) is a, compiled(b).text)
+107 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
+136 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
+157 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
+194 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
+224 49 u: str | Pattern[str] = a
+227 50 print(compiled(u) is a)
+f 62 236 41 main
+239 53 main()
+f 240 247 1 <module>

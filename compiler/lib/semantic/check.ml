@@ -215,6 +215,10 @@ let rec check_expr fs ?expected (e : A.expr) : expr = widen (check_expr_ fs ?exp
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
   let loc = e.loc in
+  (* a lambda or a function's name where `str | Callable[...]` is expected: as the Callable *)
+  let expected = match expected, e.desc with
+    | Some (TUnion ts), (A.Lambda _ | A.Name _) -> (match List.find_opt (function TFunc _ -> true | _ -> false) ts with Some f -> Some f | None -> expected)
+    | _ -> expected in
   match e.desc with
   | A.Constant c -> literal loc c
   | A.Name n when (match (expected, Hashtbl.find_opt fs.menv.globals n) with
@@ -3560,6 +3564,16 @@ and builtin_isinstance fs loc args kws =
      | _ when dynamic_now () -> ()   (* read again for each type *)
      | _ -> error a.loc "isinstance() with a tuple of types is supported on a local or a field yet");
     if types = [] then error tloc "isinstance() with an empty tuple is not supported";
+    (* a str or a bytes that is no member of the union: never, beside one that is (the body checked
+       for T = str asks isinstance(x, (str, bytes)) of a `T | Callable[...]`) *)
+    let types =
+      let named n (t : A.expr) = t.desc = A.Name n && builtin_name fs n in
+      let absent t = match x.ty with
+        | TUnion ts ->
+          (named "str" t && not (List.exists (function TStr | TEnum _ | TLiteral _ -> true | _ -> false) ts))
+          || (named "bytes" t && not (List.mem TBytes ts)) || (named "bytearray" t && not (List.mem TByteArray ts))
+        | _ -> false in
+      match List.filter (fun t -> not (absent t)) types with [] -> types | ts -> ts in
     let tests = List.map (fun t -> check_expr fs (A.mk (A.Call (A.mk (A.Name "isinstance") loc, [ a; t ], [])) loc)) types in
     mk (Or tests) TBool loc
   | [ a; t ], [] -> isinstance_one fs loc a t
@@ -5062,8 +5076,25 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
         | us -> unify a q (Types.union_ty a.loc (List.map (fun u -> (a.loc, u)) us)))   (* int | str | None: T = int | str *)
       | [ q ], (TOptional u) -> unify a q u
       | [ q ], t -> unify a q t
-      | _ -> unify_ a p t)
+      | qs, t -> unify_members a p qs t)
+    | TUnion ps, t when open_ p -> unify_members a p ps t
     | _ -> unify_ a p t
+  (* `S | Pattern[S]`: each member of the argument's type against the member of its shape, else
+     against the type parameter *)
+  and unify_members (a : A.expr) p ps t =
+    let us = match t with TUnion us -> us | TOptional u -> [ u; TNone ] | t -> [ t ] in
+    let shaped q u = match (q, u) with
+      | TClass { origin = Some g; _ }, TClass j -> generic_of j == g
+      | TFunc (qs, _), TFunc (us, _) -> List.length qs = List.length us
+      | (TList _, TList _ | TDict _, TDict _ | TSet _, TSet _ | TTuple _, TTuple _) -> true
+      | TVar _, _ -> false
+      | q, u -> not (open_ q) && assignable ~target:q u in
+    List.iter (fun u ->
+        if u <> TNone then
+          match List.find_opt (fun q -> shaped q u) ps, List.find_opt (function TVar _ as q -> open_ q | _ -> false) ps with
+          | Some q, _ -> unify a q u
+          | None, Some q -> unify a q u
+          | None, None -> unify_ a p t) us
   and unify_ (a : A.expr) =
     Types.unify ~unknown:(fun n -> List.exists (fun (_, m) -> m = n) fresh)
       ~bind:(fun n t ->
@@ -9387,7 +9418,12 @@ and monomorphise_method ?(discover = false) ?(keep = []) menv (c : cls) (m : met
   Fun.protect ~finally:(fun () -> mono_init := saved_mono) (fun () ->
   if discover then discover_fields menv c m (combos cs);
   let instances = List.map (fun binding ->
-      let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
+      (* (the class itself, as its own members name it (Box[T] in Box), is the instance too) *)
+      let own_bound = c.tparams <> [] && List.for_all (fun (t : A.type_param) -> List.mem_assoc t.tname binding) c.tparams in
+      let rec subst = function
+        | TVar n when List.mem_assoc n binding -> List.assoc n binding
+        | TClass k when k == c && own_bound -> TClass (instantiate c (List.map (fun (t : A.type_param) -> List.assoc t.tname binding) c.tparams))
+        | t -> map_ty subst t in
       let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) m.msig.params in
       let msig = { params; ret = subst m.msig.ret } in
       (* a generic class's method: self is the instance the combination makes (Box[int]), so

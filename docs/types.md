@@ -555,7 +555,18 @@ instead, converted at the call ("The host API and the project file").
   (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an
   `int | str`. A field so narrowed is checked again there: another member by then is a TypeError
   (`field 'v' of 'Box': expected int | str, got NoneType`).
-- `isinstance(x, (A, B))` tests each type and narrows to those members.
+- `isinstance(x, (A, B))` tests each type and narrows to those members. A str, a bytes or a
+  bytearray in the tuple that is no member of the union, beside one that is, is never held (a body
+  checked for `T = str` may ask `isinstance(x, (str, bytes))` of a `T | Callable[...]`).
+- A `Callable` may be a member (`str | Callable[[Match[str]], str]`): a lambda, a function's name, a
+  method or a class given where the union is expected is taken as it. One `Callable` alone, which
+  `isinstance` with the other members tells apart; such a union is not printed or compared
+  (`tests/cases/callable_unions.py`).
+- A constrained type parameter may stand beside instances of generic classes and Callables
+  (`def compiled[S: (str, bytes)](p: S | Pattern[S]) -> Pattern[S]`): a call gives S from either
+  member (`Check.unify_members`). For each constraint the union must have as many members, in the
+  same canonical order, since the template's `std::variant` is written once
+  (`tests/cases/generic_param_unions.py`, `tests/rejects/union_param_and_constraint.py`).
 - `print`, `str()`, `repr()` and f-strings show the member it holds, as CPython does; so do
   containers of unions (`[1, 'two']`).
 - Unions of ints, strs, bools, plain Enum members, None and frozen dataclasses (those with the

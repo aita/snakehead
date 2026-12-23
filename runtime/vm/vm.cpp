@@ -3705,6 +3705,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             }
             break;
         case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out, true); break;   // (a tuple of Anys: a typed copy)
+        case T_FUNC: ok = k == A_OBJ && w.p->type == &fn_class_gctype(); *out = w; break;   // (a union's Callable member)
         case T_ANY: ok = true; *out = w; break;
         default: break;
         }

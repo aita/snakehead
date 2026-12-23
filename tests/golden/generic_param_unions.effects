@@ -1,0 +1,9 @@
+Pattern.__init__: noraise; noalloc
+Pattern.same: noraise; noalloc
+compiled: noraise; may allocate: line 18 allocates a Pattern object (its field text is a S)
+size: noraise; may allocate: line 22 calls compiled, which allocates a Pattern object (its field text is a S) (line 18)
+first: noraise; may allocate: line 29 allocates a str
+plain: noraise; noalloc
+main: noraise; may allocate: line 42 calls compiled, which allocates a Pattern object (its field text is a S) (line 18)
+$init: noraise; may allocate: line 53 calls main, which calls compiled, which allocates a Pattern object (its field text is a S) (line 18)
+$start: noraise; may allocate: line 53 calls $init, which calls main, which calls compiled, which allocates a Pattern object (its field text is a S) (line 18)

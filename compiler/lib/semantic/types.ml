@@ -141,12 +141,14 @@ let rec union_ty loc (members : (A.loc * ty) list) =
   | [ TNone; t ] when is_reference t -> TOptional t
   | [ (TVar _ as t); TNone ] | [ TNone; (TVar _ as t) ] -> TUnion [ t; TNone ]   (* `T | None` of a type parameter *)
   | _ ->
+  let constraints_of n = match bound_of n with Some (TConstraints cs) -> Some cs | _ -> None in
   List.iter (fun (l, t) ->
       match t with
-      | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ -> ()
+      | TVar n when constraints_of n <> None -> ()
+      | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ | TFunc _ -> ()
       | _ -> Syntax.Diag.error l "a %s in a union is not supported yet" (ty_name t)) flat;
   let kind = function
-    | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TFrozenSet _ -> Some "frozenset" | TTuple _ -> Some "tuple" | _ -> None in
+    | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TFrozenSet _ -> Some "frozenset" | TTuple _ -> Some "tuple" | TFunc _ -> Some "Callable" | _ -> None in
   List.iter (fun a ->
       List.iter (fun b ->
           if a != b then begin
@@ -163,7 +165,22 @@ let rec union_ty loc (members : (A.loc * ty) list) =
             | _ -> ()
           end) ts) ts;
   let key t = ((if t = TNone then 1 else 0), ty_name t) in
-  TUnion (List.sort (fun a b -> compare (key a) (key b)) ts)
+  let sorted ts = List.sort (fun a b -> compare (key a) (key b)) ts in
+  (* A constrained type parameter beside other members (`S | Pattern[S]`): its place among them
+     is that of its constraints, the same for each, as the template's variant is written once.
+     Each constraint must be a member the others can be told from. *)
+  match List.find_map (function TVar n -> Option.map (fun cs -> (n, cs)) (constraints_of n) | _ -> None) ts with
+  | None -> TUnion (sorted ts)
+  | Some (n, cs) ->
+    let rec at c = function TVar m when m = n -> c | t -> map_ty (at c) t in
+    let place c =
+      match union_ty loc (List.map (fun t -> (loc, at c t)) ts) with
+      | TUnion us when List.length us = List.length ts -> List.map (fun u -> List.find (fun t -> equal_ty (at c t) u) ts) us
+      | u -> Syntax.Diag.error loc "%s in a union with %s: for %s = %s it is %s, a union of fewer members, which is not supported yet"
+               n (String.concat ", " (List.filter_map (fun t -> if t = TVar n then None else Some (ty_name t)) ts)) n (ty_name c) (ty_name u) in
+    match List.map place cs with
+    | first :: rest when List.for_all (List.for_all2 (fun a b -> equal_ty a b) first) rest -> TUnion first
+    | _ -> Syntax.Diag.error loc "a union of %s with these members is not supported yet: its members' order differs with the constraint %s stands for" n n
 
 (* Literal[...] of these values of type [b]: each once, in a canonical order. *)
 and literal_ty b (ls : lit list) = TLiteral (b, List.sort_uniq compare ls)
