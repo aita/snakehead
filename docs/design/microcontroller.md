@@ -1077,7 +1077,7 @@ a typed module instead). Other modules keep today's checks.
   `DynIter` over a list it reads the element at the index (so items appended during the loop are
   seen, as in CPython); over a generator it resumes the generator in the loop's own dispatch loop,
   with no nested C stack, in a mode (`M_FORANY`) where `YIELD` boxes the value by the function's
-  yield type. A str or a dict is snapshotted into a list first (its chars, its keys). An endless
+  yield type. A str is snapshotted into a list first (its chars). An endless
   generator can be left with `break`; the loop borrows the generator, so `next()` after the loop
   goes on from where it stopped.
 
@@ -1086,8 +1086,6 @@ a typed module instead). Other modules keep today's checks.
 - Ints were 64-bit and wrapped then, as in typed code; both are arbitrary precision now (section 5).
 - A value of dynamic code crossing into an annotated parameter or field is checked there
   (CPython would not check). A list crossing either way is copied.
-- A `for` over a str, a dict or a dict's view walks a snapshot (CPython raises RuntimeError
-  when the dict changes size during the loop).
 - A function with `*args` is refused as a value, and `f(*xs)` and `f(**kw)` are refused. A call of a function value that leaves out a parameter whose default is
   not a constant (`def f(x=[])`) is a `TypeError`: the image keeps constant defaults only.
 - A set of strs iterates in the order CPython gives it under `PYTHONHASHSEED=0` (its str hashes

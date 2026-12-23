@@ -672,8 +672,8 @@ const Descriptor RangeObj::descriptor = detail::runtime_descriptor<RangeObj>("ra
 
 // The iterators of dynamic code (dynamic.hpp's DynIterator), each a step at a time: a list's or a
 // tuple's items read live (a list appended to is read to its current end), or a list of values
-// taken when it was made (a str's, a dict's, a set's, reversed()); a range's; enumerate() and
-// zip() over other iterators.
+// taken when it was made (a str's, reversed()); a dict's (or its view's) and a set's, whose size
+// must stay as it was; a range's; enumerate() and zip() over other iterators.
 template <class T>
 constexpr Descriptor iter_descriptor(const char* name)
 {
@@ -699,6 +699,21 @@ struct SeqIter final : DynIterator {
 };
 const GcType SeqIter::gc_type = heap_type<SeqIter>();
 const Descriptor SeqIter::descriptor = iter_descriptor<SeqIter>("iterator");
+
+// A dict's keys (kind 0), values (1) or items (2), or a set's (3): CPython's dictiter and setiter.
+struct TableIter final : DynIterator {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any of;                  // the dict or the set; None once it has ended
+    int kind = 0;
+    std::size_t at = 0;      // the next entry looked at
+    std::int64_t used = 0;   // the size at the start (-1: it changed, each step raises)
+    std::int64_t left = 0;   // the entries still to come
+    bool next(Any& out) override;
+    void trace_fields(Tracer& t) const { trace(t, of); }
+};
+const GcType TableIter::gc_type = heap_type<TableIter>();
+const Descriptor TableIter::descriptor = iter_descriptor<TableIter>("iterator");
 
 struct RangeIter final : DynIterator {
     static const GcType gc_type;
@@ -1742,18 +1757,79 @@ bool ZipIter::next(Any& out)
     return true;
 }
 
+// an iterator over a dict (its keys, values or items: kind 0, 1, 2) or a set (3)
+Any table_iter(const Any& of, int kind)
+{
+    TableIter* it = make<TableIter>();
+    it->of = shaded(of);
+    it->kind = kind;
+    it->used = it->left = kind == 3 ? set_obj(of)->used : dict_len(of);
+    return Any::of_object(&TableIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(it)));
+}
+
+bool TableIter::next(Any& out)
+{
+    if (of.is_none())
+        return false;
+    const bool set = kind == 3;
+    if ((set ? set_obj(of)->used : dict_len(of)) != used) {
+        used = -1;
+        fault(FaultKind::RuntimeError, set ? "Set changed size during iteration" : "dictionary changed size during iteration");
+        return false;
+    }
+    Any k, v;
+    bool found = false;
+    auto entry = [&](const auto& table, auto key) {
+        std::size_t i = std::max(at, table.front);
+        while (i < table.entries.size() && !table.entries[i].live)
+            ++i;
+        found = i < table.entries.size();
+        if (found) {
+            k = key(table.entries[i].key);
+            v = table.entries[i].value;
+        }
+        at = i + 1;
+    };
+    if (set) {
+        const auto& table = set_obj(of)->table;
+        while (at < table.size() && table[at].state != 1)
+            ++at;
+        found = at < table.size();
+        if (found)
+            k = table[at++].key;
+    } else if (is_adict(of))
+        entry(static_cast<DictObject<AnyKey, Any>*>(of.object())->table, [](const AnyKey& x) { return x.a; });
+    else
+        entry(static_cast<DictObject<str, Any>*>(of.object())->table, [](const str& x) { return of_str(x); });
+    if (!found || (!set && left == 0)) {
+        of = Any();
+        if (found)
+            fault(FaultKind::RuntimeError, "dictionary keys changed during iteration");
+        return false;
+    }
+    --left;
+    out = kind == 1 ? v : kind == 2 ? tuple_any(list<Any>{k, v}) : k;
+    return true;
+}
+
 Any call_value(const Any& f, std::string_view spec, const Any* args, std::size_t n);
 
 list<Any> values_of(const Any& v);
 
-// iter(v): an iterator itself; a list's or a tuple's items live; a range's; the values of a str, a
-// dict, a set or a view taken now; an object's __iter__
+// iter(v): an iterator itself; a list's or a tuple's items live; a dict's, a view's or a set's; a
+// range's; a str's, taken now; an object's __iter__
 Any make_iter(const Any& v)
 {
     if (is_iter(v))
         return v;
     if (is_seq(v))
         return seq_iter(Any::of_object(list_desc(), v.object()));
+    if (is_dict(v))
+        return table_iter(v, 0);
+    if (view_kind(v) >= 0)
+        return table_iter(view_dict(v), view_kind(v));
+    if (is_set(v))
+        return table_iter(v, 3);
     if (is_range(v)) {
         const RangeObj* r = range_obj(v);
         RangeIter* it = make<RangeIter>();

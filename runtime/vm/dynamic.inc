@@ -86,13 +86,15 @@ Word box_as(Word v, const Image* im, std::uint32_t t)
 }
 
 // What a for loop of dynamic code, iter(), enumerate() and zip() walk: a list by index (a
-// str, a tuple or a dict snapshotted into one), a generator, or other iterators (enumerate and
+// str or a tuple snapshotted into one), a dict or a set in place, as CPython's dictiter and
+// setiter do (its size must stay as it was), a generator, or other iterators (enumerate and
 // zip step theirs one value at a time).
-enum DynIterKind : std::int32_t { DI_SEQ, DI_GEN, DI_ENUM, DI_ZIP, DI_RANGE };
+enum DynIterKind : std::int32_t { DI_SEQ, DI_GEN, DI_ENUM, DI_ZIP, DI_RANGE, DI_KEYS, DI_VALUES, DI_ITEMS, DI_SET };
 struct DynIter : Object {
     Word src;              // the list, the generator, the inner iterator, or a tuple of them (zip)
-    std::int64_t index;    // the next position (DI_SEQ, DI_RANGE), or enumerate's count
-    std::int64_t stop, step;   // DI_RANGE's
+    std::int64_t index;    // the next position (DI_SEQ, DI_RANGE, a dict's or a set's), or enumerate's count
+    std::int64_t stop, step;   // DI_RANGE's; a dict's or a set's size at the start (-1: it changed) and
+                               // the entries still to come (-1: ended)
     std::int32_t kind;
 };
 VClass dyniter_class;
@@ -2584,6 +2586,70 @@ Word new_dyniter(Word src, DynIterKind kind, std::int64_t index)
     return wp(new_dyniter_of(dyniter_class, "iterator", src, kind, index));
 }
 
+// the size of the dict or the set an iterator walks
+std::int64_t table_used(const DynIter* it)
+{
+    Object* o = it->src.p;
+    return it->kind == DI_SET ? set_used(o)
+           : is_dict_s(o)     ? static_cast<std::int64_t>(static_cast<VDictS*>(o)->table.used)
+                              : static_cast<std::int64_t>(static_cast<VDictA*>(o)->table.used);
+}
+
+// the next entry of a dict or a set: false at its end
+bool table_step(DynIter* it, Word* out)
+{
+    if (it->step < 0)
+        return false;
+    if (table_used(it) != it->stop) {
+        it->stop = -1;
+        throw_text<RuntimeError>(it->kind == DI_SET ? "Set changed size during iteration" : "dictionary changed size during iteration");
+    }
+    Object* o = it->src.p;
+    if (it->kind == DI_SET) {
+        const Word* t = st(o);
+        const std::uint64_t mask = sf(o)[SF_MASK].u;
+        auto i = static_cast<std::uint64_t>(it->index);
+        while (i <= mask && (t[2 * i].u == SLOT_EMPTY || t[2 * i].u == SLOT_DUMMY))
+            ++i;
+        it->index = static_cast<std::int64_t>(i) + 1;
+        if (i > mask) {
+            it->step = -1;
+            return false;
+        }
+        *out = t[2 * i];
+        return true;
+    }
+    Word k, v;
+    auto entry = [&](const auto& table, auto key) {
+        std::size_t i = std::max(static_cast<std::size_t>(it->index), static_cast<std::size_t>(table.front));
+        while (i < table.entries.size() && !table.entries[i].live)
+            ++i;
+        it->index = static_cast<std::int64_t>(i) + 1;
+        if (i >= table.entries.size())
+            return false;
+        k = key(table.entries[i].key);
+        v = table.entries[i].value;
+        return true;
+    };
+    const bool found = is_dict_s(o) ? entry(static_cast<VDictS*>(o)->table, [](const str& x) { return of_str(x); })
+                                    : entry(static_cast<VDictA*>(o)->table, [](const AnyKey& x) { return x.w; });
+    if (!found || it->step == 0) {
+        it->step = -1;
+        if (found)
+            throw_text<RuntimeError>("dictionary keys changed during iteration");
+        return false;
+    }
+    it->step--;
+    if (it->kind == DI_ITEMS) {
+        Object* t = new_tuple(2, TREF_ANY);
+        fields_of(t)[0] = k;
+        fields_of(t)[1] = v;
+        *out = wp(t);
+    } else
+        *out = it->kind == DI_VALUES ? v : k;
+    return true;
+}
+
 // iter(v): an iterator is itself
 Word dyn_iter(Word v)
 {
@@ -2598,6 +2664,15 @@ Word dyn_iter(Word v)
     }
     if (is_gen(v))
         return new_dyniter(v, DI_GEN, 0);
+    const bool view = is_dview(v), set = is_set(v);
+    if (view || set || is_dict_a(v) || (any_kind(v) == A_OBJ && is_dict_s(v.p))) {
+        const Word of = view ? fields_of(v.p)[0] : v;
+        const int kind = set ? DI_SET : DI_KEYS + (view ? dview_kind(v.p) : 0);
+        const Word w = new_dyniter(of, static_cast<DynIterKind>(kind), 0);
+        auto* it = static_cast<DynIter*>(w.p);
+        it->stop = it->step = table_used(it);
+        return w;
+    }
     return new_dyniter(any_kind(v) == A_OBJ && is_list_object(v.p) ? v : dyn_aslist(v), DI_SEQ, 0);
 }
 
@@ -2610,6 +2685,7 @@ bool dyn_step(DynIter* it, Word* out)
             return false;
         *out = any_of_element(it->src.p, it->index++);
         return true;
+    case DI_KEYS: case DI_VALUES: case DI_ITEMS: case DI_SET: return table_step(it, out);
     case DI_GEN: return gen_next(static_cast<GenObj*>(static_cast<Object*>(it->src.p)), out);
     case DI_RANGE:
         if (it->step > 0 ? it->index >= it->stop : it->index <= it->stop)
