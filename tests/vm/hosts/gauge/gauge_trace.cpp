@@ -13,3 +13,6 @@ const snakehead::Descriptor gauge::Dial::descriptor = snakehead::describe<gauge:
 
 const snakehead::GcType gauge::Panel::gc_type = snakehead::heap_type<gauge::Panel>();
 const snakehead::Descriptor gauge::Panel::descriptor = snakehead::describe<gauge::Panel>("Panel", "gauge");
+
+const snakehead::GcType gauge::Plate::gc_type = snakehead::heap_type<gauge::Plate>();
+const snakehead::Descriptor gauge::Plate::descriptor = snakehead::describe<gauge::Plate>("Plate", "gauge");
