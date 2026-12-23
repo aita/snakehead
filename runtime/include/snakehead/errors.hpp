@@ -1114,6 +1114,8 @@ namespace detail {
 // CPython.
 inline bool exit_suppresses(BaseException*, bool result) { return result; }
 SNAKEHEAD_RAISES bool exit_suppresses(BaseException* e, const Any& result);
+template <class T>
+bool exit_suppresses(BaseException* e, const T& result);   // an int, a str, a list... (builtins.hpp)
 
 // The __exit__ of dynamic code, which takes and may return any object.
 template <class Manager>

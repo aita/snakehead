@@ -703,9 +703,8 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   (* one whose C++ takes the pointers the with has (another takes Anys, as any method of its
      signature does) *)
   let pointers = is_exit && not (Semantic.Cpp_shape.exit_takes_anys me) in
-  (* one that returns an Any returns it as any method does: the with tests its truth
-     (errors.hpp's call_exit) *)
-  let exit_value = if me.msig.ret = TAny then "snakehead::Any" else "bool" in
+  (* what it returns, as any method does: the with tests its truth (errors.hpp's call_exit) *)
+  let exit_value = if me.msig.ret = TNone then "bool" else cty me.msig.ret in
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit:(is_exit && (base_ty me.msig.ret = TBool || (pointers && me.msig.ret = TNone))) in
   in_init := me.mname = "__init__";
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in

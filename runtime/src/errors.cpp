@@ -593,7 +593,12 @@ BaseException* fault_exception() { return ctx().fault_object; }
 // repr() of a value only dynamic code makes (dynamic.cpp): set by its first operation, so that a
 // program without dynamic code (the VM's image among them) does not link that code in
 static DynamicReprFn dyn_repr_hook = nullptr;
-void set_dynamic_repr(DynamicReprFn f) { dyn_repr_hook = f; }
+DynamicReprFn set_dynamic_repr(DynamicReprFn f)
+{
+    const DynamicReprFn before = dyn_repr_hook;
+    dyn_repr_hook = f;
+    return before;
+}
 
 // The text of an exception by its class's own __str__ or __repr__ (report.cpp's, set once a class
 // of the program registers one): false where it has none

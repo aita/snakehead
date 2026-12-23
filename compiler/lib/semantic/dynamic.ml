@@ -228,6 +228,8 @@ let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
   let posonly, args =
     match (is_method, a.posonlyargs, a.args) with
     | true, self :: rest, args -> (self :: List.map ann rest, List.map ann args)
+    | true, [], [ self; spec ] when f.fname = "__format__" && spec.annotation = None ->
+      ([], [ self; { spec with annotation = Some (A.mk (A.Name "str") spec.aloc) } ])
     | true, [], self :: rest -> ([], self :: List.map ann rest)
     | _ -> (List.map ann a.posonlyargs, List.map ann a.args) in
   let fargs = { a with posonlyargs = posonly; args; vararg = Option.map ann a.vararg; kwonlyargs = List.map ann a.kwonlyargs;
@@ -314,6 +316,10 @@ let class_attrs (body : A.stmt list) =
       | A.ClassDef c ->
         let attrs, rest = List.partition_map (fun (b : A.stmt) ->
             match b.s with
+            (* (looked up as a method it would not be found, and the operation go on without it) *)
+            | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Constant A.None_; _ })
+              when String.length n > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n && n <> "__doc__" ->
+              Syntax.Diag.error b.sloc "%s = None in a class (the operation taken away) is not supported yet" n
             | A.Assign ([ { desc = A.Name n; _ } ], v) -> Left (n, v, b.sloc)
             | _ -> Right b) c.cbody in
         if attrs = [] then [ s ]
@@ -347,4 +353,15 @@ let ops =
     [ "add"; "sub"; "mul"; "matmul"; "truediv"; "floordiv"; "mod"; "pow"; "lshift"; "rshift"; "and"; "or"; "xor";
       "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot";
       "neg"; "pos"; "invert"; "abs"; "truth"; "len"; "str"; "repr"; "int"; "float";
-      "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next"; "iter"; "getslice"; "setslice"; "delitem"; "delslice"; "unpack"; "builtin"; "iadd" ]
+      "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next"; "iter"; "getslice"; "setslice"; "delitem"; "delslice"; "unpack"; "builtin";
+      "iadd"; "isub"; "imul"; "imatmul"; "itruediv"; "ifloordiv"; "imod"; "ipow"; "ilshift"; "irshift"; "iand"; "ior"; "ixor" ]
+
+(* An augmented assignment's operation as a call in the syntax tree, <isub>(x, v), which the
+   checker makes of `x[k] -= v` *)
+(* an Any where an int or a float is expected (Check.overload_by_kind) *)
+let to_int_name = "<int>"
+let to_float_name = "<float>"
+
+let inplace_name op = "<i" ^ op ^ ">"
+let inplace_op n =
+  if String.length n > 3 && String.starts_with ~prefix:"<i" n then Some (String.sub n 1 (String.length n - 2)) else None

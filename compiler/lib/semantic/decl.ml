@@ -76,6 +76,14 @@ let rec const_shape (e : A.expr) =
 (* A parameter's default of a shape that is not a constant: the error says why. A list, dict
    or set is one object CPython makes when the def runs, which every call shares and may
    change. Module_shape and the signature both check with it. *)
+(* (a built-in as a value is a lambda, which no function holds here) *)
+let check_builtin_default (d : A.expr) =
+  match d.desc with
+  | A.Name (("int" | "float" | "str" | "bool" | "len" | "abs" | "repr" | "hash" | "min" | "max" | "sum" | "sorted" | "list" | "tuple"
+            | "dict" | "set" | "reversed" | "iter" | "next" | "print" | "ord" | "chr" | "round" | "range" | "enumerate" | "zip") as n)
+    when dynamic_now () -> error d.loc "the built-in %s as a default value is not supported yet" n
+  | _ -> ()
+
 let check_default (d : A.expr) =
   match d.desc with
   | A.List _ | A.Dict _ | A.Set _ | A.ListComp _ | A.DictComp _ | A.SetComp _ ->
@@ -449,6 +457,7 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
   let defaults (f : A.funcdef) =
     (* what would run at import time; the shapes pure_expr lets through are checked again with
        the signature *)
+    List.iter check_builtin_default (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
     List.iter (fun (d : A.expr) -> if not (pure d) then check_default d) f.fargs.defaults;
     List.iter (fun d -> match d with Some (d : A.expr) when not (pure d) -> check_default d | _ -> ()) f.fargs.kw_defaults
   in
@@ -874,6 +883,9 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   if f.fname = "__init__" && (match f.returns with Some { desc = A.Constant A.None_; _ } -> false | _ -> true) then
     error s.sloc "__init__ must be annotated -> None";
   if f.fname = "__enter__" && List.length f.fargs.args <> 1 then error s.sloc "__enter__ takes only self";
+  (* compiled code reads and sets a field where it lies: these would never be called *)
+  if List.mem f.fname [ "__getattr__"; "__getattribute__"; "__setattr__"; "__delattr__" ] then
+    error s.sloc "%s is not supported: attributes are read and set directly, without calling it" f.fname;
   (* CPython calls __del__ when the last reference goes; compiled objects are freed by
      the collector, which runs no user code (specification 5) *)
   if f.fname = "__del__" then
