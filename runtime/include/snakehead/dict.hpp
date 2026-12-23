@@ -33,6 +33,18 @@ Object* key_args(const K& key);
 
 namespace detail {
 
+// The type of a V or None (d.get(k)'s), and a V as one
+template <class V>
+struct or_none {
+    using type = std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>;
+    SNAKEHEAD_INLINE static type of(const V& v) { return v; }
+};
+template <class... Ts>
+struct or_none<std::variant<Ts...>> {
+    using type = std::variant<Ts..., std::monostate>;
+    SNAKEHEAD_INLINE static type of(const std::variant<Ts...>& v) { return widen_union<type>(v); }
+};
+
 struct NoValue {
     inline void trace_fields(Tracer&) const {}
 };
@@ -767,9 +779,9 @@ public:
     }
 
     // d.get(key): None when the key is absent. An object's None is the null pointer (V
-    // itself); a value's is a std::variant with std::monostate (as a `T | None` union is).
-    SNAKEHEAD_INLINE auto get_or_none(const K& key) const
-        -> std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>
+    // itself); a value's is a std::variant with std::monostate (as a `T | None` union is), a
+    // union's the same variant with it as one member more.
+    SNAKEHEAD_INLINE auto get_or_none(const K& key) const -> typename detail::or_none<V>::type
     {
         check_lookup(key);
         const std::int64_t at = o_->table.find(key);
@@ -778,7 +790,7 @@ public:
         else {
             if (at < 0)
                 return std::monostate{};
-            return o_->table.entries[static_cast<std::size_t>(at)].value;
+            return detail::or_none<V>::of(o_->table.entries[static_cast<std::size_t>(at)].value);
         }
     }
 
@@ -848,7 +860,7 @@ public:
         else {
             if (at < 0)
                 return std::monostate{};
-            return take(at);
+            return detail::or_none<V>::of(take(at));
         }
     }
 

@@ -1287,6 +1287,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/override_wider.py::Mosaic.__add__": WIDER_OVERRIDE,
     "tests/cases/override_wider.py::through_shape": WIDER_OVERRIDE,
     "tests/cases/eq_optional.py::Holder.__init__": NARROWED_UNIONS,
+    "tests/cases/dict_get_union.py::show": NARROWED_UNIONS,
     "tests/cases/eq_optional.py::compare": NARROWED_UNIONS,
     "tests/cases/eq_optional.py::values": NARROWED_UNIONS,
     "tests/cases/overload_methods.py::Delta.__init__": INIT_CALLED_LATER,

@@ -6222,6 +6222,8 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
   (* d.get(k, None) and d.pop(k, None) of a dict whose values may not be None: the value or None, as d.get(k) *)
   let attr, args = match t, attr, args with
     | TDict (_, v), "get", [ k; { desc = A.Constant A.None_; _ } ] when kws = [] && not (takes_none v) -> ("get", [ k ])
+    (* d.get(k) of values that may be None themselves: d.get(k, None) *)
+    | TDict (_, (TUnion _ | TOptional _ as v)), "get", [ k ] when takes_none v && not (Builtins.pointer_reference v) -> ("get", [ k; A.mk (A.Constant A.None_) loc ])
     | TDict (_, v), "pop", [ k; { desc = A.Constant A.None_; _ } ] when kws = [] && not (takes_none v) -> ("pop_or_none", [ k ])
     | _ -> (attr, args) in
   let xs = if t = TStr && attr = "join" then List.map (as_list_arg fs) args else args in
