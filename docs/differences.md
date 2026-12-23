@@ -291,8 +291,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
     - another module's private names;
     - an import inside a compound statement or a class body, but `try: import m` with an
       `except ImportError` at a module's top: whether m is there is decided when compiling
-      (`Front.decided_imports`), and m's own ImportError while it runs is not caught. A module
-      CPython has and Snakehead does not is an error there too, not a missing one;
+      (`Front.decided_imports`), and m's own ImportError while it runs is not caught. One
+      that is not there takes the except clause, with a warning (CPython may have it installed);
+      a module CPython has and Snakehead does not is an error there too, not a missing one;
     - `from m import *` inside a function (Python rejects it too).
   - Checking only the modules an edit
   concerns: the C++ build is incremental, but the front end checks the whole program on any

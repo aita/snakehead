@@ -246,6 +246,10 @@ let new_unit ~pyname ~cname ~path ~display ~rel ~package ast =
    place. Build.cycle_error names the first of a cycle's. *)
 let closing : (string * string * string * A.loc) list ref = ref []
 
+(* The imports in a try whose except clause was taken (decided_imports): the file, the place, the
+   module. Lifetime: one program. *)
+let not_there : (string * A.loc * string) list ref = ref []
+
 (* A name of [v] that does not resolve: deferred while [v] may be incomplete (Defer). *)
 let miss st (v : unit_) = if (not st.strict) && Hashtbl.mem st.provisional v.pyname then raise Defer
 
@@ -561,10 +565,12 @@ and decided_imports st (u : unit_) (m : A.module_) : A.module_ =
       error loc "import %s in a try: CPython has this module and Snakehead does not, so the except clause would run here and not there; not supported" n;
     it in
   (* the name of the first module of an import that is not there *)
-  let missing (s : A.stmt) = match s.s with
-    | A.Import names -> List.exists (fun (a : A.alias) -> not (there a.alias_loc a.aname)) names
-    | A.ImportFrom (name, _, level) -> not (there s.sloc (from_module u s name level))
-    | _ -> false in
+  let absent_of (s : A.stmt) = match s.s with
+    | A.Import names -> Option.map (fun (a : A.alias) -> a.aname) (List.find_opt (fun (a : A.alias) -> not (there a.alias_loc a.aname)) names)
+    | A.ImportFrom (name, _, level) -> let n = from_module u s name level in if there s.sloc n then None else Some n
+    | _ -> None in
+  let missing s = absent_of s <> None in
+  let absent s = Option.value (absent_of s) ~default:"" in
   let catches (h : A.handler) =
     let rec named (e : A.expr) = match e.desc with
       | A.Name ("ImportError" | "ModuleNotFoundError" | "Exception" | "BaseException") -> true
@@ -588,6 +594,8 @@ and decided_imports st (u : unit_) (m : A.module_) : A.module_ =
          match List.find_opt catches handlers with
          | None -> body   (* (the import's own error says that there is no such module) *)
          | Some h ->
+           let at = (u.display, x.sloc, absent x) in
+           if not (List.mem at !not_there) then not_there := at :: !not_there;
            if h.hname <> None then error x.sloc "this module is not there, and `except ... as %s` of an import decided when compiling is not supported yet: leave the name out" (Option.get h.hname);
            let rec raises (s : A.stmt) = match s.s with
              | A.Raise _ -> error s.sloc "a raise in the except clause of an import that is not there is not supported yet"
@@ -2351,7 +2359,7 @@ and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
   Class_consts.reset ~again;
   Def_defaults.reset ~again;
-  closing := [];
+  closing := []; not_there := [];
   cycle_rejected := None;
   Guards.reset ();
   Hashtbl.reset fn_copies;
@@ -2456,6 +2464,12 @@ and load_program_once ~again ~project source : program =
     reset_check ();
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
+    List.iter (fun (file, loc, n) ->
+        let saved = !Syntax.Diag.file in
+        Syntax.Diag.file := file;
+        Syntax.Diag.warn Syntax.Diag.May_diff loc ~hint:"add the module to the program, or its directory to snakehead.build's paths, to take the import"
+          "there is no module %s when the program is compiled, so its except clause runs; CPython runs it only where the module is not installed" n;
+        Syntax.Diag.file := saved) !not_there;
     List.iter2 (fun (u : unit_) ast -> u.ast <- ast) st.order asts;
     let reachable (u : unit_) = List.filter (fun n -> not (List.mem (u.pyname ^ "." ^ n) dropped)) (reached u) in
     let imported (u : unit_) = Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases [] in
