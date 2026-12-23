@@ -775,7 +775,7 @@ let bk_name (b : bkind) =
   | DictMerge -> "a dict display's **" | SetLit -> "a set display" | DictSet -> "d[k] = v" | DelItem -> "del"
   | Sorted -> "sorted" | StrOf -> "str" | ReprOf -> "repr" | Ord -> "ord" | Chr -> "chr" | ParseFloat -> "float"
   | StrSlice -> "a slice" | EnumName -> "an enum's name" | EnumValue -> "an enum's value" | EnumOf _ -> "an enum of a value"
-  | EnumNamed _ -> "an enum by name" | EnumAll _ -> "an enum's members" | Runtime -> "a runtime function"
+  | EnumNamed _ -> "an enum by name" | EnumAll _ -> "an enum's members" | ClassObject _ -> "a class" | Runtime -> "a runtime function"
   | AssertFail -> "assert" | StoreFixed _ -> "a fixed-width float" | WrapFixed _ -> "a fixed-width wrap"
   | GenOp o -> "the generator's " ^ o | Round -> "round" | RoundDigits _ -> "round(x, n)" | DivMod _ -> "divmod"
   | PowMod -> "pow(b, e, m)" | Hash _ -> "hash" | IterOp o -> "the iterator " ^ o | FrozenSetOf -> "frozenset"
@@ -2046,6 +2046,9 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | (EnumName | EnumValue) when enum_of (arg 0).ty <> None ->
     ord_elt := Some (arg 0).ty;
     native_call (match b.bk with EnumName -> "enum.name_t" | _ -> "enum.value_t")
+  (* (made for the call: no __init__ runs on it) *)
+  | ClassObject c when is_exception_class c -> abc fc "NEWEXC" d 0 0; word fc (classref c)
+  | ClassObject c -> abx fc "NEW" d (classref c)
   | EnumAll e when Hir.is_flag e -> flag_members fc loc e d
   | EnumValue when (match (arg 0).ty with TEnum e -> Hir.is_flag e | _ -> false) -> into fc (arg 0) d   (* (a Flag is its value) *)
   | EnumOf e when (match e.ekind with EFlag | EIntFlag -> true | _ -> false) ->
@@ -3378,6 +3381,9 @@ let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_sel
 (* the closures' qualified names (Hir.closure_qualnames), set by register_closures *)
 let qualnames : (func * string) list ref = ref []
 
+(* (no file: a method the compiler made, whose frame no traceback shows) *)
+let meth_file (m : meth) file = if Semantic.Decl.trampoline_of_name m.mname then "" else file
+
 let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>" else f.name
 
@@ -3430,7 +3436,7 @@ let compile_meth ?cls file (m : meth) =
          | None -> unsupported m.mloc "this combination of a constrained generic's type arguments in the VM")
       | _ -> m in
     let fc, n = compile_body ~self:true ~self_ty:(TClass owner) ~ret:m.msig.ret ~params:m.msig.params m.mbody in
-    emit_func ~link ~shown:m.mname ~qual:((generic_of m.mcls).cname ^ "." ^ m.mname) ~file ~defloc:m.mloc ~nparams:n
+    emit_func ~link ~shown:(shown_method m) ~qual:((generic_of m.mcls).cname ^ "." ^ shown_method m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
       ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~params:m.msig.params ~ret:m.msig.ret fc
   end
 
@@ -3500,7 +3506,7 @@ let () =
               tsubst := !tsubst @ outer;
               cur_file := file;
               let fc, n = compile_body ~self:true ~self_ty:(TClass self_cls) ~ret:g.msig.ret ~params:g.msig.params g.mbody in
-              emit_func ~link ~shown:m.mname ~qual:((generic_of m.mcls).cname ^ "." ^ m.mname) ~file ~defloc:m.mloc ~nparams:n
+              emit_func ~link ~shown:(shown_method m) ~qual:((generic_of m.mcls).cname ^ "." ^ shown_method m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
                 ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.msig.params) ~params:g.msig.params ~ret:g.msig.ret fc)))
         pending_instances
     end;
@@ -3895,7 +3901,7 @@ let emit_class (c : cls) =
   let members =
     let rec up (k : cls) acc =
       let g = generic_of k in
-      let own = List.filter_map (fun (m : meth) -> if m.mname.[0] = '_' && String.length m.mname > 1 && m.mname.[1] = '_' then None
+      let own = List.filter_map (fun (m : meth) -> if m.mname.[0] = '_' && String.length m.mname > 1 && m.mname.[1] = '_' || Semantic.Names.is_hidden m.mname then None
                                     else Some (m.mname, if is_user_property m then 5 else 1)) g.methods
                 @ List.filter_map (fun (f : field) -> if f.fopts.finitvar then Some (f.fname, if f.fdefault <> None then 3 else 4) else None) g.dfields
                 @ List.map (fun (k : Hir.const) -> (k.Hir.kname, 2)) g.classvars in

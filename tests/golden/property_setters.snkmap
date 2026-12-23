@@ -1,0 +1,94 @@
+snakehead-sourcemap 1
+file property_setters.cppm property_setters.py
+0 114 main()
+21 6 class Thermostat:
+47 33 class Limited(Thermostat):
+65 49 class Account:
+file property_setters.impl.cpp property_setters.py
+0 114 main()
+21 7 def __init__(self, celsius: float) -> None:
+26 8 self._c = 0.0
+27 9 self.writes = 0
+28 10 self.celsius = celsius
+f 22 31 7 __init__
+34 13 def celsius(self) -> float:
+39 14 return self._c
+f 35 40 13 celsius
+44 17 def celsius(self, value: float) -> None:
+49 19 if value < -273.15:
+51 20 raise ValueError("below absolute zero: " + str(value))
+54 21 self._c = value
+55 22 self.writes += 1
+f 45 56 17 celsius
+59 25 def fahrenheit(self) -> float:
+65 26 return self.celsius * 9 / 5 + 32
+f 60 68 25 fahrenheit
+71 29 def fahrenheit(self, value: float) -> None:
+76 30 self.celsius = (value - 32) * 5 / 9
+f 72 79 29 fahrenheit
+97 35 def celsius(self) -> float:
+102 36 return min(self._c, 100.0)
+f 98 103 35 celsius
+106 39 def celsius(self, value: float) -> None:
+111 40 print("set", value)
+112 41 self._c = value * 2
+f 107 113 39 celsius
+116 44 def raw(self) -> float:
+122 45 return super().celsius
+f 117 125 44 raw
+g 150
+g 156
+162 54 def tags(self) -> list[str]:
+168 55 return self.owner.split(",")
+f 163 174 54 tags
+177 58 def tags(self, value: list[str]) -> None:
+185 59 self.owner = ",".join(value)
+f 178 189 58 tags
+192 62 def euros(self) -> int:
+197 63 return self.cents // 100
+f 193 198 62 euros
+201 66 def euros(self, n: int) -> None:
+208 67 self.cents = n * 100
+f 202 210 66 euros
+226 70 def note(s: str, a: Account) -> Account:
+231 71 print("eval", s)
+232 72 return a
+f 227 233 70 note
+236 75 def five() -> int:
+241 76 print("five")
+242 77 return 5
+f 237 243 75 five
+246 80 def main() -> None:
+261 81 t = Thermostat(20.0)
+265 82 t.celsius = 25
+269 83 t.celsius += 5.0
+276 84 print(t.celsius, t.fahrenheit, t.writes)
+284 85 t.fahrenheit = 212.0
+288 86 print(t.celsius, t.writes)
+293 87 try:
+296 88 t.celsius = -300.0
+l 294 299
+301 90 print("ValueError", e)
+l 300 303
+304 87 try:
+306 91 print(t.celsius)
+312 92 both: list[Thermostat] = [Thermostat(1.0), Limited(30.0)]
+322 93 for b in both:
+326 94 b.celsius = 60.0
+328 95 b.fahrenheit = 50.0
+331 96 print(b.celsius, b._c)
+335 97 lim = Limited(80.0)
+340 98 print(lim.celsius, lim.raw)
+348 99 a = Account("ann")
+352 100 a.euros = five()
+361 101 a.euros += 2
+369 102 print(a, a.euros)
+380 103 note("target", a).euros = five()
+394 104 note("aug", a).euros -= five()
+412 105 a.tags = a.tags + ["bob"]
+420 106 print(a, a.tags)
+431 107 setattr(a, "euros", 9)
+435 108 print(a.cents, getattr(a, "euros"), hasattr(a, "euros"))
+445 109 a.euros, a.owner = 3, "carl"
+454 110 print(a)
+f 247 456 80 main

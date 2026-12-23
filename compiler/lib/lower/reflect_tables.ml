@@ -259,7 +259,7 @@ let members (c : cls) =
       { mname_ = k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some mtype; moffset = "0"; mtags = []; mmeta = [];
         mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None; morder = None; mdef = 0; mdefault = None }) c.classvars in
   let methods = List.filter_map (fun m ->
-      if is_dunder m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars then None
+      if is_dunder m.mname || Semantic.Names.is_hidden m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars then None
       else if is_user_property m then
         (* a property: its getter (property_access) *)
         Some { mname_ = m.mname; mkind = "Property"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = [];

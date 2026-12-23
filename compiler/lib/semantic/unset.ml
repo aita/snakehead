@@ -51,6 +51,8 @@ let rec sees_self (x : expr) =
   (* a host property of self read or set: host code on the host's own state, which runs no
      script code and keeps nothing *)
   | Call (Method m, { e = Self; _ } :: xs, _) when is_host_accessor m -> List.exists sees_self xs
+  (* a static or class method of self reads its class alone *)
+  | Call (Method m, { e = Self; _ } :: xs, _) when is_class_level m -> List.exists sees_self xs
   | Closure f -> f.captures_self <> None
   | Comp (b, _) -> List.exists stmt_sees_self b
   | _ -> List.exists sees_self (children x)

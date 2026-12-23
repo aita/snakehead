@@ -433,6 +433,9 @@ and bkind =
   | EnumOf of enum_  (** Color(value): a ValueError when no member has it *)
   | EnumNamed of enum_  (** Color[name]: a KeyError when no member has the name *)
   | EnumAll of enum_  (** the members, only as what `for c in Color` iterates *)
+  | ClassObject of cls
+      (** the class itself as the receiver of its static and class methods (`C.m()`): an object of
+          the class that no __init__ ran on, one for the class, read for its type alone *)
   | Runtime
       (** any other function or method of the runtime's (or a helper generated next to an Enum):
           all there is to it is in its info *)
@@ -638,6 +641,16 @@ let is_host_property (m : meth) =
 let is_user_property (m : meth) =
   m.mhost = None && List.exists (fun (d : Syntax.Ast.expr) -> match d.desc with Syntax.Ast.Name "property" -> true | _ -> false) m.mast.decorators
 
+(* A method called on the class as well as on an object of it: decorated @staticmethod (it has
+   no self) or @classmethod (its `cls` is the class of the receiver, type(self)). It is a method
+   as any other, virtual where a subclass overrides it; `C.m()` runs it on [ClassObject]. *)
+let has_decorator n (m : meth) =
+  m.mhost = None && List.exists (fun (d : Syntax.Ast.expr) -> match d.desc with Syntax.Ast.Name k -> k = n | _ -> false) m.mast.decorators
+
+let is_static_method m = has_decorator "staticmethod" m
+let is_class_method m = has_decorator "classmethod" m
+let is_class_level m = is_static_method m || is_class_method m
+
 let is_property (m : meth) = is_host_property m || is_user_property m
 
 (* Where a property is (for the checker's messages): "a host class" or the class's name *)
@@ -650,6 +663,20 @@ let host_setters : (string, meth) Hashtbl.t = Hashtbl.create 8
 
 let host_setter (m : meth) =
   match m.mhost with Some h -> Hashtbl.find_opt host_setters h.cpp | None -> None
+
+(* The setter of a script class's property (`@x.setter`): a method of the same class of one
+   argument, under a hidden name (which a traceback shows as the property's). *)
+let setter_prefix = "$set_"
+
+(* A method's name in a traceback *)
+let shown_method (m : meth) =
+  if String.starts_with ~prefix:setter_prefix m.mname then
+    let k = String.length setter_prefix in String.sub m.mname k (String.length m.mname - k)
+  else m.mname
+
+let property_setter (m : meth) =
+  if m.mhost <> None then host_setter m
+  else List.find_opt (fun (s : meth) -> s.mname = setter_prefix ^ m.mname) m.mcls.methods
 
 (* A host property's getter or setter: host code that reads or writes the host's own state. *)
 let is_host_accessor (m : meth) =
@@ -935,6 +962,11 @@ let rec find_method c name =
   match List.find_opt (fun m -> m.mname = name) c.methods with
   | Some m -> Some m
   | None -> ( match c.base with Some b -> find_method b name | None -> None)
+
+(* A static method outside any family of overrides: in C++, a static member function. *)
+let static_member (m : meth) =
+  is_static_method m && not m.mvirtual
+  && match Option.bind m.mcls.base (fun b -> find_method b m.mname) with Some bm -> not bm.mvirtual | None -> true
 
 (* Whether a value of type [a] may be one of type [b], as a call of a function value sees it
    (Effects, Check.check_init_order): type parameters match any type. *)

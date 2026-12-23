@@ -1,0 +1,197 @@
+snakehead-sourcemap 1
+file class_level_methods.cppm class_level_methods.py
+0 225 main()
+23 7 class Temperature:
+62 42 class Reading(Temperature):
+85 52 class Strict(Temperature):
+104 60 class NoKeyword(Temperature):
+122 65 class Shape:
+145 82 class Square(Shape):
+159 88 class Unit(Square):
+171 93 class Point:
+208 114 class Point3(Point):
+232 119 class Vec:
+253 135 class Counter:
+275 160 class Sub(Counter):
+286 164 class ParseError(Exception):
+303 174 class EmptyInput(ParseError):
+315 149 def upto(n: int) -> Iterator[int]:
+342 154 def named(cls, n: int) -> Iterator[str]:
+376 197 attempt(lambda: Strict.from_fahrenheit(1.0))
+383 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
+file class_level_methods.impl.cpp class_level_methods.py
+0 225 main()
+21 8 def __init__(self, degrees: float, label: str = "t") -> None:
+26 9 self.degrees = degrees
+27 10 self.label = label
+f 22 28 8 __init__
+31 13 def to_celsius(f: float) -> float:
+36 14 return (f - 32) * 5 / 9
+f 32 37 13 to_celsius
+41 17 def names(n: int, sep: str = ",") -> str:
+47 19 return sep.join(["t" + str(i) for i in range(n)])
+f 42 100 17 names
+103 22 def from_fahrenheit(cls, f: float) -> "Temperature":
+109 23 return cls(cls.to_celsius(f), label="f")
+f 104 119 22 from_fahrenheit
+122 26 def zero(cls) -> "Temperature":
+128 27 return cls(0.0)
+f 123 134 26 zero
+137 30 def many(cls, n: int) -> "list[Temperature]":
+142 31 out: list[Temperature] = []
+151 32 for i in range(n):
+176 33 self = cls(float(i))
+180 34 self.label += str(i)
+184 35 out.append(self)
+191 32 for i in range(n):
+195 33 self = cls(float(i))
+198 34 self.label += str(i)
+201 35 out.append(self)
+206 36 return out
+f 138 207 30 many
+210 38 def show(self) -> str:
+218 39 return f"{type(self).__name__}({self.degrees:.1f}, {self.label}, {self.names(2)})"
+f 211 231 38 show
+234 22 def from_fahrenheit(cls, f: float) -> "Temperature":
+253 26 def zero(cls) -> "Temperature":
+284 43 def __init__(self, degrees: float, label: str = "r", scale: int = 2) -> None:
+289 44 super().__init__(degrees * scale, label)
+291 45 self.scale = scale
+f 285 292 43 __init__
+295 48 def names(n: int, sep: str = ",") -> str:
+302 49 return "R" + sep + str(n)
+f 296 303 48 names
+306 42 class Reading(Temperature):
+368 55 def __init__(self, degrees: float, label: str, extra: int) -> None:
+373 56 super().__init__(degrees, label)
+375 57 self.extra = extra
+f 369 376 55 __init__
+379 52 class Strict(Temperature):
+425 61 def __init__(self, degrees: float) -> None:
+430 62 super().__init__(degrees, "nk")
+f 426 432 61 __init__
+435 60 class NoKeyword(Temperature):
+479 67 def kind(cls) -> str:
+484 68 return "shape"
+f 480 485 67 kind
+488 71 def describe(cls, prefix: str) -> str:
+497 72 return prefix + cls.kind() + "/" + cls.__name__
+f 489 504 71 describe
+507 75 def build(cls) -> "Shape":
+513 76 return cls()
+f 508 519 75 build
+522 78 def about(self) -> str:
+528 79 return self.describe("a ") + "|" + type(self).describe("t ") + "|" + self.kind()
+f 523 542 78 about
+545 75 def build(cls) -> "Shape":
+562 84 def kind(cls) -> str:
+568 85 return "square<" + super().kind() + ">"
+f 563 574 84 kind
+577 82 class Square(Shape):
+598 88 class Unit(Square):
+g 627
+g 634
+640 99 def origin(cls) -> "Point":
+646 100 return cls(0, 0)
+f 641 652 99 origin
+655 103 def on_axis(cls, x: int) -> "Point":
+660 104 p = cls(x=x)
+665 105 p.tags.append("axis")
+667 106 return p
+f 656 668 103 on_axis
+671 109 def dist(a: "Point", b: "Point") -> int:
+679 110 return abs(a.x - b.x) + abs(a.y - b.y)
+f 672 680 109 dist
+683 99 def origin(cls) -> "Point":
+695 103 def on_axis(cls, x: int) -> "Point":
+g 730
+736 114 class Point3(Point):
+g 773
+779 124 def unit(cls) -> "Vec":
+784 125 return cls(1.0, 0.0)
+f 780 785 124 unit
+788 128 def dot(a: "Vec", b: "Vec") -> float:
+793 129 return a.x * b.x + a.y * b.y
+f 789 794 128 dot
+797 131 def norm2(self) -> float:
+803 132 return self.dot(self, self)
+f 798 806 131 norm2
+831 160 class Sub(Counter):
+861 166 def at(cls, line: int) -> "ParseError":
+869 167 return cls(f"line {line}")
+f 862 876 166 at
+879 170 def code() -> int:
+884 171 return 65
+f 880 885 170 code
+888 166 def at(cls, line: int) -> "ParseError":
+909 174 class EmptyInput(ParseError):
+949 150 for i in range(n):
+961 151 yield i * i
+c 937 975 149 Counter_upto
+1039 155 for i in range(n):
+1051 156 yield f"{cls.__name__}{i}"
+1062 157 yield str(cls(i).start)
+c 1027 1083 154 Counter_named
+1130 136 def __init__(self, start: int) -> None:
+1138 137 self.start = self.clamp(start)
+1147 138 self.step = self.default_step()
+f 1131 1155 136 __init__
+1158 141 def clamp(n: int) -> int:
+1163 142 return n if n > 0 else 0
+f 1159 1164 141 clamp
+1167 145 def default_step(cls) -> int:
+1174 146 return len(cls.__name__)
+f 1168 1175 145 default_step
+1178 149 def upto(n: int) -> Iterator[int]:
+f 1179 1184 149 upto
+1187 154 def named(cls, n: int) -> Iterator[str]:
+f 1188 1193 154 named
+1215 178 def apply(f: Callable[[int], int], n: int) -> int:
+1223 179 return f(n)
+f 1216 1228 178 apply
+1231 182 def attempt(make: Callable[[], Temperature]) -> None:
+1238 183 try:
+1242 184 print(make().show())
+l 1239 1253
+1255 186 print("TypeError:", e)
+l 1254 1257
+1258 183 try:
+f 1232 1259 182 attempt
+1261 197 attempt(lambda: Strict.from_fahrenheit(1.0))
+f 1262 1273 197 <lambda>
+1277 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
+f 1278 1289 198 <lambda>
+1294 189 def main() -> None:
+1334 190 print(Temperature.to_celsius(212.0), Temperature.names(3), Temperature.names(2, sep="-"))
+1349 191 t = Temperature.from_fahrenheit(50.0)
+1354 192 print(t.show(), t.to_celsius(32.0))
+1366 193 for x in [Temperature.zero(), Reading.zero(), Reading.from_fahrenheit(50.0)]:
+1386 194 print(x.show(), x.zero().show(), type(x).__name__)
+1402 195 print([m.label for m in Temperature.many(3)], [m.show() for m in Reading.many(2)])
+1435 196 attempt(Strict.zero)
+1439 197 attempt(lambda: Strict.from_fahrenheit(1.0))
+1442 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
+1445 199 attempt(NoKeyword.zero)
+1449 200 attempt(Reading.zero)
+1454 202 shapes: list[Shape] = [Shape(), Square(), Unit(), Unit.build(), Shape.build()]
+1473 203 for s in shapes:
+1478 204 print(s.about(), type(s).build().kind())
+1490 205 print(Shape.describe("x "), Square.describe("x "), Unit.describe("x "))
+1508 207 print(Point.origin(), Point.on_axis(4), Point3.origin(), Point3.on_axis(5))
+1544 208 print(len(Point.on_axis(1).tags), len(Point.on_axis(1).tags), Point.dist(Point(1), Point(2, 3)))
+1569 209 print(Vec.unit(), Vec.unit().norm2(), Vec.dot(Vec(1.0, 2.0), Vec(3.0, 4.0)))
+1587 211 print(Counter(-3).start, Counter(3).step, Sub(5).start, Sub(5).step)
+1615 212 print([v for v in Counter.upto(5)], [v for v in Sub(1).upto(3)])
+l 1648 1659
+l 1660 1664
+1671 213 print([v for v in Counter.named(2)], [v for v in Sub.named(2)])
+1712 215 print(apply(Counter.clamp, -4), apply(Counter(1).clamp, 4))
+1731 216 maker = Shape.build
+1736 217 print(maker().about())
+1747 218 try:
+1751 219 raise EmptyInput.at(12)
+l 1748 1756
+1760 221 print(type(e).__name__, e, e.code(), ParseError.code())
+l 1757 1781
+1782 218 try:
+f 1295 1783 189 main

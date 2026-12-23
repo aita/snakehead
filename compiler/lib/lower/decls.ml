@@ -663,6 +663,15 @@ let overrides_host (c : cls) (me : meth) =
   | Some bm -> bm.mvirtual
   | None -> me.mname = "__ne__" && (match c.base with Some b -> find_ne_default b <> None | None -> false)
 
+(* A static method no subclass overrides: a static member function. *)
+let static_member = Hir.static_member
+
+let method_qual (c : cls) (me : meth) =
+  if static_member me then "" else if c.value then " const" else if overrides_host c me then " override" else ""
+
+let method_prefix (c : cls) (me : meth) =
+  if static_member me then "static " else if me.mvirtual && c.chost = None && not (overrides_host c me) then "virtual " else ""
+
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   in_fact_scope (fact_owner_meth me) @@ fun () ->
   let is_exit = me.mname = "__exit__" in
@@ -687,18 +696,18 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = shadow_frame ~this:(not c.value) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then [] else me.msig.params) body in
+  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then [] else me.msig.params) body in
   (* a method the runtime calls (dict keys, printing, a with statement) runs as an unrooted
      frame: the runtime's frame under it may hold references in no root (SPEC.md 10, 0.2) *)
   let body =
     if Shadow.enabled () && me.munsafe <> None && (runtime_called me || is_exit || me.mname = "__enter__")
     then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
-  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:me.mname ~line:me.mloc.line ~ret body in
+  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
-             params; qual = (if c.value then " const" else if overrides_host c me then " override" else ""); inits = []; body;
+             params; qual = method_qual c me; inits = []; body;
              fsrc = Some (def_id m me.mloc);
              prefix = template_head me.mast.type_params
-                      ^ (if me.mvirtual && c.chost = None && not (overrides_host c me) then "virtual " else "") } in
+                      ^ method_prefix c me } in
   if not out_of_line then (C.MFunc f, [])
   else
     (* declared in the struct, defined after every class (it uses one defined later) *)
@@ -706,7 +715,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
      [ C.DBlank;
        C.DFunc { f with name = cls_cpp c ^ "::" ^ f.name; params = params_def;
                         prefix = template_head c.tparams ^ template_head me.mast.type_params;
-                        qual = (if c.value then " const" else "") } ])
+                        qual = (if c.value && not (static_member me) then " const" else "") } ])
 
 (* A constrained generic method checked once per combination of its constraints
    (Hir.meth.mmono): the member template declared in the struct, then an explicit

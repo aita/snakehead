@@ -261,6 +261,36 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `def __format__(self, spec: str) -> str`), in frozen value dataclasses too: `print`, `str()`
   and `%s` call `__str__`, f-string `{x}` and `format(x)` call `__format__` (with the spec,
   `""` for none), `repr()`, `!r` and containers `__repr__`.
+- **Static and class methods, properties** (`tests/cases/class_level_methods.py`,
+  `property_setters.py`, `fault_class_method.py`, `tests/modules/classlevel`):
+  - A `@staticmethod` or `@classmethod` is a method as any other (`Hir.is_class_level`), so
+    overriding, defaults, generators, generic methods, effects and the VM's calls are the
+    methods' own: `obj.m()` is a virtual call where a subclass overrides it. Called on the class
+    (`C.m()`, `Box[int].m()`, and `Box.of(1)` where the arguments give every type parameter), it
+    runs on the class's *class object* (`Hir.ClassObject`, `snakehead::class_object<C>()`): one
+    object of static storage with C's type that no `__init__` ran on, which the method reads for
+    its type alone; a value struct's is `C{}`, and the VM makes one for the call. A static method
+    outside any family of overrides is a C++ static member (`C::m(x)`).
+  - `cls` in a class method is the class of the object it runs on (`type(this)`): `cls.m()` and
+    `cls.X` go through that object, `cls.__name__` and `cls` as a value are its type's, and
+    `super().m()` calls the base's. `type(x).m()` runs on `x`.
+  - `cls(a, k=b)` makes the class the method was called on, a subclass's too. For each shape of
+    such a call (how many positional arguments, which keywords) the class gets a *maker*
+    (`Decl.add_makers`): a hidden class method `$new_...` that returns `C(...)`, its parameters
+    of the types C's own `__init__` takes, which every subclass overrides with a call of itself (in its
+    own module: the class above need not know it). So a subclass's own `__init__` and defaults
+    apply, one that does not take the arguments raises CPython's TypeError, and one whose
+    parameter has another type is rejected. A value struct and a `@final` class have none:
+    `cls(...)` is `C(...)`. No traceback shows a maker, as none shows a trampoline.
+  - `@x.setter` declares the setter under a hidden name (`Hir.property_setter`): `o.x = v` is a
+    call of it, the value evaluated before the object as CPython does, `o.x op= v` reads the property, then
+    evaluates `v`, then writes (an int, a float, a bool, a str or a fixed-width number). In
+    `__init__`, `self.x = v` runs a method on `self`, so every field is assigned before it. The setter takes
+    the type the getter gives; a subclass overriding the property gives a setter too.
+  - Not yet: `cls(*args)`, `cls(...)` in a generic class, a call on a class deriving from a host
+    class (on an object of it works), a static or class method overriding another kind, either in
+    a Protocol, a deleter, a setter in a dynamic module, and an object's method called on its class
+    (`C.m(obj)`).
 - **One virtual family** (option (a)): as in CPython, where `object.__str__`
   calls `__repr__` and `object.__format__` is `str(self)` for an empty spec, the three are
   virtual methods of the class that first defines one of them, whatever the declared type.
@@ -640,9 +670,11 @@ Under CPython the module is looked up in `sys.modules` (the standard library's a
 are not the program's: None).
 
 **Properties** (step 2): a script class's read-only `@property`, a getter of `self` alone (not a
-generator, a coroutine, generic, or in a Protocol; `@x.setter` and `@x.deleter` are rejected, and
+generator, a coroutine, generic, or in a Protocol; `@x.deleter` is rejected, and
 so is a property overriding a method or the reverse, or a field hiding one), is read as
-`o.name`, by `super()`, and by name. The reflection tables list it with the kind `Property` and a
+`o.name`, by `super().name`, and by name. With a setter (`@x.setter`, "Static and class methods, properties"
+below) `o.name = v` runs it; `setattr` with a computed name is rejected where the object may have
+such a property. The reflection tables list it with the kind `Property` and a
 `PropertyAccess` (`Cls` + `prop_<name>_`: a `get` that runs the getter and boxes its result, and
 whether the result is a type reflection boxes); the VM's member table gives it the kind 5 and
 runs the method found by name. Computed `getattr` and `hasattr` and dynamic code's `o.name` run

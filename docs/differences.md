@@ -182,7 +182,11 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   dataclass, `return NotImplemented` in `__eq__` where it can be reached (it reads as False;
   CPython falls back to identity). A float field that is nan makes two dataclasses unequal
   even when CPython finds the same float object in both (its identity check); the same object
-  is equal to itself.
+  is equal to itself. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
+  generic class, a static or class method called on a class deriving from a host class, one
+  overriding another kind of method or in a Protocol, `C.m(obj)` of an object's method, a
+  property's deleter, a setter of another type than the getter's, a property in a Protocol, and
+  `setattr()` with a computed name of a property with a setter.
 - Dataclasses beyond the supported part: `@dataclass(init=False)` without an `__init__` of the
   class's own, `field(metadata=...)`, `fields()` (no run-time description of a class), a
   default factory outside `__init__` other than a literal, an InitVar with a factory or in a

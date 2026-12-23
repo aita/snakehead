@@ -86,6 +86,12 @@ module Hidden = struct
 
   let shorter_value (loc : A.loc) = h (Printf.sprintf "shorter_value_%d_%d" loc.line loc.col)
 
+  (* the object a generator class method's function runs on *)
+  let class_object = h "class_object"
+
+  (* argument [k] of a class's maker (Decl.add_makers) *)
+  let maker_arg k = h (Printf.sprintf "maker_arg%d" k)
+
   (* a call of a type object, t(args) (Check.type_call): the type, argument [k] and the object *)
   let tcall_type (loc : A.loc) = h (Printf.sprintf "tcall_type_%d_%d" loc.line loc.col)
 
@@ -257,6 +263,13 @@ type tbound = TBound of ty | TConstraints of ty list | TOrdered
 (* The body being declared or checked: a function's or a method's, or a class's
    declarations. Set when it begins; with_body_context and check_method restore what they
    change when it ends (ensure_fields checks an __init__ in the middle of another body). *)
+type binding =
+  | Instance  (** self, an object *)
+  | Static  (** neither *)
+  | Class of string option
+      (** cls, the class of the object the method runs on: self's, or, in a generator method's
+          function, that of the parameter of this (hidden) name *)
+
 type fn_ctx = {
   mutable type_vars : string list;  (** the type parameters in scope *)
   mutable type_bounds : (string * tbound) list;  (** their bounds and constraints *)
@@ -268,10 +281,19 @@ type fn_ctx = {
   mutable narrowed_reads : (expr * ty) list;
       (** reads of a union local narrowed to some of its members, with the union of those: where
           such a union is expected the value converts to it *)
+  mutable binding : binding;  (** how the method being checked is bound: what `self` and `cls` name in it *)
   mutable eq_other : cls option;  (** while __eq__'s signature is read: `other: object` is this class *)
 }
 
-let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; eq_other = None }
+let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; binding = Instance; eq_other = None }
+
+(* [k] run while a method bound as [b] is checked. *)
+let with_binding b k =
+  let saved = fctx.binding in
+  fctx.binding <- b;
+  Fun.protect ~finally:(fun () -> fctx.binding <- saved) k
+
+let method_binding (m : meth) = if is_static_method m then Static else if is_class_method m then Class None else Instance
 
 (* The module being checked: reset when check_module begins. *)
 type module_ctx = {

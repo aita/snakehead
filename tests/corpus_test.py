@@ -234,6 +234,8 @@ PROGRAMS += [
     # a constrained generic class's combinations used from another module: MSVC's module form
     # linked none of their explicit specialisations
     ("constrained", "tests/modules/constrained/constrained.py", "tests/modules/constrained/constrained.py", []),
+    # class methods inherited from another module's class, whose cls(...) makes this module's classes
+    ("classlevel", "tests/modules/classlevel/classlevel.py", "tests/modules/classlevel/classlevel.py", []),
 ]
 
 # import cycles (PR 4b: one C++ unit per cycle, its modules initialised in CPython's order):

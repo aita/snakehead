@@ -587,6 +587,9 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
       (* the message as the str holds it (a NUL is legal); raised, the statement's test after it *)
       C.Call (C.Id "snakehead::raise_assertion", [ C.Call (C.Id "snakehead::str", [ m ]) ])
     | _ -> C.Call (C.Id "snakehead::raise_kind", [ C.Id "snakehead::FaultKind::AssertionError"; C.Id "\"\"" ]))
+  (* the object a class's static and class methods run on when called on the class itself *)
+  | CForm, ClassObject c when c.value -> C.Id (cls_cpp c ^ "{}")
+  | CForm, ClassObject c -> C.Call (C.Id ("snakehead::class_object<" ^ cls_cpp c ^ ">"), [])
   | CForm, EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (enum_cpp en ^ "{}") ])
   | CForm, (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> assert false   (* lowered by lexpr_k *)
   (* Any (snakehead::Any, runtime/include/snakehead/any.hpp): a value boxed, tested and read back *)
@@ -1623,6 +1626,8 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
        | None ->
          let name = method_cpp_name m ^ targs in
          let target = match r.e with
+           (* a static method no subclass overrides is a static member *)
+           | Call (Builtin { bk = ClassObject c; _ }, [], _) when static_member m -> C.Id (cls_cpp c ^ "::" ^ name)
            | Self -> self_member fx name
            | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
          in

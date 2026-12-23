@@ -901,7 +901,9 @@ and check_name fs loc n =
     else if Hashtbl.mem fs.local_names n && Hashtbl.mem pending_vars n then
       error loc "module variable %s is used before it is assigned: CPython raises NameError here" n
     else if Hashtbl.mem fs.local_names n then error loc "local variable %s is used before it is assigned" n
-    else if n = "self" && fs.self_cls <> None then begin
+    else if class_name fs n then type_of_object loc (class_receiver fs loc)
+    else if n = Hidden.class_object && fctx.binding = Class None then class_receiver fs loc
+    else if n = "self" && fs.self_cls <> None && fctx.binding = Instance then begin
       (* in a closure: captured, by it and by the closures it is in *)
       let rec mark s = match s.outer with Some o -> s.uses_self <- true; mark o | None -> () in
       mark fs;
@@ -1067,8 +1069,98 @@ and clause_name_read fs loc (v : var) =
     flag.vforward <- Some ""
   | _ -> ()
 
-and check_attribute fs loc (base : A.expr) attr =
+(* Whether [n] is `cls` in a class method (or a closure or lambda in one): the class of the object
+   the method runs on. *)
+and class_name fs n =
+  n = "cls" && (match fctx.binding with Class _ -> true | _ -> false)
+  && lookup_local fs n = None && not (Hashtbl.mem fs.local_names n)
+
+(* The object a class method runs on, whose class is `cls`: self, or the parameter of the
+   function a generator method makes *)
+and class_receiver fs loc =
+  match fctx.binding with
+  | Class (Some n) -> check_expr fs (A.mk (A.Name n) loc)
+  | _ ->
+    let rec mark s = match s.outer with Some o -> s.uses_self <- true; mark o | None -> () in
+    mark fs;
+    let rec cls s = match s.self_cls, s.outer with Some c, _ -> c | None, Some o -> cls o | None, None -> assert false in
+    mk Self (TClass (cls fs)) loc
+
+(* What `base.attr` names where [base] is a class and [attr] one of its static or class methods:
+   the object the method runs on. For `C` and `Box[int]` it is the class's own (ClassObject);
+   for `cls` the object the method being checked runs on, whose class it is; for `type(x)` x. *)
+and class_level_receiver fs (base : A.expr) attr =
+  let has (c : cls) = match find_method c attr with Some m -> is_class_level m | None -> false in
   match base.desc with
+  | A.Name n when class_name fs n -> Some (class_receiver fs base.loc)
+  | A.Name n -> (
+    match global_of fs n with
+    | Some (GClass c) when has c ->
+      if c.tparams <> [] then
+        error base.loc "calling a static or class method of the generic class %s needs its type arguments here: %s[...].%s" n n attr;
+      Some (class_object base.loc c)
+    | _ -> None)
+  | A.Subscript ({ desc = A.Name n; _ }, _) -> (
+    match global_of fs n with
+    | Some (GClass c) when c.tparams <> [] && has c -> (
+      match ann_ty fs.menv base with TClass i -> Some (class_object base.loc i) | _ -> None)
+    | _ -> None)
+  | A.Call ({ desc = A.Name "type"; _ }, [ x ], []) when builtin_name fs "type" -> (
+    match (check_expr fs x).ty with
+    | TClass c when has c -> Some (check_expr fs x)
+    | _ -> None)
+  | _ -> None
+
+and class_object loc (c : cls) =
+  let rec host (k : cls) = k.chost <> None || (match k.base with Some b -> host b | None -> false) in
+  if host c then error loc "a static or class method called on %s, a class deriving from a host class, is not supported yet: call it on an object" c.cname;
+  call_builtin (ClassObject c) (TClass c) loc []
+
+(* cls(...) in a class method: C(...) where nothing derives from the class, else the maker of the
+   receiver's class (Decl.add_makers), a class method called on the same object *)
+and cls_call fs loc args (kws : A.keyword list) =
+  let recv = class_receiver fs loc in
+  let c = match recv.ty with TClass c -> c | _ -> assert false in
+  if List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args
+  || List.exists (fun (k : A.keyword) -> k.arg = None) kws then
+    error loc "cls(...) with * or ** arguments is not supported yet";
+  if Decl.makes_itself c then construct fs loc c args kws
+  else
+    let shape = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
+    match find_method c (Decl.maker_name c (List.length args) shape) with
+    | Some m ->
+      Stdmods.(if not (checks_abstract c) then check_instantiable loc c);
+      object_method_call fs loc (A.mk (A.Name "cls") loc) recv c m.mname (args @ List.map (fun (k : A.keyword) -> k.value) kws) []
+    | None ->
+      (* arguments its __init__ does not take: the error of C(...) *)
+      let x = construct fs loc c args kws in
+      (* an inference run: the types the call gives the __init__s, the subclasses' too; the check
+         after it, with the hints, has the makers *)
+      if !Implicit.active then begin
+        List.iter (fun (d : cls) ->
+            if d != c && subclass d c then
+              match find_method d "__init__" with
+              | Some m when implicit_meth m && m.mcls == d -> (try ignore (construct fs loc d args kws) with Syntax.Diag.Error _ -> ())
+              | _ -> ()) !all_classes;
+        x
+      end
+      else if c.tparams <> [] then error loc "cls(...) in a generic class is not supported yet: write %s(...)" c.cname
+      else error x.loc "cls(...) of a class whose __init__ has no type hints is not supported yet: annotate the __init__ of %s" c.cname
+
+and check_attribute fs loc (base : A.expr) attr =
+  match class_level_receiver fs base attr with
+  | Some recv when (match recv.ty with TClass c -> find_method c attr <> None | _ -> false) ->
+    let c = match recv.ty with TClass c -> c | _ -> assert false in
+    if not (is_class_level (Option.get (find_method c attr))) then
+      error loc "%s.%s is a method of an object: reading it from the class is not supported" c.cname attr;
+    field_access fs loc recv attr
+  | Some { ty = TClass c; _ } when find_classvar c attr <> None -> check_attribute fs loc (A.mk (A.Name (generic_of c).cname) loc) attr
+  | Some { ty = TClass c; _ } when attr <> "__name__" && attr <> "__qualname__" && attr <> "__module__" ->
+    error loc "%s has no class attribute %s" c.cname attr
+  | _ ->
+  match base.desc with
+  (* super().x: the getter the base classes give, called on self *)
+  | A.Call ({ desc = A.Name "super"; _ }, [], []) when builtin_name fs "super" -> super_call ~read:true fs loc attr [] []
   | A.Name m -> (
     match global_of fs m with
     | Some (GModule MSys) when attr = "argv" -> builtin_const SysArgv (TList TStr) loc (mk None_ TNone loc)
@@ -2074,6 +2166,7 @@ and simple_args fs loc name (args : A.expr list) (kws : A.keyword list) k =
 
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
   match f.desc with
+  | A.Name n when class_name fs n -> cls_call fs loc args kws
   | A.Name n when (match lookup_local fs n with Some v -> local_func fs v <> None | None -> false) ->
     call_local_func fs loc f (Option.get (lookup_local fs n)) args kws
   | A.Subscript ({ desc = A.Name n; _ }, _)
@@ -3272,6 +3365,9 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
 
 (* type(x): an object's type from its descriptor (TypeOf); a value's of another type known
    when compiling, which reads it only if it has no effect. *)
+(* type(x) of the object of a class method *)
+and type_of_object loc (x : expr) = mk (TypeOf x) (TType x.ty) loc
+
 and type_of fs loc (a : A.expr) =
   let x = as_bound (check_expr fs a) in
   match x.ty with
@@ -3559,6 +3655,12 @@ and reflect_attr fs loc n (o : A.expr) (name : A.expr) (default : A.expr option)
    the field's type at run time; through the field's own store (its write barrier). *)
 and reflect_setattr fs loc (o : A.expr) (name : A.expr) (v : A.expr) =
   let x = reflect_object fs "setattr() with a computed name" o in
+  let c = match x.ty with TClass c | TOptional (TClass c) -> c | _ -> Exceptions.base_exc in
+  List.iter (fun (k : cls) ->
+      List.iter (fun (m : meth) ->
+          if is_user_property m && property_setter m <> None && (subclass k c || subclass c k) then
+            error loc "setattr() with a computed name of an object that may have the property %s.%s, which has a setter, is not supported yet: write x.%s = v"
+              k.cname m.mname m.mname) k.methods) !all_classes;
   let nm = reflect_name fs name in
   let value = to_any v.loc (as_bound (check_expr fs ~expected:TAny v)) in
   [ mk_stmt (ExprStmt (reflect_call "setattr" TNone loc [ x; nm; value ])) loc ]
@@ -3943,6 +4045,25 @@ and call_global fs ?expected loc n args kws =
 (* A call of base.attr: a module's function, an Enum's static method, str.format(), a
    method. *)
 and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
+  (* of a generic class without its type arguments (`Box.of(1)`): from the call's arguments *)
+  let generic = match base.desc with
+    | A.Name n -> (match global_of fs n with
+        | Some (GClass c) when c.tparams <> [] -> (match find_method c attr with Some m when is_class_level m && not (implicit_meth m) -> Some (c, m) | _ -> None)
+        | _ -> None)
+    | _ -> None in
+  match generic with
+  | Some (c, m) when List.for_all (fun (t : A.type_param) -> List.exists (fun (p : param) -> mentions_var t.tname p.pty) m.msig.params) c.tparams
+                     && m.mast.type_params = [] && m.mcls == c ->
+    let tys, xs, order, ret = infer_generic fs ~home:c.cmod ~method_:true loc attr c.tparams m.msig.params m.msig.ret args kws in
+    let i = instantiate c tys in
+    mk (Call (Method m, class_object base.loc i :: xs, 0 :: List.map (fun i -> i + 1) order)) ret loc
+  | _ ->
+  match class_level_receiver fs base attr with
+  | Some ({ ty = TClass c; _ } as recv) when find_method c attr <> None ->
+    if not (is_class_level (Option.get (find_method c attr))) then
+      error loc "%s.%s is a method of an object: calling it on the class is not supported (call it on an object)" c.cname attr;
+    method_call fs loc f recv attr args kws
+  | _ ->
   match base.desc with
   | A.Name m when (match global_of fs m with Some (GModule _) -> true | _ -> false) -> call_module_fn fs loc m attr args kws
   | A.Call ({ desc = A.Name "super"; _ }, [], []) when attr <> "__init__" && builtin_name fs "super" -> super_call fs loc attr args kws
@@ -4161,7 +4282,8 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
 
 (* super().m(...) in a method: the method m the base classes give, called on self as itself
    (no override of it is called, as CPython's super() looks past the class) *)
-and super_call fs loc attr args kws =
+and super_call ?(read = false) fs loc attr args kws =
+  if fctx.binding = Static then error loc "super() in a static method is not supported (CPython raises RuntimeError: it has no self)";
   let c = match fs.self_cls with
     | Some c when fs.outer = None -> c
     | Some _ -> error loc "super() inside a nested function or lambda is not supported (CPython raises RuntimeError: it has no self)"
@@ -4175,13 +4297,17 @@ and super_call fs loc attr args kws =
     | _ -> error loc "%s has no base class with a method %s (CPython raises AttributeError)" c.cname attr in
   match find_method b attr with
   | None -> error loc "the base classes of %s have no method %s (CPython raises AttributeError)" c.cname attr
-  | Some m when is_property m -> error loc "super().%s of a property is not supported yet" attr
+  | Some m when m.mhost <> None && is_property m -> error loc "super().%s of a host class's property is not supported yet" attr
+  | Some m when is_property m && not read -> error loc "%s is a property: read it without calling it" attr
+  | Some m when read && not (is_property m) -> error loc "super().%s of a method as a value is not supported yet: call it" attr
   | Some m when m.mhost <> None && Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key m.mcls attr) ->
     error loc "super().%s() of an abstract host method: it has no implementation to call (CPython raises NotImplementedError or runs the stub's body)" attr
   | Some m when implicit_meth m -> error loc "super().%s() of a method without hints is not supported yet: annotate %s.%s" attr m.mcls.cname attr
   | Some m when m.mast.type_params <> [] -> error loc "super().%s() of a generic method is not supported yet" attr
+  | Some m when fctx.binding <> Instance && not (is_class_level m) ->
+    error loc "super().%s() in a class method: %s.%s needs an object (CPython raises TypeError)" attr m.mcls.cname attr
   | Some m ->
-    let self = check_expr fs (A.mk (A.Name "self") loc) in
+    let self = match fctx.binding with Class _ -> class_receiver fs loc | _ -> check_expr fs (A.mk (A.Name "self") loc) in
     let params = List.map (fun p -> { p with pty = member_ty b p.pty }) m.msig.params in
     let xs, order = bind_args fs loc params args kws in
     mk (Call (Super m, self :: xs, 0 :: List.map (fun i -> i + 1) order)) (member_ty b m.msig.ret) loc
@@ -6114,6 +6240,7 @@ and implicit_call fs loc (fn : func) args kws =
 and instantiate_method fs loc (m : meth) tys =
   let c = m.mcls in
   let md = (generic_of c).cmod in
+  with_binding (method_binding m) @@ fun () ->
   template_instance loc ~fkey:(md ^ "." ^ c.cname ^ "." ^ m.mname) ~name:(c.cname ^ "." ^ m.mname)
     ~menv:(module_menv fs md) ~mod_name:md ~self_cls:(Some c) ~in_init:(m.mname = "__init__") ~body:m.mast.body
     ~params:m.msig.params ~is_gen:false tys
@@ -6506,6 +6633,8 @@ and no_host_shadow loc (c : cls) f =
     error loc "%s is a read-only property of the host class %s: a field of a subclass cannot hide it" f m.mcls.cname
   | Some ({ mhost = Some _; _ } as m) ->
     error loc "%s is a method of the host class %s: a field of a subclass cannot hide it" f m.mcls.cname
+  | Some m when is_user_property m && property_setter m <> None ->
+    error loc "%s is a property of %s: a field cannot hide it (assign it without an annotation, which calls its setter)" f m.mcls.cname
   | Some m when is_user_property m ->
     error loc "%s is a read-only property of %s: a field cannot hide it (CPython: AttributeError: property '%s' of '%s' object has no setter)" f m.mcls.cname f c.cname
   | _ -> ()
@@ -6625,12 +6754,13 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     | Field (obj, c, fld) ->
       if c.frozen then error loc "%s is frozen" c.cname;
       one (AugField (obj, c, fld, op, combine t))
-    | Call (Method m, [ obj ], _) when is_host_property m && host_setter m <> None ->
-      (* a host property with a setter: obj.f = obj.f op v, obj evaluated once and first, as
+    | Call (Method m, [ obj ], _) when is_property m && property_setter m <> None ->
+      (* a property with a setter: obj.f = obj.f op v, obj evaluated once and first, as
          CPython does (its getter, then v, then its setter) *)
       (match t.ty with
        | TInt | TFloat | TBool | TStr -> ()
-       | ty -> error loc "an augmented assignment to a host property holding a %s is not supported yet" (ty_name ty));
+       | TFixed _ when m.mhost = None -> ()
+       | ty -> error loc "an augmented assignment to a %sproperty holding a %s is not supported yet" (if m.mhost <> None then "host " else "") (ty_name ty));
       let b = match target.desc with A.Attribute (b, _) -> b | _ -> assert false in
       (match obj.e with
        | Local _ | Self -> assign_field fs loc target f (A.mk (A.BinOp (target, op, value)) loc)
@@ -8149,9 +8279,9 @@ and no_setter_text (m : meth) (obj : expr) =
   let cls = match obj.ty with TClass k | TOptional (TClass k) -> (generic_of k).cname | _ -> m.mcls.cname in
   Printf.sprintf "property '%s' of '%s' object has no setter" m.mname cls
 
-(* A host class's property a script may assign (its stub gives it a setter) *)
+(* A property a script may assign: one with a setter (a host class's, by its stub) *)
 and settable_host_property (c : cls) f =
-  match find_method c f with Some m -> is_host_property m && host_setter m <> None | None -> false
+  match find_method c f with Some m -> is_property m && property_setter m <> None | None -> false
 
 (* A value whose evaluation runs no code (a constant, a name): it may be evaluated after the
    object it is stored into *)
@@ -8176,8 +8306,8 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
       let x = as_bound (check_expr fs value) in
       one (ExprStmt (dyn_ordered ("setattr:" ^ f) TNone loc [ obj; x ] [ 1; 0 ]))
     | Call (Method m, [ obj ], _) ->
-      let setter = Option.get (host_setter m) in
-      let pty = member_ty m.mcls m.msig.ret in
+      let setter = Option.get (property_setter m) in
+      let pty = member_ty (match obj.ty with TClass c -> c | _ -> m.mcls) m.msig.ret in
       let x = expect_ty value.loc ~target:pty (check_expr fs ~expected:pty value) in
       one (ExprStmt (mk (Call (Method setter, [ obj; x ], [ 0; 1 ])) TNone loc))
     | _ -> assert false in
@@ -8203,8 +8333,8 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
     one (SetField (obj, c, fld, x))
   | Call (Builtin { bk = Dyn _; _ }, [ _ ], _) -> prop_set ()   (* o.f = v of an Any o *)
   | Const { kcls = Some _; kname; _ } -> error loc "%s is a ClassVar: assigning it is not supported (it is a constant of the class)" kname
-  | Call (Method m, [ obj ], _) when is_host_property m && host_setter m <> None ->
-    (* a host property with a setter: a call of the setter on the object (a host method call).
+  | Call (Method m, [ obj ], _) when is_property m && property_setter m <> None ->
+    (* a property with a setter: a call of the setter on the object (a host's: a host method call).
        CPython evaluates v before obj; a method's receiver comes first here, so a value that
        runs code goes into a local before an object that is not a name *)
     (match obj.e with
@@ -8212,7 +8342,7 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
      | _ when a_runs_nothing value -> prop_set ()
      | _ ->
        let tmp = Hidden.prop_value value.loc in
-       let pty = member_ty m.mcls m.msig.ret in
+       let pty = member_ty (match obj.ty with TClass c -> c | _ -> m.mcls) m.msig.ret in
        let x = expect_ty value.loc ~target:pty (check_expr fs ~expected:pty value) in
        let var = declare_var fs loc tmp pty in
        let held = mk_stmt (Assign (var, x)) loc in   (* (first: statements are placed by their ids) *)
@@ -8423,6 +8553,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
   fctx.cls <- Some c;
   (* a generic method's type parameters, and its class's *)
   Fun.protect ~finally:(fun () -> fctx.cls <- saved_class) (fun () ->
+      with_binding (method_binding m) @@ fun () ->
       match (Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key c m.mname), Stdmods.trivial_abstract_body m.mast.body) with
       | true, Some msg ->
         (* an abstract method that only says so: NotImplementedError where it runs (super()) *)
@@ -8674,6 +8805,11 @@ and discover_fields menv (c : cls) (m : meth) (bindings : (string * ty) list lis
   c.fields <- saved_fields @ found
 
 and check_function menv (f : func) : stmt list =
+  (* a generator class method's: `cls` is the class of its first parameter *)
+  let binding = match f.fsig.params with
+    | { pname; _ } :: _ when pname = Hidden.class_object -> Class (Some pname)
+    | _ -> Instance in
+  with_binding binding @@ fun () ->
   match Stdmods.extern_of f with
   | Some info ->
     (* a function of the runtime's (Stdmods.externs): as a value, a function that calls it *)
@@ -9623,6 +9759,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     overrides !classes;
     add_default_trampolines !classes;
     value_structs !classes;
+    add_makers !classes;
     two_phase_classes !classes;
     resolve_tags menv !classes in
   (* the module's variables, and the initialisation's statements: a module alone declares them

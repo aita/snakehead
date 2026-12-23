@@ -395,6 +395,21 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
         return o;
 }
 
+// The class T itself, as the object its static and class methods run on when they are called on
+// the class (`C.m()`): one for the class, of static storage, that no __init__ ever ran on. They
+// read its type alone (`cls` is its class, a virtual call goes to T's own method), and its
+// fields hold nothing, so the collector, which passes by memory outside the heap, need not know it.
+template <class T>
+T* class_object()
+{
+    alignas(T) static unsigned char storage[sizeof(T)];
+    static T* const object = [] {
+        detail::typed_cell<T>(storage);
+        return detail::construct_typed<T>(static_cast<void*>(storage));
+    }();
+    return object;
+}
+
 // -- the collector -----------------------------------------------------------------------
 //
 // Snakehead's collector (snakehead::gc, gc/): incremental, non-moving mark-and-sweep. It runs only at an idle point
@@ -1143,6 +1158,13 @@ template <class T, class R, class... A>
 BoundValueMethod<T, R, A...> bind_method(const T& self, R (T::*method)(A...) const)
 {
     return {self, method};
+}
+
+// A static method: the function alone (the object only chose it)
+template <class O, class R, class... A>
+auto bind_method(const O&, R (*method)(A...)) -> R (*)(A...)
+{
+    return method;
 }
 
 // A union value narrowed to some of its members (by isinstance() or `is None`) as the union of
