@@ -11,6 +11,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module mixed;
@@ -97,5 +98,14 @@ std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int>
 
 // L72: def main() -> None:
 void main();
+
+// mixed.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (mixed.py's top): it runs once, at the first import of the module (again after one that raised).
+void snk_h_init();
+
+// L72: def main() -> None:
+void snk_h_start();
 
 }  // namespace snk::mixed

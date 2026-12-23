@@ -7,9 +7,8 @@
 // notice below. seed() follows that file's random_seed (the absolute value as 32-bit words for
 // init_by_array): Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under
 // the PSF License Agreement, with the rest of CPython's LICENSE (snakehead/runtime/
-// LICENSE-CPYTHON). Changes: the state and functions as a C++ struct, an unseeded generator
-// seeded with 5489, and seed() of a 64-bit int only. The original MT19937 notice, as CPython
-// keeps it:
+// LICENSE-CPYTHON). Changes: the state and functions as a C++ struct, and an unseeded generator
+// seeded from the clocks (CPython asks the OS). The original MT19937 notice, as CPython keeps it:
 /*
    A C-program for MT19937, with initialization improved 2002/1/26.
    Coded by Takuji Nishimura and Makoto Matsumoto.
@@ -60,6 +59,7 @@
 #include <string>
 #include <string_view>
 #include <thread>
+#include <vector>
 
 #if defined(_MSC_VER)
 #include <corecrt_startup.h>  // _configure_wide_argv
@@ -148,7 +148,14 @@ MT& generator()
 {
     static MT mt = [] {
         MT m;
-        m.init_genrand(5489U);   // unseeded; CPython seeds from the OS, so unseeded runs never match anyway
+        // unseeded: seeded from the clocks and where the program was loaded, so that a run differs
+        // from the last, as CPython's (which asks the OS) does
+        const auto wall = static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count());
+        const auto tick = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count());
+        const auto here = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&m));
+        const std::uint32_t key[4] = {static_cast<std::uint32_t>(wall), static_cast<std::uint32_t>(wall >> 32),
+                                      static_cast<std::uint32_t>(tick), static_cast<std::uint32_t>(here >> 4)};
+        m.init_by_array(key, 4);
         return m;
     }();
     return mt;
@@ -158,16 +165,19 @@ MT& generator()
 
 void seed(Int seed_value)
 {
-    const std::int64_t n = seed_value.value();
-    // CPython: the absolute value, split into 32-bit words, least significant first.
-    std::uint64_t a = n < 0 ? static_cast<std::uint64_t>(-(n + 1)) + 1 : static_cast<std::uint64_t>(n);
-    std::uint32_t key[2];
-    std::size_t length = 0;
+    // CPython: the absolute value, of any size, split into 32-bit words, least significant first.
+    Int a = seed_value < Int(0) ? -seed_value : seed_value;
+    std::vector<std::uint32_t> key;
     do {
-        key[length++] = static_cast<std::uint32_t>(a & 0xffffffffU);
-        a >>= 32;
-    } while (a != 0);
-    generator().init_by_array(key, length);
+        key.push_back(static_cast<std::uint32_t>((a & Int(0xffffffffLL)).value()));
+        a = rshift(a, Int(32));
+    } while (a != Int(0));
+    generator().init_by_array(key.data(), key.size());
+}
+
+Int word()
+{
+    return Int(static_cast<std::int64_t>(generator().next()));
 }
 
 double random()
