@@ -53,7 +53,7 @@ void call_native(Image::Native fn, Word* args, std::uint32_t n, Word* out)
 
 // a typed register of type t (of image im) as an Any word
 Object* any_list_of(Object* o);
-Word box_as(Word v, const Image* im, std::uint32_t t)
+Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
 {
     const TypeDesc& d = im->types[t];
     switch (d.tag) {
@@ -61,26 +61,26 @@ Word box_as(Word v, const Image* im, std::uint32_t t)
     case T_FLOAT: return box_float(v.f);
     case T_BOOL: return box_bool(v.i != 0);
     case T_ENUM: return (d.b & 32) != 0 ? box_int(iv(v)) : box_enum(im, t, iv(v).value());   // (a Flag's value, as the C++ path's int)
-    case T_OPT: return v.p == nullptr ? v : box_as(v, im, d.a);
+    case T_OPT: return v.p == nullptr ? v : box_as(v, im, d.a, member);
     case T_TUPLE: {   // a typed tuple: a tuple of Anys, field by field
         const std::uint32_t n = static_cast<std::uint32_t>(d.items.size());
         Object* o = new_tuple(n, TREF_ANY);
         for (std::uint32_t i = 0; i < n; i++)
-            fields_of(o)[i] = box_as(fields_of(v.p)[i], im, d.items[i]);
+            fields_of(o)[i] = box_as(fields_of(v.p)[i], im, d.items[i], member);
         return wp(o);
     }
     case T_TUPOF: {   // a tuple[T, ...]: a tuple of Anys, item by item
         const std::int64_t n = list_size(v.p);
         Object* o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
         for (std::int64_t i = 0; i < n; i++) {
-            const Word x = box_as(list_get(v.p, i), im, d.a);
+            const Word x = box_as(list_get(v.p, i), im, d.a, member);
             fields_of(o)[i] = x;
         }
         return wp(o);
     }
     case T_TYPE: return box_type(tdesc_of(v));
     case T_LIST:   // a typed list in a typed tuple: a list[Any] of its elements, a copy (boxlist)
-        return v.p != nullptr && v.p->type != &ListObject<Word>::gc_type ? wp(any_list_of(v.p)) : v;
+        return !member && v.p != nullptr && v.p->type != &ListObject<Word>::gc_type ? wp(any_list_of(v.p)) : v;
     default: return v;
     }
 }
