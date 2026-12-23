@@ -33,6 +33,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     dynamic type and every virtual call the base's version.
   - The rule has no exception and no trigger analysis: a class whose `__init__` only sets
     fields is made the same way (one more inlined call per object).
+  - Until every new field is assigned, `__init__` uses `self` only for the fields it has assigned
+    already, and to give a field the object itself (`self.next = self`, a ring of one).
   - A field may then be read before it is set: one a subclass's `__init__` assigns after
     `super().__init__()`, where the base's construction lets `self` be seen (a method called on
     it, `self` passed on or stored, a dataclass's `__post_init__`), can be read by an override
