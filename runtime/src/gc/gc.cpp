@@ -1386,6 +1386,9 @@ void start_mark(Heap &h, Records &r) noexcept
     r.keep_final_done = false;
     r.keep_cursor = 0;
     r.unreached.clear();
+    /* its handles that other threads let go of */
+    if (h.state.id != 0)
+        drain_released(owner(h.state.id).released, h.state.id, false);
     /* the promoted objects the last shared cycle found unreached are plain
      * objects of the heap again, for this mark to judge */
     take_back_unreached(h);
@@ -1706,6 +1709,9 @@ Heap::~Heap() noexcept
     for (Root *n = r.root_list.next; n != &r.root_list;) {
         Root *next = n->next;
         n->next = n->prev = n;
+#if defined(SNAKEHEAD_THREADS)
+        reinterpret_cast<RootCell *>(n)->home.store(0, std::memory_order_release);  /* (every root is one there) */
+#endif
         n = next;
     }
     {

@@ -560,6 +560,25 @@ bool shared_sweep_pending() noexcept;
  * shared space's at once, the others go back, and the heap's id is free. */
 void hand_over(Heap &heap) noexcept;
 
+/* -- a root any thread may let go of (T6) --
+ *
+ * A root apart from its holder (a host's Handle<T>), as it outlives it: a thread that is
+ * not the one of the heap it is linked in only puts it on a queue, with no lock and
+ * no wait. A region's queue is emptied by its thread as that region's mark starts; the
+ * shared space's, and what reached another region's too late, at the first stop of a
+ * shared cycle. hand_over() makes a region's cells the shared space's, with what
+ * they hold promoted. */
+struct RootCell {
+    Root root;                        /* first: trace_root() is given its address */
+    RootCell *released = nullptr;     /* on a queue: the next */
+    std::atomic<std::uint16_t> home{0};  /* the id of the region it is linked in; shared_id; 0: none */
+};
+/* cell, from std::malloc(), joins the current heap's roots (link_root()'s status). */
+[[nodiscard]] Status link_root_cell(RootCell *cell) noexcept;
+/* It is let go of, and freed at once or when its queue is emptied. `own`: the calling thread is
+ * the one that uses its current heap (one the program did not start is not). */
+void release_root_cell(RootCell *cell, bool own) noexcept;
+
 /* -- the lock of a shared object (T7) --
  *
  * One byte for each cell of a page that has promotion bits, for the runtime to

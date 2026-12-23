@@ -68,8 +68,9 @@
  * can reach is promoted into the shared heap, which the threads collect together
  * (T5; src/gc/world.inc, src/threads.cpp). So a heap is used by one thread at a
  * time in both, but while every thread is stopped, or while its own is blocked,
- * when another thread may mark it. Not built: a lock-free release queue for a
- * Root unlinked on a thread that may not use its heap (T6).
+ * when another thread may mark it. A Root is
+ * linked and unlinked by the heap's own thread; a RootCell (shared.hpp) may be
+ * let go of by any (T6).
  *
  * **Where it is.** The headers are here (gc.hpp; ref.hpp, Ref<T>, a reference
  * field whose assignment is the write barrier; shared.hpp, the shared heap,

@@ -876,6 +876,11 @@ bool detail::wait_done(Word& done, double timeout)
 
 namespace snakehead::detail {
 
+bool on_own_heap() noexcept
+{
+    return threading::current() != nullptr || &snakehead::gc::current_heap() != &snakehead::gc::detail::the_default_heap.heap;
+}
+
 void loop_stop()
 {
     const bool rooted = snakehead::gc::unrooted_frames() == ctx().rooted_depth;

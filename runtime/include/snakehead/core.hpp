@@ -563,6 +563,50 @@ constexpr GcType heap_type(bool rescan = false)
 // Roots the host keeps: a Handle holds one value (an object pointer, a list...) for as long as
 // it lives, in the host's own memory (never inside a heap object: use member<T> there). It is
 // one of the collector's roots (snakehead::gc::Root).
+#if defined(SNAKEHEAD_THREADS)
+// In a program with threads the root is a cell apart, so that any thread may let go of the handle
+// (SPEC.md 5.3 T6): one the heap is not of puts the cell on a queue, with no lock.
+namespace detail {
+// Whether the calling thread is the one that uses its current heap: not one a host started
+// itself (threads.cpp).
+bool on_own_heap() noexcept;
+}  // namespace detail
+template <class T>
+class Handle {
+    struct Cell {
+        snakehead::gc::RootCell root;
+        T value;
+    };
+    static_assert(std::is_trivially_destructible_v<T>, "a Handle holds a reference, or a value of them");
+
+public:
+    Handle() : Handle(T{}) {}
+    Handle(T value)
+    {
+        void* const p = std::malloc(sizeof(Cell));
+        if (p == nullptr) [[unlikely]]
+            gc_failed(snakehead::gc::Status::out_of_memory);
+        c_ = ::new (p) Cell{{}, value};
+        c_->root.root.trace_root = &trace_this;
+        if (snakehead::gc::link_root_cell(&c_->root) != snakehead::gc::Status::ok) [[unlikely]]
+            finalizer_misuse("makes a Handle");
+    }
+    Handle(const Handle& other) : Handle(other.c_->value) {}
+    Handle& operator=(const Handle& other) { return *this = other.c_->value; }
+    Handle& operator=(T value)
+    {
+        c_->value = value;
+        return *this;
+    }
+    ~Handle() { snakehead::gc::release_root_cell(&c_->root, detail::on_own_heap()); }
+    T& get() { return c_->value; }
+    const T& get() const { return c_->value; }
+
+private:
+    static void trace_this(const snakehead::gc::Root* n, Tracer& t) noexcept { trace(t, reinterpret_cast<const Cell*>(n)->value); }
+    Cell* c_;
+};
+#else
 template <class T>
 class Handle : snakehead::gc::Root {
 public:
@@ -592,6 +636,7 @@ private:
     static void trace_this(const snakehead::gc::Root* n, Tracer& t) noexcept { trace(t, static_cast<const Handle*>(n)->value_); }
     T value_;
 };
+#endif
 
 // Many roots at once (an engine's table of nodes): fn(t, data) traces them at each collection.
 using RootTracerFn = snakehead::gc::RootTracerFn;

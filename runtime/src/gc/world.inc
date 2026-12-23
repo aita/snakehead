@@ -284,6 +284,7 @@ void before_shift(const void *p) noexcept { shade_whole(p, true); }
 
 void shared_mark_begin(Region *regions) noexcept
 {
+    drain_all_released(shared());
     shared_boundary_begin(true);
     (void)each_region(regions, &forget_mark, nullptr);
 }
@@ -450,6 +451,7 @@ Status shared_mark_end(Region *regions, std::uint64_t marks, bool verify, bool *
 Status collect_stopped(Region *regions) noexcept
 {
     Shared &s = shared();
+    drain_all_released(s);
     while (s.partway != nullptr) {  /* (of concurrent marking, which this ends) */
         Partway *p = s.partway;
         s.partway = p->next;
@@ -526,6 +528,38 @@ std::atomic<std::uint8_t> *detail::lock_byte_slow(const void *p, std::uint16_t e
     return &b->locks[c.index];
 }
 
+Status link_root_cell(RootCell *c) noexcept
+{
+    const Status st = link_root(&c->root);
+    c->home.store(detail::current->state.id, std::memory_order_release);
+    return st;
+}
+
+void release_root_cell(RootCell *c, bool own) noexcept
+{
+    const std::uint16_t home = c->home.load(std::memory_order_acquire);
+    if (home == 0) {  /* its heap is gone */
+        std::free(c);
+    } else if (own && home == detail::current->state.id) {
+        unlink_root(&c->root);
+        std::free(c);
+    } else {
+        send_released(c);
+    }
+}
+
+namespace {
+
+/* (a Tracer::VisitFn) o is held by a root that becomes the shared space's. */
+void publish_root(const Object *o, void *) noexcept
+{
+    if (detail::shared_marking.load(std::memory_order_acquire))
+        shade_if_shared(o);
+    (void)promote_from(o, true);
+}
+
+}  // namespace
+
 void hand_over(Heap &heap) noexcept
 {
     if (heap.records == nullptr)
@@ -562,8 +596,27 @@ void hand_over(Heap &heap) noexcept
             (void)promote_from(o, true);  /* (a local object stays the region's, and goes with it) */
         r.walk.clear();
     }
-    take_back_unreached(heap);
     Shared &s = shared();
+    /* what its handles hold is any thread's, as they are; a cell another thread sends to
+     * this region's queue from here on is sent on by whoever empties it */
+    drain_released(w.released, state.id, false);
+    {
+        Tracer t(&publish_root, nullptr);
+        for (const Root *n = r.root_list.next; n != &r.root_list; n = n->next)
+            n->trace_root(n, t);
+    }
+    if (r.root_list.next != &r.root_list) {
+        lock_space(s);
+        for (Root *n = r.root_list.next; n != &r.root_list; n = n->next)
+            reinterpret_cast<RootCell *>(n)->home.store(shared_id, std::memory_order_release);
+        r.root_list.next->prev = s.cells.prev;
+        s.cells.prev->next = r.root_list.next;
+        r.root_list.prev->next = &s.cells;
+        s.cells.prev = r.root_list.prev;
+        r.root_list.next = r.root_list.prev = &r.root_list;
+        unlock_space(s);
+    }
+    take_back_unreached(heap);
     /* the finalizers: of the unpromoted now, of the promoted at a shared cycle */
     state.in_finalizer = true;
     for (Object *o : r.finalizables) {

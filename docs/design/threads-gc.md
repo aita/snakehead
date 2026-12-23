@@ -236,5 +236,6 @@ other mark missed is a fatal error.
 - T7's rule for a lock (nothing raised, no user code, no safe point under it) is what lets the
   collector take it. Under `--threads=racy` there is no such point, so the full stop is used.
 
-**Open.** The bound on 8 cores (SPEC.md 5.3 T5). A host's threads (T6). A thread in a long call into
+**Open.** The bound on 8 cores (SPEC.md 5.3 T5). A handle to an unpromoted object used on another
+thread (T6). Threads under a host. A thread in a long call into
 C is neither running compiled code nor blocked, and holds a stop up until it returns.

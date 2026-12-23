@@ -146,6 +146,21 @@ JOBS = [
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
+    # threads (SPEC.md 5.3), under the sanitizers; --stress: a cycle of the shared heap at every safe point
+    Job("threads-clang", FULL, FFI, [
+        py("tests/runtime_test.py", "--tsan", "--only", "threads"),
+        py("tests/runtime_test.py", "--sanitize", "--only", "threads"),
+        py("runtime/tests/gc/build.py", "--tsan"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_FULL_STOP"),
+    ]),
+    Job("threads-gcc", FULL, GCC, [
+        py("tests/runtime_test.py", "--cc", "gcc", "--tsan", "--only", "threads"),
+        py("tests/corpus_test.py", "--cc", "gcc", "--threads", "--sanitize", "thread"),
+    ]),
     # Linux, GCC (the header form)
     Job("runtime-gcc", FULL, GCC, [
         py("tests/runtime_test.py", "--cc", "gcc"),
@@ -168,6 +183,10 @@ JOBS = [
     expect("msvc", FULL, MSVC, "--cc", "msvc"),
     corpus("msvc", FULL, MSVC, "--cc", "msvc", machines=4),
     corpus("msvc-modules", FULL, MSVC, "--cc", "msvc", "--modules", machines=4),
+    Job("threads-msvc", FULL, MSVC, [
+        py("tests/corpus_test.py", "--cc", "msvc", "--threads"),
+        py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release"),
+    ]),
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", FULL, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),

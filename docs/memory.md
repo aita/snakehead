@@ -190,7 +190,13 @@ code and the runtime have nothing of what follows. How the threads' side works:
   (`detail::dropping`), one that moves an array's elements has a trace partway through it finished
   first (`detail::shifting`), and any other change (`LockedWrite`) first shades all the object
   refers to, once a cycle.
-- **The release queue** (SPEC.md 5.3 T6) is not built.
+- **The release queue** (SPEC.md 5.3 T6; `RootCell` in `gc/shared.hpp`). A `Handle<T>` in a
+  program with threads is a pointer to its root, a cell of its own: its destructor on the heap's
+  own thread unlinks and frees the cell; on any other it pushes the cell onto the queue of the
+  region it is linked in (one compare-and-swap, repeated while others push). The queue is emptied as
+  that region's mark starts, all of them at a shared cycle's first stop. A thread's end promotes what
+  its handles hold and moves their cells to the shared space's roots.
+  `tests/runtime/threads_handles.cpp`.
 - **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
   that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads
   promotes transitively at a store into a shared holder, so an unpromoted object is one no other

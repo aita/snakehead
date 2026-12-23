@@ -118,6 +118,7 @@ struct Owner {
     std::unordered_set<Object *> added;        /* into inbound since the cycle under way started */
     std::vector<Object *> reached;             /* of them, what the cycle under way reached */
     std::vector<PageHeader *> bits_pages;      /* its pages that have Bits */
+    std::atomic<RootCell *> released{nullptr};  /* its roots other threads let go of (T6) */
     std::size_t settle_next = 0;               /* of them, how far the last mark's settling is */
     /* after its end (the boundary's thread only): */
     std::vector<PageHeader *> ended_pages;
@@ -189,6 +190,8 @@ struct Shared {
     detail::BlockClass blocks[medium_classes];
     std::vector<Object *> finalizables;
     std::vector<std::pair<RootTracerFn, void *>> root_tracers;
+    Root cells{&cells, &cells, nullptr};    /* the RootCells of ended threads (read in a stop) */
+    std::atomic<RootCell *> released{nullptr};
     std::vector<std::uint16_t> ended;       /* owners waiting for their pages' release */
     std::uint64_t page_count = 0;
     SharedSettings settings;
@@ -317,6 +320,53 @@ void settle_page(Owner &w, PageHeader *pg) noexcept
     if (any_dead && w.phase.load(std::memory_order_acquire) == owner_live)
         w.dead_pending.store(true, std::memory_order_release);
     b->settled.store(mark, std::memory_order_release);
+}
+
+/* T6's queues: many threads push, one takes all. */
+void push_released(std::atomic<RootCell *> &queue, RootCell *c) noexcept
+{
+    RootCell *top = queue.load(std::memory_order_relaxed);
+    do
+        c->released = top;
+    while (!queue.compare_exchange_weak(top, c, std::memory_order_release, std::memory_order_relaxed));
+}
+
+/* c, let go of, to the queue of where it is linked. */
+void send_released(RootCell *c) noexcept
+{
+    const std::uint16_t home = c->home.load(std::memory_order_acquire);
+    push_released(home >= first_heap_id ? owner(home).released : shared().released, c);
+}
+
+/* The queue emptied: the cells linked in the region `id` unlinked and freed; with every thread
+ * stopped, all of them. One whose region ended meanwhile goes on to where it is now. */
+void drain_released(std::atomic<RootCell *> &queue, std::uint16_t id, bool stopped) noexcept
+{
+    if (queue.load(std::memory_order_relaxed) == nullptr)
+        return;
+    RootCell *c = queue.exchange(nullptr, std::memory_order_acquire);
+    while (c != nullptr) {
+        RootCell *const next = c->released;
+        if (stopped || c->home.load(std::memory_order_acquire) == id) {
+            unlink_root(&c->root);
+            std::free(c);
+        } else {
+            send_released(c);
+        }
+        c = next;
+    }
+}
+
+/* Every queue, every thread stopped (the ones of ids no region has now as well). */
+void drain_all_released(Shared &s) noexcept
+{
+    for (std::uint32_t id = first_heap_id; id <= id_mask; ++id) {
+        Owner *w = g_owners[id].load(std::memory_order_acquire);
+        if (w == nullptr)
+            break;
+        drain_released(w->released, 0, true);
+    }
+    drain_released(s.released, 0, true);
 }
 
 void free_bits(PageHeader *pg) noexcept
@@ -1815,6 +1865,8 @@ void trace_shared_roots(Shared &s) noexcept
     Tracer t(*detail::current, Tracer::Mode::shared, &ctx);
     for (auto &[fn, data] : tracers)
         fn(t, data);
+    for (const Root *n = s.cells.next; n != &s.cells; n = n->next)
+        n->trace_root(n, t);
 }
 
 }  // namespace
