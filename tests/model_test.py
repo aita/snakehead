@@ -54,7 +54,7 @@ class Program:
 
     def differs(self, args: list[str]) -> str | None:
         """What the two print that is not the same (the first such line), or None."""
-        want_code, want, want_err = run([sys.executable, str(MODEL / f"{self.name}.py")], args, {**os.environ, "PYTHONHASHSEED": "0"})
+        want_code, want, want_err = run([sys.executable, str(MODEL / f"{self.name}.py")], args, {**os.environ, "PYTHONHASHSEED": "0", "PYTHONPATH": str(ROOT / "cpython-compat")})
         code, got, err = run(self.command, args, self.env)
         for a, b in zip(want, got):
             if a != b:

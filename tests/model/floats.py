@@ -47,7 +47,7 @@ def spec(r: Rng) -> str:
     s += ["", "0", "", ""][r.below(4)]
     s += ["", str(r.below(40))][r.below(2)]
     s += ["", "", ",", "_"][r.below(4)]
-    s += ["", "." + str(r.below(25)), "." + str(r.below(4))][r.below(3)]
+    s += ["", "." + str(r.below(25)), "." + str(r.below(4)), "." + str(r.below(12)) + ",_"[r.below(2)]][r.below(4)]
     return s + ["", "e", "E", "f", "F", "g", "G", "%", "n"][r.below(9)]
 
 

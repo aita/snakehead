@@ -1,0 +1,174 @@
+snakehead-sourcemap 1
+file narrowing_after_calls.cppm narrowing_after_calls.py
+49 6 class A:
+69 22 class B(A):
+83 30 class H:
+96 107 def n7(a: A) -> Iterator[int]:
+156 156 def swap() -> int:
+164 172 def swap2() -> int:
+file narrowing_after_calls.impl.cpp narrowing_after_calls.py
+22 7 def __init__(self, v: int) -> None:
+27 8 self.v: int | None = v
+30 9 self.u: int | str = v
+33 10 self.next: "A | None" = None
+f 23 34 7 __init__
+37 12 def clear(self) -> int:
+42 13 self.v = None
+45 14 self.u = "s"
+48 15 self.next = None
+49 16 return 1
+f 38 50 12 clear
+53 18 def name(self) -> str:
+58 19 return "A"
+f 54 59 18 name
+76 23 def name(self) -> str:
+81 24 return "B" + str(self.v)
+f 77 82 23 name
+85 26 def only(self) -> int:
+90 27 return 5
+f 86 91 26 only
+106 31 def __init__(self, a: A) -> None:
+111 32 self.a = a
+f 107 112 31 __init__
+142 108 while a.v is not None:
+149 109 yield a.v
+163 110 if a.v is not None:
+165 111 a.v += 1
+c 130 179 107 n7
+218 35 def val(a: A) -> int | None:
+223 36 return a.v
+f 219 224 35 val
+227 39 def uni(a: A) -> int | str:
+232 40 return a.u
+f 228 233 39 uni
+236 43 def n1(a: A, f: Callable[[], int]) -> str:
+245 44 if a.v is not None:
+247 45 x = a.v + 1
+254 46 y = f()
+260 47 z = val(a)
+265 48 return f"{x} {y} {z}"
+268 49 return "none"
+f 237 269 43 n1
+272 52 def n2(a: A) -> str:
+280 53 if isinstance(a.u, int):
+282 54 x = a.u * 2
+287 55 a.clear()
+291 56 return f"{x} {uni(a)}"
+300 57 return "str " + a.u
+f 273 303 52 n2
+306 60 def n3(a: A | None, k: int) -> str:
+311 61 while a is not None:
+313 62 if k == 0:
+314 63 a = None
+315 64 continue
+317 65 k -= 1
+318 66 a = a.next
+320 67 return "end"
+f 307 321 60 n3
+324 70 def nm(h: H) -> str:
+332 71 return h.a.name()
+f 325 337 70 nm
+340 74 def n4(h: H, f: Callable[[], int]) -> str:
+349 75 if isinstance(h.a, B):
+351 76 x = h.a.only()
+357 77 f()
+361 78 return f"{x} {nm(h)}"
+370 79 return h.a.name()
+f 341 375 74 n4
+378 82 def n5(x: int | str | None) -> str:
+385 83 if x is None:
+386 84 return "i"
+389 85 if isinstance(x, str):
+390 86 y = x
+394 87 x = len(x)
+398 88 return y + str(x)
+401 89 x = x + 1
+405 90 return str(x)
+f 379 406 82 n5
+409 93 def n6(xs: list[int | None]) -> int:
+414 94 t = 0
+429 95 for i in range(len(xs)):
+456 96 x = xs[i]
+458 97 if x is None:
+459 98 xs[i] = 1
+461 99 continue
+463 100 xs[i] = None
+465 101 t += x
+469 102 w = xs[i]
+471 103 t += 100 if w is None else w
+480 95 for i in range(len(xs)):
+484 96 x = xs[i]
+486 97 if x is None:
+487 98 xs[i] = 1
+489 99 continue
+491 100 xs[i] = None
+493 101 t += x
+497 102 w = xs[i]
+499 103 t += 100 if w is None else w
+506 104 return t
+f 410 507 93 n6
+510 114 def n8(d: dict[str, int | None]) -> list[str]:
+516 115 out: list[str] = []
+522 116 for k in list(d):
+530 117 v = d[k]
+532 118 if v is not None and v > 1:
+534 119 d[k] = None
+536 120 out.append(f"{k}{v}{d[k]}")
+541 121 elif v is not None and v != 0:
+543 122 out.append("one")
+546 124 out.append(str(v))
+552 125 return out
+f 512 553 114 n8
+556 128 def n9(a: int | str, b: int | str) -> str:
+565 129 if isinstance(a, int) and isinstance(b, int):
+566 130 return str(a + b)
+569 131 if isinstance(a, str) and isinstance(b, str):
+570 132 return a + b
+573 133 return "mixed" if isinstance(a, int) == isinstance(b, str) else "?"
+f 558 574 128 n9
+577 136 def n10(v: int | str | list[int]) -> str:
+584 138 case int():
+585 139 v = "now " + str(v)
+591 140 case str():
+592 141 v = [len(v)]
+598 143 v = sum(v)
+607 144 return repr(v)
+f 578 608 136 n10
+610 156 def swap() -> int:
+616 157 h.a = B(7)
+622 158 return 1
+f 611 623 156 swap
+630 172 def swap2() -> int:
+636 173 h.a = A(9)
+642 174 return 1
+f 631 643 172 swap2
+651 147 def main() -> None:
+667 148 a = A(4)
+672 149 print(n1(a, a.clear), n1(a, a.clear))
+687 150 print(n2(A(3)), n2(a))
+706 151 p, q = A(1), A(2)
+717 152 p.next = q
+719 153 print(n3(p, 5), n3(p, 1), n3(None, 1))
+737 154 h = H(B(6))
+746 156 def swap() -> int:
+749 160 print(n4(h, swap), n4(H(A(1)), swap))
+775 161 print(n5(None), n5("abc"), n5(8))
+799 162 print(n6([1, None, 3, None]))
+807 163 r = A(1)
+811 164 g = n7(r)
+816 165 print(next(g), next(g))
+830 166 r.clear()
+834 167 print(list(g))
+855 168 print(n8({"a": 1, "b": 2, "c": None, "d": 0}))
+865 169 print(n9(1, 2), n9("a", "b"), n9(1, "b"), n9("a", 2))
+900 170 print(n10(1), n10("abc"), n10([1, 2]))
+923 172 def swap2() -> int:
+925 176 try:
+929 177 print(n4(h, swap2))
+l 926 938
+940 179 print(type(e).__name__)
+l 939 942
+943 176 try:
+f 652 944 147 main
+947 182 main()
+f 948 955 1 <module>
