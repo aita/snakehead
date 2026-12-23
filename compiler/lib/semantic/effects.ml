@@ -129,10 +129,34 @@ let is_script_recursive_meth (m : meth) = Hashtbl.mem script_recursive (meth_key
 
 let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
 
+(* The types the program gives a type parameter anywhere: what a value of one may be. The sets of a
+   generic function are one for all its instances, so they count every one of these. *)
+let type_arguments : ty list ref = ref []
+
+let find_type_arguments (p : program) =
+  let found = ref [] in
+  let add t = match t with TVar _ -> () | t -> if not (List.exists (equal_ty t) !found) then found := t :: !found in
+  let rec in_type = function
+    | TClass c -> List.iter (fun t -> add t; in_type t) c.targs
+    | TList t | TTupleOf t | TOptional t | TSet t | TFrozenSet t | TIter t -> in_type t
+    | TDict (k, v) | TDictView (_, k, v) -> in_type k; in_type v
+    | TTuple ts | TUnion ts -> List.iter in_type ts
+    | _ -> () in
+  let expr (x : expr) =
+    in_type x.ty;
+    match x.e with
+    | Call ((Generic (_, ts) | GenericMethod (_, ts)), _, _) | GenericRef (_, ts) -> List.iter (fun t -> add t; in_type t) ts
+    | _ -> () in
+  let body b = List.iter (iter_expr expr) (block_exprs b) in
+  List.iter (fun (f : func) -> body f.body) (program_funcs p);
+  List.iter (fun (m : meth) -> body m.mbody) (program_meths p);
+  type_arguments := List.rev !found
+
 (* The classes whose objects a value of type [t] may hold, itself or inside: those of its
    items and its type arguments, and of a dataclass's fields (which its generated __repr__,
-   __eq__ and __hash__ reach). *)
+   __eq__ and __hash__ reach); for a type parameter, those of every type the program gives one. *)
 let classes_in (t : ty) =
+  let parameter = ref false in
   let seen = ref [] in
   let rec go = function
     | TClass c ->
@@ -145,6 +169,7 @@ let classes_in (t : ty) =
     | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
     | TDict (k, v) | TDictView (_, k, v) -> go k; go v
     | TTuple xs | TUnion xs -> List.iter go xs
+    | TVar _ when not !parameter -> parameter := true; List.iter go !type_arguments
     | _ -> () in
   go t;
   List.rev !seen
@@ -1332,6 +1357,7 @@ let reads_of body =
    the recursive ones. *)
 let raises_and_fails (p : program) =
   let funcs = program_funcs p and meths = program_meths p in
+  find_type_arguments p;
   Hashtbl.reset overrides_cache;
   Hashtbl.reset generated_nodes;
   Hashtbl.reset generated_of;
