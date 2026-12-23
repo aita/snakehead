@@ -20,7 +20,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/semantic/builtin_facts.ml` | each built-in's facts (`Builtins.info_of`, a `Hir.builtin_info`): how C++ calls it (a function, a method of the first argument, a form of the lowering's), whether it faults, what it allocates, its effect level, whether it writes its receiver, what it does with its arguments; the checker attaches them to every call and every later pass reads them there |
 | `compiler/lib/semantic/exceptions.ml` | the built-in exception classes (one record each for the program) |
 | `compiler/lib/semantic/format_parse.ml` | the `%`, `str.format()` and format-spec parsers |
-| `compiler/lib/semantic/class_consts.ml` | the constants of class bodies, rewritten as a module is loaded: a number stays in the class, another value becomes a hidden variable of the module |
+| `compiler/lib/semantic/class_consts.ml` | the constants of class bodies, rewritten as a module is loaded: a number stays in the class, another value, or one the program assigns, becomes a hidden variable of the module |
 | `compiler/lib/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
 | `compiler/lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
 | `compiler/lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |

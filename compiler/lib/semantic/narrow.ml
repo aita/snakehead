@@ -37,6 +37,7 @@ let rec narrow_key (x : expr) =
   | Local v -> Some v.vid
   | Field ({ e = Self; _ }, _, f) -> Some (path_id 0 f.fname)
   | Field (b, _, f) -> Option.map (fun k -> path_id k f.fname) (base_key b)
+  | Comp _ -> Option.bind (own_attribute_read x) narrow_key
   | NarrowedAs (y, _, None, _) | NotNone (y, _) -> narrow_key y   (* a narrowed field, tested again *)
   | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, y :: _, _) -> narrow_key y   (* a closure's read of a local assigned later, tested (Check.forward_ref) *)
   (* an exception's __cause__ and __context__ (Check.exception_attribute): as fields, which a

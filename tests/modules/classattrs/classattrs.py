@@ -26,3 +26,15 @@ Reg.limit = None
 print(low(), Reg().limit, Mine.limit)
 a, Reg.count = 1, 9
 print(a, Reg.count)
+
+
+class Near(registry.Conf):
+    level = 3
+
+
+c = registry.make()
+m = Near()
+c.level = 8
+m.name = "near"
+print(c.level, m.level, registry.Conf().level, c.name, m.name, registry.Conf.name)
+print(c.text(), m.text(), registry.make().text())

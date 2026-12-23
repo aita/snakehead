@@ -17,3 +17,15 @@ class Low(Reg):
 
 def total() -> int:
     return Reg.count + Low.count
+
+
+class Conf:
+    level = 1
+    name = "conf"
+
+    def text(self) -> str:
+        return f"{self.name}:{self.level}"
+
+
+def make() -> Conf:
+    return Conf()

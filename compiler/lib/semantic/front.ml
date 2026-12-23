@@ -2223,6 +2223,9 @@ let search_dirs ~(project : Project.t) source =
   (root_dir :: List.filter (fun d -> not (List.mem d std)) project.paths) @ env_paths @ std
 
 let rec load_program ?(again = false) ?(project : Project.t = Project.empty) source : program =
+  try load_program_once ~again ~project source with Class_consts.Load_again -> load_program ~again:true ~project source
+
+and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
   Class_consts.reset ~again;
   closing := [];

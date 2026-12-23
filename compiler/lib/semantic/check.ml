@@ -1383,6 +1383,7 @@ and field_access fs loc (b : expr) attr =
   | TClass c -> (
     ensure_fields fs.menv c ~reader:fs;
     match find_field c attr with
+    | Some f when has_class_value c attr -> instance_attribute fs loc b c f
     | Some f ->
       if mentions_self f.fty then
         Option.iter (fun (o : cls) ->
@@ -3572,7 +3573,7 @@ and attr_builtin_const fs loc n (args : A.expr list) =
   ensure_fields fs.menv c ~reader:fs;
   (* a field may not be set yet (item 6): HasField tests it, where it can be unset (the
      lowering knows, Hir.has_field_static); otherwise it is True, or x is not None *)
-  let field = find_field c attr in
+  let field = if has_class_value c attr then None else find_field c attr in
   let is_set ~opt = match field with
     | Some f -> mk (HasField (x, f, opt)) TBool loc
     | None -> if opt then mk (IsNone (x, false)) TBool loc else mk (Bool true) TBool loc in
@@ -3783,6 +3784,9 @@ and reflect_object fs what (o : A.expr) =
      error o.loc "%s of an instance of the generic class %s is not supported yet" what (generic_of c).cname
    | TClass c when Reflect_types.is_runtime_class c || c.cbuiltin ->
      error o.loc "%s of a %s is not supported" what c.cname
+   | TClass c when List.exists (fun (k : cls) -> List.exists (fun (f : field) -> is_instance_attribute k f.fname) k.fields) (List.map generic_of (strict_ancestors c) @ subtree c) ->
+     let of_ = List.find (fun (k : cls) -> List.exists (fun (f : field) -> is_instance_attribute k f.fname) k.fields) (List.map generic_of (strict_ancestors c) @ subtree c) in
+     error o.loc "%s of a %s is not supported yet: %s has an attribute that objects are given over the class's" what c.cname of_.cname
    | TClass _ -> ()
    | TOptional (TClass _) -> error o.loc "this value may be None: test `is not None` first (%s of None would answer for None)" what
    | TAny -> any_use o.loc (what ^ " of it")
@@ -4536,6 +4540,20 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     | Some { fty = TType (TClass k); _ } -> type_call fs loc (field_access fs f.loc b attr) k args kws   (* a field holding a class *)
     | None when const_owner c attr <> None -> constant_call fs loc (field_access fs f.loc b attr) c attr args kws
     | _ -> error loc "%s has no method %s" c.cname attr)
+
+(* o.x of an attribute of the class that objects are given one of too: the object's where it is set,
+   else what the class of the object gives *)
+and instance_attribute fs loc (b : expr) (c : cls) (f : field) =
+  let k = Hashtbl.length fs.vars in
+  let hidden name ty = let v = new_var name ty in Hashtbl.replace fs.vars v.vname v; v in
+  let o, held = match b.e with
+    | Self | Local { vglobal = None; boxed = false; _ } -> (b, [])
+    | _ -> let v = hidden (Hidden.attribute_of k) b.ty in (mk (Local v) b.ty loc, [ mk_stmt (Assign (v, b)) loc ]) in
+  let ty = member_ty c f.fty in
+  let r = hidden (Hidden.attribute_value k) ty in
+  let own = mk_stmt (Assign (r, mk (Field (o, c, f)) ty loc)) loc in
+  let of_class = mk_stmt (Assign (r, expect_ty loc ~target:ty (class_constant fs loc c f.fname (Some o)))) loc in
+  narrowed_field fs (mk (Comp (held @ [ mk_stmt (If (mk (HasField (o, f, false)) TBool loc, [ own ], [ of_class ])) loc ], r)) ty loc)
 
 (* C.key(args), [x] the value of the constant [attr] of [c]: a function or a class *)
 and constant_call fs loc (x : expr) (c : cls) attr args kws =
@@ -6902,9 +6920,32 @@ and no_const_target fs loc (target : A.expr) =
          if generic_of c == o then error loc "assigning %s.%s here is not supported yet" n f
          else error loc "%s.%s = ... would give %s an attribute of its own (%s is bound in the class %s): not supported yet; bind it in the body of %s too" n f n f o.cname n
        | _ when class_name fs n -> error loc "assigning %s.%s, an attribute of the class the method is called on, is not supported yet: name the class (%s.%s)" n f o.cname f
-       | _ -> error loc "%s is a constant of the class %s: assigning it through an object is not supported yet (name the class, %s.%s)" f o.cname o.cname f)
+       | _ ->
+         object_attribute fs loc o f)
     | None -> ())
+  | A.Attribute ({ desc = A.Attribute _ | A.Subscript _ | A.Call ({ desc = A.Name _; _ }, _, _); _ } as b, f)
+    when (match b.desc with A.Call ({ desc = A.Name ("super" | "type"); _ }, _, _) -> false | _ -> true) -> (
+    match (try (check_expr_ fs b).ty with Syntax.Diag.Error _ -> TNone) with
+    | TClass c when find_field c f = None && find_method c f = None && const_owner c f <> None ->
+      object_attribute fs loc (Option.get (const_owner c f)) f
+    | _ -> ())
   | _ -> ()
+
+(* An object is given [f] of its own, which the class [o] binds: a field of the topmost class of
+   the chain that binds it, once the program is loaded again *)
+and object_attribute _fs loc (o : cls) f =
+  if List.mem f o.finals then error loc "Cannot assign to final attribute \"%s\" of the class %s" f o.cname;
+  (* an object's own over the class's: a field of the topmost class that binds it *)
+  let rec top (k : cls) = match Option.bind k.base (fun b -> const_owner b f) with Some k -> top k | None -> k in
+  let k = top o in
+  let key (d : cls) = (d.cmod, d.cname, f) in
+  if List.exists (fun (d : cls) -> derives d k && Hashtbl.mem Class_consts.class_only (key d)) !all_classes then
+    error loc "Cannot assign to class variable \"%s\" via instance (a ClassVar of %s)" f o.cname;
+  if List.exists (fun (d : cls) -> derives d k && Hashtbl.mem Class_consts.assigned (key d)) !all_classes then
+    error loc "%s is assigned on the class %s elsewhere: giving an object one of its own too is not supported yet" f o.cname;
+  if k.ckind <> CKPlain || k.dataclass || k.value || !Class_consts.open_ended then
+    error loc "%s is a constant of the class %s: assigning it through an object is not supported yet (name the class, %s.%s)" f o.cname o.cname f;
+  Class_consts.make_instance_attribute k.cmod k.cname f
 
 (* `C.x` as a target, x a constant of C's own body: the variable of the module that holds it, as
    a name of the scope (as `global` makes one) *)
@@ -6983,6 +7024,14 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
        let _, x = assign_var fs loc n (check_binop fs loc op t v) in
        one (Assign (var, x))
      | _ -> one (AugLocal (var, op, v')))
+  | A.Attribute (b, f) when (match (check_expr_ fs b).ty with TClass c -> has_class_value c f | _ -> false) ->
+    (* o.x += v reads the class's x where o has none, and gives o one *)
+    let t = check_expr_ fs target in
+    (match b.desc, t.ty with
+     | A.Name _, (TList _ | TDict _ | TSet _ | TByteArray | TAny) ->
+       error loc "an augmented assignment to %s, a %s of the class that an object is given one of too, is not supported yet: write o.%s = o.%s + ... for a new one" f (ty_name t.ty) f f
+     | A.Name _, _ -> assign_field fs loc target f (A.mk (A.BinOp (target, op, value)) loc)
+     | _ -> error loc "an augmented assignment to %s, an attribute of the class too, is supported on a name yet: name the object first" f)
   | A.Attribute (_, f) -> (
     let t = check_expr_ fs target in
     match t.e with
@@ -7815,6 +7864,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
       tests @ held
       @ List.concat_map (fun (a, (q : A.pattern)) ->
           match find_field c a with
+          | Some _ when has_class_value c a -> error q.ploc "a class pattern on %s, an attribute of the class %s that objects are given too, is not supported yet: test it in a guard" a c.cname
           | Some f ->
             if List.mem_assoc a unset then
               MTest (a_call "hasattr" [ path; A.mk (A.Constant (A.Str a)) q.ploc ] q.ploc)
@@ -8567,7 +8617,13 @@ and a_runs_nothing (v : A.expr) =
 and assign_field fs loc (target : A.expr) f (value : A.expr) =
   no_const_target fs loc target;
   let one s = [ mk_stmt s loc ] in
-  let t = check_expr_ fs target in
+  let t = match target.desc with
+    | A.Attribute (b, _) when (match (check_expr_ fs b).ty with TClass c -> has_class_value c f | _ -> false) ->
+      let b = check_expr fs b in
+      let c = match b.ty with TClass c -> c | _ -> assert false in
+      let fld = Option.get (find_field c f) in
+      mk (Field (b, c, fld)) (member_ty c fld.fty) loc
+    | _ -> check_expr_ fs target in
   (* the field itself, not what a narrowing reads it as *)
   let t = match t.e with
     | NotNone (x, _) | UnionGet (({ e = Field _; _ } as x), _) | NarrowedAs (x, _, None, _)

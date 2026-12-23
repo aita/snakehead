@@ -621,12 +621,21 @@ let mod_private : (string, string list) Hashtbl.t = Hashtbl.create 8
 let rebound_vars : (string * string, unit) Hashtbl.t = Hashtbl.create 8
 let is_rebound (v : var) = match v.vglobal with Some m -> Hashtbl.mem rebound_vars (m, v.vname) | None -> false
 
+(* The read of an attribute both a class and its objects have (Check.instance_attribute): the
+   object's field it reads where it is set *)
+let own_attribute_read (x : expr) = match x.e with
+  | Comp (b, _) -> (
+    match List.rev b with
+    | { s = If ({ e = HasField _; _ }, [ { s = Assign (_, ({ e = Field _; _ } as y)); _ } ], _); _ } :: _ -> Some y
+    | _ -> None)
+  | _ -> None
+
 (* A place a call may change between a test of it and a read: a field, a local a nested function
    assigns, a module variable a function rebinds. A narrowed read of one is checked again. *)
 let may_change (x : expr) = match x.e with
   | Field _ -> true
   | Local v -> v.boxed || is_rebound v
-  | _ -> false
+  | _ -> own_attribute_read x <> None
 
 (* Each module's Python name, for its exceptions' type names (CPython prints
    inventory.StockError); not the first module's, which runs as __main__. *)
@@ -1132,6 +1141,15 @@ let rec field_owner c name =
   let g = generic_of c in
   if List.exists (fun f -> f.fname = name) g.fields then Some g
   else match g.base with Some b when not b.cbuiltin && b.chost = None -> field_owner b name | _ -> None
+
+(* The class attributes objects are given a value of their own of (`self.x = v` over a class body's
+   `x = 0`), by module, class and name: the class binds x, and has a field x too, which an object
+   reads where it is set. Lifetime: one program (Front.load_program). *)
+let instance_attributes : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
+let is_instance_attribute (c : cls) name = Hashtbl.mem instance_attributes (c.cmod, c.cname, name)
+
+(* Whether the field [name] of [c] is one *)
+let has_class_value (c : cls) name = match field_owner c name with Some g -> is_instance_attribute g name | None -> false
 
 (* A field with a set bit (cls.maybe_unset): the class that declares it and the field's bit in
    that class's fields_set_. A write sets the bit; whether a read tests it is checked_field. *)

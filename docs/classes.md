@@ -285,8 +285,19 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     (no `static constexpr` member, so the module's interface says it), and a module variable to the
     analyses. The program is loaded again once such an assignment is found
     (`Class_consts.found_assigned`). Subclasses and objects read it as above.
+  - `self.x = v` and `o.x = v` over a class body's `x = 0` (`tests/cases/class_attribute_defaults.py`,
+    `class_attribute_narrowed.py`) give
+    the object one of its own: x is a field too, of the topmost class of the chain that binds it
+    (`Hir.instance_attributes`), with a set bit. A read tests the bit and reads the field, or
+    else the class's as above (`Check.instance_attribute`), so a subclass's value is the default of
+    its objects; it narrows as a field does. The program is loaded again when the checker finds such an
+    assignment (`Class_consts.Load_again`), so another module may be the one that assigns. The attribute
+    is annotated in the class unless its value is a number, a bool, a str or a bytes. Not for a
+    `ClassVar` or a `Final` (mypy's errors), nor yet in a dataclass, for a name assigned on the class
+    too (`C.x = v`), in a class pattern, through a Protocol, with a computed name or `vars()`, and
+    `self.xs += v` of a list, dict or set.
   - Not yet, and rejected: `B.X = v` where only a base of B binds X (CPython gives B its own), `cls.X = v`
-    and `type(self).X = v`, and `self.X = v` (an instance's own over the class's default). Nor are a name bound twice in one body, `A, B = 1, 2` there, an annotation without a
+    and `type(self).X = v`. Nor are a name bound twice in one body, `A, B = 1, 2` there, an annotation without a
     value, `x = None` without a type (write `x: T | None = None`), and one that is a method in the
     base or the subclass.
   - One that holds a function is read and called on the class (`C.key(3)`, `cls.key`); reading it

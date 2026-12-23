@@ -171,7 +171,7 @@ let init_shape (c : cls) (body : A.stmt list) =
         let ts = match st.s with A.AugAssign (t, _, _) -> [ t ] | _ -> targets st in
         List.iter (fun t ->
             match self_target t with
-            | Some f when not (List.mem f top_fields) && not (List.mem f inherited) ->
+            | Some f when not (List.mem f top_fields) && not (List.mem f inherited) && const_owner c f = None ->
               error st.sloc "self.%s is assigned only on some paths: assign every field at the top level of __init__" f
             | _ -> ()) ts;
         nested_assigns st)) (W.blocks s)
@@ -187,7 +187,7 @@ let init_shape (c : cls) (body : A.stmt list) =
     (* its static and class methods read no field *)
     | A.Attribute ({ desc = A.Name "self"; _ }, f)
       when (match find_method c f with Some m -> is_class_level m | None -> false)
-        || (const_owner c f <> None && not (List.mem f top_fields)) -> ()
+        || const_owner c f <> None -> ()   (* (the class's, where the object has none) *)
     | A.Name "self" | A.Attribute ({ desc = A.Name "self"; _ }, _) ->
       error e.loc "self is used before every field is assigned: assign the fields first in __init__"
     | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, m); _ }, _, _) when m <> "__init__" ->
@@ -1306,8 +1306,15 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
            error s.sloc "Cannot assign to final name \"%s\" (declared in base class \"%s\")" f o.cname
          | _ -> ());
         if final then cls.finals <- cls.finals @ [ f ];
+        let add_field fty = cls.fields <- cls.fields @ [ { fname = f; fty; fdefault = None; floc = loc; fopts = plain_fopts () } ] in
         (match v.desc with
-         | A.Name h when Hashtbl.mem Class_consts.constant_of h -> cls.moved <- cls.moved @ [ (f, h) ]
+         | A.Name h when Hashtbl.mem Class_consts.constant_of h ->
+           cls.moved <- cls.moved @ [ (f, h) ];
+           if is_instance_attribute cls f then begin
+             match t with
+             | Some t -> add_field (ann_ty menv t)
+             | None -> error s.sloc "an object is given a %s of its own over the class's: annotate it here (%s: T = ...)" f f
+           end
          | _ ->
            let x = at_def_time (fun () -> unwiden (const menv v)) in
            let ty = match t with Some t -> ann_ty menv t | None -> x.ty in
@@ -1317,8 +1324,8 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
                Option.value (exact_int_const x) ~default:x
              else x in
            cls.classvars <- cls.classvars @ [ { kname = f; kty = ty; kvalue = x; kint = (if ty = TInt then const_value x else None);
-                                                 kmod = cls.cmod; kruntime = None; kcls = Some cls } ]);
-        ignore loc;
+                                                 kmod = cls.cmod; kruntime = None; kcls = Some cls } ];
+           if is_instance_attribute cls f then add_field ty);
         []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when wrapped_ann menv "ClassVar" ann <> None ->
         (* a class-level constant: a static member *)

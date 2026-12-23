@@ -92,6 +92,11 @@ module Hidden = struct
 
   let self_narrowed (loc : A.loc) = h (Printf.sprintf "self_narrowed_%d_%d" loc.line loc.col)
 
+  (* the read of an attribute both a class and its objects have (Check.instance_attribute): its
+     object and its value, [k] of the scope *)
+  let attribute_of k = h (Printf.sprintf "attribute_of_%d" k)
+  let attribute_value k = h (Printf.sprintf "attribute_value_%d" k)
+
   (* the object a generator class method's function runs on *)
   let class_object = h "class_object"
 

@@ -87,8 +87,9 @@ let rec has_return (s : stmt) = (match s.s with Return _ -> true | _ -> false) |
      generated __init__ of a dataclass(init=True) assigns is not here (own_init is None), and
      neither is one a subclass may leave unset ([c].init_skipped, all fields). *)
 let late_fields (c : cls) =
+  let class_values = List.filter_map (fun (f : field) -> if is_instance_attribute c f.fname then Some f.fname else None) c.fields in
   match own_init c with
-  | None -> []
+  | None -> class_values
   | Some m ->
     let base_sees = match c.base with Some b when not b.cbuiltin && b.chost = None -> construction_sees_self b | Some b -> b.chost <> None | None -> false in
     let after_super = ref false and returned = ref false and unset = ref [] and seen = ref [] in
@@ -110,7 +111,7 @@ let late_fields (c : cls) =
             | _ -> ()) s) m.mbody;
     List.filter_map (fun (f : field) ->
         let never = not f.fopts.finitvar && not (Hashtbl.mem assigned f.fname) in
-        if List.mem f.fname !unset || never then Some f.fname else None) c.fields
+        if List.mem f.fname !unset || never || List.mem f.fname class_values then Some f.fname else None) c.fields
 
 (* The fields of [c]'s own that may be read before they are set, in field order: its late
    fields, or every field when a subclass's __init__ may not call [c]'s (item 6). *)
@@ -383,9 +384,10 @@ let classes (p : program) =
 (* -- reflection's facts, shared by the C++ path's member tables (Lower.Reflect_tables) and the
    VM's class records -- *)
 
-(* The classes whose objects carry their descriptor and get a table. *)
+(* The classes whose objects carry their descriptor and get a table: not one with an attribute that
+   objects have where they were given it and the class else (a table has no such member). *)
 let has_table (c : cls) =
-  (not c.cbuiltin) && c.chost = None && c.tparams = [] && c.origin = None
+  (not (List.exists (fun (f : field) -> is_instance_attribute c f.fname) c.fields)) && (not c.cbuiltin) && c.chost = None && c.tparams = [] && c.origin = None
   && (match c.ckind with CKPlain | CKNamedTuple -> true | CKTypedDict _ | CKProtocol | CKErased _ -> false)
 
 (* 3.4: the table lists every non-dunder attribute CPython would find. *)

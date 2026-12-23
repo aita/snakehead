@@ -534,6 +534,7 @@ let rec conform_error (c : cls) (p : cls) : string option =
     let field_err (pf : field) =
       match find_field c pf.fname with
       | None -> Some (Printf.sprintf "it has no attribute %s" pf.fname)
+      | Some _ when has_class_value c pf.fname -> Some (Printf.sprintf "its attribute %s is the class's where the object has none, which is not supported yet" pf.fname)
       | Some f ->
         let t = member_ty c f.fty in
         if equal_ty t pf.fty then None

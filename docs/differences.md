@@ -192,7 +192,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   property's deleter, a setter of another type than the getter's, a property in a Protocol, and
   `setattr()` with a computed name of a property with a setter. A class's
   attributes are assigned only through the class that binds them (`C.count += 1`; not `B.count = v`
-  below it, `cls.count = v` or an instance's own `self.count = v`), and are not bound
+  below it or `cls.count = v`), or on an object (`self.count = v`, a value of its own), not both ways, and are not bound
   twice in one body, unpacked there (`A, B = 1, 2`), annotated without a value, a bare `x = None`, or a method in a base or
   a subclass; one holding a function is not read through an object (CPython binds it), and a test
   of one that a subclass gives another value (`if self.limit is not None`) does not narrow it. `typing.Self` inside another type (`list[Self]`, `Box[Self]`) or as a field's type is read on

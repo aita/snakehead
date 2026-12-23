@@ -1,4 +1,4 @@
-# error: 12:9: LIMIT is a constant of the class P: assigning it through an object is not supported yet (name the class, P.LIMIT)
+# error: 12:9: Cannot assign to class variable "LIMIT" via instance (a ClassVar of P)
 from dataclasses import dataclass
 from typing import ClassVar
 

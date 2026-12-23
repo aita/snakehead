@@ -54,13 +54,23 @@ let aliases : (string, string) Hashtbl.t = Hashtbl.create 8
 (* the constants that are not Final *)
 let changeable : (string * string * string) list ref = ref []
 
+(* those a ClassVar declares, which an object is not given a value of *)
+let class_only : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
+(* what objects are given a value of, `o.x = v`: every x *)
+let object_targets : (string, unit) Hashtbl.t = Hashtbl.create 8
+
+(* A class's attribute has to be a field of its objects too (Hir.instance_attributes, set before it
+   is raised): the program is loaded again. *)
+exception Load_again
+
 let reset ~again =
-  if not again then Hashtbl.reset assigned;
+  if not again then (Hashtbl.reset assigned; Hashtbl.reset Hir.instance_attributes);
+  Hashtbl.reset class_only; Hashtbl.reset object_targets;
   Hashtbl.reset binders; Hashtbl.reset targets; Hashtbl.reset aliases; changeable := []
 
 let note_assignments (m : A.module_) =
   let rec target (t : A.expr) = match t.desc with
-    | A.Attribute ({ desc = A.Name n | A.Attribute (_, n); _ }, x) -> Hashtbl.replace targets (n, x) ()
+    | A.Attribute ({ desc = A.Name n | A.Attribute (_, n); _ }, x) -> Hashtbl.replace targets (n, x) (); Hashtbl.replace object_targets x ()
     | A.Tuple xs | A.List xs -> List.iter target xs
     | A.Starred x -> target x
     | _ -> () in
@@ -84,6 +94,14 @@ let found_assigned () =
       && (Hashtbl.mem targets (c, x) || Hashtbl.fold (fun n a acc -> acc || (a = c && Hashtbl.mem targets (n, x))) aliases false)) !changeable in
   List.iter (fun k -> Hashtbl.replace assigned k ()) more;
   more <> []
+
+(* The attribute [x] of class [c] is given to an object: it, and the other attributes of [c] that
+   some object is given one of, are fields too when the program is loaded again *)
+let make_instance_attribute md c x =
+  let mine = List.filter_map (fun (m, k, y) -> if m = md && k = c && Hashtbl.mem object_targets y then Some y else None) !changeable in
+  List.iter (fun y ->
+      if not (Hashtbl.mem class_only (md, c, y) || Hashtbl.mem assigned (md, c, y)) then Hashtbl.replace Hir.instance_attributes (md, c, y) ()) (x :: mine);
+  raise Load_again
 
 (* The class and the constant a hidden name holds. Lifetime: the process. *)
 let constant_of : (string, string * string) Hashtbl.t = Hashtbl.create 16
@@ -176,6 +194,7 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
     | A.BinOp (a, o, b) -> { e with desc = A.BinOp (written a, o, written b) }
     | _ -> e in
   let is_assigned n = !open_ended || Hashtbl.mem assigned (md, c.cname, n) in
+  let is_objects n = Hashtbl.mem Hir.instance_attributes (md, c.cname, n) in
   let scalar_ann (a : A.expr) = match a.desc with A.Name ("int" | "float" | "bool") -> true | _ -> false in
   (* [ann]: its type as annotated, if one is *)
   let constant (st : A.stmt) n nloc ~final ann (v : A.expr) =
@@ -187,7 +206,7 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
     let target = A.mk (A.Name n) nloc in
     if not final then changeable := (md, c.cname, n) :: !changeable;
     let varies = not final && is_assigned n in
-    if (not varies) && c.ctype_params = [] && number v && (match ann with None -> true | Some a -> scalar_ann a) && not (W.always_raises v) then begin
+    if (not varies) && not (is_objects n) && c.ctype_params = [] && number v && (match ann with None -> true | Some a -> scalar_ann a) && not (W.always_raises v) then begin
       let value = written v in
       numbers := (n, value) :: !numbers;
       let mark = match ann with Some t -> A.mk (A.Subscript (mark, t)) nloc | None -> mark in
@@ -216,6 +235,15 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
           A.Assign ([ var ], value)
         | None -> A.AnnAssign (var, A.mk (A.Name "Final") nloc, Some value, true) in
       after := { st with s = assign } :: !after;
+      (* the type of the objects' own (Decl.class_members) *)
+      let ann = match ann, value.desc with
+        | None, _ when number v -> Some (A.mk (A.Name (match kind v with Some `Int -> "int" | Some `Bool -> "bool" | _ -> "float")) nloc)
+        | None, A.Constant (A.Str _) -> Some (A.mk (A.Name "str") nloc)
+        | None, A.Constant (A.Bytes _) -> Some (A.mk (A.Name "bytes") nloc)
+        | _ -> ann in
+      let mark = match ann with
+        | Some t when is_objects n -> A.mk (A.Subscript (mark, t)) nloc
+        | _ -> mark in
       { st with s = A.AnnAssign (target, mark, Some (A.mk (A.Name h) nloc), true) }
     end in
   let name (a : A.expr) = match a.desc with
@@ -237,11 +265,12 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
       | A.Assign ([ { desc = A.Name n; loc } ], v) when not (String.length n > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n) -> constant st n loc ~final:false None v
       | A.AnnAssign ({ desc = A.Name n; loc }, ann, Some v, _) -> (
         match wrapped ann with
-        | Some ("ClassVar", None) -> constant st n loc ~final:false None v
+        | Some ("ClassVar", None) -> Hashtbl.replace class_only (md, c.cname, n) (); constant st n loc ~final:false None v
         | Some ("ClassVar", Some t) -> (
+          Hashtbl.replace class_only (md, c.cname, n) ();
           match wrapped t with
           | Some ("Final", t) -> constant st n loc ~final:true t v
-          | _ when kept_classvar t v && not (is_assigned n) ->
+          | _ when kept_classvar t v && not (is_assigned n || is_objects n) ->
             changeable := (md, c.cname, n) :: !changeable;
             bound := n :: !bound;
             note_binder md c n;
