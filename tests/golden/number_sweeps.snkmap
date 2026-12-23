@@ -17,25 +17,25 @@ f 41 53 24 float_quotient
 61 32 print(a, x, a == x, a != x, a < x, a <= x, a > x, a >= x, x == a, x != a, x < a, x <= a, x > a, x >= a)
 f 57 63 31 compare
 66 35 def main() -> None:
-77 36 for a in INTS:
-85 37 for b in DIVISORS:
-92 38 quotient(a, b)
-99 39 for x in FLOATS:
-106 40 for y in FLOATS:
-112 41 float_quotient(x, y)
-118 42 for a in INTS:
-126 43 f = float(a)
-130 44 for x in [f, f * (1.0 + 2.0**-52), f * (1.0 - 2.0**-53), f + 0.5,
-150 46 compare(a, x)
-f 67 156 35 main
-159 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
-165 7 BOTTOM = -TOP - 1
-167 8 INTS = [0, 1, -1, 2, 3, -3, 7, 2**53, 2**53 + 1, -(2**53) - 1, 2**53 + 3, 2**62, TOP, BOTTOM,
-190 11 DIVISORS = [1, -1, 2, 3, 7, -10, 0, 2**53 + 1, TOP, BOTTOM, 10**17 + 3, 6700417, -123456789]
-204 12 INF = float("inf")
-210 13 NAN = float("nan")
-215 14 FLOATS = [0.0, -0.0, 1.5, -2.5, 1e300, -1e-300, INF, -INF, NAN, 3.0]
-f 160 225 1 <module>
-228 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
-247 35 def main() -> None:
-252 50 main()
+72 36 for a in INTS:
+77 37 for b in DIVISORS:
+81 38 quotient(a, b)
+88 39 for x in FLOATS:
+93 40 for y in FLOATS:
+97 41 float_quotient(x, y)
+108 42 for a in INTS:
+116 43 f = float(a)
+120 44 for x in [f, f * (1.0 + 2.0**-52), f * (1.0 - 2.0**-53), f + 0.5,
+139 46 compare(a, x)
+f 67 145 35 main
+148 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
+154 7 BOTTOM = -TOP - 1
+156 8 INTS = [0, 1, -1, 2, 3, -3, 7, 2**53, 2**53 + 1, -(2**53) - 1, 2**53 + 3, 2**62, TOP, BOTTOM,
+179 11 DIVISORS = [1, -1, 2, 3, 7, -10, 0, 2**53 + 1, TOP, BOTTOM, 10**17 + 3, 6700417, -123456789]
+193 12 INF = float("inf")
+199 13 NAN = float("nan")
+204 14 FLOATS = [0.0, -0.0, 1.5, -2.5, 1e300, -1e-300, INF, -INF, NAN, 3.0]
+f 149 214 1 <module>
+217 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
+236 35 def main() -> None:
+241 50 main()

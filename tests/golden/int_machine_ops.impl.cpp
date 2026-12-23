@@ -36,8 +36,8 @@ snakehead::Int floors()
         for (; a < a_end_1; a++) {
             snakehead::shadow::safe_point();
             for (std::int64_t b = -3; b < 4; b++) {
-                snakehead::shadow::safe_point();
                 if (b != 0) {
+                    snakehead::shadow::safe_point();
                     // L15: total = total * 3 + a // b + 7 * (a % b)
                     std::int64_t floordiv64_1{};
                     SNK_REQUIRE(snakehead::floordiv64(a, b, floordiv64_1), 15);
@@ -79,15 +79,13 @@ snakehead::Int hashing(snakehead::str s)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     std::int64_t h = 0;
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::shadow::ErasedWide, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, s);
     {
         auto&& snk_held_1 = s.chars();
         snakehead::shadow::root<1>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (snakehead::str c : snk_held_1) {
-            snakehead::shadow::root<2>(snk_roots_, c);
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
             // L32: h = (h * 31 + ord(c)) % 4294967291
             snakehead::Int tmp_1 = snakehead::ord(c);

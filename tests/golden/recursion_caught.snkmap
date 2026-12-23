@@ -116,63 +116,63 @@ f 569 594 69 cleanup
 602 91 last = 0
 605 92 try:
 610 93 for v in counting(0):
-615 94 last = v
-619 93 for v in counting(0):
-l 606 621
-623 96 print("generator caught", last > 100)
-l 622 625
-626 92 try:
-f 598 627 90 generators
-630 99 def key(n: int) -> int:
-636 100 return down(0) if n == 2 else n
-f 631 650 99 key
-652 108 print(sorted([3, 1, 4], key=lambda n: -n))
-f 653 658 108 <lambda>
-663 103 def key_function() -> None:
-669 104 try:
-673 105 print(sorted([3, 2, 1], key=key))
-l 670 683
-685 107 print("key caught")
-l 684 687
-688 104 try:
-690 108 print(sorted([3, 1, 4], key=lambda n: -n))
-f 664 700 103 key_function
-703 125 def dunders() -> None:
-712 126 try:
-716 127 print([Deep(1), Deep(2), Deep(3)])
-l 713 730
-732 129 print("repr caught")
-l 731 734
-735 126 try:
-737 130 d = {Deep(1): "one"}
-742 131 try:
-746 132 print(Deep(5) in d)
-l 743 754
-756 134 print("eq caught")
-l 755 758
-760 131 try:
-762 135 print([Deep(1)])
-f 704 768 125 dunders
-771 146 def helper(n: int) -> int:
-776 147 return n * 2
-f 772 777 146 helper
-780 150 def close_runs_code() -> None:
-785 151 g = closing()
-790 152 print(next(g))
-798 153 g.close()
-f 781 803 150 close_runs_code
-806 156 def main() -> None:
-811 157 plain()
-814 158 method()
-816 159 through_value()
-818 160 cleanup()
-820 161 generators()
-822 162 key_function()
-824 163 dunders()
-826 164 close_runs_code()
-829 165 print("after", helper(4))
-f 807 833 156 main
-836 8 reached = 0
-842 168 main()
-f 837 845 1 <module>
-848 8 reached = 0
+616 94 last = v
+620 93 for v in counting(0):
+l 606 622
+624 96 print("generator caught", last > 100)
+l 623 626
+627 92 try:
+f 598 628 90 generators
+631 99 def key(n: int) -> int:
+637 100 return down(0) if n == 2 else n
+f 632 651 99 key
+653 108 print(sorted([3, 1, 4], key=lambda n: -n))
+f 654 659 108 <lambda>
+664 103 def key_function() -> None:
+670 104 try:
+674 105 print(sorted([3, 2, 1], key=key))
+l 671 684
+686 107 print("key caught")
+l 685 688
+689 104 try:
+691 108 print(sorted([3, 1, 4], key=lambda n: -n))
+f 665 701 103 key_function
+704 125 def dunders() -> None:
+713 126 try:
+717 127 print([Deep(1), Deep(2), Deep(3)])
+l 714 731
+733 129 print("repr caught")
+l 732 735
+736 126 try:
+738 130 d = {Deep(1): "one"}
+743 131 try:
+747 132 print(Deep(5) in d)
+l 744 755
+757 134 print("eq caught")
+l 756 759
+761 131 try:
+763 135 print([Deep(1)])
+f 705 769 125 dunders
+772 146 def helper(n: int) -> int:
+777 147 return n * 2
+f 773 778 146 helper
+781 150 def close_runs_code() -> None:
+786 151 g = closing()
+791 152 print(next(g))
+799 153 g.close()
+f 782 804 150 close_runs_code
+807 156 def main() -> None:
+812 157 plain()
+815 158 method()
+817 159 through_value()
+819 160 cleanup()
+821 161 generators()
+823 162 key_function()
+825 163 dunders()
+827 164 close_runs_code()
+830 165 print("after", helper(4))
+f 808 834 156 main
+837 8 reached = 0
+843 168 main()
+f 838 846 1 <module>
+849 8 reached = 0

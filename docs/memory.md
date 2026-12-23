@@ -400,13 +400,15 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   reach no safe point are listed in `Shadow` by name, none guessed.
   In a function on a cycle of calls a call that may make a big int does count, and such a function steps when it
   allocates anything: a recursion is a loop.
-- **Tried and taken back: a safe point once a block of 4096 steps** of a `range()` loop, or only in the branch of an `if`
-  that allocates. It saves 5 instructions a step, but a step may make a value of any size, by an operator as well
-  as by a call (`[0] * n`, `s + t`, a big int's sum), and 4096 of 1 MB are 4 GB: such a loop peaked at 1.5 GB
-  where it takes 13 MB. A safe point a step is what bounds the bytes allocated between two
-  (`tests/memory_test.py`: lists, strs and ints of 1 MB made and dropped, twenty-one ways). An int operator is
-  no call in the C++, so the lowering marks it (`Cpp.mark_int`): until it did, a loop that only counted a big field
-  (`c.v += 1`) had no safe point, and took 1 MB a step.
+- **A loop's step has its safe point on the paths that allocate** (`Shadow.step_safe_points`). A step that allocates
+  nothing (a call of `len`, a float's function, a field read or stored) has none. Where only an `if`'s branch
+  allocates, it is at that branch's head. Where a statement is one int operator (`b.n -= 1`), which allocates
+  only when its result is a big int, it follows the statement, for a big one (`safe_point_big(x)`). Otherwise it is at
+  the step's head. So every allocation of a step still has a safe point of that step before it, or right after it,
+  which is what bounds the bytes allocated between two (`tests/memory_test.py`: lists, strs and ints of 1 MB made
+  and dropped, twenty-one ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`): until
+  it did, a loop that only counted a big field (`c.v += 1`) had no safe point, and took 1 MB a step.
+  Tried and taken back: a safe point once a block of 4096 steps of a `range()` loop; 4096 values of 1 MB are 4 GB.
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such
   call its own statement, with its test after it, and binds what the expression evaluated
@@ -662,9 +664,9 @@ The other programs, the same way (minimum of 9 runs; the host form, 5; instructi
 
 **Under a host** (`bench/host_frames`: five loads a C++ host drives frame by frame, clang 18, release; a host's
 entry is not rooted, so there every safe point does nothing and every slot is written for nobody): the frames and
-safe points were 3 to 26% of the instructions a frame; with the rules above ("Where no collection can run there is no
-frame") they are 5 to 6%, and 15% on the
-pool's frame of 4 us (a safe point and a slot a step of a loop of 30 instructions). **Not built: an option of the build
+safe points were 3 to 26% of the instructions a frame; with the first of the rules above ("Where no collection can run there is no
+frame") they were 5 to 6%, and 15% on the
+pool's frame of 4 us; with a safe point that tests one flag, on the paths that allocate, the pool's loop only writes its slot. **Not built: an option of the build
 for a program that runs only under a host**, without frames or safe points: what is left does not pay for
 a second kind of build, which would have to refuse a main entry, jobs and threads, and which a
 later release's steps inside long host calls would take away again.

@@ -618,7 +618,6 @@ void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
             snakehead::shadow::root<14>(snk_roots_, snk_held_2);
             snakehead::shadow::safe_point();
             for (auto [snk_h_rest_key_102_13, snk_h_rest_value_102_13] : snk_held_2) {
-                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(102);
                 if (snk_h_rest_key_102_13 != "a") {
                     snk_h_comp_102_13.set(snk_h_rest_key_102_13, snk_h_rest_value_102_13);

@@ -28,7 +28,7 @@ f 95 109 28 first
 112 35 def double(d: dict[int, int]) -> None:
 119 37 try:
 122 38 for k in d:
-126 39 if k < 10:
+125 39 if k < 10:
 127 40 d[k * 10] = 0
 l 120 130
 132 42 print("caught")

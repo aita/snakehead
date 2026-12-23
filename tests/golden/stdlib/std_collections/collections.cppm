@@ -3712,7 +3712,6 @@ template <class K> snakehead::str Counter<K>::repr_()
     SNK_CHECK(852);
     snakehead::shadow::safe_point();
     for (auto [snk_h_v_elem_852_16, snk_h_v_count_852_16] : most_common_1) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(852);
         snk_h_comp_852_16.set(snk_h_v_elem_852_16, snk_h_v_count_852_16);
     }

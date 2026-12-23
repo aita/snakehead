@@ -293,11 +293,9 @@ void main()
     SNK_CHECK(109);
     snakehead::shadow::safe_point();
     for (std::int64_t _ = 0; _ < 4; ) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(110);
         const std::int64_t _end_1 = snakehead::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {
-            snakehead::shadow::safe_point();
             b->step(0.25);
             SNK_CHECK(111);
         }

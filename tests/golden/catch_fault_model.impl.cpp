@@ -121,9 +121,9 @@ void double_(snakehead::dict<snakehead::Int, snakehead::Int> d)
             SNK_FRAME(void);
             for (snakehead::Int k : d) {
                 snakehead::shadow::root<1>(snk_roots_, k);
-                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(38);
                 if (k < 10) {
+                    snakehead::shadow::safe_point();
                     d.set(k * 10, 0);
                 }
             }

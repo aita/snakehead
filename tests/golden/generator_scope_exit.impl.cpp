@@ -155,6 +155,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(x)) {
         snakehead::shadow::root<0>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(20);
         break;
     }

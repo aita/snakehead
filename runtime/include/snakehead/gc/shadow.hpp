@@ -211,6 +211,18 @@ SNAKEHEAD_INLINE void safe_point()
 #endif
 }
 
+// The one after an int operator (b.n -= 1) in a loop's step that allocates nothing else: a small
+// result took no memory. The stress mode collects at it all the same.
+SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
+{
+#if defined(SNAKEHEAD_GC_STRESS)
+    step();
+#else
+    if (!made.is_small()) [[unlikely]]
+        safe_point();
+#endif
+}
+
 }  // namespace snakehead::shadow
 
 // snakehead::init (two-phase construction), for an __init__ that may allocate: while it runs,

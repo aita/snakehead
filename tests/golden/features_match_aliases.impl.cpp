@@ -207,9 +207,10 @@ snakehead::str seq(snakehead::list<snakehead::Int> xs)
         snakehead::shadow::root<3>(snk_roots_, total);
         for (snakehead::Int r : rest) {
             snakehead::shadow::root<4>(snk_roots_, r);
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(82);
             snakehead::shadow::root<3>(snk_roots_, total += r);
+            snakehead::shadow::safe_point_big(total);
+            snakehead::shadow::root<3>(snk_roots_, total);
         }
         return "head " + snakehead::to_str(first) + " rest " + snakehead::to_str(total);
     } else {
@@ -234,7 +235,6 @@ snakehead::str mapping(snakehead::dict<snakehead::str, snakehead::Int> d)
             snakehead::shadow::root<2>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
             for (auto [snk_h_rest_key_91_13, snk_h_rest_value_91_13] : snk_held_1) {
-                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(91);
                 if (snk_h_rest_key_91_13 != "kind") {
                     snk_h_comp_91_13.set(snk_h_rest_key_91_13, snk_h_rest_value_91_13);

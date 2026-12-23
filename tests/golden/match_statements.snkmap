@@ -160,33 +160,33 @@ f 502 545 164 nested
 f 549 572 176 grid
 575 190 def settings(d: dict[str, int]) -> str:
 586 192 case {"width": w, "height": h, **others}:
-607 193 return f"{w}x{h} and {len(others)} more"
-608 194 case {"width": 0}:
-609 195 return "no width"
-610 196 case {"width": w}:
-612 197 return f"width {w}"
-614 199 return f"{len(d)} other settings"
-f 576 616 190 settings
-619 202 def maybe(n: int | None) -> int:
-624 204 case None:
-625 205 return -1
-627 206 case int(k):
-628 207 return k * 2
-f 620 630 202 maybe
-633 210 def rows(table: list[tuple[str, int]]) -> list[str]:
-639 211 out: list[str] = []
-644 212 for row in table:
-647 213 match row:
-650 214 case (name, 0):
-652 215 out.append(name + " has none")
-653 216 continue
+606 193 return f"{w}x{h} and {len(others)} more"
+607 194 case {"width": 0}:
+608 195 return "no width"
+609 196 case {"width": w}:
+611 197 return f"width {w}"
+613 199 return f"{len(d)} other settings"
+f 576 615 190 settings
+618 202 def maybe(n: int | None) -> int:
+623 204 case None:
+624 205 return -1
+626 206 case int(k):
+627 207 return k * 2
+f 619 629 202 maybe
+632 210 def rows(table: list[tuple[str, int]]) -> list[str]:
+638 211 out: list[str] = []
+643 212 for row in table:
+645 213 match row:
+648 214 case (name, 0):
+651 215 out.append(name + " has none")
+652 216 continue
 655 217 case (name, count) if count > 100:
 660 218 out.append(name + " has many")
 662 217 case (name, count) if count > 100:
 663 219 case (name, count):
 665 220 out.append(f"{name} has {count}")
 672 221 return out
-f 635 673 210 rows
+f 634 673 210 rows
 676 224 def main() -> None:
 695 225 for s in [200, 301, 302, 404, 503, 418]:
 703 226 print(s, http(s))

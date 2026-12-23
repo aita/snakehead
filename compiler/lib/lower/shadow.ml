@@ -110,6 +110,17 @@ let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod";
       "init"; "Int"; "Int::from_u64"; "Int::from_i128"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "abs_int"; "to_int"; "int_bit_length"; "replace" ]
+(* Those of them, and of the methods, that allocate nothing, whatever their arguments; an exception one raises
+   (div, mod64) is no part of a loop's steps *)
+let no_room = Hashtbl.create 64
+let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
+    [ "len"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "shaded"; "set_field"; "get_field"; "get_field_d";
+      "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "holds_member"; "not_none"; "not_none_attr_ok";
+      "narrowed_ok"; "narrowed_cast"; "same_object"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps";
+      "floordiv64"; "mod64"; "rshift64"; "own::low_bits"; "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
+      "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
+      "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
+let no_room_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "context"; "set" ]
 (* those with a form that puts the result in their last argument *)
 let result_last = Hashtbl.create 16
 let () = List.iter (fun f -> Hashtbl.replace result_last ("snakehead::" ^ f) ())
@@ -138,6 +149,14 @@ let reach_of (g : C.expr) =
   | C.Arrow _ -> Steps
   | _ -> Bulk
 
+(* whether what is called allocates nothing: no room, no int *)
+let roomless (g : C.expr) =
+  match g with
+  | C.Lined (k, _) -> k = C.mark_pure
+  | C.Id f -> Hashtbl.mem no_room f || Hashtbl.mem no_room (bare f) || starts "static_cast<" f
+  | C.Dot (_, m) -> List.mem m no_room_methods
+  | _ -> false
+
 (* Whether an expression makes a call that [skip] does not pass over (its arguments are looked
    at all the same). A name with a parenthesis in it is code the lowering wrote as text (a
    lambda), counted as a call. *)
@@ -158,8 +177,10 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   | C.Cond (a, b, c) -> go a || go b || go c
   | C.Braced (_, xs) -> List.exists go xs
 
-(* whether it calls anything, or has an int operator that may make a big int: then a loop's body has a safe point *)
-let calls = calls_but (fun _ -> false)
+(* whether it calls anything *)
+let calls = calls_but (function C.Lined (k, _) -> k = C.mark_int | _ -> false)
+(* whether it may allocate: then a loop's step has a safe point *)
+let allocates_any = calls_but roomless
 (* whether a collection may run in it: any call but those that reach no safe point *)
 let collects = calls_but (fun g -> reach_of g = Quiet)
 (* whether it calls something that may allocate any amount: not the program's functions and
@@ -210,6 +231,7 @@ let sub_stmts (x : C.stmt) =
   | _ -> []
 
 let rec stmt_calls (x : C.stmt) = List.exists calls (own_exprs x) || List.exists stmt_calls (sub_stmts x)
+let rec stmt_allocates (x : C.stmt) = List.exists allocates_any (own_exprs x) || List.exists stmt_allocates (sub_stmts x)
 let rec stmt_collects (x : C.stmt) = List.exists collects (own_exprs x) || List.exists stmt_collects (sub_stmts x)
 let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.exists (stmt_uses v) (sub_stmts x)
 
@@ -297,6 +319,10 @@ let safe_point_fn = "snakehead::shadow::safe_point"
 
 let safe_point () = C.s (C.ExprS (C.Call (C.Id safe_point_fn, [])))
 
+(* The one after an int operator that made a big int (snakehead::shadow::safe_point_big(x)) *)
+let safe_point_big_fn = "snakehead::shadow::safe_point_big"
+let safe_point_big x = C.s (C.ExprS (C.Call (C.Id safe_point_big_fn, [ x ])))
+
 (* A range or a with's manager the lowering wrote as an expression that makes it (a list
    display, a call, an operator): held by C++ alone (the range-for's hidden variable, with_'s parameter)
    while the body runs. Bound to a local of its own first, in a block with the statement, so
@@ -367,16 +393,54 @@ let rec leaves (xs : C.stmt list) =
   | { C.st = C.Block a; _ } :: _ -> leaves a
   | _ -> false
 
+(* The safe points of a loop's step that allocates: one at its head; but where only an if's branch does, at
+   that branch's head, for the steps that take it; and where a statement is one int operator (b.n -= 1),
+   which allocates only when its result is a big int, after it, for a big one. Every path of a step
+   that allocates passes one all the same. One such if at most, so that no path passes two. *)
+let rec step_safe_points (xs : C.stmt list) : C.stmt list =
+  let rec place (e : C.expr) = match e with
+    | C.Id n -> not (String.contains n '(')
+    | C.Dot (a, _) | C.Arrow (a, _) -> place a
+    | _ -> false in
+  (* the place whose new value is the one thing the statement may allocate *)
+  let one_int (x : C.stmt) =
+    let quiet e = not (allocates_any e) in
+    let made (e : C.expr) = match e with
+      | C.Bin (_, C.Lined (k, a), b) when k = C.mark_int -> quiet a && quiet b
+      | C.Un (_, C.Lined (k, a)) when k = C.mark_int -> quiet a
+      | _ -> false in
+    match x.st with
+    | C.ExprS (C.Bin (("+=" | "-=" | "*="), p, C.Lined (k, r))) when k = C.mark_int && place p && quiet r -> Some p
+    | C.ExprS (C.Bin ("=", p, C.Call (C.Id "snakehead::stored", [ _; r ]))) when place p && made r -> Some p
+    | C.ExprS (C.Bin ("=", p, r)) when place p && made r -> Some p
+    | C.Decl ("snakehead::Int", n, C.Eq r) when made r -> Some (C.Id n)
+    | _ -> None in
+  let branches = ref 0 in
+  let sunk (x : C.stmt) =
+    if not (stmt_allocates x) then Some [ x ]
+    else match one_int x, x.st with
+      | Some p, _ -> Some [ x; safe_point_big p ]
+      | None, C.If (c, a, d) when not (allocates_any c) && !branches = 0 ->
+        incr branches;
+        let branch b = if List.exists stmt_allocates b then step_safe_points b else b in
+        Some [ { x with C.st = C.If (c, branch a, branch d) } ]
+      | _ -> None in
+  let out = List.map sunk xs in
+  if List.mem None out then safe_point () :: xs else List.concat_map Option.get out
+
 let rec with_safe_points ?(in_loop = false) (xs : C.stmt list) : C.stmt list =
   fst (safe_points ~in_loop ~linear:true ~passed:false xs)
 
 and safe_points ~in_loop ~linear ~passed (xs : C.stmt list) : C.stmt list * bool =
-  (* Every step, not only a block of a range() loop's or the branch that allocates: a step may make
-     a value of any size, by an operator too (xs * n, s + t, a big int's), so that nothing else
-     bounds the bytes allocated between two safe points (tests/memory_test.py). *)
-  let body a =
+  (* Every step that allocates, not only a block of a range() loop's: a step may make a value of any
+     size, by an operator too (xs * n, s + t, a big int's), so that nothing else bounds the bytes
+     allocated between two safe points (tests/memory_test.py). [head]: what the loop evaluates
+     itself each step. *)
+  let body ?(head = []) a =
     let a = with_safe_points ~in_loop:true a in
-    if List.exists stmt_calls a then safe_point () :: a else a in
+    if List.exists allocates_any head then safe_point () :: a
+    else if List.exists stmt_allocates a then step_safe_points a
+    else a in
   let passed = ref (passed && linear) in
   let one (x : C.stmt) =
     let before = !passed in
@@ -388,8 +452,8 @@ and safe_points ~in_loop ~linear ~passed (xs : C.stmt list) : C.stmt list * bool
           let d', pd = safe_points ~in_loop ~linear ~passed:before d in
           after := (pa || leaves a) && (pd || leaves d);
           C.If (c, a', d')
-        | C.While (c, a) -> C.While (c, body a)
-        | C.For (h, a) -> C.For (h, body a)
+        | C.While (c, a) -> C.While (c, body ~head:[ c ] a)
+        | C.For (h, a) -> C.For (h, body ~head:[ h.fcond; h.fstep ] a)
         | C.ForEach (t, n, r, a) -> C.ForEach (t, n, r, body a)
         | C.Block a ->
           let a, p = safe_points ~in_loop ~linear ~passed:before a in

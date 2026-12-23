@@ -1602,6 +1602,7 @@ void iterators()
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     while (generator_15->next(snk_h_elt_134_64)) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(134);
         if (snk_h_elt_134_64) {
             snk_h_comp_134_64 = true;
@@ -1619,6 +1620,7 @@ void iterators()
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     while (generator_16->next(snk_h_elt_134_87)) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(134);
         if (!snk_h_elt_134_87) {
             snk_h_comp_134_87 = false;
@@ -2044,10 +2046,10 @@ void iterators()
     snakehead::shadow::root<126>(snk_roots_, grow);
     for (snakehead::Int v_item_1 : grow) {
         snakehead::shadow::root<127>(snk_roots_, v_item_1);
-        snakehead::shadow::safe_point();
         snakehead::shadow::root<113>(snk_roots_, v = v_item_1);
         SNK_SAFEPOINT(165);
         if (v < 4) {
+            snakehead::shadow::safe_point();
             grow.append(v + 2);
         }
     }
@@ -2260,9 +2262,9 @@ void frozensets()
         snakehead::shadow::root<24>(snk_roots_, snk_held_2);
         for (snakehead::Int snk_h_v_x_183_16 : snk_held_2) {
             snakehead::shadow::root<25>(snk_roots_, snk_h_v_x_183_16);
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(183);
             if (snk_h_v_x_183_16 > 1) {
+                snakehead::shadow::safe_point();
                 snk_h_comp_183_16.append(snk_h_v_x_183_16);
             }
         }

@@ -451,6 +451,7 @@ template <class T> T first(Box<T>* b)
             SNK_FRAME(void);
             while (generator_1->next(x)) {
                 snakehead::shadow::root<1>(snk_roots_, x);
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(75);
                 snakehead::shadow::root<0>(snk_roots_, result = x);
                 returning = true;

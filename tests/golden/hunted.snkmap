@@ -60,8 +60,8 @@ c 324 358 252 accumulate_twice
 442 44 u *= 2
 447 45 f: float | None = None
 449 46 for i in range(3):
-451 47 if f is None:
-452 48 f = 0.5
+450 47 if f is None:
+451 48 f = 0.5
 455 50 f += i
 460 51 print(v, w, u, f)
 f 400 467 28 narrowed_updates

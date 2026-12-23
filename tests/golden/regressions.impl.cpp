@@ -947,9 +947,10 @@ void checked_once()
     SNK_CHECK(192);
     for (snakehead::Int n : items_1) {
         snakehead::shadow::root<13>(snk_roots_, n);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(192);
         snakehead::shadow::root<7>(snk_roots_, total += n);
+        snakehead::shadow::safe_point_big(total);
+        snakehead::shadow::root<7>(snk_roots_, total);
     }
     snakehead::shadow::unroot<12>(snk_roots_);
     std::int64_t a = 1;

@@ -131,7 +131,7 @@ f 468 488 117 apply_twice
 f 491 496 148 remember
 503 154 def add_seen() -> None:
 509 156 for k in seen:
-513 157 total += k
+512 157 total += k
 f 504 515 154 add_seen
 524 122 def main() -> None:
 540 123 bump, peek = make_counter(10)

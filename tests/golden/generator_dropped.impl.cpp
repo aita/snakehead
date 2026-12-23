@@ -992,6 +992,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, generator_1);
     while (generator_1->next(_)) {
         snakehead::shadow::root<3>(snk_roots_, _);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(93);
     }
     snakehead::shadow::root<3>(snk_roots_, _);
@@ -1077,6 +1078,7 @@ void main()
     snakehead::shadow::root<15>(snk_roots_, generator_2);
     while (generator_2->next(x)) {
         snakehead::shadow::root<14>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(110);
         snakehead::shadow::root<13>(snk_roots_, last = x);
         if (x == 2) {

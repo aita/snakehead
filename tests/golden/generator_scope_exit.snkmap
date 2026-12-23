@@ -12,11 +12,11 @@ c 65 91 10 gen
 143 18 def main() -> None:
 148 19 g = gen()
 152 20 for x in g:
-159 21 break
-163 20 for x in g:
-165 22 print("after loop")
-f 144 167 18 main
-170 26 main()
-178 29 print("module end")
-f 171 180 1 <module>
-183 26 main()
+160 21 break
+164 20 for x in g:
+166 22 print("after loop")
+f 144 168 18 main
+171 26 main()
+179 29 print("module end")
+f 172 181 1 <module>
+184 26 main()

@@ -1999,6 +1999,7 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, generator_2);
     while (generator_2->next(_)) {
         snakehead::shadow::root<13>(snk_roots_, _);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(177);
     }
     snakehead::shadow::root<13>(snk_roots_, _);

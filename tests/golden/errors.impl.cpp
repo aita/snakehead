@@ -267,10 +267,11 @@ snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int boun
         snakehead::shadow::root<4>(snk_roots_, sc);
         for (snakehead::Int x : xs) {
             snakehead::shadow::root<5>(snk_roots_, x);
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(60);
             if (x > bound) {
                 snakehead::shadow::root<2>(snk_roots_, result = x * sc->depth);
+                snakehead::shadow::safe_point_big(result);
+                snakehead::shadow::root<2>(snk_roots_, result);
                 returning = true;
                 return;
             }

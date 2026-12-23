@@ -187,18 +187,11 @@ snakehead::fn<snakehead::str()> loop_pairs(snakehead::list<std::pair<snakehead::
     snakehead::Cell<snakehead::str>* name = snakehead::make<snakehead::Cell<snakehead::str>>();
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::fn<snakehead::str()> last = lambda_closure_2{};
-    SNK_ROOTS(depth_.context(), decltype(pairs), snakehead::Cell<snakehead::str>*,
-              snakehead::Cell<snakehead::Int>*, snakehead::fn<snakehead::str()>);
-    snakehead::shadow::root<0>(snk_roots_, pairs);
-    snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::shadow::root<2>(snk_roots_, n);
-    snakehead::shadow::root<3>(snk_roots_, last);
     for (auto [name_value, n_value] : pairs) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(24);
         name->value = snakehead::stored<snakehead::str>(name, name_value);
         n->value = snakehead::stored<snakehead::Int>(n, n_value);
-        snakehead::shadow::root<3>(snk_roots_, last = lambda_closure_3{name, n});
+        last = lambda_closure_3{name, n};
     }
     return last;
 }

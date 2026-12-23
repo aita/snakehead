@@ -100,29 +100,29 @@ l 660 669
 l 670 674
 l 695 704
 l 705 709
-757 102 for i, x in enumerate(b):
-773 103 print(i, x)
-778 102 for i, x in enumerate(b):
-780 104 c = b + Bag([1])
-788 105 d = c
-791 106 c += Bag([9])
-799 107 print(list(c), list(d), c is d, list(c & Bag([9, 1])), b < c, c < b)
-867 108 h = Holder()
-871 109 h.bag += Bag([4])
-885 110 print(list(h.bag))
-906 111 print(maybe(None), maybe(Bag([])), maybe(b))
-926 112 print(bool(Bag([])), bool(b), not b, bool(Flag(True)), "x" if Flag(False) else "y")
-967 113 while c:
-976 114 del c[0]
-980 115 print(len(c))
-990 116 e = iter(b)
-994 117 print(next(e))
-1001 118 try:
-1005 119 print(len(Neg()))
-l 1002 1017
-1019 121 print("ValueError", err)
-l 1018 1021
-1022 118 try:
-f 414 1023 90 main
-1026 124 main()
-f 1027 1034 1 <module>
+758 102 for i, x in enumerate(b):
+774 103 print(i, x)
+779 102 for i, x in enumerate(b):
+781 104 c = b + Bag([1])
+789 105 d = c
+792 106 c += Bag([9])
+800 107 print(list(c), list(d), c is d, list(c & Bag([9, 1])), b < c, c < b)
+868 108 h = Holder()
+872 109 h.bag += Bag([4])
+886 110 print(list(h.bag))
+907 111 print(maybe(None), maybe(Bag([])), maybe(b))
+927 112 print(bool(Bag([])), bool(b), not b, bool(Flag(True)), "x" if Flag(False) else "y")
+968 113 while c:
+977 114 del c[0]
+981 115 print(len(c))
+991 116 e = iter(b)
+995 117 print(next(e))
+1002 118 try:
+1006 119 print(len(Neg()))
+l 1003 1018
+1020 121 print("ValueError", err)
+l 1019 1022
+1023 118 try:
+f 414 1024 90 main
+1027 124 main()
+f 1028 1035 1 <module>
