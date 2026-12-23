@@ -17,6 +17,8 @@ let key_meth = meth_key
 (* a __post_init__ run by the generated __init__, on the object under construction *)
 let key_post_init m = meth_key m ^ "#init"
 
+let level_answers : level Settled.answers = Settled.answers ()
+
 let rec callee_level = function
   | Builtin b -> b.info.level
   | Func f | Generic (f, _) -> if f.extern <> None then Heap else Option.value (Hashtbl.find_opt func_levels (key_func f)) ~default:Heap
@@ -35,7 +37,9 @@ let rec callee_level = function
     | Some m -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
     | None -> Pure)
 
-and expr_level (e : expr) : level =
+and expr_level (e : expr) : level = Settled.ask level_answers e (fun () -> level_of_expr e)
+
+and level_of_expr (e : expr) : level =
   let sub xs = List.fold_left (fun acc x -> max_level acc (expr_level x)) Pure xs in
   match e.e with
   | Call (Builtin _, xs, _) when List.exists (fun (x : expr) -> match x.ty with TFunc _ -> true | _ -> false) xs ->

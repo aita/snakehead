@@ -24,7 +24,8 @@ open Hir
 (* An expression whose value cannot be changed by evaluating something else:
    literals, locals (not those in a cell, which a closure called may assign), constants, pure
    arithmetic on them, fields of values. *)
-let rec stable (e : expr) =
+let stable_answers : bool Settled.answers = Settled.answers ()
+let rec stable (e : expr) = Settled.ask stable_answers e @@ fun () ->
   match e.e with
   | Local v -> not v.boxed && not (is_rebound v)   (* a call may write either *)
   | Int _ | BigInt _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | TypeRef _ -> true
@@ -62,6 +63,16 @@ let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed U64; _ } as y) -
 (* A HasField that needs no test: True, left out of the C++ (Lexpr.static_true) *)
 let static_true (x : expr) = match x.e with HasField (y, f, false) -> has_field_static y f | _ -> false
 
+(* A long chain of int arithmetic, n + n + ..., is a call inside a call for each operator in C++
+   (snakehead::own::add), and compilers limit how deep brackets nest (clang: 256): every
+   [chain_part]-th operator's value goes into a temporary. *)
+let chain_part = 100
+let depth_answers : int Settled.answers = Settled.answers ()
+let rec chain_depth (e : expr) = Settled.ask depth_answers e @@ fun () ->
+  match e.e with Arith (_, a, _) when e.ty = TInt && a.ty = TInt -> 1 + chain_depth a | _ -> 0
+let chain_cut (e : expr) = match e.e with Arith _ when e.ty = TInt -> chain_depth e mod chain_part = 0 | _ -> false
+
+let needs_pre_answers : bool Settled.answers = Settled.answers ()
 let rec seq_needs_pre (xs : expr list) =
   List.exists needs_pre xs
   || begin
@@ -120,7 +131,7 @@ and store_needs_pre k (x : expr) =
    Color(v) and i32(x) checked where they are, operands that
    become temporaries to keep Python's order, a conditional or `and` whose later operands
    have statements of their own. *)
-and needs_pre (x : expr) =
+and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
   match x.e with
   | Comp _ -> true
   (* a local of dynamic code that may not be assigned yet: read through a checked call *)
@@ -147,7 +158,7 @@ and needs_pre (x : expr) =
   | Call (callee, args, order) ->
     args_need_pre callee args order || (Effects.callee_raises callee <> [] && x.ty <> TNone && not (Effects.call_cannot_raise callee args))
   | Arith _ when Types.int_folded x -> false   (* folded, or literal operands *)
-  | Arith _ when Effects.arith_tested x -> true   (* tested in a temporary *)
+  | Arith _ when Effects.arith_tested x || chain_cut x -> true   (* tested, or cut, in a temporary *)
   | Compare (op, a, _) when Effects.compare_raises op a <> [] -> true   (* tested in a temporary *)
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> seq_needs_pre [ a; b ]
   | Chain (xs, _) ->

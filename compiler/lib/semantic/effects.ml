@@ -712,13 +712,15 @@ and stmt_raises_ (s : stmt) =
 (* Whether [e] reads a field through a check (a comprehension's too): two such reads in one
    expression are evaluated in Python's order (item 6), so the
    AttributeError names the field CPython names. *)
-let rec has_checked_read (e : expr) =
+let checked_answers : bool Settled.answers = Settled.answers ()
+let rec has_checked_read (e : expr) = Settled.ask checked_answers e @@ fun () ->
   match e.e with
   | Field (o, _, f) when checked o f -> true
   | Comp (b, _) -> List.exists has_checked_read (block_exprs b)
   | _ -> List.exists has_checked_read (children e)
 
-let rec expr_fails (e : expr) =
+let fails_answers : bool Settled.answers = Settled.answers ()
+let rec expr_fails (e : expr) = Settled.ask fails_answers e @@ fun () ->
   let any = List.exists expr_fails in
   match e.e with
   | (Neg _ | Arith _) when Types.int_folded e -> false   (* -1, 2 * 3: folded *)
