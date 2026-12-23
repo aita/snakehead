@@ -797,6 +797,9 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   if f.fname = "__init__" && (match f.returns with Some { desc = A.Constant A.None_; _ } -> false | _ -> true) then
     error s.sloc "__init__ must be annotated -> None";
   if f.fname = "__enter__" && List.length f.fargs.args <> 1 then error s.sloc "__enter__ takes only self";
+  (* compiled code reads and sets a field where it lies: these would never be called *)
+  if List.mem f.fname [ "__getattr__"; "__getattribute__"; "__setattr__"; "__delattr__" ] then
+    error s.sloc "%s is not supported: attributes are read and set directly, without calling it" f.fname;
   (* CPython calls __del__ when the last reference goes; compiled objects are freed by
      the collector, which runs no user code (specification 5) *)
   if f.fname = "__del__" then
