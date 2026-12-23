@@ -586,7 +586,8 @@ and soft_keywords (toks : tok array) =
         | NEWLINE | EOF -> false
         | LPAR | LSQB | LBRACE -> scan (j + 1) (depth + 1)
         | RPAR | RSQB | RBRACE -> scan (j + 1) (max 0 (depth - 1))
-        | COLON when depth = 0 -> true
+        (* a match statement's colon ends its line (`match[0]: int = 1` annotates an item) *)
+        | COLON when depth = 0 && (toks.(i).t = NAME "case" || (j + 1 < n && toks.(j + 1).t = NEWLINE)) -> true
         | (EQUAL | AUGASSIGN _) when depth = 0 -> false
         | _ -> scan (j + 1) depth in
     scan (i + 1) 0
