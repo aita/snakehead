@@ -1,6 +1,0 @@
-Node.__init__: noraise; may allocate: line 9 allocates a list
-f: noraise; may allocate: line 17 allocates a Node object (it escapes: passed to Node(), which keeps it at line 17)
-g: noraise; may allocate: line 27 makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates
-h: noraise; may allocate: line 35 calls Node.__init__, which allocates a list (line 9)
-$init: noraise; may allocate: line 40 calls f, which allocates a Node object (it escapes: passed to Node(), which keeps it at line 17) (line 17)
-$start: noraise; may allocate: line 40 calls $init, which calls f, which allocates a Node object (it escapes: passed to Node(), which keeps it at line 17) (line 17)

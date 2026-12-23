@@ -721,10 +721,7 @@ let rec narrowings_of fs (c : expr) =
   let split_in id ts ms =
     let ps = possible id ts in
     let inn p = List.exists (equal_ty p) ms in
-    let yes = match List.filter inn ps with
-      | [] when not (List.mem TNone ms) -> ms   (* what it is known not to be: a branch that never runs *)
-      | yes -> yes in
-    (to_members id yes, to_members id (List.filter (fun p -> not (inn p)) ps)) in
+    (to_members id (List.filter inn ps), to_members id (List.filter (fun p -> not (inn p)) ps)) in
   let split id ts m = split_in id ts [ m ] in
   match c.e with
   | IsNone (({ ty = TOptional t; _ } as x), is) when narrow_key x <> None ->
@@ -857,10 +854,9 @@ let meet ends =
     List.filter (fun (id, t) ->
         List.for_all (fun e -> match List.assoc_opt id e with Some u -> equal_ty t u | None -> false) rest) first
 
-(* The id under which the last assignment of a variable that functions share is kept where the value
-   was of a narrower type than the variable: no read is narrowed by it (a call may have assigned
-   the variable since: a read checked again would raise where CPython goes on with the new value),
-   but where paths meet it stands for a test (`if x is None: x = N()`, then x is an N). *)
+(* The id under which a variable's last assignment is kept where the value was of a narrower type
+   than the variable: no read is narrowed by it, but where paths meet it stands for a test
+   (`if x is None: x = N()`, then x is an N). *)
 let assigned_ids : (int, int) Hashtbl.t = Hashtbl.create 16
 let assigned_id vid =
   match Hashtbl.find_opt assigned_ids vid with
@@ -887,26 +883,7 @@ let add_missing narrowed more =
    member it is. None for a value that may be None or is no one member. *)
 let assigned_narrowing fty given =
   match (fty, given) with
-  | _, (TNone | TOptional _ | TUnion _ | TAny) -> None
+  | _, (TNone | TOptional _ | TUnion _) -> None
   | TOptional t, _ -> Some t
   | TUnion ts, _ when List.exists (equal_ty given) ts -> Some given
   | _ -> None
-
-(* The same of a variable [v], just assigned a value of type [given]. The entry is remembered:
-   a match statement asks the variable for every type it may have (forget_assigned). *)
-let by_assignment : (int, int * ty) Hashtbl.t = Hashtbl.create 16
-
-let note_assigned fs (v : var) given =
-  Option.iter (fun t ->
-      if v.boxed || is_rebound v || !top_rebound v then fs.narrowed <- (assigned_id v.vid, t) :: fs.narrowed
-      else begin
-        let entry = (v.vid, t) in
-        Hashtbl.replace by_assignment v.vid entry;
-        fs.narrowed <- entry :: List.filter (fun (id, _) -> id <> v.vid) fs.narrowed
-      end) (assigned_narrowing v.vty given)
-
-(* [v] as it is declared, where only its last assignment narrows it *)
-let forget_assigned fs (v : var) =
-  match List.find_opt (fun (id, _) -> id = v.vid) fs.narrowed, Hashtbl.find_opt by_assignment v.vid with
-  | Some e, Some e' when e == e' -> fs.narrowed <- List.filter (fun (id, _) -> id <> v.vid) fs.narrowed
-  | _ -> ()

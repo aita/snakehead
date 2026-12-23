@@ -980,12 +980,6 @@ and check_cond fs (e : A.expr) : expr =
   | A.UnaryOp (A.Not, a) -> mk (Not (check_cond fs a)) TBool e.loc
   | _ -> (
     let x = as_bound (check_expr fs e) in
-    (* an optional known to hold an object now (`p = P(1)`, then `if p:`), of a class without a truth
-       of its own: tested as the optional it is *)
-    let x = match x.ty with
-      | TClass c when Dunders.truth x.ty = None && not (Cdata_check.is_cdata (TClass c)) -> (
-        match whole x with { ty = TOptional _; _ } as y -> y | _ -> x)
-      | _ -> x in
     (* the test's code runs before what it guards (Narrow.code_ran) *)
     count_expr x;
     if not (silent x && (basic_ty x.ty || container x.ty)) then incr loud;   (* its own truth too *)
@@ -1081,8 +1075,7 @@ and check_walrus fs loc n (value : A.expr) =
     | _ -> None in
   let bind x =
     let v, x = assign_var fs loc n x in
-    (* (the statement's operands are not checked in the order they run: nothing is told of x) *)
-    fs.narrowed <- drop_var v.vid fs.narrowed;
+    fs.narrowed <- List.filter (fun (id, _) -> id <> assigned_id v.vid) fs.narrowed;
     (v, x) in
   match lookup_local fs n with
   | Some v when x.ty <> TNone && (flag <> None || not (equal_ty x.ty v.vty)) ->
@@ -3949,7 +3942,7 @@ and builtin_isinstance fs loc args kws =
   | [ a; { desc = A.Tuple types; loc = tloc } ], [] ->
     (* isinstance(x, (A, B)): one test per type, on x read once each *)
     let x = check_expr fs a in
-    (match (whole x).e with
+    (match x.e with
      | Local _ | Field ({ e = Local _ | Self; _ }, _, _) -> ()
      | Comp _ when walrus_name a != a -> ()   (* the name, after the first test *)
      | _ when dynamic_now () -> ()   (* read again for each type *)
@@ -3961,33 +3954,8 @@ and builtin_isinstance fs loc args kws =
   | [ a; t ], [] -> isinstance_one fs loc a t
   | _ -> error loc "isinstance() takes a value and a type"
 
-(* Whether the type named [n] in an isinstance() is the union member [m] *)
-and isinstance_names fs n (m : ty) =
-  match (n, m) with
-  | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr
-  | "list", TList _ | "dict", TDict _ | "set", TSet _ | "frozenset", TFrozenSet _ | "tuple", TTuple _ -> true
-  | _, TClass c -> (match global_of fs n with Some (GClass d) -> d == generic_of c | _ -> false)
-  | _, TEnum en -> (match global_of fs n with Some (GEnum e') -> e' == en | _ -> false)
-  | _ -> false
-
-(* A read of a narrowed variable or field as what it is declared to be *)
-and whole (x : expr) =
-  match x.e with
-  | NotNone (({ e = Field _ | Local _; _ } as y), _) | UnionGet (({ e = Field _ | Local _; _ } as y), _)
-  | NarrowedAs (({ e = Field _ | Local _; _ } as y), _, None, _) -> y
-  | Local v -> { x with ty = v.vty }
-  | _ -> x
-
 and isinstance_one fs loc (a : A.expr) (t : A.expr) =
     let x = check_expr fs a in
-    (* a union narrowed to one member, asked for another (`v = 5`, then isinstance(v, str)): the
-       union asked, which says no *)
-    let x = match x.ty, whole x, t.A.desc with
-      | (TInt | TFloat | TBool | TStr | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _), ({ ty = TUnion ts; _ } as u), A.Name n
-        when not (isinstance_names fs n x.ty)
-             && (match x.ty with TClass c -> (match global_of fs n with Some (GClass d) -> not (subclass d (generic_of c) || subclass (generic_of c) d) | _ -> true) | _ -> true)
-             && List.exists (isinstance_names fs n) ts -> u
-      | _ -> x in
     let same_class = match (x.ty, t.A.desc) with
       | TClass c, A.Name n -> (
         match Hashtbl.find_opt fs.menv.globals n with
@@ -4033,7 +4001,15 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
     match x.ty with
     | TClass c | TOptional (TClass c) when not c.value -> instance_of fs loc x c t
     | _ ->
-    let matches (m : ty) = match t.A.desc with A.Name n -> isinstance_names fs n m | _ -> false in
+    let matches (m : ty) =
+      match (t.A.desc, m) with
+      | A.Name "int", TInt | A.Name "float", TFloat | A.Name "bool", TBool | A.Name "str", TStr
+      | A.Name "list", TList _ | A.Name "dict", TDict _ | A.Name "set", TSet _ | A.Name "frozenset", TFrozenSet _ | A.Name "tuple", TTuple _ -> true
+      | A.Name n, TClass c ->
+        (match global_of fs n with Some (GClass d) -> d == generic_of c | _ -> false)
+      | A.Name n, TEnum en ->
+        (match global_of fs n with Some (GEnum e') -> e' == en | _ -> false)
+      | _ -> false in
     let ts = match x.ty with
       | TUnion ts -> ts
       (* a value already of that type (a union narrowed to it: a match statement's literal
@@ -6875,8 +6851,7 @@ and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
     if not (equal_ty given (match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty)) then
       fs.narrowed <- List.filter (fun (id, _) -> id <> v.vid) fs.narrowed;
     fs.narrowed <- drop_var v.vid fs.narrowed |> List.append (List.filter (fun (id, _) -> id = v.vid) fs.narrowed);
-    (* `node = Node(1)` of a Node | None: a Node until the next assignment, as in mypy *)
-    note_assigned fs v given;
+    Option.iter (fun t -> fs.narrowed <- (assigned_id v.vid, t) :: fs.narrowed) (assigned_narrowing v.vty given);
     (v, value)
   | None ->
     let value = unwiden value in   (* x = i32(3): x is an i32, as mypy infers *)
@@ -7637,7 +7612,6 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
   match (target.desc, value) with
   | _, None -> error loc "a declaration needs a value"
   | A.Name n, Some v ->
-    (* (a declaration narrows nothing, as in mypy: `x: int | None = 5` is an int | None) *)
     let x = expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v) in
     let var = declare_var fs loc n ty in
     one (Assign (var, x))
@@ -8605,9 +8579,6 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
        whole)
     | _ -> let t = Hidden.subject loc in ([ a_assign t subject loc ], t) in
   let pre = check_block fs pre in
-  (* (`v = "a"`, then match v: a case for an int may stand there, though it never runs) *)
-  List.iter (fun n -> Option.iter (forget_assigned fs) (lookup_local fs n))
-    (match Hashtbl.find_opt tuple_elems subj with Some names -> names | None -> [ subj ]);
   let type_of n = (check_expr fs (a_name n subject.loc)).ty in
   let ty = match Hashtbl.find_opt tuple_elems subj with
     | Some names -> TTuple (List.map type_of names)
