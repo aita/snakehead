@@ -339,6 +339,7 @@ SNAKEHEAD_EXPORT namespace snakehead::random {
 
 void seed(Int n);   // random.seed(n) for an int n
 double random();             // random.random()
+Int word();                  // the generator's next 32 bits (getrandbits, stdlib/random.py)
 
 }  // namespace snakehead::random
 

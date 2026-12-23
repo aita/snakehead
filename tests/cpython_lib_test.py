@@ -63,6 +63,30 @@ OPERATORS = "class _Operators:\n    pass\n\n\noperator = _Operators()\n" + "".jo
         ("add", "+"), ("sub", "-"), ("mul", "*"), ("truediv", "/"), ("floordiv", "//"), ("mod", "%"), ("pow", "**"),
         ("eq", "=="), ("ne", "!="), ("lt", "<"), ("le", "<="), ("gt", ">"), ("ge", ">="))) + "\n\n"
 
+def inlined(text: str) -> str:
+    """Each class with a mixin of the file (a base that is no TestCase) among two bases given the
+    mixin's methods itself: one base a class."""
+    tree = ast.parse(text)
+    lines = text.splitlines()
+    classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
+    for c in sorted(classes.values(), key=lambda c: -c.lineno):
+        mixins = [classes[b.id] for b in c.bases if isinstance(b, ast.Name) and b.id in classes and not classes[b.id].bases]
+        if len(c.bases) < 2 or not mixins:
+            continue
+        have = {f.name for f in c.body if isinstance(f, ast.FunctionDef)}
+        body = lines[c.body[0].lineno - 1:c.end_lineno]
+        for m in mixins:
+            for f in m.body:
+                if isinstance(f, ast.FunctionDef) and f.name not in have:
+                    have.add(f.name)
+                    first = min([f.lineno, *(d.lineno for d in f.decorator_list)])
+                    body += ["", *lines[first - 1:f.end_lineno]]
+        rest = [ast.unparse(b) for b in c.bases if not (isinstance(b, ast.Name) and b.id in {m.name for m in mixins})]
+        first = min([c.lineno, *(d.lineno for d in c.decorator_list)])
+        lines[first - 1:c.end_lineno] = [f"class {c.name}({', '.join(rest)}):", *body]
+    return "\n".join(lines) + "\n"
+
+
 def flattened(text: str) -> str:
     """test/datetimetester.py's TestCase classes, each with the methods it inherits written into it
     and `self.theclass` written out as the class it names: a dynamic class holds no class as a
@@ -188,6 +212,55 @@ SUITES: dict[str, Suite] = {
         "FractionTest.test_limit_int": "sets sys.set_int_max_str_digits()",
     }),
     "html": Suite(["test_html.py"]),
+    "random": Suite(["test_random.py"], changes=[
+        (r"(?m)^(import (unittest\.mock|os|time|pickle|shlex|warnings|test\.support)|from functools import partial|from fractions.*|from collections import .*|from test import support)$", ""),
+        (r"(?ms)^try:\n    random\.SystemRandom\(\).*?(?=^class TestRawMersenneTwister)", ""),
+        (r"(?ms)^class CommandLineTest.*?(?=^if __name__)", ""),
+    ], rewrite=inlined, not_run={
+        **dict.fromkeys((
+            "TestRawMersenneTwister.test_bug_41052", "TestRawMersenneTwister.test_bug_42008", "MersenneTwister_TestBasicOps.test_guaranteed_stable",
+            "MersenneTwister_TestBasicOps.test_bug_27706", "MersenneTwister_TestBasicOps.test_setstate_middle_arg",
+            "MersenneTwister_TestBasicOps.test_saverestore", "MersenneTwister_TestBasicOps.test_randrange_index",
+            "MersenneTwister_TestBasicOps.test_randint",
+        ), "tests _random, getstate(), seed()'s version or __index__"),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_bug_31478", "MersenneTwister_TestBasicOps.test_bug_31482",
+            "MersenneTwister_TestBasicOps.test_getrandbits_4G_bits", "MersenneTwister_TestBasicOps.test_randbytes_256M",
+            "MersenneTwister_TestBasicOps.test_autoseed", "MersenneTwister_TestBasicOps.test_seedargs",
+            "MersenneTwister_TestBasicOps.test_seed_no_mutate_bug_44018", "MersenneTwister_TestBasicOps.test_choice_with_numpy",
+            "MersenneTwister_TestBasicOps.test_sample_on_seqsets", "MersenneTwister_TestBasicOps.test_randbelow_logic",
+            "MersenneTwister_TestBasicOps.test_pickling", "TestRandomSubclassing.test_subclasses_overriding_methods", "TestModule.test__all__",
+        ), "a form of the test's own code Snakehead does not take"),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_getrandbits_2G_bits",
+        ), 'too slow on the VM'),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_randbelow_without_getrandbits", "TestDistributions.test_von_mises_range",
+            "TestDistributions.test_gammavariate_alpha_between_zero_and_one", "TestModule.testMagicConstants",
+        ), "reads the module's private constants"),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_choices_algorithms", "MersenneTwister_TestBasicOps.test_sample_counts_equivalence",
+            "MersenneTwister_TestBasicOps.test_sample", "MersenneTwister_TestBasicOps.test_sample_distribution",
+            "MersenneTwister_TestBasicOps.test_sample_inputs", "MersenneTwister_TestBasicOps.test_sample_on_dicts",
+            "MersenneTwister_TestBasicOps.test_sample_on_sets", "MersenneTwister_TestBasicOps.test_sample_with_counts",
+            "MersenneTwister_TestBasicOps.test_choices", "MersenneTwister_TestBasicOps.test_choices_subnormal",
+            "MersenneTwister_TestBasicOps.test_choices_with_all_zero_weights", "MersenneTwister_TestBasicOps.test_choices_negative_total",
+            "MersenneTwister_TestBasicOps.test_choices_infinite_total", "MersenneTwister_TestBasicOps.test_randrange_errors",
+            "TestDistributions.test_binomialvariate",
+        ), 'needs sample() or choices() from dynamic code (no generic methods there), partial, Fraction or Counter'),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_seed_when_randomness_source_not_found", "MersenneTwister_TestBasicOps.test_bug_1727780",
+            "TestDistributions.test_zeroinputs", "TestDistributions.test_avg_std", "TestDistributions.test_gammavariate_alpha_greater_one",
+            "TestDistributions.test_gammavariate_alpha_equal_one", "TestDistributions.test_gammavariate_alpha_equal_one_equals_expovariate",
+            "TestDistributions.test_betavariate_return_zero", "TestModule.test_after_fork",
+        ), 'needs unittest.mock or a part of test.support'),
+        **dict.fromkeys(("MersenneTwister_TestBasicOps.test_shuffle", "MersenneTwister_TestBasicOps.test_choice"),
+                        "needs shuffle() or choice() from dynamic code (no generic methods there)"),
+        "MersenneTwister_TestBasicOps.test_setstate_first_arg": "tests setstate()",
+        **dict.fromkeys(("MersenneTwister_TestBasicOps.test_getrandbits", "MersenneTwister_TestBasicOps.test_randbytes"),
+                        "calls the mixin's method through super(), which the cut writes into the class"),
+        "MersenneTwister_TestBasicOps.test_randbytes_getrandbits": "int.to_bytes() in dynamic code",
+    }),
     "datetime": Suite(["datetimetester.py"], changes=[
         (r"(?m)^(import (contextlib|copy|decimal|io|os|pickle|random|re|struct|textwrap|warnings|datetime as datetime_module|time as _time)"
          r"|import _strptime|from array .*|from operator .*|from test\.support.*|from test import support)$", ""),

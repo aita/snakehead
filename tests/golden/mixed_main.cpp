@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "mixed.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::mixed::main, argc, argv, &snk_module_, 107);
+    return snakehead::run_main(snk::mixed::snk_h_start, argc, argv, &snk_module_, 107);
 }
