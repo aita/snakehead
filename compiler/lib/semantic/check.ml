@@ -3813,7 +3813,7 @@ and builtin_sorted fs loc args kws =
 and sorted_of fs loc args kws =
   match List.map as_seq_keys (simple_args fs loc "sorted" args [] 1) with
   | [ { ty = TSet (TEnum en) | TFrozenSet (TEnum en); _ } ] -> error loc "sorting %s members is not supported: an Enum has no order" en.ename
-  | [ ({ ty = TSet t | TFrozenSet t; _ } as x) ] ->
+  | [ ({ ty = TSet t | TFrozenSet t; _ } as x) ] when set_sortable t ->
     if kws <> [] then error loc "sorted() of a set takes no keyword arguments yet";
     call_builtin Sorted (TList t) loc [ x ]
   | [ ({ ty = TList t; _ } as x) ] when List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
