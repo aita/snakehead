@@ -65,7 +65,7 @@ for p in [False, True]:
             ops(p, q, n, "s")
 
 
-def divided(p: bool) -> None:
+def divided(p: bool, zero: int) -> None:
     q = p
     try:
         p = 0 / p >= 0
@@ -74,11 +74,11 @@ def divided(p: bool) -> None:
         print(e, p)
     p = q
     try:
-        p = 0 != 1 > 0 % p
+        p = zero != 1 > 0 % p
         print(p)
     except ZeroDivisionError as e:
         print(e, p)
 
 
-divided(False)
-divided(True)
+divided(False, 0)
+divided(True, 0)

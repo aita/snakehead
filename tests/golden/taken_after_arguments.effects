@@ -1,0 +1,13 @@
+tr: noraise; noalloc
+Bag.__init__: noraise; noalloc
+Bag.__iter__: noraise; may allocate: line 15 creates a generator, which allocates its frame
+gen: noraise; may allocate: line 21 is a generator, whose call allocates its frame
+bad: may raise ValueError; noalloc
+down: noraise; may allocate: line 32 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+bags: noraise; may allocate: line 37 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+main: may raise ValueError; may allocate: line 41 allocates a list
+Bag___iter__: noraise; may allocate: line 15 is a generator, whose call allocates its frame
+$init: may raise ValueError; may allocate: line 61 calls main, which allocates a list (line 41)
+$start: may raise ValueError; may allocate: line 61 calls $init, which calls main, which allocates a list (line 41)
+lambda (line 46): noraise; may allocate: line 46 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 51): noraise; noalloc

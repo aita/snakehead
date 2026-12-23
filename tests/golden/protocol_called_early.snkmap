@@ -1,0 +1,42 @@
+snakehead-sourcemap 1
+file protocol_called_early.cppm protocol_called_early.py
+17 7 class Bag:
+81 25 class Before:
+144 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
+150 34 class After:
+167 48 def measure(extra: Sized2) -> int:
+173 49 return extra.size()
+f 168 176 48 measure
+179 52 def both(a: Named, b: Sized2) -> str:
+189 53 return f"{a.name()} {b.size()}"
+f 181 198 52 both
+file protocol_called_early.impl.cpp protocol_called_early.py
+40 35 def go(self) -> int:
+49 36 return measure(Bag([1]))
+f 41 56 35 go
+59 39 def held(self) -> int:
+64 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
+68 41 return f()
+f 60 74 39 held
+86 8 def __init__(self, items: list[int]) -> None:
+91 9 self.items = items
+f 87 92 8 __init__
+95 11 def size(self) -> int:
+100 12 return len(self.items)
+f 96 101 11 size
+104 14 def twice(self) -> int:
+111 15 return measure(self) * 2
+f 105 116 14 twice
+119 17 def name(self) -> str:
+124 18 return "bag"
+f 120 125 17 name
+128 26 def go(self) -> str:
+139 27 return both(Bag([1, 2]), Bag([3]))
+f 129 150 26 go
+153 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
+f 154 169 40 <lambda>
+172 44 def early() -> str:
+183 45 return both(Bag([]), Bag([7, 7]))
+f 173 194 44 early
+197 56 print(After().go(), After().held, Bag([1, 2]).twice(), Before().go(), early())
+f 198 243 1 <module>

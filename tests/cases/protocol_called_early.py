@@ -1,5 +1,6 @@
 # Methods of classes before and after a Protocol call functions with a parameter of it, which are
 # defined after all of them.
+from collections.abc import Callable
 from typing import Protocol
 
 
@@ -36,7 +37,7 @@ class After:
 
     @property
     def held(self) -> int:
-        f = lambda: measure(Bag([1, 2, 3]))
+        f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
         return f()
 
 

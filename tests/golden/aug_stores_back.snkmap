@@ -1,0 +1,163 @@
+snakehead-sourcemap 1
+file aug_stores_back.cppm aug_stores_back.py
+19 13 class C:
+31 77 class Key:
+51 117 class D:
+85 152 def f() -> bytes:
+file aug_stores_back.impl.cpp aug_stores_back.py
+19 14 def __init__(self) -> None:
+24 15 self.v = [1]
+f 20 27 14 __init__
+42 78 def __init__(self, x: int) -> None:
+47 79 self.x = x
+f 43 48 78 __init__
+51 81 def __eq__(self, other: object) -> bool:
+57 82 return isinstance(other, Key) and self.x == other.x
+f 52 58 81 __eq__
+61 84 def __hash__(self) -> int:
+67 85 return self.x
+f 62 68 84 __hash__
+83 118 def __init__(self) -> None:
+90 119 self.b = bytearray(b"ab")
+94 120 self.d = {"a": 1}
+f 84 99 118 __init__
+115 3 def show(xs: list[list[int]]) -> list[int]:
+122 4 xs.clear()
+125 5 return [9]
+f 116 126 3 show
+129 8 def shift(xs: list[list[int]]) -> list[int]:
+136 9 xs.insert(0, [])
+139 10 return [9]
+f 130 140 8 shift
+143 18 def swap(c: C) -> list[int]:
+148 19 c.v = [5]
+151 20 return [6]
+f 144 152 18 swap
+155 23 def drop(d: dict[str, list[int]]) -> list[int]:
+163 24 d.pop("a")
+167 25 return [3]
+f 157 168 23 drop
+171 28 def main() -> None:
+188 29 a = [[1]]
+190 30 try:
+194 31 a[0] += a.pop(-1)
+206 32 print("no", a)
+l 191 209
+211 34 print(e, a)
+l 210 214
+215 30 try:
+216 35 a = [[1], [2]]
+218 36 b = a[0]
+220 37 try:
+224 38 a[0] += show(a)
+236 39 print("no", a)
+l 221 239
+241 41 print(e, a, b)
+l 240 245
+246 37 try:
+247 42 a = [[1], [2]]
+249 43 b = a[0]
+251 44 a[0] += shift(a)
+263 45 print(a, b)
+267 46 b.append(77)
+269 47 print(a, b)
+274 48 c = C()
+278 49 old = c.v
+281 50 c.v += swap(c)
+288 51 print(c.v, old)
+291 52 old.append(77)
+293 53 print(c.v)
+296 54 d = {"a": [1]}
+299 55 old = d["a"]
+301 56 d["a"] += drop(d)
+311 57 print(d, old)
+315 58 old.append(77)
+318 59 print(d)
+322 60 s = [{1}]
+324 61 try:
+328 62 s[0] |= s.pop()
+340 63 print("no", s)
+l 325 343
+345 65 print(e, s)
+l 344 348
+350 61 try:
+351 66 n = [1, 2]
+353 67 try:
+357 68 n[1] += n.pop()
+365 69 print("no", n)
+l 354 368
+370 71 print(e, n)
+l 369 373
+374 67 try:
+f 172 375 28 main
+378 89 def aliases() -> None:
+398 90 ds = [{"a": 1}]
+401 91 d = ds[0]
+404 92 ds[0] |= {"b": 2}
+408 93 print(d, ds)
+414 94 bs = [bytearray(b"ab")]
+418 95 b = bs[0]
+421 96 bs[0] += b"cd"
+430 97 bs[0] *= 2
+434 98 print(b, bs)
+441 99 ks = {Key(1): [1], Key(2): [2]}
+450 100 k = ks[Key(1)]
+458 101 ks[Key(1)] += [5]
+469 102 print(k, ks[Key(1)])
+479 103 ss = {1: {1, 2, 3}}
+483 104 s = ss[1]
+486 105 ss[1] &= {2, 3, 4}
+496 106 ss[1] -= {2}
+500 107 print(s, ss)
+506 108 xs = [[1]]
+508 109 x = xs[0]
+511 110 xs[0] *= 3
+515 111 print(x, xs)
+f 379 521 89 aliases
+523 152 def f() -> bytes:
+528 154 w = bytearray(b"other")
+531 155 return b"!"
+f 524 532 152 f
+540 126 def places() -> None:
+556 127 c = D()
+560 128 b = c.b
+562 129 c.b += b"cd"
+564 130 c.b *= 2
+565 131 print(b, c.b)
+568 132 d = c.d
+569 133 c.d |= {"x": 2}
+570 134 print(d, c.d)
+572 135 m = {1: bytearray(b"m")}
+576 136 x = m[1]
+579 137 m[1] += b"n"
+588 138 m[1] *= 2
+592 139 print(x, m)
+598 141 g = G
+600 142 G += b"h"
+604 143 G *= 2
+607 144 print(g, G)
+611 145 y = bytearray(b"y")
+615 146 z = y
+617 147 y += b"z"
+619 148 y *= 3
+620 149 print(z, y)
+624 150 w = bytearray(b"w")
+628 152 def f() -> bytes:
+630 157 w2 = w
+633 158 w += f()
+644 159 print(w, w2)
+649 160 print(z, y)
+655 161 ds = {1: {"a": 1}}
+659 162 q = ds[1]
+662 163 ds[1] |= {"b": 1}
+667 164 print(q, ds)
+672 165 e = q
+673 166 e |= {"c": 1}
+675 167 print(q)
+f 541 679 126 places
+682 74 main()
+690 114 aliases()
+692 123 G = bytearray(b"g")
+695 170 places()
+f 683 697 1 <module>
+700 74 main()
