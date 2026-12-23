@@ -30,8 +30,12 @@ static_assert(offsetof(Constant<1>, capacity) == offsetof(snk_big, capacity) && 
 Big* big(snk_big* b) { return reinterpret_cast<Big*>(b); }
 const Big* big(const snk_big* b) { return reinterpret_cast<const Big*>(b); }
 
-// The exception of a status, with CPython's text, left pending
-SNAKEHEAD_COLD void raise_status(snk_status status)
+// The exception of a status, with CPython's text, left pending. (The headers' macros, SNAKEHEAD_COLD
+// among them, do not reach a unit of the module.)
+#if defined(__GNUC__) || defined(__clang__)
+[[gnu::cold]] [[gnu::noinline]]
+#endif
+void raise_status(snk_status status)
 {
     switch (status) {
     case SNK_ERR_ZERO_DIVISION: raise_zero_division(); break;
@@ -47,7 +51,7 @@ SNAKEHEAD_COLD void raise_status(snk_status status)
 
 // A result with its status, the exception raised for an error (the result is then 0)
 template <class R>
-SNAKEHEAD_INLINE auto checked(const R& r)
+inline auto checked(const R& r)
 {
     if (r.status != SNK_OK) [[unlikely]]
         raise_status(r.status);

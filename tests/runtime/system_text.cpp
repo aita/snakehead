@@ -58,8 +58,8 @@ void in_pieces()
                 return p.size;
             });
         };
-        const std::string whole = map(t.size() * 12 + SNK_PIECE_MIN);
-        for (std::size_t room = SNK_PIECE_MIN; room < 60; ++room)
+        const std::string whole = map(t.size() * 12 + snk_piece_min);
+        for (std::size_t room = snk_piece_min; room < 60; ++room)
             expect(map(room) == whole, "a case mapping does not depend on its pieces");
         expect(whole != t && snk_utf8_length(whole.data(), whole.size()) >= snk_utf8_length(t.data(), t.size()), "a mapping maps");
     }
@@ -77,10 +77,10 @@ void in_pieces()
             return p.size;
         });
     };
-    const std::string whole = text_repr(t.size() * 10 + SNK_PIECE_MIN), raw = bytes_repr(t.size() * 4 + 4);
+    const std::string whole = text_repr(t.size() * 10 + snk_piece_min), raw = bytes_repr(t.size() * 4 + 4);
     expect(whole.find("\\'\"\\\\\\t\\n\\x01\\x7f\\x85\\ud800\\U000e0001\xE6\xBC\xA2") != std::string::npos, "repr's escapes");
     expect(raw.find("'\\\"\\\\\\t\\n\\x01\\x7f\\xc2\\x85") != std::string::npos, "the escapes of bytes");
-    for (std::size_t room = SNK_PIECE_MIN; room < 60; ++room)
+    for (std::size_t room = snk_piece_min; room < 60; ++room)
         expect(text_repr(room) == whole && bytes_repr(room) == raw, "a repr does not depend on its pieces");
 }
 
@@ -96,7 +96,7 @@ void searches()
         expect(rfind(p) == s.rfind(p), "rfind is std::string_view's");
     }
     expect(count("aba") == 2 && count("a") == 4 && count("c") == 0 && count("abababab") == 0, "matches that do not overlap");
-    expect(snk_bytes_find(nullptr, 0, "", 0, 0) == 0 && snk_bytes_find(nullptr, 0, "a", 1, 0) == SNK_NOT_FOUND, "searches of nothing");
+    expect(snk_bytes_find(nullptr, 0, "", 0, 0) == 0 && snk_bytes_find(nullptr, 0, "a", 1, 0) == snk_not_found, "searches of nothing");
     for (std::size_t n = 0; n < 40; ++n) {
         std::string a(n, 'x');
         expect(snk_bytes_is_ascii(a.data(), n), "ASCII");
@@ -176,7 +176,7 @@ void operations()
     expect(low::load_at<std::uint32_t>(raw, 3) == 0xAABBCCDDu && raw[2] == 0 && raw[7] == 0, "a load and a store of no alignment");
     low::copy(nullptr, nullptr, 0);
     low::fill(nullptr, 1, 0);
-    expect(low::equal(nullptr, nullptr, 0) && low::find_byte(nullptr, 1, 0) == 0, "no bytes, no pointer");
+    expect(low::equal(nullptr, nullptr, 0) && low::find_byte(nullptr, 1, 0) == low::none, "no bytes, no pointer");
     expect(low::pointer(low::address(raw)) == raw && low::at(raw, 16) == raw + 16, "addresses");
     std::uint32_t a = 5;
     expect(low::fetch_add<std::uint32_t>(&a, 2, low::Order::relaxed) == 5 && low::fetch_or<std::uint32_t>(&a, 8, low::Order::acq_rel) == 7

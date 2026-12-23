@@ -87,11 +87,13 @@ The last two are the largest increases left. Wall-clock times vary by 10 to 30% 
 machine used; in alternated runs gcd took the same time with both compilers, `find` in bytes 0.7 ns
 more with GCC and the same with clang.
 
-## Not verified
+## Tested
 
-With these parts in mini-C++, `tests/runtime_test.py` (in all its forms), the golden files, the
-notices test and the corpus have not been run, nor has a build in the module form. MSVC, Emscripten,
-the microcontroller builds and the register VM's have not been tried. What was run: comparisons with
-CPython 3.14 on random operands and texts under AddressSanitizer and UBSan (3,000 of integers, 6,000
-of texts), and `tests/system_profile_test.py` with clang and gcc. Both ran before `load` and `store`
-took their present form, and before the last changes to gcd, to counting code points and to searches.
+`tests/runtime_test.py` passes with clang and gcc, with `--sanitize` and with `--gc-mini`; so do the
+golden files, `tests/spdx_test.py`, `tests/system_profile_test.py` (clang, gcc) and
+`tests/notices_test.py` with clang. With gcc the notices test fails, as it did before these parts, on
+a warning of `snprintf` in `g_form` and `to_text`. In the module form `int_big` and `unicode` of
+`tests/cases` give CPython's output.
+
+Not verified yet: the whole corpus (clang, gcc, the module form); MSVC, Emscripten, the
+microcontroller builds and the register VM's.
