@@ -1,5 +1,7 @@
 # An operation that may leave 64 bits wraps: its result has no range, nor one bound of one (docs/design/integers.md 2.3).
 
+from snakehead import u64
+
 
 def one_bound(x: int) -> int:
     if x < 0:
@@ -37,8 +39,12 @@ def kept(x: int) -> int:
     return a % 10 + (x & 0xFF) * 3 + (x % 7) + (x >> 3) + b % 10
 
 
+def unsigned(n: u64) -> int:
+    return abs(n)          # one past 2**63 - 1 raises: no int is that large
+
+
 def main() -> None:
-    print(one_bound(2**63 - 1), of_the_least(-5), products(3), counted(), kept(9))
+    print(one_bound(2**63 - 1), of_the_least(-5), products(3), counted(), kept(9), unsigned(u64(7)))
 
 
 if __name__ == "__main__":
