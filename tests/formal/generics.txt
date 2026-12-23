@@ -12,5 +12,7 @@ Sq.area: accepted, raise set verified, pure verified
 generic ident: checked once for every type, 1 instance
 generic pick: checked once for every type, 1 instance
 generic wrap: checked once for every type, 1 instance
+generic total: checked once for every type with 2 opaque parts, 1 instance
+generic keep: checked once for every type with 1 opaque part, 1 instance
 class Sq: every field set before it is read, verified
 formal: 9 accepted (7 raise sets, 9 frame placements verified), 0 rejected, 1 outside the slice; 2 of the accepted with opaque parts (raise sets: 0 verified, 2 given the compiler's; frame placements: 2 verified, 0 given the compiler's)

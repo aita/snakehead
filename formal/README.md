@@ -235,8 +235,8 @@ reported (`RAISES ... beyond the compiler's raise set`): the C++ may not check f
 Classes the slice never raises (`RecursionError`, `KeyboardInterrupt`, ...) are left out of the
 compiler's set first.
 
-A generic function is also checked once, for every type (`theories/Generic.v`), where its type
-parameters are bounded by nothing. Its body is translated with each parameter an abstract type, and a
+A generic function is also checked once, for every type (`theories/Generic.v`), unless
+its type parameters are constrained to a list of types (each combination is then a function of its own). Its body is translated with each parameter an abstract type, and a
 call of a generic function, itself among them, is typed by the callee's signature with the call's type
 arguments put in (`gen_ok`). A method of a generic class is one of the class's type parameters, its
 object first; `Box[T]` is in its body a class of its own, whose fields are written with the
@@ -250,17 +250,24 @@ generic body with the types put in. The bridge asks more: that its signature is 
 when it is translated by itself. Two classes of a body may become one in an instance (`Box[T]` and
 `Box[int]`), which only a virtual call could tell: its table may name the program's classes alone. A type the slice has no
 rules for that names a parameter (`Iterator[T]`) is a parameter more, and `Iterator[int]` what it is
-in the instance.
+in the instance. A value of a bounded parameter (`S: Shape`) read as its bound is an opaque part: nothing is
+proved of the bound's own operations there.
 
 `check` says for each `checked once for every type`, with its instances and opaque parts, or
-`checked per instance` and why: generators, closures, a union with `None` (`T | None`, a `Callable |
+`checked per instance` and why: closures, a union with `None` (`T | None`, a `Callable |
 None` field) where the instance's is another type of the core HIR than the generic one's, and a
 method that names an instance of a larger type (the slice takes every method of a class's instance,
 called or not, so these would have no end). The program's functions the checker leaves out for
-their opaque parts are taken at their signatures. Of the test programs' 827 generic functions and methods
-of this kind, 703 are checked once. The instances' own checks stay: raise sets, frame
-placements and the rest are verified on them. Bounded and constrained parameters are
-checked per instance only.
+their opaque parts are taken at their signatures. Of the test programs' 929 generic functions and methods
+of this kind, 852 are checked once. The instances' own checks stay: raise sets, frame
+placements and the rest are verified on them.
+
+A generator's body, and an async function's, is a function that no call reaches (a call of the
+generator makes an object, an opaque part): what runs from its first step to its end. A `yield` is an opaque part
+that takes the value given out, gives the one sent in or raises, and lets anything happen to the
+heap in between. Its raise set is the compiler's for resuming the generator, in which a
+`StopIteration` that leaves the body is a `RuntimeError`; what `throw()` and `close()` raise at a
+`yield` is no part of it, so that it is verified given the compiler's.
 
 The compiler's frame placement is checked as well, by the analysis of `theories/Escape.v`: the
 allocation sites its escape analysis puts in their function's frame (`snakehead::stack<T>`), and
@@ -598,8 +605,8 @@ slice, or keeps a claim in a way the check does not follow.
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
    (done, `Inference.v`: unannotated locals, list and dict displays, parameters from their calls,
    return types, class fields, nested functions; what is only compared is under "Type
-   inference"), and a generic function's signature as one judgement (done, `Generic.v`). Left:
-   bounded and constrained parameters as one judgement.
+   inference"), and a generic function's signature as one judgement (done, `Generic.v`; what a bounded
+   parameter does through its bound is an opaque part).
 6. The checker itself written in Rocq.
 7. The parser through Menhir's Rocq backend.
 

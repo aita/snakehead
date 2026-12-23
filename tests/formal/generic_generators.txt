@@ -1,0 +1,29 @@
+int ranges: 11 functions verified (1 local with a range, 60 expressions)
+largest[Sq]: accepted, raise set verified
+bump[Shape]: accepted, raise set verified
+bump[Sq]: accepted, raise set verified
+add[int]: accepted, raise set verified, pure verified
+each[int]: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
+twice[int]: accepted with 4 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified
+evens: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
+stops: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
+main: accepted with 18 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified
+$init: accepted, raise set verified
+$start: accepted, raise set verified
+Shape.__init__: accepted, raise set verified, pure verified
+Shape.area: accepted, raise set verified, pure verified, allocating nothing verified
+Sq.__init__: accepted, raise set verified, pure verified
+Sq.area: accepted, raise set verified, pure verified
+Pen[Sq].__init__: accepted, raise set verified, pure verified
+Pen[Sq].get: accepted, raise set verified
+generic largest: checked once for every type with 2 opaque parts, 1 instance
+generic bump: checked once for every type with 4 opaque parts, 2 instances
+generic add: checked once for every type with 2 opaque parts, 1 instance
+generic each: checked once for every type with 1 opaque part, 1 instance
+generic twice: checked once for every type with 4 opaque parts, 1 instance
+generic Pen.__init__: checked once for every type, 1 instance
+generic Pen.get: checked once for every type, 1 instance
+class Shape: every field set before it is read, verified
+class Sq: every field set before it is read, verified
+class Pen: every field set before it is read, verified
+formal: 17 accepted (12 raise sets, 17 frame placements verified), 0 rejected, 0 outside the slice; 5 of the accepted with opaque parts (raise sets: 0 verified, 5 given the compiler's; frame placements: 5 verified, 0 given the compiler's)

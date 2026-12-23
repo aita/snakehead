@@ -292,6 +292,12 @@ type entries = {
 }
 let entries : entries option ref = ref None
 
+(* A generator's unit is its body's run from its first step to its end (or an async function's),
+   which no call of the generator is: that makes the object *)
+let is_generator u = match u with
+  | UFunc f | UVal (FClo f | FRef f) -> f.generator <> None
+  | UMeth _ | UInit _ -> false
+
 let generic_index (u : unit_) = match !entries with
   | Some e -> index_of same_unit u e.gens
   | None -> None
@@ -361,9 +367,36 @@ let norm_cls (c : cls) : cls =
     | None -> List.map (fun (p : Syntax.Ast.type_param) -> sub_ty (TVar p.tname)) c.tparams in
   if tys = [] then c else Option.value (class_copy (generic_of c) tys) ~default:c
 
+(* The type a value has where it comes from (a local, a field, an element, a call): the HIR gives a
+   value of a bounded type parameter (S: Shape) its bound's type where the body uses it so *)
+let own_ty (x : expr) : ty =
+  let member (o : expr) (g : cls) t = match[@warning "-4"] o.ty with
+    | TClass d when generic_of d == generic_of g -> Semantic.Types.member_ty d t
+    | _ -> t in
+  match[@warning "-4"] x.e with
+  | Local v -> v.vty
+  | Field (o, c, f) -> member o c f.fty
+  | Index (l, _) -> (match[@warning "-4"] l.ty with TList t -> t | _ -> x.ty)
+  | Call (Generic (f, tys), _, _) when List.length tys = List.length f.fast.type_params ->
+    let own = List.map2 (fun (p : Syntax.Ast.type_param) t -> (p.tname, t)) f.fast.type_params tys in
+    let rec put t = match[@warning "-4"] t with TVar n when List.mem_assoc n own -> List.assoc n own | t -> Semantic.Types.map_ty put t in
+    put f.fsig.ret
+  | Call (Method m, o :: _, _) -> member o m.mcls m.msig.ret
+  | _ -> x.ty
+
+(* A value of a type parameter read as its bound *)
+let as_bound (x : expr) = match[@warning "-4"] own_ty x, x.ty with
+  | TVar _, TVar _ -> false
+  | TVar _, t -> not (equal_ty t (own_ty x))
+  | _ -> false
+
 (* The class a member is read of: where that is a generic class, the instance [o] is of *)
 let recv_cls (o : expr) (c : cls) =
-  if (generic_of c).tparams = [] then c
+  if (generic_of c).tparams = [] then
+    (* a value of a bounded type parameter used as its bound: of the instance's class *)
+    match[@warning "-4"] (if as_bound o then sub_ty (own_ty o) else TNone) with
+    | TClass d when d.tparams = [] && d.origin = None -> d
+    | _ -> c
   else match[@warning "-4"] sub_ty o.ty with
     | TClass d when generic_of d == generic_of c -> norm_cls d
     | _ -> norm_cls c
@@ -642,9 +675,9 @@ and ty_in env (t : ty) : F.ty =
   | TVar n -> (
     (* a Protocol parameter's (def f(s: Shape) is a template of Shape_s): the Protocol's *)
     match Hashtbl.find_opt protocol_tvars n with
-    | Some p -> F.TParam (abs_index ("Protocol " ^ p.cname) (TClass p))
-    | None ->
-      if List.mem n !bounded then outside "a bounded or constrained type parameter";
+    | Some p when !entries = None -> F.TParam (abs_index ("Protocol " ^ p.cname) (TClass p))
+    | Some _ | None ->
+      if !entries = None && List.mem n !bounded then outside "a bounded or constrained type parameter";
       F.TParam (tvar_index n t))
   | TUnion ts ->
     let ks = List.concat_map member_kinds ts in
@@ -1186,6 +1219,9 @@ and expr_slice env ls (x : expr) : F.expr =
   | BigInt n -> F.Int (Z.of_string (Syntax.Bigint.to_string n))
   | Bool b -> F.Bool b
   | None_ -> F.None_
+  (* a value of a bounded type parameter read as its bound, where the parameter is abstract *)
+  | (Local _ | Field _ | Index _ | Call _) when !entries <> None && as_bound x ->
+    F.X (F.XOpaque (ty env x.ty, [ ty env (own_ty x) ], [], [ false ]), [ expr env ls { x with ty = own_ty x } ])
   (* a module variable: an opaque part of its declared type, which every store into it keeps *)
   | Local v when v.vglobal <> None -> F.Global (global env v)
   | Local v when v.boxed && v.vglobal = None -> F.Field (F.Local (cell_local env ls v), cell_index env v, 0)
@@ -1204,7 +1240,7 @@ and expr_slice env ls (x : expr) : F.expr =
   | Call (Func f, args, order) -> call env ls (UFunc f) args order
   (* in a generic function translated once: a call of another (or itself), by its signature with
      the call's type arguments *)
-  | Call (Generic (f, tys), args, order) when generic_index (UFunc f) <> None -> generic_call env ls (UFunc f) tys args order
+  | Call (Generic (f, tys), args, order) when generic_index (UFunc f) <> None && not (is_generator (UFunc f)) -> generic_call env ls (UFunc f) tys args order
   | Call (Method m, args, order) when generic_meth m [] args <> None ->
     let u, tys = Option.get (generic_meth m [] args) in
     generic_call env ls u tys args order
@@ -1467,6 +1503,7 @@ and fv_new env ls (x : expr) (f : func) =
 
 and call env ls u args order =
   if not (in_order order || env.opq = 3) then outside "arguments evaluated out of parameter order";
+  if env.opq <> 3 && is_generator u then outside "a generator made";
   match unit_index env u with
   | Some i -> F.Call (F.Func i, List.map (expr env ls) args)
   | None -> outside "a call of %s, outside the slice" (unit_name u)
@@ -1758,6 +1795,12 @@ and stmts_of env ls (s : stmt) : F.stmt list =
     F.Assign (tmp, e)
     :: (match elem x.ty (F.Local tmp) with Some r -> [ yielded env ls r ] | None -> outside "a yield from of something other than an iterator")
     @ (match v with Some v -> [ set v (F.X (F.XOpaque (ty env v.vty, [], [], []), [])) ] | None -> [])
+  (* a generator's body: the value given out, then anything at all, until it is resumed with a
+     value or an exception (throw(), close()) *)
+  | (Yield (x, v) | YieldFrom (x, v) | Await (x, v)) when env.opq > 0 ->
+    (match v with
+     | Some v -> [ set v (part env ls v.vty (part_raises env s) [ x ]) ]
+     | None -> [ act TNone [ x ] ])
   | Return x when ls.gen <> None ->
     (match x with Some x -> [ F.ExprStmt (expr env ls x) ] | None -> []) @ [ F.Return (Some (F.Local (fst (Option.get ls.gen)))) ]
   (* super().__init__(args), as a call: of the function of an abstract class's __init__ on the
@@ -2001,14 +2044,17 @@ let unit_fn env (u : unit_) : F.func =
   match u with
   | UFunc f ->
     let f = if !tsubst = [] then f else { f with body = List.map sub_stmt f.body } in
-    if f.generator <> None && env.opq <> 3 then outside "a generator";
+    if f.generator <> None && env.opq = 0 then outside "a generator";
     if f.extern <> None then outside "a host function";
     if f.captures <> [] || f.captures_self <> None then outside "a closure";
     if f.mono <> [] then outside "a generic function";
     let ls = new_locals false in
     let ps = params env ls f.fsig in
-    let ret = ty env f.fsig.ret in
-    finish env ls ps ret (if f.generator <> None then gen_body env ls f.fsig.ret f.body else block env ls f.body)
+    let ret = match[@warning "-4"] f.fsig.ret with
+      | t when f.generator = None || env.opq = 3 -> ty env t
+      | TGen (_, _, r) | TCoro r -> ty env r
+      | _ -> F.TNone in
+    finish env ls ps ret (if f.generator <> None && env.opq = 3 then gen_body env ls f.fsig.ret f.body else block env ls f.body)
   | UMeth m ->
     if m.mmono <> [] then outside "a generic method";
     let body = if !tsubst = [] then m.mbody else List.map sub_stmt m.mbody in
@@ -2058,6 +2104,7 @@ let unit_fn env (u : unit_) : F.func =
      | FRef g ->
        let ps = params env ls g.fsig in
        let args = List.map (fun (p : param) -> F.Local (local env ls p.pvar)) g.fsig.params in
+       if env.opq <> 3 && g.generator <> None then outside "a generator made";
        let gi = match unit_index env (UFunc g) with Some gi -> gi | None -> outside "a function value of a function outside the slice" in
        finish env ls (F.TClass k :: ps) (ty env g.fsig.ret) [ F.Return (Some (F.Call (F.Func gi, args))) ])
 
@@ -2371,7 +2418,11 @@ let slice ?(run = false) ?(opq = 0) (p : program) : sliced =
 let unit_body = function UFunc f | UVal (FClo f) -> f.body | UMeth m | UInit (m, _) -> m.mbody | UVal (FRef _) -> []
 
 (* The compiler's raise set of a function of the slice: an __init__'s is its C(...)'s. *)
-let unit_raises = function UFunc f | UVal (FRef f) -> (base_func f).raises | UMeth m | UInit (m, _) -> m.mraises | UVal (FClo f) -> f.raises
+let unit_raises = function
+  (* (a StopIteration that leaves a generator's body becomes a RuntimeError, PEP 479) *)
+  | UFunc f when f.generator <> None && List.memq Semantic.Exceptions.runtime_error (base_func f).raises ->
+    Semantic.Exceptions.stop_iteration :: (base_func f).raises
+  | UFunc f | UVal (FRef f) -> (base_func f).raises | UMeth m | UInit (m, _) -> m.mraises | UVal (FClo f) -> f.raises
 
 (* Its parameters the compiler lets borrow (Escape): a method's object is the first. *)
 let unit_borrowed u =
@@ -2567,7 +2618,9 @@ type generic_verdict =
 let generics (sl : sliced) (p : program) : (unit_ * generic_verdict) list * bool =
   let base = abstract_from in
   let classes = sl.fp.classes in
-  let any (ps : Syntax.Ast.type_param list) = ps <> [] && List.for_all (fun (p : Syntax.Ast.type_param) -> p.tbound = None) ps in
+  (* (not constrained to a list of types: each combination is then a function of its own) *)
+  let any (ps : Syntax.Ast.type_param list) = ps <> [] && List.for_all (fun (p : Syntax.Ast.type_param) ->
+      match[@warning "-4"] p.tbound with Some { desc = Tuple _; _ } -> false | _ -> true) ps in
   let all =
     List.filter_map (fun (f : func) -> if f.mono = [] && f.extern = None && any f.fast.type_params then Some (UFunc f) else None) (program_funcs p)
     @ List.concat_map (fun (c : cls) ->
@@ -2633,7 +2686,10 @@ let generics (sl : sliced) (p : program) : (unit_ * generic_verdict) list * bool
       let monos = List.map (fun u -> List.nth sl.fp.funcs (Option.get (index_of ( == ) u sl.inside))) mono in
       match List.filter_map (fun (u, g) ->
           if F.gen_ok base classes monos gs g then None
-          else Some (u, if opaques g = 0 then Once_rejected else Per_instance "rejected by the verified checker with its opaque parts")) (List.combine gens gs) with
+          else Some (u,
+                     if List.exists (fun (p : Syntax.Ast.type_param) -> p.tbound <> None) (unit_tparams u) then Per_instance "a value of a bounded type parameter taken as its bound"
+                     else if opaques g = 0 then Once_rejected
+                     else Per_instance "rejected by the verified checker with its opaque parts")) (List.combine gens gs) with
       | _ :: _ as l -> drop l
       | [] ->
         (match List.map (fun (i, g, k, u) ->
