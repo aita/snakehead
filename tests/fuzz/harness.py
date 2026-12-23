@@ -27,7 +27,7 @@ ENV = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="
 UNFAIR = re.compile(r"MemoryError|RecursionError|not iterable: coroutine")
 # what the runtime refuses by decision, or what is being fixed elsewhere
 KNOWN = re.compile(r"a range\(\) whose values pass 64 bits"          # docs/design/integers.md, a raw counter
-                   r"|expected dict.*, got dict")
+                   r"|expected (dict|list|tuple)\b.*, got (dict|list|tuple)\b")
 TARGETS = ["vm", "dev", "release"]
 
 

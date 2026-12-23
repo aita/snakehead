@@ -554,7 +554,7 @@ class Gen:
         e = self.expr(t, d)
         while e in ("[]", "{}"):
             e = "[" + self.expr(t[1], d) + "]" if t[0] == "list" else "{" + self.expr(t[1], d) + ": " + self.expr(t[2], d) + "}"
-        if e.isdigit():
+        if e[0].isdigit():
             return f"({e})"
         return e if e[0] in "'([{" and t[0] != "str" and t[0] != "bytes" or e.isidentifier() else f"({e})"
 
