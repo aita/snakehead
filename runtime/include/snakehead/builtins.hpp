@@ -536,7 +536,8 @@ Int hash_frozenset(const frozenset<T>& s)
 }
 
 // a is b of two objects (either may be None): the same object. The checker passes classes one
-// of which derives from the other, so C++ converts the pointers to the base before comparing.
+// of which derives from the other, so C++ converts the pointers to the base before comparing; or
+// two lists, dicts, sets or bytearrays of one type.
 namespace detail {
 template <class T>
 SNAKEHEAD_INLINE T* object_pointer(T* p)
@@ -547,6 +548,12 @@ template <class T>
 SNAKEHEAD_INLINE T* object_pointer(const member<T>& r)   // a field
 {
     return r.get();
+}
+template <class T>
+    requires requires(const T& c) { c.object(); }
+SNAKEHEAD_INLINE auto object_pointer(const T& c)   // a list, a dict, a set, a bytearray
+{
+    return c.object();
 }
 }  // namespace detail
 template <class A, class B>

@@ -2418,6 +2418,11 @@ and identity_class (t : ty) =
   | TClass c | TOptional (TClass c) when not c.value && not (is_typeddict c) && not (is_protocol c) -> Some c
   | _ -> None
 
+(* A container `is` compares by identity: one that can change, so that which object it is shows
+   (CPython may give one object for two equal frozensets or tuples). One that may be None is a
+   union's value, not one pointer *)
+and has_container_identity (t : ty) = match t with TList _ | TDict _ | TSet _ | TByteArray -> true | _ -> false
+
 (* a < b, a == b, a < b <= c...: values of one comparable type *)
 and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
   let one s = [ mk_stmt s loc ] in
@@ -2477,6 +2482,12 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     let a = Option.get (identity_class x.ty) and b = Option.get (identity_class y.ty) in
     if not (subclass a b || subclass b a) then
       error loc "`is` between a %s and a %s, classes neither of which derives from the other, is always False (mypy --strict rejects it too)" a.cname b.cname;
+    let same = call_rt (runtime ~level:Pure ~escape:ArgsPrinted (CFunc "snakehead::same_object")) TBool loc [ x; y ] in
+    if op = A.IsNot then mk (Not same) TBool loc else same
+  | [ (A.Is | A.IsNot) as op ], [ x; y ] when has_container_identity x.ty && has_container_identity y.ty ->
+    (* and of lists, dicts, sets and bytearrays *)
+    if not (equal_ty x.ty y.ty) then
+      error loc "`is` between a %s and a %s is always False (mypy --strict rejects it too)" (ty_name x.ty) (ty_name y.ty);
     let same = call_rt (runtime ~level:Pure ~escape:ArgsPrinted (CFunc "snakehead::same_object")) TBool loc [ x; y ] in
     if op = A.IsNot then mk (Not same) TBool loc else same
   | [ (A.Is | A.IsNot) ], [ x; y ] when (match (x.ty, y.ty) with (TClass c | TOptional (TClass c)), _ | _, (TClass c | TOptional (TClass c)) -> c.value | _ -> false) ->
@@ -2590,7 +2601,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     mk (Compare ((match op with A.Is | A.Eq -> A.Eq | _ -> A.NotEq), x, y)) TBool loc
   | _ ->
     List.iter (fun op -> match op with
-        | A.Is | A.IsNot -> error loc "`is` is only supported as `is None` / `is not None`"
+        | A.Is | A.IsNot -> error loc "`is` is only supported as `is None` / `is not None`, and between two objects, lists, dicts, sets or bytearrays"
         | _ -> ()) ops;
     let xs = List.map enum_as_value xs in
     (* values of one constrained type parameter: comparable as each of its types *)
