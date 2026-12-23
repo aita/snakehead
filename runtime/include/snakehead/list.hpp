@@ -187,13 +187,15 @@ public:
         std::int64_t n;
         {
             (void)stored(o_, value);   // (published before the lock is taken)
-            const LockedWrite hold(o_);
+            const Locked hold(o_);
             n = static_cast<std::int64_t>(o_->items.size());
             std::int64_t i = index.value();
             if (i < 0)
                 i += n;
             if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]] {
-                Slot::get(o_->items[static_cast<std::size_t>(i)]) = std::move(value);
+                T& at = Slot::get(o_->items[static_cast<std::size_t>(i)]);
+                detail::dropping(at);
+                at = std::move(value);
                 return;
             }
         }
@@ -206,7 +208,7 @@ public:
     void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items[static_cast<std::size_t>(i)]) = stored(o_, std::move(value)); }
     void append(T value) const
     {
-        const LockedWrite hold(o_);
+        const Locked hold(o_);
         o_->items.push_back(shaded(value));
     }
 
@@ -217,9 +219,10 @@ public:
     SNAKEHEAD_INLINE T pop() const
     {
         {
-            const LockedWrite hold(o_);
+            const Locked hold(o_);
             if (!o_->items.empty()) [[likely]] {
                 T v = Slot::get(o_->items.back());
+                detail::dropping(v);
                 o_->items.pop_back();
                 return v;
             }
@@ -229,11 +232,12 @@ public:
     SNAKEHEAD_INLINE T pop(Int index) const
     {
         {
-            const LockedWrite hold(o_);
+            const Locked hold(o_);
             const std::int64_t i = position(index);
             if (i >= 0) [[likely]] {
                 moving();
                 T v = Slot::get(o_->items[static_cast<std::size_t>(i)]);
+                detail::dropping(v);
                 o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
                 return v;
             }
@@ -245,10 +249,11 @@ public:
     SNAKEHEAD_INLINE void erase(Int index) const
     {
         {
-            const LockedWrite hold(o_);
+            const Locked hold(o_);
             const std::int64_t i = position(index);
             if (i >= 0) [[likely]] {
                 moving();
+                detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
                 o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
                 return;
             }
@@ -259,7 +264,7 @@ public:
     // xs.insert(i, x): the index is clamped to the list, as CPython does
     void insert(Int index, T value) const
     {
-        const LockedWrite hold(o_);
+        const Locked hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         std::int64_t i = index.value();
         if (i < 0)
@@ -271,7 +276,7 @@ public:
     // xs.extend(ys), safe when ys is xs
     void extend(const list& other) const
     {
-        const LockedPairWrite hold(o_, other.o_);
+        const LockedPair hold(o_, other.o_);
         shaded_items(other);   // its elements come into this list
         o_->items.insert(o_->items.end(), other.o_->items.begin(), other.o_->items.end());
     }
@@ -280,10 +285,11 @@ public:
     void remove(const T& value) const
     {
         {
-            const LockedWrite hold(o_);
+            const Locked hold(o_);
             const std::int64_t i = find_held(value);
             if (i >= 0) [[likely]] {
                 moving();
+                detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
                 o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
                 return;
             }
@@ -315,7 +321,7 @@ public:
     }
     void reverse() const
     {
-        const LockedWrite hold(o_);
+        const Locked hold(o_);
         moving();
         std::reverse(o_->items.begin(), o_->items.end());
     }
@@ -594,7 +600,7 @@ public:
     // change); xs += xs doubles it
     friend const list& operator+=(const list& a, const list& b)
     {
-        const LockedPairWrite hold(a.o_, b.o_);
+        const LockedPair hold(a.o_, b.o_);
         shaded_items(b);   // its elements come into this list
         // by index: with b the same list, insert's own range would move under it
         const std::size_t n = b.o_->items.size();
@@ -679,7 +685,11 @@ private:
     // Removals (pop, clear, truncation) need no call under today's insertion barrier, with
     // the roots traced again at the mark's end; a deletion barrier (decision 2 (a2))
     // must revisit them.
-    void moving() const { snakehead::gc::before_move(o_); }
+    void moving() const
+    {
+        snakehead::gc::before_move(o_);
+        detail::shifting(o_);
+    }
     // Another list's elements coming into this one: each shaded while a mark is under way
     // (shading the other list alone misses them if it loses them before it is traced).
     static void shaded_items(const list& other)

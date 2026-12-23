@@ -558,8 +558,8 @@ void shared_step()
 
 namespace {
 
-std::atomic<bool> tracing{false};            // a thread is at the shared trace
-std::atomic<std::uint64_t> began_at{0};      // shared_allocated() at the cycle's start
+std::atomic<std::uint64_t> late_at{0};       // shared_allocated() past which the cycle is late
+std::atomic<std::uint64_t> hurry_at{0};      // and past which each thread steps more often
 std::atomic<std::uint32_t> cut_ends{0};      // the cycle's ends that had too much left
 
 #if defined(SNAKEHEAD_GC_STRESS)
@@ -569,7 +569,7 @@ constexpr bool stress = false;
 #endif
 // What one safe point gives to the marking, and how soon the next one is.
 constexpr std::int64_t step_ns = 100'000;
-constexpr std::uint64_t step_every = 32 * 1024;
+constexpr std::uint64_t step_every = 32 * 1024, hurried_step_every = 8 * 1024;
 // What the last stop may trace before it lets the threads go on and is tried again (references: a
 // few tens of microseconds), and how often.
 constexpr std::uint64_t end_marks = 8192;
@@ -583,8 +583,14 @@ void begin_marking(Record& me)
     (void)while_stopped(me, Stop::begin, [](snakehead::gc::Region* regions) {
         if (snakehead::gc::shared_mark_under_way() || snakehead::gc::shared_sweep_pending())
             return snakehead::gc::Status::ok;
+        // late once the shared heap is twice what it holds now (what lived through the last cycle,
+        // and what was promoted since)
+        const std::uint64_t now = snakehead::gc::shared_allocated();
+        const std::uint64_t holds = snakehead::gc::shared_live() + snakehead::gc::shared_since_cycle();
         snakehead::gc::shared_mark_begin(regions);
-        began_at.store(snakehead::gc::shared_allocated(), std::memory_order_relaxed);
+        const std::uint64_t room = holds > (1u << 22) ? holds : (1u << 22);
+        late_at.store(now + room, std::memory_order_relaxed);
+        hurry_at.store(now + room / 4, std::memory_order_relaxed);
         cut_ends.store(0, std::memory_order_relaxed);
         return snakehead::gc::Status::ok;
     });
@@ -657,14 +663,10 @@ void mark_step(Record& me)
 {
     const Clock::time_point until = Clock::now() + std::chrono::nanoseconds(step_ns);
     bool done = false;
-    if (!tracing.exchange(true, std::memory_order_acquire)) {
-        do
-            done = snakehead::gc::shared_mark_some(stress ? 1 : 64, stress ? 1 : 256);
-        while (!stress && !done && !stop_wanted() && Clock::now() < until);
-        tracing.store(false, std::memory_order_release);
-    }
-    const std::uint64_t live = snakehead::gc::shared_live();
-    const bool late = snakehead::gc::shared_allocated() - began_at.load(std::memory_order_relaxed) > (live > (1u << 20) ? live : (1u << 20));
+    do
+        done = snakehead::gc::shared_mark_some(stress ? 1 : 256, stress ? 1 : 1024);
+    while (!stress && !done && !stop_wanted() && Clock::now() < until);
+    const bool late = snakehead::gc::shared_allocated() > late_at.load(std::memory_order_relaxed);
     if (stop_wanted() || (!done && !late))
         return;
     bool running = false;
@@ -685,7 +687,8 @@ void shared_step()
         return;
     if (snakehead::gc::shared_mark_under_way()) {
         mark_step(*self);
-        snakehead::gc::step_within(step_every);
+        snakehead::gc::step_within(snakehead::gc::shared_allocated() < hurry_at.load(std::memory_order_relaxed) ? step_every
+                                                                                                            : hurried_step_every);
         return;
     }
     if (snakehead::gc::shared_sweep_pending())
@@ -702,6 +705,52 @@ PauseStats pause_stats() noexcept
     std::lock_guard<std::mutex> hold(w.lock);
     return w.stats;
 }
+
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+namespace {
+// How many safe points' steps took up to 2^i microseconds.
+std::atomic<std::uint64_t> step_counts[24];
+std::atomic<std::uint64_t> longest_step{0}, longest_change{0};
+}  // namespace
+
+void note_change(std::uint64_t ns) noexcept
+{
+    std::uint64_t was = longest_change.load(std::memory_order_relaxed);
+    while (ns > was && !longest_change.compare_exchange_weak(was, ns, std::memory_order_relaxed)) {
+    }
+}
+
+void note_step(std::uint64_t ns) noexcept
+{
+    int i = 0;
+    while (i < 23 && ns > (std::uint64_t{1000} << i))
+        ++i;
+    step_counts[i].fetch_add(1, std::memory_order_relaxed);
+    std::uint64_t was = longest_step.load(std::memory_order_relaxed);
+    while (ns > was && !longest_step.compare_exchange_weak(was, ns, std::memory_order_relaxed)) {
+    }
+}
+
+void report_pauses()
+{
+    const PauseStats s = pause_stats();
+    const auto ms = [](std::uint64_t ns) { return static_cast<double>(ns) / 1e6; };
+    std::fprintf(stderr,
+                 "stops %llu (withdrawn %llu), cycles marked beside the threads %llu (regions marked in their last stop %llu)\n"
+                 "longest stop %.3f ms (of it waiting for the threads: at most %.3f), mean %.3f ms\n"
+                 "longest first stop %.3f ms, last stop %.3f ms, full stop %.3f ms\n",
+                 static_cast<unsigned long long>(s.stops), static_cast<unsigned long long>(s.withdrawn),
+                 static_cast<unsigned long long>(s.cycles), static_cast<unsigned long long>(s.marked_in_stop), ms(s.longest_ns),
+                 ms(s.longest_wait_ns), s.stops != 0 ? ms(s.total_ns) / static_cast<double>(s.stops) : 0.0, ms(s.longest_begin_ns),
+                 ms(s.longest_end_ns), ms(s.longest_full_ns));
+    std::fprintf(stderr, "longest change of an object being marked %.3f ms\n", ms(longest_change.load()));
+    std::fprintf(stderr, "longest safe point %.3f ms; safe points that stepped, by time:", ms(longest_step.load()));
+    for (int i = 0; i < 24; ++i)
+        if (const std::uint64_t n = step_counts[i].load())
+            std::fprintf(stderr, " <=%lluus:%llu", static_cast<unsigned long long>(1ull << i), static_cast<unsigned long long>(n));
+    std::fprintf(stderr, "\n");
+}
+#endif
 
 Int get_ident() { return self != nullptr ? self->ident : 0; }
 
@@ -825,6 +874,14 @@ void loop_stop()
 }
 
 #if !defined(SNAKEHEAD_THREADS_RACY)
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+void timed_change(const void* p) noexcept
+{
+    const auto from = threading::Clock::now();
+    snakehead::gc::before_change(p);
+    threading::note_change(threading::ns_between(from, threading::Clock::now()));
+}
+#endif
 // An operation's lock that another thread holds: its operation is short (no user code, no wait, no
 // stopping point under it), so a few tries first, then the parking lot.
 void lock_wait(std::atomic<std::uint8_t>& b) noexcept

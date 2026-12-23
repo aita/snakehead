@@ -22,6 +22,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstdint>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
@@ -182,8 +183,23 @@ void detail::check_store_entry()
 // rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
 // back. Nothing here runs script code: the generators it finds dropped are closed at an idle
 // point or at the program's end, and the low-memory callback is called there too.
+#if defined(SNAKEHEAD_THREADS) && defined(SNAKEHEAD_PAUSE_REPORT)
+namespace {
+struct StepTime {
+    std::chrono::steady_clock::time_point from = std::chrono::steady_clock::now();
+    ~StepTime()
+    {
+        threading::note_step(static_cast<std::uint64_t>(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - from).count()));
+    }
+};
+}  // namespace
+#endif
 void shadow::step()
 {
+#if defined(SNAKEHEAD_THREADS) && defined(SNAKEHEAD_PAUSE_REPORT)
+    const StepTime timed;
+#endif
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
 #if defined(SNAKEHEAD_THREADS)
     if (threading::stop_wanted())

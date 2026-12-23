@@ -128,7 +128,9 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
     std::int64_t put(std::int64_t at, [[maybe_unused]] std::uint64_t hash, const K& key, V value)
     {
         if (at >= 0) {
-            entries[static_cast<std::size_t>(at)].value = std::move(value);
+            V& slot = entries[static_cast<std::size_t>(at)].value;
+            dropping(slot);
+            slot = std::move(value);
             changed();
             return at;
         }
@@ -147,7 +149,10 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
 
     void remove_at(std::int64_t at)
     {
-        entries[static_cast<std::size_t>(at)].live = false;
+        Entry& e = entries[static_cast<std::size_t>(at)];
+        dropping(e.key);
+        dropping(e.value);
+        e.live = false;
         used -= 1;
         changed();
     }
@@ -167,6 +172,28 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
         index.assign(from.index.begin(), from.index.end());
         used = from.used;
     }
+
+#if defined(SNAKEHEAD_THREADS)
+    // The trace in pieces, as a list's (ListObject::trace_from): in a program with threads the
+    // trace of a shared one holds its lock, which the other threads wait for.
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        if (from == 0) {
+            entries.trace_buffer(t);
+            index.trace_buffer(t);
+        }
+        std::size_t i = from;
+        for (std::uint64_t n = 0; i < entries.size() && n < max_marks; ++i, ++n) {
+            const Entry& e = entries[i];
+            if (e.live) {
+                trace(t, e.key);
+                if constexpr (!std::is_empty_v<V>)
+                    trace(t, e.value);
+            }
+        }
+        return i < entries.size() ? i : snakehead::gc::trace_done;
+    }
+#endif
 
 private:
     SNAKEHEAD_INLINE void changed()
@@ -248,6 +275,7 @@ private:
     // Drop the dead entries and size the index for `need` keys at most a third full.
     void rebuild(std::int64_t need)
     {
+        shifting(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         std::size_t size = 8;
         while (size < static_cast<std::size_t>(need) * 3)
@@ -287,6 +315,9 @@ struct DictObject : Object {
         table.entries.trace_buffer(t);   // (last: HeapVec::trace_buffer)
         table.index.trace_buffer(t);
     }
+#if defined(SNAKEHEAD_THREADS)
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return table.trace_from(t, from, max_marks); }
+#endif
 };
 
 template <class K, class V>
@@ -391,10 +422,11 @@ public:
         check_key(key);
         if constexpr (atomic_operations) {
             bool found = false;
-            o_->table.template locked<LockedWrite>(key, [&](std::int64_t at, std::uint64_t) {
+            o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
                 if (at < 0)
                     return;
                 V& slot = o_->table.entries[static_cast<std::size_t>(at)].value;
+                detail::dropping(slot);
                 slot = stored(o_, op(static_cast<const V&>(slot), x));
                 found = true;
             });
@@ -564,7 +596,7 @@ public:
         if constexpr (atomic_operations) {
             (void)stored(o_, key);
             (void)stored(o_, otherwise);
-            o_->table.template locked<LockedWrite>(key, [&](std::int64_t at, std::uint64_t h) {
+            o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t h) {
                 if (at >= 0)
                     otherwise = o_->table.entries[static_cast<std::size_t>(at)].value;
                 else
@@ -735,7 +767,7 @@ private:
     {
         (void)stored(o_, key);
         (void)stored(o_, value);
-        o_->table.template locked<LockedWrite>(key, [&](std::int64_t at, std::uint64_t h) {
+        o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t h) {
             // (published again: comparing keys may have run code that shared the dict)
             if constexpr (!detail::plain_key<K>) {
                 (void)stored(o_, key);
@@ -747,7 +779,7 @@ private:
     std::optional<V> take_out(const K& key) const
     {
         std::optional<V> v;
-        o_->table.template locked<LockedWrite>(key, [&](std::int64_t at, std::uint64_t) {
+        o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
             if (at < 0)
                 return;
             v = o_->table.entries[static_cast<std::size_t>(at)].value;
@@ -1016,6 +1048,9 @@ struct SetObject : Object {
         table.entries.trace_buffer(t);   // (last: HeapVec::trace_buffer)
         table.index.trace_buffer(t);
     }
+#if defined(SNAKEHEAD_THREADS)
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return table.trace_from(t, from, max_marks); }
+#endif
 };
 
 // A dict display's unpack ({**d}): other's entries merged into `into` in order, a key already
@@ -1194,7 +1229,7 @@ private:
     void put(const T& item) const
     {
         (void)stored(o_, item);
-        o_->table.template locked<LockedWrite>(item, [&](std::int64_t at, std::uint64_t h) {
+        o_->table.template locked<Locked>(item, [&](std::int64_t at, std::uint64_t h) {
             if constexpr (!detail::plain_key<T>)
                 (void)stored(o_, item);
             o_->table.put(at, h, item, {});
@@ -1203,7 +1238,7 @@ private:
     bool take_out(const T& item) const
     {
         bool found = false;
-        o_->table.template locked<LockedWrite>(item, [&](std::int64_t at, std::uint64_t) {
+        o_->table.template locked<Locked>(item, [&](std::int64_t at, std::uint64_t) {
             found = at >= 0;
             if (found)
                 o_->table.remove_at(at);

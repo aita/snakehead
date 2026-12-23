@@ -1813,6 +1813,9 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
 #if defined(SNAKEHEAD_THREADS)
     // the program ends when its last thread does (CPython's threading._shutdown)
     threading::wait_all();
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+    threading::report_pauses();
+#endif
 #endif
     // then the generators still suspended where a cleanup waits are closed, as CPython closes
     // them at its end (SPEC.md 5.2 A8): the exception that ended the program is done with

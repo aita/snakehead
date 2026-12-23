@@ -706,6 +706,13 @@ SNAKEHEAD_INLINE T load_word(const T& f) noexcept
     return *std::launder(reinterpret_cast<const T*>(bytes));
 }
 #if !defined(SNAKEHEAD_THREADS_RACY)
+// (marked by shade_overwritten: a value that goes out of a shared object)
+template <class T>
+SNAKEHEAD_NOINLINE void shade_dropped(const T& v) noexcept
+{
+    Tracer t(&snakehead::gc::shade_overwritten, nullptr);
+    trace(t, v);
+}
 // The store of a reference while the shared heap is being marked: the value it overwrites, which
 // another thread may have loaded from here, is shaded (snakehead/gc/shared.hpp).
 template <class T, class W>
@@ -714,8 +721,7 @@ SNAKEHEAD_NOINLINE void store_marking(T& f, W w) noexcept
     const W old = std::atomic_ref<W>(*reinterpret_cast<W*>(&f)).exchange(w, std::memory_order_acq_rel);
     alignas(T) unsigned char bytes[sizeof(T)];
     std::memcpy(bytes, &old, sizeof(T));
-    Tracer t(&snakehead::gc::shade_overwritten, nullptr);
-    trace(t, *std::launder(reinterpret_cast<const T*>(bytes)));
+    shade_dropped(*std::launder(reinterpret_cast<const T*>(bytes)));
 }
 #endif
 template <class T>
@@ -741,6 +747,32 @@ SNAKEHEAD_INLINE T load_word(const T& f) noexcept { return f; }
 template <class T>
 SNAKEHEAD_INLINE void store_word(T& f, const T& v) noexcept { f = v; }
 #endif
+}  // namespace detail
+namespace detail {
+// v is about to go out of a container, whose lock is held: while the shared heap is being marked, a
+// thread that loaded it from there may hold it where no mark will look (snakehead/gc/shared.hpp).
+template <class T>
+SNAKEHEAD_INLINE void dropping([[maybe_unused]] const T& v) noexcept
+{
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    if constexpr (!std::is_arithmetic_v<T> && !std::is_enum_v<T> && !std::is_empty_v<T>)
+        if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
+            shade_dropped(v);
+#endif
+}
+// The elements of the array p points into are about to move (its lock held, if it is shared).
+SNAKEHEAD_INLINE void shifting([[maybe_unused]] const void* p) noexcept
+{
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
+        snakehead::gc::before_shift(p);
+#endif
+#if defined(SNAKEHEAD_THREADS)
+    // (the region's own mark may be partway through it as well)
+    if (snakehead::gc::detail::current->state.partial != nullptr) [[unlikely]]
+        snakehead::gc::detail::finish_partial(*snakehead::gc::detail::current);
+#endif
+}
 }  // namespace detail
 template <class T>
 SNAKEHEAD_INLINE T load(const T& f) noexcept

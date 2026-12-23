@@ -491,7 +491,7 @@ struct Region {
  *
  *   shared_mark_begin()   stopped: the shared roots traced, the barriers on; from
  *                         here on every region owes a mark begun after it.
- *   shared_mark_some()    the shared trace, one thread at a time.
+ *   shared_mark_some()    a piece of the shared trace, by any number of threads at once.
  *   collect_step()        each region's own mark (region_owes_mark() until it is
  *                         done), by its thread, or by another while that one is
  *                         blocked with its heap made current.
@@ -503,9 +503,9 @@ struct Region {
  * begun after the first stop, shades every shared object the region holds (W2);
  * what the thread loads afterwards comes out of a shared object that is marked,
  * and is shaded by that object's trace, or, when the reference is overwritten or
- * removed first, by the change: a store of one word shades the value it
- * overwrites (shade_overwritten()), and any other change of an object first
- * shades all the object refers to, once a cycle (before_change()).
+ * removed first, by the change: a change that replaces or removes a value shades it
+ * (shade_overwritten()), and one of many values first shades all the object
+ * refers to, once a cycle (before_change()).
  *
  * The trace of a shared object holds its lock byte (below), as an operation on it
  * does, so it sees no change half made. A byte that is held is not waited for: the
@@ -530,6 +530,10 @@ inline bool shared_mark_under_way() noexcept { return detail::shared_marking.loa
  * points into, whose lock byte the caller holds, is about to change otherwise than
  * by a store of one word. shade_overwritten(o): o was overwritten in a field. */
 void before_change(const void *p) noexcept;
+/* Of a change that only adds, or that replaces or removes values it shades itself
+ * (shade_overwritten()): nothing, unless it moves an array's elements. Then this, called before
+ * they move: an array whose trace is partway is traced to its end first. */
+void before_shift(const void *p) noexcept;
 void shade_overwritten(const Object *o, void *data = nullptr) noexcept;  /* (a Tracer::VisitFn) */
 
 /* Whether a shared cycle is due: as much was promoted since the last one as was
@@ -538,6 +542,8 @@ bool shared_cycle_due() noexcept;
 
 /* The bytes allocated in the shared space or promoted, so far. */
 std::uint64_t shared_allocated() noexcept;
+/* The part of them since the last cycle's mark ended. */
+std::uint64_t shared_since_cycle() noexcept;
 /* What was live in the shared heap after the last cycle (bytes). */
 std::uint64_t shared_live() noexcept;
 

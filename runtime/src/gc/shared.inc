@@ -43,9 +43,14 @@ struct Bits {
      * the cycle under way, by its trace or before its first change; written
      * under the object's lock byte */
     std::atomic<std::uint64_t> traced[bitmap_words];
+    /* and an array's trace is partway: before its elements move, traced whole (before_shift()) */
+    std::atomic<std::uint64_t> begun[bitmap_words];
     /* a promoted object's header is after a vtable pointer (PageHeader::shifted
      * is its owner's alone to read) */
     std::atomic<std::uint64_t> offset[bitmap_words];
+    /* the last ended mark (g_marks) this page's bits were settled for: smark and
+     * traced cleared, dead made of them (settle_page(); under the owner's lock) */
+    std::atomic<std::uint64_t> settled;
     /* T7's locks, a byte for each cell (shared.hpp, lock_byte()) */
     std::atomic<std::uint8_t> locks[page_size / alignment];
 };
@@ -106,11 +111,12 @@ struct Owner {
     std::atomic<std::size_t> inbound_count{0}; /* inbound.size() */
     /* under the lock: */
     std::vector<Object *> queue;               /* promoted, for the walk */
-    std::vector<Object *> grey;                /* shaded for the shared cycle by its threads */
+    detail::Stack grey;                        /* shaded for the shared cycle by its threads */
     std::unordered_set<Object *> inbound;      /* region-bound and local objects shared objects refer to */
     std::unordered_set<Object *> added;        /* into inbound since the cycle under way started */
     std::vector<Object *> reached;             /* of them, what the cycle under way reached */
     std::vector<PageHeader *> bits_pages;      /* its pages that have Bits */
+    std::size_t settle_next = 0;               /* of them, how far the last mark's settling is */
     /* after its end (the boundary's thread only): */
     std::vector<PageHeader *> ended_pages;
     std::uint64_t end_cycle = 0;               /* the cycle counter at its end */
@@ -132,6 +138,8 @@ constinit std::atomic<std::uint64_t> g_epoch{1};
 constinit std::atomic<std::uint32_t> g_mutators{0};
 /* The shared cycles started so far. */
 constinit std::atomic<std::uint64_t> g_cycle{0};
+/* The marks whose bits are to be settled, or were (settle_page()). */
+constinit std::atomic<std::uint64_t> g_marks{0};
 /* The shared cycles whose mark has ended: at each, the pages the heaps were
  * allocating from go back to the shared space (for its sweep), and a heap that
  * finds the count changed forgets the cells it held. */
@@ -172,15 +180,20 @@ struct Shared {
     SharedSettings settings;
     /* the cycle (the boundary's thread) */
     std::atomic<SharedPhase> phase{SharedPhase::idle};
-    std::vector<Object *> grey;
-    Object *partial = nullptr;      /* the object concurrent marking is partway through (Type::trace_range) */
-    std::size_t partial_next = 0;
+    detail::Stack grey;
+    /* concurrent marking (shared_mark_some()), where several threads trace: grey is their
+     * pool, under this lock, with the arrays partway traced and where each goes on */
+    std::mutex pool;
+    std::vector<std::pair<Object *, std::size_t>> partway;
+    std::uint32_t tracers = 0;
     std::uint64_t sweep_number = 0;
     std::size_t sweep_next = 0;     /* over pages, then block_pages, then runs */
     std::uint64_t sweep_objects = 0;
     std::uint64_t sweep_bytes = 0;
-    std::uint64_t promoted_live_objects = 0;  /* at the last mark's end */
-    std::uint64_t promoted_live_bytes = 0;
+    std::atomic<std::uint64_t> promoted_live_objects{0};  /* at the last mark's end */
+    std::atomic<std::uint64_t> promoted_live_bytes{0};
+    std::atomic<bool> settling{false};        /* pages are left whose bits are the last mark's still */
+    bool any_held = false;                    /* a heap took a page of `pages` to allocate from */
     std::atomic<std::uint64_t> at_cycle{0};   /* allocated and promoted bytes when the last mark ended */
     std::uint64_t cycles = 0;
     std::uint64_t handed_pages = 0;
@@ -228,6 +241,7 @@ Bits *ensure_bits(PageHeader *pg, std::uint16_t id) noexcept
     auto *made = static_cast<Bits *>(std::calloc(1, sizeof(Bits)));
     if (made == nullptr)
         std::abort();  /* (as running out of memory for the records does) */
+    made->settled.store(g_marks.load(std::memory_order_acquire), std::memory_order_relaxed);
     if (pg->bits.compare_exchange_strong(b, made, std::memory_order_acq_rel, std::memory_order_acquire)) {
         if (id != shared_id) {
             Owner &w = owner(id);
@@ -238,6 +252,45 @@ Bits *ensure_bits(PageHeader *pg, std::uint16_t id) noexcept
     }
     std::free(made);
     return b;
+}
+
+/* After a mark's end, before the next: what the mark left in a page of a region becomes what it
+ * says. The promoted objects it did not reach are marked for their region to take back,
+ * and the mark's bits cleared. Page by page, outside the stop (settle_some()); a promotion
+ * in a page not settled yet settles it first. (w is the page's owner, its lock held.) */
+void settle_page(Owner &w, PageHeader *pg) noexcept
+{
+    Bits *b = bits_of(pg);
+    const std::uint64_t mark = g_marks.load(std::memory_order_acquire);
+    if (b->settled.load(std::memory_order_relaxed) == mark)
+        return;
+    std::uint64_t live = 0;
+    bool any_dead = false;
+    for (std::size_t i = 0; i < bitmap_words; ++i) {
+        const std::uint64_t m = b->smark[i].load(std::memory_order_acquire);
+        if (m != 0)
+            b->smark[i].store(0, std::memory_order_relaxed);
+        if (b->traced[i].load(std::memory_order_relaxed) != 0)
+            b->traced[i].store(0, std::memory_order_relaxed);
+        if (b->begun[i].load(std::memory_order_relaxed) != 0)
+            b->begun[i].store(0, std::memory_order_relaxed);
+        const std::uint64_t sh = b->shared[i].load(std::memory_order_acquire);
+        if (sh == 0)
+            continue;
+        const std::uint64_t of = sh & ~b->dead[i].load(std::memory_order_acquire);
+        if ((of & ~m) != 0) {
+            b->dead[i].fetch_or(of & ~m, std::memory_order_acq_rel);
+            any_dead = true;
+        }
+        live += static_cast<std::uint64_t>(std::popcount(of & m));
+    }
+    Shared &s = shared();
+    s.promoted_live_objects.fetch_add(live, std::memory_order_relaxed);
+    s.promoted_live_bytes.fetch_add(live * (pg->kind == detail::PageKind::run ? std::uint64_t{pg->run_pages} * page_size : pg->cell),
+                                    std::memory_order_relaxed);
+    if (any_dead && w.phase.load(std::memory_order_acquire) == owner_live)
+        w.dead_pending.store(true, std::memory_order_release);
+    b->settled.store(mark, std::memory_order_release);
 }
 
 void free_bits(PageHeader *pg) noexcept
@@ -253,6 +306,7 @@ void forget_bits(PageHeader *pg) noexcept
         std::lock_guard<std::mutex> g(w.lock);
         for (std::size_t i = 0; i < w.bits_pages.size(); ++i)
             if (w.bits_pages[i] == pg) {
+                settle_page(w, w.bits_pages.back());  /* (it moves to where the settling may have been) */
                 w.bits_pages[i] = w.bits_pages.back();
                 w.bits_pages.pop_back();
                 break;
@@ -302,7 +356,7 @@ bool heap_entry(std::uint16_t e) noexcept
 /* o is shared: marked for the cycle under way, and grey if this call marked it
  * (onto `direct`, the cycle's own stack, or else the calling thread's heap's
  * buffer, which the cycle takes at the boundary). */
-void shade(const Object *o, std::vector<Object *> *direct) noexcept
+void shade(const Object *o, detail::Stack *direct) noexcept
 {
     const Cell c = cell_of(o);
     Bits *b = bits_of(c.page);
@@ -311,18 +365,18 @@ void shade(const Object *o, std::vector<Object *> *direct) noexcept
     if ((b->smark[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel) & c.bit()) != 0)
         return;
     if (direct != nullptr) {
-        direct->push_back(const_cast<Object *>(o));
+        direct->push(const_cast<Object *>(o));
         return;
     }
     Heap &h = *detail::current;
     records(h);
     Owner &w = owner(h.state.id);
     std::lock_guard<std::mutex> g(w.lock);
-    w.grey.push_back(const_cast<Object *>(o));
+    w.grey.push(const_cast<Object *>(o));
 }
 
 /* Shades x if it is a shared object (W1's two halves, W2). */
-void shade_if_shared(const Object *x, std::vector<Object *> *direct = nullptr) noexcept
+void shade_if_shared(const Object *x, detail::Stack *direct = nullptr) noexcept
 {
     const std::uint16_t e = detail::entry_of(x);
     if (e == shared_id)
@@ -362,6 +416,11 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
     const std::uint16_t id = e & id_mask;
     const Cell c = cell_of(o);
     Bits *b = ensure_bits(c.page, id);
+    if (b->settled.load(std::memory_order_acquire) != g_marks.load(std::memory_order_acquire)) [[unlikely]] {
+        Owner &w = owner(id);
+        std::lock_guard<std::mutex> g(w.lock);
+        settle_page(w, c.page);
+    }
     /* shaded first: a cycle's mark that ends between the two sees the object
      * either not promoted yet or promoted and marked */
     bool grey = false;
@@ -395,7 +454,7 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
             w.queued.store(w.queue.size(), std::memory_order_release);
         }
         if (grey)
-            w.grey.push_back(const_cast<Object *>(o));
+            w.grey.push(const_cast<Object *>(o));
     }
     if (!won)
         return;  /* promoted already (and posted by whoever did) */
@@ -710,7 +769,7 @@ bool is_unscanned(const Object *o) noexcept
 namespace {
 
 struct SharedTrace {
-    std::vector<Object *> *grey;  /* where what it shades goes */
+    detail::Stack *grey;          /* where what it shades goes */
     bool parent_unscanned;
 };
 
@@ -1081,6 +1140,8 @@ void take_back_unreached(Heap &h) noexcept
     for (PageHeader *pg : pages) {
         Bits *b = bits_of(pg);
         for (std::size_t i = 0; i < bitmap_words; ++i) {
+            if (b->dead[i].load(std::memory_order_acquire) == 0)
+                continue;
             const std::uint64_t d = b->dead[i].exchange(0, std::memory_order_acq_rel);
             if (d == 0)
                 continue;
@@ -1240,6 +1301,7 @@ Status allocate_shared(std::size_t bytes, void **out) noexcept
                 if (pg == nullptr)
                     return Status::out_of_memory;
                 pg->held = 1;
+                s.any_held = true;
                 char *cells = reinterpret_cast<char *>(pg) + page_header;
                 for (std::size_t i = pg->cells; i-- > 0;) {
                     if ((pg->alloc[i >> 6] & (std::uint64_t{1} << (i & 63))) != 0)
@@ -1377,8 +1439,7 @@ void gather_grey(Shared &s) noexcept
 {
     for_each_owner([&s](std::uint16_t, Owner &w) {
         std::lock_guard<std::mutex> g(w.lock);
-        s.grey.insert(s.grey.end(), w.grey.begin(), w.grey.end());
-        w.grey.clear();
+        s.grey.take_all(w.grey);
     });
 }
 
@@ -1495,10 +1556,29 @@ void release_ended(Shared &s) noexcept
     }
 }
 
+/* Up to `budget` pages of the regions' settled. True when none is left. */
+bool settle_some(Shared &s, std::uint64_t budget) noexcept
+{
+    bool done = true;
+    for_each_owner([&](std::uint16_t, Owner &w) {
+        std::lock_guard<std::mutex> g(w.lock);
+        while (w.settle_next < w.bits_pages.size() && budget != 0) {
+            settle_page(w, w.bits_pages[w.settle_next]);
+            w.settle_next += 1;
+            budget -= 1;
+        }
+        done = done && w.settle_next >= w.bits_pages.size();
+    });
+    if (done)
+        s.settling.store(false, std::memory_order_release);
+    return done;
+}
+
 /* The mark's end, uncut: the finalizers of the unreached, the promoted objects
  * unreached marked for their regions to take back, the inbound sets refreshed,
- * the ended regions' state, and the sweep's start. */
-void finish_shared_mark(Shared &s) noexcept
+ * the ended regions' state, and the sweep's start. `lazy`: the promoted objects'
+ * part, which looks at every page with bits, is left to the sweep's steps. */
+void finish_shared_mark(Shared &s, bool lazy) noexcept
 {
     const std::uint64_t cycle = g_cycle.load(std::memory_order_acquire);
     detail::shared_marking.store(false, std::memory_order_seq_cst);
@@ -1524,37 +1604,15 @@ void finish_shared_mark(Shared &s) noexcept
             o->type->finalize(o);
         h.state.in_finalizer = outer;
     }
-    s.promoted_live_objects = 0;
-    s.promoted_live_bytes = 0;
-    for_each_owner([&s, cycle](std::uint16_t, Owner &w) {
-        std::vector<PageHeader *> pages;
-        {
-            std::lock_guard<std::mutex> g(w.lock);
-            pages = w.bits_pages;
-        }
+    s.promoted_live_objects.store(0, std::memory_order_relaxed);
+    s.promoted_live_bytes.store(0, std::memory_order_relaxed);
+    /* the pages' bits: settled page by page, here or outside the stop */
+    g_marks.fetch_add(1, std::memory_order_acq_rel);
+    s.settling.store(true, std::memory_order_release);
+    for_each_owner([cycle](std::uint16_t, Owner &w) {
         const bool live = w.phase.load(std::memory_order_acquire) == owner_live;
-        bool any_dead = false;
-        for (PageHeader *pg : pages) {
-            Bits *b = bits_of(pg);
-            for (std::size_t i = 0; i < bitmap_words; ++i) {
-                const std::uint64_t sh = b->shared[i].load(std::memory_order_acquire) &
-                                         ~b->dead[i].load(std::memory_order_acquire);
-                const std::uint64_t m = b->smark[i].exchange(0, std::memory_order_acq_rel);
-                b->traced[i].store(0, std::memory_order_relaxed);
-                const std::uint64_t d = sh & ~m;
-                if (d != 0) {
-                    b->dead[i].fetch_or(d, std::memory_order_acq_rel);
-                    any_dead = true;
-                }
-                const auto n = static_cast<std::uint64_t>(std::popcount(sh & m));
-                s.promoted_live_objects += n;
-                s.promoted_live_bytes += n * (pg->kind == detail::PageKind::run
-                                                  ? std::uint64_t{pg->run_pages} * page_size : pg->cell);
-            }
-        }
-        if (any_dead && live)
-            w.dead_pending.store(true, std::memory_order_release);
         std::lock_guard<std::mutex> g(w.lock);
+        w.settle_next = 0;
         if (live) {
             /* the inbound set: what the cycle reached, and what was added since its start */
             std::unordered_set<Object *> next(w.reached.begin(), w.reached.end());
@@ -1573,10 +1631,15 @@ void finish_shared_mark(Shared &s) noexcept
         w.reached.clear();
         w.added.clear();
     });
+    if (!lazy)
+        while (!settle_some(s, ~std::uint64_t{0})) {
+        }
     std::lock_guard<std::mutex> g(s.lock);
     /* the pages the heaps were allocating from are the shared space's again */
-    for (PageHeader *pg : s.pages)
-        pg->held = 0;
+    if (s.any_held)
+        for (PageHeader *pg : s.pages)
+            pg->held = 0;
+    s.any_held = false;
     g_shared_stamp.fetch_add(1, std::memory_order_acq_rel);
     s.sweep_number += 1;
     s.sweep_next = 0;
@@ -1604,6 +1667,7 @@ bool sweep_shared_page(Shared &s, PageHeader *pg, bool taking) noexcept
         const std::uint64_t a = pg->alloc[i];
         const std::uint64_t m = b->smark[i].exchange(0, std::memory_order_acq_rel);
         b->traced[i].store(0, std::memory_order_relaxed);
+        b->begun[i].store(0, std::memory_order_relaxed);
         /* (a page a heap is allocating from keeps its cells: they wait for a
          * cycle that finds the page given back) */
         std::uint64_t d = fresh || pg->held ? 0 : a & ~m;
@@ -1657,6 +1721,8 @@ bool sweep_shared_page(Shared &s, PageHeader *pg, bool taking) noexcept
 /* Up to `budget` pages of the sweep. True when the sweep is done. */
 bool sweep_shared_some(Shared &s, std::uint64_t budget, std::uint64_t *swept) noexcept
 {
+    if (s.settling.load(std::memory_order_acquire) && !settle_some(s, budget))
+        return false;
     std::lock_guard<std::mutex> g(s.lock);
     std::vector<PageHeader *> *lists[] = {&s.pages, &s.block_pages, &s.runs};
     while (budget != 0) {
@@ -1673,8 +1739,8 @@ bool sweep_shared_some(Shared &s, std::uint64_t budget, std::uint64_t *swept) no
             /* done: the pages that went back are dropped from the lists */
             for (std::vector<PageHeader *> *l : lists)
                 l->erase(std::remove(l->begin(), l->end(), nullptr), l->end());
-            g_counters.live_objects.store(s.sweep_objects + s.promoted_live_objects, std::memory_order_relaxed);
-            g_counters.live_bytes.store(s.sweep_bytes + s.promoted_live_bytes, std::memory_order_relaxed);
+            g_counters.live_objects.store(s.sweep_objects + s.promoted_live_objects.load(std::memory_order_relaxed), std::memory_order_relaxed);
+            g_counters.live_bytes.store(s.sweep_bytes + s.promoted_live_bytes.load(std::memory_order_relaxed), std::memory_order_relaxed);
             s.cycles += 1;
             s.phase.store(SharedPhase::idle, std::memory_order_release);
             return true;
@@ -1750,8 +1816,7 @@ void shared_collect_until(std::int64_t deadline_ns, SharedBoxReport *report, Clo
                     break;  /* what is left is the regions' marks (and the boundary's end) */
             }
             for (std::uint32_t n = 0; n < s.settings.slice_objects && !s.grey.empty(); ++n) {
-                Object *o = s.grey.back();
-                s.grey.pop_back();
+                Object *o = s.grey.pop();
                 ctx.parent_unscanned = is_unscanned(o);
                 trace_whole(o, t);
                 rep.objects_traced += 1;
@@ -1771,9 +1836,10 @@ void shared_collect_until(std::int64_t deadline_ns, SharedBoxReport *report, Clo
         *report = rep;
 }
 
-void shared_boundary_end() noexcept
+namespace {
+
+void end_boundary(Shared &s, bool lazy) noexcept
 {
-    Shared &s = shared();
     if (s.phase.load(std::memory_order_acquire) != SharedPhase::marking)
         return;
     gather_grey(s);
@@ -1791,8 +1857,12 @@ void shared_boundary_end() noexcept
         }
     });
     if (acked)
-        finish_shared_mark(s);
+        finish_shared_mark(s, lazy);
 }
+
+}  // namespace
+
+void shared_boundary_end() noexcept { end_boundary(shared(), false); }
 
 SharedSettings shared_settings() noexcept
 {

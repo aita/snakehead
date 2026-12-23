@@ -216,6 +216,23 @@ struct Stack {
         while (top != nullptr)
             drop();
     }
+
+    /* The top chunk of `from` (not empty()) on top of this stack; no object is copied. */
+    void take_chunk(Stack &from) noexcept
+    {
+        Chunk *c = from.top;
+        from.top = c->next;
+        from.chunks -= 1;
+        c->next = top;
+        top = c;
+        chunks += 1;
+    }
+    /* All of `from`'s. */
+    void take_all(Stack &from) noexcept
+    {
+        while (!from.empty())
+            take_chunk(from);
+    }
 };
 
 /* A heap's records: made at its first use (the default heap's may be first used
@@ -1836,8 +1853,18 @@ Status step_once() noexcept
     if (s.unrooted_frames != 0)
         return Status::not_idle;
     Records &r = records(h);
-    const std::uint64_t since_step = s.allocated_bytes - r.allocated_at_step;
+    const std::uint64_t allocated_since = s.allocated_bytes - r.allocated_at_step;
     r.allocated_at_step = s.allocated_bytes;
+#if defined(SNAKEHEAD_THREADS)
+    /* A step here is a pause of its thread, and may hold up a stop of all (shared.hpp): no longer
+     * for what was allocated before the mark was due, and, taken more often than a quantum while the
+     * shared heap is marked, no sooner doubled. */
+    const std::uint64_t since_step = allocated_since < step_quantum ? allocated_since : step_quantum;
+    const std::uint32_t counts = allocated_since >= step_quantum ? 1 : 0;
+#else
+    const std::uint64_t since_step = allocated_since;
+    constexpr std::uint32_t counts = 1;
+#endif
     /* a part of the promotion walk, if any waits */
     if (walk_pending(h, r)) [[unlikely]]
         walk_some(h, r, r.test_mode ? 1 : 256, 1024);
@@ -1847,7 +1874,7 @@ Status step_once() noexcept
         std::int64_t pages = since_step / 4096 > 16 ? static_cast<std::int64_t>(since_step / 4096) : 16;
         if (!r.test_mode) {
             pages <<= (r.sweep_steps / 16 < 24 ? r.sweep_steps / 16 : 24);
-            r.sweep_steps += 1;
+            r.sweep_steps += counts;
         }
         sweep_some(h, r, r.test_mode ? 1 : pages);
         return Status::ok;
@@ -1870,7 +1897,7 @@ Status step_once() noexcept
     if (!r.test_mode) {
         const std::uint32_t doublings = r.mark_steps / 16 < 24 ? r.mark_steps / 16 : 24;
         budget <<= doublings;
-        r.mark_steps += 1;
+        r.mark_steps += counts;
     }
     std::uint64_t logged = 0;
     std::uint64_t traced = 0;

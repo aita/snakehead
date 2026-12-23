@@ -76,6 +76,14 @@ struct PauseStats {
     std::uint64_t marked_in_stop = 0;     // regions whose own mark was left to the last stop
 };
 PauseStats pause_stats() noexcept;
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+// (for the benchmarks, bench/threads: on stderr at the program's end)
+void report_pauses();
+// the time a thread spent in one safe point, a wait for a stop's end included
+void note_step(std::uint64_t ns) noexcept;
+// the time one change of a shared object took to shade what it refers to
+void note_change(std::uint64_t ns) noexcept;
+#endif
 
 // -- what threading.py is written on --
 

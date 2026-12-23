@@ -94,15 +94,25 @@ private:
     std::atomic<std::uint8_t>* b_;
 };
 namespace detail {
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+void timed_change(const void* p) noexcept;
+#endif
 // The object p points into, just locked, is about to change: while the shared heap is being
 // marked, the collector first notes what it refers to (snakehead::gc::before_change).
 SNAKEHEAD_INLINE void changing(const void* p) noexcept
 {
-    if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
+    if (snakehead::gc::shared_mark_under_way()) [[unlikely]] {
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+        timed_change(p);   // (threads.cpp)
+#else
         snakehead::gc::before_change(p);
+#endif
+    }
 }
 }  // namespace detail
-// The same, for an operation that changes the object.
+// The same, for an operation that changes the object in more than a value or two. One that adds
+// values, or replaces or removes one, takes Locked and calls dropping() (core.hpp) for what goes and
+// shifting() before elements move.
 class LockedWrite : public Locked {
 public:
     SNAKEHEAD_INLINE explicit LockedWrite(const void* p) noexcept : Locked(p)
