@@ -2899,7 +2899,9 @@ and spread_literals (args : A.expr list) =
 and pack_args ty loc (items : (expr * bool) list) =
   match items with
   | [ (x, true) ] when equal_ty x.ty ty -> x
-  | _ -> mk (Pack items) ty loc
+  | _ ->
+    if List.exists (fun ((x : expr), spread) -> spread && match x.ty with TList _ -> true | _ -> false) items then Hold.any_spread := true;
+    mk (Pack items) ty loc
 
 (* Whether a call spreads a value whose items are known when it runs: f( *xs), f( **kw) *)
 and spreads_args (args : A.expr list) (kws : A.keyword list) =
