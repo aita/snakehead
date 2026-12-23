@@ -1607,25 +1607,32 @@ void bind_args(const std::string& shown, const Param* params, std::uint16_t npar
 }
 
 // self.m(args...): the arguments bound to m's parameters, then m called
-Any call_bound(const Any& self, const Method* m, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw)
+// `held`: whether a frame of the runtime above holds values in no root while the method runs (the
+// operands, a sort's lists; SPEC.md 10, Snakehead 0.2): no collection then runs below it. False for
+// a call that compiled code makes, whose own frame keeps what it needs: the callee keeps its
+// arguments, as any function does.
+Any call_bound(const Any& self, const Method* m, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw, bool held = true)
 {
     const std::string shown = std::string(method_class(self, m)) + "." + m->name;
     if (m->call == nullptr)
         not_yet("the method " + shown + "()");
     Any bound[max_params];
     bind_args(shown, m->params, m->nparams, 1, args, npos, kw, nkw, bound);
-    // the runtime's dynamic code holds what it works on (the operands, a sort's lists) in no
-    // root while the method runs (SPEC.md 10, Snakehead 0.2)
-    const Unrooted held;
+    const Unrooted unrooted(held);
     return m->call(self.object(), bound);
 }
 
 // f(args...) of a function value of dynamic code
-Any call_function(FuncObj* f, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw)
+Any call_function(FuncObj* f, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw, bool held)
 {
     Any bound[max_params];
     bind_args(f->info->name, f->info->params, f->info->nparams, 0, args, npos, kw, nkw, bound);
-    const Unrooted held;   // (as call_bound's)
+    const Unrooted unrooted(held);   // (as call_bound's)
+    // the function value in a root: its closure may be held by nothing else once it runs
+    Context& c = ctx();
+    shadow::Roots<FuncObj*> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<0>(roots, f);
     return f->invoke(f, bound);
 }
 
@@ -3820,7 +3827,7 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
     attribute_error(self, name);
 }
 
-Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n);
+Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, bool held = true);
 
 Any builtin(const Spec& s, const Any* x, std::size_t n);
 
@@ -3882,7 +3889,7 @@ bool view_compare(Op op, const Any& a, const Any& b)
 }
 
 // f(args...) of a value: a bound method, an object whose class has __call__
-Any call_spec(const Any& f, const Spec& s, const Any* args)
+Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
 {
     if (f.kind() == Kind::Type) {   // a class: an object of it made with the arguments
         const ClassTable* t = table_of(f.type_value());
@@ -3899,7 +3906,7 @@ Any call_spec(const Any& f, const Spec& s, const Any* args)
         return t->make(bound);
     }
     if (is_func(f))
-        return call_function(func_obj(f), args, s.npos, s.kw.data(), s.nkw);
+        return call_function(func_obj(f), args, s.npos, s.kw.data(), s.nkw, held);
     if (is_native_bound(f)) {
         Spec m = s;
         m.name = str_of(native_bound(f)->name).view();
@@ -3908,24 +3915,24 @@ Any call_spec(const Any& f, const Spec& s, const Any* args)
             if (m.name == "fromkeys")   // a class method
                 return dict_method(box_adict(ADict()), m.name, args, s.npos);
             if (m.name == "maketrans")   // a static method
-                return call_method(of_str(str("")), m, args, s.npos + s.nkw);
+                return call_method(of_str(str("")), m, args, s.npos + s.nkw, held);
             if (s.npos == 0)
                 type_error("unbound method " + std::string(t->name) + "." + std::string(m.name) + "() needs an argument");
             if (!instance_of(args[0], t))
                 type_error("descriptor '" + std::string(m.name) + "' for '" + t->name + "' objects doesn't apply to a '" + type_name(args[0]) + "' object");
             m.npos--;
-            return call_method(args[0], m, args + 1, m.npos + m.nkw);
+            return call_method(args[0], m, args + 1, m.npos + m.nkw, held);
         }
-        return call_method(native_bound(f)->self, m, args, s.npos + s.nkw);
+        return call_method(native_bound(f)->self, m, args, s.npos + s.nkw, held);
     }
     if (is_bound(f)) {
         const BoundObj* b = bound_obj(f);
-        return call_bound(b->self, b->method, args, s.npos, s.kw.data(), s.nkw);
+        return call_bound(b->self, b->method, args, s.npos, s.kw.data(), s.nkw, held);
     }
     if (has_table(f)) {
         const ClassMember c = find_member(f, "__call__");
         if (c.method != nullptr)
-            return call_bound(f, c.method, args, s.npos, s.kw.data(), s.nkw);
+            return call_bound(f, c.method, args, s.npos, s.kw.data(), s.nkw, held);
         not_callable(f);
     }
     if (known(f) || is_seq(f) || is_dict(f) || is_set(f) || is_range(f) || view_kind(f) >= 0 || is_iter(f))
@@ -3940,19 +3947,19 @@ Any call_value(const Any& f, std::string_view spec, const Any* args, std::size_t
     return call_spec(f, parse_spec(spec, n), args);
 }
 
-Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n)
+Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, bool held)
 {
     const std::string_view name = s.name;
     if (has_table(self)) {   // an attribute of the object holding a callable, then its class's method
         if (const Field* f = find_field(self, name))
-            return call_spec(f->get(self.object()), s, args);
+            return call_spec(f->get(self.object()), s, args, held);
         if (const Any* x = extra_attr(self, name))
-            return call_spec(*x, s, args);
+            return call_spec(*x, s, args, held);
         const ClassMember c = find_member(self, name);
         if (c.method != nullptr)
-            return call_bound(self, c.method, args, s.npos, s.kw.data(), s.nkw);
+            return call_bound(self, c.method, args, s.npos, s.kw.data(), s.nkw, held);
         if (c.attr != nullptr)
-            return call_spec(c.attr->get(self.object()), s, args);
+            return call_spec(c.attr->get(self.object()), s, args, held);
         attribute_error(self, name);
     }
     if (s.nkw == 0) {   // the commonest calls, the number of their arguments right, before the checks of the others
@@ -3962,7 +3969,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n)
             return dict_method(self, name, args, n);
     }
     if (self.kind() == Kind::Type)   // dict.fromkeys(xs), str.upper(s)
-        return call_spec(eval(Op::GetAttr, name, {self}), s, args);
+        return call_spec(eval(Op::GetAttr, name, {self}), s, args, held);
     if (Op op; s.nkw == 0 && dunder_operation(name, n, op) && has_builtin_method(type_name(self), name)) {
         if (n == 0)
             return eval(op, "", {self});
@@ -5232,10 +5239,10 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     }
     case Op::CallMethod: {
         if (!spreads(name))
-            return call_method(x[0], parse_spec(name, n - 1), x + 1, n - 1);
+            return call_method(x[0], parse_spec(name, n - 1), x + 1, n - 1, false);   // (compiled code's own call)
         list<Any> all;
         const Spec s = spread_args(name, x + 1, all);
-        return call_method(x[0], s, items_of(all), s.npos + s.nkw);
+        return call_method(x[0], s, items_of(all), s.npos + s.nkw, false);
     }
     case Op::Builtin: {
         if (!spreads(name))
@@ -5266,10 +5273,10 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'");
     case Op::Call: {
         if (!spreads(name))
-            return call_value(x[0], name, x + 1, n - 1);
+            return call_spec(x[0], parse_spec(name, n - 1), x + 1, false);
         list<Any> all;
         const Spec s = spread_args(name, x + 1, all);
-        return call_spec(x[0], s, items_of(all));
+        return call_spec(x[0], s, items_of(all), false);
     }
     default: not_yet(std::string("the dynamic operation ") + op_symbol(op));
     }

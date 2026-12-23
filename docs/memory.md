@@ -518,9 +518,12 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   (`tests/cases/shadow_roots.py` has each, and fails without its fix). With 0.2's dynamic code
   merged: an unpacking's temporary of a tuple of `Any` (`a, b, c = t`), wider than an erased
   slot, now declared with its type and kept in a slot of it; and the runtime's dynamic code,
-  which holds its operands and a sort's lists in no root while a method or a function value of
-  the program runs (`call_bound`, `call_function`, `runtime/src/dynamic.cpp`), counts as
-  unrooted there (the `dynamic_cpp*` cases and the VM's dynamic cases built as C++).
+  which holds its operands and a sort's lists in no root while an operator's method or a key
+  function runs (`call_bound`, `call_function`, `runtime/src/dynamic.cpp`), counts as unrooted
+  there (the `dynamic_cpp*` cases and the VM's dynamic cases built as C++). A method or a function
+  value that compiled code itself calls on an `Any` is not under such a frame: its caller's
+  frame and its own keep what they need, and the runtime keeps the function value while it
+  runs, so collections run below it (`tests/cases/dynamic_callee_keeps.py`, `tests/memory_test.py`).
 - **Eager freeing** (0.2's big integers, `docs/design/integers.md` section 7) gives a `Big` back
   to the heap where the compiler shows nothing holds it any more. A slot is not a holder of its
   own: a local's slot is stored again in the statement that replaces the local
