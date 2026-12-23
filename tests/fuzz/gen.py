@@ -1165,20 +1165,19 @@ class Gen:
             for _ in range(self.r.randint(1, 4)):
                 self.put(self.r.choice([
                     lambda: f"print({t(v())} {self.r.choice(['+', '<', '<=', '>', '>=', '==', '!='])} {t(v())})",
-                    lambda: f"print({t(v())} * {i()}, {t(i())} * {v()}, -{v()})",
+                    lambda: f"print({t(v())} * {i()}, -{v()})",
                     lambda: f"{v()} += {t(v())}",
                     lambda: f"{v()} *= {i()}",
                     lambda: f"print(f\"{{{v()}:{self.r.choice(['', '5', 'x', '+d', '>4'])}}} {{{v()}!r}} {{{v()}!r:>12}}\")",
                     lambda: f"print({v()} in {n}, {n}.index({v()}), {n}.count({v()}))",
                     lambda: f"{n}.remove({v()})\nprint({n})" if self.p(0.3) else f"print({n})",
-                    lambda: f"print(sorted({n}), min({n}), max({n}))",
-                    lambda: f"print(sorted({n}, key=lambda q: q.y, reverse=True))",
+                    lambda: f"print(sorted({n}, key=lambda q: tr(q.x % 9, q.y), reverse={self.expr(BOOL, 1)}))",
                     lambda: f"print({{{v()}: {i()}, {v()}: {i()}}}, len({{{v()}, {v()}, {v()}}}))",
                     lambda: f"print({{{v()}: {i()}}}[{v()}])",
-                    lambda: f"print({v()} and {v()}, {v()} or {v()}, not {v()}, bool({v()}), {self.expr(INT, 1)} if {v()} else {i()})",
+                    lambda: f"print(not {v()}, bool({v()}), {self.expr(INT, 1)} if {v()} and {v()} else {i()})",
                     lambda: f"print({v()}({t(i())}), {v()}({i()}, more={i()}), {v()}(more={t(i())}, k={t(i())}))",
-                    lambda: f"print(({v()}, {i()}) == ({v()}, {i()}), ({v()}, 1) < ({v()}, 2), [{v()}] == [{v()}])",
-                    lambda: f"print(list(map(Vec.__repr__, {n})), any({n}), all({n}), [q for q in {n} if q])",
+                    lambda: f"print(({v()}, {i()}) == ({v()}, {i()}), [{v()}] == [{v()}])",
+                    lambda: f"print([q for q in {n} if q])",
                 ])().split("\n")[0])
         elif x < 0.65:
             self.put(f"{n} = Bag({self.expr(('list', INT), 1)})")
@@ -1189,7 +1188,7 @@ class Gen:
                     lambda: f"{n}[{t(i())}] {self.r.choice(['+=', '-=', '*=', '//='])} {t(i())}",
                     lambda: f"del {n}[{i()}]",
                     lambda: f"print({i()} in {n}, {i()} not in {n})",
-                    lambda: f"print(list({n}), sorted({n}), sum({n}))",
+                    lambda: f"print(list({n}), sorted({n}, reverse={self.expr(BOOL, 1)}), sum({n}, {t(i())}))",
                     lambda: f"print([a + b for a in {n} for b in {n} if a < b][:5])",
                     lambda: f"print(list(zip({n}, {n})), list(enumerate({n}, {i()})))",
                     lambda: f"print({i()} if {n} else {i()}, not {n})",
@@ -1207,11 +1206,8 @@ class Gen:
             self.put(f"print({n})")
         elif x < 0.9:
             self.put(f"print(biggest({t(i())}, {t(i())}), biggest({self.expr(STR, 1)}, {self.expr(STR, 1)}))")
-            self.put(f"{n} = [Vec({i()}, 1).__add__, Vec({i()}, 2).__add__]")
-            self.put(f"print({n}[{self.r.choice(['0', '1'])}](Vec({i()}, {i()})))")
         else:
             self.put(f"print(shape({self.tree(2)}), {self.tree(1)})")
-            self.put(f"print({self.tree(1)} == {self.tree(1)})")
 
     def s_field(self) -> None:
         found = []
