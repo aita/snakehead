@@ -307,9 +307,13 @@ compiler (`tests/cases/big_int_owners.py`): `a, b, c = c, c, a + 1` made two loc
 one integer, and a tuple assignment to variables shared with a closure left two references to one,
 which crashed.
 
-The model also has strs that grow in place (`OGrow`, with a room beside the local, and `OShare`,
-the read that sets it to 0): a text changes only where the local is its one holder. The compiler
-does not do this yet, so the bridge produces neither.
+The same theorem covers the strs that grow in place (`s += t`): the compiler keeps a room beside
+the local, not 0 only where the object is the local's alone, and a text changes only there. A
+read lends the object or is a share, which sets the room to 0; which of the two is the compiler's
+decision, and the check refuses a read taken for a loan that may keep the object. That a
+built-in function of plain values keeps none of its arguments is taken as given. Bringing the
+check to these strs found `s *= 2`, which left the room of the object before
+(`tests/cases/str_grow.py`, `multiplied`): the next `+=` wrote past the end of the new one.
 
 The command exits 1 if a function is rejected, a raise set misses a class, a frame object may
 escape or be read after its storage is reused, a function changes an object, prints or

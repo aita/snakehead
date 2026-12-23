@@ -2512,23 +2512,29 @@ let unset_report p =
 
 module Eager = Lowering.Eager
 
-(* What a function does with the integers its exclusive locals hold (Eager), as a command. The
-   decisions are the compiler's: the exclusive locals, the moves, the parallel assignments. What
-   the statements do is read from the HIR here: a read lends the integer where it is an operand
-   of an int operation, a comparison, a truth test or bit_length(), and keeps it anywhere else. *)
-let ownership (params : param list) (body : stmt list) : F.ocmd * int list * int list =
+(* What a function does with the integers its exclusive locals hold, and the strs that grow in
+   place (Eager), as a command. The decisions are the compiler's: the exclusive locals, the moves,
+   the parallel assignments; the locals with a room, the reads that leave it and the statements
+   that set it to 0. What the statements do is read from the HIR here: a read lends the object
+   where it is an operand of an int operation or of a str's + or *, a comparison, a truth test, an
+   index, a slice, or an argument of a built-in of plain values, and keeps it anywhere else. *)
+let ownership (params : param list) (body : stmt list) : F.ocmd * int list * int list * int list =
   let ids = Hashtbl.create 16 and count = ref 0 in
   let hidden () = incr count; !count - 1 in
   let id (v : var) = match Hashtbl.find_opt ids v.vid with
     | Some i -> i
     | None -> let i = hidden () in Hashtbl.replace ids v.vid i; i in
-  let excl = ref [] and movable = ref [] in
+  let excl = ref [] and movable = ref [] and grown = ref [] in
+  let grows (v : var) =
+    let t = Eager.room v <> None in
+    if t && not (List.mem (id v) !grown) then grown := id v :: !grown;
+    t in
   let seq l = List.fold_right (fun a b -> match[@warning "-4"] a, b with F.OSkip, x | x, F.OSkip -> x | _ -> F.OSeq (a, b)) l F.OSkip in
   let tracked (v : var) =
     let t = Eager.exclusive v in
     if t && not (List.mem (id v) !excl) then excl := id v :: !excl;
     t in
-  let operand t = t = TInt || t = TBool || t = TFloat in
+  let operand t = t = TInt || t = TBool || t = TFloat || t = TStr in
   (* what evaluating [x] does before its value, and its value *)
   let rec value (x : expr) : F.ocmd list * F.iexp =
     let op a b =
@@ -2540,18 +2546,28 @@ let ownership (params : param list) (body : stmt list) : F.ocmd * int list * int
     | Int _ | BigInt _ | Bool _ -> ([], F.Zero)   (* a constant is no object of the heap *)
     | _ when x.ty = TInt && Semantic.Types.int_folded x -> ([], F.Zero)
     | Local v when tracked v -> ([], F.Look (id v))
+    (* a read the compiler does not take for a loan is a share (own::share) *)
+    | Local v when grows v -> if Eager.lends v x then ([], F.Look (id v)) else ([ F.OShare (id v) ], F.Far)
+    | Arith ((Add | Mult), a, b) when x.ty = TStr && operand a.ty && operand b.ty -> op a (Some b)
+    | Index (a, i) when a.ty = TStr -> (lent a @ lent i @ [ F.OFail ], F.Far)
+    | Call (Builtin { bk = StrSlice; _ }, xs, _) -> (List.concat_map lent xs @ [ F.OFail ], F.Far)
+    | Call (Builtin _, xs, _) when x.ty <> TStr && operand x.ty && x.ty <> TInt && List.for_all (fun (y : expr) -> operand y.ty) xs ->
+      (List.concat_map lent xs @ [ F.OFail ], F.Far)
+    | Call (Builtin _, xs, _) when x.ty = TInt && List.exists (fun (y : expr) -> y.ty = TStr) xs && List.for_all (fun (y : expr) -> operand y.ty) xs ->
+      (List.concat_map (fun (y : expr) -> if y.ty = TStr then lent y else kept y) xs @ [ F.OFail ], F.Far)
     | Arith (_, a, b) when a.ty = TInt && b.ty = TInt -> if x.ty = TInt then op a (Some b) else test a (Some b)
     | Neg a when a.ty = TInt -> op a None
     | Compare (_, a, b) when operand a.ty && operand b.ty -> test a (Some b)
     | Truth a -> test a None
     | Call (Builtin { info = { bcall = CFunc "snakehead::int_bit_length"; _ }; _ }, [ a ], _) -> test a None
-    | Closure f -> (List.map (fun v -> F.OKeep (id v)) (List.filter tracked f.captures), F.Far)
+    | Closure f -> (List.map (fun v -> F.OKeep (id v)) (List.filter (fun v -> tracked v || grows v) f.captures), F.Far)
     | Comp (b, _) -> ([ F.OLoop (block b) ], F.Far)
     | _ -> (List.concat_map kept (children x) @ [ F.OFail ], F.Far)
   and lent x = let pre, e = value x in pre @ [ F.OEval e ]
   and kept x = match[@warning "-4"] value x with pre, F.Look v -> pre @ [ F.OKeep v ] | pre, e -> pre @ [ F.OEval e ]
   and block b = seq (List.map stmt b)
   and unknown vs = List.map (fun v -> F.OLet (id v, F.Far)) (List.filter tracked vs)
+             @ List.map (fun v -> F.OKeep (id v)) (List.filter grows vs)   (* refused: such a store resets no room *)
   and stmt (s : stmt) : F.ocmd =
     match[@warning "-4"] s.s with
     (* a move resets its source only where the target is a C++ variable of its own (lstmt) *)
@@ -2559,6 +2575,16 @@ let ownership (params : param list) (body : stmt list) : F.ocmd * int list * int
       ignore (tracked w);
       movable := id w :: !movable;
       if tracked v then F.OMove (id v, id w) else F.OSend (id w)
+    | (Assign (v, _) | AugLocal (v, _, _)) when grows v -> (
+      match Eager.appended s with
+      | Some (_, xs) ->
+        let values = List.map value xs in
+        seq (List.concat_map fst values @ [ F.OGrow (id v, List.fold_right (fun (_, e) rest -> F.Op (e, rest)) values F.Zero) ])
+      | None ->
+        let own, x = match[@warning "-4"] s.s with AugLocal (_, _, x) -> (F.Look (id v), x) | Assign (_, x) -> (F.Zero, x) | _ -> assert false in
+        let pre, e = value x in
+        let e = match[@warning "-4"] s.s with AugLocal _ -> F.Op (own, e) | _ -> e in
+        seq (pre @ (if Eager.resets s = None then [ F.OKeep (id v) ] else []) @ [ F.OLet (id v, e) ]))
     | Assign (v, x) when tracked v -> let pre, e = value x in seq (pre @ [ F.OSwap (id v, e) ])
     | AugLocal (v, _, x) when tracked v -> let pre, e = value x in seq (pre @ [ F.OSwap (id v, F.Op (F.Look (id v), e)) ])
     | AugLocal (v, _, x) when operand v.vty -> seq (lent x)
@@ -2591,28 +2617,33 @@ let ownership (params : param list) (body : stmt list) : F.ocmd * int list * int
     | With (m, v, _, _, b) -> seq (kept m @ unknown (Option.to_list v) @ [ F.OFail; F.OGuard (block b, F.OSkip, F.OSkip, F.OFail) ])
     | Yield (x, v) | YieldFrom (x, v) | Await (x, v) -> seq (kept x @ [ F.OFail ] @ unknown (Option.to_list v))
     | _ -> seq (List.concat_map kept (stmt_exprs s) @ [ F.OFail ]) in
-  let c = seq (unknown (List.map (fun (p : param) -> p.pvar) params) @ [ block body ]) in
-  (c, !excl, !movable)
+  (* a parameter's object is the caller's too, and its room is 0 *)
+  let given = List.filter_map (fun (p : param) -> if tracked p.pvar || grows p.pvar then Some (F.OLet (id p.pvar, F.Far)) else None) params in
+  let c = seq (given @ [ block body ]) in
+  (c, !excl, !grown, !movable)
 
-(* Each function with exclusive locals: how many, and whether the rules hold in it *)
-let owners (p : program) : (string * int * bool) list =
+(* Each function with such locals: how many, and whether the rules hold in it *)
+let owners (p : program) : (string * int * int * bool) list =
   let go name cmod params generator body =
     enter_mod cmod;
     Eager.compute ~params:(List.map (fun (p : param) -> p.pvar) params) ~generator body;
-    if generator || not (Eager.enabled ()) then None
+    Eager.grow ~generator ~name:(fun v -> v.cname_) body;
+    if generator then None
     else
-      let c, excl, movable = ownership params body in
-      if excl = [] then None else Some (name, List.length excl, F.owner_ok excl [] movable c) in
+      let c, excl, grown, movable = ownership params body in
+      if excl = [] && grown = [] then None else Some (name, List.length excl, List.length grown, F.owner_ok excl grown movable c) in
   List.filter_map (fun (f : func) -> if f.extern <> None then None else go f.name f.fmod f.fsig.params (f.generator <> None) f.body) (program_funcs p)
   @ List.concat_map (fun (f : func) -> List.filter_map (fun (_, (g : func)) -> go f.name f.fmod g.fsig.params (g.generator <> None) g.body) f.mono) (program_funcs p)
   @ List.filter_map (fun (m : meth) -> if m.mhost <> None then None else go (m.mcls.cname ^ "." ^ m.mname) m.mcls.cmod m.msig.params false m.mbody) (program_meths p)
 
 let owner_report p =
   let vs = owners p in
-  ( List.map (fun (n, k, ok) ->
-        Printf.sprintf "%s: %s (%d local%s)" n
-          (if ok then "integers given back early, verified" else "AN INTEGER MAY BE GIVEN BACK WHILE IT IS IN USE") k (if k = 1 then "" else "s")) vs,
-    List.for_all (fun (_, _, ok) -> ok) vs )
+  let locals k = Printf.sprintf "%d local%s" k (if k = 1 then "" else "s") in
+  ( List.map (fun (n, k, g, ok) ->
+        let what = String.concat " and " ((if k > 0 then [ "integers given back early (" ^ locals k ^ ")" ] else [])
+                                          @ if g > 0 then [ "strs that grow in place (" ^ locals g ^ ")" ] else []) in
+        n ^ ": " ^ what ^ if ok then ", verified" else ": AN OBJECT MAY BE CHANGED OR GIVEN BACK WHILE IT IS IN USE") vs,
+    List.for_all (fun (_, _, _, ok) -> ok) vs )
 
 let report (p : program) : string list * bool =
   let vs = check p in
