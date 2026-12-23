@@ -96,7 +96,10 @@ the same with clang.
 
 `tests/runtime_test.py` passes with clang and gcc, with `--sanitize` and with `--gc-mini`; so do the
 golden files and `tests/system_profile_test.py` (clang, gcc). With gcc `tests/notices_test.py` fails,
-as it did before these parts, on a warning of `snprintf` in `g_form` and `to_text`. The corpus gave
-CPython 3.14's results with clang and gcc in the header form and with clang 18 in the module form
-before the merge of deaa50b; since, it is the CI's to say, with MSVC and Emscripten. The
-microcontroller builds have not been tried.
+as it did before these parts, on a warning of `snprintf` in `g_form` and `to_text`. The corpus
+gives CPython 3.14's results with clang and gcc in the header form and with clang 18 in the module
+form.
+
+The CI's full set passes on 259cbaa but for a test of the compiler's own that the branch merged there
+had: so MSVC in both forms, Emscripten (the corpus, and `tests/system_profile_test.py`), the
+sanitizers and the stress modes. The microcontroller builds have not been tried.

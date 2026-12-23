@@ -140,6 +140,20 @@ def closures() -> None:
     print(later() + "i", fixed)
 
 
+def multiplied(n: int) -> None:
+    """s *= k gives s another object: what it had to spare is not the new one's."""
+    s = "a" * n
+    for i in range(3):
+        s += "b" * 100
+        s *= 0
+        s += "c" * 50
+        t = "d" * 30
+        s += "f" * 60
+        s *= 2
+        s += "g"
+        print(len(s), s, t)
+
+
 def matched(s: str) -> None:
     s += "b"
     match s:
@@ -188,6 +202,7 @@ calls()
 print(final(2), final(9))
 loops()
 closures()
+multiplied(20)
 matched("a")
 matched("z")
 wide()
