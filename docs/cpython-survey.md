@@ -26,7 +26,7 @@ does not hold. assertRaises prints the exception's class and text, so that an er
 text is seen too. It is checked as a typed module; where it does not type (nearly always: CPython's
 tests have no hints), it is run as dynamic code (`# snakehead: dynamic`, SPEC.md 3.2).
 
-CPython runs the same program first. 1227 of the 5518 methods are left out: their program does
+CPython runs the same program first. 1226 of the 5518 methods are left out: their program does
 not pass there (it needs unittest itself, a subprocess, a file, a warning), or the method is marked as
 testing CPython's implementation or needing a resource.
 
@@ -41,15 +41,22 @@ untyped and go to the corners of each type on purpose.
 
 | | VM, before | VM, now | C++, before | C++, now |
 |---|---:|---:|---:|---:|
-| same | 557 | 617 | 560 | 614 |
-| part | 734 | 735 | 716 | 722 |
-| differs | 77 | 47 | 73 | 49 |
-| rejected | 2922 | 2892 | 2941 | 2906 |
-| methods with a wrong result (a) | 97 | 21 | 68 | 21 |
+| same | 557 | 842 | 560 | 829 |
+| part | 734 | 714 | 716 | 706 |
+| differs | 77 | 57 | 73 | 60 |
+| rejected | 2922 | 2679 | 2941 | 2697 |
+| methods with a wrong result (a) | 238 | 171 | 193 | 120 |
 
-"Before" is the compiler without the fixes below, measured with the same tool. A method can count
+"Now" is ee7a14c9. "Before" is the compiler when the survey was first run, measured with the same tool,
+its results sorted by today's rules. The fixes below brought "same" to 629 (VM) and 627 (C++); most of
+the rest is other work of 0.2 on the features the tests use (the standard modules, decorators, class bodies).
+
+An error at run time where CPython goes on, or raises another, is a wrong result (a), unless its own
+text says that Snakehead does not support what was asked. (Earlier versions of this page counted such
+errors under (b) and gave 21 wrong methods: that number does not compare with these.) A method can count
 under several reasons in the tables that follow, and its later reasons are seen only once the earlier
-ones are dropped or fixed. CPython runs some files' methods once for each of several classes (`test_enum`
+ones are dropped or fixed: a feature that is added lets methods go on, to a wrong result too.
+CPython runs some files' methods once for each of several classes (`test_enum`
 for a dozen kinds of Enum, `test_set` for each kind of set), so a reason met there counts many times:
 the table by file, last, shows how the methods are spread.
 
@@ -60,8 +67,8 @@ result is an error that says what is not supported, which is under (b).
 
 ### Found and fixed
 
-Each has a regression test: `tests/vm/cases/dynamic_compat_*.py`, which run on both engines, and in
-`tests/cases` `dict_eval_order.py`, `bigint_exception_args.py`, `bigint_ranges_of_values.py`, `math_log_bigint.py` and
+Each has a regression test: `tests/vm/cases/dynamic_*.py`, which run on both engines, `tests/modules/dyneq`, `tests/rejects`, and in
+`tests/cases` `optional_equals_none.py`, `protocol_in_union.py`, `dict_eval_order.py`, `bigint_exception_args.py`, `bigint_ranges_of_values.py`, `math_log_bigint.py` and
 `str_find_periodic.py`.
 
 | What was wrong | Engine |
@@ -98,93 +105,144 @@ Each has a regression test: `tests/vm/cases/dynamic_compat_*.py`, which run on b
 | `str.find` and the rest took the product of the lengths on a periodic text (typed code too) | both |
 | a built-in as a default value (`def f(cls=float)`): the image did not load, the C++ did not compile; now a compile-time error | both |
 | a module with more than 256 globals did not compile | C++ |
+| `i64(n)` of an int past 64 bits gave it back unchanged (typed code) | VM |
+| `x == None` of a `C \| None` did not compile (typed code) | C++ |
+| `x != y` of a `C \| None` did not call an `__ne__` of a class without an `__eq__` (typed code): refused now | both |
+| `x == 3`, where the class's `__eq__` takes `other: object`: a `TypeError` | both |
+| the `__eq__` or the order of a subclass on the right was not asked first | C++ |
+| `args` of an exception, and `errno`, `strerror` and `filename` of an `OSError`, in an untyped name | both |
+| a function or an iterator in an untyped name given to a typed `Callable[[int], int]` or `Iterator[int]`: wrong numbers without an error; refused now | VM |
+| `isinstance(x, C)` was False for a value held as a Protocol and then as a union with `C` (typed code): refused now | C++ |
+| `"{99999999999999999999}".format(x)` ended the process | both |
 
 ### Left
 
-| Reason | methods (vm) | methods (cpp) | for example |
+176 methods on either engine, by cause. A method is counted once, under the first cause that fits.
+
+| Cause | VM | C++ | Methods |
 |---|---:|---:|---|
-| another result | 12 | 12 | `test_dataclasses.TestSlots.test_slots_weakref_base_str` |
-| another text of an error | 9 | 9 | `test_math.MathTests.testCeil` |
+| a class as a value lacks attributes CPython's has: `C.__doc__` (11 of them), `C.__match_args__`, `C.__dataclass_params__`, `C.__flags__`, a method (`C.f`) | 25 | 24 | `test_dataclasses`, `test_class`, `test_keywordonlyarg`, `test_positional_only_arg` |
+| a built-in type as a value lacks methods: `float.fromhex` (8), `bytes.hex`, `bytes.maketrans`, `object.__hash__`, `int.__new__` | 19 | 19 | `test_float`, `test_math`, `test_bytes`, `test_hash`, `test_bool` |
+| an `Any` given to a typed parameter is converted by one rule for all: it does not call `__index__`, refuses an iterable of another type (`fmean`, `gcd(*xs)`), and its error is not the C function's text | 17 | 10 | `test_index`, `test_math`, `test_statistics` |
+| a function object has no `__doc__`, `__defaults__`, `__kwdefaults__`, `__type_params__`, and keeps no attribute set on it | 13 | 1 | `test_functools`, `test_decorators`, `test_positional_only_arg` |
+| an exception in an untyped name: `__cause__`, `__context__`, `add_note`, `name`, `obj`; the fields of `UnicodeEncodeError` | 12 | 3 | `test_exceptions` |
+| a dict of dynamic code given to `string.Template` through an untyped name: `expected dict, got dict`, as `substitute()` takes a `dict[str, str]` | 12 | 0 | `test_string` |
+| a `Fraction` given to a `float` parameter: CPython calls `__float__`, or compares it as it is | 9 | 9 | `test_statistics`, `test_math` |
+| `slots=True`: no `__slots__` of its own, an attribute that is not a slot can be set, the text of that error | 8 | 8 | `test_dataclasses`, `test_class` |
+| `A, B = SomeFlag`: a type object of an Enum is not iterable in dynamic code | 8 | 0 | `test_enum` |
+| a set looked up in a set (`{1} in s`, `s.remove({1})`): CPython looks for the equal frozenset | 6 | 6 | `test_set` |
+| `__setstate__` and `__length_hint__` of iterators | 6 | 6 | `test_range`, `test_set`, `test_iter` |
+| `x * 1` of a tuple or a str is a new object, where CPython gives `x` | 3 | 3 | `test_list`, `test_tuple`, `test_str` |
+| the codec utf-16, by its name in a test of another error | 4 | 4 | `test_bytes` |
+| endless iterables: `filter(f, count())` runs to its end on the VM (out of memory); `cycle`, `repeat`, `chain` and `filterfalse` were not traced | 5 | 4 | `test_itertools` |
+| `with` of an object without `__enter__`: `AttributeError`, where CPython 3.14 raises `TypeError` | 3 | 3 | `test_with` |
+| a nan in a set or as a key (SPEC.md 8.1 item 13 decided it) | 2 | 2 | `test_float` |
+| the repr of a cycle through a class's own `__repr__` does not end (`RecursionError`) | 2 | 2 | `test_set` |
+| a range's length past 64 bits | 2 | 1 | `test_range` |
+| one method each, below | 15 | 15 | |
 
-The methods left, each with its cause, on both engines unless said. Those of the text alone raise the right
-exception.
+The single ones, on both engines unless said:
 
-| Method | What is wrong | Cause |
-|---|---|---|
-| `test_math`: `testCeil`, `testFloor`, `test_issue39871` | text | an `Any` given to a typed parameter is converted before the call, by one text for every function (`expected float, got str`); CPython's C function says `must be real number, not str` |
-| `test_index` `BaseTestCase.test_error` | text | the same conversion, to `int`: it does not call `__index__`, whose own error CPython gives |
-| `test_statistics` `TestFMean.test_error_cases` (VM) | text | the same conversion, to an iterable: `expected this type` |
-| `test_bytes` `test_from_ssize` (`bytes`, `bytearray`) | text | the count is made a 64-bit int by the common conversion, before `bytes()` sees it |
-| `test_list` `test_reversed` | text | the runtime has one iterator class for the built-in sequences, named `iterator` |
-| `test_list` `test_sort` | text | `sort()` counts its arguments by its Python signature, not as the C function |
-| `test_scope` `test_multiple_nesting` (C++) | text | a method's table holds its name without its class |
-| `test_scope` `testUnboundLocal` | no `NameError` | a captured variable of dynamic code starts as None; it has no "not assigned yet" value |
-| `test_exceptions` `test_unicode_change_attributes` | `str()` is the arguments | `UnicodeEncodeError` and `UnicodeDecodeError` made by the program keep `args` alone, without the fields their text is made from (typed code too) |
-| `test_augassign` `testCustomMethods1` | `+=` goes on without `__iadd__` | a class constant is not looked up as a method, so `__iadd__ = None` is not seen. Now refused at compile time |
-| `test_range` `test_large_range` | no `OverflowError` | a range's length is a saturated 64-bit number, and a bound past 64 bits is refused where the range is made |
-| `test_class` `test_rematerialize_object_dict` | `f.__class__ = Bar` does nothing | the assignment added an attribute of that name. Now refused at compile time |
-| `test_dataclasses` `test_overwriting_frozen` | the class's `__setattr__` is not called | attributes are set directly; `__setattr__`, `__delattr__`, `__getattr__` and `__getattribute__` were ignored without a word, in typed code too. Now refused at compile time |
-| `test_dataclasses` `test_helper_fields_with_class_instance` | two equal tuples of `Field` differ | `fields()` makes new `Field` objects at each call, and they compare by identity |
-| `test_dataclasses`: `test_generated_slots_value`, `test_slots_weakref_base_str`, `test_slots_weakref_base_tuple`, `test_dataclass_slot_dict` | `C.__slots__` is the base's | `slots=True` makes no `__slots__` of its own, so the read finds the one written in a base |
-| `test_float` `test_float_containment` | `x in [x]` of a nan is False | SPEC.md 8.1 item 13 decided it |
+- `test_grammar` `test_comprehension_specials`: a generator expression keeps the value a variable had when it
+  was made; CPython reads the variable when the generator runs.
+- `test_generators` `test_send_non_none_to_new_gen`: a generator in an untyped name has no `send`.
+- `test_dataclasses` `test_helper_fields_with_class_instance` (`fields()` makes new `Field` objects at each call, compared by
+  identity), `test_field_metadata_default` (`metadata` can be written), `test_frozen_hash` (C++: the error's text),
+  `test_classvar` (C++: `c.y` of a `ClassVar` with a value is an `AttributeError`).
+- `test_dict` `test_setdefault_atomic` (`__hash__` is called more than once), `test_copy_fuzz` (VM: timed out; not looked into).
+- `test_set` `test_new_or_init` (VM: `frozenset([], 2)` does not raise).
+- `test_enumerate`: `type(enumerate(x))` is not `enumerate` (VM); `enumerate(iterable=x)`; `type(reversed(range(1)))` is not
+  `type(iter(range(1)))` (C++); the text of `reversed()` of an object without `__len__`.
+- `test_class` `testPredefinedAttrs`: `getattr(object, "__init__")` and the other methods of `object` as values.
+- `test_compare` `test_objects` (VM: two `object()`s are equal).
+- `test_isinstance` `test_isinstance_with_or_union`: `int | str` of types as values.
+- texts alone: `test_list` `test_reversed` (one iterator class for the built-in sequences) and `test_sort`, `test_range` `test_index`.
+
+By the kind of reason, as the tool prints it:
+
+| Reason | VM | C++ | for example |
+|---|---:|---:|---|
+| an error where CPython goes on: dunder methods of built-in values called by name (`x.__getitem__(0)`) | 41 | 31 | `test_decorators.TestDecorators.test_memoize` |
+| another result | 24 | 23 | `test_dict.DictTest.test_copy_fuzz` |
+| an error where CPython goes on: methods of built-in values: `str.format`, `str.encode`, `int.bit_count`, ... | 24 | 19 | `test_float.HexFloatTestCase.test_roundtrip` |
+| an error where CPython goes on: an `Any` where a typed value is needed (narrow it), `in` and unpacking by type | 23 | 12 | `test_statistics.ApproxEqualUnequalTest.test_exactly_unequal_fractions` |
+| an error where CPython goes on: other rejections | 20 | 9 | `test_float.GeneralFloatCases.test_hash_nan` |
+| another text of an error | 18 | 14 | `test_list.ListTest.test_sort` |
+| an error where CPython goes on: attributes of exceptions in dynamic code: `__context__`, `__cause__`, `args`, `name`, `add_note` | 12 | 2 | `test_exceptions.ExceptionTests.test_invalid_setstate` |
+| an error where CPython goes on | 9 | 6 | `test_itertools.TestGC.test_chain` |
+| an error where CPython goes on: patterns on an `Any`: sequence and mapping patterns, `C(x)` of a plain class | 3 | 3 | `test_dataclasses.TestMatchArgs.test_match_args` |
+| an error where CPython goes on: a function's shape: defaults that are no constants, nested `def` with cells, keyword calls of values | 3 | 1 | `test_string_test_string.TestTemplate.test_keyword_arguments` |
+| an error where CPython goes on: a slice given to a class's `__getitem__`, an untyped list as an `Iterable` of a library function | 3 | 0 | `test_index.NewSeqTestCase.test_slice_bug7532` |
+| an error where CPython goes on: generators and `async` in methods and lambdas, a bare `yield`, generator expressions as values | 1 | 1 | `test_generators.GeneratorTest.test_send_non_none_to_new_gen` |
+| an error where CPython goes on: ranges, counts and sizes past 64 bits | 1 | 1 | `test_range.RangeTest.test_large_range` |
+| an error where CPython goes on: statements and annotations outside the subset | 1 | 1 | `test_isinstance.TestIsInstanceIsSubclass.test_isinstance_with_or_union` |
+| an error where CPython goes on: `slice()`, `memoryview()`, `object()`, `id()`, `type()` of an `Any`, other built-ins | 1 | 1 | `test_statistics.TestFMean.test_weights` |
 
 ### (b) Not supported
 
-| Reason | methods (vm) | methods (cpp) | for example |
+| Reason | VM | C++ | for example |
 |---|---:|---:|---|
-| nested classes | 1423 | 1423 | `test_enum.TestMixedStrClass.test_invalid_names` |
-| Enum: members made at run time, `Enum(...)` calls, `auto()` there, mixins, `__new__`, `_generate_next_value_` | 648 | 648 | `test_enum.TestMixedIntFlagFunction.test_overridden_str_format` |
-| type objects as values beyond `__name__` and the like: `issubclass` of one held in a variable, `Enum` as a value (3.6, in steps) | 434 | 434 | `test_enum.TestMixedIntFlagClass.test_gnv_is_static` |
-| `@staticmethod`, `@classmethod`, `@property` setters, method and function decorators* | 406 | 406 | `test_enum.TestMixedIntFlagFunction.test_gnv_is_static` |
-| built-in types and functions as values (`dict`, `set.add`, `operator.add`) | 389 | 389 | `test_set.TestMethodsMutating_Set_List.test_intersection_update_with_mutation` |
-| deriving from built-in types (`int`, `str`, `list`, `dict`, `set`, ...) and `object` | 377 | 377 | `test_set.TestBinaryOpsMutating_Subclass_Set.test_and_with_mutation` |
-| other rejections | 347 | 347 | `test_itertools.TestBasicOps.test_combinatorics` |
-| statements and constants in a class body* | 339 | 339 | `test_enum.TestMixedFloatClass.test_hash` |
-| `slice()`, `memoryview()`, `object()`, `id()`, `type()` of an `Any`, other built-ins | 290 | 290 | `test_itertools.TestExamples.test_permutations` |
+| nested classes | 1428 | 1428 | `test_enum.TestMixedStrClass.test_multiple_superclasses_repr` |
+| type objects as values beyond `__name__` and the like: `issubclass` of one held in a variable, `Enum` as a value (3.6, in steps) | 401 | 401 | `test_enum.TestMixedIntFlagFunction.test_hash` |
+| statements and constants in a class body* | 399 | 399 | `test_enum.TestMixedIntClass.test_attribute_deletion` |
+| other rejections | 392 | 392 | `test_itertools.TestBasicOps.test_combinatorics` |
+| Enum: members made at run time, `Enum(...)` calls, `auto()` there, mixins, `__new__`, `_generate_next_value_` | 381 | 381 | `test_enum.TestMixedIntFlagFunction.test_multiple_superclasses_repr` |
+| deriving from built-in types (`int`, `str`, `list`, `dict`, `set`, ...) and `object` | 304 | 304 | `test_set.TestFrozenSet.test_do_not_rehash_dict_keys` |
+| bytes, bytearray, tuples, function lists and typed containers in an `Any` | 242 | 242 | `test_enum.TestIntFlagClass.test_contains_same_name_diff_enum_diff_values` |
 | `statistics`: names beyond fmean, mode, median and median_low/high | 224 | 224 | `test_statistics.TestMedianGrouped.test_bad_arg_types` |
-| an `Any` where a typed value is needed (narrow it), `in` and unpacking by type | 220 | 209 | `test_itertools.TestExamples.test_map` |
-| bytes, bytearray, tuples, function lists and typed containers in an `Any` | 213 | 213 | `test_bytes.BytesTest.test_rpartition` |
-| a call without a result used as a value | 205 | 205 | `test_set.TestBinaryOpsMutating_Set_Subclass.test_xor_with_mutation` |
-| `functools`: partial, reduce, lru_cache, singledispatch, cmp_to_key, ... | 180 | 180 | `test_functools.TestPartialPySubclass.test_deepcopy` |
-| `is` between two values that may be ints or strs | 140 | 140 | `test_enum.TestPlainEnumFunction.test_enum_in_enum_out` |
-| `random`, `sys`: names not built | 140 | 140 | `test_statistics.TestHarmonicMean.test_floats_exact` |
-| a function's shape: defaults that are no constants, nested `def` with cells, keyword calls of values | 107 | 105 | `test_iter.TestCase.test_exception_function` |
-| `textwrap`, `string`, `operator`, `contextlib`, `itertools`, `heapq`, `bisect`, `math`: names not built | 107 | 107 | `test_string_test_string.ModuleTest.test_override_convert_field` |
-| statements and annotations outside the subset | 84 | 84 | `test_generators.FinalizationTest.test_lambda_generator` |
-| generators and `async` in methods and lambdas, a bare `yield`, generator expressions as values | 79 | 79 | `test_generators.GeneratorThrowTest.test_exception_context_with_yield` |
-| `complex` | 75 | 75 | `test_generators.ModifyUnderlyingIterableTest.test_modify_f_locals` |
-| methods of built-in values: `str.format`, `str.encode`, `int.bit_count`, ... | 73 | 71 | `test_long.LongTest.test_to_bytes` |
-| what the checker asks as mypy does: a result on every path, type arguments, an exception's class | 70 | 70 | `test_generators.GeneratorDeallocTest.test_frame_locals_outlive_generator` |
-| patterns on an `Any`: sequence and mapping patterns, `C(x)` of a plain class | 69 | 69 | `test_patma.TestPatma.test_patma_190` |
-| `del x`, `del o.a` | 49 | 49 | `test_itertools.TestGC.test_count` |
-| `:=` | 44 | 44 | `test_named_expressions.NamedExpressionScopeTest.test_named_expression_global_scope_no_global_keyword` |
-| starred unpacking, `*` in displays and calls* | 41 | 41 | `test_math.MathTests.testGcd` |
-| what the VM runs and the C++ path does not yet | 0 | 37 | `test_string_test_string.TestTemplate.test_SafeTemplate` |
-| unclassified | 19 | 29 | `test_itertools.TestBasicOps.test_filterfalse` |
-| dunder methods of built-in values called by name (`x.__getitem__(0)`) | 28 | 27 | `test_list.ListTest.test_init` |
-| `isinstance` with other types than the built-in ones* | 24 | 24 | `test_complex.ComplexTest.test_abs` |
-| a TypeError that says what is not built, where the test expects another | 20 | 22 | `test_list.ListTest.test_setslice` |
-| attributes of exceptions in dynamic code: `__context__`, `__cause__`, `args`, `name`, `add_note` | 12 | 12 | `test_exceptions.ExceptionTests.testNoneClearsTracebackAttr` |
+| a call without a result used as a value | 207 | 207 | `test_set.TestBinaryOpsMutating_Set_Subclass.test_ne_with_mutation` |
+| `slice()`, `memoryview()`, `object()`, `id()`, `type()` of an `Any`, other built-ins | 172 | 172 | `test_exceptions.ImportErrorTests.test_reset_attributes` |
+| `functools`: partial, reduce, lru_cache, singledispatch, cmp_to_key, ... | 172 | 172 | `test_functools.TestPartialPySubclass.test_kw_combinations` |
+| built-in types and functions as values (`dict`, `set.add`, `operator.add`) | 160 | 160 | `test_set.TestBasicOpsTriple.test_intersection_empty` |
+| `random`, `sys`: names not built | 149 | 149 | `test_statistics.TestMean.test_decimals` |
+| an `Any` where a typed value is needed (narrow it), `in` and unpacking by type | 135 | 135 | `test_heapq.TestHeapPython.test_heappushpop_max` |
+| `textwrap`, `string`, `operator`, `contextlib`, `itertools`, `heapq`, `bisect`, `math`: names not built | 130 | 130 | `test_sort.TestBase.test_small_stability` |
+| a function's shape: defaults that are no constants, nested `def` with cells, keyword calls of values | 110 | 107 | `test_iter.TestCase.test_iter_function_stop` |
+| statements and annotations outside the subset | 103 | 103 | `test_grammar.GrammarTests.test_global` |
+| what the checker asks as mypy does: a result on every path, type arguments, an exception's class | 88 | 88 | `test_set.TestSet.test_cyclical_repr` |
+| unclassified | 55 | 76 | `test_functools.TestCmpToKeyPy.test_bad_cmp` |
+| patterns on an `Any`: sequence and mapping patterns, `C(x)` of a plain class | 67 | 67 | `test_patma.TestPatma.test_patma_191` |
+| `del x`, `del o.a` | 64 | 64 | `test_itertools.TestGC.test_accumulate` |
+| `complex` | 59 | 59 | `test_complex.ComplexTest.test_truediv_zero_division` |
+| what the VM runs and the C++ path does not yet | 0 | 56 | `test_iter.TestCase.test_iter_function_stop` |
+| `@staticmethod`, `@classmethod`, `@property` setters, method and function decorators* | 56 | 56 | `test_enum.TestVerify.test_unique_dirty` |
+| methods of built-in values: `str.format`, `str.encode`, `int.bit_count`, ... | 47 | 45 | `test_pow.PowTest.test_big_exp` |
+| generators and `async` in methods and lambdas, a bare `yield`, generator expressions as values | 43 | 43 | `test_generators.GeneratorCloseTest.test_close_exhausted` |
+| a TypeError that says what is not built, where the test expects another | 18 | 27 | `test_math.MathTests.testGcd` |
+| `is` between two values that may be ints or strs | 22 | 22 | `test_enum.TestIntFlagFunction.test_closed_invert_expectations` |
+| starred unpacking, `*` in displays and calls* | 20 | 20 | `test_patma.TestPatma.test_patma_125` |
+| dunder methods of built-in values called by name (`x.__getitem__(0)`) | 16 | 16 | `test_index.RangeTestCase.test_range` |
+| attributes of exceptions in dynamic code: `__context__`, `__cause__`, `args`, `name`, `add_note` | 0 | 12 | `test_exceptions.ExceptionTests.testNoneClearsTracebackAttr` |
 | codecs beyond utf-8, ascii and latin-1 | 10 | 10 | `test_bytes.BytesTest.test_encoding` |
-| ranges, counts and sizes past 64 bits | 10 | 10 | `test_range.RangeTest.test_large_operands` |
-| a `__eq__` that raises, a comparison with `None` (8.1 item 28) | 4 | 4 | `test_richcmp.ListTest.test_badentry` |
-| `slots=True`'s texts and `metadata`'s read-only mapping in dynamic code | 4 | 4 | `test_dataclasses.TestSlots.test_generated_slots` |
-| a slice given to a class's `__getitem__`, an untyped list as an `Iterable` of a library function | 3 | 0 | `test_index.NewSeqTestCase.test_slice_bug7532` |
-| `_` in a format's fraction (3.14) | 1 | 1 | `test_float.FormatTestCase.test_format` |
+| `isinstance` with other types than the built-in ones* | 4 | 4 | `test_hash.HashInheritanceTestCase.test_hashable` |
 
 ### (c) Decided
 
-| Reason | methods (vm) | methods (cpp) | for example |
+| Reason | VM | C++ | for example |
 |---|---:|---:|---|
-| a module outside the allowlist: files, pickle, copy, inspect, decimal, fractions, ... (3.4) | 757 | 757 | `test_patma.TestPatma.test_patma_133` |
-| frames, code objects, `__dict__`, `__annotations__`, `locals()`, `globals()`, `dir()` (8.1 item 5; 3.2; 3.6) | 145 | 144 | `test_enum.TestMixedIntFlagClass.test_dir_on_sub_with_behavior_on_super` |
-| `exec`, `eval`, `compile` of source at run time (3.4, out) | 144 | 144 | `test_named_expressions.NamedExpressionInvalidTest.test_named_expression_invalid_set_comprehension_iterable_expression` |
-| multiple inheritance (3.4, out) | 115 | 115 | `test_enum.TestMixedIntFlagFunction.test_repr_override` |
-| `**kwargs` (3.4, out) | 115 | 115 | `test_generators.ExceptionTest.test_except_throw_bad_exception` |
+| a module Snakehead does not have: files, `pickle`, `inspect`, `re`, `struct`, `decimal`, ... (3.4) | 982 | 982 | `test_enum.TestSpecial.test_missing_value_error` |
+| frames, code objects, `__dict__`, `__annotations__`, `locals()`, `globals()`, `dir()` (8.1 item 5; 3.2; 3.6) | 154 | 142 | `test_enum.TestMixedIntFlagClass.test_dir_with_added_behavior` |
+| `exec`, `eval`, `compile` of source at run time (3.4, out) | 145 | 145 | `test_named_expressions.NamedExpressionInvalidTest.test_named_expression_invalid_set_comprehension_iterable_expression` |
+| multiple inheritance (3.4, out) | 110 | 110 | `test_enum.TestMixedIntFlagFunction.test_inherited_repr` |
 | `__del__`, `weakref` (5.2 A6) | 33 | 33 | `test_enum.TestSpecial.test_missing_exceptions_reset` |
 | metaclasses and class keywords (3.4, out) | 29 | 29 | `test_enum.TestMixedFloatFunction.test_multiple_superclasses_repr` |
 | `except*`, `ExceptionGroup`, `ExitStack` (3.4, later) | 19 | 19 | `test_contextlib.TestExitStack.test_exit_exception_explicit_none_context` |
 | a CPython `SyntaxWarning`, an error here (7.1) | 6 | 6 | `test_patma.TestPatma.test_patma_197` |
+| `**kwargs` (3.4, out) | 1 | 1 | `test_itertools.TestBasicOps.test_ziplongest` |
+
+## For later
+
+Differences seen on the way that no method above counts:
+
+- A typed class's own `__eq__` or `__ne__` compared with None (refused), and the `__eq__` of a typed class
+  asked about a value of another type in dynamic code (not called: SPEC.md 8.1 item 28).
+- `isinstance(x, C)` that sees through a value held as a Protocol, which a union with `C` refuses now.
+- A function or an iterator of dynamic code given to a typed `Callable` or `Iterator`, converted at each call
+  (refused now; `textwrap.indent(text, prefix, f)` is one).
+- An object with `__fspath__` for a `str | PathLike` parameter, and a list of dynamic code for `Iterable[str]`.
+- `%d` of an object with `__int__` or `__index__`; the methods of a set with an iterable that raises;
+  `for k, v in d.items()` where the loop sets `d[k]`; the text of `hash()` of a frozen dataclass with a list field.
+- `math.log2` and `log10` of a typed float go through a variant: 11% slower than before.
 
 ## Entries of SPEC.md 8.1 that could go
 
@@ -204,61 +262,61 @@ dynamic code.
 
 ## By file
 
-| File | methods | excluded | vm: same | part | differs | rejected | cpp: same | part | differs | rejected |
+| File | methods | excluded | VM: same | part | differs | rejected | C++: same | part | differs | rejected |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| test_grammar | 75 | 21 | 22 | 18 | 0 | 14 | 22 | 18 | 0 | 14 |
-| test_generators | 50 | 8 | 3 | 7 | 0 | 32 | 3 | 7 | 0 | 32 |
-| test_exceptions | 107 | 35 | 5 | 11 | 1 | 55 | 5 | 11 | 2 | 54 |
-| test_int | 52 | 23 | 6 | 10 | 0 | 13 | 6 | 10 | 0 | 13 |
-| test_float | 54 | 22 | 8 | 5 | 1 | 18 | 8 | 5 | 1 | 18 |
-| test_str | 138 | 44 | 33 | 29 | 0 | 32 | 33 | 29 | 0 | 32 |
-| test_list | 68 | 13 | 24 | 9 | 10 | 12 | 24 | 9 | 10 | 12 |
-| test_dict | 92 | 14 | 19 | 28 | 3 | 28 | 19 | 28 | 3 | 28 |
-| test_set | 628 | 29 | 206 | 51 | 5 | 337 | 206 | 51 | 5 | 337 |
-| test_tuple | 38 | 15 | 10 | 3 | 3 | 7 | 10 | 3 | 3 | 7 |
+| test_grammar | 75 | 21 | 22 | 16 | 1 | 15 | 22 | 16 | 1 | 15 |
+| test_generators | 50 | 8 | 4 | 8 | 0 | 30 | 4 | 8 | 0 | 30 |
+| test_exceptions | 107 | 35 | 6 | 11 | 1 | 54 | 6 | 11 | 2 | 53 |
+| test_int | 52 | 23 | 6 | 11 | 0 | 12 | 6 | 11 | 0 | 12 |
+| test_float | 54 | 22 | 9 | 7 | 1 | 15 | 9 | 7 | 1 | 15 |
+| test_str | 138 | 44 | 37 | 28 | 4 | 25 | 37 | 28 | 4 | 25 |
+| test_list | 68 | 13 | 26 | 10 | 9 | 10 | 26 | 10 | 9 | 10 |
+| test_dict | 92 | 14 | 24 | 25 | 4 | 25 | 23 | 25 | 6 | 24 |
+| test_set | 628 | 29 | 288 | 30 | 5 | 276 | 286 | 30 | 5 | 278 |
+| test_tuple | 38 | 14 | 10 | 4 | 3 | 7 | 10 | 4 | 3 | 7 |
 | test_format | 18 | 6 | 1 | 4 | 0 | 7 | 1 | 4 | 0 | 7 |
-| test_dataclasses | 276 | 25 | 0 | 77 | 9 | 165 | 0 | 74 | 9 | 168 |
-| test_enum | 1077 | 362 | 0 | 43 | 0 | 672 | 0 | 43 | 0 | 672 |
-| test_contextlib | 91 | 19 | 4 | 22 | 0 | 46 | 4 | 22 | 0 | 46 |
-| test_math | 88 | 25 | 6 | 25 | 3 | 29 | 6 | 25 | 3 | 29 |
-| test_bool | 31 | 3 | 2 | 7 | 0 | 19 | 2 | 7 | 0 | 19 |
-| test_range | 29 | 0 | 7 | 7 | 1 | 14 | 7 | 7 | 1 | 14 |
+| test_dataclasses | 276 | 25 | 0 | 80 | 8 | 163 | 0 | 77 | 9 | 165 |
+| test_enum | 1077 | 362 | 0 | 85 | 0 | 630 | 0 | 85 | 0 | 630 |
+| test_contextlib | 91 | 19 | 4 | 22 | 0 | 46 | 4 | 23 | 0 | 45 |
+| test_math | 88 | 25 | 18 | 23 | 6 | 16 | 18 | 23 | 5 | 17 |
+| test_bool | 31 | 3 | 5 | 8 | 0 | 15 | 5 | 8 | 0 | 15 |
+| test_range | 29 | 0 | 7 | 8 | 2 | 12 | 7 | 8 | 2 | 12 |
 | test_slice | 11 | 1 | 0 | 0 | 0 | 10 | 0 | 0 | 0 | 10 |
-| test_bytes | 224 | 28 | 24 | 14 | 4 | 154 | 24 | 14 | 4 | 154 |
-| test_long | 47 | 11 | 14 | 4 | 0 | 18 | 14 | 4 | 0 | 18 |
+| test_bytes | 224 | 28 | 31 | 14 | 2 | 149 | 31 | 14 | 2 | 149 |
+| test_long | 47 | 11 | 16 | 4 | 0 | 16 | 16 | 4 | 0 | 16 |
 | test_complex | 37 | 9 | 0 | 0 | 0 | 28 | 0 | 0 | 0 | 28 |
-| test_functools | 326 | 150 | 0 | 8 | 0 | 168 | 0 | 6 | 0 | 170 |
-| test_itertools | 136 | 33 | 12 | 38 | 0 | 53 | 10 | 34 | 0 | 59 |
-| test_operator | 110 | 64 | 0 | 3 | 0 | 43 | 0 | 3 | 0 | 43 |
-| test_bisect | 46 | 0 | 4 | 2 | 0 | 40 | 4 | 2 | 0 | 40 |
+| test_functools | 326 | 150 | 0 | 8 | 0 | 168 | 0 | 8 | 0 | 168 |
+| test_itertools | 136 | 33 | 18 | 47 | 0 | 38 | 14 | 43 | 0 | 46 |
+| test_operator | 110 | 64 | 0 | 4 | 0 | 42 | 0 | 4 | 0 | 42 |
+| test_bisect | 46 | 0 | 4 | 4 | 0 | 38 | 4 | 4 | 0 | 38 |
 | test_heapq | 68 | 35 | 1 | 7 | 0 | 25 | 1 | 7 | 0 | 25 |
-| test_scope | 41 | 7 | 11 | 10 | 1 | 12 | 11 | 9 | 2 | 12 |
-| test_class | 37 | 10 | 0 | 8 | 3 | 16 | 0 | 9 | 2 | 16 |
-| test_augassign | 7 | 0 | 3 | 1 | 1 | 2 | 3 | 1 | 1 | 2 |
-| test_binop | 12 | 1 | 1 | 0 | 0 | 10 | 1 | 0 | 0 | 10 |
-| test_compare | 16 | 0 | 1 | 10 | 0 | 5 | 1 | 10 | 0 | 5 |
-| test_richcmp | 11 | 1 | 0 | 0 | 0 | 10 | 0 | 0 | 0 | 10 |
-| test_contains | 4 | 0 | 0 | 2 | 0 | 2 | 0 | 2 | 0 | 2 |
-| test_iter | 57 | 16 | 11 | 18 | 0 | 12 | 11 | 18 | 0 | 12 |
-| test_enumerate | 92 | 15 | 3 | 9 | 0 | 65 | 3 | 9 | 0 | 65 |
-| test_index | 55 | 8 | 10 | 5 | 1 | 31 | 10 | 5 | 1 | 31 |
-| test_isinstance | 23 | 4 | 0 | 3 | 0 | 16 | 0 | 3 | 0 | 16 |
+| test_scope | 41 | 7 | 13 | 9 | 0 | 12 | 13 | 9 | 0 | 12 |
+| test_class | 37 | 10 | 0 | 10 | 3 | 14 | 0 | 11 | 2 | 14 |
+| test_augassign | 7 | 0 | 4 | 1 | 0 | 2 | 4 | 1 | 0 | 2 |
+| test_binop | 12 | 1 | 1 | 4 | 0 | 6 | 1 | 4 | 0 | 6 |
+| test_compare | 16 | 0 | 4 | 7 | 1 | 4 | 5 | 7 | 0 | 4 |
+| test_richcmp | 11 | 1 | 0 | 1 | 0 | 9 | 0 | 1 | 0 | 9 |
+| test_contains | 4 | 0 | 0 | 3 | 0 | 1 | 0 | 3 | 0 | 1 |
+| test_iter | 57 | 16 | 14 | 19 | 0 | 8 | 12 | 18 | 1 | 10 |
+| test_enumerate | 92 | 15 | 7 | 9 | 3 | 58 | 6 | 10 | 3 | 58 |
+| test_index | 55 | 8 | 13 | 7 | 1 | 26 | 13 | 6 | 1 | 27 |
+| test_isinstance | 23 | 4 | 0 | 4 | 1 | 14 | 0 | 4 | 1 | 14 |
 | test_property | 31 | 16 | 0 | 1 | 0 | 14 | 0 | 1 | 0 | 14 |
-| test_keywordonlyarg | 11 | 0 | 0 | 8 | 0 | 3 | 0 | 8 | 0 | 3 |
-| test_positional_only_arg | 28 | 3 | 1 | 8 | 0 | 16 | 1 | 8 | 0 | 16 |
+| test_keywordonlyarg | 11 | 0 | 1 | 7 | 0 | 3 | 1 | 7 | 0 | 3 |
+| test_positional_only_arg | 28 | 3 | 1 | 9 | 0 | 15 | 1 | 9 | 0 | 15 |
 | test_pow | 7 | 2 | 3 | 2 | 0 | 0 | 2 | 2 | 0 | 1 |
-| test_hash | 30 | 19 | 1 | 3 | 0 | 7 | 1 | 3 | 0 | 7 |
-| test_sort | 21 | 7 | 3 | 2 | 0 | 9 | 3 | 2 | 0 | 9 |
-| test_with | 54 | 1 | 0 | 17 | 0 | 36 | 0 | 17 | 0 | 36 |
+| test_hash | 30 | 19 | 1 | 4 | 0 | 6 | 1 | 4 | 0 | 6 |
+| test_sort | 21 | 7 | 4 | 2 | 0 | 8 | 4 | 2 | 0 | 8 |
+| test_with | 54 | 1 | 1 | 18 | 0 | 34 | 1 | 18 | 0 | 34 |
 | test_raise | 37 | 1 | 17 | 2 | 0 | 17 | 17 | 2 | 0 | 17 |
-| test_fstring | 90 | 33 | 22 | 11 | 0 | 24 | 22 | 11 | 0 | 24 |
+| test_fstring | 90 | 33 | 24 | 10 | 0 | 23 | 24 | 10 | 0 | 23 |
 | test_string_literals | 20 | 4 | 1 | 6 | 0 | 9 | 1 | 6 | 0 | 9 |
-| test_decorators | 16 | 0 | 0 | 4 | 0 | 12 | 0 | 4 | 0 | 12 |
-| test_dictcomps | 10 | 1 | 5 | 0 | 0 | 4 | 5 | 0 | 0 | 4 |
+| test_decorators | 16 | 0 | 1 | 4 | 1 | 10 | 1 | 4 | 1 | 10 |
+| test_dictcomps | 10 | 1 | 8 | 0 | 0 | 1 | 8 | 0 | 0 | 1 |
 | test_setcomps | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| test_named_expressions | 74 | 0 | 0 | 7 | 0 | 67 | 0 | 7 | 0 | 67 |
-| test_patma | 328 | 12 | 90 | 96 | 0 | 130 | 90 | 95 | 0 | 131 |
+| test_named_expressions | 74 | 0 | 34 | 1 | 0 | 39 | 33 | 1 | 0 | 40 |
+| test_patma | 328 | 12 | 123 | 74 | 0 | 119 | 121 | 73 | 0 | 122 |
 | test_opcodes | 8 | 2 | 1 | 2 | 0 | 3 | 1 | 2 | 0 | 3 |
-| test_string_test_string | 41 | 1 | 2 | 3 | 0 | 35 | 2 | 0 | 1 | 37 |
-| test_textwrap | 68 | 0 | 10 | 39 | 0 | 19 | 10 | 39 | 0 | 19 |
-| test_statistics | 371 | 67 | 10 | 26 | 1 | 267 | 10 | 26 | 1 | 267 |
+| test_string_test_string | 41 | 1 | 2 | 3 | 0 | 35 | 2 | 2 | 1 | 35 |
+| test_textwrap | 68 | 0 | 14 | 4 | 0 | 50 | 14 | 4 | 0 | 50 |
+| test_statistics | 371 | 67 | 13 | 23 | 1 | 267 | 13 | 23 | 1 | 267 |
