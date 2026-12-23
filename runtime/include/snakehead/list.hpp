@@ -189,7 +189,7 @@ public:
     }
     SNAKEHEAD_INLINE T pop(Int index) const
     {
-        const std::size_t i = position(index.value(), "pop index out of range");
+        const std::size_t i = position(index.value(), o_->items.empty() ? "pop from empty list" : "pop index out of range");
         moving();
         T v = Slot::get(o_->items[i]);
         o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));

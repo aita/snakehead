@@ -3,5 +3,6 @@ bounds: may raise ValueError; may allocate: line 13 allocates a list
 attempt: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, TypeError; may allocate: line 37 allocates a list
 main: may raise ValueError, KeyError, TypeError; may allocate: line 144 allocates a list
 rounds: noraise; may allocate: line 157 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+empty_pops: may raise KeyError, ValueError; may allocate: line 165 allocates a list
 $init: may raise ValueError, KeyError, TypeError; may allocate: line 153 calls main, which allocates a list (line 144)
 $start: may raise ValueError, KeyError, TypeError; may allocate: line 153 calls $init, which calls main, which allocates a list (line 144)

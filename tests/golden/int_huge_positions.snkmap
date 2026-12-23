@@ -149,7 +149,25 @@ f 593 638 143 main
 646 157 n = 7 * 10**100001
 653 158 print(round(n, -100001) == n, round(n, -100002) == 10**100002, round(n, -100003), round(5, -1), round(15, -1), round(-6, -1), round(0, -5), round(51, -2), round(50, -2))
 f 642 661 156 rounds
-664 153 main()
-672 161 rounds()
-f 665 675 1 <module>
-678 153 main()
+664 164 def empty_pops() -> None:
+669 165 xs: list[int] = []
+672 166 ba = bytearray()
+675 167 for k in range(4):
+677 168 try:
+680 169 if k == 0:
+681 170 xs.pop()
+683 171 elif k == 1:
+684 172 xs.pop(3)
+686 173 elif k == 2:
+687 174 ba.pop()
+690 176 ba.pop(0)
+l 678 693
+695 178 print(k, e)
+l 694 696
+697 168 try:
+f 665 699 164 empty_pops
+702 153 main()
+710 161 rounds()
+713 181 empty_pops()
+f 703 716 1 <module>
+719 153 main()

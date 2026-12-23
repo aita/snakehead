@@ -30,6 +30,9 @@ void main();
 // L156: def rounds() -> None:
 void rounds();
 
+// L164: def empty_pops() -> None:
+void empty_pops();
+
 // int_huge_positions.py's top, which the initialisation runs.
 void snk_h_top();
 

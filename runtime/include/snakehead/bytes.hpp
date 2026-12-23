@@ -93,7 +93,7 @@ std::string bytes_hex(std::string_view s);
 std::string bytes_fromhex(std::string_view text);   // a str's UTF-8: ValueError at a non-hex digit
 std::vector<std::string_view> bytes_split_whitespace(std::string_view s, std::int64_t maxsplit);
 std::vector<std::string_view> bytes_split(std::string_view s, std::string_view separator, std::int64_t maxsplit);
-std::string bytes_repr(std::string_view s);   // b'...', as CPython writes it
+std::string bytes_repr(std::string_view s, bool array = false);   // b'...', as CPython writes it (array: inside bytearray())
 str decode_utf8(std::string_view s);    // UnicodeDecodeError as CPython raises it
 str decode_ascii(std::string_view s);
 str decode_latin1(std::string_view s);
@@ -419,7 +419,7 @@ public:
     {
         if (o_->items.empty()) [[unlikely]]
             fault(FaultKind::IndexError, "pop from empty bytearray");
-        const std::size_t i = position(index.value(), "pop index out of range");
+        const std::size_t i = position(index.value(), o_->items.empty() ? "pop from empty bytearray" : "pop index out of range");
         const Int v = o_->items[i];
         o_->items.erase(o_->items.begin() + i);
         return v;

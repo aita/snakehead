@@ -3311,7 +3311,7 @@ std::string any_text(Word w, bool as_str_)
     if (o->type == &BytesObject::gc_type)
         return snakehead::detail::bytes_repr(bview(w).view());
     if (o->type == &ByteArrayObject::gc_type)
-        return "bytearray(" + snakehead::detail::bytes_repr(bview(w).view()) + ")";
+        return "bytearray(" + snakehead::detail::bytes_repr(bview(w).view(), true) + ")";
     if (is_list_object(o)) {
         std::string s = "[";
         bool first = true;

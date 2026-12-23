@@ -660,6 +660,44 @@ void rounds()
     snakehead::shadow::safe_point();
 }
 
+// L164: def empty_pops() -> None:
+void empty_pops()
+{
+    static constexpr snakehead::Function fn_{"empty_pops", "int_huge_positions.py", 164};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::list<snakehead::Int> xs;
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::bytearray);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::bytearray ba = snakehead::bytearray();
+    snakehead::shadow::root<1>(snk_roots_, ba);
+    snakehead::shadow::safe_point();
+    for (std::int64_t k = 0; k < 4; k++) {
+        snakehead::shadow::safe_point();
+        snakehead::try_(
+            [&] {
+                SNK_FRAME(void);
+                if (k == 0) {
+                    xs.pop();
+                    SNK_CHECK(170);
+                } else if (k == 1) {
+                    xs.pop(3);
+                    SNK_CHECK(172);
+                } else if (k == 2) {
+                    ba.pop();
+                    SNK_CHECK(174);
+                } else {
+                    ba.pop(0);
+                    SNK_CHECK(176);
+                }
+            },
+            snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
+                snakehead::print(k, snakehead::exception_str(e));
+            }));
+        SNK_PASS
+    }
+}
+
 // int_huge_positions.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -671,6 +709,9 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::int_huge_positions::rounds();
     SNK_CHECK(161);
+    snakehead::shadow::safe_point();
+    ::snk::int_huge_positions::empty_pops();
+    SNK_CHECK(181);
     snakehead::shadow::safe_point();
 }
 

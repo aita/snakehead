@@ -159,3 +159,23 @@ def rounds() -> None:
 
 
 rounds()
+
+
+def empty_pops() -> None:
+    xs: list[int] = []
+    ba = bytearray()
+    for k in range(4):
+        try:
+            if k == 0:
+                xs.pop()
+            elif k == 1:
+                xs.pop(3)
+            elif k == 2:
+                ba.pop()
+            else:
+                ba.pop(0)
+        except IndexError as e:
+            print(k, e)
+
+
+empty_pops()

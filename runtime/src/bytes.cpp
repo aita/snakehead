@@ -664,7 +664,7 @@ std::vector<std::string_view> bytes_split(std::string_view s, std::string_view s
     return out;
 }
 
-std::string bytes_repr(std::string_view s)
+std::string bytes_repr(std::string_view s, bool array)
 {
     // single quotes unless the bytes hold one and no double quote, as CPython chooses
     const char quote = s.find('\'') != std::string_view::npos && s.find('"') == std::string_view::npos ? '"' : '\'';
@@ -672,7 +672,8 @@ std::string bytes_repr(std::string_view s)
     out += quote;
     for (const char ch : s) {
         const auto c = static_cast<unsigned char>(ch);
-        if (c == static_cast<unsigned char>(quote) || c == '\\') {
+        // (CPython's bytearray escapes a ' between double quotes too)
+        if (c == static_cast<unsigned char>(quote) || c == '\\' || (array && c == '\'')) {
             out += '\\';
             out += ch;
         } else if (c == '\t')
@@ -1012,7 +1013,7 @@ str repr(const bytearray& b) { return str(to_text(b)); }
 
 std::string to_text(const bytes& b) { return detail::bytes_repr(b.view()); }
 
-std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_repr(b.view()) + ")"; }
+std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_repr(b.view(), true) + ")"; }
 
 Int hash_bytes(const bytes& b)
 {
