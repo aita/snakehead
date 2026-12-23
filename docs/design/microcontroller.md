@@ -1657,6 +1657,12 @@ These cross as themselves, as on the C++ path (SPEC.md 5.2 B13 to B16): a change
 makes is the other's, and the host may keep one in a `Handle`. One the host makes is given the
 VM's type when it crosses back (`snakehead::vm::adopt_items`), and so is a list among its values.
 
+A dict of other keys whose values are typed dicts, or lists of tuples or of an Enum's members, is
+refused when compiling (`check_adict` in vmgen.ml): such a value's own words are not Anys, and
+nothing in the dict says their type, so `print` and `==` read an int as a pointer or a float
+(`{0.5: {"a": 1}}` ended the VM) and a read as the static type raised `TypeError`. To take them, the
+dict's value type would have to reach the places that read it, as a union's members do.
+
 The VM holds the other containers otherwise: a dict of other keys holds Anys, a set holds Anys,
 and a list of a host's objects holds the objects' headers. These cross as a copy. The glue
 writes the copy back into the script's container when the call returns, by clearing the

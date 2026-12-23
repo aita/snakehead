@@ -474,6 +474,32 @@ let rec enum_of (t : ty) =
   | TLiteral (b, _) -> enum_of b
   | _ -> None
 
+(* Whether a dict of dynamic code (is_adict) can hold values of type [t]. It holds Any words, and
+   what reads one there (print, ==, a read as the static type) has only the object to go by: a
+   typed dict's or a list of tuples' values are bare words no one there can read. *)
+let rec tells_its_type (t : ty) =
+  let rec element t = match base_ty t with   (* of a typed list *)
+    | TTuple _ | TTupleOf _ | TDict _ -> false
+    | _ when enum_of t <> None -> false
+    | TList e | TOptional e -> element e
+    | _ -> adict_values_tell t in
+  match base_ty t with
+  | TDict _ -> false
+  | TList e -> element e
+  | TTuple ts | TUnion ts -> List.for_all tells_its_type ts
+  | TTupleOf e | TOptional e -> tells_its_type e
+  | _ -> adict_values_tell t
+
+and adict_values_tell (t : ty) =
+  match t with
+  | TVar n -> (match List.assoc_opt n !tsubst with Some u when u <> t -> adict_values_tell u | _ -> true)
+  | TDict (_, v) when is_adict t -> tells_its_type v
+  | _ -> true
+
+let check_adict loc (t : ty) =
+  if not (adict_values_tell t) then
+    unsupported loc "a dict of these keys whose values are %s in the VM" (ty_name (snd (adict_kv t)))
+
 (* a Flag (an int in registers, its bits): shown by its members' names *)
 let rec flag_of (t : ty) =
   match t with
@@ -939,6 +965,7 @@ and boxed_literal (x : expr) =
 
 and into fc (x : expr) d =
   let loc = x.loc in
+  check_adict loc x.ty;
   let saved = fc.top in
   (match x.e with
    | Int n when Int64.compare n 0L < 0 && (match x.ty with TFixed U64 | TLiteral (TFixed U64, _) -> true | _ -> false) ->

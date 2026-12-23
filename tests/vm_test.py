@@ -133,6 +133,27 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     return failures
 
 
+# Programs the VM would run wrong, refused when compiling: each with a part of the message.
+REFUSED = [
+    ("d = {0.5: {'a': 1}}\nprint(d)\n", "whose values are dict[str, int]"),
+    ("d = {(1, 'a'): [(1, 'x')]}\nprint(d == d)\n", "whose values are list[tuple[int, str]]"),
+]
+
+
+def refused_check(snakehead: Path, out: Path) -> int:
+    failures = 0
+    for i, (text, message) in enumerate(REFUSED):
+        src = out / f"refused_{i}.py"
+        src.write_text(text)
+        r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(out / "refused.shbc")], capture_output=True, text=True)
+        if r.returncode == 0 or message not in r.stderr:
+            print(f"FAIL refused: {text!r} (exit {r.returncode}): {r.stderr[-500:]}")
+            failures += 1
+    if not failures:
+        print(f"ok   refused ({len(REFUSED)} programs the VM cannot run right)")
+    return failures
+
+
 VERIFY_PROGRAM = """def mix(a: float, b: float) -> float:
     s = a + b
     return s
@@ -260,6 +281,7 @@ def main() -> int:
         failures += corpus(args.snakehead, shvm, out)
 
     failures += verify_check(args.snakehead, shvm, out, defs)
+    failures += refused_check(args.snakehead, out)
 
     # the tethered REPL
     cmd = [str(args.snakehead), "repl"] + (["--device", args.device] if args.device else [])
