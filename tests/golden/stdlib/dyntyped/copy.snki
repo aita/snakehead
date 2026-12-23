@@ -1,0 +1,17 @@
+snakehead-interface 1
+module copy (../../../stdlib/copy.py)
+imports 
+class Error(Exception): heap
+def copy(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes x
+def _reduced(x: Any, how: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes x, how
+def deepcopy(x: Any, memo: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes x, memo
+def _deepcopy(x: Any, memo: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes x, memo
+def _deepcopy_list(x: Any, memo: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes x, memo
+def _deepcopy_tuple(x: Any, memo: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes x, memo
+def _deepcopy_dict(x: Any, memo: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes x, memo
+def _deepcopy_object(x: Any, memo: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes x, memo
+def _keep_alive(x: Any, memo: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyError; may allocate; escapes x, memo
+def _reconstruct(x: Any, memo: Any, func: Any, args: Any, state: Any, listiter: Any, dictiter: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes x, memo, func, args, state, listiter, dictiter
+def replace(obj: Any, changes: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes obj, changes
+def $init() -> None: noalloc
+cpp-interface da3cabfef90308941447eea7c0311481

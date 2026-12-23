@@ -8,7 +8,7 @@ Bag.__iter__: noraise; may allocate: line 28 creates a generator, which allocate
 Bag.__reversed__: noraise; may allocate: line 33 allocates an iterator
 Bag.__add__: noraise; may allocate: line 36 allocates a list
 Bag.__and__: noraise; may allocate: line 39 allocates a list
-Bag.__iadd__: noraise; noalloc
+Bag.__iadd__: noraise; may allocate: line 42 grows a list, which can allocate
 Bag.__lt__: noraise; noalloc
 Flag.__init__: noraise; noalloc
 Flag.__bool__: noraise; noalloc

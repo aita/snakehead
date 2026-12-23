@@ -1,0 +1,5 @@
+f: noraise; may allocate: line 7 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+main: may raise ValueError; may allocate: line 12 allocates a list
+$init: may raise ValueError; may allocate: line 35 calls main, which allocates a list (line 12)
+$start: may raise ValueError; may allocate: line 32 calls $init, which calls main, which allocates a list (line 12)
+lambda (line 23): noraise; may allocate: line 23 makes an int that has no range (`q` is a parameter of plain int), which may be a big int, which allocates

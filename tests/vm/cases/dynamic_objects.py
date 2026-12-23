@@ -107,3 +107,15 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# an object with no __repr__: object's own
+class Bare:
+    pass
+
+
+def bare(x):
+    print(repr(x).split(" at ")[0], str([x]).split(" at ")[0], f"{x}".split(" at ")[0], ("%r" % (x,)).split(" at ")[0])
+
+
+bare(Bare())

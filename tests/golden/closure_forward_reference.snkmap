@@ -43,7 +43,7 @@ f 110 119 17 <lambda>
 129 12 def outer2() -> int:
 137 13 base = 0
 144 14 for i in range(3):
-146 15 base += i
+145 15 base += i
 148 16 fs: list[Callable[[], int]] = []
 150 17 fs.append(lambda: base + y)
 152 18 y = 10

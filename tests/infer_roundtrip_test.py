@@ -108,6 +108,7 @@ REFLECTION_ONLY = "a method reached only by name through reflection (reflect.met
 BY_DESIGN_RAISE_ONLY = "by design: a body that only raises gives no result type (inference writes None); its hint declares what a caller reads"
 BY_DESIGN_TYPE_VALUE = "by design: a type[...] parameter called with one class; inference writes that class, not the base the hint names"
 
+INTO_DYNAMIC = "a value given to a dynamic module's Any parameter: only its hint says that its items are boxed (dict[str, Any], list[Any]), so inference types it by its items, which no Any holds"
 LOOPED_FUNCTIONS = "functions called through a loop over a tuple or a list of them: the loop's element type is asked for before their results are inferred"
 SELF_HINT = "a Self hint: inference writes the class the method is written in, which a use of a subclass's result (`Circle(1).set_scale(2).set_radius(3)`), or a result of another method with a written Self, does not fit"
 PROPERTY_SETTER = "a property with a setter: an assignment to it is no call inference follows, so its setter needs hints, and its getter is not inferred apart from it"
@@ -115,6 +116,7 @@ OBJECT_PARAMETER = "by design: a parameter hinted object (__contains__'s): infer
 UNCALLED = "a function the program never calls, or calls only with arguments that do not fit (CPython raises TypeError): it is not inferred (D7)"
 INIT_CALLED_LATER = "an __init__ whose field is read, or whose class is passed on, where the checker comes before the first call that would fill its parameters"
 HIDDEN_NUMBER = "the C++ differs only in a hidden local's number, which counts the variables declared so far: a module variable that inference writes a hint for is declared before the top is checked"
+PARTIAL_BY_WALRUS = "a local that starts as None and gets its value from an assignment expression: only an assignment statement settles its type"
 
 VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen dataclass held by value for: inference writes a type parameter, whose instance for the value struct is written with const T& where the template has T, and the C++ does not compile"
 
@@ -276,6 +278,13 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generator_expressions.py::calls": GENERATOR_KINDS,
     "tests/cases/generator_fault_inside.py::Scope.__exit__": WITH_UNHINTED,
     "tests/cases/generator_fault_outside.py::Scope.__exit__": WITH_UNHINTED,
+    "tests/cases/generator_in_method.py::Box.items.g": NESTED_FUNCTIONS,
+    "tests/cases/generator_in_method.py::Box.below.g": NESTED_FUNCTIONS,
+    "tests/cases/std_copy.py::Node.__init__": PARTIAL_TYPES,
+    "tests/cases/std_copy.py::Counted.__deepcopy__": "called by copy.deepcopy() alone, by name from dynamic code: no call of it types it",
+    "tests/cases/std_graphlib.py::order": INTO_DYNAMIC,
+    "tests/cases/std_json.py::total": BY_DESIGN_ANY,
+    "tests/cases/std_json.py::main:loop": INTO_DYNAMIC,
     "tests/cases/generator_generic.py::each": LINKED_POSITIONS,
     "tests/cases/generator_generic.py::last_of": GENERATOR_KINDS,
     "tests/cases/generator_generic.py::tagged": BY_DESIGN_ONE_INSTANCE,
@@ -967,6 +976,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/functools_cache_calls.py::again": DECORATORS,
     "tests/cases/functools_cache_calls.py::deep": DECORATORS,
     "tests/cases/functools_cache_depth.py::deep": DECORATORS,
+    "tests/cases/optional_equals_none.py::classes": "the first call gives only None, and == of two None is not supported",
+    "tests/cases/optional_equals_none.py::f": "the first call gives only None, and == of two None is not supported",
     "tests/cases/functools_cache_calls.py::fail": DECORATORS,
     "tests/cases/functools_cache_calls.py::maybe": DECORATORS,
     "tests/cases/functools_cache_calls.py::now": DECORATORS,
@@ -1148,6 +1159,27 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/typing_self_more.py::E.of": SELF_HINT,
     "tests/cases/typing_self_more.py::E.tagged": SELF_HINT,
     "tests/cases/typing_self_more.py::P.swap": SELF_HINT,
+    "tests/cases/assignment_expr_idioms.py::attr": NARROWED_UNIONS,
+    "tests/cases/assignment_expr_idioms.py::Lexer.__init__:self.cur": PARTIAL_TYPES,
+    "tests/cases/assignment_expr_narrowing.py::val": UNION_RESULTS,
+    "tests/cases/assignment_expr_narrowing.py::walk": NARROWED_UNIONS,
+    "tests/cases/assignment_expr_narrowing.py::main:w": PARTIAL_BY_WALRUS,
+    "tests/cases/assignment_expr_reread.py::P.v": PROPERTY_SETTER,
+    "tests/cases/assignment_expr_shared.py::cells:seen": PARTIAL_BY_WALRUS,
+    "tests/cases/assignment_expr_shared.py::chain": NARROWED_UNIONS,
+    "tests/cases/assignment_expr_shared.py::deep": NARROWED_UNIONS,
+    "tests/cases/assignment_expr_suspend.py::g": GENERATOR_KINDS,
+    "tests/cases/assignment_expr_uses.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/assignment_expr_uses.py::Box.swap": GENERIC_CLASSES,
+    "tests/cases/assignment_expr_uses.py::ident": LINKED_POSITIONS,
+    "tests/cases/assignment_expr_uses.py::make": BASE_CLASS_RESULT,
+    "tests/cases/assignment_expr_uses.py::lit": BY_DESIGN_LITERAL,
+    "tests/cases/assignment_expr_uses.py::early": PARTIAL_TYPES,
+    "tests/cases/assignment_expr_uses.py::main:h": PARTIAL_BY_WALRUS,
+    "tests/cases/assignment_expr_uses.py::main:z": BY_DESIGN_ANY,
+    "tests/cases/unpack_other_types.py::f": NARROWED_UNIONS,
+    "tests/cases/unpack_other_types.py::g": SUBCLASS_PARAMETER,
+    "tests/cases/unpack_other_types.py::h": NARROWED_UNIONS,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

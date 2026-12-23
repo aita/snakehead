@@ -1,0 +1,6 @@
+C.__init__: noraise; noalloc
+classes: noraise; noalloc
+side: noraise; noalloc
+f: noraise; noalloc
+$init: noraise; may allocate: line 57 allocates a C object (it escapes: passed to f, which keeps it at line 57)
+$start: noraise; may allocate: line 56 calls $init, which allocates a C object (it escapes: passed to f, which keeps it at line 57) (line 57)

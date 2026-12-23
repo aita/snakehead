@@ -1,0 +1,16 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+const e: float
+def _log(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _ln(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def _log2(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log10(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log_by(x: float, which: int) -> float: may raise ValueError, OverflowError; noalloc
+def _log_int(x: int, which: int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def log(x: float | int, base: float | int | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x, base
+def log2(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def log10(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def _bit_length(n: int) -> int: noalloc; escapes n
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface a6869393d2158587009ed5f70616e966

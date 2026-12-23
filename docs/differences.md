@@ -59,6 +59,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
+  errors: attributes are read and set directly, so CPython would call them and compiled code would
+  not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,
+  and they are not called). In dynamic code so are `x.__class__ = C`, `x.__dict__ = d` and a special
+  method taken away by `__iadd__ = None` in a class body (`tests/rejects/dynamic_class_assigned.py`,
+  `dynamic_dunder_none.py`).
 - `cls(...)` and `-> Self` are checked where mypy trusts the program (SPEC.md 8.1 item 31): an argument
   a subclass's `__init__` has another type for is a TypeError before the object is made, and the
   result of a base's `-> Self` method that is no object of the receiver's class is one at the call.
@@ -130,8 +136,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   is not CPython's, at its outermost operation (`Types.warn_wrapped`, from `Builtins.int_binop`
   and unary minus: SPEC.md 8.1 item 20).
 - `cpython-may-diff`, by the checker: an `errors` of a codec given when the program runs
-  (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace" and
-  "backslashreplace" are applied). By `Passes.cpython_diffs`
+  (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace",
+  "backslashreplace" and "surrogatepass" are applied). By `Passes.cpython_diffs`
   after the analyses: a function or method on a
   cycle of script-to-script calls (`Effects.is_script_recursive_*`: the call graph's cycles
   without those through a host function that re-enters script code, which the depth counting
@@ -181,6 +187,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   CPython sends); `StopIteration.value`
   (typeshed types it `Any`: it waits on `Any` narrowed where written); a generator nested in
   a method or a generic function, or sharing a variable assigned again or `nonlocal`.
+- Assignment expressions (`x := e`) in a class body, a default value, a decorator or a class's
+  bases, and in a form the checker decides when compiling.
 - Coroutines beyond the supported part (each waits on a decision): async generators and `async
   for`, `async with`, script classes with `__await__` (only host awaitables and coroutines are
   awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (a

@@ -38,6 +38,13 @@ export module math;
 
 import snakehead;
 
+namespace snk::math {
+
+double _log_int(snakehead::Int x, snakehead::Int which);
+snakehead::Int _bit_length(snakehead::Int n);
+
+}  // namespace snk::math
+
 export namespace snk::math {
 
 inline double inf{};
@@ -90,108 +97,123 @@ SNK_SMALL double _log(double x);
 // L90: def _ln(x: int | float) -> float:
 // The natural logarithm of x; an int not above zero is CPython's domain error, whose message
 // (for an int) does not name the value, where a float's does.
-double _ln(std::variant<double, snakehead::Int> x);
+SNK_SMALL double _ln(std::variant<double, snakehead::Int> x);
+
+// L99: def _log2(x: float, /) -> float:
+SNK_SMALL double _log2(double x);
+
+// L103: def _log10(x: float, /) -> float:
+SNK_SMALL double _log10(double x);
+
+// L106: def _log_by(x: float, which: int) -> float:
+// The natural logarithm of x (which 0), its base 2 (1) or base 10 one (2).
+SNK_SMALL double _log_by(double x, snakehead::Int which);
+
+// L111: def _log_int(x: int, which: int) -> float:
+// The logarithm of an int of any size (mathmodule.c's loghelper): of one no float holds, that
+// of its 64 leading bits, as m * 2**e with m from 0.5 to 1, and e times that of 2.
+double _log_int(snakehead::Int x, snakehead::Int which);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L113: def log(x: int | float, base: int | float | None = None, /) -> float:
+// L138: def log(x: int | float, base: int | float | None = None, /) -> float:
 // log(x, [base=math.e])
 // Return the logarithm of x to the given base.
 //
 // If the base is not specified, returns the natural logarithm (base e) of x.
-SNK_SMALL double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehead::Int,
-                     std::monostate> base = std::variant<double, snakehead::Int,
-                     std::monostate>{std::in_place_index<2>});
+double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehead::Int,
+           std::monostate> base = std::variant<double, snakehead::Int,
+           std::monostate>{std::in_place_index<2>});
 
-// L125: def log2(x: float, /) -> float:
+// L153: def log2(x: int | float, /) -> float:
 // Return the base 2 logarithm of x.
-SNK_SMALL double log2(double x);
+SNK_SMALL double log2(std::variant<double, snakehead::Int> x);
 
-// L131: def log10(x: float, /) -> float:
+// L164: def log10(x: int | float, /) -> float:
 // Return the base 10 logarithm of x.
-SNK_SMALL double log10(double x);
+SNK_SMALL double log10(std::variant<double, snakehead::Int> x);
 
-// L137: def log1p(x: float, /) -> float:
+// L172: def log1p(x: float, /) -> float:
 // Return the natural logarithm of 1+x (base e).
 //
 // The result is computed in a way which is accurate for x near zero.
 SNK_SMALL double log1p(double x);
 
-// L146: def pow(x: float, y: float, /) -> float:
+// L181: def pow(x: float, y: float, /) -> float:
 // Return x**y (x to the power of y).
 SNK_SMALL double pow(double x, double y);
 
-// L155: def sin(x: float, /) -> float:
+// L190: def sin(x: float, /) -> float:
 // Return the sine of x (measured in radians).
 SNK_SMALL double sin(double x);
 
-// L161: def cos(x: float, /) -> float:
+// L196: def cos(x: float, /) -> float:
 // Return the cosine of x (measured in radians).
 SNK_SMALL double cos(double x);
 
-// L167: def tan(x: float, /) -> float:
+// L202: def tan(x: float, /) -> float:
 // Return the tangent of x (measured in radians).
 SNK_SMALL double tan(double x);
 
-// L173: def asin(x: float, /) -> float:
+// L208: def asin(x: float, /) -> float:
 // Return the arc sine (measured in radians) of x.
 //
 // The result is between -pi/2 and pi/2.
 SNK_SMALL double asin(double x);
 
-// L182: def acos(x: float, /) -> float:
+// L217: def acos(x: float, /) -> float:
 // Return the arc cosine (measured in radians) of x.
 //
 // The result is between 0 and pi.
 SNK_SMALL double acos(double x);
 
-// L191: def atan(x: float, /) -> float:
+// L226: def atan(x: float, /) -> float:
 // Return the arc tangent (measured in radians) of x.
 //
 // The result is between -pi/2 and pi/2.
 SNK_SMALL double atan(double x);
 
-// L200: def atan2(y: float, x: float, /) -> float:
+// L235: def atan2(y: float, x: float, /) -> float:
 // Return the arc tangent (measured in radians) of y/x.
 //
 // Unlike atan(y/x), the signs of both x and y are considered.
 SNK_SMALL double atan2(double y, double x);
 
-// L209: def sinh(x: float, /) -> float:
+// L244: def sinh(x: float, /) -> float:
 // Return the hyperbolic sine of x.
 SNK_SMALL double sinh(double x);
 
-// L215: def cosh(x: float, /) -> float:
+// L250: def cosh(x: float, /) -> float:
 // Return the hyperbolic cosine of x.
 SNK_SMALL double cosh(double x);
 
-// L221: def tanh(x: float, /) -> float:
+// L256: def tanh(x: float, /) -> float:
 // Return the hyperbolic tangent of x.
 SNK_SMALL double tanh(double x);
 
-// L227: def asinh(x: float, /) -> float:
+// L262: def asinh(x: float, /) -> float:
 // Return the inverse hyperbolic sine of x.
 SNK_SMALL double asinh(double x);
 
-// L233: def acosh(x: float, /) -> float:
+// L268: def acosh(x: float, /) -> float:
 // Return the inverse hyperbolic cosine of x.
 SNK_SMALL double acosh(double x);
 
-// L239: def atanh(x: float, /) -> float:
+// L274: def atanh(x: float, /) -> float:
 // Return the inverse hyperbolic tangent of x.
 SNK_SMALL double atanh(double x);
 
-// L249: def degrees(x: float, /) -> float:
+// L284: def degrees(x: float, /) -> float:
 // Convert angle x from radians to degrees.
 SNK_SMALL double degrees(double x);
 
-// L254: def radians(x: float, /) -> float:
+// L289: def radians(x: float, /) -> float:
 // Convert angle x from degrees to radians.
 SNK_SMALL double radians(double x);
 
-// L259: def hypot(*coordinates: float) -> float:
+// L294: def hypot(*coordinates: float) -> float:
 // Multidimensional Euclidean distance from the origin to a point.
 //
 // Roughly equivalent to:
@@ -206,7 +228,7 @@ SNK_SMALL double radians(double x);
 // 5.0
 double hypot(snakehead::tuple_of<double> coordinates);
 
-// L285: def dist(p: Iterable[float], q: Iterable[float], /) -> float:
+// L320: def dist(p: Iterable[float], q: Iterable[float], /) -> float:
 // Return the Euclidean distance between two points p and q.
 //
 // The points should be specified as sequences (or iterables) of
@@ -220,26 +242,26 @@ double dist(snakehead::Iterator<double>* p, snakehead::Iterator<double>* q);
 
 namespace snk::math {
 
-// L311: def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float:
+// L346: def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float:
 SNK_SMALL double _vector_norm(snakehead::list<double> vec, double biggest, bool found_nan);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L318: def erf(x: float, /) -> float:
+// L353: def erf(x: float, /) -> float:
 // Error function at x.
 SNK_SMALL double erf(double x);
 
-// L324: def erfc(x: float, /) -> float:
+// L359: def erfc(x: float, /) -> float:
 // Complementary error function at x.
 SNK_SMALL double erfc(double x);
 
-// L330: def gamma(x: float, /) -> float:
+// L365: def gamma(x: float, /) -> float:
 // Gamma function at x.
 SNK_SMALL double gamma(double x);
 
-// L336: def lgamma(x: float, /) -> float:
+// L371: def lgamma(x: float, /) -> float:
 // Natural logarithm of absolute value of Gamma function at x.
 SNK_SMALL double lgamma(double x);
 
@@ -247,55 +269,55 @@ SNK_SMALL double lgamma(double x);
 
 namespace snk::math {
 
-// L345: def _floor(x: float, /) -> int:
+// L380: def _floor(x: float, /) -> int:
 SNK_SMALL snakehead::Int _floor(double x);
 
-// L349: def _ceil(x: float, /) -> int:
+// L384: def _ceil(x: float, /) -> int:
 SNK_SMALL snakehead::Int _ceil(double x);
 
-// L353: def _trunc(x: float, /) -> int:
+// L388: def _trunc(x: float, /) -> int:
 SNK_SMALL snakehead::Int _trunc(double x);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L364: def floor(x: int | float, /) -> int:
+// L399: def floor(x: int | float, /) -> int:
 // Return the floor of x as an Integral.
 //
 // This is the largest integer <= x.
 SNK_SMALL snakehead::Int floor(std::variant<double, snakehead::Int> x);
 
-// L378: def ceil(x: int | float, /) -> int:
+// L413: def ceil(x: int | float, /) -> int:
 // Return the ceiling of x as an Integral.
 //
 // This is the smallest integer >= x.
 SNK_SMALL snakehead::Int ceil(std::variant<double, snakehead::Int> x);
 
-// L392: def trunc(x: int | float, /) -> int:
+// L427: def trunc(x: int | float, /) -> int:
 // Truncates the Real x to the nearest Integral toward 0.
 //
 // Uses the __trunc__ magic method.
 SNK_SMALL snakehead::Int trunc(std::variant<double, snakehead::Int> x);
 
-// L403: def fabs(x: float, /) -> float:
+// L438: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
 SNK_SMALL double fabs(double x);
 
-// L409: def copysign(x: float, y: float, /) -> float:
+// L444: def copysign(x: float, y: float, /) -> float:
 // Return a float with the magnitude (absolute value) of x but the sign of y.
 //
 // On platforms that support signed zeros, copysign(1.0, -0.0)
 // returns -1.0.
 SNK_SMALL double copysign(double x, double y);
 
-// L419: def fmod(x: float, y: float, /) -> float:
+// L454: def fmod(x: float, y: float, /) -> float:
 // Return fmod(x, y), according to platform C.
 //
 // x % y may differ.
 SNK_SMALL double fmod(double x, double y);
 
-// L428: def remainder(x: float, y: float, /) -> float:
+// L463: def remainder(x: float, y: float, /) -> float:
 // Difference between x and the closest integer multiple of y.
 //
 // Return x - n*y where n*y is the closest integer multiple of y.
@@ -303,7 +325,7 @@ SNK_SMALL double fmod(double x, double y);
 // y, the nearest even value of n is used. The result is always exact.
 SNK_SMALL double remainder(double x, double y);
 
-// L448: def ldexp(x: float, i: int, /) -> float:
+// L483: def ldexp(x: float, i: int, /) -> float:
 // Return x * (2**i).
 //
 // This is essentially the inverse of frexp().
@@ -313,17 +335,17 @@ SNK_SMALL double ldexp(double x, snakehead::Int i);
 
 namespace snk::math {
 
-// L457: def _frexp_mantissa(x: float, /) -> float:
+// L492: def _frexp_mantissa(x: float, /) -> float:
 SNK_SMALL double _frexp_mantissa(double x);
 
-// L461: def _frexp_exponent(x: float, /) -> int:
+// L496: def _frexp_exponent(x: float, /) -> int:
 SNK_SMALL snakehead::Int _frexp_exponent(double x);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L464: def frexp(x: float, /) -> tuple[float, int]:
+// L499: def frexp(x: float, /) -> tuple[float, int]:
 // Return the mantissa and exponent of x, as pair (m, e).
 //
 // m is a float and e is an int, such that x = m * 2.**e.
@@ -334,17 +356,17 @@ SNK_SMALL std::pair<double, snakehead::Int> frexp(double x);
 
 namespace snk::math {
 
-// L474: def _modf_fraction(x: float, /) -> float:
+// L509: def _modf_fraction(x: float, /) -> float:
 SNK_SMALL double _modf_fraction(double x);
 
-// L478: def _modf_integer(x: float, /) -> float:
+// L513: def _modf_integer(x: float, /) -> float:
 SNK_SMALL double _modf_integer(double x);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L481: def modf(x: float, /) -> tuple[float, float]:
+// L516: def modf(x: float, /) -> tuple[float, float]:
 // Return the fractional and integer parts of x.
 //
 // Both results carry the sign of x and are floats.
@@ -354,17 +376,17 @@ SNK_SMALL std::pair<double, double> modf(double x);
 
 namespace snk::math {
 
-// L490: def _nextafter(x: float, y: float, /) -> float:
+// L525: def _nextafter(x: float, y: float, /) -> float:
 SNK_SMALL double _nextafter(double x, double y);
 
-// L494: def _nextafter_steps(x: float, y: float, steps: int, /) -> float:
+// L529: def _nextafter_steps(x: float, y: float, steps: int, /) -> float:
 SNK_SMALL double _nextafter_steps(double x, double y, snakehead::Int steps);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L497: def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
+// L532: def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
 // Return the floating-point value the given number of steps after x towards y.
 //
 // If steps is not specified or is None, it defaults to 1.
@@ -375,23 +397,23 @@ SNK_SMALL double nextafter(double x, double y, std::variant<snakehead::Int,
                            std::monostate> steps = std::variant<snakehead::Int,
                            std::monostate>{std::in_place_index<1>});
 
-// L511: def ulp(x: float, /) -> float:
+// L546: def ulp(x: float, /) -> float:
 // Return the value of the least significant bit of the float x.
 SNK_SMALL double ulp(double x);
 
-// L517: def isnan(x: float, /) -> bool:
+// L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
 SNK_SMALL bool isnan(double x);
 
-// L523: def isinf(x: float, /) -> bool:
+// L558: def isinf(x: float, /) -> bool:
 // Return True if x is a positive or negative infinity, and False otherwise.
 SNK_SMALL bool isinf(double x);
 
-// L529: def isfinite(x: float, /) -> bool:
+// L564: def isfinite(x: float, /) -> bool:
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
 SNK_SMALL bool isfinite(double x);
 
-// L534: def isclose(a: float, b: float, *, rel_tol: float = 1e-09, abs_tol: float = 0.0) -> bool:
+// L569: def isclose(a: float, b: float, *, rel_tol: float = 1e-09, abs_tol: float = 0.0) -> bool:
 // Determine whether two floating-point numbers are close in value.
 //
 // rel_tol
@@ -411,13 +433,13 @@ SNK_SMALL bool isfinite(double x);
 // only close to themselves.
 bool isclose(double a, double b, double rel_tol = 1e-09, double abs_tol = 0.0);
 
-// L563: def fsum(seq: Iterable[float], /) -> float:
+// L598: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
 //
 // Assumes IEEE-754 floating-point arithmetic.
 double fsum(snakehead::Iterator<double>* seq);
 
-// L636: def factorial(n: int, /) -> int:
+// L671: def factorial(n: int, /) -> int:
 // Find n!.
 snakehead::Int factorial(snakehead::Int n);
 
@@ -425,18 +447,18 @@ snakehead::Int factorial(snakehead::Int n);
 
 namespace snk::math {
 
-// L647: def _gcd2(a: int, b: int, /) -> int:
+// L682: def _gcd2(a: int, b: int, /) -> int:
 SNK_SMALL snakehead::Int _gcd2(snakehead::Int a, snakehead::Int b);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L650: def gcd(*integers: int) -> int:
+// L685: def gcd(*integers: int) -> int:
 // Greatest Common Divisor.
 snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers);
 
-// L659: def lcm(*integers: int) -> int:
+// L694: def lcm(*integers: int) -> int:
 // Least Common Multiple.
 snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers);
 
@@ -444,7 +466,7 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers);
 
 namespace snk::math {
 
-// L675: def _bit_length(n: int) -> int:
+// L710: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
 
@@ -452,11 +474,11 @@ SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
 
 export namespace snk::math {
 
-// L680: def isqrt(n: int, /) -> int:
+// L715: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
 snakehead::Int isqrt(snakehead::Int n);
 
-// L697: def comb(n: int, k: int, /) -> int:
+// L732: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates
@@ -470,7 +492,7 @@ snakehead::Int isqrt(snakehead::Int n);
 // Raises ValueError if either of the arguments are negative.
 snakehead::Int comb(snakehead::Int n, snakehead::Int k);
 
-// L748: def perm(n: int, k: int | None = None, /) -> int:
+// L783: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates

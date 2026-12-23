@@ -751,6 +751,19 @@ public:
         const std::int64_t at = o_->table.find(key);
         return at < 0 ? otherwise : take(at);
     }
+    // d.pop(key, None) where V has no None of its own: get_or_none()'s result
+    SNAKEHEAD_INLINE auto pop_or_none(const K& key) const -> decltype(this->get_or_none(key))
+    {
+        check_key(key);
+        const std::int64_t at = o_->table.find(key);
+        if constexpr (std::is_pointer_v<V>)
+            return at < 0 ? V{} : take(at);
+        else {
+            if (at < 0)
+                return std::monostate{};
+            return take(at);
+        }
+    }
 
     // del d[key]: a KeyError fault when absent
     SNAKEHEAD_INLINE void erase(const K& key) const

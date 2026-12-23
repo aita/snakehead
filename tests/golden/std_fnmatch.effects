@@ -1,0 +1,20 @@
+[../../stdlib/fnmatch.py]
+fnmatch: may raise IndexError, KeyError, ValueError; may allocate: line 45 calls _Pattern.__init__, which allocates a list (line 95)
+filter: may raise IndexError, KeyError, ValueError; may allocate: line 50 calls _Pattern.__init__, which allocates a list (line 95)
+filterfalse: may raise IndexError, KeyError, ValueError; may allocate: line 56 calls _Pattern.__init__, which allocates a list (line 95)
+fnmatchcase: may raise IndexError, KeyError, ValueError; may allocate: line 66 calls _Pattern.__init__, which allocates a list (line 95)
+_Piece.__init__: noraise; noalloc
+_Piece.takes: noraise; noalloc
+_Pattern.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 95 allocates a list
+_Pattern.match: may raise IndexError; may allocate: line 129 makes an int that has no range (`p` has no range), which may be a big int, which allocates
+_set_piece: may raise IndexError; may allocate: line 147 allocates a str
+_set_end: may raise IndexError; may allocate: line 156 allocates a str
+_chunks: may raise IndexError, KeyError, ValueError; may allocate: line 168 allocates a str
+translate: may raise IndexError, KeyError, ValueError; may allocate: line 198 calls _translate, which allocates a list (line 203)
+_translate: may raise IndexError, KeyError, ValueError; may allocate: line 203 allocates a list
+_join_translated_parts: may raise IndexError; may allocate: line 254 allocates a str
+$init: noraise; noalloc
+[std_fnmatch.py]
+main: may raise IndexError, KeyError, ValueError; may allocate: line 8 allocates a list
+$init: noraise; noalloc
+$start: may raise IndexError, KeyError, ValueError; may allocate: line 18 calls main, which allocates a list (line 8)

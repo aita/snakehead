@@ -363,9 +363,10 @@ snakehead::Any lambda_closure_4::operator()()
     snakehead::shadow::root<0>(snk_roots_, e_1);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    snakehead::Any idx_1 = ::snk::dynamic_equal_raises::idx(snakehead::box(std::pair<E*, snakehead::Int>{e_1, 2}),
+    snakehead::Any idx_1 = ::snk::dynamic_equal_raises::idx(snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(e_1), snakehead::box(snakehead::Int(2))}),
                                                             e->value);
     snakehead::shadow::root<1>(snk_roots_, idx_1);
+    snakehead::shadow::root<0>(snk_roots_, e_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();

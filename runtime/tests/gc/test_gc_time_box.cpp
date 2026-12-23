@@ -277,7 +277,7 @@ TEST(gc_time_box_of_a_step)
             longest = ticks - before;
         const bool busy = snakehead::gc::marking() || snakehead::gc::sweeping();
         started = started || busy;
-        const std::uint64_t to_next = snakehead::gc::detail::current->state.step_at - snakehead::gc::allocated_bytes();
+        const std::uint64_t to_next = snakehead::gc::detail::current->state.due_at - snakehead::gc::allocated_bytes();
         CHECK(busy ? to_next <= 16 * 1024 : to_next >= 1024 * 1024);
         if (started && !busy)
             break;

@@ -126,8 +126,8 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::dynamic_exception_in_args::f(tmp_1);
     SNK_CHECK(18);
-    ::snk::dynamic_exception_in_args::f(snakehead::box(std::pair<L*,
-                                                       snakehead::Int>{snakehead::exception_with<L>(snakehead::box(snakehead::str("a"))), 1}));
+    ::snk::dynamic_exception_in_args::f(snakehead::box(std::pair<snakehead::Any,
+                                                       snakehead::Any>{snakehead::box(snakehead::exception_with<L>(snakehead::box(snakehead::str("a")))), snakehead::box(snakehead::Int(1))}));
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     ::snk::dynamic_exception_in_args::f(snakehead::box(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::exception_with<L>(snakehead::box(snakehead::str("b")))))));
