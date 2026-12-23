@@ -7,9 +7,8 @@
 (* -Wno-reserved-module-identifier: a module named std and digits (std2.py) keeps its name, which
    clang reserves for the standard library's modules; the escaped module names (Front.escaped:
    main.py is snk_u_main) are not reserved *)
-(* -fbracket-depth: a fold over the slots of a wide frame (a module with more than 256 globals) *)
 let clang_flags =
-  [ "-std=c++20"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti"; "-Wno-reserved-module-identifier"; "-fbracket-depth=65536" ]
+  [ "-std=c++20"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti"; "-Wno-reserved-module-identifier" ]
 
 let msvc_flags =
   [ "/nologo"; "/std:c++20"; "/fp:precise"; "/EHs-c-"; "/GR-"; "/D_HAS_EXCEPTIONS=0"; "/utf-8"; "/W3" ]
@@ -379,9 +378,9 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
      wrote whose C++ is a tautology (x == x of an object or an Enum value); before
      SNAKEHEAD_CLANG_FLAGS, which may turn it back on (the corpus test's -Werror). The nesting
      clang allows a fold: a function's frame (Roots) folds over its locals, of which one of
-     dynamic code may have more than the default, 256 *)
+     dynamic code, or a module of many globals, may have more than the default, 256 *)
   let gen_flags = if not generated then [] else
-      "-Wno-tautological-compare" :: (match t.kind with Clang _ | Emscripten _ -> [ "-fbracket-depth=4096" ] | Gcc _ | Msvc _ -> []) in
+      "-Wno-tautological-compare" :: (match t.kind with Clang _ | Emscripten _ -> [ "-fbracket-depth=65536" ] | Gcc _ | Msvc _ -> []) in
   let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
   (* [bmi] is where a module interface's BMI is written; [bmi_dirs] are the directories the
      compiler looks for the BMIs it imports (default: [bmi]'s). A build's modules are in its

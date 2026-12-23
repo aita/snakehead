@@ -3681,7 +3681,7 @@ Any call_spec(const Any& f, const Spec& s, const Any* args)
     not_yet(std::string("a call of a '") + type_name(f) + "'");
 }
 
-bool callable(const Any& f) { return is_func(f) || is_bound(f) || f.kind() == Kind::Type || has_method(f, "__call__"); }
+bool callable(const Any& f) { return is_func(f) || is_bound(f) || is_native_bound(f) || f.kind() == Kind::Type || has_method(f, "__call__"); }
 
 Any call_value(const Any& f, std::string_view spec, const Any* args, std::size_t n)
 {
