@@ -41,8 +41,22 @@ let cache : (string, (string, global) Hashtbl.t * host_import) Hashtbl.t = Hasht
 
 (* The names a stub module defines, and where its C++ comes from ([signature]: the checker's,
    for its functions and methods). *)
-(* A host function or method takes its parameters by position or keyword: C++ has no *args. *)
-let plain (s : signature) = List.for_all (fun p -> p.pkind = Positional) s.params
+(* Why a host function or method cannot have these parameters: *args and `T | list[T]` are a
+   std::span<const T> in its C++ (Host_spans), of values that cross as themselves; `/` and **kwargs
+   are not supported. *)
+let unusable_params ~reenters (s : signature) =
+  let rec crosses = function
+    | TInt | TFloat | TBool | TStr | TFixed _ -> true
+    | TClass { chost = Some _; _ } -> true
+    | TLiteral (t, _) -> crosses t
+    | _ -> false in
+  List.find_map (fun p ->
+      match (p.pkind, Host_spans.item p) with
+      | (PosOnly | KwArgs), _ -> Some "a host function with / or ** parameters is not supported"
+      | _, Some t when not (crosses t) -> Some (Printf.sprintf "%s: a host function takes several values of a number, a bool, a str or a host class" p.pname)
+      | _, Some _ when reenters -> Some (p.pname ^ ": a host function that re-enters script code takes no *args and no T | list[T], whose items its C++ sees in place")
+      | _ -> None) s.params
+let plain (s : signature) = unusable_params ~reenters:false s = None
 
 (* The type an annotation names, read as a function's return type is. *)
 let ann_type ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signature) ~loc senv (ann : A.expr) =
@@ -215,8 +229,9 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
       | A.FunctionDef f -> (
         match signature ~loc:s.sloc senv f ~is_method:false with
         | exception Syntax.Diag.Error (_, why) -> Hashtbl.replace unusable (spec.module_name ^ "." ^ f.fname) why
-        | fsig when not (plain fsig) ->
-          Hashtbl.replace unusable (spec.module_name ^ "." ^ f.fname) "a host function with /, * or *args parameters is not supported"
+        | fsig when unusable_params ~reenters:(has_decorator "reenters" f.decorators) fsig <> None ->
+          Hashtbl.replace unusable (spec.module_name ^ "." ^ f.fname)
+            (Option.get (unusable_params ~reenters:(has_decorator "reenters" f.decorators) fsig))
         | fsig ->
           if has_decorator "noraise" f.decorators then
             error A.no_loc "%s:%d: %s: @noraise is for a host class's methods (SPEC.md 5.2 B5), not a host function"
@@ -249,4 +264,8 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
 let load ~signature (spec : Project.stubspec) =
   match Hashtbl.find_opt cache spec.output with
   | Some r -> r
-  | None -> let r = read ~signature spec in Hashtbl.replace cache spec.output r; r
+  | None ->
+    let signature ~loc senv f ~is_method =
+      Decl.host_stub := true;
+      Fun.protect ~finally:(fun () -> Decl.host_stub := false) (fun () -> signature ~loc senv f ~is_method) in
+    let r = read ~signature spec in Hashtbl.replace cache spec.output r; r

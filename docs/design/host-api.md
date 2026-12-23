@@ -1,7 +1,7 @@
 # The host API: containers, operators, parameters
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A design for 0.3.
-Built: steps 1 and 2 of section 8 (containers, operators); what is built is described in docs/hosts.md. What a host can describe today is [docs/hosts.md](../hosts.md).
+Built: the three steps of section 8; what is built is described in docs/hosts.md. What a host can describe today is [docs/hosts.md](../hosts.md).
 
 Goal: a host's C++ class can be a container and have operators, and a host's function can take `*args`,
 keyword-only parameters and "one or a list of them":
@@ -73,8 +73,8 @@ functions={"ns::Controls::button": function(args="keys", allocates=True)}
   `mouse` need no word of their own.
 - `keyword_only="pad"`: `pad` and those after it are keyword-only, in a function without `args`.
 - A span that is not `args` is `T | list[T]`. (Such a function is left out of the stub today, so no stub
-  changes its meaning.) T is `std::string_view`, `std::int64_t`, `double`, `bool`, a fixed-width number or a
-  pointer to a class of the API (`std::span<Pad* const>`). A `std::span<T>` that is not const is left out.
+  changes its meaning.) T is `std::string_view`, `std::int64_t`, `double`, `bool`, a fixed-width number (as
+  `*args` only: a union takes none yet) or a pointer to a class of the API (`std::span<Pad* const>`). A `std::span<T>` that is not const is left out.
 - The kinds of a constructor's parameters are given on its `init`.
 
 **What others do.** pybind11 and nanobind say all of this in the binding, apart from the class:
@@ -212,9 +212,8 @@ A host call is a counter up and down, a compare of the allocation count, and a t
 - **CPython** runs the same program against the host's twin, a Python module (B10). The twin writes ordinary special
   methods: `__getitem__` over a list, and `NotImplemented` for an operand it does not take. It needs no `__iter__`.
 - **The VM** calls hosts through glue made by the same lowering as the C++ (docs/design/microcontroller.md, 9.13), so
-  indexing, loops and operators come with it. Two parts are work of their own: reading a `T | list[T]` or a `*args`
-  tuple from the VM's words as a span, and `eq` and `hash` inside the VM's own lists and dicts. If the second is not
-  small it is refused by `snakehead vm` with a message, not run by identity.
+  indexing, loops and operators come with it. A span parameter gets a list there, made for the call. `eq` and
+  `hash` inside the VM's own lists, dicts and sets are refused by `snakehead vm` with a message, not run by identity.
 - **The HIR** gets no new node: operators, indexing, loops and unpacking become calls, tests and loops it has. A
   host method's record gains one key (the `at` a loop calls without testing the index), and parameters of a host
   function gain kinds they could not have before, so the JSON's version is raised once.

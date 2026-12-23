@@ -114,6 +114,32 @@ implemented and tested.
   reporting one, a script override of it called through the host type, str both ways, and a
   method changing a script dict in place; `tests/expect/allocating_method` a method that
   allocates without `@allocates`.
+- **Several values: `*args`, one or a list, keyword-only parameters** (SPEC.md 5.2 B22; `tests/hosts/controls`).
+  A parameter `std::span<const T>` takes several values. T is `std::string_view`, `std::int64_t`, `double`, `bool`, a
+  fixed-width number, or `T* const` of a class of the API; its default `{}` is `[]` in the stub, and no list is made.
+
+  ```cpp
+  Button* button(std::span<const std::string_view> keys, std::span<const std::string_view> pad = {}) noexcept;
+  ```
+  ```python
+  functions={"ns::Controls::button": function(args="keys", allocates=True)}      # the .snkstub
+  def button(self, *keys: str, pad: str | list[str] = []) -> Button: ...         # the stub
+  controls.button("space", "w", pad="a")        controls.button(*names, pad=["b", "r2"])
+  ```
+
+  - `args="keys"` makes the parameter `*keys`, and every one after it keyword-only, as Python's grammar has it.
+    `keyword_only="pad"` makes `pad` and those after it keyword-only in a function without `args`. What is said of a
+    class's `init` holds for its constructor. A span that is no `*args` is `T | list[T]`: one value is a span of
+    one, and a str is one value, never its characters.
+  - The values a call writes out are an array in the caller's frame, in the order they are written: neither a tuple
+    nor a list is made, and the call may stand in `@noalloc` code. A list of floats, fixed-width numbers or objects is seen
+    in place; one of strs, ints or bools is converted into a buffer (16 in the frame, more by `malloc`) that is
+    freed after the call (`snakehead::host_items`). An int past 64 bits is an `OverflowError`, and the function is not
+    entered. The span is valid for the call only, as a string's view is.
+  - Not supported, with an error or a line in the stub's closing comment: a fixed-width `T | list[T]` (a union takes none
+    yet; `*args` does), a span the host writes, of a fixed extent, or returned, one of a `@reenters` function (script code
+    could change the list it sees), a tuple for a `T | list[T]`, and such a function taken as a value.
+    `tests/rejects/host/host_args_*.py`, `tests/stubgen_test.py`.
 - **Host classes with operators** (SPEC.md 5.2 B21; `tests/hosts/vectors`). In a class with the marker of
   the next item:
 
@@ -352,7 +378,7 @@ implemented and tested.
   ```
 
   `function(...)` takes `reenters`, `allocates`, `name` (the Python name of a function),
-  `property`, `setter`, `optional` and `no_override` (above).
+  `property`, `setter`, `optional`, `no_override`, `args` and `keyword_only` (above).
 
   `reenters`, `allocates` and `noraise` can be said in the C++ instead:
   `[[clang::annotate("snakehead::allocates")]]` before the declaration, or a macro for it. Clang's JSON

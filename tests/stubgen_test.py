@@ -6,7 +6,7 @@ The JSON dump of clang 17 to 20 leaves the text of an annotation out; dropped, `
 three, written out and through macros, on functions and on methods, is read by each clang found (clang++,
 clang++-17 ... clang++-29, or those given) and the stub must say each of them where it is due and nowhere
 else. A class that declares snakehead_operators has methods of the shapes its special methods ask for,
-or stubgen says which one has not. Then clangs whose dumps are changed on the way (a script around the first): one whose JSON
+or stubgen says which one has not; a std::span parameter is `T | list[T]` or *args. Then clangs whose dumps are changed on the way (a script around the first): one whose JSON
 has the text needs no second dump, and one whose plain dump has no annotations stops stubgen.
 
     python tests/stubgen_test.py [--cc clang=PATH ...] [--snakehead PATH]
@@ -113,10 +113,39 @@ SHAPES = [
     ("a base's again", " : Base { std::int64_t len() const noexcept;", "Base has a len already"),
 ]
 
+# a function's parameters, what the .snkstub says of it, and the stub's line or stubgen's words
+PARAMETER_HEADER = """
+#pragma once
+#include <cstdint>
+#include <span>
+#include <string_view>
+namespace api {
+struct Node;
+using Texts = std::span<const std::string_view>;
+%s
+}
+"""
+PARAMETERS = [
+    ("void f(Texts keys, Texts pad = {}) noexcept;", 'args="keys"', "def f(*keys: str, pad: str | list[str] = []) -> None: ..."),
+    ("void f(std::int64_t n, std::span<const double> xs, bool b = true) noexcept;", 'keyword_only="b"',
+     "def f(n: int, xs: float | list[float], *, b: bool = True) -> None: ..."),
+    ("void f(std::span<const std::int32_t> xs) noexcept;", 'args="xs"', "def f(*xs: snakehead.i32) -> None: ..."),
+    ("void f(std::span<const std::int32_t> xs) noexcept;", "", "a fixed-width number in a union is not supported yet"),
+    ("void f(std::span<double> xs) noexcept;", "", "a host does not write what it is given"),
+    ("void f(std::span<const double, 3> xs) noexcept;", "", "leave its extent out"),
+    ("void f(std::span<Node*> xs) noexcept;", "", "std::span<T* const> of objects"),
+    ("Texts f() noexcept;", "", "a std::span is for a parameter"),
+    ("bool f(Texts xs) noexcept;", "reenters=True", "a re-entering host call takes no std::span"),
+    ("void f(double xs) noexcept;", 'args="xs"', "args=: xs is not a std::span<const T>"),
+    ("void f(Texts xs) noexcept;", 'args="ys"', 'args="ys": it has no parameter of that name'),
+    ("void f(Texts xs, bool b) noexcept;", 'args="xs", keyword_only="b"', "every parameter after *args is keyword-only already"),
+    ("void f(Texts xs, bool) noexcept;", 'args="xs"', "a keyword-only parameter needs a name"),
+]
 
-def stub(snakehead: Path, clang: str, tmp: Path, header: str = HEADER) -> tuple[int, str, str]:
+
+def stub(snakehead: Path, clang: str, tmp: Path, header: str = HEADER, functions: str = "") -> tuple[int, str, str]:
     (tmp / "api.hpp").write_text(header)
-    (tmp / "api.snkstub").write_text(SNKSTUB)
+    (tmp / "api.snkstub").write_text(SNKSTUB.replace(')\n', f", attributes=True, functions={{{functions}}})\n") if functions else SNKSTUB)
     out = tmp / "api.pyi"
     out.unlink(missing_ok=True)
     r = subprocess.run([str(snakehead), "stubgen", str(tmp / "api.snkstub"), "--cc", f"clang={clang}"],
@@ -168,6 +197,9 @@ def main() -> None:
             code, log, text = stub(args.snakehead, clangs[0], tmp, header)
             report(f"operators: {what}", "" if (why in log if code else why == "" and "__len__" in text)
                    else f"exit {code}, {log!r}, expected {why!r}")
+        for declared, says, expected in PARAMETERS:
+            code, log, text = stub(args.snakehead, clangs[0], tmp, PARAMETER_HEADER % declared, f'"api::f": function({says})')
+            report(f"parameters: {declared} {says}", "" if expected in log + text else f"exit {code}, {log!r}, {text!r}, expected {expected!r}")
         if os.name == "posix":
             for mode in ("json", "mute"):
                 fake = tmp / f"clang-{mode}"

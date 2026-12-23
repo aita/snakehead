@@ -1057,7 +1057,7 @@ and expr_unsafe_ (e : expr) : unsafe option =
   | Call ((Builtin { bk = JobSubmit; _ } as c), ex :: { e = FuncRef _; _ } :: xs, order) ->
     expr_unsafe_ { e with e = Call (c, ex :: xs, order) }
   | Call (c, xs, _) ->
-    first (subs xs) (lazy (
+    first (subs (Host_spans.evaluated c xs)) (lazy (
       match c with
       | Builtin { info = { bcall = CFunc ("snakehead::exception_report_str" | "snakehead::exception_type_name" | "snakehead::traceback_name"
                                          | "snakehead::traceback_filename" | "snakehead::traceback_source"); _ }; _ } -> here (Some "allocates a str")

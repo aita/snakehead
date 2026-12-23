@@ -182,6 +182,8 @@ and container_type ~classes t ~inner =
 let rec py_type ~(classes : (string * string) list) (t : string) : (string, string) result =
   let t = strip t in
   match t with
+  | _ when template_arg "std::span" t <> None ->
+    Error (t ^ ": a std::span is for a parameter (`T | list[T]`, or *args); a snakehead::list<T> is a result, or a part of a type")
   | _ when template_arg "std::optional" t <> None -> (
     (* `X | None` of a value type X: an object's is a pointer that may be null (COMPILER.md "Unions") *)
     let x = Option.get (template_arg "std::optional" t) in
@@ -209,6 +211,27 @@ let rec py_type ~(classes : (string * string) list) (t : string) : (string, stri
         if r = "snakehead::NoneType" then Ok "Coroutine[None, None, None]"
         else Result.map (fun p -> "Coroutine[None, None, " ^ p ^ "]") (value_type ~classes r)
       | None -> container_type ~classes t ~inner:false))
+
+(* The Python type of the items of a parameter `std::span<const T>` (None for another type): values
+   that cross as themselves, which the host sees for the call only. *)
+let span_item ~classes (t : string) : (string, string) result option =
+  Option.map (fun inner ->
+      let n = String.length inner in
+      let ends s = String.ends_with ~suffix:s inner in
+      let read_only = String.starts_with ~prefix:"const " inner || ends "*const" || ends "* const" in
+      if List.length (split_top inner) > 1 then Error (t ^ ": a std::span of any length: leave its extent out")
+      else if not read_only then
+        Error (t ^ ": a host does not write what it is given: std::span<const T> (std::span<T* const> of objects)")
+      else if ends "const" then class_pointer ~classes (String.trim (String.sub inner 0 (n - 5)))
+      else match strip inner with
+        | "std::string_view" | "string_view" -> Ok "str"
+        | "double" -> Ok "float"
+        | "bool" -> Ok "bool"
+        | i when is_int64 i -> Ok "int"
+        | i -> (match List.assoc_opt i fixed_width with
+            | Some p -> Ok p
+            | None -> Error (t ^ ": the items are std::string_view, std::int64_t, double, bool, a fixed-width number or T* const of a class of this API")))
+    (template_arg "std::span" (strip t))
 
 (* -- script-heap fields of host classes (SPEC.md 5.2 B3) --------------------------------- *)
 
@@ -291,6 +314,8 @@ let rec literal j =
     let v = str_field j "value" in
     if String.length v >= 2 && v.[0] = '"' && String.for_all (fun c -> c >= ' ' && c <= '~' && c <> '\\') v then Some v
     else None
+  (* a std::span parameter's `{}` *)
+  | "CXXConstructExpr", [] when contains (Yojson.Safe.to_string (J.member "type" j)) "std::span<" -> Some "[]"
   | "UnaryOperator", [ x ] when str_field j "opcode" = "-" -> Option.map (fun v -> "-" ^ v) (literal x)
   | _ -> None
 
@@ -509,7 +534,23 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       if contains p "Coroutine[" then Hashtbl.replace uses "Coroutine" ();
       Ok p
     | Error e -> Error e in
-  let signature ?(defaults = []) ?(optional = false) ?(virtual_ = false) ~self params ret =
+  let signature ?(defaults = []) ?(optional = false) ?(virtual_ = false) ?(who = "") ?spec_fn ~self params ret =
+    (* which parameter is *args, and the first one passed only by keyword *)
+    let wrong fmt = Printf.ksprintf (fun why -> failwith (Printf.sprintf "%s: %s: %s" spec.spfile who why)) fmt in
+    let place what n = match List.find_index (fun (p, _) -> p = n) params with
+      | Some i -> i | None -> wrong "%s=%S: it has no parameter of that name" what n in
+    let args_at = Option.map (place "args") (Option.bind spec_fn (fun (s : P.fnspec) -> s.args)) in
+    let kw_at = Option.map (place "keyword_only") (Option.bind spec_fn (fun (s : P.fnspec) -> s.keyword_only)) in
+    let keyword_from = match (args_at, kw_at) with
+      | Some _, Some _ -> wrong "keyword_only=: every parameter after *args is keyword-only already"
+      | Some i, None -> Some (i + 1)
+      | None, k -> k in
+    (match (args_at, keyword_from) with
+     | (Some _ | None), Some _ when virtual_ -> wrong "args= and keyword_only= are not for a virtual method"
+     | Some i, _ when span_item ~classes (snd (List.nth params i)) = None -> wrong "args=: %s is not a std::span<const T>" (fst (List.nth params i))
+     | _ -> ());
+    Option.iter (fun k -> List.iteri (fun i (n, _) -> if i >= k && n = "" then wrong "a keyword-only parameter needs a name in the C++") params) keyword_from;
+
     (* a virtual method's std::int64_t is i64 (generated code's spelling of it, which a script
        override's C++ signature then has; docs/design/integers.md section 6) *)
     let ty t = if virtual_ && is_int64 t then (Hashtbl.replace uses "snakehead" (); Ok "snakehead.i64") else ty t in
@@ -517,11 +558,21 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
        type then admits None) *)
     let default_of i = if spec.attributes then Option.join (List.nth_opt defaults i) else None in
     let ps = List.mapi (fun i (n, t) ->
+        let ty t = match span_item ~classes t with
+          | None -> ty t
+          | Some (Ok p) when contains p "snakehead." && args_at <> Some i ->
+            Error (Printf.sprintf "%s | list[%s]: a fixed-width number in a union is not supported yet: take std::int64_t or double, or make it *args (args=)" p p)
+          | Some (Ok p) ->
+            if contains p "snakehead." then Hashtbl.replace uses "snakehead" ();
+            Ok (if args_at = Some i then p else Printf.sprintf "%s | list[%s]" p p)
+          | Some (Error e) -> Error e in
+        let n = if args_at = Some i then "*" ^ n else n in
         match ty t with
         | Ok p -> (
           match default_of i with
           | Some "None" when String.ends_with ~suffix:" | None" p -> Ok (n ^ ": " ^ p ^ " = None")
           | Some "None" -> Ok (n ^ ": " ^ p ^ " | None = None")
+          | Some _ when args_at = Some i -> Ok (n ^ ": " ^ p)
           | Some d -> Ok (n ^ ": " ^ p ^ " = " ^ d)
           | None -> Ok (n ^ ": " ^ p))
         | Error e -> Error (n ^ ": " ^ e)) params in
@@ -532,6 +583,9 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       Error "optional=True: the result is not a pointer to a class of this API"
     | _, Ok r ->
       let ps = List.map (function Ok s -> s | Error _ -> "") ps in
+      let ps = match kw_at with
+        | Some k -> List.filteri (fun i _ -> i < k) ps @ [ "*" ] @ List.filteri (fun i _ -> i >= k) ps
+        | None -> ps in
       (* optional=True: a class pointer that may be null *)
       let r = if optional then r ^ " | None" else r in
       Ok ("(" ^ String.concat ", " ((if self then [ "self" ] else []) @ ps) ^ ") -> " ^ r)
@@ -716,7 +770,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                     | Ok p, Ok r ->
                       misconfigured (Printf.sprintf "setter=: %s takes a %s, and the property is a %s" sn p r)
                     | Error e, _ | _, Error e -> misconfigured (Printf.sprintf "setter=: %s: %s" sn e))) in
-              match signature ~defaults:m.m_defaults ~optional ~virtual_:m.m_virtual ~self:true m.m_params m.m_ret with
+              match signature ~defaults:m.m_defaults ~optional ~virtual_:m.m_virtual ~who:mq ?spec_fn ~self:true m.m_params m.m_ret with
               | Ok _ when m.m_virtual && override_spelling () <> None ->
                 skip (Printf.sprintf "a virtual method takes and returns what a script override's C++ does, and %s is not generated code's spelling (snakehead::Int, std::int64_t as i64, double, snakehead::str...)"
                         (strip (Option.get (override_spelling ()))))
@@ -736,7 +790,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                   | Some (py, _) when m.m_params <> [] ->
                     (match (ty (snd (List.hd m.m_params)), ty m.m_ret) with
                      | Ok p, Ok r -> (py, Printf.sprintf "(self, other: %s) -> %s" p (if optional then r ^ " | None" else r), "")
-                     | _ -> assert false)
+                     | _ -> misconfigured (py ^ " takes one value"))
                   | Some (py, _) -> (py, s, "") in
                 Some ((if special m <> None then Printf.sprintf "    @cpp(%S)\n" mq else "")
                       ^ (if property then "    @property\n" else "") ^ (if allocates then "    @allocates\n" else "")
@@ -764,7 +818,8 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             | [] -> []
             | (ps, ds, noexcept) :: _ when ps <> [] -> (
               let has_init = List.exists (fun m -> m.m_name = "init" && List.length m.m_params = List.length ps) c.methods in
-              match signature ~defaults:ds ~self:true ps "void" with
+              let init = c.qname ^ "::init" in   (* (what the .snkstub says of init() is the constructor's) *)
+              match signature ~defaults:ds ~who:init ?spec_fn:(List.assoc_opt init spec.functions) ~self:true ps "void" with
               | Ok _ when not noexcept ->
                 skipped := Printf.sprintf "%s's constructor (not noexcept)" c.qname :: !skipped; []
               | Ok _ when not has_init ->
@@ -795,10 +850,12 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
          | _ -> ());
         if optional && not (String.contains (strip f.ret) '*') then
           failwith (Printf.sprintf "%s: %s: optional=True: the result is not a pointer to a class of this API" spec.spfile f.qname);
-        if reenters && strip f.ret <> "bool" then
+        if reenters && List.exists (fun (_, t) -> span_item ~classes t <> None) f.params then
+          skipped := Printf.sprintf "%s (a re-entering host call takes no std::span: the script code it runs may change what it sees)" f.qname :: !skipped
+        else if reenters && strip f.ret <> "bool" then
           skipped := Printf.sprintf "%s (a re-entering host call must return bool: true when the script code it called failed)" f.qname :: !skipped
         else
-          match signature ~defaults:f.defaults ~optional ~self:false f.params (if reenters then "void" else f.ret) with
+          match signature ~defaults:f.defaults ~optional ~who:f.qname ?spec_fn ~self:false f.params (if reenters then "void" else f.ret) with
           | Ok _ when not f.noexcept ->
             skipped := Printf.sprintf "%s (not noexcept: an exception would pass through generated code, which has none)" f.qname :: !skipped
           | Ok s ->
