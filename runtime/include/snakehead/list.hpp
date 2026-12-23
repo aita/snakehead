@@ -338,8 +338,10 @@ public:
     SNAKEHEAD_INLINE T pop(Int index, Asked asked = {}) const
     {
         const std::int64_t given = index.value();   // (before the lock: a fault past 64 bits)
+        bool empty;
         {
             const Locked hold(o_, asked);
+            empty = o_->items.empty();
             const std::int64_t i = position(given);
             if (i >= 0) [[likely]] {
                 moving();
@@ -349,7 +351,7 @@ public:
                 return v;
             }
         }
-        fault(FaultKind::IndexError, "pop index out of range");
+        fault(FaultKind::IndexError, empty ? "pop from empty list" : "pop index out of range");
     }
 
     // del xs[i]

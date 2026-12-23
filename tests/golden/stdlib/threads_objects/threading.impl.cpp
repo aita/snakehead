@@ -183,6 +183,10 @@ SNK_SMALL bool RLock::exit_(snakehead::BaseException*)
 // L170: def _acquire_restore(self, count: int, owner: int) -> None:
 SNK_SMALL void RLock::_acquire_restore(snakehead::Int count, snakehead::Int owner)
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(count), decltype(owner));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, count);
+    snakehead::shadow::root<2>(snk_roots_, owner);
     snakehead::threading::lock_restore(snakehead::load(_block));
     snakehead::store(_count, snakehead::stored<snakehead::Int>(this, count));
     snakehead::store(_owner, snakehead::stored<snakehead::Int>(this, owner));

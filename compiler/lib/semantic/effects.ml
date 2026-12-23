@@ -1941,7 +1941,7 @@ let report (m : module_) =
    and apart from them: a @noalloc function may stop. *)
 (* the runtime's functions that may wait *)
 let waits = function
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::time::sleep" -> true
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::lock_restore" | "snakehead::threading::thread_join" | "snakehead::time::sleep" -> true
   | _ -> false
 
 let find_stops funcs meths =
