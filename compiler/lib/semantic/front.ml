@@ -890,7 +890,7 @@ and bind_key (u : unit_) base t loc =
 and function_import st (u : unit_) fname (s : A.stmt) : (string * entry) list =
   let since = Some s.sloc in
   let unknown (a : A.alias) n =
-    error a.alias_loc "import %s: only math, random, sys, time and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules (no %s.py beside it)" n n in
+    error a.alias_loc "import %s: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.build), nor one of the program's own (no %s.py beside it)" n n in
   match s.s with
   | A.Import aliases ->
     List.concat_map (fun (a : A.alias) ->

@@ -77,7 +77,7 @@ f 181 214 82 kept
 309 55 print(Counter.made, Counter.label, Counter.names, Own.made, o.label)
 317 56 Counter.names.append("q")
 318 57 for i in range(3):
-322 58 Counter.made += i
+321 58 Counter.made += i
 325 59 print(s.names, Counter.made)
 328 63 made = 0
 329 71 label = "low"

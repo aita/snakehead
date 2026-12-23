@@ -196,12 +196,13 @@ void comps(snakehead::list<snakehead::Int> xs)
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_29_10);
     for (snakehead::Int snk_h_v_v_29_10 : xs) {
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_v_29_10);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(29);
         // L29: [x + (x := v) + x for v in xs if (x := x + 1) > 0], x)
         x = x + 1;
         snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point_big(x);
         if (x > 0) {
+            snakehead::shadow::safe_point();
             // L29: [x + (x := v) + x for v in xs if (x := x + 1) > 0], x)
             snakehead::Int snk_h_held_read29_11 = x;
             x = snk_h_v_v_29_10;
@@ -717,9 +718,10 @@ void stores()
         SNK_SAFEPOINT(118);
         const std::int64_t v_i_1_end_1 = snakehead::range_block_end(v_i_1, v_stop_1, 1);
         for (; v_i_1 < v_i_1_end_1; v_i_1++) {
-            snakehead::shadow::safe_point();
             snakehead::Int v = v_i_1;
             snakehead::shadow::root<17>(snk_roots_, n += v);
+            snakehead::shadow::safe_point_big(n);
+            snakehead::shadow::root<17>(snk_roots_, n);
         }
     }
     snakehead::print(n, i);

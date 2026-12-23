@@ -114,6 +114,7 @@ JOBS = [
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
     ]),
     # Linux, clang 18
+    Job("dynamic-tables", FULL, LLVM, [py("tests/dynamic_tables_test.py", sharded=True)]),
     Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py")]),
     Job("runtime-clang-variants", FULL, FFI, [
         py("tests/runtime_test.py", "--sanitize"),
@@ -151,6 +152,7 @@ JOBS = [
     corpus("clang", FAST, LLVM, "--cc", "clang", machines=3),
     corpus("clang-modules", FULL, LLVM, "--cc", "clang", "--modules", machines=3),
     corpus("clang-assert-ranges", FULL, LLVM, "--cc", "clang", "--assert-ranges"),
+    Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus")]),
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),

@@ -102,7 +102,7 @@ let uses (x : expr) =
      | Closure f -> List.iter (fun (v : var) -> acc := IS.add v.vid !acc) f.captures
      | _ -> ());
     List.iter go (children x);
-    List.iter (fun b -> List.iter go (own_block_exprs b)) (match x.e with Comp (b, _) -> [ b ] | _ -> [])
+    List.iter (fun b -> List.iter go (own_exprs b)) (match x.e with Comp (b, _) -> [ b ] | _ -> [])
   in
   go x;
   !acc

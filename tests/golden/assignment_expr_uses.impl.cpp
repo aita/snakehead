@@ -295,9 +295,9 @@ snakehead::str loop_else(snakehead::list<snakehead::Int> xs, snakehead::Int want
     snakehead::shadow::root<1>(snk_roots_, want);
     snakehead::shadow::root<2>(snk_roots_, snk_held_1);
     while (true) {
-        snakehead::shadow::safe_point();
         it = it + 1;
         snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point_big(it);
         if (!(it < snakehead::len(xs)))
             break;
         SNK_SAFEPOINT(100);

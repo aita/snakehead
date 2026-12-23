@@ -760,7 +760,7 @@ let checked_answers : bool Settled.answers = Settled.answers ()
 let rec has_checked_read (e : expr) = Settled.ask checked_answers e @@ fun () ->
   match e.e with
   | Field (o, _, f) when checked o f -> true
-  | Comp (b, _) -> List.exists has_checked_read (block_exprs b)
+  | Comp (b, _) -> List.exists has_checked_read (own_exprs b)
   | _ -> List.exists has_checked_read (children e)
 
 let fails_answers : bool Settled.answers = Settled.answers ()
@@ -868,9 +868,31 @@ let meth_unsafe at (m : meth) =
   first (Option.map (via at (meth_name m)) (meth_site m))
     (lazy (first_of (fun (o : meth) -> Option.map (via at (meth_name o)) (meth_site o)) (all_overrides m)))
 
-(* x op= y on a str or a set makes a new one *)
+(* What an operator that gives a value of the type [ty] makes: a new container, text or tuple[T, ...]; a number's
+   and an Enum's none (an int's is big_int_site's to say, a type parameter's constrained_site's), nor a tuple of
+   fixed length, a value. No `_`: a new type must be judged here; one no operator gives today counts. *)
+let rec operator_makes (ty : ty) =
+  match ty with
+  | TStr -> Some "allocates a str"
+  | TBytes -> Some "allocates a bytes"
+  | TByteArray -> Some "allocates a bytearray"
+  | TList _ -> Some "allocates a list"
+  | TTupleOf _ -> Some "allocates a tuple"
+  | TDict _ -> Some "allocates a dict"
+  | TSet _ -> Some "allocates a set"
+  | TFrozenSet _ -> Some "allocates a frozenset"
+  | TInt | TFloat | TBool | TNone | TFixed _ | TEnum _ | TTuple _ | TVar _ -> None
+  | TLiteral (t, _) -> operator_makes t
+  | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TExcType | TTraceback | TFunc _ | TUnion _ | TAny
+  | TType _ -> Some "may allocate"
+
+(* x op= y: a list, a bytearray, a set or a dict grows in place, the others are made anew *)
 let aug_unsafe loc ty =
-  match ty with TStr -> Some (site loc "allocates a str") | TBytes -> Some (site loc "allocates a bytes") | TByteArray -> Some (site loc "grows a bytearray, which can allocate") | TSet _ -> Some (site loc "allocates a set") | TFrozenSet _ -> Some (site loc "allocates a frozenset") | _ -> None
+  Option.map (site loc) (match ty with
+      | TList _ -> Some "grows a list, which can allocate"
+      | TByteArray -> Some "grows a bytearray, which can allocate"
+      | TDict _ -> Some "grows a dict, which can allocate"
+      | _ -> operator_makes ty)
 
 (* What the constructor of a dataclass allocates itself: the value of a field outside __init__
    (init=False) made by a default_factory. *)
@@ -1020,6 +1042,8 @@ and expr_unsafe_ (e : expr) : unsafe option =
   | Call (c, xs, _) ->
     first (subs xs) (lazy (
       match c with
+      | Builtin { info = { bcall = CFunc ("snakehead::exception_report_str" | "snakehead::exception_type_name" | "snakehead::traceback_name"
+                                         | "snakehead::traceback_filename" | "snakehead::traceback_source"); _ }; _ } -> here (Some "allocates a str")
       | Builtin b -> here b.info.balloc
       | Func { generator = Some _; _ } -> here (Some "creates a generator, which allocates its frame")
       | Func { extern = Some { reenters = true; _ }; name; _ } ->
@@ -1047,15 +1071,17 @@ and expr_unsafe_ (e : expr) : unsafe option =
     first (subs (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts))
       (lazy (here (Some "allocates a str")))
   | Arith (_, a, b) ->
-    first (subs [ a; b ]) (lazy (here (
-      match e.ty with TStr -> Some "allocates a str" | TSet _ -> Some "allocates a set" | TFrozenSet _ -> Some "allocates a frozenset" | TList _ -> Some "allocates a list" | _ -> None)))
+    first (subs [ a; b ]) (lazy (here (operator_makes e.ty)))
   | Index (a, b) -> first (subs [ a; b ]) (lazy (here (if a.ty = TStr then Some "allocates a str" else None)))
   | Operator (_, _, m, a, b) -> first (subs [ a; b ]) (lazy (meth_unsafe e.loc m))
   | Closure _ | FuncRef _ | GenericRef _ -> here (Some "makes a function value, which allocates")
   | BoundMethod (x, _) -> first (expr_unsafe x) (lazy (here (Some "makes a function value, which allocates")))
   | CallValue (c, xs, order) -> first (subs (c :: List.map (List.nth xs) order)) (lazy (here (Some "calls a function value, which may do anything")))
   | Comp (b, _) -> block_unsafe b
-  | _ -> subs (children e)
+  (* (no `_`: a new form must be judged here) *)
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | EnumMember _ | TypeRef _ | TypeOf _ | Local _ | Const _ | Self | Field _
+  | HasField _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Truth _ | IsNone _ | TupleLit _ | ToFloat _ | Widen _
+  | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | NotNone _ -> subs (children e)
 
 and block_unsafe body = first_of stmt_unsafe body
 
@@ -1363,7 +1389,9 @@ let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) b
    a generator, a coroutine or a host awaitable, a generator operation, a call of a value). *)
 let reads_of body =
   let acc = ref [] and shared = ref false in
-  let meth m = acc := (Callgraph.V m :: default_runs m) @ !acc in   (* a default __format__'s __str__ too *)
+  (* a default __format__'s __str__ too, and what a default __str__ runs, its __repr__ *)
+  let rec runs m = Callgraph.V m :: List.concat_map (function Callgraph.V r when r != m -> runs r | n -> [ n ]) (default_runs m) in
+  let meth m = acc := runs m @ !acc in
   (* the methods the runtime calls on the objects (runtime_calls_raises) *)
   let dunders names (x : expr) =
     List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_in x.ty) in
@@ -1672,9 +1700,24 @@ and stmt_calls_step (s : stmt) =
   (match s.s with
    | BaseInit (m, _, _) -> Option.fold ~none:false ~some:virtual_steps (base_init_runs m)
    | ForIter _ | With _ | YieldFrom _ | Yield _ | Await _ -> true
+   (* what a raise makes is garbage once an except clause has it: the sites count none of it *)
+   | Try (_, _ :: _, _, _) -> true
    | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | If _ | While _
    | ForRange _ | ForList _ | Return _ | Break | Continue | Pass | Raise _ | Try _ | SuperInit -> false)
   || List.exists calls_step (stmt_exprs s) || List.exists (List.exists stmt_calls_step) (stmt_blocks s)
+
+(* Whether a statement's own operation, not the statements in it, may allocate something other than an int
+   (which the lowering marks itself): what the shadow stack's pass asks of a loop's step. *)
+let stmt_makes (s : stmt) =
+  let own () = first_of expr_unsafe (stmt_exprs s) <> None in
+  let saved = !for_steps in
+  for_steps := true;
+  Fun.protect ~finally:(fun () -> for_steps := saved) (fun () ->
+      match s.s with
+      | If _ | While _ | ForRange _ | ForList _ | ForIter _ -> own ()
+      | Raise _ | Try _ | With _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ -> true
+      | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | Return _ -> stmt_unsafe s <> None
+      | Break | Continue | Pass -> false)
 
 (* Whether a call may allocate, an int too: what the lowering reads of a callee beside the steps *)
 let func_allocates (f : func) =
@@ -1809,9 +1852,10 @@ let claims_and_rules (p : program) =
   (* the methods C++ operators and runtime templates call may not raise an exception of the
      program's classes (until Q1): the operators of a value struct (+ - * /), __eq__ and
      __hash__ (dict keys, sets), __repr__ (printing a container); __lt__ too, which nothing calls
-     yet (the checker rejects it in an Enum). A runtime error in them jumps, as before *)
+     yet (the checker rejects it in an Enum). A runtime error in them jumps, as before. A class
+     of dynamic code's are called by the runtime's dynamic operations, which pass one on *)
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
-      if user_classes me.mraises <> [] && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__hash__"; "__lt__"; "__repr__" ]
+      if user_classes me.mraises <> [] && not (Hashtbl.mem Types.dynamic_mods me.mcls.cmod) && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__hash__"; "__lt__"; "__repr__" ]
       then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths
 
 (* The effects report (snakehead check --effects): one line per function and method, with what

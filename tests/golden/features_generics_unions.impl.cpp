@@ -323,12 +323,13 @@ void main()
     snakehead::shadow::safe_point();
     for (std::variant<snakehead::Int, snakehead::str> v : vals) {
         snakehead::shadow::root<19>(snk_roots_, v);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(103);
         if (v.index() == 0) {
+            snakehead::shadow::safe_point();
             snakehead::print("n", *std::get_if<0>(&v) + 10);
             snakehead::shadow::root<19>(snk_roots_, v);
         } else {
+            snakehead::shadow::safe_point();
             snakehead::print("s", (*std::get_if<1>(&v)).upper());
             snakehead::shadow::root<19>(snk_roots_, v);
         }

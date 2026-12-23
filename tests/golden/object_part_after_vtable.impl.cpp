@@ -268,7 +268,7 @@ void main()
               snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
               Labelled*, snakehead::Any, snakehead::str, snakehead::list<snakehead::str>,
               snakehead::str, snakehead::str, snakehead::list<double>, Shape*, snakehead::Int,
-              Labelled*);
+              Labelled*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, kept);
     snakehead::shadow::root<1>(snk_roots_, shapes);
     for (std::int64_t i = 0; i < 200; ) {
@@ -392,17 +392,21 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, total);
     for (Labelled* p : kept) {
         snakehead::shadow::root<15>(snk_roots_, p);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(77);
         // L78: total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
         snakehead::Int value_2;
+        snakehead::shadow::root<16>(snk_roots_, value_2);
         if (true && !snakehead::is<Skipping>(p)) {
             SNK_REQUIRE(snakehead::field_readable_ok(p, &Point::fields_set_, 0, 1, "x"), 78);
-            value_2 = snakehead::get_field_d(p, &Point::x, &Point::fields_set_, 0, 1, "x");
+            snakehead::shadow::root<16>(snk_roots_,
+                                        value_2 = snakehead::get_field_d(p, &Point::x, &Point::fields_set_, 0, 1, "x"));
         } else {
-            value_2 = snakehead::Int(0);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<16>(snk_roots_, value_2 = snakehead::Int(0));
         }
         snakehead::shadow::root<14>(snk_roots_, total += value_2);
+        snakehead::shadow::safe_point_big(total);
+        snakehead::shadow::root<14>(snk_roots_, total);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(total);

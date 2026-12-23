@@ -161,7 +161,7 @@ python tests/debug_test.py                          # runtime/debug: gdb's and l
 python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
 python tests/corpus_test.py --store-entry           # with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY): a store that passes it
                                                     # by is the fatal error at the program's end (docs/memory.md)
-python tests/corpus_test.py --stress                # the shadow stack on (SNAKEHEAD_SHADOW_STACK=live) and a whole collection at
+python tests/corpus_test.py --stress                # the shadow stack on (SNAKEHEAD_SHADOW_STACK=check) and a whole collection at
                                                     # every safe point (SNAKEHEAD_GC_STRESS), freed cells poisoned (docs/memory.md)
 python3 tests/corpus_test.py --cc wasm              # the same under node (where emsdk is: WSL here)
 python tests/runtime_test.py [--sanitize | --tsan] [--store-entry]  # the runtime's C++ tests (tests/runtime); --store-entry
@@ -190,6 +190,7 @@ python tests/cli_test.py                            # errors of no place (a miss
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/selfhost_test.py [--compiled]          # selfhost/: the port of the C++ printer writes what the OCaml one writes, byte for byte
+python tests/dynamic_tables_test.py [--shard K/N]   # every program with classes, a dynamic module's import added: its C++ (the class tables) compiles
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives

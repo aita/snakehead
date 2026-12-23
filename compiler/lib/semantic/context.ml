@@ -203,6 +203,9 @@ module Hidden = struct
   (* the value of `a and b` / `a or b` of dynamic code: an operand, as CPython gives it *)
   let boolop = h "boolop"
 
+  (* the generator a generator expression of dynamic code gives *)
+  let genexpr = h "genexpr"
+
   let boolop_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "boolop_%d_%d" loc.line loc.col))
 
   let formatted_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "formatted_%d_%d" loc.line loc.col))

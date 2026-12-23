@@ -28,7 +28,8 @@ program's. The times are printed for the record.
 
 The compiles run in parallel (`-j`): the first build's --explain lines with `-j 1` and `-j 3`
 are the same, in the same order, and a compile that fails prints what a serial build prints (the
-first failure in the serial order, alone). Two builds at once into one directory (with and
+first failure in the serial order, alone). Two programs built into one directory, each with a module of the same
+name, share the file of that module's BMI: each is built with its own. Two builds at once into one directory (with and
 without debug information, which share it) both succeed: the directory's lock runs them one
 after the other, so each object is keyed as it was compiled, and a build after them finds its
 cache consistent.
@@ -517,6 +518,41 @@ def main() -> int:
     if stale:
         failed += 1
         print(f"FAIL the cycle broken: {', '.join(stale)} left in the build directory")
+    # two programs built into one directory, each with a module of the same name (a host's
+    # tasks.cppm, a program tasks.py): one BMI file for the two, which must be the one of the
+    # program being built, also where only its importers are compiled again
+    if not headers:
+        shutil.copytree(ROOT / "tests" / "hosts", work / "hosts", ignore=shutil.ignore_patterns("build", "__pycache__"))
+        shared = work / "shared_build"
+        entries, tasks = work / "hosts" / "entries" / "entries.py", work / "hosts" / "tasks" / "tasks.py"
+        before = run_exe(build(args.snakehead, args.cc, entries, shared, env, form)[2])
+        other = run_exe(build(args.snakehead, args.cc, tasks, shared, env, form)[2])
+        text = entries.read_text(encoding="utf-8")
+        entries.write_text(text.replace("a stale Boom was caught", "an old Boom was caught") + "\n\nclass Later(Boom):\n    pass\n", encoding="utf-8")
+        for what, src, expected in [("the first, edited", entries, before), ("the second, unchanged", tasks, other),
+                                    ("the first, unchanged", entries, before)]:
+            what = f"two programs with a module of one name: {what}"
+            compiled, linked, exe, elapsed = build(args.snakehead, args.cc, src, shared, env, form)
+            if not expected or run_exe(exe) != expected:
+                failed += 1
+                print(f"FAIL {what}: output {run_exe(exe)!r}, expected {expected!r}")
+            rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+    # the shared cache deleted: a program built before is built again after an edit, though the
+    # header its copy of the precompiled one was made from is another file now
+    cleared, one = work / "cleared_cache", work / "one.py"
+    cleared_env = {**env, "SNAKEHEAD_CACHE_DIR": str(cleared)}
+    one.write_text("print('a')\n", encoding="utf-8")
+    build(args.snakehead, args.cc, one, work / "one_build", cleared_env, form)
+    shutil.rmtree(cleared)
+    for what, text, expected in [("no change", "a", set()), ("an edit", "b", {"one.cpp"} if headers else {"one.cppm", "one.impl.cpp"})]:
+        what = f"the shared cache deleted: {what}"
+        one.write_text(f"print('{text}')\n", encoding="utf-8")
+        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, one, work / "one_build", cleared_env, form)
+        got = run_exe(exe)
+        if compiled - {"(runtime)"} != expected or got != text + "\n":
+            failed += 1
+            print(f"FAIL {what}: compiled {sorted(compiled)}, output {got!r}")
+        rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
     # a deep import chain: mod_i imports mod_{i-1}, and the program imports the last (B6:
     # a unit's whole import closure and each interface digest are computed once per build, the
     # plan's O(N^2) part). Every object is keyed by its whole closure, not only its direct

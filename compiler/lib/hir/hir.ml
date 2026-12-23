@@ -242,8 +242,9 @@ and param = { pname : string; pty : ty; pdefault : expr option; pvar : var; pkin
 
 (** How a call passes a parameter: by position or keyword; only by position (before /); only by
     keyword (after * or *args); or *args itself, whose value (a tuple[T, ...]) collects the
-    extra positional arguments *)
-and pkind = Positional | PosOnly | KwOnly | VarArgs
+    extra positional arguments; or **kwargs (dynamic code only), a dict[str, T] of the keyword
+    arguments no parameter names *)
+and pkind = Positional | PosOnly | KwOnly | VarArgs | KwArgs
 
 (* -- variables -------------------------------------------------------------------- *)
 
@@ -1364,10 +1365,11 @@ let rec fold_stmt f acc (s : stmt) = List.fold_left (List.fold_left (fold_stmt f
 let rec block_exprs (b : stmt list) =
   List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map block_exprs (sub_blocks s)) b
 
-(* The same without those of the comprehensions in them, for a walker that takes a Comp's block when
-   it meets one (with block_exprs it would walk a nested one twice at each level). *)
-let rec own_block_exprs (b : stmt list) =
-  List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map own_block_exprs (stmt_blocks s)) b
+(* Those of its own statements only, not of the comprehensions' in its expressions: for a walk that
+   goes into a Comp itself, which would meet what is inside n of them 2^n times. *)
+let rec own_exprs (b : stmt list) =
+  List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map own_exprs (stmt_blocks s)) b
+let rec iter_own_stmt f (s : stmt) = f s; List.iter (List.iter (iter_own_stmt f)) (stmt_blocks s)
 
 (* The names CPython gives a module's closures as values (their __qualname__): the function, the
    method (Class.m) or the closure whose body holds each, then ".<locals>." and its own name

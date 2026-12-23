@@ -36,8 +36,8 @@ snakehead::Int floors()
         for (; a < a_end_1; a++) {
             snakehead::shadow::safe_point();
             for (std::int64_t b = -3; b < 4; b++) {
-                snakehead::shadow::safe_point();
                 if (b != 0) {
+                    snakehead::shadow::safe_point();
                     // L15: total = total * 3 + a // b + 7 * (a % b)
                     std::int64_t floordiv64_1{};
                     SNK_REQUIRE(snakehead::floordiv64(a, b, floordiv64_1), 15);

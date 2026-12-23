@@ -1,6 +1,6 @@
 [../../stdlib/traceback.py]
-_type_name: noraise; noalloc
-_safe_str: noraise; noalloc
+_type_name: noraise; may allocate: line 67 allocates a str
+_safe_str: noraise; may allocate: line 73 allocates a str
 format_exception_only: may raise ValueError; may allocate: line 228 calls _exception_only, which allocates a list (line 234)
 _exception_only: may raise ValueError; may allocate: line 234 allocates a list
 $init: noraise; noalloc

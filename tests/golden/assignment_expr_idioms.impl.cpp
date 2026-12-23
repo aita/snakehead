@@ -332,11 +332,11 @@ void main()
         const std::int64_t snk_h_v_x_66_10_end_1 = snakehead::range_block_end(snk_h_v_x_66_10, 5,
                                                                               1);
         for (; snk_h_v_x_66_10 < snk_h_v_x_66_10_end_1; snk_h_v_x_66_10++) {
-            snakehead::shadow::safe_point();
             std::int64_t y;
             // L66: {x: y for x in range(5) if (y := x * x) % 2 == 0})
             y = snk_h_v_x_66_10 * snk_h_v_x_66_10;
             if (static_cast<std::int64_t>(static_cast<std::uint64_t>(y) & 1ULL) == 0) {
+                snakehead::shadow::safe_point();
                 snk_h_comp_66_10.set(snk_h_v_x_66_10, y);
             }
         }
