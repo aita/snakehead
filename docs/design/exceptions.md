@@ -980,7 +980,7 @@ starts it again.
 coroutine, and raises `RecursionError` in the activation that would be the 1001st (the 201st on
 WebAssembly, where V8's default stack sets the limit: `snakehead::default_depth_limit`).
 Since 0.3 `sys.setrecursionlimit` sets the limit and the same test compares the stack pointer with the
-thread's stack (`too_deep()`, [recursion-limit.md](recursion-limit.md)).
+thread's stack (`count_in()`, [recursion-limit.md](recursion-limit.md)).
 
 **Options.** (a) A counter in the runtime context, incremented and tested at entry and
 decremented at every exit, in every function (today's `recursion_guard`, which only functions
@@ -996,7 +996,7 @@ plan (as its own step after C1, which can start with the plain count). It is a c
 of its own, which emits two copies of each function that qualifies: open point 10.
 
 ```cpp
-if (!snakehead::enter()) [[unlikely]]     // ++depth, too_deep(): depth is put back, and
+if (!snakehead::enter()) [[unlikely]]     // count_in(): nothing is counted, and
     return {};                        // RecursionError is pending; the caller's test adds
 snakehead::activation depth_;             // its line. The destructor is --depth.
 ```
@@ -1526,7 +1526,7 @@ Files as gives them.
 
 - **E1** (`errors.hpp`, `errors.cpp`, `host.h`, `check.hpp`): `Function`, `Traceback` and
   `BaseException` as in question 2, and the built-in hierarchy as classes; in the context, `raised`,
-  `handling`, `depth`, `depth_limit`, `stopped`, with `raised` and `handling` as roots; the
+  `handling`, `depth_left`, `limit`, `stopped`, with `raised` and `handling` as roots; the
   returning raise family (`raise(e)`, `raise_index_error()`, `raise_key_error(Any)`,
   `raise_text<E>(str)`, ...), `SNAKEHEAD_RAISES` and `expect_clear()`; `tb_here(const Function*,
   int)`; `enter()` and `activation`; the guards matching by class (`except<A, B>`, a bare

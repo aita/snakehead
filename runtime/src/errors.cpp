@@ -26,6 +26,9 @@
 #include <bit>
 #include <cstring>
 #include <map>
+#if !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
+#include <mutex>
+#endif
 #include <string>
 #include <unordered_set>
 #include <variant>
@@ -178,7 +181,7 @@ std::uint32_t detail::save_outer(bool for_job)
     o.raised = c.raised;
     o.fault_object = c.fault_object;
     o.handling = c.handling;
-    o.depth = c.depth;
+    o.depth = depth_of(c);
     o.host_fault = c.host_fault;
     o.host_fault_make = c.host_fault_make;
     o.host_raised = c.host_raised;
@@ -199,7 +202,7 @@ std::uint32_t detail::save_outer(bool for_job)
     c.host_raised = nullptr;
     if (for_job) {
         c.handling = nullptr;   // (of the caller's heap; a job starts handling nothing)
-        c.depth = 0;
+        set_depth(c, 0);
         // (the reprs under way stay: a job run inline inside a generated __repr__ that prints the
         // same object sees it under way and gives "...", where a thread of its own would not)
     }
@@ -244,7 +247,7 @@ void detail::restore_outer(std::uint32_t level)
     c.fault_object = o.fault_object;
     c.handling = o.handling;
     if (o.for_job)
-        c.depth = o.depth;
+        set_depth(c, o.depth);
     c.host_fault = o.host_fault;
     c.host_fault_make = o.host_fault_make;
     c.host_raised = o.host_raised;
@@ -323,7 +326,7 @@ void finish_running(Context& c, const Recovery* r)
     detail::drop_held_locks();
     finish_running(c, r);
     c.recovery = r->outer;
-    c.depth = r->depth;
+    set_depth(c, r->depth);
     c.shadow_frames = r->shadow_frames;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
@@ -392,7 +395,7 @@ void restart()
     c.fault.pending = false;
     c.host_fault = false;
     c.host_raised = nullptr;
-    c.depth = 0;
+    set_depth(c, 0);
     c.shadow_frames = nullptr;
     drop_reprs(c, 0);
 }
@@ -1228,7 +1231,7 @@ namespace {
 #endif
     finish_running(c, r);
     c.recovery = r->outer;
-    c.depth = r->depth;
+    set_depth(c, r->depth);
     c.shadow_frames = r->shadow_frames;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
@@ -1770,6 +1773,68 @@ struct StackBounds {
 };
 thread_local StackBounds stack_bounds;
 
+// The threads that may be running script code, for sys.setrecursionlimit() to reach. One of a
+// WebAssembly program or of a board is alone.
+#if defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)
+void list_thread() {}
+void reach_threads() {}
+#else
+constinit std::mutex listed_lock;
+constinit struct Listed* listed = nullptr;
+struct Listed {
+    Context* context = nullptr;   // null: not in the list
+    Listed *next = nullptr, *prev = nullptr;
+    bool ended = false;
+    ~Listed()
+    {
+        ended = true;
+        if (context == nullptr)
+            return;
+        std::lock_guard<std::mutex> hold(listed_lock);
+        (prev != nullptr ? prev->next : listed) = next;
+        if (next != nullptr)
+            next->prev = prev;
+        context = nullptr;
+    }
+};
+thread_local Listed listed_here;
+
+void list_thread()
+{
+    Listed& l = listed_here;
+    if (l.context != nullptr || l.ended) [[likely]]
+        return;
+    std::lock_guard<std::mutex> hold(listed_lock);
+    l.context = &ctx();
+    l.next = listed;
+    if (listed != nullptr)
+        listed->prev = &l;
+    listed = &l;
+}
+
+// Every other thread's next count goes to detail::count_slow()
+void reach_threads()
+{
+    std::lock_guard<std::mutex> hold(listed_lock);
+    for (Listed* l = listed; l != nullptr; l = l->next)
+        if (l->context != &ctx())
+            l->context->stack_low.store(UINTPTR_MAX, std::memory_order_seq_cst);
+}
+#endif
+
+// Counts from the limit under way, where it changed since this thread last looked. Sequentially
+// consistent with reach_threads(): a thread that writes its stack_low after a reach, and so loses
+// it, reads the new limit here.
+void follow_limit(Context& c)
+{
+    const std::uint32_t now = depth_limit.load(std::memory_order_seq_cst);
+    if (now != c.limit) [[unlikely]] {
+        const std::uint32_t depth = depth_of(c);
+        c.limit = now;
+        set_depth(c, depth);
+    }
+}
+
 // What stays free below the last activation: what the runtime calls between two tests, a raise and
 // its traceback, a host function. A quarter of a small stack.
 constexpr std::uintptr_t stack_margin = 256 << 10;
@@ -1811,18 +1876,52 @@ std::atomic<std::uint32_t> limit_set{default_depth_limit};
 
 }  // namespace
 
-std::uintptr_t detail::enter_stack()
+namespace {
+// The thread's stack_low, from where its stack is now; the limit looked at
+void set_stack_low(Context& c)
 {
-    Context& c = ctx();
-    const std::uintptr_t was = c.stack_low;
 #if !defined(__EMSCRIPTEN__)
     StackBounds& b = stack_bounds;
     if (!b.found) [[unlikely]]
         find_stack(b);
     const std::uintptr_t here = stack_address();
-    c.stack_low = b.low <= here && here < b.high ? b.low + (std::min)(stack_margin, (b.high - b.low) / 4) : 0;
+    c.stack_low.store(b.low <= here && here < b.high ? b.low + (std::min)(stack_margin, (b.high - b.low) / 4) : 0, std::memory_order_seq_cst);
 #endif
+    follow_limit(c);
+}
+}  // namespace
+
+std::uintptr_t detail::enter_stack()
+{
+    Context& c = ctx();
+    const std::uintptr_t was = c.stack_low.load(std::memory_order_relaxed);
+    list_thread();
+    set_stack_low(c);
     return was;
+}
+
+void detail::leave_stack(std::uintptr_t was)
+{
+    Context& c = ctx();
+    c.stack_low.store(was, std::memory_order_seq_cst);
+    follow_limit(c);
+}
+
+bool detail::stack_short_slow(Context& c)
+{
+    if (c.stack_low.load(std::memory_order_relaxed) == UINTPTR_MAX)
+        set_stack_low(c);
+    return below_stack_low(c);
+}
+
+bool detail::count_slow(Context& c)
+{
+    const bool is_short = stack_short(c);
+    follow_limit(c);
+    if (!is_short && c.depth_left >= 0)
+        return true;
+    count_out(c);
+    return false;
 }
 
 void set_stack(void* low, std::size_t size)
@@ -1830,7 +1929,7 @@ void set_stack(void* low, std::size_t size)
     const auto at = reinterpret_cast<std::uintptr_t>(low);
     stack_bounds = StackBounds{at, at + size, low != nullptr};
     if (ctx().recovery != nullptr)   // script code is under way: from here on
-        detail::enter_stack();
+        set_stack_low(ctx());
 }
 
 extern "C" void snakehead_set_stack(void* low, unsigned long long size)
@@ -1840,7 +1939,7 @@ extern "C" void snakehead_set_stack(void* low, unsigned long long size)
 
 Int sys::getrecursionlimit() { return static_cast<std::int64_t>(limit_set.load(std::memory_order_relaxed)); }
 
-void sys::setrecursionlimit(Int n) { set_limit_at(n, ctx().depth); }
+void sys::setrecursionlimit(Int n) { set_limit_at(n, depth_of(ctx())); }
 
 void sys::set_limit_at(Int n, std::uint32_t depth)
 {
@@ -1859,10 +1958,12 @@ void sys::set_limit_at(Int n, std::uint32_t depth)
     const auto set = static_cast<std::uint32_t>(limit);
     limit_set.store(set, std::memory_order_relaxed);
 #if defined(__EMSCRIPTEN__)
-    depth_limit.store((std::min)(set, default_depth_limit), std::memory_order_relaxed);
+    depth_limit.store((std::min)(set, default_depth_limit), std::memory_order_seq_cst);
 #else
-    depth_limit.store(set, std::memory_order_relaxed);
+    depth_limit.store(set, std::memory_order_seq_cst);
 #endif
+    follow_limit(ctx());
+    reach_threads();
 }
 
 void fault_recursion()

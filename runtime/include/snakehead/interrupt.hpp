@@ -108,23 +108,19 @@ void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every = 1
     return true;
 }
 
-// The depth count of a function's entry (enter(), errors.hpp) with its safe point: the one branch
-// taken out of line tells the two apart.
+// The depth count of a function's entry (enter(), errors.hpp) with its safe point.
 [[nodiscard]] SNAKEHEAD_INLINE bool enter_and_poll()
 {
     Context& c = ctx();
     expect_clear("at a function's entry");
-    ++c.depth;
-    if (too_deep(c) | (detail::interrupt_state.load(std::memory_order_relaxed) != 0)) [[unlikely]] {
-        if (too_deep(c)) {
-            --c.depth;
-            raise_recursion();
-            return false;
-        }
-        if (!detail::safepoint_slow()) {
-            --c.depth;
-            return false;
-        }
+    if (!count_in(c)) [[unlikely]] {
+        raise_recursion();
+        return false;
+    }
+    // (not safepoint(): in a program with threads that may stop, and the arguments may be in no frame here)
+    if (detail::interrupt_state.load(std::memory_order_relaxed) != 0 && !detail::safepoint_slow()) [[unlikely]] {
+        count_out(c);
+        return false;
     }
     return true;
 }
