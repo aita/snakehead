@@ -1974,6 +1974,16 @@ val unop : uop -> range -> range
 
 val inside_of : range -> range -> bool
 
+val int64 : range
+
+val wraps : iop -> bool
+
+val wrapping : bool -> range -> range
+
+val op_range : bool -> iop -> range -> range -> range
+
+val un_range : bool -> uop -> range -> range
+
 type cmp =
 | CLt
 | CLe
@@ -2086,10 +2096,11 @@ val facts_of : cmp -> exp -> exp -> range -> range -> fact0 list
 
 val cut : fact0 list -> int -> range -> range
 
-val rng : (int -> range) -> fact0 list -> exp -> range option
+val rng : bool -> (int -> range) -> fact0 list -> exp -> range option
 
 val cfacts :
-  (int -> range) -> fact0 list -> cnd -> (fact0 list * fact0 list) option
+  bool -> (int -> range) -> fact0 list -> cnd -> (fact0 list * fact0 list)
+  option
 
 val defs : stm -> int list
 
@@ -2102,7 +2113,8 @@ val range_var : range -> range -> Big_int_Z.big_int -> range
 val range_steps :
   range -> range -> Big_int_Z.big_int -> Big_int_Z.big_int option
 
-val walk : (int -> range) -> fact0 list -> stm -> (fact0 list * sk) option
+val walk :
+  bool -> (int -> range) -> fact0 list -> stm -> (fact0 list * sk) option
 
 val tops : int -> bool -> sk -> Big_int_Z.big_int option
 
@@ -2115,4 +2127,4 @@ val fitsb : range -> bool
 
 val range_of : range list -> int -> range
 
-val ranges_ok : range list -> stm -> bool
+val ranges_ok : bool -> range list -> stm -> bool

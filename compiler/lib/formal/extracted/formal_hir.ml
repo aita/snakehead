@@ -42400,6 +42400,56 @@ let unop u a =
 let inside_of a b =
   (&&) (bleb b.lo a.lo) (bleb a.hi b.hi)
 
+(** val int64 : range **)
+
+let int64 =
+  { lo = (Fin0
+    (Z.opp
+      (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        Big_int_Z.unit_big_int)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        Big_int_Z.unit_big_int))))))));
+    hi = (Fin0
+    (Z.sub
+      (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        Big_int_Z.unit_big_int)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        Big_int_Z.unit_big_int))))))
+      Big_int_Z.unit_big_int)) }
+
+(** val wraps : iop -> bool **)
+
+let wraps = function
+| OAdd -> true
+| OSub -> true
+| OMul -> true
+| ODiv -> true
+| OShl -> true
+| _ -> false
+
+(** val wrapping : bool -> range -> range **)
+
+let wrapping big r =
+  if (||) big (inside_of r int64) then r else none
+
+(** val op_range : bool -> iop -> range -> range -> range **)
+
+let op_range big o a b =
+  if wraps o then wrapping big (binop0 o a b) else binop0 o a b
+
+(** val un_range : bool -> uop -> range -> range **)
+
+let un_range big u a =
+  wrapping big (unop u a)
+
 type cmp =
 | CLt
 | CLe
@@ -42731,9 +42781,9 @@ let cut f v r =
   in
   if bleb l h then make l h else r
 
-(** val rng : (int -> range) -> fact0 list -> exp -> range option **)
+(** val rng : bool -> (int -> range) -> fact0 list -> exp -> range option **)
 
-let rng r =
+let rng big r =
   let rec rng0 f = function
   | EVal r0 -> Some (make r0.lo r0.hi)
   | EVar v -> Some (cut f v (r v))
@@ -42741,10 +42791,10 @@ let rng r =
     (match rng0 f a with
      | Some x ->
        (match rng0 f b with
-        | Some y -> Some (binop0 o x y)
+        | Some y -> Some (op_range big o x y)
         | None -> None)
      | None -> None)
-  | EUn (u, a) -> option_map (unop u) (rng0 f a)
+  | EUn (u, a) -> option_map (un_range big u) (rng0 f a)
   | EIf (c, a, b) ->
     (match cfacts0 f c with
      | Some p ->
@@ -42807,9 +42857,10 @@ let rng r =
   in rng0
 
 (** val cfacts :
-    (int -> range) -> fact0 list -> cnd -> (fact0 list * fact0 list) option **)
+    bool -> (int -> range) -> fact0 list -> cnd -> (fact0 list * fact0 list)
+    option **)
 
-let cfacts r =
+let cfacts big r =
   let rec rng0 f = function
   | EVal r0 -> Some (make r0.lo r0.hi)
   | EVar v -> Some (cut f v (r v))
@@ -42817,10 +42868,10 @@ let cfacts r =
     (match rng0 f a with
      | Some x ->
        (match rng0 f b with
-        | Some y -> Some (binop0 o x y)
+        | Some y -> Some (op_range big o x y)
         | None -> None)
      | None -> None)
-  | EUn (u, a) -> option_map (unop u) (rng0 f a)
+  | EUn (u, a) -> option_map (un_range big u) (rng0 f a)
   | EIf (c, a, b) ->
     (match cfacts0 f c with
      | Some p ->
@@ -42954,42 +43005,46 @@ let range_steps ra rb step1 =
         | _ -> None)
 
 (** val walk :
-    (int -> range) -> fact0 list -> stm -> (fact0 list * sk) option **)
+    bool -> (int -> range) -> fact0 list -> stm -> (fact0 list * sk) option **)
 
-let rec walk r f = function
+let rec walk big r f = function
 | SAssign (v, e) ->
-  (match rng r f e with
+  (match rng big r f e with
    | Some r0 -> Some ((drop (v :: []) f), (KDef (v, r0)))
    | None -> None)
 | SAug (v, o, e, says) ->
-  (match rng r f e with
+  (match rng big r f e with
    | Some re ->
-     let r0 = binop0 o (cut f v (r v)) re in
+     let r0 = op_range big o (cut f v (r v)) re in
      if inside_of { lo = (bmax r0.lo (r v).lo); hi = (bmin r0.hi (r v).hi) }
           says
-     then Some ((drop (v :: []) f), (KAug (v, o, re, r0)))
+     then Some ((drop (v :: []) f),
+            (if (||) big (inside_of (r v) int64)
+             then KAug (v, o, re, (binop0 o (cut f v (r v)) re))
+             else KDef (v, r0)))
      else None
    | None -> None)
 | SAny (v, r0) -> Some ((drop (v :: []) f), (KDef (v, r0)))
-| SUse c -> (match cfacts r f c with
-             | Some _ -> Some (f, KSkip)
-             | None -> None)
+| SUse c ->
+  (match cfacts big r f c with
+   | Some _ -> Some (f, KSkip)
+   | None -> None)
 | SSeq (a, b) ->
-  (match walk r f a with
+  (match walk big r f a with
    | Some p ->
      let (f1, k1) = p in
-     (match walk r f1 b with
+     (match walk big r f1 b with
       | Some p0 -> let (f2, k2) = p0 in Some (f2, (KSeq (k1, k2)))
       | None -> None)
    | None -> None)
 | SIf (c, a, b) ->
-  (match cfacts r f c with
+  (match cfacts big r f c with
    | Some p ->
      let (h, f0) = p in
-     (match walk r (app h f) a with
+     (match walk big r (app h f) a with
       | Some p0 ->
         let (fa, ka) = p0 in
-        (match walk r (app f0 f) b with
+        (match walk big r (app f0 f) b with
          | Some p1 ->
            let (fb, kb) = p1 in
            Some
@@ -43004,22 +43059,22 @@ let rec walk r f = function
    | None -> None)
 | SWhile (c, a) ->
   let f0 = drop (defs a) f in
-  (match cfacts r f0 c with
+  (match cfacts big r f0 c with
    | Some p ->
      let (h, f1) = p in
-     (match walk r (app h f0) a with
+     (match walk big r (app h f0) a with
       | Some p0 ->
         let (_, k) = p0 in
         Some ((if breaks a then f0 else app f1 f0), (KLoop (None, k)))
       | None -> None)
    | None -> None)
 | SFor (v, a, b, step1, body) ->
-  (match rng r f a with
+  (match rng big r f a with
    | Some ra ->
-     (match rng r f b with
+     (match rng big r f b with
       | Some rb ->
         let f0 = drop (v :: (defs body)) f in
-        (match walk r f0 body with
+        (match walk big r f0 body with
          | Some p ->
            let (_, k) = p in
            Some (f0, (KLoop ((range_steps ra rb step1), (KSeq ((KDef (v,
@@ -43030,21 +43085,21 @@ let rec walk r f = function
 | SRange (_, _, _, _, _) -> None
 | SEach (n0, a) ->
   let f0 = drop (defs a) f in
-  (match walk r f0 a with
+  (match walk big r f0 a with
    | Some p -> let (_, k) = p in Some (f0, (KLoop (n0, k)))
    | None -> None)
 | STry (b, h, o, f0) ->
   let f1 = drop (app (defs b) (app (defs h) (app (defs o) (defs f0)))) f in
-  (match walk r f b with
+  (match walk big r f b with
    | Some p ->
      let (_, kb) = p in
-     (match walk r f1 h with
+     (match walk big r f1 h with
       | Some p0 ->
         let (_, kh) = p0 in
-        (match walk r f1 o with
+        (match walk big r f1 o with
          | Some p1 ->
            let (_, ko) = p1 in
-           (match walk r f1 f0 with
+           (match walk big r f1 f0 with
             | Some p2 ->
               let (_, kf) = p2 in Some (f1, (KTry (kb, kh, ko, kf)))
             | None -> None)
@@ -43120,10 +43175,10 @@ let fitsb r =
 let range_of rs0 v =
   nth v rs0 none
 
-(** val ranges_ok : range list -> stm -> bool **)
+(** val ranges_ok : bool -> range list -> stm -> bool **)
 
-let ranges_ok rs0 st =
-  match walk (range_of rs0) [] st with
+let ranges_ok big rs0 st =
+  match walk big (range_of rs0) [] st with
   | Some p ->
     let (_, k) = p in
     forallb (fun v ->

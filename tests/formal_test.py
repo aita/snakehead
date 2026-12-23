@@ -4,7 +4,7 @@
 
 tests/formal/*.py against their *.txt, the expected `snakehead-formal check` output, and each of
 them that `snakehead-formal interp` runs against CPython (stdout and exit status). With --corpus,
-also every program of tests/cases, tests/expect, tests/infer and tests/corpus (the last not run).
+also every program of tests/cases, tests/expect, tests/ranges, tests/infer and tests/corpus (the last not run).
 In none of them may
 
 - the verified checker reject a function;
@@ -16,7 +16,8 @@ In none of them may
 - a function change an object, print or allocate where the compiler says it does not;
 - a class leave a field unset that the compiler reads without a test;
 - an integer be given back early, or a str grow in place, while something else holds it;
-- an int local or expression have a value outside the range the compiler gives it;
+- an int local or expression have a value outside the range the compiler gives it, with big integers
+  and with --no-bigint, where an int wraps;
 - the verified interpreter print what CPython does not, or end otherwise. A tests/expect program where
   Snakehead stops and CPython does not (SPEC.md 4.3's rows, 8.1's machine-dependent limits) is held
   to its `# expect:` line instead, as tests/expect_test.py holds the compiled program: the
@@ -52,11 +53,11 @@ ROOT = Path(__file__).resolve().parent.parent
 # What --corpus verifies at least, a little under what it does: a change that puts functions outside
 # what is verified has to say so here. Raise it as the figures grow.
 FLOOR = {"accepted": 4500, "verified": 2200, "frames": 4000, "level": 1080, "noalloc": 520, "classes": 790,
-         "owners": 210, "ranged": 3130, "range_exprs": 27300, "runs": 565, "same": 4880, "holes": 1730}
+         "owners": 210, "ranged": 3180, "range_exprs": 28300, "ranged_wrapping": 3150, "runs": 565, "same": 4880, "holes": 1730}
 
 
-def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run([str(exe), command, str(f)], capture_output=True, text=True, cwd=cwd)
+def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
+    return subprocess.run([str(exe), command, str(f), *options], capture_output=True, text=True, cwd=cwd)
 
 
 def check(exe: Path, f: Path) -> subprocess.CompletedProcess:
@@ -246,6 +247,13 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
             return n, why, f"FAIL {f.relative_to(ROOT)}: snakehead-formal stops on what the compiler takes\n{r.stderr}{r.stdout}"
         n["not_programs"] += 1
         return n, why, out
+    # the ranges once more, of ints that wrap (a literal past 64 bits is an error there)
+    w = formal(exe, "check", f, None, "--no-bigint")
+    if m := re.search(r"^int ranges: (\d+) functions? verified", w.stdout, re.M):
+        n["ranged_wrapping"] = int(m.group(1))
+    if died(w) or "AN INT " in w.stdout:
+        out += f"FAIL {f.relative_to(ROOT)}: a range with --no-bigint\n{w.stderr}{w.stdout}"
+        n["failed"] += 1
     i = infer_check(exe, f)
     if died(i) or "DIFFERENT" in i.stdout:
         out += f"FAIL {f.relative_to(ROOT)}: the verified inference and the compiler's types differ\n{i.stderr}{i.stdout}"
@@ -258,7 +266,8 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
     # what the compiler's (unverified) inference still fills, outside the verified slice
     n["left"] = len(re.findall(r"^left to the compiler's inference", i.stdout, re.M))
     n["same"], n["holes"], n["whole"] = inferred_counts(i)
-    if f.parent == ROOT / "tests" / "corpus":  # demos: checked and typed, not run (they are long)
+    # not run: the demos, which are long, and the range rules' ints that wrap, which are not CPython's
+    if f.parent in (ROOT / "tests" / "corpus", ROOT / "tests" / "ranges" / "no_bigint"):
         return n, why, out
     i = interp(exe, f)
     if i.returncode != 2:
@@ -371,7 +380,7 @@ def main() -> int:
     failed += verified_infer(args.formal, args.update)
     if args.corpus:
         corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "expect").glob("*/*.py"))
-        corpus += sorted((ROOT / "tests" / "infer").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
+        corpus += sorted((ROOT / "tests" / "ranges").rglob("*.py")) + sorted((ROOT / "tests" / "infer").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
         n: Counter[str] = Counter()
         reasons: Counter[str] = Counter()
         with ThreadPoolExecutor(args.jobs) as pool:
@@ -393,7 +402,7 @@ def main() -> int:
               f"{n['level']} side-effect levels verified (and {n['level_given']} given the compiler's, {n['level_not']} not), "
               f"{n['noalloc']} functions verified to allocate nothing (and {n['noalloc_given']} given the compiler's, {n['noalloc_not']} not), {n['classes']} classes with no field read before it is set but those the compiler tests, "
               f"{n['owners']} functions that give integers back early or grow strs in place verified, "
-              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions), {n['runs']} programs run by the verified interpreter "
+              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_wrapping']} functions with --no-bigint), {n['runs']} programs run by the verified interpreter "
               f"({n['by_expect']} of them held to their `# expect:` line), {n['same']} functions typed the same by the verified "
               f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")
         if args.reasons:

@@ -15,6 +15,8 @@
     marks an expression to which the compiler gives the range [r]. A run stops, [Bad], where a local
     is given a value outside its range.
 
+    The same holds with big integers and without them, where an int wraps modulo 2^64 ([big]).
+
     Theorem [ranges_sound]: if the check [ranges_ok] accepts a function, no run of it is ever [Bad],
     and every expression marked has, each time it is computed, a value in its range.
 
@@ -76,15 +78,18 @@ Definition compare (o : cmp) (x y : Z) : bool :=
 
 Definition said : Type := list (range * Z).
 
+Section Semantics.
+Variable big : bool.  (** ints of any size, or of 64 bits that wrap ([Bounds.v]) *)
+
 (** [None]: it raises. *)
 Inductive ev (s : store) : exp -> option Z -> said -> Prop :=
 | EvVal r z : within r z -> ev s (EVal r) (Some z) []
 | EvValR r : ev s (EVal r) None []
 | EvVar v : ev s (EVar v) (s v) []
-| EvOp o a b x y e1 e2 : ev s a (Some x) e1 -> ev s b (Some y) e2 -> ev s (EOp o a b) (pyop o x y) (e1 ++ e2)
+| EvOp o a b x y e1 e2 : ev s a (Some x) e1 -> ev s b (Some y) e2 -> ev s (EOp o a b) (op_val big o x y) (e1 ++ e2)
 | EvOpA o a b e1 : ev s a None e1 -> ev s (EOp o a b) None e1
 | EvOpB o a b x e1 e2 : ev s a (Some x) e1 -> ev s b None e2 -> ev s (EOp o a b) None (e1 ++ e2)
-| EvUn u a x e1 : ev s a (Some x) e1 -> ev s (EUn u a) (pyun u x) e1
+| EvUn u a x e1 : ev s a (Some x) e1 -> ev s (EUn u a) (un_val big u x) e1
 | EvUnA u a e1 : ev s a None e1 -> ev s (EUn u a) None e1
 | EvIf c a b (t : bool) z e1 e2 : cev s c (Some t) e1 -> ev s (if t then a else b) z e2 -> ev s (EIf c a b) z (e1 ++ e2)
 | EvIfC c a b e1 : cev s c None e1 -> ev s (EIf c a b) None e1
@@ -112,10 +117,14 @@ Combined Scheme ev_both from ev_mut, cev_mut.
 
 Inductive out : Type := Normal | Exit (x : exit) | Bad.
 
-Section Function.
 Variable R : nat -> range.  (** the locals' ranges *)
 
 Definition given (v : nat) (z : Z) : out -> Prop := fun o => (within (R v) z /\ o = Normal) \/ (~ within (R v) z /\ o = Bad).
+
+(** An augmented assignment that wraps has a value outside the range of its local, where that is one
+    of 64 bits: the run stops there, with the value before it wraps. *)
+Definition followed (v : nat) (o : iop) (x y : Z) : bool :=
+  big || negb (inside_of (R v) int64) || match pyop o x y with Some z => in64 z | None => true end.
 
 (** A step of [range()] is left. *)
 Definition left_ (x y step : Z) : bool := if 0 <? step then x <? y else y <? x.
@@ -124,8 +133,10 @@ Inductive run : stm -> store -> out -> store -> said -> Prop :=
 | RSkip s : run SSkip s Normal s []
 | RAssign v e z s o es : ev s e (Some z) es -> given v z o -> run (SAssign v e) s o (upd s v z) es
 | RAssignR v e s es : ev s e None es -> run (SAssign v e) s (Exit XRaise) s es
-| RAug v o e says z0 y z s x es : s v = Some z0 -> ev s e (Some y) es -> pyop o z0 y = Some z -> given v z x ->
+| RAug v o e says z0 y z s x es : s v = Some z0 -> ev s e (Some y) es -> op_val big o z0 y = Some z -> followed v o z0 y = true -> given v z x ->
     run (SAug v o e says) s x (upd s v z) (es ++ [(says, z)])
+| RAugWraps v o e says z0 y z s es : s v = Some z0 -> ev s e (Some y) es -> pyop o z0 y = Some z -> followed v o z0 y = false ->
+    run (SAug v o e says) s Bad (upd s v z) es
 | RAugR v o e says z s es : ev s e z es -> run (SAug v o e says) s (Exit XRaise) s es
 | RAny v r z s o : within r z -> given v z o -> run (SAny v r) s o (upd s v z) []
 | RAnyR v r s : run (SAny v r) s (Exit XRaise) s []
@@ -176,7 +187,7 @@ with middle : stm -> stm -> out -> store -> out -> store -> said -> Prop :=
 
 Scheme run_mut := Induction for run Sort Prop with middle_mut := Induction for middle Sort Prop.
 
-End Function.
+End Semantics.
 
 (** ** What is left when only the definitions of the locals count *)
 Inductive sk : Type :=
@@ -740,14 +751,15 @@ Definition cut (F : list fact) (v : nat) (r : range) : range :=
   if bleb l h then make l h else r.
 
 Section Walk.
+Variable big : bool.
 Variable R : nat -> range.
 
 Fixpoint rng (F : list fact) (e : exp) : option range :=
   match e with
   | EVal r => Some (make (lo r) (hi r))
   | EVar v => Some (cut F v (R v))
-  | EOp o a b => match rng F a, rng F b with Some x, Some y => Some (binop o x y) | _, _ => None end
-  | EUn u a => option_map (unop u) (rng F a)
+  | EOp o a b => match rng F a, rng F b with Some x, Some y => Some (op_range big o x y) | _, _ => None end
+  | EUn u a => option_map (un_range big u) (rng F a)
   | EIf c a b =>
     match cfacts F c with
     | Some (h, f) => match rng (h ++ F) a, rng (f ++ F) b with Some x, Some y => Some (hull x y) | _, _ => None end
@@ -805,8 +817,9 @@ Fixpoint walk (F : list fact) (s : stm) : option (list fact * sk) :=
   | SAug v o e says =>
     match rng F e with
     | Some re =>
-      let r := binop o (cut F v (R v)) re in
-      if inside_of (mkrange (bmax (lo r) (lo (R v))) (bmin (hi r) (hi (R v)))) says then Some (drop [v] F, KAug v o re r) else None
+      let r := op_range big o (cut F v (R v)) re in
+      if inside_of (mkrange (bmax (lo r) (lo (R v))) (bmin (hi r) (hi (R v)))) says
+      then Some (drop [v] F, if big || inside_of (R v) int64 then KAug v o re (binop o (cut F v (R v)) re) else KDef v r) else None
     | None => None
     end
   | SAny v r => Some (drop [v] F, KDef v r)
@@ -901,14 +914,14 @@ Lemma compare_opposite o x y : compare (opposite o) x y = negb (compare o x y).
 Proof. destruct o; simpl; rewrite ?negb_involutive; auto; rewrite ?Z.ltb_antisym, ?Z.leb_antisym, ?negb_involutive; auto. Qed.
 
 (** A local compared has, in the store, the value the comparison saw. *)
-Lemma local_of_val s e v z es : local_of e = Some v -> ev s e (Some z) es -> s v = Some z.
+Lemma local_of_val s e v z es : local_of e = Some v -> ev big s e (Some z) es -> s v = Some z.
 Proof.
   revert z es. induction e; simpl; intros z es E H; try discriminate.
   - injection E as <-. inversion H; auto.
   - inversion H; subst. eapply IHe; eassumption.
 Qed.
 
-Lemma facts_of_ok s o a b ra rb x y ea eb : ev s a (Some x) ea -> ev s b (Some y) eb -> within ra x -> within rb y ->
+Lemma facts_of_ok s o a b ra rb x y ea eb : ev big s a (Some x) ea -> ev big s b (Some y) eb -> within ra x -> within rb y ->
   compare o x y = true -> holds s (facts_of o a b ra rb).
 Proof.
   intros Ha Hb Wa Wb C. unfold facts_of. apply holds_app.
@@ -921,12 +934,12 @@ Qed.
 Lemma said_app a b : said_ok a -> said_ok b -> said_ok (a ++ b). Proof. intros. apply Forall_app. auto. Qed.
 
 Lemma ev_sound s : in_range s ->
-  (forall e z es, ev s e z es -> forall F r, holds s F -> rng F e = Some r ->
+  (forall e z es, ev big s e z es -> forall F r, holds s F -> rng F e = Some r ->
      said_ok es /\ fits r /\ (forall x, z = Some x -> within r x)) /\
-  (forall c t es, cev s c t es -> forall F h f, holds s F -> cfacts F c = Some (h, f) ->
+  (forall c t es, cev big s c t es -> forall F h f, holds s F -> cfacts F c = Some (h, f) ->
      said_ok es /\ (t = Some true -> holds s h) /\ (t = Some false -> holds s f)).
 Proof.
-  intros Hs. apply (ev_both s
+  intros Hs. apply (ev_both big s
     (fun e z es _ => forall F r, holds s F -> rng F e = Some r -> said_ok es /\ fits r /\ (forall x, z = Some x -> within r x))
     (fun c t es _ => forall F h f, holds s F -> cfacts F c = Some (h, f) -> said_ok es /\ (t = Some true -> holds s h) /\ (t = Some false -> holds s f)));
     intros; cbn [rng cfacts] in *.
@@ -935,16 +948,16 @@ Proof.
   - injection H0 as <-. split; [constructor |]. split; [apply cut_fits |]. intros x E. eapply cut_sound; eassumption.
   - destruct (rng F a) as [ra |] eqn:Ea; [| discriminate]. destruct (rng F b) as [rb |] eqn:Eb; [| discriminate]. injection H2 as <-.
     destruct (H _ _ H1 Ea) as (O1 & F1 & W1). destruct (H0 _ _ H1 Eb) as (O2 & F2 & W2).
-    split; [apply said_app; assumption |]. split; [apply binop_fits, F1 |]. intros z E. eapply binop_sound; eauto.
+    split; [apply said_app; assumption |]. split; [apply op_range_fits, F1 |]. intros z E. eapply op_range_sound; eauto.
   - destruct (rng F a) as [ra |] eqn:Ea; [| discriminate]. destruct (rng F b) as [rb |] eqn:Eb; [| discriminate]. injection H1 as <-.
-    destruct (H _ _ H0 Ea) as (O1 & F1 & _). split; [exact O1 |]. split; [apply binop_fits, F1 | discriminate].
+    destruct (H _ _ H0 Ea) as (O1 & F1 & _). split; [exact O1 |]. split; [apply op_range_fits, F1 | discriminate].
   - destruct (rng F a) as [ra |] eqn:Ea; [| discriminate]. destruct (rng F b) as [rb |] eqn:Eb; [| discriminate]. injection H2 as <-.
     destruct (H _ _ H1 Ea) as (O1 & F1 & _). destruct (H0 _ _ H1 Eb) as (O2 & _ & _).
-    split; [apply said_app; assumption |]. split; [apply binop_fits, F1 | discriminate].
+    split; [apply said_app; assumption |]. split; [apply op_range_fits, F1 | discriminate].
   - destruct (rng F a) as [ra |] eqn:Ea; [| discriminate]. injection H1 as <-. destruct (H _ _ H0 Ea) as (O1 & F1 & W1).
-    split; [exact O1 |]. split; [apply unop_fits, F1 |]. intros z E. eapply unop_sound; eauto.
+    split; [exact O1 |]. split; [apply un_range_fits, F1 |]. intros z E. eapply un_range_sound; eauto.
   - destruct (rng F a) as [ra |] eqn:Ea; [| discriminate]. injection H1 as <-. destruct (H _ _ H0 Ea) as (O1 & F1 & _).
-    split; [exact O1 |]. split; [apply unop_fits, F1 | discriminate].
+    split; [exact O1 |]. split; [apply un_range_fits, F1 | discriminate].
   - destruct (cfacts F c) as [[h f] |] eqn:Ec; [| discriminate]. destruct (rng (h ++ F) a) as [ra |] eqn:Ea; [| discriminate].
     destruct (rng (f ++ F) b) as [rb |] eqn:Eb; [| discriminate]. injection H2 as <-. destruct (H _ _ _ H1 Ec) as (O1 & T & T').
     destruct t.
@@ -1019,30 +1032,30 @@ Lemma upd_other s v z w : w <> v -> upd s v z w = s w.
 Proof. intros N. unfold upd. destruct (Nat.eqb_spec w v); [contradiction | reflexivity]. Qed.
 
 (** Only what a statement defines changes. *)
-Lemma run_defs s0 st o s1 es : run R st s0 o s1 es -> forall w, ~ In w (defs st) -> s1 w = s0 w.
+Lemma run_defs s0 st o s1 es : run big R st s0 o s1 es -> forall w, ~ In w (defs st) -> s1 w = s0 w.
 Proof.
   revert st s0 o s1 es.
-  apply (run_mut R (fun st s0 o s1 es _ => forall w, ~ In w (defs st) -> s1 w = s0 w)
+  apply (run_mut big R (fun st s0 o s1 es _ => forall w, ~ In w (defs st) -> s1 w = s0 w)
     (fun h o' o1 s0 o2 s1 es _ => forall w, ~ In w (defs h ++ defs o') -> s1 w = s0 w));
-    intros; cbn [defs] in *; simpl in *; try match goal with t : bool |- _ => destruct t end;
+    intros; cbn [defs] in *; simpl in *; try match goal with _ : cev _ _ _ (Some ?t) _, _ : run _ _ (if ?t then _ else _) _ _ _ _ |- _ => destruct t end;
     repeat match goal with IH : (forall w, ~ _ -> ?s1 w = ?s0 w) |- ?s1 ?w = _ => rewrite IH by (simpl; rewrite ?in_app_iff in *; tauto) end;
     try reflexivity; apply upd_other; intros ->; tauto.
 Qed.
 
-Lemma leaves_run st s o s' es : run R st s o s' es -> leaves st = true -> o <> Normal.
+Lemma leaves_run st s o s' es : run big R st s o s' es -> leaves st = true -> o <> Normal.
 Proof.
   intros H. induction H; simpl; intros L; try discriminate; auto.
   apply andb_true_iff in L as [L1 L2]. destruct t; auto.
 Qed.
 
-Lemma breaks_run st s o s' es : run R st s o s' es -> o = Exit XBreak -> breaks st = true.
+Lemma breaks_run st s o s' es : run big R st s o s' es -> o = Exit XBreak -> breaks st = true.
 Proof.
   revert st s o s' es.
-  apply (run_mut R (fun st s o s' es _ => o = Exit XBreak -> breaks st = true)
+  apply (run_mut big R (fun st s o s' es _ => o = Exit XBreak -> breaks st = true)
     (fun h o' o1 s0 o2 s1 es _ => o2 = Exit XBreak -> breaks h || breaks o' = true \/ o1 = Exit XBreak));
     intros; cbn [breaks] in *; try discriminate; try congruence; auto; rewrite ?orb_true_iff in *;
     try (match goal with g : given _ _ _ _ |- _ => destruct g as [[_ ->] | [_ ->]]; discriminate end);
-    try (match goal with t : bool |- _ => destruct t end); try tauto;
+    try (match goal with _ : cev _ _ _ (Some ?t) _, _ : run _ _ (if ?t then _ else _) _ _ _ _ |- _ => destruct t end); try tauto;
     try (match goal with o : _ \/ _ \/ _ |- _ => destruct o as [-> | [-> | ->]]; discriminate end).
   - destruct o3; [destruct (H0 H2) as [K | K]; [tauto | specialize (H K); tauto] | specialize (H1 H2); tauto | discriminate].
   - match goal with E : Exit _ = Exit _ |- _ => injection E as -> end. reflexivity.
@@ -1094,10 +1107,10 @@ Proof. intros. repeat apply said_app; assumption. Qed.
 
 Ltac kr := solve [apply KRSkip | apply KRLoopEnd | constructor; discriminate | constructor | discriminate].
 
-Theorem walk_sound st s o s' es : run R st s o s' es -> forall F F' k, shape F st F' k -> in_range s -> holds s F -> walked F k F' s o s' es.
+Theorem walk_sound st s o s' es : run big R st s o s' es -> forall F F' k, shape F st F' k -> in_range s -> holds s F -> walked F k F' s o s' es.
 Proof.
   revert st s o s' es.
-  apply (run_mut R (fun st s o s' es _ => forall F F' k, shape F st F' k -> in_range s -> holds s F -> walked F k F' s o s' es)
+  apply (run_mut big R (fun st s o s' es _ => forall F F' k, shape F st F' k -> in_range s -> holds s F -> walked F k F' s o s' es)
     (fun h o' o1 s o2 s' es _ => forall F Fh kh Fo ko, walk F h = Some (Fh, kh) -> walk F o' = Some (Fo, ko) -> in_range s -> holds s F ->
        krun (KAlt KSkip (KAlt kh ko)) s o2 s' /\ (o2 <> Bad -> said_ok es /\ in_range s'))).
   - intros s F F' k E I HF. injection E as <- <-. apply stays; auto; kr.
@@ -1107,15 +1120,32 @@ Proof.
   - intros v e s es He F F' k E I HF. cbn [shape walk] in E. destruct (rng F e) as [r |] eqn:Er; [| discriminate]. injection E as <- <-.
     destruct (proj1 (ev_sound s I) _ _ _ He _ _ HF Er) as (O & _). apply stays; auto; kr.
   - (* an augmented one *)
-    intros v o e says z0 y z s x es Ez He P G F F' k E I HF. cbn [shape walk] in E. destruct (rng F e) as [re |] eqn:Er; [| discriminate].
+    intros v o e says z0 y z s x es Ez He P Fo G F F' k E I HF. cbn [shape walk] in E. destruct (rng F e) as [re |] eqn:Er; [| discriminate].
     destruct (inside_of _ says) eqn:Is; [| discriminate]. injection E as <- <-.
     destruct (proj1 (ev_sound s I) _ _ _ He _ _ HF Er) as (O & _ & W). specialize (W y eq_refl).
-    pose proof (cut_sound s F v z0 I HF Ez) as W0. pose proof (binop_sound o _ _ _ _ _ (cut_fits F v) W0 W P) as Wz.
-    split; [econstructor; eassumption |]. split.
+    pose proof (cut_sound s F v z0 I HF Ez) as W0. pose proof (op_range_sound big o _ _ _ _ _ (cut_fits F v) W0 W P) as Wz.
+    split.
+    { destruct (big || inside_of (R v) int64) eqn:Ei; [| constructor; exact Wz].
+      (* the value did not wrap *)
+      unfold op_val in P. destruct (pyop o z0 y) as [w |] eqn:Ep; [| discriminate]. simpl in P. injection P as <-.
+      assert (Eh : (if wraps o then held big else fun z => z) w = w).
+      { destruct (wraps o); [| reflexivity]. apply held_in. unfold followed in Fo. rewrite Ep in Fo. destruct big; [left; reflexivity | right].
+        cbn [orb] in Ei, Fo. rewrite Ei in Fo. exact Fo. }
+      rewrite Eh. econstructor; [exact Ez | exact W | exact Ep | exact (binop_sound o _ _ _ _ _ (cut_fits F v) W0 W Ep)]. }
+    split.
     + intros N. destruct G as [[Wv _] | [_ ->]]; [| contradiction]. split; [| apply in_range_upd; assumption].
       apply said_app; [exact O |]. constructor; [| constructor]. simpl. eapply inside_within; [exact Is |].
       destruct Wz as [L1 U1], Wv as [L2 U2]. split; [apply above_bmax; assumption | apply below_bmin; assumption].
     + intros _. eapply holds_drop; [exact HF |]. intros w Hw. apply upd_other. simpl in Hw. intros ->. tauto.
+  - (* one that wraps *)
+    intros v o e says z0 y z s es Ez He P Fo F F' k E I HF. cbn [shape walk] in E. destruct (rng F e) as [re |] eqn:Er; [| discriminate].
+    destruct (inside_of _ says) eqn:Is; [| discriminate]. injection E as <- <-.
+    destruct (proj1 (ev_sound s I) _ _ _ He _ _ HF Er) as (O & _ & W). specialize (W y eq_refl).
+    pose proof (cut_sound s F v z0 I HF Ez) as W0.
+    assert (Ei : big || inside_of (R v) int64 = true).
+    { unfold followed in Fo. destruct big; [discriminate |]. cbn [orb] in *. destruct (inside_of (R v) int64); [reflexivity | discriminate]. }
+    rewrite Ei. split; [| split; [contradiction | discriminate]].
+    econstructor; [exact Ez | exact W | exact P | exact (binop_sound o _ _ _ _ _ (cut_fits F v) W0 W P)].
   - intros v o e says z s es He F F' k E I HF. cbn [shape walk] in E. destruct (rng F e) as [re |] eqn:Er; [| discriminate].
     destruct (inside_of _ says) eqn:Is; [| discriminate]. injection E as <- <-.
     destruct (proj1 (ev_sound s I) _ _ _ He _ _ HF Er) as (O & _). apply stays; auto; kr.
@@ -1370,8 +1400,8 @@ Definition fitsb (r : range) : bool :=
 (** [rs]: the ranges of the locals, by their number; one that is not there has none. *)
 Definition range_of (rs : list range) (v : nat) : range := nth v rs none.
 
-Definition ranges_ok (rs : list range) (st : stm) : bool :=
-  match walk (range_of rs) [] st with
+Definition ranges_ok (big : bool) (rs : list range) (st : stm) : bool :=
+  match walk big (range_of rs) [] st with
   | Some (_, k) =>
     forallb (fun v => fitsb (range_of rs v) && side_ok (range_of rs) v true k && side_ok (range_of rs) v false k) (seq 0 (length rs))
   | None => false
@@ -1402,25 +1432,30 @@ Proof.
 Qed.
 
 (** A run that stops [Bad] shows the local that left its range. *)
-Lemma run_bad R st s o s' es : run R st s o s' es -> o = Bad -> exists v z, s' v = Some z /\ ~ within (R v) z.
+Lemma run_bad big R st s o s' es : run big R st s o s' es -> o = Bad -> exists v z, s' v = Some z /\ ~ within (R v) z.
 Proof.
   revert st s o s' es.
   assert (U : forall s v z, upd s v z v = Some z) by (intros; unfold upd; rewrite Nat.eqb_refl; reflexivity).
-  apply (run_mut R (fun st s o s' es _ => o = Bad -> exists v z, s' v = Some z /\ ~ within (R v) z)
+  apply (run_mut big R (fun st s o s' es _ => o = Bad -> exists v z, s' v = Some z /\ ~ within (R v) z)
     (fun h o' o1 s0 o2 s1 es _ => o1 <> Bad -> o2 = Bad -> exists v z, s1 v = Some z /\ ~ within (R v) z));
     intros; try discriminate; try contradiction; auto;
     try (match goal with g : given _ _ _ _ |- _ => destruct g as [[_ ->] | [N _]]; [discriminate | eauto] end); eauto.
-  destruct o3; [contradiction | discriminate | apply H1; reflexivity].
+  - (* one that wraps: its value is past 64 bits, and the local's range is not *)
+    match goal with F : followed _ _ ?v _ _ _ = false, P : pyop _ _ _ = Some ?z |- _ =>
+      exists v, z; split; [apply U |]; unfold followed in F; rewrite P in F; intros W;
+      destruct big; [discriminate |]; cbn [orb] in F; apply orb_false_iff in F as [Ni N]; apply negb_false_iff in Ni;
+      apply (inside_within _ _ _ Ni), int64_in64 in W; congruence end.
+  - destruct o3; [contradiction | discriminate | apply H1; reflexivity].
 Qed.
 
 (** Where the function starts, the locals the check follows are not set; a parameter has no range. *)
 Definition starts (rs : list range) (s : store) : Prop :=
   forall v z, s v = Some z -> lo (range_of rs v) = NegInf /\ hi (range_of rs v) = PosInf.
 
-Theorem ranges_sound rs st s o s' es : ranges_ok rs st = true -> starts rs s -> run (range_of rs) st s o s' es ->
+Theorem ranges_sound big rs st s o s' es : ranges_ok big rs st = true -> starts rs s -> run big (range_of rs) st s o s' es ->
   o <> Bad /\ Forall (fun p => within (fst p) (snd p)) es /\ forall v z, s' v = Some z -> within (range_of rs v) z.
 Proof.
-  unfold ranges_ok. intros E St Hr. destruct (walk (range_of rs) [] st) as [[F k] |] eqn:Ew; [| discriminate].
+  unfold ranges_ok. intros E St Hr. destruct (walk big (range_of rs) [] st) as [[F k] |] eqn:Ew; [| discriminate].
   rewrite forallb_forall in E.
   assert (Out : forall v, (length rs <= v)%nat -> range_of rs v = none) by (intros v Hv; apply nth_overflow, Hv).
   assert (Fit : forall v, fits (range_of rs v)).
@@ -1428,15 +1463,15 @@ Proof.
     specialize (E v ltac:(apply in_seq; lia)). apply andb_true_iff in E as [E _]. apply andb_true_iff in E as [E _]. apply fitsb_ok, E. }
   assert (I0 : in_range (range_of rs) s).
   { intros v z Ez. destruct (St v z Ez) as [L U]. unfold within. rewrite L, U. split; exact I. }
-  assert (Sh : shape (range_of rs) [] st F k) by (destruct st; try exact Ew; discriminate).
-  destruct (walk_sound (range_of rs) Fit st s o s' es Hr [] F k Sh I0 (holds_nil s)) as (K & O & _).
+  assert (Sh : shape big (range_of rs) [] st F k) by (destruct st; try exact Ew; discriminate).
+  destruct (walk_sound big (range_of rs) Fit st s o s' es Hr [] F k Sh I0 (holds_nil s)) as (K & O & _).
   assert (All : forall v z, s' v = Some z -> within (range_of rs v) z).
   { intros v z Ez. destruct (Nat.lt_ge_cases v (length rs)) as [L | L]; [| rewrite (Out v L); split; exact I].
     destruct (s v) as [z0 |] eqn:Es; [destruct (St v z0 Es) as [Lo Hi]; unfold within; rewrite Lo, Hi; split; exact I |].
     specialize (E v ltac:(apply in_seq; lia)). apply andb_true_iff in E as [E Lo]. apply andb_true_iff in E as [_ Up].
     pose proof (side_ok_ok _ _ _ _ _ _ _ Up K Es z Ez) as Bu. pose proof (side_ok_ok _ _ _ _ _ _ _ Lo K Es z Ez) as Bl.
     unfold end_, sg in Bu, Bl. split; [| exact Bu]. destruct (lo (range_of rs v)); simpl in *; try tauto. lia. }
-  assert (NB : o <> Bad) by (intros ->; destruct (run_bad _ _ _ _ _ _ Hr eq_refl) as (v & z & Ez & N); exact (N (All v z Ez))).
+  assert (NB : o <> Bad) by (intros ->; destruct (run_bad _ _ _ _ _ _ _ Hr eq_refl) as (v & z & Ez & N); exact (N (All v z Ez))).
   split; [exact NB |]. split; [exact (proj1 (O NB)) | exact All].
 Qed.
 
@@ -1447,17 +1482,24 @@ Definition lit (z : Z) : exp := EVal (rg z z).
 (** [total = 0; for i in range(100): total += i]: [i] is local 0, [total] 1. *)
 Definition summing : stm := SSeq (SAssign 1 (lit 0)) (SFor 0 (lit 0) (lit 100) 1 (SAug 1 OAdd (EVar 0) (rg 0 9900))).
 
-Example counted : ranges_ok [rg 0 99; rg 0 9900] summing = true.
+Example counted : ranges_ok true [rg 0 99; rg 0 9900] summing = true.
 Proof. reflexivity. Qed.
-Example one_less : ranges_ok [rg 0 99; rg 0 9899] summing = false.
+Example one_less : ranges_ok true [rg 0 99; rg 0 9899] summing = false.
+Proof. reflexivity. Qed.
+
+(** Without big integers a sum that may pass 64 bits is no range: four times 2^62, and four times 2^60. *)
+Definition four_times (k : Z) : stm := SSeq (SAssign 1 (lit 0)) (SFor 0 (lit 0) (lit 4) 1 (SAug 1 OAdd (lit (2 ^ k)) none)).
+Example may_wrap : ranges_ok false [rg 0 3; rg 0 (2 ^ 64)] (four_times 62) = false /\ ranges_ok true [rg 0 3; rg 0 (2 ^ 64)] (four_times 62) = true.
+Proof. split; reflexivity. Qed.
+Example no_wrap : ranges_ok false [rg 0 3; rg 0 (2 ^ 62)] (four_times 60) = true.
 Proof. reflexivity. Qed.
 
 (** A [while] has no count. *)
-Example no_count : ranges_ok [none; rg 0 1000] (SSeq (SAssign 1 (lit 0)) (SWhile CAny (SAug 1 OAdd (lit 1) none))) = false.
+Example no_count : ranges_ok true [none; rg 0 1000] (SSeq (SAssign 1 (lit 0)) (SWhile CAny (SAug 1 OAdd (lit 1) none))) = false.
 Proof. reflexivity. Qed.
 
 (** [while k < 10: k += 1]: the fact bounds it. *)
-Example by_fact : ranges_ok [rg 0 10] (SSeq (SAssign 0 (lit 0)) (SWhile (CCmp CLt (EVar 0) (lit 10)) (SAug 0 OAdd (lit 1) (rg 1 10)))) = true.
+Example by_fact : ranges_ok true [rg 0 10] (SSeq (SAssign 0 (lit 0)) (SWhile (CCmp CLt (EVar 0) (lit 10)) (SAug 0 OAdd (lit 1) (rg 1 10)))) = true.
 Proof. reflexivity. Qed.
 
 (** [for i in range(1000): (for s in range(min(k, 5)): pass); for j in range(10): s += 1]: the inner
@@ -1466,7 +1508,7 @@ Definition no_reset : stm :=
   SSeq (SAssign 0 (lit 0))
     (SFor 2 (lit 0) (lit 1000) 1
       (SSeq (SFor 0 (lit 0) (EOp OMin (EVar 1) (lit 5)) 1 SSkip) (SFor 3 (lit 0) (lit 10) 1 (SAug 0 OAdd (lit 1) none)))).
-Example wide : ranges_ok [rg 0 10004; none; rg 0 999; rg 0 9] no_reset = true.
+Example wide : ranges_ok true [rg 0 10004; none; rg 0 999; rg 0 9] no_reset = true.
 Proof. reflexivity. Qed.
-Example narrow : ranges_ok [rg 0 14; none; rg 0 999; rg 0 9] no_reset = false.
+Example narrow : ranges_ok true [rg 0 14; none; rg 0 999; rg 0 9] no_reset = false.
 Proof. reflexivity. Qed.

@@ -335,9 +335,11 @@ steps. Its check takes the compiler's range of each int local as given, finds ea
 them, and asks that none is wider than the compiler's and that no definition of a local leaves its
 range: each definition alone, or the counted ones together. Theorem `ranges_sound`: in a function the
 check accepts, no run gives an int local a value outside its range, and each expression has, whenever
-it is computed, a value in its range. `compiler/lib/formal/range_bridge.ml` states each function in these terms
-and runs the check: every function of the test programs passes (3167 functions, 27658 expressions),
-and a range narrower by one fails wherever there is one to narrow. Taken as given: the bridge; that
+it is computed, a value in its range. Both hold with big integers and without them (`--no-bigint`),
+where an int wraps modulo 2^64 and a result that may leave 64 bits has no range (`op_range_sound`). `compiler/lib/formal/range_bridge.ml` states each function in these terms
+and runs the check: every function of the test programs passes (3231 functions, 28710 expressions, and the same
+without big integers), and a range narrower by one fails wherever there is one to narrow. The mode was brought to light
+by a review, not by the proof, which first knew ints of any size alone; the check then refused what the compiler said in it. Taken as given: the bridge; that
 a value read by its type (a fixed width, a `bool`, `len()`, `ord()`) is in the type's range; that a
 container has at most 2^60 elements. A comprehension's loops are placed before the statement that
 has it, whose locals they do not touch. What the C++ then does with a range is not modelled.

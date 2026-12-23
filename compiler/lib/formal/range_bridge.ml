@@ -80,6 +80,9 @@ let rec exp st (x : expr) : F.exp =
 and exp_ st (x : expr) : F.exp =
   let within r = F.EFrom (parts st (children x), r) in
   match x.e with
+  | (Arith _ | Neg _) when is_int x && (not !Syntax.Int_mode.bigint) && Types.const_value x <> None ->
+    (* folded as an int of 64 bits wraps: `2**63 - 1` *)
+    F.EVal (point (Z.of_int64 (Option.get (Types.const_value x))))
   | Int n -> F.EVal (point (Z.of_int64 n))
   | BigInt n -> F.EVal (point (z n))
   | Bool b -> F.EVal (point (if b then Z.one else Z.zero))
@@ -253,20 +256,18 @@ let func ~(params : param list) (body : stmt list) =
   let go says =
     let st = { found; ids = Hashtbl.create 16; ranges = []; marked = 0; says } in
     let s = block st body in
-    (st, F.ranges_ok (List.rev st.ranges) s) in
+    (st, F.ranges_ok !Syntax.Int_mode.bigint (List.rev st.ranges) s) in
   match go true with
   | st, true -> if st.marked = 0 then None else Some (Verified (List.length (List.filter (fun (r : F.range) -> r <> none) st.ranges), st.marked))
   | _ -> Some (if snd (go false) then Narrower else Not_verified)
 
 (* Every function and method of the program with an int in it *)
 let check (p : program) : (string * verdict) list =
-  if not !Syntax.Int_mode.bigint then []
-  else
-    let go name params body = Option.map (fun v -> (name, v)) (func ~params body) in
-    List.concat_map (fun (f : func) ->
-        if f.extern <> None then []
-        else List.filter_map (fun (g : func) -> go g.name g.fsig.params g.body) (f :: List.map snd f.mono)) (program_funcs p)
-    @ List.filter_map (fun (m : meth) -> if m.mhost <> None then None else go (m.mcls.cname ^ "." ^ m.mname) m.msig.params m.mbody) (program_meths p)
+  let go name params body = Option.map (fun v -> (name, v)) (func ~params body) in
+  List.concat_map (fun (f : func) ->
+      if f.extern <> None then []
+      else List.filter_map (fun (g : func) -> go g.name g.fsig.params g.body) (f :: List.map snd f.mono)) (program_funcs p)
+  @ List.filter_map (fun (m : meth) -> if m.mhost <> None then None else go (m.mcls.cname ^ "." ^ m.mname) m.msig.params m.mbody) (program_meths p)
 
 let report p : string list * bool =
   let vs = check p in
