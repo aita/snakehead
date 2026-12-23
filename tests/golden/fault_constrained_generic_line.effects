@@ -1,2 +1,2 @@
-scaled: may raise ValueError; may allocate: line 8 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
-main: may raise ValueError; may allocate: line 12 calls scaled, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 8)
+scaled: may raise ValueError, OverflowError; may allocate: line 8 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+main: may raise ValueError, OverflowError; may allocate: line 12 calls scaled, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 8)

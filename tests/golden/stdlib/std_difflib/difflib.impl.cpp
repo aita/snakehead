@@ -172,6 +172,8 @@ const snakehead::Descriptor Match::descriptor{"difflib.Match", nullptr, &Match::
                                               snakehead::type_id("difflib", "Match"),
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Match>};
+static const bool Match_repr_registered_ = snakehead::register_object_repr(&Match::descriptor,
+                                                                           [](snakehead::Object* o) -> snakehead::str { return static_cast<Match*>(o)->repr_(); });
 
 void SequenceMatcher::trace_fields(snakehead::Tracer& t) const
 {
@@ -6325,18 +6327,28 @@ bool Differ_Zudump::snk_h_step(snakehead::Any& out)
             return snakehead::raised_out(this);
         }
         i = tmp_1;
-        tmp_4 = snakehead::dyn::to_int(lo);
+        tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(49), "index_of", {lo});
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        _dyn_i_916_8_from_1 = tmp_4;
-        tmp_5 = snakehead::dyn::to_int(hi);
+        tmp_5 = snakehead::dyn::to_int(tmp_4);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        _dyn_i_916_8_to_1 = tmp_5;
+        _dyn_i_916_8_from_1 = tmp_5;
+        tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(49), "index_of", {hi});
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        tmp_7 = snakehead::dyn::to_int(tmp_6);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        _dyn_i_916_8_to_1 = tmp_7;
         _dyn_i_916_8_range_1 = snakehead::RangeLoop<true>(_dyn_i_916_8_from_1, _dyn_i_916_8_to_1,
                                                           1);
         for (; _dyn_i_916_8_range_1.next(_dyn_i_916_8); ) {
@@ -6398,8 +6410,10 @@ void Differ_Zudump::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_dyn_i_916_8);
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->_dyn_i_916_8_from_1);
     snakehead::trace(t, this->tmp_5);
+    snakehead::trace(t, this->_dyn_i_916_8_from_1);
+    snakehead::trace(t, this->tmp_6);
+    snakehead::trace(t, this->tmp_7);
     snakehead::trace(t, this->_dyn_i_916_8_to_1);
     snakehead::trace(t, this->_dyn_i_916_8_range_1);
     snakehead::trace(t, this->snk_u);
@@ -7662,18 +7676,28 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
         values_1 = std::pair<snakehead::Any, snakehead::Any>{alo, blo};
         dump_i = values_1.first;
         dump_j = values_1.second;
-        tmp_76 = snakehead::dyn::to_int(blo);
+        tmp_76 = snakehead::dyn::eval(snakehead::dyn::Op(49), "index_of", {blo});
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        _dyn_j_968_8_from_1 = tmp_76;
-        tmp_77 = snakehead::dyn::to_int(bhi);
+        tmp_77 = snakehead::dyn::to_int(tmp_76);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        _dyn_j_968_8_to_1 = tmp_77;
+        _dyn_j_968_8_from_1 = tmp_77;
+        tmp_78 = snakehead::dyn::eval(snakehead::dyn::Op(49), "index_of", {bhi});
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        tmp_79 = snakehead::dyn::to_int(tmp_78);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        _dyn_j_968_8_to_1 = tmp_79;
         _dyn_j_968_8_range_1 = snakehead::RangeLoop<true>(_dyn_j_968_8_from_1, _dyn_j_968_8_to_1,
                                                           1);
         for (; _dyn_j_968_8_range_1.next(_dyn_j_968_8); ) {
@@ -8308,8 +8332,10 @@ void Differ_Zufancy_replace::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->tmp_29);
     snakehead::trace(t, this->values_1);
     snakehead::trace(t, this->tmp_76);
-    snakehead::trace(t, this->_dyn_j_968_8_from_1);
     snakehead::trace(t, this->tmp_77);
+    snakehead::trace(t, this->_dyn_j_968_8_from_1);
+    snakehead::trace(t, this->tmp_78);
+    snakehead::trace(t, this->tmp_79);
     snakehead::trace(t, this->_dyn_j_968_8_to_1);
     snakehead::trace(t, this->_dyn_j_968_8_range_1);
     snakehead::trace(t, this->tmp_30);
@@ -9776,21 +9802,22 @@ snakehead::Any SequenceMatcher::_longest(snakehead::Any alo, snakehead::Any ahi,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any>,
-              std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
+              std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>, snakehead::Any,
+              snakehead::Int, snakehead::Int, snakehead::Any, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Iterator<snakehead::Any>*,
+              snakehead::Iterator<snakehead::Any>*, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, std::tuple<snakehead::Any,
+              snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, std::tuple<snakehead::Any,
+              snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, std::tuple<snakehead::Any, snakehead::Any,
-              snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, alo);
     snakehead::shadow::root<2>(snk_roots_, ahi);
@@ -9883,32 +9910,38 @@ snakehead::Any SequenceMatcher::_longest(snakehead::Any alo, snakehead::Any ahi,
     SNK_CHECK(411);
     snakehead::shadow::root<13>(snk_roots_,
                                 nothing = snakehead::box(snakehead::list<snakehead::Any>()));
-    snakehead::Int tmp_6 = snakehead::dyn::to_int(alo);
+    snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(49), "index_of", {alo});
     snakehead::shadow::root<26>(snk_roots_, tmp_6);
-    snakehead::shadow::root<1>(snk_roots_, alo);
     SNK_CHECK(413);
-    snakehead::Int _dyn_i_413_8_from_1 = tmp_6;
-    snakehead::shadow::root<27>(snk_roots_, _dyn_i_413_8_from_1);
-    snakehead::Int tmp_7 = snakehead::dyn::to_int(ahi);
-    snakehead::shadow::root<28>(snk_roots_, tmp_7);
-    snakehead::shadow::root<2>(snk_roots_, ahi);
+    snakehead::Int tmp_7 = snakehead::dyn::to_int(tmp_6);
+    snakehead::shadow::root<27>(snk_roots_, tmp_7);
+    snakehead::shadow::root<26>(snk_roots_, tmp_6);
     SNK_CHECK(413);
-    snakehead::Int _dyn_i_413_8_to_1 = tmp_7;
-    snakehead::shadow::root<29>(snk_roots_, _dyn_i_413_8_to_1);
+    snakehead::Int _dyn_i_413_8_from_1 = tmp_7;
+    snakehead::shadow::root<28>(snk_roots_, _dyn_i_413_8_from_1);
+    snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(49), "index_of", {ahi});
+    snakehead::shadow::root<29>(snk_roots_, tmp_8);
+    SNK_CHECK(413);
+    snakehead::Int tmp_9 = snakehead::dyn::to_int(tmp_8);
+    snakehead::shadow::root<30>(snk_roots_, tmp_9);
+    snakehead::shadow::root<29>(snk_roots_, tmp_8);
+    SNK_CHECK(413);
+    snakehead::Int _dyn_i_413_8_to_1 = tmp_9;
+    snakehead::shadow::root<31>(snk_roots_, _dyn_i_413_8_to_1);
     snakehead::RangeLoop<true> _dyn_i_413_8_range_1 = snakehead::RangeLoop<true>(_dyn_i_413_8_from_1,
                                                                                  _dyn_i_413_8_to_1,
                                                                                  1);
-    snakehead::shadow::root<30>(snk_roots_, _dyn_i_413_8_range_1);
-    snakehead::shadow::root<27>(snk_roots_, _dyn_i_413_8_from_1);
-    snakehead::shadow::root<29>(snk_roots_, _dyn_i_413_8_to_1);
+    snakehead::shadow::root<32>(snk_roots_, _dyn_i_413_8_range_1);
+    snakehead::shadow::root<28>(snk_roots_, _dyn_i_413_8_from_1);
+    snakehead::shadow::root<31>(snk_roots_, _dyn_i_413_8_to_1);
     {
         snakehead::Int _dyn_i_413_8;
-        snakehead::shadow::root<31>(snk_roots_, _dyn_i_413_8);
+        snakehead::shadow::root<33>(snk_roots_, _dyn_i_413_8);
         for (; _dyn_i_413_8_range_1.next(_dyn_i_413_8); ) {
-            snakehead::shadow::root<31>(snk_roots_, _dyn_i_413_8);
-            snakehead::shadow::root<30>(snk_roots_, _dyn_i_413_8_range_1);
+            snakehead::shadow::root<33>(snk_roots_, _dyn_i_413_8);
+            snakehead::shadow::root<32>(snk_roots_, _dyn_i_413_8_range_1);
             snakehead::shadow::root<14>(snk_roots_, i = snakehead::box(_dyn_i_413_8));
-            snakehead::shadow::root<31>(snk_roots_, _dyn_i_413_8);
+            snakehead::shadow::root<33>(snk_roots_, _dyn_i_413_8);
             snakehead::shadow::root<15>(snk_roots_,
                                         j2lenget = snakehead::dyn::eval(snakehead::dyn::Op(34), "get", {j2len}));
             SNK_CHECK(416);
@@ -9916,7 +9949,7 @@ snakehead::Any SequenceMatcher::_longest(snakehead::Any alo, snakehead::Any ahi,
                                         newj2len = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict_of", {}));
             SNK_CHECK(417);
             snakehead::Any _dyn_j_418_12;
-            snakehead::shadow::root<32>(snk_roots_, _dyn_j_418_12);
+            snakehead::shadow::root<34>(snk_roots_, _dyn_j_418_12);
             // L418: for j in b2j.get(a[i], nothing):
             //           # a[i] matches b[j]
             //           if j < blo:
@@ -9926,51 +9959,51 @@ snakehead::Any SequenceMatcher::_longest(snakehead::Any alo, snakehead::Any ahi,
             //           k = newj2len[j] = j2lenget(j-1, 0) + 1
             //           if k > bestsize:
             //               besti, bestj, bestsize = i-k+1, j-k+1, k
-            snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {a, i});
-            snakehead::shadow::root<33>(snk_roots_, tmp_8);
-            SNK_CHECK(418);
-            snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(36), "get",
-                                                        {b2j, tmp_8, nothing});
-            snakehead::shadow::root<34>(snk_roots_, tmp_9);
-            SNK_CHECK(418);
-            snakehead::Iterator<snakehead::Any>* tmp_10 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
-                                                                                                       "",
-                                                                                                       {tmp_9}));
+            snakehead::Any tmp_10 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {a, i});
             snakehead::shadow::root<35>(snk_roots_, tmp_10);
             SNK_CHECK(418);
-            snakehead::Iterator<snakehead::Any>* generator_1 = tmp_10;
-            snakehead::shadow::root<36>(snk_roots_, generator_1);
+            snakehead::Any tmp_11 = snakehead::dyn::eval(snakehead::dyn::Op(36), "get",
+                                                         {b2j, tmp_10, nothing});
+            snakehead::shadow::root<36>(snk_roots_, tmp_11);
+            SNK_CHECK(418);
+            snakehead::Iterator<snakehead::Any>* tmp_12 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                                       "",
+                                                                                                       {tmp_11}));
+            snakehead::shadow::root<37>(snk_roots_, tmp_12);
+            SNK_CHECK(418);
+            snakehead::Iterator<snakehead::Any>* generator_1 = tmp_12;
+            snakehead::shadow::root<38>(snk_roots_, generator_1);
             while (generator_1->next(_dyn_j_418_12)) {
-                snakehead::shadow::root<32>(snk_roots_, _dyn_j_418_12);
+                snakehead::shadow::root<34>(snk_roots_, _dyn_j_418_12);
                 snakehead::shadow::root<17>(snk_roots_, j = _dyn_j_418_12);
                 // L420: if j < blo:
                 //           continue
-                bool tmp_11 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15),
+                bool tmp_13 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15),
                                                                            "", {j, blo}));
                 SNK_CHECK(420);
-                if (tmp_11) {
+                if (tmp_13) {
                     continue;
                 }
                 // L422: if j >= bhi:
                 //           break
-                bool tmp_12 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(18),
+                bool tmp_14 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(18),
                                                                            "", {j, bhi}));
                 SNK_CHECK(422);
-                if (tmp_12) {
+                if (tmp_14) {
                     break;
                 }
                 // L424: k = newj2len[j] = j2lenget(j-1, 0) + 1
-                snakehead::Any tmp_13 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+                snakehead::Any tmp_15 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
                                                              {j, snakehead::box(snakehead::Int(1))});
-                snakehead::shadow::root<37>(snk_roots_, tmp_13);
+                snakehead::shadow::root<39>(snk_roots_, tmp_15);
                 SNK_CHECK(424);
-                snakehead::Any tmp_14 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
-                                                             {j2lenget, tmp_13, snakehead::box(snakehead::Int(0))});
-                snakehead::shadow::root<38>(snk_roots_, tmp_14);
+                snakehead::Any tmp_16 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
+                                                             {j2lenget, tmp_15, snakehead::box(snakehead::Int(0))});
+                snakehead::shadow::root<40>(snk_roots_, tmp_16);
                 SNK_CHECK(424);
                 snakehead::Any snk_h_chained424_16 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                                          {tmp_14, snakehead::box(snakehead::Int(1))});
-                snakehead::shadow::root<39>(snk_roots_, snk_h_chained424_16);
+                                                                          {tmp_16, snakehead::box(snakehead::Int(1))});
+                snakehead::shadow::root<41>(snk_roots_, snk_h_chained424_16);
                 SNK_CHECK(424);
                 snakehead::shadow::root<18>(snk_roots_, k = snk_h_chained424_16);
                 snakehead::dyn::eval(snakehead::dyn::Op(39), "",
@@ -9978,49 +10011,49 @@ snakehead::Any SequenceMatcher::_longest(snakehead::Any alo, snakehead::Any ahi,
                 SNK_CHECK(424);
                 // L425: if k > bestsize:
                 //           besti, bestj, bestsize = i-k+1, j-k+1, k
-                bool tmp_15 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(17),
+                bool tmp_17 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(17),
                                                                            "", {k, bestsize}));
                 SNK_CHECK(425);
-                if (tmp_15) {
+                if (tmp_17) {
                     // L426: besti, bestj, bestsize = i-k+1, j-k+1, k
-                    snakehead::Any tmp_16 = snakehead::dyn::eval(snakehead::dyn::Op(1), "", {i, k});
-                    snakehead::shadow::root<40>(snk_roots_, tmp_16);
-                    SNK_CHECK(426);
-                    snakehead::Any tmp_17 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                                 {tmp_16, snakehead::box(snakehead::Int(1))});
-                    snakehead::shadow::root<41>(snk_roots_, tmp_17);
-                    SNK_CHECK(426);
-                    snakehead::Any tmp_18 = snakehead::dyn::eval(snakehead::dyn::Op(1), "", {j, k});
+                    snakehead::Any tmp_18 = snakehead::dyn::eval(snakehead::dyn::Op(1), "", {i, k});
                     snakehead::shadow::root<42>(snk_roots_, tmp_18);
                     SNK_CHECK(426);
                     snakehead::Any tmp_19 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                                  {tmp_18, snakehead::box(snakehead::Int(1))});
-                    snakehead::shadow::unroot<40>(snk_roots_);
-                    snakehead::shadow::unroot<42>(snk_roots_);
+                    snakehead::shadow::root<43>(snk_roots_, tmp_19);
                     SNK_CHECK(426);
-                    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_3 = std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_17,
-                                                                                                                                                     tmp_19,
+                    snakehead::Any tmp_20 = snakehead::dyn::eval(snakehead::dyn::Op(1), "", {j, k});
+                    snakehead::shadow::root<44>(snk_roots_, tmp_20);
+                    SNK_CHECK(426);
+                    snakehead::Any tmp_21 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
+                                                                 {tmp_20, snakehead::box(snakehead::Int(1))});
+                    snakehead::shadow::unroot<42>(snk_roots_);
+                    snakehead::shadow::unroot<44>(snk_roots_);
+                    SNK_CHECK(426);
+                    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_3 = std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_19,
+                                                                                                                                                     tmp_21,
                                                                                                                                                      k};
-                    snakehead::shadow::root<43>(snk_roots_, values_3);
-                    snakehead::shadow::unroot<41>(snk_roots_);
-                    snakehead::shadow::root<9>(snk_roots_, besti = std::get<0>(values_3));
-                    snakehead::shadow::root<43>(snk_roots_, values_3);
-                    snakehead::shadow::root<10>(snk_roots_, bestj = std::get<1>(values_3));
-                    snakehead::shadow::root<43>(snk_roots_, values_3);
-                    snakehead::shadow::root<11>(snk_roots_, bestsize = std::get<2>(values_3));
-                    snakehead::shadow::root<43>(snk_roots_, values_3);
+                    snakehead::shadow::root<45>(snk_roots_, values_3);
                     snakehead::shadow::unroot<43>(snk_roots_);
+                    snakehead::shadow::root<9>(snk_roots_, besti = std::get<0>(values_3));
+                    snakehead::shadow::root<45>(snk_roots_, values_3);
+                    snakehead::shadow::root<10>(snk_roots_, bestj = std::get<1>(values_3));
+                    snakehead::shadow::root<45>(snk_roots_, values_3);
+                    snakehead::shadow::root<11>(snk_roots_, bestsize = std::get<2>(values_3));
+                    snakehead::shadow::root<45>(snk_roots_, values_3);
+                    snakehead::shadow::unroot<45>(snk_roots_);
                 }
+                snakehead::shadow::unroot<41>(snk_roots_);
                 snakehead::shadow::unroot<39>(snk_roots_);
-                snakehead::shadow::unroot<37>(snk_roots_);
-                snakehead::shadow::unroot<38>(snk_roots_);
+                snakehead::shadow::unroot<40>(snk_roots_);
             }
-            snakehead::shadow::root<32>(snk_roots_, _dyn_j_418_12);
-            snakehead::shadow::unroot<32>(snk_roots_);
-            snakehead::shadow::unroot<36>(snk_roots_);
-            snakehead::shadow::unroot<35>(snk_roots_);
-            snakehead::shadow::unroot<33>(snk_roots_);
+            snakehead::shadow::root<34>(snk_roots_, _dyn_j_418_12);
             snakehead::shadow::unroot<34>(snk_roots_);
+            snakehead::shadow::unroot<38>(snk_roots_);
+            snakehead::shadow::unroot<35>(snk_roots_);
+            snakehead::shadow::unroot<36>(snk_roots_);
+            snakehead::shadow::unroot<37>(snk_roots_);
             SNK_CHECK(418);
             snakehead::shadow::root<12>(snk_roots_, j2len = newj2len);
         }
@@ -10030,164 +10063,164 @@ snakehead::Any SequenceMatcher::_longest(snakehead::Any alo, snakehead::Any ahi,
     //             a[besti-1] == b[bestj-1]:
     //           besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
     while (true) {
-        bool tmp_20 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(17), "",
+        bool tmp_22 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(17), "",
                                                                    {besti, alo}));
         SNK_CHECK(433);
-        bool and_1 = tmp_20;
+        bool and_1 = tmp_22;
         if (and_1) {
-            bool tmp_21 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(17), "",
+            bool tmp_23 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(17), "",
                                                                        {bestj, blo}));
             SNK_CHECK(433);
-            and_1 = tmp_21;
+            and_1 = tmp_23;
         }
         if (and_1) {
-            snakehead::Any tmp_22 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+            snakehead::Any tmp_24 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
                                                          {bestj, snakehead::box(snakehead::Int(1))});
-            snakehead::shadow::root<44>(snk_roots_, tmp_22);
-            SNK_CHECK(434);
-            snakehead::Any tmp_23 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_22});
-            snakehead::shadow::root<45>(snk_roots_, tmp_23);
-            SNK_CHECK(434);
-            snakehead::Any tmp_24 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
-                                                         {isbjunk, tmp_23});
             snakehead::shadow::root<46>(snk_roots_, tmp_24);
             SNK_CHECK(434);
-            bool tmp_25 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                                       {tmp_24}));
-            snakehead::shadow::unroot<44>(snk_roots_);
-            snakehead::shadow::unroot<45>(snk_roots_);
-            snakehead::shadow::unroot<46>(snk_roots_);
+            snakehead::Any tmp_25 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_24});
+            snakehead::shadow::root<47>(snk_roots_, tmp_25);
             SNK_CHECK(434);
-            and_1 = !
-                    tmp_25;
-        }
-        if (and_1) {
-            snakehead::Any tmp_26 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
-                                                         {besti, snakehead::box(snakehead::Int(1))});
-            snakehead::shadow::root<47>(snk_roots_, tmp_26);
-            SNK_CHECK(435);
-            snakehead::Any tmp_27 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {a, tmp_26});
-            snakehead::shadow::root<48>(snk_roots_, tmp_27);
-            SNK_CHECK(435);
-            snakehead::Any tmp_28 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
-                                                         {bestj, snakehead::box(snakehead::Int(1))});
-            snakehead::shadow::root<49>(snk_roots_, tmp_28);
-            SNK_CHECK(435);
-            snakehead::Any tmp_29 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_28});
-            snakehead::shadow::root<50>(snk_roots_, tmp_29);
-            SNK_CHECK(435);
-            bool tmp_30 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                       {tmp_27, tmp_29}));
+            snakehead::Any tmp_26 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
+                                                         {isbjunk, tmp_25});
+            snakehead::shadow::root<48>(snk_roots_, tmp_26);
+            SNK_CHECK(434);
+            bool tmp_27 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
+                                                                       {tmp_26}));
+            snakehead::shadow::unroot<46>(snk_roots_);
             snakehead::shadow::unroot<47>(snk_roots_);
             snakehead::shadow::unroot<48>(snk_roots_);
+            SNK_CHECK(434);
+            and_1 = !
+                    tmp_27;
+        }
+        if (and_1) {
+            snakehead::Any tmp_28 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+                                                         {besti, snakehead::box(snakehead::Int(1))});
+            snakehead::shadow::root<49>(snk_roots_, tmp_28);
+            SNK_CHECK(435);
+            snakehead::Any tmp_29 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {a, tmp_28});
+            snakehead::shadow::root<50>(snk_roots_, tmp_29);
+            SNK_CHECK(435);
+            snakehead::Any tmp_30 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+                                                         {bestj, snakehead::box(snakehead::Int(1))});
+            snakehead::shadow::root<51>(snk_roots_, tmp_30);
+            SNK_CHECK(435);
+            snakehead::Any tmp_31 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_30});
+            snakehead::shadow::root<52>(snk_roots_, tmp_31);
+            SNK_CHECK(435);
+            bool tmp_32 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
+                                                                       {tmp_29, tmp_31}));
             snakehead::shadow::unroot<49>(snk_roots_);
             snakehead::shadow::unroot<50>(snk_roots_);
+            snakehead::shadow::unroot<51>(snk_roots_);
+            snakehead::shadow::unroot<52>(snk_roots_);
             SNK_CHECK(435);
             and_1 =
-                    tmp_30;
+                    tmp_32;
         }
         if (!and_1)
             break;
         // L436: besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
-        snakehead::Any tmp_31 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+        snakehead::Any tmp_33 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
                                                      {besti, snakehead::box(snakehead::Int(1))});
-        snakehead::shadow::root<51>(snk_roots_, tmp_31);
+        snakehead::shadow::root<53>(snk_roots_, tmp_33);
         SNK_CHECK(436);
-        snakehead::Any tmp_32 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+        snakehead::Any tmp_34 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
                                                      {bestj, snakehead::box(snakehead::Int(1))});
-        snakehead::shadow::root<52>(snk_roots_, tmp_32);
+        snakehead::shadow::root<54>(snk_roots_, tmp_34);
         SNK_CHECK(436);
-        snakehead::Any tmp_33 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
+        snakehead::Any tmp_35 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                      {bestsize, snakehead::box(snakehead::Int(1))});
         SNK_CHECK(436);
-        std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_4 = std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_31,
-                                                                                                                                         tmp_32,
-                                                                                                                                         tmp_33};
-        snakehead::shadow::root<53>(snk_roots_, values_4);
-        snakehead::shadow::unroot<51>(snk_roots_);
-        snakehead::shadow::unroot<52>(snk_roots_);
-        snakehead::shadow::root<9>(snk_roots_, besti = std::get<0>(values_4));
-        snakehead::shadow::root<53>(snk_roots_, values_4);
-        snakehead::shadow::root<10>(snk_roots_, bestj = std::get<1>(values_4));
-        snakehead::shadow::root<53>(snk_roots_, values_4);
-        snakehead::shadow::root<11>(snk_roots_, bestsize = std::get<2>(values_4));
-        snakehead::shadow::root<53>(snk_roots_, values_4);
+        std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_4 = std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_33,
+                                                                                                                                         tmp_34,
+                                                                                                                                         tmp_35};
+        snakehead::shadow::root<55>(snk_roots_, values_4);
         snakehead::shadow::unroot<53>(snk_roots_);
+        snakehead::shadow::unroot<54>(snk_roots_);
+        snakehead::shadow::root<9>(snk_roots_, besti = std::get<0>(values_4));
+        snakehead::shadow::root<55>(snk_roots_, values_4);
+        snakehead::shadow::root<10>(snk_roots_, bestj = std::get<1>(values_4));
+        snakehead::shadow::root<55>(snk_roots_, values_4);
+        snakehead::shadow::root<11>(snk_roots_, bestsize = std::get<2>(values_4));
+        snakehead::shadow::root<55>(snk_roots_, values_4);
+        snakehead::shadow::unroot<55>(snk_roots_);
     }
     // L437: while besti+bestsize < ahi and bestj+bestsize < bhi and \ (end of line)
     //             not isbjunk(b[bestj+bestsize]) and \ (end of line)
     //             a[besti+bestsize] == b[bestj+bestsize]:
     //           bestsize += 1
     while (true) {
-        snakehead::Any tmp_34 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {besti, bestsize});
-        snakehead::shadow::root<54>(snk_roots_, tmp_34);
+        snakehead::Any tmp_36 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {besti, bestsize});
+        snakehead::shadow::root<56>(snk_roots_, tmp_36);
         SNK_CHECK(437);
-        bool tmp_35 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
-                                                                   {tmp_34, ahi}));
+        bool tmp_37 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
+                                                                   {tmp_36, ahi}));
         SNK_CHECK(437);
-        bool and_2 = tmp_35;
-        if (and_2) {
-            snakehead::Any tmp_36 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                         {bestj, bestsize});
-            snakehead::shadow::root<55>(snk_roots_, tmp_36);
-            SNK_CHECK(437);
-            bool tmp_37 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
-                                                                       {tmp_36, bhi}));
-            snakehead::shadow::unroot<55>(snk_roots_);
-            SNK_CHECK(437);
-            and_2 = tmp_37;
-        }
+        bool and_2 = tmp_37;
         if (and_2) {
             snakehead::Any tmp_38 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                          {bestj, bestsize});
-            snakehead::shadow::root<56>(snk_roots_, tmp_38);
-            SNK_CHECK(438);
-            snakehead::Any tmp_39 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_38});
-            snakehead::shadow::root<57>(snk_roots_, tmp_39);
-            SNK_CHECK(438);
-            snakehead::Any tmp_40 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
-                                                         {isbjunk, tmp_39});
-            snakehead::shadow::root<58>(snk_roots_, tmp_40);
-            SNK_CHECK(438);
-            bool tmp_41 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                                       {tmp_40}));
-            snakehead::shadow::unroot<56>(snk_roots_);
+            snakehead::shadow::root<57>(snk_roots_, tmp_38);
+            SNK_CHECK(437);
+            bool tmp_39 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
+                                                                       {tmp_38, bhi}));
             snakehead::shadow::unroot<57>(snk_roots_);
-            snakehead::shadow::unroot<58>(snk_roots_);
-            SNK_CHECK(438);
-            and_2 = !
-                    tmp_41;
+            SNK_CHECK(437);
+            and_2 = tmp_39;
         }
         if (and_2) {
-            snakehead::Any tmp_42 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                         {besti, bestsize});
-            snakehead::shadow::root<59>(snk_roots_, tmp_42);
-            SNK_CHECK(439);
-            snakehead::Any tmp_43 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {a, tmp_42});
-            snakehead::shadow::root<60>(snk_roots_, tmp_43);
-            SNK_CHECK(439);
-            snakehead::Any tmp_44 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
+            snakehead::Any tmp_40 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                          {bestj, bestsize});
-            snakehead::shadow::root<61>(snk_roots_, tmp_44);
-            SNK_CHECK(439);
-            snakehead::Any tmp_45 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_44});
-            snakehead::shadow::root<62>(snk_roots_, tmp_45);
-            SNK_CHECK(439);
-            bool tmp_46 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                       {tmp_43, tmp_45}));
+            snakehead::shadow::root<58>(snk_roots_, tmp_40);
+            SNK_CHECK(438);
+            snakehead::Any tmp_41 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_40});
+            snakehead::shadow::root<59>(snk_roots_, tmp_41);
+            SNK_CHECK(438);
+            snakehead::Any tmp_42 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
+                                                         {isbjunk, tmp_41});
+            snakehead::shadow::root<60>(snk_roots_, tmp_42);
+            SNK_CHECK(438);
+            bool tmp_43 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
+                                                                       {tmp_42}));
+            snakehead::shadow::unroot<58>(snk_roots_);
             snakehead::shadow::unroot<59>(snk_roots_);
             snakehead::shadow::unroot<60>(snk_roots_);
+            SNK_CHECK(438);
+            and_2 = !
+                    tmp_43;
+        }
+        if (and_2) {
+            snakehead::Any tmp_44 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
+                                                         {besti, bestsize});
+            snakehead::shadow::root<61>(snk_roots_, tmp_44);
+            SNK_CHECK(439);
+            snakehead::Any tmp_45 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {a, tmp_44});
+            snakehead::shadow::root<62>(snk_roots_, tmp_45);
+            SNK_CHECK(439);
+            snakehead::Any tmp_46 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
+                                                         {bestj, bestsize});
+            snakehead::shadow::root<63>(snk_roots_, tmp_46);
+            SNK_CHECK(439);
+            snakehead::Any tmp_47 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_46});
+            snakehead::shadow::root<64>(snk_roots_, tmp_47);
+            SNK_CHECK(439);
+            bool tmp_48 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
+                                                                       {tmp_45, tmp_47}));
             snakehead::shadow::unroot<61>(snk_roots_);
             snakehead::shadow::unroot<62>(snk_roots_);
+            snakehead::shadow::unroot<63>(snk_roots_);
+            snakehead::shadow::unroot<64>(snk_roots_);
             SNK_CHECK(439);
             and_2 =
-                    tmp_46;
+                    tmp_48;
         }
         if (!and_2)
             break;
         snakehead::shadow::root<11>(snk_roots_,
                                     bestsize = snakehead::dyn::eval(snakehead::dyn::Op(50), "", {bestsize, snakehead::box(snakehead::Int(1))}));
-        snakehead::shadow::unroot<54>(snk_roots_);
+        snakehead::shadow::unroot<56>(snk_roots_);
         SNK_CHECK(440);
     }
     // L449: while besti > alo and bestj > blo and \ (end of line)
@@ -10195,164 +10228,164 @@ snakehead::Any SequenceMatcher::_longest(snakehead::Any alo, snakehead::Any ahi,
     //             a[besti-1] == b[bestj-1]:
     //           besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
     while (true) {
-        bool tmp_47 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(17), "",
+        bool tmp_49 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(17), "",
                                                                    {besti, alo}));
         SNK_CHECK(449);
-        bool and_3 = tmp_47;
+        bool and_3 = tmp_49;
         if (and_3) {
-            bool tmp_48 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(17), "",
+            bool tmp_50 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(17), "",
                                                                        {bestj, blo}));
             SNK_CHECK(449);
-            and_3 = tmp_48;
+            and_3 = tmp_50;
         }
         if (and_3) {
-            snakehead::Any tmp_49 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+            snakehead::Any tmp_51 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
                                                          {bestj, snakehead::box(snakehead::Int(1))});
-            snakehead::shadow::root<63>(snk_roots_, tmp_49);
-            SNK_CHECK(450);
-            snakehead::Any tmp_50 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_49});
-            snakehead::shadow::root<64>(snk_roots_, tmp_50);
-            SNK_CHECK(450);
-            snakehead::Any tmp_51 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
-                                                         {isbjunk, tmp_50});
             snakehead::shadow::root<65>(snk_roots_, tmp_51);
             SNK_CHECK(450);
-            bool tmp_52 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                                       {tmp_51}));
-            snakehead::shadow::unroot<63>(snk_roots_);
-            snakehead::shadow::unroot<64>(snk_roots_);
-            snakehead::shadow::unroot<65>(snk_roots_);
+            snakehead::Any tmp_52 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_51});
+            snakehead::shadow::root<66>(snk_roots_, tmp_52);
             SNK_CHECK(450);
-            and_3 =
-                    tmp_52;
-        }
-        if (and_3) {
-            snakehead::Any tmp_53 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
-                                                         {besti, snakehead::box(snakehead::Int(1))});
-            snakehead::shadow::root<66>(snk_roots_, tmp_53);
-            SNK_CHECK(451);
-            snakehead::Any tmp_54 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {a, tmp_53});
-            snakehead::shadow::root<67>(snk_roots_, tmp_54);
-            SNK_CHECK(451);
-            snakehead::Any tmp_55 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
-                                                         {bestj, snakehead::box(snakehead::Int(1))});
-            snakehead::shadow::root<68>(snk_roots_, tmp_55);
-            SNK_CHECK(451);
-            snakehead::Any tmp_56 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_55});
-            snakehead::shadow::root<69>(snk_roots_, tmp_56);
-            SNK_CHECK(451);
-            bool tmp_57 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                       {tmp_54, tmp_56}));
+            snakehead::Any tmp_53 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
+                                                         {isbjunk, tmp_52});
+            snakehead::shadow::root<67>(snk_roots_, tmp_53);
+            SNK_CHECK(450);
+            bool tmp_54 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
+                                                                       {tmp_53}));
+            snakehead::shadow::unroot<65>(snk_roots_);
             snakehead::shadow::unroot<66>(snk_roots_);
             snakehead::shadow::unroot<67>(snk_roots_);
+            SNK_CHECK(450);
+            and_3 =
+                    tmp_54;
+        }
+        if (and_3) {
+            snakehead::Any tmp_55 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+                                                         {besti, snakehead::box(snakehead::Int(1))});
+            snakehead::shadow::root<68>(snk_roots_, tmp_55);
+            SNK_CHECK(451);
+            snakehead::Any tmp_56 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {a, tmp_55});
+            snakehead::shadow::root<69>(snk_roots_, tmp_56);
+            SNK_CHECK(451);
+            snakehead::Any tmp_57 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+                                                         {bestj, snakehead::box(snakehead::Int(1))});
+            snakehead::shadow::root<70>(snk_roots_, tmp_57);
+            SNK_CHECK(451);
+            snakehead::Any tmp_58 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_57});
+            snakehead::shadow::root<71>(snk_roots_, tmp_58);
+            SNK_CHECK(451);
+            bool tmp_59 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
+                                                                       {tmp_56, tmp_58}));
             snakehead::shadow::unroot<68>(snk_roots_);
             snakehead::shadow::unroot<69>(snk_roots_);
+            snakehead::shadow::unroot<70>(snk_roots_);
+            snakehead::shadow::unroot<71>(snk_roots_);
             SNK_CHECK(451);
             and_3 =
-                    tmp_57;
+                    tmp_59;
         }
         if (!and_3)
             break;
         // L452: besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
-        snakehead::Any tmp_58 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+        snakehead::Any tmp_60 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
                                                      {besti, snakehead::box(snakehead::Int(1))});
-        snakehead::shadow::root<70>(snk_roots_, tmp_58);
+        snakehead::shadow::root<72>(snk_roots_, tmp_60);
         SNK_CHECK(452);
-        snakehead::Any tmp_59 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+        snakehead::Any tmp_61 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
                                                      {bestj, snakehead::box(snakehead::Int(1))});
-        snakehead::shadow::root<71>(snk_roots_, tmp_59);
+        snakehead::shadow::root<73>(snk_roots_, tmp_61);
         SNK_CHECK(452);
-        snakehead::Any tmp_60 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
+        snakehead::Any tmp_62 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                      {bestsize, snakehead::box(snakehead::Int(1))});
         SNK_CHECK(452);
-        std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_5 = std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_58,
-                                                                                                                                         tmp_59,
-                                                                                                                                         tmp_60};
-        snakehead::shadow::root<72>(snk_roots_, values_5);
-        snakehead::shadow::unroot<70>(snk_roots_);
-        snakehead::shadow::unroot<71>(snk_roots_);
-        snakehead::shadow::root<9>(snk_roots_, besti = std::get<0>(values_5));
-        snakehead::shadow::root<72>(snk_roots_, values_5);
-        snakehead::shadow::root<10>(snk_roots_, bestj = std::get<1>(values_5));
-        snakehead::shadow::root<72>(snk_roots_, values_5);
-        snakehead::shadow::root<11>(snk_roots_, bestsize = std::get<2>(values_5));
-        snakehead::shadow::root<72>(snk_roots_, values_5);
+        std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_5 = std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_60,
+                                                                                                                                         tmp_61,
+                                                                                                                                         tmp_62};
+        snakehead::shadow::root<74>(snk_roots_, values_5);
         snakehead::shadow::unroot<72>(snk_roots_);
+        snakehead::shadow::unroot<73>(snk_roots_);
+        snakehead::shadow::root<9>(snk_roots_, besti = std::get<0>(values_5));
+        snakehead::shadow::root<74>(snk_roots_, values_5);
+        snakehead::shadow::root<10>(snk_roots_, bestj = std::get<1>(values_5));
+        snakehead::shadow::root<74>(snk_roots_, values_5);
+        snakehead::shadow::root<11>(snk_roots_, bestsize = std::get<2>(values_5));
+        snakehead::shadow::root<74>(snk_roots_, values_5);
+        snakehead::shadow::unroot<74>(snk_roots_);
     }
     // L453: while besti+bestsize < ahi and bestj+bestsize < bhi and \ (end of line)
     //             isbjunk(b[bestj+bestsize]) and \ (end of line)
     //             a[besti+bestsize] == b[bestj+bestsize]:
     //           bestsize = bestsize + 1
     while (true) {
-        snakehead::Any tmp_61 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {besti, bestsize});
-        snakehead::shadow::root<73>(snk_roots_, tmp_61);
+        snakehead::Any tmp_63 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {besti, bestsize});
+        snakehead::shadow::root<75>(snk_roots_, tmp_63);
         SNK_CHECK(453);
-        bool tmp_62 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
-                                                                   {tmp_61, ahi}));
+        bool tmp_64 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
+                                                                   {tmp_63, ahi}));
         SNK_CHECK(453);
-        bool and_4 = tmp_62;
-        if (and_4) {
-            snakehead::Any tmp_63 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                         {bestj, bestsize});
-            snakehead::shadow::root<74>(snk_roots_, tmp_63);
-            SNK_CHECK(453);
-            bool tmp_64 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
-                                                                       {tmp_63, bhi}));
-            snakehead::shadow::unroot<74>(snk_roots_);
-            SNK_CHECK(453);
-            and_4 = tmp_64;
-        }
+        bool and_4 = tmp_64;
         if (and_4) {
             snakehead::Any tmp_65 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                          {bestj, bestsize});
-            snakehead::shadow::root<75>(snk_roots_, tmp_65);
-            SNK_CHECK(454);
-            snakehead::Any tmp_66 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_65});
-            snakehead::shadow::root<76>(snk_roots_, tmp_66);
-            SNK_CHECK(454);
-            snakehead::Any tmp_67 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
-                                                         {isbjunk, tmp_66});
-            snakehead::shadow::root<77>(snk_roots_, tmp_67);
-            SNK_CHECK(454);
-            bool tmp_68 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                                       {tmp_67}));
-            snakehead::shadow::unroot<75>(snk_roots_);
+            snakehead::shadow::root<76>(snk_roots_, tmp_65);
+            SNK_CHECK(453);
+            bool tmp_66 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
+                                                                       {tmp_65, bhi}));
             snakehead::shadow::unroot<76>(snk_roots_);
-            snakehead::shadow::unroot<77>(snk_roots_);
-            SNK_CHECK(454);
-            and_4 =
-                    tmp_68;
+            SNK_CHECK(453);
+            and_4 = tmp_66;
         }
         if (and_4) {
-            snakehead::Any tmp_69 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                         {besti, bestsize});
-            snakehead::shadow::root<78>(snk_roots_, tmp_69);
-            SNK_CHECK(455);
-            snakehead::Any tmp_70 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {a, tmp_69});
-            snakehead::shadow::root<79>(snk_roots_, tmp_70);
-            SNK_CHECK(455);
-            snakehead::Any tmp_71 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
+            snakehead::Any tmp_67 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                          {bestj, bestsize});
-            snakehead::shadow::root<80>(snk_roots_, tmp_71);
-            SNK_CHECK(455);
-            snakehead::Any tmp_72 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_71});
-            snakehead::shadow::root<81>(snk_roots_, tmp_72);
-            SNK_CHECK(455);
-            bool tmp_73 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                       {tmp_70, tmp_72}));
+            snakehead::shadow::root<77>(snk_roots_, tmp_67);
+            SNK_CHECK(454);
+            snakehead::Any tmp_68 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_67});
+            snakehead::shadow::root<78>(snk_roots_, tmp_68);
+            SNK_CHECK(454);
+            snakehead::Any tmp_69 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
+                                                         {isbjunk, tmp_68});
+            snakehead::shadow::root<79>(snk_roots_, tmp_69);
+            SNK_CHECK(454);
+            bool tmp_70 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
+                                                                       {tmp_69}));
+            snakehead::shadow::unroot<77>(snk_roots_);
             snakehead::shadow::unroot<78>(snk_roots_);
             snakehead::shadow::unroot<79>(snk_roots_);
+            SNK_CHECK(454);
+            and_4 =
+                    tmp_70;
+        }
+        if (and_4) {
+            snakehead::Any tmp_71 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
+                                                         {besti, bestsize});
+            snakehead::shadow::root<80>(snk_roots_, tmp_71);
+            SNK_CHECK(455);
+            snakehead::Any tmp_72 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {a, tmp_71});
+            snakehead::shadow::root<81>(snk_roots_, tmp_72);
+            SNK_CHECK(455);
+            snakehead::Any tmp_73 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
+                                                         {bestj, bestsize});
+            snakehead::shadow::root<82>(snk_roots_, tmp_73);
+            SNK_CHECK(455);
+            snakehead::Any tmp_74 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {b, tmp_73});
+            snakehead::shadow::root<83>(snk_roots_, tmp_74);
+            SNK_CHECK(455);
+            bool tmp_75 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
+                                                                       {tmp_72, tmp_74}));
             snakehead::shadow::unroot<80>(snk_roots_);
             snakehead::shadow::unroot<81>(snk_roots_);
+            snakehead::shadow::unroot<82>(snk_roots_);
+            snakehead::shadow::unroot<83>(snk_roots_);
             SNK_CHECK(455);
             and_4 =
-                    tmp_73;
+                    tmp_75;
         }
         if (!and_4)
             break;
         snakehead::shadow::root<11>(snk_roots_,
                                     bestsize = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {bestsize, snakehead::box(snakehead::Int(1))}));
-        snakehead::shadow::unroot<73>(snk_roots_);
+        snakehead::shadow::unroot<75>(snk_roots_);
         SNK_CHECK(456);
     }
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -10375,6 +10408,8 @@ snakehead::Any SequenceMatcher::_longest(snakehead::Any alo, snakehead::Any ahi,
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::unroot<25>(snk_roots_);
     return snakehead::box(std::tuple<snakehead::Any, snakehead::Any,

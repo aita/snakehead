@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 7): what the effects pass
+"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 8): what the effects pass
 needs of it. The raise sets and fail flags in the document are kept apart (Found), to compare with."""
 
 from __future__ import annotations
@@ -361,7 +361,7 @@ class Reader:
             case "call":
                 return Call(self.callee(o.obj("callee")), self.exprs(o, "args"))
             case "arith":
-                return Arith(o.text("op"), self.expr(o, "left"), self.expr(o, "right"))
+                return Arith(o.text("op"), self.expr(o, "left"), self.expr(o, "right"), o.flag("overflows"))
             case "neg":
                 return Neg(self.expr(o, "value"))
             case "not":
@@ -386,7 +386,7 @@ class Reader:
                 parts = [as_obj(p) for p in o.items("parts")]
                 return Format([self.expr(p, "value") for p in parts if p.text("k") != "text"])
             case "to_float":
-                return ToFloat(self.expr(o, "value"))
+                return ToFloat(self.expr(o, "value"), o.flag("overflows"))
             case "widen":
                 return Widen(self.expr(o, "value"))
             case "union_cast":
@@ -536,8 +536,8 @@ class Reader:
 
     def program(self) -> Program:
         doc = self.doc
-        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 7:
-            raise ValueError("not a version 7 snakehead-hir document")
+        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 8:
+            raise ValueError("not a version 8 snakehead-hir document")
         if doc.text("int") != "big":
             raise ValueError("a program built with --no-bigint: this port folds ints of any size only")
         for c, o in zip(self.classes, doc.items("classes")):

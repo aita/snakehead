@@ -1182,9 +1182,11 @@ struct Differ_Zudump final : snakehead::Generator<snakehead::Any, snakehead::Non
     snakehead::Any i;
     snakehead::Int _dyn_i_916_8;
     snakehead::Any tmp_1;
-    snakehead::Int tmp_4;
-    snakehead::Int _dyn_i_916_8_from_1;
+    snakehead::Any tmp_4;
     snakehead::Int tmp_5;
+    snakehead::Int _dyn_i_916_8_from_1;
+    snakehead::Any tmp_6;
+    snakehead::Int tmp_7;
     snakehead::Int _dyn_i_916_8_to_1;
     snakehead::RangeLoop<true> _dyn_i_916_8_range_1;
     snakehead::Any snk_u;
@@ -1442,9 +1444,11 @@ struct Differ_Zufancy_replace final : snakehead::Generator<snakehead::Any, snake
     snakehead::Any tmp_28;
     snakehead::Any tmp_29;
     std::pair<snakehead::Any, snakehead::Any> values_1;
-    snakehead::Int tmp_76;
-    snakehead::Int _dyn_j_968_8_from_1;
+    snakehead::Any tmp_76;
     snakehead::Int tmp_77;
+    snakehead::Int _dyn_j_968_8_from_1;
+    snakehead::Any tmp_78;
+    snakehead::Int tmp_79;
     snakehead::Int _dyn_j_968_8_to_1;
     snakehead::RangeLoop<true> _dyn_j_968_8_range_1;
     snakehead::Any tmp_30;

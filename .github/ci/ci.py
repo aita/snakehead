@@ -156,6 +156,17 @@ JOBS = [
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
+    # random operations and programs against CPython, of fixed seeds
+    Job("random-clang", FULL, LLVM, [
+        py("tests/model_test.py", "--seed", "1", "--count", "100"),
+        py("tests/model_test.py", "--seed", "1", "--count", "3", "--steps", "150", "--sanitize", "--stress"),
+        py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
+        py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
+    ]),
+    Job("random-gcc", FULL, GCC, [
+        py("tests/model_test.py", "--seed", "1", "--count", "60", "--cc", "gcc", "--release"),
+        py("tests/ranges_random_test.py", "--seed", "1", "--count", "20", "--cc", "gcc", "--release", "--no-assert"),
+    ]),
     # Linux, GCC (the header form)
     Job("runtime-gcc", FULL, GCC, [
         py("tests/runtime_test.py", "--cc", "gcc"),

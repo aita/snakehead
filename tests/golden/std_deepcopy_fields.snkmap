@@ -174,43 +174,43 @@ file std_deepcopy_fields.cppm std_deepcopy_fields.py
 file std_deepcopy_fields.impl.cpp std_deepcopy_fields.py
 g 34
 g 40
-58 25 def __init__(self, name: str, up: "Tree | None" = None) -> None:
-63 26 self.name = name
-64 27 self.up = up
-69 28 self.kids: list[Tree] = []
-71 29 self.c = Color.RED
-72 30 self.t = (1, "a", 2.5)
-76 31 self.tp = (P(3), 4)
-79 32 self.tt: tuple[int, ...] = (1, 2, 3)
-81 33 self.o: int | None = None
-84 34 self.u: int | str = "u"
-87 35 self.b = b"ab"
-89 36 self.f: Callable[[], int] = hello
-90 37 self.any: Any = {"k": [1]}
-93 38 self.ps = [P(1), P(2)]
-96 39 self.pairs = [(1, "x"), (2, "y")]
-99 40 self.big = 10**30
-104 41 self.fl = [1.5]
-105 42 self.bs = [True]
-106 43 self.d: dict[str, Any] = {"p": 1}
-f 59 110 25 __init__
-142 15 def hello() -> int:
-147 16 return 5
-f 143 148 15 hello
-151 46 def main() -> None:
-161 47 r = Tree("r")
-165 48 k = Tree("k", r)
-169 49 r.kids.append(k)
-170 50 k.o = 4
-174 51 s = copy.deepcopy(r)
-183 52 k.name = "changed"
-184 53 r.ps[0].x = 9
-185 54 r.tp[0].x = 8
-188 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
-222 56 s2 = copy.copy(r)
-242 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
-f 152 248 46 main
-251 3 import copy
-257 60 main()
-f 252 260 1 <module>
-263 3 import copy
+60 25 def __init__(self, name: str, up: "Tree | None" = None) -> None:
+65 26 self.name = name
+66 27 self.up = up
+71 28 self.kids: list[Tree] = []
+73 29 self.c = Color.RED
+74 30 self.t = (1, "a", 2.5)
+78 31 self.tp = (P(3), 4)
+81 32 self.tt: tuple[int, ...] = (1, 2, 3)
+83 33 self.o: int | None = None
+86 34 self.u: int | str = "u"
+89 35 self.b = b"ab"
+91 36 self.f: Callable[[], int] = hello
+92 37 self.any: Any = {"k": [1]}
+95 38 self.ps = [P(1), P(2)]
+98 39 self.pairs = [(1, "x"), (2, "y")]
+101 40 self.big = 10**30
+106 41 self.fl = [1.5]
+107 42 self.bs = [True]
+108 43 self.d: dict[str, Any] = {"p": 1}
+f 61 112 25 __init__
+144 15 def hello() -> int:
+149 16 return 5
+f 145 150 15 hello
+153 46 def main() -> None:
+163 47 r = Tree("r")
+167 48 k = Tree("k", r)
+171 49 r.kids.append(k)
+172 50 k.o = 4
+176 51 s = copy.deepcopy(r)
+185 52 k.name = "changed"
+186 53 r.ps[0].x = 9
+187 54 r.tp[0].x = 8
+190 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
+224 56 s2 = copy.copy(r)
+244 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
+f 154 250 46 main
+253 3 import copy
+259 60 main()
+f 254 262 1 <module>
+265 3 import copy
