@@ -1738,16 +1738,25 @@ bool compare_dunder_call(Op op, const Any& a, const Any& b, bool& out)
     const int i = static_cast<int>(op) - static_cast<int>(Op::Eq);
     if (!has_table(a) && !has_table(b))
         return false;
-    Any r;
-    if (dunder(a, names[i], &b, 1, r) || dunder(b, swapped[i], &a, 1, r)) {
-        out = raised() ? false : r.kind() == Kind::Bool ? r.bool_value() : !r.is_none();
+    // each side asked once, the right one first (reflected) where its class is a proper subclass of the left
+    // one's (CPython's do_richcompare); a side with no __ne__ gives its __eq__ negated
+    const auto ask = [&](const Any& self, const Any& other, const char* name) {
+        if (!has_table(self))
+            return false;
+        const bool negated = op == Op::Ne && find_member(self, name).method == nullptr;
+        Any r;
+        if (!dunder(self, negated ? "__eq__" : name, &other, 1, r))
+            return false;
+        out = !raised() && (r.kind() == Kind::Bool ? r.bool_value() : !r.is_none()) != negated;
         return true;
-    }
-    if (op == Op::Ne && (dunder(a, "__eq__", &b, 1, r) || dunder(b, "__eq__", &a, 1, r))) {
-        out = raised() ? false : !(r.kind() == Kind::Bool ? r.bool_value() : !r.is_none());
+    };
+    bool right_first = false;
+    if (has_table(a) && has_table(b) && a.type() != b.type())
+        for (const Descriptor* d = b.type()->base; d != nullptr && !right_first; d = d->base)
+            right_first = d == a.type();
+    if (right_first && ask(b, a, swapped[i]))
         return true;
-    }
-    return false;
+    return ask(a, b, names[i]) || (!right_first && ask(b, a, swapped[i]));
 }
 
 // getattr(v, name) where v has it: a field, an attribute set after __init__, a method (bound to
@@ -5004,8 +5013,13 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         bool same = false;
         if (is_set(x[0]) && is_set(x[1]) && x[0].object() == x[1].object())   // s == s looks its elements up, as set_richcompare
             return Any::of_bool(set_issubset(set_obj(x[0]), x[1]) == (op == Op::Eq));
-        if (op == Op::Ne && compare_dunder_call(op, x[0], x[1], same))
+        if (compare(op, x[0], x[1], same))
             return Any::of_bool(same);
+        if (has_table(x[0]) || has_table(x[1])) {
+            if (!compare_dunder_call(op, x[0], x[1], same))   // all declined: by identity
+                same = (x[0].type() == x[1].type() && identity(x[0]) == identity(x[1])) == (op == Op::Eq);
+            return Any::of_bool(same);
+        }
         return Any::of_bool(equal(x[0], x[1]) == (op == Op::Eq));
     }
     case Op::Lt: case Op::Le: case Op::Gt: case Op::Ge:

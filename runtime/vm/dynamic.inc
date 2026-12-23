@@ -1512,17 +1512,42 @@ bool takes_any_eq(Word w)
     return f != nullptr && f->ptypes.size() > 1 && f->ptypes[1] != 0 && f->image->types[f->ptypes[1] - 1].tag == T_ANY;
 }
 
-// a == b of objects where either's class has __eq__ (CPython's: a's, then b's reflected): 1 or
-// 0, or -1 where neither has one
+// a op b of objects by their classes' methods, as CPython's do_richcompare: each side asked once, the right
+// one first (reflected) where its class is a proper subclass of the left one's; a side with no __ne__ gives
+// its __eq__ negated. 1 or 0; -1 where neither has a method for it, -2 where all asked declined.
+int rich_compare(DOp op, Word a, Word b)
+{
+    static const char* const names[] = {"__eq__", "__ne__", "__lt__", "__le__", "__gt__", "__ge__"};
+    static const char* const swapped[] = {"__eq__", "__ne__", "__gt__", "__ge__", "__lt__", "__le__"};
+    const int i = static_cast<int>(op) - static_cast<int>(DOp::Eq);
+    const VClass *ca = script_class(a), *cb = script_class(b);
+    int answer = -1;
+    const auto ask = [&](const VClass* c, Word self, Word other, const char* name) {
+        const bool negated = op == DOp::Ne && c != nullptr && find_method(c, name) == nullptr;
+        if (negated)
+            name = "__eq__";
+        if (c == nullptr || find_method(c, name) == nullptr)
+            return false;
+        Word out;
+        if (!dunder(self, name, &other, 1, &out)) {
+            answer = -2;
+            return false;
+        }
+        answer = any_truth(out) != negated ? 1 : 0;
+        return true;
+    };
+    const bool right_first = ca != nullptr && cb != nullptr && cb != ca && is_instance(b.p, ca->descp);
+    if (!right_first || !ask(cb, b, a, swapped[i]))
+        if (!ask(ca, a, b, names[i]) && !right_first)
+            (void)ask(cb, b, a, swapped[i]);
+    return answer;
+}
+
+// a == b of objects where either's class has __eq__: 1 or 0, or -1 where neither has one
 int dunder_equal(Word a, Word b)
 {
-    // two objects of script classes: as typed code compares them (the reflected order too)
-    if (any_kind(a) == A_OBJ && any_kind(b) == A_OBJ && is_script_object(a.p) && is_script_object(b.p))
-        return user_compare(a.p, b.p, "__eq__");
-    Word out;
-    if (dunder(a, "__eq__", &b, 1, &out) || dunder(b, "__eq__", &a, 1, &out))
-        return any_truth(out) ? 1 : 0;
-    return -1;
+    const int r = rich_compare(DOp::Eq, a, b);
+    return r == -2 ? (a.u == b.u ? 1 : 0) : r;
 }
 
 // the truth of an object whose class has __bool__ (which must give a bool) or else __len__: 1
@@ -1863,21 +1888,12 @@ bool dyn_compare(DOp op, Word a, Word b)
         return r;
     if (op != DOp::Eq && op != DOp::Ne && views(a, b))   // (== is any_equal's, below)
         return view_compare(op, a, b);
-    static const char* const names[] = {"__eq__", "__ne__", "__lt__", "__le__", "__gt__", "__ge__"};
-    static const char* const swapped[] = {"__eq__", "__ne__", "__gt__", "__ge__", "__lt__", "__le__"};
-    const int i = static_cast<int>(op) - static_cast<int>(DOp::Eq);
-    Word out;
-    // the right operand's reflected method first where its class is a proper subclass of the
-    // left one's (CPython's order)
     const VClass* ca = script_class(a);
     const VClass* cb = script_class(b);
-    if (ca != nullptr && cb != nullptr && cb != ca && is_instance(b.p, ca->descp) && dunder(b, swapped[i], &a, 1, &out))
-        return any_truth(out);
-    if (dunder(a, names[i], &b, 1, &out) || dunder(b, swapped[i], &a, 1, &out))
-        return any_truth(out);
-    // object.__ne__: the negation of __eq__
-    if (op == DOp::Ne && (dunder(a, "__eq__", &b, 1, &out) || dunder(b, "__eq__", &a, 1, &out)))
-        return !any_truth(out);
+    if (const int asked = rich_compare(op, a, b); asked >= 0)
+        return asked != 0;
+    else if (asked == -2 && (op == DOp::Eq || op == DOp::Ne))   // all declined: by identity
+        return (a.u == b.u) == (op == DOp::Eq);
     if (op == DOp::Eq || op == DOp::Ne)
         return any_equal(a, b) == (op == DOp::Eq);
     if (any_kind(a) == A_OBJ && any_kind(b) == A_OBJ

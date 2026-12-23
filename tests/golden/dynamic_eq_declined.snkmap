@@ -1,0 +1,41 @@
+snakehead-sourcemap 1
+file dynamic_eq_declined.cppm dynamic_eq_declined.py
+17 3 class A:
+30 9 class B(A):
+41 15 class C:
+57 25 class D(C):
+65 29 class E(A):
+file dynamic_eq_declined.impl.cpp dynamic_eq_declined.py
+17 4 def __eq__(self, other):
+27 5 print("A.eq", end=" ")
+30 6 return NotImplemented
+f 18 36 4 __eq__
+51 10 def __eq__(self, other):
+61 11 print("B.eq", end=" ")
+64 12 return NotImplemented
+f 52 70 10 __eq__
+85 16 def __eq__(self, other):
+95 17 print("C.eq", end=" ")
+98 18 return NotImplemented
+f 86 104 16 __eq__
+107 20 def __ne__(self, other):
+115 21 print("C.ne", end=" ")
+118 22 return NotImplemented
+f 108 124 20 __ne__
+163 33 def f(a, b):
+173 34 print(a == b, end=" | ")
+179 35 print(b == a, end=" | ")
+185 36 print(a != b, end=" | ")
+191 37 print(b != a, end=" | ")
+197 38 print([a] == [b])
+f 164 220 33 f
+223 41 def main():
+232 42 xs = [A(), B(), C(), D(), E(), 1, "s", None]
+269 43 for a in xs:
+286 44 for b in xs:
+297 45 f(a, b)
+303 44 for b in xs:
+306 43 for a in xs:
+f 224 307 41 main
+310 48 main()
+f 311 318 1 <module>
