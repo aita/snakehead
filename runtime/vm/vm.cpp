@@ -1184,8 +1184,10 @@ Object* list_copy(Object* o)
 // the minimum (or the maximum) of a non-empty list, by less
 Word list_extreme(Object* o, bool (*less)(const Word&, const Word&), bool max, const char* what)
 {
-    if (list_size(o) == 0)
-        raise_text<ValueError>(what);
+    if (list_size(o) == 0) {
+        raise_text<ValueError>(what);   // (pending: it returns)
+        return Word{};
+    }
     Word m = list_get(o, 0);
     list_each(o, [&](Word w) {
         if (max ? less(m, w) : less(w, m))
@@ -1258,8 +1260,10 @@ void sort_t(Object* o, std::uint32_t t, bool reverse)
 }
 Word extreme_t(Object* o, std::uint32_t t, bool max)
 {
-    if (list_size(o) == 0)
+    if (list_size(o) == 0) {
         raise_text<ValueError>(max ? "max() iterable argument is empty" : "min() iterable argument is empty");
+        return Word{};
+    }
     Word m = list_get(o, 0);
     list_each(o, [&](Word w) {
         if (max ? compare3(m, w, native_image, t) < 0 : compare3(w, m, native_image, t) < 0)
@@ -1348,6 +1352,7 @@ Word extreme_by(Object* o, Word key, Less less, bool max, const Word* dflt)
         if (dflt != nullptr)
             return *dflt;
         raise_text<ValueError>(max ? "max() iterable argument is empty" : "min() iterable argument is empty");
+        return Word{};
     }
     std::int64_t m = 0;
     for (std::int64_t i = 1; i < n; i++)
