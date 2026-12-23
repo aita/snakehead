@@ -300,7 +300,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     split pre [ C.s store ]
   (* a cache's count: the read, the addition and the store are one operation *)
   | AugLocal (v, Syntax.Ast.Add, _) when Syntax.Threads.atomic_fields () && v.vglobal <> None && Syntax.Memo.is_count v.vname ->
-    split [] [ C.s (C.ExprS (C.Call (C.Id "snakehead::count", [ C.Id (var_id v) ]))) ]
+    split [] [ C.s (C.ExprS (C.Call (C.Id "snakehead::count_lookup", [ C.Id (var_id v) ]))) ]
   | AugLocal (v, op, x) when Syntax.Threads.atomic_fields () && (v.vglobal <> None || v.boxed) ->
     (* one atomic read, the operation, one atomic store (T7: `n += 1` as a whole is not atomic) *)
     let target = if v.boxed then C.Arrow (C.Id (var_id v), "value") else C.Id (var_id v) in

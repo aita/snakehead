@@ -110,7 +110,7 @@ snakehead::str snk_h_cached_small(snakehead::Int snk_h_how, snakehead::Int n)
                                            snk_h_result = snakehead::load_global(::snk::threads_cache::snk_h_cache_small)[snk_h_key]);
                 snakehead::load_global(::snk::threads_cache::snk_h_cache_small).to_end(snk_h_key);
                 snakehead::shadow::root<2>(snk_roots_, snk_h_key);
-                snakehead::count(::snk::threads_cache::snk_h_hits_small);
+                snakehead::count_lookup(::snk::threads_cache::snk_h_hits_small);
                 snakehead::shadow::root<1>(snk_roots_, result = snk_h_result);
                 returning = true;
             },
@@ -124,7 +124,7 @@ snakehead::str snk_h_cached_small(snakehead::Int snk_h_how, snakehead::Int n)
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::count(::snk::threads_cache::snk_h_misses_small);
+    snakehead::count_lookup(::snk::threads_cache::snk_h_misses_small);
     snakehead::shadow::root<3>(snk_roots_,
                                snk_h_result = ::snk::threads_cache::_decorated_small(n));
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -232,7 +232,7 @@ snakehead::Int snk_h_cached_every(snakehead::Int snk_h_how, snakehead::Int n)
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
         snakehead::try_(
             [&] {
-                snakehead::count(::snk::threads_cache::snk_h_hits_every);
+                snakehead::count_lookup(::snk::threads_cache::snk_h_hits_every);
                 snakehead::shadow::root<1>(snk_roots_,
                                            result = snakehead::load_global(::snk::threads_cache::snk_h_cache_every)[snk_h_key]);
                 returning = true;
@@ -246,7 +246,7 @@ snakehead::Int snk_h_cached_every(snakehead::Int snk_h_how, snakehead::Int n)
     } else {
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
     }
-    snakehead::count(::snk::threads_cache::snk_h_misses_every);
+    snakehead::count_lookup(::snk::threads_cache::snk_h_misses_every);
     snakehead::Int snk_h_result = ::snk::threads_cache::_decorated_every(n);
     SNK_CHECK(13);
     snakehead::load_global(::snk::threads_cache::snk_h_cache_every).set(snk_h_key, snk_h_result);
@@ -317,7 +317,7 @@ snakehead::Int snk_h_cached_method_5_Shape_area(snakehead::Int snk_h_how, Shape*
         snakehead::shadow::root<3>(snk_roots_, snk_h_key);
         snakehead::try_(
             [&] {
-                snakehead::count(::snk::threads_cache::snk_h_hits_method_5_Shape_area);
+                snakehead::count_lookup(::snk::threads_cache::snk_h_hits_method_5_Shape_area);
                 snakehead::shadow::root<2>(snk_roots_,
                                            result = snakehead::load_global(::snk::threads_cache::snk_h_cache_method_5_Shape_area)[snk_h_key]);
                 returning = true;
@@ -331,7 +331,7 @@ snakehead::Int snk_h_cached_method_5_Shape_area(snakehead::Int snk_h_how, Shape*
     } else {
         snakehead::shadow::root<3>(snk_roots_, snk_h_key);
     }
-    snakehead::count(::snk::threads_cache::snk_h_misses_method_5_Shape_area);
+    snakehead::count_lookup(::snk::threads_cache::snk_h_misses_method_5_Shape_area);
     snakehead::Int snk_h_result = snk_h_self->_cached_threads_cache_5_Shape_area(times);
     SNK_CHECK(22);
     snakehead::load_global(::snk::threads_cache::snk_h_cache_method_5_Shape_area).set(snk_h_key,

@@ -221,7 +221,7 @@ let expand_method (k : kind) (f : A.funcdef) ~cname ~(place : A.loc) ~cacheinfo 
    first, and a key that is gone by then is a miss; a use moves the key to the dict's end in one
    operation (to_end, the runtime's); and a value is stored in one, then the oldest dropped if there are
    too many: as each thread that adds one drops one, there are at most as many again as threads
-   between the two. Counted without a loss (Lstmt: snakehead::count). CPython's cache does each of these
+   between the two. Counted without a loss (Lstmt: snakehead::count_lookup). CPython's cache does each of these
    under its one lock. After the modules are loaded (Front.load_program), when it is known. *)
 let for_threads (m : A.module_) : A.module_ =
   let hit at (then_ : A.stmt list) =

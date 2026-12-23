@@ -974,7 +974,7 @@ SNAKEHEAD_INLINE void store_global(T& f, std::type_identity_t<T> v) noexcept
 }
 // n += 1 of a module variable as one operation: what functools.cache_info() counts, in a program with
 // threads. (Past what a small int holds it is a plain read and store.)
-SNAKEHEAD_INLINE void count(Int& n)
+SNAKEHEAD_INLINE void count_lookup(Int& n)
 {
 #if defined(SNAKEHEAD_THREADS)
     using W = typename detail::WordOf<sizeof(Int)>::type;
