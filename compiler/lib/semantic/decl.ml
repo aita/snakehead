@@ -398,7 +398,7 @@ let declare_aliases menv ~ordered (body : A.stmt list) =
       match type_alias body s with
       | Some (n, v) when List.memq s ordered || (match v.desc with A.Subscript ({ desc = A.Name "Literal"; _ }, _) -> true | _ -> false) ->
         (match s.s with
-         | A.AnnAssign (_, ann, _, _) when Hashtbl.find_opt menv.globals "TypeAlias" <> Some (GTyping "TypeAlias") ->
+         | A.AnnAssign (_, ann, _, _) when Hashtbl.find_opt menv.globals "TypeAlias" <> Some (GTyping "TypeAlias") && ann.loc <> A.no_loc ->
            error ann.loc "TypeAlias needs `from typing import TypeAlias`"
          | _ -> ());
         (* the names it reads when CPython runs it: a class or an alias defined below is a

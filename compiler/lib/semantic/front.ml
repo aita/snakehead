@@ -799,6 +799,7 @@ and load_unit ?(again = false) st (u : unit_) =
       else
         let scope = match s.s with A.FunctionDef _ -> W.def_time s.sloc | _ -> s.sloc in
         in_scope scope (fun () -> rewrite_stmt st u env ~fn_env:env s)) u.ast.body };
+  u.ast <- { body = imported_aliases st u u.ast.body };
   (* the definitions as rewritten: what the program reaches is found from them *)
   List.iter (fun (s : A.stmt) -> match W.def_name s with
       | Some n when Hashtbl.mem u.defs n -> Hashtbl.replace u.defs n s
@@ -812,6 +813,30 @@ and load_unit ?(again = false) st (u : unit_) =
     st.order <- st.order @ [ u ]
   end;
   if not (Hashtbl.mem st.incomplete u.pyname) then Hashtbl.remove st.provisional u.pyname
+
+(* `P = D | other.C`, a union with a class (or an alias) of another module, which its spelling alone
+   does not show (it may be `other.FLAG`): written `P: TypeAlias = ...` for all that read the module,
+   the annotation without a place (Decl.declare_aliases asks no import for it) *)
+and imported_aliases st (u : unit_) (body : A.stmt list) =
+  let imported n = match Hashtbl.find_opt u.names n with
+    | Some (Def (m, x), _) -> (
+      match Hashtbl.find_opt st.units m with
+      | Some v -> (match Hashtbl.find_opt v.defs x with
+          | Some ({ s = A.ClassDef _; _ }) -> true
+          | Some d -> W.type_alias v.ast.body d <> None
+          | None -> false)
+      | None -> false)
+    | _ -> false in
+  let rec go before = function
+    | [] -> List.rev before
+    | (s : A.stmt) :: rest ->
+      let s = match s.s with
+        | A.Assign ([ ({ desc = A.Name _; _ } as t) ], ({ desc = A.BinOp (_, A.BitOr, _); _ } as v))
+          when (let whole = List.rev_append before (s :: rest) in W.type_alias whole s = None && W.type_alias ~imported whole s <> None) ->
+          { s with s = A.AnnAssign (t, A.mk (A.Name "TypeAlias") A.no_loc, Some v, true) }
+        | _ -> s in
+      go (s :: before) rest in
+  go [] body
 
 (* The names a module statement of the top binds (a for loop's target, a with's `as`, a tuple
    assignment's names), not defined otherwise: each is a module variable, its definition the

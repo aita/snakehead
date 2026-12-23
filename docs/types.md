@@ -657,8 +657,10 @@ reads as a type by its spelling, names the type `T` in annotations, as mypy read
 (`Decl.type_alias`): a subscript of a typing form (`Vec = tuple[float, float]`,
 `Mode = Literal["a", "b"]`, `MaybeShip = Optional[Ship]`) or of a generic class of the module, a
 union of such types, None and names of the builtin types and of the module's classes and
-aliases, or one such name alone (`Target = Ship`). Anything else is a module variable; to make
-an alias of a class another module defines, annotate it with `TypeAlias`. An alias is not a
+aliases, or one such name alone (`Target = Ship`). A union may name other modules' classes and
+aliases too (`P = Dot | shapes.Circle`: `Front.imported_aliases`, `tests/modules/unionalias`).
+Anything else is a module variable; to make an alias of a class another module defines, alone,
+annotate it with `TypeAlias`. An alias is not a
 value: `Target()` is a compile-time error (call the class itself). Another module imports one
 as any name (`from shapes import Vec`). The statement `type Name = T` (Python 3.12) is not
 parsed yet.
