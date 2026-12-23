@@ -14,8 +14,7 @@ def word_hex(w: int) -> str:
     return "".join([f"{(w >> shift) & 0xFF:02x}" for shift in (0, 8, 16, 24)])
 
 
-def md5_hex(text: str) -> str:
-    message = text.encode("utf-8")
+def md5_hex(message: bytes) -> str:
     size = len(message)
     data = bytearray(message)
     data.append(0x80)
@@ -53,7 +52,8 @@ def md5_hex(text: str) -> str:
             a = d
             d = c
             c = b
-            shift = SHIFTS[turn * 4 + i % 4]
+            # (& 31: an element of a list has no range, and the shifts below then no machine integer)
+            shift = SHIFTS[turn * 4 + i % 4] & 31
             b = (b + ((f << shift) | (f >> (32 - shift)))) & 0xFFFFFFFF
         a0 = (a0 + a) & 0xFFFFFFFF
         b0 = (b0 + b) & 0xFFFFFFFF

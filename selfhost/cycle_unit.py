@@ -15,8 +15,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from chars import APOSTROPHE, BACKSLASH, CLOSE_BRACE, OPEN_BRACE, QUOTE, SLASH, SPACE, is_ident
 from cpp import DBlank, DComment, Decl, DFunc, DNamespace, DStruct, DText, File
-from emit import decl_text, is_ident
+from emit import decl_text
 
 
 def unit_name(first: str) -> str:
@@ -32,7 +33,7 @@ class Atom:
     ns: str
     exported: bool
     decls: list[Decl]
-    text: str  # the C++ it prints, read for the names of other members it uses
+    text: bytes  # the C++ it prints, read for the names of other members it uses
     defines: str | None  # the name it defines, for the other members' uses
     cls: str | None  # the forward declaration of the class it defines
 
@@ -41,26 +42,26 @@ class OrderError(Exception):
     """The C++ of an import cycle that no order of its definitions compiles."""
 
 
-def braces(t: str) -> int:
+def braces(text: str) -> int:
     """The braces a line of C++ opens, less those it closes (not in literals or a comment)."""
-    n = len(t)
+    t = text.encode("utf-8")
     depth = 0
-    quote = ""
+    quote = 0
     i = 0
-    while i < n:
+    while i < len(t):
         c = t[i]
-        if quote != "":
-            if c == "\\":
+        if quote != 0:
+            if c == BACKSLASH:
                 i += 1
             elif c == quote:
-                quote = ""
-        elif c == '"' or c == "'":
+                quote = 0
+        elif c == QUOTE or c == APOSTROPHE:
             quote = c
-        elif c == "/" and t.startswith("//", i):
+        elif c == SLASH and t.startswith(b"//", i):
             return depth
-        elif c == "{":
+        elif c == OPEN_BRACE:
             depth += 1
-        elif c == "}":
+        elif c == CLOSE_BRACE:
             depth -= 1
         i += 1
     return depth
@@ -68,13 +69,11 @@ def braces(t: str) -> int:
 
 def ident_before(t: str, k: int) -> str | None:
     """The identifier ending just before k in t (spaces skipped)."""
-    e = k
-    while e > 0 and t[e - 1] == " ":
-        e -= 1
-    b = e
-    while b > 0 and is_ident(t[b - 1]):
+    head = t[:k].rstrip(" ")
+    b = len(head)
+    while b > 0 and is_ident(ord(head[b - 1])):
         b -= 1
-    return t[b:e] if b < e else None
+    return head[b:] if b < len(head) else None
 
 
 def first_word(s: str) -> str:
@@ -103,7 +102,7 @@ def text_defines(text: str) -> str | None:
         if rest == t[5:]:
             rest = rest.removeprefix("struct ")
         b = 0
-        while b < len(rest) and is_ident(rest[b]):
+        while b < len(rest) and is_ident(ord(rest[b])):
             b += 1
         return rest[:b] if b > 0 else None
     paren = t.find("(")
@@ -121,7 +120,7 @@ def text_defines(text: str) -> str | None:
 
 
 def make_atom(ns: str, exported: bool, decls: list[Decl]) -> Atom:
-    atom = Atom(ns, exported, decls, "".join([decl_text(d) for d in decls]), None, None)
+    atom = Atom(ns, exported, decls, "".join([decl_text(d) for d in decls]).encode("utf-8"), None, None)
     for d in decls:
         match d:
             case DComment() | DBlank():
@@ -178,14 +177,14 @@ class Use:
     pointer: bool
 
 
-def uses_of(ns: str, text: str) -> list[Use]:
+def uses_of(ns: str, text: bytes) -> list[Use]:
     """The names of namespace ns that text uses (`::ns::Name`)."""
-    pat = "::" + ns + "::"
+    pat = ("::" + ns + "::").encode("utf-8")
     n = len(text)
     out: list[Use] = []
     i = text.find(pat)
     while i >= 0:
-        if i > 0 and (is_ident(text[i - 1]) or text[i - 1] == ":"):
+        if i > 0 and (is_ident(text[i - 1]) or text[i - 1] == 0x3A):
             i = text.find(pat, i + 1)
             continue
         start = i + len(pat)
@@ -193,10 +192,10 @@ def uses_of(ns: str, text: str) -> list[Use]:
         while j < n and is_ident(text[j]):
             j += 1
         e = j
-        while e < n and text[e] == " ":
+        while e < n and text[e] == SPACE:
             e += 1
         if j > start:
-            out.append(Use(text[start:j], e < n and text[e] == "*"))
+            out.append(Use(text[start:j].decode("ascii"), e < n and text[e] == 0x2A))
         i = text.find(pat, j)
     return out
 

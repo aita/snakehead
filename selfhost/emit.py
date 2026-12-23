@@ -3,14 +3,15 @@
 indents, functions with the brace on its own line, statements K&R style) and records which C++
 line each statement starts on, for the source map.
 
-Lengths are of the UTF-8 text, as OCaml's strings are bytes (byte_len): where a line breaks and
-how far its rest is indented depend on them."""
+Lengths are of the UTF-8 text, as OCaml's strings are bytes: where a line breaks and how far its
+rest is indented depend on them. What looks at one character after another reads bytes (chars.py)."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from typing import Final, TypeAlias
 
+from chars import APOSTROPHE, BACKSLASH, COMMA, OPEN_BRACE, OPEN_PAREN, QUOTE, SPACE, closes, is_ident, opens
 from cpp import (
     Arrow,
     Bin,
@@ -227,10 +228,10 @@ def postfix(e: Expr) -> str:
 # arguments to a line as fit.
 WIDTH: Final = 100
 
-BREAK_OPS: Final[list[str]] = [" / ", " * ", " + ", " - ", " && ", " || "]
+BREAK_OPS: Final[list[bytes]] = [b" / ", b" * ", b" + ", b" - ", b" && ", b" || "]
 
 
-def wrap_binary(indent: int, text: str) -> list[str]:
+def wrap_binary(indent: int, text: bytes) -> list[bytes]:
     """Without an argument list to break: after the last operator outside brackets that fits, the
     rest aligned under the start of the expression."""
     n = len(text)
@@ -243,37 +244,37 @@ def wrap_binary(indent: int, text: str) -> list[str]:
     while i < n:
         c = text[i]
         if quote:
-            if c == "\\":
+            if c == BACKSLASH:
                 i += 1
-            elif c == '"':
+            elif c == QUOTE:
                 quote = False
         else:
-            if c == '"':
+            if c == QUOTE:
                 quote = True
-            elif c == "(" or c == "{" or c == "[":
+            elif opens(c):
                 depth += 1
-            elif c == ")" or c == "}" or c == "]":
+            elif closes(c):
                 depth -= 1
             if depth == 0:
-                if expr_start == 0 and text.startswith(" = ", i):
+                if expr_start == 0 and text.startswith(b" = ", i):
                     expr_start = i + 3
-                if expr_start == 0 and i == 0 and n > 7 and text.startswith("return "):
+                if expr_start == 0 and i == 0 and n > 7 and text.startswith(b"return "):
                     expr_start = 7
-                if c == " " and i > expr_start:
+                if c == SPACE and i > expr_start:
                     for op in BREAK_OPS:
-                        if text.startswith(op, i) and indent + byte_len(text[:i]) + len(op) - 1 <= WIDTH:
+                        if text.startswith(op, i) and indent + i + len(op) - 1 <= WIDTH:
                             best = i
                             best_len = len(op)
         i += 1
     if best < 0:
         return [text]
-    rest = " " * byte_len(text[:expr_start]) + text[best + best_len :]
-    if byte_len(rest) >= byte_len(text):
+    rest = b" " * expr_start + text[best + best_len :]
+    if len(rest) >= n:
         return [text]
     return [text[: best + best_len - 1]] + wrap_binary(indent, rest)
 
 
-def next_open(text: str, start: int) -> int:
+def next_open(text: bytes, start: int) -> int:
     """The next opening bracket from start outside a string or character literal (one inside a
     literal is not a place to break the line); -1 when there is none."""
     n = len(text)
@@ -282,17 +283,17 @@ def next_open(text: str, start: int) -> int:
     while i < n:
         c = text[i]
         if quote:
-            if c == "\\":
+            if c == BACKSLASH:
                 i += 1
-            elif c == '"':
+            elif c == QUOTE:
                 quote = False
-        elif c == '"':
+        elif c == QUOTE:
             quote = True
-        elif c == "'" and i + 2 < n and text[i + 1] != "\\" and text[i + 2] == "'":
+        elif c == APOSTROPHE and i + 2 < n and text[i + 1] != BACKSLASH and text[i + 2] == APOSTROPHE:
             i += 2
-        elif c == "'" and i + 3 < n and text[i + 1] == "\\" and text[i + 3] == "'":
+        elif c == APOSTROPHE and i + 3 < n and text[i + 1] == BACKSLASH and text[i + 3] == APOSTROPHE:
             i += 3
-        elif c == "(" or c == "{":
+        elif c == OPEN_PAREN or c == OPEN_BRACE:
             return i
         i += 1
     return -1
@@ -307,7 +308,7 @@ class ArgList:
     close: int
 
 
-def find_args(text: str) -> ArgList | None:
+def find_args(text: bytes) -> ArgList | None:
     """The first bracket whose contents have commas at their top level."""
     n = len(text)
     o = next_open(text, 0)
@@ -320,20 +321,20 @@ def find_args(text: str) -> ArgList | None:
         while close < 0 and i < n:
             c = text[i]
             if quote:
-                if c == "\\":
+                if c == BACKSLASH:
                     i += 1
-                elif c == '"':
+                elif c == QUOTE:
                     quote = False
-            elif c == '"':
+            elif c == QUOTE:
                 quote = True
-            elif c == "(" or c == "{" or c == "[":
+            elif opens(c):
                 depth += 1
-            elif c == ")" or c == "}" or c == "]":
+            elif closes(c):
                 if depth == 0:
                     close = i
                 else:
                     depth -= 1
-            elif c == "," and depth == 0:
+            elif c == COMMA and depth == 0:
                 commas.append(i)
             i += 1
         if commas and close > 0:
@@ -342,32 +343,34 @@ def find_args(text: str) -> ArgList | None:
     return None
 
 
-def wrap(indent: int, text: str) -> list[str]:
-    if indent + byte_len(text) <= WIDTH or text.startswith("//"):
-        return [text]
-    found = find_args(text)
-    if found is None:
-        return wrap_binary(indent, text)
-    pieces: list[str] = []
-    start = found.open + 1
-    for comma in found.commas:
+def break_args(indent: int, text: bytes, args: ArgList) -> list[bytes]:
+    pieces: list[bytes] = []
+    start = args.open + 1
+    for comma in args.commas:
         pieces.append(text[start : comma + 1])
         start = comma + 2
     # the last piece with what follows the list
     pieces.append(text[start:])
-    head = text[: found.open + 1]
-    pad = " " * byte_len(head)
-    lines: list[str] = []
-    cur = head + pieces[0]
+    pad = b" " * (args.open + 1)
+    lines: list[bytes] = []
+    cur = text[: args.open + 1] + pieces[0]
     for p in pieces[1:]:
-        candidate = cur + " " + p
-        if indent + byte_len(candidate) <= WIDTH:
-            cur = candidate
+        if indent + len(cur) + 1 + len(p) <= WIDTH:
+            cur = cur + b" " + p
         else:
             lines.append(cur)
             cur = pad + p
     lines.append(cur)
     return lines
+
+
+def wrap(indent: int, text: str) -> list[str]:
+    if indent + byte_len(text) <= WIDTH or text.startswith("//"):
+        return [text]
+    data = text.encode("utf-8")
+    args = find_args(data)
+    lines = wrap_binary(indent, data) if args is None else break_args(indent, data, args)
+    return [line.decode("utf-8") for line in lines]
 
 
 # -- output with line numbers -----------------------------------------------------------------
@@ -520,24 +523,24 @@ def init_text(init: Init) -> str:
 def macro_arg(text: str) -> str:
     """An argument of a test macro: in parentheses where a comma outside brackets (a template's
     arguments, `make<Pair<A, B>>()`) would split it into two of the preprocessor's."""
-    n = len(text)
+    data = text.encode("utf-8")
     depth = 0
-    quote = False
     i = 0
-    while i < n:
-        c = text[i]
+    quote = False
+    while i < len(data):
+        c = data[i]
         if quote:
-            if c == "\\":
+            if c == BACKSLASH:
                 i += 1
-            elif c == '"':
+            elif c == QUOTE:
                 quote = False
-        elif c == '"':
+        elif c == QUOTE:
             quote = True
-        elif c == "(" or c == "[" or c == "{":
+        elif opens(c):
             depth += 1
-        elif c == ")" or c == "]" or c == "}":
+        elif closes(c):
             depth -= 1
-        elif c == "," and depth == 0:
+        elif c == COMMA and depth == 0:
             return "(" + text + ")"
         i += 1
     return text
@@ -859,41 +862,37 @@ def print_file(f: File, implementation: bool = False) -> Printed:
 # -- function digests -------------------------------------------------------------------------
 
 
-def is_ident(c: str) -> bool:
-    return "a" <= c <= "z" or "A" <= c <= "Z" or "0" <= c <= "9" or c == "_"
-
-
-def canonical_hidden(text: str) -> str:
+def canonical_hidden(text: bytes) -> bytes:
     """The locals the compiler made for the function (`snk_h_comp_39_15`), by their first
     appearance in its text, so that the name no longer holds the Python line. The scanner skips
     string literals (a program string may contain such a name), so a changed literal still changes
     the digest."""
-    parts: list[str] = []
-    names: dict[str, str] = {}
+    parts: list[bytes] = []
+    names: dict[bytes, bytes] = {}
     n = len(text)
     start = 0  # what is not yet in parts
     i = 0
-    in_str = False
+    quote = False
     while i < n:
         c = text[i]
-        if in_str:
-            if c == "\\":
+        if quote:
+            if c == BACKSLASH:
                 i += 1
-            elif c == '"':
-                in_str = False
-        elif c == '"':
-            in_str = True
-        elif c == "s" and text.startswith("snk_h_", i) and not (i > 0 and is_ident(text[i - 1])):
+            elif c == QUOTE:
+                quote = False
+        elif c == QUOTE:
+            quote = True
+        elif c == 0x73 and text.startswith(b"snk_h_", i) and not (i > 0 and is_ident(text[i - 1])):
             j = i + 1
             while j < n and is_ident(text[j]):
                 j += 1
             parts.append(text[start:i])
-            parts.append(names.setdefault(text[i:j], f"snk_h_{len(names)}"))
+            parts.append(names.setdefault(text[i:j], f"snk_h_{len(names)}".encode("utf-8")))
             start = j
             i = j - 1
         i += 1
     parts.append(text[start:])
-    return "".join(parts)
+    return b"".join(parts)
 
 
 @dataclass
@@ -912,7 +911,7 @@ def digest(f: Func) -> str:
     finally:
         src_lines = saved
     code = [line for line in o.text().split("\n") if not line.strip().startswith("//")]
-    return md5_hex(canonical_hidden("\n".join(code)))
+    return md5_hex(canonical_hidden("\n".join(code).encode("utf-8")))
 
 
 def bare_template(s: str) -> str:

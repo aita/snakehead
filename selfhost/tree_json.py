@@ -4,13 +4,13 @@ C++ trees and what is needed beside them to write its files.
 
 The subset has no json module and no recursive type for its values, so Reader takes the values one
 after another in the order the dump has them, straight into the classes of cpp.py: no tree of JSON
-values is made in between. It reads the text as bytes: an index of a str that is not all ASCII
-takes time in proportion to its place. The dump has no spaces between its tokens."""
+values is made in between. The dump has no spaces between its tokens."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+from chars import BACKSLASH, COMMA, MINUS, NINE, QUOTE, ZERO
 from cpp import (
     Arrow,
     Bin,
@@ -73,13 +73,6 @@ from cpp import (
     WithGuard,
 )
 from emit import FunctionDigest
-
-QUOTE = 0x22
-COMMA = 0x2C
-MINUS = 0x2D
-ZERO = 0x30
-NINE = 0x39
-BACKSLASH = 0x5C
 
 
 class Reader:

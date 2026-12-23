@@ -91,8 +91,8 @@ def compare(what: str, port: list[str], out: Path, jobs: list[tuple[str, str]], 
     listed.write_text("".join(lines), encoding="utf-8")
     r = run([*port, *options, str(listed)], cwd=ROOT)
     if r.returncode != 0:
+        # (digests that differ, or an exception: the files written are compared all the same)
         print(f"FAIL {what} {kind}: exit status {r.returncode}\n{r.stdout[-3000:]}{r.stderr[-3000:]}")
-        return False
     failed = files = 0
     for (form, name), d in dirs.items():
         files += len(list(d.iterdir()))
@@ -101,7 +101,65 @@ def compare(what: str, port: list[str], out: Path, jobs: list[tuple[str, str]], 
             failed += 1
             print(f"FAIL {what} {form} {name}: " + "\n".join(diffs))
     print(f"{what}, {kind}: {files} files of {len(jobs)} trees, {failed} trees differ; {r.stdout.strip()}")
-    return failed == 0
+    return failed == 0 and r.returncode == 0
+
+
+# Two modules whose value structs need each other in no order C++ accepts (Cycle_unit.Order)
+NO_ORDER = {
+    "top.py": "import ma\n\n\ndef main() -> None:\n    ma.show()\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "ma.py": """from __future__ import annotations
+
+from dataclasses import dataclass
+
+import mb
+
+
+@dataclass(frozen=True)
+class A1:
+    b: mb.B1
+
+
+@dataclass(frozen=True)
+class A2:
+    n: int
+
+
+def show() -> None:
+    print(A1(mb.B1(A2(1))).b.a.n)
+""",
+    "mb.py": """from __future__ import annotations
+
+from dataclasses import dataclass
+
+import ma
+
+
+@dataclass(frozen=True)
+class B1:
+    a: ma.A2
+""",
+}
+
+
+def no_order(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
+    """The error of a cycle no order of definitions compiles: the port's text is the compiler's."""
+    d = out / "no_order"
+    d.mkdir()
+    for name, text in NO_ORDER.items():
+        (d / name).write_text(text, encoding="utf-8")
+    r = run([str(snakehead), "cpp", str(d / "top.py"), "-o", str(d / "out"), "--dump-cpp-tree", str(d / "tree.json")])
+    message = r.stderr.partition(": error: ")[2].strip()
+    if "in no order C++ accepts" not in message:
+        print(f"FAIL no_order: snakehead cpp gave {r.stdout}{r.stderr}")
+        return False
+    (d / "list").write_text(f"{d / 'tree.json'} {d}\n", encoding="utf-8")
+    ok = True
+    for what, port in ports.items():
+        r = run([*port, str(d / "list")], cwd=ROOT)
+        same = r.stderr.strip().endswith("OrderError: " + message)
+        ok &= same
+        print(f"{what}, no_order: {'the same error' if same else 'FAIL ' + r.stdout + r.stderr}")
+    return ok
 
 
 def main() -> int:
@@ -172,6 +230,7 @@ def main() -> int:
             runs = [pool.submit(compare, what, port, out, jobs, kind, options)
                     for what, port in ports.items() for kind, options in (("want", []), ("trees", ["--trees"]))]
             ok &= all([c.result() for c in runs])
+        ok &= no_order(args.snakehead.resolve(), ports, out)
     print("selfhost: the same output" if ok else "selfhost: FAILED")
     return 0 if ok else 1
 
