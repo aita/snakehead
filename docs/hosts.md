@@ -516,7 +516,12 @@ print(lib.tiny_add(1, 2))
   not read). Anything else is a compile error. `include_dirs` are read against the build
   file's directory; under CPython cffi reads them against the directory it is run from, so a
   build file is run from its own directory (`python tiny_build.py`, as cffi's documentation
-  does). `library_dirs` are CPython's linker's; the compiler finds a library by its key. A
+  does). `library_dirs` are CPython's linker's; the compiler finds a library by its key. For
+  a shared library outside the system's folders CPython also needs to be told where it is when
+  the program runs (else `LD_LIBRARY_PATH`): `runtime_library_dirs=["/opt/tiny/lib"]`, or
+  `extra_link_args=["-Wl,-rpath,/opt/tiny/lib"]` (`$ORIGIN` for the extension's own folder).
+  Both are accepted and not read here, where `ffi_library` says where the library is; any
+  other `extra_link_args` is an error. A
   `cdef(open(...).read())` file, `sources=`, `define_macros=` and the other options of
   `set_source` are errors that say they come later.
 - **The cdef** (`compiler/lib/semantic/cdef.ml`): cffi's grammar without a C compiler or a

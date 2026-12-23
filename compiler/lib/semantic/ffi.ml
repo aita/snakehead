@@ -66,9 +66,7 @@ let set_source_later = [
   ("define_macros", "define_macros comes later: write #define in the source string");
   ("undef_macros", "undef_macros comes later");
   ("extra_compile_args", "extra_compile_args comes later");
-  ("extra_link_args", "extra_link_args comes later");
   ("extra_objects", "extra_objects comes later: name the library in snakehead.build's ffi_library");
-  ("runtime_library_dirs", "the library goes next to the executable (snakehead.build's ffi_library), so runtime_library_dirs is not read");
   ("source_extension", "the source is compiled as C");
   ("py_limited_api", "py_limited_api is CPython's");
 ]
@@ -149,10 +147,20 @@ let read_build_file path : cmod =
             | Some "library_dirs" ->
               (* CPython's linker reads them; the compiler finds each library by its key *)
               ignore (lit_strs "library_dirs=" k.value)
+            | Some "runtime_library_dirs" ->
+              (* where CPython's extension looks its libraries up when it runs: the program has
+                 them next to its executable, or by the names of ffi_library *)
+              ignore (lit_strs "runtime_library_dirs=" k.value)
+            | Some "extra_link_args" ->
+              (* the same, as the linker's option; another option would change what is linked *)
+              List.iter (fun (a, loc) ->
+                  if not (String.starts_with ~prefix:"-Wl,-rpath" a) then
+                    error loc "extra_link_args: only -Wl,-rpath,DIR (where CPython looks the library up; not read here) is supported, not %S" a)
+                (lit_strs "extra_link_args=" k.value)
             | Some n -> (
               match List.assoc_opt n set_source_later with
               | Some why -> error k.kloc "set_source's %s= is not supported: %s" n why
-              | None -> error k.kloc "set_source(...) has no %s= that this step reads (libraries, include_dirs, library_dirs)" n)
+              | None -> error k.kloc "set_source(...) has no %s= that this step reads (libraries, include_dirs, library_dirs, runtime_library_dirs, extra_link_args)" n)
             | None -> error k.kloc "** is not allowed in a build file") kws;
         source := Some (mname, csource, !keys, !include_dirs, loc)
       | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name b; _ }, meth); _ }, _, _); loc } when is_builder b ->
