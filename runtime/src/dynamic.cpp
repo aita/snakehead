@@ -84,6 +84,17 @@ bool float_binary(Op op, double a, double b, Any& out)
     }
 }
 
+// an int against a float, exactly: -1, 0, 1, or 2 when unordered. (Not cmp3_, which compares a
+// u64 with a float: a negative int was read as a large one.)
+int int_float_cmp(Int i, double d)
+{
+#if SNAKEHEAD_BIGINT
+    return detail::compare_exact(i, d);
+#else
+    return detail::compare_exact(i.value(), d);
+#endif
+}
+
 // -1, 0, 1 for two numbers, 2 when unordered (a nan)
 int num_cmp(const Any& a, const Any& b)
 {
@@ -92,9 +103,11 @@ int num_cmp(const Any& a, const Any& b)
         return x < y ? -1 : (x > y ? 1 : 0);
     }
     if (is_intlike(a))
-        return cmp3_(int_val(a), b.float_value());
-    if (is_intlike(b))
-        return cmp3_(a.float_value(), int_val(b));
+        return int_float_cmp(int_val(a), b.float_value());
+    if (is_intlike(b)) {
+        const int r = int_float_cmp(int_val(b), a.float_value());
+        return r == 2 ? 2 : -r;
+    }
     const double x = a.float_value(), y = b.float_value();
     if (x != x || y != y)
         return 2;
