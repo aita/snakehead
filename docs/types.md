@@ -316,6 +316,10 @@ A wrapper written into several functions is as many copies of its code, whose pl
 told apart (`Ast.copied`): the compiler knows a closure, or a local whose type its first use gives,
 by its place. Messages and comments give the place as written.
 
+A wrapper written into several functions is as many copies of its code, whose places in the file are
+told apart (`Ast.copied`): the compiler knows a closure, or a local whose type its first use gives,
+by its place. Messages and comments give the place as written.
+
 `@functools.wraps(f)` on the wrapper is accepted and does nothing: a function value's `__name__`
 cannot be read; `f.__name__` in an expanded wrapper is the name CPython gives. A traceback shows the
 wrapper's frame and the function's by their own names, as CPython does

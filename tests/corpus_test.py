@@ -286,7 +286,7 @@ RUNTIME_HEADER_HOST_NOTE = "so the program is built in the header form"
 
 @functools.cache
 def clang_major(cc: str) -> int:
-    """The major version of a --cc clang[=PATH] toolchain, 0 for another: from clang 19 the
+    """The major version of a --cc clang[=PATH] toolchain, 0 for another: with clang 19 and 20 the
     runtime module is attached to the global module, and RUNTIME_HEADER_HOSTS build in the
     module form, with no note (docs/hosts.md)."""
     if cc.split("=")[0] != "clang":
@@ -684,9 +684,9 @@ def main() -> int:
                     sys.stderr.write(b.stdout + b.stderr)
                 continue
             if not headers and program in RUNTIME_HEADER_HOSTS and b.returncode == 0 \
-                    and (RUNTIME_HEADER_HOST_NOTE in b.stderr) != (clang_major(cc) < 19):
+                    and (RUNTIME_HEADER_HOST_NOTE in b.stderr) != (clang_major(cc) not in (19, 20)):
                 ok = False
-                rows.append(f"| {program} | {label} | {'BUILT WITHOUT' if clang_major(cc) < 19 else 'BUILT WITH'} THE HEADER-FORM NOTE | | |")
+                rows.append(f"| {program} | {label} | {'BUILT WITHOUT' if clang_major(cc) not in (19, 20) else 'BUILT WITH'} THE HEADER-FORM NOTE | | |")
                 continue
             if b.returncode != 0:
                 ok = False
