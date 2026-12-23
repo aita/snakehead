@@ -211,7 +211,7 @@ and stmt (st : state) (s : stmt) : state =
       let after = block start body in
       (* an __exit__ that can return True may swallow an exception anywhere in the body, which
          runs after the `as` name is bound (__exit__ is not called when __enter__ raises) *)
-      if exit_may_swallow exit then join after (forget (unbinds ~leaving:true body) start) else after)
+      if exit_may_swallow m exit then join after (forget (unbinds ~leaving:true body) start) else after)
 
 and loop_head (st : state) (body : stmt list) = forget (unbinds ~leaving:false body) st
 

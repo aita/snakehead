@@ -6343,7 +6343,11 @@ and check_block fs (body : A.stmt list) = List.concat_map (check_stmt_flagged fs
 (* A statement, then the set of the flag of the local it assigns that a closure reads before
    it is assigned (forward_ref) *)
 and check_stmt_flagged fs (s : A.stmt) =
+  (* (a compound statement's parts may start with narrowings of its own, and names it binds) *)
+  let see () = Option.iter (fun seen -> fs.seen <- Some (fs.narrowed :: seen)) fs.seen in
+  see ();
   let out = check_stmt fs s in
+  see ();
   let bound = match s.s with
     | A.Assign ([ { desc = A.Name n; _ } ], _) | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) -> Some n
     | A.FunctionDef f -> Some f.fname
@@ -7761,12 +7765,18 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
           in
           let exc = ref !code_ran and fin = ref !code_ran in
           let start = fs.narrowed in
+          let swallows = exit_may_swallow m exit in
+          let saved = fs.seen in
+          if swallows then fs.seen <- Some [ start ];
           let inner = within (FTry { exc; fin }) (fun () -> nest rest) in
+          let seen = Option.value fs.seen ~default:[] in
+          fs.seen <- Option.map (fun s -> if swallows then seen @ s else seen) saved;
           (* an __exit__ that can return True may swallow an exception anywhere in the body: after
-             the statement only what held before it, and the body cannot have undone, holds too *)
-          if exit_may_swallow exit then begin
+             the statement only what held before it and after each statement of the body holds too
+             (what a statement assigns otherwise than as `x = v` may be undone inside it) *)
+          if swallows then begin
             let ran = if rest = [] then body else [ { A.s = A.With (rest, body); sloc = loc } ] in
-            fs.narrowed <- meet [ fs.narrowed; kill_assigned fs start ran ]
+            fs.narrowed <- kill_assigned fs (meet (fs.narrowed :: seen)) (W.without_plain_assignments ran)
           end;
           join [ !exc; !fin ];
           bump ();
@@ -9246,7 +9256,7 @@ and make_scope ?(function_scope = false) menv ~self_cls ~ret ~in_init ~gen_elt (
   let cells = Hashtbl.create 4 in
   if function_scope then
     List.iter (fun n -> if Hashtbl.mem local_names n then Hashtbl.replace cells n ()) (W.nested_nonlocals body);
-  let fs = { menv; self_cls; ret; in_init; gen_elt; local_names; cells; vars; scoped = []; unbound = []; narrowed = []; loops = 0;
+  let fs = { menv; self_cls; ret; in_init; gen_elt; local_names; cells; vars; scoped = []; unbound = []; narrowed = []; seen = None; loops = 0;
     in_finally = None; handler = [];
     outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params;
     comp_state = None; uses_self = false; nonlocals = []; local_funcs = [] } in
