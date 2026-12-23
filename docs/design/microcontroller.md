@@ -1153,6 +1153,11 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   attributes set later, and `__fields__(x)`, the names of the fields a deep copy goes through (the
   C++ tables leave out those of immutable types). `x.__class__` is `type(x)`.
 - **`__eq__`, `__hash__` and `__repr__` that raise** exceptions of the program's, in dynamic code.
+- **`"%(name)s" % d`**, `self.x = x = {}` (one new container for several targets), `a, _, _, b = v`,
+  `range()` of a step known when it runs, typed strs, lists and tuples sliced by Anys, objects
+  with `__iter__` unpacked, generator functions as values, and defaults of `int | None`.
+- **Typed lists of objects and of tuples** passed to typed code (`-> list[tuple[str, int]]`):
+  copies, each item converted, on the C++ path too.
 - **Dynamic values for the `Iterable` parameters of a typed standard module** (`itertools`): a list
   of their items made at the call, so an endless iterator does not end there.
 

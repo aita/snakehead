@@ -326,6 +326,30 @@ bool format(const Any& a, std::string_view spec, Any& out)
     }
 }
 
+bool percent_keys(std::string_view fmt, std::string& plain, std::vector<std::string>& keys)
+{
+    for (std::size_t i = 0; i < fmt.size(); i++) {
+        plain += fmt[i];
+        if (fmt[i] != '%' || i + 1 >= fmt.size())
+            continue;
+        if (fmt[i + 1] != '(') {
+            plain += fmt[++i];
+            continue;
+        }
+        std::size_t end = i + 2;   // the ')' that closes it, parentheses inside counted
+        for (int depth = 1; end < fmt.size(); end++) {
+            depth += fmt[end] == '(' ? 1 : fmt[end] == ')' ? -1 : 0;
+            if (depth == 0)
+                break;
+        }
+        if (end >= fmt.size())
+            fault(FaultKind::ValueError, "incomplete format key");
+        keys.emplace_back(fmt.substr(i + 2, end - i - 2));
+        i = end;
+    }
+    return !keys.empty();
+}
+
 str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::size_t)>& arg,
             const std::function<std::string(std::size_t, bool)>& text)
 {
@@ -2157,6 +2181,11 @@ Any unpack(const Any& v, std::int64_t n)
 {
     if (is_tuple(v) && list_of(v).size() == n)
         return v;
+    if (has_table(v)) {
+        if (find_member(v, "__iter__").method == nullptr)
+            type_error(std::string("cannot unpack non-iterable ") + type_name(v) + " object");
+        return unpack(make_iter(v), n);
+    }
     if (!known(v) && !is_seq(v) && !is_dict(v) && !is_set(v) && view_kind(v) < 0 && !is_range(v) && !is_iter(v))
         not_yet(std::string("unpacking a '") + type_name(v) + "'");
     if (v.kind() != Kind::Str && known(v))
@@ -3374,8 +3403,16 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         }
         if (o == Op::Mod && x[0].kind() == Kind::Str) {   // fmt % args: a tuple's values, or the one value
             const bool tup = is_tuple(x[1]);
-            const list<Any> items = tup ? list_of(x[1]) : list<Any>{x[1]};
-            return of_str(percent(str_of(x[0]).view(), static_cast<std::size_t>(items.size().value()),
+            list<Any> items = tup ? list_of(x[1]) : list<Any>{x[1]};
+            str fmt = str_of(x[0]);
+            std::string plain;
+            if (std::vector<std::string> keys; is_dict(x[1]) && percent_keys(fmt.view(), plain, keys)) {   // "%(k)s" % d
+                items = list<Any>();
+                for (const std::string& k : keys)
+                    items.append(eval(Op::GetItem, "", {x[1], of_str(str(k))}));
+                fmt = str(plain);
+            }
+            return of_str(percent(fmt.view(), static_cast<std::size_t>(items.size().value()),
                                   [&](std::size_t i) { return items[Int(static_cast<std::int64_t>(i))]; },
                                   [&](std::size_t i, bool rp) { return text(items[Int(static_cast<std::int64_t>(i))], !rp); }));
         }
@@ -3637,6 +3674,13 @@ std::pair<Any, Any> as_pair(const Any& a)
 {
     const list<Any> items = list_of(a);
     return {items[Int(0)], items[Int(1)]};
+}
+
+const Any& tuple_sized(const Any& a, std::int64_t n, const char* type)
+{
+    if (!is_tuple(a) || list_of(a).size().value() != n)
+        expected(a, type);
+    return a;
 }
 
 Any item(const Any& a, std::int64_t i) { return list_of(a)[Int(i)]; }

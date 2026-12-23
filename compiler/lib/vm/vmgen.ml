@@ -3267,6 +3267,7 @@ let rec default_word b (d : expr option) =
   match d with
   | None -> Buffer.add_uint8 b 0
   | Some { e = Call (Builtin { bk = AnyBox; _ }, [ x ], _); _ } -> default_word b (Some x)
+  | Some { e = ToUnion (_, x) | WidenUnion x; _ } -> default_word b (Some x)
   | Some { e = None_; _ } -> Buffer.add_uint8 b 1
   | Some { e = Bool v; _ } -> Buffer.add_uint8 b (if v then 3 else 2)
   | Some { e = Int n; _ } -> Buffer.add_uint8 b 4; Buffer.add_int64_le b n

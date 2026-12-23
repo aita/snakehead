@@ -104,3 +104,66 @@ fields()
 tables("abc", "xyz")
 iterables(["a", 2], {"k": 1, 5: 2})
 raising()
+
+
+# (what difflib asked for)
+def pair(a, b=2):
+    yield a
+    yield b
+
+
+class Triple:
+    def __init__(self, *xs):
+        self.xs = xs
+
+    def __iter__(self):
+        return iter(self.xs)
+
+    def __getitem__(self, i):
+        return self.xs[i]
+
+
+def optional(a: int = 1, b: int | None = None, c: str | None = "x"):
+    return a, b, c
+
+
+def typed() -> list[tuple[str, int]]:
+    return [("a", 1), ("b", 2)]
+
+
+def formats(d, x):
+    print("%(a)s-%(b)5.1f%% %(a)r %(c d)s" % d, "%(k)03d" % dict(k=7), "%s" % d)
+    for bad in ("%(zz)s", "%(a", "%(a)s %(a)d"):
+        try:
+            print(bad % d)
+        except (KeyError, ValueError, TypeError) as e:
+            print(type(e).__name__, e)
+    try:
+        print("%(a)s" % x)
+    except TypeError as e:
+        print(e)
+
+
+def more(i, j, step):
+    g = pair
+    print(list(g(*[1])), list(pair(*[1, 3])), list(g(5, b=6)))
+    print(optional(*[4]), optional(**{"b": 5}))
+    x = y = {}
+    x["k"] = 1
+    print(x is y, y, typed(), typed()[0])
+    t = Triple(1, 2, 3)
+    a, b, c = t
+    print(a + b + c, t[1], Triple(4, 5)[-1])
+    try:
+        a, b = t
+    except ValueError as e:
+        print(e)
+    for tag, _, _, k in [("x", 1, 2, 3), ("y", 4, 5, 6)]:
+        print(tag, _, k)
+    print([k for k in range(i, j)], list(range(j, i, step)), [k for k in range(j, i, step)])
+    s: str = "abcdef"
+    print(s[i:j], s[::step], (10, 20, 30)[i], (10, 20, 30)[i:])
+
+
+formats({"a": "A", "b": 2.55, "c d": [1]}, 3)
+more(1, 5, -2)

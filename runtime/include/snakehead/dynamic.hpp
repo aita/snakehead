@@ -56,6 +56,9 @@ bool contains(const Any& a, const Any& x, bool& out);
 
 // fmt % args: CPython's printf-style formatting of n values. arg(i) is the i-th; text(i, repr)
 // the str() (or repr()) of one these operations do not know (the engine's list, object...).
+// (percent_keys: "%(k)s" % d, a dict: the keys, and the format without them, whose values follow
+// one another; false for a format that names none)
+bool percent_keys(std::string_view fmt, std::string& plain, std::vector<std::string>& keys);
 str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::size_t)>& arg,
             const std::function<std::string(std::size_t, bool)>& text);
 
@@ -129,6 +132,8 @@ struct AnyTo<dict<str, Any>> {
 };
 // The TypeError "expected T, got U"
 [[noreturn]] SNAKEHEAD_COLD void expected(const Any& a, const char* type);
+// a, which must be a tuple of n items
+const Any& tuple_sized(const Any& a, std::int64_t n, const char* type);
 template <class V, std::size_t I = 0>
 V to_union(const Any& a, const char* type)
 {
@@ -168,12 +173,25 @@ Any box_copy(const list<T>& xs)
         out.append(box(x));
     return box(out);
 }
+// ... and a list of dynamic code where a list[T] is expected, for a T no function below converts
+template <class T, class F>
+list<T> to_list_by(const Any& a, const char* type, F convert);
 // repr(a) of a dict of any key, a set, a dict view or a range into out (errors.cpp's report of an
 // exception's args); false for any other value
 bool repr_dynamic(std::string& out, const Any& a);
 // a, b = v: the tuple eval(Op::Unpack) gives, as the pair or the items the C++ holds
 std::pair<Any, Any> as_pair(const Any& a);
 Any item(const Any& a, std::int64_t i);
+template <class T, class F>
+list<T> to_list_by(const Any& a, const char* type, F convert)
+{
+    if (a.type() != &ListObject<Any>::descriptor)
+        expected(a, type);
+    list<T> out;
+    for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
+        out.append(convert(x));
+    return out;
+}
 
 // -- the classes of dynamic code on the C++ path ---------------------------------------------
 //

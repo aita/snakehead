@@ -89,6 +89,14 @@ SUITES: dict[str, Suite] = {
         "TestReplace.test_replace_method": "defines __new__",
         "TestReplace.test_namedtuple": COLLECTIONS, "TestReplace.test_dataclass": "imports inside the test",
     }),
+    "difflib": Suite(["test_difflib.py"], not_run={
+        "TestWithAscii.test_opcode_caching": "get_opcodes() gives typed values, a copy each time",
+        **{f"{t}": "a private function of the module" for t in (
+            "TestSFbugs.test_mdiff_catch_stop_iteration", "TestOutputFormat.test_range_format_unified", "TestOutputFormat.test_range_format_context")},
+        "TestSFpatches.test_html_diff": "reads a file", "TestSFpatches.test_recursion_limit": "reads sys.getrecursionlimit()",
+        "TestBytes.*": BYTES, "TestInputTypes.test_mixed_types_content": BYTES, "TestInputTypes.test_mixed_types_filenames": BYTES,
+        "TestInputTypes.test_mixed_types_dates": BYTES,
+    }),
     "html": Suite(["test_html.py"]),
     "shlex": Suite(["test_shlex.py"], changes=[(r"\bio\.StringIO\b", "unittest.StringIO"),
                                                 (r"(?ms)^if not getattr\(shlex.*(?=^if __name__)", "")], not_run={

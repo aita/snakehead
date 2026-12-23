@@ -15,7 +15,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TTuple ts when List.for_all (fun t -> match t with TList TAny -> true | TList _ -> false | t -> box_text t "" <> None) ts ->
     Some ("snakehead::box(" ^ c ^ ")")
   (* a typed list: a copy, as the VM's *)
-  | TList e when (match e with TInt | TFloat | TBool | TStr | TClass _ -> box_text e "" <> None | _ -> false) ->
+  | TList e when (match e with TInt | TFloat | TBool | TStr | TClass _ | TTuple _ -> box_text e "" <> None | _ -> false) ->
     Some ("snakehead::dyn::box_copy(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] ->
@@ -28,7 +28,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | _ -> None
 
 (* An Any [v] as a [t], or None *)
-let to_text (t : ty) (v : string) =
+let rec to_text (t : ty) (v : string) =
   let f n = Some (Printf.sprintf "snakehead::dyn::%s(%s)" n v) in
   match t with
   | TAny -> Some v
@@ -47,6 +47,16 @@ let to_text (t : ty) (v : string) =
     Some (Printf.sprintf "snakehead::dyn::to_union<%s>(%s, %s)" (cty t) v (c_string (ty_name t)))
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None ->
     Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, %b)" (cls_cpp k) v (match t with TOptional _ -> true | _ -> false))
+  (* a list or a tuple of typed items: a copy, each item converted *)
+  | TList e when Semantic.Types.dyn_reads_as t ->
+    Option.map (Printf.sprintf "snakehead::dyn::to_list_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
+                  (c_string (ty_name t)) (cty e)) (to_text e "x")
+  | TTuple ts when ts <> [] ->
+    let items = List.mapi (fun i t -> to_text t (Printf.sprintf "snakehead::dyn::item(t, %d)" i)) ts in
+    if List.mem None items then None
+    else
+      Some (Printf.sprintf "[](const snakehead::Any& t) { return %s{%s}; }(snakehead::dyn::tuple_sized(%s, %d, %s))" (cty t)
+              (String.concat ", " (List.filter_map Fun.id items)) v (List.length ts) (c_string (ty_name t)))
   | _ -> None
 
 (* A function value as an Any (snakehead::dyn::function): [fty] its type (a TFunc), [c] its C++,

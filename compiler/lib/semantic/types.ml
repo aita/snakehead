@@ -680,6 +680,8 @@ let to_any loc (e : expr) =
   | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y
   (* a typed list in dynamic code (str.split()'s): a list[Any] of its elements, a copy *)
   | _, TList t when dynamic_now () && unboxable t = None -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
+  (* a typed list of typed tuples: a list[Any] of tuples of Anys, a copy (box_as) *)
+  | _, TList (TTuple ts) when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
   | _, TTuple ts when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* *args of dynamic code: the tuple it is *)

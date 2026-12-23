@@ -545,6 +545,18 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
     | A.Slice (lo, hi, st) -> dyn "getslice" TAny loc (v :: dyn_slice_bounds fs loc lo hi st)
     | _ -> dyn "getitem" TAny loc [ v; as_bound (check_expr fs i) ]
   end else
+  (* dynamic code's typed str, list or tuple, sliced by Anys, or a tuple indexed by one *)
+  let by_any = dynamic_now () && dyn_boxable [ v ] && (match (v.ty, i.desc) with
+      | (TStr | TList _ | TTupleOf _ | TTuple _), A.Slice (lo, hi, st) ->
+        List.exists (function Some b -> (check_expr fs b).ty = TAny | None -> false) [ lo; hi; st ]
+      | TTuple _, _ -> (check_expr fs i).ty = TAny
+      | _ -> false) in
+  if by_any then
+    let v = to_any loc v in
+    match i.desc with
+    | A.Slice (lo, hi, st) -> dyn "getslice" TAny loc (v :: dyn_slice_bounds fs loc lo hi st)
+    | _ -> dyn "getitem" TAny loc [ v; as_bound (check_expr fs i) ]
+  else
   let () = no_any v "indexing it" in
   match (v.ty, i.desc) with
   | (TBytes | TByteArray), A.Slice (lo, hi, None) ->
@@ -630,6 +642,7 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
         call_rt (runtime ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::tuple_index")) t loc [ v; i' ]
       | _ -> error i.loc "a tuple of items of different types is indexed only by a constant here"))
   | TClass c, _ when is_frame_summary c -> traceback_not_yet ~hint:"read its attributes" loc "indexing a FrameSummary"
+  | TClass _, _ when dynamic_now () && dyn_boxable [ v ] -> dyn "getitem" TAny loc [ to_any loc v; as_bound (check_expr fs i) ]
   | TDictView _, _ ->   (* mypy's error (CPython: TypeError, not subscriptable) *)
     error loc "Value of type \"%s\" is not indexable: a dict view is not a list (list(view) is one)" (ty_name v.ty)
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
@@ -960,7 +973,7 @@ and check_name fs loc n =
         plain_params loc n f.fsig.params;
         host_value_lambda fs loc (List.map (fun p -> p.pty) f.fsig.params) f.fsig.ret
           (fun args -> A.mk (A.Call (A.mk (A.Name n) loc, args, [])) loc)
-      | Some (GFunc f) when f.generator = None && f.extern = None ->
+      | Some (GFunc f) when (f.generator = None || dynamic_now ()) && f.extern = None ->
         plain_params loc n f.fsig.params;
         mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
       | Some (GClass c) when c.tparams = [] && subclass c Exceptions.base_exc ->
@@ -2201,6 +2214,7 @@ and simple_args fs loc name (args : A.expr list) (kws : A.keyword list) k =
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
   match f.desc with
   | _ when dynamic_now () && spreads_args (spread_literals args) kws && dyn_spreadable fs f -> dyn_spread_call fs loc f (spread_literals args) kws
+  | _ when dynamic_now () && spreads_args args [] && not (spreads_args (spread_literals args) []) -> check_call fs ?expected loc f (spread_literals args) kws
   | A.Name n when (match lookup_local fs n with Some v -> local_func fs v <> None | None -> false) ->
     call_local_func fs loc f (Option.get (lookup_local fs n)) args kws
   | A.Subscript ({ desc = A.Name n; _ }, _)
@@ -6938,8 +6952,12 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
   let loop ty make =
     let var = declare_var fs target.loc name ty in
     loop_body fs loc body (make var) in
+  (* a range whose step dynamic code computes: its object, iterated *)
+  let computed_step = function
+    | [ _; _; s ] -> dynamic_now () && const_int (check_expr fs s) = None
+    | _ -> false in
   match iter.desc with
-  | A.Call ({ desc = A.Name "range"; _ }, args, []) when builtin_name fs "range" ->
+  | A.Call ({ desc = A.Name "range"; _ }, args, []) when builtin_name fs "range" && not (computed_step args) ->
     let start, stop, step = range_args fs iter.loc args in
     loop TInt (fun var b -> ForRange (var, start, stop, step, b))
   | A.Call ({ desc = A.Name "reversed"; _ }, [ { desc = A.Call ({ desc = A.Name "range"; _ }, args, []); loc = rloc } ], [])
@@ -7064,7 +7082,11 @@ and loop_body fs loc (body : A.stmt list) make =
 (* range(stop), range(start, stop), range(start, stop, step): ints, the step a constant (a
    constant expression folded). *)
 and range_args fs loc (args : A.expr list) =
-  let ints = List.map (fun a -> let x = check_expr fs a in if x.ty <> TInt then error a.A.loc "range() takes ints"; x) args in
+  let ints = List.map (fun a ->
+      let x = check_expr fs a in
+      let x = if dyn_any [ x ] then dyn_to a.A.loc ~target:TInt x else x in
+      if x.ty <> TInt then error a.A.loc "range() takes ints";
+      x) args in
   match ints with
   | [ stop ] -> (mk (Int 0L) TInt loc, stop, 1L)
   | [ start; stop ] -> (start, stop, 1L)
@@ -8600,18 +8622,28 @@ and assign_chained fs loc (targets : A.expr list) (value : A.expr) =
     | _ -> false in
   if constant then List.concat_map (fun t -> check_stmt fs { A.s = A.Assign ([ t ], value); sloc = loc }) targets
   else begin
+    let container = match value.desc with
+      | A.List _ | A.Dict _ | A.Set _ | A.Call ({ desc = A.Name ("list" | "dict" | "set"); _ }, _, _) -> true | _ -> false in
     (match value.desc with
-     | A.List [] | A.Dict ([], []) | A.Call ({ desc = A.Name ("list" | "dict" | "set"); _ }, [], []) ->
+     | A.List [] | A.Dict ([], []) | A.Call ({ desc = A.Name ("list" | "dict" | "set"); _ }, [], []) when not (dynamic_now ()) ->
        error value.loc "a = b = [] (one empty container for several targets) is not supported: give each its own, or annotate a first and write b = a"
      | _ -> ());
     let tmp = Hidden.chained loc in
     Hashtbl.replace fs.local_names tmp ();
+    let kept =
+      if dynamic_now () && container then A.AnnAssign (a_name tmp value.loc, A.mk (A.Name "Any") { value.loc with line = 0 }, Some value, true)
+      else A.Assign ([ a_name tmp value.loc ], value) in
     List.concat_map (check_stmt fs)
-      ({ A.s = A.Assign ([ a_name tmp value.loc ], value); sloc = loc }
+      ({ A.s = kept; sloc = loc }
        :: List.map (fun (t : A.expr) -> { A.s = A.Assign ([ t ], a_name tmp value.loc); sloc = loc }) targets)
   end
 
 and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
+  (* a, _, _, b = v of dynamic code: a name's last value stays, the others go to hidden names *)
+  let names = if not (dynamic_now ()) then names else
+      List.mapi (fun i (n : A.expr) ->
+          if List.exists (fun (m : A.expr) -> m.desc = n.desc) (List.filteri (fun j _ -> j > i) names) then a_name (Hidden.unpacked n.loc i) n.loc
+          else n) names in
   let one s = [ mk_stmt s loc ] in
   let x = check_expr fs value in
   (* a, b = v of dynamic code: v's values as a tuple of Anys, counted when it runs *)

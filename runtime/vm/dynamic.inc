@@ -79,6 +79,12 @@ Word box_as(Word v, const Image* im, std::uint32_t t)
     }
     case T_TYPE: return box_type(tdesc_of(v));
     case T_LIST:   // a typed list in a typed tuple: a list[Any] of its elements, a copy (boxlist)
+        if (v.p != nullptr && im->types[d.a].tag == T_TUPLE) {   // of typed tuples: each boxed
+            list<Word> out;
+            for (std::int64_t i = 0; i < list_size(v.p); i++)
+                out.append(box_as(list_get(v.p, i), im, d.a));
+            return wp(out.object());
+        }
         return v.p != nullptr && v.p->type != &ListObject<Word>::gc_type ? wp(any_list_of(v.p)) : v;
     default: return v;
     }
@@ -1424,6 +1430,14 @@ Word dyn_binary(DOp op, Word a, Word b)
 {
     if (op == DOp::Mod && any_kind(a) == A_OBJ && a.p->type == &StrObject::gc_type) {
         // fmt % args: a tuple's values, or the one value
+        std::string plain;
+        if (std::vector<std::string> keys; any_kind(b) == A_OBJ && (is_dict_a(b) || is_dict_s(b.p))
+                                           && snakehead::dyn::percent_keys(as_str(a).view(), plain, keys)) {   // "%(k)s" % d
+            Object* values = new_tuple(static_cast<std::uint32_t>(keys.size()), TREF_ANY);
+            for (std::size_t i = 0; i < keys.size(); i++)
+                fields_of(values)[i] = dyn_getitem(b, of_str(str(keys[i])));
+            return dyn_binary(op, of_str(str(plain)), wp(values));
+        }
         const bool tup = is_tuple_w(b);
         const std::size_t n = tup ? static_cast<std::size_t>(tuple_size(b.p)) : 1;
         auto item = [&](std::size_t i) { return tup ? fields_of(b.p)[i] : b; };
@@ -2969,10 +2983,12 @@ Word dyn_unpack(Word v, std::string_view count)
     const AnyKind k = any_kind(v);
     const bool iterable = k == A_OBJ && (is_list_object(v.p) || is_tuple_object(v.p) || is_gen(v) || is_dyniter(v) || is_range(v)
                                          || v.p->type == &StrObject::gc_type || is_dict_s(v.p) || is_dict_a(v) || is_set(v) || is_dview(v));
-    if (!iterable)
+    const VClass* c = script_class(v);
+    const bool object = c != nullptr && find_method(c, "__iter__") != nullptr;   // an object with __iter__
+    if (!iterable && !object)
         throw_text<TypeError>(std::string("cannot unpack non-iterable ") + any_type_name(v) + " object");
     Object* o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
-    if (is_gen(v) || is_dyniter(v) || is_range(v)) {   // n values, and one more is too many (not drained)
+    if (object || is_gen(v) || is_dyniter(v) || is_range(v)) {   // n values, and one more is too many (not drained)
         auto* g = static_cast<DynIter*>(dyn_iter(v).p);
         Word x;
         for (std::int64_t i = 0; i < n; i++) {
