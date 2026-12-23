@@ -129,10 +129,23 @@ def errors() -> None:
     print(sum(1, 2**62))
 
 
+def derived() -> None:
+    """A list of a class below the *args's: its items are read, few or many of them."""
+    c = Controls()
+    combos = [Combo(["down"] * n) for n in (2, 3, 1)]
+    for more in (0, 20):
+        combos += [Combo(["up"]) for _ in range(more)]
+        best = c.longest(*combos)
+        print(best is combos[1], best.text() if best is not None else "none")
+    best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos, *(combos[0], combos[1]))
+    print(best.text() if best is not None else "none")
+
+
 def main() -> None:
     buttons()
     constructors()
     numbers()
+    derived()
     spreads()
     errors()
 

@@ -194,7 +194,7 @@ order, with the order Python evaluates them in.
   rejected), unpacked into names (its length is known only when the program runs), or be a dict
   key yet. A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
 - `f(*xs)`: a list, a `tuple[T, ...]` or a tuple of `T`s spreads into `*args`
-  (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of exactly the item type.
+  (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of the item type, or of a class below it (`spreads_as`): they are read into the call's own tuple.
   `*t` of a `tuple[T, ...]` alone is `t` itself, as in CPython (a tuple is never changed); a
   literal spread out, `f(*(1, 2))`, is its items given one by one. A tuple variable of known
   length also fills parameters taken by position (`point(*xy)` is

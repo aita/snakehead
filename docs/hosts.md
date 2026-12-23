@@ -77,8 +77,8 @@ struct Vec : snakehead::Object {
 - Everything a script may call is `noexcept`. Stubgen leaves out what is not, and says so at the end of the stub.
 - The constructor is the script's `Vec(1.0, 2.0)`, and `init`, with the same parameters, is what a script subclass's
   `super().__init__(...)` calls. Give the constructor's parameters defaults: a script class with an `__init__` of its own
-  is made with none, then initialised. **`init` and the constructor may not make script objects**: `allocates=True`
-  has no effect on them, and an `init` that allocates stops the program when a subclass calls it.
+  is made with none, then initialised. An `init` that makes script objects
+  needs `allocates=True` in the `.snkstub` ("The stub" below), under the name `ns::Class::init`.
 - **`snakehead_operators = true` makes methods with these names operators**, and only that: a script writes
   `a + b`, and `a.add(b)` does not exist.
 
@@ -230,8 +230,9 @@ def main() -> None:
 ```
 
 The host sees each `Ball` as a `Node*`. What it gives back is the same object, with the script's fields: the stub's type is
-`Node`, and `isinstance` narrows it to `Ball`. A list is spread into `*nodes` too, but it must be a
-`list[Node]`: spreading a `list[Ball]` is a compile error.
+`Node`, and `isinstance` narrows it to `Ball`. A list is spread into `*nodes` too,
+a `list[Ball]` as well: its items are read, and the list stays the script's. A parameter that takes the list itself,
+`T | list[T]` or `list[Node]`, takes no `list[Ball]`, as mypy has it.
 
 ### The frame loop
 
@@ -433,7 +434,7 @@ implemented and tested.
   - The values a call writes out are an array in the caller's frame, in the order they are written: neither a tuple
     nor a list is made, and the call may stand in `@noalloc` code. A list of floats, fixed-width numbers or objects is seen
     in place, unless it is spread before an argument that may change it (`f(*xs, g(xs))`), where its items are taken
-    first; one of strs, ints or bools is converted into a buffer (16 in the frame, more by `malloc`) that is
+    first; one of strs, ints or bools, or of a class below T's, is converted into a buffer (16 in the frame, more by `malloc`) that is
     freed after the call (`snakehead::host_items`). An int past 64 bits is an `OverflowError`, and the function is not
     entered. The span is valid for the call only, as a string's view is.
   - Not supported, with an error or a line in the stub's closing comment: a fixed-width `T | list[T]` (a union takes none

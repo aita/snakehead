@@ -128,3 +128,11 @@ class Row:
 
     def resize(self, to: int) -> None:
         self._n = to
+
+
+class Track:
+    def __init__(self, length: float = 1.0) -> None:
+        self._end = Vec(length, 0.0)
+
+    def end(self) -> Vec:
+        return self._end

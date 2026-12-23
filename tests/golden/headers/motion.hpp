@@ -54,6 +54,33 @@ struct Probe : vectors::Marker {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
+// L47: class Lap(Track):
+// Its base's init() makes an object.
+struct Lap : vectors::Track {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int laps{};
+    using snk_host_ = vectors::Track;
+
+    // L50: def __init__(self, laps: int) -> None:
+    SNK_SMALL void init_(snakehead::Int laps);
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L55: class Loop(Track):
+struct Loop : vectors::Track {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    using vectors::Track::Track;   // the host class's constructors (its __init__)
+    using snk_host_ = vectors::Track;
+
+    // L56: def twice(self) -> Vec:
+    SNK_SMALL vectors::Vec* twice();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
 // L10: def text(v: Vec) -> str:
 SNK_SMALL snakehead::str text(vectors::Vec* v);
 
@@ -66,22 +93,25 @@ SNK_SMALL vectors::Vec* made(double x);
 // L23: def longer(v: Vec, w: Vec) -> bool:
 SNK_SMALL bool longer(vectors::Vec* v, vectors::Vec* w);
 
-// L47: def arithmetic() -> None:
+// L60: def tracks() -> None:
+void tracks();
+
+// L66: def arithmetic() -> None:
 void arithmetic();
 
-// L67: def in_place() -> None:
+// L86: def in_place() -> None:
 void in_place();
 
-// L90: def equality() -> None:
+// L109: def equality() -> None:
 void equality();
 
-// L107: def numbers() -> None:
+// L126: def numbers() -> None:
 void numbers();
 
-// L115: def unpacking() -> None:
+// L134: def unpacking() -> None:
 void unpacking();
 
-// L140: def main() -> None:
+// L159: def main() -> None:
 SNK_SMALL void main();
 
 }  // namespace snk::motion
