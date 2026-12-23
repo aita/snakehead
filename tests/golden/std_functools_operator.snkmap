@@ -77,25 +77,25 @@ file string.impl.cpp ../../stdlib/string.py
 65 47 joiner = " " if sep is None or sep == "" else sep
 70 48 return joiner.join([w.capitalize() for w in words])
 file functools.cppm ../../stdlib/functools.py
-46 23 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
-55 37 if len(args) > 1:
-58 38 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-63 39 it = iter(iterable)
-67 40 if len(args) == 1:
-69 41 value = args[0]
-72 43 first = _take(it)
-76 44 if len(first) == 0:
-79 45 raise TypeError("reduce() of empty iterable with no initial value")
-84 46 value = first[0]
-90 47 for element in it:
-95 48 value = function(value, element)
-102 47 for element in it:
-103 49 return value
-111 52 def _take[T](it: Iterable[T]) -> list[T]:
-119 53 for x in it:
-123 54 return [x]
-126 53 for x in it:
-127 55 return []
+47 24 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+56 38 if len(args) > 1:
+59 39 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+64 40 it = iter(iterable)
+68 41 if len(args) == 1:
+70 42 value = args[0]
+73 44 first = _take(it)
+77 45 if len(first) == 0:
+80 46 raise TypeError("reduce() of empty iterable with no initial value")
+85 47 value = first[0]
+91 48 for element in it:
+96 49 value = function(value, element)
+103 48 for element in it:
+104 50 return value
+112 53 def _take[T](it: Iterable[T]) -> list[T]:
+120 54 for x in it:
+124 55 return [x]
+127 54 for x in it:
+128 56 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
 53 91 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,

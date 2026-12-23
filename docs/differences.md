@@ -119,8 +119,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` of a function
   of other than two arguments and `zip_longest` of other than two iterables of one type (their
   types depend on the number of iterables), `filterfalse(None, ...)` (truth of a type parameter), `count()` of floats.
-  `functools.partial` (ParamSpec), `cache`, `lru_cache`, `total_ordering` and `wraps`
-  (function and class decorators), `cmp_to_key` (sort keys that are objects).
+  `functools.partial` (ParamSpec), `cache`, `lru_cache` and `total_ordering`,
+  `wraps` other than as `@wraps(f)` on a nested function, `cmp_to_key` (sort keys that are objects).
   `operator.itemgetter`, `attrgetter`, `methodcaller` (their types depend on the arguments'
   values) and operator's functions of other types (`concat`, `is_`, `not_`, `truth`, `pow`, the
   in-place forms). `abc.ABCMeta`, `register()`, abstract properties and class methods.
@@ -205,6 +205,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   function; a closure in a generator sharing a parameter the generator changes (its cell, made
   when a function starts, is not one of the generator's fields yet); generic methods and host
   classes' methods as values.
+- Decorators beyond the supported part (types.md, "Decorators"): on methods; a `ParamSpec` decorator
+  that does more than wrap, or of another module; a class decorator that may give another class.
 - match statements beyond the supported part: `__match_args__` written in a class (only
   dataclasses and NamedTuples have one), value patterns of an `Any`, names bound inside `|` alternatives that take parts out, mapping patterns of
   anything but a dict, and sequence patterns of anything but a list or a tuple (as CPython

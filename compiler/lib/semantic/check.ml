@@ -4543,7 +4543,7 @@ and none_of_flat_unions loc ~method_ name names tys (params : param list) fret =
     | _ -> None in
   let children = function
     | TClass { origin = Some _; targs; _ } -> targs
-    | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t -> [ t ]
+    | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> [ t ]
     | TGen (y, s, r) -> [ y; s; r ]
     | TDict (a, b) -> [ a; b ]
     | TTuple ts | TUnion ts -> ts
@@ -6325,6 +6325,10 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   match st.s with
   | A.Expr { desc = A.Constant (A.Str _); _ } -> []   (* a docstring or a string as a comment *)
   | A.Expr _ when W.is_super_init st -> super_init fs loc st
+  | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, [ e ], []); _ } when n = Syntax.Decorate.checked_name ->
+    ignore (check_expr fs e); []   (* a decorator written into its function: its application, for its types *)
+  | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, [ e; c ], []); _ } when n = Syntax.Decorate.class_name ->
+    decorated_class fs loc e c
   | A.Expr ({ desc = A.Call ({ desc = A.Name "setattr"; _ }, _, _); _ } as e) when builtin_name fs "setattr" && dynamic_now () ->
     [ mk_stmt (ExprStmt (check_expr fs e)) loc ]   (* dynamic code: the VM's setattr *)
   | A.Expr { desc = A.Call ({ desc = A.Name "setattr"; _ }, args, kws); _ } when builtin_name fs "setattr" -> (
@@ -6393,6 +6397,18 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Import _ | A.ImportFrom _ -> error loc "an import inside an if, loop, try or with is not supported: import at the top level of the module or the function (a standard module is always there; `try: import m except ImportError` has nothing to catch)"
   | A.FunctionDef f -> nested_def fs loc f
   | A.ClassDef _ -> error loc "nested classes are not supported"
+
+(* A decorator of a class, [e] = d(C): called where the class statement is. What it gives must be
+   the class, which keeps its type (mypy does not look; CPython binds C to what it gives): d's
+   code must show it ([written]: d as the program writes it). *)
+and decorated_class fs loc (e : A.expr) (written : A.expr) =
+  let shown (d : A.expr) ~called = match d.desc with
+    | A.Name n -> (match global_of fs n with Some (GFunc f) -> Syntax.Decorate.gives_back ~called f.fast | _ -> false)
+    | _ -> false in
+  let ok = match written.desc with A.Call (d, _, _) -> shown d ~called:true | _ -> shown written ~called:false in
+  if not ok then
+    error loc "a class decorator must give back the class it is given, and its code must show it: a function whose every return is its parameter (def d[T](cls: type[T]) -> type[T]: ... return cls)";
+  [ mk_stmt (ExprStmt (check_expr fs e)) loc ]
 
 (* A statement whose whole value is a comprehension (x = [...], return [...]): the
    comprehension's loops first, then the statement with its result; None for another. *)

@@ -218,7 +218,7 @@ let cpython_diffs (p : program) =
       (* 8.1 item 3 *)
       may loc ~hint:"keep the depth well below CPython's limit (1000), or make it a loop"
         "%s is on a cycle of calls (direct, through a function value or a method's dispatch): the depth at which RecursionError is raised differs from CPython's"
-        (if name = "lambda" then "this lambda" else name)
+        (if name = "lambda" then "this lambda" else Option.value (Syntax.Ctxmgr.source_name name loc.line) ~default:name)
     end;
     (* a @contextmanager function's generator: its __exit__ finishes or closes it (Syntax.Ctxmgr) *)
     if generator && yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then

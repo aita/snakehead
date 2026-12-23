@@ -255,29 +255,32 @@ let split ~in_class ~gname (s : A.stmt) (fd : A.funcdef) =
 
 (* -- the module ----------------------------------------------------------------------- *)
 
+(* Every name module [m] spells, in any scope *)
+let names_of (m : A.module_) =
+  let t = Hashtbl.create 64 in
+  let add n = Hashtbl.replace t n () in
+  let note (e : A.expr) = (match e.desc with A.Name n | A.Attribute (_, n) -> add n | _ -> ()); e in
+  let rec walk (st : A.stmt) =
+    (match st.s with
+     | A.FunctionDef fd ->
+       add fd.fname;
+       List.iter (fun (x : A.arg) -> add x.name)
+         (fd.fargs.posonlyargs @ fd.fargs.args @ fd.fargs.kwonlyargs @ Option.to_list fd.fargs.vararg @ Option.to_list fd.fargs.kwarg);
+       List.iter walk fd.body
+     | A.ClassDef c -> add c.cname; List.iter walk c.cbody
+     | A.Import als | A.ImportFrom (_, als, _) -> List.iter (fun (a : A.alias) -> add (Option.value a.asname ~default:a.aname)) als
+     | A.Global ns | A.Nonlocal ns -> List.iter add ns
+     | _ -> ());
+    List.iter (List.iter walk) (W.blocks st) in
+  List.iter walk m.body;
+  ignore (List.map (map_stmt note) m.body);
+  t
+
 let module_ (m : A.module_) : A.module_ =
   let cm = bindings m.body "contextmanager" and nc = bindings m.body "nullcontext" in
   let used = ref false in
   (* every name the module spells, in any scope: a generator's name is none of them *)
-  let names = lazy (
-    let t = Hashtbl.create 64 in
-    let add n = Hashtbl.replace t n () in
-    let note (e : A.expr) = (match e.desc with A.Name n | A.Attribute (_, n) -> add n | _ -> ()); e in
-    let rec walk (st : A.stmt) =
-      (match st.s with
-       | A.FunctionDef fd ->
-         add fd.fname;
-         List.iter (fun (x : A.arg) -> add x.name)
-           (fd.fargs.posonlyargs @ fd.fargs.args @ fd.fargs.kwonlyargs @ Option.to_list fd.fargs.vararg @ Option.to_list fd.fargs.kwarg);
-         List.iter walk fd.body
-       | A.ClassDef c -> add c.cname; List.iter walk c.cbody
-       | A.Import als | A.ImportFrom (_, als, _) -> List.iter (fun (a : A.alias) -> add (Option.value a.asname ~default:a.aname)) als
-       | A.Global ns | A.Nonlocal ns -> List.iter add ns
-       | _ -> ());
-      List.iter (List.iter walk) (W.blocks st) in
-    List.iter walk m.body;
-    ignore (List.map (map_stmt note) m.body);
-    t) in
+  let names = lazy (names_of m) in
   let rec block ~in_class (b : A.stmt list) =
     List.concat_map (fun (s : A.stmt) ->
         match s.s with

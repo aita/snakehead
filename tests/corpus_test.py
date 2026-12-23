@@ -204,6 +204,8 @@ PROGRAMS += [
     ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
     # reflect.find_type of another module's classes, their methods by name, get_type_hints across modules
     ("finder", "tests/modules/finder/finder.py", "tests/modules/finder/finder.py", []),
+    # decorators of another module, and a function another module decorates
+    ("decorated", "tests/modules/decorated/decorated.py", "tests/modules/decorated/decorated.py", []),
     # super().__init__ of another module's base class skipped (item 6)
     ("skipped", "tests/modules/skipped/skipped.py", "tests/modules/skipped/skipped.py", []),
     # recursion across modules through an override, mutual and self recursion (Callgraph)

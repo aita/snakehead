@@ -1,0 +1,122 @@
+# User-defined decorators
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). The design the
+work was done from, with what is built and what is left to the owner at the end.
+
+Goal: `@d` on a function (and on a class whose type it keeps), with `d` written in the program,
+behaving as CPython 3.14 and typed as mypy `--strict` types it, on the C++ path and in the VM.
+
+## 1. What CPython settles
+
+```python
+@a(1)
+@b
+def f(x: int) -> int: ...
+```
+
+is `f = a(1)(b(<the function>))`, run where the `def` is: `a(1)` and `b` are evaluated from the top
+down, then the function is made, then they are applied from the bottom up. So:
+
+- the decorator's body runs once, at the module's initialisation, and what it keeps (a cache, a
+  counter) lives as long as the program;
+- the name `f` holds what the decorators gave: a call in `f`'s own body (recursion) goes through them;
+- a use of `f` before its `def` has run is a `NameError`, as for any name;
+- a traceback shows the wrapper's frame under the wrapper's own name and lines (`functools.wraps`
+  copies `__name__`, not the code's name), then the function's.
+
+mypy types `f` as the decorator's result: a `Callable[[int], int]` takes its arguments by position
+only. A `ParamSpec` decorator (`def log[**P, R](f: Callable[P, R]) -> Callable[P, R]`) keeps the
+function's own signature, names and defaults.
+
+## 2. As values: the form every decorator has
+
+`Syntax.Decorate` rewrites the module right after it is parsed (as `Syntax.Ctxmgr` does for
+`@contextmanager`):
+
+```python
+def _decorated_f(x: int) -> int: ...
+f = a(1)(b(_decorated_f))
+```
+
+`f` is a module variable holding a function value, which the subset has already: its type is the
+checker's for the call (so mypy's), the module's initialisation runs it where the `def` was, the
+init-order check answers an early use, and closures keep the decorator's state. In a function's
+body `f` is a local in the same way. `@functools.wraps(f)` on a nested function is dropped: what
+it copies (`__name__`, `__doc__`, `__wrapped__`) cannot be read from a function value.
+
+This needs nothing from either back end, so the C++ path and the VM agree by construction. Its
+price is a call through a function value at each call of `f`, and one more in the wrapper.
+
+## 3. Expanded: the form most decorators can have
+
+A decorator that only wraps has nothing to run at the module's initialisation. It is
+**transparent** when it is a function of the same module whose body is a nested `def` and the
+`return` of it (after a docstring), and the nested function
+
+- assigns no name of the decorator's (`nonlocal`) and does not name itself;
+- has the parameters and the result the decorator's own annotation gives
+  (`Callable[[A, B], R]`), without defaults;
+- does not assign the decorated function's name or the decorator's arguments.
+
+A decorator with arguments is transparent when its body is such a decorator and its `return`, and
+the arguments are constants. Then `f` is the nested function itself, with the decorated function
+and the arguments written in:
+
+```python
+def _decorated_f(x: int) -> int: ...
+def f(x: int, /) -> int:          # the wrapper's body, its lines and its name in a traceback
+    return _decorated_f(_decorated_f(x))
+```
+
+Two direct calls of plain functions, which the C++ compiler inlines; no function value, no
+module variable, nothing at the initialisation. What a program can see is the same: the
+decorator would have run nothing visible, and the parameters are positional-only, as the
+`Callable`'s are. The application `d(_decorated_f)` is still type-checked. A stack of decorators is
+expanded when each of them is transparent, and is values otherwise.
+
+**`ParamSpec`** has no function value here (a `Callable[P, R]` has no C++ type before `P` is known),
+but the expansion needs none: the wrapper's `*args: P.args, **kwargs: P.kwargs` become the decorated
+function's own parameters, names, kinds and defaults, and `f(*args, **kwargs)` passes them on. `R` is
+the function's result. So a `ParamSpec` decorator must be transparent, use `args` and `kwargs` only
+together in calls of `f`, and is compiled once for each function it decorates, as a C++ template is.
+`f.__name__` is the function's name (what CPython prints there), a constant.
+
+Not chosen: running decorators at compile time in the VM and keeping what they give. A closure
+over state would have to be written back as C++ initialisers; the value form does that work at the
+program's start for a few instructions.
+
+## 4. Classes
+
+`@d` on a class is `C = d(C)`. mypy ignores the result: `C` stays the class. So `d` must give back
+the class it was given, which holds for the registering decorators people write, and its code must
+show it: every `return` of it is its parameter. One that may give another class is rejected when
+compiling (CPython would bind `C` to what mypy does not see). The rewrite keeps the `class`
+statement and calls `d(C)` after it. It takes `type[Base]`, and `type[T]` of a type parameter for
+`def register[T](cls: type[T]) -> type[T]`.
+
+## 5. The VM as the fallback
+
+Both forms are the same tree for both back ends. What neither takes is dynamic: a module marked
+`# snakehead: dynamic` decorates with functions of any type (`*args` and `**kwargs` excepted, which
+dynamic code does not pass on yet), as values.
+
+## 6. Built, and left
+
+Built: sections 2 to 5, in `compiler/lib/syntax/decorate.ml` (types.md, "Decorators", says what is
+supported). Measured, a decorator with one comparison around a function of one line, 10^8 calls in
+the release profile: expanded 0.70 s, the two functions written as one by hand 0.70 s, as values
+0.73 s (clang 18; the function's modulo is most of it).
+
+Left, each for the owner to choose:
+
+- **State in a `ParamSpec` decorator** (a counter, a cache keyed by the arguments). The expansion can
+  give the decorator's variables a module variable each per decorated function. It is compile-time
+  only: what the program does stays CPython's.
+- **`ParamSpec` decorators of another module.** The wrapper's names are that module's: the
+  expansion must be made there, or its names written as `module.name`, which the rule on another
+  module's private names forbids today.
+- **Methods.** `self` is a parameter like another for the expansion, and an override stays one; as
+  values, a class attribute that holds a function must bind.
+- **`functools.cache` and `lru_cache`.** typeshed gives an object of its own (`cache_info()`), callable
+  with any hashable arguments: mypy then checks no argument. Compiling it with the function's own
+  parameters would be stricter than mypy.

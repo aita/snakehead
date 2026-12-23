@@ -3390,7 +3390,8 @@ let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_sel
 let qualnames : (func * string) list ref = ref []
 
 let shown_name (f : func) =
-  if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>" else f.name
+  if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>"
+  else Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:f.name
 
 (* the file of what is being compiled, for the instances it asks for *)
 let cur_file = ref ""

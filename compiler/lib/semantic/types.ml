@@ -75,6 +75,7 @@ let map_ty f = function
   | TGen (y, s, r) -> TGen (f y, f s, f r)
   | TCoro t -> TCoro (f t)
   | TJob t -> TJob (f t)
+  | TType t -> TType (f t)
   | TDict (a, b) -> TDict (f a, f b)
   | TDictView (w, a, b) -> TDictView (w, f a, f b)
   | TTuple ts -> TTuple (List.map f ts)
@@ -364,6 +365,7 @@ let rec ann_ty menv (e : A.expr) : ty =
     match ann_ty menv t with
     | TClass c when c.tparams = [] && c.targs = [] && not (is_protocol c) -> TType (TClass c)
     | (TEnum _ | TInt | TFloat | TBool | TStr | TAny) as b -> TType b
+    | TVar _ as b -> TType b   (* def register[T](cls: type[T]) -> type[T] *)
     | b -> error t.loc "type[%s] is not supported yet (a class, an Enum, int, float, bool, str or Any)" (ty_name b))
   | A.Subscript ({ desc = A.Name "Optional"; _ }, t) when Hashtbl.find_opt menv.globals "Optional" = Some (GTyping "Optional") ->
     (* Optional[T] (from typing) is T | None *)
@@ -468,6 +470,7 @@ let rec assignable ~target (t : ty) =
   | TOptional a, b -> assignable ~target:a b
   | TClass d, TClass c -> subclass c d   (* a subclass where its base is expected *)
   | TType (TClass d), TType (TClass c) -> subclass c d   (* type[Sub] where type[Base] is *)
+  | TType (TClass d), TType (TVar n) -> (match bound_of n with Some (TBound (TClass c)) -> subclass c d | _ -> false)
   | TType TAny, TType _ -> true
   | TIter a, TGen (b, _, _) -> equal_ty a b   (* a generator is an iterator *)
   | TExcType, TType (TClass c) ->
@@ -948,7 +951,7 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
   let unify = unify ~unknown ~bind ~leaf in
   match (p, t) with
   | TVar n, _ when unknown n -> bind n t
-  | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TIter p, TIter t | TJob p, TJob t) -> unify p t
+  | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TIter p, TIter t | TJob p, TJob t | TType p, TType t) -> unify p t
   | TDict (p, q), TDict (t, u) -> unify p t; unify q u
   | TDictView (w, p, q), TDictView (w', t, u) when w = w' -> unify p t; unify q u
   | (TTuple ps, TTuple ts | TUnion ps, TUnion ts) when List.length ps = List.length ts -> List.iter2 unify ps ts

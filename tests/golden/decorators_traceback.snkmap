@@ -1,0 +1,54 @@
+snakehead-sourcemap 1
+file decorators_traceback.cppm decorators_traceback.py
+23 8 def checked(x: int) -> int:
+34 19 def remembered(x: int) -> int:
+file decorators_traceback.impl.cpp decorators_traceback.py
+19 8 def checked(x: int) -> int:
+26 9 if x < 0:
+28 10 raise ValueError("negative")
+32 11 return f(x)
+f 20 38 8 checked
+46 7 def guard(f: Callable[[int], int]) -> Callable[[int], int]:
+51 8 def checked(x: int) -> int:
+52 13 return checked
+f 47 53 7 guard
+55 19 def remembered(x: int) -> int:
+62 20 n[0] += 1
+65 21 return f(x)
+f 56 71 19 remembered
+80 16 def kept(f: Callable[[int], int]) -> Callable[[int], int]:
+85 17 n = [0]
+86 19 def remembered(x: int) -> int:
+87 23 return remembered
+f 81 88 16 kept
+95 26 @guard
+100 28 if x > 100:
+102 29 raise KeyError(x)
+104 30 return x
+f 96 105 26 root
+112 26 @guard
+117 9 if x < 0:
+119 10 raise ValueError("negative")
+123 11 return f(x)
+f 113 126 26 checked
+133 33 @kept
+139 36 return 10 // x
+f 134 142 33 other
+149 39 def show(f: Callable[[int], int], x: int) -> None:
+157 40 try:
+161 41 print(f(x))
+l 158 169
+171 43 print(type(e).__name__, e)
+l 170 174
+175 40 try:
+f 150 176 39 show
+179 26 @guard
+185 34 @guard
+196 33 @kept
+204 46 show(root, 3)
+207 47 show(root, -1)
+210 48 show(root, 200)
+214 49 print(other(5))
+222 50 print(other(0))
+f 180 229 1 <module>
+232 26 @guard
