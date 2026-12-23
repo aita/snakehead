@@ -17,6 +17,7 @@ import os
 import pathlib
 import queue
 import shutil
+import signal
 import subprocess
 import sys
 
@@ -25,6 +26,17 @@ ROOT = HERE.parent.parent
 
 sys.path.insert(0, str(ROOT / "tests"))
 from oracle import require_oracle  # noqa: E402
+
+
+def run_group(cmd: list[str], timeout: float) -> subprocess.CompletedProcess[bytes]:
+    """subprocess.run with a timeout that ends what the command started too (the emulator)."""
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True) as p:
+        try:
+            out, err = p.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            raise
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)
 
 
 def main() -> int:
@@ -54,7 +66,7 @@ def main() -> int:
         try:
             shutil.rmtree(out / "gen", ignore_errors=True)   # (another program's sources)
             cmd = [sys.executable, str(HERE / "build.py"), str(p), "--board", a.board, "-o", str(out), "--run", *extra]
-            r = subprocess.run(cmd + (["--vm"] if a.vm else []), capture_output=True, timeout=a.timeout)
+            r = run_group(cmd + (["--vm"] if a.vm else []), a.timeout)
         except subprocess.TimeoutExpired:
             return program, "timeout"
         finally:

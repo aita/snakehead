@@ -359,6 +359,10 @@ bool dbghelp_ready()
 }  // namespace
 #endif
 
+// (With SNAKEHEAD_MCU there is no symboliser and no file beside the program, so the source map's
+// code is left out, 15 KB: a traceback has the entries whose place the compiler wrote, and a
+// return address stays the "at address" line.)
+
 // The generated C++ line of the fault being unwound, from debug information:
 // false without it. With [accept], the innermost inline frame outside the runtime's headers that
 // it accepts (none: false).
@@ -454,6 +458,7 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
     return false;
 }
 
+#if !defined(SNAKEHEAD_MCU)
 namespace {
 
 // -- the source map (tools/sourcemap.py writes it; the compiler will) -----------------
@@ -616,6 +621,7 @@ bool program_line(const std::string& file, unsigned long line)
     const MapRecord* best = nearest_record(base_name(file), line, nullptr);
     return best != nullptr && !best->generated;
 }
+#endif
 
 // The address unset_fault_in_caller reports at: its frames' lines are read past the methods
 // CPython generates too (program_line), as the walk that found it read them. (Each thread's own:
@@ -626,6 +632,11 @@ thread_local void* past_generated_at = nullptr;
 // the C++ one) where debug information and the source map have them.
 std::string location_lines(void* address)
 {
+#if defined(SNAKEHEAD_MCU)
+    char out[64];
+    std::snprintf(out, sizeof out, "  at address %p (no debug information)\n", address);
+    return out;
+#else
     char out[1024];
     std::string file;
     unsigned long line = 0;
@@ -643,6 +654,7 @@ std::string location_lines(void* address)
     }
     std::snprintf(out, sizeof out, "  File \"%s\", line %lu (no source map)\n", file.c_str(), line);
     return out;
+#endif
 }
 
 // -- a class's own __str__ (E3, SPEC.md 4.2) ----------------------------------------
@@ -1024,6 +1036,7 @@ void native_leg(BaseException* e, const void* stop)
 
 namespace {
 
+#if !defined(SNAKEHEAD_MCU)
 // One C++ frame of a return address: the generated file and line (an inline frame each).
 struct CppFrame {
     std::string file;
@@ -1328,6 +1341,7 @@ std::vector<std::vector<Located>> locate(const std::vector<void*>& pcs, std::vec
     }
     return out;
 }
+#endif
 
 // The source text of a Python line, from the source map (null where it has none: a build shipped
 // without its map prints the frames without their lines, as CPython does for a missing file).
@@ -1349,8 +1363,6 @@ std::vector<SourceLookup>& source_lookups()
 
 const std::string* source_text(const std::string& file, long line)
 {
-    static std::map<std::pair<std::string, long>, std::string> lines;
-    static bool built = false;
     std::lock_guard<snakehead::os::mutex> hold(source_lines_lock());
     if (const auto& added = added_source_lines(); !added.empty()) {
         if (const auto it = added.find({file, line}); it != added.end())
@@ -1364,6 +1376,11 @@ const std::string* source_text(const std::string& file, long line)
             return &found;
         }
     }
+#if defined(SNAKEHEAD_MCU)
+    return nullptr;
+#else
+    static std::map<std::pair<std::string, long>, std::string> lines;
+    static bool built = false;
     if (!built) {
         built = true;
         for (const MapFile& m : source_map())
@@ -1373,6 +1390,7 @@ const std::string* source_text(const std::string& file, long line)
     }
     const auto it = lines.find({file, line});
     return it == lines.end() ? nullptr : &it->second;
+#endif
 }
 
 // One entry before it is resolved: a constant one (function), or a native run (the return
@@ -1411,16 +1429,23 @@ constexpr bool inline_chain_after_holder = false;
 std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::vector<std::size_t>* owners = nullptr,
                                     std::vector<bool>* failed = nullptr)
 {
+    std::vector<TracebackFrame> inner_first;
+    std::vector<std::size_t> owner_inner;   // (inner_first's entries)
+    if (failed != nullptr)
+        failed->assign(entries.size(), false);
+#if defined(SNAKEHEAD_MCU)
+    for (std::size_t i = entries.size(); i-- > 0;)
+        if (const Function* f = entries[i].function; f != nullptr) {
+            inner_first.push_back({f->name, f->file, entries[i].line, f->line});
+            owner_inner.push_back(i);
+        }
+#else
     std::vector<void*> pcs;
     for (const RawEntry& e : entries)
         if (e.function == nullptr)
             pcs.insert(pcs.end(), e.pcs, e.pcs + e.count);
     std::vector<bool> pc_failed;
     const auto symbols = locate(pcs, pc_failed);
-    if (failed != nullptr)
-        failed->assign(entries.size(), false);
-    std::vector<TracebackFrame> inner_first;
-    std::vector<std::size_t> owner_inner;   // (inner_first's entries)
     bool open = false;          // the last frame came from a guard's lambda: its function's own follows
     bool leg_start = false;     // the next frame of the program starts a jump's run
     std::size_t k = pcs.size();
@@ -1492,6 +1517,7 @@ std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::v
             }
         }
     }
+#endif
     std::vector<TracebackFrame> frames(inner_first.rbegin(), inner_first.rend());
     if (owners != nullptr)
         owners->assign(owner_inner.rbegin(), owner_inner.rend());
