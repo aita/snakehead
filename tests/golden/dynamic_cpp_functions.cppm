@@ -5,38 +5,67 @@
 // does not read like the Python.
 module;
 
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_cpp_functions;
 
 import snakehead;
 
+namespace snk::dynamic_cpp_functions {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using snakehead::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using snakehead::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace snk::dynamic_cpp_functions
+
 export namespace snk::dynamic_cpp_functions {
 
 // L21: def counter(start):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct counter final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
+struct counter final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Any start;
-    snakehead::Any n;
-    snakehead::Any tmp_1;
-    snakehead::Any tmp_2;
+    snakehead::Int start;
+    snakehead::Int n;
 
-    explicit counter(snakehead::Any start);
+    explicit counter(snakehead::Int start);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -49,11 +78,7 @@ struct evens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int limit;
-    snakehead::Any i;
-    snakehead::Any tmp_1;
-    bool tmp_2;
-    snakehead::Int tmp_3;
-    snakehead::Any tmp_4;
+    snakehead::Int i;
 
     explicit evens(snakehead::Int limit);
 
@@ -87,7 +112,7 @@ struct both_closure_0 {
 snakehead::Any compose(snakehead::Any f, snakehead::Any g);
 
 // L35: def apply_all(fs, v):
-snakehead::Any apply_all(snakehead::Any fs, snakehead::Any v);
+snakehead::list<snakehead::Any> apply_all(snakehead::list<snakehead::Any> fs, snakehead::Any v);
 
 // L45: lambda v, by=1:
 struct lambda_closure_1 {
@@ -184,14 +209,14 @@ struct lambda_closure_12 {
 
 // L64: abs
 struct lambda_closure_13 {
-    snakehead::Any operator()(snakehead::Any _value);
+    snakehead::Int operator()(snakehead::Int snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L66: lambda v:
 struct lambda_closure_14 {
-    snakehead::Any operator()(snakehead::Any v);
+    snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };

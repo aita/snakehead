@@ -26,13 +26,12 @@ struct X : snakehead::Exception {
 };
 
 inline snakehead::Any e{};
-inline snakehead::Any c{};
-inline snakehead::Any i{};
-inline snakehead::Int _dyn_i_30_0{};
-inline bool snk_h_set_Zudyn_i_30_0{};
+inline snakehead::ValueError* c{};
+inline snakehead::Int i{};
+inline bool snk_h_set_i{};
 
 // L7: def f(n):
-snakehead::Any f(snakehead::Any n);
+snakehead::Any f(snakehead::Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
@@ -40,7 +39,6 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, e);
     snakehead::trace(snk_h_tracer, c);
     snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, _dyn_i_30_0);
 }
 
 // dynamic_repr_cycles.py's top, which the initialisation runs.
@@ -49,7 +47,7 @@ void snk_h_top();
 // The module's initialisation (dynamic_repr_cycles.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: class X(Exception):
+// L27: f(1) e = f(2) c = ValueError("in") for i in range(150):
 void snk_h_start();
 
 // the names of class X for dynamic code (snakehead::dyn::ClassTable)

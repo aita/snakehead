@@ -1,9 +1,9 @@
-sign: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 6 runs a dynamic operation, which may do anything
-find: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 runs a dynamic operation, which may do anything
-tried: may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
+sign: noraise; noalloc
+find: may raise IndexError; noalloc
+tried: noraise; may allocate: line 20 makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Box.__init__: noraise; noalloc
-Box.get: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 30 runs a dynamic operation, which may do anything
-outer: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 35 makes a function value, which allocates
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 42 calls sign, which runs a dynamic operation, which may do anything (line 6)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 42 calls $init, which calls sign, which runs a dynamic operation, which may do anything (line 6)
-inner (line 35): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 36 runs a dynamic operation, which may do anything
+Box.get: noraise; noalloc
+outer: noraise; may allocate: line 35 makes a function value, which allocates
+$init: may raise IndexError; may allocate: line 43 allocates a list
+$start: may raise IndexError; may allocate: line 42 calls $init, which allocates a list (line 43)
+inner (line 35): noraise; noalloc

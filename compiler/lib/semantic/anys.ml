@@ -41,18 +41,27 @@ let reached : (reach, unit) Hashtbl.t = Hashtbl.create 64
 (* ... and the name to blame, where the checker knows it: a parameter by its file and place, a field *)
 type blamed = Param_at of string * A.loc | Attr of string
 let suspect : blamed option ref = ref None
+let cascade = "it depends on a statement that failed"
 let failures : (string * A.loc * string * blamed option) list ref = ref []
 let fail file loc msg =
+  if msg <> cascade then
   if not (List.exists (fun (f, l, _, _) -> f = file && l = loc) !failures) then failures := (file, loc, msg, !suspect) :: !failures;
   suspect := None
 
 (* Whether an error in [file] can be dealt with there: a module with the marker *)
 let ours file = Hashtbl.mem marked file || Hashtbl.fold (fun _ (d, _) acc -> acc || d = file) trees false
 
+(* What a statement that failed would have given a type, in this run: locals by their ids, names of a module's
+   top, fields, results by their instances. A statement that reads one fails with [cascade], which blames
+   nothing: the next run knows more. *)
+let lost_vars : (int, unit) Hashtbl.t = Hashtbl.create 16
+let lost_names : (string, unit) Hashtbl.t = Hashtbl.create 16   (* "field:x", "global:x", "result:f(int)" *)
+let lost k = Hashtbl.length lost_names > 0 && Hashtbl.mem lost_names k
+
 (* The run went on past failures, or reached what the set leaves out: the program is loaded anew *)
 exception Widened
 let finish_run () = if !failures <> [] then raise Widened
-let start_run () = suspect := None; failures := []; Hashtbl.reset reached
+let start_run () = Hashtbl.reset lost_vars; Hashtbl.reset lost_names; suspect := None; failures := []; Hashtbl.reset reached
 
 
 let reset () = List.iter Hashtbl.reset [ some; whole ]; Hashtbl.reset names; Hashtbl.reset trees; Hashtbl.reset reached; failures := []
@@ -278,6 +287,13 @@ let start path =
     let fns = List.filter (fun fn -> fn.path = path) (functions ()) in
     add (scope (fun n -> Global (path, n)) ~captured_too:false m.body
          @ List.concat_map (fun fn -> scope (fun n -> Local (path, at fn.sloc, n)) ~captured_too:true fn.f.body) fns)
+
+(* The failures to deal with now: not those that others may be the cause of (no call was seen, since the
+   statement with it failed), if there are others *)
+let first failures =
+  let starts p m = String.starts_with ~prefix:p m in
+  let caused (_, _, m, _) = starts "the type of " m || starts "is never called" m || starts "local variable " m in
+  match List.filter (fun f -> not (caused f)) failures with [] -> failures | fs -> fs
 
 (* What the last run reached unseen (docs/design/dynamic-speed.md, 3): the parameters and fields any
    value may be given that way are Anys. Whether any was not. *)

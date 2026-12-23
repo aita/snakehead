@@ -288,6 +288,9 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | _ -> x
 
 and check_expr_into fs ?expected (e : A.expr) : expr =
+  (match e.desc with
+   | A.Attribute (_, x) when Anys.lost ("field:" ^ x) -> error e.loc "%s" Anys.cascade
+   | _ -> ());
   (* what a hint gives the whole value is its parts' too, not the operands' or arguments' *)
   match e.desc with
   | _ when !into_hinted = Unknown -> check_expr_at fs ?expected e
@@ -1317,6 +1320,8 @@ and typed_by_top fs n =
 
 and check_name fs loc n =
   match lookup_local fs n with
+  | Some v when Hashtbl.length Anys.lost_vars > 0 && Hashtbl.mem Anys.lost_vars v.vid -> error loc "%s" Anys.cascade
+  | None when Anys.lost ("global:" ^ n) -> error loc "%s" Anys.cascade
   | None when bound_in_unit fs loc n -> check_name fs loc n
   | Some v ->
     Option.iter (plain_params loc n) (local_func fs v);
@@ -7785,6 +7790,7 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
 and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen (tys : ty list) : ty =
   let key = fkey ^ "(" ^ String.concat ", " (List.map ty_name tys) ^ ")" in
   Implicit.note_called fkey;
+  if Anys.lost ("result:" ^ key) then error loc "%s" Anys.cascade;
   match Hashtbl.find_opt Implicit.instances key with
   | Some { done_ = true; ret = Some r; _ } -> r
   | Some _ -> (
@@ -7836,6 +7842,7 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
        (match ex with Syntax.Diag.Error _ -> Syntax.Diag.file := file | _ -> ());
        raise ex);
     restore ();
+    if Anys.lost ("result:" ^ key) then error loc "%s" Anys.cascade;
     let result = match gen with
       | Some _ -> (match i.yields with Some y -> TIter y | None -> error loc "cannot infer what %s yields: add a hint, e.g. `-> Iterator[int]`" name)
       | None -> (match i.binding with Some t -> t | None -> TNone) in
@@ -8150,11 +8157,23 @@ and check_stmt_counted fs (st : A.stmt) : stmt list =
       | Implicit.Pending k -> not (List.exists (fun (i : Implicit.inst) -> i.key = k) !Implicit.stack)   (* (it failed) *)
       | _ -> false in
     try check_stmt_settled fs st with (Syntax.Diag.Error _ | Implicit.Pending _) as ex when (match ex with Implicit.Pending _ -> waits_for_none ex | _ -> true) ->
-      let l, msg = match ex with Syntax.Diag.Error (l, m) -> (l, m) | _ -> (st.sloc, "a result that could not be inferred") in
+      let l, msg = match ex with Syntax.Diag.Error (l, m) -> (l, m) | _ -> (st.sloc, Anys.cascade) in
       if !Anys.suspect <> None || Anys.ours !Syntax.Diag.file then Anys.fail !Syntax.Diag.file l msg
       else Anys.fail file st.sloc msg;
       Syntax.Diag.file := file;
-      List.iter (fun n -> if lookup_local fs n = None then ignore (declare_var fs st.sloc n TAny)) (Dynamic.to_declare ~params:[] [ st ] @ (match st.s with A.AnnAssign (t, _, _, _) -> W.target_names t | _ -> []));
+      let at_top = match !top_scope with Some t -> t == fs | None -> false in
+      List.iter (fun n -> if lookup_local fs n = None then begin
+          Hashtbl.replace Anys.lost_vars (declare_var fs st.sloc n TAny).vid ();
+          if at_top then Hashtbl.replace Anys.lost_names ("global:" ^ n) ()
+        end) (Dynamic.to_declare ~params:[] [ st ] @ (match st.s with A.AnnAssign (t, _, _, _) -> W.target_names t | _ -> []));
+      (match fs.self_cls with
+       | Some c when fs.in_init ->
+         List.iter (fun f -> if find_field c f = None then Hashtbl.replace Anys.lost_names ("field:" ^ f) ()) (W.assigned_fields [ st ])
+       | _ -> ());
+      let rec returns (s : A.stmt) = match s.s with A.Return _ -> true | _ -> List.exists (List.exists returns) (W.blocks s) in
+      (match Implicit.current () with
+       | Some i when !Implicit.active && returns st -> Hashtbl.replace Anys.lost_names ("result:" ^ i.key) ()
+       | _ -> ());
       []
 
 and check_stmt_settled fs (st : A.stmt) : stmt list =

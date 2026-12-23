@@ -17,19 +17,19 @@ import snakehead;
 namespace snk::dynamic_exit_any {
 
 // L6: def __enter__(self):
-SNK_SMALL snakehead::Any V::enter_()
+SNK_SMALL V* V::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit_any.py", 6};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(V*);
     SNK_ENTER();
-    return snakehead::box(this);
+    return this;
 }
 
 // L9: def __exit__(self, *a):
-snakehead::Any V::exit_(snakehead::tuple_of<snakehead::Any> _dyn_a)
+bool V::exit_(snakehead::tuple_of<snakehead::Any> _dyn_a)
 {
     static constexpr snakehead::Function fn_{"__exit__", "dynamic_exit_any.py", 9};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(_dyn_a), snakehead::Any, snakehead::Int,
@@ -79,8 +79,7 @@ snakehead::Any V::exit_(snakehead::tuple_of<snakehead::Any> _dyn_a)
         snakehead::shadow::unroot<7>(snk_roots_);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
-    return snakehead::box(and_1);
+    return and_1;
 }
 
 void V::trace_fields(snakehead::Tracer& t) const
@@ -96,20 +95,20 @@ const snakehead::Descriptor V::descriptor{"V", nullptr, &V::gc_type, "__main__",
                                           snakehead::object_offset_of<V>};
 
 // L15: def __enter__(self):
-SNK_SMALL snakehead::Any M::enter_()
+SNK_SMALL M* M::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit_any.py", 15};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(M*);
     SNK_ENTER();
-    return snakehead::box(this);
+    return this;
 }
 
 // L18: def __exit__(self, t, v: BaseException | None, tb):
-SNK_SMALL snakehead::Any M::exit_(const snakehead::Descriptor* t_given, snakehead::BaseException* v,
+SNK_SMALL snakehead::str M::exit_(const snakehead::Descriptor* t_given, snakehead::BaseException* v,
                                   snakehead::Traceback*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "dynamic_exit_any.py", 18};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     snakehead::Any t = snakehead::box(t_given);
@@ -119,7 +118,7 @@ SNK_SMALL snakehead::Any M::exit_(const snakehead::Descriptor* t_given, snakehea
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    return snakehead::box(snakehead::str("yes"));
+    return "yes";
 }
 
 void M::trace_fields(snakehead::Tracer& t) const
@@ -135,12 +134,12 @@ const snakehead::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
                                           snakehead::object_offset_of<M>};
 
 // L24: def __enter__(self):
-SNK_SMALL snakehead::Any T::enter_()
+SNK_SMALL T* T::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit_any.py", 24};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(T*);
     SNK_ENTER();
-    return snakehead::box(this);
+    return this;
 }
 
 // L27: def __exit__(self, t, v: BaseException | None, tb: object) -> None:
@@ -331,13 +330,7 @@ void snk_h_top()
     static constinit const snakehead::dyn::Site site_exit_3{"__exit__"};
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide,
-              snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*);
-    ::snk::dynamic_exit_any::v = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_exit_any::o = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_exit_any::m = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+              snakehead::shadow::ErasedWide, snakehead::Any);
     ::snk::dynamic_exit_any::go(snakehead::box(snakehead::make<V>()));
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
@@ -356,6 +349,7 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     ::snk::dynamic_exit_any::v = snakehead::stored_global<snakehead::Any>(_dyn_with_got_43_5);
+                    ::snk::dynamic_exit_any::snk_h_set_v = true;
                     // L44: raise KeyError("k")
                     SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))),
                               44);
@@ -393,6 +387,8 @@ void snk_h_top()
                 snakehead::shadow::safe_point();
             }
         }));
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_PASS
     // L45: print(quiet(V()), quiet(M()), quiet(T()))
     snakehead::Any quiet_1 = ::snk::dynamic_exit_any::quiet(snakehead::box(snakehead::make<V>()));
@@ -411,6 +407,9 @@ void snk_h_top()
     snakehead::shadow::root<3>(snk_roots_, quiet_1);
     snakehead::shadow::root<4>(snk_roots_, quiet_2);
     snakehead::shadow::root<5>(snk_roots_, quiet_3);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::dynamic_exit_any::go(snakehead::box(snakehead::make<M>()));
     SNK_CHECK(46);
@@ -418,7 +417,7 @@ void snk_h_top()
     {
         auto&& snk_held_1 = snakehead::make<M>();
         snakehead::shadow::root<6>(snk_roots_, snk_held_1);
-        snakehead::with_(snk_fn_, 47, snk_held_1, [&](snakehead::Any) {
+        snakehead::with_(snk_fn_, 47, snk_held_1, [&](M*) {
             SNK_FRAME(void);
             // L48: raise OSError("o")
             SNK_RAISE(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::str("o"))),
@@ -426,39 +425,27 @@ void snk_h_top()
         });
     }
     SNK_PASS
-    ::snk::dynamic_exit_any::o = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::make<M>()),
-                                                                                                                         snakehead::box(snakehead::make<T>()),
-                                                                                                                         snakehead::box(snakehead::make<V>())}));
+    ::snk::dynamic_exit_any::o = snakehead::stored_global<snakehead::list<snakehead::Any>>(snakehead::list<snakehead::Any>{snakehead::box(snakehead::make<M>()),
+                                                                                                                           snakehead::box(snakehead::make<T>()),
+                                                                                                                           snakehead::box(snakehead::make<V>())});
     snakehead::shadow::safe_point();
-    // L51: for m in o:
-    //          print(m.__exit__(None, None, None))
-    snakehead::Iterator<snakehead::Any>* tmp_3 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
-                                                                                             "",
-                                                                                             {::snk::dynamic_exit_any::o}));
-    snakehead::shadow::root<7>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;
-    snakehead::shadow::root<8>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    while (generator_1->next(_dyn_m_51_0)) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(51);
-        ::snk::dynamic_exit_any::snk_h_set_Zudyn_m_51_0 = true;
-        ::snk::dynamic_exit_any::m = snakehead::stored_global<snakehead::Any>(::snk::dynamic_exit_any::_dyn_m_51_0);
-        // L52: print(m.__exit__(None, None, None))
-        snakehead::Any tmp_4 = snakehead::dyn::callmethod(site_exit_3, ::snk::dynamic_exit_any::m,
-                                                          {snakehead::Any(), snakehead::Any(), snakehead::Any()});
-        SNK_CHECK(52);
-        snakehead::print(tmp_4);
+    {
+        auto&& snk_held_2 = ::snk::dynamic_exit_any::o;
+        snakehead::shadow::root<7>(snk_roots_, snk_held_2);
+        for (snakehead::Any m_item_1 : snk_held_2) {
+            snakehead::shadow::root<8>(snk_roots_, m_item_1);
+            snakehead::shadow::safe_point();
+            ::snk::dynamic_exit_any::m = m_item_1;
+            SNK_SAFEPOINT(51);
+            ::snk::dynamic_exit_any::snk_h_set_m = true;
+            // L52: print(m.__exit__(None, None, None))
+            snakehead::Any tmp_3 = snakehead::dyn::callmethod(site_exit_3,
+                                                              ::snk::dynamic_exit_any::m,
+                                                              {snakehead::Any(), snakehead::Any(), snakehead::Any()});
+            SNK_CHECK(52);
+            snakehead::print(tmp_3);
+        }
     }
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(51);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -492,12 +479,12 @@ void snk_h_init()
     }
 }
 
-// L0: """An __exit__ of dynamic code that takes *args, or hints some parameters, called by a with on a known class or\nby one on an object known when it runs.""" class V:
+// L42: go(V()) with V() as v:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::dynamic_exit_any::snk_h_init();
-    SNK_CHECK(0);
+    SNK_CHECK(42);
 }
 
 }  // namespace snk::dynamic_exit_any

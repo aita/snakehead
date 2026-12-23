@@ -18,73 +18,73 @@ l 70 81
 83 9 print(type(x).__name__, x)
 l 82 86
 87 6 try:
-90 10 if c:
-95 11 e = 5
-98 12 try:
-102 13 print(rd())
-l 99 110
-112 15 print(type(x).__name__, x)
-l 111 115
-116 12 try:
-117 16 e = 6
-120 17 print(rd(), (lambda: e)())
-f 51 136 2 f
-138 27 def up():
-144 29 e += 1
-155 30 return e
-f 139 156 27 up
-164 24 def g():
-171 25 e = 1
-180 27 def up():
-183 32 print(up())
-191 33 try:
-195 34 raise ValueError("a")
-l 192 197
-200 35 except ValueError as e:
-l 201 204
-l 205 213
-l 198 215
-216 33 try:
-217 37 try:
-221 38 print(up())
-l 218 229
-231 40 print(type(x).__name__, x)
-l 230 234
-236 37 try:
-237 41 try:
-241 42 print([e for _ in range(2)])
-l 238 254
-256 44 print(type(x).__name__, x)
-l 255 259
-261 41 try:
-f 165 263 24 g
-265 51 def rd():
-271 52 return e
-f 266 274 51 rd
-282 48 def h():
-289 49 e = 5
-298 51 def rd():
-301 54 print(rd())
-309 55 try:
-313 56 raise ValueError("x")
-l 310 315
-318 57 except ValueError as e:
-322 58 print(e)
-l 319 324
-329 57 except ValueError as e:
-l 325 333
-l 316 335
-337 55 try:
-338 59 try:
-342 60 print(rd())
-l 339 350
-352 62 print("NameError", x)
-l 351 354
-355 59 try:
-f 283 356 48 h
-359 20 f(1)
-367 21 f(0)
-370 47 g()
-372 65 h()
-f 360 374 1 <module>
-377 20 f(1)
+88 10 if c:
+89 11 e = 5
+93 12 try:
+97 13 print(rd())
+l 94 105
+107 15 print(type(x).__name__, x)
+l 106 110
+111 12 try:
+112 16 e = 6
+115 17 print(rd(), (lambda: e)())
+f 51 131 2 f
+133 27 def up():
+139 29 e += 1
+150 30 return e
+f 134 151 27 up
+159 24 def g():
+166 25 e = 1
+175 27 def up():
+178 32 print(up())
+186 33 try:
+190 34 raise ValueError("a")
+l 187 192
+195 35 except ValueError as e:
+l 196 199
+l 200 208
+l 193 210
+211 33 try:
+212 37 try:
+216 38 print(up())
+l 213 224
+226 40 print(type(x).__name__, x)
+l 225 229
+231 37 try:
+232 41 try:
+236 42 print([e for _ in range(2)])
+l 233 249
+251 44 print(type(x).__name__, x)
+l 250 254
+256 41 try:
+f 160 258 24 g
+260 51 def rd():
+266 52 return e
+f 261 269 51 rd
+277 48 def h():
+284 49 e = 5
+293 51 def rd():
+296 54 print(rd())
+304 55 try:
+308 56 raise ValueError("x")
+l 305 310
+313 57 except ValueError as e:
+317 58 print(e)
+l 314 319
+324 57 except ValueError as e:
+l 320 328
+l 311 330
+332 55 try:
+333 59 try:
+337 60 print(rd())
+l 334 345
+347 62 print("NameError", x)
+l 346 349
+350 59 try:
+f 278 351 48 h
+354 20 f(1)
+362 21 f(0)
+364 47 g()
+366 65 h()
+f 355 368 1 <module>
+371 20 f(1)

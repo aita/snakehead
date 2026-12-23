@@ -971,11 +971,17 @@ let to_any loc (e : expr) =
     | FuncRef f, _ -> Hashtbl.replace Anys.reached (Value f.name) ()
     | BoundMethod (_, m), _ -> Hashtbl.replace Anys.reached (Called m.mname) ()
     | TypeRef (TClass c), _ -> Hashtbl.replace Anys.reached (Value c.cname) ()
+    (* (its parameters' names and defaults are known where it is made) *)
+    | (Local _ | Field _ | Index _ | Call _ | CallValue _ | IfExp _ | Or _ | And _ | NotNone _ | UnionGet _), TFunc _ when not (hinted_value e) ->
+      error loc "a %s made into an Any" (ty_name e.ty)
     | _, TFunc (ps, _) when List.exists (fun p -> p <> TAny) ps -> error loc "a function of %s made into an Any" (ty_name e.ty)
     | _ -> ()
   end;
   match (e.e, e.ty) with
   | _, TAny -> e
+  (* a method as a value: the one dynamic code reads, equal to another read of it *)
+  | BoundMethod (o, m), _ when mixed_now () && unboxable o.ty = None ->
+    Builtin_facts.call (Dyn ("getattr:" ^ m.mname)) TAny loc [ Builtin_facts.call_ AnyBox TAny o.loc [ o ] [ 0 ] ]
   (* an Any narrowed by isinstance, stored as Any again: its box as it is (a bool narrowed to int
      stays a bool, an object keeps its own class) *)
   | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y

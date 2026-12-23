@@ -184,8 +184,9 @@ let run ?project ?dynamic ~check ~diff (files : string list) =
       match !I.last with
       | None -> ()
       | Some r ->
+        (* (dynamic code with names that are Anys is left as it is: a hint is checked where it was not) *)
         List.iter (fun (u : I.unit_in) ->
-            let before, after = rewrite r u in
+            let before, after = if Hashtbl.mem Semantic.Types.mixed_mods u.cname then ("", "") else rewrite r u in
             if before <> after then begin
               incr changed;
               if diff then print_string (Formatter.Udiff.diff ~name:u.display before after);

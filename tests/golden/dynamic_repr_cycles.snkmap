@@ -7,29 +7,28 @@ file dynamic_repr_cycles.impl.cpp dynamic_repr_cycles.py
 f 20 26 3 __str__
 41 7 def f(n):
 49 8 xs = [1]
-68 9 b = ValueError(xs) if n == 1 else ValueError(xs, 2)
-75 10 xs.append(b)
-77 11 xs.append(b)
-80 12 print(repr(b))
-89 13 print(str(b))
-97 14 print(b, [b], xs)
-101 15 d = {"a": 1}
-108 16 d["d"] = d
-111 17 print(d, ValueError(d))
-116 18 t = (1, xs)
-119 19 xs.append(t)
-121 20 print(t)
-124 21 print(xs)
-128 22 print(repr(ValueError(t)))
-132 23 print(str(ValueError(X("a"))))
-134 24 return b
-f 42 135 7 f
-138 0 
-150 27 f(1)
-154 28 e = f(2)
-160 29 c = ValueError("in")
-162 30 for i in range(150):
-167 31 c = ValueError(c)
-170 32 print(repr(c), str(c))
-f 139 187 1 <module>
-190 0 
+67 9 b = ValueError(xs) if n == 1 else ValueError(xs, 2)
+71 10 xs.append(b)
+73 11 xs.append(b)
+76 12 print(repr(b))
+85 13 print(str(b))
+93 14 print(b, [b], xs)
+97 15 d = {"a": 1}
+104 16 d["d"] = d
+107 17 print(d, ValueError(d))
+112 18 t = (1, xs)
+115 19 xs.append(t)
+117 20 print(t)
+120 21 print(xs)
+124 22 print(repr(ValueError(t)))
+128 23 print(str(ValueError(X("a"))))
+130 24 return b
+f 42 131 7 f
+134 27 f(1)
+144 28 e = f(2)
+148 29 c = ValueError("in")
+150 30 for i in range(150):
+154 31 c = ValueError(c)
+157 32 print(repr(c), str(c))
+f 135 169 1 <module>
+172 27 f(1)

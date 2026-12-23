@@ -47,7 +47,7 @@ void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
 }
 
 // L2: def f(c):
-void f(snakehead::Any c)
+void f(snakehead::Int c)
 {
     static constexpr snakehead::Function fn_{"f", "dynamic_free_unbound.py", 2};
     SNK_FRAME(void);
@@ -85,16 +85,11 @@ void f(snakehead::Any c)
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L10: if c:
-    //          e = 5
-    bool tmp_2 = snakehead::dyn::truth(c);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
-    if (tmp_2) {
+    if (c != 0) {
         e->value = snakehead::stored<snakehead::Any>(e, snakehead::box(snakehead::Int(5)));
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -361,12 +356,11 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_free_unbound.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::dynamic_free_unbound::f(snakehead::box(snakehead::Int(1)));
+    ::snk::dynamic_free_unbound::f(1);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_free_unbound::f(snakehead::box(snakehead::Int(0)));
+    ::snk::dynamic_free_unbound::f(0);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     ::snk::dynamic_free_unbound::g();
     SNK_CHECK(47);
     ::snk::dynamic_free_unbound::h();

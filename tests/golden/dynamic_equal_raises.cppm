@@ -41,21 +41,21 @@ inline std::uint64_t hash_key(E* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(E* a, E* b) { return snakehead::py_eq(a, b); }
 
 // L17: def nest(n: int, make):
-snakehead::Any nest(snakehead::Int n, snakehead::Any make);
+snakehead::Any nest(snakehead::Int n, snakehead::fn<snakehead::Any(snakehead::Any)> make);
 
 // L24: def tuple_nest(n: int):
 snakehead::Any tuple_nest(snakehead::Int n);
 
 // L31: def tried(f):
-snakehead::Any tried(snakehead::Any f);
+snakehead::Any tried(snakehead::fn<snakehead::Any()> f);
 
 // L38: def idx(t, e):
 SNK_SMALL snakehead::Any idx(snakehead::Any t, snakehead::Any e);
 
 // L46: lambda:
 struct lambda_closure_0 {
-    snakehead::Cell<snakehead::Any>* a;
-    snakehead::Cell<snakehead::Any>* e;
+    snakehead::list<snakehead::Any> a;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -63,8 +63,8 @@ struct lambda_closure_0 {
 
 // L47: lambda:
 struct lambda_closure_1 {
-    snakehead::Cell<snakehead::Any>* a;
-    snakehead::Cell<snakehead::Any>* e;
+    snakehead::list<snakehead::Any> a;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -72,8 +72,8 @@ struct lambda_closure_1 {
 
 // L48: lambda:
 struct lambda_closure_2 {
-    snakehead::Cell<snakehead::Any>* a;
-    snakehead::Cell<snakehead::Any>* e;
+    snakehead::list<snakehead::Any> a;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -81,8 +81,8 @@ struct lambda_closure_2 {
 
 // L49: lambda:
 struct lambda_closure_3 {
-    snakehead::Cell<snakehead::Any>* e;
-    snakehead::Cell<snakehead::Any>* a;
+    E* e;
+    snakehead::list<snakehead::Any> a;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -90,7 +90,7 @@ struct lambda_closure_3 {
 
 // L50: lambda:
 struct lambda_closure_4 {
-    snakehead::Cell<snakehead::Any>* e;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -98,7 +98,7 @@ struct lambda_closure_4 {
 
 // L53: lambda:
 struct lambda_closure_5 {
-    snakehead::Cell<snakehead::Any>* e;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -106,7 +106,7 @@ struct lambda_closure_5 {
 
 // L54: lambda:
 struct lambda_closure_6 {
-    snakehead::Cell<snakehead::Any>* e;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -114,8 +114,8 @@ struct lambda_closure_6 {
 
 // L55: lambda:
 struct lambda_closure_7 {
-    snakehead::Cell<snakehead::Any>* a;
-    snakehead::Cell<snakehead::Any>* e;
+    snakehead::list<snakehead::Any> a;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -123,7 +123,7 @@ struct lambda_closure_7 {
 
 // L56: lambda:
 struct lambda_closure_8 {
-    snakehead::Cell<snakehead::Any>* e;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -131,7 +131,7 @@ struct lambda_closure_8 {
 
 // L58: lambda:
 struct lambda_closure_9 {
-    snakehead::Cell<snakehead::Any>* e;
+    E* e;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -160,7 +160,7 @@ struct lambda_closure_12 {
 
 // L62: lambda:
 struct lambda_closure_13 {
-    snakehead::Cell<snakehead::Any>* deep;
+    snakehead::Any deep;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -168,7 +168,7 @@ struct lambda_closure_13 {
 
 // L62: lambda:
 struct lambda_closure_14 {
-    snakehead::Cell<snakehead::Any>* deep;
+    snakehead::Any deep;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;

@@ -48,18 +48,37 @@ const snakehead::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__m
                                           1, snakehead::ancestors<P>};
 
 // L11: def make(t, v):
-SNK_SMALL snakehead::Any make(snakehead::Any t, snakehead::Any v)
+P* make(const snakehead::Descriptor* t, snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"make", "dynamic_type_values.py", 11};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(P*);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(v), P*, const snakehead::Descriptor*, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    P* snk_h_tcall_value_12_11;
     // L12: return t(v)
-    SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::call(t, {v});
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    return tmp_1;
+    const snakehead::Descriptor* snk_h_tcall_type_12_11 = t;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_tcall_type_12_11);
+    snakehead::Int snk_h_tcall_arg0_12_11 = v;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_arg0_12_11);
+    if (snk_h_tcall_type_12_11 == &Q::descriptor) {
+        snakehead::shadow::root<1>(snk_roots_,
+                                   snk_h_tcall_value_12_11 = snakehead::init(snakehead::make<Q>(), snakehead::box(snk_h_tcall_arg0_12_11)));
+        snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_arg0_12_11);
+        SNK_CHECK(12);
+        snakehead::shadow::safe_point();
+    } else if (snk_h_tcall_type_12_11 == &P::descriptor) {
+        snakehead::shadow::root<1>(snk_roots_,
+                                   snk_h_tcall_value_12_11 = snakehead::init(snakehead::make<P>(), snakehead::box(snk_h_tcall_arg0_12_11)));
+        snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_arg0_12_11);
+        SNK_CHECK(12);
+        snakehead::shadow::safe_point();
+    } else {
+        // L12: t(v)
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from P that this call does not know (calling a type[P] makes the program's classes known where it is checked)"))),
+                  12);
+    }
+    return snk_h_tcall_value_12_11;
 }
 
 // dynamic_type_values.py's top, which the initialisation runs.
@@ -69,14 +88,11 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_name_1{"__name__"};
-    SNK_ROOTS(depth_.context(), snakehead::stack<Q>, snakehead::Any, Q*, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Q>, snakehead::Any, Q*, P*, snakehead::Any,
+              snakehead::Any, snakehead::Any);
     snakehead::stack<Q> q_obj;
     snakehead::shadow::root<0>(snk_roots_, q_obj);
-    static constinit const snakehead::dyn::Site site_x_1{"x"};
     ::snk::dynamic_type_values::t = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_type_values::d = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
     ::snk::dynamic_type_values::t = snakehead::stored_global<snakehead::Any>(snakehead::box(&Q::descriptor));
     snakehead::shadow::safe_point();
@@ -103,52 +119,45 @@ void snk_h_top()
                      snakehead::any_is(::snk::dynamic_type_values::t, snakehead::box(&P::descriptor)));
     snakehead::shadow::safe_point();
     // L18: print(make(P, 3).x)
-    snakehead::Any make_1 = ::snk::dynamic_type_values::make(snakehead::box(&P::descriptor),
-                                                             snakehead::box(snakehead::Int(3)));
+    P* make_1 = ::snk::dynamic_type_values::make(&P::descriptor, 3);
     snakehead::shadow::root<3>(snk_roots_, make_1);
     SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_4 = snakehead::dyn::getattr(site_x_1, make_1);
-    snakehead::shadow::root<4>(snk_roots_, tmp_4);
-    SNK_CHECK(18);
-    snakehead::print(tmp_4);
-    snakehead::shadow::root<4>(snk_roots_, tmp_4);
+    snakehead::print(make_1->x);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(&P::descriptor),
                                                                     snakehead::box(&Q::descriptor)}));
     snakehead::shadow::safe_point();
     // L20: d = {P: 1, Q: 2}
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
+    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
                                                {snakehead::box(&P::descriptor), snakehead::box(snakehead::Int(1)), snakehead::box(&Q::descriptor), snakehead::box(snakehead::Int(2))});
-    snakehead::shadow::root<5>(snk_roots_, tmp_5);
+    snakehead::shadow::root<4>(snk_roots_, tmp_4);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_type_values::d = snakehead::stored_global<snakehead::Any>(tmp_5);
+    ::snk::dynamic_type_values::d = snakehead::stored_global<snakehead::Any>(tmp_4);
     SNK_CHECK(20);
     // L21: print(d[Q])
-    snakehead::Any tmp_6 = snakehead::dyn::getitem(::snk::dynamic_type_values::d,
+    snakehead::Any tmp_5 = snakehead::dyn::getitem(::snk::dynamic_type_values::d,
                                                    snakehead::box(&Q::descriptor));
-    snakehead::shadow::root<6>(snk_roots_, tmp_6);
+    snakehead::shadow::root<5>(snk_roots_, tmp_5);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_6);
-    snakehead::shadow::root<6>(snk_roots_, tmp_6);
+    snakehead::print(tmp_5);
+    snakehead::shadow::root<5>(snk_roots_, tmp_5);
     snakehead::shadow::safe_point();
     // L22: print(hasattr(t, "nothing"))
-    snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr",
+    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr",
                                                {::snk::dynamic_type_values::t, snakehead::box(snakehead::str("nothing"))});
-    snakehead::shadow::root<7>(snk_roots_, tmp_7);
+    snakehead::shadow::root<6>(snk_roots_, tmp_6);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_7);
-    snakehead::shadow::root<7>(snk_roots_, tmp_7);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::print(tmp_6);
+    snakehead::shadow::root<6>(snk_roots_, tmp_6);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

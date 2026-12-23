@@ -198,10 +198,10 @@ void k()
     snakehead::shadow::safe_point();
 }
 
-snakehead::Any rd_closure_2::operator()()
+snakehead::str rd_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"rd", "dynamic_except_as_closures.py", 43};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L44: return repr(s)
     snakehead::Any tmp_1 = snakehead::dyn::free(s->value, "s");
@@ -214,7 +214,7 @@ snakehead::Any rd_closure_2::operator()()
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
-    return snakehead::box(tmp_2);
+    return tmp_2;
 }
 
 void rd_closure_2::trace_fields(snakehead::Tracer& t) const
@@ -234,37 +234,29 @@ void m()
     SNK_CHECK(41);
     s->value = snakehead::stored<snakehead::Any>(s, tmp_1);
     SNK_CHECK(41);
-    snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(41);
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Any>*, snakehead::Any,
-              snakehead::fn<snakehead::Any()>);
+    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Any>*, snakehead::fn<snakehead::str()>);
     snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, i);
     s->value = snakehead::stored<snakehead::Any>(s, snakehead::box(snakehead::Int(0)));
     snakehead::shadow::safe_point();
-    snakehead::fn<snakehead::Any()> rd = rd_closure_2{s};
-    snakehead::shadow::root<2>(snk_roots_, rd);
-    for (std::int64_t _dyn_i_46_4 = 0; _dyn_i_46_4 < 2; ) {
+    snakehead::fn<snakehead::str()> rd = rd_closure_2{s};
+    snakehead::shadow::root<1>(snk_roots_, rd);
+    for (std::int64_t i = 0; i < 2; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(46);
-        const std::int64_t _dyn_i_46_4_end_1 = snakehead::range_block_end(_dyn_i_46_4, 2, 1);
-        for (; _dyn_i_46_4 < _dyn_i_46_4_end_1; _dyn_i_46_4++) {
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, 2, 1);
+        for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_, i = snakehead::box(snakehead::Int(_dyn_i_46_4)));
-            // L47: s = 10 + i
-            snakehead::Any tmp_2 = snakehead::dyn::add(snakehead::box(snakehead::Int(10)), i);
-            SNK_CHECK(47);
-            s->value = snakehead::stored<snakehead::Any>(s, tmp_2);
-            SNK_CHECK(47);
+            s->value = snakehead::stored<snakehead::Any>(s, snakehead::box(snakehead::Int(10 + i)));
             // L48: print(rd())
-            snakehead::Any result_1 = rd();
+            snakehead::str result_1 = rd();
             SNK_CHECK(48);
             snakehead::print(result_1);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
                     // L50: raise ValueError(i)
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(i), 50);
+                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::Int(i))),
+                              50);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* snk_h_v_s_51_8) {
                     SNK_FRAME(void);
@@ -274,7 +266,7 @@ void m()
                             s->value = snakehead::stored<snakehead::Any>(s,
                                                                          snakehead::box(snk_h_v_s_51_8));
                             // L52: print(rd())
-                            snakehead::Any result_2 = rd();
+                            snakehead::str result_2 = rd();
                             SNK_CHECK(52);
                             snakehead::print(result_2);
                         },
@@ -282,9 +274,9 @@ void m()
                             SNK_FRAME(void);
                             // L51: except ValueError as s:
                             //          print(rd())
-                            snakehead::Any tmp_3 = snakehead::dyn::unbound();
+                            snakehead::Any tmp_2 = snakehead::dyn::unbound();
                             SNK_CHECK(51);
-                            s->value = snakehead::stored<snakehead::Any>(s, tmp_3);
+                            s->value = snakehead::stored<snakehead::Any>(s, tmp_2);
                             SNK_CHECK(51);
                         }));
                     SNK_PASS

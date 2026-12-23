@@ -2288,7 +2288,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
        | Syntax.Diag.Error (l, m) -> Anys.fail !Syntax.Diag.file l m
        | Failure m -> Anys.fail "" A.no_loc m
        | _ -> ());
-      let failures = List.rev !Anys.failures in
+      let failures = Anys.first (List.rev !Anys.failures) in
       if !Dynamic.why then
         List.iter (fun (f, (l : A.loc), m, _) -> prerr_endline (Printf.sprintf "%d %s:%d:%d: Anys, for: %s" !runs f l.line (l.col + 1) m)) failures;
       let at = List.map (fun (f, _, _, _) -> f) failures in

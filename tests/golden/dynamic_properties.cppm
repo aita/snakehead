@@ -38,7 +38,7 @@ struct Q : P {
     static const snakehead::Descriptor descriptor;
 
     // L40: def __init__(self, x):
-    SNK_SMALL void init_(snakehead::Any x);
+    SNK_SMALL void init_(snakehead::Int x);
 
     // L44: def triple(self):
     SNK_SMALL snakehead::Any triple();
@@ -85,7 +85,7 @@ inline const snakehead::dyn::Field snk_dyn_Q_attrs_[] = {
     {"triple", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Q*>(o)->triple(); }, &snakehead::dyn::property_set},
 };
 inline const snakehead::dyn::Param snk_dyn_Q_init_[] = {{"x", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Q_attrs_, 1, nullptr, snk_dyn_Q_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Q>(), a[0]))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Q>};
+inline const snakehead::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Q_attrs_, 1, nullptr, snk_dyn_Q_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Q>(), snakehead::dyn::to_int(a[0])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Q>};
 inline const bool snk_dyn_Q_registered_ = snakehead::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_properties

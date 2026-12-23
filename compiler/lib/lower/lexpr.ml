@@ -310,7 +310,9 @@ let dyn_operation ?(site = fun _ -> None) ~line (spec : string) (xs : C.expr lis
    a small literal converts exactly and stays as it is. *)
 (* a < b in a chain: of two Anys (dynamic code), their dynamic comparison, as the VM's *)
 let chain_cmp op (a : expr) (b : expr) ca cb =
-  if a.ty = TAny && b.ty = TAny then fst (dyn_operation ~line:a.loc.line (Semantic.Types.dyn_cmpop op) [ ca; cb ])
+  if a.ty = TAny && b.ty = TAny then
+    let c, given = dyn_operation ~line:a.loc.line (Semantic.Types.dyn_cmpop op) [ ca; cb ] in
+    if given = TBool then c else C.Call (C.Id "snakehead::dyn::as_bool", [ c ])
   else C.Bin (cmp_text op, ca, cb)
 
 let exact_cmp (x : expr) k (other : expr) (c : C.expr) =

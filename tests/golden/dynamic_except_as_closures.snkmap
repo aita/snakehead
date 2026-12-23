@@ -56,23 +56,23 @@ f 133 199 18 k
 f 202 218 43 rd
 226 40 def m():
 233 41 s = 0
-245 43 def rd():
-247 46 for i in range(2):
-255 47 s = 10 + i
-260 48 print(rd())
-263 49 try:
-267 50 raise ValueError(i)
-l 264 268
-271 51 except ValueError as s:
-277 52 print(rd())
-l 272 280
-285 51 except ValueError as s:
-l 281 289
-l 269 291
-292 49 try:
-f 227 295 40 m
-298 36 f()
-306 37 k()
-308 55 m()
-f 299 310 1 <module>
-313 36 f()
+241 43 def rd():
+243 46 for i in range(2):
+249 47 s = 10 + i
+251 48 print(rd())
+254 49 try:
+258 50 raise ValueError(i)
+l 255 260
+263 51 except ValueError as s:
+269 52 print(rd())
+l 264 272
+277 51 except ValueError as s:
+l 273 281
+l 261 283
+284 49 try:
+f 227 287 40 m
+290 36 f()
+298 37 k()
+300 55 m()
+f 291 302 1 <module>
+305 36 f()

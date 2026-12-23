@@ -62,12 +62,12 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::object_offset_of<P>};
 
 // L40: def __init__(self, x):
-SNK_SMALL void Q::init_(snakehead::Any x)
+SNK_SMALL void Q::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_properties.py", 40};
     SNK_FRAME(void);
     SNK_ENTER();
-    P::init_(x);
+    P::init_(snakehead::box(x));
     SNK_CHECK(41);
 }
 
@@ -246,10 +246,9 @@ void snk_h_top()
         }));
     SNK_PASS
     // L48: q = Q(5)
-    Q* q_1 = snakehead::init(snakehead::make<Q>(), snakehead::box(snakehead::Int(5)));
+    Q* q_1 = snakehead::init(snakehead::make<Q>(), 5);
     snakehead::shadow::root<10>(snk_roots_, q_1);
     SNK_CHECK(48);
-    snakehead::shadow::safe_point();
     ::snk::dynamic_properties::q = snakehead::stored_global<snakehead::Any>(snakehead::box(q_1));
     snakehead::shadow::root<10>(snk_roots_, q_1);
     snakehead::shadow::safe_point();

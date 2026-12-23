@@ -410,6 +410,7 @@ let () =
             | u :: _ -> set_binary_mode_out stdout true; print_string (Semantic.Infer.annotated_source r u)
             | [] -> ())
        | None -> ());
+      if o.show_inferred then List.iter print_endline (Semantic.Anys_report.lines p);
       if o.emit_annotated then exit 0;
       (* a program of several modules: each module's lines under its name *)
       if o.effects then

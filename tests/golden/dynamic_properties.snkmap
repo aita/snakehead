@@ -47,13 +47,13 @@ l 234 242
 l 243 246
 247 33 try:
 249 48 q = Q(5)
-257 49 print(q.double, q.triple, f(q))
-272 50 print(hasattr(q, "double"), getattr(q, "triple"))
-301 51 try:
-304 52 q.double = 1
-l 302 308
-310 54 print(e)
-l 309 312
-313 51 try:
-f 124 314 1 <module>
-317 0 
+256 49 print(q.double, q.triple, f(q))
+271 50 print(hasattr(q, "double"), getattr(q, "triple"))
+300 51 try:
+303 52 q.double = 1
+l 301 307
+309 54 print(e)
+l 308 311
+312 51 try:
+f 124 313 1 <module>
+316 0 

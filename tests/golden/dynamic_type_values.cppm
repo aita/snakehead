@@ -38,7 +38,7 @@ inline snakehead::Any t{};
 inline snakehead::Any d{};
 
 // L11: def make(t, v):
-SNK_SMALL snakehead::Any make(snakehead::Any t, snakehead::Any v);
+P* make(const snakehead::Descriptor* t, snakehead::Int v);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
