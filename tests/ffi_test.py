@@ -22,6 +22,8 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   pointer_errors.py (what cffi raises for an index, a null pointer, an initializer): the same
   as CPython, the error that ends the second at the same line too; again with a whole
   collection at every safe point and freed memory poisoned (clang, desktop);
+- constants.py, #define constants and enums, their values the cdef's or the header's: the same
+  as CPython;
 - args.py WHAT N, an int argument that does not fit its C type: the same stdout, exit status
   and error line (cffi's OverflowError) at the same line as CPython;
 - missing.py, a function the library does not have: an AttributeError at the line of the call
@@ -30,7 +32,8 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
 - archive/archive.py, a looked-up function that set_source's library lacks and a static archive
   of the project (build(libraries=)) defines: linked from the archive, as cffi links it
   (desktop);
-- drift.py, a cdef that the header declares otherwise (a typedef, a function's result): the
+- drift.py, a cdef that the header declares otherwise (a typedef, a function's result, a
+  constant's value): the
   build fails, naming each line of the build file.
 
 Without cffi, the CPython side is tests/ffi/expected.json, which --update-expected writes from a
@@ -59,8 +62,8 @@ CPYTHON = ROOT / "build" / "ffi-cpython"
 EXPECTED = FFI / "expected.json"
 
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
-CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors")
+CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
@@ -303,9 +306,10 @@ def main() -> int:
                 # the C of the module checks the cdef against the header: each line that differs
                 text = b.stdout + b.stderr
                 good = (b.returncode != 0
+                        and "drift_build.py:10: the cdef says TINY_LIMIT is 5" in text
                         and "drift_build.py:7: the cdef declares typedef uint64_t tiny_flags" in text
                         and "drift_build.py:9: the cdef declares long (*tiny_load)(void)" in text)
-                row(program, cc, good, "does not build: the typedef's line and the function's" if good else "BUILT", text)
+                row(program, cc, good, "does not build: the lines of the typedef, the function and the constant" if good else "BUILT", text)
                 continue
             if b.returncode != 0:
                 row(program, cc, False, "BUILD FAILED", b.stdout + b.stderr)

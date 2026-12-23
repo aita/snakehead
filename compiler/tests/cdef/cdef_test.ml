@@ -92,10 +92,44 @@ let () =
   bad "unknown" "nope *" "unknown type nope";
   bad "unfinished" "int[" "not finished"
 
+(* constants and enums *)
 let () =
+  let env = Cdef.new_env () in
+  let d = Cdef.parse ~env { Cdef.text = {|
+    #define A 0x10     /* a comment */
+    #define B -3 // another
+    #define C ...
+    #define HUGE 18446744073709551615
+    enum color { RED, GREEN = 5, BLUE, LAST = ..., AFTER, ... };
+    typedef enum { UP = -1, DOWN = 'A', SIDE = (1 << 3 | 1) * 2 - ~0, WIDE = A } dir_t;
+    enum { LONE = 07u };
+    static const int S;
+    enum color next(enum color c, dir_t d);
+  |}; at; skip = 3 } in
+  check "constants" (List.map (fun (c : Cdef.const) -> (c.cname, c.value)) d.consts
+      = [ ("A", Some 16L); ("B", Some (-3L)); ("C", None); ("HUGE", None); ("RED", Some 0L); ("GREEN", Some 5L); ("BLUE", Some 6L);
+          ("LAST", None); ("AFTER", None); ("UP", Some (-1L)); ("DOWN", Some 65L); ("SIDE", Some 19L); ("WIDE", Some 16L);
+          ("LONE", Some 7L); ("S", None) ]);
+  check "enums, and whether one is negative" (List.map (fun (e : Cdef.enum_) -> (e.ename, e.signed)) d.enums = [ ("enum color", false); ("dir_t", true) ]);
+  let f = List.hd d.fns in
+  check "an enum's three spellings" (List.map (fun t -> (Cdef.show t, Cdef.c_name t, Cdef.cpp_name t)) (f.ret :: f.args)
+      = [ ("enum color", "enum color", "unsigned int"); ("enum color", "enum color", "unsigned int"); ("dir_t", "dir_t", "int") ]);
+  check "no typedef to check for an anonymous enum" (d.tdefs = []);
+  check "an array as long as a constant" (Cdef.show (Cdef.parse_type env ~at "int[BLUE][A]") = "int[6][16]");
+  match error_of (fun () -> Cdef.parse_type env ~at "int[C]") with
+  | Some (_, msg) -> check "a length only the header knows" (contains msg "must be known when compiling")
+  | None -> check "a length only the header knows: accepted" false
+
+let () =
+  rejects "define without a value" "#define FOO" "#define FOO has no value";
+  rejects "define of an expression" "#define FOO (1 + 2)" "an integer, or ...";
+  rejects "define of a string" "#define FOO \"a\"" "an integer, or ...";
+  rejects "define twice" "#define A 1\n#define A 1" "declared twice";
+  rejects "an enumerator twice" "enum a { X }; enum b { X };" "X is declared twice";
+  rejects "an enum not declared" "void f(enum color c);" "enum color is not declared";
+  rejects "an unknown constant" "enum a { X = Y };" "Y is not a constant";
+  rejects "union" "union u { int x; };" "union types come later";
   rejects "struct" "struct s { int x; };" "a struct's fields come later in step 2";
-  rejects "enum" "enum e { A, B };" "enum types come later in step 2";
-  rejects "define" "#define FOO 1" "#define constants come later in step 2";
   rejects "struct by value" "struct s; int f(void); typedef void nothing;" "a typedef of void";
   rejects "function typedef" "typedef int cb(int);" "a typedef of a function type";
   rejects "array of functions" "int (*f[2])(int); int g[2](int);" "global variables";

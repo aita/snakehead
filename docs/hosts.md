@@ -421,8 +421,11 @@ print(lib.tiny_add(1, 2))
   preprocessor. It reads function declarations and typedefs of scalar types, `char`, pointers,
   arrays, pointers to functions and opaque structs (`typedef struct box box;`, `typedef ...
   box;`, and `FILE`, which cffi knows); comments are dropped. An array parameter is a pointer,
-  as in C. Everything else is an error that says what brings it: struct fields, unions, enums,
-  `#define` and the other `...` forms and `extern "Python"` (later in step 2), global variables,
+  as in C. Integer constants are `#define NAME value` (a number, as cffi reads it), `#define NAME
+  ...`, `static const int NAME;` and the enumerators of an `enum` (named, anonymous, or a
+  typedef's; `NAME = ...` and a last `...` leave values to the header). Everything else is an
+  error that says what brings it: struct fields, unions and `extern "Python"` (later in step 2),
+  global variables,
   variadic functions (open point 7), `wchar_t`, `long double`, `ssize_t` (not standard C:
   Windows has none; use `ptrdiff_t`), storage classes, and `f()` (write `f(void)`). Errors are
   reported at their line in the build file.
@@ -434,6 +437,7 @@ print(lib.tiny_add(1, 2))
   | `float`, `double` | `float` (an int is a compile error, as everywhere in the subset: write `16.0`) | `float` (`float`'s rounded to float32 first) |
   | `_Bool`, `bool` | `bool` | `bool` |
   | `void` (result) | | the call is a statement |
+  | an `enum` | `int`, checked against the type C gives it (an unsigned int, or an int when a value is negative), its name in the message | `int` |
   | `char` | `bytes` of length 1; another length is cffi's TypeError | `bytes` of length 1 |
   | `char *`, `signed char *`, `unsigned char *`, `void *` | a `bytes` (C sees its own bytes and the NUL after them, for the call), or a cdata | a cdata |
   | other pointers | a cdata of the same type, an array of its items, or a `void *` | a cdata |
@@ -448,7 +452,9 @@ print(lib.tiny_add(1, 2))
   module (its signature written as a stub would write it, `Ffi.signature_text`), so a call is
   checked and counted as a host call is (`snakehead::host_call`; the C function allocates
   nothing and raises nothing of its own). A call takes its arguments by position, as cffi's
-  (cffi rejects keywords too). `ffi`'s attributes are the operations of cdata (below).
+  (cffi rejects keywords too). `lib.NAME` of a constant is the value the cdef gives, known when
+  compiling (the C translation unit checks it against the header), or for `...` the header's,
+  read from the C translation unit when the program runs. `ffi`'s attributes are the operations of cdata (below).
 - **The C translation unit** (`Ffi.c_unit`, compiled by `snakehead build` as C11 with
   `set_source`'s and the project's include directories, keyed by its text and the headers it
   read): `set_source`'s C code, which includes the real header, then a `_Static_assert` per
@@ -581,7 +587,7 @@ print(lib.tiny_add(1, 2))
   function called with keywords or `*args` or the wrong number of arguments, used as a value,
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
-- **Planned** (order): the rest of step 2 (`#define` constants and enums from the header; structs
+- **Planned** (order): the rest of step 2 (structs
   with field access and arrays of them; `extern "Python"` callbacks); how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs
@@ -595,10 +601,10 @@ print(lib.tiny_add(1, 2))
   library; `args.py` (ten arguments that do and do not fit) gives CPython's error line at
   CPython's line; `helper.py` (a looked-up module's `static` function of `set_source` and the
   C runtime's `abs`) prints the same as CPython; `pointers.py` and `pointer_errors.py` (cdata,
-  and what it raises) too, the first again with a collection at every safe point and freed
+  and what it raises) and `constants.py` too, the first again with a collection at every safe point and freed
   memory poisoned; `missing.py` (a weak symbol; on the web, a link
-  error) and `overflow.py`; `drift.py` (a typedef and a function's result that the header
-  declares otherwise) does not build, and the errors name both lines; `archive/archive.py` (a
+  error) and `overflow.py`; `drift.py` (a typedef, a function's result and a constant that the
+  header declares otherwise) does not build, and the errors name the lines; `archive/archive.py` (a
   looked-up function only a static archive of the project defines) is linked from it.
   `tests/cdef` (dune test) the cdef grammar and the build files, `tests/rejects/ffi/` the
   programs' errors, `tests/mypy_test.py` the programs under mypy --strict against

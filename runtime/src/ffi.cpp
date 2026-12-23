@@ -209,9 +209,10 @@ void missing(const char* mod, const char* name)
     snakehead_host_fault("AttributeError", text.data(), text.size());
 }
 
-void overflow(std::int64_t v, int bits, bool is_unsigned)
+void overflow(std::int64_t v, int bits, bool is_unsigned, const char* name)
 {
-    std::string text = "integer " + std::to_string(v) + " does not fit '" + std::to_string(bits) + (is_unsigned ? "-bit unsigned int'" : "-bit int'");
+    const std::string type = name != nullptr ? name : std::to_string(bits) + (is_unsigned ? "-bit unsigned int" : "-bit int");
+    const std::string text = "integer " + std::to_string(v) + " does not fit '" + type + "'";
     snakehead_host_fault("OverflowError", text.data(), text.size());
 }
 

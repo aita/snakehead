@@ -2,7 +2,7 @@
 (* The C declarations of a cffi build file's `ffibuilder.cdef("""...""")` (
    tier 1; docs/hosts.md, "snakehead.ffi"): cffi's cdef grammar, read without a C compiler
    and without a preprocessor. It reads functions and typedefs of scalar types, char, pointers
-   and arrays; everything else of cffi's grammar is an error that says what brings it. The C
+   and arrays, enums and integer constants; everything else of cffi's grammar is an error that says what brings it. The C
    types a program names in a string (ffi.new("int *")) are read by the same parser
    ([parse_type]).
 
@@ -37,6 +37,11 @@ and record = { rname : string }
 let plain d = { d; const = false; alias = None }
 let scalar c cpp kind = plain (Scalar (c, cpp, kind))
 let char_ = scalar "char" "char" KChar
+
+(* An enum is the integer type C compilers give it, under its own name (`enum color`, or the
+   typedef's of an anonymous one). *)
+let enum name ~signed = scalar name (if signed then "int" else "unsigned int") KInt
+let is_enum t = match t.d with Scalar (n, (("int" | "unsigned int") as c), KInt) -> n <> c | _ -> false
 let void = plain Void
 
 (* cffi's name of a type (`int *`, `char[]`, `int( * )(int, void * )`), in two parts around where
@@ -183,21 +188,44 @@ type fn = {
    function. *)
 type tdef = { tname : string; base : ctype; tloc : A.loc }
 
-type decls = { fns : fn list; tdefs : tdef list }
+(* An integer constant, which lib.NAME reads: a #define's, an enumerator, a `static const int`.
+   [value]: what the cdef says, which the C translation unit checks; None: what the header says
+   (`...`), read when the program runs. *)
+type const = { cname : string; value : int64 option; cloc : A.loc }
+
+(* An enum of the cdef: its name in C, whether one of its values is negative (as far as the cdef
+   says, which the C translation unit checks) *)
+type enum_ = { ename : string; signed : bool; eloc : A.loc }
+
+type decls = { fns : fn list; tdefs : tdef list; consts : const list; enums : enum_ list }
 
 (* What the cdef() calls of one build file declare, which each of them and the C types the
    program names (ffi.new("point_t *")) see. *)
 type env = {
   typedefs : (string, ctype) Hashtbl.t;
   records : (string, record) Hashtbl.t;  (** by name: `struct point` *)
-  declared : (string, unit) Hashtbl.t;  (** functions and typedefs, each declared once *)
+  declared : (string, unit) Hashtbl.t;  (** functions, typedefs and constants, each declared once *)
+  values : (string, int64 option) Hashtbl.t;  (** the constants, which array lengths and enumerators may name *)
+  enumerations : (string, ctype) Hashtbl.t;  (** the enums, by their names in C *)
+  mutable found_consts : const list;  (** what base_type met inside declarations, last first *)
+  mutable found_enums : enum_ list;
 }
+
+let declare env n l =
+  if Hashtbl.mem env.declared n then error l "cdef: %s is declared twice" n;
+  Hashtbl.replace env.declared n ()
+
+let add_const env cname value cloc =
+  declare env cname cloc;
+  Hashtbl.replace env.values cname value;
+  env.found_consts <- { cname; value; cloc } :: env.found_consts
 
 let new_env () =
   let typedefs = Hashtbl.create 8 in
   (* cffi knows FILE: an opaque struct *)
   Hashtbl.replace typedefs "FILE" { (plain (Rec { rname = "FILE" })) with alias = Some "FILE" };
-  { typedefs; records = Hashtbl.create 8; declared = Hashtbl.create 16 }
+  { typedefs; records = Hashtbl.create 8; declared = Hashtbl.create 16; values = Hashtbl.create 16;
+    enumerations = Hashtbl.create 4; found_consts = []; found_enums = [] }
 
 let show_tok = function
   | Id s | Num s -> s
@@ -233,6 +261,116 @@ let record_of env rname =
   | Some r -> r
   | None -> let r = { rname } in Hashtbl.replace env.records rname r; r
 
+(* An integer literal, a character's too ('A': its token is the punctuation and the word) *)
+let int_literal n =
+  let n = String.lowercase_ascii n in
+  let rec digits n = match String.length n with
+    | 0 -> n
+    | k -> (match n.[k - 1] with 'u' | 'l' when not (String.starts_with ~prefix:"0x" n && n.[k - 1] = 'x') -> digits (String.sub n 0 (k - 1)) | _ -> n) in
+  let n = digits n in
+  Int64.of_string_opt (if String.length n > 1 && n.[0] = '0' && n.[1] >= '0' && n.[1] <= '7' then "0o" ^ n else n)
+
+(* A constant expression: None where it names a constant only the header knows, or a literal
+   past 64 bits. *)
+let rec const_expr st : int64 option = binary st 0
+
+and levels = [| [ "|" ]; [ "^" ]; [ "&" ]; [ "<<"; ">>" ]; [ "+"; "-" ]; [ "*"; "/"; "%" ] |]
+
+and binary st level =
+  if level = Array.length levels then unary st
+  else begin
+    let operator () =
+      match st.toks with
+      | (Punct "<", _) :: (Punct "<", _) :: rest when List.mem "<<" levels.(level) -> st.toks <- rest; Some "<<"
+      | (Punct ">", _) :: (Punct ">", _) :: rest when List.mem ">>" levels.(level) -> st.toks <- rest; Some ">>"
+      | (Punct p, _) :: rest when List.mem p levels.(level) -> st.toks <- rest; Some p
+      | _ -> None in
+    let rec go left =
+      let l = loc st in
+      match operator () with
+      | None -> left
+      | Some op ->
+        let right = binary st (level + 1) in
+        go (match (left, right) with
+            | Some a, Some b ->
+              if b = 0L && (op = "/" || op = "%") then error l "%s: a division by zero" st.what;
+              let shift f = f a (Int64.to_int b) in
+              Some (match op with
+                  | "|" -> Int64.logor a b | "^" -> Int64.logxor a b | "&" -> Int64.logand a b
+                  | "<<" -> shift Int64.shift_left | ">>" -> shift Int64.shift_right
+                  | "+" -> Int64.add a b | "-" -> Int64.sub a b | "*" -> Int64.mul a b
+                  | "/" -> Int64.div a b | _ -> Int64.rem a b)
+            | _ -> None) in
+    go (binary st (level + 1))
+  end
+
+and unary st =
+  match next st with
+  | Punct "-", _ -> Option.map Int64.neg (unary st)
+  | Punct "+", _ -> unary st
+  | Punct "~", _ -> Option.map Int64.lognot (unary st)
+  | Punct "(", _ -> let v = const_expr st in expect st ")" ")"; v
+  | Num n, l ->
+    if String.contains n '.' then error l "%s: %s is not an integer (only integer constants are read)" st.what n;
+    int_literal n
+  | Punct "'", l -> (
+    match st.toks with
+    | (Id c, _) :: (Punct "'", _) :: rest | (Num c, _) :: (Punct "'", _) :: rest when String.length c = 1 ->
+      st.toks <- rest; Some (Int64.of_int (Char.code c.[0]))
+    | _ -> error l "%s: this character constant is not read: write its number" st.what)
+  | Id n, l -> (
+    match Hashtbl.find_opt st.env.values n with
+    | Some v -> v
+    | None -> error l "%s: %s is not a constant the cdef declares before it" st.what n)
+  | t, l -> error l "%s: expected an integer constant, not %s" st.what (show_tok t)
+
+(* An enum's body after its {: each enumerator a constant. Gives whether one is negative. *)
+let enumerators st =
+  let negative = ref false in
+  let rec go next_value =
+    match next st with
+    | Punct "}", _ -> ()
+    | Punct "...", _ -> ignore (accept st ","); expect st "}" "} after an enum's ..."
+    | Id n, l ->
+      let value =
+        if not (accept st "=") then next_value
+        else if accept st "..." then None
+        else const_expr st in
+      (match value with Some v when Int64.compare v 0L < 0 -> negative := true | _ -> ());
+      add_const st.env n value l;
+      (match st.toks with
+       | (Punct ",", _) :: rest -> st.toks <- rest
+       | (Punct "}", _) :: _ -> ()
+       | (t, l) :: _ -> error l "%s: expected , or } in an enum, not %s" st.what (show_tok t)
+       | [] -> ignore (next st));
+      go (Option.map Int64.succ value)
+    | t, l -> error l "%s: expected an enumerator, not %s" st.what (show_tok t) in
+  go (Some 0L);
+  !negative
+
+(* The name an anonymous enum has until its typedef names it *)
+let anonymous = "enum $anonymous"
+
+(* `enum tag`, `enum tag { ... }`, `enum { ... }`, after the word enum *)
+let enum_type st =
+  let tag = match st.toks with (Id n, l) :: rest -> st.toks <- rest; Some (n, l) | _ -> None in
+  let start = loc st in
+  let name = match tag with Some (n, _) -> "enum " ^ n | None -> anonymous in
+  if accept st "{" then begin
+    if st.what <> "cdef" then error start "%s: an enum is declared in the cdef" st.what;
+    if Hashtbl.mem st.env.enumerations name then error start "cdef: %s is declared twice" name;
+    let signed = enumerators st in
+    let t = enum name ~signed in
+    if tag <> None then begin
+      Hashtbl.replace st.env.enumerations name t;
+      st.env.found_enums <- { ename = name; signed; eloc = start } :: st.env.found_enums
+    end;
+    t
+  end
+  else match Hashtbl.find_opt st.env.enumerations name with
+    | Some t -> t
+    | None -> error start "%s: %s is not declared: enum tag { A, B = 2, ... }" st.what (if tag = None then "this enum" else name)
+
 (* A type's words: qualifiers and the words of a scalar type, a struct by its tag, or a
    typedef's name. *)
 let base_type st =
@@ -252,7 +390,11 @@ let base_type st =
        | Punct "{", l -> error l "%s: a struct's fields %s" st.what later
        | t, l -> error l "%s: expected a struct's tag, not %s" st.what (show_tok t));
       go ()
-    | Some (Id ("union" | "enum" as w)) -> error (loc st) "%s: %s types %s" st.what w later
+    | Some (Id "enum") when !words = [] && !named = None ->
+      let _, l = next st in
+      named := Some (`Type (enum_type st), l);
+      go ()
+    | Some (Id "union") -> error (loc st) "%s: union types %s" st.what later
     | Some (Id n) when !words = [] && !named = None ->
       let _, l = next st in
       named := Some (`Name n, l);
@@ -296,14 +438,13 @@ let base_type st =
       | _ -> error start "%s: %s is not a C type" st.what (String.concat " " words) in
   if !const then { t with const = true } else t
 
-(* An array's length: a literal *)
+(* An array's length: a constant the cdef gives the value of *)
 let array_length st =
-  match next st with
-  | Num n, l -> (
-    match int_of_string_opt (if String.length n > 1 && n.[0] = '0' && n.[1] >= '0' && n.[1] <= '7' then "0o" ^ n else n) with
-    | Some k when k >= 0 -> k
-    | _ -> error l "%s: %s is not an array's length" st.what n)
-  | t, l -> error l "%s: an array's length is an int literal here, not %s" st.what (show_tok t)
+  let l = loc st in
+  match const_expr st with
+  | Some k when Int64.compare k 0L >= 0 && Int64.compare k 0x7fffffffL <= 0 -> Int64.to_int k
+  | Some k -> error l "%s: %Ld is not an array's length" st.what k
+  | None -> error l "%s: an array's length must be known when compiling: the cdef leaves this constant's value to the header (...)" st.what
 
 (* The declarator after a type's words: the pointers, the name if there is one, the arrays and
    the parameters. Gives the name and the type it declares, made from the words' type. *)
@@ -381,16 +522,30 @@ let parse ?env (src : source) : decls =
   let env = match env with Some e -> e | None -> new_env () in
   let st = { toks = tokens src; at = src.at; env; what = "cdef" } in
   let fns = ref [] and tdefs = ref [] in
-  let declare n l =
-    if Hashtbl.mem env.declared n then error l "cdef: %s is declared twice" n;
-    Hashtbl.replace env.declared n () in
+  let declare = declare env in
+  env.found_consts <- [];
+  env.found_enums <- [];
   let rec decls () =
     match st.toks with
     | [] -> ()
     | (Punct ";", _) :: rest -> st.toks <- rest; decls ()
     | (Hash, l) :: rest ->
       (match rest with
-       | (Id "define", _) :: _ -> error l "cdef: #define constants %s (lib.NAME, the ... form filled from the header)" later
+       (* #define NAME value, #define NAME ...: the rest of the line *)
+       | (Id "define", _) :: (Id n, nl) :: rest ->
+         let rec split acc = function
+           | ((_, (tl : A.loc)) as t) :: rest when tl.line = l.line -> split (t :: acc) rest
+           | rest -> (List.rev acc, rest) in
+         let line, rest = split [] rest in
+         let value = match line with
+           | [ (Punct "...", _) ] -> None
+           | [] -> error nl "cdef: #define %s has no value: write #define %s ..., which takes the header's" n n
+           | [ (Num k, _) ] when not (String.contains k '.') -> int_literal k
+           | [ (Punct "-", _); (Num k, _) ] when not (String.contains k '.') -> Option.map Int64.neg (int_literal k)
+           | (_, l) :: _ -> error l "cdef: #define %s takes an integer, or ... for the header's value (cffi reads no expression here)" n in
+         add_const env n value nl;
+         st.toks <- rest;
+         decls ()
        | _ -> error l "cdef: no preprocessor directive is read in a cdef (cffi reads #define NAME value only)")
     (* typedef ... name: an opaque struct, which only pointers are made of *)
     | (Id "typedef", _) :: (Punct "...", _) :: (Id n, nl) :: rest ->
@@ -401,11 +556,19 @@ let parse ?env (src : source) : decls =
       decls ()
     | (Id "typedef", l) :: rest ->
       st.toks <- rest;
-      let base = base_type st in
+      let base = ref (base_type st) in
       let rec names () =
         let name, f = declarator st in
-        let t = f base in
         let n, nl = match name with Some x -> x | None -> error (loc st) "cdef: expected the typedef's name" in
+        (* the first name of an anonymous enum is its name *)
+        let unnamed = match !base.d with Scalar (a, _, _) -> a = anonymous | _ -> false in
+        if unnamed then begin
+          let signed = match !base.d with Scalar (_, cpp, _) -> cpp = "int" | _ -> false in
+          if (f !base).d <> !base.d then error nl "cdef: name the enum first: enum %s { ... };" n;
+          base := { (enum n ~signed) with alias = Some n };
+          env.found_enums <- { ename = n; signed; eloc = nl } :: env.found_enums
+        end;
+        let t = f !base in
         (match t.d with
          | Void -> error l "cdef: a typedef of void is not supported"
          | Fn _ -> error l "cdef: a typedef of a function type is not supported (a pointer to one is: typedef int ( *%s)(int))" n
@@ -413,19 +576,21 @@ let parse ?env (src : source) : decls =
         declare n nl;
         if List.mem_assoc n standard_names || n = "FILE" then error nl "cdef: %s is a standard type cffi knows: it is not declared again" n;
         Hashtbl.replace env.typedefs n { t with alias = Some n };
-        tdefs := { tname = n; base = t; tloc = nl } :: !tdefs;
+        if not unnamed then tdefs := { tname = n; base = t; tloc = nl } :: !tdefs;
         if accept st "," then names () in
       names ();
       expect st ";" "; after the typedef";
       decls ()
     | (Id "extern", l) :: (Str "Python", _) :: _ -> error l "cdef: extern \"Python\" callbacks %s" later
+    (* static const int NAME; *)
+    | (Id "static", _) :: ((Id "const", _) :: _ as rest) -> st.toks <- rest; decls ()
     | (Id ("static" | "extern" | "inline"), l) :: _ -> error l "cdef: storage classes are not read in a cdef (declare the function as the header does, without them)"
     | (Punct "...", l) :: _ -> error l "cdef: ... %s" later
     | _ ->
       let dl = loc st in
       let base = base_type st in
-      (* `struct point;` *)
-      if not (peek st = Some (Punct ";") && (match base.d with Rec _ -> true | _ -> false)) then begin
+      (* `struct point;`, `enum color { ... };` *)
+      if not (peek st = Some (Punct ";") && (match base.d with Rec _ -> true | _ -> is_enum base)) then begin
         let rec names () =
           let name, f = declarator st in
           let t = f base in
@@ -434,6 +599,7 @@ let parse ?env (src : source) : decls =
             | None -> (match st.toks with [] -> ignore (next st); assert false | (t, l) :: _ -> error l "cdef: expected a name, not %s" (show_tok t)) in
           (match t.d with
            | Fn (ret, args) -> declare n nl; fns := { name = n; ret = { ret with const = false }; args; floc = dl } :: !fns
+           | Scalar (_, _, KInt) when t.const && (match st.toks with (Punct (";" | ","), _) :: _ -> true | _ -> false) -> add_const env n None nl
            | _ -> (match st.toks with
                | (Punct (";" | "=" | ","), _) :: _ | [] -> error nl "cdef: global variables are not supported yet"
                | (t, l) :: _ -> error l "cdef: expected ( after %s, not %s" n (show_tok t)));
@@ -445,7 +611,7 @@ let parse ?env (src : source) : decls =
        | t, l -> error l "cdef: expected ; after a declaration, not %s" (show_tok t));
       decls () in
   decls ();
-  { fns = List.rev !fns; tdefs = List.rev !tdefs }
+  { fns = List.rev !fns; tdefs = List.rev !tdefs; consts = List.rev env.found_consts; enums = List.rev env.found_enums }
 
 (* A C type the program names in a string (ffi.new("int[4]")), at [at]: cffi's grammar for one,
    with the cdef's names. *)

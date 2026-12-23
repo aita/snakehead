@@ -65,6 +65,12 @@
   "status": 1,
   "stdout": "calling u8 256\n"
  },
+ "constants": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "42 255 -7 307 18446744073709551600 -100 42\n9 0 5 77 -1 8 9\n65 1000 511\nred green blue ?\n8 True\n<cdata 'int[42]' owning 168 bytes> 861 16\n<cdata 'enum tiny_color *' owning 4 bytes> 5 <cdata 'tiny_dir[3]' owning 12 bytes> [1, -1, 0]\ncan't convert negative number to unsigned\ninteger 4294967296 does not fit 'enum tiny_color'\ninteger 2147483648 does not fit 'tiny_dir'\ninteger 2147483648 does not fit 'tiny_dir'\n"
+ },
  "crt": {
   "error": "",
   "line": 0,

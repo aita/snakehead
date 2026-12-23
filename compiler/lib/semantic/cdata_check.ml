@@ -119,6 +119,14 @@ let is_void (t : Cdef.ctype) = t.d = Cdef.Void
 (* a char, a signed char or an unsigned char: what a bytes initializes *)
 let is_byte (t : Cdef.ctype) = match t.d with Cdef.Scalar (("char" | "signed char" | "unsigned char" | "int8_t" | "uint8_t"), _, _) -> true | _ -> false
 
+(* lib.NAME, an integer constant of the cdef: the value it gives, or the header's *)
+let constant (m : Ffi.cmod) loc attr : expr option =
+  Option.map (fun (c : Cdef.const) ->
+      match c.value with
+      | Some v -> mk (Int v) TInt loc
+      | None -> rt ~fails:(not !Syntax.Int_mode.bigint) "constant" [ Ffi.const_c m c ] TInt loc [] [])
+    (List.find_opt (fun (c : Cdef.const) -> c.cname = attr) m.consts)
+
 (* A cdata where a C pointer of type [target] is wanted: one of the same type, an array of its
    items, or a `void *` either way, as cffi takes them ([bytes]: a C function's argument, which
    may be a bytes for a `char *` or a `void *`). *)

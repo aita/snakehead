@@ -48,7 +48,7 @@ void missing(const char* mod, const char* name);
 void result_overflow();
 
 // An int argument that does not fit its C type: cffi's OverflowError, reported the same way.
-void overflow(std::int64_t v, int bits, bool is_unsigned);
+void overflow(std::int64_t v, int bits, bool is_unsigned, const char* name = nullptr);
 void negative_unsigned();
 // one past 64 bits (big integers): CPython's OverflowError of the conversion
 void too_big();
@@ -61,10 +61,11 @@ SNAKEHEAD_INLINE void* either(void* a, void* b)
 }
 
 // Whether a Python int fits the C integer type T, as cffi checks an argument; an OverflowError
-// with cffi's message when it does not ("integer 300 does not fit '8-bit unsigned int'").
+// with cffi's message when it does not ("integer 300 does not fit '8-bit unsigned int'"; an enum's
+// has its name).
 template <class T>
     requires std::is_integral_v<T>
-SNAKEHEAD_INLINE bool fits(Int v)
+SNAKEHEAD_INLINE bool fits(Int v, const char* name = nullptr)
 {
 #if SNAKEHEAD_BIGINT
     if (!v.is_small()) [[unlikely]] {
@@ -93,14 +94,14 @@ SNAKEHEAD_INLINE bool fits(Int v)
         }
         if constexpr (bits < 64) {
             if (static_cast<std::uint64_t>(x) > static_cast<std::uint64_t>((std::numeric_limits<T>::max)())) [[unlikely]] {
-                overflow(x, bits, true);
+                overflow(x, bits, true, name);
                 return false;
             }
         }
     }
     else if constexpr (bits < 64) {
         if (x < static_cast<std::int64_t>((std::numeric_limits<T>::min)()) || x > static_cast<std::int64_t>((std::numeric_limits<T>::max)())) [[unlikely]] {
-            overflow(x, bits, false);
+            overflow(x, bits, false, name);
             return false;
         }
     }
@@ -261,6 +262,16 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto to_python(T v)
 }
 template <class T>
 using python_t = decltype(to_python(std::declval<T>()));
+
+// lib.NAME of a constant whose value is the header's: what the C translation unit's function
+// for it gives
+template <unsigned long long (*F)(int*)>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int constant()
+{
+    int negative = 0;
+    const unsigned long long v = F(&negative);
+    return negative != 0 ? Int(static_cast<std::int64_t>(v)) : to_python(static_cast<std::uint64_t>(v));
+}
 
 // Whether v fits the C integer type T, without an error.
 template <class T>

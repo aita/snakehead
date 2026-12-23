@@ -1080,7 +1080,10 @@ and check_attribute fs loc (base : A.expr) attr =
       mk (Int Int64.max_int) TInt loc
     | Some (GModule (MCffi (cm, true))) when Hashtbl.mem cffi_funcs (cm, attr) ->
       error loc "the C function %s.%s can only be called here (a C function as a value comes later)" m attr
-    | Some (GModule (MCffi (cm, true))) -> cffi_unknown loc cm m attr
+    | Some (GModule (MCffi (cm, true))) -> (
+      match Cdata_check.constant (Ffi.find cm) loc attr with
+      | Some x -> x
+      | None -> cffi_unknown loc cm m attr)
     | Some (GModule (MCffi (cm, false))) -> Cdata_check.ffi_attribute (Ffi.find cm) loc m attr
     | Some (GModule _) -> error loc "%s.%s is not supported" m attr
     | Some (GClass c) when lookup_local fs m = None && List.mem attr [ "__name__"; "__qualname__"; "__module__" ] ->
@@ -4061,7 +4064,7 @@ and call_module_fn fs loc m attr args kws =
 
 (* lib.name of a generated module whose cdef has no function [attr] *)
 and cffi_unknown loc cm m attr =
-  error loc "%s.%s: the cdef of %s (its build file, %s) declares no function %s (constants, enums and globals are not read yet)"
+  error loc "%s.%s: the cdef of %s (its build file, %s) declares no function %s, nor a constant (global variables are not read yet)"
     m attr cm (Filename.basename (Ffi.find cm).build_file) attr
 
 (* A call of method [attr] of [b] (checked; [f] is the call's function, b.attr). *)

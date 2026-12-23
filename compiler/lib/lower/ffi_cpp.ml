@@ -66,7 +66,10 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
      one byte: its TypeError *)
   let checks = List.concat (List.mapi (fun i (t : D.ctype) ->
       match t.d with
-      | D.Scalar (_, cpp, D.KInt) -> [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::fits<%s>(a%d)" cpp i), [ fail ], [])) ]
+      | D.Scalar (n, cpp, D.KInt) ->
+        (* (an enum's error has its name) *)
+        let name = if D.is_enum t then ", " ^ Cnames.c_string n else "" in
+        [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::fits<%s>(a%d%s)" cpp i name), [ fail ], [])) ]
       | D.Scalar (_, _, D.KChar) -> [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::one_byte(a%d)" i), [ fail ], [])) ]
       | _ -> []) f.args) in
   let missing =
@@ -103,6 +106,9 @@ let types cname : C.decl list =
 let module_decls cname (m : F.cmod) : C.decl list =
   let slots = List.map (fun (f : D.fn) ->
       C.DText (Printf.sprintf "extern \"C\" %s;" (F.fn_type ~cpp:true f ("const " ^ F.slot_c m f)))) m.fns in
+  let consts = List.filter_map (fun (c : D.const) ->
+      if c.value <> None then None
+      else Some (C.DText (Printf.sprintf "extern \"C\" unsigned long long %s(int*);" (F.const_c m c)))) m.consts in
   let pointers =
     if F.looked_up m then begin
       let libs = F.libs m in
@@ -124,7 +130,7 @@ let module_decls cname (m : F.cmod) : C.decl list =
   [ C.DComment [ Printf.sprintf "snakehead.ffi: the C functions of %s (%s), %s" m.mname (Filename.basename m.build_file)
                    (if F.looked_up m then "each library opened and each symbol looked up once, when the program starts"
                     else "linked (the C translation unit of the module defines each pointer)") ] ]
-  @ pointers @ List.concat_map (fun f -> [ C.DBlank; wrapper cname m f ]) m.fns
+  @ consts @ pointers @ List.concat_map (fun f -> [ C.DBlank; wrapper cname m f ]) m.fns
 
 (* The module's pieces, none when it imports no generated module. *)
 let decls (cname : string) : C.decl list =

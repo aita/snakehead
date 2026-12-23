@@ -46,6 +46,8 @@ type cmod = {
   build_file : string;  (** absolute *)
   fns : Cdef.fn list;
   tdefs : Cdef.tdef list;  (** the cdef's typedefs, which the C translation unit checks *)
+  consts : Cdef.const list;  (** its integer constants: #define's, enumerators *)
+  enums : Cdef.enum_ list;
   env : Cdef.env;  (** the cdef's names, which the C types the program writes are read with *)
   csource : string;  (** set_source's C source *)
   keys : (string * A.loc) list;  (** set_source's libraries=: keys of snakehead.build's ffi_library *)
@@ -164,12 +166,14 @@ let read_build_file path : cmod =
     | None -> error A.no_loc "the build file calls no set_source(\"module\", \"C source\", ...)" in
   let fns = List.concat_map (fun (d : Cdef.decls) -> d.fns) !cdefs in
   let tdefs = List.concat_map (fun (d : Cdef.decls) -> d.tdefs) !cdefs in
+  let consts = List.concat_map (fun (d : Cdef.decls) -> d.consts) !cdefs in
+  let enums = List.concat_map (fun (d : Cdef.decls) -> d.enums) !cdefs in
   List.iter (fun (f : Cdef.fn) ->
       List.iter (fun (t : Cdef.ctype) -> match t.d with
           | Cdef.Rec _ -> error f.floc "cdef: %s: structs passed and returned by value %s" f.name Cdef.later
           | _ -> ()) (f.ret :: f.args)) fns;
   Syntax.Diag.file := saved;
-  { mname; build_file = path; fns; tdefs; env; csource; keys; include_dirs; sloc }
+  { mname; build_file = path; fns; tdefs; consts; enums; env; csource; keys; include_dirs; sloc }
 
 (* -- the program's modules ------------------------------------------------------------ *)
 
@@ -294,6 +298,9 @@ let wrapper_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_fn_%s_%s_" (mangl
 let is_wrapper_cpp s = String.starts_with ~prefix:"ffi_fn_" s
 let slot_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_%s_%s" (mangle m) f.name
 
+(* The C function that gives a constant's value, where the cdef leaves it to the header *)
+let const_c (m : cmod) (c : Cdef.const) = Printf.sprintf "snakehead_ffi_const_%s_%s" (mangle m) c.cname
+
 (* A function pointer's type, spelled for C or C++: ret ( *name)(args). *)
 let fn_ptr (f : Cdef.fn) : Cdef.ctype = Cdef.plain (Cdef.Ptr (Cdef.plain (Cdef.Fn (f.ret, f.args))))
 let fn_type ~cpp (f : Cdef.fn) name = Cdef.declare_as ~cpp (fn_ptr f) name
@@ -385,6 +392,29 @@ let c_unit (m : cmod) =
       p "_Static_assert(_Generic(%s, %s: 1, default: 0), \"%s:%d: the cdef declares typedef %s, which the header declares otherwise\");
 "
         one other file t.tloc.line declared) m.tdefs;
+  (* an enum's type: its size, and its sign where the compiler gives it one by its values *)
+  List.iter (fun (e : Cdef.enum_) ->
+      p "_Static_assert(sizeof(%s) == sizeof(int), \"%s:%d: %s is not the size of an int\");
+" e.ename file e.eloc.line e.ename;
+      p "#if !defined(_MSC_VER)
+_Static_assert(((%s)-1 < 0) == %d, \"%s:%d: %s\");
+#endif
+"
+        e.ename (if e.signed then 1 else 0) file e.eloc.line
+        (if e.signed then "the cdef gives " ^ e.ename ^ " a negative value, which the header does not"
+         else e.ename ^ " has a negative value in the header: write one of them in the cdef")) m.enums;
+  List.iter (fun (c : Cdef.const) ->
+      match c.value with
+      | Some v ->
+        p "_Static_assert((%s) == %s && ((%s) < 0) == %d, \"%s:%d: the cdef says %s is %Ld, which the header defines otherwise\");
+"
+          c.cname (if v = Int64.min_int then "(-9223372036854775807LL - 1)" else Printf.sprintf "(%LdLL)" v) c.cname (if Int64.compare v 0L < 0 then 1 else 0)
+          file c.cloc.line c.cname v
+      | None ->
+        (* (| 0: an integer, or it does not compile, as cffi checks it) *)
+        p "unsigned long long %s(int* negative) { *negative = (%s) < 0; return (unsigned long long)((%s) | 0); }
+"
+          (const_c m c) c.cname c.cname) m.consts;
   List.iter (fun (f : Cdef.fn) ->
       p "_Static_assert(_Generic(&%s, %s, default: 0), \"%s:%d: the cdef declares %s, which the header declares otherwise\");
 "
