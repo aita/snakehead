@@ -22,7 +22,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import statistics
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -68,9 +70,13 @@ def measure(load: str, tree: Path, label: str) -> tuple[Path, int]:
 
 
 def frame_time(exe: Path) -> str:
-    """The best of 7 runs' median frame, in microseconds."""
-    runs = [must([str(exe), "300", "time"]).stderr for _ in range(7)]
-    return f"{min(float(re.findall(r'([0-9.]+) us', r)[-1]) for r in runs):.1f}"
+    """The median frame in microseconds, the best of 3 runs at each of 8 positions of the stack, their median:
+    where the stack starts (the environment's length moves it) changes a loop's time by a quarter."""
+    def at(pad: int) -> float:
+        runs = [subprocess.run([str(exe), "300", "time"], capture_output=True, text=True, check=True, env={**os.environ, "SNK_PAD": "x" * (16 * pad + 1)})
+                for _ in range(3)]
+        return min(float(re.findall(r"([0-9.]+) us", r.stderr)[-1]) for r in runs)
+    return f"{statistics.median(at(pad) for pad in range(8)):.1f}"
 
 
 def main() -> int:
