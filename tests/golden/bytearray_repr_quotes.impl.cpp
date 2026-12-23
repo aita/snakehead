@@ -22,7 +22,11 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::bytes);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::bytes>{snakehead::bytes(std::string_view("a'b", 3)),
+        auto&& snk_held_1 = snakehead::list<snakehead::bytes>{snakehead::bytes(std::string_view("'", 1)),
+                                                              snakehead::bytes(std::string_view("\"", 1)),
+                                                              snakehead::bytes(std::string_view("'\"", 2)),
+                                                              snakehead::bytes(std::string_view("it's", 4)),
+                                                              snakehead::bytes(std::string_view("a'b", 3)),
                                                               snakehead::bytes(std::string_view("a\"b", 3)),
                                                               snakehead::bytes(std::string_view("a'\"b", 4)),
                                                               snakehead::bytes(std::string_view("'\\\012\377", 4)),
@@ -38,6 +42,7 @@ void snk_h_top()
             snakehead::print(::snk::bytearray_repr_quotes::b,
                              snakehead::bytearray::of_view(::snk::bytearray_repr_quotes::b),
                              snakehead::str(repr_text(snakehead::bytearray::of_view(::snk::bytearray_repr_quotes::b))),
+                             snakehead::format(snakehead::bytearray::of_view(::snk::bytearray_repr_quotes::b)),
                              snakehead::list<snakehead::bytearray>{snakehead::bytearray::of_view(::snk::bytearray_repr_quotes::b)});
         }
     }
@@ -62,7 +67,7 @@ void snk_h_init()
     }
 }
 
-// L3: for b in [b"a'b", b"a\"b", b"a'\"b", b"'\\\n\xff", b""]: print(b, bytearray(b), repr(bytearray(b)), [bytearray(b)])
+// L3: for b in [b"'", b'"', b"'\"", b"it's", b"a'b", b"a\"b", b"a'\"b", b"'\\\n\xff", b""]: print(b, bytearray(b), repr(bytearray(b)), f"{bytearray(b)}", [bytearray(b)])
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);

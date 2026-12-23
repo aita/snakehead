@@ -1424,7 +1424,8 @@ let closure_qualnames (m : module_) : (func * string) list =
               match List.find_opt (fun (body, _) -> holds body c) outers with
               | Some (_, name) -> Some (name ())
               | None -> Option.map (fun (o : func) -> o.name) (List.assq_opt c m.closures)) in
-        let q = match parent with Some p -> p ^ ".<locals>." ^ own c | None -> own c in
+        (* (one made at the module's top, in no function: by its name alone) *)
+        let q = match parent with Some p when p <> "$init" -> p ^ ".<locals>." ^ own c | _ -> own c in
         memo := (c, q) :: !memo;
         q in
   List.map (fun c -> (c, qual c)) inner

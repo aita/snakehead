@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file union_containers_narrowed.cppm union_containers_narrowed.py
 0 144 main()
 24 8 class A:
-49 13 class B:
+50 13 class B:
 file union_containers_narrowed.impl.cpp union_containers_narrowed.py
 0 144 main()
 g 29

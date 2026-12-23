@@ -27,6 +27,54 @@ let children (e : A.expr) : A.expr list =
   | A.Lambda (a, body) -> a.defaults @ List.filter_map Fun.id a.kw_defaults @ [ body ]
   | A.Constant _ | A.Name _ -> []
 
+(* [e] with the names it reads that [f] gives an expression for (at a place) replaced by it; not
+   those a lambda or a comprehension inside binds, nor what `:=` assigns *)
+let rec replace_names (f : string -> A.loc -> A.expr option) (e : A.expr) : A.expr =
+  let go = replace_names f in
+  let hiding names g = replace_names (fun n l -> if List.mem n names then None else f n l) g in
+  let rec names (t : A.expr) = match t.desc with
+    | A.Name n -> [ n ]
+    | A.Tuple xs | A.List xs -> List.concat_map names xs
+    | A.Starred x -> names x
+    | _ -> [] in
+  let comp (xs : A.expr list) (gs : A.comprehension list) =
+    let bound = List.concat_map (fun (g : A.comprehension) -> names g.target) gs in
+    let inner = hiding bound in
+    (List.map inner xs,
+     List.mapi (fun i (g : A.comprehension) -> { g with iter = (if i = 0 then go g.iter else inner g.iter); ifs = List.map inner g.ifs }) gs) in
+  let mk desc = { e with desc } in
+  let opt = Option.map go in
+  match e.desc with
+  | A.Name n -> Option.value (f n e.loc) ~default:e
+  | A.Constant _ -> e
+  | A.BoolOp (o, xs) -> mk (A.BoolOp (o, List.map go xs))
+  | A.List xs -> mk (A.List (List.map go xs))
+  | A.Tuple xs -> mk (A.Tuple (List.map go xs))
+  | A.Set xs -> mk (A.Set (List.map go xs))
+  | A.JoinedStr xs -> mk (A.JoinedStr (List.map go xs))
+  | A.BinOp (a, o, b) -> mk (A.BinOp (go a, o, go b))
+  | A.NamedExpr (t, v) -> mk (A.NamedExpr (t, go v))
+  | A.Subscript (a, b) -> mk (A.Subscript (go a, go b))
+  | A.UnaryOp (o, a) -> mk (A.UnaryOp (o, go a))
+  | A.Attribute (a, n) -> mk (A.Attribute (go a, n))
+  | A.Starred a -> mk (A.Starred (go a))
+  | A.Yield a -> mk (A.Yield (opt a))
+  | A.YieldFrom a -> mk (A.YieldFrom (go a))
+  | A.Await a -> mk (A.Await (go a))
+  | A.IfExp (a, b, c) -> mk (A.IfExp (go a, go b, go c))
+  | A.Compare (a, ops, cs) -> mk (A.Compare (go a, ops, List.map go cs))
+  | A.Call (g, args, ks) -> mk (A.Call (go g, List.map go args, List.map (fun (k : A.keyword) -> { k with value = go k.value }) ks))
+  | A.FormattedValue (v, c, s) -> mk (A.FormattedValue (go v, c, opt s))
+  | A.Slice (a, b, c) -> mk (A.Slice (opt a, opt b, opt c))
+  | A.Dict (ks, vs) -> mk (A.Dict (List.map opt ks, List.map go vs))
+  | A.Lambda (a, body) ->
+    let own = List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+    mk (A.Lambda ({ a with defaults = List.map go a.defaults; kw_defaults = List.map opt a.kw_defaults }, hiding own body))
+  | A.ListComp (x, gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.ListComp (x, gs)) | _ -> e)
+  | A.SetComp (x, gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.SetComp (x, gs)) | _ -> e)
+  | A.GeneratorExp (x, gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.GeneratorExp (x, gs)) | _ -> e)
+  | A.DictComp (k, v, gs) -> (match comp [ k; v ] gs with [ k; v ], gs -> mk (A.DictComp (k, v, gs)) | _ -> e)
+
 (* Whether [p] holds of [e] or of an expression inside it. *)
 let rec exists_expr p (e : A.expr) = p e || List.exists (exists_expr p) (children e)
 

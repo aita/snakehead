@@ -1,0 +1,45 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Transforms
+{
+    float4 transforms[1];
+};
+
+struct Cascade
+{
+    float4x4 to_map;
+};
+
+struct main0_out
+{
+    float4 gl_Position [[position]];
+};
+
+struct main0_in
+{
+    float3 position [[attribute(0)]];
+    uint object [[attribute(2)]];
+};
+
+static inline __attribute__((always_inline))
+float3 rotate(thread const float4& q, thread const float3& v)
+{
+    return v + (cross(q.xyz, cross(q.xyz, v) + (v * q.w)) * 2.0);
+}
+
+vertex main0_out main0(main0_in in [[stage_in]], constant Cascade& _66 [[buffer(0)]], const device Transforms& _41 [[buffer(1)]])
+{
+    main0_out out = {};
+    float4 place = _41.transforms[in.object * 2u];
+    float4 turn = _41.transforms[(in.object * 2u) + 1u];
+    float4 param = turn;
+    float3 param_1 = in.position * place.w;
+    out.gl_Position = _66.to_map * float4(rotate(param, param_1) + place.xyz, 1.0);
+    return out;
+}
+

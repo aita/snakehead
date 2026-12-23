@@ -1,0 +1,4 @@
+big: noraise; may allocate: line 6 may make an int outside the small range ([2**70, 2**70]), a big int, which allocates
+main: noraise; may allocate: line 10 allocates a list
+$init: noraise; may allocate: line 49 calls main, which allocates a list (line 10)
+$start: noraise; may allocate: line 49 calls $init, which calls main, which allocates a list (line 10)

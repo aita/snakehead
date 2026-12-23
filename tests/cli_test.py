@@ -27,6 +27,10 @@ CASES = [
     (["cpp", "tests/corpus/aobench.py", "--shipping"], "snakehead cpp: --shipping is a kind of build: use it with build or run"),
     # a program's HIR as JSON (docs/design/hir-json.md; tests/hir_json_test.py): compiled by cpp and vm
     (["build", "app.hir.json", "--from-hir"], "snakehead build: --from-hir reads a program for cpp, vm or hir"),
+    # an image does not say its int's size: the VM refuses the one it does not have
+    (["vm", "tests/corpus/aobench.py", "--no-bigint"],
+     "snakehead: error: the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) "
+     "is of programs compiled to C++"),
     # the profiles are options of build and run (--release, --dev), not files
     (["run", "tests/corpus/aobench.py", "--release", "--dev", "--cc", "no_such_toolchain"],
      "snakehead: error: unknown toolchain no_such_toolchain"),

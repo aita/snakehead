@@ -705,7 +705,7 @@ public:
     {
         const list from = a.stable();
         const std::uint64_t count = checked_repeat(from.o_->items.size(), n);
-        return repeated(from, n.value(), count);
+        return repeated(from, n.repeat_count(), count);
     }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)
     {
@@ -735,7 +735,7 @@ public:
     friend SNAKEHEAD_INLINE const list& operator*=(const list& a, Int n)
     {
         const std::uint64_t count = checked_repeat(static_cast<std::size_t>(a.size().value()), n);
-        return repeat_in_place(a, n.value(), count);
+        return repeat_in_place(a, n.repeat_count(), count);
     }
     static const list& repeat_in_place(const list& a, std::int64_t n, std::uint64_t count)
     {

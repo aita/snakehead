@@ -140,9 +140,27 @@ struct Roots : Frame {
 
     static void trace_roots(const Frame* f, Tracer& t) noexcept
     {
-        const Roots* r = static_cast<const Roots*>(f);
-        // (a list, not a fold over the comma: clang nests that one's brackets, 256 at most)
-        std::apply([&](const auto&... s) { [[maybe_unused]] const int each[] = {(s.trace_slot(t), 0)...}; }, r->slots);
+        trace_range<0, sizeof...(Ts)>(*static_cast<const Roots*>(f), t);
+    }
+
+private:
+    // (no generic lambda: MSVC looks its std::size_t up where a module's importer instantiates it)
+    template <std::size_t B, std::size_t... I>
+    static void trace_some(const Roots& r, Tracer& t, std::index_sequence<I...>) noexcept
+    {
+        (std::get<B + I>(r.slots).trace_slot(t), ...);
+    }
+    // The slots from B to E, in halves down to 64: clang nests a fold over all of a large function's
+    // slots 256 deep at most, and so do the checks of libstdc++'s std::apply.
+    template <std::size_t B, std::size_t E>
+    static void trace_range(const Roots& r, Tracer& t) noexcept
+    {
+        if constexpr (E - B <= 64) {
+            trace_some<B>(r, t, std::make_index_sequence<E - B>{});
+        } else {
+            trace_range<B, B + (E - B) / 2>(r, t);
+            trace_range<B + (E - B) / 2, E>(r, t);
+        }
     }
 };
 

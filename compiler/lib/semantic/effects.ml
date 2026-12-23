@@ -675,6 +675,27 @@ let key_dunders = [ "__eq__"; "__hash__" ]
 let cmp_dunders (op : Syntax.Ast.cmpop) = if op = Syntax.Ast.NotEq then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
 let chain_dunders ops = if List.mem Syntax.Ast.NotEq ops then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
 
+(* The program's methods that the runtime itself calls to evaluate [x], its parts apart: the
+   __eq__ and __hash__ of the objects it compares, looks up or holds as keys, the text methods of
+   those it formats. *)
+let runtime_methods (x : expr) : meth list =
+  let of_classes names cs =
+    List.concat_map (fun c -> List.concat_map (fun n ->
+        List.filter_map (function Callgraph.V m | Callgraph.M m -> Some m | _ -> None) (runtime_dunder c n)) names) cs in
+  let of_value names (y : expr) = of_classes names (classes_in y.ty) in
+  let compared names (y : expr) = of_value names y @ of_classes [ "__hash__" ] (hashed_in y.ty) in
+  match x.e with
+  | Compare ((Syntax.Ast.In | NotIn), a, b) -> of_value key_dunders a @ compared [ "__eq__" ] b
+  | Compare ((Syntax.Ast.Is | IsNot), _, _) -> []
+  | Compare (op, a, b) -> compared (cmp_dunders op) a @ compared (cmp_dunders op) b
+  | Chain (xs, ops) -> List.concat_map (compared (chain_dunders ops)) xs
+  | Index (({ ty = TDict _; _ }), k) -> of_value key_dunders k
+  | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> of_classes key_dunders (hashed_in a.ty)
+  | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.concat_map (of_value text_dunders) xs
+  | Call (Builtin _, xs, _) -> List.concat_map (of_value key_dunders) (x :: xs)   (* (its result too: a set it makes) *)
+  | Format ps -> List.concat_map (function FValue y | FFixed (y, _) -> of_value text_dunders y | FLit _ -> []) ps
+  | _ -> []
+
 (* What a == b or a != b of objects that calls their methods (Lexpr's branch: a dataclass's
    generated __eq__, a class's own __eq__ or __ne__) raises of them; it is tested after the call
    (Lexpr, Cpp_shape.needs_pre). *)
@@ -2103,12 +2124,13 @@ let claims_and_rules (p : program) =
             f.name
         | None -> ()) funcs;
   (* the methods C++ operators and runtime templates call may not raise an exception of the
-     program's classes (until Q1): the operators of a value struct (+ - * /), __eq__ and
-     __hash__ (dict keys, sets), __repr__ (printing a container); __lt__ too, which nothing calls
-     yet (the checker rejects it in an Enum). A runtime error in them jumps, as before. A class
+     program's classes: the operators of a value struct (+ - * /; another class's are called as
+     its methods are), __eq__ and __hash__ (dict keys, sets), __repr__ (printing a container);
+     __lt__ too, which nothing calls yet (the checker rejects it in an Enum). A runtime error in them jumps, as before. A class
      of dynamic code's are called by the runtime's dynamic operations, which pass one on *)
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
-      if user_classes me.mraises <> [] && not (Hashtbl.mem Types.dynamic_mods me.mcls.cmod) && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__hash__"; "__lt__"; "__repr__" ]
+      if user_classes me.mraises <> [] && not (Hashtbl.mem Types.dynamic_mods me.mcls.cmod)
+         && List.mem me.mname ((if me.mcls.value then [ "__add__"; "__sub__"; "__mul__"; "__truediv__" ] else []) @ [ "__eq__"; "__hash__"; "__lt__"; "__repr__" ])
       then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths
 
 (* The effects report (snakehead check --effects): one line per function and method, with what

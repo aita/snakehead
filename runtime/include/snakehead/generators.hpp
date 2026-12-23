@@ -473,7 +473,10 @@ std::conditional_t<detail::is_variant_v<D> && !std::is_same_v<D, Y>, D, Y> next_
         return out;
     if (raised())
         return out;
-    return otherwise;
+    if constexpr (std::is_same_v<Y, NoneType>)   // (an Iterator[None]: its default is None too)
+        return out;
+    else
+        return otherwise;
 }
 
 namespace detail {

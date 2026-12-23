@@ -187,11 +187,14 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - `snakehead vm FILE` compiles FILE to an image for the register VM (FILE.shbc, or `-o PATH`).
   With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a typed subset;
   anything else is an error saying "not supported by the VM yet".
-- `snakehead repl` is the tethered REPL. Each chunk you type (a line, or a block ended by an empty
-  line) is compiled on the host, with the chunks before it as context, and runs on the device,
-  which keeps the definitions and the globals. A `def` or `class` typed again replaces the old
-  one. The device is `shvm --repl` by default. `--device CMD` names another: any command that
-  speaks the protocol on its stdin and stdout, such as a board's serial line.
+- `snakehead repl` is the REPL. Each chunk you type is compiled on the host, with what is defined so
+  far as context, and runs on the device, which keeps the definitions and the globals. A chunk is a
+  line, more of them while a bracket or a triple-quoted string is open or the line ends with a
+  backslash, or a compound statement, ended by an empty line. The device is `shvm --repl` by
+  default. `--device CMD` names another: any command that speaks the protocol on its stdin and
+  stdout, such as a board's serial line. A name typed again (`def f` a second time) means the new
+  definition in the functions typed before too, as in CPython; what differs from CPython's prompt is
+  in [differences.md](differences.md), "The REPL".
 - `shvm` is found through `SNAKEHEAD_SHVM`; otherwise `runtime/vm/build.py` builds it into
   `build/vm/shvm`. The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and
@@ -216,8 +219,9 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - On a Raspberry Pi Pico: [runtime/mcu/boards/pico/README.md](../runtime/mcu/boards/pico/README.md).
 - On a Game Boy Advance or a PlayStation, in an emulator (an experiment):
   [design/consoles.md](design/consoles.md).
-- `python tests/vm_test.py` compares the VM with CPython (tests/vm/cases) and replays a REPL
-  transcript. `--device CMD` runs that transcript against another device.
+- `python tests/vm_test.py` compares the VM with CPython (tests/vm/cases), replays a REPL
+  transcript, and types sessions at the REPL and at CPython's prompt (tests/vm/repl_sessions.txt).
+  `--device CMD` runs the transcript and the sessions against another device.
 
 ## The formatter
 

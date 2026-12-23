@@ -1,0 +1,33 @@
+snakehead-sourcemap 1
+file hash_of_large.cppm hash_of_large.py
+19 2 class U:
+40 14 class W:
+file hash_of_large.impl.cpp hash_of_large.py
+19 3 def __init__(self, a: int, b: int) -> None:
+24 4 self.a = a
+25 5 self.b = b
+f 20 26 3 __init__
+29 7 def __hash__(self) -> int:
+35 8 return hash((self.a, self.b))
+f 30 36 7 __hash__
+39 10 def __eq__(self, o: object) -> bool:
+45 11 return isinstance(o, U) and self.a == o.a and self.b == o.b
+f 40 46 10 __eq__
+62 15 def __init__(self, h: int) -> None:
+67 16 self.h = h
+f 63 68 15 __init__
+71 18 def __hash__(self) -> int:
+77 19 return self.h
+f 72 78 18 __hash__
+81 21 def __eq__(self, o: object) -> bool:
+87 22 return isinstance(o, W) and self.h == o.h
+f 82 88 21 __eq__
+103 25 def main() -> None:
+120 26 print(hash(U(1, 2)))
+130 27 for h in [2**61, 2**61 - 1, 2**63 - 1, -(2**63), 2**63, 2**70 + 5, -(2**65), -1, -2]:
+146 28 print(hash(W(h)))
+155 30 d = {W(2**i): i for i in range(50, 80)}
+177 31 print(d[W(2**70)], d[W(2**63)], W(2**62) in d, len({W(-1), W(2**64)}), len({U(1, 2), U(1, 2)}))
+f 104 220 25 main
+223 34 main()
+f 224 231 1 <module>

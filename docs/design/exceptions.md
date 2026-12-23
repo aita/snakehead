@@ -533,6 +533,21 @@ instantiations with records being gone. Compile time of the program's source did
 `-O2`. The right one fails first with MSVC, with clang on Windows and with g++; the left one
 with clang on Linux and with em++.
 
+**What an order of two failing operands would cost** (SPEC.md 4.1 says that checks may not be
+reordered; open). `Lexpr.seq_k` orders an operand that can fail against operands with effects, not
+against another that can only fail, so C++ decides between those two. `both(xs[9], d[5])` and
+`xs[9] + d[5]`, both missing: CPython and clang 18 on Linux raise `IndexError`, g++ 13 `KeyError`
+(dev and release); between braces (a tuple's or a list's items) C++ orders them itself. The pairs
+are two reads that keep their check (an index, a dict's key, a division, an `int()` of a str) among
+the operands of one operator or call. The fix is a temporary for each such operand but the last: no
+new test or branch, only a value named, so held in a register or a stack slot across the next
+check, and for a reference or a tagged int its shadow-stack slot as well. A trial put at most 350
+temporaries into the C++ of the 500 programs of `tests/corpus`, `tests/cases` and `bench` (340,000
+lines), in some 40 generated files. Two loops of indexed reads written with the temporaries by hand
+(`s += a[i] * a[j] + a[k] * 0.5` of floats, `a[i] * a[j]` of ints; release, best of 5, one machine
+with noise near 10%): clang +20% and +3%, g++ 0% and +4%; `.text` +0.1%. MSVC was not measured. The trial
+is not the change: `Cpp_shape.needs_pre` must know of the new statements too.
+
 **CPython 3.14.4**, for the rules of question 3: a bare `raise` adds no entry for its own
 frame, also in a function a handler calls (whose caller then adds one at the call's line);
 `raise e` adds a second entry for the frame that caught `e`; an exception that passes a

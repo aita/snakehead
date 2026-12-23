@@ -52,7 +52,9 @@ every heap class
   with no lock; the numbers come from a counter of the process, one atomic add per block of 4096;
   a mark's end drops the entries of what it did not reach (before the sweep frees it), and
   `adopt_heap` takes a job heap's entries. An object in its function's frame, outside every heap,
-  gives its address: even, where a number is odd.
+  gives its address: even, where a number is odd. The mini collector's table is an array, with a
+  hash index from 17 entries on: on a small target, an object used as a dict key or in a set by its
+  identity costs 24 to 48 bytes there (`id()` of a few objects, no index).
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
   count them, and a fault's unwind puts the count back.
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`.

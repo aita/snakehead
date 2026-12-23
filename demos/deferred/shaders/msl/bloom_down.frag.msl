@@ -1,0 +1,126 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Pass
+{
+    float4 pass;
+};
+
+struct Frame
+{
+    float4x4 view_proj;
+    float4x4 view;
+    float4x4 inverse_view;
+    float4x4 steady_view_proj;
+    float4x4 last_view_proj;
+    float4x4 cascades[4];
+    float4 cascade_ends;
+    float4 cascade_texels;
+    float4 eye;
+    float4 sun;
+    float4 sun_color;
+    float4 screen;
+    float4 lens;
+    float4 counts;
+    float4 switches;
+};
+
+struct main0_out
+{
+    float4 out_color [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 uv [[user(locn0)]];
+};
+
+static inline __attribute__((always_inline))
+float3 at(thread const float2& off, texture2d<float> from_map, sampler from_mapSmplr, thread float2& uv)
+{
+    return from_map.sample(from_mapSmplr, (uv + (off / float2(int2(from_map.get_width(), from_map.get_height())))), level(0.0)).xyz;
+}
+
+static inline __attribute__((always_inline))
+float luminance(thread const float3& c)
+{
+    return dot(c, float3(0.2125999927520751953125, 0.715200006961822509765625, 0.072200000286102294921875));
+}
+
+static inline __attribute__((always_inline))
+float4 box(thread const float3& a, thread const float3& b, thread const float3& c, thread const float3& d, thread float& weight, constant Pass& _72)
+{
+    float3 mean = (((a + b) + c) + d) * 0.25;
+    if (_72.pass.x == 1.0)
+    {
+        float3 param = mean;
+        weight /= (1.0 + (luminance(param) * 0.25));
+    }
+    return float4(mean, 1.0) * weight;
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant Pass& _72 [[buffer(1)]], texture2d<float> from_map [[texture(0)]], sampler from_mapSmplr [[sampler(0)]])
+{
+    main0_out out = {};
+    float2 param = float2(-2.0);
+    float3 a = at(param, from_map, from_mapSmplr, in.uv);
+    float2 param_1 = float2(0.0, -2.0);
+    float3 b = at(param_1, from_map, from_mapSmplr, in.uv);
+    float2 param_2 = float2(2.0, -2.0);
+    float3 c = at(param_2, from_map, from_mapSmplr, in.uv);
+    float2 param_3 = float2(-2.0, 0.0);
+    float3 d = at(param_3, from_map, from_mapSmplr, in.uv);
+    float2 param_4 = float2(0.0);
+    float3 e = at(param_4, from_map, from_mapSmplr, in.uv);
+    float2 param_5 = float2(2.0, 0.0);
+    float3 f = at(param_5, from_map, from_mapSmplr, in.uv);
+    float2 param_6 = float2(-2.0, 2.0);
+    float3 g = at(param_6, from_map, from_mapSmplr, in.uv);
+    float2 param_7 = float2(0.0, 2.0);
+    float3 h = at(param_7, from_map, from_mapSmplr, in.uv);
+    float2 param_8 = float2(2.0);
+    float3 i = at(param_8, from_map, from_mapSmplr, in.uv);
+    float2 param_9 = float2(-1.0);
+    float2 param_10 = float2(1.0, -1.0);
+    float2 param_11 = float2(-1.0, 1.0);
+    float2 param_12 = float2(1.0);
+    float3 param_13 = at(param_9, from_map, from_mapSmplr, in.uv);
+    float3 param_14 = at(param_10, from_map, from_mapSmplr, in.uv);
+    float3 param_15 = at(param_11, from_map, from_mapSmplr, in.uv);
+    float3 param_16 = at(param_12, from_map, from_mapSmplr, in.uv);
+    float param_17 = 0.5;
+    float4 _158 = box(param_13, param_14, param_15, param_16, param_17, _72);
+    float4 sum = _158;
+    float3 param_18 = a;
+    float3 param_19 = b;
+    float3 param_20 = d;
+    float3 param_21 = e;
+    float param_22 = 0.125;
+    float4 _169 = box(param_18, param_19, param_20, param_21, param_22, _72);
+    float3 param_23 = b;
+    float3 param_24 = c;
+    float3 param_25 = e;
+    float3 param_26 = f;
+    float param_27 = 0.125;
+    float4 _179 = box(param_23, param_24, param_25, param_26, param_27, _72);
+    float3 param_28 = d;
+    float3 param_29 = e;
+    float3 param_30 = g;
+    float3 param_31 = h;
+    float param_32 = 0.125;
+    float4 _190 = box(param_28, param_29, param_30, param_31, param_32, _72);
+    float3 param_33 = e;
+    float3 param_34 = f;
+    float3 param_35 = h;
+    float3 param_36 = i;
+    float param_37 = 0.125;
+    float4 _201 = box(param_33, param_34, param_35, param_36, param_37, _72);
+    sum += (((_169 + _179) + _190) + _201);
+    out.out_color = float4(sum.xyz / float3(sum.w), 1.0);
+    return out;
+}
+

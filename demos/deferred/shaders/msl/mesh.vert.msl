@@ -1,0 +1,83 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Transforms
+{
+    float4 transforms[1];
+};
+
+struct LastTransforms
+{
+    float4 last_transforms[1];
+};
+
+struct Frame
+{
+    float4x4 view_proj;
+    float4x4 view;
+    float4x4 inverse_view;
+    float4x4 steady_view_proj;
+    float4x4 last_view_proj;
+    float4x4 cascades[4];
+    float4 cascade_ends;
+    float4 cascade_texels;
+    float4 eye;
+    float4 sun;
+    float4 sun_color;
+    float4 screen;
+    float4 lens;
+    float4 counts;
+    float4 switches;
+};
+
+struct main0_out
+{
+    float3 out_normal [[user(locn0)]];
+    float3 out_position [[user(locn1)]];
+    float4 out_clip [[user(locn2)]];
+    float4 out_last_clip [[user(locn3)]];
+    uint out_object [[user(locn4)]];
+    float4 gl_Position [[position]];
+};
+
+struct main0_in
+{
+    float3 position [[attribute(0)]];
+    float3 normal [[attribute(1)]];
+    uint object [[attribute(2)]];
+};
+
+static inline __attribute__((always_inline))
+float3 rotate(thread const float4& q, thread const float3& v)
+{
+    return v + (cross(q.xyz, cross(q.xyz, v) + (v * q.w)) * 2.0);
+}
+
+vertex main0_out main0(main0_in in [[stage_in]], constant Frame& _127 [[buffer(0)]], const device Transforms& _41 [[buffer(1)]], const device LastTransforms& _63 [[buffer(2)]])
+{
+    main0_out out = {};
+    float4 place = _41.transforms[in.object * 2u];
+    float4 turn = _41.transforms[(in.object * 2u) + 1u];
+    float4 last_place = _63.last_transforms[in.object * 2u];
+    float4 last_turn = _63.last_transforms[(in.object * 2u) + 1u];
+    float4 param = turn;
+    float3 param_1 = in.position * place.w;
+    float4 world = float4(rotate(param, param_1) + place.xyz, 1.0);
+    float4 param_2 = last_turn;
+    float3 param_3 = in.position * last_place.w;
+    float4 last_world = float4(rotate(param_2, param_3) + last_place.xyz, 1.0);
+    float4 param_4 = turn;
+    float3 param_5 = in.normal;
+    out.out_normal = rotate(param_4, param_5);
+    out.out_position = world.xyz;
+    out.out_clip = _127.steady_view_proj * world;
+    out.out_last_clip = _127.last_view_proj * last_world;
+    out.out_object = in.object;
+    out.gl_Position = _127.view_proj * world;
+    return out;
+}
+
