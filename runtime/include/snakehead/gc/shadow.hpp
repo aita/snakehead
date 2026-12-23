@@ -223,6 +223,48 @@ SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
 #endif
 }
 
+// x += n (Sub: x -= n), then x compared with m, for a field counted down and tested at once (the compiler
+// joins `b.life -= 1` and the `if b.life <= 0` after it): as two statements the test asks again
+// whether the new value is a small one, which the C++ compiler cannot tell once the paths of the
+// update have met. n and m are small constants. Poll: with the safe point after a big result (above).
+enum class Cmp : unsigned char { Lt, Le, Gt, Ge, Eq, Ne };
+template <Cmp C, class T, class U>
+SNAKEHEAD_INLINE bool holds(const T& a, const U& b)
+{
+    if constexpr (C == Cmp::Lt)
+        return a < b;
+    else if constexpr (C == Cmp::Le)
+        return a <= b;
+    else if constexpr (C == Cmp::Gt)
+        return a > b;
+    else if constexpr (C == Cmp::Ge)
+        return a >= b;
+    else if constexpr (C == Cmp::Eq)
+        return a == b;
+    else
+        return a != b;
+}
+template <bool Sub, Cmp C, bool Poll>
+SNAKEHEAD_COLD bool update_slow(Int& x, std::int64_t n, std::int64_t m)
+{
+    x = Sub ? x - Int(n) : x + Int(n);
+    if constexpr (Poll)
+        safe_point_big(x);
+    return holds<C>(x, m);
+}
+template <bool Sub, Cmp C, bool Poll>
+SNAKEHEAD_INLINE bool update_test(Int& x, std::int64_t n, std::int64_t m)
+{
+#if SNAKEHEAD_BIGINT != 0 && !defined(SNAKEHEAD_GC_STRESS)
+    std::int64_t r;
+    if (Sub ? detail::small_sub(x.word(), bigint::from_small(n), r) : detail::small_add(x.word(), bigint::from_small(n), r)) [[likely]] {
+        x = Int::of_word(r);
+        return holds<C>(r, bigint::from_small(m));
+    }
+#endif
+    return update_slow<Sub, C, Poll>(x, n, m);
+}
+
 }  // namespace snakehead::shadow
 
 // snakehead::init (two-phase construction), for an __init__ that may allocate: while it runs,

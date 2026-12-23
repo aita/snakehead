@@ -1296,6 +1296,13 @@ the figures now are at the end of the section.
   int main() { printf("%ld (10 expected)\n", caller(1, 2, 3, 7)); }
   ```
 
+- **A constant added** (`n += 1`): the sum's own low bit is asked, not the operand's (`detail::small_add`,
+  `small_sub`). With a small word as the other operand both say the same, so the C++ compiler need not keep the operand
+  and the overflow flag beside the sum: 5 instructions fewer on a field.
+- **A field counted and tested** (`b.life -= 1`, then `if b.life <= 0 or ...`) is one operation,
+  `snakehead::shadow::update_test` (`compiler/lib/lower/fuse.ml`), with one slow path, which holds the safe point for a big
+  result too (docs/memory.md). As two statements the test asks again whether the value is small, since the paths of the update
+  have met before it: 6 instructions of the 15. The update stays a statement at its own line.
 - **Judged and not built: ranges of fields, parameters and results** over the whole program (`self.state` is always 0
   to 2**31 - 1). A field would stay a word, so what a range saves on a read is its tag test: 2 of the 51 instructions of a
   draw, the slow path being out of line. It would ask that no host stores into a script object's fields, a rule
