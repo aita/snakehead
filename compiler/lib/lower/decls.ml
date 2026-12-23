@@ -90,6 +90,11 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
              entries = gen <> None && not (Semantic.Stdmods.is_std_module m.mod_name) } in
   let fx = { fx with result_name = fresh_plain fx "result" } in
   let fx = { fx with returning_name = fresh_plain fx "returning" } in
+  (* the strs that grow in place, each with its room *)
+  Eager.grow ~generator:(gen <> None) body ~name:(fun v ->
+      let room = fresh_plain fx (v.cname_ ^ "_room") in
+      fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.Decl ("std::size_t", room, C.Eq (C.Id "0"))) ];
+      room);
   (* the cells of its locals a closure shares, made first: one per call, as CPython's *)
   List.iter (fun (v : var) ->
       let is_param = List.exists (fun (p : var) -> p.vid = v.vid) pvars in

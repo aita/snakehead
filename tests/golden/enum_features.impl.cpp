@@ -29,6 +29,8 @@ snakehead::str describe(Perm p)
     static constexpr snakehead::Function fn_{"describe", "enum_features.py", 61};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    std::size_t out_room = 0;
+    out_room = 0;
     snakehead::str out_ = "";
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::shadow::ErasedWide, Perm,
               std::variant<snakehead::str, std::monostate>);
@@ -47,14 +49,15 @@ snakehead::str describe(Perm p)
             if (enum_contains_(p, m)) {
                 snakehead::shadow::root<2>(snk_roots_, m);
                 snakehead::shadow::root<0>(snk_roots_,
-                                           out_ += n.index() != 1 ? *std::get_if<0>(&n) : "?");
+                                           out_ = snakehead::own::append(out_, out_room, n.index() != 1 ? *std::get_if<0>(&n) : "?"));
                 snakehead::shadow::root<3>(snk_roots_, n);
+                snakehead::shadow::root<0>(snk_roots_, out_);
             } else {
                 snakehead::shadow::root<2>(snk_roots_, m);
             }
         }
     }
-    return out_;
+    return snakehead::own::share(out_, out_room);
 }
 
 // L70: def main() -> None:

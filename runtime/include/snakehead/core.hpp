@@ -128,7 +128,9 @@ struct DescFlags {
 // Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in
 // namespace snakehead, so that a call in generated code finds the runtime's functions for a heap
 // class by argument-dependent lookup.
-struct Object : snakehead::gc::Object {};
+struct Object : snakehead::gc::Object {
+    using snakehead::gc::Object::Object;
+};
 
 // The tracer a trace function marks with, and the functions a descriptor names: a trace
 // function, which the collector calls, and a finalizer.

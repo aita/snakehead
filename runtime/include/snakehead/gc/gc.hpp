@@ -580,6 +580,9 @@ struct alignas(8) Object {
     const Type *type;
 
     Object() noexcept : type(detail::current->state.constructing) {}
+    /* An object in static storage, outside every heap: the collector passes it by, so it
+     * refers to nothing in one. */
+    constexpr explicit Object(const Type *t) noexcept : type(t) {}
 };
 
 /* Where the header sits in an object with a vtable pointer: after the pointer,
