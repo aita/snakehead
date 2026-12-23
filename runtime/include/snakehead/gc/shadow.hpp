@@ -126,25 +126,47 @@ struct Slot<ErasedN<N>> {
     }
 };
 
+// Slot I of a frame, of the C++ type T. (Bases of the frame's, and not a std::tuple, whose every
+// base names the rest of the list: a function with a hundred slots had megabytes of names in its
+// debug information, and as many types to make.)
+template <std::size_t I, class T>
+struct Held {
+    Slot<T> slot;
+};
+// one that refers to nothing takes no room
+template <std::size_t I, class T>
+    requires(std::is_empty_v<Slot<T>>)
+struct Held<I, T> {
+    static inline Slot<T> slot;
+};
+template <std::size_t I, class T>
+SNAKEHEAD_INLINE void trace_held(const Held<I, T>& h, Tracer& t) noexcept
+{
+    h.slot.trace_slot(t);
+}
+
 // A frame of slots, one per local it keeps, of the locals' C++ types (cv and references dropped).
 // Linked in at its declaration; SNK_ROOTS unlinks it (Unlink) where the function's scope ends.
-template <class... Ts>
-struct Roots : Frame {
-    std::tuple<Slot<std::remove_cvref_t<Ts>>...> slots{};
-    SNAKEHEAD_INLINE explicit Roots(Context& c) noexcept : Frame{static_cast<Frame*>(c.shadow_frames), &trace_roots}
+template <class Is, class... Ts>
+struct FrameOf;
+template <std::size_t... Is, class... Ts>
+struct FrameOf<std::index_sequence<Is...>, Ts...> : Frame, Held<Is, Ts>... {
+    SNAKEHEAD_INLINE explicit FrameOf(Context& c) noexcept : Frame{static_cast<Frame*>(c.shadow_frames), &trace_roots}, Held<Is, Ts>{}...
     {
         c.shadow_frames = static_cast<Frame*>(this);
     }
-    Roots(const Roots&) = delete;
-    Roots& operator=(const Roots&) = delete;
+    FrameOf(const FrameOf&) = delete;
+    FrameOf& operator=(const FrameOf&) = delete;
 
     static void trace_roots(const Frame* f, Tracer& t) noexcept
     {
-        const Roots* r = static_cast<const Roots*>(f);
+        const FrameOf* r = static_cast<const FrameOf*>(f);
         // (a list, not a fold over the comma: clang nests that one's brackets, 256 at most)
-        std::apply([&](const auto&... s) { [[maybe_unused]] const int each[] = {(s.trace_slot(t), 0)...}; }, r->slots);
+        [[maybe_unused]] const int each[] = {0, (trace_held<Is>(*r, t), 0)...};
     }
 };
+template <class... Ts>
+using Roots = FrameOf<std::index_sequence_for<Ts...>, std::remove_cvref_t<Ts>...>;
 
 // The frame's link, also kept in a local of its own whose address does not escape, so that
 // unlinking is one store and reads nothing back. A fault's or a fatal error's jump runs no
@@ -166,11 +188,12 @@ struct Unlink {
     snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.prev}
 #endif
 
-// The store of a local into its slot k; gives the value back.
-template <std::size_t K, class F, class T>
-SNAKEHEAD_INLINE T&& root(F& f, T&& v) noexcept
+// The store of a local into its slot k; gives the value back. (Of the frame, its slot alone: a
+// function of the frame's type would have the whole list in its name.)
+template <std::size_t K, class S, class T>
+SNAKEHEAD_INLINE T&& root(Held<K, S>& f, T&& v) noexcept
 {
-    std::get<K>(f.slots).set(v);
+    f.slot.set(v);
     return std::forward<T>(v);
 }
 
@@ -185,10 +208,10 @@ SNAKEHEAD_INLINE void root_moved(F& f, const T& r) noexcept
 
 // Slot k emptied: its local is not used again, so what it held is no root (the compiler writes
 // it where a collection may still run under the frame).
-template <std::size_t K, class F>
-SNAKEHEAD_INLINE void unroot(F& f) noexcept
+template <std::size_t K, class S>
+SNAKEHEAD_INLINE void unroot(Held<K, S>& f) noexcept
 {
-    std::get<K>(f.slots).clear();
+    f.slot.clear();
 }
 
 // A function the compiler gave no frame, as no collection can run while it does: a frame whose
