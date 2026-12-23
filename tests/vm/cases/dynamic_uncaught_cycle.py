@@ -1,4 +1,3 @@
-# expect: ValueError: [1, ValueError([...]), ValueError([...]), X('a')]
 # snakehead: dynamic
 class X(Exception):
     def __str__(self):

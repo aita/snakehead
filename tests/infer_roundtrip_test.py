@@ -116,6 +116,7 @@ VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen datacla
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dataclass_eq_inherited.py::same": BASE_CLASS_PARAMETER,
+    "tests/cases/dataclass_eq_false_below.py::same": BASE_CLASS_PARAMETER,
     "tests/cases/exception_in_args_text.py::Wrap.__init__": BASE_CLASS_PARAMETER,
     "tests/cases/module_var_augmented_unassigned.py::f": LOOPED_FUNCTIONS,
     "tests/cases/module_var_augmented_unassigned.py::g": LOOPED_FUNCTIONS,

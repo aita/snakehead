@@ -27,5 +27,5 @@ for k in range(2):
     q = getp(k)
     print(a == o, o == a, o == None, o != None, None == o, a != o, o == o)
     print(p == q, q == p, q == None, None != q)
-    xs = [o, None]
+    xs: list[A | None] = [o, None]
     print(None in xs, xs.count(None), a in xs, xs.index(None))
