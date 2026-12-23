@@ -582,7 +582,7 @@ def main() -> int:
         if shares:
             # one entry not used for 20 days goes when an object is put in, the others stay
             # (of the two builds at once each made the runtime, so each may have entries: the one used last)
-            old = max((std_cache / "std").glob("bisect-*"), key=lambda d: (d / "bisect.o.key").stat().st_mtime)
+            old = max((std_cache / "std").glob("bisect-*"), key=lambda d: max(f.stat().st_mtime for f in d.iterdir()))
             for f in [*old.iterdir(), std_cache / "std" / "pruned"]:
                 os.utime(f, (time.time() - 20 * 86400,) * 2)
             for d in (std_cache / "std").glob("textwrap-*"):
@@ -603,6 +603,24 @@ def main() -> int:
             if old.exists():
                 failed += 1
                 print("FAIL standard modules: the entry of 20 days ago is still there")
+        # the runtime's objects and its precompiled header too: entries of 20 days ago go when another
+        # is put in (other compiler flags make one), and a program built with them is built again,
+        # though the header its own copy of the precompiled one was made from is gone
+        entries_before = {k: {d for d in (std_cache / k).glob("*") if d.is_dir()} for k in ("runtime", "pch")}
+        for f in std_cache.rglob("*"):
+            if f.is_file():
+                os.utime(f, (time.time() - 20 * 86400,) * 2)
+        other_env = {**std_env, "SNAKEHEAD_CLANG_FLAGS": (std_env.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_CACHE_TEST_LIMIT").strip()}
+        failed += std_step("the runtime's cache: other flags", *std_build(0, "std_6", other_env), own(0) | modules_of_std)
+        kept = [str(d) for ds in entries_before.values() for d in ds if d.exists()]
+        if shares and (kept or not entries_before["runtime"]):
+            failed += 1
+            print(f"FAIL the runtime's cache: entries of 20 days ago are still there: {kept}")
+        text = programs[2][0].read_text(encoding="utf-8")
+        programs[2][0].write_text(text.replace("'a'", "'b'"), encoding="utf-8")
+        programs[2] = (programs[2][0], programs[2][1].replace("a", "b"))
+        failed += std_step("the runtime's cache: an edit of a program whose entries are gone", *std_build(2, "std_2", std_env), {"uses_2.cpp"})
+        failed += std_step("the runtime's cache: a new program after that", *std_build(1, "std_7", std_env), own(1) | modules_of_std)
         shutil.rmtree(std_cache)
         failed += std_step("standard modules: no change after the cache was cleared", *std_build(2, "std_2", std_env), set())
         shutil.rmtree(std_cache, ignore_errors=True)

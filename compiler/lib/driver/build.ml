@@ -480,48 +480,57 @@ let lto_cache_dir () =
       | () -> Some dir
       | exception (Unix.Unix_error _ | Sys_error _) -> None)
 
-(* The objects of standard modules in the shared cache: <root>/std/<module>-<key>/, each with the
-   C++ it was made from, which it was compiled from there (so that its debug information names files
-   that stay, not one program's build directory, and it is the same for every program). The C++
-   of most standard modules is the same in every program; the key holds all of it, and what every object
-   is keyed by. Clang and GCC, the header form.
-   A use touches the entry's key; when an object is put in, at most once a day, what no build
-   used for 14 days goes, then the least recently used past 1 GB. *)
-let std_cache_root (t : Toolchain.t) ~modules =
-  match t.kind with
-  | Msvc _ -> None
-  | _ when modules -> None
-  | _ -> Option.map (fun root -> Filename.concat root "std") (cache_root ())
+(* The limits of each of the shared cache's directories runtime/, pch/ and std/, whose entries are
+   directories: when something is put into one, at most once a day, what no build used for 14
+   days goes, then the least recently used past 1 GB, but never what was used within a day, which a
+   build may be reading. An entry goes as a whole; a build that finds none makes it again. *)
+let cache_days = 14.0 and cache_bytes = 1 lsl 30
 
-let std_cache_days = 14.0 and std_cache_bytes = 1 lsl 30
+(* An entry is used: said by a file of its own, as the time of a precompiled header's source counts *)
+let mark_used entry = try Toolchain.write_file_atomic (Filename.concat entry "used") "" with Sys_error _ | Unix.Unix_error _ -> ()
 
-let prune_std_cache root =
+let mtime f = try Some (Unix.stat f).Unix.st_mtime with Unix.Unix_error _ -> None
+
+let prune_cache root =
   let stamp = Filename.concat root "pruned" in
   let now = Unix.gettimeofday () in
-  let time f = try Some (Unix.stat f).Unix.st_mtime with Unix.Unix_error _ -> None in
-  match time stamp with
-  | Some t when now -. t < 86400.0 -> ()
+  let day = 86400.0 in
+  match mtime stamp with
+  | Some t when now -. t < day -> ()
   | _ ->
     (try
        Toolchain.write_file_atomic stamp "";
        let files d = List.map (Filename.concat d) (Array.to_list (Sys.readdir d)) in
        let remove d =
-         (* (the key first: an entry without one is not used) *)
-         let keys, rest = List.partition (fun f -> Filename.check_suffix f ".key") (files d) in
-         List.iter Sys.remove (keys @ rest); Unix.rmdir d in
+         (* (first what makes an entry one that can be used) *)
+         let first, rest = List.partition (fun f -> Filename.check_suffix f ".key" || Filename.check_suffix f ".pch") (files d) in
+         List.iter Sys.remove (first @ rest); Unix.rmdir d in
        let entries = List.filter_map (fun d ->
            if not (Sys.is_directory d) then None
            else
              let fs = files d in
-             let used = List.fold_left (fun acc f -> max acc (Option.value (time f) ~default:0.0)) 0.0 fs in
+             let used = List.fold_left (fun acc f -> max acc (Option.value (mtime f) ~default:0.0)) 0.0 fs in
              let size = List.fold_left (fun acc f -> acc + (try (Unix.stat f).Unix.st_size with Unix.Unix_error _ -> 0)) 0 fs in
              Some (used, size, d)) (files root) in
        ignore (List.fold_left (fun total (used, size, d) ->
            let total = total + size in
+           let unused = now -. used in
            (* (another build may take it away at the same time) *)
-           if now -. used > std_cache_days *. 86400.0 || total > std_cache_bytes then (try remove d with Sys_error _ | Unix.Unix_error _ -> ());
+           if unused > day && (unused > cache_days *. day || total > cache_bytes) then
+             (try remove d with Sys_error _ | Unix.Unix_error _ -> ());
            total) 0 (List.sort (fun (a, _, _) (b, _, _) -> compare b a) entries))
      with Sys_error _ | Unix.Unix_error _ -> ())
+
+(* The objects of standard modules in the shared cache: <root>/std/<module>-<key>/, each with the
+   C++ it was made from, which it was compiled from there (so that its debug information names files
+   that stay, not one program's build directory, and it is the same for every program). The C++
+   of most standard modules is the same in every program; the key holds all of it, and what every object
+   is keyed by. Clang and GCC, the header form. *)
+let std_cache_root (t : Toolchain.t) ~modules =
+  match t.kind with
+  | Msvc _ -> None
+  | _ when modules -> None
+  | _ -> Option.map (fun root -> Filename.concat root "std") (cache_root ())
 
 let digest_file f =
   if Sys.file_exists f && not (Sys.is_directory f) then Digest.to_hex (Digest.file f) else "-"
@@ -598,6 +607,7 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
           all_files in
       if not complete then None
       else begin
+        mark_used c;
         (* the build directory holds this entry's objects: each stamp the entry's own (its key
            alone, the flags, is the same for an object built from an older runtime) *)
         let same = List.for_all (fun u ->
@@ -635,7 +645,8 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
       match cache with
       | None -> ()
       | Some c ->
-        List.iter (fun f -> if Sys.file_exists f then copy_file_atomic f (Filename.concat c (Filename.basename f))) all_files in
+        List.iter (fun f -> if Sys.file_exists f then copy_file_atomic f (Filename.concat c (Filename.basename f))) all_files;
+        prune_cache (Filename.dirname c) in
     (List.map (fun (o, _, _) -> o) units, List.map (fun (_, s, _) -> s) units, List.concat_map (fun (_, _, j) -> j) units, publish)
 
 (* The runtime's headers as one precompiled header (clang's -include-pch), built once per
@@ -661,26 +672,31 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
           Printf.sprintf "newest %.6f" newest; "defines " ^ String.concat " " defines;
           "preamble " ^ Summary.digest preamble; "snakehead " ^ digest_file Sys.executable_name ]) in
     let kf = pch ^ ".key" in
-    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = key in
     let cache = match cache_root () with
       | Some r -> Some (Filename.concat (Filename.concat r "pch") (String.sub key 0 24))
       | None -> None in
     (* the header the PCH is compiled from stays where the PCH is cached: a PCH records the path of its
        source and clang refuses it once that file is gone, which a build directory (or a temporary one)
-       does not survive *)
+       does not survive (nor one that was written again since: its key holds the file's time) *)
     let src = match cache with
       | Some c -> Toolchain.mkdir_p c; Filename.concat c "snakehead-pch.hpp"
       | None -> Filename.concat dir "snakehead-pch.hpp" in
     write_if_changed src preamble;
+    Option.iter mark_used cache;
+    let made = Option.value (mtime src) ~default:0.0 in
+    let stamp = Printf.sprintf "%s\nheader %.6f" key made in
+    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp in
     let publish () =
-      match cache with Some c -> copy_file_atomic pch (Filename.concat c "snakehead-pch.pch") | None -> () in
+      match cache with
+      | Some c -> copy_file_atomic pch (Filename.concat c "snakehead-pch.pch"); prune_cache (Filename.dirname c)
+      | None -> () in
     if not (usable ()) then begin
       (match cache with
        | Some c ->
          let cf = Filename.concat c "snakehead-pch.pch" in
-         if Sys.file_exists cf then begin
+         if (match mtime cf with Some t -> t >= made | None -> false) then begin
            copy_file_atomic cf pch;
-           if Sys.file_exists pch then Toolchain.write_file_atomic kf key
+           if Sys.file_exists pch then Toolchain.write_file_atomic kf stamp
          end
        | None -> ());
       if not (usable ()) && Sys.file_exists kf then Sys.remove kf
@@ -693,7 +709,7 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
       (match steps with
        | step :: _ ->
          (Some pch, [ Jobs.job ~label:"compile (runtime) snakehead-pch.hpp" ~provides:[ pch_name ]
-                        ~on_success:(fun () -> Toolchain.write_file_atomic kf key; publish ()) step ])
+                        ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp; publish ()) step ])
        | [] -> (None, []))
   | Toolchain.Gcc _ | Toolchain.Msvc _ | Toolchain.Emscripten _ -> (None, [])
 
@@ -1000,7 +1016,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
           | Some k when Sys.file_exists (k ^ ".key") && deps_current k ->
             (try
                copy_file_atomic k obj; copy_file_atomic (deps_file k) (deps_file obj);
-               (try Unix.utimes (k ^ ".key") 0.0 0.0 with Unix.Unix_error _ -> ());
+               mark_used (Filename.dirname k);
                Sys.file_exists obj && Sys.file_exists (deps_file obj)
              with Sys_error _ -> false)
           | _ -> false in
@@ -1012,7 +1028,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
           | Some k, Some d ->
             copy_file_atomic obj k; copy_file_atomic (deps_file obj) (deps_file k);
             (try Toolchain.write_file_atomic (k ^ ".key") "" with Sys_error _ -> ());
-            prune_std_cache (Filename.dirname d)
+            prune_cache (Filename.dirname d)
           | _ -> () in
         let steps = Toolchain.compile_steps t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?pch ~interface ~modules ~generated ~engine src obj in
         let waits = if modules then waits else (if Option.is_some pch then [ pch_name ] else []) in
