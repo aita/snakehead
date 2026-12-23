@@ -40,7 +40,10 @@ int arithmetic it would otherwise reject; results past 64 bits are not CPython's
 
 `--dynamic` (`check`, `build`, `run`, `vm`, `cpp`, `hir`, `annotate`; or `build(dynamic=True)` in
 `snakehead.build`) takes every module of the program as dynamic code (SPEC.md 3.2), as if each had the
-line `# snakehead: dynamic`, so that a program written for CPython need not be changed. The standard
+line `# snakehead: dynamic`, so that a program written for CPython need not be changed. A module that would
+compile without the option is the same program with it, its types inferred; one that would be refused is taken
+again with its unhinted names as `Any`s, and `SNAKEHEAD_DYNAMIC_WHY=1` prints which error did that, which a
+hint often settles (typed code is several times faster). The standard
 library's modules and those of installed packages (in a `site-packages` or `dist-packages` directory) are
 left as they are. `--dynamic=NAME[,NAME]` (`build(dynamic=["NAME", ...])`) takes those modules alone, named as
 Python imports them; the option replaces the project file's.

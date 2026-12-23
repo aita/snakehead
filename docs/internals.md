@@ -179,6 +179,7 @@ python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE] [--stress]
 python tests/escapes_test.py [--update]             # tests/escapes: where each object lives (--escapes)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
+python tests/marker_test.py [NAME ...]              # `# snakehead: dynamic` changes nothing in a program that compiles without it
 python tests/hir_json_test.py [NAME ...]            # the HIR as JSON: every corpus program written, read back in another process and written
                                                     # again (the same bytes), and its C++ (both forms) and VM image the same from
                                                     # the JSON as from the source; the names in docs/design/hir-json.md

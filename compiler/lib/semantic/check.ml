@@ -265,6 +265,15 @@ let endless fkey (tys : ty list) =
 let rec check_expr fs ?expected (e : A.expr) : expr = widen (check_expr_ fs ?expected e)
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
+  (* what a hint gives the whole value is its parts' too, not the operands' or arguments' *)
+  match e.desc with
+  | _ when not !into_hinted -> check_expr_at fs ?expected e
+  | A.Call ({ desc = A.Name "next"; _ }, [ _; _ ], []) -> check_expr_at fs ?expected e   (* (its default) *)
+  | A.Constant _ | A.Name _ | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.IfExp _ | A.BoolOp _ | A.Lambda _ | A.Starred _
+  | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> check_expr_at fs ?expected e
+  | _ -> into false (fun () -> check_expr_at fs ?expected e)
+
+and check_expr_at fs ?expected (e : A.expr) : expr =
   let loc = e.loc in
   match e.desc with
   | A.Constant c -> literal loc c
@@ -2800,7 +2809,7 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
       else fst (iter_source fs (dyn_to a.loc ~target:(TList t) (dyn "builtin:list*1" TAny a.loc [ to_any a.loc x ])))
     | _ -> conv ty (check_expr fs ~expected:(guide ty) a) in
   (* the argument of parameter p *)
-  let arg (p : param) (a : A.expr) =
+  let arg (p : param) (a : A.expr) = into (hinted_var p.pvar) @@ fun () ->
     if is_dynamic_any p && not (dynamic_now ()) then
       let x = match a.desc with
         | A.Lambda (ps, _) -> check_expr fs ~expected:(TFunc (List.map (fun _ -> TAny) ps.args, TAny)) a
@@ -2857,7 +2866,7 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
                 if !next < npos then begin
                   let i = !next in
                   let p = List.nth params i in
-                  bind_positional i (expect_ty s.loc ~target:p.pty item);
+                  bind_positional i (into (hinted_var p.pvar) (fun () -> expect_ty s.loc ~target:p.pty item));
                   incr next
                 end else (
                   match elt with
@@ -2879,7 +2888,7 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
           match vararg with
           | Some vi -> (
             match (List.nth params vi).pty with
-            | TTupleOf t -> to_pack a (expect_ty a.loc ~target:t (conv t (check_expr fs ~expected:t a))) false
+            | TTupleOf t -> to_pack a (into (hinted_var (List.nth params vi).pvar) (fun () -> expect_ty a.loc ~target:t (conv t (check_expr fs ~expected:t a)))) false
             | _ -> assert false)
           | None -> too_many ())) args;
   (match vararg with
@@ -5579,7 +5588,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   | TList t when attr = "append" -> (
     match simple_args fs loc attr [] kws 0, args with
     | _, [ a ] ->
-      let x = expect_ty a.loc ~target:t (check_expr fs ~expected:t a) in
+      let x = into (hinted_place b) (fun () -> expect_ty a.loc ~target:t (check_expr fs ~expected:t a)) in
       call_builtin Append TNone loc [ b; x ]
     | _ -> error loc "append() takes one argument")
   | TList t when attr = "sort" && List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
@@ -5820,7 +5829,7 @@ and dunder_of fs loc (b : expr) (c : cls) name (args : (A.loc * expr) list) ~ord
         let x = match (target, Dunders.as_dict x.ty) with
           | TDict _, Some k when Dunders.trusted c -> dunder_of fs at x k "_as_dict" [] ~order:[ 0 ]
           | _ -> x in
-        expect_ty at ~target x) args in
+        into (hinted_var (List.nth m.msig.params i).pvar) (fun () -> expect_ty at ~target x)) args in
     List.iter (fun p -> no_inner_self loc c m.mcls p.pty) m.msig.params;
     self_result fs loc c m.mcls m.msig.ret (fun t -> mk (Call (Method m, b :: xs, order)) t loc)
   end
@@ -5995,7 +6004,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
     (* elements compared by __eq__, as CPython does *)
     let e = match t with TList e -> e | _ -> assert false in
     comparing e (fun () -> error loc "%s.%s() is not supported yet: an element's field cannot be compared as CPython does" (ty_name t) attr);
-    let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
+    let xs' = into (hinted_place b) (fun () -> List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys) in
     (* remove() writes the list: Heap, so that the evaluation order keeps reads of it around it *)
     (* a class's own __eq__ may have effects and error: ordered as a call *)
     let own = own_eq e in
@@ -6006,7 +6015,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
        compared_by_identity e (fun () ->
            error loc "%s.%s() is not supported yet: a class below the elements' defines __eq__, which would compare them" (ty_name t) attr)
      | _ -> ());
-    let xs' = List.mapi (fun i ((a : A.expr), pt) ->
+    let xs' = into (hinted_place b) @@ fun () -> List.mapi (fun i ((a : A.expr), pt) ->
         let x = check_expr fs ~expected:pt a in
         (* str.join takes any iterable of str: a str, its characters (" ".join("abc")) *)
         let x = if t = TStr && attr = "join" then (match x.ty with
@@ -6106,7 +6115,7 @@ and overload_call fs loc (fn : func) (args : A.expr list) kws =
       List.iter (fun p -> if p.pdefault = None && not (List.mem p.pname names) then raise Not_found) sg.params;
       let floats = Stdmods.is_std_module fn.fmod in
       Some (List.map (fun ((p : param), (x : expr)) ->
-          (p.pname, expect_ty x.loc ~target:p.pty (if floats then std_float fs p.pty x else x))) given)
+          (p.pname, into (hinted_var p.pvar) (fun () -> expect_ty x.loc ~target:p.pty (if floats then std_float fs p.pty x else x)))) given)
     with Not_found | Syntax.Diag.Error _ -> None in
   let rec pick = function
     | [] ->
@@ -6403,7 +6412,8 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
               "a bool given to a constrained type parameter that also takes a number is converted to one, which prints as 1 or 0 (CPython keeps the bool)";
             std_float fs pt x
           | _ -> x in
-        slots.(i) <- Some (expect_ty a.loc ~target:pt x)
+        let p = List.nth params i in
+        slots.(i) <- Some (into (hinted_var p.pvar && not (has_type_var p.pty)) (fun () -> expect_ty a.loc ~target:pt x))
       | `Item -> pack := (expect_ty a.loc ~target:(item_ty pt) x, false) :: !pack
       | `Spread ->
         let t = item_ty pt in
@@ -7587,7 +7597,7 @@ and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
     (declare_var fs loc name value.ty, value)
   | Some v ->
     let given = value.ty in
-    let value = expect_ty loc ~target:v.vty value in
+    let value = into (hinted_var v) (fun () -> expect_ty loc ~target:v.vty value) in
     (* an assignment ends a narrowing (`is not None`) unless the value is narrow too (its type
        before it becomes the union's member) *)
     if not (equal_ty given (match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty)) then
@@ -8415,17 +8425,19 @@ and no_host_shadow loc (c : cls) f =
 and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr option) =
   let one s = [ mk_stmt s loc ] in
   let ty = ann_ty fs.menv ann in
+  let written = written_ann ann in
   match (target.desc, value) with
   | _, None -> error loc "a declaration needs a value"
   | A.Name n, Some v ->
     (* (a declaration narrows nothing, as in mypy: `x: int | None = 5` is an int | None) *)
-    let x = expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v) in
+    let x = into written (fun () -> expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v)) in
     let var = declare_var fs loc n ty in
+    if written then note_var var;
     one (Assign (var, x))
   | A.Attribute (b, f), Some v when is_self fs b && fs.in_init ->
     let c = Option.get fs.self_cls in
     no_host_shadow loc c f;
-    let x = expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v) in
+    let x = into written (fun () -> expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v)) in
     (match find_field c f with
     | Some fld when !mono_init && (generic_of c).fields |> List.memq fld && equal_ty (member_ty c fld.fty) ty ->
       (* a combination of a constrained generic class's __init__: the class's field *)
@@ -8435,6 +8447,7 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
     if const_owner c f <> None then error loc "%s is a constant of the class %s: assigning it is not supported" f (Option.get (const_owner c f)).cname;
     let fld = { fname = f; fty = ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
     let g = generic_of c in
+    if written then note_field g.cmod fld;
     g.fields <- g.fields @ [ fld ];
     Implicit.note_field c fld;
     one (SetField (mk Self (TClass c) b.loc, c, fld, x)))
@@ -9137,10 +9150,12 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)
 
 (* return, of what the function gives (a generator's return type, an async def's result) *)
+and hinted_ret fs = match fs.body_ast with st :: _ -> Hashtbl.mem hinted_rets (!cur_mod, st.sloc) | [] -> false
 and check_return fs loc (v : A.expr option) =
   let one s = [ mk_stmt s loc ] in
   if fs.in_finally <> None then error loc "return inside finally is not allowed (it would swallow the exception in flight; PEP 765)";
   (* what return gives: in a generator its return type, in an async def its result *)
+  into (hinted_ret fs) @@ fun () ->
   let target = match fs.ret with
     | _ when fs.gen_elt = None -> fs.ret
     | TGen (_, _, r) -> r
@@ -10166,7 +10181,7 @@ and nested_def fs loc (f : A.funcdef) =
       | A.Name n -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GConst _) -> true | _ -> false)
       | A.Attribute ({ desc = A.Name n; _ }, _) -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GEnum _) -> true | _ -> false)
       | _ -> false in
-    let dx = expect_ty d.loc ~target:t (check_expr fs ~expected:t d) in
+    let dx = into (match x.annotation with Some a -> written_ann a | None -> false) (fun () -> expect_ty d.loc ~target:t (check_expr fs ~expected:t d)) in
     if constant d then dx
     else begin
       let rec pick k =
@@ -10178,7 +10193,9 @@ and nested_def fs loc (f : A.funcdef) =
       defaults_first := mk_stmt (Assign (hv, dx)) d.loc :: !defaults_first;
       mk (Local hv) t d.loc
     end in
-  let make (x : A.arg) t kind d = { pname = x.name; pty = t; pdefault = Option.map (default x t) d; pvar = new_var x.name t; pkind = kind } in
+  let hinted_param (x : A.arg) t = let v = new_var x.name t in note_param v x; v in
+  note_ret f;
+  let make (x : A.arg) t kind d = { pname = x.name; pty = t; pdefault = Option.map (default x t) d; pvar = hinted_param x t; pkind = kind } in
   let positional = List.map (fun x -> (x, PosOnly)) a.posonlyargs @ List.map (fun x -> (x, Positional)) a.args in
   let nargs = List.length positional and ndefaults = List.length a.defaults in
   let params = List.mapi (fun i ((x : A.arg), kind) ->
@@ -10237,7 +10254,8 @@ and nested_generator fs loc (f : A.funcdef) =
   if W.nonlocal_names f.body <> [] then error loc "nonlocal in a nested generator is not supported yet";
   let params = List.map (fun (x : A.arg) ->
       let t = match x.annotation with Some t -> ann_ty fs.menv t | None -> error x.aloc "parameter %s needs a type annotation" x.name in
-      { pname = x.name; pty = t; pdefault = None; pvar = new_var x.name t; pkind = Positional }) a.args in
+      { pname = x.name; pty = t; pdefault = None; pvar = (let v = new_var x.name t in note_param v x; v); pkind = Positional }) a.args in
+  note_ret f;
   let ret = match f.returns with Some r -> ann_ty fs.menv r | None -> error loc "function %s needs a return annotation" f.fname in
   let fsig, generator = generator_of loc f { params; ret } in
   let var = declare_var fs loc f.fname (TFunc (List.map (fun p -> p.pty) params, fsig.ret)) in
@@ -10300,7 +10318,7 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
       let x = match y with
         | None when t = TNone -> mk None_ TNone v.loc
         | None -> error v.loc "a bare yield in a generator of %s: yield a value" (ty_name t)
-        | Some y -> expect_ty y.loc ~target:t (check_expr fs ~expected:t y) in
+        | Some y -> into (hinted_ret fs) (fun () -> expect_ty y.loc ~target:t (check_expr fs ~expected:t y)) in
       (* the send type S, as mypy and ty type the yield: None for an
          Iterator[Y] or Iterable[Y], whose send() is not reachable; a resumption with None where
          S cannot hold it is a TypeError at run time (snakehead::take_sent, SPEC.md 7.4) *)
@@ -10599,8 +10617,9 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     let var, x = assign_var fs loc n x in
     one (Assign (var, x))
   | A.Name n ->
-    let expected = Option.map (fun (v : var) -> v.vty) (lookup_local fs n) in
-    let x = check_expr fs ?expected value in
+    let known = lookup_local fs n in
+    let x = into (match known with Some v -> hinted_var v | None -> false) (fun () ->
+        check_expr fs ?expected:(Option.map (fun (v : var) -> v.vty) known) value) in
     let var, x = assign_var fs loc n x in
     one (Assign (var, x))
   | A.Attribute (b, f) when is_self fs b && fs.in_init && find_field (Option.get fs.self_cls) f = None
@@ -10725,7 +10744,8 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
     | Call (Method m, [ obj ], _) ->
       let setter = Option.get (property_setter m) in
       let pty = member_ty (match obj.ty with TClass c -> c | _ -> m.mcls) m.msig.ret in
-      let x = expect_ty value.loc ~target:pty (check_expr fs ~expected:pty value) in
+      let hinted = match List.rev setter.msig.params with p :: _ -> hinted_var p.pvar | [] -> false in
+      let x = into hinted (fun () -> expect_ty value.loc ~target:pty (check_expr fs ~expected:pty value)) in
       one (ExprStmt (mk (Call (Method setter, [ obj; x ], [ 1; 0 ])) TNone loc))   (* v, then obj *)
     | _ -> assert false in
   match t.e with
@@ -10733,10 +10753,11 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
     if c.frozen then error loc "%s is frozen" c.cname;
     let fty = member_ty c fld.fty in
     (* the value first, under what holds before the assignment (`self.n = self.n + 1`) *)
-    let x = check_expr fs ~expected:fty value in
+    let written = hinted_field c fld in
+    let x = into written (fun () -> check_expr fs ~expected:fty value) in
     fs.narrowed <- drop_field f fs.narrowed;
     let given = x.ty in
-    let x = expect_ty value.loc ~target:fty x in
+    let x = into written (fun () -> expect_ty value.loc ~target:fty x) in
     (* `self.kids = []`: the field holds a list until something may change it (each read of it
        checked again, as after `if self.kids is not None`) *)
     (match (narrow_key t, assigned_narrowing fty given) with
@@ -10793,7 +10814,7 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
   | TList _ ->
     let lo = slice_bound fs lo and hi = slice_bound fs hi in
     let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
-    let x = expect_ty value.loc ~target:l.ty (check_expr fs ~expected:l.ty value) in
+    let x = into (hinted_place l) (fun () -> expect_ty value.loc ~target:l.ty (check_expr fs ~expected:l.ty value)) in
     let args = [ l; lo; hi ] @ Option.to_list st @ [ x ] in
     let n = List.length args in
     one (ExprStmt (call_rt_ (method_fact ~allocates:"replaces part of a list, which can allocate" ~writes:true ~fails:true "set_slice") TNone loc args ((n - 1) :: List.init (n - 1) Fun.id)))
@@ -10820,7 +10841,7 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
     let c = match d.ty with TClass c -> c | _ -> assert false in
     let f, i = td_key c kx in
     let t = member_ty c f.fty in
-    let x = expect_ty value.loc ~target:t (check_expr fs ~expected:t value) in
+    let x = into true (fun () -> expect_ty value.loc ~target:t (check_expr fs ~expected:t value)) in   (* (a TypedDict's are written) *)
     let obj = if td_required c f.fname then d
       else call_rt (td_fact ~level:Heap ~writes:true "snakehead::key_add") d.ty loc [ d; mk (Int (Int64.of_int i)) TInt loc ] in
     one (SetField (obj, c, f, x))
@@ -10841,9 +10862,10 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
     one (ExprStmt (dyn_ordered "setitem" TNone loc [ v; k; x ] [ 2; 0; 1 ]))
   | Index (l, i) when (match l.ty with TDict _ -> true | _ -> false) ->
     (* a new key is kept: a fixed-width one asks for int(x) (check_subscript reads it) *)
-    let i = match l.ty with TDict (k, _) -> expect_ty i.loc ~target:k i | _ -> i in
-    let x = check_expr fs ~expected:t.ty value in
-    let x = expect_ty value.loc ~target:t.ty x in
+    let x, i = into (hinted_place l) (fun () ->
+        let i = match l.ty with TDict (k, _) -> expect_ty i.loc ~target:k i | _ -> i in
+        let x = check_expr fs ~expected:t.ty value in
+        (expect_ty value.loc ~target:t.ty x, i)) in
     (* d[k] = v: v first, then d, then k *)
     one (ExprStmt (call_builtin_ DictSet TNone loc [ l; i; x ] [ 2; 0; 1 ]))
   | _ when Cdata_check.is_place t -> Cdata_check.store (fun ?expected a -> check_expr fs ?expected a) loc t value
@@ -10851,8 +10873,7 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
   | Index ({ ty = TBytes; _ }, _) -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
   | Index ({ ty = TTupleOf _; _ }, _) -> error loc "a tuple cannot be changed"
   | Index (l, i) ->
-    let x = check_expr fs ~expected:t.ty value in
-    let x = expect_ty value.loc ~target:t.ty x in
+    let x = into (hinted_place l) (fun () -> expect_ty value.loc ~target:t.ty (check_expr fs ~expected:t.ty value)) in
     one (SetIndex (l, i, x))
   | _ -> error loc "unsupported assignment target"
 
@@ -11212,7 +11233,7 @@ and monomorphise menv (f : func) (cs : (string * ty list) list) (keep : A.type_p
     | (n, ts) :: rest -> List.concat_map (fun t -> List.map (fun c -> (n, t) :: c) (combos rest)) ts in
   let instances = List.map (fun binding ->
       let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
-      let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) f.fsig.params in
+      let params = List.map (fun p -> { p with pty = subst p.pty; pvar = same_hint p.pvar (new_var p.pname (subst p.pty)) }) f.fsig.params in
       let fsig = { params; ret = subst f.fsig.ret } in
       (* a generator's element type (and an async def's awaitable) is per combination too *)
       let generator = Option.map subst f.generator in
@@ -11260,7 +11281,7 @@ and monomorphise_method ?(discover = false) ?(keep = []) menv (c : cls) (m : met
   if discover then discover_fields menv c m (combos cs);
   let instances = List.map (fun binding ->
       let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
-      let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) m.msig.params in
+      let params = List.map (fun p -> { p with pty = subst p.pty; pvar = same_hint p.pvar (new_var p.pname (subst p.pty)) }) m.msig.params in
       let msig = { params; ret = subst m.msig.ret } in
       (* a generic class's method: self is the instance the combination makes (Box[int]), so
          that a field of a type parameter is read as that combination's type *)
@@ -11310,7 +11331,7 @@ and discover_fields menv (c : cls) (m : meth) (bindings : (string * ty) list lis
   let per = List.map (fun binding ->
       c.fields <- saved_fields;
       let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
-      let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) m.msig.params in
+      let params = List.map (fun p -> { p with pty = subst p.pty; pvar = same_hint p.pvar (new_var p.pname (subst p.pty)) }) m.msig.params in
       let self_cls = instantiate c (List.map (fun (t : A.type_param) -> subst (TVar t.tname)) c.tparams) in
       let saved = List.map (fun (n, _) -> (n, Hashtbl.find_opt menv.globals n)) binding in
       List.iter (fun (n, t) -> Hashtbl.replace menv.globals n (GAlias t)) binding;

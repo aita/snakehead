@@ -28,6 +28,9 @@ let marker = "# snakehead: dynamic"
 (* Files that are dynamic code without the marker: the REPL's program (compiler/bin/vm_cmd.ml) *)
 let forced : string list ref = ref []
 
+(* SNAKEHEAD_DYNAMIC_WHY=1: why a marked module is taken with its names as Anys, on standard error *)
+let why = ref (Sys.getenv_opt "SNAKEHEAD_DYNAMIC_WHY" <> None)
+
 (* The marker on a line of its own among the first ten. *)
 let is_dynamic_source (src : string) =
   let rec scan n = function

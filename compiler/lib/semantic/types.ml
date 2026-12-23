@@ -836,6 +836,50 @@ let any_reads_as (t : ty) =
    each use a dynamic operation (Dyn) that only the register VM runs. *)
 let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
+(* The modules with the marker that are checked as ordinary ones (docs/design/dynamic-speed.md, 1): their
+   types are inferred, and an int never becomes a float in a place without a written hint, where an
+   ordinary module converts it and CPython does not. *)
+let marked_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
+(* Whether a hint of the source gives its type to the place the value being checked goes to. What is not
+   known to be hinted counts as not: a marked module then falls back to Anys, which is always right. *)
+let into_hinted : bool ref = ref false
+let into h f =
+  if !into_hinted = h then f () else begin
+    into_hinted := h;
+    Fun.protect ~finally:(fun () -> into_hinted := not h) f
+  end
+
+(* The hints inference wrote into the modules' trees, by module and place (Infer.apply). Lifetime: one
+   program (Front.load_program). *)
+let inferred_anns : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 16
+let written_ann (a : Syntax.Ast.expr) = not (Hashtbl.mem inferred_anns (!cur_mod, a.loc))
+
+(* What the source's hints give a type: variables (parameters too), functions' results by the module and
+   their bodies' first statements, fields by their class's module, place and name. Lifetime: one run of
+   the checker (Front). *)
+let hinted_vars : (int, unit) Hashtbl.t = Hashtbl.create 16
+let hinted_rets : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 16
+let hinted_fields : (string * Syntax.Ast.loc * string, unit) Hashtbl.t = Hashtbl.create 16
+let note_var (v : var) = Hashtbl.replace hinted_vars v.vid ()
+let note_param (v : var) (x : Syntax.Ast.arg) = match x.annotation with Some a when written_ann a -> note_var v | _ -> ()
+let note_ret (f : Syntax.Ast.funcdef) = match (f.returns, f.body) with
+  | Some r, st :: _ when written_ann r -> Hashtbl.replace hinted_rets (!cur_mod, st.sloc) ()
+  | _ -> ()
+let note_field md (f : field) = Hashtbl.replace hinted_fields (md, f.floc, f.fname) ()
+let hinted_var (v : var) = Hashtbl.mem hinted_vars v.vid
+let hinted_field (c : cls) (f : field) = match field_owner c f.fname with
+  | Some g -> Hashtbl.mem hinted_fields (g.cmod, f.floc, f.fname)
+  | None -> false
+(* a parameter's copy of a combination of type arguments *)
+let same_hint (from : var) (v : var) = if hinted_var from then note_var v; v
+(* the place an expression reads, or the container it is *)
+let rec hinted_place (e : expr) = match e.e with
+  | Local v -> hinted_var v
+  | Field (_, c, f) -> hinted_field c f
+  | Index (x, _) | NotNone (x, _) | UnionGet (x, _) | NarrowedAs (x, _, _, _) -> hinted_place x
+  | _ -> false
+
 (* An __exit__ of dynamic code's: its parameters Anys, not (exc_type, exc, tb) as the C++'s with
    passes them *)
 let is_dyn_exit (m : meth) =
@@ -1062,6 +1106,8 @@ and settle loc (target : ty) (t : ty) =
 (* An int where a float is expected (mypy's numeric promotion): a float,
    and a warning, since CPython keeps the int (2 prints as 2, not 2.0). *)
 let int_as_float (e : expr) =
+  if (not !into_hinted) && Hashtbl.mem marked_mods !cur_mod then
+    error e.loc "an int where only floats were seen: CPython keeps the int";
   let hint = match e.e with
     | Int n -> Printf.sprintf "write %Ld.0 (a float literal)" n
     | Neg { e = Int n; _ } -> Printf.sprintf "write -%Ld.0 (a float literal)" n

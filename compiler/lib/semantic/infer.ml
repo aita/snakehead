@@ -274,6 +274,8 @@ let rec relocate (l : A.loc) (e : A.expr) : A.expr =
   { A.desc; loc = l }
 
 let ann_expr (l : A.loc) text = relocate l (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0)
+(* ... written into the tree of the module [u] *)
+let written (u : unit_in) (l : A.loc) text = Hashtbl.replace Types.inferred_anns (u.cname, l) (); ann_expr l text
 
 (* The names hints use, by the module they are imported from *)
 let hint_names = [ ("collections.abc", [ "Callable"; "Iterator"; "Generator" ]); ("typing", [ "Annotated" ]) ]
@@ -360,19 +362,19 @@ let apply (r : result) (u : unit_in) : A.module_ =
         match form_of s with
         | Some fm ->
           let arg (x : A.arg) = match List.assoc_opt x.aloc fm.params with
-            | Some t when x.annotation = None -> { x with annotation = Some (ann_expr x.aloc t) }
+            | Some t when x.annotation = None -> { x with annotation = Some (written u x.aloc t) }
             | _ -> x in
           let a = f.fargs in
           let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
                                kwonlyargs = List.map arg a.kwonlyargs } in
-          let returns = match (f.returns, fm.ret) with None, Some t -> Some (ann_expr s.sloc t) | r, _ -> r in
+          let returns = match (f.returns, fm.ret) with None, Some t -> Some (written u s.sloc t) | r, _ -> r in
           let tps = List.map (fun (n, b) -> { A.tname = n; tbound = Option.map (ann_expr s.sloc) b; tloc = s.sloc }) fm.tparams in
           blocks (A.FunctionDef { f with fargs; returns; type_params = f.type_params @ tps; body = stmts f.body })
         | None -> blocks (A.FunctionDef { f with body = stmts f.body }))
       | A.ClassDef c -> blocks (A.ClassDef { c with cbody = stmts c.cbody })
       | A.Assign ([ t ], v) -> (
         match local_hint s.sloc with
-        | Some ty -> blocks (A.AnnAssign (t, ann_expr t.loc ty, Some v, (match t.desc with A.Name _ -> true | _ -> false)))
+        | Some ty -> blocks (A.AnnAssign (t, written u t.loc ty, Some v, (match t.desc with A.Name _ -> true | _ -> false)))
         | None -> Some s)
       | A.If (c, b, o) -> blocks (A.If (c, stmts b, stmts o))
       | A.While (c, b, o) -> blocks (A.While (c, stmts b, stmts o))
@@ -849,6 +851,10 @@ let record_of (r : result) : Record.t =
           Option.map (fun tg -> (Record.slot_local ff.fu ff.qual tg, t)) (target_at ff.fdef.body l)) fm.locals
       | [] -> []) r.fns
 
+(* The warnings of a run, printed once the program is loaded: a module taken again with its names as Anys
+   starts them over (Front.load_program). *)
+let notes : string list ref = ref []
+
 (* Runs inference over [units] with [check] (the checker over the given trees, its state
    reset). The record [record] gives the hints inferred again. *)
 let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module_ list -> unit) (units : unit_in list) : result * unit_in list =
@@ -935,8 +941,10 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
              error fi.iu fi.istmt.sloc "%s overrides a method called in a module checked before this one, which does not see it: its types cannot be inferred there yet, so it needs written hints"
                fi.iqual
          | _ -> ());
-        prerr_endline (Printf.sprintf "%s:%d:%d: warning: %s is never called, so its types are not inferred: it is not compiled (add hints, or call it)"
-                         fi.iu.display fi.istmt.sloc.line (fi.istmt.sloc.col + 1) fi.iqual)) uncalled;
+        (* (dynamic code runs without its types: nothing to tell) *)
+        if not (Hashtbl.mem Types.marked_mods fi.iu.cname) then
+        notes := !notes @ [ Printf.sprintf "%s:%d:%d: warning: %s is never called, so its types are not inferred: it is not compiled (add hints, or call it)"
+                         fi.iu.display fi.istmt.sloc.line (fi.istmt.sloc.col + 1) fi.iqual ]) uncalled;
     (* each function's hints *)
     let insts fkey = List.rev (List.filter (fun (i : Implicit.inst) -> i.fkey = fkey && i.done_) !Implicit.order) in
     let fills = List.filter_map (fun fi ->

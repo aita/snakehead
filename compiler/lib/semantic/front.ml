@@ -77,6 +77,9 @@ let all_names body =
 (* What a name of a module stands for: a definition (module, name) or a module. *)
 type target = Def of string * string | Mod of string
 
+(* the marked modules checked as ordinary ones: as diagnostics name them, and their paths *)
+let marked_paths : (string, string * string) Hashtbl.t = Hashtbl.create 4
+
 type unit_ = {
   pyname : string;  (** the dotted Python name ("geometry.vec"); the first module's file name *)
   cname : string;  (** the C++ module name *)
@@ -105,7 +108,9 @@ type unit_ = {
 let builtin_modules = [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ]
 
 type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
-               stubs : Project.stubspec list; dynamic : Project.dynamic; units : (string, unit_) Hashtbl.t;
+               stubs : Project.stubspec list; dynamic : Project.dynamic;
+               anys : string list option;  (** the dynamic modules whose names are Anys, by path (None: all) *)
+               units : (string, unit_) Hashtbl.t;
                mutable order : unit_ list; mutable stack : string list;
                mutable hoisted : A.stmt list  (** imports of built-in modules made inside functions *);
                provisional : (string, unit) Hashtbl.t;
@@ -550,8 +555,10 @@ and load_unit ?(again = false) st (u : unit_) =
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
       (* the program's own decorators (Syntax.Decorate) *)
-      let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced
-                    || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path in
+      let marked = Dynamic.is_dynamic_source src || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path in
+      let dynamic = List.mem u.path !Dynamic.forced
+                    || (marked && (Stdmods.in_dir u.path || match st.anys with None -> true | Some l -> List.mem u.path l)) in
+      if marked && not dynamic then (Hashtbl.replace Types.marked_mods u.cname (); Hashtbl.replace marked_paths u.cname (u.display, u.path));
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
@@ -2260,10 +2267,31 @@ let search_dirs ~(project : Project.t) source =
   let std = Stdmods.search_dirs () in
   (root_dir :: List.filter (fun d -> not (List.mem d std)) project.paths) @ env_paths @ std
 
-let rec load_program ?(again = false) ?(project : Project.t = Project.empty) source : program =
-  try load_program_once ~again ~project source with Class_consts.Load_again -> load_program ~again:true ~project source
+(* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
+   checked as an ordinary one first, its types inferred; one that does not pass is taken again with its
+   names as Anys, and so are all the marked ones where an ordinary module does not pass. The error of a
+   program that does not pass so either is that of all of them taken as Anys. *)
+let rec load_program ?(project : Project.t = Project.empty) source : program =
+  let rec go again anys =
+    Infer.notes := [];
+    match load_program_once ~again ~anys ~project source with
+    | p -> p
+    | exception Class_consts.Load_again -> go true anys
+    | exception ((Syntax.Diag.Error _ | Failure _) as e) when Hashtbl.length Types.marked_mods > 0 ->
+      if !Dynamic.why then prerr_endline (match e with
+          | Syntax.Diag.Error (l, m) -> Printf.sprintf "%s:%d:%d: Anys, for: %s" !Syntax.Diag.file l.line (l.col + 1) m
+          | Failure m -> "Anys, for: " ^ m | _ -> "");
+      let at = !Syntax.Diag.file and taken = Option.value anys ~default:[] in
+      let failing = Hashtbl.fold (fun m () acc ->
+          match Hashtbl.find_opt marked_paths m with Some (display, path) when display = at -> path :: acc | _ -> acc) Types.marked_mods [] in
+      go false (if failing = [] then None else Some (failing @ taken)) in
+  let notes () = List.iter prerr_endline !Infer.notes; Infer.notes := [] in
+  match go false (Some []) with
+  | p -> notes (); Syntax.Diag.flush_warnings ~default:source; p
+  | exception e -> notes (); raise e
 
-and load_program_once ~again ~project source : program =
+and load_program_once ~again ~anys ~project source : program =
+  Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.marked_mods; Hashtbl.reset marked_paths; Hashtbl.reset Types.inferred_anns;
   Hashtbl.reset mod_files;
   Class_consts.reset ~again;
   closing := [];
@@ -2303,7 +2331,7 @@ and load_program_once ~again ~project source : program =
   ne_defaults := [];
   Type_args.reset (); Closed_world.reset ();
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
-  let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; dynamic = project.dynamic; units = Hashtbl.create 8;
+  let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; dynamic = project.dynamic; anys; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = []; provisional = Hashtbl.create 8; incomplete = Hashtbl.create 8; strict = false } in
   let cname = if package = None then top_level (module_name source) else cpp_module_name pyname in
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
@@ -2316,7 +2344,7 @@ and load_program_once ~again ~project source : program =
                                (String.concat ", " (List.filter_map (fun (u : unit_) -> if Project.own_module u.path then Some u.pyname else None) st.order)))) ns
    | Marked | Every -> ());
   (* a class attribute some module assigns: a variable where the class is (Class_consts) *)
-  if Class_consts.found_assigned () then load_program ~again:true ~project source else
+  if Class_consts.found_assigned () then raise Class_consts.Load_again;
   let cycles = cycles st.order in
   (* a package's name and its submodule's would be one C++ namespace *)
   List.iter (fun (u : unit_) ->
@@ -2373,6 +2401,7 @@ and load_program_once ~again ~project source : program =
     | None -> let s = Syntax.Parse.read_file u.path in Hashtbl.replace sources u.path s; s in
   let check_all ~(dropped : string list) (asts : A.module_ list) =
     reset_check ();
+    Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
     List.iter2 (fun (u : unit_) ast -> u.ast <- ast) st.order asts;
@@ -2450,8 +2479,6 @@ and load_program_once ~again ~project source : program =
   let p = { name = prog_name; root = root_m; modules } in
   Hold.program p;
   Syntax.Timing.phase "analyses" (fun () -> Passes.analyse p);
-  (* the differences from CPython the checker's last run and the passes found (Syntax.Diag.warn) *)
-  Syntax.Diag.flush_warnings ~default:path;
   enter_mod root_m.mod_name;
   p
 

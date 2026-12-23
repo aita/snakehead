@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: MIT
+"""The line `# snakehead: dynamic` is a permission (SPEC.md 3.2): a program that compiles without it
+is the same program with it.
+
+    python tests/marker_test.py [NAME ...]
+
+For each program of tests/cases and tests/infer without the line that compiles, `snakehead hir` and
+`snakehead hir --dynamic` print the same document, so both back ends are given the same program. The
+others are listed in CONVERTS: an int reaches a float whose type no hint gives, which an ordinary
+module converts and dynamic code, as CPython, does not.
+"""
+
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from os import cpu_count
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"
+MARKER = "# snakehead: dynamic"
+CONVERTS = {"generic_constrained_bool_int.py", "generic_constrained_default.py", "hunt_accepts.py"}
+
+
+def hir(path: Path, *options: str) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run([SNAKEHEAD, "hir", *options, path], capture_output=True, cwd=ROOT)
+
+
+def check(path: Path) -> tuple[str, str]:
+    """'left out', 'ok' or 'FAIL', and why."""
+    if any(line.strip() == MARKER for line in path.read_text(encoding="utf-8").splitlines()[:10]):
+        return "left out", ""
+    plain = hir(path)
+    if plain.returncode:
+        return "left out", ""
+    marked = hir(path, "--dynamic")
+    if marked.returncode:
+        return "FAIL", "refused with the marker: " + marked.stderr.decode(errors="replace").strip()
+    same = plain.stdout == marked.stdout
+    if same == (path.name in CONVERTS):
+        return "FAIL", "another program with the marker" if not same else "the same program now: take it out of CONVERTS"
+    return "ok", ""
+
+
+def main() -> int:
+    names = sys.argv[1:]
+    paths = sorted([*(HERE / "cases").glob("*.py"), *(HERE / "infer").glob("*.py")])
+    paths = [p for p in paths if not names or p.name in names or p.stem in names]
+    with ThreadPoolExecutor(cpu_count()) as pool:
+        results = list(pool.map(check, paths))
+    for path, (state, why) in zip(paths, results, strict=True):
+        if state == "FAIL":
+            print(f"FAIL {path.relative_to(ROOT)}: {why}")
+    ok = sum(state == "ok" for state, _ in results)
+    failed = sum(state == "FAIL" for state, _ in results)
+    print(f"{ok} of {ok + failed} programs the same with the marker as without")
+    return 1 if failed or not ok else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

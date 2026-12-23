@@ -960,6 +960,8 @@ so the VM refuses them. Text: Pico 367,328 B (+4.8 KB).
 `# snakehead: dynamic` near its top, and the REPL's input (`snakehead repl`; `--typed` checks it as
 a typed module instead). Other modules keep today's checks.
 
+- **First as an ordinary module** (`Front.load_program`), its types inferred (dynamic-speed.md, 1): one that
+  passes is no more dynamic than any other. What follows is of one that does not, and of the REPL's.
 - **The rewrite** (`compiler/lib/semantic/dynamic.ml`, before the checker): every name the module
   leaves unannotated becomes an `Any`:
   - parameters get `: Any` (a method's `self` excepted);
