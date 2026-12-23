@@ -191,6 +191,28 @@ let mono_copy (f : func) (tys : ty list) =
   List.find_map (fun (g, (f', k)) ->
       if f' == f && List.length k = List.length tys && List.for_all2 equal_ty k tys then Some g else None) !mono_copies
 
+(* While a generic function is translated once, its type parameters abstract (Generic.v, gen_ok):
+   the generic functions so translated, how many functions the program has beside them, and the
+   calls of generic functions found so far, each with its type arguments. The k-th call is of the
+   function numbered k after the program's. None otherwise.
+
+   A type the slice has no rules for that names a type parameter (Iterator[T]) is a parameter
+   more of the function: abstract in its body, and what it becomes (Iterator[int]) in an instance.
+   [own]: those of the function being translated; [known]: each function's, as last found;
+   each with its name in the numbering (abs_index's). *)
+type entries = {
+  gens : func list;
+  before : int;
+  known : (func * (string * ty) list) list;
+  mutable calls : (int * F.binding) list;
+  mutable own : (string * ty) list;
+}
+let entries : entries option ref = ref None
+
+let generic_index (f : func) = match !entries with
+  | Some e -> index_of ( == ) f e.gens
+  | None -> None
+
 (* A combination's generic function, whose summaries (raise set, escapes) cover every
    combination (the lowering gives them to its copies) *)
 let base_func (g : func) = match List.assq_opt g !mono_copies with Some (f, _) -> f | None -> g
@@ -362,6 +384,17 @@ let tvar_index n (t : ty) =
 let abstract_from = 1_000_000
 let abs_index n t = tvar_index ("\000" ^ n) t + abstract_from
 
+(* No type parameter in [t] *)
+let concrete (t : ty) =
+  let found = ref false in
+  let rec go t = match[@warning "-4"] t with TVar _ -> found := true; t | t -> Semantic.Types.map_ty go t in
+  ignore (go t);
+  not !found
+
+(* The number of the parameter a type naming type parameters is, in a generic function
+   translated once: under those of the types of no function (abstract_from) *)
+let derived_index n t = tvar_index ("\000" ^ n) t
+
 (* The bounded or constrained type parameters of the unit being sliced (def f[N: int], or its
    class's): used as their bound, so not abstract *)
 let bounded : string list ref = ref []
@@ -448,7 +481,11 @@ and ty env (t : ty) : F.ty =
 
 and abstract env (t : ty) : F.ty =
   let t = sub_ty t in
-  let abs n t = F.TParam (abs_index n t) in
+  let abs n t' = match !entries with
+    | Some e when not (concrete t') ->
+      if not (List.mem_assoc n e.own) then e.own <- e.own @ [ (n, t') ];
+      F.TParam (derived_index n t')
+    | Some _ | None -> F.TParam (abs_index n t') in
   (* a union of the members' types, as its members pass where it is taken; a test of it the
      slice cannot express is an opaque part *)
   let union ts =
@@ -1113,6 +1150,9 @@ and expr_slice env ls (x : expr) : F.expr =
     F.ListLit (ty env t, [ Option.get (elem f.fty (expr env ls { x with e = Field (o, c, f); ty = f.fty })) ])
   | Field (o, c, f) -> let c = recv_cls o c in F.Field (expr env ls o, cls_index env c, field_index env c f)
   | Call (Func f, args, order) -> call env ls (UFunc f) args order
+  (* in a generic function translated once: a call of another (or itself), by its signature with
+     the call's type arguments *)
+  | Call (Generic (f, tys), args, order) when generic_index f <> None -> generic_call env ls f tys args order
   (* a constrained generic function's call: its combination's copy, a function of those types *)
   | Call (Generic (f, tys), args, order) when mono_copy f tys <> None -> call env ls (UFunc (Option.get (mono_copy f tys))) args order
   | Call (Method m, args, order) when m.moverrides = [] && not m.mvirtual -> call env ls (UMeth (norm_meth m [] args)) args order
@@ -1369,6 +1409,24 @@ and call env ls u args order =
   match unit_index env u with
   | Some i -> F.Call (F.Func i, List.map (expr env ls) args)
   | None -> outside "a call of %s, outside the slice" (unit_name u)
+
+(* What the parameters of the generic function [f] are for the type arguments [tys]: its type
+   parameters, then the types [derived] from them *)
+and type_binding env derived (f : func) tys : F.binding =
+  let own = List.map2 (fun (p : Syntax.Ast.type_param) t -> (p.tname, t)) f.fast.type_params tys in
+  let rec put t = match[@warning "-4"] t with TVar n when List.mem_assoc n own -> List.assoc n own | t -> Semantic.Types.map_ty put t in
+  List.map (fun (n, t) -> (tvar_index n (TVar n), ty env t)) own
+  @ List.map (fun (n, t) -> (derived_index n t, ty env (put t))) derived
+
+and generic_call env ls (f : func) tys args order =
+  if not (in_order order) then outside "arguments evaluated out of parameter order";
+  let e = Option.get !entries in
+  let call = (Option.get (index_of ( == ) f e.gens), type_binding env (Option.value (List.assq_opt f e.known) ~default:[]) f tys) in
+  let args = List.map (expr env ls) args in
+  let k = match index_of ( = ) call e.calls with
+    | Some k -> k
+    | None -> e.calls <- e.calls @ [ call ]; List.length e.calls - 1 in
+  F.Call (F.Func (e.before + k), args)
 
 and chain env ls mk = function
   | [] -> outside "an empty and/or"
@@ -2046,13 +2104,6 @@ type effects = { level : (level * partial) option; no_alloc : partial option; br
 (* The program in the slice: the classes and functions inside it, and the translation. *)
 type sliced = { all : unit_ list; env : env; inside : unit_ list; fp : F.program }
 
-(* A type with no type parameter left *)
-let concrete (t : ty) =
-  let found = ref false in
-  let rec go t = match[@warning "-4"] t with TVar _ -> found := true; t | t -> Semantic.Types.map_ty go t in
-  ignore (go t);
-  not !found
-
 (* A generic class whose instances the slice takes: with no base and no subclass *)
 let generic_fits (g : cls) =
   g.tparams <> [] && g.origin = None && Option.is_none g.base && g.subclasses = [] && g.ckind = CKPlain
@@ -2241,10 +2292,12 @@ let unit_raises = function UFunc f | UVal (FRef f) -> (base_func f).raises | UMe
 (* Its parameters the compiler lets borrow (Escape): a method's object is the first. *)
 let unit_borrowed u =
   let open Semantic.Escape in
-  (* a parameter whose values hold no object is taken as kept: no frame object can be one *)
+  (* a parameter whose values hold no object is taken as kept: no frame object can be one. A
+     tuple too: the compiler's word is of the tuple, not of what is in it, and it puts no object
+     stored in one in a frame (the callers are checked to pass none) *)
   let rec no_refs (t : ty) = match[@warning "-4"] t with
-    | TInt | TBool | TNone | TStr | TFloat | TBytes | TEnum _ | TFixed _ | TLiteral _ -> true
-    | TTuple ts | TUnion ts -> List.for_all no_refs ts
+    | TInt | TBool | TNone | TStr | TFloat | TBytes | TEnum _ | TFixed _ | TLiteral _ | TTuple _ -> true
+    | TUnion ts -> List.for_all no_refs ts
     | _ -> false in
   let b (p : param) e = e && not (no_refs p.pty) in
   match u with
@@ -2412,6 +2465,109 @@ let check (p : program) : (unit_ * verdict * effects) list =
       match index_of ( == ) u inside, v with
       | Some i, (Accepted _ | Partial _) -> (u, v, effects i u)
       | _, (Accepted _ | Partial _ | Rejected | Left_out _) -> (u, v, { level = None; no_alloc = None; breaks = [] })) all
+
+(* -- generic functions, each checked once (Generic.v) ----------------------------------- *)
+
+type generic_verdict =
+  | Once of int * int  (* well typed whatever its type parameters are: its instances, its opaque parts *)
+  | Once_rejected
+  | Per_instance of string  (* why not: its instances are checked, each as a function of its own *)
+
+(* The program's generic functions of type parameters any type may fill, each translated once,
+   its parameters abstract, and checked once (gen_ok); and the hypotheses of generics_sound for
+   the whole program: the functions beside them checked where a call of a generic function is
+   one of its instance, whose signature is the generic one's with the type arguments put in, and
+   each instance a body calls among the program's ([insts]). A generic function that breaks one is
+   left out of those checked once, and the rest checked again without it. The flag: all hold. *)
+let generics (sl : sliced) (p : program) : (func * generic_verdict) list * bool =
+  let base = abstract_from in
+  let classes = sl.fp.classes in
+  let candidate (f : func) = f.fast.type_params <> [] && f.mono = [] && f.extern = None
+                             && List.for_all (fun (p : Syntax.Ast.type_param) -> p.tbound = None) f.fast.type_params in
+  let all = List.filter candidate (program_funcs p) in
+  let copy_of f tys = mono_copy f tys in
+  let is_copy gens u = match u with
+    | UFunc g -> List.memq (base_func g) gens
+    | UMeth _ | UInit _ | UVal _ -> false in
+  (* a function still generic (one no call instantiates, bounded or left out) is none of the program's *)
+  let template u = match u with
+    | UFunc f -> f.fast.type_params <> [] && not (List.mem_assq f !mono_binding) && f.mono = []
+    | UMeth _ | UInit _ | UVal _ -> false in
+  let rec settle (gens : func list) out =
+    let mono = List.filter (fun u -> not (is_copy gens u) && not (template u)) sl.inside in
+    let before = List.length mono in
+    let insts = List.filter_map (fun (f, tys) -> Option.bind (index_of ( == ) f gens) (fun i ->
+        Option.map (fun g -> (i, f, tys, g)) (copy_of f tys))) !insts in
+    let env = { sl.env with funcs = mono @ List.map (fun (_, _, _, g) -> UFunc g) insts } in
+    let one known f =
+      let e = { gens; before; known; calls = []; own = [] } in
+      entries := Some e;
+      let r = match unit_fn { env with funcs = mono } (UFunc f) with
+        | fn -> Ok { F.gbody = fn; gcalls = e.calls }
+        | exception Outside why -> Error why in
+      entries := None;
+      (r, e.own) in
+    (* a call's type arguments give the caller more derived types, until there are no more (a
+       function that calls itself with ever larger types has no end of them: its instances
+       are not all there either, below) *)
+    let rec translate k known =
+      let l = List.map (fun f -> (f, one known f)) gens in
+      let known' = List.map (fun (f, (_, own)) -> (f, own)) l in
+      let size = List.fold_left (fun n (_, own) -> n + List.length own) 0 in
+      if size known' = size known || k = 0 then (List.map (fun (f, (r, _)) -> (f, r)) l, known) else translate (k - 1) known' in
+    let bodies, known = translate 8 [] in
+    let drop l = settle (List.filter (fun f -> not (List.mem_assq f l)) gens) (l @ out) in
+    match List.filter_map (fun (f, r) -> match r with Error why -> Some (f, Per_instance why) | Ok _ -> None) bodies with
+    | _ :: _ as l -> drop l
+    | [] ->
+      let gs = List.map (fun (_, r) -> Result.get_ok r) bodies in
+      let opaques (g : F.gen) = List.fold_left (fun n s -> n + opaques_s s) 0 g.gbody.fbody in
+      let monos = List.map (fun u -> List.nth sl.fp.funcs (Option.get (index_of ( == ) u sl.inside))) mono in
+      match List.filter_map (fun (f, g) ->
+          if F.gen_ok base classes monos gs g then None
+          else Some (f, if opaques g = 0 then Once_rejected else Per_instance "rejected by the verified checker with its opaque parts")) (List.combine gens gs) with
+      | _ :: _ as l -> drop l
+      | [] ->
+        let is = List.map (fun (i, f, tys, _) -> (i, type_binding env (Option.value (List.assq_opt f known) ~default:[]) f tys)) insts in
+        let expanded = F.expanded monos gs is in
+        (* an instance: the signature its callers were translated with, and its calls' instances *)
+        let wrong = List.concat (List.mapi (fun k (i, f, _, g) ->
+            let same = match unit_fn env (UFunc g) with
+              | fn -> F.fsig fn = F.fsig (List.nth expanded (before + k))
+              | exception Outside _ -> true in
+            if not same then [ (f, Per_instance "an instance's signature is not the generic one's with its types") ]
+            else if not (List.for_all (fun (h, b) -> List.mem (h, F.apply_to (F.look (snd (List.nth is k))) b) is) (List.nth gs i).F.gcalls)
+            then [ (f, Per_instance "an instance it calls is not among the program's") ]
+            else []) insts) in
+        let wrong = List.fold_left (fun l (f, v) -> if List.mem_assq f l then l else (f, v) :: l) [] wrong in
+        if wrong <> [] then drop wrong
+        else
+          (* one the checker leaves out for its opaque parts (Left_out) is taken at its signature *)
+          let sg = F.sigs sl.fp in
+          let monos' = List.map2 (fun u (old : F.func) ->
+              if F.check_func classes sg old || List.for_all (fun s -> opaques_s s = 0) old.fbody then unit_fn env u
+              else { old with fextra = []; fbody = [ F.Return (Some (F.X (F.XOpaque (old.fret, [], [], []), []))) ] }) mono monos in
+          let sigs = List.map F.fsig (F.expanded monos' gs is) in
+          let ok = F.closed_ok base classes monos' && List.for_all (F.gen_ok base classes monos' gs) gs && F.insts_closed base gs is
+                   && List.for_all (F.check_func classes sigs) monos' in
+          let n i = List.length (List.filter (fun (j, _) -> j = i) is) in
+          (List.mapi (fun i (f, g) -> (f, Once (n i, opaques g))) (List.combine gens gs) @ out, ok) in
+  let vs, ok = settle all [] in
+  (List.map (fun f -> (f, List.assq f vs)) all, ok)
+
+let generic_report (p : program) : string list * bool =
+  if not (List.exists (fun (f : func) -> f.fast.type_params <> []) (program_funcs p)) then ([], true)
+  else
+    let vs, ok = generics (slice ~opq:1 p) p in
+    let plural n = if n = 1 then "" else "s" in
+    ( List.map (fun ((f : func), v) ->
+          "generic " ^ f.name ^ ": "
+          ^ match v with
+          | Once (n, k) -> Printf.sprintf "checked once for every type%s, %d instance%s" (if k = 0 then "" else Printf.sprintf " with %d opaque part%s" k (plural k)) n (plural n)
+          | Once_rejected -> "REJECTED by the verified checker"
+          | Per_instance why -> "checked per instance (" ^ why ^ ")") vs
+      @ (if ok then [] else [ "generic functions: REJECTED, the program's functions with the instances" ]),
+      ok && List.for_all (fun (_, v) -> v <> Once_rejected) vs )
 
 (* -- fields read before they are set (Unset.v) --------------------------------------- *)
 
@@ -2659,6 +2815,7 @@ let report (p : program) : string list * bool =
   let vs = check p in
   let owned, owned_ok = owner_report p in
   let fields, fields_ok = unset_report p in
+  let generic, generic_ok = generic_report p in
   (* a maker (an __init__'s function once more for a site in a frame) only where it fails *)
   let vs = List.filter (fun (u, v, _) -> match u with
       | UInit (_, s) when s <> heap_site -> (match v with
@@ -2710,7 +2867,7 @@ let report (p : program) : string list * bool =
            (n (function[@warning "-4"] Partial (_, Worst, _, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, Trusted, _, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
            (n (function[@warning "-4"] Partial (_, _, Worst, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, _, Trusted, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))) in
   let broken = List.exists (fun (_, _, e) -> e.breaks <> []) vs in
-  (List.map line vs @ fields @ owned @ [ summary ], bad = 0 && not broken && fields_ok && owned_ok)
+  (List.map line vs @ generic @ fields @ owned @ [ summary ], bad = 0 && not broken && fields_ok && owned_ok && generic_ok)
 
 (* -- type inference ------------------------------------------------------------------ *)
 

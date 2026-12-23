@@ -74,6 +74,7 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | `theories/Effects.v` | what a call leaves as it was: side-effect levels, and functions that allocate nothing |
 | `theories/Unset.v` | the fields that may be read before an `__init__` has set them |
 | `theories/Owner.v` | objects given back early or changed in place: only by the one reference to them |
+| `theories/Generic.v` | a generic function checked once, its type parameters abstract: every instance is well typed |
 | `theories/Examples.v` | the interpreter against CPython's results; the checker accepting and rejecting programs |
 | `theories/Inference.v` | inference of unannotated locals, parameters, return types, class fields and displays' element types, proved sound |
 
@@ -109,8 +110,8 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 369 programs, 4742 functions are typed the same, 3006 of them with something to infer and
-1285 of those with no part typed by the compiler; 28 are not inferred; 55 definitions (103 types) are left to the
+Over 370 programs, 4799 functions are typed the same, 3032 of them with something to infer and
+1307 of those with no part typed by the compiler; 28 are not inferred; 56 definitions (106 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). Four functions
 are typed more narrowly: `typing.cast`, which the HIR does not keep. On the programs as they are
@@ -189,8 +190,8 @@ type parameters read as the combination's types). Instantiations are found trans
 generic body's calls read with its own (64 at most, so that polymorphic recursion ends). Calls no caller shows as one (an operator's method, `==` of a class with
 `__eq__`, a function passed as a value, typed as its `Callable` says) are given calls too.
 
-Not covered yet: a generic function's own signature as one judgement (its instantiations are
-checked, not the generic body for every type: no parametricity proof).
+A generic function's own signature as one judgement is the checker's (`Generic.v`, below), not
+inference's: its hints are inferred per instantiation.
 
 ## The checker and the interpreter on the compiler's HIR
 
@@ -234,6 +235,24 @@ reported (`RAISES ... beyond the compiler's raise set`): the C++ may not check f
 Classes the slice never raises (`RecursionError`, `KeyboardInterrupt`, ...) are left out of the
 compiler's set first.
 
+A generic function is also checked once, for every type (`theories/Generic.v`), where its type
+parameters are bounded by nothing. Its body is translated with each parameter an abstract type, and a
+call of a generic function, itself among them, is typed by the callee's signature with the call's type
+arguments put in (`gen_ok`). Theorem `instance_typed`: a function well typed so stays well typed
+with any types in place of its parameters. Theorem `generics_sound`: in a program whose generic
+functions pass, whose instances hold each one that a body calls (`insts_closed`) and whose other
+functions are checked against the instances' signatures, every function is well typed, each instance
+without a check of its own. The instance is there the generic body with the types put in. The bridge
+asks more: that its signature is the one the instance has when it is translated by itself. A type the slice has no rules for that names a parameter
+(`Iterator[T]`) is a parameter more, and `Iterator[int]` what it is in the instance. `check`
+says for each `checked once for every type`, with its instances and opaque parts, or `checked per instance` and why:
+generators, closures, and a `T | None` whose `T` is a class or has `None` itself, where the
+instance's union is another type of the core HIR than the generic one's. The program's
+functions the checker leaves out for their opaque parts are taken at their signatures. Of the test
+programs' 171 generic functions of this kind, 94 are checked once. The instances' own checks stay: raise sets, frame placements
+and the rest are verified on them. Bounded and constrained parameters and the methods of generic
+classes are checked per instance only.
+
 The compiler's frame placement is checked as well, by the analysis of `theories/Escape.v`: the
 allocation sites its escape analysis puts in their function's frame (`snakehead::stack<T>`), and
 each function's parameters summarised as borrowed or kept. A local is kept when it may hold an
@@ -241,8 +260,11 @@ object that must not escape (a borrowed parameter, or a local assigned a frame o
 value may be returned, stored in a field, in a new object or in a list (an element, a literal's
 or an appended one, or an item of a tuple literal), or passed to a parameter the callee keeps. A
 value that is no frame object holds none either: a tuple's items are looked into. A parameter of
-a type whose values hold no object (`int`, `float`, `str`, tuples of those...) is taken as kept,
-whatever the compiler's summary, since no frame object can be passed to it. Theorem `frame_objects_unreferenced`: no field ever refers to a frame object and a call
+a type whose values hold no object (`int`, `float`, `str`, tuples...) is taken as kept,
+whatever the compiler's summary, since no frame object can be passed to it: a tuple's items neither, as the
+compiler puts no object stored in a tuple in a frame, which the check of the callers confirms. (A
+parameter that is an object or a tuple of them, `P | tuple[P, P]`, has one summary for both: a function that
+returns an item of the tuple is reported, though nothing escapes.) Theorem `frame_objects_unreferenced`: no field ever refers to a frame object and a call
 never returns one, so nothing refers to it once the function that made it returns. A function
 where the placement fails that is reported (`FRAME OBJECT MAY ESCAPE`). An object a class's `__init__` makes is
 made by the function of that `__init__` (a *maker*, one per site in a frame), which may give it
@@ -337,7 +359,7 @@ range: each definition alone, or the counted ones together. Theorem `ranges_soun
 check accepts, no run gives an int local a value outside its range, and each expression has, whenever
 it is computed, a value in its range. Both hold with big integers and without them (`--no-bigint`),
 where an int wraps modulo 2^64 and a result that may leave 64 bits has no range (`op_range_sound`). `compiler/lib/formal/range_bridge.ml` states each function in these terms
-and runs the check: every function of the test programs passes (3231 functions, 28710 expressions, and the same
+and runs the check: every function of the test programs passes (3243 functions, 28791 expressions, and the same
 without big integers), and a range narrower by one fails wherever there is one to narrow. The mode was brought to light
 by a review, not by the proof, which first knew ints of any size alone; the check then refused what the compiler said in it. Taken as given: the bridge; that
 a value read by its type (a fixed width, a `bool`, `len()`, `ord()`) is in the type's range; that a
@@ -567,7 +589,8 @@ slice, or keeps a claim in a way the check does not follow.
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
    (done, `Inference.v`: unannotated locals, list and dict displays, parameters from their calls,
    return types, class fields, nested functions; what is only compared is under "Type
-   inference"). Left: a generic function's signature as one judgement.
+   inference"), and a generic function's signature as one judgement (done, `Generic.v`). Left:
+   bounded and constrained parameters, and generic classes' methods, as one judgement.
 6. The checker itself written in Rocq.
 7. The parser through Menhir's Rocq backend.
 

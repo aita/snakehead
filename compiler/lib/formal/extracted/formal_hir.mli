@@ -2128,3 +2128,59 @@ val fitsb : range -> bool
 val range_of : range list -> int -> range
 
 val ranges_ok : bool -> range list -> stm -> bool
+
+type binding = (int * ty) list
+
+val look : binding -> int -> ty
+
+val inst : (int -> ty) -> ty -> ty
+
+val inst_sig : (int -> ty) -> sig0 -> sig0
+
+val inst_callee : (int -> ty) -> (int -> int) -> callee -> callee
+
+val inst_op : (int -> ty) -> xop -> xop
+
+val inst_expr : (int -> ty) -> (int -> int) -> expr -> expr
+
+val inst_stmt : (int -> ty) -> (int -> int) -> stmt -> stmt
+
+val inst_func : (int -> ty) -> (int -> int) -> func -> func
+
+type gen = { gbody : func; gcalls : (int * binding) list }
+
+val closed_in : int -> (int -> bool) -> ty -> bool
+
+val no_params : int -> ty -> bool
+
+val bound_in : binding -> int -> bool
+
+val sig_closed : int -> (int -> bool) -> sig0 -> bool
+
+val binds : int -> binding -> bool
+
+val apply_to : (int -> ty) -> binding -> binding
+
+val entry_sig : int -> gen list -> (int * binding) -> sig0 option
+
+val all_some : 'a1 option list -> 'a1 list option
+
+val gen_ok : int -> cls list -> func list -> gen list -> gen -> bool
+
+val binding_eqb : binding -> binding -> bool
+
+val same_inst : (int * binding) -> (int * binding) -> bool
+
+val place0 : (int * binding) -> (int * binding) list -> int
+
+val resolve :
+  func list -> (int * binding) list -> gen -> binding -> int -> int
+
+val instance :
+  func list -> gen list -> (int * binding) list -> (int * binding) -> func
+
+val insts_closed : int -> gen list -> (int * binding) list -> bool
+
+val expanded : func list -> gen list -> (int * binding) list -> func list
+
+val closed_ok : int -> cls list -> func list -> bool

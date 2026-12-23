@@ -7,7 +7,7 @@ them that `snakehead-formal interp` runs against CPython (stdout and exit status
 also every program of tests/cases, tests/expect, tests/ranges, tests/infer and tests/corpus (the last not run).
 In none of them may
 
-- the verified checker reject a function;
+- the verified checker reject a function, or a generic function checked once for every type;
 - the inference proved sound type a function otherwise than the compiler (its unannotated locals,
   parameters and return types inferred again: snakehead-formal infer);
 - a compiler raise set miss a class the verified analysis finds;
@@ -53,7 +53,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # What --corpus verifies at least, a little under what it does: a change that puts functions outside
 # what is verified has to say so here. Raise it as the figures grow.
 FLOOR = {"accepted": 4500, "verified": 2200, "frames": 4000, "level": 1080, "noalloc": 520, "classes": 790,
-         "owners": 210, "ranged": 3180, "range_exprs": 28300, "ranged_wrapping": 3150, "runs": 565, "same": 4880, "holes": 1730}
+         "owners": 210, "once": 92, "ranged": 3180, "range_exprs": 28300, "ranged_wrapping": 3150, "runs": 565, "same": 4880, "holes": 1730}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
@@ -230,6 +230,9 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
     # the classes whose fields are all set before they are read, but those the compiler tests
     n["classes"] = len(re.findall(r"^class .*: every field set before it is read.*, verified$", r.stdout, re.M))
     n["owners"] = len(re.findall(r": (?:integers given back early|strs that grow in place) .*, verified$", r.stdout, re.M))
+    # the generic functions checked once, their type parameters abstract; the others per instance
+    for m in re.finditer(r"^generic .*: checked (once|per instance)", r.stdout, re.M):
+        n["once" if m.group(1) == "once" else "per_instance"] += 1
     # the ranges the compiler gives the ints
     if m := re.search(r"^int ranges: (\d+) functions? verified \((\d+) locals? with a range, (\d+) expressions?\)$", r.stdout, re.M):
         n["ranged"], n["range_locals"], n["range_exprs"] = map(int, m.groups())
@@ -402,6 +405,7 @@ def main() -> int:
               f"{n['level']} side-effect levels verified (and {n['level_given']} given the compiler's, {n['level_not']} not), "
               f"{n['noalloc']} functions verified to allocate nothing (and {n['noalloc_given']} given the compiler's, {n['noalloc_not']} not), {n['classes']} classes with no field read before it is set but those the compiler tests, "
               f"{n['owners']} functions that give integers back early or grow strs in place verified, "
+              f"{n['once']} generic functions checked once for every type ({n['per_instance']} per instance), "
               f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_wrapping']} functions with --no-bigint), {n['runs']} programs run by the verified interpreter "
               f"({n['by_expect']} of them held to their `# expect:` line), {n['same']} functions typed the same by the verified "
               f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")

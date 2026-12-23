@@ -43186,3 +43186,239 @@ let ranges_ok big rs0 st =
         (side_ok (range_of rs0) v false k))
       (seq 0 (length rs0))
   | None -> false
+
+type binding = (int * ty) list
+
+(** val look : binding -> int -> ty **)
+
+let look b i =
+  match find (fun p -> (=) (fst p) i) b with
+  | Some p -> snd p
+  | None -> TParam i
+
+(** val inst : (int -> ty) -> ty -> ty **)
+
+let rec inst s t0 = match t0 with
+| TList a -> TList (inst s a)
+| TTuple ts -> TTuple (map (inst s) ts)
+| TUnion ts -> TUnion (map (inst s) ts)
+| TDict (a, b) -> TDict ((inst s a), (inst s b))
+| TParam i -> s i
+| _ -> t0
+
+(** val inst_sig : (int -> ty) -> sig0 -> sig0 **)
+
+let inst_sig s g =
+  ((map (inst s) (fst g)), (inst s (snd g)))
+
+(** val inst_callee : (int -> ty) -> (int -> int) -> callee -> callee **)
+
+let inst_callee s r = function
+| Func f -> Func (r f)
+| Ctor (c0, s0) -> Ctor (c0, s0)
+| Virt (tbl, t0) ->
+  Virt ((map (fun p -> ((fst p), (r (snd p)))) tbl), (inst s t0))
+
+(** val inst_op : (int -> ty) -> xop -> xop **)
+
+let inst_op s o = match o with
+| XDictNew (a, b) -> XDictNew ((inst s a), (inst s b))
+| XOpaque (t0, ts, rs0, bs) ->
+  XOpaque ((inst s t0), (map (inst s) ts), rs0, bs)
+| _ -> o
+
+(** val inst_expr : (int -> ty) -> (int -> int) -> expr -> expr **)
+
+let rec inst_expr s r = function
+| Arith (op0, a, b) -> Arith (op0, (inst_expr s r a), (inst_expr s r b))
+| Neg a -> Neg (inst_expr s r a)
+| Not a -> Not (inst_expr s r a)
+| Compare (op0, a, b) -> Compare (op0, (inst_expr s r a), (inst_expr s r b))
+| And (a, b) -> And ((inst_expr s r a), (inst_expr s r b))
+| Or (a, b) -> Or ((inst_expr s r a), (inst_expr s r b))
+| IfExp (c, a, b) ->
+  IfExp ((inst_expr s r c), (inst_expr s r a), (inst_expr s r b))
+| Call (f, args) -> Call ((inst_callee s r f), (map (inst_expr s r) args))
+| Field (o, c, i) -> Field ((inst_expr s r o), c, i)
+| IsNone (a, b) -> IsNone ((inst_expr s r a), b)
+| NotNone a -> NotNone (inst_expr s r a)
+| Concat (a, b) -> Concat ((inst_expr s r a), (inst_expr s r b))
+| StrCompare (op0, a, b) ->
+  StrCompare (op0, (inst_expr s r a), (inst_expr s r b))
+| Len a -> Len (inst_expr s r a)
+| Format parts -> Format (map (inst_expr s r) parts)
+| ListLit (t0, es) -> ListLit ((inst s t0), (map (inst_expr s r) es))
+| Index (a, b) -> Index ((inst_expr s r a), (inst_expr s r b))
+| Append (a, b) -> Append ((inst_expr s r a), (inst_expr s r b))
+| X (op0, args) -> X ((inst_op s op0), (map (inst_expr s r) args))
+| x -> x
+
+(** val inst_stmt : (int -> ty) -> (int -> int) -> stmt -> stmt **)
+
+let rec inst_stmt s r = function
+| Assign (x0, e) -> Assign (x0, (inst_expr s r e))
+| SetField (o, c, i, e) ->
+  SetField ((inst_expr s r o), c, i, (inst_expr s r e))
+| ExprStmt e -> ExprStmt (inst_expr s r e)
+| If (c, a, b) ->
+  If ((inst_expr s r c), (map (inst_stmt s r) a), (map (inst_stmt s r) b))
+| While (c, a) -> While ((inst_expr s r c), (map (inst_stmt s r) a))
+| ForRange (x0, a, b, n0, body) ->
+  ForRange (x0, (inst_expr s r a), (inst_expr s r b), n0,
+    (map (inst_stmt s r) body))
+| SetIndex (l, i, e) ->
+  SetIndex ((inst_expr s r l), (inst_expr s r i), (inst_expr s r e))
+| ListLoop (x0, tmp, k, body) ->
+  ListLoop (x0, tmp, k, (map (inst_stmt s r) body))
+| SetGlobal (g, e) -> SetGlobal (g, (inst_expr s r e))
+| Print args -> Print (map (inst_expr s r) args)
+| Return e -> Return (option_map (inst_expr s r) e)
+| Try (body, hs, orelse, fin) ->
+  Try ((map (inst_stmt s r) body),
+    (map (fun h -> ((fst h), (map (inst_stmt s r) (snd h)))) hs),
+    (map (inst_stmt s r) orelse), (map (inst_stmt s r) fin))
+| x0 -> x0
+
+(** val inst_func : (int -> ty) -> (int -> int) -> func -> func **)
+
+let inst_func s r f =
+  { fparams = (map (inst s) f.fparams); fextra = (map (inst s) f.fextra);
+    fret = (inst s f.fret); fbody = (map (inst_stmt s r) f.fbody) }
+
+type gen = { gbody : func; gcalls : (int * binding) list }
+
+(** val closed_in : int -> (int -> bool) -> ty -> bool **)
+
+let rec closed_in base1 ok = function
+| TList a -> closed_in base1 ok a
+| TTuple ts -> forallb (closed_in base1 ok) ts
+| TUnion ts -> forallb (closed_in base1 ok) ts
+| TDict (a, b) -> (&&) (closed_in base1 ok a) (closed_in base1 ok b)
+| TParam i -> (||) (ok i) ((<=) base1 i)
+| _ -> true
+
+(** val no_params : int -> ty -> bool **)
+
+let no_params base1 =
+  closed_in base1 (fun _ -> false)
+
+(** val bound_in : binding -> int -> bool **)
+
+let bound_in b i =
+  existsb (fun p -> (=) (fst p) i) b
+
+(** val sig_closed : int -> (int -> bool) -> sig0 -> bool **)
+
+let sig_closed base1 ok g =
+  (&&) (forallb (closed_in base1 ok) (fst g)) (closed_in base1 ok (snd g))
+
+(** val binds : int -> binding -> bool **)
+
+let binds base1 b =
+  forallb (fun p -> (<) (fst p) base1) b
+
+(** val apply_to : (int -> ty) -> binding -> binding **)
+
+let apply_to s b =
+  map (fun p -> ((fst p), (inst s (snd p)))) b
+
+(** val entry_sig : int -> gen list -> (int * binding) -> sig0 option **)
+
+let entry_sig base1 gens e =
+  match nth_error gens (fst e) with
+  | Some g ->
+    if (&&) (binds base1 (snd e))
+         (sig_closed base1 (bound_in (snd e)) (fsig g.gbody))
+    then Some (inst_sig (look (snd e)) (fsig g.gbody))
+    else None
+  | None -> None
+
+(** val all_some : 'a1 option list -> 'a1 list option **)
+
+let rec all_some = function
+| [] -> Some []
+| x :: l0 ->
+  (match x with
+   | Some x0 ->
+     (match all_some l0 with
+      | Some l1 -> Some (x0 :: l1)
+      | None -> None)
+   | None -> None)
+
+(** val gen_ok : int -> cls list -> func list -> gen list -> gen -> bool **)
+
+let gen_ok base1 cl mono gens g =
+  match all_some (map (entry_sig base1 gens) g.gcalls) with
+  | Some es -> check_func cl (app (map fsig mono) es) g.gbody
+  | None -> false
+
+(** val binding_eqb : binding -> binding -> bool **)
+
+let rec binding_eqb a b =
+  match a with
+  | [] -> (match b with
+           | [] -> true
+           | _ :: _ -> false)
+  | p :: a0 ->
+    (match b with
+     | [] -> false
+     | q :: b0 ->
+       (&&) ((&&) ((=) (fst p) (fst q)) (ty_eqb (snd p) (snd q)))
+         (binding_eqb a0 b0))
+
+(** val same_inst : (int * binding) -> (int * binding) -> bool **)
+
+let same_inst a b =
+  (&&) ((=) (fst a) (fst b)) (binding_eqb (snd a) (snd b))
+
+(** val place0 : (int * binding) -> (int * binding) list -> int **)
+
+let rec place0 x = function
+| [] -> 0
+| y :: l0 -> if same_inst x y then 0 else Stdlib.Int.succ (place0 x l0)
+
+(** val resolve :
+    func list -> (int * binding) list -> gen -> binding -> int -> int **)
+
+let resolve mono insts g b k =
+  if (<) k (length mono)
+  then k
+  else (match nth_error g.gcalls (sub k (length mono)) with
+        | Some p ->
+          let (h, b') = p in
+          add (length mono) (place0 (h, (apply_to (look b) b')) insts)
+        | None -> k)
+
+(** val instance :
+    func list -> gen list -> (int * binding) list -> (int * binding) -> func **)
+
+let instance mono gens insts i =
+  match nth_error gens (fst i) with
+  | Some g -> inst_func (look (snd i)) (resolve mono insts g (snd i)) g.gbody
+  | None -> { fparams = []; fextra = []; fret = TNone; fbody = [] }
+
+(** val insts_closed : int -> gen list -> (int * binding) list -> bool **)
+
+let insts_closed base1 gens insts =
+  forallb (fun i ->
+    (&&) (binds base1 (snd i))
+      (match nth_error gens (fst i) with
+       | Some g ->
+         forallb (fun e ->
+           existsb (same_inst ((fst e), (apply_to (look (snd i)) (snd e))))
+             insts)
+           g.gcalls
+       | None -> false))
+    insts
+
+(** val expanded :
+    func list -> gen list -> (int * binding) list -> func list **)
+
+let expanded mono gens insts =
+  app mono (map (instance mono gens insts) insts)
+
+(** val closed_ok : int -> cls list -> func list -> bool **)
+
+let closed_ok base1 cl mono =
+  (&&) (forallb (fun k -> forallb (no_params base1) k) cl)
+    (forallb (fun f -> sig_closed base1 (fun _ -> false) (fsig f)) mono)
