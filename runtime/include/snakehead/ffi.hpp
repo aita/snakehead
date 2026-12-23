@@ -533,6 +533,21 @@ SNAKEHEAD_INLINE CData* of_bytes(const bytes& b)
 {
     return make_cdata(char_pointer_type, const_cast<char*>(b.c_str()), -1, b.object());
 }
+// a bytes literal's: a constant of the program, with its NUL
+template <std::size_t N>
+struct Literal {
+    char text[N];
+    consteval Literal(const char (&s)[N])
+    {
+        for (std::size_t i = 0; i < N; ++i)
+            text[i] = s[i];
+    }
+};
+template <Literal S>
+SNAKEHEAD_INLINE CData* of_literal()
+{
+    return make_cdata(char_pointer_type, const_cast<char*>(S.text), -1, nullptr);
+}
 // A C function's pointer result
 template <const CType& T>
 SNAKEHEAD_INLINE CData* of_pointer(const void* p)

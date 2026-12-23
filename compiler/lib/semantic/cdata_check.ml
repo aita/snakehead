@@ -131,6 +131,17 @@ let lib_value (m : Ffi.cmod) loc attr : expr option =
         rt ~allocates "function" [ type_arg t; "&" ^ Ffi.python_address_c m c.cfn ] (TClass (class_of m t)) loc [] [])
       (List.find_opt (fun (c : Cdef.callback) -> c.cfn.name = attr) m.callbacks)
 
+(* A bytes literal passed to C: a constant of the program (CPython keeps it as one), so that a
+   pointer into it that C gives back is good after the call. In octal: no digit after an escape is
+   taken into it. *)
+let literal_arg s =
+  let b = Buffer.create (4 * String.length s) in
+  String.iter (fun c ->
+      match c with
+      | 'a' .. 'z' | 'A' .. 'Z' | '_' | ' ' -> Buffer.add_char b c
+      | c -> Printf.bprintf b "\\%03o" (Char.code c)) s;
+  "\"" ^ Buffer.contents b ^ "\""
+
 (* A cdata where a C pointer of type [target] is wanted: one of the same type, an array of its
    items, or a `void *` either way, as cffi takes them ([bytes]: a C function's argument, which
    may be a bytes for a `char *` or a `void *`). *)
@@ -138,6 +149,9 @@ let to_pointer ?(bytes = false) (m : Ffi.cmod) (target : Cdef.ctype) (x : expr) 
   let item = match target.d with Cdef.Ptr b -> b | _ -> target in
   let name = Cdef.show target in
   match (x.ty, data_of x.ty) with
+  | TBytes, _ when bytes && (is_byte item || is_void item) && (match x.e with Bytes _ -> true | _ -> false) ->
+    let s = match x.e with Bytes s -> s | _ -> "" in
+    rt ~allocates "of_literal" [ literal_arg s ] (ty_of m (pointer_to Cdef.char_)) x.loc [] []
   | TBytes, _ when bytes && (is_byte item || is_void item) ->
     rt ~allocates "of_bytes" [] (ty_of m (pointer_to Cdef.char_)) x.loc [ x ] [ 0 ]
   | _, Some (Data (_, { d = Cdef.Ptr b | Cdef.Arr (b, _); _ })) ->

@@ -30,6 +30,19 @@ def find(text: bytes, c: bytes) -> bytes:
     return ffi.string(p)
 
 
+SETTING = b"module=constant"
+
+
+def kept_bytes() -> None:
+    """Pointers into bytes the program keeps: a literal, a constant, a local."""
+    p = lib.tiny_find(b"literal=kept\xff\x00 9", b"=")
+    q = lib.tiny_find(SETTING, b"=")
+    text = b"local" + b"=value"
+    r = lib.tiny_find(text, b"=")
+    junk = [bytes(i % 7 + 20) for i in range(200)]
+    print(len(junk), ffi.string(p), ffi.string(q), ffi.string(r))
+
+
 def nulls() -> None:
     print(find(b"key=value", b"="), find(b"key=value", b"?"))
     p = lib.tiny_find(b"abc", b"x")
@@ -184,6 +197,7 @@ def garbage() -> None:
 
 def main() -> None:
     chars()
+    kept_bytes()
     nulls()
     ints()
     numbers()

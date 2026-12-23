@@ -249,8 +249,6 @@ let show_tok = function
   | Punct p -> p
   | Hash -> "#"
 
-let later = "come later in step 2"
-
 (* The parser's state: the tokens left. *)
 type st = { mutable toks : (tok * A.loc) list; at : A.loc; env : env; what : string  (** "cdef", or "C type" *) }
 

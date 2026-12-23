@@ -586,7 +586,9 @@ print(lib.tiny_add(1, 2))
     liveness says (`Shadow.frame`). C's memory does not count in the collector's pace, so
     `ffi.new` asks for a mark (`snakehead::gc::request_mark`) once as much was made since the last
     collection as was live after it (4 MiB at least).
-  - *A `bytes` argument* passes the address of the bytes object's own bytes. The collector does
+  - *A `bytes` argument* passes the address of the bytes object's own bytes (a literal's, of a
+    constant of the program, which a pointer C gives back may point into for good, as under
+    CPython). The collector does
     not move objects, so nothing else is needed. **A moving collector** would need: the bytes
     pinned (or copied outside the heap) while the call runs, and for as long as a cdata made from
     it lives (`ffi.string(lib.f(b"..."))` reads through a pointer C derived from it, as long as
