@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 ## The collector
 
 A non-moving, incremental mark-and-sweep collector (SPEC.md 5; finalizers, SPEC.md 5.2 A3 and A4). It runs only when the
-host calls `snakehead::collect_step()` (or `snakehead::collect()`, a whole collection) at script depth
+host calls `snakehead::collect_step()` (or `snakehead::collect_within(ns)`, a step of a given time, or `snakehead::collect()`, a whole collection) at script depth
 0: an idle point, where no compiled frame is live, so the C++ stack is never scanned.
 
 A second implementation of the same API, the mini conservative collector, is selected with
@@ -376,8 +376,8 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   after a return or a raise. They are put in before the liveness,
   which counts each as a call, so a reference live across one is in a slot. A safe point is two
   loads and a compare: `snakehead::gc::step_wanted()`, the bytes allocated against the mark
-  `collect_step()` set (`State::step_at`: 64 KiB on while a mark, a sweep or the walk is under
-  way, otherwise the allocation that makes a mark due). When it answers true, `shadow::step()`
+  the last step set (`State::step_at`: 16 KiB on while a mark, a sweep or the walk is under
+  way, down to 2 KiB when that falls behind, otherwise the allocation that makes a mark due). When it answers true, `shadow::step()`
   (`core.cpp`) takes the step if every frame under way is rooted: the unrooted frames are those
   up to the program's main entry (`Context::rooted_depth`, which `enter_as` sets for
   `RecoveryRole::main` and puts back after it), or up to a job's entry (`run_job_here` sets it
@@ -415,6 +415,10 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   `Big` is small, and eager freeing has its own rule), an object's storage, a value the pass bound, a
   local that another is a reference to, nor in a generator's machine, whose labels enter its
   blocks anywhere.
+- **A step of a stand-alone program is a time, not an amount** (`gc::collect_within`): 0.1 ms
+  (`step_ns`, `core.cpp`), however much is live. "How long a step is", below, has the figures and
+  what is not cut. The next two points are of `collect_step()`, which a host may still call and
+  whose budget is an amount.
 - **A mark ends.** A step traces about one object per 16 bytes allocated since the last; a
   program that allocates at every statement (bintrees) makes new grey objects and barrier
   entries faster than that, and the first mark never ended (one collection in 540 MB). The
@@ -553,6 +557,53 @@ now runs in a heap the size of what it keeps, 12 to 150 times smaller, and is fa
 reuses that heap's cells rather than taking new pages (interp, words, pixels). bintrees, whose
 long-lived tree each mark traces again, is 22% slower for 16 times less memory; the host form of
 bench/bintrees_gc already paid that under 0.1. (That table is step 4's; what came of it is next.)
+
+#### How long a step is
+
+A step of the program's safe points was an amount of work, paced by what was allocated and doubled
+every 16 steps of one mark, so its longest grew with the heap: 143 ms with a million objects
+live. It is now a time box of 0.1 ms, `gc::collect_within(step_ns)`, in finer slices than
+`collect_until()`'s (64 objects, 256 references, one page, eight large objects between two reads
+of the clock). A mark that falls behind the program is stepped more often, not for longer:
+every 16 KiB allocated, and every 8, 4 and 2 KiB as what was allocated since it was due reaches an
+eighth, a quarter and a half of the live heap. The roots (the frames, the globals) are scanned at
+the mark's start and again at its end, and what is stored between is the barrier's.
+
+What had to be cut for it: the trace of a dict and a set (`trace_from`, as a list's was already;
+what moves entries down in a table finishes the rest of its trace first,
+`gc::before_move_inside`), a long list of ints (its elements are looked at though few are
+references), and the pages of a large freed buffer, given back to the system 512 KiB at a time.
+
+Measured on a virtual machine of 4 cores, clang 18, `--release --no-debug`, one run each; a list of
+N nodes of which one after another is replaced, then other programs. Longest step in ms of CPU
+time, before and after:
+
+| program | longest step | 99.9% of steps, after | time | peak memory |
+|---|---|---|---|---|
+| 100,000 nodes | 11.0, 0.16 | 0.14 | 0.50 s, 0.48 s | 24 MB, 28 MB |
+| 1,000,000 nodes | 143, 0.26 | 0.14 | 1.95 s, 1.91 s | 192 MB, 241 MB |
+| 10,000,000 nodes | 1060, 0.36 | 0.15 | 4.79 s, 5.24 s | 1108 MB, 1100 MB |
+| bintrees, depth 17 | 4.1, 0.25 | 0.13 | 0.83 s, 0.81 s | 52 MB, 36 MB |
+| bintrees, depth 20 | 39, 0.34 | 0.14 | 8.8 s, 8.9 s | 300 MB, 331 MB |
+| a dict of 1,000,000 strings to nodes | 22.9, 0.14 | 0.14 | 0.49 s, 0.47 s | 185 MB, 185 MB |
+| a set of 1,000,000 strings | 13.2, 0.13 | 0.13 | 0.35 s, 0.35 s | 197 MB, 225 MB |
+| 300,000 small dicts | 11.5, 0.21 | 0.21 | 0.15 s, 0.16 s | 151 MB, 160 MB |
+
+More may be live at the peak: what dies while a mark or a sweep is under way waits for the next
+one, and both now take longer.
+
+What is not cut, and how long it is:
+
+- the scan of the roots: the frames of a recursion 900 deep took less than 0.07 ms with the step;
+- the generators that are suspended, which are traced again at a mark's end: about 1 ms for
+  100,000 of them, 0.2 ms for 10,000;
+- a large allocation made at once is given its time in the next step, a nanosecond for each four
+  bytes, or a program that makes nothing else would outrun its collector: after a list of ten
+  million ints (80 MB) one step took 12 ms, and making the list about 100;
+- the operating system: these are CPU times, and a step may be interrupted as any code.
+
+A host that has a part of a frame to give calls `snakehead::collect_within(ns)` between frames, with
+the same bounds; `collect_step()` is as it was.
 
 #### The cost of 0.2's collection
 

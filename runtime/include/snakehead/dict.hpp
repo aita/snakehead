@@ -37,6 +37,27 @@ struct NoValue {
     inline void trace_fields(Tracer&) const {}
 };
 
+// The trace in pieces of a table (ListObject::trace_from): its blocks, then its entries from `from`, as
+// many as max_marks. What moves entries down calls snakehead::gc::before_move_inside() first.
+template <class Entries, class Index>
+std::size_t trace_entries(const Entries& entries, const Index& index, Tracer& t, std::size_t from, std::uint64_t max_marks)
+{
+    if (from == 0) {
+        entries.trace_buffer(t);
+        index.trace_buffer(t);
+    }
+    std::size_t i = from;
+    for (std::uint64_t n = 0; i < entries.size() && n < max_marks; ++i, ++n) {
+        const auto& e = entries[i];
+        if (!e.live)
+            continue;
+        trace(t, e.key);
+        if constexpr (requires { trace(t, e.value); })
+            trace(t, e.value);
+    }
+    return i < entries.size() ? i : snakehead::gc::trace_done;
+}
+
 // The table under dict and set, laid out as CPython's dict: the entries in
 // insertion order, and an open-addressed index of their positions. A removed
 // entry stays where it is, marked dead (and as a tombstone in the index), until
@@ -134,6 +155,7 @@ private:
     // Drop the dead entries and size the index for `need` keys at most a third full.
     void rebuild(std::int64_t need)
     {
+        snakehead::gc::before_move_inside(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         std::size_t size = 8;
         while (size < static_cast<std::size_t>(need) * 3)
@@ -498,6 +520,7 @@ private:
         std::int64_t kept = 0;
         for (std::size_t i = 0; i < entries.size(); ++i)
             moved[i] = entries[i].live ? kept++ : -1;
+        snakehead::gc::before_move_inside(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         for (Slot& s : slots)
             if (s.at >= 0)
@@ -524,6 +547,7 @@ struct DictObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::Table<K, V> table;
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.index, t, from, max_marks); }
     void trace_fields(Tracer& t) const
     {
         for (const auto& e : table.entries)
@@ -1081,6 +1105,7 @@ struct SetObject : Object {
     static const Descriptor descriptor;
     detail::SetTable<T> table;
     void trace_fields(Tracer& t) const { table.trace_table(t); }
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.slots, t, from, max_marks); }
 };
 
 // A dict display's unpack ({**d}): other's entries merged into `into` in order, a key already

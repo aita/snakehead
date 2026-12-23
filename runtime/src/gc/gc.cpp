@@ -262,6 +262,7 @@ struct Records {
     ClockFn clock = nullptr;  /* null: the steady clock */
     void *clock_data = nullptr;
     bool test_mode = false;
+    bool within = false;  /* the time box under way is collect_within()'s */
     bool cross_heap = false;  /* test mode: the mark under way reached another heap's object */
     std::uint64_t allocated_at_cycle = 0;  /* allocated_bytes when the last mark ended */
     std::uint64_t allocated_at_step = 0;
@@ -1156,6 +1157,16 @@ void start_sweep(Heap &h, Records &r) noexcept
     }
 }
 
+/* The next stale spare, when it is a large run, given back a part at a time (collect_within()'s):
+ * whether a part was, and there is more. */
+bool trim_stale(Records &r) noexcept
+{
+    if (r.stale.empty() || r.stale.back().second <= medium_max)
+        return false;
+    PageHeader *pg = detail::page_of(r.stale.back().first);
+    return trim_run(pg, pg->run_pages, &pg->used, std::size_t{1} << 19);
+}
+
 /* Up to `budget` stale spares back to the system (-1: all). Returns how many. */
 std::int64_t free_stale(Records &r, std::int64_t budget) noexcept
 {
@@ -1845,7 +1856,54 @@ void plan_step(Heap &h, const Records &r) noexcept
 
 Status step_once() noexcept;
 
+/* collect_within()'s next step: soon enough that a mark and its sweep end well before the
+ * heap has doubled again, and sooner the further what was allocated since is on the way there. */
+constexpr std::uint64_t within_quantum = 16 * 1024, least_quantum = 2 * 1024;
+
+void plan_within(Heap &h, const Records &r) noexcept
+{
+    detail::State &s = h.state;
+    if (!s.marking && !s.sweeping && !walk_pending(h, r) && !owes_mark(h)) {
+        s.step_at = r.allocated_at_cycle + live_floor(r);
+        return;
+    }
+    /* (a mark is due at one live_floor() of allocation; a sweep starts at none) */
+    const std::uint64_t since = s.allocated_bytes - r.allocated_at_cycle;
+    const std::uint64_t due = s.marking ? live_floor(r) : 0;
+    std::uint64_t quantum = within_quantum;
+    for (std::uint64_t late = live_floor(r) / 8; quantum > least_quantum && since > due + late; late *= 2)
+        quantum /= 2;
+    s.step_at = s.allocated_bytes + quantum;
+}
+
 }  // namespace
+
+Status collect_within(std::int64_t ns) noexcept
+{
+    Heap &h = *detail::current;
+    if (h.state.unrooted_frames != 0)
+        return Status::not_idle;
+    Records &r = records(h);
+    if (r.test_mode)
+        return collect_step();
+    /* What was allocated at once since the last step of a mark or a sweep (a list of a million
+     * copied) was given its own time there, and is that one's to trace: a nanosecond more for each
+     * four bytes. */
+    if (h.state.marking || h.state.sweeping)
+        ns = saturating_add(ns, static_cast<std::int64_t>((h.state.allocated_bytes - r.allocated_at_step) / 4));
+    const Settings outer = r.settings;
+    r.settings.slice_objects = 64;  /* (a slice is what a step may go past its time by) */
+    r.settings.slice_marks = 256;
+    r.settings.slice_pages = 1;
+    r.settings.slice_larges = 8;
+    r.settings.slice_frees = 1;
+    r.within = true;
+    const Status st = collect_until(saturating_add(read_clock(r), ns));
+    r.within = false;
+    r.settings = outer;
+    plan_within(h, r);
+    return st;
+}
 
 Status collect_step() noexcept
 {
@@ -2323,7 +2381,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
             /* a few stale spares back to the system (each free may wait on the
              * system allocator: their own small budget), then a slice of large
              * objects while any are left, else of pages */
-            const auto released = static_cast<std::uint64_t>(free_stale(r, r.settings.slice_frees));
+            const auto released = r.within && trim_stale(r) ? 0 : static_cast<std::uint64_t>(free_stale(r, r.settings.slice_frees));
             rep.spares_released += released;
             if (released > rep.most_released_in_slice)
                 rep.most_released_in_slice = static_cast<std::uint32_t>(released);

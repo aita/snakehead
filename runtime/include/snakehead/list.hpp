@@ -84,15 +84,22 @@ struct ListObject : Object {
     }
     // The trace in pieces (snakehead::gc::Type::trace_range): a long list is traced over several
     // slices of a time box. The block first, then the elements from `from` until max_marks
-    // more marks were made (at least one element a call). An operation that moves elements
+    // more marks were made, or eight times as many elements looked at (at least one a call). An operation that moves elements
     // down or around without the barrier calls snakehead::gc::before_move(this) first (list<T>::moving).
     std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
     {
         const std::uint64_t start = t.marks();
         if (from == 0)
             items.trace_buffer(t);
+        if constexpr (std::is_arithmetic_v<T> || std::is_enum_v<T>)
+            return snakehead::gc::trace_done;   // (nothing in it is a reference)
+        if (from >= items.size())
+            return snakehead::gc::trace_done;   // (shorter since)
+        // (an int is looked at and mostly no reference: those take their time too)
+        const std::size_t left = items.size() - from;
+        const std::size_t end = left / 8 > max_marks ? from + static_cast<std::size_t>(max_marks) * 8 : items.size();
         std::size_t i = from;
-        while (i < items.size()) {
+        while (i < end) {
             trace(t, detail::ListSlot<T>::get(items[i]));
             ++i;
             if (t.marks() - start >= max_marks)
