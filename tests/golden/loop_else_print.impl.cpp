@@ -15,6 +15,7 @@ module;
 module loop_else_print;
 
 import snakehead;
+import io;
 
 namespace snk::loop_else_print {
 
@@ -227,6 +228,39 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print_with(" ", "", "last without newline");
     snakehead::shadow::safe_point();
+}
+
+// loop_else_print.py's top, which the initialisation runs.
+void snk_h_top()
+{
+    static constexpr snakehead::Function fn_{"<module>", "loop_else_print.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::io::snk_h_init();
+}
+
+// The module's initialisation (loop_else_print.py's top): it runs once, at the first import of the module (again after one that raised).
+void snk_h_init()
+{
+    static bool snk_h_done = false;
+    if (snk_h_done) {
+        return;
+    }
+    snk_h_done = true;
+    snk_h_top();
+    if (snakehead::raised()) {
+        snk_h_done = false;
+    }
+}
+
+// L28: def main() -> None:
+void snk_h_start()
+{
+    SNK_LIB_FRAME(void);
+    ::snk::loop_else_print::snk_h_init();
+    SNK_CHECK(28);
+    ::snk::loop_else_print::main();
+    SNK_CHECK(76);
 }
 
 }  // namespace snk::loop_else_print

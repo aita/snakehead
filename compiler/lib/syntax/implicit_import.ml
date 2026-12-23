@@ -40,5 +40,118 @@ let binds n (body : A.stmt list) =
     || (match s.s with A.FunctionDef _ | A.ClassDef _ -> false | _ -> List.exists (List.exists stmt) (W.blocks s)) in
   List.exists stmt body
 
-let open_ (m : A.module_) : A.module_ =
-  if reads "open" m.body && not (binds "open" m.body) then { A.body = add ~m:"io" "open" m.body } else m
+(* The files of sys, which io makes when they are first read, and io's function for each *)
+let sys_files = [ ("stdin", "_sys_stdin"); ("stdout", "_sys_stdout"); ("stderr", "_sys_stderr") ]
+
+(* typing's names of files, and the classes of io's they are to typed code *)
+let typing_files = [ ("TextIO", "TextIOBase"); ("BinaryIO", "_BinaryBase") ]
+
+(* The names any block of [body] binds to the module [m] (import m [as x]) *)
+let module_names m (body : A.stmt list) =
+  let found = ref [] in
+  let rec walk (s : A.stmt) =
+    (match s.s with
+     | A.Import als -> List.iter (fun (a : A.alias) -> if a.aname = m then found := Option.value a.asname ~default:m :: !found) als
+     | _ -> ());
+    List.iter (List.iter walk) (W.blocks s);
+    match s.s with A.FunctionDef f -> List.iter walk f.body | A.ClassDef c -> List.iter walk c.cbody | _ -> () in
+  List.iter walk body;
+  !found
+
+(* The files of stdlib/io.py that a module uses by names of other modules, or by none: open() and
+   input(); sys.stdin, sys.stdout and sys.stderr, calls of io's functions that give them (but for
+   print()'s file=sys.stdout and file=sys.stderr, which print() writes to itself); typing's TextIO,
+   BinaryIO and IO[str | bytes], io's classes. And print(..., flush=True) becomes two statements. *)
+let files (m : A.module_) : A.module_ =
+  let used = ref [] in
+  let use n = if not (List.mem n !used) then used := !used @ [ n ] in
+  let sys = module_names "sys" m.body and typing = module_names "typing" m.body in
+  (* `from sys import stdin`: the names, whose reads are the calls *)
+  let from_sys = Hashtbl.create 4 in
+  let rec imports (s : A.stmt) : A.stmt list =
+    match s.s with
+    | A.ImportFrom (Some "sys", als, 0) when List.exists (fun (a : A.alias) -> List.mem_assoc a.aname sys_files) als ->
+      let mine, rest = List.partition (fun (a : A.alias) -> List.mem_assoc a.aname sys_files) als in
+      List.iter (fun (a : A.alias) -> Hashtbl.replace from_sys (Option.value a.asname ~default:a.aname) a.aname) mine;
+      [ { s with s = (if rest = [] then A.Pass else A.ImportFrom (Some "sys", rest, 0)) } ]
+    | A.ImportFrom (Some "typing", als, 0) when List.exists (fun (a : A.alias) -> List.mem_assoc a.aname typing_files || a.aname = "IO") als ->
+      let mine, rest = List.partition (fun (a : A.alias) -> List.mem_assoc a.aname typing_files) als in
+      let rest = List.filter (fun (a : A.alias) -> a.aname <> "IO") rest in
+      (if rest = [] then [] else [ { s with s = A.ImportFrom (Some "typing", rest, 0) } ])
+      @ (if mine = [] then [ { s with s = A.Pass } ]
+         else [ { s with s = A.ImportFrom (Some "io", List.map (fun (a : A.alias) ->
+             { a with aname = List.assoc a.aname typing_files; asname = Some (Option.value a.asname ~default:a.aname) }) mine, 0) } ])
+    | A.FunctionDef f -> [ { s with s = A.FunctionDef { f with body = List.concat_map imports f.body } } ]
+    | A.If (c, x, o) -> [ { s with s = A.If (c, List.concat_map imports x, List.concat_map imports o) } ]
+    | _ -> [ s ] in
+  let io_name = List.exists (fun (s : A.stmt) -> match s.s with
+      | A.ImportFrom (Some "typing", als, 0) -> List.exists (fun (a : A.alias) -> a.aname = "IO" && a.asname = None) als | _ -> false) m.body in
+  let body = List.concat_map imports m.body in
+  let file name loc = use (List.assoc name sys_files); A.Call (A.mk (A.Name (List.assoc name sys_files)) loc, [], []) in
+  (* (children first, so print's own file= was rewritten: put back) *)
+  let expr (e : A.expr) =
+    match e.desc with
+    | A.Attribute ({ desc = A.Name s; _ }, f) when List.mem s sys && List.mem_assoc f sys_files -> { e with desc = file f e.loc }
+    | A.Name n when Hashtbl.mem from_sys n -> { e with desc = file (Hashtbl.find from_sys n) e.loc }
+    | A.Attribute ({ desc = A.Name t; _ }, f) when List.mem t typing && List.mem_assoc f typing_files ->
+      let c = List.assoc f typing_files in use c; { e with desc = A.Name c }
+    | A.Call (({ desc = A.Name "input"; _ } as p), [ x ], []) when (match x.desc with A.Constant (A.Str _) | A.Starred _ -> false | _ -> true) ->
+      { e with desc = A.Call (p, [ A.mk (A.JoinedStr [ A.mk (A.FormattedValue (x, 115, None)) x.loc ]) x.loc ], []) }
+    | A.Call (({ desc = A.Name "print"; _ } as p), args, kws) ->
+      let native (k : A.keyword) = match (k.arg, k.value.desc) with
+        | Some "file", A.Call ({ desc = A.Name ("_sys_stdout" | "_sys_stderr" as f); _ }, [], []) ->
+          { k with value = A.mk (A.Attribute (A.mk (A.Name "sys") k.value.loc, if f = "_sys_stdout" then "stdout" else "stderr")) k.value.loc }
+        | _ -> k in
+      let kws = List.filter (fun (k : A.keyword) -> match (k.arg, k.value.desc) with
+          | Some "file", A.Constant A.None_ | Some "flush", A.Constant (A.Bool false) -> false | _ -> true) kws in
+      { e with desc = A.Call (p, args, List.map native kws) }
+    | _ -> e in
+  let rec annotation (e : A.expr) =
+    let e = Ctxmgr.map_expr expr e in
+    Ctxmgr.map_expr (fun (e : A.expr) ->
+        let is_io (b : A.expr) = match b.desc with
+          | A.Name "IO" -> io_name
+          | A.Attribute ({ desc = A.Name t; _ }, "IO") -> List.mem t typing
+          | _ -> false in
+        match e.desc with
+        | A.Subscript (b, { desc = A.Name "str"; _ }) when is_io b -> use "TextIOBase"; { e with desc = A.Name "TextIOBase" }
+        | A.Subscript (b, { desc = A.Name "bytes"; _ }) when is_io b -> use "_BinaryBase"; { e with desc = A.Name "_BinaryBase" }
+        | A.Constant (A.Str t) when String.length t > 1 && (io_name || typing <> []) && String.length t < 200
+                                    && (let n = String.length t in let rec has i = i + 1 < n && ((t.[i] = 'I' && t.[i + 1] = 'O') || has (i + 1)) in has 0) ->
+          annotation (W.parse_string_annotation e.loc t)
+        | _ -> e) e in
+  let arg (a : A.arg) = { a with annotation = Option.map annotation a.annotation } in
+  let rec stmt (s : A.stmt) : A.stmt list =
+    let b = List.concat_map stmt in
+    match s.s with
+    | A.FunctionDef f ->
+      let a = f.fargs in
+      let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
+                           kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } in
+      [ { s with s = A.FunctionDef { f with fargs; returns = Option.map annotation f.returns; body = b f.body } } ]
+    | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = b c.cbody } } ]
+    | A.AnnAssign (t, a, v, simple) -> [ { s with s = A.AnnAssign (t, annotation a, v, simple) } ]
+    | A.If (c, x, o) -> [ { s with s = A.If (c, b x, b o) } ]
+    | A.While (c, x, o) -> [ { s with s = A.While (c, b x, b o) } ]
+    | A.For (t, it, x, o) -> [ { s with s = A.For (t, it, b x, b o) } ]
+    | A.With (items, x) -> [ { s with s = A.With (items, b x) } ]
+    | A.Try (x, hs, o, f) -> [ { s with s = A.Try (b x, List.map (fun (h : A.handler) -> { h with hbody = b h.hbody }) hs, b o, b f) } ]
+    | A.Match (x, cases) -> [ { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = b c.mbody }) cases) } ]
+    | A.Expr ({ desc = A.Call (({ desc = A.Name "print"; _ } as p), args, kws); _ } as e)
+      when List.exists (fun (k : A.keyword) -> k.arg = Some "flush") kws ->
+      let flush, kws = List.partition (fun (k : A.keyword) -> k.arg = Some "flush") kws in
+      let target = match List.find_opt (fun (k : A.keyword) -> k.arg = Some "file") kws with
+        | Some { value = { desc = A.Attribute (_, f); _ }; _ } when List.mem_assoc f sys_files -> A.mk (file f e.loc) e.loc
+        | Some { value = { desc = A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _); _ } as v; _ } -> v
+        | Some k -> Diag.error k.value.loc "print(file=..., flush=...) takes the file's name here: assign it to a variable first"
+        | None -> A.mk (file "stdout" e.loc) e.loc in
+      let done_ = { s with s = A.Expr (A.mk (A.Call (A.mk (A.Attribute (target, "flush")) e.loc, [], [])) e.loc) } in
+      [ { s with s = A.Expr { e with desc = A.Call (p, args, kws) } };
+        (match flush with
+         | { value = { desc = A.Constant (A.Bool true); _ }; _ } :: _ -> done_
+         | k :: _ -> { s with s = A.If (k.value, [ done_ ], []) }
+         | [] -> done_) ]
+    | _ -> [ s ] in
+  let body = List.concat_map (fun s -> stmt (Ctxmgr.map_stmt expr s)) body in
+  List.iter (fun n -> if reads n body && not (binds n body) then use n) [ "open"; "input" ];
+  { A.body = List.fold_left (fun body n -> add ~m:"io" n body) body !used }

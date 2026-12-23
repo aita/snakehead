@@ -37,6 +37,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   then another reader may see it short of its last bytes, and an error of that last write is lost
   (CPython prints it as ignored). Opening many files asks for a collection, so that a loop that
   drops them does not run out of descriptors (`tests/cases/io_unclosed.py`).
+- `open()` and `TextIOWrapper` take utf-8 where no encoding is given, on every system: CPython 3.14
+  under `-X utf8`. Without it CPython takes the locale's, the ANSI code page on Windows.
 - `io.UnsupportedOperation` is an OSError and not a ValueError too: a class has one base.
 - `OSError.errno` or `strerror` of another type than typeshed's (`OSError("a", "b").errno`) raises
   TypeError when it is read; CPython gives the value.

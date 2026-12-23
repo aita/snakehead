@@ -2,15 +2,16 @@
 # mypy: disable-error-code="empty-body, overload-overlap"
 """io: open() and the classes of files, over the system's functions in snakehead_system.
 
-Binary files: FileIO (the descriptor alone), BufferedReader, BufferedWriter and BufferedRandom over
-one, and BytesIO in memory, under IOBase, RawIOBase and BufferedIOBase. The design is
-docs/design/files.md: a call that a signal interrupted passes a safe point, which raises
+Files of bytes: FileIO (the descriptor alone), BufferedReader, BufferedWriter and BufferedRandom over
+one, and BytesIO in memory. Files of text: TextIOWrapper over one of those, and StringIO in memory.
+input() and the files of sys, which the compiler reads as calls of _sys_stdin() and the like. The
+design is docs/design/files.md: a call that a signal interrupted takes a safe point, which raises
 KeyboardInterrupt after a Ctrl+C, and is made again (PEP 475); the bytes a writer holds are in C
 memory (sys_file), so that a file the program let go of is flushed and closed when the collector
 finds it, and those still open at the program's end then.
 
 Narrower than typeshed: a path is a str; write() takes a bytes; readinto() a bytearray; no
-opener=, detach() or memoryview; the buffered classes take a FileIO; no weak references, and no
+opener=, detach() or memoryview; the buffered classes take a FileIO; newlines is no tuple; no weak references, and no
 attributes set on a file but its own. UnsupportedOperation derives from OSError alone (a class has
 one base), where CPython's is a ValueError too.
 
@@ -28,7 +29,11 @@ from snakehead_system import ffi, lib
 from snakehead import cpp
 
 __all__ = ["DEFAULT_BUFFER_SIZE", "SEEK_CUR", "SEEK_END", "SEEK_SET", "BufferedIOBase", "BufferedRandom",
-           "BufferedReader", "BufferedWriter", "BytesIO", "FileIO", "IOBase", "RawIOBase", "UnsupportedOperation", "open"]
+           "BufferedReader", "BufferedWriter", "BytesIO", "FileIO", "IOBase", "RawIOBase", "StringIO",
+           "TextIOBase", "TextIOWrapper", "UnsupportedOperation", "open",
+           # what the compiler reads for typing.BinaryIO, input() and sys's files (a C++ module exports
+           # the names of __all__ alone)
+           "_BinaryBase", "_sys_stderr", "_sys_stdin", "_sys_stdout", "input"]
 
 DEFAULT_BUFFER_SIZE: Final = 131072
 
@@ -510,6 +515,8 @@ class FileIO(RawIOBase):
             r = lib.sys_read(self._fd, n, self._waits)
         if r < 0:
             raise _error(r)
+        if self._waits != 0:
+            _check_signals()   # (one that came with the last bytes)
         return ffi.buffer(lib.sys_data(), r)[:]
 
     def read(self, size: int | None = -1, /) -> bytes:
@@ -890,6 +897,9 @@ class BufferedReader(_Buffered):
         self._check_closed()
         raise UnsupportedOperation("truncate")
 
+    def writable(self) -> bool:
+        return False
+
 
 class BufferedWriter(_Buffered):
     """A buffer for a writeable sequential RawIO object.
@@ -919,6 +929,9 @@ class BufferedWriter(_Buffered):
         the length of b in bytes.
         """
         return self._write(data)
+
+    def readable(self) -> bool:
+        return False
 
     def truncate(self, size: int | None = None, /) -> int:
         return self._truncate(size)
@@ -1120,7 +1133,846 @@ class BytesIO(BufferedIOBase):
         return n
 
 
+# -- text files ------------------------------------------------------------------------------
+
+
+def _codec_kind(encoding: str) -> int:
+    """How a file's text is cut into characters: 0 utf-8, 1 utf-8 with a mark at its start
+    (utf-8-sig), 2 a byte a character. A LookupError for an encoding there is none of."""
+    if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
+        return 1
+    # (what é is in it tells the codecs apart; the name is looked up as CPython looks it up)
+    return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
+
+
+class TextIOBase(IOBase):
+    """Base class for text I/O.
+
+    This class provides a character and line based interface to stream
+    I/O. There is no readinto method because Python's character strings
+    are immutable.
+    """
+
+    @property
+    def encoding(self) -> str:
+        """Encoding of the text stream."""
+        raise UnsupportedOperation("encoding")
+
+    @property
+    def errors(self) -> str | None:
+        """The error setting of the decoder or encoder."""
+        return None
+
+    def read(self, size: int | None = -1, /) -> str:
+        """Read at most size characters from stream.
+
+        Read from underlying buffer until we have size characters or we hit EOF.
+        If size is negative or omitted, read until EOF.
+        """
+        raise UnsupportedOperation("read")
+
+    def write(self, s: str, /) -> int:
+        """Write string s to stream.
+
+        Return the number of characters written
+        (which is always equal to the length of the string).
+        """
+        raise UnsupportedOperation("write")
+
+    def readline(self, size: int = -1, /) -> str:
+        """Read until newline or EOF.
+
+        Return an empty string if EOF is hit immediately.
+        If size is specified, at most size characters will be read.
+        """
+        raise UnsupportedOperation("readline")
+
+    def readlines(self, hint: int | None = -1, /) -> list[str]:
+        """Return a list of lines from the stream.
+
+        hint can be specified to control the number of lines read: no more
+        lines will be read if the total size (in bytes/characters) of all
+        lines so far exceeds hint.
+        """
+        self._check_closed()
+        most = -1 if hint is None else hint
+        lines: list[str] = []
+        n = 0
+        while True:
+            line = self.readline()
+            if not line:
+                return lines
+            lines.append(line)
+            n += len(line)
+            if most > 0 and n >= most:
+                return lines
+
+    def writelines(self, lines: Iterator[str], /) -> None:
+        """Write a list of lines to stream.
+
+        Line separators are not added, so it is usual for each of the
+        lines provided to have a line separator at the end.
+        """
+        self._check_closed()
+        for line in lines:
+            self.write(line)
+
+    def __iter__(self) -> Iterator[str]:
+        self._check_closed()
+        while True:
+            line = self.readline()
+            if not line:
+                return
+            yield line
+
+    def __next__(self) -> str:
+        line = self.readline()
+        if not line:
+            raise StopIteration
+        return line
+
+
+# The line ends a text was seen to have (TextIOWrapper.newlines)
+_LF: Final = 1
+_CR: Final = 2
+_CRLF: Final = 4
+
+
+def _line_ends(text: str) -> int:
+    crs = text.count("\r")
+    if crs == 0:
+        return _LF if "\n" in text else 0
+    crlfs = text.count("\r\n")
+    seen = _CRLF if crlfs > 0 else 0
+    if crs > crlfs:
+        seen |= _CR
+    if text.count("\n") > crlfs:
+        seen |= _LF
+    return seen
+
+
+def _shown_line_ends(seen: int) -> str | None:
+    found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
+    if not found:
+        return None
+    if len(found) > 1:
+        # (CPython gives them in a tuple, which a union does not hold yet)
+        raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+    return found[0]
+
+
+def _check_newline(newline: str | None) -> None:
+    if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+        raise ValueError(f"illegal newline value: {newline}")
+
+
+class TextIOWrapper(TextIOBase):
+    """Character and line based layer over a BufferedIOBase object, buffer.
+
+    encoding gives the name of the encoding that the stream will be
+    decoded or encoded with. It defaults to locale.getencoding().
+
+    errors determines the strictness of encoding and decoding (see
+    help(codecs.Codec) or the documentation for codecs.register) and
+    defaults to "strict".
+
+    newline controls how line endings are handled. It can be None, '',
+    '\\n', '\\r', and '\\r\\n'.  It works as follows:
+
+    * On input, if newline is None, universal newlines mode is
+      enabled. Lines in the input can end in '\\n', '\\r', or '\\r\\n', and
+      these are translated into '\\n' before being returned to the
+      caller. If it is '', universal newline mode is enabled, but line
+      endings are returned to the caller untranslated. If it has any of
+      the other legal values, input lines are only terminated by the given
+      string, and the line ending is returned to the caller untranslated.
+
+    * On output, if newline is None, any '\\n' characters written are
+      translated to the system default line separator, os.linesep. If
+      newline is '' or '\\n', no translation takes place. If newline is any
+      of the other legal values, any '\\n' characters written are translated
+      to the given string.
+
+    If line_buffering is True, a call to flush is implied when a call to
+    write contains a newline character.
+
+    Snakehead: the default encoding is utf-8 on every system.
+    """
+
+    # _text[_at:] is decoded and not read yet; _tail, the bytes of a character cut in two by the end
+    # of what was read of the buffer, or a "\r" whose "\n" may follow. _raw is the bytes _text was
+    # decoded from, for tell().
+
+    def __init__(self, buffer: BufferedIOBase, encoding: str | None = None, errors: str | None = None,
+                 newline: str | None = None, line_buffering: bool = False, write_through: bool = False) -> None:
+        super().__init__()
+        _check_newline(newline)
+        self.buffer = buffer
+        self._encoding = "utf-8" if encoding is None or encoding == "locale" else encoding
+        self._kind = _codec_kind(self._encoding)
+        self._codec = "utf-8" if self._kind < 2 else self._encoding
+        self._errors = "strict" if errors is None else errors
+        self._plain = self._kind == 0 and self._errors == "strict"
+        self.line_buffering = line_buffering
+        self.write_through = write_through
+        self.mode = ""
+        # reading: whether "\r" and "\r\n" end lines too, whether they become "\n", what ends a line
+        self._universal = newline is None or newline == ""
+        self._translate = newline is None
+        self._end = "\n" if newline is None or newline == "" else newline
+        # writing: what "\n" becomes
+        self._written_end = ("\r\n" if lib.sys_is_windows() else "\n") if newline is None else "\n" if newline == "" else newline
+        self._text = ""
+        self._at = 0
+        self._tail = b""
+        self._raw = b""
+        self._seen = 0
+        self._telling = True
+        self._starting = self._kind == 1
+        self._mark_due = self._kind == 1 and buffer.writable() and not (buffer.seekable() and buffer.tell() != 0)
+
+    def __enter__(self) -> "TextIOWrapper":
+        self._check_closed()
+        return self
+
+    def __repr__(self) -> str:
+        buffer = self.buffer
+        shown = ""
+        if isinstance(buffer, _Buffered):
+            name = buffer.name
+            shown = " name=" + (repr(name) if isinstance(name, str) else repr(name))
+        elif isinstance(buffer, _Standard):
+            shown = f" name={buffer.name!r}"
+        if self.mode:
+            shown += f" mode={self.mode!r}"
+        return f"<_io.TextIOWrapper{shown} encoding={self._encoding!r}>"
+
+    @property
+    def encoding(self) -> str:
+        """Encoding of the text stream."""
+        return self._encoding
+
+    @property
+    def errors(self) -> str | None:
+        """The error setting of the decoder or encoder."""
+        return self._errors
+
+    @property
+    def newlines(self) -> str | None:
+        """Line endings translated so far."""
+        return _shown_line_ends(self._seen) if self._universal else None
+
+    @property
+    def closed(self) -> bool:
+        return self.buffer.closed
+
+    @property
+    def name(self) -> str | int:
+        buffer = self.buffer
+        if isinstance(buffer, _Buffered):
+            return buffer.name
+        if isinstance(buffer, _Standard):
+            return buffer.name
+        raise AttributeError("'_io.BytesIO' object has no attribute 'name'")
+
+    def reconfigure(self, *, line_buffering: bool | None = None, write_through: bool | None = None) -> None:
+        """Reconfigure the text stream with new parameters.
+
+        This also does an implicit stream flush.
+
+        Snakehead: the buffering alone.
+        """
+        self.flush()
+        if line_buffering is not None:
+            self.line_buffering = line_buffering
+        if write_through is not None:
+            self.write_through = write_through
+
+    def fileno(self) -> int:
+        return self.buffer.fileno()
+
+    def isatty(self) -> bool:
+        return self.buffer.isatty()
+
+    def readable(self) -> bool:
+        return self.buffer.readable()
+
+    def writable(self) -> bool:
+        return self.buffer.writable()
+
+    def seekable(self) -> bool:
+        return self.buffer.seekable()
+
+    def flush(self) -> None:
+        self._check_closed()
+        self._telling = True
+        self.buffer.flush()
+
+    def close(self) -> None:
+        if not self.buffer.closed:
+            self._forget()
+            try:
+                self.flush()
+            finally:
+                self.buffer.close()
+
+    # reading
+
+    def _decode(self, data: bytes, final: bool) -> str:
+        """The text of the next bytes, what cannot be decoded yet left in _tail."""
+        if self._tail:
+            data = self._tail + data
+            self._tail = b""
+        if self._starting:
+            if len(data) < 3 and not final and b"\xef\xbb\xbf".startswith(data):
+                self._tail = data
+                return ""
+            self._starting = False
+            if data.startswith(b"\xef\xbb\xbf"):
+                data = data[3:]
+        n = len(data)
+        if not final:
+            if self._kind < 2:
+                n = lib.sys_utf8_whole(data, n)
+            if self._universal and n > 0 and data[n - 1] == 13:
+                n -= 1
+            if n < len(data):
+                self._tail = data[n:]
+                data = data[:n]
+        self._raw = data
+        if self._plain:
+            text = data.decode("utf-8")
+        else:
+            text = data.decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+        if self._universal and self._seen != 7:
+            self._seen |= _line_ends(text)
+        if self._translate and "\r" in text:
+            return text.replace("\r\n", "\n").replace("\r", "\n")
+        return text
+
+    def _more(self) -> bool:
+        """The next piece of the buffer decoded, in place of the text there; False at the end."""
+        while True:
+            data = self.buffer.read1(8192)
+            self._text = self._decode(data, not data)
+            self._at = 0
+            if self._text:
+                return True
+            if not data:
+                return False
+
+    def _start_reading(self) -> None:
+        self._check_closed()
+        if not self.buffer.readable():
+            raise UnsupportedOperation("not readable")
+
+    def read(self, size: int | None = -1, /) -> str:
+        self._start_reading()
+        if size is None or size < 0:
+            ahead = self._text[self._at :]
+            rest = self._decode(self.buffer.read(), True)
+            self._forget()
+            return ahead + rest if ahead else rest
+        out = self._text[self._at : self._at + size]
+        self._at += len(out)
+        if len(out) == size:
+            return out
+        parts = [out]
+        left = size - len(out)
+        while left > 0 and self._more():
+            part = self._text[:left]
+            self._at = len(part)
+            left -= len(part)
+            parts.append(part)
+        return "".join(parts)
+
+    def _line_end(self, start: int) -> int:
+        """Where the line of _text that start is in ends, after its end; 0 where it goes on."""
+        if self._universal and not self._translate:
+            end = self._text.find("\n", start) + 1
+            cr = self._text.find("\r", start) + 1
+            if cr == 0 or 0 < end < cr:
+                return end
+            return cr + 1 if end == cr + 1 else cr
+        i = self._text.find(self._end, start)
+        return 0 if i < 0 else i + len(self._end)
+
+    def readline(self, size: int = -1, /) -> str:
+        self._start_reading()
+        end = self._line_end(self._at)
+        if end > 0 and size < 0:
+            line = self._text[self._at : end]
+            self._at = end
+            return line
+        # the line goes on after the text there, or is cut at size characters
+        parts: list[str] = []
+        n = 0
+        while True:
+            stop = end if end > 0 else len(self._text)
+            if size >= 0:
+                stop = min(stop, self._at + size - n)
+            if end == 0 and self._end == "\r\n" and (size < 0 or n + stop - self._at < size) and self._text.endswith("\r"):
+                # its "\n" may be the next character
+                held = self._text[self._at :]
+                if self._more():
+                    self._text = held + self._text
+                    self._raw = b""
+                    end = self._line_end(0)
+                    continue
+                parts.append(held)
+                return "".join(parts)
+            part = self._text[self._at : stop]
+            self._at = stop
+            n += len(part)
+            parts.append(part)
+            if (end > 0 and stop == end) or n == size or not self._more():
+                return "".join(parts)
+            end = self._line_end(0)
+
+    def __iter__(self) -> Iterator[str]:
+        self._start_reading()
+        plain = self._translate or (not self._universal and self._end == "\n")
+        while True:
+            self._telling = False
+            # (readline() in place, for a line that was decoded already)
+            end = self._text.find("\n", self._at) + 1 if plain else 0
+            if end > 0:
+                line = self._text[self._at : end]
+                self._at = end
+            else:
+                line = self.readline()
+                if not line:
+                    self._telling = True
+                    return
+            yield line
+
+    def __next__(self) -> str:
+        self._telling = False
+        line = self.readline()
+        if not line:
+            self._telling = True
+            raise StopIteration
+        return line
+
+    def _forget(self) -> None:
+        """Drop what was read ahead."""
+        self._text = ""
+        self._at = 0
+        self._tail = b""
+        self._raw = b""
+
+    # writing
+
+    def write(self, s: str, /) -> int:
+        self._check_closed()
+        if not self.buffer.writable():
+            raise UnsupportedOperation("not writable")
+        text = s
+        if self._written_end != "\n" and "\n" in s:
+            text = s.replace("\n", self._written_end)
+        if self._plain:
+            data = text.encode("utf-8")
+        else:
+            data = text.encode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+            if self._mark_due:
+                self._mark_due = False
+                data = b"\xef\xbb\xbf" + data
+        if self._text or self._tail:
+            self._forget()
+        self.buffer.write(data)
+        if self.write_through or (self.line_buffering and ("\n" in s or "\r" in s)):
+            self.buffer.flush()
+        return len(s)
+
+    # the position
+
+    def _bytes_read(self) -> int:
+        """How many bytes of _raw the first _at characters of _text are."""
+        raw = self._raw
+        if self._at == 0:
+            return 0
+        if self._at == len(self._text):
+            return len(raw)
+        if self._plain and b"\r" not in raw:
+            return len(self._text[: self._at].encode("utf-8"))
+        # the shortest start of _raw that gives them
+        low = 1
+        high = len(raw)
+        while low < high:
+            middle = (low + high) // 2
+            if self._characters(raw[:middle]) >= self._at:
+                high = middle
+            else:
+                low = middle + 1
+        if self._translate and raw[low - 1] == 13 and low < len(raw) and raw[low] == 10:
+            low += 1
+        return low
+
+    def _characters(self, data: bytes) -> int:
+        n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
+        text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+        return len(text) - text.count("\r\n") if self._translate else len(text)
+
+    def tell(self) -> int:
+        """Return the stream position as an opaque number.
+
+        The return value of tell() can be given as input to seek(), to restore a
+        previous stream position.
+        """
+        self._check_closed()
+        if not self.buffer.seekable():
+            raise UnsupportedOperation("underlying stream is not seekable")
+        if not self._telling:
+            raise OSError("telling position disabled by next() call")
+        self.flush()
+        ahead = len(self._tail)
+        if self._text:
+            ahead += len(self._raw) - self._bytes_read()
+        return self.buffer.tell() - ahead
+
+    def seek(self, cookie: int, whence: int = 0, /) -> int:
+        """Set the stream position, and return the new stream position.
+
+          cookie
+            Zero or an opaque number returned by tell().
+          whence
+            The relative position to seek from.
+
+        Four operations are supported, given by the following argument
+        combinations:
+
+        - seek(0, SEEK_SET): Rewind to the start of the stream.
+        - seek(cookie, SEEK_SET): Restore a previous position;
+          'cookie' must be a number returned by tell().
+        - seek(0, SEEK_END): Fast-forward to the end of the stream.
+        - seek(0, SEEK_CUR): Leave the current stream position unchanged.
+
+        Any other argument combinations are invalid,
+        and may raise exceptions.
+        """
+        self._check_closed()
+        if not self.buffer.seekable():
+            raise UnsupportedOperation("underlying stream is not seekable")
+        if whence == 1:
+            if cookie != 0:
+                raise UnsupportedOperation("can't do nonzero cur-relative seeks")
+            cookie = self.tell()
+        elif whence == 2:
+            if cookie != 0:
+                raise UnsupportedOperation("can't do nonzero end-relative seeks")
+            self.flush()
+            self._forget()
+            end = self.buffer.seek(0, 2)
+            self._mark_due = self._kind == 1 and end == 0
+            return end
+        elif whence != 0:
+            raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
+        if cookie < 0:
+            raise ValueError(f"negative seek position {cookie}")
+        self.flush()
+        self.buffer.seek(cookie)
+        self._forget()
+        self._starting = self._kind == 1 and cookie == 0
+        self._mark_due = self._starting
+        return cookie
+
+    def truncate(self, pos: int | None = None, /) -> int:
+        self.flush()
+        return self.buffer.truncate(pos)
+
+
+class StringIO(TextIOBase):
+    """Text I/O implementation using an in-memory buffer.
+
+    The initial_value argument sets the value of object.  The newline
+    argument is like the one of TextIOWrapper's constructor.
+    """
+
+    # What was written at the end waits in _parts, joined to _text when it is read
+
+    def __init__(self, initial_value: str | None = "", newline: str | None = "\n") -> None:
+        super().__init__()
+        _check_newline(newline)
+        self._universal = newline is None or newline == ""
+        self._translate = newline is None
+        self._end = "\n" if newline is None or newline == "" else newline
+        self._text = ""
+        self._parts: list[str] = []
+        self._size = 0
+        self._at = 0
+        self._seen = 0
+        if initial_value is not None and initial_value != "":
+            self.write(initial_value)
+            self._at = 0
+
+    def __enter__(self) -> "StringIO":
+        self._check_closed()
+        return self
+
+    def _check_closed(self) -> None:
+        if self._closed:
+            raise ValueError("I/O operation on closed file")
+
+    def _join(self) -> None:
+        if self._parts:
+            self._text += "".join(self._parts)
+            self._parts = []
+
+    @property
+    def line_buffering(self) -> bool:
+        self._check_closed()
+        return False
+
+    @property
+    def newlines(self) -> str | None:
+        self._check_closed()
+        return _shown_line_ends(self._seen) if self._universal else None
+
+    def readable(self) -> bool:
+        """Returns True if the IO object can be read."""
+        self._check_closed()
+        return True
+
+    def writable(self) -> bool:
+        """Returns True if the IO object can be written."""
+        self._check_closed()
+        return True
+
+    def seekable(self) -> bool:
+        """Returns True if the IO object can be seeked."""
+        self._check_closed()
+        return True
+
+    def close(self) -> None:
+        """Close the IO object.
+
+        Attempting any further operation after the object is closed
+        will raise a ValueError.
+
+        This method has no effect if the file is already closed.
+        """
+        self._closed = True
+        self._text = ""
+        self._parts = []
+
+    def getvalue(self) -> str:
+        """Retrieve the entire contents of the object."""
+        self._check_closed()
+        self._join()
+        return self._text
+
+    def read(self, size: int | None = -1, /) -> str:
+        self._check_closed()
+        self._join()
+        out = self._text[self._at :] if size is None or size < 0 else self._text[self._at : self._at + size]
+        self._at += len(out)
+        return out
+
+    def readline(self, size: int = -1, /) -> str:
+        self._check_closed()
+        self._join()
+        if self._universal and not self._translate:
+            end = self._text.find("\n", self._at) + 1
+            cr = self._text.find("\r", self._at) + 1
+            if cr > 0 and (end == 0 or cr < end):
+                end = cr + 1 if end == cr + 1 else cr
+        else:
+            i = self._text.find(self._end, self._at)
+            end = 0 if i < 0 else i + len(self._end)
+        if end == 0:
+            end = max(self._size, self._at)
+        if size >= 0:
+            end = min(end, self._at + size)
+        line = self._text[self._at : end]
+        self._at += len(line)
+        return line
+
+    def write(self, s: str, /) -> int:
+        self._check_closed()
+        text = s
+        if self._universal and self._seen != 7:
+            self._seen |= _line_ends(s)
+        if self._translate and "\r" in s:
+            text = s.replace("\r\n", "\n").replace("\r", "\n")
+        elif len(self._end) == 2 or self._end == "\r":
+            text = s.replace("\n", self._end)
+        n = len(text)
+        if self._at != self._size:
+            self._join()
+            if self._at > self._size:
+                text = "\0" * (self._at - self._size) + text
+                self._at = self._size
+            else:
+                self._text = self._text[: self._at] + text + self._text[self._at + n :]
+                self._at += n
+                self._size = max(self._size, self._at)
+                return len(s)
+        self._parts.append(text)
+        self._size += len(text)
+        self._at = self._size
+        return len(s)
+
+    def tell(self) -> int:
+        """Tell the current file position."""
+        self._check_closed()
+        return self._at
+
+    def seek(self, pos: int, whence: int = 0, /) -> int:
+        """Change stream position.
+
+        Seek to character offset pos relative to position indicated by whence:
+            0  Start of stream (the default).  pos should be >= 0;
+            1  Current position - pos must be 0;
+            2  End of stream - pos must be 0.
+        Returns the new absolute position.
+        """
+        self._check_closed()
+        if whence == 0:
+            if pos < 0:
+                raise ValueError(f"Negative seek position {pos}")
+            self._at = pos
+        elif whence < 0 or whence > 2:
+            raise ValueError(f"Invalid whence ({whence}, should be 0, 1 or 2)")
+        elif pos != 0:
+            raise OSError("Can't do nonzero cur-relative seeks")
+        elif whence == 2:
+            self._at = self._size
+        return self._at
+
+    def truncate(self, pos: int | None = None, /) -> int:
+        """Truncate size to pos.
+
+        The pos argument defaults to the current file position, as
+        returned by tell().  The current file position is unchanged.
+        Returns the new absolute position.
+        """
+        self._check_closed()
+        n = self._at if pos is None else pos
+        if n < 0:
+            raise ValueError(f"Negative size value {n}")
+        self._join()
+        if n < self._size:
+            self._text = self._text[:n]
+            self._size = n
+        return n
+
+
+# -- the standard files -----------------------------------------------------------------------
+
+
+@cpp("snakehead::write_output", raises=False)
+def _write_output(which: int, data: bytes, /) -> None:
+    """Bytes to the output print() writes to (1) or the errors' (2), after what was printed."""
+    ...
+
+
+@cpp("snakehead::flush_output", raises=False)
+def _flush_output(which: int, /) -> None: ...
+
+
+class _Standard(BufferedIOBase):
+    """What sys.stdout and sys.stderr write to: the runtime's output, as print() does."""
+
+    def __init__(self, which: int) -> None:
+        super().__init__()
+        self._which = which
+
+    @property
+    def name(self) -> str:
+        return "<stdout>" if self._which == 1 else "<stderr>"
+
+    def fileno(self) -> int:
+        return self._which
+
+    def isatty(self) -> bool:
+        return lib.sys_isatty(self._which) != 0
+
+    def writable(self) -> bool:
+        return True
+
+    def write(self, data: bytes, /) -> int:
+        self._check_closed()
+        _write_output(self._which, data)
+        return len(data)
+
+    def flush(self) -> None:
+        self._check_closed()
+        _flush_output(self._which)
+
+
+_stdin: TextIOWrapper | None = None
+_stdout: TextIOWrapper | None = None
+_stderr: TextIOWrapper | None = None
+
+
+def _sys_stdin() -> TextIOWrapper:
+    """sys.stdin"""
+    global _stdin
+    made = _stdin
+    if made is not None:
+        return made
+    raw = FileIO(0, "r", closefd=False)
+    raw.name = "<stdin>"
+    f = TextIOWrapper(BufferedReader(raw))
+    f.mode = "r"
+    _stdin = f
+    return f
+
+
+def _sys_stdout() -> TextIOWrapper:
+    """sys.stdout"""
+    global _stdout
+    made = _stdout
+    if made is not None:
+        return made
+    f = TextIOWrapper(_Standard(1))
+    f.mode = "w"
+    f.line_buffering = f.isatty()
+    _stdout = f
+    return f
+
+
+def _sys_stderr() -> TextIOWrapper:
+    """sys.stderr"""
+    global _stderr
+    made = _stderr
+    if made is not None:
+        return made
+    f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
+    f.mode = "w"
+    _stderr = f
+    return f
+
+
+def input(prompt: str = "", /) -> str:
+    """Read a string from standard input.  The trailing newline is stripped.
+
+    The prompt string, if given, is printed to standard output without a
+    trailing newline before reading input.
+
+    If the user hits EOF (*nix: Ctrl-D, Windows: Ctrl-Z+Return), raise EOFError.
+
+    (The compiler passes the text of a prompt that is not a str.)
+    """
+    out = _sys_stdout()
+    out.write(prompt)
+    out.flush()
+    line = _sys_stdin().readline()
+    if not line:
+        raise EOFError("EOF when reading a line")
+    return line[:-1] if line.endswith("\n") else line
+
+
 # -- open() ----------------------------------------------------------------------------------
+
+
+def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+    size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+    if "+" in mode:
+        return BufferedRandom(raw, size)
+    if "r" in mode:
+        return BufferedReader(raw, size)
+    return BufferedWriter(raw, size)
 
 
 # The modes of bytes, as typeshed names them (OpenBinaryMode)
@@ -1130,6 +1982,15 @@ _Updating: TypeAlias = Literal["rb+", "r+b", "+rb", "br+", "b+r", "+br", "wb+", 
                                "ab+", "a+b", "+ab", "ba+", "b+a", "+ba", "xb+", "x+b", "+xb", "bx+", "b+x", "+bx"]
 
 
+_Text: TypeAlias = Literal["r", "rt", "tr", "r+", "+r", "rt+", "r+t", "+rt", "tr+", "t+r", "+tr",
+                           "w", "wt", "tw", "w+", "+w", "wt+", "w+t", "+wt", "tw+", "t+w", "+tw",
+                           "a", "at", "ta", "a+", "+a", "at+", "a+t", "+at", "ta+", "t+a", "+ta",
+                           "x", "xt", "tx", "x+", "+x", "xt+", "x+t", "+xt", "tx+", "t+x", "+tx"]
+
+
+@overload
+def open(file: str | int, mode: _Text = "r", buffering: int = -1, encoding: str | None = None,
+         errors: str | None = None, newline: str | None = None, closefd: bool = True) -> TextIOWrapper: ...
 @overload
 def open(file: str | int, mode: _Reading, buffering: Literal[0], encoding: None = None, errors: None = None,
          newline: None = None, closefd: bool = True) -> FileIO: ...
@@ -1149,7 +2010,7 @@ def open(file: str | int, mode: _Writing, buffering: int = -1, encoding: None = 
 def open(file: str | int, mode: _Updating, buffering: int = -1, encoding: None = None, errors: None = None,
          newline: None = None, closefd: bool = True) -> BufferedRandom: ...
 def open(file: str | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-         newline: str | None = None, closefd: bool = True) -> FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+         newline: str | None = None, closefd: bool = True) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
     """Open file and return a stream.  Raise OSError upon failure.
 
     file is either a text giving the name (and the path if the file isn't in
@@ -1171,9 +2032,21 @@ def open(file: str | int, mode: str = "r", buffering: int = -1, encoding: str | 
     Snakehead: the mode is a literal, which chooses the class of the result, and
     buffering=0 is written as a literal.
     """
-    raw = FileIO(file, mode, closefd)
+    binary = "b" in mode
+    if buffering == 0 and not binary:
+        raise ValueError("can't have unbuffered text I/O")
+    raw = FileIO(file, mode.replace("t", ""), closefd)
     if buffering == 0:
         return raw
+    if not binary:
+        line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+        try:
+            f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+        except (LookupError, ValueError):
+            raw.close()
+            raise
+        f.mode = mode
+        return f
     size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
     if "+" in mode:
         return BufferedRandom(raw, size)

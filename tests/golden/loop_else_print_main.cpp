@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "loop_else_print.py
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::loop_else_print::main, argc, argv, &snk_module_, 76);
+    return snakehead::run_main(snk::loop_else_print::snk_h_start, argc, argv, &snk_module_, 76);
 }

@@ -27,6 +27,7 @@ ffibuilder.cdef("""
     const char *sys_data(void);
     int64_t sys_strerror(int64_t code);
     int64_t sys_is_windows(void);
+    int64_t sys_utf8_whole(const char *data, int64_t n);
 
     int64_t sys_open(const char *path, int64_t flags);
     int64_t sys_check(int64_t fd);
@@ -101,6 +102,26 @@ static int64_t sys_is_windows(void)
 #else
     return 0;
 #endif
+}
+
+/* How many of the n bytes are whole characters of UTF-8, or bytes that are none: all but the start
+   of a character that the next bytes may complete */
+static int64_t sys_utf8_whole(const char *data, int64_t n)
+{
+    const unsigned char *p = (const unsigned char *)data;
+    int64_t i = n - 1, have, need;
+    while (i >= 0 && n - i < 4 && (p[i] & 0xC0) == 0x80)
+        i--;
+    if (i < 0)
+        return n;
+    have = n - i;
+    need = p[i] >= 0xC2 && p[i] <= 0xDF ? 2 : p[i] >= 0xE0 && p[i] <= 0xEF ? 3 : p[i] >= 0xF0 && p[i] <= 0xF4 ? 4 : 1;
+    if (have >= need)
+        return n;
+    if (have > 1 && ((p[i] == 0xE0 && p[i + 1] < 0xA0) || (p[i] == 0xED && p[i + 1] > 0x9F)
+                     || (p[i] == 0xF0 && p[i + 1] < 0x90) || (p[i] == 0xF4 && p[i + 1] > 0x8F)))
+        return n;   /* (no character starts so) */
+    return i;
 }
 
 /* -- text of Windows ------------------------------------------------------------------ */

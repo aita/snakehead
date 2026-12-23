@@ -2979,7 +2979,36 @@ and int_base_call fs loc (args : A.expr list) (kws : A.keyword list) =
     | t, _ -> error b.loc "int(s, base): base must be an int, not a %s" (ty_name t) in
   int_base_of loc base x
 
+(* print(..., file=f) of a file of the program's: f.write() of the text, made by an f-string *)
+and print_to_file fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list) =
+  let text a default =
+    match List.filter (fun (k : A.keyword) -> k.arg = Some a) kws with
+    | [] | { value = { desc = A.Constant A.None_; _ }; _ } :: _ -> A.mk (A.Constant (A.Str default)) loc
+    | { value = { desc = A.Constant (A.Str _); _ } as v; _ } :: _ -> v
+    | k :: _ ->
+      if a = "sep" && List.length args > 2 && (match k.value.desc with A.Name _ -> false | _ -> true) then
+        error k.value.loc "print()'s sep= is a literal or a variable here: assign it to a variable first";
+      ignore (expect_ty k.value.loc ~target:TStr (check_expr fs k.value));
+      A.mk (A.FormattedValue (k.value, 115, None)) k.value.loc in
+  List.iter (fun (k : A.keyword) ->
+      match k.arg with
+      | Some ("sep" | "end" | "file") -> ()
+      | Some a -> error k.kloc "print(%s=...) is not supported yet" a
+      | None -> error k.kloc "** arguments are not supported") kws;
+  let sep = text "sep" " " in
+  let shown (a : A.expr) = match a.desc with
+    | A.Constant (A.Str _) -> a
+    | A.Starred _ -> error a.loc "print(*xs, file=f) is not supported yet: write the values out, or f.write() of their text"
+    | _ -> A.mk (A.FormattedValue (a, 115, None)) a.loc in
+  let values = List.concat (List.mapi (fun i a -> if i = 0 then [ shown a ] else [ sep; shown a ]) args) in
+  let line = A.mk (A.JoinedStr (values @ [ text "end" "\n" ])) loc in
+  check_expr fs (A.mk (A.Call (A.mk (A.Attribute (f, "write")) f.loc, [ line ], [])) loc)
+
 and builtin_print fs loc args (kws : A.keyword list) =
+  match List.find_opt (fun (k : A.keyword) -> k.arg = Some "file" && (match k.value.desc with
+      | A.Attribute ({ desc = A.Name "sys"; _ }, ("stderr" | "stdout")) -> false | _ -> true)) kws with
+  | Some k -> print_to_file fs loc k.value args kws
+  | None ->
   let stderr = ref false in
   (* sep= and end=: strs (None is the default), evaluated after the values in their own order *)
   let seps = ref [] in

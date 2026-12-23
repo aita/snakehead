@@ -6,7 +6,7 @@ know at all; CPython would apply it. Without an error it is not looked up, as in
 
 
 def main() -> None:
-    errors = "surrogate" + "escape"
+    errors = "xmlcharref" + "replace"
     print("abc".encode("ascii", errors))
     print(bytes("caf\xe9", "ascii", errors))
 

@@ -15,6 +15,10 @@
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
 #endif
+#if defined(_WIN32)
+#include <fcntl.h>   // _O_BINARY
+#include <io.h>      // _setmode
+#endif
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
@@ -272,6 +276,35 @@ void write_text(std::FILE* stream, const std::string& text)
     }
     pending.erase(0, start);
     to_sink(sink, data, stream, lines);
+}
+
+void write_raw(std::FILE* stream, std::string_view data)
+{
+    {
+        std::lock_guard<snakehead::os::mutex> hold(output_lock);
+        if (line_sink == nullptr) {
+#if defined(__EMSCRIPTEN__)
+            snakehead_write_bytes(stream == stderr ? 2 : 1, data.data(), static_cast<int>(data.size()));
+#elif defined(_WIN32)
+            // the stream translates "\n": its bytes as they are, for this write
+            std::fflush(stream);
+            const int before = _setmode(_fileno(stream), _O_BINARY);
+            std::fwrite(data.data(), 1, data.size(), stream);
+            std::fflush(stream);
+            if (before != -1)
+                _setmode(_fileno(stream), before);
+#else
+            std::fwrite(data.data(), 1, data.size(), stream);
+#endif
+            return;
+        }
+    }
+    write_text(stream, std::string(data));
+}
+
+void flush_stream(std::FILE* stream)
+{
+    std::fflush(stream);
 }
 
 void flush_partial_lines()

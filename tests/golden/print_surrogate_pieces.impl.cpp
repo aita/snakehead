@@ -15,6 +15,7 @@ module;
 module print_surrogate_pieces;
 
 import snakehead;
+import io;
 
 namespace snk::print_surrogate_pieces {
 
@@ -57,9 +58,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "print_surrogate_pieces.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::io::snk_h_init();
+    snakehead::shadow::safe_point();
     ::snk::print_surrogate_pieces::main();
     SNK_CHECK(14);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (print_surrogate_pieces.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -76,12 +78,12 @@ void snk_h_init()
     }
 }
 
-// L14: main()
+// L1: """print() writes each argument, separator and end as its own write, as CPython's stream does: a lone surrogate on stderr is written as a backslash escape (CPython's backslashreplace there); on stdout (strict) the write that holds it raises UnicodeEncodeError, at its position in that piece, after the earlier pieces went out.""" import sys def main() -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::print_surrogate_pieces::snk_h_init();
-    SNK_CHECK(14);
+    SNK_CHECK(1);
 }
 
 }  // namespace snk::print_surrogate_pieces

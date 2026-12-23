@@ -2367,6 +2367,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc n when String.starts_with ~prefix:("snakehead::ffi::gc<&" ^ system_wrapper) n -> native_call "sys:$gc_file"
     | CFunc n when String.starts_with ~prefix:"snakehead::ffi::" n -> unsupported loc "snakehead.ffi in the VM"
     | CFunc "snakehead::check_signals" -> native_call "sys:$check_signals"
+    | CFunc "snakehead::write_output" -> native_call "sys:$write_output"
+    | CFunc "snakehead::flush_output" -> native_call "sys:$flush_output"
     | CFunc "snakehead::request_collection" -> native_call "vm.collect"
     | CFunc "snakehead::bytes" -> native_call "bytes.new"
     | CFunc "snakehead::bytearray" -> native_call "bytearray.new"

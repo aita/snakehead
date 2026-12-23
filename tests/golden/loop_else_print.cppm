@@ -26,4 +26,13 @@ snakehead::Int first_square_above(snakehead::Int n);
 // L28: def main() -> None:
 void main();
 
+// loop_else_print.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (loop_else_print.py's top): it runs once, at the first import of the module (again after one that raised).
+void snk_h_init();
+
+// L28: def main() -> None:
+void snk_h_start();
+
 }  // namespace snk::loop_else_print

@@ -1,0 +1,7 @@
+snakehead-interface 1
+module print_surrogate_pieces (print_surrogate_pieces.py)
+imports io
+def main() -> None: may raise ValueError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, RecursionError; may allocate
+cpp-interface 98b19b4f0c954e2ac61b9496b9baa2ce

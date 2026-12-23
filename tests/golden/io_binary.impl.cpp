@@ -46,11 +46,12 @@ void writing(snakehead::str path)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(path), ::snk::io::BufferedWriter*,
               std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*>, ::snk::io::BufferedWriter*,
-              ::snk::io::BufferedWriter*, snakehead::str, std::variant<snakehead::Int,
-              snakehead::str>, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
+              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
+              ::snk::io::BufferedWriter*, ::snk::io::BufferedWriter*, snakehead::str,
+              std::variant<snakehead::Int, snakehead::str>, snakehead::str, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, path);
     ::snk::io::BufferedWriter* f;
     // L11: with open(path, "wb") as f:
@@ -67,24 +68,24 @@ void writing(snakehead::str path)
     //              f.readline()
     //          except OSError as e:
     //              fails("readline", e)
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                  snakehead::str>{std::in_place_index<1>, path},
-                                                                                                                                                  "wb",
-                                                                                                                                                  -1,
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  true);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                             snakehead::str>{std::in_place_index<1>, path},
+                                                                                                                                                                             "wb",
+                                                                                                                                                                             -1,
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             true);
     snakehead::shadow::root<2>(snk_roots_, open_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
     ::snk::io::BufferedWriter* tmp_1 = snakehead::overload_member<2>(open_1, "open",
                                                                      "BufferedWriter",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
     snakehead::shadow::root<2>(snk_roots_, open_1);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -101,7 +102,6 @@ void writing(snakehead::str path)
         snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg2_12_8);
         bool snk_h_print_arg3_12_8 = f->closed();
         bool snk_h_print_arg4_12_8 = f->readable();
-        SNK_CHECK(12);
         bool snk_h_print_arg5_12_8 = f->writable();
         SNK_CHECK(12);
         bool snk_h_print_arg6_12_8 = f->seekable();
@@ -285,11 +285,11 @@ void reading(snakehead::str path)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(path), ::snk::io::BufferedReader*,
               std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*>, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedReader*, snakehead::str, snakehead::bytes, snakehead::Int,
-              snakehead::bytes, snakehead::bytes, snakehead::Int, snakehead::bytes,
+              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
+              ::snk::io::BufferedReader*, ::snk::io::BufferedReader*, snakehead::str,
+              snakehead::bytes, snakehead::Int, snakehead::bytes, snakehead::bytes, snakehead::Int,
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::Int, snakehead::list<snakehead::bytes>, snakehead::Int,
+              snakehead::bytes, snakehead::Int, snakehead::list<snakehead::bytes>, snakehead::Int,
               snakehead::list<snakehead::bytes>, snakehead::Int, snakehead::bytes, snakehead::Int,
               snakehead::Int, snakehead::bytearray, snakehead::Int, snakehead::Int,
               snakehead::bytes, snakehead::Iterator<snakehead::bytes>*, snakehead::bytes,
@@ -327,24 +327,24 @@ void reading(snakehead::str path)
     //              fails("read -5", e)
     //          f.seek(0)
     //          print(next(f), next(f, b"none"), next(f, b"none"), [line for line in f])
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                  snakehead::str>{std::in_place_index<1>, path},
-                                                                                                                                                  "rb",
-                                                                                                                                                  -1,
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  true);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                             snakehead::str>{std::in_place_index<1>, path},
+                                                                                                                                                                             "rb",
+                                                                                                                                                                             -1,
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             true);
     snakehead::shadow::root<2>(snk_roots_, open_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
     ::snk::io::BufferedReader* tmp_1 = snakehead::overload_member<1>(open_1, "open",
                                                                      "BufferedReader",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
     snakehead::shadow::root<2>(snk_roots_, open_1);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -360,7 +360,6 @@ void reading(snakehead::str path)
         bool snk_h_print_arg2_48_8 = f->readable();
         SNK_CHECK(48);
         bool snk_h_print_arg3_48_8 = f->writable();
-        SNK_CHECK(48);
         // L48: print(f, f.mode, f.readable(), f.writable(), f.fileno() > 2)
         snakehead::Int fileno_1 = f->fileno();
         SNK_CHECK(48);
@@ -678,38 +677,38 @@ void updating(snakehead::str path)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(path), ::snk::io::BufferedRandom*,
               std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*>, ::snk::io::BufferedRandom*,
+              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
+              ::snk::io::BufferedRandom*, ::snk::io::BufferedRandom*, snakehead::str,
+              snakehead::Int, snakehead::Int, snakehead::bytes, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::bytes, snakehead::Int, snakehead::bytes,
+              ::snk::io::BufferedRandom*, ::snk::io::BufferedRandom*, snakehead::str,
+              snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::bytes, snakehead::Int,
+              snakehead::Int, snakehead::bytes, snakehead::Int, ::snk::io::BufferedRandom*,
               ::snk::io::BufferedRandom*, snakehead::str, snakehead::Int, snakehead::Int,
-              snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::bytes,
-              snakehead::Int, snakehead::bytes, ::snk::io::BufferedRandom*,
-              ::snk::io::BufferedRandom*, snakehead::str, snakehead::bytes, snakehead::Int,
-              snakehead::Int, snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::bytes,
-              snakehead::Int, ::snk::io::BufferedRandom*, ::snk::io::BufferedRandom*,
-              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              ::snk::io::BufferedWriter*, ::snk::io::BufferedWriter*, snakehead::str,
-              snakehead::Int, snakehead::Int, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedReader*);
+              snakehead::Int, snakehead::Int, ::snk::io::BufferedWriter*,
+              ::snk::io::BufferedWriter*, snakehead::str, snakehead::Int, snakehead::Int,
+              ::snk::io::BufferedReader*, ::snk::io::BufferedReader*);
     snakehead::shadow::root<0>(snk_roots_, path);
     ::snk::io::BufferedRandom* f;
     // L95: with open(path, "wb+") as f:
     //          print(f, f.mode, f.write(b"0123456789"), f.seek(2), f.read(3), f.tell(), f.write(b"ab"), f.tell(), f.read(1), f.seek(0), f.read())
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                  snakehead::str>{std::in_place_index<1>, path},
-                                                                                                                                                  "wb+",
-                                                                                                                                                  -1,
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  true);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                             snakehead::str>{std::in_place_index<1>, path},
+                                                                                                                                                                             "wb+",
+                                                                                                                                                                             -1,
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             true);
     snakehead::shadow::root<2>(snk_roots_, open_1);
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
     ::snk::io::BufferedRandom* tmp_1 = snakehead::overload_member<0>(open_1, "open",
                                                                      "BufferedRandom",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
     snakehead::shadow::root<2>(snk_roots_, open_1);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -782,21 +781,21 @@ void updating(snakehead::str path)
     //          print(f.mode, f.readline(), f.write(b"END"), f.seek(0), f.read(2), f.write(b"--"), f.seek(0), f.read(), f.truncate(4), f.tell())
     //          f.seek(0)
     //          print(f.read())
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_2 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                  snakehead::str>{std::in_place_index<1>, path},
-                                                                                                                                                  "rb+",
-                                                                                                                                                  -1,
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  true);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_2 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                             snakehead::str>{std::in_place_index<1>, path},
+                                                                                                                                                                             "rb+",
+                                                                                                                                                                             -1,
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             true);
     SNK_CHECK(97);
     ::snk::io::BufferedRandom* tmp_2 = snakehead::overload_member<0>(open_2, "open",
                                                                      "BufferedRandom",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<15>(snk_roots_, tmp_2);
     SNK_CHECK(97);
     snakehead::shadow::safe_point();
@@ -867,21 +866,21 @@ void updating(snakehead::str path)
     SNK_PASS
     // L101: with open(path, "ab+") as f:
     //           print(f.mode, f.tell(), f.write(b"more"), f.tell(), f.seek(0), f.read())
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_3 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                  snakehead::str>{std::in_place_index<1>, path},
-                                                                                                                                                  "ab+",
-                                                                                                                                                  -1,
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  true);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_3 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                             snakehead::str>{std::in_place_index<1>, path},
+                                                                                                                                                                             "ab+",
+                                                                                                                                                                             -1,
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             true);
     SNK_CHECK(101);
     ::snk::io::BufferedRandom* tmp_3 = snakehead::overload_member<0>(open_3, "open",
                                                                      "BufferedRandom",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<26>(snk_roots_, tmp_3);
     SNK_CHECK(101);
     snakehead::shadow::safe_point();
@@ -921,21 +920,21 @@ void updating(snakehead::str path)
     SNK_PASS
     // L103: with open(path, "ab") as g:
     //           print(g.mode, g.tell(), g.write(b"!"), g.tell())
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_4 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                  snakehead::str>{std::in_place_index<1>, path},
-                                                                                                                                                  "ab",
-                                                                                                                                                  -1,
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  true);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_4 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                             snakehead::str>{std::in_place_index<1>, path},
+                                                                                                                                                                             "ab",
+                                                                                                                                                                             -1,
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             true);
     SNK_CHECK(103);
     ::snk::io::BufferedWriter* tmp_4 = snakehead::overload_member<2>(open_4, "open",
                                                                      "BufferedWriter",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<33>(snk_roots_, tmp_4);
     SNK_CHECK(103);
     snakehead::shadow::safe_point();
@@ -964,22 +963,22 @@ void updating(snakehead::str path)
     SNK_PASS
     // L105: with open(path, "rb") as h:
     //           print(h.read())
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_5 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                  snakehead::str>{std::in_place_index<1>, path},
-                                                                                                                                                  "rb",
-                                                                                                                                                  -1,
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  true);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_5 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                             snakehead::str>{std::in_place_index<1>, path},
+                                                                                                                                                                             "rb",
+                                                                                                                                                                             -1,
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             true);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(105);
     ::snk::io::BufferedReader* tmp_5 = snakehead::overload_member<1>(open_5, "open",
                                                                      "BufferedReader",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<38>(snk_roots_, tmp_5);
     SNK_CHECK(105);
     snakehead::shadow::safe_point();
@@ -1004,10 +1003,10 @@ void raw(snakehead::str path)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(path), ::snk::io::FileIO*,
               std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*>, ::snk::io::FileIO*,
-              ::snk::io::FileIO*, snakehead::str, snakehead::Int, snakehead::Int,
-              ::snk::io::FileIO*, ::snk::io::FileIO*, ::snk::io::FileIO*, snakehead::str,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::Int,
+              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
+              ::snk::io::FileIO*, ::snk::io::FileIO*, snakehead::str, snakehead::Int,
+              snakehead::Int, ::snk::io::FileIO*, ::snk::io::FileIO*, ::snk::io::FileIO*,
+              snakehead::str, snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::Int,
               snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, path);
     ::snk::io::FileIO* f;
@@ -1017,22 +1016,22 @@ void raw(snakehead::str path)
     //               f.read()
     //           except OSError as e:
     //               fails("raw read", e)
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                  snakehead::str>{std::in_place_index<1>, path},
-                                                                                                                                                  "wb",
-                                                                                                                                                  0,
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  true);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                             snakehead::str>{std::in_place_index<1>, path},
+                                                                                                                                                                             "wb",
+                                                                                                                                                                             0,
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             true);
     snakehead::shadow::root<2>(snk_roots_, open_1);
     SNK_CHECK(110);
     snakehead::shadow::safe_point();
     ::snk::io::FileIO* tmp_1 = snakehead::overload_member<3>(open_1, "open", "FileIO",
-                                                             "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                                             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
     snakehead::shadow::root<2>(snk_roots_, open_1);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -1195,19 +1194,20 @@ void opening(snakehead::str path)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(path), std::variant<::snk::io::BufferedRandom*,
-              ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*>,
+              ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
+              ::snk::io::TextIOWrapper*>, std::variant<::snk::io::BufferedRandom*,
+              ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
+              ::snk::io::TextIOWrapper*>, std::variant<::snk::io::BufferedRandom*,
+              ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
+              ::snk::io::TextIOWrapper*>, std::variant<::snk::io::BufferedRandom*,
+              ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
+              ::snk::io::TextIOWrapper*>, std::variant<::snk::io::BufferedRandom*,
+              ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
+              ::snk::io::TextIOWrapper*>, std::variant<::snk::io::BufferedRandom*,
+              ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
+              ::snk::io::TextIOWrapper*>, ::snk::io::BufferedReader*, ::snk::io::BufferedReader*,
               std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*>,
-              std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*>,
-              std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*>,
-              std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*>,
-              std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*>, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedReader*, std::variant<::snk::io::BufferedRandom*,
-              ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*>,
+              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
               ::snk::io::BufferedReader*, ::snk::io::BufferedReader*, snakehead::Int,
               ::snk::io::BufferedReader*, ::snk::io::BufferedReader*, snakehead::bytes,
               snakehead::bytes, std::variant<snakehead::Int, snakehead::str>,
@@ -1217,22 +1217,22 @@ void opening(snakehead::str path)
         [&] {
             SNK_FRAME(void);
             // L136: open(path + ".missing", "rb")
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                          snakehead::str>{std::in_place_index<1>, path + ".missing"},
-                                                                                                                                                          "rb",
-                                                                                                                                                          -1,
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          true);
+            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                                     snakehead::str>{std::in_place_index<1>, path + ".missing"},
+                                                                                                                                                                                     "rb",
+                                                                                                                                                                                     -1,
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     true);
             snakehead::shadow::root<1>(snk_roots_, open_1);
             SNK_CHECK(136);
             snakehead::shadow::safe_point();
             snakehead::overload_member<1>(open_1, "open", "BufferedReader",
-                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             snakehead::shadow::root<1>(snk_roots_, open_1);
             snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(136);
@@ -1249,22 +1249,22 @@ void opening(snakehead::str path)
         [&] {
             SNK_FRAME(void);
             // L140: open(path, "xb")
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_2 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                          snakehead::str>{std::in_place_index<1>, path},
-                                                                                                                                                          "xb",
-                                                                                                                                                          -1,
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          true);
+            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_2 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                                     snakehead::str>{std::in_place_index<1>, path},
+                                                                                                                                                                                     "xb",
+                                                                                                                                                                                     -1,
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     true);
             snakehead::shadow::root<2>(snk_roots_, open_2);
             SNK_CHECK(140);
             snakehead::shadow::safe_point();
             snakehead::overload_member<2>(open_2, "open", "BufferedWriter",
-                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             snakehead::shadow::root<2>(snk_roots_, open_2);
             snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(140);
@@ -1281,22 +1281,22 @@ void opening(snakehead::str path)
         [&] {
             SNK_FRAME(void);
             // L144: open("a\0b", "rb")
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_3 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                          snakehead::str>{std::in_place_index<1>, snakehead::str(std::string_view("a\000b", 3))},
-                                                                                                                                                          "rb",
-                                                                                                                                                          -1,
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          true);
+            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_3 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                                     snakehead::str>{std::in_place_index<1>, snakehead::str(std::string_view("a\000b", 3))},
+                                                                                                                                                                                     "rb",
+                                                                                                                                                                                     -1,
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     true);
             snakehead::shadow::root<3>(snk_roots_, open_3);
             SNK_CHECK(144);
             snakehead::shadow::safe_point();
             snakehead::overload_member<1>(open_3, "open", "BufferedReader",
-                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             snakehead::shadow::root<3>(snk_roots_, open_3);
             snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(144);
@@ -1313,22 +1313,22 @@ void opening(snakehead::str path)
         [&] {
             SNK_FRAME(void);
             // L148: open(987, "rb")
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_4 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                          snakehead::str>{std::in_place_index<0>, 987},
-                                                                                                                                                          "rb",
-                                                                                                                                                          -1,
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          true);
+            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_4 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                                     snakehead::str>{std::in_place_index<0>, 987},
+                                                                                                                                                                                     "rb",
+                                                                                                                                                                                     -1,
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     true);
             snakehead::shadow::root<4>(snk_roots_, open_4);
             SNK_CHECK(148);
             snakehead::shadow::safe_point();
             snakehead::overload_member<1>(open_4, "open", "BufferedReader",
-                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             snakehead::shadow::root<4>(snk_roots_, open_4);
             snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(148);
@@ -1345,22 +1345,22 @@ void opening(snakehead::str path)
         [&] {
             SNK_FRAME(void);
             // L152: open(-1, "rb")
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_5 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                          snakehead::str>{std::in_place_index<0>, -1},
-                                                                                                                                                          "rb",
-                                                                                                                                                          -1,
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          true);
+            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_5 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                                     snakehead::str>{std::in_place_index<0>, -1},
+                                                                                                                                                                                     "rb",
+                                                                                                                                                                                     -1,
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     true);
             snakehead::shadow::root<5>(snk_roots_, open_5);
             SNK_CHECK(152);
             snakehead::shadow::safe_point();
             snakehead::overload_member<1>(open_5, "open", "BufferedReader",
-                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             snakehead::shadow::root<5>(snk_roots_, open_5);
             snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(152);
@@ -1377,22 +1377,22 @@ void opening(snakehead::str path)
         [&] {
             SNK_FRAME(void);
             // L156: open(path, "rb", -7)
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_6 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                          snakehead::str>{std::in_place_index<1>, path},
-                                                                                                                                                          "rb",
-                                                                                                                                                          -7,
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          std::variant<snakehead::str,
-                                                                                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                                                                                          true);
+            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_6 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                                     snakehead::str>{std::in_place_index<1>, path},
+                                                                                                                                                                                     "rb",
+                                                                                                                                                                                     -7,
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     std::variant<snakehead::str,
+                                                                                                                                                                                     std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                     true);
             snakehead::shadow::root<6>(snk_roots_, open_6);
             SNK_CHECK(156);
             snakehead::shadow::safe_point();
             snakehead::overload_member<1>(open_6, "open", "BufferedReader",
-                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                          "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             snakehead::shadow::root<6>(snk_roots_, open_6);
             snakehead::shadow::unroot<6>(snk_roots_);
             SNK_CHECK(156);
@@ -1409,24 +1409,24 @@ void opening(snakehead::str path)
     ::snk::io::BufferedReader* g;
     // L159: with open(path, "rb", buffering=3) as f, open(f.fileno(), "rb", closefd=False) as g:
     //           print(f.read(1), g.read(2), g.name == f.fileno(), f.read())
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_7 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                  snakehead::str>{std::in_place_index<1>, path},
-                                                                                                                                                  "rb",
-                                                                                                                                                  3,
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  true);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_7 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                             snakehead::str>{std::in_place_index<1>, path},
+                                                                                                                                                                             "rb",
+                                                                                                                                                                             3,
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             true);
     snakehead::shadow::root<9>(snk_roots_, open_7);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(159);
     snakehead::shadow::safe_point();
     ::snk::io::BufferedReader* tmp_1 = snakehead::overload_member<1>(open_7, "open",
                                                                      "BufferedReader",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<10>(snk_roots_, tmp_1);
     snakehead::shadow::root<9>(snk_roots_, open_7);
     snakehead::shadow::unroot<9>(snk_roots_);
@@ -1441,21 +1441,21 @@ void opening(snakehead::str path)
         snakehead::Int fileno_1 = f->fileno();
         snakehead::shadow::root<12>(snk_roots_, fileno_1);
         SNK_CHECK(159);
-        std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_8 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                      snakehead::str>{std::in_place_index<0>, fileno_1},
-                                                                                                                                                      "rb",
-                                                                                                                                                      -1,
-                                                                                                                                                      std::variant<snakehead::str,
-                                                                                                                                                      std::monostate>{std::in_place_index<1>},
-                                                                                                                                                      std::variant<snakehead::str,
-                                                                                                                                                      std::monostate>{std::in_place_index<1>},
-                                                                                                                                                      std::variant<snakehead::str,
-                                                                                                                                                      std::monostate>{std::in_place_index<1>},
-                                                                                                                                                      false);
+        std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_8 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                                 snakehead::str>{std::in_place_index<0>, fileno_1},
+                                                                                                                                                                                 "rb",
+                                                                                                                                                                                 -1,
+                                                                                                                                                                                 std::variant<snakehead::str,
+                                                                                                                                                                                 std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                 std::variant<snakehead::str,
+                                                                                                                                                                                 std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                 std::variant<snakehead::str,
+                                                                                                                                                                                 std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                                 false);
         SNK_CHECK(159);
         ::snk::io::BufferedReader* tmp_2 = snakehead::overload_member<1>(open_8, "open",
                                                                          "BufferedReader",
-                                                                         "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                                                         "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
         snakehead::shadow::root<13>(snk_roots_, tmp_2);
         SNK_CHECK(159);
         snakehead::shadow::safe_point();
@@ -1645,7 +1645,9 @@ void memory()
     SNK_CHECK(168);
     bool isatty_1 = b->isatty();
     SNK_CHECK(168);
-    snakehead::print(snk_h_comp_168_10, readable_1, writable_1, seekable_1, isatty_1, b->closed());
+    bool closed_1 = b->closed();
+    SNK_CHECK(168);
+    snakehead::print(snk_h_comp_168_10, readable_1, writable_1, seekable_1, isatty_1, closed_1);
     snakehead::shadow::root<17>(snk_roots_, snk_h_comp_168_10);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -1786,22 +1788,22 @@ void main()
     snakehead::shadow::safe_point();
     // L202: with open(path, "rb") as f:
     //           print(total(f))
-    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
-                                                                                                                                                  snakehead::str>{std::in_place_index<1>, path},
-                                                                                                                                                  "rb",
-                                                                                                                                                  -1,
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  std::variant<snakehead::str,
-                                                                                                                                                  std::monostate>{std::in_place_index<1>},
-                                                                                                                                                  true);
+    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
+                                                                                                                                                                             snakehead::str>{std::in_place_index<1>, path},
+                                                                                                                                                                             "rb",
+                                                                                                                                                                             -1,
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             std::variant<snakehead::str,
+                                                                                                                                                                             std::monostate>{std::in_place_index<1>},
+                                                                                                                                                                             true);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(202);
     ::snk::io::BufferedReader* tmp_1 = snakehead::overload_member<1>(open_1, "open",
                                                                      "BufferedReader",
-                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO");
+                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     SNK_CHECK(202);
     snakehead::shadow::safe_point();
@@ -1825,9 +1827,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "io_binary.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::io::snk_h_init();
+    snakehead::shadow::safe_point();
     ::snk::io_binary::main();
     SNK_CHECK(207);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (io_binary.py's top): it runs once, at the first import of the module (again after one that raised).

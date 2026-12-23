@@ -1,6 +1,6 @@
 snakehead-interface 1
 module traceback (../../stdlib/traceback.py)
-imports 
+imports io
 def _tb_name(tb: TracebackType) -> str: noalloc
 def _tb_filename(tb: TracebackType) -> str: noalloc
 def _tb_source(tb: TracebackType) -> str: noalloc

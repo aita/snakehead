@@ -297,11 +297,22 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `statistics`: `median_low`, `median_high`, `mode`, `multimode`, `fmean` and
     `StatisticsError` (a `stdlib/` module; Standard modules).
   - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
-  - `io` (binary files so far): `open()` with a binary mode, `FileIO`, `BufferedReader`,
-    `BufferedWriter`, `BufferedRandom`, `BytesIO`, their base classes and `UnsupportedOperation`. The
-    mode is a literal, which chooses the class, as typeshed's overloads do (a computed one is an
-    error). A path is a str, and `write()` takes a bytes. `tests/cases/io_binary.py`,
-    `io_unclosed.py`; `bench/files/binary.py`.
+  - `io`: `open()`, `FileIO`, `BufferedReader`, `BufferedWriter`, `BufferedRandom`, `BytesIO`,
+    `TextIOWrapper`, `StringIO`, their base classes and `UnsupportedOperation`. The mode is a literal,
+    which chooses the class, as typeshed's overloads do (a computed one is an error). A path is a
+    str, and a binary file's `write()` takes a bytes.
+    - The encodings are utf-8 (the default on every system), utf-8-sig, latin-1 and ascii, with the
+      error handlers of the codecs ([builtins.md](builtins.md), "bytes and bytearray").
+    - `input()`, `sys.stdin`, `sys.stdout` and `sys.stderr` are io's too (`Syntax.Implicit_import`):
+      the last two write through the output `print()` writes to, so their order is kept and a host's
+      line sink sees them. They are read, not assigned.
+    - `print(..., file=f)` calls `f.write()` once, with the whole text; `flush=` in a statement of
+      its own.
+    - `typing.TextIO` and `IO[str]` are `io.TextIOBase`, `BinaryIO` and `IO[bytes]` the class above
+      the files of bytes.
+    - Narrower: `newlines` raises TypeError for a text with line ends of several kinds (CPython gives
+      a tuple); `reconfigure()` changes the buffering alone; no `detach()`, `opener=` or memoryview.
+    - Tests: `tests/cases/io_*.py`, `tests/io_test.py`; `bench/files/`.
 - **C functions of the system.** `stdlib/` has one cffi build file of its own,
   `snakehead_system_build.py` ([hosts.md](hosts.md), "snakehead.ffi"), which only its modules can
   import: no project names it, and a module of the program with that name is another one. A result

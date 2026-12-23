@@ -713,4 +713,8 @@ inline str unicode_error_encode_object(const UnicodeError* e)
     return str::of_object(static_cast<StrObject*>(detail::unicode_error(e)->object_));
 }
 
+// What sys.stdout.buffer and sys.stderr.buffer write ([which]: 1 or 2; stdlib/io.py)
+inline void write_output(Int which, const bytes& data) { write_raw(which.value() == 2 ? stderr : stdout, data.view()); }
+inline void flush_output(Int which) { flush_stream(which.value() == 2 ? stderr : stdout); }
+
 }  // namespace snakehead
