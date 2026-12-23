@@ -767,6 +767,16 @@ print(lib.tiny_add(1, 2))
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs
   (step 4); the sandboxed VM rejecting `snakehead.ffi` (open point 4).
+- **Later: `o = p[i]` without a cdata made.** `p[i].name` makes none; `o = p[i]` makes one an item
+  (about 5 ns a float of four, against 1 in place). It could live in the function's frame, as an object
+  that does not escape does (`Semantic.Escape`), given: an id on the call that makes a cdata, in the
+  HIR and its JSON, as a constructor's; an escape site for it; the runtime's functions that only read
+  their cdata marked as borrowing it (an argument of a built-in escapes now); its storage and shadow
+  slot in the lowering (`snakehead::stack`); the same in the proofs' check.
+- **PyPy**: the tests' programs were run once with PyPy 7.3.15 (Python 3.9) and its cffi: the build
+  files, the values and the order of evaluation agree. Several errors have other words there
+  (`does not fit 'int8_t'` for `'8-bit int'`), and PyPy lets a bytearray that `ffi.from_buffer` lends
+  be resized, where CPython and Snakehead raise BufferError. CPython is the reference.
 - **Tests**: `tests/ffi_test.py` builds `tests/ffi/tiny.c` as a shared library (and, for
   `--cc wasm`, a static one), builds CPython's modules with the real cffi when it is installed
   (otherwise it compares with `tests/ffi/expected.json`, which `--update-expected` writes from
