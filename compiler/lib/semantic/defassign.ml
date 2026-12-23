@@ -75,26 +75,31 @@ let is_unbound_value (e : expr) = match e.e with Call (Builtin { bk = Dyn "built
 (* The locals the except clauses of a body unbind at their ends, with the clauses' lines, for the
    paths that do not run through the body once from its start to its end: a loop's next pass and
    what follows it, a handler or a finally the body may leave to at any place, what follows a with
-   whose __exit__ swallows an exception. [leaving]: a clause that only returns counts too (a
-   finally still runs after it). *)
-let rec returns_only (body : stmt list) =
+   whose __exit__ swallows an exception. [leaving]: a clause that only leaves the function or the
+   loop counts too (a finally still runs after it); [breaking]: one that breaks the loop does
+   (what follows the loop). *)
+let rec leaves_only ~breaking (body : stmt list) =
+  let plain before =
+    not (List.exists (exists_stmt (fun s -> match s.s with Break | Continue | Return _ -> true | _ -> false)) before) in
   match List.rev body with
-  | { s = Return _; _ } :: before ->
-    not (List.exists (exists_stmt (fun s -> match s.s with Break | Continue | Return _ -> true | _ -> false)) before)
+  | { s = Return _ | Raise _; _ } :: before -> plain before
+  | { s = Break; _ } :: before -> (not breaking) && plain before
   | _ -> false
 
-and unbinds ~leaving (body : stmt list) : (var * Syntax.Ast.loc) list =
+and unbinds ?(breaking = false) ~leaving (body : stmt list) : (var * Syntax.Ast.loc) list =
   List.concat_map (fun (s : stmt) ->
       match s.s with
       | Try (b, hs, o, f) ->
         (* a clause that ends in a return may still raise, to a handler or a with around it *)
-        unbinds ~leaving:(leaving || hs <> []) b
+        unbinds ~breaking ~leaving:(leaving || hs <> []) b
         @ List.concat_map (fun h ->
-            (match h.hunbind with Some v when leaving || not (returns_only h.hbody) -> [ (v, h.hloc) ] | _ -> [])
-            @ unbinds ~leaving h.hbody) hs
-        @ unbinds ~leaving o @ unbinds ~leaving f
+            (match h.hunbind with Some v when leaving || not (leaves_only ~breaking h.hbody) -> [ (v, h.hloc) ] | _ -> [])
+            @ unbinds ~breaking ~leaving h.hbody) hs
+        @ unbinds ~breaking ~leaving o @ unbinds ~breaking ~leaving f
       | With (_, _, _, _, b) -> unbinds ~leaving:true b
-      | _ -> List.concat_map (unbinds ~leaving) (stmt_blocks s)) body
+      (* a break in a nested loop leaves that one *)
+      | While _ | ForRange _ | ForList _ | ForIter _ -> List.concat_map (unbinds ~breaking:true ~leaving) (stmt_blocks s)
+      | _ -> List.concat_map (unbinds ~breaking ~leaving) (stmt_blocks s)) body
 
 (* [st] without those locals *)
 let forget (vs : (var * Syntax.Ast.loc) list) (st : state) =
@@ -175,12 +180,12 @@ and stmt (st : state) (s : stmt) : state =
       normalise (List.map (fun (s, k) -> (s, List.remove_assoc v.vid k)) after)
     | If (c, b, o) -> e c; join (block st b) (block st o)
     (* a loop's head (a while's test, each pass) and what follows it: also after a pass, whose
-       except clauses may have unbound their `as` names *)
+       except clauses may have unbound their `as` names; what follows it also after a break *)
     | While ({ e = Bool true; _ }, b) when not (breaks b) -> ignore (block (loop_head st b) b); []   (* while True without break *)
-    | While (c, b) -> let st = loop_head st b in expr (assigned st) c; ignore (block st b); st
-    | ForRange (v, a, b, _, body) -> e a; e b; let st = loop_head st body in ignore (block (add v st) body); st
-    | ForList (v, l, body) -> e l; let st = loop_head st body in ignore (block (add v st) body); st
-    | ForIter (v, g, body) -> e g; let st = loop_head st body in ignore (block (add v st) body); st
+    | While (c, b) -> let head = loop_head st b in expr (assigned head) c; ignore (block head b); loop_after st b
+    | ForRange (v, a, b, _, body) -> e a; e b; ignore (block (add v (loop_head st body)) body); loop_after st body
+    | ForList (v, l, body) -> e l; ignore (block (add v (loop_head st body)) body); loop_after st body
+    | ForIter (v, g, body) -> e g; ignore (block (add v (loop_head st body)) body); loop_after st body
     | Return x -> Option.iter e x; []
     | Break | Continue -> []
     | Pass | SuperInit -> st
@@ -214,6 +219,8 @@ and stmt (st : state) (s : stmt) : state =
       if exit_may_swallow m exit then join after (forget (unbinds ~leaving:true body) start) else after)
 
 and loop_head (st : state) (body : stmt list) = forget (unbinds ~leaving:false body) st
+
+and loop_after (st : state) (body : stmt list) = forget (unbinds ~breaking:true ~leaving:false body) st
 
 (* Whether a path runs on past the end of [body]. *)
 let completes (body : stmt list) =
