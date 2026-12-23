@@ -14,12 +14,13 @@ def run(k: int, w: int) -> str:
     if k == 13: return s.expandtabs(w)
     if k == 15: return f"{s:.{w}}"
     if k == 16: return ("a\tb").expandtabs(w)
+    if k == 17: return "%.*f" % (w, 1.5)
     return "?"
 
 
 def main() -> None:
     for w in (-(2**63), -(2**62), -(2**70), 0, 5, 2**62, 2**63 - 1, 2**63 - 40, 2**63, 2**70):
-        for k in (0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 15, 16):
+        for k in (0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 15, 16, 17):
             if k == 8 and w < -(2**62):
                 continue   # (which of two errors of the spec comes first)
             try:

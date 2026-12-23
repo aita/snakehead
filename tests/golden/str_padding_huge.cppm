@@ -16,7 +16,7 @@ export namespace snk::str_padding_huge {
 // L3: def run(k: int, w: int) -> str:
 snakehead::str run(snakehead::Int k, snakehead::Int w);
 
-// L20: def main() -> None:
+// L21: def main() -> None:
 void main();
 
 // str_padding_huge.py's top, which the initialisation runs.
@@ -25,7 +25,7 @@ void snk_h_top();
 // The module's initialisation (str_padding_huge.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L32: main()
+// L33: main()
 void snk_h_start();
 
 }  // namespace snk::str_padding_huge

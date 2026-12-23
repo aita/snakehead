@@ -1830,6 +1830,8 @@ str percent_spec(const str& flags, const str& conversion, const str& type, Int w
         minus = true;
         w = w == std::numeric_limits<std::int64_t>::min() ? 0 : -w;
     }
+    if (precision.clamped() > INT32_MAX || precision.clamped() < INT32_MIN) [[unlikely]]   // CPython's precision is a C int
+        fault(FaultKind::OverflowError, "Python int too large to convert to C int");
     const std::int64_t p = precision.value() < 0 ? 0 : precision.value();
     const bool numeric = std::string_view("diuxXoeEfFgG").find(c) != std::string_view::npos;
     std::string out;

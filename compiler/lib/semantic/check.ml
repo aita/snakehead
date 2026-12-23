@@ -3826,6 +3826,7 @@ and builtin_sorted fs loc args kws =
   | [ { ty = TSet (TEnum en) | TFrozenSet (TEnum en); _ } ] -> error loc "sorting %s members is not supported: an Enum has no order" en.ename
   | [ ({ ty = TSet t | TFrozenSet t; _ } as x) ] ->
     if kws <> [] then error loc "sorted() of a set takes no keyword arguments yet";
+    if not (sortable t) then error loc "sorted() of a %s is not supported yet" (ty_name x.ty);
     call_builtin Sorted (TList t) loc [ x ]
   | [ ({ ty = TList t; _ } as x) ] when List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
     let key, reverse, order = sort_kws fs loc t kws in
@@ -5814,7 +5815,7 @@ and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
   let v', conv = if exc_class v'.ty <> None then (exc_text ~repr:(conv = 114) loc v', 0) else (v', conv) in
   (* !r: repr (quotes a str; the same text for numbers); !s: str, as without a conversion *)
   let v' = match v'.ty with
-    | TStr | TEnum _ | TUnion _ | TClass _ | TTuple _ | TVar _ when conv = 114 -> printable_check loc v'.ty; call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
+    | TStr | TEnum _ | TUnion _ | TClass _ | TTuple _ | TVar _ when conv = 114 -> printable_check ~as_repr:true loc v'.ty; call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
     | _ -> v' in
   (* with a spec, !s and !r format the converted str, not the value: f"{True!s:>5}" is " True",
      f"{5!r:3}" is left-aligned *)
@@ -6359,7 +6360,7 @@ and init_sets_args (c : cls) =
    generated where it can be *)
 and shown_in_args (x : expr) =
   match x.ty with
-  | TClass _ | TOptional (TClass _) | TUnion _ -> (try printable_check ~try_:true x.loc x.ty with Syntax.Diag.Error _ -> ())
+  | TClass _ | TOptional (TClass _) | TUnion _ -> (try printable_check ~try_:true ~as_repr:true x.loc x.ty with Syntax.Diag.Error _ -> ())
   | _ -> ()
 
 (* A value kept in an exception's args (a tuple[Any, ...]): boxed, so of a type an Any holds *)
@@ -8212,7 +8213,8 @@ and loop_body fs loc (body : A.stmt list) make =
    constant expression folded). *)
 and int_arg fs (a : A.expr) message =
   let x = check_expr fs a in
-  let x = if dyn_any [ x ] then dyn_to a.loc ~target:TInt x else x in   (* (a TypeError where it is no int) *)
+  (* (its __index__; a TypeError where it has none) *)
+  let x = if dyn_any [ x ] then dyn_to a.loc ~target:TInt (dyn "builtin:index_of" TAny a.loc [ x ]) else x in
   if x.ty <> TInt then error a.loc "%s" message;
   x
 

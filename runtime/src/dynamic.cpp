@@ -448,7 +448,10 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
                 if (!is_intlike(w))
                     type_error("* wants int");
                 *star = true;
-                return int_of(w);
+                const std::int64_t given = int_of(w);
+                if (most == INT32_MAX && (given > INT32_MAX || given < INT32_MIN))   // a precision
+                    fault(FaultKind::OverflowError, "Python int too large to convert to C int");
+                return given == INT64_MIN ? 0 : given;   // (its negation is no width: none)
             }
             std::int64_t v = 0;
             bool any = false;
@@ -3937,6 +3940,10 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         only({});
         arity(1, 1);
         return chr_any(indexed(x[0]));
+    }
+    if (name == "index_of") {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s
+        const Any a = need_intlike(x[0]);
+        return a.kind() == Kind::Bool ? Any::of_int(int_val(a)) : a;
     }
     if (name == "hex" || name == "oct" || name == "bin") {
         only({});

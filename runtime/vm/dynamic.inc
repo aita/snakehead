@@ -3494,6 +3494,12 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
             return dyn_binary(DOp::Pow, x[0], x[1]);
         return from_any(snakehead::dyn::pow_mod_any(to_any(x[0]), to_any(x[1]), to_any(x[2])));
     }
+    if (name == "index_of") {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s
+        const Word a = indexed(x[0]);
+        if (any_kind(a) != A_INT && any_kind(a) != A_BOOL)
+            throw_text<TypeError>(std::string("'") + any_type_name(a) + "' object cannot be interpreted as an integer");
+        return any_kind(a) == A_BOOL ? box_int(index_of(a)) : a;
+    }
     if (name == "hex" || name == "oct" || name == "bin") {
         only({});
         arity(1, 1);

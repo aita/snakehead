@@ -1,4 +1,4 @@
 run: may raise TypeError, ValueError, OverflowError; may allocate: line 5 allocates a str
-main: may raise TypeError; may allocate: line 21 may make an int outside the small range ([2**63, 2**63]), a big int, which allocates
-$init: may raise TypeError; may allocate: line 32 calls main, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 21)
-$start: may raise TypeError; may allocate: line 32 calls $init, which calls main, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 21)
+main: may raise TypeError; may allocate: line 22 may make an int outside the small range ([2**63, 2**63]), a big int, which allocates
+$init: may raise TypeError; may allocate: line 33 calls main, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 22)
+$start: may raise TypeError; may allocate: line 33 calls $init, which calls main, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 22)

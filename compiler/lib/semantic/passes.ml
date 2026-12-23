@@ -95,7 +95,7 @@ let check_hashed (p : program) =
               cls.cname f.fname (ty_name f.fty)) (List.filter hash_field (dc_fields cls));
       Builtins.mark_compared (TClass cls);
       (* a missing key's KeyError shows its repr: generated where it can be *)
-      (try Builtins.printable_check ~try_:true cls.cloc (TClass cls) with Syntax.Diag.Error _ -> ())
+      (try Builtins.printable_check ~try_:true ~as_repr:true cls.cloc (TClass cls) with Syntax.Diag.Error _ -> ())
     end
   (* the dataclasses a tuple or a union holds, hashed with it *)
   and parts = function

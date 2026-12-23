@@ -23,7 +23,7 @@ snakehead::str run(snakehead::Int k, snakehead::Int w)
     snakehead::str s = "ab";
     SNK_ROOTS(depth_.context(), decltype(k), decltype(w), snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, w);
     snakehead::shadow::root<2>(snk_roots_, s);
@@ -121,13 +121,23 @@ snakehead::str run(snakehead::Int k, snakehead::Int w)
         snakehead::shadow::safe_point();
         return tmp_9;
     }
+    if (k == 17) {
+        // L17: return "%.*f" % (w, 1.5)
+        snakehead::str tmp_10 = snakehead::format_float(1.5,
+                                                        snakehead::format(snakehead::percent_spec("", "f", "f", 0, true, w)));
+        snakehead::shadow::root<12>(snk_roots_, tmp_10);
+        snakehead::shadow::root<1>(snk_roots_, w);
+        SNK_CHECK(17);
+        snakehead::shadow::safe_point();
+        return snakehead::format(tmp_10);
+    }
     return "?";
 }
 
-// L20: def main() -> None:
+// L21: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "str_padding_huge.py", 20};
+    static constexpr snakehead::Function fn_{"main", "str_padding_huge.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
@@ -146,15 +156,15 @@ void main()
         for (snakehead::Int w : snk_held_1) {
             snakehead::shadow::root<1>(snk_roots_, w);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(21);
+            SNK_SAFEPOINT(22);
             {
                 auto&& snk_held_2 = snakehead::list<snakehead::Int>{0, 1, 2, 3, 8, 9, 10, 11, 12,
-                                                                    13, 15, 16};
+                                                                    13, 15, 16, 17};
                 snakehead::shadow::root<2>(snk_roots_, snk_held_2);
                 for (snakehead::Int k : snk_held_2) {
                     snakehead::shadow::root<3>(snk_roots_, k);
                     snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(22);
+                    SNK_SAFEPOINT(23);
                     if (k == 8 && w < -std::int64_t{4611686018427387904}) {
                         continue;
                     }
@@ -163,7 +173,7 @@ void main()
                             SNK_FRAME(void);
                             snakehead::str r = ::snk::str_padding_huge::run(k, w);
                             snakehead::shadow::root<4>(snk_roots_, r);
-                            SNK_CHECK(26);
+                            SNK_CHECK(27);
                             snakehead::print(k, w, snakehead::len(r), r.slice(0, 20));
                             snakehead::shadow::root<3>(snk_roots_, k);
                             snakehead::shadow::root<1>(snk_roots_, w);
@@ -188,7 +198,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::str_padding_huge::main();
-    SNK_CHECK(32);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 
@@ -206,12 +216,12 @@ void snk_h_init()
     }
 }
 
-// L32: main()
+// L33: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::str_padding_huge::snk_h_init();
-    SNK_CHECK(32);
+    SNK_CHECK(33);
 }
 
 }  // namespace snk::str_padding_huge

@@ -15,20 +15,21 @@ file str_padding_huge.impl.cpp str_padding_huge.py
 95 14 if k == 13: return s.expandtabs(w)
 104 15 if k == 15: return f"{s:.{w}}"
 115 16 if k == 16: return ("a\tb").expandtabs(w)
-124 17 return "?"
-f 19 125 3 run
-128 20 def main() -> None:
-135 21 for w in (-(2**63), -(2**62), -(2**70), 0, 5, 2**62, 2**63 - 1, 2**63 - 40, 2**63, 2**70):
-150 22 for k in (0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 15, 16):
-158 23 if k == 8 and w < -(2**62):
-159 24 continue   # (which of two errors of the spec comes first)
-161 25 try:
-164 26 r = run(k, w)
-167 27 print(k, w, len(r), r[:20])
-l 162 170
-172 29 print(k, w, type(e).__name__, str(e))
-l 171 176
-177 25 try:
-f 129 182 20 main
-185 32 main()
-f 186 193 1 <module>
+124 17 if k == 17: return "%.*f" % (w, 1.5)
+134 18 return "?"
+f 19 135 3 run
+138 21 def main() -> None:
+145 22 for w in (-(2**63), -(2**62), -(2**70), 0, 5, 2**62, 2**63 - 1, 2**63 - 40, 2**63, 2**70):
+160 23 for k in (0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 15, 16, 17):
+168 24 if k == 8 and w < -(2**62):
+169 25 continue   # (which of two errors of the spec comes first)
+171 26 try:
+174 27 r = run(k, w)
+177 28 print(k, w, len(r), r[:20])
+l 172 180
+182 30 print(k, w, type(e).__name__, str(e))
+l 181 186
+187 26 try:
+f 139 192 21 main
+195 33 main()
+f 196 203 1 <module>

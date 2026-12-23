@@ -20,20 +20,21 @@ let rec hashed_as_cpython = function
   | TFrozenSet t -> hashed_as_cpython t
   | _ -> false
 
-(* [try_]: whether it prints is only tried, and an error is not reported: it leaves no class marked. *)
-let rec printable_check ?(try_ = false) (loc : A.loc) (t : ty) =
+(* [try_]: whether it prints is only tried, and an error is not reported: it leaves no class marked.
+   [as_repr]: its repr is asked, where a __str__ of its class's own does not count. *)
+let rec printable_check ?(try_ = false) ?(as_repr = false) (loc : A.loc) (t : ty) =
   (* the classes below a dataclass print by their own generated __repr__: looked at again once
      every module is checked *)
   match List.filter (fun (c : cls) -> c.dataclass) (classes_in_ty [] t) with
-  | [] -> printable_now ~try_ loc t
+  | [] -> printable_now ~try_ ~as_repr loc t
   | cs when try_ ->
-    Closed_world.check ("try to print:" ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name t)
-      (fun () -> try printable_now ~try_ loc t with Syntax.Diag.Error _ -> ())
+    Closed_world.check ((if as_repr then "try to print, repr:" else "try to print:") ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name t)
+      (fun () -> try printable_now ~try_ ~as_repr loc t with Syntax.Diag.Error _ -> ())
   | cs ->
-    Closed_world.check ("print:" ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name t)
-      (fun () -> printable_now ~try_ loc t)
+    Closed_world.check ((if as_repr then "print, repr:" else "print:") ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name t)
+      (fun () -> printable_now ~try_ ~as_repr loc t)
 
-and printable_now ~try_ (loc : A.loc) (t : ty) =
+and printable_now ~try_ ~as_repr (loc : A.loc) (t : ty) =
   (* a dataclass met again on the way (one holding a list of itself) is printable if the rest is *)
   let seen = ref [] in
   (* the dataclasses whose repr_ the text needs *)
@@ -73,7 +74,7 @@ and printable_now ~try_ (loc : A.loc) (t : ty) =
                 let fine = mentions_any t || has_type_var t || ok t in
                 if not fine && !blamed = None then blamed := Some (k, f, t);
                 fine)
-               (List.filter (fun f -> f.fopts.frepr) (dc_fields k))) !below
+               (List.filter (fun f -> f.fopts.frepr) (dc_fields k))) (List.rev !below)   (* (the class itself first) *)
     | TType _ | TExcType -> true   (* <class 'mod.C'> *)
     | TTuple ts -> List.for_all ok ts
     | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts   (* in a container: its member's text *)
@@ -97,9 +98,9 @@ and printable_now ~try_ (loc : A.loc) (t : ty) =
     | TClass c | TOptional (TClass c) when subclass c Exceptions.base_exc -> true
     (* print and str() call it; a default __str__ calls __repr__, which [ok] checks (a
        dataclass's is generated once it is printed) *)
-    | TClass c when find_method c "__str__" <> None -> true
+    | TClass c when (not as_repr) && find_method c "__str__" <> None -> true
     | TType _ | TExcType -> true   (* <class 'mod.C'> *)
-    | TOptional (TClass c) when find_method c "__str__" <> None -> true   (* None, or the __str__ of the one it is *)
+    | TOptional (TClass c) when (not as_repr) && find_method c "__str__" <> None -> true   (* None, or the __str__ of the one it is *)
     | TNone -> true   (* None itself *)
     | t -> ok t in
   let rec mark (k : cls) =
@@ -303,7 +304,7 @@ let repr_of loc (x : expr) =
   | TStr | TBytes | TByteArray | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TType _ -> type_repr loc x
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TOptional _ | TVar _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TOptional _ | TVar _ -> printable_check ~as_repr:true loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TNone -> none_text loc x
   | t -> error loc "repr() of a %s is not supported yet" (ty_name t)
 
