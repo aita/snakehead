@@ -84,16 +84,40 @@ value snk_console_restore(value unit)
     return Val_unit;
 }
 
+#if defined(_WIN32)
+// Whether the console's next events have a character ReadConsoleW gives; those before it that have
+// none (a key let go, the mouse, the focus, a new size) are taken out, since they too end a wait for
+// the console, and ReadConsoleW would then wait for a key.
+static int character_waits(HANDLE in)
+{
+    INPUT_RECORD r;
+    DWORD n;
+    while (PeekConsoleInputW(in, &r, 1, &n) && n == 1) {
+        if (r.EventType == KEY_EVENT && r.Event.KeyEvent.uChar.UnicodeChar != 0
+            && (r.Event.KeyEvent.bKeyDown || r.Event.KeyEvent.wVirtualKeyCode == VK_MENU))   // (Alt and digits: given as Alt goes up)
+            return 1;
+        if (!ReadConsoleInputW(in, &r, 1, &n))
+            return 0;
+    }
+    return 0;
+}
+#endif
+
 // Whether a key waits, for at most `ms` milliseconds (Windows, where select() takes no console)
 value snk_console_wait(value ms)
 {
 #if defined(_WIN32)
-    const DWORD n = (DWORD)Long_val(ms);
-    DWORD r;
+    HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
+    const ULONGLONG until = GetTickCount64() + (ULONGLONG)Long_val(ms);
+    int waits;
     caml_enter_blocking_section();
-    r = WaitForSingleObject(GetStdHandle(STD_INPUT_HANDLE), n);
+    while (!(waits = character_waits(in))) {
+        const ULONGLONG now = GetTickCount64();
+        if (now >= until || WaitForSingleObject(in, (DWORD)(until - now)) != WAIT_OBJECT_0)
+            break;
+    }
     caml_leave_blocking_section();
-    return Val_bool(r == WAIT_OBJECT_0);
+    return Val_bool(waits);
 #else
     (void)ms;
     return Val_false;
@@ -110,19 +134,22 @@ value snk_console_read(value unit)
     WCHAR text[257];
     char bytes[1024];
     DWORD got = 0;
-    int n = 0, size;
+    int n, size;
     BOOL ok;
-    if (half != 0)
-        text[n++] = half;
-    half = 0;
-    caml_enter_blocking_section();
-    ok = ReadConsoleW(GetStdHandle(STD_INPUT_HANDLE), text + n, 256, &got, NULL);
-    caml_leave_blocking_section();
-    if (!ok)
-        CAMLreturn(caml_copy_string(""));
-    n += (int)got;
-    if (n > 0 && text[n - 1] >= 0xD800 && text[n - 1] < 0xDC00)
-        half = text[--n];
+    do {   // (again where all that came is such a half: "" would say that the input has ended)
+        n = 0;
+        if (half != 0)
+            text[n++] = half;
+        half = 0;
+        caml_enter_blocking_section();
+        ok = ReadConsoleW(GetStdHandle(STD_INPUT_HANDLE), text + n, 256, &got, NULL);
+        caml_leave_blocking_section();
+        if (!ok || got == 0)
+            CAMLreturn(caml_copy_string(""));
+        n += (int)got;
+        if (text[n - 1] >= 0xD800 && text[n - 1] < 0xDC00)
+            half = text[--n];
+    } while (n == 0);
     size = WideCharToMultiByte(CP_UTF8, 0, text, n, bytes, (int)sizeof bytes, NULL, NULL);
     CAMLreturn(caml_alloc_initialized_string((mlsize_t)size, bytes));
 #else
