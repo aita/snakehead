@@ -63,6 +63,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   a subclass's `__init__` has another type for is a TypeError before the object is made, and the
   result of a base's `-> Self` method that is no object of the receiver's class is one at the call.
   CPython goes on in both, and fails where the value is used, if it does.
+- An assignment does not narrow a variable that functions share (a module variable that one rebinds
+  with `global`, a local that one assigns with `nonlocal`): after `cur = Node(1)` of a `cur: Node | None`,
+  mypy takes `cur` as a Node and Snakehead still as the optional
+  (`tests/rejects/narrowed_by_assignment_shared.py`). Test it (`if cur is not None:`) or use a local.
+  A local that no function shares is narrowed as in mypy (SPEC.md 4.3).
 - A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,

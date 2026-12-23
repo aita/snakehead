@@ -573,7 +573,14 @@ instead, converted at the call ("The host API and the project file").
   (`detail::narrowed_type_fault`) at the caller's line.
 - `if x is None: x = N()` leaves x an `N` after the if, for a local, a module variable and a class
   attribute: where paths meet, an assignment of a narrower value stands for the other path's test
-  (`Narrow.meet`). An assignment alone does not narrow a variable, as it does a field.
+  (`Narrow.meet`).
+- An assignment narrows a local, as mypy does: after `node = Node(1)` a `node: Node | None` is a
+  Node, and a `v: int | str` an int after `v = 5`, until the next assignment (a loop's body that
+  assigns it starts without the narrowing). Its declaration does not (`x: int | None = 5` is an
+  int | None). What is asked of it afterwards may still be for another member: `if p:`,
+  isinstance() and a match take the declared type. A variable that functions share (a module
+  variable one rebinds, a `nonlocal`) is not narrowed so, which mypy accepts and Snakehead rejects:
+  a call may have set it to None since, and a checked read would raise where CPython goes on.
 - A module variable that a function rebinds, a class attribute the program assigns and a local a nested
   function assigns are read again with the same check. For an optional reference (`N | None`) the
   check is left out where only forms known to run no code of the program stand between the test and the
