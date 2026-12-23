@@ -12,7 +12,8 @@
 //
 // The rule of a lock: while a Locked lives, no user code runs, nothing is raised and nothing
 // faults (a jump would leave the lock taken), no safe point is passed, and no other lock is
-// taken but the second of a LockedPair.
+// taken but the second of a LockedPair. A fault all the same (no memory for a list that grows) lets
+// go of what its thread holds (held_locks), so that the object stays usable by the others.
 #pragma once
 
 SNAKEHEAD_EXPORT namespace snakehead {
@@ -34,17 +35,40 @@ SNAKEHEAD_COLD void lock_wait(std::atomic<LockWord>& b) noexcept;   // threads.c
 // (a read without the lock that met a change: a pause that grows with the tries)
 SNAKEHEAD_COLD void read_again_after(int tries) noexcept;
 SNAKEHEAD_COLD void lock_wake(std::atomic<LockWord>& b) noexcept;
+// The locks this thread holds, the last one taken last: a LockedPair's two, one more for each level
+// of containers that a comparison goes into (a list of lists sorted). Past the array they are
+// counted alone.
+struct HeldLocks {
+    static constexpr std::uint32_t most = 16;
+    std::uint32_t n;
+    std::atomic<LockWord>* at[most];
+};
+inline constinit thread_local HeldLocks held_locks = {};
 SNAKEHEAD_INLINE void lock_take(std::atomic<LockWord>& b) noexcept
 {
     LockWord was = b.load(std::memory_order_relaxed);
     if ((was & lock_state) != lock_free || !b.compare_exchange_strong(was, was | lock_held, std::memory_order_acquire, std::memory_order_relaxed)) [[unlikely]]
         lock_wait(b);
+    HeldLocks& held = held_locks;
+    if (held.n < HeldLocks::most) [[likely]]
+        held.at[held.n] = &b;
+    ++held.n;
 }
+// (the last one taken)
 SNAKEHEAD_INLINE void lock_drop(std::atomic<LockWord>& b) noexcept
 {
+    --held_locks.n;
     const LockWord free = (b.load(std::memory_order_relaxed) & ~lock_state) + lock_count;
     if ((b.exchange(free, std::memory_order_release) & lock_state) == lock_waited) [[unlikely]]
         lock_wake(b);
+}
+// On a fault's way out, before the jump: no Locked that it leaves is destroyed.
+inline void drop_held_locks() noexcept
+{
+    if (held_locks.n > HeldLocks::most) [[unlikely]]
+        held_locks.n = HeldLocks::most;
+    while (held_locks.n != 0)
+        lock_drop(*held_locks.at[held_locks.n - 1]);
 }
 // Whether another thread may reach the object p points into.
 SNAKEHEAD_INLINE bool shared_now(const void* p) noexcept { return snakehead::gc::shared_at(p); }
@@ -144,6 +168,7 @@ public:
 #else
 inline constexpr bool atomic_operations = false;
 namespace detail {
+inline void drop_held_locks() noexcept {}
 inline constexpr bool shared_now(const void*) noexcept { return false; }
 }  // namespace detail
 class Locked {

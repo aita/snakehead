@@ -53,7 +53,13 @@ at a time, if the pauses are measured to matter, which is what T5 already says o
   waits for arrives, it goes on only once the stop is over;
 - a thread is **unrooted** while a frame of the runtime or of a host above it holds references in
   no root (`snakehead::Unrooted`, a host's entry: `unrooted_frames() != rooted_depth`). It cannot be
-  stopped.
+  stopped, so one that waits so puts off every shared cycle until it goes on. An `__enter__`, which
+  waits in `with lock:`, is therefore rooted: the function with the statement keeps in slots what is live
+  across it, the manager too (`Cpp.mark_enter`, `Shadow.hoist`).
+- **a call that may stop the thread** counts for the shadow stack as one that may collect, although it
+  allocates nothing: `Effects.find_stops` finds the functions and methods, and `func_steps`,
+  `meth_steps` and `virtual_steps` (a method with its overrides, a property, an operator's method, a
+  subscript) include them. `tests/cases/threads_roots.py` holds a list by such a call alone, in each form.
 
 **The order.**
 

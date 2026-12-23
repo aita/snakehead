@@ -576,7 +576,8 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   `zip` and `filter`, a generator's close and `yield from`'s close, a generator resumed by
   `next()`; and, written by the compiler, a method the
   runtime calls by name that may allocate (`__eq__`, `__hash__`, `__repr__`, `__str__`,
-  `__format__`, `__lt__`, the arithmetic operators, `__enter__`, `__exit__`). A generator now
+  `__format__`, `__lt__`, the arithmetic operators, `__enter__`, `__exit__`; in a program with
+  threads `__enter__` is rooted instead, design/threads-gc.md section 3). A generator now
   traces `caller_exc_`, the caller's handled exception, which nothing else holds while it runs.
   `snakehead::init_rooted` keeps a new object in a slot while an `__init__` that may allocate
   runs (only `init`'s frame holds it, and returns it). The guards that set the handled exception

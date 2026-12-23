@@ -839,7 +839,7 @@ void mark_step(Record& me, std::int64_t until)
     me.promoted_seen = promoted;
     bool done = false;
     do
-        done = snakehead::gc::shared_mark_some(stress ? 1 : 64, stress ? 1 : 256);
+        done = snakehead::gc::shared_mark_some(stress ? 4 : 64, stress ? 4 : 256);
     while (!stress && !done && !stop_wanted() && now_ns() < until);
     // (counted once its share is done: a thread in the middle of promoting much makes nobody late)
     noted.fetch_add(mine, std::memory_order_relaxed);

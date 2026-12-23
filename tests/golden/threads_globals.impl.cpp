@@ -152,18 +152,18 @@ void swap()
             snakehead::shadow::root<0>(snk_roots_, tmp_1);
             Box* box_1 = snakehead::init_rooted(snakehead::make<Box>(), snakehead::small(i));
             SNK_CHECK(27);
-            auto snk_held_4 = std::pair<Box*, Box*>{tmp_1, box_1};
-            snakehead::shadow::root<1>(snk_roots_, snk_held_4);
+            auto snk_held_5 = std::pair<Box*, Box*>{tmp_1, box_1};
+            snakehead::shadow::root<1>(snk_roots_, snk_held_5);
             snakehead::shadow::unroot<0>(snk_roots_);
-            auto& [a_value, b_value] = snk_held_4;
+            auto& [a_value, b_value] = snk_held_5;
             snakehead::store_global(::snk::threads_globals::a,
                                     snakehead::stored_global<Box*>(a_value));
             snakehead::store_global(::snk::threads_globals::b,
                                     snakehead::stored_global<Box*>(b_value));
-            auto snk_held_5 = std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>{snakehead::load_global(::snk::threads_globals::w),
+            auto snk_held_6 = std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>{snakehead::load_global(::snk::threads_globals::w),
                                                                                                           snakehead::list<snakehead::str>{snakehead::format("n", i)}};
-            snakehead::shadow::root<2>(snk_roots_, snk_held_5);
-            auto& [u_value, w_value] = snk_held_5;
+            snakehead::shadow::root<2>(snk_roots_, snk_held_6);
+            auto& [u_value, w_value] = snk_held_6;
             snakehead::store_global(::snk::threads_globals::u,
                                     snakehead::stored_global<snakehead::list<snakehead::str>>(u_value));
             snakehead::store_global(::snk::threads_globals::w,
@@ -270,7 +270,7 @@ void withs()
     static constexpr snakehead::Function fn_{"withs", "threads_globals.py", 49};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Box*);
+    SNK_ROOTS(depth_.context(), ::snk::contextlib::GeneratorContextManager_<Box*>*, Box*);
     for (std::int64_t i = 0; i < 3000; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(51);
@@ -280,9 +280,10 @@ void withs()
             // L52: with box(i) as held:
             //          pass
             ::snk::contextlib::GeneratorContextManager_<Box*>* box_1 = ::snk::threads_globals::box(snakehead::small(i));
+            snakehead::shadow::root<0>(snk_roots_, box_1);
             SNK_CHECK(52);
             snakehead::with_(snk_fn_, 52, box_1, [&](Box* held_value) {
-                snakehead::shadow::root<0>(snk_roots_, held_value);
+                snakehead::shadow::root<1>(snk_roots_, held_value);
                 snakehead::store_global(::snk::threads_globals::held,
                                         snakehead::stored_global<Box*>(held_value));
             });
@@ -303,13 +304,13 @@ void read(::snk::threading::Event* stop)
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(57);
         {
-            auto snk_held_6 = snakehead::list<Box*>{snakehead::load_global(::snk::threads_globals::a),
+            auto snk_held_7 = snakehead::list<Box*>{snakehead::load_global(::snk::threads_globals::a),
                                                     snakehead::load_global(::snk::threads_globals::b),
                                                     snakehead::load_global(::snk::threads_globals::cur),
                                                     snakehead::load_global(::snk::threads_globals::held),
                                                     std::get<0>(snakehead::load_global(::snk::threads_globals::pair))};
-            snakehead::shadow::root<1>(snk_roots_, snk_held_6);
-            for (Box* x : snk_held_6) {
+            snakehead::shadow::root<1>(snk_roots_, snk_held_7);
+            for (Box* x : snk_held_7) {
                 snakehead::shadow::root<2>(snk_roots_, x);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(58);
@@ -395,10 +396,10 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     ::snk::threading::Thread* t;
     {
-        auto snk_held_7 = readers + writers;
-        snakehead::shadow::root<8>(snk_roots_, snk_held_7);
+        auto snk_held_8 = readers + writers;
+        snakehead::shadow::root<8>(snk_roots_, snk_held_8);
         snakehead::shadow::safe_point();
-        for (::snk::threading::Thread* t_item_1 : snk_held_7) {
+        for (::snk::threading::Thread* t_item_1 : snk_held_8) {
             snakehead::shadow::root<9>(snk_roots_, t_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<7>(snk_roots_, t = t_item_1);

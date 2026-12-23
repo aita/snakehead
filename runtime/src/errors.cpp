@@ -298,6 +298,7 @@ void finish_running(Context& c, const Recovery* r)
     // here and the entry, which no jump may cross (5.2 I3): the process ends.
     if (r == nullptr || r->role == RecoveryRole::main || r->host_calls != c.host_calls)
         fatal_exit(kind);
+    detail::drop_held_locks();
     finish_running(c, r);
     c.recovery = r->outer;
     c.depth = r->depth;
@@ -1109,6 +1110,7 @@ namespace {
 [[noreturn]] void unwind()
 {
     Context& c = ctx();
+    detail::drop_held_locks();
     snakehead::gc::set_constructing(nullptr);   // a constructor the fault left (make restores it only on return)
     Recovery* r = c.recovery;
     if (r == nullptr) {

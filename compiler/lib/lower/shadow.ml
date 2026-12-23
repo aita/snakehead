@@ -138,6 +138,7 @@ let reach_of (g : C.expr) =
   | C.Lined (k, _) when k = C.mark_pure || (k = C.mark_quiet && not !on_cycle) -> Quiet
   | C.Lined (k, _) when k = C.mark_quiet -> Steps
   | C.Lined (k, _) when k = C.mark_int -> Quiet
+  | C.Lined (k, _) when k = C.mark_enter -> Steps
   | C.Lined (k, _) when k = C.mark_steps -> Steps
   | C.Id f when Hashtbl.mem quiet_calls f || Hashtbl.mem quiet_calls (bare f) || starts "static_cast<" f || starts "snakehead::make<" f
                 || starts "snakehead::own::" f && not (starts "snakehead::own::append" f) -> Quiet
@@ -157,7 +158,7 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   | C.Line _ -> false
   | C.Call (C.Id f, _) when is_root_fn f -> false
   | C.Call (C.Id f, xs) when is_access f -> List.exists go xs
-  | C.Lined (k, a) when k = C.mark_bulk || k = C.mark_int -> not (skip e) || go a
+  | C.Lined (k, a) when k = C.mark_bulk || k = C.mark_int || k = C.mark_enter -> not (skip e) || go a
   | C.Call (C.Dot (a, "index"), []) -> go a   (* a union's member, not a list's index(x) *)
   (* a character of a str compared: nothing allocated, as for s[i] of a list (at_asked: Lexpr) *)
   | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
@@ -341,8 +342,8 @@ let hoist (x : C.stmt) : C.stmt list =
     | C.Id t -> String.contains t '(' && mentions n t
     | C.Line _ -> false in
   let rec stmt_writes n (x : C.stmt) = List.exists (writes n) (own_exprs x) || List.exists (stmt_writes n) (sub_stmts x) in
-  let let_go (e : C.expr) body =
-    (List.exists stmt_calls body || List.exists stmt_collects body)
+  let let_go ?(before = false) (e : C.expr) body =
+    (before || List.exists stmt_calls body || List.exists stmt_collects body)
     && (match e with
         | C.Id "this" -> false
         | C.Id n when plain n -> List.exists (stmt_writes n) body
@@ -358,6 +359,9 @@ let hoist (x : C.stmt) : C.stmt list =
   | C.ForEach (t, n, C.Call (C.Dot (r, "each_asked"), own), a) ->
     if made r || let_go r a then bind r (fun r -> { x with st = C.ForEach (t, n, C.Call (C.Dot (r, "each_asked"), own), a) }) else [ x ]
   | C.ForEach (t, n, r, a) when made r || let_go r a -> bind r (fun r -> { x with st = C.ForEach (t, n, r, a) })
+  (* (its __enter__ may wait, and something else let go of the manager meanwhile; the mark stays on the with) *)
+  | C.WithGuard (C.Lined (k, m), t, v, a, c, l) when k = C.mark_enter ->
+    if made m || let_go ~before:true m a then bind m (fun m -> { x with st = C.WithGuard (C.Lined (k, m), t, v, a, c, l) }) else [ x ]
   | C.WithGuard (m, t, v, a, c, l) when made m || let_go m a -> bind m (fun m -> { x with st = C.WithGuard (m, t, v, a, c, l) })
   (* a structured binding (auto [a, b] = f(), or of a local: C++ copies it into a hidden
      variable): the value it unpacks, kept whole in a local of its own, the names bound to its

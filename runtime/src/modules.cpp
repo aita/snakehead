@@ -216,15 +216,33 @@ Int time_ns()
 extern "C" void snakehead_os_sleep_micros(std::uint64_t micros);   // the OS's (runtime/mcu/freertos)
 #endif
 
-void sleep_seconds(double seconds)
+bool sleep_seconds(double seconds)
 {
     // a length already checked (sleep): its nanoseconds fit a 64-bit int
 #if defined(SNAKEHEAD_MCU)
     // (a microcontroller's C library has no sleep: the task waits on the OS's clock)
     snakehead_os_sleep_micros(static_cast<std::uint64_t>(seconds * 1e6));
+    return true;
 #else
     const threading::Blocked waiting;   // (a thread that sleeps holds up no collection)
-    std::this_thread::sleep_for(std::chrono::nanoseconds(static_cast<std::int64_t>(seconds * 1e9)));
+    std::int64_t left = static_cast<std::int64_t>(seconds * 1e9);
+    if (!takes_interrupts()) {
+        std::this_thread::sleep_for(std::chrono::nanoseconds(left));
+        return true;
+    }
+    // Ctrl+C ends it, looked for as often as a wait for a lock does (threads.cpp)
+    constexpr std::int64_t slice = 50'000'000;
+    using clock = std::chrono::steady_clock;
+    const clock::time_point start = clock::now();
+    const std::int64_t all = left;
+    for (;;) {
+        if (interrupt_pending())
+            return false;
+        std::this_thread::sleep_for(std::chrono::nanoseconds(left < slice ? left : slice));
+        left = all - std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now() - start).count();
+        if (left <= 0)
+            return true;
+    }
 #endif
 }
 

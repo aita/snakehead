@@ -128,7 +128,7 @@ void catch_sigint() { SetConsoleCtrlHandler(on_console_ctrl, TRUE); }
 #else
 namespace {
 // A request; a second SIGINT while the first still waits for a safe point (the program is
-// blocked: input(), a sleep, a C function, a wait, a deadlock) ends the process by SIGINT's
+// blocked: input(), a C function, a wait, a deadlock) ends the process by SIGINT's
 // default action. Only async-signal-safe calls.
 void on_sigint(int)
 {

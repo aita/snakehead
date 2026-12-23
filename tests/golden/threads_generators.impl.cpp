@@ -287,11 +287,11 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> out_;
     snakehead::shadow::root<5>(snk_roots_, out_);
-    auto snk_held_4 = std::pair<::snk::threading::Event*, ::snk::threading::Event*>{snakehead::init_rooted(snakehead::make<::snk::threading::Event>()),
+    auto snk_held_5 = std::pair<::snk::threading::Event*, ::snk::threading::Event*>{snakehead::init_rooted(snakehead::make<::snk::threading::Event>()),
                                                                                     snakehead::init_rooted(snakehead::make<::snk::threading::Event>())};
-    snakehead::shadow::root<6>(snk_roots_, snk_held_4);
+    snakehead::shadow::root<6>(snk_roots_, snk_held_5);
     snakehead::shadow::safe_point();
-    auto& [made, taken] = snk_held_4;
+    auto& [made, taken] = snk_held_5;
     ::snk::threading::Thread* t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                          ::snk::threading::_call6<snakehead::list<snakehead::Iterator<snakehead::Int>*>,
                                                          snakehead::list<snakehead::Iterator<snakehead::Int>*>,

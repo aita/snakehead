@@ -220,7 +220,7 @@ public:
                 i += n;
             return i < 0 ? 0 : (i > n ? n : i);
         };
-        const std::int64_t a = clamp(start.value()), b = clamp(stop.value());
+        const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
         return Self::from(a < b ? s.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)) : std::string_view());
     }
     SNAKEHEAD_INLINE Self slice(Bound start, Bound stop, Int step) const
@@ -423,9 +423,10 @@ public:
 
     SNAKEHEAD_INLINE Int operator[](Int index) const
     {
+        const std::int64_t given = index.value();   // (before the lock: a fault past 64 bits)
         {
             const Locked hold(o_);
-            const std::int64_t i = position(index);
+            const std::int64_t i = position(given);
             if (i >= 0) [[likely]]
                 return o_->items[static_cast<std::size_t>(i)];
         }
@@ -435,15 +436,16 @@ public:
     // b[i] = v: the index checked, then the byte (ValueError outside 0..255)
     SNAKEHEAD_INLINE void set(Int index, Int value) const
     {
+        const std::int64_t given = index.value();
         bool in_range = false;
         {
             const Locked hold(o_);
-            in_range = position(index) >= 0;
+            in_range = position(given) >= 0;
         }
         if (in_range) [[likely]] {
             const std::uint8_t b = detail::byte_of(value);
             const LockedWrite hold(o_);
-            const std::int64_t i = position(index);
+            const std::int64_t i = position(given);
             in_range = i >= 0;
             if (in_range) [[likely]]
                 o_->items[static_cast<std::size_t>(i)] = b;
@@ -478,11 +480,12 @@ public:
     }
     SNAKEHEAD_INLINE Int pop(Int index) const
     {
+        const std::int64_t given = index.value();
         bool empty;
         {
             const LockedWrite hold(o_);
             empty = o_->items.empty();
-            const std::int64_t i = position(index);
+            const std::int64_t i = position(given);
             if (i >= 0) [[likely]] {
                 const Int v = o_->items[static_cast<std::size_t>(i)];
                 o_->items.erase(o_->items.begin() + i);
@@ -494,10 +497,10 @@ public:
     // ba.insert(i, x): the index clamped, as CPython does
     SNAKEHEAD_INLINE void insert(Int index, Int value) const
     {
+        std::int64_t i = index.value();
         const std::uint8_t b = detail::byte_of(value);
         const LockedWrite hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
-        std::int64_t i = index.value();
         if (i < 0)
             i = i + n < 0 ? 0 : i + n;
         i = i > n ? n : i;
@@ -537,9 +540,10 @@ public:
     // del ba[i], del ba[a:b], del ba[a:b:c]
     SNAKEHEAD_INLINE void erase(Int index) const
     {
+        const std::int64_t given = index.value();
         {
             const LockedWrite hold(o_);
-            const std::int64_t i = position(index);
+            const std::int64_t i = position(given);
             if (i >= 0) [[likely]] {
                 o_->items.erase(o_->items.begin() + i);
                 return;
@@ -560,7 +564,7 @@ public:
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, ByteView values) const
     {
         check_step(step);
-        if (step.value() != 1) {
+        if (step.clamped() != 1) {
             if (values.size == 0) {   // CPython deletes the positions (a list raises instead)
                 erase_stepped(start, stop, step);
                 return;
@@ -648,10 +652,9 @@ private:
     static std::string extended_slice_message(std::int64_t given, std::int64_t positions);
     void replace_slice(Bound start, Bound stop, Int step, const std::string& values) const;
     // the place index names, or -1 (the bytearray's lock held)
-    SNAKEHEAD_INLINE std::int64_t position(Int index) const
+    SNAKEHEAD_INLINE std::int64_t position(std::int64_t i) const
     {
         const auto n = static_cast<std::int64_t>(o_->items.size());
-        std::int64_t i = index.value();
         if (i < 0)
             i += n;
         return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n) ? i : -1;

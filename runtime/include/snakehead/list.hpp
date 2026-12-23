@@ -346,9 +346,10 @@ public:
     }
     SNAKEHEAD_INLINE T pop(Int index, Asked asked = {}) const
     {
+        const std::int64_t given = index.value();   // (before the lock: a fault past 64 bits)
         {
             const Locked hold(o_, asked);
-            const std::int64_t i = position(index);
+            const std::int64_t i = position(given);
             if (i >= 0) [[likely]] {
                 moving();
                 T v = Slot::get(o_->items[static_cast<std::size_t>(i)]);
@@ -363,9 +364,10 @@ public:
     // del xs[i]
     SNAKEHEAD_INLINE void erase(Int index) const
     {
+        const std::int64_t given = index.value();
         {
             const Locked hold(o_);
-            const std::int64_t i = position(index);
+            const std::int64_t i = position(given);
             if (i >= 0) [[likely]] {
                 moving();
                 detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
@@ -379,9 +381,9 @@ public:
     // xs.insert(i, x): the index is clamped to the list, as CPython does
     void insert(Int index, T value) const
     {
+        std::int64_t i = index.value();
         const Locked hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
-        std::int64_t i = index.value();
         if (i < 0)
             i = std::max<std::int64_t>(i + n, 0);
         i = std::min(i, n);
@@ -498,7 +500,7 @@ public:
                 i = std::max<std::int64_t>(i + n, 0);
             return std::min(i, n);
         };
-        const std::int64_t a = clamp(start.value()), b = clamp(stop.value());
+        const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
         if (a < b)
             out.o_->items.assign(o_->items.begin() + a, o_->items.begin() + b);
         return out;
@@ -854,10 +856,9 @@ private:
         return -1;
     }
     // the place index names, or -1 (the list's lock held)
-    SNAKEHEAD_INLINE std::int64_t position(Int index) const
+    SNAKEHEAD_INLINE std::int64_t position(std::int64_t i) const
     {
         const auto n = static_cast<std::int64_t>(o_->items.size());
-        std::int64_t i = index.value();
         if (i < 0)
             i += n;
         return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n) ? i : -1;

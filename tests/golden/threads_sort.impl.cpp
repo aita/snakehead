@@ -246,10 +246,14 @@ void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::L
             }
         }
     }
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::with_(snk_fn_, 33, lock, [&](bool) {
         out_.append(wrong);
     });
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_PASS
+    snakehead::shadow::safe_point();
 }
 
 // L37: def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int:

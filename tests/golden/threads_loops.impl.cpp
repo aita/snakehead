@@ -630,6 +630,7 @@ void reads(snakehead::Int rounds, snakehead::list<snakehead::Int> out_)
         snakehead::with_(snk_fn_, 89, snk_held_16, [&](bool) {
             out_.append(n);
         });
+        snakehead::shadow::safe_point();
     }
     SNK_PASS
 }

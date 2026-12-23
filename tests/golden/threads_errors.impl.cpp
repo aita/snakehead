@@ -281,6 +281,7 @@ void chain(::snk::threading::Lock* lock)
         SNK_PASS
     });
     SNK_PASS
+    snakehead::shadow::safe_point();
 }
 
 // L67: def main() -> None:
@@ -343,11 +344,11 @@ void main()
         SNK_CHECK(73);
     }
     {
-        auto snk_held_4 = snakehead::sorted(out_, false);
-        snakehead::shadow::root<7>(snk_roots_, snk_held_4);
+        auto snk_held_5 = snakehead::sorted(out_, false);
+        snakehead::shadow::root<7>(snk_roots_, snk_held_5);
         snakehead::shadow::root<1>(snk_roots_, out_);
         snakehead::shadow::safe_point();
-        for (snakehead::str line : snk_held_4) {
+        for (snakehead::str line : snk_held_5) {
             snakehead::shadow::root<8>(snk_roots_, line);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(74);
@@ -423,9 +424,9 @@ void main()
     snakehead::list<Worker*> snk_h_comp_90_9;
     snakehead::shadow::root<14>(snk_roots_, snk_h_comp_90_9);
     {
-        auto snk_held_5 = snakehead::list<snakehead::Int>{10, 100, 1000};
-        snakehead::shadow::root<15>(snk_roots_, snk_held_5);
-        for (snakehead::Int snk_h_v_n_90_9 : snk_held_5) {
+        auto snk_held_6 = snakehead::list<snakehead::Int>{10, 100, 1000};
+        snakehead::shadow::root<15>(snk_roots_, snk_held_6);
+        for (snakehead::Int snk_h_v_n_90_9 : snk_held_6) {
             snakehead::shadow::root<16>(snk_roots_, snk_h_v_n_90_9);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(90);

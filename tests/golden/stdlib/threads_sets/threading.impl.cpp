@@ -76,7 +76,6 @@ SNK_SMALL bool Lock::locked()
 SNK_SMALL bool Lock::enter_()
 {
     SNK_LIB_FRAME(bool);
-    snakehead::Unrooted unrooted_;
     // L116: return _lock_acquire(self, True, -1.0)
     bool tmp_1 = snakehead::threading::lock_acquire(this, true, -1.0);
     SNK_CHECK(116);
@@ -339,18 +338,20 @@ snakehead::str _newname(snakehead::str target)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Int n;
-    {
-        auto snk_held_1 = snakehead::load_global(::snk::threading::_counter_lock);
-        snakehead::with_(snk_fn_, 402, snk_held_1, [&](bool) {
-            snakehead::store_global(::snk::threading::_counter,
-                                    snakehead::stored_global<snakehead::Int>(snakehead::load_global(::snk::threading::_counter) + 1));
-            n = snakehead::load_global(::snk::threading::_counter);
-        });
-    }
-    SNK_PASS
     SNK_ROOTS(snakehead::ctx(), decltype(target), snakehead::Int, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, target);
     snakehead::shadow::root<1>(snk_roots_, n);
+    {
+        auto snk_held_1 = snakehead::load_global(::snk::threading::_counter_lock);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::with_(snk_fn_, 402, snk_held_1, [&](bool) {
+            snakehead::store_global(::snk::threading::_counter,
+                                    snakehead::stored_global<snakehead::Int>(snakehead::load_global(::snk::threading::_counter) + 1));
+            snakehead::shadow::root<1>(snk_roots_,
+                                       n = snakehead::load_global(::snk::threading::_counter));
+        });
+    }
+    SNK_PASS
     if (target != "") {
         return snakehead::format("Thread-", n, " (", target, ")");
     }

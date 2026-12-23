@@ -87,9 +87,9 @@ void Account::pay(snakehead::Int n, snakehead::str who)
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, who);
     {
-        auto snk_held_4 = snakehead::load(lock);
-        snakehead::shadow::root<3>(snk_roots_, snk_held_4);
-        snakehead::with_(snk_fn_, 24, snk_held_4, [&](bool) {
+        auto snk_held_5 = snakehead::load(lock);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_5);
+        snakehead::with_(snk_fn_, 24, snk_held_5, [&](bool) {
             snakehead::store(balance,
                              snakehead::stored<snakehead::Int>(this, snakehead::load(balance) + n));
             snakehead::load(history).append(std::pair<snakehead::Int, snakehead::str>{n, who});
@@ -99,6 +99,7 @@ void Account::pay(snakehead::Int n, snakehead::str who)
                              snakehead::init_rooted(snakehead::make<Point>(), n, snakehead::truediv(n, 2), who));
             snakehead::shadow::safe_point();
         });
+        snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -227,9 +228,9 @@ void Queue::put(snakehead::str s)
     SNK_ROOTS(depth_.context(), decltype(s), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, s);
     {
-        auto snk_held_5 = snakehead::load(cond);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_5);
-        snakehead::with_(snk_fn_, 55, snk_held_5, [&](bool) {
+        auto snk_held_6 = snakehead::load(cond);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_6);
+        snakehead::with_(snk_fn_, 55, snk_held_6, [&](bool) {
             SNK_FRAME(void);
             while (snakehead::len(snakehead::load(items)) >= snakehead::load(size)) {
                 snakehead::shadow::safe_point();
@@ -243,6 +244,7 @@ void Queue::put(snakehead::str s)
             SNK_CHECK(59);
             snakehead::shadow::safe_point();
         });
+        snakehead::shadow::safe_point();
     }
     SNK_PASS
 }
@@ -258,9 +260,9 @@ std::variant<snakehead::str, std::monostate> Queue::get()
               snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, result);
     {
-        auto snk_held_6 = snakehead::load(cond);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_6);
-        snakehead::with_(snk_fn_, 62, snk_held_6, [&](bool) {
+        auto snk_held_7 = snakehead::load(cond);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_7);
+        snakehead::with_(snk_fn_, 62, snk_held_7, [&](bool) {
             SNK_FRAME(void);
             while (snakehead::len(snakehead::load(items)) == 0) {
                 snakehead::shadow::safe_point();
@@ -282,7 +284,9 @@ std::variant<snakehead::str, std::monostate> Queue::get()
             SNK_CHECK(68);
             snakehead::shadow::root<0>(snk_roots_, result = std::variant<snakehead::str,
                                        std::monostate>{std::in_place_index<0>, s});
+            snakehead::shadow::unroot<2>(snk_roots_);
         });
+        snakehead::shadow::safe_point();
     }
     SNK_PASS
     return result;
@@ -296,15 +300,16 @@ void Queue::close()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
     {
-        auto snk_held_7 = snakehead::load(cond);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_7);
-        snakehead::with_(snk_fn_, 72, snk_held_7, [&](bool) {
+        auto snk_held_8 = snakehead::load(cond);
+        snakehead::shadow::root<0>(snk_roots_, snk_held_8);
+        snakehead::with_(snk_fn_, 72, snk_held_8, [&](bool) {
             SNK_FRAME(void);
             snakehead::store(closed, true);
             snakehead::load(cond)->notify_all();
             SNK_CHECK(74);
             snakehead::shadow::safe_point();
         });
+        snakehead::shadow::safe_point();
     }
     SNK_PASS
 }
@@ -383,20 +388,23 @@ void consume(Queue* q, snakehead::str name)
         SNK_CHECK(96);
         snakehead::shadow::root<2>(snk_roots_, n += tmp_2);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     {
-        auto snk_held_8 = snakehead::load_global(::snk::threads_objects::results_lock);
-        snakehead::shadow::root<5>(snk_roots_, snk_held_8);
-        snakehead::with_(snk_fn_, 97, snk_held_8, [&](bool) {
+        auto snk_held_9 = snakehead::load_global(::snk::threads_objects::results_lock);
+        snakehead::shadow::root<5>(snk_roots_, snk_held_9);
+        snakehead::with_(snk_fn_, 97, snk_held_9, [&](bool) {
             SNK_FRAME(void);
             {
-                auto snk_held_9 = snakehead::load_global(::snk::threads_objects::results_lock);
-                snakehead::shadow::root<6>(snk_roots_, snk_held_9);
-                snakehead::with_(snk_fn_, 98, snk_held_9, [&](bool) {
+                auto snk_held_10 = snakehead::load_global(::snk::threads_objects::results_lock);
+                snakehead::shadow::root<6>(snk_roots_, snk_held_10);
+                snakehead::with_(snk_fn_, 98, snk_held_10, [&](bool) {
                     snakehead::load_global(::snk::threads_objects::results).set(name, n);
                 });
+                snakehead::shadow::safe_point();
             }
             SNK_PASS
         });
+        snakehead::shadow::safe_point();
     }
     SNK_PASS
 }
@@ -503,9 +511,9 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_120_40);
     const bool snk_h_comp_120_40_own_1 = snk_h_comp_120_40.unshared();
     {
-        auto snk_held_10 = snakehead::load(a->history);
-        snakehead::shadow::root<13>(snk_roots_, snk_held_10);
-        for (auto [snk_h_v_n_120_40, snk_h_v_ZuZu120_40] : snk_held_10) {
+        auto snk_held_11 = snakehead::load(a->history);
+        snakehead::shadow::root<13>(snk_roots_, snk_held_11);
+        for (auto [snk_h_v_n_120_40, snk_h_v_ZuZu120_40] : snk_held_11) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(120);
             snk_h_comp_120_40.append(snk_h_v_n_120_40, snakehead::Asked{snk_h_comp_120_40_own_1});
@@ -600,10 +608,10 @@ void main()
     snakehead::shadow::unroot<21>(snk_roots_);
     ::snk::threading::Thread* t;
     {
-        auto snk_held_11 = ps + cs;
-        snakehead::shadow::root<25>(snk_roots_, snk_held_11);
+        auto snk_held_12 = ps + cs;
+        snakehead::shadow::root<25>(snk_roots_, snk_held_12);
         snakehead::shadow::safe_point();
-        for (::snk::threading::Thread* t_item_1 : snk_held_11) {
+        for (::snk::threading::Thread* t_item_1 : snk_held_12) {
             snakehead::shadow::root<26>(snk_roots_, t_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<24>(snk_roots_, t = t_item_1);

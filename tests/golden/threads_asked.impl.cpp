@@ -839,6 +839,7 @@ snakehead::Int shares_by_closure(snakehead::list<snakehead::Int> own)
             }
         }
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(169);
     return snakehead::small(good);
@@ -1176,7 +1177,8 @@ snakehead::Int with_drain(snakehead::Int which)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(which), ::snk::threading::Event*,
-              ::snk::threading::Thread*, snakehead::list<snakehead::Int>, snakehead::Int);
+              ::snk::threading::Thread*, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, which);
     ::snk::threading::Event* go = snakehead::init_rooted(snakehead::make<::snk::threading::Event>());
     snakehead::shadow::root<1>(snk_roots_, go);
@@ -1206,7 +1208,11 @@ snakehead::Int with_drain(snakehead::Int which)
         SNK_CHECK(251);
         snakehead::shadow::root<4>(snk_roots_, value_1 = shares_by_call_1);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Int good = value_1;
+    snakehead::shadow::root<5>(snk_roots_, good);
     t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(252);
     return good;

@@ -739,9 +739,12 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
                                               | _ -> C.Call (C.Id "static_cast<const snakehead::Object*>", [ C.Id (given p) ]) in
       C.s (C.Decl ("snakehead::Any", arg_name p.pvar, C.Eq (C.Call (C.Id "snakehead::box", [ of_object ]))))) boxed @ body in
   (* a method the runtime calls (dict keys, printing, a with statement) runs as an unrooted
-     frame: the runtime's frame under it may hold references in no root (SPEC.md 10, 0.2) *)
+     frame: the runtime's frame under it may hold references in no root (SPEC.md 10, 0.2). Not an
+     __enter__ in a program with threads: it may wait (a Lock's), and an unrooted thread that waits
+     puts off every collection of the others. The with statement keeps what is live across it
+     (Cpp.mark_enter), and with_ holds nothing but the manager then. *)
   let body =
-    if Shadow.enabled () && Semantic.Effects.meth_steps me && (runtime_called me || is_exit || me.mname = "__enter__")
+    if Shadow.enabled () && Semantic.Effects.meth_steps me && (runtime_called me || is_exit || (me.mname = "__enter__" && not !Syntax.Threads.on))
     then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
   let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;

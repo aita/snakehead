@@ -1695,7 +1695,7 @@ and callee_steps (c : callee) =
   | Builtin { bk = GenOp _ | JobOp _ | JobSubmit | Dyn _; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
-  let r = Hashtbl.mem step_keys (meth_key m) || List.exists (fun o -> Hashtbl.mem step_keys (meth_key o)) (all_overrides m) in
+  let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)
   Facts.note "virtual-steps" (meth_key m) (fun () -> fact_bool r); r
 and stmt_calls_step (s : stmt) =
   (* the statement's own call, which is in no expression of it; no `_`, as above *)

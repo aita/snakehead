@@ -76,7 +76,6 @@ SNK_SMALL bool Lock::locked()
 SNK_SMALL bool Lock::enter_()
 {
     SNK_LIB_FRAME(bool);
-    snakehead::Unrooted unrooted_;
     // L116: return _lock_acquire(self, True, -1.0)
     bool tmp_1 = snakehead::threading::lock_acquire(this, true, -1.0);
     SNK_CHECK(116);
@@ -166,7 +165,6 @@ SNK_SMALL bool RLock::locked()
 bool RLock::enter_()
 {
     SNK_LIB_FRAME(bool);
-    snakehead::Unrooted unrooted_;
     // L163: return self.acquire()
     bool acquire_1 = acquire(true, -1.0);
     SNK_CHECK(163);
@@ -255,15 +253,17 @@ bool Condition::acquire(bool blocking, double timeout)
 {
     SNK_LIB_FRAME(bool);
     Lock* lock = snakehead::load(_lock);
+    SNK_ROOTS(snakehead::ctx(), Lock*, RLock*);
+    snakehead::shadow::root<0>(snk_roots_, lock);
     if (lock != nullptr) {
         // L215: return lock.acquire(blocking, timeout)
         bool acquire_1 = lock->acquire(blocking, timeout);
         SNK_CHECK(215);
         return acquire_1;
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     RLock* rlock = snakehead::load(_rlock);
-    SNK_ROOTS(snakehead::ctx(), RLock*);
-    snakehead::shadow::root<0>(snk_roots_, rlock);
+    snakehead::shadow::root<1>(snk_roots_, rlock);
     if (!(rlock != nullptr)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(217);
@@ -315,7 +315,6 @@ SNK_SMALL bool Condition::locked()
 SNK_SMALL bool Condition::enter_()
 {
     SNK_LIB_FRAME(bool);
-    snakehead::Unrooted unrooted_;
     // L240: return self.acquire()
     bool acquire_1 = acquire(true, -1.0);
     SNK_CHECK(240);
@@ -336,6 +335,8 @@ bool Condition::_is_owned()
 {
     SNK_LIB_FRAME(bool);
     Lock* lock = snakehead::load(_lock);
+    SNK_ROOTS(snakehead::ctx(), Lock*, RLock*);
+    snakehead::shadow::root<0>(snk_roots_, lock);
     if (lock != nullptr) {
         // L249: if lock.acquire(False):
         //           lock.release()
@@ -349,9 +350,9 @@ bool Condition::_is_owned()
         }
         return true;
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     RLock* rlock = snakehead::load(_rlock);
-    SNK_ROOTS(snakehead::ctx(), RLock*);
-    snakehead::shadow::root<0>(snk_roots_, rlock);
+    snakehead::shadow::root<1>(snk_roots_, rlock);
     if (!(rlock != nullptr)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(254);
@@ -374,9 +375,9 @@ bool Condition::wait(std::variant<double, std::monostate> timeout)
     SNK_LIB_FRAME(bool);
     // L268: if not self._is_owned():
     //           raise RuntimeError("cannot wait on un-acquired lock")
+    SNK_ROOTS(snakehead::ctx(), Lock*, RLock*, snakehead::Int, Lock*);
     bool _is_owned_1 = _is_owned();
     SNK_CHECK(268);
-    SNK_ROOTS(snakehead::ctx(), Lock*, RLock*, snakehead::Int, Lock*);
     if (!_is_owned_1) {
         // L269: raise RuntimeError("cannot wait on un-acquired lock")
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot wait on un-acquired lock"))),
@@ -495,10 +496,10 @@ void Condition::notify(snakehead::Int n)
     SNK_LIB_FRAME(void);
     // L324: if not self._is_owned():
     //           raise RuntimeError("cannot notify on un-acquired lock")
-    bool _is_owned_1 = _is_owned();
-    SNK_CHECK(324);
     SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::list<Lock*>);
     snakehead::shadow::root<0>(snk_roots_, n);
+    bool _is_owned_1 = _is_owned();
+    SNK_CHECK(324);
     if (!_is_owned_1) {
         // L325: raise RuntimeError("cannot notify on un-acquired lock")
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot notify on un-acquired lock"))),
@@ -587,9 +588,14 @@ void Event::set()
 void Event::clear()
 {
     SNK_LIB_FRAME(void);
-    snakehead::with_(snk_fn_, 377, snakehead::load(_cond), [&](bool) {
-        snakehead::store(_flag, false);
-    });
+    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
+    {
+        auto snk_held_2 = snakehead::load(_cond);
+        snakehead::shadow::root<0>(snk_roots_, snk_held_2);
+        snakehead::with_(snk_fn_, 377, snk_held_2, [&](bool) {
+            snakehead::store(_flag, false);
+        });
+    }
     SNK_PASS
 }
 
@@ -607,9 +613,9 @@ bool Event::wait(std::variant<double, std::monostate> timeout)
     bool result = false;
     SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
     {
-        auto snk_held_2 = snakehead::load(_cond);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_2);
-        snakehead::with_(snk_fn_, 389, snk_held_2, [&](bool) {
+        auto snk_held_3 = snakehead::load(_cond);
+        snakehead::shadow::root<0>(snk_roots_, snk_held_3);
+        snakehead::with_(snk_fn_, 389, snk_held_3, [&](bool) {
             SNK_LIB_FRAME(void);
             bool signaled = snakehead::load(_flag);
             if (!signaled) {
@@ -885,18 +891,20 @@ snakehead::str _newname(snakehead::str target)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Int n;
-    {
-        auto snk_held_3 = snakehead::load_global(::snk::threading::_counter_lock);
-        snakehead::with_(snk_fn_, 402, snk_held_3, [&](bool) {
-            snakehead::store_global(::snk::threading::_counter,
-                                    snakehead::stored_global<snakehead::Int>(snakehead::load_global(::snk::threading::_counter) + 1));
-            n = snakehead::load_global(::snk::threading::_counter);
-        });
-    }
-    SNK_PASS
     SNK_ROOTS(snakehead::ctx(), decltype(target), snakehead::Int, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, target);
     snakehead::shadow::root<1>(snk_roots_, n);
+    {
+        auto snk_held_4 = snakehead::load_global(::snk::threading::_counter_lock);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_4);
+        snakehead::with_(snk_fn_, 402, snk_held_4, [&](bool) {
+            snakehead::store_global(::snk::threading::_counter,
+                                    snakehead::stored_global<snakehead::Int>(snakehead::load_global(::snk::threading::_counter) + 1));
+            snakehead::shadow::root<1>(snk_roots_,
+                                       n = snakehead::load_global(::snk::threading::_counter));
+        });
+    }
+    SNK_PASS
     if (target != "") {
         return snakehead::format("Thread-", n, " (", target, ")");
     }

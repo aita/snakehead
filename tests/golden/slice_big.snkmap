@@ -1,0 +1,65 @@
+snakehead-sourcemap 1
+file slice_big.cppm slice_big.py
+file slice_big.impl.cpp slice_big.py
+21 4 def main() -> None:
+30 5 big = 1 << 70
+35 6 xs = [1, 2, 3, 4, 5]
+37 7 s = "héllo"
+39 8 a = "hello"
+41 9 b = b"hello"
+44 10 print(xs[big:], xs[:big], xs[-big:], xs[:-big], xs[-big:big])
+49 11 print(s[big:], s[:big], s[-big:], s[:-big], a[-big:big], a[big:])
+55 12 print(b[big:], b[:big], b[-big:], b[:-big])
+59 13 ba = bytearray(b)
+63 14 print(ba[big:], ba[:big], ba[-big:], ba[:-big])
+68 15 print(xs[::big], xs[::-big], s[::big], s[::-big], b[::big], ba[::-big])
+112 16 del xs[big:]
+116 17 xs[big:] = [6]
+120 18 xs[-big:0] = [0]
+123 19 print(xs)
+f 22 127 4 main
+131 22 def more() -> None:
+140 24 big = 1 << 70
+145 25 xs = [1, 2, 3]
+147 26 ba = bytearray(b"abc")
+151 27 top = (1 << 63) - 1
+153 28 print(xs[2::top], xs[0::-top], xs[2::big], "abc"[1::big], ba[2::top])
+187 29 ba[1::big] = b"z"
+191 30 xs[1::big] = [9]
+195 31 print(xs, ba)
+199 32 del xs[0::big]
+203 33 del ba[0::-big]
+206 34 print(xs, ba)
+210 35 for k in range(10):
+212 36 try:
+215 37 if k == 0:
+216 38 xs.insert(big, 1)
+218 39 elif k == 1:
+219 40 xs.pop(big)
+222 41 elif k == 2:
+223 42 xs[big] = 1
+224 43 elif k == 3:
+225 44 print(xs[-big])
+226 45 elif k == 4:
+227 46 ba.insert(big, 1)
+230 47 elif k == 5:
+231 48 ba.pop(-big)
+233 49 elif k == 6:
+234 50 ba[big] = 1
+235 51 elif k == 7:
+236 52 print(ba[big])
+237 53 elif k == 8:
+238 54 del xs[big]
+242 56 del ba[big]
+l 213 246
+248 58 print(k, "refused", len(str(e)) > 0)
+l 247 249
+250 36 try:
+251 59 xs.append(k)
+252 60 ba.append(k)
+255 61 print(xs, ba)
+f 132 261 22 more
+264 65 main()
+272 66 more()
+f 265 274 1 <module>
+277 65 main()

@@ -146,6 +146,26 @@ void work(std::int64_t id, int rounds)
     }
 }
 
+// A fault under an object's lock lets go of it, of both of a pair: this thread takes them again.
+void fault_under_a_lock()
+{
+    for (int i = 0; i < 3; ++i) {
+        CHECK(guarded_call([] {
+            const Locked hold(numbers.object());
+            CHECK(hold.taken());
+            fault(FaultKind::MemoryError, "under the lock");
+        }));
+        CHECK(guarded_call([] {
+            const LockedPair hold(texts.object(), numbers.object());
+            fault(FaultKind::MemoryError, "under two locks");
+        }));
+        CHECK(snakehead::detail::held_locks.n == 0);
+        numbers.append(i);
+        CHECK(numbers.pop() == i);
+        CHECK(len(texts) == 5);
+    }
+}
+
 struct Work {
     std::int64_t id;
     int rounds;
@@ -170,6 +190,7 @@ void body()
         texts.append(name_of(i));
     counts.set(str("total"), 0);
     raw.append(1);
+    fault_under_a_lock();
     constexpr int threads_ = 4, rounds = 1200;
     {
         SNK_ROOTS(ctx(), list<Thread*>);

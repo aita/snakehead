@@ -79,7 +79,6 @@ template <class T> void GeneratorContextManager_<T>::init_(snakehead::Generator<
 template <class T> T GeneratorContextManager_<T>::enter_()
 {
     SNK_LIB_FRAME(T);
-    snakehead::Unrooted unrooted_;
     T result = {};
     SNK_ROOTS(snakehead::ctx(), T);
     snakehead::shadow::root<0>(snk_roots_, result);

@@ -674,7 +674,7 @@ double list_fsum(const list<double>& xs, double start) { return neumaier(xs.stab
 
 SliceRange slice_range(Bound start, Bound stop, Int step_, std::int64_t n)
 {
-    std::int64_t step = step_.value();
+    std::int64_t step = step_.clamped();
     constexpr std::int64_t max = INT64_MAX;
     if (step < -max)
         step = -max;   // so that -step does not overflow, as CPython clamps it
@@ -698,6 +698,8 @@ SliceRange slice_range(Bound start, Bound stop, Int step_, std::int64_t n)
     } else if (a < b) {
         count = (b - a - 1) / step + 1;
     }
+    if (count <= 1 && (step > 2 || step < -2))
+        step = step < 0 ? -2 : 2;   // (one position: a loop that adds the step after it stays in 64 bits)
     return {a, step, count};
 }
 

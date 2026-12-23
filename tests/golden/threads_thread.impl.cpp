@@ -238,9 +238,9 @@ void main()
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
     {
-        auto snk_held_4 = snakehead::list<double>{big, tmp_3, tmp_4};
-        snakehead::shadow::root<14>(snk_roots_, snk_held_4);
-        for (double timeout : snk_held_4) {
+        auto snk_held_5 = snakehead::list<double>{big, tmp_3, tmp_4};
+        snakehead::shadow::root<14>(snk_roots_, snk_held_5);
+        for (double timeout : snk_held_5) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(49);
             snakehead::try_(

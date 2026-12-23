@@ -564,9 +564,9 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
             SNK_CHECK(98);
             {
-                auto snk_held_4 = (tmp_1 | tmp_3).sorted();
-                snakehead::shadow::root<10>(snk_roots_, snk_held_4);
-                for (snakehead::Int n_item_2 : snk_held_4) {
+                auto snk_held_5 = (tmp_1 | tmp_3).sorted();
+                snakehead::shadow::root<10>(snk_roots_, snk_held_5);
+                for (snakehead::Int n_item_2 : snk_held_5) {
                     snakehead::shadow::root<11>(snk_roots_, n_item_2);
                     snakehead::shadow::safe_point();
                     snakehead::shadow::root<7>(snk_roots_, n = n_item_2);
@@ -610,9 +610,9 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
                 snakehead::shadow::root<13>(snk_roots_, snk_h_item104_12);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(104);
-                auto snk_held_5 = snk_h_item104_12;
-                snakehead::shadow::root<15>(snk_roots_, snk_held_5);
-                auto& [a, b] = snk_held_5;
+                auto snk_held_6 = snk_h_item104_12;
+                snakehead::shadow::root<15>(snk_roots_, snk_held_6);
+                auto& [a, b] = snk_held_6;
                 if (!(1 <= a && a <= 100 && (1 <= b && b <= 100))) {
                     snakehead::shadow::root<2>(snk_roots_,
                                                bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
@@ -679,9 +679,9 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
                 snakehead::shadow::root<17>(snk_roots_, tmp_9);
                 SNK_CHECK(98);
                 {
-                    auto snk_held_6 = (tmp_7 | tmp_9).sorted();
-                    snakehead::shadow::root<18>(snk_roots_, snk_held_6);
-                    for (snakehead::Int n_item_1 : snk_held_6) {
+                    auto snk_held_7 = (tmp_7 | tmp_9).sorted();
+                    snakehead::shadow::root<18>(snk_roots_, snk_held_7);
+                    for (snakehead::Int n_item_1 : snk_held_7) {
                         snakehead::shadow::root<19>(snk_roots_, n_item_1);
                         snakehead::shadow::safe_point();
                         snakehead::shadow::root<7>(snk_roots_, n = n_item_1);
@@ -725,9 +725,9 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
                     snakehead::shadow::root<13>(snk_roots_, snk_h_item104_12);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(104);
-                    auto snk_held_7 = snk_h_item104_12;
-                    snakehead::shadow::root<22>(snk_roots_, snk_held_7);
-                    auto& [a, b] = snk_held_7;
+                    auto snk_held_8 = snk_h_item104_12;
+                    snakehead::shadow::root<22>(snk_roots_, snk_held_8);
+                    auto& [a, b] = snk_held_8;
                     if (!(1 <= a && a <= 100 && (1 <= b && b <= 100))) {
                         snakehead::shadow::root<2>(snk_roots_,
                                                    bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
@@ -966,16 +966,16 @@ void lambda_closure_0::operator()()
               snakehead::dict<Key*, Value*>, snakehead::shadow::ErasedWide, Value*);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_145_46);
     {
-        auto snk_held_8 = snakehead::load_global(::snk::threads_twice::HELD);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_8);
-        for (snakehead::dict<Key*, Value*> snk_h_v_held_145_46 : snk_held_8) {
+        auto snk_held_9 = snakehead::load_global(::snk::threads_twice::HELD);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_9);
+        for (snakehead::dict<Key*, Value*> snk_h_v_held_145_46 : snk_held_9) {
             snakehead::shadow::root<2>(snk_roots_, snk_h_v_held_145_46);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(145);
             {
-                auto snk_held_9 = snk_h_v_held_145_46.values();
-                snakehead::shadow::root<3>(snk_roots_, snk_held_9);
-                for (Value* snk_h_v_each_145_46 : snk_held_9) {
+                auto snk_held_10 = snk_h_v_held_145_46.values();
+                snakehead::shadow::root<3>(snk_roots_, snk_held_10);
+                for (Value* snk_h_v_each_145_46 : snk_held_10) {
                     snakehead::shadow::root<4>(snk_roots_, snk_h_v_each_145_46);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(145);
@@ -1127,9 +1127,9 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_150_21);
     const bool snk_h_comp_150_21_own_1 = snk_h_comp_150_21.unshared();
     {
-        auto snk_held_10 = snakehead::load_global(::snk::threads_twice::HELD);
-        snakehead::shadow::root<13>(snk_roots_, snk_held_10);
-        for (snakehead::dict<Key*, Value*> snk_h_v_held_150_21 : snk_held_10) {
+        auto snk_held_11 = snakehead::load_global(::snk::threads_twice::HELD);
+        snakehead::shadow::root<13>(snk_roots_, snk_held_11);
+        for (snakehead::dict<Key*, Value*> snk_h_v_held_150_21 : snk_held_11) {
             snakehead::shadow::root<14>(snk_roots_, snk_h_v_held_150_21);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(150);
@@ -1236,10 +1236,10 @@ void main()
     snakehead::dict<Key*, Value*> snk_h_comp_162_16;
     snakehead::shadow::root<24>(snk_roots_, snk_h_comp_162_16);
     {
-        auto snk_held_11 = keys.slice(0, 1);
-        snakehead::shadow::root<25>(snk_roots_, snk_held_11);
+        auto snk_held_12 = keys.slice(0, 1);
+        snakehead::shadow::root<25>(snk_roots_, snk_held_12);
         snakehead::shadow::safe_point();
-        for (Key* snk_h_v_k_162_16 : snk_held_11) {
+        for (Key* snk_h_v_k_162_16 : snk_held_12) {
             snakehead::shadow::root<26>(snk_roots_, snk_h_v_k_162_16);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(162);

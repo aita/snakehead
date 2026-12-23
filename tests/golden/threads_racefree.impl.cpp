@@ -81,9 +81,9 @@ void Account::add(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
     {
-        auto snk_held_4 = snakehead::load(lock);
-        snakehead::shadow::root<2>(snk_roots_, snk_held_4);
-        snakehead::with_(snk_fn_, 24, snk_held_4, [&](bool) {
+        auto snk_held_5 = snakehead::load(lock);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_5);
+        snakehead::with_(snk_fn_, 24, snk_held_5, [&](bool) {
             SNK_FRAME(void);
             snakehead::store(total,
                              snakehead::stored<snakehead::Int>(this, snakehead::load(total) + n));
@@ -91,6 +91,7 @@ void Account::add(snakehead::Int n)
             SNK_CHECK(26);
             snakehead::shadow::safe_point();
         });
+        snakehead::shadow::safe_point();
     }
     SNK_PASS
 }
@@ -104,13 +105,14 @@ void Account::note(snakehead::Int n)
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, n);
     {
-        auto snk_held_5 = snakehead::load(lock);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_5);
-        snakehead::with_(snk_fn_, 29, snk_held_5, [&](bool) {
+        auto snk_held_6 = snakehead::load(lock);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_6);
+        snakehead::with_(snk_fn_, 29, snk_held_6, [&](bool) {
             snakehead::load(log).set(n, snakehead::load(log).get(n, 0) + 1);
             snakehead::shadow::root<0>(snk_roots_, n);
             snakehead::shadow::safe_point();
         });
+        snakehead::shadow::safe_point();
     }
     SNK_PASS
 }
@@ -157,9 +159,9 @@ void Channel::put(Node* node)
     SNK_ROOTS(depth_.context(), decltype(node), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, node);
     {
-        auto snk_held_6 = snakehead::load(changed);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_6);
-        snakehead::with_(snk_fn_, 41, snk_held_6, [&](bool) {
+        auto snk_held_7 = snakehead::load(changed);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_7);
+        snakehead::with_(snk_fn_, 41, snk_held_7, [&](bool) {
             SNK_FRAME(void);
             while (snakehead::len(snakehead::load(items)) >= snakehead::load(room)) {
                 snakehead::shadow::safe_point();
@@ -173,6 +175,7 @@ void Channel::put(Node* node)
             SNK_CHECK(45);
             snakehead::shadow::safe_point();
         });
+        snakehead::shadow::safe_point();
     }
     SNK_PASS
 }
@@ -187,9 +190,9 @@ Node* Channel::take()
     SNK_ROOTS(depth_.context(), Node*, snakehead::shadow::ErasedWide, Node*);
     snakehead::shadow::root<0>(snk_roots_, result);
     {
-        auto snk_held_7 = snakehead::load(changed);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_7);
-        snakehead::with_(snk_fn_, 48, snk_held_7, [&](bool) {
+        auto snk_held_8 = snakehead::load(changed);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_8);
+        snakehead::with_(snk_fn_, 48, snk_held_8, [&](bool) {
             SNK_FRAME(void);
             while (snakehead::len(snakehead::load(items)) == 0) {
                 snakehead::shadow::safe_point();
@@ -209,7 +212,9 @@ Node* Channel::take()
             snakehead::load(changed)->notify_all();
             SNK_CHECK(54);
             snakehead::shadow::root<0>(snk_roots_, result = node);
+            snakehead::shadow::unroot<2>(snk_roots_);
         });
+        snakehead::shadow::safe_point();
     }
     SNK_PASS
     return result;
@@ -223,15 +228,16 @@ void Channel::close()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
     {
-        auto snk_held_8 = snakehead::load(changed);
-        snakehead::shadow::root<0>(snk_roots_, snk_held_8);
-        snakehead::with_(snk_fn_, 58, snk_held_8, [&](bool) {
+        auto snk_held_9 = snakehead::load(changed);
+        snakehead::shadow::root<0>(snk_roots_, snk_held_9);
+        snakehead::with_(snk_fn_, 58, snk_held_9, [&](bool) {
             SNK_FRAME(void);
             snakehead::store(closed, true);
             snakehead::load(changed)->notify_all();
             SNK_CHECK(60);
             snakehead::shadow::safe_point();
         });
+        snakehead::shadow::safe_point();
     }
     SNK_PASS
 }
@@ -288,9 +294,9 @@ void pay(snakehead::Int rounds)
             snakehead::load_global(::snk::threads_racefree::ACCOUNT)->add(i_big_1 % 7);
             SNK_CHECK(72);
             {
-                auto snk_held_9 = snakehead::load_global(::snk::threads_racefree::COUNT_LOCK);
-                snakehead::shadow::root<4>(snk_roots_, snk_held_9);
-                snakehead::with_(snk_fn_, 73, snk_held_9, [&](bool) {
+                auto snk_held_10 = snakehead::load_global(::snk::threads_racefree::COUNT_LOCK);
+                snakehead::shadow::root<4>(snk_roots_, snk_held_10);
+                snakehead::with_(snk_fn_, 73, snk_held_10, [&](bool) {
                     snakehead::store_global(::snk::threads_racefree::COUNT,
                                             snakehead::stored_global<snakehead::Int>(snakehead::load_global(::snk::threads_racefree::COUNT) + 1));
                     snakehead::load_global(::snk::threads_racefree::WORDS).add(snakehead::to_str(i_big_1 % 50));
@@ -309,9 +315,9 @@ void pay(snakehead::Int rounds)
                 snakehead::load_global(::snk::threads_racefree::ACCOUNT)->add(snakehead::Int(i) % 7);
                 SNK_CHECK(72);
                 {
-                    auto snk_held_10 = snakehead::load_global(::snk::threads_racefree::COUNT_LOCK);
-                    snakehead::shadow::root<5>(snk_roots_, snk_held_10);
-                    snakehead::with_(snk_fn_, 73, snk_held_10, [&](bool) {
+                    auto snk_held_11 = snakehead::load_global(::snk::threads_racefree::COUNT_LOCK);
+                    snakehead::shadow::root<5>(snk_roots_, snk_held_11);
+                    snakehead::with_(snk_fn_, 73, snk_held_11, [&](bool) {
                         snakehead::store_global(::snk::threads_racefree::COUNT,
                                                 snakehead::stored_global<snakehead::Int>(snakehead::load_global(::snk::threads_racefree::COUNT) + 1));
                         snakehead::load_global(::snk::threads_racefree::WORDS).add(snakehead::to_str(snakehead::Int(i) % 50));
@@ -534,10 +540,10 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, takers);
     snakehead::shadow::unroot<9>(snk_roots_);
     {
-        auto snk_held_11 = makers + takers;
-        snakehead::shadow::root<12>(snk_roots_, snk_held_11);
+        auto snk_held_12 = makers + takers;
+        snakehead::shadow::root<12>(snk_roots_, snk_held_12);
         snakehead::shadow::safe_point();
-        for (::snk::threading::Thread* t_item_3 : snk_held_11) {
+        for (::snk::threading::Thread* t_item_3 : snk_held_12) {
             snakehead::shadow::root<13>(snk_roots_, t_item_3);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, t = t_item_3);
