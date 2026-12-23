@@ -701,33 +701,38 @@ let method_prefix (c : cls) (me : meth) =
 
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   in_fact_scope (fact_owner_meth me) @@ fun () ->
-  let is_exit = me.mname = "__exit__" && not (Semantic.Types.is_dyn_exit me) in
-  let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
+  let is_exit = me.mname = "__exit__" in
+  (* one whose C++ takes the pointers the with has (another takes Anys, as any method of its
+     signature does) *)
+  let pointers = is_exit && not (Semantic.Cpp_shape.exit_takes_anys me) in
+  (* what it returns, as any method does: the with tests its truth (errors.hpp's call_exit) *)
+  let exit_value = if me.msig.ret = TNone then "bool" else cty me.msig.ret in
+  let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit:(is_exit && (base_ty me.msig.ret = TBool || (pointers && me.msig.ret = TNone))) in
   in_init := me.mname = "__init__";
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in
   let used = collect_vars [] me.mbody in
   let is_used (p : param) = List.exists (fun (v : var) -> v.vid = p.pvar.vid) used in
   (* a parameter of __exit__ hinted `object`: an Any made at the start of what the with gives, the
      exception's class, the exception or its traceback *)
-  let boxed = if is_exit then List.filter (fun (p : param) -> is_used p && p.pty = TAny) me.msig.params else [] in
+  let boxed = if pointers then List.filter (fun (p : param) -> is_used p && p.pty = TAny) me.msig.params else [] in
   let given (p : param) = Semantic.Cpp_shape.exit_given p.pvar in
   let params, ret =
-    if is_exit then begin
+    if pointers then begin
       match me.msig.params with
       | [ et; exc; tb ] ->
         let named ty (p : param) = ty ^ if is_used p then " " ^ (if List.memq p boxed then given p else arg_name p.pvar) else "" in
         if Semantic.Cpp_shape.exit_takes_three me then
-          ([ named "const snakehead::Descriptor*" et; named "snakehead::BaseException*" exc; named "snakehead::Traceback*" tb ], "bool")
-        else ([ named "snakehead::BaseException*" exc ], "bool")
+          ([ named "const snakehead::Descriptor*" et; named "snakehead::BaseException*" exc; named "snakehead::Traceback*" tb ], exit_value)
+        else ([ named "snakehead::BaseException*" exc ], exit_value)
       | _ -> internal "line %d: __exit__ without (exc_type, exc, tb) (Restrictions rejects it)" me.mloc.line
     end else (param_decls ~by_value:(assigned_params me.msig.params me.mbody) me.msig.params, cty me.msig.ret)
   in
   let params_def =
-    if is_exit then params
+    if pointers then params
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
-    if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~recursive:(Semantic.Effects.is_recursive_meth me) ~allocates:(Semantic.Effects.meth_steps me) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then boxed else me.msig.params) body in
+    if pointers && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
+  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~recursive:(Semantic.Effects.is_recursive_meth me) ~allocates:(Semantic.Effects.meth_steps me) ~enter:(Semantic.Effects.counts_meth me) (if pointers then boxed else me.msig.params) body in
   let body = List.map (fun (p : param) ->
       let of_object = match me.msig.params with et :: _ when et == p -> C.Id (given p)
                                               | _ -> C.Call (C.Id "static_cast<const snakehead::Object*>", [ C.Id (given p) ]) in
@@ -1065,7 +1070,7 @@ let field_eq (c : cls) (f : field) =
   | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c n ])
   (* (py_eq: the other operand's method first where its class is a proper subclass:) *)
   | TClass k when reflects_eq k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
-  | TClass k when (k.dataclass && k.deq) || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c n) ])
+  | TClass k when Semantic.Types.has_gen_eq k || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c n) ])
   (* containers, other objects (identity), optional ones, unions, a type parameter's value:
      as Python compares them *)
   | TList _ | TTupleOf _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ | TVar _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
@@ -1410,7 +1415,44 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
    @ exc_str @ hashing @ Structural.class_decls c,
    defs)
 
+(* The value of a constant's float expression, as CPython computes it on doubles; None where an int
+   in it is past 2**53, which a double may not hold (a division of such ints rounds once), or the
+   operation is another. *)
+let rec float_value (x : expr) : float option =
+  let int (y : expr) = match Semantic.Types.const_value y with
+    | Some n when Int64.compare (Int64.abs n) 0x20000000000000L <= 0 && Int64.compare n Int64.min_int <> 0 -> Some (Int64.to_float n)
+    | _ -> None in
+  let two f a b = match a, b with
+    | Some a, Some b -> let r = f a b in if Float.is_finite r then Some r else None
+    | _ -> None in
+  match x.e with
+  | Float (v, _) -> Some v
+  | ToFloat y -> int y
+  | Const { kruntime = None; kvalue; kty = TFloat; _ } -> float_value kvalue
+  | Neg y -> Option.map Float.neg (float_value y)
+  | Arith (op, a, b) when x.ty = TFloat -> (
+    let operand (y : expr) = if y.ty = TFloat then float_value y else int y in
+    let a = operand a and b = operand b in
+    match op with
+    | Syntax.Ast.Add -> two ( +. ) a b
+    | Sub -> two ( -. ) a b
+    | Mult -> two ( *. ) a b
+    | Div when b <> Some 0.0 -> two ( /. ) a b
+    | _ -> None)
+  | _ -> None
+
+(* A constant's value with each division of ints in it computed: snakehead::truediv is no
+   constexpr function. *)
+let rec divided (x : expr) : expr =
+  match x.e with
+  | Arith (Syntax.Ast.Div, { ty = TInt | TBool; _ }, _) when float_value x <> None ->
+    let v = Option.get (float_value x) in
+    let text = Printf.sprintf "%.17g" v in
+    { x with e = Float (v, if String.contains text '.' || String.contains text 'e' then text else text ^ ".0") }
+  | _ -> Semantic.Guards.map_children divided (fun b -> b) x
+
 let lower_const (k : const) : C.decl =
+  let k = { k with kvalue = divided k.kvalue } in
   match k.kvalue.e with
   | BigInt _ ->
     (* past 64 bits: each read writes the literal (Lexpr), whose data is the constant; the
@@ -1428,7 +1470,12 @@ let lower_const (k : const) : C.decl =
     | TFixed f -> fixed_cty f
     | _ -> internal "the constant %s of type %s (Restrictions rejects it)" k.kname (ty_name k.kty)
   in
-  C.DText (Printf.sprintf "constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+  (* what the runtime computes: no constexpr *)
+  let rec computed (x : expr) = match x.e with
+    | Arith ((Syntax.Ast.Div | FloorDiv | Mod | Pow), a, _) when x.ty = TFloat -> a.ty <> TFloat || (match x.e with Arith (Div, _, _) -> false | _ -> true)
+    | Const { kvalue; kruntime = None; _ } -> computed (divided kvalue)
+    | _ -> List.exists computed (children x) in
+  C.DText (Printf.sprintf "%s %s %s = %s;" (if computed k.kvalue then "inline const" else "constexpr") t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
 
 (* -- the module's variables and initialisation (Check.module_init) ------------------ *)
 

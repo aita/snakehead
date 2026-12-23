@@ -501,18 +501,21 @@ template <class T> snakehead::str Box<T>::info()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L43: return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_get0_cap_1 = snk_h_get0_cap();
     SNK_CHECK(43);
+    snakehead::Int tmp_2 = snakehead::int_text(snk_h_get0_cap_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_get0_tags_1 = snk_h_get0_tags();
     SNK_CHECK(43);
     snakehead::str kind_1 = kind();
     SNK_CHECK(43);
-    return snakehead::format(tmp_1, " ", snk_h_get0_cap_1, " ", snk_h_get0_tags_1, " ", kind_1);
+    return snakehead::format(tmp_1, " ", tmp_2, " ", snk_h_get0_tags_1, " ", kind_1);
 }
 
 // L45: def is_int(self) -> bool:

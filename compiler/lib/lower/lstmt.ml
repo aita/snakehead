@@ -1133,7 +1133,7 @@ and lguard fx sx (s : stmt) =
       in
       let body = into_global @ body_of b in
       (* __exit__ suppressing what a finally raised cancels the jump the finally interrupted *)
-      let suppressed = if exit_.msig.ret = TBool && not is_tail then cancel_jumps fx sx b else [] in
+      let suppressed = if exit_returns_truth exit_ && not is_tail then cancel_jumps fx sx b else [] in
       (* the frame's entry, at the with's line, for an exception __enter__ or __exit__ raises *)
       let at = if fx.framed && Semantic.Effects.stmt_raises s <> [] then s.sloc.line else 0 in
       (C.s ~src:s.id (C.WithGuard (cm, t, name, body, suppressed, at)), pre)

@@ -36,6 +36,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
+- `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits) prints nothing; CPython
+  has written `a ` by then.
+- The repr of values nested in one another, exceptions in exceptions' args included, raises
+  RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
+  its stack does, several times deeper (`tests/cases/exception_text_deep.py`).
 - A dict whose value's (or key's) `__repr__` adds or removes a key of it while it is printed raises
   RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
   `dict.__repr__` goes on over the changed table.
@@ -167,9 +172,12 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
-- In dynamic code (`# snakehead: dynamic`), a class whose `__exit__` has a parameter
-  without an annotation, or returns a value without one, is refused by the C++ path (`does not
-  compile to C++ yet`); `snakehead vm` runs it.
+- In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
+  `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
+  TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
+- `repr()` of an exception class made by `@dataclass` is refused; where only the object tells the
+  class (`except Exception as e: print(repr(e))`) it is shown as `Ex(1)`, where CPython shows
+  `Ex(code=1)`. One with a `__repr__` of its own is shown by it.
 - An exception class's own `__format__`, and a generic exception class's own `__str__` or
   `__repr__`, are refused.
 - Standard modules beyond the supported part (tier 1), each with what it waits on:
