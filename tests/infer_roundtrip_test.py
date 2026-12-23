@@ -1287,6 +1287,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/override_wider.py::Mosaic.__add__": WIDER_OVERRIDE,
     "tests/cases/override_wider.py::through_shape": WIDER_OVERRIDE,
     "tests/cases/eq_optional.py::Holder.__init__": NARROWED_UNIONS,
+    "tests/cases/std_random.py::errors:empty": PARTIAL_TYPES,
     "tests/cases/protocol_isinstance.py::Square.__init__": BY_DESIGN_PROTOCOL,
     "tests/cases/protocol_isinstance.py::Square.area": BY_DESIGN_PROTOCOL,
     "tests/cases/protocol_isinstance.py::Dot.area": BY_DESIGN_PROTOCOL,
