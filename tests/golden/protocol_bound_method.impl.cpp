@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <type_traits>
 #include "snakehead/check.hpp"
 
 module protocol_bound_method;
