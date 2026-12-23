@@ -738,6 +738,24 @@ let lit_group op (xs : expr list) =
     Some ([ (lit_key key f, TLiteral (base, inn)) ], [ (lit_key key f, TLiteral (base, out)) ])
   | _ -> None
 
+(* The narrowing a local's last assignment made (note_assigned), by its id *)
+let by_assignment : (int, int * ty) Hashtbl.t = Hashtbl.create 16
+
+(* The local [x] reads, where nothing but its last assignment narrows it and no function shares it *)
+let assigned_read fs (x : expr) =
+  match x.e with
+  | Local v | UnionGet ({ e = Local v; _ }, _) | NarrowedAs ({ e = (Local v | UnionGet ({ e = Local v; _ }, _)); _ }, _, None, _) -> (
+    match List.find_opt (fun (id, _) -> id = v.vid) fs.narrowed, Hashtbl.find_opt by_assignment v.vid with
+    | Some e, Some e' when e == e' -> Some v
+    | _ -> None)
+  | _ -> None
+
+(* Among the narrowings of a path: it never runs (`v = 5`, then the body of `if isinstance(v, str)`).
+   It is checked with v as declared, and says nothing of what holds after it. *)
+let never_id = fresh_neg ()
+let never = (never_id, TNone)
+let never_runs narrowed = List.mem_assoc never_id narrowed
+
 (* What a condition narrows, where it holds and where it does not: `x is not None` of an
    optional local; isinstance(x, T) and `x is None` of a union local, to the one member left. *)
 let rec narrowings_of fs (c : expr) =
@@ -751,22 +769,30 @@ let rec narrowings_of fs (c : expr) =
     | Some (TUnion us) -> us
     | Some t when List.exists (equal_ty t) ts -> [ t ]   (* narrowed to one member, tested again *)
     | _ -> ts in
-  let split_in id ts ms =
+  (* (what a local that functions share is known to be may have changed) *)
+  let sure (x : expr) = match x.e with Local v -> not (v.boxed || is_rebound v || !top_rebound v) | _ -> false in
+  let split_in x id ts ms =
     let ps = possible id ts in
     let inn p = List.exists (equal_ty p) ms in
-    let yes = match List.filter inn ps with
-      | [] when not (List.mem TNone ms) -> ms   (* what it is known not to be: a branch that never runs *)
-      | yes -> yes in
-    (to_members id yes, to_members id (List.filter (fun p -> not (inn p)) ps)) in
-  let split id ts m = split_in id ts [ m ] in
+    (* a side that leaves nothing never runs: there x is what the test says, of what it is declared *)
+    let side keep =
+      match List.filter keep ps with
+      | [] when sure x -> never :: to_members id (List.filter keep ts)
+      | [] when not (List.mem TNone ms) && List.exists keep ms -> to_members id ms
+      | left -> to_members id left in
+    (side inn, side (fun p -> not (inn p))) in
+  let split x id ts m = split_in x id ts [ m ] in
   match c.e with
   | IsNone (({ ty = TOptional t; _ } as x), is) when narrow_key x <> None ->
     let id = Option.get (narrow_key x) in
-    if is then ([], [ (id, t) ]) else ([ (id, t) ], [])
+    let none = match List.assoc_opt id fs.narrowed with
+      | Some (TOptional _ | TNone) | None -> []
+      | Some _ -> if sure x then [ never ] else [] in
+    if is then (none, [ (id, t) ]) else ([ (id, t) ], none)
   | IsNone (({ ty = TUnion ts; _ } as x), is) when narrow_key x <> None ->
-    let none, other = split (Option.get (narrow_key x)) ts TNone in
+    let none, other = split x (Option.get (narrow_key x)) ts TNone in
     if is then (none, other) else (other, none)
-  | IsInstance (({ ty = TUnion ts; _ } as x), k) when narrow_key x <> None -> split (Option.get (narrow_key x)) ts (List.nth ts k)
+  | IsInstance (({ ty = TUnion ts; _ } as x), k) when narrow_key x <> None -> split x (Option.get (narrow_key x)) ts (List.nth ts k)
   (* isinstance(x, D) of a union with a member class D derives from (Check.isinstance): a D where
      it holds; where it does not, x may still be that member *)
   | And [ { e = IsInstance (({ ty = TUnion _; _ } as x), k); _ }; { e = InstanceOf ({ e = UnionGet (_, k'); _ }, d); _ } ]
@@ -777,7 +803,7 @@ let rec narrowings_of fs (c : expr) =
          && List.for_all (fun (y : expr) -> match y.e with IsInstance (z, _) -> narrow_key z = narrow_key x | _ -> false) xs ->
     (* isinstance(x, (A, B)) *)
     let ms = List.map (fun (y : expr) -> match y.e with IsInstance (_, k) -> List.nth ts k | _ -> assert false) xs in
-    split_in (Option.get (narrow_key x)) ts ms
+    split_in x (Option.get (narrow_key x)) ts ms
   (* isinstance(x, T) of an Any: a T where it holds; nothing where it does not (still an Any) *)
   (* (dynamic code's dict has keys of any type: it stays an Any, which takes them) *)
   | Call (Builtin { bk = AnyIs (TDict _); _ }, _, _) when Types.dynamic_now () -> ([], [])
@@ -822,7 +848,9 @@ let rec narrowings_of fs (c : expr) =
         fs.narrowed <- acc @ saved;
         let a, b = narrowings_of fs x in
         let yes = match yes with
+          | Some y when never_runs a -> y
           | None -> a
+          | Some y when never_runs y -> a
           | Some y -> List.filter (fun (id, t) -> List.exists (fun (id', t') -> id = id' && equal_ty t t') a) y in
         common (b @ acc) (Some yes) later in
     let yes = Option.value (common [] None xs) ~default:[] in
@@ -907,6 +935,7 @@ let assigned_id vid =
     k
 
 let meet ends =
+  let ends = match List.filter (fun e -> not (never_runs e)) ends with [] -> ends | run -> run in
   let known = List.sort_uniq compare (List.concat_map (fun e -> List.filter_map (fun (id, _) -> if id >= 0 then Some id else None) e) ends) in
   meet (List.map (fun e ->
       e @ List.filter_map (fun vid ->
@@ -929,16 +958,23 @@ let assigned_narrowing fty given =
 
 (* The same of a variable [v], just assigned a value of type [given]. The entry is remembered:
    a match statement asks the variable for every type it may have (forget_assigned). *)
-let by_assignment : (int, int * ty) Hashtbl.t = Hashtbl.create 16
-
 let note_assigned fs (v : var) given =
+  let shared = v.boxed || is_rebound v || !top_rebound v in
+  let t = match (v.vty, given) with
+    | _ when shared -> assigned_narrowing v.vty given
+    (* what nothing else can change: an object of a subclass read as one (local_read), a union's
+       member that the value is converted to (an int where a float is, an object of a subclass) *)
+    | TOptional (TClass b), TClass d when d != b && subclass d b && not d.value && d.tparams = [] && not (is_protocol b) -> Some given
+    | TUnion ts, TInt when List.mem TFloat ts && not (List.mem TInt ts) -> Some TFloat
+    | TUnion ts, TClass _ when not (List.exists (equal_ty given) ts) -> List.find_opt (fun m -> Types.assignable ~target:m given) ts
+    | _ -> assigned_narrowing v.vty given in
   Option.iter (fun t ->
-      if v.boxed || is_rebound v || !top_rebound v then fs.narrowed <- (assigned_id v.vid, t) :: fs.narrowed
+      if shared then fs.narrowed <- (assigned_id v.vid, t) :: fs.narrowed
       else begin
         let entry = (v.vid, t) in
         Hashtbl.replace by_assignment v.vid entry;
         fs.narrowed <- entry :: List.filter (fun (id, _) -> id <> v.vid) fs.narrowed
-      end) (assigned_narrowing v.vty given)
+      end) t
 
 (* [v] as it is declared, where only its last assignment narrows it *)
 let forget_assigned fs (v : var) =

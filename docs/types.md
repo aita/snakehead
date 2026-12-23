@@ -577,8 +577,12 @@ instead, converted at the call ("The host API and the project file").
 - An assignment narrows a local, as mypy does: after `node = Node(1)` a `node: Node | None` is a
   Node, and a `v: int | str` an int after `v = 5`, until the next assignment (a loop's body that
   assigns it starts without the narrowing). Its declaration does not (`x: int | None = 5` is an
-  int | None). What is asked of it afterwards may still be for another member: `if p:`,
-  isinstance() and a match take the declared type. A variable that functions share (a module
+  int | None). What is asked of it afterwards may still be for another member: `if p:`, `p == None`,
+  isinstance() and a match take the declared type. The side of a test that never runs (`v = 5`, then
+  the body of `if isinstance(v, str):`) is checked with what the test says of the declared type,
+  where mypy does not look at it, and where paths meet it counts for nothing (`Narrow.never`).
+  An object of a subclass is read as one (`p = Sub()` of a `p: Base | None`), and an int given to a
+  `float | None` as the float it becomes. A variable that functions share (a module
   variable one rebinds, a `nonlocal`) is not narrowed so, which mypy accepts and Snakehead rejects:
   a call may have set it to None since, and a checked read would raise where CPython goes on.
 - A module variable that a function rebinds, a class attribute the program assigns and a local a nested

@@ -132,7 +132,7 @@ void h(std::variant<snakehead::Int, snakehead::str> s, double x,
     snakehead::Int snk_h_unpacked45_11_1 = values_3.second;
     x = snakehead::to_float(snk_h_unpacked45_11_1);
     snakehead::print(*std::get_if<1>(&s), n, x == 2.0);
-    if (true) {
+    if (s.index() == 1) {
         // L48: s, n = len(s), n
         std::pair<snakehead::Int, snakehead::Int> values_4 = std::pair<snakehead::Int, snakehead::Int>{snakehead::len(*std::get_if<1>(&s)),
                                                                                                        n};

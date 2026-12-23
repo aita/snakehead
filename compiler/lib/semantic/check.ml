@@ -788,13 +788,22 @@ and list_lit fs ?expected loc (elts : A.expr list) =
   | _, [] -> error loc "an empty list needs a type: annotate the variable (xs: list[int] = [])"
   | _, first :: rest ->
     (* the first element checked once: its type is the list's *)
-    let f = unwiden (check_expr fs first) in   (* [i32(1), i32(2)]: a list[i32], as mypy infers *)
+    let f = first_item fs (unwiden (check_expr fs first)) rest in   (* [i32(1), i32(2)]: a list[i32], as mypy infers *)
     if f.ty = TNone && rest = [] then error first.loc "a list of None is not supported";
     match joined_items fs first f rest with
     | Some (t, es) -> mk (ListLit es) (TList t) loc
     | None ->
     let es = List.map (fun x -> let x' = check_expr fs ~expected:f.ty x in expect_ty x.A.loc ~target:f.ty x') rest in
     mk (ListLit (f :: es)) (TList f.ty) loc
+
+(* The first item of a display without a type expected, whose type is the display's: a variable that
+   its last assignment alone made one member of its union (`v = 5`, then [v, "b"]) as it is
+   declared, where another item, a name or a constant, is of another type *)
+and first_item fs (f : expr) (rest : A.expr list) =
+  let other (x : A.expr) = match x.desc with
+    | A.Constant _ | A.Name _ -> let t = (check_expr fs x).ty in not (assignable ~target:f.ty t)
+    | _ -> false in
+  if assigned_read fs f <> None && List.exists other rest then whole f else f
 
 (* The items of a list or set literal without a type expected whose first item is an object of
    a class or None: their join (mypy's: the nearest common base class, T | None) is the element
@@ -880,7 +889,8 @@ and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
     (* the first item checked once: its types are the dict's ({u32(3): ...} a dict[u32, ...], as
        mypy infers) *)
     let k' = unwiden (check_expr fs k) in
-    let v' = unwiden (check_expr fs (List.hd vs)) in
+    let k' = first_item fs k' (List.tl keys) in
+    let v' = first_item fs (unwiden (check_expr fs (List.hd vs))) (List.tl vs) in
     require_hashable `Key k.loc k'.ty;
     dict_lit fs loc ~first:(k', v') k'.ty v'.ty keys vs
 
@@ -943,7 +953,7 @@ and set_lit fs ?expected loc (elts : A.expr list) =
   match (expected, elts) with
   | Some (TSet t), _ -> lit t (List.map (fun x -> expect_ty x.A.loc ~target:t (check_expr fs ~expected:t x)) elts)
   | _, first :: rest -> (
-    let f = unwiden (check_expr fs first) in   (* {u8(1)}: a set[u8] *)
+    let f = first_item fs (unwiden (check_expr fs first)) rest in   (* {u8(1)}: a set[u8] *)
     match joined_items fs first f rest with
     | Some (t, es) -> lit t es
     | None -> lit f.ty (expect_ty first.loc ~target:f.ty f :: List.map (fun x -> expect_ty x.A.loc ~target:f.ty (check_expr fs ~expected:f.ty x)) rest))
@@ -2381,6 +2391,11 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) ], [ ({ ty = TTuple _; _ } as x); ({ ty = TTupleOf _; _ } as y) ] ->
       [ tuple_of_operand loc y.ty x; y ]
     | _ -> xs in
+  (* `p = P()`, then p == None: the optional asked *)
+  let xs = match (ops, xs) with
+    | [ (A.Eq | A.NotEq) ], [ x; y ] when y.ty = TNone && assigned_read fs x <> None -> [ whole x; y ]
+    | [ (A.Eq | A.NotEq) ], [ x; y ] when x.ty = TNone && assigned_read fs y <> None -> [ x; whole y ]
+    | _ -> xs in
   match (ops, xs) with
   | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ] when Cdata_check.is_cdata x.ty || Cdata_check.is_cdata y.ty ->
     Cdata_check.compare loc op x y
@@ -3391,7 +3406,8 @@ and call_builtin_fn fs loc n args kws =
     | None -> str_builtin loc x)
   | "repr" -> repr_of loc (one ())
   | "bool" -> (
-    match one () with
+    let x = one () in
+    match (match x.ty with TClass _ when assigned_read fs x <> None && Dunders.truth x.ty = None -> whole x | _ -> x) with
     | { ty = TTuple ts; _ } as x when fixed_tuple_read x -> mk (Bool (ts <> [])) TBool loc   (* bool(()) is False *)
     | { ty = TTuple _; _ } -> error loc "bool() of a tuple is supported on a name, a field or a literal yet"
     | { ty = TClass _ | TOptional (TClass _) as t; _ }
@@ -4191,6 +4207,8 @@ and whole (x : expr) =
 
 and isinstance_one fs loc (a : A.expr) (t : A.expr) =
     let x = check_expr fs a in
+    (* (what an assignment alone tells of x is not what the test asks: `v = 5`, isinstance(v, int)) *)
+    let x = if assigned_read fs x <> None then whole x else x in
     (* a union narrowed to one member, asked for another (`v = 5`, then isinstance(v, str)): the
        union asked, which says no *)
     let x = match x.ty, whole x, t.A.desc with

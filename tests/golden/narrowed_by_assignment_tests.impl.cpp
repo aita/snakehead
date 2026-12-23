@@ -282,7 +282,7 @@ SNK_SMALL snakehead::Int k(std::variant<snakehead::Int, snakehead::str, std::mon
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     v = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 5};
-    if (true) {
+    if (v.index() == 0) {
         return *std::get_if<0>(&v);
     }
     return 0;
