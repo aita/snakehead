@@ -8,6 +8,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 |---|---|
 | `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3) |
 | `compiler/lib/syntax/decorate.ml` | the program's own decorators, rewritten on the tree: as values, or written into the functions they decorate (types.md, "Decorators") |
+| `compiler/lib/syntax/memo.ml` | `functools.cache` and `lru_cache`: the lookup written into the module (types.md, "Decorators") |
 | `compiler/lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
 | `compiler/lib/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
 | `compiler/lib/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
@@ -25,6 +26,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/semantic/exceptions.ml` | the built-in exception classes (one record each for the program) |
 | `compiler/lib/semantic/format_parse.ml` | the `%`, `str.format()` and format-spec parsers |
 | `compiler/lib/semantic/linear.ml`, `touches.ml`, `relations.ml`, `certificates.ml` | relations between values ([design/relations.md](design/relations.md)): the prover (linear inequalities, certificates), what a call may change, and the walk that collects facts and answers for indexes, divisors, counts, `pop()` and int ranges |
+| `compiler/lib/semantic/class_consts.ml` | the constants of class bodies, rewritten as a module is loaded: a number stays in the class, another value, or one the program assigns, becomes a hidden variable of the module |
 | `compiler/lib/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
 | `compiler/lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
 | `compiler/lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
@@ -69,7 +71,8 @@ is the compiler's bug, `snakehead: error: internal error: ...`.
   expression, statements before a comparison chain's later operand or a constant, `yield from`
   or `await` in a finally clause a generator runs without suspending, a with target used after
   the block, a closure in a generic method, a generator local named as a member of its struct,
-  `__exit__` parameters other than `(exc_type, exc, tb)` or using more than `exc`.
+  an `__exit__` that does not take `(exc_type, exc, tb)`, a `super().__exit__()` given an object
+  its C++ has no pointer for.
 - `Restrictions.entry_point`, by the driver before it lowers a program with a generated main:
   the entry point (`snakehead check` accepts a module without one).
 

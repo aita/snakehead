@@ -92,25 +92,25 @@ f 552 557 102 <lambda>
 561 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
 f 562 567 103 <lambda>
 572 99 def iterators() -> None:
-579 100 print(list(enumerate(["a", "b"])), list(enumerate(["a", "b"], 5)))
-640 101 print(list(zip([1, 2, 3], ["a", "b"])))
-665 102 print(list(map(lambda x: x + 1, [1, 2, 3])))
-693 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
-721 104 print(list(iter([4, 5])), list(reversed([1, 2, 3])))
-761 105 print(dict(zip(["a", "b"], [1, 2])))
-788 106 print(next(iter([7, 8])), next(iter([7]), -1))
-803 107 print(sorted(frozenset([1, 2])))
-811 108 g = numbers(3)
-813 109 print(list(g))
-f 573 834 99 iterators
-837 112 def main() -> None:
-842 113 lists()
-845 114 tuples()
-847 115 dicts()
-849 116 sets()
-851 117 unpacking()
-853 118 comprehensions()
-855 119 iterators()
-f 838 857 112 main
-860 122 main()
-f 861 868 1 <module>
+578 100 print(list(enumerate(["a", "b"])), list(enumerate(["a", "b"], 5)))
+634 101 print(list(zip([1, 2, 3], ["a", "b"])))
+659 102 print(list(map(lambda x: x + 1, [1, 2, 3])))
+687 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
+715 104 print(list(iter([4, 5])), list(reversed([1, 2, 3])))
+755 105 print(dict(zip(["a", "b"], [1, 2])))
+782 106 print(next(iter([7, 8])), next(iter([7]), -1))
+797 107 print(sorted(frozenset([1, 2])))
+805 108 g = numbers(3)
+807 109 print(list(g))
+f 573 828 99 iterators
+831 112 def main() -> None:
+836 113 lists()
+839 114 tuples()
+841 115 dicts()
+843 116 sets()
+845 117 unpacking()
+847 118 comprehensions()
+849 119 iterators()
+f 832 851 112 main
+854 122 main()
+f 855 862 1 <module>

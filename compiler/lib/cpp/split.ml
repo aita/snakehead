@@ -91,11 +91,11 @@ let is_ffi_definition t =
 let is_ffi_declaration t =
   String.starts_with ~prefix:"extern \"C\" " t && contains t "snakehead_ffi_" && not (contains t "(*const snakehead_ffi_")
 
-(* An exception class's registration of its own __str__ (Lowering.Decls: `static const bool
+(* An exception class's registration of its own __str__ or __repr__ (Lowering.Decls: `static const bool
    C_str_registered_ = snakehead::register_exception_str(...)`): beside the descriptor, in the
    source or the implementation unit, never in an interface (it has internal linkage). *)
 let is_str_registration t =
-  String.starts_with ~prefix:"static const bool " t && contains t "_str_registered_ = snakehead::register_exception_str"
+  String.starts_with ~prefix:"static const bool " t && (contains t "_str_registered_ = snakehead::register_exception_str" || contains t "_repr_registered_ = snakehead::register_exception_repr")
 
 let rec collapse_blanks = function
   | DBlank :: (DBlank :: _ as rest) -> collapse_blanks rest

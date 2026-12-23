@@ -15,83 +15,83 @@ f 36 42 12 __str__
 73 21 def __repr__(self) -> str:
 79 22 return "Shown!"
 f 74 80 21 __repr__
-95 26 def __init__(self, a: int, b: str) -> None:
-100 27 super().__init__(a)
-101 28 self.b = b
-f 96 102 26 __init__
-119 32 def __init__(self, a: int, b: str = "d") -> None:
-124 33 self.b = b
-f 120 125 32 __init__
-143 37 def __init__(self, code: int) -> None:
-148 38 super().__init__()
-149 39 self.code = code
-f 144 150 37 __init__
-168 43 def __init__(self, x: float) -> None:
-173 44 super().__init__("wide", x, None)
-f 169 175 43 __init__
-192 47 def show(e: BaseException) -> None:
-198 48 print(str(e), "|", repr(e), "|", len(e.args))
-253 49 print(e)
-279 50 print(f"{e} {e!r} {e!s:>12}|")
-352 51 print("%s / %r" % (e, e))
-f 193 401 47 show
-404 54 def main() -> None:
-414 55 show(ValueError("bad", 3))
-418 56 show(ValueError("bad"))
-421 57 show(ValueError())
-424 58 show(ValueError(""))
-427 59 show(KeyError("k"))
-430 60 show(KeyError("k", 1))
-434 61 show(KeyError())
-437 62 show(IndexError(7))
-440 63 show(Bad("x"))
-443 64 show(Bad())
-445 65 show(Loud("x"))
-448 66 show(Quiet("q", 2))
-452 67 show(Shown("s"))
-456 68 show(Two(1, "x"))
-461 69 show(Keep(1))
-470 70 show(Keep(1, "z"))
-479 71 show(Keep(1, b="z"))
-488 72 show(Reset(5))
-493 73 show(Wide(2.5))
-497 74 show(ValueError(1.5, None, True, [1, "a", {"k": [2.0]}], 'q"uote'))
-504 75 show(RuntimeError(ValueError("inner")))
-508 76 show(RuntimeError(KeyError("inner"), 2))
-517 77 e = ValueError(2, "two")
-521 78 first = e.args[0]
-525 79 if isinstance(first, int):
-528 80 print(first + 1)
-540 81 for a in e.args:
-549 82 if isinstance(a, str):
-552 83 print("str arg", a)
-561 84 try:
-565 85 raise Two(3, "y")
-l 562 568
-572 87 print(type(caught).__name__, caught, repr(caught))
-623 88 if isinstance(caught, Two):
-624 89 print(caught.b, len(caught.args))
-l 569 629
-630 84 try:
-631 90 try:
-633 91 {"a": 1}["missing"]
-l 632 634
-637 93 print(k, repr(k), len(k.args))
-l 635 651
-652 90 try:
-654 94 try:
-656 95 [1][5]
-l 655 657
-660 97 print(i, repr(i))
-l 658 672
-673 94 try:
-675 98 zero = len(e.args) - 2
-678 99 try:
-682 100 print(1 // zero)
-l 679 687
-690 102 print(z, repr(z))
-l 688 702
-703 99 try:
-f 405 705 54 main
+97 26 def __init__(self, a: int, b: str) -> None:
+102 27 super().__init__(a)
+103 28 self.b = b
+f 98 104 26 __init__
+121 32 def __init__(self, a: int, b: str = "d") -> None:
+126 33 self.b = b
+f 122 127 32 __init__
+145 37 def __init__(self, code: int) -> None:
+150 38 super().__init__()
+151 39 self.code = code
+f 146 152 37 __init__
+170 43 def __init__(self, x: float) -> None:
+175 44 super().__init__("wide", x, None)
+f 171 177 43 __init__
+194 47 def show(e: BaseException) -> None:
+200 48 print(str(e), "|", repr(e), "|", len(e.args))
+255 49 print(e)
+281 50 print(f"{e} {e!r} {e!s:>12}|")
+354 51 print("%s / %r" % (e, e))
+f 195 403 47 show
+406 54 def main() -> None:
+416 55 show(ValueError("bad", 3))
+420 56 show(ValueError("bad"))
+423 57 show(ValueError())
+426 58 show(ValueError(""))
+429 59 show(KeyError("k"))
+432 60 show(KeyError("k", 1))
+436 61 show(KeyError())
+439 62 show(IndexError(7))
+442 63 show(Bad("x"))
+445 64 show(Bad())
+447 65 show(Loud("x"))
+450 66 show(Quiet("q", 2))
+454 67 show(Shown("s"))
+458 68 show(Two(1, "x"))
+463 69 show(Keep(1))
+472 70 show(Keep(1, "z"))
+481 71 show(Keep(1, b="z"))
+490 72 show(Reset(5))
+495 73 show(Wide(2.5))
+499 74 show(ValueError(1.5, None, True, [1, "a", {"k": [2.0]}], 'q"uote'))
+506 75 show(RuntimeError(ValueError("inner")))
+510 76 show(RuntimeError(KeyError("inner"), 2))
+519 77 e = ValueError(2, "two")
+523 78 first = e.args[0]
+527 79 if isinstance(first, int):
+530 80 print(first + 1)
+542 81 for a in e.args:
+551 82 if isinstance(a, str):
+554 83 print("str arg", a)
+563 84 try:
+567 85 raise Two(3, "y")
+l 564 570
+574 87 print(type(caught).__name__, caught, repr(caught))
+626 88 if isinstance(caught, Two):
+627 89 print(caught.b, len(caught.args))
+l 571 632
+633 84 try:
+634 90 try:
+636 91 {"a": 1}["missing"]
+l 635 637
+640 93 print(k, repr(k), len(k.args))
+l 638 654
+655 90 try:
+656 94 try:
+658 95 [1][5]
+l 657 659
+662 97 print(i, repr(i))
+l 660 674
+675 94 try:
+676 98 zero = len(e.args) - 2
+679 99 try:
+683 100 print(1 // zero)
+l 680 688
+691 102 print(z, repr(z))
+l 689 703
+704 99 try:
+f 407 705 54 main
 708 105 main()
 f 709 716 1 <module>

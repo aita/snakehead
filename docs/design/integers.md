@@ -499,6 +499,11 @@ a missing bound, except that 0 times anything is 0.
 <= P - 1`. A division or shift that would raise (`ZeroDivisionError`, a negative count) has
 the range of the cases that do not.
 
+Without big integers (`--no-bigint`) an int wraps modulo 2**64, so a result of `+ - * // << **`, unary
+minus, `abs` or rule 3's sum that is not proven inside 64 bits has no range there, nor one bound of one:
+`x + 1` of an `x` that is at least 0 may be -2**63. Nothing the compiler does hangs on a range in that
+mode; `--ranges` prints them.
+
 ### 2.4 Facts: a comparison on the branch taken
 
 A *fact* is `v op e`: a local `v` of type `int` that no closure assigns, one of `<`, `<=`,

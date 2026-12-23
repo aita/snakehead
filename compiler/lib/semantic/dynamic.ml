@@ -71,7 +71,7 @@ let rec walrus_names (e : A.expr) =
   | A.Constant _ | A.Name _ -> []
 
 (* What a block assigns, what it annotates, and what it declares global or nonlocal or binds
-   otherwise (def, class, import, except ... as): not entering nested functions or classes. *)
+   otherwise (def, class, import): not entering nested functions or classes. *)
 type scan = { mutable assigned : string list; mutable kept : string list }
 
 let rec scan_block (sc : scan) (body : A.stmt list) = List.iter (scan_stmt sc) body
@@ -96,7 +96,12 @@ and scan_stmt sc (s : A.stmt) =
     scan_block sc body
   | A.Try (body, handlers, orelse, final) ->
     scan_block sc body;
-    List.iter (fun (h : A.handler) -> Option.iter (fun n -> keep [ n ]) h.hname; scan_block sc h.hbody) handlers;
+    (* an except clause's `as` name is the clause's own; one the function also assigns elsewhere is
+       declared as any other, and unbound where the clause ends (Check.check_try); so is one that a
+       clause inside this one binds again *)
+    List.iter (fun (h : A.handler) ->
+        Option.iter (fun n -> if Hashtbl.mem (Syntax.Ast_walk.handler_names h.hbody) n then assign [ n ]) h.hname;
+        scan_block sc h.hbody) handlers;
     scan_block sc orelse;
     scan_block sc final
   | A.Import aliases ->
@@ -227,6 +232,7 @@ let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
     | _ -> (List.map ann a.posonlyargs, List.map ann a.args) in
   let fargs = { a with posonlyargs = posonly; args; vararg = Option.map ann a.vararg; kwonlyargs = List.map ann a.kwonlyargs;
                        kwarg = Option.map ann a.kwarg } in
+  let falls = ref [] in
   let returns = match f.returns with
     | Some r -> Some r
     | None ->
@@ -234,6 +240,10 @@ let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
       let t = match (if is_method then dunder_ret f.fname else None) with
         | Some t -> t
         | None -> if returns_value ~only_yield:true f.body then "Iterator" else if returns_value f.body then "Any" else "None" in
+      (* a path past the end of a function that returns values elsewhere returns None *)
+      (match List.rev f.body with
+       | [] | { A.s = A.Return _ | A.Raise _; _ } :: _ -> ()
+       | last :: _ -> if t = "Any" then falls := [ { A.s = A.Return (Some (none last.sloc)); sloc = last.sloc } ]);
       Some (match t with
           | "None" -> none loc
           | "Iterator" -> A.mk (A.Subscript (A.mk (A.Name "Iterator") loc, any_ann loc)) loc   (* a generator *)
@@ -246,7 +256,7 @@ let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
   let decls = List.map (fun n ->
       let loc = match f.body with s :: _ -> s.sloc | [] -> A.no_loc in
       local_declaration loc n) declared in
-  { f with fargs; returns; body = decls @ body }
+  { f with fargs; returns; body = decls @ body @ !falls }
 
 (* the functions and classes inside a block *)
 and nested (body : A.stmt list) = List.map nested_stmt body

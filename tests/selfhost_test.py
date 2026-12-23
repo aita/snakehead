@@ -169,6 +169,9 @@ def no_order(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
 
 
 # Programs of snakehead.ffi, whose HIR the effects pass reads as well (C calls some of their functions)
+# Trees nested deeper than the 1000 calls Python allows, which the ports (recursive) cannot read before
+# Snakehead has sys.setrecursionlimit() (0.3)
+TOO_DEEP = {"tests/cases/long_chain.py"}
 FFI = [(f"ffi_{p.stem}", f"tests/ffi/{p.name}") for p in sorted((ROOT / "tests" / "ffi").glob("*.py")) if not p.stem.endswith("_build")]
 
 # A program whose claims hold only by what relations prove: none without them
@@ -184,7 +187,7 @@ def effects(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
         r = run([str(snakehead), "hir", "--no-relations", str(ROOT / program[1]), "-o", str(d / f"{program[0]}.json")])
         return "" if r.returncode == 0 else f"FAIL snakehead hir {program[0]}: {r.stderr.strip()}"
 
-    compared = [p for p in programs() + FFI if p[0] not in BY_RELATIONS]
+    compared = [p for p in programs() + FFI if p[0] not in BY_RELATIONS and p[1] not in TOO_DEEP]
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         errors = [e for e in pool.map(write, compared) if e]
     print("".join(f"{e}\n" for e in errors), end="")

@@ -1,0 +1,5 @@
+P.__str__: noraise; may allocate: line 9 allocates a str
+Q.v: noraise; may allocate: line 26 allocates a D object (it escapes: stored in a module variable at line 26)
+side: noraise; may allocate: line 32 makes an int that has no range (`n` is a module variable), which may be a big int, which allocates
+$init: noraise; may allocate: line 19 allocates a D object (it escapes: stored in a module variable at line 19)
+$start: noraise; may allocate: line 18 calls $init, which allocates a D object (it escapes: stored in a module variable at line 19) (line 19)

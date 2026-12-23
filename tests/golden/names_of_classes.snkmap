@@ -1,0 +1,83 @@
+snakehead-sourcemap 1
+file names_of_classes.cppm names_of_classes.py
+86 14 class B:
+100 53 return lambda: B()
+106 26 class A:
+138 57 class D:
+151 88 class Fib:
+169 102 class S:
+file names_of_classes.impl.cpp names_of_classes.py
+23 15 def __init__(self) -> None:
+28 16 self.v = 1
+f 24 29 15 __init__
+48 27 def __init__(self) -> None:
+53 28 self.B = 5
+54 29 self.helper = 6
+55 30 self.LIMIT = 7
+56 31 self.Color = Color.RED
+57 32 self.print = 8
+59 33 self.b = B()
+62 34 self.snakehead = 9
+63 35 self.std = 10
+f 49 64 27 __init__
+67 37 def go(self) -> int:
+77 38 b = B()
+81 39 print(self.print, len("abc"), f"{self.std}")
+83 40 c: B | None = self.b
+85 41 assert c is not None
+90 42 if self.Color == Color.RED:
+92 43 return b.v + self.B + helper(1) + self.helper + LIMIT + self.LIMIT + self.snakehead + c.v
+100 44 return 0
+f 68 101 37 go
+104 46 def make(self) -> "A":
+111 47 return A()
+f 105 116 46 make
+119 49 def B_(self) -> list[B]:
+125 50 return [B()]
+f 120 128 49 B_
+131 52 def cb(self) -> Callable[[], B]:
+136 53 return lambda: B()
+f 132 137 52 cb
+181 89 def __init__(self, n: int) -> None:
+186 90 self.n = n
+f 182 187 89 __init__
+190 92 def Fib(self) -> int:
+195 93 return self.n
+f 191 196 92 Fib
+199 95 def int(self) -> str:
+204 96 return "int"
+f 200 205 95 int
+222 103 def __init__(self) -> None:
+227 104 self.S = 1
+f 223 228 103 __init__
+231 106 def again(self) -> int:
+240 107 return S().S + self.S
+f 232 245 106 again
+262 53 return lambda: B()
+f 263 271 53 <lambda>
+274 19 def helper(n: int) -> int:
+279 20 return n + 1
+f 275 280 19 helper
+283 69 def make() -> B:
+289 70 return B()
+f 284 292 69 make
+295 73 def f(B: int) -> int:
+302 74 x = make()
+306 75 return x.v + B
+f 296 307 73 f
+310 78 def g() -> int:
+315 79 B = 3
+318 80 xs = [make()]
+325 81 y = xs[0]
+329 82 return y.v + B
+f 311 330 78 g
+333 62 a = A()
+359 63 print(a.go(), a.make().B, len(a.B_()), a.cb()().v)
+386 64 d = D(3)
+389 65 print(d.A, d.helper)
+391 66 print(Color.Color, Color.RED.value)
+394 85 print(f(1), g())
+403 99 print(Fib(1).Fib(), Fib(2).int())
+422 110 print(S().again())
+f 334 431 1 <module>
+434 62 a = A()

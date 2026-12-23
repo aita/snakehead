@@ -1,0 +1,6 @@
+halve: noraise; may allocate: line 9 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+first_big: noraise; noalloc
+nested: noraise; may allocate: line 33 allocates a str
+guarded: noraise; may allocate: line 50 allocates a str
+$init: noraise; may allocate: line 61 calls halve, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 9)
+$start: noraise; may allocate: line 60 calls $init, which calls halve, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 9)

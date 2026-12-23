@@ -1,0 +1,72 @@
+snakehead-sourcemap 1
+file functools.cppm ../../stdlib/functools.py
+65 26 class CacheInfo(NamedTuple):
+file functools.impl.cpp ../../stdlib/functools.py
+g 47
+file identity_keys.cppm identity_keys.py
+32 7 class Repo:
+62 29 class Sub(Repo):
+70 33 class Node:
+80 37 class Box[T]:
+93 38 def __init__(self, x: T) -> None:
+98 39 self.x = x
+f 94 99 38 __init__
+file identity_keys.impl.cpp identity_keys.py
+25 8 def __init__(self, name: str) -> None:
+30 9 self.name = name
+31 10 self.loads = 0
+f 26 32 8 __init__
+35 12 @cache
+40 14 self.loads += 1
+41 15 return self.name + str(k)
+f 36 42 12 load
+45 12 @cache
+f 46 59 12 load
+62 17 @cache
+67 19 print("note", self.name)
+f 63 68 17 note
+71 17 @cache
+f 72 79 17 note
+82 21 def forget(self) -> int:
+89 22 self.note()
+92 23 self.note()
+94 24 self.note.cache_clear()
+95 25 self.note()
+97 26 return self.note.cache_info().misses
+f 83 98 21 forget
+136 12 @cache
+202 17 @cache
+256 42 def main() -> None:
+275 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
+287 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+293 44 print(
+317 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+329 47 print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
+340 48 seen: dict[Node, int] = {}
+342 49 nodes = [Node() for _ in range(1000)]
+357 50 for i, n in enumerate(nodes):
+366 51 seen[n] = i
+369 52 print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
+386 53 s = {nodes[0], nodes[1], nodes[0]}
+389 54 s.discard(nodes[1])
+391 55 print(len(s), nodes[0] in s, nodes[1] in s)
+396 56 t: dict[tuple[int, str], int] = {(1, "a"): 2}
+400 57 pairs: set[Repo] = {a, b, c}
+403 58 print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
+421 59 boxes: dict[Box[int], str] = {}
+424 60 x, y = Box(1), Box(1)
+431 61 boxes[x] = "x"
+433 62 print(x in boxes, y in boxes, boxes.get(y, "none"))
+436 63 try:
+439 64 del seen[Node()]
+l 437 442
+444 66 print("KeyError")
+l 443 446
+447 63 try:
+f 257 448 42 main
+451 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
+456 12 @cache
+463 17 @cache
+469 69 main()
+f 452 471 1 <module>
+474 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached

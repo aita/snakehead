@@ -1615,8 +1615,8 @@ and stmt fn (s : stmt) =
        f.breaks <- List.map through inner.breaks @ f.breaks;
        f.conts <- List.map through inner.conts @ f.conts
      | [] -> ());
-    (* an __exit__ that gives a bool may swallow what the body raised *)
-    if exit.msig.ret = TBool then go fn (join_opt fn after (Some (through (ended_by fn before [ s ])))) else go fn after
+    (* an __exit__ that may swallow what the body raised *)
+    if exit_may_swallow m exit then go fn (join_opt fn after (Some (through (ended_by fn before [ s ])))) else go fn after
   | Yield (x, v) | YieldFrom (x, v) | Await (x, v) ->
     ignore (ev fn x);
     touch ~every:true fn Touches.all ~since:(since "waits: other code runs");
