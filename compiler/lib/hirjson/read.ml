@@ -174,8 +174,9 @@ type r = {
   variables : var table;
   constants : const table;
   places : (int, loc) Hashtbl.t;  (** the statements' places by id (Hir.module_.stmt_locs), one for the program *)
-  mutable shown : (string * string * int * string) list;
-      (** the functions a traceback names otherwise: module, name, line, that name *)
+  mutable shown : ((unit -> string) * string * int * string) list;
+      (** the functions and methods a traceback names otherwise: module (once the classes are
+          read), name, line, that name *)
 }
 
 let entry (t : 'a table) (make : json -> 'a) i =
@@ -319,7 +320,7 @@ and func r j = entry r.functions (fun j ->
     let o = peek j in
     let name = get o "name" str and floc_ = get o "loc" loc in
     let fmod = get o "module" str in
-    Option.iter (fun shown -> r.shown <- (fmod, name, floc_.line, shown) :: r.shown) (get o "traceback_name" (opt str));
+    Option.iter (fun shown -> r.shown <- ((fun () -> fmod), name, floc_.line, shown) :: r.shown) (get o "traceback_name" (opt str));
     { name; floc_; fsig = signature r o; body = []; fdoc = get o "doc" (opt str); fast = definition o name;
       generator = get o "yields" (opt (ty r)); raises = []; fails = false; extern = get o "host" (opt (fun j -> obj j extern));
       noalloc = get o "noalloc" (opt loc); noraise = get o "noraise" (opt loc); unsafe = None; captures = []; captures_self = None;
@@ -651,6 +652,7 @@ let fill_field r (f : field) o =
 
 let fill_method r (m : meth) o =
   made_from o [ "name"; "class"; "loc"; "params"; "result"; "doc"; "async"; "type_params"; "decorators"; "noalloc"; "noraise" ];
+  Option.iter (fun shown -> r.shown <- ((fun () -> m.mcls.cmod), m.mname, m.mloc.line, shown) :: r.shown) (get o "traceback_name" (opt str));
   get o "host" (fun j -> ignore (opt (fun j -> obj j (fun o ->
       let h = extern o in
       made_from o [ "property" ];
@@ -757,7 +759,7 @@ let of_string s : string * program =
           Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())) j));
       let modules = get o "modules" (list (module_ r)) in
       List.iter (fun (m, name, line, shown) ->
-          Syntax.Ctxmgr.name_source ?file:(Hashtbl.find_opt mod_files m) name line shown) r.shown;
+          Syntax.Ctxmgr.name_source ?file:(Hashtbl.find_opt mod_files (m ())) name line shown) r.shown;
       let root = get o "root" (fun j -> match List.nth_opt modules (int j) with
           | Some m -> m
           | None | exception Invalid_argument _ -> bad "there is no module %d" (int j)) in

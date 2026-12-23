@@ -302,7 +302,8 @@ and meth_row w
                          ("setter", opt (meth w) (Hashtbl.find_opt host_setters h.cpp)) ]) in
   obj ([ ("name", str mname); ("class", cls w mcls); ("loc", loc mloc) ] @ signature w msig
           @ [ ("doc", opt str mdoc) ] @ definition mast
-          @ [ ("host", opt host mhost); ("virtual", bool mvirtual); ("overridden_by", list (meth w) moverrides);
+          @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files mcls.cmod) mname mloc.line));
+              ("host", opt host mhost); ("virtual", bool mvirtual); ("overridden_by", list (meth w) moverrides);
               ("instances", list (fun (ts, m) -> obj [ ("type_args", list (ty w) ts); ("method", meth w m) ]) mmono);
               ("noalloc", opt loc mnoalloc); ("noraise", opt loc mnoraise); ("raises", list (cls w) mraises);
               ("fails", bool mfails); ("allocation", opt unsafe munsafe); ("body", block w mbody) ])

@@ -699,7 +699,14 @@ void say(snakehead::str s)
     SNK_ENTER();
     ::snk::decorators_shadowing::_decorated_say(s);
     SNK_CHECK(95);
+    bool r = true;
+    // L96: out: R = r
+    bool out_ = true;
+    // L97: last = out
+    bool last = true;
+    // L98: print("done", last)
     snakehead::print("done", nullptr);
+    // L99: return last
 }
 
 }  // namespace snk::decorators_shadowing
@@ -778,6 +785,9 @@ void bye(snakehead::str s)
     snakehead::shadow::root<0>(snk_roots_, s);
     SNK_CHECK(106);
     snakehead::shadow::safe_point();
+    bool r = true;
+    // L108: def show() -> None:
+    //           print("result", r)
     snakehead::fn<void()> show = show_closure_17{};
     snakehead::shadow::root<1>(snk_roots_, show);
     show();
@@ -790,9 +800,12 @@ void bye(snakehead::str s)
         snakehead::shadow::root<0>(snk_roots_, s);
         SNK_CHECK(114);
         snakehead::shadow::safe_point();
+        bool t = true;
+        // L115: print(t)
         snakehead::print(nullptr);
         snakehead::shadow::safe_point();
     }
+    // L118: return r
 }
 
 // decorators_shadowing.py's top, which the initialisation runs.

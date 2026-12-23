@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 1**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 2**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -48,6 +48,8 @@ A change of the HIR changes the format, and cannot be forgotten:
 
 Whoever changes the format raises `Format.version` and describes the new version here.
 
+- **2**: a method has `traceback_name`, as a function.
+
 ## The document
 
 One object. Its text has a line for each entry of a table, so that two documents compare line by
@@ -56,7 +58,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `1` |
+| `version` | `2` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
@@ -226,7 +228,7 @@ place of its own; `host`: `{cpp, reenters, allocates}`?, a host function: its C+
 into the program (`reenters`), and whether it `allocates` on the program's heap; `captures`: [variable], a closure's outer variables;
 `captures_self`: class?, the class whose `self` it reads.
 
-A method also has `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
+A method also has `traceback_name`, as a function; `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
 `host`: as a function's with `property`: bool (read as an attribute) and `setter`: method?, called when
 the attribute is stored.
 

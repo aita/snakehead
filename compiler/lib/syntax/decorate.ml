@@ -161,6 +161,7 @@ let binds ?(own = true) n (b : A.stmt list) =
     (match s.s with
      | A.FunctionDef f -> args f.fargs; body f.body
      | A.ClassDef c -> if c.cname = n then found := true; body c.cbody
+     | A.Global ns | A.Nonlocal ns -> if List.mem n ns then found := true
      | A.Try (_, hs, _, _) -> if List.exists (fun (h : A.handler) -> h.hname = Some n) hs then found := true
      | A.Import als | A.ImportFrom (_, als, _) ->
        if List.exists (fun (a : A.alias) -> Option.value a.asname ~default:(List.hd (String.split_on_char '.' a.aname)) = n) als then found := true
@@ -312,7 +313,9 @@ let rec gives_back ~called (f : A.funcdef) =
 
 (* A wrapper's body where the function it calls, [target], returns None, which is no value of the
    subset's: its calls are statements, and a variable that holds only their result is None; one
-   that is bound otherwise too (by a def, a pattern, in a scope inside) is [refused]. *)
+   that is bound otherwise too (by a def, a pattern, in a scope inside, `global`) is [refused].
+   The variable stays, True once it is assigned, and a statement that reads it reads that first:
+   so a read before the assignment is found as any variable's is. *)
 let without_result ~target ~refused (body : A.stmt list) =
   let is_call (e : A.expr) = match e.desc with A.Call ({ desc = A.Name n; _ }, _, _) -> n = target | _ -> false in
   let held = Hashtbl.create 4 in
@@ -347,27 +350,42 @@ let without_result ~target ~refused (body : A.stmt list) =
   Hashtbl.iter (fun n () -> if bare n || binds ~own:false n body then refused n) held;
   let none (e : A.expr) = match e.desc with
     | A.Name n when Hashtbl.mem held n -> { e with desc = A.Constant A.None_ } | _ -> e in
+  let reads (es : A.expr list) (s : A.stmt) =
+    let found = ref [] in
+    let see (e : A.expr) =
+      (match e.desc with A.Name n when Hashtbl.mem held n && not (List.mem n !found) -> found := n :: !found | _ -> ()); e in
+    List.iter (fun e -> ignore (Ctxmgr.map_expr see e)) es;
+    List.rev_map (fun n -> { s with A.s = A.Expr (A.mk (A.Name n) s.A.sloc) }) !found in
+  let assigned (s : A.stmt) r =
+    { s with A.s = A.Assign ([ A.mk (A.Name r) s.A.sloc ], A.mk (A.Constant (A.Bool true)) s.A.sloc) } in
   let rec stmt (s : A.stmt) : A.stmt list =
     let b = List.concat_map stmt in
+    let whole (s' : A.stmt) =   (* a statement without blocks: what it reads, in any part of it *)
+      let es = ref [] in
+      ignore (Ctxmgr.map_stmt (fun e -> es := e :: !es; e) s');
+      reads !es s @ [ Ctxmgr.map_stmt none s' ] in
     match s.s with
     | A.Assign ([ { desc = A.Name r; _ } ], v) | A.AnnAssign ({ desc = A.Name r; _ }, _, Some v, _) when is_call v && Hashtbl.mem held r ->
-      [ { s with s = A.Expr (Ctxmgr.map_expr none v) } ]
+      reads [ v ] s @ [ { s with s = A.Expr (Ctxmgr.map_expr none v) }; assigned s r ]
     | A.Assign ([ { desc = A.Name r; _ } ], v) | A.AnnAssign ({ desc = A.Name r; _ }, _, Some v, _) when is_none v && Hashtbl.mem held r ->
-      [ { s with s = A.Pass } ]
-    | A.Return (Some v) when is_call v -> [ { s with s = A.Expr (Ctxmgr.map_expr none v) }; { s with s = A.Return None } ]
-    | A.If (c, x, o) -> [ { s with s = A.If (Ctxmgr.map_expr none c, b x, b o) } ]
-    | A.While (c, x, o) -> [ { s with s = A.While (Ctxmgr.map_expr none c, b x, b o) } ]
-    | A.For (t, it, x, o) -> [ { s with s = A.For (t, Ctxmgr.map_expr none it, b x, b o) } ]
-    | A.With (items, x) -> [ { s with s = A.With (items, b x) } ]
+      reads [ v ] s @ [ assigned s r ]
+    | A.Return (Some v) when is_call v -> reads [ v ] s @ [ { s with s = A.Expr (Ctxmgr.map_expr none v) }; { s with s = A.Return None } ]
+    | A.If (c, x, o) -> reads [ c ] s @ [ { s with s = A.If (Ctxmgr.map_expr none c, b x, b o) } ]
+    | A.While (c, x, o) -> reads [ c ] s @ [ { s with s = A.While (Ctxmgr.map_expr none c, b x, b o) } ]
+    | A.For (t, it, x, o) -> reads [ it ] s @ [ { s with s = A.For (t, Ctxmgr.map_expr none it, b x, b o) } ]
+    | A.With (items, x) ->
+      reads (List.map (fun (i : A.withitem) -> i.context_expr) items) s
+      @ [ { s with s = A.With (List.map (fun (i : A.withitem) -> { i with context_expr = Ctxmgr.map_expr none i.context_expr }) items, b x) } ]
     | A.Try (x, hs, o, f) ->
       [ { s with s = A.Try (b x, List.map (fun (h : A.handler) -> { h with hbody = b h.hbody }) hs, b o, b f) } ]
     | A.Match (x, cs) ->
       (* (the subject and the guards, then the bodies) *)
+      reads (x :: List.filter_map (fun (c : A.match_case) -> c.guard) cs) s @
       (match (Ctxmgr.map_stmt none { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = [] }) cs) }).s with
        | A.Match (x, heads) ->
          [ { s with s = A.Match (x, List.map2 (fun (h : A.match_case) (c : A.match_case) -> { h with mbody = b c.mbody }) heads cs) } ]
        | _ -> [ s ])
-    | _ -> [ Ctxmgr.map_stmt none s ] in
+    | _ -> whole s in
   List.concat_map stmt body
 
 (* The wrapper's own variable [n] in [body] (a local, a comprehension's, a lambda's parameter) under

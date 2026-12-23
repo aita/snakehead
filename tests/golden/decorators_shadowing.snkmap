@@ -166,45 +166,47 @@ f 641 675 159 inner
 f 683 688 164 say
 695 164 @quiet
 700 95 r = f(*args, **kwargs)
-702 98 print("done", last)
-f 696 703 164 wrapper
-710 169 @quiet
-715 171 return s * 2
-f 711 716 169 two
-723 169 @quiet
-728 95 r = f(*args, **kwargs)
-733 96 out: R = r
-734 97 last = out
-736 98 print("done", last)
-739 99 return last
-f 724 740 169 wrapper
-747 179 @shown
-752 181 print(s)
-f 748 753 179 bye
-759 108 def show() -> None:
-764 109 print("result", r)
-f 760 765 108 show
-770 179 @shown
-777 106 r = f(*args, **kwargs)
-781 108 def show() -> None:
-783 111 show()
-786 112 match f.__name__:
-788 113 case "bye":
-789 114 t = f(*args, **kwargs)
-793 115 print(t)
-f 771 796 179 wrapper
-799 123 @times(5)
-829 128 @lam(7)
-841 133 @comp(100)
-853 138 @shadow
-862 143 @caught(3)
-873 149 @opt(None)
-876 148 @opt("a")
-879 154 @limit(0)
-881 159 @limit(2, scale=2.5)
-884 174 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
-927 175 print(caught_one(1))
-934 176 say("hi")
-937 184 bye("bye")
-f 800 940 1 <module>
-943 123 @times(5)
+704 96 out: R = r
+706 97 last = out
+708 98 print("done", last)
+f 696 710 164 wrapper
+717 169 @quiet
+722 171 return s * 2
+f 718 723 169 two
+730 169 @quiet
+735 95 r = f(*args, **kwargs)
+740 96 out: R = r
+741 97 last = out
+743 98 print("done", last)
+746 99 return last
+f 731 747 169 wrapper
+754 179 @shown
+759 181 print(s)
+f 755 760 179 bye
+766 108 def show() -> None:
+771 109 print("result", r)
+f 767 772 108 show
+777 179 @shown
+784 106 r = f(*args, **kwargs)
+791 108 def show() -> None:
+793 111 show()
+796 112 match f.__name__:
+798 113 case "bye":
+799 114 t = f(*args, **kwargs)
+805 115 print(t)
+f 778 809 179 wrapper
+812 123 @times(5)
+842 128 @lam(7)
+854 133 @comp(100)
+866 138 @shadow
+875 143 @caught(3)
+886 149 @opt(None)
+889 148 @opt("a")
+892 154 @limit(0)
+894 159 @limit(2, scale=2.5)
+897 174 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
+940 175 print(caught_one(1))
+947 176 say("hi")
+950 184 bye("bye")
+f 813 953 1 <module>
+956 123 @times(5)

@@ -403,7 +403,9 @@ void nothing()
     snakehead::print("call", "nothing");
     ::snk::decorators_expanded::_decorated_nothing();
     SNK_CHECK(37);
+    bool r = true;
     snakehead::print("done");
+    // L39: return r
 }
 
 }  // namespace snk::decorators_expanded
