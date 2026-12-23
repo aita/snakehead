@@ -2248,13 +2248,16 @@ let unit_borrowed u =
     | _ -> false in
   let b (p : param) e = e && not (no_refs p.pty) in
   match u with
+  | UFunc { name = "lambda"; fsig; _ } -> List.map (fun _ -> false) fsig.params   (* only called as a value: below *)
   | UFunc f -> List.mapi (fun i p -> b p (not (arg_escapes (Func (base_func f)) i))) f.fsig.params
   | UMeth m -> not (arg_escapes (Method (base_meth m)) 0)
                :: List.mapi (fun i p -> b p (not (arg_escapes (Method (base_meth m)) (i + 1)))) m.msig.params
   | UInit (m, _) -> List.mapi (fun i p -> b p (not (arg_escapes (Ctor (base_cls m.mcls, 0)) i))) m.msig.params
   (* a function value's: its object only lent (its body reads its fields first; the escape check
      verifies it) *)
-  | UVal (FClo f | FRef f) -> true :: List.mapi (fun i p -> b p (not (arg_escapes (Func (base_func f)) i))) f.fsig.params
+  (* a call of a function value takes every argument for one that escapes (SPEC.md 5.1), so that
+     its parameters are the caller's to give away *)
+  | UVal (FClo f | FRef f) -> true :: List.map (fun _ -> false) f.fsig.params
 
 (* The opaque constructs of a translated body. *)
 (* The compiler's side-effect level of a unit (Semantic.Levels) *)
@@ -2809,7 +2812,10 @@ let sig_holes u (fn : F.func) : bool list * bool =
     else
       let self = match u with UMeth _ -> true | UFunc _ | UInit _ | UVal _ -> false in
       (env @ List.mapi (fun k (x : Syntax.Ast.arg) -> x.annotation = None && not (self && k = 0)) ps,
-       fd.returns = None && (match u with UInit _ -> false | UFunc _ | UMeth _ | UVal _ -> true))
+       fd.returns = None && (match u with UInit _ -> false | UFunc _ | UMeth _ | UVal _ -> true)
+       (* `lambda: []` (defaultdict(list) makes one): only where it is used says of what *)
+       && not (fd.fname = "lambda" && List.exists (fun s -> count_s (fun e -> match[@warning "-4"] e with
+           | F.ListLit (_, []) | F.X (F.XDictNew _, []) -> true | _ -> false) s > 0) fn.fbody))
 
 (* Types equal, any two type parameters taken as one (inference numbers its own by position) *)
 let rec same_ty (a : F.ty) (b : F.ty) =

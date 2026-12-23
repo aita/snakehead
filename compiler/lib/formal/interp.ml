@@ -864,6 +864,10 @@ let tb_mark (x : F.expr) = F.ExprStmt (F.X (F.XPrim F.PTuple, [ F.Str tb_mark_te
 
 let spill ctx pre e = if pure e then e else (let t = fresh ctx in push pre (F.Assign (t, e)); F.Local t)
 
+(* The same, a local's value too: what a loop runs over, or a `with`'s manager, stays the object it
+   was when the body assigns the local. *)
+let hold ctx pre e = let t = fresh ctx in push pre (F.Assign (t, e)); F.Local t
+
 (* A method the compiler generates (a dataclass's __repr__, __eq__, the default __str__...):
    no body of its own. *)
 let generated (m : meth) = m.mast.body = [] && m.mhost = None
@@ -4714,7 +4718,7 @@ and stmt_ env ctx (s : stmt) : F.stmt list =
     fin [ F.ForRange (i, a, b, range_step a0 step, copy @ block env ctx body) ]
   | ForList (v, x, body) when sized_source x <> None && is_dict_source x ->
     let d, kind, _ = Option.get (sized_source x) in
-    let d = spill ctx pre (expr env ctx pre d) in
+    let d = hold ctx pre (expr env ctx pre d) in
     let pos = fresh ctx and left = fresh ctx and used0 = fresh ctx and ver0 = fresh ctx and key = fresh ctx in
     List.iter (push pre) (dict_iter_init d ~back:false ~pos ~left ~used0 ~ver0);
     fin [ F.While (F.Bool true,
@@ -4723,7 +4727,7 @@ and stmt_ env ctx (s : stmt) : F.stmt list =
                    @ block env ctx body) ]
   | ForList (v, x, body) when sized_source x <> None ->
     let d, kind, msg = Option.get (sized_source x) in
-    let d = spill ctx pre (expr env ctx pre d) in
+    let d = hold ctx pre (expr env ctx pre d) in
     let n0 = fresh ctx and tmp = fresh ctx and k = fresh ctx in
     push pre (F.Assign (n0, xp F.PLen [ d ]));
     push pre (F.Assign (tmp, sized_keys d));
@@ -4750,7 +4754,7 @@ and stmt_ env ctx (s : stmt) : F.stmt list =
     let i, copy = loop_var env ctx v in
     fin [ F.Assign (tmp, lst); F.Assign (k, int 0); F.ListLoop (i, tmp, k, copy @ block env ctx body) ]
   | ForIter (v, x, body) ->
-    let t = spill ctx pre (expr env ctx pre x) in
+    let t = hold ctx pre (expr env ctx pre x) in
     let t = match t with F.Local _ -> t | (F.Int _ | F.Bool _ | F.None_ | F.Arith _ | F.Neg _ | F.Not _ | F.Compare _ | F.And _ | F.Or _ | F.IfExp _ | F.Call _ | F.Field _ | F.IsNone _ | F.NotNone _ | F.Str _ | F.Concat _ | F.StrCompare _ | F.Len _ | F.Format _ | F.ListLit _ | F.Index _ | F.Append _ | F.Global _ | F.X _) -> let i = fresh ctx in push pre (F.Assign (i, t)); F.Local i in
     let r = fresh ctx in
     let lp = F.While (F.Bool true,
@@ -4820,7 +4824,7 @@ and stmt_ env ctx (s : stmt) : F.stmt list =
     (* PEP 343: __exit__ gets the exception as its type too, and a stand-in traceback: an
        __exit__ that does more with them than test for None is outside the translation *)
     if not (exit_args_only_tested exit) then outside "an __exit__ that reads its exception type or traceback";
-    let mgr = spill ctx pre (expr env ctx pre m) in
+    let mgr = hold ctx pre (expr env ctx pre m) in
     ignore enter;
     let value = F.X (F.XInvoke (mname env "__enter__"), [ mgr ]) in
     let hit = fresh ctx and e = fresh ctx and r = fresh ctx in
@@ -5310,7 +5314,7 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
                   emit (jump lafter)) (List.rev !later))
       | With (m, var, _, exit, body) ->
         if not (exit_args_only_tested exit) then outside "an __exit__ that reads its exception type or traceback";
-        let mgr = spill ctx pre (expr env ctx pre m) in
+        let mgr = hold ctx pre (expr env ctx pre m) in
         let mgr = match mgr with F.Local _ -> mgr | (F.Int _ | F.Bool _ | F.None_ | F.Arith _ | F.Neg _ | F.Not _ | F.Compare _ | F.And _ | F.Or _ | F.IfExp _ | F.Call _ | F.Field _ | F.IsNone _ | F.NotNone _ | F.Str _ | F.Concat _ | F.StrCompare _ | F.Len _ | F.Format _ | F.ListLit _ | F.Index _ | F.Append _ | F.Global _ | F.X _) -> let i = fresh ctx in push pre (F.Assign (i, mgr)); F.Local i in
         let value = F.X (F.XInvoke (mname env "__enter__"), [ mgr ]) in
         let hit = fresh ctx and e = fresh ctx and r = fresh ctx in
