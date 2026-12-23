@@ -169,6 +169,7 @@ struct CType {
     const std::size_t* layout;   // a record: its size, then its fields' offsets, which the C
                                  // compiler computed (Ffi.c_unit); null for an opaque one
     const EnumName* names = nullptr;   // an enum's, ended by a null name
+    bool is_unsigned = false;          // a number's: an unsigned integer type
     inline std::size_t size() const
     {
         if (kind == CKind::record)
@@ -504,7 +505,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* new_item()
 template <const CType& T>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* new_array(Int length)
 {
-    return length.sign() < 0 ? (raise_kind(FaultKind::ValueError, "negative array length"), nullptr) : new_cdata(T, length);
+    return new_cdata(T, length);
 }
 
 // An array's items from a bytes (char, signed char, unsigned char: a NUL after it where there is

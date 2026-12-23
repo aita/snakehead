@@ -10,6 +10,10 @@ ffibuilder.cdef("""
     #define EDGE_MOST 0x7FFFFFFFFFFFFFFF
     enum edge_color { EDGE_RED, EDGE_GREEN = 5, EDGE_LEAF = 5, EDGE_COLD = -3, EDGE_HEADER = ... };
     typedef enum { EDGE_UP, EDGE_DOWN } edge_dir;
+    enum shade { SHADE_DARK };
+    enum shade_names { SHADE_NAMED = 1 };
+    enum shade_N { SHADE_N = 1 };
+    typedef enum { UA, UB = -2 } ui_mode;
     typedef struct { int first, second; } edge;
     typedef struct { char pad[16]; int first, second; } edge_P;
     typedef struct { bool on; } edge_flag;
@@ -25,6 +29,10 @@ ffibuilder.set_source("_tiny_edges", """
 #define EDGE_MOST 0x7FFFFFFFFFFFFFFF
 enum edge_color { EDGE_RED, EDGE_GREEN = 5, EDGE_LEAF = 5, EDGE_COLD = -3, EDGE_HEADER = 9 };
 typedef enum { EDGE_UP, EDGE_DOWN } edge_dir;
+enum shade { SHADE_DARK };
+enum shade_names { SHADE_NAMED = 1 };
+enum shade_N { SHADE_N = 1 };
+typedef enum { UA, UB = -2 } ui_mode;
 typedef struct { int first, second; } edge;
 typedef struct { char pad[16]; int first, second; } edge_P;
 typedef struct { bool on; } edge_flag;

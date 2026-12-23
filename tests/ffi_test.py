@@ -32,6 +32,8 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   v whose v assigns p or i, casts, constants and slices past 64 bits: the same as CPython, and with
   collections as above;
 - words.py, intptr_t, uintptr_t, intmax_t and uintmax_t alone: the same as CPython;
+- apart/apart.py, which calls C through another module's functions without hints: the same as
+  CPython;
 - args.py WHAT N, an int argument that does not fit its C type: the same stdout, exit status
   and error line (cffi's OverflowError) at the same line as CPython;
 - missing.py, a function the library does not have: an AttributeError at the line of the call
@@ -76,7 +78,7 @@ EXPECTED = FFI / "expected.json"
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
                        "callbacks_build.py", "edges_build.py", "words_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "untyped")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "untyped", "apart")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
@@ -228,8 +230,8 @@ def outcome(r: subprocess.CompletedProcess[str], program: str) -> dict[str, obje
 
 
 def source_of(program: str) -> Path:
-    """archive and untyped are programs of a directory (and a project file) of their own."""
-    return FFI / program / f"{program}.py" if program in ("archive", "untyped") else FFI / f"{program}.py"
+    """archive, untyped and apart are programs of a directory (and a project file) of their own."""
+    return FFI / program / f"{program}.py" if program in ("archive", "untyped", "apart") else FFI / f"{program}.py"
 
 
 def cpython_outcomes() -> dict[str, dict[str, object]]:

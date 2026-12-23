@@ -330,8 +330,9 @@ let fn_type ~cpp (f : Cdef.fn) name =
 
 (* A name for a C type in C++ names: `int *` is int_P. No two types have the same one: an
    underscore and a letter of [marks] stand for punctuation, and what a C name has of that kind
-   (a_P) is written with a U between (a_UP). *)
-let marks = "PQSABLRCMU"
+   (a_P) is written with a U between (a_UP). M: the struct's module (type_cpp); N: an enum's table
+   of names (Lower.Ffi_cpp). *)
+let marks = "PQSABLRCMNU"
 let mangle_type name =
   let n = String.length name and b = Buffer.create 32 in
   let at i = if i < n then name.[i] else ' ' in
