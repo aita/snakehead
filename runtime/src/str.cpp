@@ -53,6 +53,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <bit>
 #include <cstring>
 #include <limits>
 #include <memory>
@@ -115,9 +116,15 @@ bool continuation(char b) { return (static_cast<unsigned char>(b) & 0xC0) == 0x8
 
 std::int64_t code_points(std::string_view t)
 {
-    std::int64_t n = 0;
-    for (const char b : t)
-        n += continuation(b) ? 0 : 1;
+    std::int64_t n = static_cast<std::int64_t>(t.size());
+    std::size_t i = 0;
+    for (; i + 8 <= t.size(); i += 8) {
+        std::uint64_t w;
+        std::memcpy(&w, t.data() + i, 8);
+        n -= std::popcount((w >> 7) & (~w >> 6) & 0x0101010101010101u);
+    }
+    for (; i < t.size(); ++i)
+        n -= continuation(t[i]) ? 1 : 0;
     return n;
 }
 
@@ -236,6 +243,22 @@ str::str(const char* text) : str(std::string_view(text)) {}
 
 namespace {
 
+StrObject* joined(const str& a, const str& b)
+{
+    const std::string_view x = a.view(), y = b.view();
+    void* p = allocate(sizeof(StrObject) + x.size() + y.size() + 1);
+    Object* typed = detail::typed_cell<StrObject>(p);
+    detail::adopt(p, typed);
+    auto* o = detail::construct_typed<StrObject>(p);
+    o->size = x.size() + y.size();
+    if (!x.empty())
+        std::memcpy(o->data(), x.data(), x.size());
+    if (!y.empty())
+        std::memcpy(o->data() + x.size(), y.data(), y.size());
+    o->length = a.size().value() + b.size().value();
+    return o;
+}
+
 // A new str object: one allocation, the bytes and a NUL after the header.
 StrObject* new_str(std::string_view text)
 {
@@ -253,6 +276,8 @@ StrObject* new_str(std::string_view text)
 }  // namespace
 
 str::str(std::string text) : o_(new_str(text)) {}
+
+str::str(Joined, const str& a, const str& b) : o_(joined(a, b)) {}
 
 str::str(std::string_view text) : o_(new_str(text)) {}
 
@@ -429,11 +454,7 @@ str str::join(const list<str>& parts) const
 
 str operator+(const str& a, const str& b)
 {
-    std::string out;
-    out.reserve(a.view().size() + b.view().size());
-    out += a.view();
-    out += b.view();
-    return str(std::move(out));
+    return str(str::Joined{}, a, b);
 }
 
 bool detail::repeat_overflows(const str& s, std::int64_t times)

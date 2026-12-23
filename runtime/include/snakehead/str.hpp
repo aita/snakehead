@@ -252,6 +252,9 @@ private:
     bool cased_as(std::uint16_t cased, std::uint16_t other) const;
     str padded(Int width, std::string_view fill, char how) const;
 
+    struct Joined {};
+    str(Joined, const str& a, const str& b);
+    friend str operator+(const str& a, const str& b);
     StrObject* o_;
 };
 
