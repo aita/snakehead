@@ -45,6 +45,13 @@ class Team(NamedPads):
         return [p.id for p in self]
 
 
+class Deck(Slots):
+    """One that takes the host class's constructor over."""
+
+    def last(self) -> int:
+        return self[-1].id
+
+
 class Room:
     def __init__(self) -> None:
         self.pads = ports(3)
@@ -167,6 +174,7 @@ def main() -> None:
     team.plug(Pad(5))
     print(team.name, len(team), team.ids(), team[-1].id, team.total(), sum_x(team))
     print(Room().swap(), garbage(5))
+    print([Deck(n).last() for n in range(1, 4)], len(Deck()))
     print(ports(2)[2].id)   # IndexError, uncaught
 
 
