@@ -577,6 +577,7 @@ MINI_ARENA = 256 << 10
 # holds into the shared space, whose objects have no identity number yet (gc::identity(); with
 # threads, SPEC.md 5.3).
 STORE_ENTRY_NOT_RUN: dict[str, str] = {
+    "generic_hashed": "a module's dict of objects without a hash of their own, keyed by identity",
     "identity_keys": "a cached method's cache, a module's dict, hashes its self by identity",
     "std_json": "json.encoder finds circular references by id()",
     "std_pprint": "pprint finds recursion by id()",
