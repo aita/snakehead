@@ -169,6 +169,7 @@ NATIVES = {
     "snakehead::time::local_offset": "time.local_offset",
     "snakehead::time::local_name_of": "time.local_name",
     "snakehead::time::sleep_float": "time.sleep",
+    "snakehead::flush_output": "flush",
     "snakehead::time::sleep": "time.sleep_any",
     "snakehead::time::sleep_int": "time.sleep_any",
     "snakehead::math::vector_norm": "math.vector_norm",

@@ -136,6 +136,7 @@ NATIVES_KNOWN = {
     "flag.members": True,
     "flag.name_t": True,
     "flag.of": True,
+    "flush": True,
     "format_bool": True,
     "format_float": True,
     "format_int": True,
