@@ -683,7 +683,9 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     if is_exit then begin
       match me.msig.params with
       | [ et; exc; tb ] ->
-        let named ty (p : param) = ty ^ if is_used p then " " ^ p.pvar.cname_ else "" in
+        (* (one dynamic code leaves without a type is an Any the body makes of the pointer) *)
+        let named ty (p : param) =
+          ty ^ if is_used p then " " ^ p.pvar.cname_ ^ (if p.pty = TAny then "_given" else "") else "" in
         if Semantic.Cpp_shape.exit_takes_three me then
           ([ named "const snakehead::Descriptor*" et; named "snakehead::BaseException*" exc; named "snakehead::Traceback*" tb ], "bool")
         else ([ named "snakehead::BaseException*" exc ], "bool")
@@ -693,6 +695,17 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let params_def =
     if is_exit then params
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
+  let body =
+    if not is_exit then body
+    else List.concat (List.mapi (fun i (p : param) ->
+        if p.pty <> TAny || not (is_used p) then []
+        else if i = 2 then
+          failwith (Printf.sprintf "line %d: __exit__'s traceback, `%s` without a type in dynamic code, does not compile to C++ yet (snakehead vm runs it)" me.mloc.line p.pname)
+        else
+          let given = p.pvar.cname_ ^ "_given" in
+          [ C.s (C.Decl ("snakehead::Any", p.pvar.cname_,
+                         C.Eq (C.Id (if i = 0 then "snakehead::box(" ^ given ^ ")" else "snakehead::box(static_cast<const snakehead::Object*>(" ^ given ^ "))")))) ])
+        me.msig.params) @ body in
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
   let body = shadow_frame ~this:(not c.value) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then [] else me.msig.params) body in

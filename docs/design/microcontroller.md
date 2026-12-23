@@ -1039,9 +1039,11 @@ a typed module instead). Other modules keep today's checks.
   What is left stops: when it compiles, with "... does not compile to C++ yet (snakehead vm
   runs it)" (an `Any` converted to a type the runtime has no conversion for), else when it runs,
   with a TypeError "... does not run on the C++ path yet" (a parameter of a class type of a
-  function or method called from dynamic code, a default that is a nested def's local). Differences from the VM: a str, a dict, a set or a view is iterated over the values
-  it had when the iterator was made (CPython raises RuntimeError when a dict or a set changes
-  size during its loop; neither engine does). The set table is the VM's algorithm written
+  function or method called from dynamic code, a default that is a nested def's local). A str, a
+  dict, a set or a view is iterated over the values it had when the iterator was made, as on the
+  VM; a dict or a set whose size changes during its loop raises CPython's RuntimeError, on both. A
+  class's table also says what `@dataclass` generated for it (`DataclassInfo`: its `repr`, `==`,
+  order and hash, over the fields it names). The set table is the VM's algorithm written
   again over `Any` (the VM's is over its own words); the hashes are the same functions. A value
   only dynamic code makes reaches errors.cpp's report of an exception's args through a hook its
   first operation (or a class table) sets, so the VM's image does not link this engine (Pico
@@ -1062,6 +1064,17 @@ a typed module instead). Other modules keep today's checks.
   name, methods found up the base chain, bound methods, the dunder methods for operators,
   `len`, indexing and `in`), function values, generators (`next`, `for`), and str methods
   through the VM's natives. Then the shared runtime's error texts.
+- **What both engines share** of a str's methods (`dyn::str_call`), of `%` formatting, `pow(a, b, m)`,
+  `round`, `hex`, and of the TypeErrors for a built-in method's number of arguments
+  (`dyn::check_method_args`) is in the shared runtime too: an engine adds only what reads its own
+  containers. `hasattr` of a built-in value answers from CPython's `dir()` (`builtin_attribute`), and an
+  attribute CPython has that is not built here is a TypeError that says so, never CPython's
+  AttributeError.
+- **`x op= v`** has operations of its own (`iadd` ... `ixor`; image version 22), since a list, a set or
+  a dict changes in place and a class may have `__iadd__`. The checker evaluates the parts of the
+  target once, in hidden variables where they are not names (`Check.once`).
+- **An untyped `__exit__`** that returns values is compiled as `-> bool`, `return e` as
+  `return not not e` (a with statement asks only for its truth).
 - **Two opcodes** (image version 6; version 7 adds each parameter's name, kind and constant
   default, for calls with keywords, and starts each function's code on a 4-byte boundary, as a
   Cortex-M0+ needs: it has no unaligned loads, which QEMU's Cortex-M3 has): `DYN A B C + W` runs operation `W & 0xff` on the `Any`s in
@@ -1085,8 +1098,8 @@ a typed module instead). Other modules keep today's checks.
 - Ints were 64-bit and wrapped then, as in typed code; both are arbitrary precision now (section 5).
 - A value of dynamic code crossing into an annotated parameter or field is checked there
   (CPython would not check). A list crossing either way is copied.
-- A `for` over a str, a dict or a dict's view walks a snapshot (CPython raises RuntimeError
-  when the dict changes size during the loop).
+- A `for` over a dict, a set or a dict's view walks a snapshot. A change of its size raises
+  CPython's RuntimeError; a key replaced by another during the loop (the same size) is not seen.
 - `*args` and `**kwargs` parameters, `f(*xs, **kw)` and displays with `*` and `**` work as in
   CPython, but for a call of `super().m(...)`, of a built-in exception class, of an overloaded or
   generic function with spread arguments of unknown length, which is a compile-time error. A call of a function value that leaves out a parameter whose default is
@@ -1193,7 +1206,8 @@ chained comparisons), `dynamic_builtins.py`, `dynamic_classes.py` (`and`/`or`, c
 `dynamic_dicts.py`, `dynamic_sets.py` (CPython's orders, and a run of 400 random set operations
 as CPython 3.14 runs them), `dynamic_spread.py` and `dynamic_values.py` (what library code asked
 for, above), `dynamic_frozenset.py`, `dynamic_numbers.py` (operators, numbers), `dynamic_cycles.py` (containers that hold themselves), `dynamic_library.py` (branches of `__init__`, methods of types, `itertools`), `dynamic_calls.py` (keywords, defaults, their errors, attributes
-added later, `UnboundLocalError`), and the REPL's transcript
+added later, `UnboundLocalError`), `dynamic_compat_*.py` (what running CPython's own tests found:
+[cpython-survey.md](../cpython-survey.md)), and the REPL's transcript
 (`tests/vm/repl.txt`, now run as dynamic code), all as CPython 3.14 on shvm, a debug build with a
 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus is unchanged (59 programs,
 all as CPython). Text: Pico 436,840 B (+69 KB; the lazy `for` added 0.8 KB, the built-ins, dicts

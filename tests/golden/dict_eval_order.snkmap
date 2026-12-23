@@ -1,0 +1,24 @@
+snakehead-sourcemap 1
+file dict_eval_order.cppm dict_eval_order.py
+file dict_eval_order.impl.cpp dict_eval_order.py
+19 3 def k(n: int) -> int:
+24 4 print("k", n)
+25 5 return n
+f 20 26 3 k
+29 6 def v(n: int) -> int:
+34 7 print("v", n)
+35 8 return n
+f 30 36 6 v
+39 9 d = {k(i): v(i + 10) for i in range(2)}
+75 10 print(d)
+78 11 e = {k(1): v(2), k(3): v(4)}
+94 12 e[k(5)] = v(6)
+102 13 xs = [0, 0]
+106 14 xs[k(1)] = v(7)
+115 15 xs[k(0)] += v(8)
+128 16 e[k(1)] += v(1)
+141 17 print(e, xs, k(1) + v(2), k(1) < v(2), (k(1), v(2)), [k(1), v(2)], max(k(1), v(2)))
+185 18 f: dict[int, list[int]] = {k(i): [v(i)] for i in range(2) if v(i) >= 0}
+216 19 print(f, {str(k(i)): v(i) for i in range(2)})
+f 40 240 1 <module>
+243 9 d = {k(i): v(i + 10) for i in range(2)}

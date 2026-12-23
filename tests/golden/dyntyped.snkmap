@@ -197,17 +197,17 @@ f 180 185 19 show
 424 27 for x in xs:
 425 29 a, *b = xs
 440 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
-525 31 ys = list(xs)
-529 32 ys.append(7)
-532 33 zs = xs.copy()
-536 34 zs.append(8)
-540 35 print(ys, zs, o.xs)
-550 36 o.xs = o.xs + [4]
-566 37 o.ys = ys
-570 38 print(o.xs, o.ys)
-582 39 t = [xs, xs]
-587 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
-f 189 673 23 reads
+524 31 ys = list(xs)
+528 32 ys.append(7)
+531 33 zs = xs.copy()
+535 34 zs.append(8)
+539 35 print(ys, zs, o.xs)
+549 36 o.xs = o.xs + [4]
+565 37 o.ys = ys
+569 38 print(o.xs, o.ys)
+581 39 t = [xs, xs]
+586 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
+f 189 672 23 reads
 file dyntyped.cppm dyntyped.py
 21 13 class Guard:
 40 26 class Bag:

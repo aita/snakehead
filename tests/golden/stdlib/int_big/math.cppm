@@ -43,7 +43,7 @@ inline double nan{};
 
 constexpr double e = 2.718281828459045;
 
-// L636: def factorial(n: int, /) -> int:
+// L671: def factorial(n: int, /) -> int:
 // Find n!.
 snakehead::Int factorial(snakehead::Int n);
 
@@ -51,18 +51,18 @@ snakehead::Int factorial(snakehead::Int n);
 
 namespace snk::math {
 
-// L647: def _gcd2(a: int, b: int, /) -> int:
+// L682: def _gcd2(a: int, b: int, /) -> int:
 snakehead::Int _gcd2(snakehead::Int a, snakehead::Int b);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L650: def gcd(*integers: int) -> int:
+// L685: def gcd(*integers: int) -> int:
 // Greatest Common Divisor.
 snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers);
 
-// L659: def lcm(*integers: int) -> int:
+// L694: def lcm(*integers: int) -> int:
 // Least Common Multiple.
 snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers);
 
@@ -70,7 +70,7 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers);
 
 namespace snk::math {
 
-// L675: def _bit_length(n: int) -> int:
+// L710: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 snakehead::Int _bit_length(snakehead::Int n);
 
@@ -78,11 +78,11 @@ snakehead::Int _bit_length(snakehead::Int n);
 
 export namespace snk::math {
 
-// L680: def isqrt(n: int, /) -> int:
+// L715: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
 snakehead::Int isqrt(snakehead::Int n);
 
-// L697: def comb(n: int, k: int, /) -> int:
+// L732: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates

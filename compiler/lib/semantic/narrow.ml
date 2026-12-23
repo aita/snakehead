@@ -459,6 +459,8 @@ let rec narrowings fs (c : expr) =
     let ms = List.map (fun (y : expr) -> match y.e with IsInstance (_, k) -> List.nth ts k | _ -> assert false) xs in
     split_in (Option.get (narrow_key x)) ts ms
   (* isinstance(x, T) of an Any: a T where it holds; nothing where it does not (still an Any) *)
+  (* (dynamic code's dict has keys of any type: it stays an Any, which takes them) *)
+  | Call (Builtin { bk = AnyIs (TDict _); _ }, _, _) when Types.dynamic_now () -> ([], [])
   | Call (Builtin { bk = AnyIs t; _ }, [ x ], _) when narrow_key x <> None -> ([ (Option.get (narrow_key x), t) ], [])
   | InstanceOf (_, d) when d.tparams <> [] -> ([], [])   (* a generic class: which instance, nothing says *)
   | InstanceOf (x, d) when narrow_key x <> None -> ([ (Option.get (narrow_key x), TClass d) ], [])

@@ -4192,7 +4192,7 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                     }
                     if (tmp_20) {
                         // L1450: num_blanks_pending -= 1
-                        tmp_21 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+                        tmp_21 = snakehead::dyn::eval(snakehead::dyn::Op(51), "",
                                                       {num_blanks_pending, snakehead::box(snakehead::Int(1))});
                         if (snakehead::raised()) {
                             state = -1;
@@ -4476,7 +4476,7 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                                     }
                                     if (tmp_30) {
                                         // L1468: num_blanks_pending -= 1
-                                        tmp_31 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+                                        tmp_31 = snakehead::dyn::eval(snakehead::dyn::Op(51), "",
                                                                       {num_blanks_pending, snakehead::box(snakehead::Int(1))});
                                         if (snakehead::raised()) {
                                             state = -1;
@@ -4784,7 +4784,7 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                 if (!tmp_49)
                     break;
                 // L1496: num_blanks_to_yield -= 1
-                tmp_50 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+                tmp_50 = snakehead::dyn::eval(snakehead::dyn::Op(51), "",
                                               {num_blanks_to_yield, snakehead::box(snakehead::Int(1))});
                 if (snakehead::raised()) {
                     state = -1;
@@ -5389,7 +5389,7 @@ bool _mdiff::body_2(snakehead::Any& out)
                 lines_to_write = tmp_29;
             } else {
                 // L1614: lines_to_write -= 1
-                tmp_30 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+                tmp_30 = snakehead::dyn::eval(snakehead::dyn::Op(51), "",
                                               {lines_to_write, snakehead::box(snakehead::Int(1))});
                 if (snakehead::raised()) {
                     tstate_2 = 0;
@@ -5969,7 +5969,7 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
                         return snakehead::raised_out(this);
                     }
                     // L1604: lines_to_write -= 1
-                    tmp_24 = snakehead::dyn::eval(snakehead::dyn::Op(1), "",
+                    tmp_24 = snakehead::dyn::eval(snakehead::dyn::Op(51), "",
                                                   {lines_to_write, snakehead::box(snakehead::Int(1))});
                     if (snakehead::raised()) {
                         state = -1;
@@ -12591,9 +12591,9 @@ snakehead::str HtmlDiff::make_table(snakehead::Any fromlines, snakehead::Any tol
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::list<snakehead::str>, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, fromlines);
     snakehead::shadow::root<2>(snk_roots_, tolines);
@@ -12937,12 +12937,13 @@ snakehead::str HtmlDiff::make_table(snakehead::Any fromlines, snakehead::Any tol
     snakehead::shadow::root<49>(snk_roots_, tmp_23);
     snakehead::shadow::root<0>(snk_roots_, this);
     SNK_CHECK(2041);
-    snakehead::list<snakehead::str> tmp_24 = snakehead::dyn::to_list_str(s);
+    snakehead::str tmp_24 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(36),
+                                                                        "join",
+                                                                        {snakehead::box(snakehead::str("")), s}));
     snakehead::shadow::root<50>(snk_roots_, tmp_24);
-    snakehead::shadow::root<13>(snk_roots_, s);
     SNK_CHECK(2042);
-    snakehead::Any snk_u_2 = snakehead::box(snakehead::str("").join(
-            snakehead::line_arg(tmp_24)));
+    snakehead::Any snk_u_2 = snakehead::box(
+            snakehead::line_arg(tmp_24));
     snakehead::shadow::root<51>(snk_roots_, snk_u_2);
     snakehead::Any tmp_25 = snakehead::dyn::eval(snakehead::dyn::Op(34), "_prefix",
                                                  {snakehead::box(this)});
@@ -13420,7 +13421,7 @@ snakehead::Any _format_range_unified(snakehead::Any start, snakehead::Any stop)
     SNK_CHECK(1132);
     if (!tmp_3) {
         snakehead::shadow::root<2>(snk_roots_,
-                                   beginning = snakehead::dyn::eval(snakehead::dyn::Op(1), "", {beginning, snakehead::box(snakehead::Int(1))}));
+                                   beginning = snakehead::dyn::eval(snakehead::dyn::Op(51), "", {beginning, snakehead::box(snakehead::Int(1))}));
         SNK_CHECK(1133);
     }
     // L1134: return '{},{}'.format(beginning, length)
@@ -13466,7 +13467,7 @@ snakehead::Any _format_range_context(snakehead::Any start, snakehead::Any stop)
     SNK_CHECK(1214);
     if (!tmp_1) {
         snakehead::shadow::root<2>(snk_roots_,
-                                   beginning = snakehead::dyn::eval(snakehead::dyn::Op(1), "", {beginning, snakehead::box(snakehead::Int(1))}));
+                                   beginning = snakehead::dyn::eval(snakehead::dyn::Op(51), "", {beginning, snakehead::box(snakehead::Int(1))}));
         SNK_CHECK(1215);
     }
     // L1216: if length <= 1:

@@ -876,15 +876,15 @@ l 1063 1081
 1481 162 text = self._plain(o)
 1484 163 if text is None:
 1486 164 text = ''.join(self._chunks(o))
-1499 165 return text
-1506 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-1512 181 def _chunks(self, o):
-1518 182 writer = _Writer(self)
-1528 183 writer.value(o, 0)
-1532 184 return writer.out
-1538 19 from json._encode import PlainEncoder, float_text
-1541 0 
-1545 19 from json._encode import PlainEncoder, float_text
+1502 165 return text
+1509 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+1515 181 def _chunks(self, o):
+1521 182 writer = _Writer(self)
+1531 183 writer.value(o, 0)
+1535 184 return writer.out
+1541 19 from json._encode import PlainEncoder, float_text
+1544 0 
+1548 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 125 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,

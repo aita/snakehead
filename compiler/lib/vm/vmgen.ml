@@ -126,7 +126,8 @@ let dyn_ops = Semantic.Dynamic.ops
    operands' window: a call) *)
 let dyn2_ops =
   [ "add"; "sub"; "mul"; "matmul"; "truediv"; "floordiv"; "mod"; "pow"; "lshift"; "rshift"; "and"; "or"; "xor";
-    "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot"; "getitem"; "setattr"; "iadd" ]
+    "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot"; "getitem"; "setattr";
+    "iadd"; "isub"; "imul"; "imatmul"; "itruediv"; "ifloordiv"; "imod"; "ipow"; "ilshift"; "irshift"; "iand"; "ior"; "ixor" ]
 
 (* The natives runtime/vm/vm.cpp has (its native_table; tests/vm_test.py checks the two lists
    are the same): a call of another is refused here, not when the image is loaded. *)
@@ -2004,6 +2005,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   match b.bk with
   | DictLit when is_adict ty && List.length args > max_display -> long_dict fc loc ty args d
   | DictLit when is_adict ty -> dyn "builtin:dict_of" ty (List.map any_box args)
+  | DictSet when is_adict (arg 0).ty && List.nth_opt order 0 = Some 0 -> dyn "setitem" TNone [ arg 0; any_box (arg 1); any_box (arg 2) ]
   | DictSet when is_adict (arg 0).ty ->
     (* the value first, as CPython evaluates d[k] = v *)
     let rv = expr fc (arg 2) in
@@ -2211,6 +2213,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | _ -> () in
     go args;
     abc fc "MOV" d t 0
+  | DictSet when List.nth_opt order 0 = Some 0 ->   (* a comprehension's: the key first *)
+    let rd = expr fc (arg 0) in
+    let k = reg_local fc (expr fc (arg 1)) (arg 1).ty loc in
+    let rk = expr fc k in
+    let rv = expr fc (arg 2) in
+    abc fc "DSET" rd rk rv
   | DictSet -> let rv = expr fc (arg 2) in let rd = expr fc (arg 0) in let rk = expr fc (arg 1) in abc fc "DSET" rd rk rv
   | DelItem when base_ty (arg 0).ty = TByteArray -> bytes_native fc loc "b.erase" [ arg 0; arg 1 ] [ 0; 1 ] d
   | DelItem -> (
@@ -3991,7 +3999,9 @@ let emit_class (c : cls) =
                       lor (if List.exists (fun (k : cls) -> k.dataclass && k.frozen) (Semantic.Unset.chain c) then 64 else 0)
                       lor (if facts_needed then 128 else 0));
   if repr_gen then (let l = gen_fields (fun f -> f.fopts.frepr) in u32 b (List.length l); List.iter (u32 b) l);
-  if eq_gen then (let l = gen_fields (fun f -> f.fopts.fcompare) in u32 b (List.length l); List.iter (u32 b) l);
+  (* (the count's bit 30: @dataclass(order=True), for a comparison of dynamic code; image version 22) *)
+  if eq_gen then (let l = gen_fields (fun f -> f.fopts.fcompare) in
+                  u32 b (List.length l lor (if (generic_of c).dorder then 1 lsl 30 else 0)); List.iter (u32 b) l);
   (match order with Some l -> u32 b (List.length l); List.iter (u32 b) l | None -> ());
   (* reflect.set()'s facts of each field: its fixed width (0 i8 ... 7 u64, 8 f32, 9 f64; 255
      none) and whether its class body annotates it (a dataclass's field) *)

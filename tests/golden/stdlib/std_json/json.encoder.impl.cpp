@@ -1471,8 +1471,8 @@ snakehead::Any JSONEncoder::_plain(snakehead::Any o)
 snakehead::str JSONEncoder::encode(snakehead::Any o)
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(o), snakehead::Any,
-              snakehead::list<snakehead::str>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(o), snakehead::Any, snakehead::Any,
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, o);
     snakehead::Any text = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
@@ -1483,16 +1483,19 @@ snakehead::str JSONEncoder::encode(snakehead::Any o)
     SNK_CHECK(162);
     if (text.is_none()) {
         // L164: text = ''.join(self._chunks(o))
+        snakehead::Any snk_u = snakehead::box(snakehead::str(""));
+        snakehead::shadow::root<3>(snk_roots_, snk_u);
         snakehead::Any _chunks_1 = _chunks(o);
+        snakehead::shadow::root<4>(snk_roots_, _chunks_1);
         snakehead::shadow::root<1>(snk_roots_, o);
         SNK_CHECK(164);
-        snakehead::list<snakehead::str> tmp_1 = snakehead::dyn::to_list_str(_chunks_1);
-        snakehead::shadow::root<3>(snk_roots_, tmp_1);
-        SNK_CHECK(164);
-        snakehead::shadow::root<2>(snk_roots_,
-                                   text = snakehead::box(snakehead::str("").join(tmp_1)));
-        snakehead::shadow::root<3>(snk_roots_, tmp_1);
+        snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(36),
+                                                                           "join",
+                                                                           {snk_u, _chunks_1}));
+        snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::unroot<3>(snk_roots_);
+        SNK_CHECK(164);
+        snakehead::shadow::root<2>(snk_roots_, text = snakehead::box(tmp_1));
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     // L165: return text

@@ -152,9 +152,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     of a function written in the module (`fsum`, `factorial`, `floor` of a float) is reported at
     its line in `stdlib/`, as for heapq; so is a fault of an `@cpp` function used as a value
     (`f = math.sqrt; f(-1.0)`), at its `def` line in `stdlib/math.py`, where called directly
-    it is reported at the caller's line. `log`, `log2` and `log10` of a number not above zero
-    name it as of a float (`expected a positive input, got 0.0`), also for an int, where
-    CPython's text of an int has no value (`math.log(0)`: the int is converted at the call).
+    it is reported at the caller's line. `log`, `log2` and `log10` take an int of any size, one
+    no float holds too, and an int not above zero is CPython's `expected a positive input`,
+    without its value; `log2` and `log10` as values are their float forms.
   - `time`: `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns` (one monotonic
     clock, C++'s steady_clock, as CPython's on Linux), `time`, `time_ns` (the system clock) and
     `sleep` (blocking, with CPython's errors: a ValueError for a nan or negative length, an
@@ -309,7 +309,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   TypeError, where CPython changes the field's list; assign the field (`o.xs = o.xs + [v]`) or
   change it in typed code. A list read before typed code changes it does not follow the change, and
   a list that a typed function or method returns is a copy whose changes stay its own. In dynamic
-  code a slice of a `range`, or of an object with `__getitem__`, is an error.
+  code a slice of an object with `__getitem__` is an error.
   `tests/mypy_test.py` leaves these modules out, as it does every module of dynamic code.
 - **CPython's own tests** of the modules ported run with
   `python tests/cpython_lib_test.py [MODULE...] [--cpp]`. It fetches the test files of the CPython

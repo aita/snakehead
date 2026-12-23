@@ -266,7 +266,32 @@ and stmt_returns ~only_yield (s : A.stmt) =
 (* The hidden parameter of a `*args` or `**kwargs` *)
 let packed_name n = "_dyn_" ^ n
 
+(* An __exit__ that returns values, as one that returns a bool: a with statement asks only for the
+   result's truth, `return e` is `return not not e`, and a path without a return gives False *)
+let exit_as_bool (body : A.stmt list) =
+  let const loc b = A.mk (A.Constant (A.Bool b)) loc in
+  let rec block b = List.map stmt b
+  and stmt (s : A.stmt) =
+    match s.s with
+    | A.Return (None | Some { desc = A.Constant (A.None_ | A.Bool false); _ }) -> { s with s = A.Return (Some (const s.sloc false)) }
+    | A.Return (Some { desc = A.Constant (A.Bool true); _ }) -> s
+    | A.Return (Some e) -> { s with s = A.Return (Some (A.mk (A.UnaryOp (A.Not, A.mk (A.UnaryOp (A.Not, e)) e.loc)) e.loc)) }
+    | A.If (c, a, b) -> { s with s = A.If (c, block a, block b) }
+    | A.For (t, it, a, b) -> { s with s = A.For (t, it, block a, block b) }
+    | A.While (c, a, b) -> { s with s = A.While (c, block a, block b) }
+    | A.With (items, a) -> { s with s = A.With (items, block a) }
+    | A.Try (a, hs, b, c) -> { s with s = A.Try (block a, List.map (fun (h : A.handler) -> { h with hbody = block h.hbody }) hs, block b, block c) }
+    | A.Match (e, cases) -> { s with s = A.Match (e, List.map (fun (c : A.match_case) -> { c with mbody = block c.mbody }) cases) }
+    | _ -> s in
+  let last = List.nth_opt (List.rev body) 0 in
+  block body
+  @ (match last with
+      | Some { s = A.Return _ | A.Raise _; _ } | None -> []
+      | Some s -> [ { A.s = A.Return (Some (const s.sloc false)); sloc = s.sloc } ])
+
 let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
+  let f = if is_method && f.fname = "__exit__" && f.returns = None && returns_value f.body
+    then { f with body = exit_as_bool f.body; returns = Some (A.mk (A.Name "bool") { A.no_loc with line = 0 }) } else f in
   let ann (x : A.arg) = match x.annotation with
     | Some _ -> x
     | None when is_method && f.fname = "__format__" -> { x with annotation = Some (A.mk (A.Name "str") x.aloc) }
@@ -275,6 +300,8 @@ let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.fun
   let posonly, args =
     match (is_method, a.posonlyargs, a.args) with
     | true, self :: rest, args -> (self :: List.map ann rest, List.map ann args)
+    | true, [], [ self; spec ] when f.fname = "__format__" && spec.annotation = None ->
+      ([], [ self; { spec with annotation = Some (A.mk (A.Name "str") spec.aloc) } ])
     | true, [], self :: rest -> ([], self :: List.map ann rest)
     | _ -> (List.map ann a.posonlyargs, List.map ann a.args) in
   (* *args and **kwargs without annotations: Anys in the body, set from hidden parameters (a
@@ -440,4 +467,15 @@ let ops =
     [ "add"; "sub"; "mul"; "matmul"; "truediv"; "floordiv"; "mod"; "pow"; "lshift"; "rshift"; "and"; "or"; "xor";
       "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot";
       "neg"; "pos"; "invert"; "abs"; "truth"; "len"; "str"; "repr"; "int"; "float";
-      "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next"; "iter"; "getslice"; "setslice"; "delitem"; "delslice"; "unpack"; "builtin"; "iadd" ]
+      "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next"; "iter"; "getslice"; "setslice"; "delitem"; "delslice"; "unpack"; "builtin";
+      "iadd"; "isub"; "imul"; "imatmul"; "itruediv"; "ifloordiv"; "imod"; "ipow"; "ilshift"; "irshift"; "iand"; "ior"; "ixor" ]
+
+(* An augmented assignment's operation as a call in the syntax tree, <isub>(x, v), which the
+   checker makes of `x[k] -= v` *)
+(* an Any where an int or a float is expected (Check.overload_by_kind) *)
+let to_int_name = "<int>"
+let to_float_name = "<float>"
+
+let inplace_name op = "<i" ^ op ^ ">"
+let inplace_op n =
+  if String.length n > 3 && String.starts_with ~prefix:"<i" n then Some (String.sub n 1 (String.length n - 2)) else None

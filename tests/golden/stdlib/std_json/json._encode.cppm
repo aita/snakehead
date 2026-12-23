@@ -127,7 +127,7 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class _Other for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_Other_p_{&Other_::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Other_>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Other_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Other_p_{&Other_::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Other_>())); }, nullptr, &snakehead::dyn::clone_object<Other_>};
 inline const bool snk_dyn_Other_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Other_p_);
 
 // the names of class PlainEncoder for dynamic code (snakehead::dyn::ClassTable)
@@ -153,7 +153,7 @@ inline const snakehead::dyn::Method snk_dyn_PlainEncoder_methods_[] = {
     {"object", snk_dyn_PlainEncoder_params4_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<PlainEncoder*>(o)->object(snakehead::dyn::to_dict(a[0]), snakehead::dyn::to_int(a[1])); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_PlainEncoder_init_[] = {{"ensure_ascii", 0, false}, {"allow_nan", 0, false}, {"sort_keys", 0, false}, {"indent", 0, false}, {"item_separator", 0, false}, {"key_separator", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_PlainEncoder_{&PlainEncoder::descriptor, snk_dyn_PlainEncoder_fields_, 7, snk_dyn_PlainEncoder_methods_, 5, nullptr, 0, nullptr, snk_dyn_PlainEncoder_init_, 6, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<PlainEncoder>(), snakehead::dyn::to_bool(a[0]), snakehead::dyn::to_bool(a[1]), snakehead::dyn::to_bool(a[2]), snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[3], "str | None"), snakehead::dyn::to_str(a[4]), snakehead::dyn::to_str(a[5])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<PlainEncoder>};
+inline const snakehead::dyn::ClassTable snk_dyn_PlainEncoder_{&PlainEncoder::descriptor, snk_dyn_PlainEncoder_fields_, 7, snk_dyn_PlainEncoder_methods_, 5, nullptr, 0, nullptr, snk_dyn_PlainEncoder_init_, 6, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<PlainEncoder>(), snakehead::dyn::to_bool(a[0]), snakehead::dyn::to_bool(a[1]), snakehead::dyn::to_bool(a[2]), snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[3], "str | None"), snakehead::dyn::to_str(a[4]), snakehead::dyn::to_str(a[5])))); }, nullptr, &snakehead::dyn::clone_object<PlainEncoder>};
 inline const bool snk_dyn_PlainEncoder_registered_ = snakehead::dyn::register_class(&snk_dyn_PlainEncoder_);
 
 }  // namespace snk::json::_encode

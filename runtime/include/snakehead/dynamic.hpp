@@ -31,7 +31,8 @@ enum class Op : std::uint8_t {
     Add, Sub, Mul, MatMul, TrueDiv, FloorDiv, Mod, Pow, LShift, RShift, And, Or, Xor,   // binary
     Eq, Ne, Lt, Le, Gt, Ge, Contains, NotContains, Is, IsNot,                             // comparisons
     Neg, Pos, Invert, Abs, Truth, Len, Str, Repr, Int, Float,                             // unary
-    Format, GetAttr, SetAttr, CallMethod, Call, GetItem, SetItem, AsList, BoxList, Next, Iter, GetSlice, SetSlice, DelItem, DelSlice, Unpack, Builtin, IAdd,   // the rest
+    Format, GetAttr, SetAttr, CallMethod, Call, GetItem, SetItem, AsList, BoxList, Next, Iter, GetSlice, SetSlice, DelItem, DelSlice, Unpack, Builtin,   // the rest
+    IAdd, ISub, IMul, IMatMul, ITrueDiv, IFloorDiv, IMod, IPow, ILShift, IRShift, IAnd, IOr, IXor,   // a op= b, in the binary ones' order
     Count
 };
 
@@ -44,7 +45,8 @@ bool known(const Any& a);
 
 // a op b of two values they know (false otherwise: an operand is the engine's). Raises
 // CPython's error where CPython raises one (1 + "a", 1 / 0).
-bool binary(Op op, const Any& a, const Any& b, Any& out);
+// (inplace: a += b, which its error's text spells `+=`)
+bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace = false);
 // a == b, a < b...: the same (Eq and Ne of values of different types are an answer, not an error)
 bool compare(Op op, const Any& a, const Any& b, bool& out);
 // -a, +a, ~a, abs(a), bool(a), len(a), str(a), repr(a), int(a), float(a)
@@ -56,15 +58,44 @@ bool getitem(const Any& a, const Any& key, Any& out);
 // x in a, a a str
 bool contains(const Any& a, const Any& x, bool& out);
 
-// fmt % args: CPython's printf-style formatting of n values. arg(i) is the i-th; text(i, repr)
-// the str() (or repr()) of one these operations do not know (the engine's list, object...).
-// (percent_keys: "%(k)s" % d, a dict: the keys, and the format without them, whose values follow
-// one another; false for a format that names none)
-bool percent_keys(std::string_view fmt, std::string& plain, std::vector<std::string>& keys);
-// mapping: the one value is a dict, a list or an object with __getitem__, which may be left over.
+// fmt % args: CPython's printf-style formatting of n values. arg(i) is the i-th; text(v, repr)
+// the str() (or repr()) of one these operations do not know (the engine's list, object...);
+// mapping(key) the value %(key)s takes, where args is a mapping (null: it is not one).
 str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::size_t)>& arg,
-            const std::function<std::string(std::size_t, bool)>& text, bool mapping = false);
+            const std::function<std::string(const Any&, bool)>& text, const std::function<Any(const str&)>* mapping = nullptr);
 
+// A call of a built-in type's method by name, self.name(npos arguments, nkw of them by keyword):
+// CPython's TypeError where it does not take so many. False for a method not in its table.
+bool check_method_args(const Any& self, std::string_view name, std::size_t npos, std::size_t nkw);
+
+// s.name(args...) of a str, its keyword arguments last in args and named in kw, their number
+// checked (check_method_args): every method but join, startswith and endswith of a tuple (an
+// engine's values), format, encode, translate and maketrans, for which it answers false.
+struct StrResult {
+    enum Shape : std::uint8_t { Value, List, Tuple } shape = Value;
+    Any value;         // Value
+    list<str> parts;   // the strs of a List or a Tuple
+};
+bool str_call(const str& s, std::string_view name, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw,
+              StrResult& r);
+
+// a str's method str_call answers false for: one not built yet (a TypeError that says so) or none
+[[noreturn]] SNAKEHEAD_COLD void no_str_method(const Any& self, std::string_view name);
+
+// whether CPython's type of a (a built-in one) has the attribute: hasattr()'s answer, which
+// attribute_error tells from an attribute that is not built here yet
+bool builtin_attribute(const Any& a, std::string_view name);
+
+// a slice's (or find()'s) start or stop: None, or an int, one of any size at the end it is past
+Bound bound_of(const Any& a);
+// an int as a machine integer: past 64 bits CPython's IndexError (item: x[i]) or OverflowError
+std::int64_t index_sized(const Any& a, bool item);
+// pow(b, e, m); round(x, ndigits) of a number (ndigits None: an int), false for another value;
+// hex(), oct() and bin() (base 'x', 'o', 'b'); chr()
+Any pow_mod_any(const Any& b, const Any& e, const Any& m);
+bool round_any(const Any& x, const Any& ndigits, Any& out);
+Any base_text(const Any& x, char base);
+Any chr_any(const Any& x);
 // sum() of floats, as CPython 3.14 adds them (Neumaier's compensated sum)
 struct FloatSum {
     double high = 0, low = 0;
@@ -77,23 +108,11 @@ struct FloatSum {
     double value() const { return low != 0 && std::isfinite(low) ? high + low : high; }
 };
 
-// s.name(args...) of a str (dynamic_str.cpp): the arguments by position, then those by the
-// keywords kw; a tuple among them is a tuple of Anys, join's one argument the list of its
-// iterable's values. False for a method it does not have (translate, format).
-struct StrResult {
-    // value, a list of strs, a tuple of three, or a dict's keys and values by turns (pairs)
-    enum Kind : std::uint8_t { Value, Strs, Three, Table };
-    Kind kind = Value;
-    Any value;
-    list<str> strs;
-    list<Any> pairs;
-};
-// (join takes the iterable's values as a list, maketrans a dict as a list of its keys and values
-// by turns: the containers are each engine's own)
-bool str_method(const str& s, std::string_view name, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw,
-                StrResult& out);
 // s.translate(table): lookup gives what a code point maps to, false for one the table lacks
 std::string translate(const str& s, const std::function<bool(const Any& code, Any& to)>& lookup);
+// str.maketrans(x[, y[, z]]) (a dict as a list of its keys and values by turns): the table's keys and
+// values by turns
+list<Any> maketrans(const Any* args, std::size_t n);
 
 // -- the C++ path's engine (the register VM has its own: runtime/vm/dynamic.inc) -----------
 // Lowered dynamic code calls these: op on the arguments, `name` the operation's text after its
@@ -388,12 +407,18 @@ struct Method {
     Any (*call)(Object* self, const Any* args);
 };
 
-// A dataclass's field, and the generated methods it takes part in; which of them the class has.
-struct DataField {
-    const char* name;
-    std::uint8_t in;   // DataMethod's: repr, eq, hash
+// What @dataclass generates for a class: which methods (flags), and the fields that its __repr__
+// shows and its __eq__, __lt__ and the rest, and __hash__ compare, by name.
+struct DataclassInfo {
+    enum : std::uint8_t { Repr = 1, Eq = 2, Order = 4, Hash = 8 };
+    std::uint8_t flags;
+    const char* const* repr_fields;
+    std::uint16_t nrepr;
+    const char* const* eq_fields;
+    std::uint16_t neq;
+    const char* const* hash_fields;
+    std::uint16_t nhash;
 };
-enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4 };
 
 struct ClassTable {
     const Descriptor* type;
@@ -410,11 +435,7 @@ struct ClassTable {
     const Param* init_params = nullptr;
     std::uint16_t ninit = 0;
     Any (*make)(const Any* args) = nullptr;
-    // the methods @dataclass generates for it (DataMethod's; the order methods are not among them
-    // yet, on the VM neither), which the runtime runs over these fields, its bases' among them
-    std::uint8_t generated = 0;
-    const DataField* data = nullptr;
-    std::uint16_t ndata = 0;
+    const DataclassInfo* dataclass = nullptr;
     // an object like o, its fields holding the same values (copy.copy); null: of no plain class
     Any (*clone)(const Object* o) = nullptr;
 };
@@ -612,7 +633,7 @@ bool has_builtin_method(std::string_view type, std::string_view name);
 bool dunder_operation(std::string_view name, std::size_t nargs, Op& op);
 
 // CPython's errors, for the engine's values too
-[[noreturn]] SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any& b);
+[[noreturn]] SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any& b, bool inplace = false);
 [[noreturn]] SNAKEHEAD_COLD void compare_error(Op op, const Any& a, const Any& b);
 [[noreturn]] SNAKEHEAD_COLD void unary_error(Op op, const Any& a);
 [[noreturn]] SNAKEHEAD_COLD void attribute_error(const Any& a, std::string_view name);

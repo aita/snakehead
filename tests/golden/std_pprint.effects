@@ -2,7 +2,7 @@
 _Output.write: noraise; noalloc
 _Text.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 allocates a list
 _Text.write: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 59 runs a dynamic operation, which may do anything
-_Text.getvalue: may raise TypeError; may allocate: line 62 allocates a str
+_Text.getvalue: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 62 runs a dynamic operation, which may do anything
 pprint: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 67 runs a dynamic operation, which may do anything
 pformat: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 78 allocates a PrettyPrinter object (it escapes: passed to PrettyPrinter.pformat, which keeps it at line 78)
 pp: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 86 calls pprint, which runs a dynamic operation, which may do anything (line 67)

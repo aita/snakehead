@@ -695,159 +695,159 @@ l 12214 12216
 12929 2039 header_row = ''
 12935 2041 table = self._table_template % dict(
 12940 2042 data_rows=''.join(s),
-12944 2041 table = self._table_template % dict(
-12945 2042 data_rows=''.join(s),
-12947 2044 prefix=self._prefix[1])
-12956 2041 table = self._table_template % dict(
-12957 2044 prefix=self._prefix[1])
-12959 2041 table = self._table_template % dict(
-12968 2046 return table.replace('\0+','<span class="diff_add">'). \
-13026 1777 def expand_tabs(line):
-13031 1779 line = line.replace(' ','\0')
-13034 1781 line = line.expandtabs(self._tabsize)
-13037 1784 line = line.replace(' ','\t')
-13041 1785 return line.replace('\0',' ').rstrip('\n')
-13056 77 def _calculate_ratio(matches, length):
-13064 78 if length:
-13069 79 return 2.0 * matches / length
-13080 80 return 1.0
-13088 706 def get_close_matches(word: str, possibilities: Any, n: int = 3, cutoff: float = 0.6) -> list[str]:
-13101 707 """Use SequenceMatcher to return list of the best "good enough" matches.
-13110 735 if not n >  0:
-13112 736 raise ValueError("n must be > 0: %r" % (n,))
-13118 737 if not 0.0 <= cutoff <= 1.0:
-13120 738 raise ValueError("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
-13125 739 result = []
-13129 740 s = SequenceMatcher()
-13138 741 s.set_seq2(word)
-13149 742 for x in possibilities:
-13159 743 s.set_seq1(x)
-13165 744 if s.real_quick_ratio() >= cutoff and \
-13174 745 s.quick_ratio() >= cutoff and \
-13184 744 if s.real_quick_ratio() >= cutoff and \
-13185 746 s.ratio() >= cutoff:
-13195 744 if s.real_quick_ratio() >= cutoff and \
-13197 747 result.append((s.ratio(), x))
-13208 742 for x in possibilities:
-13210 750 result = sorted(result, reverse=True)[:n]
-13218 752 return [x for score, x in result]
-13252 755 def _keep_original_ws(s, tag_s):
-13259 757 return ''.join(
-13272 759 for c, tag_c in zip(s, tag_s)
-13280 757 return ''.join(
-13281 759 for c, tag_c in zip(s, tag_s)
-13283 757 return ''.join(
-13293 758 c if tag_c == " " and c.isspace() else tag_c
-13311 757 return ''.join(
-13312 758 c if tag_c == " " and c.isspace() else tag_c
-13322 757 return ''.join(
-13341 1081 def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
-13347 1095 if pat is None:
-13348 1097 return line.strip() in '#'
-13351 1100 return pat(line) is not None
-13374 1102 def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
-13376 1118 return ch in ws
-13384 1125 def _format_range_unified(start, stop):
-13391 1126 'Convert range to the "ed" format'
-13397 1128 beginning = start + 1     # lines start numbering with one
-13400 1129 length = stop - start
-13405 1130 if length == 1:
-13410 1131 return '{}'.format(beginning)
-13418 1132 if not length:
-13422 1133 beginning -= 1        # empty ranges begin at line just before the range
-13427 1134 return '{},{}'.format(beginning, length)
-13443 1209 def _format_range_context(start, stop):
-13450 1210 'Convert range to the "ed" format'
-13456 1212 beginning = start + 1     # lines start numbering with one
-13459 1213 length = stop - start
-13464 1214 if not length:
-13468 1215 beginning -= 1        # empty ranges begin at line just before the range
-13474 1216 if length <= 1:
-13479 1217 return '{}'.format(beginning)
-13487 1218 return '{},{}'.format(beginning, beginning + length - 1)
-13515 1297 def _check_types(a, b, *args):
-13530 1304 if a and not isinstance(a[0], str):
-13548 1305 raise TypeError('lines to compare must be str, not %s (%r)' %
-13550 1306 (type(a[0]).__name__, a[0]))
-13558 1305 raise TypeError('lines to compare must be str, not %s (%r)' %
-13559 1306 (type(a[0]).__name__, a[0]))
-13561 1305 raise TypeError('lines to compare must be str, not %s (%r)' %
-13581 1307 if b and not isinstance(b[0], str):
-13593 1308 raise TypeError('lines to compare must be str, not %s (%r)' %
-13595 1309 (type(b[0]).__name__, b[0]))
-13603 1308 raise TypeError('lines to compare must be str, not %s (%r)' %
-13604 1309 (type(b[0]).__name__, b[0]))
-13606 1308 raise TypeError('lines to compare must be str, not %s (%r)' %
-13623 1310 if isinstance(a, str):
-13627 1311 raise TypeError('input must be a sequence of strings, not %s' %
-13629 1312 type(a).__name__)
-13635 1311 raise TypeError('input must be a sequence of strings, not %s' %
-13636 1312 type(a).__name__)
-13640 1311 raise TypeError('input must be a sequence of strings, not %s' %
-13645 1313 if isinstance(b, str):
-13649 1314 raise TypeError('input must be a sequence of strings, not %s' %
-13651 1315 type(b).__name__)
-13657 1314 raise TypeError('input must be a sequence of strings, not %s' %
-13658 1315 type(b).__name__)
-13662 1314 raise TypeError('input must be a sequence of strings, not %s' %
-13672 1316 for arg in args:
-13682 1317 if not isinstance(arg, str):
-13685 1318 raise TypeError('all arguments must be str, not: %r' % (arg,))
-13694 1316 for arg in args:
-13734 1320 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-13742 1355 return Differ(linejunk, charjunk).compare(a, b)
-13750 1357 def _marker_runs(markers):
-13756 1358 "Each run of one of + - ^ in a line of an ndiff's marks: the mark, and where it starts and ends"
-13768 1359 runs = []
-13771 1360 i = 0
-13780 1361 while i < len(markers):
-13791 1362 begin = i
-13792 1363 mark = markers[i]
-13795 1364 i += 1
-13802 1365 if mark in '+-^':
-13809 1366 while i < len(markers) and markers[i] == mark:
-13833 1367 i += 1
-13837 1368 runs.append((mark, (begin, i)))
-13843 1369 return runs
-13847 1372 def _make_line(lines, format_key, side, num_lines):
-13863 1373 """Returns line of text with user's change markup and line formatting.
-13881 1388 num_lines[side] += 1
-13890 1391 if format_key is None:
-13892 1392 return (num_lines[side],lines.pop(0)[2:])
-13924 1394 if format_key == '?':
-13929 1395 text, markers = lines.pop(0), lines.pop(0)
-13942 1397 sub_info = _marker_runs(markers)
-13948 1400 for key,(begin,end) in reversed(sub_info):
-13974 1401 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
-14014 1400 for key,(begin,end) in reversed(sub_info):
-14015 1402 text = text[2:]
-14027 1405 text = lines.pop(0)[2:]
-14036 1408 if not text:
-14040 1409 text = ' '
-14043 1411 text = '\0' + format_key + text + '\1'
-14058 1415 return (num_lines[side],text)
-14075 1686 def _charrefs(text, charset):
-14084 1687 "text with what charset cannot hold as character references"
-14091 1688 name = charset.lower().replace('_', '-')
-14099 1689 if name in ('utf-8', 'utf8'):
-14110 1690 return text
-14118 1691 if name in ('us-ascii', 'ascii'):
-14129 1692 limit = 0x80
-14135 1693 elif name in ('iso-8859-1', 'iso8859-1', 'latin-1', 'latin1'):
-14158 1694 limit = 0x100
-14161 1696 raise LookupError(f"unknown encoding: {charset}")
-14170 1697 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
-14236 0 
-14248 1621 _file_template = """
-14249 1641 _styles = """
-14250 1659 _table_template = """
-14251 1669 _legend = """
-14252 1716 _file_template = _file_template
-14253 1717 _styles = _styles
-14254 1718 _table_template = _table_template
-14255 1719 _legend = _legend
-14256 1720 _default_prefix = 0
-14260 0 
+12945 2041 table = self._table_template % dict(
+12946 2042 data_rows=''.join(s),
+12948 2044 prefix=self._prefix[1])
+12957 2041 table = self._table_template % dict(
+12958 2044 prefix=self._prefix[1])
+12960 2041 table = self._table_template % dict(
+12969 2046 return table.replace('\0+','<span class="diff_add">'). \
+13027 1777 def expand_tabs(line):
+13032 1779 line = line.replace(' ','\0')
+13035 1781 line = line.expandtabs(self._tabsize)
+13038 1784 line = line.replace(' ','\t')
+13042 1785 return line.replace('\0',' ').rstrip('\n')
+13057 77 def _calculate_ratio(matches, length):
+13065 78 if length:
+13070 79 return 2.0 * matches / length
+13081 80 return 1.0
+13089 706 def get_close_matches(word: str, possibilities: Any, n: int = 3, cutoff: float = 0.6) -> list[str]:
+13102 707 """Use SequenceMatcher to return list of the best "good enough" matches.
+13111 735 if not n >  0:
+13113 736 raise ValueError("n must be > 0: %r" % (n,))
+13119 737 if not 0.0 <= cutoff <= 1.0:
+13121 738 raise ValueError("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
+13126 739 result = []
+13130 740 s = SequenceMatcher()
+13139 741 s.set_seq2(word)
+13150 742 for x in possibilities:
+13160 743 s.set_seq1(x)
+13166 744 if s.real_quick_ratio() >= cutoff and \
+13175 745 s.quick_ratio() >= cutoff and \
+13185 744 if s.real_quick_ratio() >= cutoff and \
+13186 746 s.ratio() >= cutoff:
+13196 744 if s.real_quick_ratio() >= cutoff and \
+13198 747 result.append((s.ratio(), x))
+13209 742 for x in possibilities:
+13211 750 result = sorted(result, reverse=True)[:n]
+13219 752 return [x for score, x in result]
+13253 755 def _keep_original_ws(s, tag_s):
+13260 757 return ''.join(
+13273 759 for c, tag_c in zip(s, tag_s)
+13281 757 return ''.join(
+13282 759 for c, tag_c in zip(s, tag_s)
+13284 757 return ''.join(
+13294 758 c if tag_c == " " and c.isspace() else tag_c
+13312 757 return ''.join(
+13313 758 c if tag_c == " " and c.isspace() else tag_c
+13323 757 return ''.join(
+13342 1081 def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
+13348 1095 if pat is None:
+13349 1097 return line.strip() in '#'
+13352 1100 return pat(line) is not None
+13375 1102 def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
+13377 1118 return ch in ws
+13385 1125 def _format_range_unified(start, stop):
+13392 1126 'Convert range to the "ed" format'
+13398 1128 beginning = start + 1     # lines start numbering with one
+13401 1129 length = stop - start
+13406 1130 if length == 1:
+13411 1131 return '{}'.format(beginning)
+13419 1132 if not length:
+13423 1133 beginning -= 1        # empty ranges begin at line just before the range
+13428 1134 return '{},{}'.format(beginning, length)
+13444 1209 def _format_range_context(start, stop):
+13451 1210 'Convert range to the "ed" format'
+13457 1212 beginning = start + 1     # lines start numbering with one
+13460 1213 length = stop - start
+13465 1214 if not length:
+13469 1215 beginning -= 1        # empty ranges begin at line just before the range
+13475 1216 if length <= 1:
+13480 1217 return '{}'.format(beginning)
+13488 1218 return '{},{}'.format(beginning, beginning + length - 1)
+13516 1297 def _check_types(a, b, *args):
+13531 1304 if a and not isinstance(a[0], str):
+13549 1305 raise TypeError('lines to compare must be str, not %s (%r)' %
+13551 1306 (type(a[0]).__name__, a[0]))
+13559 1305 raise TypeError('lines to compare must be str, not %s (%r)' %
+13560 1306 (type(a[0]).__name__, a[0]))
+13562 1305 raise TypeError('lines to compare must be str, not %s (%r)' %
+13582 1307 if b and not isinstance(b[0], str):
+13594 1308 raise TypeError('lines to compare must be str, not %s (%r)' %
+13596 1309 (type(b[0]).__name__, b[0]))
+13604 1308 raise TypeError('lines to compare must be str, not %s (%r)' %
+13605 1309 (type(b[0]).__name__, b[0]))
+13607 1308 raise TypeError('lines to compare must be str, not %s (%r)' %
+13624 1310 if isinstance(a, str):
+13628 1311 raise TypeError('input must be a sequence of strings, not %s' %
+13630 1312 type(a).__name__)
+13636 1311 raise TypeError('input must be a sequence of strings, not %s' %
+13637 1312 type(a).__name__)
+13641 1311 raise TypeError('input must be a sequence of strings, not %s' %
+13646 1313 if isinstance(b, str):
+13650 1314 raise TypeError('input must be a sequence of strings, not %s' %
+13652 1315 type(b).__name__)
+13658 1314 raise TypeError('input must be a sequence of strings, not %s' %
+13659 1315 type(b).__name__)
+13663 1314 raise TypeError('input must be a sequence of strings, not %s' %
+13673 1316 for arg in args:
+13683 1317 if not isinstance(arg, str):
+13686 1318 raise TypeError('all arguments must be str, not: %r' % (arg,))
+13695 1316 for arg in args:
+13735 1320 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+13743 1355 return Differ(linejunk, charjunk).compare(a, b)
+13751 1357 def _marker_runs(markers):
+13757 1358 "Each run of one of + - ^ in a line of an ndiff's marks: the mark, and where it starts and ends"
+13769 1359 runs = []
+13772 1360 i = 0
+13781 1361 while i < len(markers):
+13792 1362 begin = i
+13793 1363 mark = markers[i]
+13796 1364 i += 1
+13803 1365 if mark in '+-^':
+13810 1366 while i < len(markers) and markers[i] == mark:
+13834 1367 i += 1
+13838 1368 runs.append((mark, (begin, i)))
+13844 1369 return runs
+13848 1372 def _make_line(lines, format_key, side, num_lines):
+13864 1373 """Returns line of text with user's change markup and line formatting.
+13882 1388 num_lines[side] += 1
+13891 1391 if format_key is None:
+13893 1392 return (num_lines[side],lines.pop(0)[2:])
+13925 1394 if format_key == '?':
+13930 1395 text, markers = lines.pop(0), lines.pop(0)
+13943 1397 sub_info = _marker_runs(markers)
+13949 1400 for key,(begin,end) in reversed(sub_info):
+13975 1401 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
+14015 1400 for key,(begin,end) in reversed(sub_info):
+14016 1402 text = text[2:]
+14028 1405 text = lines.pop(0)[2:]
+14037 1408 if not text:
+14041 1409 text = ' '
+14044 1411 text = '\0' + format_key + text + '\1'
+14059 1415 return (num_lines[side],text)
+14076 1686 def _charrefs(text, charset):
+14085 1687 "text with what charset cannot hold as character references"
+14092 1688 name = charset.lower().replace('_', '-')
+14100 1689 if name in ('utf-8', 'utf8'):
+14111 1690 return text
+14119 1691 if name in ('us-ascii', 'ascii'):
+14130 1692 limit = 0x80
+14136 1693 elif name in ('iso-8859-1', 'iso8859-1', 'latin-1', 'latin1'):
+14159 1694 limit = 0x100
+14162 1696 raise LookupError(f"unknown encoding: {charset}")
+14171 1697 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
+14237 0 
+14249 1621 _file_template = """
+14250 1641 _styles = """
+14251 1659 _table_template = """
+14252 1669 _legend = """
+14253 1716 _file_template = _file_template
+14254 1717 _styles = _styles
+14255 1718 _table_template = _table_template
+14256 1719 _legend = _legend
+14257 1720 _default_prefix = 0
+14261 0 
 file std_difflib.cppm std_difflib.py
 0 30 main()
 file std_difflib.impl.cpp std_difflib.py

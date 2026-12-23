@@ -7,7 +7,7 @@ class _Text: heap
   field _parts: Any
   def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
   def write(text: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes text
-  def getvalue() -> Any: may raise TypeError; may allocate
+  def getvalue() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def pprint(object: Any, stream: Any, indent: int, width: int, depth: int | None, compact: bool, sort_dicts: bool, underscore_numbers: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes object, stream, indent, width, depth, compact, sort_dicts, underscore_numbers
 def pformat(object: Any, indent: int, width: int, depth: int | None, compact: bool, sort_dicts: bool, underscore_numbers: bool) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes object, indent, width, depth, compact, sort_dicts, underscore_numbers
 def pp(object: Any, stream: Any, indent: int, width: int, depth: int | None, compact: bool, sort_dicts: bool, underscore_numbers: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes object, stream, indent, width, depth, compact, sort_dicts, underscore_numbers
@@ -48,4 +48,4 @@ class PrettyPrinter: heap
   def _safe_repr(object: Any, context: Any, maxlevels: Any, level: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes object, context, maxlevels, level
 def _recursion(object: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes object
 def $init() -> None: noalloc
-cpp-interface f7aab8161e0aa2ad7b876fb38f43bcea
+cpp-interface 875354fd01a32b1a48571eeb72fe9f12
