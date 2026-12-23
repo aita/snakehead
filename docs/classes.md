@@ -296,8 +296,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     StopIteration (`Syntax.Iterclass`); a traceback does not show it. One difference: `iter(o) is o`
     is False where `iter(o)` is that generator. Not in dynamic code, which calls `__next__` itself.
     Tests: `tests/cases/iterator_classes.py`, `tests/rejects/special_iterator_class.py`.
-  - Not yet: `in` through `__iter__` or `__getitem__`, slices, the
-    reflected operators (`__radd__`), a comparison or an operator returning NotImplemented,
+  - **Reflected operators**: `__radd__`, `__rtruediv__` and their like where the left operand is an
+    int, a float, a bool or a str, which knows nothing of the class (`tests/cases/reflected_operators.py`).
+  - Not yet: `in` through `__iter__` or `__getitem__`, slices, a
+    reflected operator of two classes, a comparison or an operator returning NotImplemented,
     `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
   - Tests: `tests/cases/special_methods.py`, `special_methods_generic.py`,
     `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.

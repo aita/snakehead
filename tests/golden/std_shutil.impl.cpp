@@ -475,7 +475,7 @@ void main()
               snakehead::str, snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, ::snk::shutil::usage*, snakehead::Int, snakehead::Int,
+              snakehead::str, ::snk::shutil::snk_h_type_usage*, snakehead::Int, snakehead::Int,
               ::snk::os::terminal_size*, std::variant<snakehead::str, std::monostate>,
               std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
               std::monostate>, std::variant<snakehead::str, std::monostate>,
@@ -908,8 +908,8 @@ void main()
                           snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/none"},
                           false, ::snk::std_shutil::failed);
     SNK_CHECK(117);
-    ::snk::shutil::usage* usage = ::snk::shutil::disk_usage(std::variant<::snk::snakehead_files::PathLike*,
-                                                            snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT});
+    ::snk::shutil::snk_h_type_usage* usage = ::snk::shutil::disk_usage(std::variant<::snk::snakehead_files::PathLike*,
+                                                                       snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT});
     snakehead::shadow::root<32>(snk_roots_, usage);
     SNK_CHECK(119);
     // L120: print(usage.total >= usage.used > 0, usage.free > 0)

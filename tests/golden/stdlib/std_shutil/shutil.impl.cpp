@@ -748,7 +748,7 @@ const snakehead::Descriptor SpecialFileError::descriptor{"shutil.SpecialFileErro
                                                          snakehead::Exception, snakehead::OSError>};
 
 // L420: def __init__(self, total: int, used: int, free: int) -> None:
-void usage::init_(snakehead::Int total, snakehead::Int used, snakehead::Int free)
+void snk_h_type_usage::init_(snakehead::Int total, snakehead::Int used, snakehead::Int free)
 {
     this->total = snakehead::stored<snakehead::Int>(this, total);
     this->used = snakehead::stored<snakehead::Int>(this, used);
@@ -756,7 +756,7 @@ void usage::init_(snakehead::Int total, snakehead::Int used, snakehead::Int free
 }
 
 // L425: def __repr__(self) -> str:
-snakehead::str usage::repr_()
+snakehead::str snk_h_type_usage::repr_()
 {
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(snakehead::ctx(), decltype(this));
@@ -764,19 +764,21 @@ snakehead::str usage::repr_()
     return snakehead::format("usage(total=", total, ", used=", used, ", free=", free, ")");
 }
 
-void usage::trace_fields(snakehead::Tracer& t) const
+void snk_h_type_usage::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->total);
     snakehead::trace(t, this->used);
     snakehead::trace(t, this->free);
 }
 
-const snakehead::GcType usage::gc_type{sizeof(usage), &snakehead::trace_object<usage>, nullptr,
-                                       false, 0, &usage::descriptor};
-const snakehead::Descriptor usage::descriptor{"shutil.usage", nullptr, &usage::gc_type, "shutil",
-                                              snakehead::type_id("shutil", "usage"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<usage>};
+const snakehead::GcType snk_h_type_usage::gc_type{sizeof(snk_h_type_usage),
+                                                  &snakehead::trace_object<snk_h_type_usage>,
+                                                  nullptr, false, 0, &snk_h_type_usage::descriptor};
+const snakehead::Descriptor snk_h_type_usage::descriptor{"shutil.usage", nullptr,
+                                                         &snk_h_type_usage::gc_type, "shutil",
+                                                         snakehead::type_id("shutil", "usage"),
+                                                         snakehead::Kind::Class, 0,
+                                                         snakehead::object_offset_of<snk_h_type_usage>};
 
 // L46: def copyfileobj(fsrc: BinaryIO | TextIO, fdst: BinaryIO | TextIO, length: int = 0) -> None:
 // copy data from file-like object fsrc to file-like object fdst
@@ -2075,9 +2077,9 @@ namespace snk::shutil {
 //
 // Returned value is an object with attributes 'total', 'used' and
 // 'free', which are the amount of total, used and free space, in bytes.
-usage* disk_usage(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
+snk_h_type_usage* disk_usage(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
 {
-    SNK_LIB_FRAME(usage*);
+    SNK_LIB_FRAME(snk_h_type_usage*);
     SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::bytes, snakehead::Int, snakehead::Int);
     snakehead::str p = ::snk::snakehead_files::fspath(path);
     snakehead::shadow::root<0>(snk_roots_, p);
@@ -2109,7 +2111,7 @@ usage* disk_usage(std::variant<::snk::snakehead_files::PathLike*, snakehead::str
                                                                                 snakehead::Int(2)));
     snakehead::shadow::root<1>(snk_roots_, encoded);
     SNK_CHECK(440);
-    return snakehead::init(snakehead::make<usage>(), total, sys_disk_1, sys_disk_2);
+    return snakehead::init(snakehead::make<snk_h_type_usage>(), total, sys_disk_1, sys_disk_2);
 }
 
 }  // namespace snk::shutil

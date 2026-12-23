@@ -994,35 +994,37 @@ l 4950 4958
 4964 1960 if "r" in mode:
 4966 1961 return BufferedReader(raw, size)
 4973 1962 return BufferedWriter(raw, size)
-5004 1999 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-5028 2022 binary = "b" in mode
-5029 2023 if buffering == 0 and not binary:
-5031 2024 raise ValueError("can't have unbuffered text I/O")
-5034 2025 raw = FileIO(file, mode.replace("t", ""), closefd)
-5039 2026 if buffering == 0:
-5040 2027 return raw
-5043 2028 if not binary:
-5045 2029 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-5057 2030 try:
-5061 2031 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 5058 5071
-5074 2033 raw.close()
-5077 2034 raise
-l 5072 5079
-5080 2030 try:
-5081 2035 f.mode = mode
-5084 2036 return f
-5090 2037 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-5093 2038 if "+" in mode:
-5095 2039 return BufferedRandom(raw, size)
-5101 2040 if "r" in mode:
-5103 2041 return BufferedReader(raw, size)
-5111 2042 return BufferedWriter(raw, size)
-5119 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5121 1886 _stdin: TextIOWrapper | None = None
-5122 1887 _stdout: TextIOWrapper | None = None
-5123 1888 _stderr: TextIOWrapper | None = None
-5127 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+4985 1978 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
+5009 1981 binary = "b" in mode
+5010 1982 if buffering == 0 and not binary:
+5012 1983 raise ValueError("can't have unbuffered text I/O")
+5015 1984 raw = FileIO(file, mode.replace("t", ""), closefd)
+5020 1985 if buffering == 0:
+5021 1986 return raw
+5024 1987 if not binary:
+5026 1988 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+5038 1989 try:
+5042 1990 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 5039 5052
+5055 1992 raw.close()
+5058 1993 raise
+l 5053 5060
+5061 1989 try:
+5062 1994 f.mode = mode
+5065 1995 return f
+5071 1996 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+5074 1997 if "+" in mode:
+5076 1998 return BufferedRandom(raw, size)
+5082 1999 if "r" in mode:
+5084 2000 return BufferedReader(raw, size)
+5092 2001 return BufferedWriter(raw, size)
+5120 2025 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+5136 2048 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+5148 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5150 1886 _stdin: TextIOWrapper | None = None
+5151 1887 _stdout: TextIOWrapper | None = None
+5152 1888 _stderr: TextIOWrapper | None = None
+5156 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
 699 21 EPERM = lib.sys_errno(0)

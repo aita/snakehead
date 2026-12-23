@@ -133,6 +133,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/os_path.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/os_path.py::main:none": PARTIAL_TYPES,
     "tests/cases/std_glob.py::main": MODULE_VAR_UNTYPED,
+    "tests/cases/std_pathlib.py::files": MODULE_VAR_UNTYPED,
     "tests/cases/std_shutil.py::copy_there": FUNCTION_VALUE_ONLY,
     "tests/cases/std_shutil.py::failed": FUNCTION_VALUE_ONLY,
     "tests/cases/std_shutil.py::main": MODULE_VAR_UNTYPED,

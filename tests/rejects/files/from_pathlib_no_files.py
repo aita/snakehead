@@ -1,4 +1,4 @@
-# error: 3:1: import of pathlib: Snakehead does not support the module pathlib (files and storage come from a host API, a stub named in snakehead.build)
+# error: 3:1: import of pathlib: this build has no files
 """from pathlib import Path: no OS or file modules."""
 from pathlib import Path
 

@@ -413,7 +413,8 @@ struct IOBase : snakehead::Object {
                                     std::monostate>{std::in_place_index<1>});
 
     // L175: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    virtual bool exit_(snakehead::BaseException*);
+    virtual bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                       snakehead::Traceback*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1290,7 +1291,22 @@ BufferedIOBase* _buffered(FileIO* raw, snakehead::str mode, snakehead::Int buffe
 
 export namespace snk::io {
 
-// L1999: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None, newline: str | None = None, closefd: bool = True) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+// L1978: def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None, closefd: bool) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+// open() with a mode that is not known here (pathlib's).
+std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOWrapper*> open_as(std::variant<::snk::snakehead_files::PathLike*,
+                                                                                                 snakehead::Int,
+                                                                                                 snakehead::str> file,
+                                                                                                 snakehead::str mode,
+                                                                                                 snakehead::Int buffering,
+                                                                                                 std::variant<snakehead::str,
+                                                                                                 std::monostate> encoding,
+                                                                                                 std::variant<snakehead::str,
+                                                                                                 std::monostate> errors,
+                                                                                                 std::variant<snakehead::str,
+                                                                                                 std::monostate> newline,
+                                                                                                 bool closefd);
+
+// L2025: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None, newline: str | None = None, closefd: bool = True) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
 // Open file and return a stream.  Raise OSError upon failure.
 //
 // file is either a text giving the name (and the path if the file isn't in

@@ -1561,7 +1561,10 @@ and field_access fs loc (b : expr) attr =
          error loc "%s.%s, a function, read through an object is not supported: CPython binds it to the object, as a method; read it on the class (%s.%s)" c.cname attr c.cname attr
        | _ -> x)
     | None -> (
-      match find_method c attr with
+      (* (a property of a class of stdlib/ that a subclass there gives a narrower type, which an override
+         cannot have: pathlib's Path.parents, of Paths) *)
+      let narrower = find_method c ("_snk_narrow_" ^ attr) in
+      match (match narrower with Some _ -> narrower | None -> find_method c attr) with
       | Some m when is_property m && implicit_meth m ->
         (* a getter without hints: inferred as a call of it with no arguments is (its result
            from its body) *)
@@ -1984,6 +1987,12 @@ and check_binop fs loc op (a : expr) (b : expr) =
       (ty_name a.ty) (ty_name b.ty)
   (* 1 + "a" in dynamic code: CPython's TypeError, when it runs *)
   | _ when dyn_boxable [ a; b ] -> dyn (dyn_binop op) TAny loc [ a; b ]
+  (* "dir" / path: a built-in value on the left, which knows nothing of the class, then the
+     class's reflected method (the left operand is still evaluated first) *)
+  | (TStr | TInt | TFloat | TBool), TClass c
+    when (match Dunders.binop op with Some n -> Dunders.find b.ty ("__r" ^ String.sub n 2 (String.length n - 2)) <> None | None -> false) ->
+    let n = Option.get (Dunders.binop op) in
+    dunder_of fs loc b c ("__r" ^ String.sub n 2 (String.length n - 2)) [ (loc, unwiden a) ] ~order:[ 1; 0 ]
   | _ -> error loc "unsupported operand types %s and %s%s" (ty_name a.ty) (ty_name b.ty) (nonlocal_note fs [ a; b ])
 
 (* Why an operand that a test or an assignment narrowed is read as its whole union: a nested
@@ -3814,14 +3823,26 @@ and frozenset_method fs loc (b : expr) t attr (args : A.expr list) kws =
   | "copy" when args = [] -> b
   | _ -> error loc "frozenset.%s() is not supported" attr
 
+(* A class of stdlib/ whose objects sort by a key (pathlib's paths, by their parts): sorted() and
+   sort() without one take its method _snk_sort_key, the order its __lt__ has *)
+and own_sort_key loc (t : ty) (kws : A.keyword list) =
+  match t with
+  | TClass c when not (List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws) && find_method c "_snk_sort_key" <> None ->
+    let at desc = A.mk desc loc in
+    let x = { A.name = Hidden.key; annotation = None; aloc = loc } in
+    let args = { A.posonlyargs = []; args = [ x ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+    { A.arg = Some "key"; kloc = loc;
+      value = at (A.Lambda (args, at (A.Call (at (A.Attribute (at (A.Name Hidden.key), "_snk_sort_key")), [], [])))) } :: kws
+  | _ -> kws
+
 and builtin_sorted fs loc args kws =
   match List.map as_seq_keys (simple_args fs loc "sorted" (List.map (as_list_arg fs) args) [] 1) with
   | [ { ty = TSet (TEnum en) | TFrozenSet (TEnum en); _ } ] -> error loc "sorting %s members is not supported: an Enum has no order" en.ename
   | [ ({ ty = TSet t | TFrozenSet t; _ } as x) ] ->
     if kws <> [] then error loc "sorted() of a set takes no keyword arguments yet";
     call_builtin Sorted (TList t) loc [ x ]
-  | [ ({ ty = TList t; _ } as x) ] when List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
-    let key, reverse, order = sort_kws fs loc t kws in
+  | [ ({ ty = TList t; _ } as x) ] when List.exists (fun (k : A.keyword) -> k.arg = Some "key") (own_sort_key loc t kws) ->
+    let key, reverse, order = sort_kws fs loc t (own_sort_key loc t kws) in
     call_rt_ (runtime ~fails:true ~allocates:"allocates a list" (CFunc "snakehead::sorted_by")) (TList t) loc [ x; Option.get key; reverse ] (0 :: order)
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
     call_rt (runtime ~allocates:"allocates a list" (CFunc "snakehead::sorted")) (TList t) loc [ x; sort_reverse fs loc kws ]
@@ -4904,9 +4925,9 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
       let x = expect_ty a.loc ~target:t (check_expr fs ~expected:t a) in
       call_builtin Append TNone loc [ b; x ]
     | _ -> error loc "append() takes one argument")
-  | TList t when attr = "sort" && List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
+  | TList t when attr = "sort" && List.exists (fun (k : A.keyword) -> k.arg = Some "key") (own_sort_key loc t kws) ->
     if args <> [] then error loc "sort() takes no positional arguments";
-    let key, reverse, order = sort_kws fs loc t kws in
+    let key, reverse, order = sort_kws fs loc t (own_sort_key loc t kws) in
     call_rt_ (method_fact ~allocates:"sorts a list by a key, which allocates the keys" ~writes:true ~fails:true "sort_by") TNone loc
       [ b; Option.get key; reverse ] (0 :: order)
   | TList t when attr = "sort" ->
@@ -5019,7 +5040,15 @@ and super_call ?(read = false) fs loc attr args kws =
 
 (* A call of a method of an object of class [c] (or of a field holding a function) *)
 and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
+  (* an overloaded method of a class of stdlib/ (pathlib's Path.open): the module's overloaded
+     function _snk_method_NAME, whose first parameter is the object *)
+  let rec overloaded (k : cls) =
+    match Hashtbl.find_opt pctx.module_globals k.cmod with
+    | Some g when Stdmods.is_std_module k.cmod && (match Hashtbl.find_opt g ("_snk_method_" ^ attr) with Some (GFunc _) -> true | _ -> false) ->
+      (match Hashtbl.find_opt g ("_snk_method_" ^ attr) with Some (GFunc fn) -> Some fn | _ -> None)
+    | _ -> Option.bind k.base overloaded in
   match find_method c attr with
+  | None when overloaded c <> None -> overload_call ~self:b ~name:attr fs loc (Option.get (overloaded c)) args kws
   | None when is_namedtuple c && attr = "_replace" -> nt_replace fs loc b c args kws
   | None when is_typeddict c && attr = "get" -> td_get fs loc b c args kws
   | None when is_typeddict c -> error loc "a TypedDict's %s() is not supported yet (d[k], d.get(k), `k in d`, len(d) and del d[k] are)" attr
@@ -5334,9 +5363,9 @@ and generator_method_call fs loc (b : expr) (y : ty) (t : ty) attr (args : A.exp
    overloads in order, as mypy does; the first that takes them is the call's, which gives its
    result type. The call is the implementation's, each argument converted to its parameter and
    the result from the implementation's type to the overload's. *)
-and overload_call fs loc (fn : func) (args : A.expr list) kws =
+and overload_call ?self ?name fs loc (fn : func) (args : A.expr list) kws =
   let sigs = Hashtbl.find overloads (func_key fn) in
-  let pos = List.map (fun a -> check_expr fs a) args in
+  let pos = Option.to_list self @ List.map (fun a -> check_expr fs a) args in
   let named = List.map (fun (k : A.keyword) ->
       match k.arg with
       | Some n -> (n, check_expr fs k.value)
@@ -5360,8 +5389,8 @@ and overload_call fs loc (fn : func) (args : A.expr list) kws =
     with Not_found | Syntax.Diag.Error _ -> None in
   let rec pick = function
     | [] ->
-      error loc "no overload of %s takes (%s)%s" fn.name
-        (String.concat ", " (List.map (fun (x : expr) -> ty_name x.ty) pos @ List.map (fun (n, (x : expr)) -> n ^ "=" ^ ty_name x.ty) named))
+      error loc "no overload of %s takes (%s)%s" (Option.value name ~default:fn.name)
+        (String.concat ", " (List.map (fun (x : expr) -> ty_name x.ty) (if self = None then pos else List.tl pos) @ List.map (fun (n, (x : expr)) -> n ^ "=" ^ ty_name x.ty) named))
         (if List.exists (fun (x : expr) -> x.ty = TAny) (pos @ List.map snd named)
          then ": an Any argument must be narrowed first (isinstance(x, T)), as for object" else "")
     | (sg, _) :: rest -> (match try_sig sg with Some g -> (sg, g) | None -> pick rest) in

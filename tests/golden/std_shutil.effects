@@ -207,7 +207,8 @@ _Standard.writable: noraise; noalloc
 _Standard.write: may raise ValueError; noalloc
 _Standard.flush: may raise ValueError; noalloc
 _buffered: may raise ValueError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnsupportedOperation; may allocate: line 1956 allocates a BufferedRandom object (it escapes: returned at line 1956)
-open: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation; may allocate: line 2025 allocates a str
+open_as: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation; may allocate: line 1984 allocates a str
+open: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation; may allocate: line 2048 calls open_as, which allocates a str (line 1984)
 _BinaryBase___iter__: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 245 is a generator, whose call allocates its frame
 _BinaryBase__snk_iterate: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 253 is a generator, whose call allocates its frame
 BufferedFile___iter__: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 680 is a generator, whose call allocates its frame

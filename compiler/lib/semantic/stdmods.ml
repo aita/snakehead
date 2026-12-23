@@ -158,7 +158,7 @@ let files = "files and storage come from a host API, a stub named in snakehead.b
 let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Future`, or use async def and await of a host API's awaitables"
 
 let unsupported = [
-  ("pathlib", files); 
+   
   ("subprocess", "a program does not start processes; " ^ files);
   ("socket", "the network comes from a host API, a stub named in snakehead.build");
   ("signal", "a compiled program does not handle signals");
@@ -171,7 +171,7 @@ let top n = List.hd (String.split_on_char '.' n)
 (* Files and the operating system (docs/design/files.md): open() and these modules, for a program
    with a generated main, or as build(files=True | False) of snakehead.build says
    (Project.has_files; Front.load_program sets it). Without them, the import is the error above. *)
-let files_modules = [ "io"; "os"; "errno"; "posixpath"; "ntpath"; "fnmatch"; "glob"; "shutil"; "tempfile" ]
+let files_modules = [ "io"; "os"; "errno"; "posixpath"; "ntpath"; "fnmatch"; "glob"; "shutil"; "tempfile"; "pathlib" ]
 let files_allowed = ref true
 let files_refused = files ^ "; build(files=True) in snakehead.build gives a program that runs under a host files of its own"
 

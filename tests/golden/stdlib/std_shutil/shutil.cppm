@@ -297,7 +297,7 @@ struct SpecialFileError : snakehead::OSError {
 
 // L417: class usage:
 // What disk_usage() gives.
-struct usage : snakehead::Object {
+struct snk_h_type_usage : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int total{};
@@ -563,7 +563,7 @@ export namespace snk::shutil {
 //
 // Returned value is an object with attributes 'total', 'used' and
 // 'free', which are the amount of total, used and free space, in bytes.
-usage* disk_usage(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
+snk_h_type_usage* disk_usage(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
 }  // namespace snk::shutil
 

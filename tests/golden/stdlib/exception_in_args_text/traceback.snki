@@ -1,6 +1,6 @@
 snakehead-interface 1
 module traceback (../../stdlib/traceback.py)
-imports 
+imports io
 def _type_name(exc: BaseException) -> str: noalloc
 def _safe_str(exc: BaseException) -> str: noalloc
 def format_exception_only(exc: BaseException | None) -> list[str]: may raise ValueError; may allocate

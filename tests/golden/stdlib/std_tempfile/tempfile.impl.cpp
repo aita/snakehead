@@ -834,7 +834,8 @@ void NamedBinaryFile::close()
 }
 
 // L270: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-bool NamedBinaryFile::exit_(snakehead::BaseException*)
+bool NamedBinaryFile::exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                            snakehead::Traceback*)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Unrooted unrooted_;
@@ -978,7 +979,8 @@ void NamedTextFile::close()
 }
 
 // L313: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-bool NamedTextFile::exit_(snakehead::BaseException*)
+bool NamedTextFile::exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                          snakehead::Traceback*)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Unrooted unrooted_;

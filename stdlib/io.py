@@ -31,7 +31,7 @@ from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath,
 
 __all__ = ["BufferedFile", "DEFAULT_BUFFER_SIZE", "SEEK_CUR", "SEEK_END", "SEEK_SET", "BufferedIOBase", "BufferedRandom",
            "BufferedReader", "BufferedWriter", "BytesIO", "FileIO", "IOBase", "RawIOBase", "StringIO",
-           "TextIOBase", "TextIOWrapper", "UnsupportedOperation", "open",
+           "TextIOBase", "TextIOWrapper", "UnsupportedOperation", "open", "open_as",
            # what the compiler reads for typing.BinaryIO, input() and sys's files (a C++ module exports
            # the names of __all__ alone)
            "_BinaryBase", "_sys_stderr", "_sys_stdin", "_sys_stdout", "input"]
@@ -1975,6 +1975,32 @@ _Text: TypeAlias = Literal["r", "rt", "tr", "r+", "+r", "rt+", "r+t", "+rt", "tr
                            "x", "xt", "tx", "x+", "+x", "xt+", "x+t", "+xt", "tx+", "t+x", "+tx"]
 
 
+def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
+            newline: str | None, closefd: bool) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+    """open() with a mode that is not known here (pathlib's)."""
+    binary = "b" in mode
+    if buffering == 0 and not binary:
+        raise ValueError("can't have unbuffered text I/O")
+    raw = FileIO(file, mode.replace("t", ""), closefd)
+    if buffering == 0:
+        return raw
+    if not binary:
+        line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+        try:
+            f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+        except (LookupError, ValueError):
+            raw.close()
+            raise
+        f.mode = mode
+        return f
+    size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+    if "+" in mode:
+        return BufferedRandom(raw, size)
+    if "r" in mode:
+        return BufferedReader(raw, size)
+    return BufferedWriter(raw, size)
+
+
 @overload
 def open(file: str | PathLike | int, mode: _Text = "r", buffering: int = -1, encoding: str | None = None,
          errors: str | None = None, newline: str | None = None, closefd: bool = True) -> TextIOWrapper: ...
@@ -2019,24 +2045,4 @@ def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encod
     Snakehead: the mode is a literal, which chooses the class of the result, and
     buffering=0 is written as a literal.
     """
-    binary = "b" in mode
-    if buffering == 0 and not binary:
-        raise ValueError("can't have unbuffered text I/O")
-    raw = FileIO(file, mode.replace("t", ""), closefd)
-    if buffering == 0:
-        return raw
-    if not binary:
-        line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-        try:
-            f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-        except (LookupError, ValueError):
-            raw.close()
-            raise
-        f.mode = mode
-        return f
-    size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-    if "+" in mode:
-        return BufferedRandom(raw, size)
-    if "r" in mode:
-        return BufferedReader(raw, size)
-    return BufferedWriter(raw, size)
+    return open_as(file, mode, buffering, encoding, errors, newline, closefd)

@@ -339,6 +339,18 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `tempfile`: `mkstemp`, `mkdtemp`, `mktemp`, `NamedTemporaryFile`, `TemporaryFile`,
     `TemporaryDirectory`, `gettempdir`, `tempdir`. What nothing closes is removed at a collection or
     when the program ends (`tests/io/left_behind.py`).
+  - `pathlib`: `PurePath`, `PurePosixPath`, `PureWindowsPath`, `Path`, `PosixPath`, `WindowsPath`.
+    - A `Path` is a `Path` on every system, and is shown as the `PosixPath` or `WindowsPath` it is in
+      CPython; `isinstance(p, PosixPath)` of one is False. `parents` is a tuple.
+    - `rename()`, `copy()` and the others that give a path back give one of the object's class.
+    - `glob()` and `rglob()` yield CPython's paths, without a regular expression (`snakehead_glob`).
+    - Not here: `owner()`, `group()`, `from_uri()`, `is_reserved()`, `info`, `bytes(p)`, and `min()`,
+      `max()` and `sorted()` of a set of paths. `as_uri()` is `PurePath`'s too.
+    - Three hooks of the checker, for `stdlib/` alone, stand for what the language lacks: a module's
+      function `_snk_method_NAME` is an overloaded method (`Path.open`), a property `_snk_narrow_NAME`
+      the narrower type a subclass gives it (`Path.parents`), and `_snk_sort_key` what `sorted()` and
+      `sort()` compare.
+    - Tests: `tests/cases/std_pathlib.py`.
   - `sys`: `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding()`,
     `getfilesystemencoding()` and `exit` as a value are `snakehead_sys`'s, imported as `open` is, in
     a build without files too. `sys.version_info` is 3.14: it is compared with a tuple of literal
@@ -354,8 +366,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   name imports by itself (`Syntax.Implicit_import`). A program with a generated main has files;
   one that runs under a host has none unless `snakehead.build` says `build(files=True)`, and
   `build(files=False)` takes them from any program: an error at the import of `io`, `os`, `errno`, `posixpath`,
-  `ntpath`, `fnmatch`, `glob`, `shutil` or `tempfile`, or at the call of `open()`.
-- **Unsupported modules** : importing `pathlib`, `subprocess`, `socket`,
+  `ntpath`, `fnmatch`, `glob`, `shutil`, `tempfile` or `pathlib`, or at the call of `open()`.
+- **Unsupported modules** : importing `subprocess`, `socket`,
   `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function) is an error
   that says what to use instead: what Snakehead offers (`concurrent.futures.InterpreterPoolExecutor`
@@ -432,7 +444,7 @@ module was the root.
 | `random` | `seed(int)`, `random()` (CPython's MT19937, seeding and conversion: bit-identical) | | `getrandbits`, `randint`, `randrange`, `choice`, `choices`, `shuffle`, `sample`, `uniform`, `triangular`, `gauss`, `normalvariate`, `lognormvariate`, `expovariate`, `vonmisesvariate`, `gammavariate`, `betavariate`, `paretovariate`, `weibullvariate`, `binomialvariate`, `getstate`/`setstate`, `Random`, `seed(str)` (the checker's module still: it moves to `stdlib/` as `math` did, its Mersenne Twister core through `@cpp`; `getrandbits` past 64 bits and `seed()` of a str or a large int need ints past 64 bits) | |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `stdin`, `stdout`, `stderr`, `exit` (a value too), `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding`, `getfilesystemencoding` | `maxsize` is `2**63 - 1` (an int is 64 bits); `version_info` compared with a literal tuple, or its `major` and `minor`; `float_info` is no tuple | `modules`, `settrace` and the rest that needs an interpreter | |
-| `os`, `os.path`, `errno`, `stat`, `io`, `fnmatch`, `glob`, `shutil`, `tempfile` | (Standard modules, above) | paths are str or `PathLike[str]` | | processes, `dir_fd=` |
+| `os`, `os.path`, `errno`, `stat`, `io`, `fnmatch`, `glob`, `shutil`, `tempfile`, `pathlib` | (Standard modules, above) | paths are str or `PathLike[str]` | | processes, `dir_fd=` |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |
 | `heapq` | `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`, `nlargest`, `merge`, the max-heap functions | | `key=` of `nsmallest`, `nlargest`, `merge` (generic overloads) | |
 | `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |

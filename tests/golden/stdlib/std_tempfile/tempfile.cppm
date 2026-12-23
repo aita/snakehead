@@ -332,7 +332,8 @@ struct NamedBinaryFile : ::snk::io::BufferedRandom {
     void close() override;
 
     // L270: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*) override;
+    bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+               snakehead::Traceback*) override;
 
     // L277: def cleanup(self) -> None:
     void cleanup();
@@ -367,7 +368,8 @@ struct NamedTextFile : ::snk::io::TextIOWrapper {
     void close() override;
 
     // L313: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*) override;
+    bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+               snakehead::Traceback*) override;
 
     // L320: def cleanup(self) -> None:
     void cleanup();
