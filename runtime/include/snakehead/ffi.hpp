@@ -496,6 +496,38 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* field_cdata(const CData* c)
     return p != nullptr ? read_cdata(T, p, c->owner) : nullptr;
 }
 
+// c[i].name, where c's items are structs: read and written in place, no cdata of the struct made
+template <class T, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE python_t<T> field_of_item(const CData* c, Int i)
+{
+    const unsigned char* p = at(c, i, L[0]);
+    if (p == nullptr) [[unlikely]]
+        return python_t<T>{};
+    return read_value<T>(p + L[K]);
+}
+template <const CType& T, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* field_of_item_cdata(const CData* c, Int i)
+{
+    unsigned char* p = at(c, i, L[0]);
+    return p != nullptr ? read_cdata(T, p + L[K], c->owner) : nullptr;
+}
+template <class T, const CType& F, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_field_of_item(CData* c, Int i, const python_t<T>& v)
+{
+    unsigned char* p = at(c, i, L[0]);
+    if (p != nullptr) [[likely]]
+        store<T>(p + L[K], v, &F);
+    return c;
+}
+template <const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_field_of_item_pointer(CData* c, Int i, const CData* v)
+{
+    unsigned char* p = at(c, i, L[0]);
+    if (p != nullptr) [[likely]]
+        std::memcpy(p + L[K], &v->data, sizeof(void*));
+    return c;
+}
+
 // c[i] = v; gives c, so that an initializer is a chain of them
 template <class T>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_item(CData* c, Int i, const python_t<T>& v)

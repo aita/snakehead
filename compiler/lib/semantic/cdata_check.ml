@@ -293,6 +293,12 @@ let runtime_name (x : expr) = match x.e with
   | Call (Builtin { bk = Runtime; info = { bcall = CFunc n; _ } }, _, _) when any () -> n
   | _ -> ""
 
+(* The array or pointer and the index of the struct that [b] reads, b[i]: a member of it is read and
+   written where it is (p[i].name), with no cdata of the struct made *)
+let struct_item (b : expr) = match (runtime_name b, b.e, data_of b.ty) with
+  | n, Call (_, [ c; i ], _), Some (Data (_, { d = Cdef.Rec _; _ })) when String.starts_with ~prefix:"snakehead::ffi::item_cdata" n -> Some (c, i)
+  | _ -> None
+
 (* The value at a place, as cffi reads it *)
 let load loc (p : place) : expr =
   let m, t = place_type p in
@@ -304,7 +310,8 @@ let load loc (p : place) : expr =
   match p with
   | Item (_, _, b, i) -> rt ~fails:true ?allocates ("item" ^ suffix) targs (ty_of m t) loc [ b; i ] (seq 2)
   | Member (m, r, k, b) ->
-    let x = rt ~fails:true ?allocates ("field" ^ suffix) (targs @ layout_args r k) (ty_of m t) loc [ b ] [ 0 ] in
+    let fn, args = match struct_item b with Some (c, i) -> ("field_of_item", [ c; i ]) | None -> ("field", [ b ]) in
+    let x = rt ~fails:true ?allocates (fn ^ suffix) (targs @ layout_args r k) (ty_of m t) loc args (seq (List.length args)) in
     let n = runtime_name x in
     if not (List.mem_assoc n !members_read) then members_read := (n, (m, r, k)) :: !members_read;
     x
@@ -317,6 +324,10 @@ let place_of (read : expr) : place option =
     | Some (Data (m, { d = Cdef.Ptr t | Cdef.Arr (t, _); _ })) -> Some (Item (m, t, b, i))
     | _ -> None)
   | n, Call (_, [ b ], _) -> Option.map (fun (m, r, k) -> Member (m, r, k, b)) (List.assoc_opt n !members_read)
+  | n, Call (_, [ c; i ], _) when String.starts_with ~prefix:"snakehead::ffi::field_of_item" n -> (
+    match (List.assoc_opt n !members_read, data_of c.ty) with
+    | Some (m, r, k), Some (Data (m', { d = Cdef.Ptr t | Cdef.Arr (t, _); _ })) -> Some (Member (m, r, k, load read.loc (Item (m', t, c, i))))
+    | _ -> None)
   | _ -> None
 
 (* The struct whose members a cdata of type [t] has: the struct itself, or a pointer to it *)
@@ -426,7 +437,9 @@ let rec initialize (chk : chk) (w : writes) loc (p : place) (value : A.expr) =
         | Item (_, _, b, i) -> rt ~fails:true ~writes:true ("set_item" ^ name) targs b.ty loc [ b; i; x ] (seq 3)
         | Member (_, r, k, b) ->
           let targs = targs @ (if name = "" then [ type_arg t ] else []) in
-          rt ~fails:true ~writes:true ("set_field" ^ name) (targs @ layout_args r k) b.ty loc [ b; x ] (seq 2)) in
+          match struct_item b with
+          | Some (c, i) -> rt ~fails:true ~writes:true ("set_field_of_item" ^ name) (targs @ layout_args r k) c.ty loc [ c; i; x ] (seq 3)
+          | None -> rt ~fails:true ~writes:true ("set_field" ^ name) (targs @ layout_args r k) b.ty loc [ b; x ] (seq 2)) in
   let whole_cdata name targs (x : expr) =
     let x = value_first x in
     let c = load loc p in
@@ -500,7 +513,10 @@ let hold_place out (p : place) : place =
   let h (x : expr) = match x.e with Local _ | Self | Int _ | Const _ -> x | _ -> hold out x.loc x in
   match p with
   | Item (m, t, b, i) -> let b = h b in Item (m, t, b, h i)
-  | Member (m, r, k, b) -> Member (m, r, k, h b)
+  | Member (m, r, k, b) ->
+    Member (m, r, k, match struct_item b, b.e with
+        | Some (c, i), Call (f, _, order) -> let c = h c in { b with e = Call (f, [ c; h i ], order) }
+        | _ -> h b)
 
 (* [read] = value, [read] being p[i] or p.name checked as a value: the value first, as CPython
    evaluates it, then the place *)

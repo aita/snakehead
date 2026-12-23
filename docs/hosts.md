@@ -659,6 +659,9 @@ print(lib.tiny_add(1, 2))
     `ffi.memmove(to, from, n)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
     `[a:b]` (both also assigned), `len()` and `bytes()`; `p[i]`, `p[i] = v` and `p[i] op= v`;
     `p.name` of a struct or a pointer to one, read and written the same way;
+    `p[i].name` of an array of structs reads and writes the member in place, with no cdata made
+    for `p[i]` (`o = p[i]` makes one), so a loop of `out[i].x = v` fills a C buffer as fast as
+    one over a `float *`;
     `p + n`, `p - n`, `p - q`; `==`, `!=` and the order comparisons, of the addresses; a pointer
     as a condition (not null); `len(a)`, `for x in a` and `list(a)` of an array; `int()` and
     `float()` of a cast number.

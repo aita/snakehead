@@ -8816,7 +8816,8 @@ and cdata_aug_assign fs loc (target : A.expr) op (value : A.expr) =
   let held name (e : A.expr) =
     match e.desc with
     | A.Constant _ -> (e, [])
-    | A.Name _ when (match value.desc with A.Name _ | A.Constant _ -> true | _ -> false) -> (e, [])
+    | (A.Name _ | A.Subscript ({ desc = A.Name _; _ }, { desc = A.Name _ | A.Constant _; _ }))
+      when (match value.desc with A.Name _ | A.Constant _ -> true | _ -> false) -> (e, [])   (* (p[i].x += v: no cdata of p[i]) *)
     | _ -> let s = check_stmt fs (a_assign name e loc) in (a_name name e.loc, s) in
   let target, stmts = match target.desc with
     | A.Subscript (b, i) ->
