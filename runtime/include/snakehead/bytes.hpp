@@ -39,8 +39,21 @@ struct ByteArrayObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::HeapVec<std::uint8_t> items;
+    std::uint32_t exports = 0;   // buffers lent out (snakehead.ffi): no change of length while there is one
     inline void trace_fields(Tracer& t) const { items.trace_buffer(t); }
 };
+
+namespace detail {
+// the BufferError of a change of length while the buffer is lent
+[[noreturn]] SNAKEHEAD_COLD void bytearray_locked();
+// the two's complement bits of an int of -2**63 to 2**64 - 1
+SNAKEHEAD_INLINE std::uint64_t int_bits_u64(Int value)
+{
+    if (value < Int(0) || value <= Int(INT64_MAX))
+        return static_cast<std::uint64_t>(value.value());
+    return static_cast<std::uint64_t>((value - Int(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
+}
+}  // namespace detail
 
 // The bytes of a bytes or a bytearray, read for one call (a bytes-like argument).
 struct ByteView {
@@ -404,13 +417,25 @@ public:
     // b[i] = v: the index checked, then the byte (ValueError outside 0..255)
     SNAKEHEAD_INLINE void set(Int index, Int value) const { o_->items[position(index.index(), "bytearray index out of range")] = detail::byte_of(value); }
 
-    SNAKEHEAD_INLINE void append(Int value) const { o_->items.push_back(detail::byte_of(value)); }
-    inline void extend(ByteView b) const { o_->items.insert(o_->items.end(), b.data, b.data + b.size); }   // safe when b is this one
+    SNAKEHEAD_INLINE void append(Int value) const
+    {
+        const std::uint8_t b = detail::byte_of(value);
+        resizable();
+        o_->items.push_back(b);
+    }
+    SNAKEHEAD_INLINE void extend(ByteView b) const
+    {
+        if (b.size == 0)
+            return;
+        resizable();
+        o_->items.insert(o_->items.end(), b.data, b.data + b.size);   // safe when b is this one
+    }
     SNAKEHEAD_INLINE void extend(const list<Int>& xs) const { *this += bytearray::of_ints(xs); }
     SNAKEHEAD_INLINE Int pop() const
     {
         if (o_->items.empty()) [[unlikely]]
             fault(FaultKind::IndexError, "pop from empty bytearray");
+        resizable();
         const Int v = o_->items.back();
         o_->items.pop_back();
         return v;
@@ -420,6 +445,7 @@ public:
         if (o_->items.empty()) [[unlikely]]
             fault(FaultKind::IndexError, "pop from empty bytearray");
         const std::size_t i = position(index.value(), o_->items.empty() ? "pop from empty bytearray" : "pop index out of range");
+        resizable();
         const Int v = o_->items[i];
         o_->items.erase(o_->items.begin() + i);
         return v;
@@ -433,6 +459,7 @@ public:
         if (i < 0)
             i = i + n < 0 ? 0 : i + n;
         i = i > n ? n : i;
+        resizable();
         o_->items.insert(o_->items.begin() + i, b);
     }
     SNAKEHEAD_INLINE void remove(Int value) const
@@ -440,12 +467,22 @@ public:
         const std::uint8_t b = detail::byte_of(value);
         for (std::uint8_t* p = o_->items.begin(); p != o_->items.end(); ++p)
             if (*p == b) {
+                resizable();
                 o_->items.erase(p);
                 return;
             }
         fault(FaultKind::ValueError, "value not found in bytearray");
     }
-    inline void clear() const { o_->items.clear(); }
+    SNAKEHEAD_INLINE void clear() const
+    {
+        if (!o_->items.empty())
+            resizable();
+        o_->items.clear();
+    }
+    // a buffer lent (snakehead.ffi): data() stays valid until unlend(), as the length stays
+    inline void lend() const { ++o_->exports; }
+    inline void unlend() const { --o_->exports; }
+    inline std::uint8_t* data() const { return o_->items.begin(); }
     inline void reverse() const
     {
         std::uint8_t* a = o_->items.begin();
@@ -462,6 +499,7 @@ public:
     SNAKEHEAD_INLINE void erase(Int index) const
     {
         const std::size_t i = position(index.index(), "bytearray index out of range");
+        resizable();
         o_->items.erase(o_->items.begin() + i);
     }
     inline void erase_slice(Bound start, Bound stop) const { erase_stepped(start, stop, 1); }
@@ -501,6 +539,8 @@ public:
         const std::uint64_t count = request_bytes(a.o_->items.size(), n.repeat_count() > 0 ? static_cast<std::uint64_t>(n.repeat_count()) : 0);
         check_request(count, count);
         const std::string copy(a.view());
+        if (count != a.o_->items.size())
+            a.resizable();
         a.o_->items.clear();
         a.o_->items.reserve(static_cast<std::size_t>(count));
         if (count == 0)
@@ -537,6 +577,11 @@ public:
 
 private:
     inline bytearray(ByteArrayObject* o, int) : o_(o) {}
+    SNAKEHEAD_INLINE void resizable() const
+    {
+        if (o_->exports != 0) [[unlikely]]
+            detail::bytearray_locked();
+    }
     static bytearray make_count(Int n);
     static bytearray make_ints(const list<Int>& xs);
     static std::string extended_slice_message(std::int64_t given, std::int64_t positions);

@@ -95,6 +95,7 @@ extern "C++" {
 #endif
 #include "../src/bigint.cpp"
 #include "../src/builtins.cpp"
+#include "../src/array.cpp"
 #include "../src/bytes.cpp"
 #include "../src/core.cpp"
 #include "../src/dynamic.cpp"
