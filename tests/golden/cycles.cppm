@@ -48,7 +48,7 @@ struct Shallow : ::snk::walker::Node {
     static const snakehead::Descriptor descriptor;
 
     // L20: def visit(self, depth: int) -> int:
-    snakehead::Int visit(snakehead::Int depth) override;
+    SNK_SMALL snakehead::Int visit(snakehead::Int depth) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -60,7 +60,7 @@ struct Counter : snakehead::Object {
     snakehead::Int calls{};
 
     // L43: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L46: def down(self, n: int) -> int:
     snakehead::Int down(snakehead::Int n);
@@ -91,7 +91,7 @@ snakehead::Int ping(snakehead::Int n);
 snakehead::Int pong(snakehead::Int n);
 
 // L38: def caller(n: int) -> int:
-snakehead::Int caller(snakehead::Int n);
+SNK_SMALL snakehead::Int caller(snakehead::Int n);
 
 // L65: def main() -> None:
 void main();

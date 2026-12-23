@@ -125,16 +125,16 @@ struct Node : snakehead::Object {
     std::variant<snakehead::Int, snakehead::str, std::monostate> value{};
 
     // L16: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L21: def describe(self) -> str:
-    snakehead::str describe();
+    SNK_SMALL snakehead::str describe();
 
     // L26: def value_text(self) -> str:
-    snakehead::str value_text();
+    SNK_SMALL snakehead::str value_text();
 
     // L33: def unlink(self) -> None:
-    void unlink();
+    SNK_SMALL void unlink();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -158,22 +158,23 @@ struct Holder : snakehead::Object {
     std::variant<Spot, snakehead::Int> p{};
 
     // L99: def __init__(self, p: "Spot | int") -> None:
-    void init_(std::variant<Spot, snakehead::Int> p);
+    SNK_SMALL void init_(std::variant<Spot, snakehead::Int> p);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L37: def show(x: int | str) -> str:
-snakehead::str show(std::variant<snakehead::Int, snakehead::str> x);
+SNK_SMALL snakehead::str show(std::variant<snakehead::Int, snakehead::str> x);
 
 // L43: def kind(x: int | str | float | None) -> str:
-snakehead::str kind(std::variant<double, snakehead::Int, snakehead::str, std::monostate> x);
+SNK_SMALL snakehead::str kind(std::variant<double, snakehead::Int, snakehead::str,
+                              std::monostate> x);
 
 // L51: def total(xs: list[int | str]) -> int:
 snakehead::Int total(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs);
 
 // L59: def first_word(n: Node) -> str:
-snakehead::str first_word(Node* n);
+SNK_SMALL snakehead::str first_word(Node* n);
 
 // L66: def main() -> None:
 void main();

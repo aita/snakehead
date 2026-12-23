@@ -26,13 +26,13 @@ struct K : snakehead::Object {
     snakehead::Int v{};
 
     // L4: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     // L7: def __eq__(self, o: object) -> bool:
-    bool eq_(K* o);
+    SNK_SMALL bool eq_(K* o);
 
     // L10: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -46,10 +46,10 @@ struct N : snakehead::Object {
     snakehead::Int v{};
 
     // L51: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     // L54: def __eq__(self, o: object) -> bool:
-    bool eq_(N* o);
+    SNK_SMALL bool eq_(N* o);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -79,7 +79,7 @@ inline snakehead::list<std::variant<K*, snakehead::Int>> uk = snakehead::list<st
 inline snakehead::list<std::pair<snakehead::Int, std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>> ut = snakehead::list<std::pair<snakehead::Int, std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>>::of_object(nullptr);
 
 // L46: def among(*xs: list[int]) -> bool:
-bool among(snakehead::tuple_of<snakehead::list<snakehead::Int>> xs);
+SNK_SMALL bool among(snakehead::tuple_of<snakehead::list<snakehead::Int>> xs);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

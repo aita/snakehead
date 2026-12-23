@@ -15,10 +15,10 @@ import snakehead;
 export namespace snk::dynamic_cpp {
 
 // L7: def area(w, h):
-snakehead::Any area(snakehead::Any w, snakehead::Any h);
+SNK_SMALL snakehead::Any area(snakehead::Any w, snakehead::Any h);
 
 // L11: def describe(v):
-snakehead::Any describe(snakehead::Any v);
+SNK_SMALL snakehead::Any describe(snakehead::Any v);
 
 // L19: def total(xs):
 snakehead::Any total(snakehead::Any xs);

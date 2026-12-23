@@ -101,7 +101,7 @@ const snakehead::Descriptor count::descriptor{"count", nullptr, &count::gc_type,
                                               snakehead::object_offset_of<count>};
 
 // L23: def clear() -> None:
-void clear()
+SNK_SMALL void clear()
 {
     static constexpr snakehead::Function fn_{"clear", "global_narrowed_others.py", 23};
     SNK_FRAME(void);
@@ -121,22 +121,18 @@ snakehead::str go(snakehead::Int k)
     static constexpr snakehead::Function fn_{"go", "global_narrowed_others.py", 32};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    ::snk::global_narrowed_others::it = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(snakehead::make<::snk::global_narrowed_others::count>());
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int, snakehead::Exception*, snakehead::str,
               snakehead::Int, snakehead::str, snakehead::str, snakehead::Int, E*,
               const snakehead::Descriptor*);
     snakehead::shadow::root<0>(snk_roots_, k);
-    ::snk::global_narrowed_others::it = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(snakehead::make<::snk::global_narrowed_others::count>());
-    snakehead::shadow::safe_point();
     ::snk::global_narrowed_others::ex = snakehead::stored_global<snakehead::Exception*>(snakehead::exception_with<E>(snakehead::box(snakehead::str("m"))));
     snakehead::shadow::safe_point();
     ::snk::global_narrowed_others::ty = snakehead::stored_global<const snakehead::Descriptor*>(&E::descriptor);
-    snakehead::shadow::safe_point();
     ::snk::global_narrowed_others::xs = snakehead::stored_global<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(std::variant<snakehead::list<snakehead::Int>,
                                                                                                                                 std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::Int>{1}});
-    snakehead::shadow::safe_point();
     ::snk::global_narrowed_others::s = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str,
                                                                                                               std::monostate>{std::in_place_index<0>, "s"});
-    snakehead::shadow::safe_point();
     if (::snk::global_narrowed_others::it != nullptr && ::snk::global_narrowed_others::ex != nullptr && ::snk::global_narrowed_others::ty != nullptr && ::snk::global_narrowed_others::xs.index() != 1 && ::snk::global_narrowed_others::s.index() != 1) {
         // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
@@ -153,24 +149,20 @@ snakehead::str go(snakehead::Int k)
         snakehead::shadow::safe_point();
         snakehead::Exception* snk_h_print_arg1_46_8 = snakehead::not_none(::snk::global_narrowed_others::ex);
         snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_46_8);
-        snakehead::shadow::safe_point();
         // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_others::ty, "__name__"), 46);
-        snakehead::shadow::safe_point();
         snakehead::str snk_h_print_arg2_46_8 = snakehead::type_attr_name(snakehead::not_none(::snk::global_narrowed_others::ty));
         snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_46_8);
         snakehead::shadow::safe_point();
         // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::xs, nullptr, "list", "list|NoneType"),
                     46);
-        snakehead::shadow::safe_point();
         snakehead::Int snk_h_print_arg3_46_8 = (*std::get_if<0>(&::snk::global_narrowed_others::xs))[0];
         snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_46_8);
         snakehead::shadow::safe_point();
         // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::s, nullptr, "str", "str|NoneType"),
                     46);
-        snakehead::shadow::safe_point();
         snakehead::str snk_h_print_arg4_46_8 = (*std::get_if<0>(&::snk::global_narrowed_others::s)).upper();
         snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg4_46_8);
         snakehead::shadow::safe_point();
@@ -208,7 +200,6 @@ snakehead::str go(snakehead::Int k)
             snakehead::shadow::safe_point();
             const snakehead::Descriptor* snk_h_tcall_type_51_24 = snakehead::not_none(::snk::global_narrowed_others::ty);
             snakehead::shadow::root<9>(snk_roots_, snk_h_tcall_type_51_24);
-            snakehead::shadow::safe_point();
             if (snk_h_tcall_type_51_24 == &E::descriptor) {
                 snakehead::shadow::root<8>(snk_roots_,
                                            snk_h_tcall_value_51_24 = snakehead::make<E>());
@@ -228,17 +219,13 @@ snakehead::str go(snakehead::Int k)
             // L53: return str(xs[0])
             SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::xs, nullptr, "list", "list|NoneType"),
                         53);
-            snakehead::shadow::safe_point();
             return snakehead::to_str((*std::get_if<0>(&::snk::global_narrowed_others::xs))[0]);
         }
         // L54: return s.upper()
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::s, nullptr, "str", "str|NoneType"),
                     54);
-        snakehead::shadow::safe_point();
         return (*std::get_if<0>(&::snk::global_narrowed_others::s)).upper();
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     return "";
 }
 
@@ -248,19 +235,14 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "global_narrowed_others.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
     ::snk::global_narrowed_others::it = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(nullptr);
-    snakehead::shadow::safe_point();
     ::snk::global_narrowed_others::ex = snakehead::stored_global<snakehead::Exception*>(nullptr);
-    snakehead::shadow::safe_point();
     ::snk::global_narrowed_others::ty = snakehead::stored_global<const snakehead::Descriptor*>(nullptr);
-    snakehead::shadow::safe_point();
     ::snk::global_narrowed_others::xs = snakehead::stored_global<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(std::variant<snakehead::list<snakehead::Int>,
                                                                                                                                 std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::safe_point();
     ::snk::global_narrowed_others::s = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str,
                                                                                                               std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 2, 3, 4};
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);

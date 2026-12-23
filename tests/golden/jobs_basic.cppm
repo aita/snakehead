@@ -45,7 +45,7 @@ struct Overflow : snakehead::Exception {
     snakehead::Int limit{};
 
     // L22: def __init__(self, limit: int) -> None:
-    void init_(snakehead::Int limit);
+    SNK_SMALL void init_(snakehead::Int limit);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -60,7 +60,7 @@ Tally* tally(snakehead::str name, snakehead::Int n, snakehead::Int step);
 snakehead::Int collatz(snakehead::Int start, snakehead::Int limit);
 
 // L47: def label(pair: tuple[str, int], scale: float) -> str:
-snakehead::str label(std::pair<snakehead::str, snakehead::Int> pair, double scale);
+SNK_SMALL snakehead::str label(std::pair<snakehead::str, snakehead::Int> pair, double scale);
 
 // L51: def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
 snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pair<snakehead::str,

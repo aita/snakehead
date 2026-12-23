@@ -40,18 +40,17 @@ void outer(snakehead::Int base)
     SNK_ENTER();
     snakehead::Int scale = base * 2;
     snakehead::Int f_k_default = scale;
+    scale = snakehead::Int();
+    snakehead::fn<snakehead::str(snakehead::Int, snakehead::tuple_of<snakehead::Int>,
+                                 snakehead::Int, snakehead::str)> f = f_closure_0{};
+    // L11: print(f(1))
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int,
               snakehead::fn<snakehead::str(snakehead::Int, snakehead::tuple_of<snakehead::Int>, snakehead::Int, snakehead::str)>,
               snakehead::str, snakehead::str, snakehead::str, snakehead::list<snakehead::Int>,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, scale);
     snakehead::shadow::root<1>(snk_roots_, f_k_default);
-    snakehead::shadow::root<0>(snk_roots_, scale = snakehead::Int());
-    snakehead::shadow::safe_point();
-    snakehead::fn<snakehead::str(snakehead::Int, snakehead::tuple_of<snakehead::Int>,
-                                 snakehead::Int, snakehead::str)> f = f_closure_0{};
     snakehead::shadow::root<2>(snk_roots_, f);
-    // L11: print(f(1))
     snakehead::str result_1 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(),
                                 f_k_default, "x");
     snakehead::shadow::root<3>(snk_roots_, result_1);
@@ -103,7 +102,7 @@ void outer(snakehead::Int base)
 }
 
 // L18: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "closure_varargs.py", 18};
     SNK_FRAME(void);

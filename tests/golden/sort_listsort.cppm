@@ -31,10 +31,10 @@ struct Lcg : snakehead::Object {
     snakehead::Int state_{};
 
     // L16: def __init__(self, seed: int) -> None:
-    void init_(snakehead::Int seed);
+    SNK_SMALL void init_(snakehead::Int seed);
 
     // L19: def next(self) -> int:
-    snakehead::Int next();
+    SNK_SMALL snakehead::Int next();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -136,6 +136,6 @@ void big_cases();
 void heapq_cases();
 
 // L147: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::sort_listsort

@@ -24,71 +24,71 @@ c 248 270 21 inner
 317 27 raise KeyError("o")
 c 311 324 25 outer
 342 26 try:
-356 29 yield from inner()
-377 26 try:
-c 328 387 25 outer
-450 33 yield 4
-c 440 462 32 plain
-500 36 def show(g: Generator[int, None, None], e: ValueError) -> None:
-511 37 print(next(g))
-519 38 try:
-522 39 g.throw(e)
-l 520 527
-530 41 print(type(x).__name__, x, "| context", repr(x.__context__), "| cause", repr(x.__cause__))
-l 528 553
-554 38 try:
-f 502 555 36 show
-558 44 def main() -> None:
-564 45 show(in_except(), ValueError("v"))
-588 46 show(in_finally(), ValueError("w"))
-598 47 show(outer(), ValueError("x"))
-608 48 show(plain(), ValueError("y"))
-617 49 try:
-621 50 raise KeyError("caller")
-l 618 623
-627 52 show(plain(), ValueError("z"))
-637 53 show(in_except(), ValueError("u"))
-646 54 g0 = plain()
-648 55 try:
-651 56 g0.throw(ValueError("unstarted"))
-l 649 656
-658 58 print("unstarted | context", repr(x.__context__))
-l 657 661
-663 55 try:
-664 59 g1 = plain()
-670 60 for v in g1:
-676 61 print(v)
-681 60 for v in g1:
-682 62 try:
-685 63 g1.throw(ValueError("finished"))
-l 683 690
-692 65 print("finished | context", repr(x.__context__))
-l 691 695
-697 62 try:
-l 624 698
-699 49 try:
-700 66 pre = ValueError("unset")
-703 67 try:
-706 68 try:
-710 69 raise IndexError("i")
-l 707 712
-716 71 raise ValueError("pre")
-l 713 718
-719 68 try:
-l 704 720
-722 73 pre = made
-l 721 723
-724 67 try:
-726 74 show(plain(), pre)
-730 75 k = KeyError("again")
-733 76 g = in_except()
-736 77 print(next(g))
-744 78 try:
-747 79 g.throw(k)
-l 745 752
-755 81 print("KeyError", x, "| context", repr(x.__context__))
-l 753 768
-769 78 try:
-f 559 770 44 main
-773 84 main()
-f 774 781 1 <module>
+352 29 yield from inner()
+370 26 try:
+c 328 377 25 outer
+440 33 yield 4
+c 430 452 32 plain
+490 36 def show(g: Generator[int, None, None], e: ValueError) -> None:
+501 37 print(next(g))
+509 38 try:
+512 39 g.throw(e)
+l 510 517
+520 41 print(type(x).__name__, x, "| context", repr(x.__context__), "| cause", repr(x.__cause__))
+l 518 543
+544 38 try:
+f 492 545 36 show
+548 44 def main() -> None:
+554 45 show(in_except(), ValueError("v"))
+578 46 show(in_finally(), ValueError("w"))
+588 47 show(outer(), ValueError("x"))
+598 48 show(plain(), ValueError("y"))
+607 49 try:
+611 50 raise KeyError("caller")
+l 608 613
+617 52 show(plain(), ValueError("z"))
+627 53 show(in_except(), ValueError("u"))
+636 54 g0 = plain()
+638 55 try:
+641 56 g0.throw(ValueError("unstarted"))
+l 639 646
+648 58 print("unstarted | context", repr(x.__context__))
+l 647 651
+653 55 try:
+654 59 g1 = plain()
+660 60 for v in g1:
+666 61 print(v)
+671 60 for v in g1:
+672 62 try:
+675 63 g1.throw(ValueError("finished"))
+l 673 680
+682 65 print("finished | context", repr(x.__context__))
+l 681 685
+687 62 try:
+l 614 688
+689 49 try:
+690 66 pre = ValueError("unset")
+693 67 try:
+696 68 try:
+700 69 raise IndexError("i")
+l 697 702
+706 71 raise ValueError("pre")
+l 703 708
+709 68 try:
+l 694 710
+712 73 pre = made
+l 711 713
+714 67 try:
+716 74 show(plain(), pre)
+720 75 k = KeyError("again")
+723 76 g = in_except()
+726 77 print(next(g))
+734 78 try:
+737 79 g.throw(k)
+l 735 742
+745 81 print("KeyError", x, "| context", repr(x.__context__))
+l 743 758
+759 78 try:
+f 549 760 44 main
+763 84 main()
+f 764 771 1 <module>

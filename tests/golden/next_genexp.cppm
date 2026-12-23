@@ -70,7 +70,7 @@ struct K : snakehead::Object {
 inline snakehead::Int total{};
 
 // L12: def seen(n: int) -> int:
-snakehead::Int seen(snakehead::Int n);
+SNK_SMALL snakehead::Int seen(snakehead::Int n);
 
 // L17: def find(ks: list[K], name: str) -> K | None:
 K* find(snakehead::list<K*> ks, snakehead::str name);
@@ -83,7 +83,7 @@ std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> pair(sna
                                                                              snakehead::Int n);
 
 // L32: def bump(x: int) -> bool:
-bool bump(snakehead::Int x);
+SNK_SMALL bool bump(snakehead::Int x);
 
 // L41: def inc(x: int) -> bool:
 struct inc_closure_0 {

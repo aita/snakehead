@@ -30,7 +30,6 @@ snakehead::Int down(snakehead::Int n)
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (n == 0) {
         snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::Int(0));
-        snakehead::shadow::safe_point();
     } else {
         snakehead::Int down_1 = ::snk::recursion_limit::down(n - 1);
         snakehead::shadow::root<2>(snk_roots_, down_1);

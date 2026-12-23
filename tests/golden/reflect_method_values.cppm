@@ -20,13 +20,13 @@ struct Counter : snakehead::Object {
     snakehead::Int n{};
 
     // L5: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L8: def bump(self, k: int) -> int:
-    snakehead::Int bump(snakehead::Int k);
+    SNK_SMALL snakehead::Int bump(snakehead::Int k);
 
     // L12: def name(self) -> str:
-    snakehead::str name();
+    SNK_SMALL snakehead::str name();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

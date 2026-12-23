@@ -88,7 +88,7 @@ struct Foo : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::Iterator<snakehead::Int>* gen();
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* gen();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -117,15 +117,15 @@ struct Foo_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 };
 
 // L22: def enum_case() -> str:
-snakehead::str enum_case();
+SNK_SMALL snakehead::str enum_case();
 
 // L27: def generator_case() -> int:
 snakehead::Int generator_case();
 
 // L35: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // L12: def __str__(self) -> str:
-snakehead::str Suit_str_(Suit self);
+SNK_SMALL snakehead::str Suit_str_(Suit self);
 
 }  // namespace snk::composed_names

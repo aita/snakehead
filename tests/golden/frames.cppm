@@ -29,7 +29,7 @@ struct Vec : snakehead::Object {
     void init_(double x, double y);
 
     // L14: def length2(self) -> float:
-    double length2();
+    SNK_SMALL double length2();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -41,7 +41,7 @@ struct Shape : snakehead::Object {
     double w{};
 
     // L19: def __init__(self, w: float) -> None:
-    void init_(double w);
+    SNK_SMALL void init_(double w);
 
     // L22: def area(self) -> float:
     virtual double area();
@@ -55,20 +55,20 @@ struct Circle : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L27: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L31: def scale(v: Vec, k: float) -> None:
-void scale(Vec* v, double k);
+SNK_SMALL void scale(Vec* v, double k);
 
 // L36: def total_area(s: Shape) -> float:
-double total_area(Shape* s);
+SNK_SMALL double total_area(Shape* s);
 
 // L40: @noalloc
 // L41: def dist2(ax: float, ay: float, bx: float, by: float) -> float:
-double dist2(double ax, double ay, double bx, double by);
+SNK_SMALL double dist2(double ax, double ay, double bx, double by);
 
 // L46: def depth(n: int) -> int:
 snakehead::Int depth(snakehead::Int n);

@@ -139,7 +139,7 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next{};
 
     // L20: def __init__(self, name: str, next: "Node | None") -> None:
-    void init_(snakehead::str name, Node* next);
+    SNK_SMALL void init_(snakehead::str name, Node* next);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -153,26 +153,26 @@ struct Counter : snakehead::Object {
     snakehead::member<Node> head{};
 
     // L26: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L31: def bump(self) -> None:
-    void bump();
+    SNK_SMALL void bump();
 
     // L37: def relabel(self) -> None:
-    void relabel();
+    SNK_SMALL void relabel();
 
     // L43: def drop_first(self) -> str:
-    snakehead::str drop_first();
+    SNK_SMALL snakehead::str drop_first();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L51: def same(a: int | str, b: int | str) -> bool:
-bool same(std::variant<snakehead::Int, snakehead::str> a, std::variant<snakehead::Int,
-          snakehead::str> b);
+SNK_SMALL bool same(std::variant<snakehead::Int, snakehead::str> a, std::variant<snakehead::Int,
+                    snakehead::str> b);
 
 // L55: def describe(k: int | str | None) -> str:
-snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> k);
+SNK_SMALL snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> k);
 
 // L65: def main() -> None:
 void main();

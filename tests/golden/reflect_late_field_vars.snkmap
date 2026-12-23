@@ -15,15 +15,15 @@ f 40 50 15 announce
 67 20 def __init__(self) -> None:
 74 21 super().__init__()
 79 22 self.late = 1
-f 68 82 20 __init__
-85 24 def announce(self) -> None:
-94 25 print("late", hasattr(self, ["late"][0]))
-102 26 for k, v in vars(self).items():
-114 27 print(k)
-f 86 117 24 announce
-134 30 def main() -> None:
-141 31 Base()
-144 32 c = Child()
-150 33 for k, v in vars(c).items():
-163 34 print(k)
-f 135 166 30 main
+f 68 80 20 __init__
+83 24 def announce(self) -> None:
+92 25 print("late", hasattr(self, ["late"][0]))
+99 26 for k, v in vars(self).items():
+110 27 print(k)
+f 84 113 24 announce
+130 30 def main() -> None:
+137 31 Base()
+140 32 c = Child()
+146 33 for k, v in vars(c).items():
+159 34 print(k)
+f 131 162 30 main

@@ -31,7 +31,7 @@ void bytes_ops();
 void bytearray_ops();
 
 // L65: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // features_text_bytes.py's top, which the initialisation runs.
 void snk_h_top();

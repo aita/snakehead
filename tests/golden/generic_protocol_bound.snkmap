@@ -28,10 +28,10 @@ f 33 38 19 close
 68 40 r = _Resource("a")
 73 41 with closing(r) as same:
 79 42 print(same.name, same is r)
-l 77 82
-83 41 with closing(r) as same:
-84 43 print(r.closed)
-88 44 k = keep(_Resource("b"))
-93 45 k.close()
-95 46 print(k.name, k.closed)
-f 60 98 39 main
+l 77 81
+82 41 with closing(r) as same:
+83 43 print(r.closed)
+87 44 k = keep(_Resource("b"))
+92 45 k.close()
+94 46 print(k.name, k.closed)
+f 60 97 39 main

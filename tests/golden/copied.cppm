@@ -18,7 +18,7 @@ import snakehead;
 export namespace snk::copied {
 
 // L8: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // copied.py's top, which the initialisation runs.
 void snk_h_top();

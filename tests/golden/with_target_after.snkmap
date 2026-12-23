@@ -20,45 +20,45 @@ f 61 66 22 __enter__
 74 26 return True
 f 70 75 25 __exit__
 103 58 yield 1
-114 59 with N() as n:
-121 60 raise KeyError("x")
-l 117 125
-127 59 with N() as n:
-133 61 yield n
-c 90 147 57 gen
-186 29 def plain() -> int:
-195 30 with Res() as r:
-201 31 print(1)
-l 198 203
-204 30 with Res() as r:
-205 32 return r.n
-f 187 206 29 plain
-209 35 def swallowed() -> int:
-220 36 with N() as n:
-229 37 raise KeyError("sw")
-l 224 231
-233 36 with N() as n:
-234 38 return n + 10
-f 210 235 35 swallowed
-238 41 def maybe(flag: bool) -> int:
-249 42 with N() as n:
-257 43 if flag:
-259 44 raise KeyError("sw")
-262 45 print("ran", n * 2)
-l 253 264
-266 42 with N() as n:
-267 46 return n + 20
-f 239 268 41 maybe
-270 51 def get() -> int:
-275 52 return r.n * 3
-f 271 276 51 get
-284 49 def shared() -> int:
-296 50 with Res() as r:
-301 51 def get() -> int:
-l 298 302
-303 50 with Res() as r:
-304 53 r.n = 5
-306 54 return get() + r.n
-f 285 312 49 shared
-315 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
-f 316 365 1 <module>
+113 59 with N() as n:
+120 60 raise KeyError("x")
+l 116 124
+126 59 with N() as n:
+131 61 yield n
+c 90 144 57 gen
+183 29 def plain() -> int:
+192 30 with Res() as r:
+198 31 print(1)
+l 195 200
+201 30 with Res() as r:
+202 32 return r.n
+f 184 203 29 plain
+206 35 def swallowed() -> int:
+217 36 with N() as n:
+226 37 raise KeyError("sw")
+l 221 228
+230 36 with N() as n:
+231 38 return n + 10
+f 207 232 35 swallowed
+235 41 def maybe(flag: bool) -> int:
+246 42 with N() as n:
+254 43 if flag:
+256 44 raise KeyError("sw")
+259 45 print("ran", n * 2)
+l 250 261
+263 42 with N() as n:
+264 46 return n + 20
+f 236 265 41 maybe
+267 51 def get() -> int:
+272 52 return r.n * 3
+f 268 273 51 get
+281 49 def shared() -> int:
+293 50 with Res() as r:
+298 51 def get() -> int:
+l 295 299
+300 50 with Res() as r:
+301 53 r.n = 5
+303 54 return get() + r.n
+f 282 309 49 shared
+312 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
+f 313 361 1 <module>

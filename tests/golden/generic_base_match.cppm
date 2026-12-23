@@ -55,7 +55,7 @@ struct IntBox : Box<snakehead::Int> {
     static const snakehead::Descriptor descriptor;
 
     // L11: def twice(self) -> int:
-    snakehead::Int twice();
+    SNK_SMALL snakehead::Int twice();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -75,7 +75,7 @@ inline Box<double>* half{};
 snakehead::str f(Box<snakehead::Int>* b);
 
 // L33: def g(i: IntBox) -> int:
-snakehead::Int g(IntBox* i);
+SNK_SMALL snakehead::Int g(IntBox* i);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

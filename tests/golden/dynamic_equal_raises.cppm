@@ -27,13 +27,13 @@ struct E : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L7: def __init__(self, n):
-    void init_(snakehead::Any n);
+    SNK_SMALL void init_(snakehead::Any n);
 
     // L10: def __eq__(self, other):
     bool eq_(snakehead::Any other);
 
     // L13: def __hash__(self):
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -50,7 +50,7 @@ snakehead::Any tuple_nest(snakehead::Int n);
 snakehead::Any tried(snakehead::Any f);
 
 // L38: def idx(t, e):
-snakehead::Any idx(snakehead::Any t, snakehead::Any e);
+SNK_SMALL snakehead::Any idx(snakehead::Any t, snakehead::Any e);
 
 // L46: lambda:
 struct lambda_closure_0 {

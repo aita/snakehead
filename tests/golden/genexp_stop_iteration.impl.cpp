@@ -339,7 +339,6 @@ snakehead::str runs(snakehead::Int k)
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(43);
             snk_h_comp_43_26.append(snk_h_v_x_43_26);
-            snakehead::shadow::root<25>(snk_roots_, snk_h_v_x_43_26);
         }
         snakehead::shadow::unroot<24>(snk_roots_);
         return snakehead::to_str(snakehead::list_sum(snk_h_comp_43_26));
@@ -446,13 +445,10 @@ snakehead::str runs(snakehead::Int k)
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(49);
             snk_h_comp_49_68.append(snk_h_v_x_49_68);
-            snakehead::shadow::root<37>(snk_roots_, snk_h_v_x_49_68);
         }
         snakehead::Int tmp_4 = snakehead::len(snk_h_comp_49_68);
         snakehead::shadow::root<38>(snk_roots_, tmp_4);
-        snakehead::shadow::root<36>(snk_roots_, snk_h_comp_49_68);
         snakehead::shadow::unroot<36>(snk_roots_);
-        snakehead::shadow::safe_point();
         return snakehead::to_str(tmp_3 + tmp_4);
     } else {
         return "end";
@@ -461,7 +457,7 @@ snakehead::str runs(snakehead::Int k)
 
 // L54: @noraise
 // L55: def big(x: int) -> bool:
-bool big(snakehead::Int x)
+SNK_SMALL bool big(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"big", "genexp_stop_iteration.py", 55};
     SNK_FRAME(bool);
@@ -490,7 +486,6 @@ snakehead::Int none_raised(snakehead::list<snakehead::Int> xs)
         SNK_CHECK(61);
         if (big_1) {
             snk_h_comp_61_11.append(snk_h_v_x_61_11);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_61_11);
             break;
         }
     }
@@ -523,10 +518,7 @@ double half(snakehead::list<double> xs, snakehead::Int n)
             break;
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     double snk_h_part_next_65_11 = snakehead::to_float(snk_h_part_default_65_42);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_part_default_65_42);
-    snakehead::shadow::safe_point();
     for (double snk_h_part_found_65_11 : snk_h_comp_65_11) {
         SNK_SAFEPOINT(65);
         snk_h_part_next_65_11 = snk_h_part_found_65_11;

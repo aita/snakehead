@@ -61,11 +61,11 @@ namespace snk::traceback {
 
 // L67: def _type_name(exc: BaseException, /) -> str:
 // type(exc)'s name as the report writes it (its module before it outside __main__).
-snakehead::str _type_name(snakehead::BaseException* exc);
+SNK_SMALL snakehead::str _type_name(snakehead::BaseException* exc);
 
 // L73: def _safe_str(exc: BaseException, /) -> str:
 // str(exc), or "<exception str() failed>" when its __str__ raises.
-snakehead::str _safe_str(snakehead::BaseException* exc);
+SNK_SMALL snakehead::str _safe_str(snakehead::BaseException* exc);
 
 }  // namespace snk::traceback
 
@@ -87,7 +87,7 @@ export namespace snk::traceback {
 // well, recursively, with indentation relative to their nesting depth.
 //
 // Snakehead: an exception, not its class; no show_group, and no SyntaxError details.
-snakehead::list<snakehead::str> format_exception_only(snakehead::BaseException* exc);
+SNK_SMALL snakehead::list<snakehead::str> format_exception_only(snakehead::BaseException* exc);
 
 }  // namespace snk::traceback
 

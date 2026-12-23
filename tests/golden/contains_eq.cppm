@@ -24,10 +24,10 @@ struct Tag : snakehead::Object {
     snakehead::list<snakehead::str> log{};
 
     // L7: def __init__(self, name: str, log: list[str]) -> None:
-    void init_(snakehead::str name, snakehead::list<snakehead::str> log);
+    SNK_SMALL void init_(snakehead::str name, snakehead::list<snakehead::str> log);
 
     // L11: def __eq__(self, other: object) -> bool:
-    bool eq_(Tag* other);
+    SNK_SMALL bool eq_(Tag* other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

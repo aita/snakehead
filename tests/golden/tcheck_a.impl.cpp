@@ -19,7 +19,7 @@ import tcheck_shapes;
 namespace snk::tcheck_a {
 
 // L13: def describe(s: Shape) -> str:
-snakehead::str describe(::snk::tcheck_shapes::Shape* s)
+SNK_SMALL snakehead::str describe(::snk::tcheck_shapes::Shape* s)
 {
     static constexpr snakehead::Function fn_{"describe", "tcheck_a.py", 13};
     SNK_FRAME(snakehead::str);
@@ -36,7 +36,7 @@ snakehead::str describe(::snk::tcheck_shapes::Shape* s)
 }
 
 // L17: def named(x: B) -> str:
-snakehead::str named(::snk::tcheck_b::B* x)
+SNK_SMALL snakehead::str named(::snk::tcheck_b::B* x)
 {
     static constexpr snakehead::Function fn_{"named", "tcheck_a.py", 17};
     SNK_FRAME(snakehead::str);

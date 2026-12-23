@@ -26,7 +26,7 @@ struct Part : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L6: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L11: def describe(self) -> str:
     virtual snakehead::str describe();
@@ -35,6 +35,6 @@ struct Part : snakehead::Object {
 };
 
 // L15: def show(p: Part) -> str:
-snakehead::str show(Part* p);
+SNK_SMALL snakehead::str show(Part* p);
 
 }  // namespace snk::parts

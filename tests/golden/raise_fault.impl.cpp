@@ -106,27 +106,19 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L44: print(checked_sqrt(16.0))
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::shadow::ErasedWide,
-              snakehead::list<snakehead::Int>);
     double checked_sqrt_1 = ::snk::raise_fault::checked_sqrt(16.0);
     SNK_CHECK(44);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::list<snakehead::Int>);
     snakehead::print(checked_sqrt_1);
     snakehead::shadow::safe_point();
     // L45: print(kind(3), kind(0), kind(-2))
     snakehead::str kind_1 = ::snk::raise_fault::kind(3);
-    snakehead::shadow::root<0>(snk_roots_, kind_1);
     SNK_CHECK(45);
     snakehead::str kind_2 = ::snk::raise_fault::kind(0);
-    snakehead::shadow::root<1>(snk_roots_, kind_2);
     SNK_CHECK(45);
     snakehead::str kind_3 = ::snk::raise_fault::kind(-2);
     SNK_CHECK(45);
     snakehead::print(kind_1, kind_2, kind_3);
-    snakehead::shadow::root<0>(snk_roots_, kind_1);
-    snakehead::shadow::root<1>(snk_roots_, kind_2);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L46: print(pick({"a": 1, "b": 2}, "b"))
     snakehead::Int pick_1 = ::snk::raise_fault::pick(snakehead::dict<snakehead::str,
@@ -137,10 +129,10 @@ void main()
     {
         auto&& snk_held_1 = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{4, 5},
                                                                              snakehead::list<snakehead::Int>()};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (snakehead::list<snakehead::Int> xs : snk_held_1) {
-            snakehead::shadow::root<3>(snk_roots_, xs);
+            snakehead::shadow::root<1>(snk_roots_, xs);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(47);
             snakehead::try_(
@@ -156,7 +148,6 @@ void main()
                 })),
                 snakehead::finally([&] {
                     snakehead::print("checked", snakehead::len(xs));
-                    snakehead::shadow::root<3>(snk_roots_, xs);
                 }));
             SNK_PASS
         }

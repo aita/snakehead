@@ -64,7 +64,7 @@ struct Point : snakehead::Object {
     snakehead::Int x{};
 
     // L10: def __init__(self, x: int) -> None:
-    void init_(snakehead::Int x);
+    SNK_SMALL void init_(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -76,7 +76,7 @@ struct Holder : snakehead::Object {
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* g{};
 
     // L46: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -233,7 +233,7 @@ struct stubborn final : snakehead::Generator<snakehead::Int, snakehead::NoneType
 };
 
 // L27: def show(p: Point) -> None:
-void show(Point* p);
+SNK_SMALL void show(Point* p);
 
 // L92: def main() -> None:
 void main();

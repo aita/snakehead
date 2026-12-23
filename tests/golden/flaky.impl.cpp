@@ -24,12 +24,10 @@ snakehead::Int check()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     ::snk::state_::TRIES.append(1);
-    snakehead::shadow::safe_point();
     if (snakehead::len(::snk::state_::TRIES) == 1) {
         // L9: raise state.Flaky()
         SNK_RAISE(snakehead::make<::snk::state_::Flaky>(), 9);
     }
-    snakehead::shadow::safe_point();
     return snakehead::len(::snk::state_::TRIES);
 }
 
@@ -47,7 +45,6 @@ void snk_h_top()
     SNK_CHECK(13);
     ::snk::flaky::VALUE = snakehead::stored_global<snakehead::Int>(check_1);
     SNK_CHECK(13);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (flaky.py's top): it runs once, at the first import of the module (again after one that raised).

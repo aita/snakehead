@@ -19,10 +19,10 @@ struct A : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
 
     // L2: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     // L5: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer&) const;
 };

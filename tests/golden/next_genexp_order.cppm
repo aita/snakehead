@@ -59,11 +59,11 @@ struct Box : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs{};
 
-    void init_();
+    SNK_SMALL void init_();
 
-    snakehead::list<snakehead::Int> changing();
+    SNK_SMALL snakehead::list<snakehead::Int> changing();
 
-    snakehead::list<snakehead::Int> fresh(snakehead::Int n);
+    SNK_SMALL snakehead::list<snakehead::Int> fresh(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -75,7 +75,7 @@ struct S : snakehead::Object {
     snakehead::Int n{};
 
     // L59: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -116,7 +116,7 @@ struct fail_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType
 };
 
 // L8: def items() -> list[int]:
-snakehead::list<snakehead::Int> items();
+SNK_SMALL snakehead::list<snakehead::Int> items();
 
 // L28: def fail(x: int) -> int:
 snakehead::Int fail(snakehead::Int x);
@@ -125,7 +125,7 @@ snakehead::Int fail(snakehead::Int x);
 snakehead::list<snakehead::Int> fail_list(snakehead::Int n);
 
 // L44: def say(n: int) -> int:
-snakehead::Int say(snakehead::Int n);
+SNK_SMALL snakehead::Int say(snakehead::Int n);
 
 // L49: def pick(xs: list[int], n: int, d: int) -> int:
 snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int n, snakehead::Int d);

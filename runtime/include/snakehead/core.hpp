@@ -11,6 +11,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <bit>
+#include <concepts>
 #include <cmath>
 #include <compare>
 #include <csetjmp>
@@ -615,6 +616,15 @@ SNAKEHEAD_INLINE const T& shaded(const T& v)
     }
     return v;
 }
+#if SNAKEHEAD_BIGINT
+// a small int refers to nothing: tested first, as it is nearly always one and often known to be
+SNAKEHEAD_INLINE const Int& shaded(const Int& v)
+{
+    if (!v.is_small()) [[unlikely]]
+        return shaded<Int>(v);
+    return v;
+}
+#endif
 
 // T7's store entry (SPEC.md 5.3), built with SNAKEHEAD_GC_STORE_ENTRY (otherwise shaded(v)): v,
 // stored into `holder` (the address of the holder object or of anything inside it: a field, a
@@ -663,6 +673,10 @@ SNAKEHEAD_INLINE const T& stored_global(const T& v)
 // A step of the collector's work, when no script code runs (script_depth() == 0; false, and
 // nothing done, otherwise): snakehead::gc::collect_step(). Called between frames.
 bool collect_step();
+// The same for a host with a time to give, a part of a frame: about `ns` nanoseconds at most, however much
+// is live or was allocated (snakehead::gc::collect_within(): a host that gives too little sees the heap
+// grow); then the closes of the generators it found dropped.
+bool collect_within(std::int64_t ns);
 
 // A whole collection at once (a mark under way is finished first); false when script code runs.
 // Both close the generators the collector handed over afterwards (close_dropped_generators).

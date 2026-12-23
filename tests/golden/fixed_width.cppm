@@ -64,16 +64,16 @@ struct Unit : snakehead::Object {
     double mass{};
 
     // L30: def __init__(self, hp: int) -> None:
-    void init_(snakehead::Int hp);
+    SNK_SMALL void init_(snakehead::Int hp);
 
     // L35: def hit(self, damage: int) -> None:
-    void hit(snakehead::Int damage);
+    SNK_SMALL void hit(snakehead::Int damage);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L40: def channel(v: u8, by: int) -> u8:
-std::uint8_t channel(std::uint8_t v, snakehead::Int by);
+SNK_SMALL std::uint8_t channel(std::uint8_t v, snakehead::Int by);
 
 // L45: def brighter(p: Pixel, by: int) -> Pixel:
 Pixel* brighter(Pixel* p, snakehead::Int by);
@@ -82,10 +82,10 @@ Pixel* brighter(Pixel* p, snakehead::Int by);
 snakehead::Int total(snakehead::list<std::int32_t> xs);
 
 // L56: def halve(v: u16) -> u16:
-std::uint16_t halve(std::uint16_t v);
+SNK_SMALL std::uint16_t halve(std::uint16_t v);
 
 // L60: def big(n: int) -> i64:
-std::int64_t big(snakehead::Int n);
+SNK_SMALL std::int64_t big(snakehead::Int n);
 
 // L64: def main() -> None:
 void main();

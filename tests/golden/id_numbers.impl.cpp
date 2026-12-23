@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::id_numbers {
 
 // L6: def __init__(self, n: int) -> None:
-void Node::init_(snakehead::Int n)
+SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "id_numbers.py", 6};
     SNK_FRAME(void);
@@ -63,7 +63,7 @@ void main()
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
             // L13: xs.append(Node(i))
-            Node* node_1 = snakehead::init(snakehead::make<Node>(), i);
+            Node* node_1 = snakehead::init(snakehead::make<Node>(), snakehead::small(i));
             SNK_CHECK(13);
             xs.append(node_1);
         }
@@ -108,9 +108,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int snk_u = snakehead::len(tmp_1);
     snakehead::shadow::root<10>(snk_roots_, snk_u);
-    snakehead::shadow::root<9>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::set<snakehead::Int> tmp_2 = snakehead::set_of(others);
     snakehead::shadow::root<11>(snk_roots_, tmp_2);
     snakehead::shadow::root<8>(snk_roots_, others);
@@ -118,9 +116,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = snakehead::len(tmp_2);
     snakehead::shadow::root<12>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<11>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::set<snakehead::Int> tmp_3 = snakehead::set_of(ids + others);
     snakehead::shadow::root<13>(snk_roots_, tmp_3);
     SNK_CHECK(19);
@@ -128,12 +124,11 @@ void main()
     snakehead::print(snk_u, snk_u_1, snakehead::len(tmp_3));
     snakehead::shadow::root<10>(snk_roots_, snk_u);
     snakehead::shadow::root<12>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<13>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     // L20: print(all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
     bool snk_h_comp_20_10 = true;
-    bool snk_h_part_started_20_10 = false;
+    bool snk_h_part_running_20_10 = false;
     std::pair<Node*, snakehead::Int> snk_h_item20_29_20_10;
     snakehead::shadow::root<14>(snk_roots_, snk_h_item20_29_20_10);
     // L20: all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
@@ -147,7 +142,7 @@ void main()
         snakehead::shadow::root<14>(snk_roots_, snk_h_item20_29_20_10);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(20);
-        snk_h_part_started_20_10 = true;
+        snk_h_part_running_20_10 = true;
         auto snk_held_1 = snk_h_item20_29_20_10;
         snakehead::shadow::root<16>(snk_roots_, snk_held_1);
         auto& [snk_h_v_x_20_10, snk_h_v_n_20_10] = snk_held_1;

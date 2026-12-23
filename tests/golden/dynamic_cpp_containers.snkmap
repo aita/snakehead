@@ -97,10 +97,10 @@ l 1237 1240
 1248 89 print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w) == 2])
 l 1261 1292
 l 1293 1304
-f 951 1395 71 walks
-1398 92 pairs()
-1406 93 tables()
-1408 94 groups()
-1410 95 walks()
-f 1399 1412 1 <module>
-1415 92 pairs()
+f 951 1393 71 walks
+1396 92 pairs()
+1404 93 tables()
+1406 94 groups()
+1408 95 walks()
+f 1397 1410 1 <module>
+1413 92 pairs()

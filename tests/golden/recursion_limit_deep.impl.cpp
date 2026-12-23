@@ -109,7 +109,6 @@ bool count::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::safe_point();
             // L39: yield from count(n - 1)
             inner_1 = snakehead::make<::snk::recursion_limit_deep::count>(n - 1);
         case 2:;
@@ -127,7 +126,6 @@ bool count::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::safe_point();
         }
     }
     state = -1;
@@ -216,37 +214,31 @@ std::variant<Leaf, Sum*> nested(snakehead::Int n)
     std::variant<Leaf, Sum*> e = std::variant<Leaf, Sum*>{std::in_place_index<0>, Leaf{0}};
     // L31: for i in range(n):
     //          e = Sum(e, Leaf(i))
-    SNK_ROOTS(depth_.context(), decltype(n), std::variant<Leaf, Sum*>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, e);
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int i_to_1 = n;
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), std::variant<Leaf, Sum*>, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, e);
+    snakehead::shadow::root<1>(snk_roots_, i_from_1);
+    snakehead::shadow::root<2>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, i_range_1);
-        snakehead::shadow::root<2>(snk_roots_, i_from_1);
-        snakehead::shadow::root<3>(snk_roots_, i_to_1);
+        snakehead::shadow::root<3>(snk_roots_, i_range_1);
+        snakehead::shadow::root<1>(snk_roots_, i_from_1);
+        snakehead::shadow::root<2>(snk_roots_, i_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int i_big_1;
-        snakehead::shadow::root<5>(snk_roots_, i_big_1);
+        snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root<4>(snk_roots_, i_big_1);
+            snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
-            snakehead::shadow::root<1>(snk_roots_, e = std::variant<Leaf,
+            snakehead::shadow::root<0>(snk_roots_, e = std::variant<Leaf,
                                        Sum*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<Sum>(), e, Leaf{i_big_1})});
         }
         snakehead::shadow::safe_point();
@@ -257,7 +249,7 @@ std::variant<Leaf, Sum*> nested(snakehead::Int n)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<1>(snk_roots_, e = std::variant<Leaf,
+                snakehead::shadow::root<0>(snk_roots_, e = std::variant<Leaf,
                                            Sum*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<Sum>(), e, Leaf{i})});
             }
         }
@@ -318,7 +310,6 @@ void deep()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(46);
         snk_h_comp_46_14.append(snk_h_elt_46_14);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_elt_46_14);
     }
     snakehead::shadow::root<5>(snk_roots_, snk_h_elt_46_14);
     snakehead::shadow::unroot<6>(snk_roots_);

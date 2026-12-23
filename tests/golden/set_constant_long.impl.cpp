@@ -118,7 +118,6 @@ void snk_h_top()
                                                                                                                             36,
                                                                                                                             73,
                                                                                                                             110});
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::set_constant_long::s31);
     snakehead::shadow::safe_point();
     ::snk::set_constant_long::s32 = snakehead::stored_global<snakehead::set<snakehead::Int>>(snakehead::set<snakehead::Int>{0,
@@ -153,7 +152,6 @@ void snk_h_top()
                                                                                                                             73,
                                                                                                                             110,
                                                                                                                             147});
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::set_constant_long::s32);
     snakehead::shadow::safe_point();
     ::snk::set_constant_long::s100 = snakehead::stored_global<snakehead::set<snakehead::Int>>(snakehead::set<snakehead::Int>{0,
@@ -256,7 +254,6 @@ void snk_h_top()
                                                                                                                              589,
                                                                                                                              626,
                                                                                                                              663});
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::set_constant_long::s100);
     snakehead::shadow::safe_point();
 }

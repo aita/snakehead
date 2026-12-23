@@ -29,7 +29,7 @@ snakehead::str runs(snakehead::Int k);
 
 // L54: @noraise
 // L55: def big(x: int) -> bool:
-bool big(snakehead::Int x);
+SNK_SMALL bool big(snakehead::Int x);
 
 // L59: @noraise
 // L60: def none_raised(xs: list[int]) -> int:

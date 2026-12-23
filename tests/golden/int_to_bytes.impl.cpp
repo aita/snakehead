@@ -149,7 +149,6 @@ void main()
     snakehead::Int snk_u = snakehead::len(
             snakehead::line_arg(tmp_5));
     snakehead::shadow::root<9>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
     snakehead::bytes tmp_6 = snakehead::int_to_bytes(-7, 20, "big", true);
     snakehead::shadow::root<10>(snk_roots_, tmp_6);
     SNK_CHECK(46);

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::tally {
 
 // L7: def _square(i: int) -> int:
-snakehead::Int _square(snakehead::Int i);
+SNK_SMALL snakehead::Int _square(snakehead::Int i);
 
 }  // namespace snk::tally
 

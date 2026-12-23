@@ -33,9 +33,9 @@ struct Node : snakehead::Object {
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int value, Tree* tree, snakehead::list<Node*> children);
 
-    Node* add(snakehead::Int value);
+    SNK_SMALL Node* add(snakehead::Int value);
 
-    snakehead::Iterator<Node*>* walk();
+    SNK_SMALL snakehead::Iterator<Node*>* walk();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -48,10 +48,10 @@ struct Tree : snakehead::Object {
     snakehead::member<Node> root{};
 
     // L34: def __init__(self, root_value: int) -> None:
-    void init_(snakehead::Int root_value);
+    SNK_SMALL void init_(snakehead::Int root_value);
 
     // L39: def grew(self) -> None:
-    void grew();
+    SNK_SMALL void grew();
 
     // L42: def deepest(self) -> Node:
     Node* deepest();

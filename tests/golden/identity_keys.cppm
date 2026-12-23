@@ -36,22 +36,22 @@ struct Repo : snakehead::Object {
     snakehead::Int loads{};
 
     // L8: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L12: @cache def load(self, k: int) -> str:
-    snakehead::str _cached_identity_keys_4_Repo_load(snakehead::Int k);
+    SNK_SMALL snakehead::str _cached_identity_keys_4_Repo_load(snakehead::Int k);
 
     // L12: cache def load(self, k: int) -> str:
-    snakehead::str load(snakehead::Int k);
+    SNK_SMALL snakehead::str load(snakehead::Int k);
 
     // L17: @cache def note(self) -> "None":
-    void _cached_identity_keys_4_Repo_note();
+    SNK_SMALL void _cached_identity_keys_4_Repo_note();
 
     // L17: cache def note(self) -> "None":
-    void note();
+    SNK_SMALL void note();
 
     // L21: def forget(self) -> int:
-    snakehead::Int forget();
+    SNK_SMALL snakehead::Int forget();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

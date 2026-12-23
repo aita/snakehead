@@ -271,7 +271,7 @@ struct LazyW64 : W64 {
     bool go{};
 
     // L76: def __init__(self, go: bool) -> None:
-    void init_(bool go);
+    SNK_SMALL void init_(bool go);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -555,7 +555,7 @@ struct LazyW65 : W65 {
     bool go{};
 
     // L152: def __init__(self, go: bool) -> None:
-    void init_(bool go);
+    SNK_SMALL void init_(bool go);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1048,7 +1048,7 @@ struct LazyW128 : W128 {
     bool go{};
 
     // L291: def __init__(self, go: bool) -> None:
-    void init_(bool go);
+    SNK_SMALL void init_(bool go);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1561,7 +1561,7 @@ struct LazyW129 : W129 {
     bool go{};
 
     // L431: def __init__(self, go: bool) -> None:
-    void init_(bool go);
+    SNK_SMALL void init_(bool go);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1624,7 +1624,7 @@ struct Base : snakehead::Object {
     bool ok{};
 
     // L438: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L442: def peek(self) -> None:
     virtual void peek();
@@ -1724,7 +1724,7 @@ struct Late65 : Base {
     void init_();
 
     // L515: def peek(self) -> None:
-    void peek() override;
+    SNK_SMALL void peek() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

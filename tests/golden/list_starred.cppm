@@ -92,13 +92,14 @@ struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 };
 
 // L17: def grow(xs: list[int]) -> int:
-snakehead::Int grow(snakehead::list<snakehead::Int> xs);
+SNK_SMALL snakehead::Int grow(snakehead::list<snakehead::Int> xs);
 
 // L28: def chain(n: int) -> list[int]:
 snakehead::list<snakehead::Int> chain(snakehead::Int n);
 
 // L37: def side(xs: list[int], n: int) -> list[int]:
-snakehead::list<snakehead::Int> side(snakehead::list<snakehead::Int> xs, snakehead::Int n);
+SNK_SMALL snakehead::list<snakehead::Int> side(snakehead::list<snakehead::Int> xs,
+                                               snakehead::Int n);
 
 // L43: def parts() -> None:
 void parts();

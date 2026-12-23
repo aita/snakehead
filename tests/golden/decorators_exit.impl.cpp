@@ -27,7 +27,7 @@ const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type,
                                               snakehead::object_offset_of<Plain>};
 
 // L39: def __enter__(self) -> "One":
-One* One::enter_()
+SNK_SMALL One* One::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "decorators_exit.py", 39};
     SNK_FRAME(One*);
@@ -36,7 +36,7 @@ One* One::enter_()
 }
 
 // L42: def __exit__(self, kind: object, exc: object, tb: object) -> bool:
-bool One::exit_(snakehead::BaseException* exc_given)
+SNK_SMALL bool One::exit_(snakehead::BaseException* exc_given)
 {
     static constexpr snakehead::Function fn_{"__exit__", "decorators_exit.py", 42};
     SNK_FRAME(bool);
@@ -55,7 +55,7 @@ const snakehead::Descriptor One::descriptor{"One", nullptr, &One::gc_type, "__ma
                                             snakehead::object_offset_of<One>};
 
 // L47: @log def __enter__(self) -> int:
-snakehead::Int Logged::snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu()
+SNK_SMALL snakehead::Int Logged::snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu()
 {
     static constexpr snakehead::Function fn_{"__enter__", "decorators_exit.py", 47};
     SNK_FRAME(snakehead::Int);
@@ -64,7 +64,7 @@ snakehead::Int Logged::snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu()
 }
 
 // L47: log def __enter__(self) -> int:
-snakehead::Int Logged::enter_()
+SNK_SMALL snakehead::Int Logged::enter_()
 {
     static constexpr snakehead::Function fn_{"w", "decorators_exit.py", 47};
     SNK_FRAME(snakehead::Int);
@@ -77,9 +77,9 @@ snakehead::Int Logged::enter_()
 }
 
 // L51: @log def __exit__(self, a: object, b: object, c: object) -> None:
-void Logged::snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuexit_Zu(snakehead::Any a,
-                                                                    snakehead::Any b,
-                                                                    snakehead::Any c)
+SNK_SMALL void Logged::snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuexit_Zu(snakehead::Any a,
+                                                                              snakehead::Any b,
+                                                                              snakehead::Any c)
 {
     static constexpr snakehead::Function fn_{"__exit__", "decorators_exit.py", 51};
     SNK_FRAME(void);
@@ -91,8 +91,8 @@ void Logged::snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuexit_Zu(snakehead::A
 }
 
 // L51: log def __exit__(self, a: object, b: object, c: object) -> None:
-bool Logged::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-                   snakehead::Traceback* c_given)
+SNK_SMALL bool Logged::exit_(const snakehead::Descriptor* a_given,
+                             snakehead::BaseException* b_given, snakehead::Traceback* c_given)
 {
     static constexpr snakehead::Function fn_{"w", "decorators_exit.py", 51};
     SNK_FRAME(bool);
@@ -120,7 +120,7 @@ const snakehead::Descriptor Logged::descriptor{"Logged", nullptr, &Logged::gc_ty
                                                snakehead::object_offset_of<Logged>};
 
 // L57: @log def __enter__(self) -> int:
-snakehead::Int Typed::snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu()
+SNK_SMALL snakehead::Int Typed::snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu()
 {
     static constexpr snakehead::Function fn_{"__enter__", "decorators_exit.py", 57};
     SNK_FRAME(snakehead::Int);
@@ -129,7 +129,7 @@ snakehead::Int Typed::snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu()
 }
 
 // L57: log def __enter__(self) -> int:
-snakehead::Int Typed::enter_()
+SNK_SMALL snakehead::Int Typed::enter_()
 {
     static constexpr snakehead::Function fn_{"w", "decorators_exit.py", 57};
     SNK_FRAME(snakehead::Int);
@@ -166,8 +166,8 @@ bool Typed::snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuexit_Zu(const snakehea
 }
 
 // L61: log def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
-bool Typed::exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
-                  snakehead::Traceback* c)
+SNK_SMALL bool Typed::exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
+                            snakehead::Traceback* c)
 {
     static constexpr snakehead::Function fn_{"w", "decorators_exit.py", 61};
     SNK_FRAME(bool);
@@ -177,7 +177,6 @@ bool Typed::exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
     snakehead::shadow::safe_point();
     bool r = snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuexit_Zu(a, b, c);
     SNK_CHECK(11);
-    snakehead::shadow::safe_point();
     snakehead::print("out", "__exit__");
     snakehead::shadow::safe_point();
     return r;
@@ -213,52 +212,45 @@ bool Plain::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException
     snakehead::Any b = snakehead::box(static_cast<const snakehead::Object*>(b_given));
     snakehead::Any c = snakehead::box(static_cast<const snakehead::Object*>(c_given));
     // L30: print("exit", a is None, none(a), none(b), none(c))
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), decltype(c),
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              snakehead::ValueError*);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<2>(snk_roots_, c);
     bool none_1 = ::snk::decorators_exit::none(a);
     SNK_CHECK(30);
-    snakehead::shadow::safe_point();
     bool none_2 = ::snk::decorators_exit::none(b);
     SNK_CHECK(30);
     bool none_3 = ::snk::decorators_exit::none(c);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(30);
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>, snakehead::ValueError*);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::print("exit", a.is_none(), none_1, none_2, none_3);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_comp_31_15;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_31_15);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_31_15);
     for (std::int64_t snk_h_v_i_31_15 = 0; snk_h_v_i_31_15 < 2000; snk_h_v_i_31_15++) {
         snakehead::shadow::safe_point();
         snk_h_comp_31_15.append(snakehead::to_str(snakehead::Int(snk_h_v_i_31_15)));
     }
     snakehead::list<snakehead::str> junk = snk_h_comp_31_15;
-    snakehead::shadow::root<4>(snk_roots_, junk);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, junk);
+    snakehead::shadow::unroot<2>(snk_roots_);
     ::snk::decorators_exit::kept.append(b);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(junk), snakehead::any_is_object<snakehead::ValueError>(b),
                      snakehead::any_is_object<snakehead::KeyError>(b));
     snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<4>(snk_roots_, junk);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     if (snakehead::any_is_object<snakehead::ValueError>(b)) {
         snakehead::shadow::root<1>(snk_roots_, b);
         // L35: print("args", b)
         snakehead::ValueError* tmp_1 = snakehead::unbox_object<snakehead::ValueError>(b, nullptr);
-        snakehead::shadow::root<5>(snk_roots_, tmp_1);
+        snakehead::shadow::root<4>(snk_roots_, tmp_1);
         snakehead::shadow::root<1>(snk_roots_, b);
         SNK_CHECK(35);
         snakehead::shadow::safe_point();
         snakehead::print("args", snakehead::exception_str(tmp_1));
-        snakehead::shadow::root<5>(snk_roots_, tmp_1);
-        snakehead::shadow::unroot<5>(snk_roots_);
+        snakehead::shadow::root<4>(snk_roots_, tmp_1);
+        snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<1>(snk_roots_, b);
@@ -269,7 +261,7 @@ bool Plain::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException
 }
 
 // L18: def none(a: object) -> bool:
-bool none(snakehead::Any a)
+SNK_SMALL bool none(snakehead::Any a)
 {
     static constexpr snakehead::Function fn_{"none", "decorators_exit.py", 18};
     SNK_FRAME(bool);
@@ -308,7 +300,6 @@ void snk_h_top()
         snakehead::with_(snk_fn_, 72, snk_held_1, [&](snakehead::Int r_1) {
             snakehead::shadow::root<6>(snk_roots_, r_1);
             ::snk::decorators_exit::r = snakehead::stored_global<snakehead::Int>(r_1);
-            snakehead::shadow::safe_point();
             snakehead::print(::snk::decorators_exit::r);
             snakehead::shadow::safe_point();
         });
@@ -361,7 +352,6 @@ void snk_h_top()
         snakehead::with_(snk_fn_, 82, snk_held_4, [&](snakehead::Int r_2) {
             snakehead::shadow::root<10>(snk_roots_, r_2);
             ::snk::decorators_exit::r = snakehead::stored_global<snakehead::Int>(r_2);
-            snakehead::shadow::safe_point();
             snakehead::print(::snk::decorators_exit::r);
             snakehead::shadow::safe_point();
         });
@@ -396,7 +386,6 @@ void snk_h_top()
             SNK_FRAME(void);
             snakehead::shadow::root<13>(snk_roots_, r_3);
             ::snk::decorators_exit::r = snakehead::stored_global<snakehead::Int>(r_3);
-            snakehead::shadow::safe_point();
             // L90: raise ValueError(r)
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(::snk::decorators_exit::r)),
                       90);
@@ -406,7 +395,6 @@ void snk_h_top()
     // L91: print(len(kept), [x is None for x in kept])
     snakehead::Int snk_u = snakehead::len(::snk::decorators_exit::kept);
     snakehead::shadow::root<14>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
     snakehead::list<bool> snk_h_comp_91_17;
     snakehead::shadow::root<15>(snk_roots_, snk_h_comp_91_17);
     {

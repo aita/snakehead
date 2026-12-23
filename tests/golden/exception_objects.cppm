@@ -32,7 +32,7 @@ struct Loud : snakehead::ValueError {
     static const snakehead::Descriptor descriptor;
 
     // L12: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -51,7 +51,7 @@ struct Shown : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
 
     // L21: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -63,7 +63,7 @@ struct Two : snakehead::Exception {
     snakehead::str b{};
 
     // L26: def __init__(self, a: int, b: str) -> None:
-    void init_(snakehead::Int a, snakehead::str b);
+    SNK_SMALL void init_(snakehead::Int a, snakehead::str b);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -75,7 +75,7 @@ struct Keep : snakehead::Exception {
     snakehead::str b{};
 
     // L32: def __init__(self, a: int, b: str = "d") -> None:
-    void init_(snakehead::Int a, snakehead::str b = "d");
+    SNK_SMALL void init_(snakehead::Int a, snakehead::str b = "d");
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -87,7 +87,7 @@ struct Reset : snakehead::Exception {
     snakehead::Int code{};
 
     // L37: def __init__(self, code: int) -> None:
-    void init_(snakehead::Int code);
+    SNK_SMALL void init_(snakehead::Int code);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -98,7 +98,7 @@ struct Wide : Bad {
     static const snakehead::Descriptor descriptor;
 
     // L43: def __init__(self, x: float) -> None:
-    void init_(double x);
+    SNK_SMALL void init_(double x);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

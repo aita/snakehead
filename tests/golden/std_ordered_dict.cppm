@@ -56,7 +56,7 @@ struct LRU : snakehead::Object {
     snakehead::member<::snk::collections::OrderedDict<snakehead::Int, snakehead::str>> items{};
 
     // L34: def __init__(self, size: int) -> None:
-    void init_(snakehead::Int size);
+    SNK_SMALL void init_(snakehead::Int size);
 
     // L38: def get(self, k: int) -> str:
     snakehead::str get(snakehead::Int k);

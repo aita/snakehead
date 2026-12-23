@@ -49,7 +49,7 @@ const snakehead::Descriptor Other::descriptor{"Other", &A::descriptor, &Other::g
                                               snakehead::ancestors<A>};
 
 // L38: def kind(a: A) -> str:
-snakehead::str kind(A* a)
+SNK_SMALL snakehead::str kind(A* a)
 {
     static constexpr snakehead::Function fn_{"kind", "isinstance_generic.py", 38};
     SNK_FRAME(snakehead::str);
@@ -62,7 +62,6 @@ snakehead::str kind(A* a)
         snakehead::str name_1 = a->name();
         snakehead::shadow::root<1>(snk_roots_, name_1);
         SNK_CHECK(40);
-        snakehead::shadow::safe_point();
         return "box " + name_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, a);
@@ -81,7 +80,7 @@ snakehead::str kind(A* a)
 }
 
 // L46: def opt(b: Box[int] | None) -> int:
-snakehead::Int opt(Box<snakehead::Int>* b)
+SNK_SMALL snakehead::Int opt(Box<snakehead::Int>* b)
 {
     static constexpr snakehead::Function fn_{"opt", "isinstance_generic.py", 46};
     SNK_FRAME(snakehead::Int);
@@ -93,7 +92,7 @@ snakehead::Int opt(Box<snakehead::Int>* b)
 }
 
 // L52: def member(x: Box[int] | str) -> str:
-snakehead::str member(std::variant<Box<snakehead::Int>*, snakehead::str> x)
+SNK_SMALL snakehead::str member(std::variant<Box<snakehead::Int>*, snakehead::str> x)
 {
     static constexpr snakehead::Function fn_{"member", "isinstance_generic.py", 52};
     SNK_FRAME(snakehead::str);
@@ -103,13 +102,12 @@ snakehead::str member(std::variant<Box<snakehead::Int>*, snakehead::str> x)
     if (x.index() == 0) {
         return snakehead::format("box of ", (*std::get_if<0>(&x))->v + 1);
     }
-    snakehead::shadow::safe_point();
     return (*std::get_if<1>(&x)).upper();
 }
 
 // L58: def either(x: Pair[int, str] | Pair[str, int] | None) -> str:
-snakehead::str either(std::variant<Pair<snakehead::Int, snakehead::str>*, Pair<snakehead::str,
-                      snakehead::Int>*, std::monostate> x)
+SNK_SMALL snakehead::str either(std::variant<Pair<snakehead::Int, snakehead::str>*,
+                                Pair<snakehead::str, snakehead::Int>*, std::monostate> x)
 {
     static constexpr snakehead::Function fn_{"either", "isinstance_generic.py", 58};
     SNK_FRAME(snakehead::str);
@@ -121,8 +119,8 @@ snakehead::str either(std::variant<Pair<snakehead::Int, snakehead::str>*, Pair<s
 }
 
 // L64: def three(x: Pair[int, str] | Pair[str, int] | int) -> str:
-snakehead::str three(std::variant<Pair<snakehead::Int, snakehead::str>*, Pair<snakehead::str,
-                     snakehead::Int>*, snakehead::Int> x)
+SNK_SMALL snakehead::str three(std::variant<Pair<snakehead::Int, snakehead::str>*,
+                               Pair<snakehead::str, snakehead::Int>*, snakehead::Int> x)
 {
     static constexpr snakehead::Function fn_{"three", "isinstance_generic.py", 64};
     SNK_FRAME(snakehead::str);
@@ -132,17 +130,14 @@ snakehead::str three(std::variant<Pair<snakehead::Int, snakehead::str>*, Pair<sn
     if (x.index() == 2) {
         return snakehead::to_str(*std::get_if<2>(&x) + 1);
     }
-    snakehead::shadow::safe_point();
     if (x.index() == 0 || x.index() == 1) {
         return "pair";
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     return "never";
 }
 
 // L72: def not_box(a: A | None) -> bool:
-bool not_box(A* a)
+SNK_SMALL bool not_box(A* a)
 {
     static constexpr snakehead::Function fn_{"not_box", "isinstance_generic.py", 72};
     SNK_FRAME(bool);
@@ -161,7 +156,6 @@ snakehead::Int total(std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*> 
     if (t.index() == 0) {
         return (*std::get_if<0>(&t))->v;
     }
-    snakehead::shadow::safe_point();
     // L90: return total(t.left) + total(t.right)
     snakehead::Int total_1 = ::snk::isinstance_generic::total((*std::get_if<1>(&t))->left);
     snakehead::shadow::root<1>(snk_roots_, total_1);

@@ -54,38 +54,38 @@ l 302 307
 316 41 return str([fail(x) for x in xs])
 328 42 case 10:
 330 43 return str(sum(x for x in fail_list(1)))
-346 44 case 11:
-348 45 return str(sum(x + y for x in xs for y in fail_list(1)))
-l 351 369
-l 370 375
-378 46 case 13:
-380 47 return str(max(fail(x) for x in xs if x != 2))
-l 383 396
-l 397 402
-411 48 case 15:
-413 49 return str(sum(fail(x) for x in xs if x == 3) + len(list(x for x in xs)))
-l 416 429
-l 430 435
-458 51 return "end"
-f 49 460 18 runs
-464 55 def big(x: int) -> bool:
-469 56 return x > 3
-f 465 470 55 big
-474 60 def none_raised(xs: list[int]) -> int:
-480 61 return next((x for x in xs if big(x)), 0)
-f 475 503 60 none_raised
-506 64 def half(xs: list[float], n: int) -> float:
-512 65 return next((x for x in xs if x > 1), n)
-f 507 535 64 half
-538 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
-561 69 for k in range(17):
-569 70 try:
-573 71 print(k, runs(k))
-l 570 576
-578 73 print(k, "stop")
-l 577 579
-582 75 print(k, "runtime", e, type(e.__cause__).__name__)
-l 580 592
-593 70 try:
-f 539 596 1 <module>
-599 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
+345 44 case 11:
+347 45 return str(sum(x + y for x in xs for y in fail_list(1)))
+l 350 368
+l 369 374
+377 46 case 13:
+379 47 return str(max(fail(x) for x in xs if x != 2))
+l 382 395
+l 396 401
+410 48 case 15:
+412 49 return str(sum(fail(x) for x in xs if x == 3) + len(list(x for x in xs)))
+l 415 428
+l 429 434
+454 51 return "end"
+f 49 456 18 runs
+460 55 def big(x: int) -> bool:
+465 56 return x > 3
+f 461 466 55 big
+470 60 def none_raised(xs: list[int]) -> int:
+476 61 return next((x for x in xs if big(x)), 0)
+f 471 498 60 none_raised
+501 64 def half(xs: list[float], n: int) -> float:
+507 65 return next((x for x in xs if x > 1), n)
+f 502 527 64 half
+530 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
+553 69 for k in range(17):
+561 70 try:
+565 71 print(k, runs(k))
+l 562 568
+570 73 print(k, "stop")
+l 569 571
+574 75 print(k, "runtime", e, type(e.__cause__).__name__)
+l 572 584
+585 70 try:
+f 531 588 1 <module>
+591 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)

@@ -61,7 +61,7 @@ snakehead::Int root(snakehead::Int x);
 namespace snk::decorators_traceback {
 
 // L33: @kept @guard def other(x: int) -> int:
-snakehead::Int _decorated_other(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_other(snakehead::Int x);
 
 }  // namespace snk::decorators_traceback
 
