@@ -10,6 +10,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   nested loop's else block) and tested after the loop. Definite assignment does not follow the
   flag: a variable the loop assigns before its break, read after an else block that returns, is
   "may be used before it is assigned".
+  `while True` ends only at a break, so what every break's path assigned counts after it
+  (`Defassign.at_breaks`).
 
 - `**`: `int ** n` for a constant `n` (an int for `n >= 0`, a float for a negative one, as
   CPython gives); any power with a float operand. `int ** n` for an `n` known only when the
