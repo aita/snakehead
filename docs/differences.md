@@ -103,6 +103,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   a field of its object, a list of dynamic code passed as a `list[int]`. No error says so, but for a
   typed list read from an object's field, whose change through the copy is a `TypeError`. A
   `list[Any]` is not copied.
+- `a += b` whose class's `__add__` returns NotImplemented (it has no `__iadd__`) raises the TypeError of
+  `a + b`, "unsupported operand type(s) for +: ...", where CPython's names `+=`.
 - An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
   taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
   where CPython raises `TypeError` (the class has none).

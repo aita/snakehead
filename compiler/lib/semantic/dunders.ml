@@ -73,6 +73,71 @@ let binop (op : A.binop) =
   | A.BitAnd -> Some "__and__" | A.BitOr -> Some "__or__" | A.BitXor -> Some "__xor__"
   | A.LShift -> Some "__lshift__" | A.RShift -> Some "__rshift__"
 
+(* __radd__ for +: the right operand's method, which CPython calls where the left's class has none
+   or answers NotImplemented *)
+let reflected op = Option.map (fun n -> "__r" ^ String.sub n 2 (String.length n - 2)) (binop op)
+
+let all_binops = [ A.Add; A.Sub; A.Mult; A.Div; A.FloorDiv; A.Mod; A.Pow; A.MatMult; A.BitAnd; A.BitOr; A.BitXor; A.LShift; A.RShift ]
+
+(* The operator whose method [name] is, and whether it is the reflected one *)
+let op_of_method name =
+  List.find_map (fun op ->
+      if binop op = Some name then Some (op, false) else if reflected op = Some name then Some (op, true) else None) all_binops
+
+(* The operator as CPython's TypeErrors name it *)
+let op_text (op : A.binop) =
+  match op with
+  | A.Add -> "+" | A.Sub -> "-" | A.Mult -> "*" | A.Div -> "/" | A.FloorDiv -> "//" | A.Mod -> "%" | A.MatMult -> "@"
+  | A.Pow -> "** or pow()" | A.BitAnd -> "&" | A.BitOr -> "|" | A.BitXor -> "^" | A.LShift -> "<<" | A.RShift -> ">>"
+
+(* CPython's TypeError for the operator or the comparison whose method [name] is, where every method
+   declines: its text before the first operand's class, between the two and after them; and whether
+   [name]'s receiver is the right operand *)
+let declined_text name =
+  match op_of_method name with
+  | Some (op, reflected) -> Some (Printf.sprintf "unsupported operand type(s) for %s: '" (op_text op), reflected)
+  | None ->
+    let order = [ ("__lt__", "<"); ("__le__", "<="); ("__gt__", ">"); ("__ge__", ">=") ] in
+    Option.map (fun o -> (Printf.sprintf "'%s' not supported between instances of '" o, false)) (List.assoc_opt name order)
+
+(* Whether [m]'s own body returns NotImplemented somewhere *)
+let declines (m : meth) =
+  let rec stmt (s : A.stmt) =
+    match s.s with
+    | A.Return (Some { desc = A.Name "NotImplemented"; _ }) -> true
+    | A.FunctionDef _ | A.ClassDef _ -> false
+    | _ -> List.exists (List.exists stmt) (Syntax.Ast_walk.blocks s) in
+  List.exists stmt m.mast.body
+
+(* The classes at or below [c] that define a method [name] of their own *)
+let rec own_below (c : cls) name =
+  let c = generic_of c in
+  (match List.find_opt (fun (m : meth) -> m.mname = name) c.methods with Some m -> [ (c, m) ] | None -> [])
+  @ List.concat_map (fun k -> own_below k name) c.subclasses
+
+(* The methods [name] an object of a [c] may have: [c]'s, own or inherited, and those of the classes
+   below it *)
+let rop_methods (c : cls) name =
+  (match find (TClass c) name with Some m -> [ (generic_of m.mcls, m) ] | None -> []) @ List.concat_map (fun k -> own_below k name) (generic_of c).subclasses
+
+(* `a op b` where an object of b's static type may be of a class derived from a's: CPython calls
+   that class's __rop__ before a's __op__, where it has another than a's class. Which it is, only
+   the objects say: an error, now or once every module is checked (Closed_world). *)
+let check_reflected_first loc (a : ty) (b : ty) op =
+  match (a, b, reflected op) with
+  | TClass ca, TClass cb, Some rn when not (ca.cbuiltin || cb.cbuiltin) ->
+    let ga = generic_of ca and gb = generic_of cb in
+    if subclass ga gb || subclass gb ga then
+      Closed_world.check (Printf.sprintf "%s:%s:%s:%s" rn ga.cname gb.cname ga.cmod) (fun () ->
+          let own = Option.map (fun (m : meth) -> generic_of m.mcls) (find a rn) in
+          let first = List.find_opt (fun ((k : cls), _) -> k != ga && subclass k ga && Some k <> own) (own_below ga rn) in
+          match first with
+          | Some (k, _) when subclass k gb || subclass gb k ->
+            error loc "%s, a class below %s, defines %s, which CPython calls before %s's %s where the right operand is an object of it: not supported yet"
+              (below_name k ca) ca.cname rn ca.cname (Option.get (binop op))
+          | _ -> ())
+  | _ -> ()
+
 (* __iadd__ for +=, where [t]'s class has it (without it `x += v` is `x = x + v`) *)
 let iop (t : ty) (op : A.binop) =
   match binop op with

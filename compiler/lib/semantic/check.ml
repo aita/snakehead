@@ -481,6 +481,97 @@ and literal loc (c : A.constant) =
     error loc "`...` is not supported as a value; as the body of a method (an abstract one, a Protocol's) it gives no types, so the method needs its hints (def f(self) -> T: ...)"
   | A.Imag _ -> error loc "complex numbers are not supported"
 
+(* Whether `a op b` may be a call of the right operand's __rop__: its class has one and is not the
+   left's (CPython asks two objects of one class for __op__ alone). A str's % formats any object. *)
+and has_reflected (a : expr) (b : expr) op =
+  (match Dunders.reflected op with Some n -> Dunders.find b.ty n <> None | None -> false)
+  && (not (equal_ty a.ty b.ty)) && a.ty <> TAny && not ((a.ty = TStr || a.ty = TBytes) && op = A.Mod)
+
+(* `a op b` where b's class [cb] has __rop__: the method CPython and mypy choose. a's __op__ where
+   it has one that takes b, else b's __rop__ of a; a is evaluated first in both. (A class derived
+   from a's with a __rop__ of its own goes first in CPython: check_reflected_first refuses it.) *)
+and reflected_binop fs loc op (a : expr) (b : expr) (cb : cls) =
+  let n = Option.get (Dunders.binop op) and rn = Option.get (Dunders.reflected op) in
+  let attempt f = try Ok (f ()) with Syntax.Diag.Error _ as e -> Error e in
+  Dunders.check_reflected_first loc a.ty b.ty op;
+  let own = Dunders.find a.ty n in
+  let script = match a.ty with TClass c -> not c.cbuiltin | _ -> false in
+  let left = if script && own = None then None else Some (attempt (fun () -> check_binop ~direct:true fs loc op a b)) in
+  (* the classes below a's, whose own __op__ an object of it may have *)
+  let overriding = match a.ty with TClass c when script -> Dunders.own_below c n | _ -> [] in
+  let right () = attempt (fun () -> dunder_of fs loc b cb rn [ (loc, unwiden a) ] ~order:[ 1; 0 ]) in
+  match left with
+  | Some (Ok r) ->
+    (* a's method may decline: CPython then asks __rop__, which must decline too (one that does not
+       take an a, and returns NotImplemented for what it does not take) *)
+    let mine = (match own with Some m -> [ (m.mcls, m) ] | None -> []) @ overriding in
+    (match List.find_opt (fun (_, m) -> Dunders.declines m) mine with
+     | Some ((k : cls), _) when Result.is_ok (right ()) || List.exists (fun (_, m) -> not (Dunders.declines m)) (Dunders.rop_methods cb rn) ->
+       error loc "%s.%s may return NotImplemented, and CPython would then call %s.%s: not supported yet" k.cname n cb.cname rn
+     | _ -> ());
+    r
+  | _ -> (
+    match right () with
+    | Error e -> (match left with Some (Error e') when script -> raise e' | _ -> raise e)
+    | Ok r ->
+      (* CPython asks a's __op__ first: it must be one that declines *)
+      let refuse (k : cls) =
+        error loc "CPython calls %s.%s first, which does not take this %s nor return NotImplemented: return NotImplemented there for other types" k.cname n (ty_name b.ty) in
+      (match own with Some m when not (Dunders.declines m) -> refuse m.mcls | _ -> ());
+      (match a.ty with
+       | TClass c when script ->
+         Closed_world.check (Printf.sprintf "%s:%s:%s" n c.cmod (ty_name a.ty)) (fun () ->
+             List.iter (fun (k, m) -> if not (Dunders.declines m) then refuse k) (Dunders.own_below c n))
+       | _ -> ());
+      r)
+
+(* `return NotImplemented` in the method [m] of an operator or of < <= > >=: no other method is left
+   to ask (reflected_binop refuses an operation where one is; of an order, the other operand's
+   mirrored method is taken to decline too), so CPython's TypeError, which names the classes of the
+   operands *)
+and operator_declined fs loc (m : meth) (before, reflected) =
+  let other = match m.msig.params with [ p ] -> p.pvar | _ -> error loc "%s returns NotImplemented and does not take one operand" m.mname in
+  let kept = fs.narrowed in
+  let hidden k = Hidden.part (Printf.sprintf "operand_%d" k) loc in
+  let set n v = a_assign n v loc in
+  let str s = A.mk (A.Constant (A.Str s)) loc in
+  let name_of (x : string) =
+    A.mk (A.Attribute (a_call "type" [ a_name x loc ] loc, "__name__")) loc in
+  let rec type_name (v : var) (t : ty) out : stmt list =
+    match t with
+    | TClass _ | TVar _ -> check_stmt fs (set out (name_of v.vname))
+    | TUnion _ | TOptional _ ->
+      let ts = match t with TUnion ts -> ts | TOptional t -> [ TNone; t ] | _ -> [] in
+      let x = mk (Local v) v.vty loc in
+      let rec chain k = function
+        | [] -> []
+        | [ t ] -> member t
+        | t :: rest ->
+          let yes = member t in
+          let no = chain (k + 1) rest in
+          [ mk_stmt (If (mk (match t with TNone -> IsNone (x, true) | _ -> IsInstance (x, k)) TBool loc, yes, no)) loc ]
+      and member t =
+        fs.narrowed <- (v.vid, t) :: List.filter (fun (id, _) -> id <> v.vid) kept;
+        match t with TUnion _ -> assert false | _ -> type_name v t out in
+      chain 0 ts
+    | TNone -> check_stmt fs (set out (str "NoneType"))
+    | TList _ -> check_stmt fs (set out (str "list")) | TDict _ -> check_stmt fs (set out (str "dict"))
+    | TSet _ -> check_stmt fs (set out (str "set")) | TFrozenSet _ -> check_stmt fs (set out (str "frozenset"))
+    | TTuple _ | TTupleOf _ -> check_stmt fs (set out (str "tuple"))
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray -> check_stmt fs (set out (str (ty_name t)))
+    | TAny -> error loc "`return NotImplemented` in %s where the other operand may be any object is not supported yet: annotate it with the types it may have" m.mname
+    | t -> error loc "`return NotImplemented` where the other operand is a %s is not supported yet" (ty_name t) in
+  let mine, theirs = hidden 0, hidden 1 in
+  List.iter (fun h -> Hashtbl.replace fs.local_names h ()) [ mine; theirs ];
+  let first = check_stmt fs (set mine (name_of "self")) in
+  fs.narrowed <- List.filter (fun (id, _) -> id <> other.vid) kept;
+  let second = type_name other other.vty theirs in
+  fs.narrowed <- kept;
+  let l, r = if reflected then (theirs, mine) else (mine, theirs) in
+  let part s = str s and var n = A.mk (A.FormattedValue (a_name n loc, -1, None)) loc in
+  let text = A.mk (A.JoinedStr [ part before; var l; part "' and '"; var r; part "'" ]) loc in
+  first @ second @ check_stmt fs { A.s = A.Raise (Some (a_call (Hidden.builtin "TypeError") [ text ] loc), None); sloc = loc }
+
 (* a op b: Flag values combine; other operands as check_binop has them *)
 and check_binop_expr fs ?expected loc (a : A.expr) op (b : A.expr) =
   if op = A.Add && not (dynamic_now ()) && (list_display a || list_display b) then begin
@@ -1294,6 +1385,8 @@ and check_name fs loc n =
         | "NotImplemented" when fs.ret = TBool ->
           (* __eq__'s answer for another type: never reached, `other` is of this class *)
           mk (Bool false) TBool loc
+        | "NotImplemented" ->
+          error loc "NotImplemented is supported only as `return NotImplemented` in the methods of the binary operators (__add__, __radd__...), of < <= > >= and in __eq__"
         (* a built-in as a value in dynamic code (key=len): a lambda calling it *)
         | "len" | "int" | "float" | "str" | "repr" | "abs" | "bool" | "sorted" | "list" | "tuple" | "sum"
           | "min" | "max" | "ord" | "chr" | "reversed" | "iter" | "next" | "any" | "all" | "hash" | "id" when dynamic_now () ->
@@ -2035,7 +2128,7 @@ and tuple_of_operand loc target (x : expr) =
   | TTupleOf t, TTuple us when List.for_all (equal_ty t) us -> expect_ty loc ~target x
   | _ -> error loc "unsupported operand types %s and %s: a tuple[T, ...] combines with a tuple of Ts here" (ty_name target) (ty_name x.ty)
 
-and check_binop fs loc op (a : expr) (b : expr) =
+and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
   if (of_dynamic_class a || of_dynamic_class b) && a.ty <> TAny && b.ty <> TAny && for_dynamic (fun () -> dyn_boxable [ a; b ]) then
     for_dynamic (fun () -> dyn (dyn_binop op) TAny loc [ a; b ])
   else
@@ -2049,6 +2142,7 @@ and check_binop fs loc op (a : expr) (b : expr) =
   let a = widen a and b = widen b in   (* an aug-assigned target is not widened yet *)
   match (a.ty, b.ty) with
   | _ when Cdata_check.is_cdata a.ty || Cdata_check.is_cdata b.ty -> Cdata_check.binop loc op a b
+  | _, TClass cb when (not direct) && has_reflected a b op -> reflected_binop fs loc op a b cb
   | TVar n, TVar m when n = m && (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
     (* a constrained type parameter: the operator must give that type for each of its types *)
     let cs = match bound_of n with Some (TConstraints cs) -> cs | _ -> assert false in
@@ -2129,6 +2223,7 @@ and check_binop fs loc op (a : expr) (b : expr) =
         let b = expect_ty loc ~target:(member_ty c p.pty) b in
         mk (Operator (sym, c, m, a, b)) (member_ty c m.msig.ret) loc))
   | TClass c, _ when (match Dunders.binop op with Some n -> Dunders.find a.ty n <> None | None -> false) ->
+    Dunders.check_reflected_first loc a.ty b.ty op;
     dunder_of fs loc a c (Option.get (Dunders.binop op)) [ (loc, unwiden b) ] ~order:[ 0; 1 ]
   | TClass c, _ -> error loc "operators on %s objects are not supported yet (only on frozen value dataclasses, and those the class defines: %s)" c.cname
                      (Option.value (Dunders.binop op) ~default:"none")
@@ -7622,7 +7717,7 @@ and implicit_call fs loc (fn : func) args kws =
 and instantiate_method fs loc (m : meth) tys =
   let c = m.mcls in
   let md = (generic_of c).cmod in
-  with_binding (method_binding m) @@ fun () ->
+  with_method m @@ fun () -> with_binding (method_binding m) @@ fun () ->
   with_self_type (m.mname <> "__init__" && signature_names_self m.msig) @@ fun () ->
   template_instance loc ~fkey:(md ^ "." ^ c.cname ^ "." ^ m.mname) ~name:(c.cname ^ "." ^ m.mname)
     ~menv:(module_menv fs md) ~mod_name:md ~self_cls:(Some c) ~in_init:(m.mname = "__init__") ~body:m.mast.body
@@ -8786,6 +8881,11 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
 
 (* return, of what the function gives (a generator's return type, an async def's result) *)
 and check_return fs loc (v : A.expr option) =
+  match (v, fctx.meth) with
+  | Some { desc = A.Name "NotImplemented"; _ }, Some m
+    when (not (dynamic_now ())) && fs.outer = None && builtin_name fs "NotImplemented" && Dunders.declined_text m.mname <> None ->
+    operator_declined fs loc m (Option.get (Dunders.declined_text m.mname))
+  | _ ->
   let one s = [ mk_stmt s loc ] in
   if fs.in_finally <> None then error loc "return inside finally is not allowed (it would swallow the exception in flight; PEP 765)";
   (* what return gives: in a generator its return type, in an async def its result *)
@@ -10730,7 +10830,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
   fctx.cls <- Some c;
   (* a generic method's type parameters, and its class's *)
   Fun.protect ~finally:(fun () -> fctx.cls <- saved_class) (fun () -> Type_args.within_repr c m.mname @@ fun () ->
-      with_binding (method_binding m) @@ fun () ->
+      with_method m @@ fun () -> with_binding (method_binding m) @@ fun () ->
       with_self_type (m.mname <> "__init__" && signature_names_self m.msig) @@ fun () ->
       match (Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key c m.mname), Stdmods.trivial_abstract_body m.mast.body) with
       | true, Some msg ->

@@ -280,6 +280,15 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     class has it and is `x = x op v` otherwise; where only a class below has it, a compile-time error, as is the
     truth of an object that only a class below decides (its `__bool__`), in whichever module that
     class is (below). `-o`, `+o`, `~o`: `__neg__`, `__pos__`, `__invert__`.
+  - The reflected ones (`__radd__`...): `a op b` calls a's `__op__` where its class has one that takes
+    b, else b's `__rop__` of a, as mypy chooses; a is evaluated first in both, and two objects of one
+    class have `__op__` alone (`Check.reflected_binop`, `Dunders.reflected`). `return NotImplemented` in
+    such a method, or in `__lt__` and the other orders, raises CPython's TypeError, which names the
+    operands' classes (`Check.operator_declined`). Compile-time errors where the objects or their
+    values would decide the method: a class below a's with another `__rop__`, which CPython calls first;
+    an `__op__` that may decline where b's `__rop__` takes a; an `__op__` that does not take b and never
+    declines, which CPython calls first. Tests: `tests/cases/operators_reflected.py`,
+    `tests/rejects/operator_*.py`.
   - What an operation does with an object may depend on the classes below its static class, some
     declared in modules checked later (those that import this one). Every such check, of these
     methods and of what `@dataclass` generates (printing, `==`, order, `astuple()`), runs where
@@ -288,9 +297,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     `tests/rejects/modules/below_*.py`). `str(e)` and `repr(e)` of an exception
     ask the object's class where one below the static one has a `__str__` or `__repr__` of its own
     (`snakehead::exception_own_str`, `Effects.exception_texts`; `tests/modules/excshown`).
-  - Not yet: iterator classes (`__next__`), `in` through `__iter__` or `__getitem__`, slices, the
-    reflected operators (`__radd__`), a comparison or an operator returning NotImplemented,
-    `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
+  - Not yet: iterator classes (`__next__`), `in` through `__iter__` or `__getitem__`, slices, an in-place
+    operator returning NotImplemented, `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
   - Tests: `tests/cases/special_methods.py`, `special_methods_generic.py`,
     `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.
 - A frozen dataclass without a `__hash__` of its own is a dict key and a set element by its
