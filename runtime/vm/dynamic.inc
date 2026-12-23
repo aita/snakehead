@@ -2213,6 +2213,8 @@ Int slice_step(Word w)
 
 Word dyn_getslice(Word v, Word lo, Word hi, Word st)
 {
+    if (Word values; script_class(v) != nullptr && snakehead::dyn::collections_class(to_any(v), "NamedTupleBase") && dunder(v, "_values", nullptr, 0, &values))
+        return dyn_getslice(values, lo, hi, st);   // (a NamedTuple's is a tuple's)
     const Int step = slice_step(st);
     const snakehead::Bound a = slice_bound(lo), b = slice_bound(hi);
     if (any_kind(v) == A_OBJ && v.p->type == &StrObject::gc_type)
@@ -2635,6 +2637,10 @@ Word dyn_getattr(Word v, std::string_view name)
 void dyn_setattr(Word v, std::string_view name, Word x)
 {
     if (const VClass* c = script_class(v)) {
+        if (c->frozen)
+            throw_text<FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
+        if (snakehead::dyn::collections_class(to_any(v), "NamedTupleBase"))
+            throw_text<AttributeError>("can't set attribute");
         const int i = field_of(c, name);
         if (i >= 0) {
             const std::string where = "field '" + std::string(name) + "' of '" + c->name + "'";
@@ -4676,7 +4682,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         return wi(std::string_view(any_type_name(x[0])) == as_str(x[1]).view() ? 1 : 0);   // (a typed bool)
     if (name == "isinstance_builtin") {   // isinstance(x, tuple / object / range / type): a typed bool
         const std::string_view t = as_str(x[1]).view();
-        return wi(t == "object" || (t == "tuple" && is_tuple_w(x[0])) || (t == "range" && is_range(x[0]))
+        return wi(t == "object" || (t == "tuple" && (is_tuple_w(x[0]) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t))))
+                          || (t == "dict" && (is_dict_w(x[0]) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t)))) || (t == "range" && is_range(x[0]))
                           || (t == "set" && is_set(x[0]) && !is_frozenset_object(x[0].p))
                           || (t == "frozenset" && is_set(x[0]) && is_frozenset_object(x[0].p)) ? 1 : 0);
     }

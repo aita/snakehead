@@ -543,3 +543,102 @@ class ChainMap:
         if args:
             return args[0]
         raise KeyError(f"Key not found in the first mapping: {key!r}")
+
+
+class NamedTupleBase:
+    """The base of a NamedTuple and of what namedtuple() makes (Dynamic.named_tuples): a tuple of its
+    fields, which `_fields` names. isinstance(p, tuple) is True of one, which the runtime knows by this
+    class, and its fields cannot be set."""
+
+    _fields = ()
+
+    def _values(self):
+        return tuple([getattr(self, name) for name in self._fields])
+
+    def __len__(self):
+        return len(self._fields)
+
+    def __iter__(self):
+        return iter(self._values())
+
+    def __getitem__(self, i):
+        return self._values()[i]
+
+    def __contains__(self, value):
+        return value in self._values()
+
+    def __repr__(self):
+        return type(self).__name__ + "(" + ", ".join([f"{name}={getattr(self, name)!r}" for name in self._fields]) + ")"
+
+    def __hash__(self):
+        return hash(self._values())
+
+    def __eq__(self, other):
+        if not isinstance(other, tuple):
+            return NotImplemented
+        return self._values() == tuple(other)
+
+    def __lt__(self, other):
+        if not isinstance(other, tuple):
+            return NotImplemented
+        return self._values() < tuple(other)
+
+    def __le__(self, other):
+        if not isinstance(other, tuple):
+            return NotImplemented
+        return self._values() <= tuple(other)
+
+    def __gt__(self, other):
+        if not isinstance(other, tuple):
+            return NotImplemented
+        return self._values() > tuple(other)
+
+    def __ge__(self, other):
+        if not isinstance(other, tuple):
+            return NotImplemented
+        return self._values() >= tuple(other)
+
+    def __add__(self, other):
+        if not isinstance(other, tuple):
+            return NotImplemented
+        return self._values() + tuple(other)
+
+    def __radd__(self, other):
+        if not isinstance(other, tuple):
+            return NotImplemented
+        return tuple(other) + self._values()
+
+    def __mul__(self, n):
+        return self._values() * n
+
+    def __rmul__(self, n):
+        return self._values() * n
+
+    def index(self, value, *where):
+        return self._values().index(value, *where)
+
+    def count(self, value):
+        return self._values().count(value)
+
+    @classmethod
+    def _make(cls, iterable):
+        "Make a new object from a sequence or iterable"
+        made = cls
+        return made(*iterable)
+
+    def _asdict(self):
+        "Return a new dict which maps field names to their values."
+        return {name: getattr(self, name) for name in self._fields}
+
+    def _replace(self, /, **kwds):
+        "Return a new object replacing specified fields with new values"
+        values = self._asdict()
+        for name in kwds:
+            if name not in values:
+                raise TypeError(f"Got unexpected field names: {[k for k in kwds if k not in values]!r}")
+            values[name] = kwds[name]
+        cls = type(self)
+        return cls(**values)
+
+    def __copy__(self):
+        return self

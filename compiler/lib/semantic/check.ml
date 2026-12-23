@@ -4264,11 +4264,11 @@ and builtin_isinstance fs loc args kws =
       | _ -> true) ->
     (* the types known when it runs *)
     dyn "builtin:isinstance" TBool loc [ as_bound (check_expr fs a); as_bound (check_expr fs t) ]
-  (* (a defaultdict is a dict too, by its class: the runtime's question) *)
-  | [ a; ({ desc = A.Name "dict"; _ } as t) ], [] when dynamic_now () && builtin_name fs "dict" && dyn_any [ check_expr fs a ] ->
+  (* (a defaultdict is a dict too, by its class, and a NamedTuple a tuple: the runtime's question) *)
+  | [ a; ({ desc = A.Name ("dict" | "tuple" as n); _ } as t) ], [] when dynamic_now () && builtin_name fs n && dyn_any [ check_expr fs a ] ->
     let x = as_bound (check_expr fs a) in
-    let asked = dyn "builtin:isinstance" TBool loc [ x; to_any t.loc (check_expr fs t) ] in
-    if plain_read x then mk (Or [ isinstance_one fs loc a t; asked ]) TBool loc else asked
+    let asked = dyn "builtin:isinstance_builtin" TBool loc [ x; mk (Str n) TStr t.loc ] in
+    if n = "dict" && plain_read x then mk (Or [ isinstance_one fs loc a t; asked ]) TBool loc else asked
   | [ a; t ], [] -> isinstance_one fs loc a t
   | _ -> error loc "isinstance() takes a value and a type"
 
@@ -9518,12 +9518,14 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
         | TAny -> (
           (* the box's tag, as isinstance tests it (an int pattern matches a bool too) *)
           match n with
+          (* (dynamic code's capture may be bound to another type by another case) *)
+          | _ when dynamic_now () -> ([ MTest (isinstance path ce l) ], TAny)
           | "int" -> ([ MTest (isinstance path ce l) ], TInt)
           | "float" -> ([ MTest (isinstance path ce l) ], TFloat)
           | "bool" -> ([ MTest (isinstance path ce l) ], TBool)
           | "str" -> ([ MTest (isinstance path ce l) ], TStr)
           | "list" -> ([ MTest (isinstance path ce l) ], TList TAny)
-          | "dict" -> ([ MTest (isinstance path ce l) ], if dynamic_now () then TAny else TDict (TStr, TAny))
+          | "dict" -> ([ MTest (isinstance path ce l) ], TDict (TStr, TAny))
           | _ -> error l "%s() of an Any is not supported (an Any holds no %s)" n n)
         | t -> error l "%s() never matches a %s" n (ty_name t) in
       tests @ self_sub ty'
@@ -9554,7 +9556,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
       let positional =
         match ps with
         | [] -> []
-        | _ when not d.dataclass && not (is_namedtuple d) ->
+        | _ when not d.dataclass && not (is_namedtuple d) && not (Dynamic.is_tuple_class d) ->
           error l "%s has no __match_args__ (only a dataclass or a NamedTuple has one here): match its fields by keyword, %s(name=...)" d.cname d.cname
         | _ ->
           let names = dc_fields d in
@@ -9575,6 +9577,14 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
          pattern tests its bit first (hasattr, Hir.HasField) and goes on to the next case *)
       let unset = List.filter (fun (a, _) -> match find_field c a with Some _ -> pattern_field_may_be_unset fs c a | None -> false) attrs in
       if unset <> [] then guarded := l :: !guarded;
+      if dynamic_now () && Hashtbl.mem dynamic_mods d.cmod && attrs <> [] then begin
+        (* dynamic code: any attribute the object has when it runs (a property, one set later) *)
+        let t = Hidden.part "object" l in
+        tests @ [ MLet ({ A.s = A.AnnAssign (a_name t l, Dynamic.any_ann l, Some path, true); sloc = l }, false) ]
+        @ List.concat_map (fun (a, (q : A.pattern)) ->
+            MTest (a_call "hasattr" [ a_name t l; A.mk (A.Constant (A.Str a)) q.ploc ] q.ploc)
+            :: sub (A.mk (A.Attribute (a_name t l, a)) q.ploc) TAny q a) attrs
+      end else
       (* an Any's test leaves the subject an Any's read: the object in a hidden local, which
          hasattr() takes *)
       let path, held = match ty with
@@ -9613,10 +9623,13 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
         | [ m ] -> ([ MTest (isinstance path (type_expr m l) l) ], m)
         | [] -> error l "a sequence pattern never matches a %s" (ty_name ty)
         | _ -> error l "a sequence pattern on a %s, which has several list or tuple members, is not supported" (ty_name ty))
+      | TAny when dynamic_now () ->
+        (* a list, a tuple, a range (and a NamedTuple): collections.abc.Sequence's here *)
+        ([ MTest (a_or (List.map (fun n -> isinstance path (a_name n l) l) [ "list"; "tuple"; "range" ]) l) ], TAny)
       | TStr -> error l "a sequence pattern never matches a str (CPython does not match a str as a sequence)"
       | t -> error l "a sequence pattern matches a list or a tuple, never a %s" (ty_name t) in
     let index i = A.mk (A.Subscript (path, if i >= 0 then a_int i l else A.mk (A.UnaryOp (A.USub, a_int (-i) l)) l)) l in
-    match ty' with
+    match (match ty' with TAny -> TTupleOf TAny | t -> t) with
     | TList t | TTupleOf t ->
       let len = a_call "len" [ path ] l in
       let size = if star = [] then a_cmp len A.Eq (a_int n l) l else a_cmp len A.GtE (a_int (n - 1) l) l in
@@ -9631,7 +9644,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
               let stop = if after = 0 then None else Some (A.mk (A.UnaryOp (A.USub, a_int after l)) l) in
               let rest = A.mk (A.Subscript (path, A.mk (A.Slice (Some (a_int k l), stop, None)) l)) l in
               (* (of a tuple[T, ...] too, a starred name is a list) *)
-              let rest = match ty' with TTupleOf _ -> a_call "list" [ rest ] l | _ -> rest in
+              let rest = match ty' with TTupleOf _ | TAny -> a_call "list" [ rest ] l | _ -> rest in
               [ MLet (a_assign name rest q.ploc, true) ]
             | _ -> []) indexed
     | TTuple ts ->
@@ -9682,8 +9695,9 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
         | [ m ] -> ([ MTest (isinstance path (a_name "dict" l) l) ], m)
         | [] -> error l "a mapping pattern never matches a %s" (ty_name ty)
         | _ -> error l "a mapping pattern on a %s, which has several dict members, is not supported" (ty_name ty))
+      | TAny when dynamic_now () -> ([ MTest (isinstance path (a_name "dict" l) l) ], TAny)
       | t -> error l "a mapping pattern matches a dict, never a %s" (ty_name t) in
-    let vt = match ty' with TDict (_, v) -> v | _ -> assert false in
+    let vt = match ty' with TDict (_, v) -> v | TAny -> TAny | _ -> assert false in
     let rec dup = function
       | [] -> ()
       | (k : A.expr) :: rest ->

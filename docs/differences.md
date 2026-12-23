@@ -140,6 +140,9 @@ is an error when it is typed, and nothing of that chunk runs:
 - An error of the checker (`error: ...`) has no counterpart in CPython: the construct is outside the
   language, or what dynamic code can hold (an IntEnum's member in a variable, "Not yet" below).
 - With `--typed` a function that uses a name not bound yet is refused: define that first.
+- A hint that is a number's type, `str`, `bool` or a class is checked: `f("a")` of `def f(x: int)` is a
+  `TypeError`, and an int given for a `float` becomes one. Hints of containers and functions
+  (`list[int]`, `Callable[...]`) and type parameters (`class Box[T]`) say nothing there, as in CPython.
 
 `dir()` and `vars()` without an argument give the session's names, without CPython's `__builtins__` and
 the like, and `vars()` no modules, which are no values here; `vars(x)` is a copy. `help(x)` shows the
@@ -240,9 +243,10 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   such an Enum reads a member's `value` as an `Any`.
 - Dynamic code has `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
   `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap` and
-  `zip_longest` for values of any types (`stdlib/_dyn_*.py`). Not yet there: `namedtuple`, a class
-  derived from `dict`, `list`, `int` or `str`, and an object of a frozen dataclass or a `NamedTuple` in
-  an untyped name.
+  `zip_longest` for values of any types (`stdlib/_dyn_*.py`); a `NamedTuple`, or what `namedtuple()`
+  makes, is an object there that behaves as a tuple (`isinstance(p, tuple)`, unpacking, `==`, slices).
+  Not yet there: a class derived from `dict`, `list`, `int` or `str`, and `namedtuple()` with names that
+  are not written in the call, or assigned to another name than its own.
 - In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`), but
   for a `def` in a loop, a lambda, a parameter with a hint and a default that reads a name of the
   method's own class: there it must be a constant. A method may take other parameters than the one it

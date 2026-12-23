@@ -16,6 +16,7 @@
 
 #include "snakehead/builtins.hpp"
 #include "snakehead/modules.hpp"
+#include "snakehead/reflect.hpp"
 #endif
 
 namespace snakehead {
@@ -1887,6 +1888,14 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x)
 {
     if (!has_table(v))
         return false;
+    for (const Descriptor* d = v.type(); d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_frozen) != 0) {
+            const std::string text = "cannot assign to field '" + std::string(name) + "'";
+            raise(exception_of<FrozenInstanceError>(text.data(), text.size()));
+            return true;
+        }
+    if (collections_class(v, "NamedTupleBase"))
+        fault(FaultKind::AttributeError, "can't set attribute");
     if (const Field* f = find_field(v, name)) {
         if (f->set == nullptr)
             not_yet("setting the field '" + std::string(name) + "' of a '" + type_name(v) + "'");
@@ -4337,7 +4346,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return Any::of_bool(std::string_view(type_name(x[0])) == str_of(x[1]).view());
     if (name == "isinstance_builtin") {   // isinstance(x, tuple / object / range / set)
         const std::string_view t = str_of(x[1]).view();
-        return Any::of_bool(t == "object" || (t == "tuple" && is_tuple(x[0])) || (t == "range" && is_range(x[0])) || (t == "set" && is_set(x[0]) && !is_frozenset(x[0]))
+        return Any::of_bool(t == "object" || (t == "tuple" && (is_tuple(x[0]) || instance_of(x[0], builtin_type(t))))
+                            || (t == "dict" && (is_dict(x[0]) || instance_of(x[0], builtin_type(t)))) || (t == "range" && is_range(x[0])) || (t == "set" && is_set(x[0]) && !is_frozenset(x[0]))
                             || (t == "frozenset" && is_frozenset(x[0])));
     }
     if (name == "dict_of") {   // {k: v, ...}: the keys and values in turn
@@ -4941,6 +4951,15 @@ const Descriptor* type_of_value(const Any& a)
     return d;
 }
 
+// Whether v is an object of a class derived from `base` of stdlib/_dyn_collections.py
+bool collections_class(const Any& v, std::string_view base)
+{
+    for (const Descriptor* b = v.type(); b != nullptr; b = b->base)
+        if (b->module != nullptr && std::strcmp(b->module, "collections") == 0 && type_short_name(b) == base)
+            return true;
+    return false;
+}
+
 bool instance_of(const Any& a, const Descriptor* t)
 {
     if (t == &PlainObject::descriptor)
@@ -4948,10 +4967,9 @@ bool instance_of(const Any& a, const Descriptor* t)
     const Descriptor* d = type_of_value(a);
     if (d == t || (d == &bool_type && t == &int_type))
         return true;
-    if (t == builtin_type("dict"))   // a defaultdict, a Counter, an OrderedDict (stdlib/_dyn_collections.py): dicts in CPython
-        for (const Descriptor* b = a.object() != nullptr && !known(a) ? a.type() : nullptr; b != nullptr; b = b->base)
-            if (b->module != nullptr && std::strcmp(b->module, "collections") == 0 && std::string_view(type_short_name(b)) == "_Dict")
-                return true;
+    // a defaultdict, a Counter, an OrderedDict; a NamedTuple: a dict's and a tuple's subclasses in CPython
+    if (a.object() != nullptr && !known(a) && ((t == builtin_type("dict") && collections_class(a, "_Dict")) || (t == builtin_type("tuple") && collections_class(a, "NamedTupleBase"))))
+        return true;
     return a.object() != nullptr && !known(a) && is_subtype(a.type(), t);
 }
 
@@ -5197,6 +5215,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return Any();
         no_item_assignment(x[0]);
     case Op::GetSlice: {
+        if (Any values; has_table(x[0]) && collections_class(x[0], "NamedTupleBase") && dunder(x[0], "_values", nullptr, 0, values))
+            return eval(Op::GetSlice, "", {values, x[1], x[2], x[3]});   // (a NamedTuple's is a tuple's)
         const Int step = slice_step(x[3]);
         const Bound lo = slice_bound(x[1]), hi = slice_bound(x[2]);
         if (x[0].kind() == Kind::Str)

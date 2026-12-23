@@ -21,9 +21,11 @@ The host keeps **cells**, a top-level statement each, as syntax trees:
 
 **What is typed code and what is dynamic.** The prompt is dynamic code (section 9.8 of the VM's
 note). Unannotated names are `Any`: `x = 5`, then `x = "s"`. Annotated names keep their types and are
-checked, so a typed function can be tried at the prompt as it is in its file, fixed widths and
-generics included; that is what this prompt has and CPython's has not, and it is why annotations are
-not simply dropped. An imported module is typed or dynamic by its own file. `--typed` makes the
+checked, so a typed function can be tried at the prompt as it is in its file, fixed widths
+included; that is what this prompt has and CPython's has not, and it is why annotations are
+not simply dropped. A container's are, though (`Dynamic.erase_hints`): an untyped list given for a
+`list[int]` is converted, which is a copy, and `def add(xs: list[int]): xs.append(1)` would leave its
+caller's list as it was. With them go the type parameters: `class Box[T]` is `Box`. An imported module is typed or dynamic by its own file. `--typed` makes the
 prompt typed as well.
 
 **A name bound again** means the new thing everywhere, as in CPython, where a function looks a
@@ -84,8 +86,8 @@ itself and whose code catches what it raises.
   program's do.
 - **The checker's errors** at the prompt are `File "<stdin>-N", line L`, the line, carets and one line of
   message. Its warnings are not shown there: they are about programs.
-- **A value of any type in a variable.** Dynamic code refuses to hold an `IntEnum`'s member, a `dict` or
-  `set` of plain typed words, or a value class. Each is refused with an error now. They are gaps of
+- **A value of any type in a variable.** Dynamic code refuses to hold an `IntEnum`'s member, and a `dict` or
+  `set` of plain typed words that typed code made. Each is refused with an error now. They are gaps of
   dynamic code, not of the prompt, and are closed there one by one.
 
 ## 4. Editing

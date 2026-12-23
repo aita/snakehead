@@ -487,7 +487,7 @@ struct DataField {
     const char* name;
     std::uint8_t in;   // DataMethod's: repr, eq, hash
 };
-enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8 };   // (order: over the fields of eq)
+enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8, data_frozen = 16 };   // (order: over the fields of eq)
 
 struct ClassTable {
     const Descriptor* type;
@@ -697,6 +697,7 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out);
 bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
+bool collections_class(const Any& v, std::string_view base);
 // object(): an object of its own, which a module compares with `is`
 struct PlainObject final : Object {
     static const GcType gc_type;

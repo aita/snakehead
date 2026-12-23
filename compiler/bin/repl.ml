@@ -817,10 +817,18 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     (try Unix.kill (Unix.process_pid (dev_out, dev_in)) Sys.sigterm with Unix.Unix_error _ -> ());
     ignore (Unix.close_process (dev_out, dev_in));
     exit code in
+  (* the definitions as they were typed, by their lines, for help(): the cells leave out hints *)
+  let written = Hashtbl.create 16 in
   (* One chunk; whether it ended without an error. [refused]: what an error of the checker's does
      (shown); [exits]: whether a SystemExit ends the session. *)
   let chunk_run ?(refused = fun l msg -> complain l msg; false) ?(exits = true) (stmts : A.stmt list) ~first ~last =
     let before = !state in
+    let stmts =
+      if not dynamic then stmts
+      else begin
+        List.iter (fun (s : A.stmt) -> match s.s with A.FunctionDef _ | A.ClassDef _ -> Hashtbl.replace written s.sloc.line s | _ -> ()) stmts;
+        Semantic.Dynamic.erase_hints ~vars:(fun n -> List.mem n before.vars) stmts
+      end in
     (* (what is compiled again is checked as it was typed) *)
     let make retype =
       let p = plan ~dynamic ~retype before stmts ~first ~last in
@@ -946,7 +954,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     let own = lazy (Help.source ~module_:"__main__" (Buffer.contents text)) in
     let in_session path =
       List.find_map (fun (c : cell) ->
-          if (c.kind = Def || c.kind = Class) && c.name = List.hd path && not (replaced st c) then Help.of_definition (Lazy.force own) ~path c.stmt else None) st.cells in
+          if (c.kind = Def || c.kind = Class) && c.name = List.hd path && not (replaced st c) then Help.of_definition (Lazy.force own) ~path (Option.value (Hashtbl.find_opt written c.stmt.sloc.line) ~default:c.stmt) else None) st.cells in
     let in_module m path =
       match Complete.module_file m, Complete.module_body m with
       | Some f, Some body ->

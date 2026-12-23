@@ -819,73 +819,73 @@ l 729 750
 970 312 elif isinstance(o, (list, tuple)):
 982 313 self.array(o, level)
 999 314 elif isinstance(o, dict):
-1018 315 self.object(o, level)
-1021 317 markerid = self.mark(o)
-1027 318 if self.encoder._default is not None:
-1034 319 newobj = self.encoder._default(o)
-1039 321 newobj = self.encoder.default(o)
-1045 322 try:
-1048 323 self.value(newobj, level)
-l 1046 1050
-1054 325 exc.add_note(f'when serializing {type(o).__name__} object')
-1066 326 raise
-l 1051 1069
-1071 322 try:
-1072 327 self.unmark(markerid)
-1126 178 for chunk in self._chunks(o):
-1128 179 yield chunk
-1173 168 """Encode the given object and yield each string
-1180 178 for chunk in self._chunks(o):
-1261 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
-1272 57 """Constructor for JSONEncoder, with sensible defaults.
-1278 99 self.skipkeys = skipkeys
-1279 100 self.ensure_ascii = ensure_ascii
-1280 101 self.check_circular = check_circular
-1281 102 self.allow_nan = allow_nan
-1282 103 self.sort_keys = sort_keys
-1283 104 self.indent = indent
-1284 105 self.item_separator = ', '
-1286 106 self.key_separator = ': '
-1288 107 if separators is not None:
-1290 108 item_separator, key_separator = separators
-1296 109 self.item_separator = item_separator
-1297 110 self.key_separator = key_separator
-1298 111 elif indent is not None:
-1299 112 self.item_separator = ','
-1302 114 self._default = default
-1322 116 def default(self, o: Any) -> Any:
-1330 135 raise TypeError(f'Object of type {type(o).__name__} '
-1340 138 def _indent_text(self):
-1345 139 if self.indent is None or isinstance(self.indent, str):
-1346 140 return self.indent
-1349 141 return ' ' * self.indent
-1356 143 def _plain(self, o):
-1366 144 """o's text where json._encode can make it, else None."""
-1369 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
-1377 146 if option is not True and option is not False:
-1389 147 return None
-1393 148 for option in (self.item_separator, self.key_separator):
-1399 149 if not isinstance(option, str):
-1401 150 return None
-1409 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
+1011 315 self.object(o, level)
+1014 317 markerid = self.mark(o)
+1020 318 if self.encoder._default is not None:
+1027 319 newobj = self.encoder._default(o)
+1032 321 newobj = self.encoder.default(o)
+1038 322 try:
+1041 323 self.value(newobj, level)
+l 1039 1043
+1047 325 exc.add_note(f'when serializing {type(o).__name__} object')
+1059 326 raise
+l 1044 1062
+1064 322 try:
+1065 327 self.unmark(markerid)
+1119 178 for chunk in self._chunks(o):
+1121 179 yield chunk
+1166 168 """Encode the given object and yield each string
+1173 178 for chunk in self._chunks(o):
+1254 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
+1265 57 """Constructor for JSONEncoder, with sensible defaults.
+1271 99 self.skipkeys = skipkeys
+1272 100 self.ensure_ascii = ensure_ascii
+1273 101 self.check_circular = check_circular
+1274 102 self.allow_nan = allow_nan
+1275 103 self.sort_keys = sort_keys
+1276 104 self.indent = indent
+1277 105 self.item_separator = ', '
+1279 106 self.key_separator = ': '
+1281 107 if separators is not None:
+1283 108 item_separator, key_separator = separators
+1289 109 self.item_separator = item_separator
+1290 110 self.key_separator = key_separator
+1291 111 elif indent is not None:
+1292 112 self.item_separator = ','
+1295 114 self._default = default
+1315 116 def default(self, o: Any) -> Any:
+1323 135 raise TypeError(f'Object of type {type(o).__name__} '
+1333 138 def _indent_text(self):
+1338 139 if self.indent is None or isinstance(self.indent, str):
+1339 140 return self.indent
+1342 141 return ' ' * self.indent
+1349 143 def _plain(self, o):
+1359 144 """o's text where json._encode can make it, else None."""
+1362 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
+1370 146 if option is not True and option is not False:
+1382 147 return None
+1386 148 for option in (self.item_separator, self.key_separator):
+1392 149 if not isinstance(option, str):
+1394 150 return None
+1402 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
+1419 152 self.item_separator, self.key_separator).encode(o)
+1422 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
 1426 152 self.item_separator, self.key_separator).encode(o)
-1429 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
-1433 152 self.item_separator, self.key_separator).encode(o)
-1435 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
-1440 154 def encode(self, o: Any) -> str:
-1447 155 """Return a JSON string representation of a Python data structure.
-1450 162 text = self._plain(o)
-1452 163 if text is None:
-1454 164 text = ''.join(self._chunks(o))
-1469 165 return text
-1476 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-1482 181 def _chunks(self, o):
-1488 182 writer = _Writer(self)
-1497 183 writer.value(o, 0)
-1501 184 return writer.out
+1428 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
+1433 154 def encode(self, o: Any) -> str:
+1440 155 """Return a JSON string representation of a Python data structure.
+1443 162 text = self._plain(o)
+1445 163 if text is None:
+1447 164 text = ''.join(self._chunks(o))
+1462 165 return text
+1469 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+1475 181 def _chunks(self, o):
+1481 182 writer = _Writer(self)
+1490 183 writer.value(o, 0)
+1494 184 return writer.out
+1500 19 from json._encode import PlainEncoder, float_text
+1503 0 
 1507 19 from json._encode import PlainEncoder, float_text
-1510 0 
-1514 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 125 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,

@@ -24,6 +24,7 @@ let names = [
   ("operator", [ "lt"; "le"; "eq"; "ne"; "ge"; "gt"; "add"; "sub"; "mul"; "truediv"; "floordiv"; "mod"; "neg"; "pos"; "abs"; "and_"; "or_"; "xor";
                  "invert"; "lshift"; "rshift"; "not_"; "truth"; "is_"; "is_not"; "concat"; "contains"; "countOf"; "indexOf"; "getitem"; "setitem";
                  "delitem"; "itemgetter"; "attrgetter"; "methodcaller" ]);
+  ("typing", [ "TypeVar" ]);
   ("itertools", [ "accumulate"; "chain"; "groupby"; "starmap"; "zip_longest" ]);
 ]
 

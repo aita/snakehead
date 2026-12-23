@@ -1144,3 +1144,270 @@ operator.add(1, 2)
 operator.itemgetter(1)([1, 2])
 sorted([(1, "b"), (2, "a")], key=operator.itemgetter(1))
 operator.attrgetter("real")(5)
+
+=== namedtuple
+from collections import namedtuple
+P = namedtuple("P", ["x", "y"])
+p = P(1, y=2)
+p
+p.x, p[1], p[-1], p[0:1], len(p)
+a, b = p
+a + b
+p == (1, 2), (1, 2) == p, p == P(1, 2), p != (1, 3), p < (1, 3), P(0, 1) < p
+isinstance(p, tuple), isinstance(p, P), type(p)
+p._replace(x=5), p._asdict(), p._fields, P._fields
+P._make([7, 8])
+p.x = 3
+{p: 1}[(1, 2)]
+{(1, 2): 1}[p]
+p + (3,), (0,) + p, p * 2
+1 in p, p.index(2), p.count(1)
+[v for v in p], tuple(p), list(p), sorted([P(2, 1), P(1, 1)]), max(p)
+Q = namedtuple("Q", "a b c", defaults=[3])
+Q(1, 2)
+import json
+json.dumps(p)
+def f(x, y): return x * 10 + y
+
+f(*p), f(**p._asdict())
+for x, y in [p, P(3, 4)]: print(x, y)
+
+p._replace(q=1)
+hash(p) == hash((1, 2))
+print("%s-%s" % (p.x, p.y), p)
+
+=== NamedTuple
+from typing import NamedTuple
+class P(NamedTuple):
+    """Doc"""
+    x: int
+    y: int = 3
+    def total(self): return self.x + self.y
+    @property
+    def neg(self): return P(-self.x, -self.y)
+
+p = P(1)
+p, p.total(), p.neg
+p == (1, 3)
+P(2)._replace(y=0)
+class S(P):
+    def name(self): return "s"
+
+S(4).total(), S(4).name(), S(4)
+ps = [P(3), P(1)]
+sorted(ps)
+min(ps, key=lambda q: q.x)
+match p:
+    case P(x=1): print("one")
+
+match p:
+    case (a, b): print(a, b)
+
+import collections
+R = collections.namedtuple("R", "u, v")
+R(1, 2)
+
+=== match on untyped values
+p = (1, 2)
+match p:
+    case (a, b): print(a, b)
+
+match [1, 2, 3]:
+    case [x, *rest]: print(x, rest)
+
+def f(v):
+    match v:
+        case []: return "empty"
+        case [1, _]: return "one, any"
+        case (a, b): return ("pair", a, b)
+        case [a, *_]: return ("many", a)
+        case {"k": k}: return ("k", k)
+        case {}: return "dict"
+        case str(s): return ("str", s)
+        case int() | float(): return "num"
+        case None: return "none"
+        case _: return "?"
+
+f([]), f([1, 2]), f((3, 4)), f([1, 2, 3]), f({"k": 5}), f({}), f("ab"), f(1), f(2.5), f(None), f(f)
+
+=== a generic class
+class Box[T]:
+    def __init__(self, v: T): self.v = v
+    def get(self) -> T: return self.v
+    def __repr__(self): return f"Box({self.v!r})"
+
+b = Box(1)
+b
+b.get()
+b.v = "s"
+b.v
+Box[int](3)
+[Box(1), Box("a")]
+def f(x): return x.get()
+
+f(Box(2.5))
+isinstance(b, Box)
+class IntBox(Box[int]):
+    def twice(self): return self.v * 2
+
+IntBox(4).twice()
+class Stack[T]:
+    def __init__(self) -> None:
+        self.items: list[T] = []
+    def push(self, x: T) -> None: self.items.append(x)
+    def pop(self) -> T: return self.items.pop()
+    def __len__(self) -> int: return len(self.items)
+
+s = Stack[int]()
+s.push(1)
+s.push("mixed")
+s.pop(), len(s)
+t = Stack()
+t.push(2)
+len(t)
+
+=== TypeVar and Generic
+from typing import Generic, TypeVar
+T = TypeVar("T")
+class Box(Generic[T]):
+    def __init__(self, v: T): self.v = v
+    def get(self) -> T: return self.v
+
+b = Box(1)
+b.get()
+
+=== a frozen dataclass
+from dataclasses import dataclass
+@dataclass(frozen=True)
+class P:
+    x: int
+    y: int = 0
+
+p = P(1)
+p
+p.x
+{p: 1}[P(1)]
+p == P(1, 0)
+p.x = 3
+[p, P(2)]
+def f(q): return q.x + q.y
+
+f(p)
+@dataclass
+class N:
+    v: int
+    kids: list = None
+
+n = N(1)
+n.kids = [N(2)]
+n
+@dataclass(order=True)
+class O:
+    a: int
+    b: str = "x"
+
+sorted([O(2), O(1)])
+max(O(1), O(3))
+from dataclasses import field
+@dataclass
+class L:
+    xs: list = field(default_factory=list)
+    d: dict = field(default_factory=dict)
+
+l = L()
+l.xs.append(1)
+l.d["a"] = 1
+l
+L()
+
+=== hints of containers
+x = [1]
+def add(xs: list[int]) -> None: xs.append(2)
+
+add(x)
+x
+def add2(xs: list[int]) -> list[int]:
+    xs.append(3)
+    return xs
+
+y = add2(x)
+y is x, x
+d = {"a": 1}
+def put(d: dict[str, int]) -> None: d["b"] = 2
+
+put(d)
+d
+def ks(d: dict[int, str]) -> list[int]: return list(d)
+
+ks({1: "a"})
+from typing import Optional, Union, List, Dict
+def g(a: Optional[int] = None, b: Union[int, str] = 1) -> str: return f"{a}{b}"
+
+g(), g(1, "x")
+def h(a: List[int], b: Dict[str, int]) -> int: return len(a) + len(b)
+
+h([1], {})
+def s(a: set[int], b: tuple[int, ...], c: "int" = 3): return len(a) + len(b) + c
+
+s({1}, (1, 2))
+from typing import Callable, Iterable, Any
+def ap(f: Callable[[int], int], xs: Iterable[int]) -> list[int]: return [f(x) for x in xs]
+
+ap(lambda v: v + 1, [1, 2])
+z: list[int] = []
+z.append(1)
+z.append("a")
+z
+w: dict[str, list[int]] = {}
+w.setdefault("a", []).append(1)
+w
+class A:
+    items: list[int]
+    def __init__(self, items: list[int]) -> None:
+        self.items = items
+
+a = A(x)
+a.items is x
+a.items.append(9)
+x
+def m(xs: list[list[int]]) -> int: return len(xs[0])
+
+m([[1, 2]])
+def n(x: object) -> str: return str(x)
+
+n(3)
+def o(x: int | None) -> int: return x or 0
+
+o(None), o(3)
+v: int = 5
+v = "now a str"
+v
+
+=== generic functions
+def first[T](xs: list[T]) -> T: return xs[0]
+
+first([1, 2]), first(["a"])
+x = [3, 4]
+first(x)
+def swap[A, B](p: tuple[A, B]) -> tuple[B, A]: return (p[1], p[0])
+
+swap((1, "a"))
+
+=== what a match binds, afterwards
+v = [1, "a"]
+match v:
+    case [int(n), str(s)]: pass
+
+n, s
+match 5:
+    case n if n > 3: print("big")
+
+n
+def f(v):
+    match v:
+        case int() as x: pass
+        case str() as x: x = x + "!"
+        case _: return None
+    return x
+
+f(1), f("a"), f(None)
