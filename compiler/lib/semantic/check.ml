@@ -1995,6 +1995,22 @@ and tuple_of_operand loc target (x : expr) =
   | TTupleOf t, TTuple us when List.for_all (equal_ty t) us -> expect_ty loc ~target x
   | _ -> error loc "unsupported operand types %s and %s: a tuple[T, ...] combines with a tuple of Ts here" (ty_name target) (ty_name x.ty)
 
+(* Whether a op b is a call of the reflected method of b's class, a host's (as mypy chooses: the left
+   operand's method where it takes the right one, else the right one's) *)
+and reflects fs loc op (a : expr) (b : expr) =
+  match Option.bind (Dunders.binop op) (fun n -> List.assoc_opt n Dunders.host_reflected) with
+  | Some r when Dunders.host_special b.ty r <> None -> (
+    let takes (t : ty) name (x : expr) =
+      match (t, Dunders.find t name) with
+      | TClass c, Some ({ msig = { params = [ p ]; _ }; _ } as m) when not (implicit_meth m) ->
+        let target = member_ty c p.pty in
+        assignable ~target x.ty || (target = TFloat && x.ty = TInt)
+      | _, Some _ -> true
+      | _, None -> false in
+    ignore (fs, loc);
+    not (takes a.ty (Option.get (Dunders.binop op)) (unwiden b)))
+  | _ -> false
+
 and check_binop fs loc op (a : expr) (b : expr) =
   if (of_dynamic_class a || of_dynamic_class b) && a.ty <> TAny && b.ty <> TAny && for_dynamic (fun () -> dyn_boxable [ a; b ]) then
     for_dynamic (fun () -> dyn (dyn_binop op) TAny loc [ a; b ])
@@ -2009,6 +2025,9 @@ and check_binop fs loc op (a : expr) (b : expr) =
   let a = widen a and b = widen b in   (* an aug-assigned target is not widened yet *)
   match (a.ty, b.ty) with
   | _ when Cdata_check.is_cdata a.ty || Cdata_check.is_cdata b.ty -> Cdata_check.binop loc op a b
+  | _, TClass c when reflects fs loc op a b ->
+    (* a's class does not take b, and b's has the reflected method: b.__radd__(a), a evaluated first *)
+    dunder_of fs loc b c (List.assoc (Option.get (Dunders.binop op)) Dunders.host_reflected) [ (loc, unwiden a) ] ~order:[ 1; 0 ]
   | TVar n, TVar m when n = m && (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
     (* a constrained type parameter: the operator must give that type for each of its types *)
     let cs = match bound_of n with Some (TConstraints cs) -> cs | _ -> assert false in
@@ -2309,6 +2328,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
         | _ -> [ hold sought x ] in
       let first = first @ [ hold held c' ] in
       let item = a_name Hidden.elt loc in
+      let object_ = object_ && not (compared_by_eq at.msig.ret) in
       let same = if x.ty = TNone then a_cmp item A.Is (A.mk (A.Constant A.None_) loc) loc
         else a_cmp item (if object_ then A.Is else A.Eq) (a_name sought loc) loc in
       let has = comp_of fs loc `Any [ same ] [ { A.target = item; iter = a_name held loc; ifs = [] } ] in
@@ -7983,6 +8003,11 @@ and return_suspend fs (st : A.stmt) (v : A.expr) =
 (* A script class's new field may not hide a host class's property or method: the script would
    write a field of its own where CPython sets the host's attribute or raises AttributeError. *)
 and no_host_shadow loc (c : cls) f =
+  (* (the runtime finds a host's eq() and hash() by those names) *)
+  (match if f = "eq" || f = "hash" then Dunders.host_special (TClass c) ("__" ^ f ^ "__") else None with
+   | Some { mhost = Some h; mcls; mname; _ } when last_part h.cpp = f ->
+     error loc "%s: the host class %s has a C++ method of that name, its %s: give the field another name" f mcls.cname mname
+   | _ -> ());
   match find_method c f with
   | Some m when is_host_property m && host_setter m <> None ->
     error loc "%s is a property of the host class %s: a field of a subclass cannot hide it (assign it without an annotation)" f m.mcls.cname
@@ -8295,6 +8320,7 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
       (match t.ty with
        | TInt | TFloat | TBool | TStr -> ()
        | TFixed _ when m.mhost = None -> ()
+       | t when Dunders.aug t op -> ()
        | ty -> error loc "an augmented assignment to a %sproperty holding a %s is not supported yet" (if m.mhost <> None then "host " else "") (ty_name ty));
       let b = match target.desc with A.Attribute (b, _) -> b | _ -> assert false in
       (match obj.e with
@@ -10574,6 +10600,28 @@ and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
     in
     let unpack = one (Unpack (vars, x)) in   (* (made first: ids go up in the order statements run) *)
     unpack @ List.concat (List.map2 (fun (n : A.expr) -> Option.fold ~none:[] ~some:(fun h -> assign_part fs loc n (a_name h n.loc))) names held)
+  | TClass _ when Dunders.host_container x.ty <> None ->
+    (* a host container: its length, then its items, all read before the first name is assigned *)
+    let _, len, at = Option.get (Dunders.host_container x.ty) in
+    let l = value.loc and count = List.length names in
+    let hold name (v : expr) =
+      Hashtbl.replace fs.local_names name ();
+      let var = declare_var fs l name v.ty in
+      (mk_stmt (Assign (var, v)) loc, mk (Local var) v.ty l) in
+    let first, o = hold (Hidden.host_container l) x in
+    let size = Hidden.host_index l in
+    let second, _ = hold size (mk (Call (Method len, [ o ], [ 0 ])) TInt l) in
+    let fault op text =
+      check_stmt fs (a_if (a_cmp (a_name size l) op (a_int count l) l)
+                       [ { A.s = A.Raise (Some (a_call (Hidden.builtin "ValueError") [ text ] l), None); sloc = loc } ] [] loc) in
+    let str s = A.mk (A.Constant (A.Str s)) l in
+    let short = fault A.Lt (A.mk (A.JoinedStr [ str (Printf.sprintf "not enough values to unpack (expected %d, got " count);
+                                                A.mk (A.FormattedValue (a_name size l, -1, None)) l; str ")" ]) l) in
+    let long = fault A.Gt (str (Printf.sprintf "too many values to unpack (expected %d)" count)) in
+    let items = List.mapi (fun k (n : A.expr) ->
+        let s, _ = hold (Hidden.unpacked n.loc k) (mk (Call (Method at, [ o; mk (Int (Int64.of_int k)) TInt l ], [ 0; 1 ])) at.msig.ret l) in s) names in
+    let parts = List.concat (List.mapi (fun k (n : A.expr) -> assign_part fs loc n (a_name (Hidden.unpacked n.loc k) n.loc)) names) in
+    (first :: second :: short) @ long @ items @ parts
   | TTupleOf _ -> error loc "unpacking a %s is not supported: its length is known only when the program runs (index it)" (ty_name x.ty)
   | TClass c when is_frame_summary c -> traceback_not_yet ~hint:"read its attributes" loc "unpacking a FrameSummary"
   | _ -> error loc "unpacking needs a tuple of %d values" (List.length names)

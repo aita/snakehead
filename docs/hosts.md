@@ -114,6 +114,35 @@ implemented and tested.
   reporting one, a script override of it called through the host type, str both ways, and a
   method changing a script dict in place; `tests/expect/allocating_method` a method that
   allocates without `@allocates`.
+- **Host classes with operators** (SPEC.md 5.2 B21; `tests/hosts/vectors`). In a class with the marker of
+  the next item:
+
+  | C++ | the stub | what a script writes |
+  |---|---|---|
+  | `R add(T other) noexcept`, `sub`, `mul` | `__add__`, `__sub__`, `__mul__` | `a + b`, `a - b`, `a * b`, `a += b` |
+  | `R radd(T other) noexcept`, `rsub`, `rmul` | `__radd__`, `__rsub__`, `__rmul__` | `b + a` where b's class does not take a |
+  | `R neg() noexcept` | `__neg__` | `-a` |
+  | `bool eq(C* other) noexcept`, C the class | `__eq__` | `a == b`, `a != b`, `a in xs`, `xs == ys` |
+  | `std::int64_t hash() noexcept` (with `eq`) | `__hash__` | `d[a]`, `{a}`, `hash(a)` |
+
+  - An operator is a call of the method (`host_call`), so it costs, raises and is rooted as one. What gives an object
+    is written `@allocates` without being asked.
+  - `a + b` is the left operand's method where it takes b's type, otherwise the right one's reflected method with a
+    still evaluated first, otherwise an error: as mypy chooses.
+  - `a += b` is `a = a + b`, on a name, a field, an item and a property with a setter (the getter, then b, then the
+    setter, whose C++ field has the write barrier). An `iadd` in the class stops stubgen: `a += b` does not change
+    an object other names hold.
+  - `==` calls `eq` (`__eq__(self, other: object)` in the stub, as mypy asks); lists, tuples, dicts and sets find the
+    same object first and then ask it, as CPython's do (`snakehead::py_eq`, `hash_key`). `eq` and `hash` may neither raise nor
+    allocate: they are `@noraise`, and one that does is the fatal error "a host broke its contract".
+    `==` of a `T | None` is an error, as for a class of the program's with an `__eq__`: test it for None first.
+  - With `eq` and no `hash` the class is unhashable, as in CPython: a key or an element of it is an error.
+  - `x, y = a` of a class with `len` and `at` reads the length (CPython's `ValueError` for another), then the items,
+    then assigns.
+  - Two overloads of one operator, and in a script class deriving from the host's an operator the host's has, its
+    reflected or in-place form, or a member named `eq` or `hash`, are errors (`tests/rejects/host/host_operator_*.py`).
+  - The VM calls the operators and `==` as methods; a host's `eq` inside its own lists, dicts and sets is refused with a
+    message (`tests/hosts/vectors/cells.py`).
 - **Host classes as containers** (SPEC.md 5.2 B20; docs/design/host-api.md; `tests/hosts/pads`). A class that
   declares `static constexpr bool snakehead_operators = true;` (or derives from one that does) has special
   methods by the names of its C++ methods, and those methods are nothing else: the stub has no `len`
@@ -136,7 +165,7 @@ implemented and tested.
     `at` allocate nothing is allowed in `@noalloc` code and has no shadow stack frame. The loop holds the container
     and its item in roots of its own where the body may collect. Comprehensions, `enumerate(o)` in a loop, `list`,
     `tuple`, `sorted`, `sum`, `min`, `max`, `any` and `all` go by the same loop.
-  - `x in o` compares the items in turn: objects by identity, others by `==`.
+  - `x in o` compares the items in turn: by `==`, objects of a class without an `__eq__` by identity.
   - `__iter__` is written because mypy iterates a class by nothing else; it has no `@cpp`, and one that has is
     rejected.
   - Not supported, with an error: `iter(o)`, `zip`, `map`, `filter` (give them `list(o)`), a slice, `o[i] = v`,

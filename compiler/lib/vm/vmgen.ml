@@ -986,6 +986,30 @@ let unbound_check (x : expr) (v : var) =
             [ { x with loc = { x.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = x.loc } ])
   | _ -> None
 
+(* The host's __eq__ of a class (snakehead_operators) *)
+let host_eq (c : cls) = match find_method c "__eq__" with Some m when is_host_special m -> Some m | _ -> None
+
+(* The VM's own lists, dicts and sets compare and hash objects by its records of the program's classes,
+   which a host's eq() and hash() are not in yet: refused, not compared by identity *)
+let no_host_eq (x : expr) =
+  let first t = List.find_opt (fun c -> host_eq c <> None) (Semantic.Runtime_calls.classes_in t) in
+  let refuse (t : ty) what =
+    match first t with
+    | Some c -> unsupported x.loc "%s, whose objects a host's __eq__ compares, %s (== of two objects is)" c.cname what
+    | None -> () in
+  (match base_ty x.ty with
+   | TDict (k, _) | TDictView (_, k, _) -> refuse k "as a dict's keys"
+   | TSet t | TFrozenSet t -> refuse t "as a set's elements"
+   | _ -> ());
+  match x.e with
+  | Compare (_, { ty = TClass c; _ }, _) when host_eq c <> None -> ()
+  | Compare ((A.Eq | A.NotEq), a, _) -> refuse a.ty "inside values compared by =="
+  | Chain (xs, ops) when List.exists (fun o -> o = A.Eq || o = A.NotEq) ops -> List.iter (fun (y : expr) -> refuse y.ty "in a chained comparison") xs
+  | Call (Builtin { bk = Contains _; _ }, xs, _) -> List.iter (fun (y : expr) -> refuse y.ty "searched for by `in`") xs
+  | Call (Builtin { info = { bcall = CFunc ("snakehead::py_contains" | "snakehead::py_remove" | "snakehead::py_index" | "snakehead::py_count"); _ }; _ }, xs, _) ->
+    List.iter (fun (y : expr) -> refuse y.ty "searched for in a list or a tuple") xs
+  | _ -> ()
+
 let rec expr fc (x : expr) : int =
   match x.e with
   | Local v when unbound_check x v <> None -> let t = temp x.loc fc in into fc (Option.get (unbound_check x v)) t; t
@@ -1036,6 +1060,7 @@ and keeps fc d (xs : expr list) =
 
 and into fc (x : expr) d =
   let loc = x.loc in
+  no_host_eq x;
   let fresh = fc.fresh = d in
   fc.fresh <- -1;
   let saved = fc.top in
@@ -1177,6 +1202,10 @@ and into fc (x : expr) d =
    | Not a -> let r = cond fc a in abc fc "NOT" d r 0
    | ToFloat a -> let r = expr fc a in abc fc "I2F" d r 0
    | Truth a -> let r = expr fc a in abc fc "TRUTH" d r 0; word fc (type_index loc a.ty)
+   | Compare (((A.Eq | A.NotEq) as o), ({ ty = TClass c; _ } as a), b) when host_eq c <> None ->
+     (* a host's eq(), called as a method is *)
+     let eq = { x with e = Call (Method (Option.get (host_eq c)), [ a; b ], [ 0; 1 ]) } in
+     into fc (if o = A.Eq then eq else { x with e = Not eq }) d
    | Compare (o, a, b) -> compare fc loc o a b d
    | Chain (xs, os) ->
      (* a < b < c: each operand evaluated once, the next only while the comparisons hold *)

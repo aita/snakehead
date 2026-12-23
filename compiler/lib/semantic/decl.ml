@@ -1010,6 +1010,19 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
        error s.sloc "%s.%s: %s derives from the host container %s, whose items a loop reads through its C++: a %s of its own is not supported"
          cls.cname f.fname cls.cname at.mcls.cname f.fname
      | None -> ());
+  (match (cls.base, List.find_opt (List.mem f.fname) Dunders.host_groups) with
+   | Some b, Some group -> (
+     match List.find_map (Dunders.host_special (TClass b)) group with
+     | Some m when m.mname <> f.fname ->
+       error s.sloc "%s.%s: the host class %s has a %s, and a call through it would not come here: a %s in a class deriving from it is not supported"
+         cls.cname f.fname m.mcls.cname m.mname f.fname
+     | _ -> ())
+   | _ -> ());
+  (* the runtime finds a host's eq() and hash() by those names, which this one would hide *)
+  (match Option.bind cls.base (fun b -> Dunders.host_special (TClass b) ("__" ^ f.fname ^ "__")) with
+   | Some { mhost = Some h; mname = ("__eq__" | "__hash__") as n; mcls; _ } when last_part h.cpp = f.fname ->
+     error s.sloc "%s.%s: the host class %s has a C++ method of that name, its %s: give this one another name" cls.cname f.fname mcls.cname n
+   | _ -> ());
   (* overriding a host class's function: only a virtual one, with the same signature *)
   (match Option.bind cls.base (fun b -> find_method b f.fname) with
    | Some bm when bm.mcls.chost <> None && f.fname <> "__init__" ->

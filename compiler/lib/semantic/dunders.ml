@@ -20,6 +20,19 @@ let find (t : ty) name =
     | _ -> None)
   | _ -> None
 
+(* The operators a host class may have, with their reflected forms *)
+let host_reflected = [ ("__add__", "__radd__"); ("__sub__", "__rsub__"); ("__mul__", "__rmul__") ]
+
+(* A host class's special method [name] of a value of type [t] *)
+let host_special (t : ty) name = match find t name with Some m when is_host_special m -> Some m | _ -> None
+
+(* The special methods a script class may not have where the host class it derives from has one of
+   the same group: a call through the host's type goes to the host's, where CPython would ask the
+   object's class (an override, or for a reflected one the right operand's class first). *)
+let host_groups =
+  [ [ "__eq__"; "__ne__"; "__hash__" ] ]
+  @ List.map (fun (n, r) -> [ n; r; "__i" ^ String.sub n 2 (String.length n - 2) ]) host_reflected
+
 (* A host container (a class with a host's __getitem__, or deriving from one), which a loop walks by its
    length and its items: its class, its __len__, and the C++ method that gives an item of an index
    known to be in range. *)

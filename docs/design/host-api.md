@@ -1,7 +1,7 @@
 # The host API: containers, operators, parameters
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A design for 0.3.
-Built: step 1 of section 8 (containers); what is built is described in docs/hosts.md. What a host can describe today is [docs/hosts.md](../hosts.md).
+Built: steps 1 and 2 of section 8 (containers, operators); what is built is described in docs/hosts.md. What a host can describe today is [docs/hosts.md](../hosts.md).
 
 Goal: a host's C++ class can be a container and have operators, and a host's function can take `*args`,
 keyword-only parameters and "one or a list of them":
@@ -119,8 +119,6 @@ class Vec:
     @noraise
     def __eq__(self, other: object) -> bool: ...
 
-    __hash__: ClassVar[None]  # type: ignore[assignment]
-
 
 def button(self, *keys: str, pad: str | list[str] = [], mouse: str | list[str] = []) -> Button: ...
 ```
@@ -130,8 +128,9 @@ def button(self, *keys: str, pad: str | list[str] = [], mouse: str | list[str] =
 - `__iter__` has no `@cpp`: it means "made from `__len__` and `__getitem__`". It is written because mypy does
   not iterate a class that has only those two ("has no attribute `__iter__` (not iterable)"), which CPython
   does. One with a `@cpp` is an error until a host's own iterators are supported.
-- `__eq__` takes `object`, which mypy asks of every `__eq__`; the C++ takes the class. `__hash__` as None is
-  typeshed's form for an unhashable class, written where there is an `eq` and no `hash`.
+- `__eq__` takes `object`, which mypy asks of every `__eq__`; the C++ takes the class. (typeshed's
+  `__hash__: ClassVar[None]` for an unhashable class is not written: mypy passes such a key either way, and the
+  compiler refuses it by the class having no `__hash__`.)
 - A span's `{}` default is `[]`. An argument left out passes an empty span; no list is made.
 
 Checked with mypy `--strict` on such a stub: `for`, `pads[1]`, `p in pads`, `v + 2 * v * 0.5`, `w += -v`,
@@ -161,8 +160,8 @@ Checked with mypy `--strict` on such a stub: `for`, `pads[1]`, `p in pads`, `v +
   work adds them for host classes only.
 - **`a += b`** is `a = a + b`, for a name, a field and a property with a setter (`node.pos += v` reads, adds, and
   calls the setter once). A header's `iadd` is an error: other names of the object would see it change.
-- **`a == b`** is the same object, or `eq`; `!=` is its negation; None equals only None. So do `in`, `==` of
-  lists and tuples, `index()` and `count()`, in the runtime (`py_eq` asks for the marker). `v == 3` is a compile
+- **`a == b`** is `eq`, of an object and itself too, as CPython calls `__eq__`; `!=` is its negation. `in`, `==` of
+  lists and tuples, `index()` and `count()` find the same object first, in the runtime (`py_eq` asks for the marker). `v == 3` is a compile
   error, as it is for the program's own classes.
 - **Dict keys and `hash(v)`** need `hash`. With `eq` alone the class is unhashable, as in CPython, and a key of
   it is a compile error that says so. With neither, it stays refused as today (SPEC.md 5.2 B14 changes to say this).
@@ -199,7 +198,7 @@ Checked with mypy `--strict` on such a stub: `for`, `pads[1]`, `p in pads`, `v +
 
 | | host calls | besides the method |
 |---|---|---|
-| `a + b`, `-a`, `a == b` | 1 | nothing (`==`: the pointers compared first) |
+| `a + b`, `-a`, `a == b` | 1 | nothing |
 | `o[i]` | 1 | `len()` and two compares |
 | a loop's step | 2 | `len()` and one compare |
 | `x, y = o` | 3 | a compare |

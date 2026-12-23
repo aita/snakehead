@@ -101,6 +101,15 @@ SHAPES = [
     ("an at alone", OWN + "double at(std::int64_t i) noexcept;", "__getitem__ needs a len()"),
     ("two of them", OWN + "std::int64_t len() noexcept; double at(std::int64_t i) noexcept; double at(std::int64_t i) const noexcept;",
      "at is overloaded"),
+    ("operators", OWN + "Shelf* add(double k) const noexcept; Shelf* rmul(double k) noexcept; Shelf* neg() noexcept; bool eq(const Shelf* o) const noexcept; "
+     "std::int64_t hash() const noexcept; std::int64_t len() noexcept;", ""),
+    ("an eq of another class", OWN + "bool eq(Base* o) noexcept;", "`bool eq(C* other) noexcept (C: the class itself)`"),
+    ("an eq that may throw", OWN + "bool eq(Shelf* o);", "`bool eq(C* other) noexcept"),
+    ("a hash alone", OWN + "std::int64_t hash() noexcept;", "__hash__ needs an eq()"),
+    ("an add of nothing", OWN + "void add(Shelf* o) noexcept;", "`R add(T other) noexcept`"),
+    ("a virtual add", OWN + "virtual Shelf* add(Shelf* o) noexcept;", "not virtual and not static"),
+    ("two of mul", OWN + "Shelf* mul(double k) noexcept; Shelf* mul(Shelf* o) noexcept;", "mul is overloaded"),
+    ("an in-place add", OWN + "Shelf* iadd(Shelf* o) noexcept;", "`a += b` is `a = a + b`, by add()"),
     ("a base's again", " : Base { std::int64_t len() const noexcept;", "Base has a len already"),
 ]
 

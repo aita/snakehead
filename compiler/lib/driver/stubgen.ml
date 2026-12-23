@@ -435,14 +435,27 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
 let operator_marker = "snakehead_operators"
 let operators = [
   ("len", ("__len__", "std::int64_t len() noexcept"));
-  ("at", ("__getitem__", "T at(std::int64_t i) noexcept")) ]
+  ("at", ("__getitem__", "T at(std::int64_t i) noexcept"));
+  ("eq", ("__eq__", "bool eq(C* other) noexcept (C: the class itself)"));
+  ("hash", ("__hash__", "std::int64_t hash() noexcept"));
+  ("add", ("__add__", "R add(T other) noexcept")); ("radd", ("__radd__", "R radd(T other) noexcept"));
+  ("sub", ("__sub__", "R sub(T other) noexcept")); ("rsub", ("__rsub__", "R rsub(T other) noexcept"));
+  ("mul", ("__mul__", "R mul(T other) noexcept")); ("rmul", ("__rmul__", "R rmul(T other) noexcept"));
+  ("neg", ("__neg__", "R neg() noexcept")) ]
+let arithmetic = [ "add"; "radd"; "sub"; "rsub"; "mul"; "rmul"; "neg" ]
 
-(* Whether [m] has the shape its name asks for *)
-let operator_fits (m : cmethod) =
+(* Whether [m], a method of [c], has the shape its name asks for *)
+let operator_fits (c : cls) (m : cmethod) =
   m.m_noexcept && not (m.m_virtual || m.m_static || m.m_reenters_attr)
   && (match (m.m_name, m.m_params) with
       | "len", [] -> is_int64 m.m_ret
       | "at", [ (_, t) ] -> is_int64 t && strip m.m_ret <> "void"
+      | "eq", [ (_, t) ] ->
+        let t = strip t in
+        let n = String.length t in
+        strip m.m_ret = "bool" && n > 1 && t.[n - 1] = '*' && List.mem (strip (String.sub t 0 (n - 1))) [ c.name; c.qname ]
+      | "hash", [] -> is_int64 m.m_ret
+      | "neg", [] | ("add" | "radd" | "sub" | "rsub" | "mul" | "rmul"), [ _ ] -> strip m.m_ret <> "void"
       | _ -> false)
 
 (* -- writing the stub --------------------------------------------------------------- *)
@@ -622,15 +635,19 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                            List.exists (fun (b : cls) -> (b.qname = s || b.name = s) && has b n) class_decls) k.bases in
         List.iter (fun (m : cmethod) ->
             match special m with
-            | None -> ()
+            | None ->
+              if marked c && List.mem m.m_name [ "iadd"; "isub"; "imul" ] then
+                failwith (Printf.sprintf "%s: %s::%s: in a class with %s `a += b` is `a = a + b`, by %s(): an object that other names hold is not changed in place"
+                            spec.spfile c.qname m.m_name operator_marker (String.sub m.m_name 1 3))
             | Some (py, shape) ->
               let bad fmt = Printf.ksprintf (fun why -> failwith (Printf.sprintf "%s: %s::%s: %s" spec.spfile c.qname m.m_name why)) fmt in
               if List.length (List.filter (fun (o : cmethod) -> o.m_name = m.m_name) c.methods) > 1 then
                 bad "%s is overloaded, and %s is one method" m.m_name py;
-              if not (operator_fits m) then
+              if not (operator_fits c m) then
                 bad "in a class with %s this is %s, `%s`, not virtual and not static: give a method that is something else another name"
                   operator_marker py shape;
               if m.m_name = "at" && not (has c "len") then bad "%s needs a len(), which its index is tested against" py;
+              if m.m_name = "hash" && not (has c "eq") then bad "%s needs an eq(): equal objects have equal hashes" py;
               List.iter (fun bq -> let s = strip bq in
                           List.iter (fun (b : cls) ->
                               if (b.qname = s || b.name = s) && marked b && has b m.m_name then
@@ -646,7 +663,9 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
         let methods = await_method @ List.filter_map (fun m ->
             let mq = c.qname ^ "::" ^ m.m_name in
             let spec_fn = List.assoc_opt mq spec.functions in
-            let allocates = m.m_allocates_attr || (match spec_fn with Some s -> s.allocates | None -> false) in
+            (* (an operator that gives an object makes it) *)
+            let makes = special m <> None && List.mem m.m_name arithmetic && String.contains m.m_ret '*' in
+            let allocates = makes || m.m_allocates_attr || (match spec_fn with Some s -> s.allocates | None -> false) in
             let reenters = m.m_reenters_attr || (match spec_fn with Some s -> s.reenters | None -> false) in
             let optional = match spec_fn with Some s -> s.optional | None -> false in
             let property = match spec_fn with Some s -> s.property | None -> false in
@@ -655,7 +674,8 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             (* @noraise (SPEC.md 5.2 B5): the host cannot take an exception from it, so neither its
                implementation nor a script override lets one out (the compiler checks overrides) *)
             let noraise = m.m_noraise_attr || (match spec_fn with Some s -> s.noraise | None -> false)
-                          || (m.m_virtual && base_claims_noraise c m.m_name) in
+                          || (m.m_virtual && base_claims_noraise c m.m_name)
+                          || (special m <> None && List.mem m.m_name [ "eq"; "hash" ]) in
             let skip why = skipped := Printf.sprintf "%s (%s)" mq why :: !skipped; None in
             (* what the .snkstub asks of a method that cannot have it: an error, not a skip *)
             let misconfigured why = failwith (Printf.sprintf "%s: %s: %s" spec.spfile mq why) in
@@ -710,6 +730,13 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                     let ret = (match ty m.m_ret with Ok r -> r | Error _ -> assert false) ^ (if optional then " | None" else "") in
                     Hashtbl.replace uses "Iterator" ();
                     ("__getitem__", "(self, index: int) -> " ^ ret, Printf.sprintf "\n    def __iter__(self) -> Iterator[%s]: ...\n" ret)
+                  | Some ("__eq__", _) ->
+                    (* (`other: object`, as mypy asks of every __eq__) *)
+                    ("__eq__", "(self, other: object) -> bool", "")
+                  | Some (py, _) when m.m_params <> [] ->
+                    (match (ty (snd (List.hd m.m_params)), ty m.m_ret) with
+                     | Ok p, Ok r -> (py, Printf.sprintf "(self, other: %s) -> %s" p (if optional then r ^ " | None" else r), "")
+                     | _ -> assert false)
                   | Some (py, _) -> (py, s, "") in
                 Some ((if special m <> None then Printf.sprintf "    @cpp(%S)\n" mq else "")
                       ^ (if property then "    @property\n" else "") ^ (if allocates then "    @allocates\n" else "")

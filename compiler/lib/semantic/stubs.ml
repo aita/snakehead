@@ -135,7 +135,9 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
               (* a special method the language's operations call names its C++ method: `@cpp("ns::Pads::len")`
                  (`__iter__` has none: it is what mypy reads, and a loop goes by __len__ and __getitem__) *)
               let special = f.fname <> "__init__" && String.starts_with ~prefix:"__" f.fname && has_decorator "cpp" f.decorators in
-              match signature ~loc:st.sloc senv f ~is_method:true with
+              (* (`other: object` of an __eq__ is the class, as in a class of the program's) *)
+              fctx.eq_other <- (if special then Some cls else None);
+              match Fun.protect ~finally:(fun () -> fctx.eq_other <- None) (fun () -> signature ~loc:st.sloc senv f ~is_method:true) with
               | exception Syntax.Diag.Error (_, why) when special -> bad st "%s.%s: %s" c.cname f.fname why
               | exception Syntax.Diag.Error _ -> ()   (* types Snakehead does not support yet *)
               | msig when not (plain msig) -> if special then bad st "%s.%s takes plain parameters" c.cname f.fname
@@ -155,7 +157,19 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                        "def __getitem__(self, index: int) -> T";
                      if (match find_method cls "__len__" with Some l -> not (is_host_special l) | None -> true) then
                        bad st "%s.__getitem__ needs a __len__ with its @cpp above it: the index is tested against it" c.cname
-                   | n -> bad st "%s.%s: a host class has no %s of its own yet (__len__ and __getitem__ are supported)" c.cname n n)
+                   | "__eq__" ->
+                     shape (match msig.params with [ { pty = TClass k; pdefault = None; _ } ] -> k == cls && msig.ret = TBool | _ -> false)
+                       "def __eq__(self, other: object) -> bool"
+                   | "__hash__" ->
+                     shape (msig.params = [] && msig.ret = TInt) "def __hash__(self) -> int";
+                     if (match find_method cls "__eq__" with Some e -> not (is_host_special e) | None -> true) then
+                       bad st "%s.__hash__ needs an __eq__ with its @cpp above it: equal objects have equal hashes" c.cname
+                   | "__neg__" -> shape (msig.params = [] && msig.ret <> TNone) "def __neg__(self) -> T"
+                   | n when List.mem_assoc n Dunders.host_reflected || List.exists (fun (_, r) -> r = n) Dunders.host_reflected ->
+                     shape (match msig.params with [ { pdefault = None; _ } ] -> msig.ret <> TNone | _ -> false)
+                       (Printf.sprintf "def %s(self, other: T) -> R" n)
+                   | n -> bad st "%s.%s: a host class has no %s of its own yet (%s are supported)" c.cname n n
+                            "__len__, __getitem__, __eq__, __hash__, __neg__, and + - * with their reflected forms")
                 end;
                 (* called through snakehead::host_call (SPEC.md 5.2 B17); a host method cannot
                    re-enter script code (B19: stubgen leaves such a method out) *)
@@ -180,7 +194,10 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                           mvirtual = has_decorator "virtual" f.decorators; moverrides = [];
                           (* @noraise (SPEC.md 5.2 B5): the host's implementation
                              raises nothing, and every script override is checked *)
-                          mnoalloc = None; mnoraise = (if has_decorator "noraise" f.decorators then Some st.sloc else None);
+                          mnoalloc = None; 
+                          (* (__eq__ and __hash__ run inside a list's or a dict's search, where nothing
+                             tests for an exception) *)
+                          mnoraise = (if has_decorator "noraise" f.decorators || special && List.mem f.fname [ "__eq__"; "__hash__" ] then Some st.sloc else None);
                           munsafe = None; mhost; mmono = [] } in
                 if special && f.fname = "__getitem__" then Hashtbl.replace host_unchecked cpp { m with mname = last_part cpp };
                 cls.methods <- cls.methods @ [ m ])

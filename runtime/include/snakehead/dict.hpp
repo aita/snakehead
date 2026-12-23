@@ -1549,6 +1549,34 @@ bool py_eq(const set<T>& a, const set<T>& b);
 template <class... Ts>
 bool py_eq(const std::variant<Ts...>& a, const std::variant<Ts...>& b);
 
+namespace detail {
+// A host class that declares snakehead_operators (docs/hosts.md): its eq() is its __eq__ and its
+// hash() its __hash__. Both run inside a list's or a dict's search, where nothing tests for an
+// exception: one that raises, or allocates, is the fatal error of a host that broke its contract.
+template <class T>
+concept host_operators = requires { requires T::snakehead_operators; };
+template <class T>
+SNAKEHEAD_INLINE bool host_eq(T* a, T* b)
+{
+    return host_call(host_noraise([](T* x, T* y) { return x->eq(y); }), a, b);
+}
+}  // namespace detail
+
+template <class T>
+    requires(detail::host_operators<T> && requires(T* o) { o->hash(); })
+std::uint64_t hash_key(T* o)
+{
+    if (o == nullptr)
+        return hash_key(std::monostate{});
+    return hash_key(Int(host_call(host_noraise([](T* x) { return x->hash(); }), o)));
+}
+template <class T>
+    requires(detail::host_operators<T> && requires(T* o) { o->hash(); })
+bool key_equal(T* a, T* b)
+{
+    return py_eq(a, b);
+}
+
 template <class T>
 bool py_eq(T* a, T* b)
 {
@@ -1568,6 +1596,8 @@ bool py_eq(T* a, T* b)
     const auto eq = [](T* x, T* y) {
         if constexpr (requires { x->eq_(y); })
             return x->eq_(y);
+        else if constexpr (requires { requires detail::host_operators<T>; x->eq(y); })
+            return detail::host_eq(x, y);
         else if constexpr (requires { x->eq_(box(y)); })
             return x->eq_(box(y));   // __eq__(self, other: Any): y boxed (any.hpp's box, found by ADL)
         else

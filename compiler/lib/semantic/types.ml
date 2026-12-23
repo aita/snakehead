@@ -350,6 +350,10 @@ let require_hashable ?(decl = false) what loc t =
     | _ -> () in
   mark t;
   ignore decl;
+  (match t with
+   | TClass c when (match find_method c "__eq__" with Some m -> is_host_special m | None -> false) && find_method c "__hash__" = None ->
+     error loc "a %s is unhashable (CPython: TypeError: unhashable type: '%s'): the host class has an __eq__ and no __hash__" c.cname c.cname
+   | _ -> ());
   if not (hashable_decl t) then
     match what with
     | `Key -> error loc "dict keys must be %s yet" hashable_kinds

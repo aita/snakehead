@@ -439,15 +439,16 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
 let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
   (* super().m(...) of a host method: the host's own, named with its class (no override takes
      it), a host call as a non-virtual method's is *)
-  (* (a special method, `@cpp("ns::Pads::len") def __len__`, has a C++ name of its own) *)
-  let own = if is_host_special m then last_part x.cpp else m.mname in
-  let name = match (super, m.mcls.chost) with true, Some q -> q ^ "::" ^ own | _ -> own in
+  (* (a special method, `@cpp("ns::Pads::len") def __len__`, has a C++ name of its own, written with its
+     class: a script class deriving from that may have a member of the name) *)
+  let named = is_host_special m || (match Hashtbl.find_opt host_unchecked x.cpp with Some u -> u == m | None -> false) in
+  let name = match (super, m.mcls.chost) with _ when named -> x.cpp | true, Some q -> q ^ "::" ^ m.mname | _ -> m.mname in
   let is_item = is_host_special m && m.mname = "__getitem__" in
   let target =
     if is_item then begin
       (* o[i]: the length, the index put in range, the item: one host call *)
       let len = match Option.bind (find_method m.mcls "__len__") (fun (l : meth) -> l.mhost) with
-        | Some l -> last_part l.cpp
+        | Some l -> l.cpp
         | None -> internal "%s: a __getitem__ without a __len__" x.cpp in
       C.Id (Printf.sprintf "[](const auto& o, std::int64_t i) { return snakehead::host_in_range(i, o->%s()) ? o->%s(i) : decltype(o->%s(i))(); }"
               len name name)
@@ -1269,6 +1270,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let ca, (cb, kb) = match xs with [ (x, _); y ] -> (x, y) | _ -> assert false in
     let compare ca cb =
+      match find_method c "__eq__" with
+      | Some ({ mhost = Some x; _ } as m) ->
+        (* a host's eq(), of an object and itself too, as CPython calls __eq__ *)
+        let eq = host_method_call m x (match a.e with Self -> self_expr fx | _ -> ca) [ b ] [ (cb, kb) ] in
+        if op = NotEq then C.Un ("!", eq) else eq
+      | _ ->
       let call name (m : meth option) =
         let arg = match m with
           | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } when b.ty <> TAny -> box_value b (cb, kb)
