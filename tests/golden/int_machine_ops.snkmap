@@ -41,96 +41,96 @@ f 106 127 36 shifts
 f 131 157 44 powers
 160 56 def divide(a: int, b: int) -> int:
 166 58 return a // b + a % b
-f 161 184 56 divide
-187 61 def zero(n: int) -> str:
-192 62 out = ""
-198 63 for b in range(-1, 2):
-209 64 for a in range(n):
-232 65 try:
-236 66 out += str(a // b) + str(a % b) + ","
-l 233 253
-255 68 out += "z,"
-l 254 256
-257 65 try:
-262 64 for a in range(n):
-266 65 try:
-270 66 out += str(a // b) + str(a % b) + ","
-l 267 285
-287 68 out += "z,"
-l 286 288
-289 65 try:
-295 69 return out
-f 188 296 61 zero
-299 72 def negative_count(n: int) -> str:
-304 73 out = ""
-310 74 for c in range(-2, 2):
-321 75 for a in range(n):
-344 76 try:
-348 77 out += str(a << c) + str(a >> c) + ","
-l 345 366
-368 79 out += "v,"
-l 367 369
-370 76 try:
-375 75 for a in range(n):
-379 76 try:
-383 77 out += str(a << c) + str(a >> c) + ","
-l 380 399
-401 79 out += "v,"
-l 400 402
-403 76 try:
-409 80 return out
-f 300 410 72 negative_count
-413 83 def updates(n: int) -> str:
-418 88 out = ""
-424 89 for a in range(1, 40):
-426 90 h = a * 1000
-427 91 h //= 7
-428 92 h %= 97
-429 93 h >>= 1
-430 94 h //= a
-433 95 out += str(h) + " "
-435 96 p = 12345
-436 97 p //= abs(n) + 1
-444 98 out += str(p) + " "
-446 99 r = 12345
-448 100 r //= n
-456 101 out += str(r) + " "
-459 102 q = 3
-461 103 q <<= n % 60
-468 104 out += str(q) + " "
-471 105 m = 12345
-473 106 m %= n
-481 107 out += str(m) + " "
-484 108 for b in range(-1, 1):
-486 109 g = 100
-488 110 g >>= 0
-490 111 try:
-493 112 g //= b
-499 113 out += str(g) + " "
-l 491 501
-503 115 out += "z "
-l 502 504
-505 111 try:
-506 116 try:
-509 117 g >>= b
-515 118 out += str(g) + " "
-l 507 517
-519 120 out += "v "
-l 518 520
-521 116 try:
-523 121 return out
-f 414 524 83 updates
-527 124 def main() -> None:
-533 125 print(floors())
-544 126 print(by_constant())
-552 127 print(hashing("the quick brown fox jumps over the lazy dog" * 3))
-560 128 print(shifts())
-568 129 print(powers())
-576 130 print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
-591 131 print(zero(3))
-599 132 print(negative_count(3))
-607 133 print(updates(10**30))
-618 134 print(updates(-17))
-f 528 625 124 main
-628 137 main()
-f 629 636 1 <module>
+f 161 186 56 divide
+189 61 def zero(n: int) -> str:
+194 62 out = ""
+200 63 for b in range(-1, 2):
+211 64 for a in range(n):
+234 65 try:
+238 66 out += str(a // b) + str(a % b) + ","
+l 235 256
+258 68 out += "z,"
+l 257 259
+260 65 try:
+265 64 for a in range(n):
+269 65 try:
+273 66 out += str(a // b) + str(a % b) + ","
+l 270 289
+291 68 out += "z,"
+l 290 292
+293 65 try:
+299 69 return out
+f 190 300 61 zero
+303 72 def negative_count(n: int) -> str:
+308 73 out = ""
+314 74 for c in range(-2, 2):
+325 75 for a in range(n):
+348 76 try:
+352 77 out += str(a << c) + str(a >> c) + ","
+l 349 371
+373 79 out += "v,"
+l 372 374
+375 76 try:
+380 75 for a in range(n):
+384 76 try:
+388 77 out += str(a << c) + str(a >> c) + ","
+l 385 405
+407 79 out += "v,"
+l 406 408
+409 76 try:
+415 80 return out
+f 304 416 72 negative_count
+419 83 def updates(n: int) -> str:
+424 88 out = ""
+430 89 for a in range(1, 40):
+432 90 h = a * 1000
+433 91 h //= 7
+434 92 h %= 97
+435 93 h >>= 1
+436 94 h //= a
+439 95 out += str(h) + " "
+441 96 p = 12345
+442 97 p //= abs(n) + 1
+450 98 out += str(p) + " "
+452 99 r = 12345
+454 100 r //= n
+462 101 out += str(r) + " "
+465 102 q = 3
+467 103 q <<= n % 60
+474 104 out += str(q) + " "
+477 105 m = 12345
+479 106 m %= n
+488 107 out += str(m) + " "
+491 108 for b in range(-1, 1):
+493 109 g = 100
+495 110 g >>= 0
+497 111 try:
+500 112 g //= b
+506 113 out += str(g) + " "
+l 498 508
+510 115 out += "z "
+l 509 511
+512 111 try:
+513 116 try:
+516 117 g >>= b
+522 118 out += str(g) + " "
+l 514 524
+526 120 out += "v "
+l 525 527
+528 116 try:
+530 121 return out
+f 420 531 83 updates
+534 124 def main() -> None:
+543 125 print(floors())
+551 126 print(by_constant())
+558 127 print(hashing("the quick brown fox jumps over the lazy dog" * 3))
+566 128 print(shifts())
+573 129 print(powers())
+580 130 print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
+595 131 print(zero(3))
+602 132 print(negative_count(3))
+609 133 print(updates(10**30))
+623 134 print(updates(-17))
+f 535 627 124 main
+630 137 main()
+f 631 638 1 <module>

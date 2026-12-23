@@ -23,10 +23,10 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L14: print(scale([1, 2, 3]), scale([1.5], 3), scale([4], k=0))
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<double>,
+              snakehead::Int);
     snakehead::list<snakehead::Int> scale_1 = ::snk::constrained_default::scale<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3},
                                                                                                 2);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<double>,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, scale_1);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
@@ -34,32 +34,25 @@ void main()
                                                                                 3);
     snakehead::shadow::root<1>(snk_roots_, scale_2);
     SNK_CHECK(14);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> scale_3 = ::snk::constrained_default::scale<snakehead::Int>(snakehead::list<snakehead::Int>{4},
                                                                                                 0);
-    snakehead::shadow::root<2>(snk_roots_, scale_3);
     SNK_CHECK(14);
-    snakehead::shadow::safe_point();
     snakehead::print(scale_1, scale_2, scale_3);
     snakehead::shadow::root<0>(snk_roots_, scale_1);
     snakehead::shadow::root<1>(snk_roots_, scale_2);
-    snakehead::shadow::root<2>(snk_roots_, scale_3);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L15: print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
     snakehead::Int shift_1 = ::snk::constrained_default::shift<snakehead::Int>(1, 2, 1, "s");
-    snakehead::shadow::root<3>(snk_roots_, shift_1);
+    snakehead::shadow::root<2>(snk_roots_, shift_1);
     SNK_CHECK(15);
-    snakehead::shadow::safe_point();
     double shift_2 = ::snk::constrained_default::shift<double>(1.5, 2.0, 2, "s");
     SNK_CHECK(15);
-    snakehead::shadow::safe_point();
     snakehead::Int shift_3 = ::snk::constrained_default::shift<snakehead::Int>(2, 3, 1, "t");
-    snakehead::shadow::root<4>(snk_roots_, shift_3);
     SNK_CHECK(15);
-    snakehead::shadow::safe_point();
     snakehead::print(shift_1, shift_2, shift_3);
-    snakehead::shadow::root<3>(snk_roots_, shift_1);
-    snakehead::shadow::root<4>(snk_roots_, shift_3);
+    snakehead::shadow::root<2>(snk_roots_, shift_1);
     snakehead::shadow::safe_point();
 }
 

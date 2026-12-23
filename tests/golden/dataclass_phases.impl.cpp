@@ -72,13 +72,10 @@ void Meter::post_init_()
     static constexpr snakehead::Function fn_{"__post_init__", "dataclass_phases.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), BadValue*);
     if (value < 0) {
         // L23: raise BadValue(self.name + " is negative")
         BadValue* badvalue_1 = snakehead::init(snakehead::make<BadValue>(), name + " is negative");
-        snakehead::shadow::root<0>(snk_roots_, badvalue_1);
         SNK_CHECK(23);
-        snakehead::shadow::safe_point();
         SNK_RAISE(badvalue_1, 23);
     }
     history.append(value);
@@ -186,6 +183,7 @@ void Panel::init_(snakehead::str name, double value)
     snakehead::shadow::safe_point();
     Gauge::init_(name, value, "A");
     snakehead::shadow::root<1>(snk_roots_, name);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -253,28 +251,26 @@ void make(snakehead::str name, double value)
     static constexpr snakehead::Function fn_{"make", "dataclass_phases.py", 61};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Gauge> gauge_obj;
     SNK_ROOTS(depth_.context(), decltype(name), snakehead::stack<Gauge>, Gauge*,
-              snakehead::list<double>, snakehead::str);
+              snakehead::list<double>);
     snakehead::shadow::root<0>(snk_roots_, name);
+    snakehead::stack<Gauge> gauge_obj;
     snakehead::shadow::root<1>(snk_roots_, gauge_obj);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             Gauge* g = snakehead::init_rooted(gauge_obj.make(), name, value, "V");
             snakehead::shadow::root<2>(snk_roots_, g);
-            snakehead::shadow::root<0>(snk_roots_, name);
             SNK_CHECK(63);
             snakehead::shadow::safe_point();
             // L64: print(g, g.history)
             snakehead::list<double> snk_h_print_arg1_64_8 = g->history;
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_64_8);
             snakehead::str snk_h_print_text0_64_8 = g->str_();
-            snakehead::shadow::root<4>(snk_roots_, snk_h_print_text0_64_8);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::print(snk_h_print_text0_64_8, snk_h_print_arg1_64_8);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_64_8);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_print_text0_64_8);
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<BadValue>([&](BadValue* e) {
@@ -290,10 +286,10 @@ void main()
     static constexpr snakehead::Function fn_{"main", "dataclass_phases.py", 69};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Dial> dial_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Dial>, snakehead::stack<Panel>,
-              snakehead::stack<Panel>, Dial*, snakehead::list<double>, snakehead::str, Panel*,
-              snakehead::str, snakehead::list<double>, snakehead::str, Box, Spot);
+              snakehead::stack<Panel>, Dial*, snakehead::list<double>, Panel*, snakehead::str,
+              snakehead::list<double>, Box, Spot);
+    snakehead::stack<Dial> dial_obj;
     snakehead::shadow::root<0>(snk_roots_, dial_obj);
     snakehead::stack<Panel> panel_obj;
     snakehead::shadow::root<1>(snk_roots_, panel_obj);
@@ -304,7 +300,6 @@ void main()
     snakehead::shadow::safe_point();
     ::snk::dataclass_phases::make("w", -1.0);
     SNK_CHECK(71);
-    snakehead::shadow::safe_point();
     Dial* d = snakehead::init_rooted(dial_obj.make(), "d", -5.0, 3);
     snakehead::shadow::root<3>(snk_roots_, d);
     SNK_CHECK(72);
@@ -313,31 +308,30 @@ void main()
     snakehead::list<double> snk_h_print_arg1_73_4 = d->history;
     snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg1_73_4);
     snakehead::str snk_h_print_text0_73_4 = d->str_();
-    snakehead::shadow::root<5>(snk_roots_, snk_h_print_text0_73_4);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::print(snk_h_print_text0_73_4, snk_h_print_arg1_73_4);
     snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg1_73_4);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_print_text0_73_4);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             Panel* p = snakehead::init_rooted(panel_obj.make(), "p", 2.0);
-            snakehead::shadow::root<6>(snk_roots_, p);
+            snakehead::shadow::root<5>(snk_roots_, p);
             SNK_CHECK(75);
             snakehead::shadow::safe_point();
             // L76: print(p, p.label, p.history)
             snakehead::str snk_h_print_arg1_76_8 = p->label;
-            snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg1_76_8);
+            snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg1_76_8);
             snakehead::list<double> snk_h_print_arg2_76_8 = p->history;
-            snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg2_76_8);
+            snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg2_76_8);
             snakehead::str snk_h_print_text0_76_8 = p->str_();
-            snakehead::shadow::root<9>(snk_roots_, snk_h_print_text0_76_8);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::print(snk_h_print_text0_76_8, snk_h_print_arg1_76_8, snk_h_print_arg2_76_8);
-            snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg1_76_8);
-            snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg2_76_8);
-            snakehead::shadow::root<9>(snk_roots_, snk_h_print_text0_76_8);
+            snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg1_76_8);
+            snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg2_76_8);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::safe_point();
             snakehead::init_rooted(panel_obj_1.make(), "q", -2.0);
             SNK_CHECK(77);
@@ -349,14 +343,16 @@ void main()
         }));
     SNK_PASS
     Box b{2, 1, 3};
-    snakehead::shadow::root<10>(snk_roots_, b);
+    snakehead::shadow::root<8>(snk_roots_, b);
     snakehead::print(b, Box{1, 5, 2}, b.eq_(Box{2, 1, 3}));
-    snakehead::shadow::root<10>(snk_roots_, b);
+    snakehead::shadow::root<8>(snk_roots_, b);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     Spot s{.x = 1, .y = 2};
-    snakehead::shadow::root<11>(snk_roots_, s);
+    snakehead::shadow::root<9>(snk_roots_, s);
     snakehead::print(s, s.z, s.eq_(Spot{.x = 1, .y = 2}));
-    snakehead::shadow::root<11>(snk_roots_, s);
+    snakehead::shadow::root<9>(snk_roots_, s);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

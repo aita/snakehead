@@ -91,6 +91,7 @@ template <class T> void Acc<T>::init_(T first)
     SNK_ROOTS(depth_.context(), decltype(first));
     snakehead::shadow::root<0>(snk_roots_, first);
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{first});
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -22,6 +22,7 @@ def excepts() -> int: may raise MemoryError, OverflowError, KeyboardInterrupt, R
 def calls() -> int: may raise KeyboardInterrupt, RecursionError, IndexError; may allocate
 def big(i: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def bigints() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def $init() -> None: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, ValueError; may allocate
-def $start() -> None: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, ValueError; may allocate
-cpp-interface db457594743d5817cb21c625486e6fa3
+def dead(n: int, first: Resource) -> int: may raise KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes n
+def $init() -> None: may raise KeyboardInterrupt, RecursionError, IndexError, MemoryError, OverflowError, ValueError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError, IndexError, MemoryError, OverflowError, ValueError; may allocate
+cpp-interface a15300d973d4757f2bd91a7357f5e919

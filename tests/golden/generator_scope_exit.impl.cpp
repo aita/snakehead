@@ -146,22 +146,20 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::generator_scope_exit::gen>();
-    SNK_ROOTS(depth_.context(), snakehead::Iterator<snakehead::Int>*, snakehead::Int,
-              snakehead::Iterator<snakehead::Int>*);
-    snakehead::shadow::root<0>(snk_roots_, g);
-    snakehead::shadow::safe_point();
     snakehead::Int x;
-    snakehead::shadow::root<1>(snk_roots_, x);
     // L20: for x in g:
     //          break
     snakehead::Iterator<snakehead::Int>* generator_1 = g;
-    snakehead::shadow::root<2>(snk_roots_, generator_1);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Iterator<snakehead::Int>*);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(x)) {
-        snakehead::shadow::root<1>(snk_roots_, x);
+        snakehead::shadow::root<0>(snk_roots_, x);
         SNK_SAFEPOINT(20);
         break;
     }
-    snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::print("after loop");

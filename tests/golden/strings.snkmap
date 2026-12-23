@@ -15,18 +15,18 @@ g 40
 84 17 print(s.replace("l", "L"), "  pad  ".strip(), "--x--".strip("-"), " a ".lstrip(), " a ".rstrip())
 88 18 parts = "a,b,,c".split(",")
 92 19 print(parts, "a b  c".split(), "-".join(parts), len(parts))
-97 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
-124 21 print(f"{s!r} {s!s} {Named('box', 3)}")
-128 22 t = ""
-130 23 if not t:
-132 24 print("empty")
-138 25 acc = ""
-140 26 for part in ["a", "b", "c"]:
-145 27 acc += part
-148 28 acc *= 2
-149 29 tags = {"k": "x"}
-152 30 tags["k"] += "y"
-154 31 print(acc, tags)
-158 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
-165 33 print("x".split(""))
-f 60 172 12 main
+98 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
+129 21 print(f"{s!r} {s!s} {Named('box', 3)}")
+134 22 t = ""
+136 23 if not t:
+138 24 print("empty")
+145 25 acc = ""
+147 26 for part in ["a", "b", "c"]:
+152 27 acc += part
+155 28 acc *= 2
+156 29 tags = {"k": "x"}
+159 30 tags["k"] += "y"
+161 31 print(acc, tags)
+167 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
+174 33 print("x".split(""))
+f 60 182 12 main

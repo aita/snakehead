@@ -22,27 +22,27 @@ l 46 50
 65 17 break
 67 19 def first(xs: list[int]) -> int:
 70 24 total += first(items)
-l 51 76
-77 7 try:
-78 25 return total
-f 36 79 5 cleanup
-82 28 def nested() -> None:
-87 29 for round in range(2):
-93 30 try:
-96 31 if round == 1:
-98 32 raise ValueError("boom")
-l 94 101
-103 34 print("caught", e)
-l 102 104
-106 36 for j in range(5):
-108 37 if j == 2:
-109 38 break
-111 39 print(round, j)
-l 105 113
-114 30 try:
-f 83 117 28 nested
-120 42 print(cleanup([1, -2, 3, 20, 4]))
-139 43 print(cleanup([]))
-146 44 nested()
-f 121 149 1 <module>
+l 51 77
+78 7 try:
+79 25 return total
+f 36 80 5 cleanup
+83 28 def nested() -> None:
+88 29 for round in range(2):
+94 30 try:
+97 31 if round == 1:
+99 32 raise ValueError("boom")
+l 95 102
+104 34 print("caught", e)
+l 103 105
+107 36 for j in range(5):
+109 37 if j == 2:
+110 38 break
+112 39 print(round, j)
+l 106 114
+115 30 try:
+f 84 118 28 nested
+121 42 print(cleanup([1, -2, 3, 20, 4]))
+140 43 print(cleanup([]))
+147 44 nested()
+f 122 149 1 <module>
 152 42 print(cleanup([1, -2, 3, 20, 4]))

@@ -109,8 +109,10 @@ void main()
             snakehead::print("OverflowError:", snk_h_print_text1_22_8, snk_h_print_arg2_22_8);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_22_8);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_text1_22_8);
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     // L23: print(share(0))   # the host reports a ZeroDivisionError, raised at this line
     std::int64_t share_2 = snakehead::host_call(counter::share, 0);

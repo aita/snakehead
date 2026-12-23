@@ -45,10 +45,12 @@ void Payload::init_(snakehead::Int seed)
     values = snakehead::stored<snakehead::list<snakehead::Int>>(this, snk_h_comp_19_22);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_19_22);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     name = snakehead::stored<snakehead::str>(this, snakehead::format("payload", seed));
     snakehead::shadow::root<1>(snk_roots_, seed);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -126,7 +128,7 @@ bool Scope::exit_(snakehead::BaseException*)
     snakehead::Unrooted unrooted_;
     // L41: print("exit", self.payload.name, self.payload.total())
     snakehead::str snk_u = payload->name;
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::Int total_1 = payload->total();
     snakehead::shadow::root<1>(snk_roots_, total_1);
@@ -135,12 +137,11 @@ bool Scope::exit_(snakehead::BaseException*)
     snakehead::print("exit", snk_u, total_1);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::root<1>(snk_roots_, total_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     // L42: return self.payload.total() < 0   # never swallows
     snakehead::Int total_2 = payload->total();
-    snakehead::shadow::root<2>(snk_roots_, total_2);
     SNK_CHECK(42);
-    snakehead::shadow::safe_point();
     return total_2 < 0;
 }
 
@@ -447,7 +448,6 @@ bool scoped::snk_h_step(snakehead::Int& out)
         }
         snakehead::shadow::safe_point();
         scope_1 = snakehead::init(snakehead::make<Scope>(), payload_1);
-        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 61);
             snakehead::shadow::safe_point();
@@ -1330,8 +1330,8 @@ Saved* new_saved()
     SNK_FRAME(Saved*);
     SNK_ENTER();
     // L97: return Saved()
-    Saved* saved_1 = snakehead::init_rooted(snakehead::make<Saved>());
     SNK_ROOTS(depth_.context(), Saved*);
+    Saved* saved_1 = snakehead::init_rooted(snakehead::make<Saved>());
     snakehead::shadow::root<0>(snk_roots_, saved_1);
     SNK_CHECK(97);
     snakehead::shadow::safe_point();
@@ -1373,7 +1373,7 @@ Payload* garbage(snakehead::Int seed)
     snakehead::shadow::root<0>(snk_roots_, seed);
     Payload* payload_1 = snakehead::init_rooted(snakehead::make<Payload>(), seed);
     snakehead::shadow::root<1>(snk_roots_, payload_1);
-    snakehead::shadow::root<0>(snk_roots_, seed);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(143);
     snakehead::shadow::safe_point();
     return payload_1;
@@ -1396,6 +1396,7 @@ snakehead::Int churn(snakehead::Int r)
         junk.append(snakehead::format("j", r, "-", k));
         snakehead::shadow::root<0>(snk_roots_, r);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Int total = 0;
     snakehead::shadow::root<2>(snk_roots_, total);
     for (snakehead::str s : junk) {

@@ -8,10 +8,10 @@ file math.impl.cpp ../../stdlib/math.py
 file nan_sign_formats.cppm nan_sign_formats.py
 file nan_sign_formats.impl.cpp nan_sign_formats.py
 22 4 import math
-31 6 inf = float("inf")
-36 7 neg = inf - inf   # x86 gives this nan the sign bit
-38 8 pos = float("nan")
-43 9 neg2 = math.copysign(pos, -1.0)
+33 6 inf = float("inf")
+38 7 neg = inf - inf   # x86 gives this nan the sign bit
+40 8 pos = float("nan")
+45 9 neg2 = math.copysign(pos, -1.0)
 47 11 for x in (neg, pos, neg2, -inf):
 58 12 print(f"{x:.2f}", f"{x:.0f}", f"{x:.30f}", f"{x:f}", f"{x:.3F}")
 63 13 print(f"{x:.2e}", f"{x:e}", f"{x:.2g}", f"{x:g}", f"{x:%}", f"{x:.1%}", f"{x}", f"{x!r}")
@@ -19,5 +19,5 @@ file nan_sign_formats.impl.cpp nan_sign_formats.py
 86 15 print(f"{x:+f}|{x: f}|{x:+e}|{x:+g}|{x:+10.1%}|{x:z}|{x:+}")
 99 16 print("%.2f" % x, "%f" % x, "%.0f" % x, "%e" % x, "%g" % x, "%10.2f" % x, "%+.2f" % x, "% .2f" % x)
 108 17 print(format(x, ".3f"), format(x, ""), str(x), repr(x), round(x, 2), str(x) + "!")
-f 23 127 1 <module>
-130 4 import math
+f 23 131 1 <module>
+134 4 import math

@@ -71,19 +71,15 @@ void snk_h_top()
     bool f_1 = ::snk::list_display_compare::f(snakehead::list<A*>{::snk::list_display_compare::b},
                                               ::snk::list_display_compare::b);
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
     bool f_2 = ::snk::list_display_compare::f(snakehead::list<A*>{snakehead::make<A>()},
                                               ::snk::list_display_compare::b);
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
     bool g_1 = ::snk::list_display_compare::g(snakehead::list<A*>{::snk::list_display_compare::b},
                                               ::snk::list_display_compare::b);
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
     bool g_2 = ::snk::list_display_compare::g(snakehead::list<A*>{::snk::list_display_compare::b, ::snk::list_display_compare::b},
                                               ::snk::list_display_compare::b);
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
     snakehead::print(f_1, f_2, g_1, g_2);
     snakehead::shadow::safe_point();
 }

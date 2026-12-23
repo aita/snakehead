@@ -187,10 +187,10 @@ void run()
     static constexpr snakehead::Function fn_{"run", "eq_override.py", 33};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<A> a_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<B>, snakehead::stack<B>,
               snakehead::stack<B>, snakehead::stack<A>, A*, B*, A*, B*, B*, B*, C*,
               snakehead::list<A*>, snakehead::list<bool>, A*, A*);
+    snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<B> b_obj;
     snakehead::shadow::root<1>(snk_roots_, b_obj);
@@ -203,11 +203,9 @@ void run()
     A* a = snakehead::init(snakehead::make<A>(), 1);
     snakehead::shadow::root<5>(snk_roots_, a);
     SNK_CHECK(34);
-    snakehead::shadow::safe_point();
     B* b = snakehead::init(snakehead::make<B>(), 1, 2);
     snakehead::shadow::root<6>(snk_roots_, b);
     SNK_CHECK(35);
-    snakehead::shadow::safe_point();
     // L36: print(a == A(1), a == b, b == a, b == B(1, 2), b == B(1, 3), b != B(1, 3))
     A* a_1 = snakehead::init(a_obj.make(), 1);
     snakehead::shadow::root<7>(snk_roots_, a_1);
@@ -266,7 +264,6 @@ void run()
     C* c = snakehead::init(snakehead::make<C>(), 0, 0);
     snakehead::shadow::root<11>(snk_roots_, c);
     SNK_CHECK(37);
-    snakehead::shadow::safe_point();
     // L38: print(c == a, a == c, b == c, c != b)
     bool eq_6 = snakehead::reflected(static_cast<A*>(c), a,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -311,11 +308,21 @@ void run()
                                          [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
         snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_40_10);
         snakehead::shadow::root<15>(snk_roots_, a_2);
+        snakehead::shadow::unroot<15>(snk_roots_);
         SNK_CHECK(40);
         snk_h_comp_40_10.append(eq_9);
     }
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::print(snk_h_comp_40_10);
     snakehead::shadow::root<13>(snk_roots_, snk_h_comp_40_10);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -325,9 +332,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "eq_override.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<A2> a2_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<A2>, snakehead::stack<B2>, snakehead::stack<B2>,
               snakehead::stack<B2>);
+    snakehead::stack<A2> a2_obj;
     snakehead::shadow::root<0>(snk_roots_, a2_obj);
     snakehead::stack<B2> b2_obj;
     snakehead::shadow::root<1>(snk_roots_, b2_obj);

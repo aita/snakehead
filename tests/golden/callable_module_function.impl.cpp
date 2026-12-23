@@ -130,10 +130,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "callable_module_function.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Opts> opts_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Opts>, Cell*, snakehead::list<bool>,
               snakehead::fn<bool()>, snakehead::list<std::pair<snakehead::str, bool>>,
               snakehead::shadow::ErasedWide, Counter*, snakehead::Int, snakehead::str);
+    snakehead::stack<Opts> opts_obj;
     snakehead::shadow::root<0>(snk_roots_, opts_obj);
     // L42: c = Cell()
     Cell* cell_1 = snakehead::init_rooted(snakehead::make<Cell>());
@@ -147,7 +147,6 @@ void snk_h_top()
     // L43: print(c.f())
     bool result_1 = ::snk::callable_module_function::c->f();
     SNK_CHECK(43);
-    snakehead::shadow::safe_point();
     snakehead::print(result_1);
     snakehead::shadow::safe_point();
     ::snk::callable_module_function::c->f = snakehead::stored<snakehead::fn<bool()>>(::snk::callable_module_function::c,
@@ -156,10 +155,8 @@ void snk_h_top()
     // L45: print(c.f(), c.flip())
     bool result_2 = ::snk::callable_module_function::c->f();
     SNK_CHECK(45);
-    snakehead::shadow::safe_point();
     bool flip_1 = ::snk::callable_module_function::c->flip();
     SNK_CHECK(45);
-    snakehead::shadow::safe_point();
     snakehead::print(result_2, flip_1);
     snakehead::shadow::safe_point();
     ::snk::callable_module_function::fs = snakehead::stored_global<snakehead::list<snakehead::fn<bool()>>>(snakehead::list<snakehead::fn<bool()>>{::snk::callable_module_function::yes,
@@ -213,7 +210,6 @@ void snk_h_top()
     // L56: print(o.check(), Opts(no).check())
     bool result_5 = ::snk::callable_module_function::o->check();
     SNK_CHECK(56);
-    snakehead::shadow::safe_point();
     bool result_6 = snakehead::init_rooted(opts_obj.make(), ::snk::callable_module_function::no,
                                            "o")->check();
     SNK_CHECK(56);
@@ -224,7 +220,6 @@ void snk_h_top()
     Counter* counter_1 = snakehead::init(snakehead::make<Counter>());
     snakehead::shadow::root<6>(snk_roots_, counter_1);
     SNK_CHECK(58);
-    snakehead::shadow::safe_point();
     ::snk::callable_module_function::k = snakehead::stored_global<Counter*>(counter_1);
     snakehead::shadow::root<6>(snk_roots_, counter_1);
     SNK_CHECK(58);
@@ -235,10 +230,8 @@ void snk_h_top()
     // L60: print(c.f(), c.f(), k.n)
     bool result_7 = ::snk::callable_module_function::c->f();
     SNK_CHECK(60);
-    snakehead::shadow::safe_point();
     bool result_8 = ::snk::callable_module_function::c->f();
     SNK_CHECK(60);
-    snakehead::shadow::safe_point();
     snakehead::print(result_7, result_8, ::snk::callable_module_function::k->n);
     snakehead::shadow::safe_point();
     ::snk::callable_module_function::g = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(::snk::callable_module_function::ident<snakehead::Int>);
@@ -253,6 +246,10 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::callable_module_function::h = snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>>(snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>{::snk::callable_module_function::ident<snakehead::str>,
                                                                                                                                                                                                  ::snk::callable_module_function::ident<snakehead::str>});
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     // L65: print(h[1]("s"))
     snakehead::str result_10 = ::snk::callable_module_function::h[1]("s");
@@ -261,6 +258,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(result_10);
     snakehead::shadow::root<8>(snk_roots_, result_10);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

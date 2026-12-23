@@ -8,9 +8,9 @@ file int_wide_products.impl.cpp int_wide_products.py
 f 24 32 12 mix
 35 16 def main() -> None:
 40 17 x = 3
-41 18 print(x * 2654435761, 2654435761 * x, x * -2654435761)
-44 19 print(x * GOLDEN, GOLDEN * x)
-47 20 print(mix(1), mix(12345))
-60 21 for i in range(3000000000, 3000000002):
-62 22 print(i * x, x * i, 3 * i, i * 3)
-f 36 64 16 main
+42 18 print(x * 2654435761, 2654435761 * x, x * -2654435761)
+45 19 print(x * GOLDEN, GOLDEN * x)
+48 20 print(mix(1), mix(12345))
+56 21 for i in range(3000000000, 3000000002):
+58 22 print(i * x, x * i, 3 * i, i * 3)
+f 36 60 16 main

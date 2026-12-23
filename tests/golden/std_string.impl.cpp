@@ -26,7 +26,6 @@ void substitution()
     static constexpr snakehead::Function fn_{"substitution", "std_string.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<::snk::string::Template> template_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::string::Template>,
               snakehead::stack<::snk::string::Template>, snakehead::stack<::snk::string::Template>,
               snakehead::stack<::snk::string::Template>, snakehead::stack<::snk::string::Template>,
@@ -48,7 +47,8 @@ void substitution()
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str);
+              snakehead::str);
+    snakehead::stack<::snk::string::Template> template_obj;
     snakehead::shadow::root<0>(snk_roots_, template_obj);
     snakehead::stack<::snk::string::Template> template_obj_1;
     snakehead::shadow::root<1>(snk_roots_, template_obj_1);
@@ -113,232 +113,255 @@ void substitution()
     snakehead::str substitute_1 = t->substitute(std::variant<snakehead::dict<snakehead::str,
                                                 snakehead::str>,
                                                 std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"who", "Ann"}, {"what", "tea"}}});
-    snakehead::shadow::root<30>(snk_roots_, substitute_1);
     SNK_CHECK(12);
-    snakehead::shadow::safe_point();
     snakehead::print(substitute_1);
-    snakehead::shadow::root<30>(snk_roots_, substitute_1);
     snakehead::shadow::safe_point();
     // L13: print(t.safe_substitute({"who": "Ann"}), t.safe_substitute({"what": "tea"}))
     snakehead::str safe_substitute_1 = t->safe_substitute(std::variant<snakehead::dict<snakehead::str,
                                                           snakehead::str>,
                                                           std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"who", "Ann"}}});
-    snakehead::shadow::root<31>(snk_roots_, safe_substitute_1);
+    snakehead::shadow::root<30>(snk_roots_, safe_substitute_1);
     SNK_CHECK(13);
-    snakehead::shadow::safe_point();
     snakehead::str safe_substitute_2 = t->safe_substitute(std::variant<snakehead::dict<snakehead::str,
                                                           snakehead::str>,
                                                           std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"what", "tea"}}});
-    snakehead::shadow::root<32>(snk_roots_, safe_substitute_2);
+    snakehead::shadow::unroot<29>(snk_roots_);
     SNK_CHECK(13);
-    snakehead::shadow::safe_point();
     snakehead::print(safe_substitute_1, safe_substitute_2);
-    snakehead::shadow::root<31>(snk_roots_, safe_substitute_1);
-    snakehead::shadow::root<32>(snk_roots_, safe_substitute_2);
+    snakehead::shadow::root<30>(snk_roots_, safe_substitute_1);
+    snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::safe_point();
     // L14: print(Template("").substitute(), Template("no placeholders")
     //            .substitute(), Template("no placeholders").safe_substitute())
     snakehead::str substitute_2 = snakehead::init(template_obj_1.make(),
                                                   "")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<33>(snk_roots_, substitute_2);
+    snakehead::shadow::root<31>(snk_roots_, substitute_2);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     snakehead::str substitute_3 = snakehead::init(template_obj_2.make(),
                                                   "no placeholders")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<34>(snk_roots_, substitute_3);
+    snakehead::shadow::root<32>(snk_roots_, substitute_3);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_3 = snakehead::init(template_obj_3.make(),
                                                        "no placeholders")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<35>(snk_roots_, safe_substitute_3);
+    snakehead::shadow::root<33>(snk_roots_, safe_substitute_3);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     snakehead::print(substitute_2, substitute_3,
             snakehead::line_arg(safe_substitute_3));
-    snakehead::shadow::root<33>(snk_roots_, substitute_2);
-    snakehead::shadow::root<34>(snk_roots_, substitute_3);
+    snakehead::shadow::root<31>(snk_roots_, substitute_2);
+    snakehead::shadow::root<32>(snk_roots_, substitute_3);
+    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::safe_point();
     // L16: print(Template("$a$b$a").substitute({"a": "x", "b": "y"}))
     snakehead::str substitute_4 = snakehead::init(template_obj_4.make(),
                                                   "$a$b$a")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"a", "x"}, {"b", "y"}}});
-    snakehead::shadow::root<36>(snk_roots_, substitute_4);
+    snakehead::shadow::root<34>(snk_roots_, substitute_4);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::print(substitute_4);
-    snakehead::shadow::root<36>(snk_roots_, substitute_4);
+    snakehead::shadow::root<34>(snk_roots_, substitute_4);
+    snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::safe_point();
     // L17: print(Template("${a}${b}").substitute({"a": "1", "b": "2"}))
     snakehead::str substitute_5 = snakehead::init(template_obj_5.make(),
                                                   "${a}${b}")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"a", "1"}, {"b", "2"}}});
-    snakehead::shadow::root<37>(snk_roots_, substitute_5);
+    snakehead::shadow::root<35>(snk_roots_, substitute_5);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     snakehead::print(substitute_5);
-    snakehead::shadow::root<37>(snk_roots_, substitute_5);
+    snakehead::shadow::root<35>(snk_roots_, substitute_5);
+    snakehead::shadow::unroot<35>(snk_roots_);
     snakehead::shadow::safe_point();
     // L18: print(Template("$$").substitute(), Template("$$$a").substitute({"a": "v"}),
     //            Template("$$$").safe_substitute(), Template("a$$b").substitute())
     snakehead::str substitute_6 = snakehead::init(template_obj_6.make(),
                                                   "$$")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<38>(snk_roots_, substitute_6);
+    snakehead::shadow::root<36>(snk_roots_, substitute_6);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     snakehead::str substitute_7 = snakehead::init(template_obj_7.make(),
                                                   "$$$a")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"a", "v"}}});
-    snakehead::shadow::root<39>(snk_roots_, substitute_7);
+    snakehead::shadow::root<37>(snk_roots_, substitute_7);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_4 = snakehead::init(template_obj_8.make(),
                                                        "$$$")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<40>(snk_roots_, safe_substitute_4);
+    snakehead::shadow::root<38>(snk_roots_, safe_substitute_4);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::str substitute_8 = snakehead::init(template_obj_9.make(),
                                                   "a$$b")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<41>(snk_roots_, substitute_8);
+    snakehead::shadow::root<39>(snk_roots_, substitute_8);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::print(substitute_6, substitute_7,
             snakehead::line_arg(safe_substitute_4), substitute_8);
-    snakehead::shadow::root<38>(snk_roots_, substitute_6);
-    snakehead::shadow::root<39>(snk_roots_, substitute_7);
-    snakehead::shadow::root<41>(snk_roots_, substitute_8);
+    snakehead::shadow::root<36>(snk_roots_, substitute_6);
+    snakehead::shadow::root<37>(snk_roots_, substitute_7);
+    snakehead::shadow::root<39>(snk_roots_, substitute_8);
+    snakehead::shadow::unroot<38>(snk_roots_);
+    snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::unroot<39>(snk_roots_);
     snakehead::shadow::safe_point();
     // L21: print(Template("$_a1_2").substitute({"_a1_2": "u"}), Template("$A").substitute({"A": "upper"}))
     snakehead::str substitute_9 = snakehead::init(template_obj_10.make(),
                                                   "$_a1_2")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"_a1_2", "u"}}});
-    snakehead::shadow::root<42>(snk_roots_, substitute_9);
+    snakehead::shadow::root<40>(snk_roots_, substitute_9);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::str substitute_10 = snakehead::init(template_obj_11.make(),
                                                    "$A")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"A", "upper"}}});
-    snakehead::shadow::root<43>(snk_roots_, substitute_10);
+    snakehead::shadow::root<41>(snk_roots_, substitute_10);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::print(substitute_9, substitute_10);
-    snakehead::shadow::root<43>(snk_roots_, substitute_10);
-    snakehead::shadow::root<42>(snk_roots_, substitute_9);
+    snakehead::shadow::root<41>(snk_roots_, substitute_10);
+    snakehead::shadow::root<40>(snk_roots_, substitute_9);
+    snakehead::shadow::unroot<41>(snk_roots_);
+    snakehead::shadow::unroot<40>(snk_roots_);
     snakehead::shadow::safe_point();
     // L22: print(Template("$aé").substitute({"a": "X"}), Template("$a1b2").substitute({"a1b2": "digits"}))
     snakehead::str substitute_11 = snakehead::init(template_obj_12.make(),
                                                    "$aé")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"a", "X"}}});
-    snakehead::shadow::root<44>(snk_roots_, substitute_11);
+    snakehead::shadow::root<42>(snk_roots_, substitute_11);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::str substitute_12 = snakehead::init(template_obj_13.make(),
                                                    "$a1b2")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"a1b2", "digits"}}});
-    snakehead::shadow::root<45>(snk_roots_, substitute_12);
+    snakehead::shadow::root<43>(snk_roots_, substitute_12);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::print(substitute_11, substitute_12);
-    snakehead::shadow::root<44>(snk_roots_, substitute_11);
-    snakehead::shadow::root<45>(snk_roots_, substitute_12);
+    snakehead::shadow::root<42>(snk_roots_, substitute_11);
+    snakehead::shadow::root<43>(snk_roots_, substitute_12);
+    snakehead::shadow::unroot<42>(snk_roots_);
+    snakehead::shadow::unroot<43>(snk_roots_);
     snakehead::shadow::safe_point();
     // L23: print(Template("${ä}").safe_substitute(), Template("$1").safe_substitute(),
     //            Template("${1}").safe_substitute(), Template("${}").safe_substitute())
     snakehead::str safe_substitute_5 = snakehead::init(template_obj_14.make(),
                                                        "${ä}")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<46>(snk_roots_, safe_substitute_5);
+    snakehead::shadow::root<44>(snk_roots_, safe_substitute_5);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_6 = snakehead::init(template_obj_15.make(),
                                                        "$1")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<47>(snk_roots_, safe_substitute_6);
+    snakehead::shadow::root<45>(snk_roots_, safe_substitute_6);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_7 = snakehead::init(template_obj_16.make(),
                                                        "${1}")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<48>(snk_roots_, safe_substitute_7);
+    snakehead::shadow::root<46>(snk_roots_, safe_substitute_7);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_8 = snakehead::init(template_obj_17.make(),
                                                        "${}")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<49>(snk_roots_, safe_substitute_8);
+    snakehead::shadow::root<47>(snk_roots_, safe_substitute_8);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     snakehead::print(safe_substitute_5, safe_substitute_6,
             snakehead::line_arg(safe_substitute_7), safe_substitute_8);
-    snakehead::shadow::root<46>(snk_roots_, safe_substitute_5);
-    snakehead::shadow::root<47>(snk_roots_, safe_substitute_6);
-    snakehead::shadow::root<49>(snk_roots_, safe_substitute_8);
+    snakehead::shadow::root<44>(snk_roots_, safe_substitute_5);
+    snakehead::shadow::root<45>(snk_roots_, safe_substitute_6);
+    snakehead::shadow::root<47>(snk_roots_, safe_substitute_8);
+    snakehead::shadow::unroot<44>(snk_roots_);
+    snakehead::shadow::unroot<45>(snk_roots_);
+    snakehead::shadow::unroot<46>(snk_roots_);
+    snakehead::shadow::unroot<47>(snk_roots_);
     snakehead::shadow::safe_point();
     // L26: print(Template("$").safe_substitute(), Template("${").safe_substitute(),
     //            Template("${x").safe_substitute(), Template("${x!r}").safe_substitute(),
     //            Template("a$b$").safe_substitute({"b": "B"}), Template("$é").safe_substitute())
     snakehead::str safe_substitute_9 = snakehead::init(template_obj_18.make(),
                                                        "$")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<50>(snk_roots_, safe_substitute_9);
+    snakehead::shadow::root<48>(snk_roots_, safe_substitute_9);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_10 = snakehead::init(template_obj_19.make(),
                                                         "${")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<51>(snk_roots_, safe_substitute_10);
+    snakehead::shadow::root<49>(snk_roots_, safe_substitute_10);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_11 = snakehead::init(template_obj_20.make(),
                                                         "${x")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<52>(snk_roots_, safe_substitute_11);
+    snakehead::shadow::root<50>(snk_roots_, safe_substitute_11);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_12 = snakehead::init(template_obj_21.make(),
                                                         "${x!r}")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<53>(snk_roots_, safe_substitute_12);
+    snakehead::shadow::root<51>(snk_roots_, safe_substitute_12);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_13 = snakehead::init(template_obj_22.make(),
                                                         "a$b$")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"b", "B"}}});
-    snakehead::shadow::root<54>(snk_roots_, safe_substitute_13);
+    snakehead::shadow::root<52>(snk_roots_, safe_substitute_13);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_14 = snakehead::init(template_obj_23.make(),
                                                         "$é")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<55>(snk_roots_, safe_substitute_14);
+    snakehead::shadow::root<53>(snk_roots_, safe_substitute_14);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     snakehead::print(safe_substitute_9, safe_substitute_10,
             snakehead::line_arg(safe_substitute_11), safe_substitute_12,
             snakehead::line_arg(safe_substitute_13), safe_substitute_14);
-    snakehead::shadow::root<51>(snk_roots_, safe_substitute_10);
-    snakehead::shadow::root<53>(snk_roots_, safe_substitute_12);
-    snakehead::shadow::root<55>(snk_roots_, safe_substitute_14);
-    snakehead::shadow::root<50>(snk_roots_, safe_substitute_9);
+    snakehead::shadow::root<49>(snk_roots_, safe_substitute_10);
+    snakehead::shadow::root<51>(snk_roots_, safe_substitute_12);
+    snakehead::shadow::root<53>(snk_roots_, safe_substitute_14);
+    snakehead::shadow::root<48>(snk_roots_, safe_substitute_9);
+    snakehead::shadow::unroot<49>(snk_roots_);
+    snakehead::shadow::unroot<50>(snk_roots_);
+    snakehead::shadow::unroot<51>(snk_roots_);
+    snakehead::shadow::unroot<52>(snk_roots_);
+    snakehead::shadow::unroot<53>(snk_roots_);
+    snakehead::shadow::unroot<48>(snk_roots_);
     snakehead::shadow::safe_point();
     // L30: print(Template("100$ and 5$").safe_substitute(), Template("$$$").safe_substitute(),
     //            Template("$$$$").safe_substitute())
     snakehead::str safe_substitute_15 = snakehead::init(template_obj_24.make(),
                                                         "100$ and 5$")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<56>(snk_roots_, safe_substitute_15);
+    snakehead::shadow::root<54>(snk_roots_, safe_substitute_15);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_16 = snakehead::init(template_obj_25.make(),
                                                         "$$$")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<57>(snk_roots_, safe_substitute_16);
+    snakehead::shadow::root<55>(snk_roots_, safe_substitute_16);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_17 = snakehead::init(template_obj_26.make(),
                                                         "$$$$")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<58>(snk_roots_, safe_substitute_17);
+    snakehead::shadow::root<56>(snk_roots_, safe_substitute_17);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     snakehead::print(safe_substitute_15, safe_substitute_16,
             snakehead::line_arg(safe_substitute_17));
-    snakehead::shadow::root<56>(snk_roots_, safe_substitute_15);
-    snakehead::shadow::root<57>(snk_roots_, safe_substitute_16);
+    snakehead::shadow::root<54>(snk_roots_, safe_substitute_15);
+    snakehead::shadow::root<55>(snk_roots_, safe_substitute_16);
+    snakehead::shadow::unroot<54>(snk_roots_);
+    snakehead::shadow::unroot<55>(snk_roots_);
+    snakehead::shadow::unroot<56>(snk_roots_);
     snakehead::shadow::safe_point();
     // L33: print(Template("plain").substitute(), Template("plain").safe_substitute())
     snakehead::str substitute_13 = snakehead::init(template_obj_27.make(),
                                                    "plain")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<59>(snk_roots_, substitute_13);
+    snakehead::shadow::root<57>(snk_roots_, substitute_13);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::str safe_substitute_18 = snakehead::init(template_obj_28.make(),
                                                         "plain")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<60>(snk_roots_, safe_substitute_18);
+    snakehead::shadow::root<58>(snk_roots_, safe_substitute_18);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::print(substitute_13, safe_substitute_18);
-    snakehead::shadow::root<60>(snk_roots_, safe_substitute_18);
-    snakehead::shadow::root<59>(snk_roots_, substitute_13);
+    snakehead::shadow::root<58>(snk_roots_, safe_substitute_18);
+    snakehead::shadow::root<57>(snk_roots_, substitute_13);
+    snakehead::shadow::unroot<58>(snk_roots_);
+    snakehead::shadow::unroot<57>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -348,12 +371,12 @@ void validity_and_ids()
     static constexpr snakehead::Function fn_{"validity_and_ids", "std_string.py", 36};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<::snk::string::Template> template_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::string::Template>,
               snakehead::stack<::snk::string::Template>, snakehead::stack<::snk::string::Template>,
               snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::str);
+    snakehead::stack<::snk::string::Template> template_obj;
     snakehead::shadow::root<0>(snk_roots_, template_obj);
     snakehead::stack<::snk::string::Template> template_obj_1;
     snakehead::shadow::root<1>(snk_roots_, template_obj_1);
@@ -372,7 +395,6 @@ void validity_and_ids()
             SNK_SAFEPOINT(37);
             // L38: print(text, Template(text).is_valid())
             bool is_valid_1 = snakehead::init(template_obj.make(), text)->is_valid();
-            snakehead::shadow::root<3>(snk_roots_, text);
             SNK_CHECK(38);
             snakehead::print(text, is_valid_1);
             snakehead::shadow::root<3>(snk_roots_, text);
@@ -390,7 +412,6 @@ void validity_and_ids()
             SNK_SAFEPOINT(39);
             // L40: print(text, Template(text).is_valid())
             bool is_valid_2 = snakehead::init(template_obj_1.make(), text)->is_valid();
-            snakehead::shadow::root<3>(snk_roots_, text);
             SNK_CHECK(40);
             snakehead::print(text, is_valid_2);
             snakehead::shadow::root<3>(snk_roots_, text);
@@ -410,7 +431,6 @@ void validity_and_ids()
             // L43: print(text, Template(text).get_identifiers())
             snakehead::list<snakehead::str> get_identifiers_1 = snakehead::init(template_obj_2.make(),
                                                                                 text)->get_identifiers();
-            snakehead::shadow::root<3>(snk_roots_, text);
             SNK_CHECK(43);
             snakehead::print(text, get_identifiers_1);
             snakehead::shadow::root<3>(snk_roots_, text);
@@ -429,7 +449,6 @@ void main()
     snakehead::shadow::safe_point();
     ::snk::std_string::validity_and_ids();
     SNK_CHECK(48);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::std_string

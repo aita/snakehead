@@ -17,52 +17,52 @@ file string.impl.cpp ../../stdlib/string.py
 59 85 lineno = 1
 62 87 colno = i - len("".join(lines[:-1]))
 64 88 lineno = len(lines)
-68 89 raise ValueError(f"Invalid placeholder in string: line {lineno}, col {colno}")
-75 91 def _match(self, i: int) -> tuple[str, str, int]:
-77 94 t = self.template
-82 95 n = len(t)
-84 96 if i >= n:
-85 97 return ("invalid", "", i)
-87 98 c = t[i]
-89 99 if c == "$":
-90 100 return ("escaped", "", i + 1)
-94 101 if _is_id_start(c):
-96 102 k = i + 1
-97 103 while k < n and _is_id_cont(t[k]):
-98 104 k += 1
-100 105 return ("named", t[i:k], k)
-104 106 if c == "{":
-105 107 k = i + 1
-106 108 if k < n and _is_id_start(t[k]):
-107 109 m = k + 1
-109 110 while m < n and _is_id_cont(t[m]):
-110 111 m += 1
-112 112 if m < n and t[m] == "}":
-113 113 return ("braced", t[k:m], m + 1)
-117 114 return ("invalid", "", i)
-123 116 def _substitute(self, mapping: dict[str, str], safe: bool) -> str:
-127 119 out: list[str] = []
-132 120 i = 0
-134 121 n = len(self.template)
-135 122 while i < n:
-136 123 j = self.template.find("$", i)
-139 124 if j < 0:
-140 125 out.append(self.template[i:])
-142 126 break
-144 127 out.append(self.template[i:j])
-147 128 kind, name, k = self._match(j + 1)
-149 129 if kind == "escaped":
-150 130 out.append("$")
-151 131 elif kind == "invalid":
-152 132 if safe:
-153 133 out.append("$")
-155 135 self._invalid(j + 1)
-158 136 elif name in mapping:
-159 137 out.append(str(mapping[name]))
-160 138 elif safe:
-161 139 out.append(self.template[j:k])
-164 141 out.append(str(mapping[name]))
-166 142 i = k
+70 89 raise ValueError(f"Invalid placeholder in string: line {lineno}, col {colno}")
+77 91 def _match(self, i: int) -> tuple[str, str, int]:
+79 94 t = self.template
+84 95 n = len(t)
+86 96 if i >= n:
+87 97 return ("invalid", "", i)
+89 98 c = t[i]
+91 99 if c == "$":
+92 100 return ("escaped", "", i + 1)
+96 101 if _is_id_start(c):
+97 102 k = i + 1
+98 103 while k < n and _is_id_cont(t[k]):
+99 104 k += 1
+101 105 return ("named", t[i:k], k)
+103 106 if c == "{":
+104 107 k = i + 1
+105 108 if k < n and _is_id_start(t[k]):
+106 109 m = k + 1
+108 110 while m < n and _is_id_cont(t[m]):
+109 111 m += 1
+111 112 if m < n and t[m] == "}":
+112 113 return ("braced", t[k:m], m + 1)
+116 114 return ("invalid", "", i)
+122 116 def _substitute(self, mapping: dict[str, str], safe: bool) -> str:
+126 119 out: list[str] = []
+127 120 i = 0
+133 121 n = len(self.template)
+134 122 while i < n:
+135 123 j = self.template.find("$", i)
+138 124 if j < 0:
+139 125 out.append(self.template[i:])
+141 126 break
+143 127 out.append(self.template[i:j])
+146 128 kind, name, k = self._match(j + 1)
+148 129 if kind == "escaped":
+149 130 out.append("$")
+150 131 elif kind == "invalid":
+151 132 if safe:
+152 133 out.append("$")
+154 135 self._invalid(j + 1)
+157 136 elif name in mapping:
+158 137 out.append(str(mapping[name]))
+159 138 elif safe:
+160 139 out.append(self.template[j:k])
+163 141 out.append(str(mapping[name]))
+165 142 i = k
 168 143 return "".join(out)
 174 145 def substitute(self, mapping: dict[str, str] | None = None, /) -> str:
 180 148 if mapping is None:
@@ -86,7 +86,7 @@ file string.impl.cpp ../../stdlib/string.py
 239 170 return True
 244 172 def get_identifiers(self) -> list[str]:
 247 174 ids: list[str] = []
-250 175 i = 0
+248 175 i = 0
 252 176 n = len(self.template)
 253 177 while i < n:
 254 178 j = self.template.find("$", i)
@@ -120,55 +120,55 @@ f 71 81 19 is_template
 f 85 98 23 half
 101 28 def make(s: str) -> "Template":
 109 29 return Template(s)
-f 102 120 28 make
-123 32 def cond(b: bool) -> float:
-129 33 return 1.0 if b else pi
-f 124 142 32 cond
-145 74 def scale(pi: float) -> float:
-150 75 return pi * 2.0
-f 146 151 74 scale
-153 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
-f 154 159 80 <lambda>
-164 36 try:
-178 37 print(root())
-l 175 183
-185 39 print("NameError:", e)
-l 184 187
-188 36 try:
-189 40 try:
-193 41 print(half())
-l 190 198
-200 43 print("NameError:", e)
-l 199 202
-203 40 try:
-204 44 try:
-208 45 print(is_template(1))
-l 205 214
-216 47 print("NameError:", e)
-l 215 218
-219 44 try:
-220 48 try:
-224 49 print(make("a").template)
-l 221 230
-232 51 print("NameError:", e)
-l 231 234
-235 48 try:
-237 52 print(cond(True))
-242 53 try:
-246 54 print(cond(False))
-l 243 251
-253 56 print("NameError:", e)
-l 252 255
-256 53 try:
-257 57 try:
-261 58 print(half())
-l 258 266
-268 60 print("NameError:", e)
-l 267 270
-271 57 try:
-273 71 print(Holder().get())
-279 78 print(scale(1.5))
-285 79 print([pi * 2.0 for pi in [1.0, 2.0]])
-300 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
-f 165 321 1 <module>
-324 36 try:
+f 102 117 28 make
+120 32 def cond(b: bool) -> float:
+126 33 return 1.0 if b else pi
+f 121 139 32 cond
+142 74 def scale(pi: float) -> float:
+147 75 return pi * 2.0
+f 143 148 74 scale
+150 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
+f 151 156 80 <lambda>
+161 36 try:
+175 37 print(root())
+l 172 180
+182 39 print("NameError:", e)
+l 181 184
+185 36 try:
+186 40 try:
+190 41 print(half())
+l 187 195
+197 43 print("NameError:", e)
+l 196 199
+200 40 try:
+201 44 try:
+205 45 print(is_template(1))
+l 202 211
+213 47 print("NameError:", e)
+l 212 215
+216 44 try:
+217 48 try:
+221 49 print(make("a").template)
+l 218 228
+230 51 print("NameError:", e)
+l 229 232
+233 48 try:
+235 52 print(cond(True))
+240 53 try:
+244 54 print(cond(False))
+l 241 248
+250 56 print("NameError:", e)
+l 249 252
+253 53 try:
+254 57 try:
+258 58 print(half())
+l 255 262
+264 60 print("NameError:", e)
+l 263 266
+267 57 try:
+269 71 print(Holder().get())
+275 78 print(scale(1.5))
+280 79 print([pi * 2.0 for pi in [1.0, 2.0]])
+296 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
+f 162 319 1 <module>
+322 36 try:

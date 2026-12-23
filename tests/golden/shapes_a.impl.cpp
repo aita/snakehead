@@ -47,9 +47,8 @@ const snakehead::Descriptor Shape::descriptor{"shapes_a.Shape", nullptr, &Shape:
     snakehead::shadow::safe_point();
     ::snk::shapes_b::Square* s = snakehead::init(snakehead::make<::snk::shapes_b::Square>(), n);
     snakehead::shadow::root<1>(snk_roots_, s);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
     ::snk::shapes_a::registry.append(s);
     snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::shadow::safe_point();
@@ -63,17 +62,15 @@ snakehead::str describe(Shape* s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L26: return shapes_b.label(s) + " of area " + str(s.area())
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::str label_1 = ::snk::shapes_b::label(s);
     snakehead::shadow::root<1>(snk_roots_, label_1);
-    snakehead::shadow::root<0>(snk_roots_, s);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::Int area_1 = s->area();
-    snakehead::shadow::root<2>(snk_roots_, area_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(26);
-    snakehead::shadow::safe_point();
     return label_1 + " of area " + snakehead::to_str(area_1);
 }
 
@@ -109,7 +106,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::shapes_b::snk_h_init();
     SNK_CHECK(11);
-    snakehead::shadow::safe_point();
     ::snk::shapes_a::registry = snakehead::stored_global<snakehead::list<Shape*>>(snakehead::list<Shape*>());
     snakehead::shadow::safe_point();
     ::snk::shapes_a::count = 0;

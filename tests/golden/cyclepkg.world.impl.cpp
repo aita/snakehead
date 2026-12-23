@@ -46,17 +46,12 @@ void World::add(::snk::cyclepkg::units::Unit* u)
     static constexpr snakehead::Function fn_{"spawn", "cyclepkg/world.py", 13};
     SNK_FRAME(::snk::cyclepkg::units::Unit*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(name), ::snk::cyclepkg::units::Unit*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, name);
     ::snk::cyclepkg::units::Unit* u = snakehead::init(snakehead::make<::snk::cyclepkg::units::Unit>(),
                                                       name);
-    snakehead::shadow::root<2>(snk_roots_, u);
-    snakehead::shadow::root<1>(snk_roots_, name);
     SNK_CHECK(14);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), ::snk::cyclepkg::units::Unit*);
+    snakehead::shadow::root<0>(snk_roots_, u);
     u->place(this);
-    snakehead::shadow::root<0>(snk_roots_, this);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     return u;

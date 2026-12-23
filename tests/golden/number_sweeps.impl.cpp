@@ -82,8 +82,6 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(37);
             ::snk::number_sweeps::quotient(a, b);
-            snakehead::shadow::root<0>(snk_roots_, a);
-            snakehead::shadow::root<2>(snk_roots_, b);
             SNK_CHECK(38);
         }
     }
@@ -129,7 +127,6 @@ void main()
                 x = x_item_2;
                 SNK_SAFEPOINT(44);
                 ::snk::number_sweeps::compare(a, x);
-                snakehead::shadow::root<0>(snk_roots_, a);
                 SNK_CHECK(46);
             }
         }

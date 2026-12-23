@@ -7,7 +7,7 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 51 65 if (not line.isspace()) if predicate is None else predicate(line):
 53 66 prefixed_lines.append(prefix)
 58 67 prefixed_lines.append(line)
-61 68 return "".join(prefixed_lines)
+64 68 return "".join(prefixed_lines)
 file shadow_roots.cppm shadow_roots.py
 29 39 class Resource:
 48 52 class Boom(Exception):
@@ -45,107 +45,138 @@ c 212 251 33 pairs
 296 13 def churn(n: int) -> int:
 301 14 t = 0
 309 15 for i in range(n):
-334 16 xs = [str(i)] * 20
-337 17 t += len(xs)
-346 15 for i in range(n):
-350 16 xs = [str(i)] * 20
-352 17 t += len(xs)
-359 18 return t
-f 297 360 13 churn
-363 58 def inner(i: int) -> int:
-372 59 try:
-376 60 raise Boom("inner" + str(i))
-l 373 382
-386 62 return churn(3) + len(e.tag)
-l 383 392
-393 59 try:
-f 364 395 58 inner
-398 65 def both(a: list[int], b: list[int]) -> int:
-403 66 return a[0] + b[-1]
-f 399 404 65 both
-407 69 def made(i: int) -> list[int]:
-412 70 ys = [i, i + 1]
-415 71 churn(1)
-418 72 return ys
-f 408 419 69 made
-422 75 def generators() -> int:
-427 76 total = 0
-438 77 for c in chunks(400):
-445 78 total += len(c[0]) + len(c[-1])
-450 77 for c in chunks(400):
-454 79 for name, xs in pairs(300):
-464 80 churn(1)
-466 81 total += len(name) + sum(xs)
-471 79 for name, xs in pairs(300):
-473 82 g = chunks(40)
+335 16 xs = [str(i)] * 20
+338 17 t += len(xs)
+348 15 for i in range(n):
+352 16 xs = [str(i)] * 20
+354 17 t += len(xs)
+362 18 return t
+f 297 363 13 churn
+366 58 def inner(i: int) -> int:
+375 59 try:
+379 60 raise Boom("inner" + str(i))
+l 376 385
+389 62 return churn(3) + len(e.tag)
+l 386 395
+396 59 try:
+f 367 398 58 inner
+401 65 def both(a: list[int], b: list[int]) -> int:
+406 66 return a[0] + b[-1]
+f 402 407 65 both
+410 69 def made(i: int) -> list[int]:
+415 70 ys = [i, i + 1]
+418 71 churn(1)
+421 72 return ys
+f 411 422 69 made
+425 75 def generators() -> int:
+430 76 total = 0
+432 77 for c in chunks(400):
+446 78 total += len(c[0]) + len(c[-1])
+452 77 for c in chunks(400):
+456 79 for name, xs in pairs(300):
+465 80 churn(1)
+467 81 total += len(name) + sum(xs)
+474 79 for name, xs in pairs(300):
+475 82 g = chunks(40)
 478 83 for c in g:
 484 84 total += len(c)
-490 83 for c in g:
-493 85 total += sum(len(c) for c in chunks(80))
-515 86 return total
-f 423 516 75 generators
-519 89 def withs() -> int:
-531 90 total = 0
-533 91 for i in range(200):
-539 92 r = Resource(str(i))
-543 93 with r as names:
-547 94 total += churn(4)
-550 95 total += len(names[0]) + len(names)
-l 543 552
-553 93 with r as names:
-556 96 with Resource("n" + str(i)) as more:
-564 97 total += churn(2) + len(more[2])
-l 560 568
-569 96 with Resource("n" + str(i)) as more:
-570 98 total += r.closed
-573 99 return total
-f 520 574 89 withs
-577 102 def excepts() -> int:
-582 103 total = 0
-585 104 for i in range(200):
-591 105 try:
-595 106 raise Boom("outer" + str(i) * 3)
-l 592 599
-603 108 total += inner(i)
-606 109 try:
-610 110 raise ValueError("v" + str(i))
-l 607 612
-616 112 total += churn(2) + len(str(v))
-l 613 621
-625 114 total += churn(1)
-l 622 628
-629 109 try:
-630 115 total += len(e.tag)
-l 600 631
-632 105 try:
-635 116 return total
-f 578 636 102 excepts
-639 119 def calls() -> int:
-644 120 total = 0
-648 121 for i in range(300):
-655 122 total += both([i, i, i], made(i))
-665 123 total += both(made(i), made(i + 1))
-676 124 total += len(str(i) + textwrap.indent("a\nb", "> " + str(i)))
-687 125 return total
-f 640 688 119 calls
-691 128 def big(i: int) -> int:
-698 129 churn(1)
-701 130 return 3 ** 70 + i
-f 692 704 128 big
-707 133 def bigints() -> int:
-712 134 total = 0
-715 135 for i in range(200):
-721 136 x = 2 ** 100 + i
-726 137 y = big(i)
-729 138 churn(2)
-731 139 total += (x * y) % 1000003 + len(str(x)) + len(str(y))
-738 140 return total
-f 708 739 133 bigints
-742 8 import textwrap
-748 143 print(generators())
-758 144 print(withs())
-766 145 print(excepts())
-774 146 print(calls())
-782 147 print(bigints())
-f 743 789 1 <module>
-792 8 import textwrap
+492 83 for c in g:
+494 85 total += sum(len(c) for c in chunks(80))
+517 86 return total
+f 426 518 75 generators
+521 89 def withs() -> int:
+533 90 total = 0
+535 91 for i in range(200):
+541 92 r = Resource(str(i))
+545 93 with r as names:
+549 94 total += churn(4)
+552 95 total += len(names[0]) + len(names)
+l 545 554
+555 93 with r as names:
+558 96 with Resource("n" + str(i)) as more:
+566 97 total += churn(2) + len(more[2])
+l 562 570
+571 96 with Resource("n" + str(i)) as more:
+572 98 total += r.closed
+575 99 return total
+f 522 576 89 withs
+579 102 def excepts() -> int:
+584 103 total = 0
+587 104 for i in range(200):
+593 105 try:
+597 106 raise Boom("outer" + str(i) * 3)
+l 594 601
+605 108 total += inner(i)
+608 109 try:
+612 110 raise ValueError("v" + str(i))
+l 609 614
+618 112 total += churn(2) + len(str(v))
+l 615 623
+627 114 total += churn(1)
+l 624 630
+631 109 try:
+632 115 total += len(e.tag)
+l 602 633
+634 105 try:
+637 116 return total
+f 580 638 102 excepts
+641 119 def calls() -> int:
+646 120 total = 0
+650 121 for i in range(300):
+657 122 total += both([i, i, i], made(i))
+666 123 total += both(made(i), made(i + 1))
+677 124 total += len(str(i) + textwrap.indent("a\nb", "> " + str(i)))
+691 125 return total
+f 642 692 119 calls
+695 128 def big(i: int) -> int:
+702 129 churn(1)
+705 130 return 3 ** 70 + i
+f 696 708 128 big
+711 133 def bigints() -> int:
+716 134 total = 0
+719 135 for i in range(200):
+725 136 x = 2 ** 100 + i
+730 137 y = big(i)
+733 138 churn(2)
+735 139 total += (x * y) % 1000003 + len(str(x)) + len(str(y))
+742 140 return total
+f 712 743 133 bigints
+746 143 def dead(n: int, first: Resource) -> int:
+758 145 total = len(first.name)
+762 146 before = made(n)
+765 147 total += len(before)
+779 148 for i in range(n):
+805 149 a = made(i)
+808 150 if i % 3 == 0:
+809 151 total += len(a)
+811 152 continue
+813 153 b = a
+815 154 a = made(i + 1)
+818 155 total += both(a, b)
+821 156 churn(1)
+823 157 c = b if i % 2 == 0 else a
+828 158 total += churn(1) + len(c)
+839 148 for i in range(n):
+843 149 a = made(i)
+846 150 if i % 3 == 0:
+847 151 total += len(a)
+849 152 continue
+851 153 b = a
+853 154 a = made(i + 1)
+857 155 total += both(a, b)
+860 156 churn(1)
+862 157 c = b if i % 2 == 0 else a
+867 158 total += churn(1) + len(c)
+876 159 before = made(2)
+878 160 churn(3)
+880 161 return total + len(before)
+f 747 881 143 dead
+884 8 import textwrap
+893 164 print(dead(100, Resource("first")))
+903 165 print(generators())
+908 166 print(withs())
+913 167 print(excepts())
+918 168 print(calls())
+923 169 print(bigints())
+f 885 927 1 <module>
+930 8 import textwrap

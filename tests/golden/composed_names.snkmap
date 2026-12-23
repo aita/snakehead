@@ -12,20 +12,20 @@ c 36 67 17 Foo_gen
 f 107 112 17 gen
 115 22 def enum_case() -> str:
 120 23 _Suit_str = 1
-122 24 return str(Suit.HEARTS) + " " + str(_Suit_str)
+123 24 return str(Suit.HEARTS) + " " + str(_Suit_str)
 f 116 128 22 enum_case
 131 27 def generator_case() -> int:
 136 28 Foo_gen = 5
 137 29 total = Foo_gen
-142 30 for x in Foo().gen():
-148 31 total += x
+139 30 for x in Foo().gen():
+147 31 total += x
 151 30 for x in Foo().gen():
 153 32 return total
 f 132 154 27 generator_case
 157 35 def main() -> None:
-163 36 print(enum_case())
-172 37 print(generator_case())
-f 158 179 35 main
-182 12 def __str__(self) -> str:
-187 13 return "suit " + self.name.lower()
-f 183 188 12 Suit_str_
+164 36 print(enum_case())
+173 37 print(generator_case())
+f 158 177 35 main
+180 12 def __str__(self) -> str:
+185 13 return "suit " + self.name.lower()
+f 181 186 12 Suit_str_

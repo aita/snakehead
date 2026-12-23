@@ -44,6 +44,7 @@ snakehead::Int Tally::add_all(snakehead::list<snakehead::Int> xs)
         SNK_CHECK(12);
         added += x;
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     // L14: return total()
     std::int64_t total_1 = snakehead::host_call(counter::total);
     SNK_CHECK(14);

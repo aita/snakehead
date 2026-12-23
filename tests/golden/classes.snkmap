@@ -27,37 +27,37 @@ f 90 103 34 __init__
 130 42 self.boxes: list[Box] = []
 135 43 for i in range(n):
 161 44 self.boxes.append(Box(i + 1))
-171 43 for i in range(n):
-176 44 self.boxes.append(Box(i + 1))
-184 45 self.total = n
-f 121 188 41 __init__
-204 49 def __init__(self, tag: int) -> None:
-209 50 self.tag = tag
-f 205 210 49 __init__
-213 52 def describe(self) -> int:
-218 53 return self.tag * 10
-f 214 219 52 describe
-234 57 def twice(self) -> int:
-240 58 return self.describe() * 2
-f 235 246 57 twice
-263 62 def __init__(self) -> None:
-268 63 self.x = 0
-f 264 269 62 __init__
-272 65 def move(self, x: int) -> int:
-277 66 self.x += x
-278 67 return self.x
-f 273 279 65 move
-294 70 def main() -> None:
-310 71 p = P(1.0, -2.0) + P(0.5, 0.5)
-313 72 print(p.x, p.y, p.norm1())
-318 73 b = Box(3)
-322 74 b.items.append(Item(2))
-324 75 b.items.append(Item(5, 0.25))
-327 76 print(b.size, len(b.items), b.items[1], b.opened)
-342 77 s = Shelf(3)
-346 78 print(s.total, s.boxes[2].size)
-349 79 print(Derived(4).twice())
-360 80 c = Cursor()
-364 81 c.move(3)
-368 82 print(c.move(4))
-f 295 375 70 main
+172 43 for i in range(n):
+177 44 self.boxes.append(Box(i + 1))
+186 45 self.total = n
+f 121 191 41 __init__
+207 49 def __init__(self, tag: int) -> None:
+212 50 self.tag = tag
+f 208 213 49 __init__
+216 52 def describe(self) -> int:
+221 53 return self.tag * 10
+f 217 222 52 describe
+237 57 def twice(self) -> int:
+244 58 return self.describe() * 2
+f 238 249 57 twice
+266 62 def __init__(self) -> None:
+271 63 self.x = 0
+f 267 272 62 __init__
+275 65 def move(self, x: int) -> int:
+280 66 self.x += x
+281 67 return self.x
+f 276 282 65 move
+297 70 def main() -> None:
+313 71 p = P(1.0, -2.0) + P(0.5, 0.5)
+316 72 print(p.x, p.y, p.norm1())
+322 73 b = Box(3)
+326 74 b.items.append(Item(2))
+328 75 b.items.append(Item(5, 0.25))
+331 76 print(b.size, len(b.items), b.items[1], b.opened)
+345 77 s = Shelf(3)
+349 78 print(s.total, s.boxes[2].size)
+353 79 print(Derived(4).twice())
+362 80 c = Cursor()
+366 81 c.move(3)
+369 82 print(c.move(4))
+f 298 374 70 main

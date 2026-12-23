@@ -143,6 +143,9 @@ snakehead::Int big(snakehead::Int i);
 // L133: def bigints() -> int:
 snakehead::Int bigints();
 
+// L143: def dead(n: int, first: Resource) -> int:
+snakehead::Int dead(snakehead::Int n, Resource* first);
+
 // shadow_roots.py's top, which the initialisation runs.
 void snk_h_top();
 

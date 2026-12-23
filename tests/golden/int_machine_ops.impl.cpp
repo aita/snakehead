@@ -179,6 +179,8 @@ snakehead::Int divide(snakehead::Int a, snakehead::Int b)
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::root<3>(snk_roots_, mod_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return snakehead::own::add<3>(floordiv_1, mod_1);
 }
@@ -250,6 +252,7 @@ snakehead::str zero(snakehead::Int n)
                             snakehead::shadow::root<1>(snk_roots_,
                                                        out_ += tmp_1 + snakehead::to_str(mod_1) + ",");
                             snakehead::shadow::root<8>(snk_roots_, mod_1);
+                            snakehead::shadow::unroot<7>(snk_roots_);
                         },
                         snakehead::quiet(snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
                             snakehead::shadow::root<1>(snk_roots_, out_ += "z,");
@@ -282,6 +285,7 @@ snakehead::str zero(snakehead::Int n)
                                 snakehead::shadow::root<1>(snk_roots_,
                                                            out_ += tmp_2 + snakehead::to_str(mod_2) + ",");
                                 snakehead::shadow::root<11>(snk_roots_, mod_2);
+                                snakehead::shadow::unroot<10>(snk_roots_);
                             },
                             snakehead::quiet(snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
                                 snakehead::shadow::root<1>(snk_roots_, out_ += "z,");
@@ -363,6 +367,7 @@ snakehead::str negative_count(snakehead::Int n)
                             snakehead::shadow::root<1>(snk_roots_,
                                                        out_ += tmp_1 + snakehead::to_str(rshift_1) + ",");
                             snakehead::shadow::root<8>(snk_roots_, rshift_1);
+                            snakehead::shadow::unroot<7>(snk_roots_);
                         },
                         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
                             snakehead::shadow::root<1>(snk_roots_, out_ += "v,");
@@ -396,6 +401,7 @@ snakehead::str negative_count(snakehead::Int n)
                                 snakehead::shadow::root<1>(snk_roots_,
                                                            out_ += tmp_2 + snakehead::to_str(rshift_2) + ",");
                                 snakehead::shadow::root<11>(snk_roots_, rshift_2);
+                                snakehead::shadow::unroot<10>(snk_roots_);
                             },
                             snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
                                 snakehead::shadow::root<1>(snk_roots_, out_ += "v,");
@@ -476,6 +482,7 @@ snakehead::str updates(snakehead::Int n)
     snakehead::shadow::root<7>(snk_roots_, m);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<8>(snk_roots_, r_5);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<7>(snk_roots_, m = r_5);
     snakehead::shadow::root<1>(snk_roots_, out_ += snakehead::to_str(m) + " ");
@@ -530,10 +537,10 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L125: print(floors())
-    snakehead::Int floors_1 = ::snk::int_machine_ops::floors();
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str);
+              snakehead::str);
+    snakehead::Int floors_1 = ::snk::int_machine_ops::floors();
     snakehead::shadow::root<0>(snk_roots_, floors_1);
     SNK_CHECK(125);
     snakehead::shadow::safe_point();
@@ -544,7 +551,6 @@ void main()
     snakehead::Int by_constant_1 = ::snk::int_machine_ops::by_constant();
     snakehead::shadow::root<1>(snk_roots_, by_constant_1);
     SNK_CHECK(126);
-    snakehead::shadow::safe_point();
     snakehead::print(by_constant_1);
     snakehead::shadow::root<1>(snk_roots_, by_constant_1);
     snakehead::shadow::safe_point();
@@ -560,7 +566,6 @@ void main()
     snakehead::Int shifts_1 = ::snk::int_machine_ops::shifts();
     snakehead::shadow::root<3>(snk_roots_, shifts_1);
     SNK_CHECK(128);
-    snakehead::shadow::safe_point();
     snakehead::print(shifts_1);
     snakehead::shadow::root<3>(snk_roots_, shifts_1);
     snakehead::shadow::safe_point();
@@ -568,7 +573,6 @@ void main()
     snakehead::Int powers_1 = ::snk::int_machine_ops::powers();
     snakehead::shadow::root<4>(snk_roots_, powers_1);
     SNK_CHECK(129);
-    snakehead::shadow::safe_point();
     snakehead::print(powers_1);
     snakehead::shadow::root<4>(snk_roots_, powers_1);
     snakehead::shadow::safe_point();
@@ -591,7 +595,6 @@ void main()
     snakehead::str zero_1 = ::snk::int_machine_ops::zero(3);
     snakehead::shadow::root<7>(snk_roots_, zero_1);
     SNK_CHECK(131);
-    snakehead::shadow::safe_point();
     snakehead::print(zero_1);
     snakehead::shadow::root<7>(snk_roots_, zero_1);
     snakehead::shadow::safe_point();
@@ -599,7 +602,6 @@ void main()
     snakehead::str negative_count_1 = ::snk::int_machine_ops::negative_count(3);
     snakehead::shadow::root<8>(snk_roots_, negative_count_1);
     SNK_CHECK(132);
-    snakehead::shadow::safe_point();
     snakehead::print(negative_count_1);
     snakehead::shadow::root<8>(snk_roots_, negative_count_1);
     snakehead::shadow::safe_point();
@@ -609,18 +611,18 @@ void main()
                                                                                                                                   4,
                                                                                                                                   {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()));
     snakehead::shadow::root<9>(snk_roots_, updates_1);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(133);
     snakehead::shadow::safe_point();
     snakehead::print(updates_1);
     snakehead::shadow::root<9>(snk_roots_, updates_1);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     // L134: print(updates(-17))
     snakehead::str updates_2 = ::snk::int_machine_ops::updates(-17);
-    snakehead::shadow::root<10>(snk_roots_, updates_2);
     SNK_CHECK(134);
-    snakehead::shadow::safe_point();
     snakehead::print(updates_2);
-    snakehead::shadow::root<10>(snk_roots_, updates_2);
     snakehead::shadow::safe_point();
 }
 

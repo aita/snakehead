@@ -140,6 +140,28 @@ def bigints() -> int:
     return total
 
 
+def dead(n: int, first: Resource) -> int:
+    # locals used no more before the function ends (their slots are emptied), some assigned again
+    total = len(first.name)
+    before = made(n)
+    total += len(before)
+    for i in range(n):
+        a = made(i)
+        if i % 3 == 0:
+            total += len(a)
+            continue
+        b = a
+        a = made(i + 1)
+        total += both(a, b)
+        churn(1)
+        c = b if i % 2 == 0 else a
+        total += churn(1) + len(c)
+    before = made(2)
+    churn(3)
+    return total + len(before)
+
+
+print(dead(100, Resource("first")))
 print(generators())
 print(withs())
 print(excepts())
