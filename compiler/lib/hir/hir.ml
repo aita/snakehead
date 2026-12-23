@@ -692,7 +692,7 @@ let attr_checks : (string * loc * cls * string * cls list) list ref = ref []
 let exit_may_swallow (m : expr) (exit_ : meth) =
   let passes_on = match m.e with
     | Call ((Func f | Generic (f, _)), _, _) ->
-      Hashtbl.mem Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files f.fmod) ~default:!Syntax.Diag.file, f.floc_)
+      Hashtbl.mem Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files f.fmod) ~default:"", f.floc_)
     | _ -> false in
   match exit_.msig.ret with TBool | TAny -> not passes_on | _ -> false
 

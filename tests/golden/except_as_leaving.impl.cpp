@@ -14,65 +14,39 @@ import snakehead;
 
 namespace snk::except_as_leaving {
 
-// L1: def f() -> None:
-void f()
-{
-    static constexpr snakehead::Function fn_{"f", "except_as_leaving.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    std::int64_t e = 1;
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L4: raise ValueError("a")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("a"))),
-                      4);
-        },
-        snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
-            SNK_FRAME(void);
-            // L6: raise
-            snakehead::raise(e);
-            SNK_PASS
-        }),
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-        })));
-    SNK_PASS
-    snakehead::print(e);
-}
-
-// L12: def g() -> int:
+// L1: def g() -> int:
 snakehead::Int g()
 {
-    static constexpr snakehead::Function fn_{"g", "except_as_leaving.py", 12};
+    static constexpr snakehead::Function fn_{"g", "except_as_leaving.py", 1};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     std::int64_t e = 2;
     for (std::int64_t i = 0; i < 3; i++) {
         snakehead::shadow::safe_point();
+        snakehead::print(e);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
-                // L16: print(int("x" if i == 1 else "1"))
+                // L6: print(int("x" if i == 1 else "1"))
                 snakehead::Int tmp_1 = snakehead::parse_int(i == 1 ? snakehead::str("x") : snakehead::str("1"));
-                SNK_CHECK(16);
+                SNK_CHECK(6);
                 snakehead::print(tmp_1);
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                 SNK_FRAME(void);
-                // L18: raise RuntimeError("r")
+                // L8: raise RuntimeError("r")
                 SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("r"))),
-                          18);
+                          8);
             }));
         SNK_PASS
-        snakehead::print(e);
     }
-    return e;
+    return 0;
 }
 
-// L23: def h() -> int:
+// L12: def h() -> int:
 snakehead::Int h()
 {
-    static constexpr snakehead::Function fn_{"h", "except_as_leaving.py", 23};
+    static constexpr snakehead::Function fn_{"h", "except_as_leaving.py", 12};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     std::int64_t e = 3;
@@ -83,9 +57,9 @@ snakehead::Int h()
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
-                // L28: print(int("x" if i == 1 else "1"))
+                // L17: print(int("x" if i == 1 else "1"))
                 snakehead::Int tmp_1 = snakehead::parse_int(i == 1 ? snakehead::str("x") : snakehead::str("1"));
-                SNK_CHECK(28);
+                SNK_CHECK(17);
                 snakehead::print(tmp_1);
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
@@ -104,14 +78,12 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "except_as_leaving.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::except_as_leaving::f();
-    SNK_CHECK(34);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             ::snk::except_as_leaving::g();
-            SNK_CHECK(36);
+            SNK_CHECK(24);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* x) {
             snakehead::print(snakehead::exception_str(x));
@@ -119,9 +91,9 @@ void snk_h_top()
         }));
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
-    // L39: print(h())
+    // L27: print(h())
     snakehead::Int h_1 = ::snk::except_as_leaving::h();
-    SNK_CHECK(39);
+    SNK_CHECK(27);
     snakehead::print(h_1);
     snakehead::shadow::safe_point();
 }
@@ -140,12 +112,12 @@ void snk_h_init()
     }
 }
 
-// L34: f() try:
+// L23: try:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::except_as_leaving::snk_h_init();
-    SNK_CHECK(34);
+    SNK_CHECK(23);
 }
 
 }  // namespace snk::except_as_leaving

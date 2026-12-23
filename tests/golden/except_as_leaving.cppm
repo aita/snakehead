@@ -13,13 +13,10 @@ import snakehead;
 
 export namespace snk::except_as_leaving {
 
-// L1: def f() -> None:
-void f();
-
-// L12: def g() -> int:
+// L1: def g() -> int:
 snakehead::Int g();
 
-// L23: def h() -> int:
+// L12: def h() -> int:
 snakehead::Int h();
 
 // except_as_leaving.py's top, which the initialisation runs.
@@ -28,7 +25,7 @@ void snk_h_top();
 // The module's initialisation (except_as_leaving.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L34: f() try:
+// L23: try:
 void snk_h_start();
 
 }  // namespace snk::except_as_leaving

@@ -110,10 +110,31 @@ REFLECTION_ONLY = "a method reached only by name through reflection (reflect.met
 BY_DESIGN_RAISE_ONLY = "by design: a body that only raises gives no result type (inference writes None); its hint declares what a caller reads"
 BY_DESIGN_TYPE_VALUE = "by design: a type[...] parameter called with one class; inference writes that class, not the base the hint names"
 
+LOOPED_FUNCTIONS = "functions called through a loop over a tuple of them: the loop's element type is asked for before their results are inferred"
 VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen dataclass held by value for: inference writes a type parameter, whose instance for the value struct is written with const T& where the template has T, and the C++ does not compile"
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/dataclass_eq_inherited.py::same": BASE_CLASS_PARAMETER,
+    "tests/cases/exception_in_args_text.py::Wrap.__init__": BASE_CLASS_PARAMETER,
+    "tests/cases/module_var_augmented_unassigned.py::f": LOOPED_FUNCTIONS,
+    "tests/cases/module_var_augmented_unassigned.py::g": LOOPED_FUNCTIONS,
+    "tests/cases/module_var_augmented_unassigned.py::h": LOOPED_FUNCTIONS,
+    "tests/cases/module_var_augmented_unassigned.py::inner": MODULE_VAR_UNTYPED,
+    "tests/cases/protocol_name_field.py::Sq.area": PROTOCOL_CONFORMANCE,
+    "tests/cases/protocol_name_field.py::Holder.__init__": BY_DESIGN_PROTOCOL,
+    "tests/cases/protocol_name_field.py::one": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/protocol_name_field.py::big": BY_DESIGN_PROTOCOL,
+    "tests/cases/protocol_name_hidden.py::tot": BY_DESIGN_PROTOCOL,
+    "tests/cases/protocol_name_hidden.py::name": BY_DESIGN_PROTOCOL,
+    "tests/cases/with_narrowing_kept.py::f": UNION_RESULTS,
+    "tests/cases/with_narrowing_kept.py::tx": CONTEXTMANAGER,
+    "tests/cases/with_narrowing_kept.py::use": NARROWED_UNIONS,
+    "tests/cases/with_reraising_manager.py::a": NARROWED_UNIONS,
+    "tests/cases/with_reraising_manager.py::b": NARROWED_UNIONS,
+    "tests/cases/with_reraising_manager.py::logged": CONTEXTMANAGER,
+    "tests/cases/with_reraising_manager.py::c": LOOPED_FUNCTIONS,
+    "tests/cases/with_reraising_manager.py::d": LOOPED_FUNCTIONS,
     "tests/cases/alias_beside_module_var.py::count": ALIAS_OF_NAMED_TYPE,
     "tests/cases/any_features.py::Node.__init__:self.data": PARTIAL_TYPES,
     "tests/cases/any_features.py::kind_of": NARROWED_UNIONS,
