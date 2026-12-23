@@ -21,7 +21,13 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 
 NATIVES = """// written by runtime/vm/system.py from stdlib/snakehead_system_build.py: do not edit
+#if defined(SNAKEHEAD_VM_MODULES)
+#include <cstdint>
+#include <string_view>
+import snakehead;
+#else
 #include "snakehead/snakehead.hpp"
+#endif
 #include "VMDIR/vm_host.hpp"
 
 using namespace snakehead;
