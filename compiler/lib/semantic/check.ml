@@ -3229,7 +3229,11 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
        error a.loc "isinstance() of a %s value is not supported yet: the class of the object stored as one is not known when compiling" c.cname
      | _ -> ());
     (* `isinstance(other, P)` where other is a P (__eq__'s `other: object`): true *)
-    if same_class then mk (Bool true) TBool loc
+    if same_class && plain_read x then mk (Bool true) TBool loc
+    else if same_class then (
+      match x.ty with
+      | TClass { value = false; _ } -> mk (IsNone (x, false)) TBool loc   (* evaluated, and never None *)
+      | _ -> error a.loc "isinstance() of a %s, always true, is supported on a name or a field yet" (ty_name x.ty))
     else if x.ty = TAny then begin
       (* an Any: which type its box holds (its descriptor), and the type it narrows to *)
       let nt = match t.A.desc with
