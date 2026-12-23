@@ -123,22 +123,22 @@ f 122 191 25 reads
 194 43 def main() -> None:
 199 45 kinds: set[str] = set()
 200 46 wrong: list[int] = []
-201 47 known = {"'NoneType' object has no attribute 'n'", "'NoneType' object has no attribute 'twice'",
-204 49 readers = [Thread(target=reads, args=(kinds, wrong)) for _ in range(2)]
-234 50 writer = Thread(target=flips, args=(20000,))
-243 51 for t in readers:
-248 52 t.start()
-251 53 writer.start()
-253 54 writer.join()
-256 55 stop = True
-257 56 for t in readers:
-262 57 t.join()
-267 58 print(len(wrong), len(kinds - known))
-f 195 273 43 main
-276 1 """A module variable tested not None, and set to None by another thread before it is read again:
-283 14 cur: Node | None = None
-285 15 stop = False
-f 277 286 1 <module>
-289 1 """A module variable tested not None, and set to None by another thread before it is read again:
-305 43 def main() -> None:
-310 62 main()
+207 47 known = {"'NoneType' object has no attribute 'n'", "'NoneType' object has no attribute 'twice'",
+212 49 readers = [Thread(target=reads, args=(kinds, wrong)) for _ in range(2)]
+235 50 writer = Thread(target=flips, args=(20000,))
+244 51 for t in readers:
+249 52 t.start()
+252 53 writer.start()
+254 54 writer.join()
+257 55 stop = True
+258 56 for t in readers:
+263 57 t.join()
+268 58 print(len(wrong), len(kinds - known))
+f 195 274 43 main
+277 1 """A module variable tested not None, and set to None by another thread before it is read again:
+284 14 cur: Node | None = None
+286 15 stop = False
+f 278 287 1 <module>
+290 1 """A module variable tested not None, and set to None by another thread before it is read again:
+306 43 def main() -> None:
+311 62 main()

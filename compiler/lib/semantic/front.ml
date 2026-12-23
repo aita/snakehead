@@ -344,6 +344,8 @@ let no_name loc m x =
   | _ when m = "threading" && List.mem_assoc x threading ->
     error loc "threading.%s is not supported by Snakehead yet (SPEC.md 5.3): %s" x (List.assoc x threading)
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
+  | _ when Hashtbl.mem Syntax.Decorate.left_out x ->
+    error loc "%s of module %s takes a ParamSpec's Callable: it is supported only as a decorator of its own module's functions (docs/design/decorators.md)" x m
   | _ -> error loc "module %s has no name %s" m x
 
 (* Where a module imports one of the program's modules, a marker of it in its place: the
@@ -547,13 +549,16 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.Ctxmgr.module_ ast in
       (* Thread(target=f, args=(...)) (Syntax.Threads), the same way *)
       let ast = Syntax.Threads.module_ ast in
+      (* the program's own decorators (Syntax.Decorate) *)
+      let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
+      let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
       let ast =
-        if Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced then begin
+        if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
           Dynamic.module_ ast
         end

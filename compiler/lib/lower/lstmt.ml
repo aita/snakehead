@@ -408,6 +408,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     end
   | ExprStmt x -> (
     match x.e with
+    | Local { vglobal = None; vforward = None; _ } -> [ comment () ]   (* (a read alone does nothing: assigned, by Defassign) *)
     | Call ((Func { extern = Some { cpp; reenters = true; _ }; _ } as callee), args, order) ->
       (* true: the script code it ran failed; the fault it reported goes on outward
          (snakehead::reentry_failed) unless it handed the exception on (snakehead_host_raise,

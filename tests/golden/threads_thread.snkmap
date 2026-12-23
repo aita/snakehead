@@ -260,8 +260,8 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 88 44 l2 = max(non_blank_lines) if non_blank_lines else ""
 104 45 margin = 0
 106 48 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
-108 49 margin += 1
-114 50 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
+109 49 margin += 1
+115 50 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
 file threads_thread.cppm threads_thread.py
 0 78 main()
 21 6 class Selfish(Thread):

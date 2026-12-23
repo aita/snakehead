@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // The headers snakehead.cppm includes before the runtime's own: in its global module fragment,
-// or, from clang 19, in the linkage specification that attaches the runtime to the global module
+// or, with clang 19 and 20, in the linkage specification that attaches the runtime to the global module
 // (an importer would otherwise not find the operators of their templates, measured with clang 19).
 #include <algorithm>
 #include <atomic>

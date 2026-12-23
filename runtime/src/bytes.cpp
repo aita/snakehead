@@ -1018,12 +1018,14 @@ std::string to_text(const bytes& b) { return detail::bytes_repr(b.view()); }
 
 std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_repr(b.view()) + ")"; }
 
-Int hash_bytes(const bytes& b)
+std::int64_t detail::hash_binary(const bytes& b)
 {
     const std::string_view v = b.view();
     return detail::hash_byte_string(reinterpret_cast<const unsigned char*>(v.data()), v.size());
 }
 
-std::uint64_t hash_key(const bytes& b) { return static_cast<std::uint64_t>(hash_bytes(b).value()); }
+Int hash_bytes(const bytes& b) { return detail::hash_binary(b); }
+
+std::uint64_t hash_key(const bytes& b) { return static_cast<std::uint64_t>(detail::hash_binary(b)); }
 
 }  // namespace snakehead

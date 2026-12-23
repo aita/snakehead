@@ -49,7 +49,8 @@ void Mem::init_(std::variant<Reg, std::monostate> base, snakehead::Int disp)
 // (the __repr__ @dataclass generates)
 snakehead::str Mem::repr_() const
 {
-    return snakehead::format("Mem(base=", union_repr_(base), ", disp=", disp, ")");
+    return snakehead::format("Mem(base=", ::snk::value_optional_alias::union_repr_(base), ", disp=",
+                             disp, ")");
 }
 
 // (the __eq__ @dataclass generates)

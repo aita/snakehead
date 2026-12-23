@@ -121,7 +121,9 @@ let rec stmt (s : stmt) =
          ("decorator_list", list expr f.decorators); ("returns", opt expr f.returns) ]
        @ (if f.type_params = [] then []   (* dropped when empty, as tests/parser/ast_dump.py does *)
          else [ ("type_params", list (fun (t : type_param) ->
-             node "TypeVar" (loc_text t.tloc) [ ("name", text t.tname); ("bound", opt expr t.tbound); ("default_value", "None") ])
+             if String.starts_with ~prefix:"**" t.tname then
+               node "ParamSpec" (loc_text t.tloc) [ ("name", text (String.sub t.tname 2 (String.length t.tname - 2))); ("default_value", "None") ]
+             else node "TypeVar" (loc_text t.tloc) [ ("name", text t.tname); ("bound", opt expr t.tbound); ("default_value", "None") ])
              f.type_params) ]))
   | ClassDef c ->
     n "ClassDef"
@@ -129,7 +131,9 @@ let rec stmt (s : stmt) =
          ("body", body c.cbody); ("decorator_list", list expr c.cdecorators) ]
        @ (if c.ctype_params = [] then []
          else [ ("type_params", list (fun (t : type_param) ->
-             node "TypeVar" (loc_text t.tloc) [ ("name", text t.tname); ("bound", opt expr t.tbound); ("default_value", "None") ])
+             if String.starts_with ~prefix:"**" t.tname then
+               node "ParamSpec" (loc_text t.tloc) [ ("name", text (String.sub t.tname 2 (String.length t.tname - 2))); ("default_value", "None") ]
+             else node "TypeVar" (loc_text t.tloc) [ ("name", text t.tname); ("bound", opt expr t.tbound); ("default_value", "None") ])
              c.ctype_params) ]))
   | Return v -> n "Return" [ ("value", opt expr v) ]
   | Delete ts -> n "Delete" [ ("targets", list expr ts) ]

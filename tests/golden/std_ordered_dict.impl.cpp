@@ -426,14 +426,13 @@ void main()
     snakehead::Int setdefault_2 = o->setdefault("w", 9);
     snakehead::shadow::root<13>(snk_roots_, setdefault_2);
     SNK_CHECK(65);
-    snakehead::print(pop_1, pop_2, union_text_(snk_u), union_text_(snk_u_1), snk_u_2, setdefault_1,
+    snakehead::print(pop_1, pop_2, ::snk::std_ordered_dict::union_text_(snk_u),
+                     ::snk::std_ordered_dict::union_text_(snk_u_1), snk_u_2, setdefault_1,
                      setdefault_2);
     snakehead::shadow::root<7>(snk_roots_, pop_1);
     snakehead::shadow::root<8>(snk_roots_, pop_2);
     snakehead::shadow::root<12>(snk_roots_, setdefault_1);
     snakehead::shadow::root<13>(snk_roots_, setdefault_2);
-    snakehead::shadow::root<9>(snk_roots_, snk_u);
-    snakehead::shadow::root<10>(snk_roots_, snk_u_1);
     snakehead::shadow::root<11>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);

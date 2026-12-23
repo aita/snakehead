@@ -111,6 +111,9 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   | C.Line _ -> false
   | C.Call (C.Id f, _) when is_root_fn f -> false
   | C.Call (C.Id f, xs) when is_access f -> List.exists go xs
+  (* a character of a str compared: nothing allocated, as for s[i] of a list *)
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Id "snakehead::text_has", xs) -> List.exists go xs
   | C.Call (g, xs) -> not (skip g) || (match g with C.Id _ -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
   | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
@@ -263,7 +266,7 @@ let safe_point_fn = "snakehead::shadow::safe_point"
 let safe_point () = C.s (C.ExprS (C.Call (C.Id safe_point_fn, [])))
 
 (* A range or a with's manager the lowering wrote as an expression that makes it (a list
-   display, a call): held by C++ alone (the range-for's hidden variable, with_'s parameter)
+   display, a call, an operator): held by C++ alone (the range-for's hidden variable, with_'s parameter)
    while the body runs. Bound to a local of its own first, in a block with the statement, so
    that a slot keeps it. So is one that something else may let go of meanwhile: a local the body
    assigns (its slot then holds the new value), and anything but a local (a field, a module's
@@ -271,8 +274,9 @@ let safe_point () = C.s (C.ExprS (C.Call (C.Id safe_point_fn, [])))
 let hoisted = ref 0
 
 let hoist (x : C.stmt) : C.stmt list =
-  (* (C.Bin: a + b of two lists makes one, which only the loop over it holds) *)
-  let made (e : C.expr) = calls e || (match e with C.Braced _ | C.Bin _ -> true | _ -> false) in
+  (* (xs + ys, xs * 2, a | b: an operator makes a new container too) *)
+  let rec made (e : C.expr) =
+    calls e || (match e with C.Braced _ | C.Bin _ -> true | C.Cond (_, a, b) -> made a || made b | _ -> false) in
   let plain n = n <> "" && String.for_all (function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false) n in
   (* whether the body may write the local n: an assignment, or n passed by name to a call of the
      runtime's (an out parameter) *)
@@ -460,14 +464,12 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
          snk_held_1): an assignment to one changes the held value, which is stored again after
          it, its slot holding a copy *)
       let bound : (string, string) Hashtbl.t = Hashtbl.create 4 in
-      let rec bindings (xs : C.stmt list) =
-        List.iter (fun (x : C.stmt) ->
-            (match x.st with
-             | C.Decl (_, n, C.Eq (C.Id v)) when n <> "" && n.[0] = '[' && is_held v ->
-               String.sub n 1 (String.length n - 2) |> String.split_on_char ','
-               |> List.iter (fun b -> Hashtbl.replace bound (String.trim b) v)
-             | _ -> ());
-            bindings (sub_stmts x)) xs in
+      let binding (x : C.stmt) = match x.st with
+        | C.Decl (_, n, C.Eq (C.Id v)) when n <> "" && n.[0] = '[' && is_held v ->
+          String.sub n 1 (String.length n - 2) |> String.split_on_char ','
+          |> List.iter (fun b -> Hashtbl.replace bound (String.trim b) v)
+        | _ -> () in
+      let rec bindings (xs : C.stmt list) = List.iter (fun x -> binding x; bindings (sub_stmts x)) xs in
       bindings body;
       let rec ex (e : C.expr) : C.expr =
         match e with
@@ -497,6 +499,7 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
         let add v = if slotted v && not (List.mem v !acc) then acc := v :: !acc in
         let rec go (e : C.expr) = match e with
           | C.Call (C.Id f, xs) when is_root_fn f -> List.iter go xs
+          | C.Call (C.Dot (s, ("code_at" | "code_unchecked")), xs) | C.Call (C.Id "snakehead::text_has", s :: xs) -> go s; List.iter go xs   (* by value *)
           | C.Call (C.Dot (C.Id v, _), xs) when in_place v ->
             add v;
             List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs
@@ -603,12 +606,16 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
           | [] -> []
           | (x, gone) :: rest ->
             let after = later || List.exists (fun (x, _) -> stmt_collects x) rest in
-            st ~later:after x @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone @ go rest in
+            (* (x first: the names it binds are those the rest means) *)
+            let x = st ~later:after x in
+            x @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone @ go rest in
         go (ends ?held ~later xs)
       and one (x : C.stmt) = match st ~later:true x with [ y ] -> y | ys -> { x with st = C.Block ys }
       and st ~later (x : C.stmt) : C.stmt list =
         let loop = blk ~later:true and blk = blk ~later in
         let init = function C.NoInit -> C.NoInit | C.Eq e -> C.Eq (ex e) | C.Brace es -> C.Brace (List.map ex es) in
+        (* (of two copies of a body, a range loop's two, each binds the names to its own) *)
+        binding x;
         match x.st with
         | C.Decl (t, name, i) ->
           let d = { x with st = C.Decl (t, name, init i) } in

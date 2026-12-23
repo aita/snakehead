@@ -103,7 +103,8 @@ snakehead::str dedent(snakehead::str text)
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::Int margin = 0;
     snakehead::shadow::root<9>(snk_roots_, margin);
-    while (margin < snakehead::len(l1) && l1[margin] == l2[margin] && snakehead::str(" \t").contains(l1[margin])) {
+    while (margin < snakehead::len(l1) && l1[margin] == l2[margin] && snakehead::text_has(" \t",
+                                                                                          l1.code_at(margin))) {
         snakehead::shadow::root<6>(snk_roots_, l1);
         snakehead::shadow::root<9>(snk_roots_, margin += 1);
     }

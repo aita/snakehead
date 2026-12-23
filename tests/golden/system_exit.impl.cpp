@@ -112,10 +112,9 @@ void main()
                 std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_1 = snakehead::exception_code(e);
                 snakehead::shadow::root<3>(snk_roots_, tmp_1);
                 SNK_CHECK(31);
-                snakehead::print("caught", union_text_(tmp_1),
+                snakehead::print("caught", ::snk::system_exit::union_text_(tmp_1),
                                  snakehead::len(snakehead::exception_args(e)),
                                  snakehead::exception_repr(e));
-                snakehead::shadow::root<3>(snk_roots_, tmp_1);
                 snakehead::shadow::unroot<3>(snk_roots_);
             }));
         SNK_PASS
@@ -174,8 +173,7 @@ void main()
             snakehead::shadow::root<5>(snk_roots_, tmp_3);
             SNK_CHECK(46);
             snakehead::shadow::safe_point();
-            snakehead::print(union_text_(tmp_3));
-            snakehead::shadow::root<5>(snk_roots_, tmp_3);
+            snakehead::print(::snk::system_exit::union_text_(tmp_3));
             snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
@@ -197,9 +195,9 @@ void main()
             snakehead::shadow::root<7>(snk_roots_, tmp_4);
             SNK_CHECK(50);
             snakehead::shadow::safe_point();
-            snakehead::print(snk_u, union_text_(tmp_4), snakehead::exception_str(e));
+            snakehead::print(snk_u, ::snk::system_exit::union_text_(tmp_4),
+                             snakehead::exception_str(e));
             snakehead::shadow::root<6>(snk_roots_, snk_u);
-            snakehead::shadow::root<7>(snk_roots_, tmp_4);
             snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::safe_point();
@@ -218,8 +216,7 @@ void main()
             snakehead::shadow::root<8>(snk_roots_, tmp_5);
             SNK_CHECK(54);
             snakehead::shadow::safe_point();
-            snakehead::print(union_text_(tmp_5));
-            snakehead::shadow::root<8>(snk_roots_, tmp_5);
+            snakehead::print(::snk::system_exit::union_text_(tmp_5));
             snakehead::shadow::unroot<8>(snk_roots_);
             snakehead::shadow::safe_point();
         }));

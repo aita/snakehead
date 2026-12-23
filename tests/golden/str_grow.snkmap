@@ -190,18 +190,18 @@ f 714 881 168 wide
 899 194 print("a,b,,c".split(","), ",".split(","), " x  y ".split(), "é,日,a".split(","))
 925 195 print([c for c in "hello"], "a\0b".split("\0"), "a\0b"[1] == "\0", len("a\0b" + "\0"))
 952 196 print("abc"[1] == "b", "abc"[1] != "b", "b" == "abc"[1], "abc" == "ab" + "", "" == "abc"[3:])
-f 885 957 192 small
-960 13 kept: list[str] = []
-968 199 aliases()
-970 200 itself()
-972 201 calls()
-975 202 print(final(2), final(9))
-984 203 loops()
-986 204 closures()
-988 205 multiplied(20)
-990 206 matched("a")
-992 207 matched("z")
-994 208 wide()
-996 209 small()
-f 961 998 1 <module>
-1001 13 kept: list[str] = []
+f 885 958 192 small
+961 13 kept: list[str] = []
+969 199 aliases()
+971 200 itself()
+973 201 calls()
+976 202 print(final(2), final(9))
+985 203 loops()
+987 204 closures()
+989 205 multiplied(20)
+991 206 matched("a")
+993 207 matched("z")
+995 208 wide()
+997 209 small()
+f 962 999 1 <module>
+1002 13 kept: list[str] = []

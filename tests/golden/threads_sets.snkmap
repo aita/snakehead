@@ -1,0 +1,236 @@
+snakehead-sourcemap 1
+file threading.cppm ../../stdlib/threading.py
+47 88 class Lock:
+86 410 class Thread:
+185 485 def run() -> None:
+197 486 function()
+208 484 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+210 485 def run() -> None:
+211 487 return run
+215 503 def run() -> None:
+229 504 function(a, b, c)
+242 502 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+245 503 def run() -> None:
+246 505 return run
+250 509 def run() -> None:
+265 510 function(a, b, c, d)
+279 508 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
+282 509 def run() -> None:
+283 511 return run
+file threading.impl.cpp ../../stdlib/threading.py
+37 93 def __init__(self) -> None:
+39 94 self._state: int = 0
+46 96 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+51 101 _check_timeout(blocking, timeout)
+54 102 return _lock_acquire(self, blocking, timeout)
+64 104 def release(self) -> None:
+67 109 _lock_release(self)
+73 111 def locked(self) -> bool:
+75 113 return _lock_locked(self)
+79 115 def __enter__(self) -> bool:
+84 116 return _lock_acquire(self, True, -1.0)
+90 118 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+93 119 _lock_release(self)
+116 418 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+126 426 self._target = target
+131 428 self.name = _newname(_target_name) if name is None or name == "" else name
+148 429 self._ident: int = 0  # set before the thread runs
+149 430 self._started: int = 0
+150 431 self._done: int = 0
+158 433 def start(self) -> None:
+163 439 _thread_start(self, self.name, self.run)
+175 441 def run(self) -> None:
+179 448 target = self._target
+182 449 if target is not None:
+183 450 target()
+195 452 def join(self, timeout: float | None = None) -> None:
+200 459 if self._started == 0:
+202 460 raise RuntimeError("cannot join thread before it is started")
+205 461 if self._ident == get_ident():
+207 462 raise RuntimeError("cannot join current thread")
+210 463 if timeout is None:
+211 464 _thread_join(self, -1.0)
+215 466 _check_range(timeout)
+217 467 _thread_join(self, max(timeout, 0.0))
+226 470 def ident(self) -> int | None:
+228 472 ident = self._ident
+229 473 return ident if ident != 0 else None
+235 475 def is_alive(self) -> bool:
+237 477 return self._started != 0 and not _thread_done(self)
+260 34 def get_ident() -> int:
+270 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+280 49 def _lock_release(lock: Lock) -> None: ...
+288 53 def _lock_locked(lock: Lock) -> bool: ...
+294 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+302 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+312 70 def _thread_done(thread: Thread) -> bool: ...
+318 73 def _check_range(timeout: float) -> None:
+321 74 if timeout != timeout:
+323 75 raise ValueError("Invalid value NaN (not a number)")
+326 76 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+328 77 raise OverflowError("timestamp out of range for platform time_t")
+334 80 def _check_timeout(blocking: bool, timeout: float) -> None:
+337 81 _check_range(timeout)
+339 82 if not blocking and timeout != -1.0:
+341 83 raise ValueError("can't specify a timeout for a non-blocking call")
+344 84 if timeout < 0 and timeout != -1.0:
+346 85 raise ValueError("timeout value must be a non-negative number")
+352 400 def _newname(target: str) -> str:
+359 402 with _counter_lock:
+360 403 _counter += 1
+362 404 n = _counter
+l 359 364
+365 402 with _counter_lock:
+366 405 if target != "":
+367 406 return f"Thread-{n} ({target})"
+370 407 return f"Thread-{n}"
+378 30 TIMEOUT_MAX: float = 9223372036.0
+381 396 _counter_lock = Lock()
+383 397 _counter: int = 0
+387 30 TIMEOUT_MAX: float = 9223372036.0
+file threads_sets.cppm threads_sets.py
+0 114 main()
+23 7 class Key:
+44 22 class Shared:
+68 98 def changes() -> None:
+file threads_sets.impl.cpp threads_sets.py
+0 114 main()
+24 8 def __init__(self, n: int) -> None:
+32 9 self.n = n
+36 10 self.word = f"k{n}"
+f 25 41 8 __init__
+44 12 def __eq__(self, other: object) -> bool:
+51 13 if not isinstance(other, Key):
+52 14 return False
+54 15 made = [self.word, other.word]  # (allocates: a collection may run here)
+55 16 return made[0] == made[1]
+f 45 56 12 __eq__
+59 18 def __hash__(self) -> int:
+65 19 return self.n % 7
+f 60 66 18 __hash__
+82 23 def __init__(self) -> None:
+89 24 self.ints: set[int] = set()
+93 25 self.words: set[str] = set()
+97 26 self.keys: set[Key] = set()
+100 27 self.pairs: set[tuple[int, str]] = set()
+104 28 self.updated: set[int] = set()
+108 29 self.marks: set[Key] = set()
+f 83 111 23 __init__
+131 32 def adds(s: Shared, who: int, rounds: int, lost: list[int]) -> None:
+173 33 for i in range(rounds):
+199 34 mine = who * 10000 + i % 50
+201 35 s.ints.add(mine)
+203 36 s.words.add(f"w{mine}")
+206 37 s.keys.add(Key(mine))
+212 38 s.pairs.add((mine, f"p{mine}"))
+221 39 ok = (
+222 40 mine in s.ints
+224 39 ok = (
+226 41 and f"w{mine}" in s.words
+229 39 ok = (
+230 42 and Key(mine) in s.keys
+237 39 ok = (
+239 43 and (mine, f"p{mine}") in s.pairs
+243 39 ok = (
+244 45 if i % 3 == 0:
+245 46 s.ints.remove(mine)
+248 47 s.words.discard(f"w{mine}")
+251 48 s.keys.remove(Key(mine))
+258 49 s.pairs.discard((mine, f"p{mine}"))
+262 50 ok = ok and mine not in s.ints and Key(mine) not in s.keys
+274 51 if not ok:
+275 52 lost.append(mine)
+279 53 s.updated |= {mine, mine + 5000}
+285 54 s.updated -= {mine + 5000}
+291 55 s.marks |= {Key(mine)}
+305 33 for i in range(rounds):
+309 34 mine = who * 10000 + i % 50
+311 35 s.ints.add(mine)
+313 36 s.words.add(f"w{mine}")
+316 37 s.keys.add(Key(mine))
+322 38 s.pairs.add((mine, f"p{mine}"))
+331 39 ok = (
+332 40 mine in s.ints
+334 39 ok = (
+336 41 and f"w{mine}" in s.words
+339 39 ok = (
+340 42 and Key(mine) in s.keys
+347 39 ok = (
+349 43 and (mine, f"p{mine}") in s.pairs
+353 39 ok = (
+354 45 if i % 3 == 0:
+355 46 s.ints.remove(mine)
+358 47 s.words.discard(f"w{mine}")
+361 48 s.keys.remove(Key(mine))
+368 49 s.pairs.discard((mine, f"p{mine}"))
+372 50 ok = ok and mine not in s.ints and Key(mine) not in s.keys
+384 51 if not ok:
+385 52 lost.append(mine)
+389 53 s.updated |= {mine, mine + 5000}
+395 54 s.updated -= {mine + 5000}
+401 55 s.marks |= {Key(mine)}
+f 133 413 32 adds
+416 58 def reads(s: Shared, rounds: int, lost: list[int]) -> None:
+437 59 for _ in range(rounds):
+463 60 both = s.ints | s.updated
+465 61 some = s.ints & both
+467 62 if len(some - both) != 0:
+468 63 lost.append(-1)
+472 64 if len(sorted(s.words)) > 200 or len(s.ints ^ s.ints) != 0:
+473 65 lost.append(-2)
+475 66 k = s.keys | s.marks
+477 67 if len(k) > 200 or len(str(s.ints)) < 2:
+479 68 lost.append(-3)
+489 59 for _ in range(rounds):
+493 60 both = s.ints | s.updated
+495 61 some = s.ints & both
+497 62 if len(some - both) != 0:
+498 63 lost.append(-1)
+502 64 if len(sorted(s.words)) > 200 or len(s.ints ^ s.ints) != 0:
+503 65 lost.append(-2)
+505 66 k = s.keys | s.marks
+507 67 if len(k) > 200 or len(str(s.ints)) < 2:
+509 68 lost.append(-3)
+f 417 517 58 reads
+519 98 def changes() -> None:
+527 99 for i in range(0, 101, 3):
+529 100 box.ints.discard(i)
+532 101 box.ints |= {200 + i for i in range(20)}
+547 102 box.ints -= {5, 7, 11, 210}
+557 103 box.ints ^= {1, 2, 3, 500}
+567 104 box.ints &= {i for i in range(600) if i % 5 != 0}
+f 520 583 98 changes
+591 71 def main() -> None:
+603 72 s = Shared()
+607 73 lost: list[int] = []
+612 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
+633 75 Thread(target=reads, args=(s, 60, lost))
+643 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
+645 75 Thread(target=reads, args=(s, 60, lost))
+650 77 for t in ts:
+655 78 t.start()
+658 79 for t in ts:
+663 80 t.join()
+667 82 left = [k * 10000 + i for k in range(3) for i in range(50) if (250 + i) % 3 != 0]
+687 83 print(
+688 85 sorted(s.ints) == left,
+689 86 len(s.keys) == len(left),
+690 87 len(s.pairs) == len(left),
+700 89 print(
+701 90 sorted(s.updated) == [k * 10000 + i for k in range(3) for i in range(50)],
+719 89 print(
+726 91 len(s.marks),
+729 94 order = {i * 37 % 101 for i in range(40)}
+738 95 box = Shared()
+742 96 box.ints = order
+747 98 def changes() -> None:
+749 106 t = Thread(target=changes)
+754 107 t.start()
+756 108 t.join()
+759 109 print(box.ints)
+761 110 print(box.ints | {1000, 1001}, box.ints - {1, 2}, box.ints ^ {2, 3})
+f 592 766 71 main
+769 1 """Sets that several threads change at once: each operation is one, with elements the runtime compares and
+f 770 776 1 <module>
+790 71 def main() -> None:
+795 114 main()

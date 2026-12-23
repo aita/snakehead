@@ -491,8 +491,9 @@ let checks_report (m : module_) : string list =
     if l.loc.line <> i.loc.end_line || l.loc.line < 1 || l.loc.line > Array.length lines then fallback ()
     else
       let s = lines.(l.loc.line - 1) in
-      if l.loc.col < 0 || i.loc.end_col > String.length s || l.loc.col >= i.loc.end_col then fallback ()
-      else String.sub s l.loc.col (i.loc.end_col - l.loc.col) ^ "]"
+      let from = (Syntax.Ast.written l.loc).col and upto = (Syntax.Ast.written i.loc).end_col in
+      if from < 0 || upto > String.length s || from >= upto then fallback ()
+      else String.sub s from (upto - from) ^ "]"
   in
   let of_func name (f : func) = (name, f.fsig.params, f.body) in
   let funcs =

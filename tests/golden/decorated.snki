@@ -1,0 +1,11 @@
+snakehead-interface 1
+module decorated (decorated.py)
+imports decolib classreg
+def _decorated_a(x: int) -> int: may raise RecursionError; may allocate
+def _decorated_b(x: int) -> int: may raise RecursionError; may allocate
+class K: heap
+  def m(k: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate; escapes k
+def main() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
+cpp-interface 31e96b10fe864e12884463a6c5927d99

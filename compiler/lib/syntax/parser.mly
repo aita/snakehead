@@ -468,6 +468,7 @@ handler:
 
 type_param:
   | n = NAME b = preceded(COLON, test)? { { tname = n; tbound = b; tloc = loc $startpos $endpos } }
+  | DSTAR n = NAME { { tname = "**" ^ n; tbound = None; tloc = loc $startpos $endpos } }   /* a ParamSpec */
 
 with_item:
   | e = test v = preceded(AS, star_target)?

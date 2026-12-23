@@ -198,17 +198,18 @@ void main()
     SNK_ENTER();
     snakehead::set<snakehead::str> kinds;
     snakehead::list<snakehead::Int> wrong;
-    snakehead::set<snakehead::str> known = snakehead::set<snakehead::str>{"'NoneType' object has no attribute 'n'",
-                                                                          "'NoneType' object has no attribute 'twice'",
-                                                                          "'NoneType' object has no attribute 'n' and no __dict__ for setting new attributes"};
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_49_14;
     SNK_ROOTS(depth_.context(), snakehead::set<snakehead::str>, snakehead::list<snakehead::Int>,
               snakehead::set<snakehead::str>, snakehead::list<::snk::threading::Thread*>,
               snakehead::list<::snk::threading::Thread*>, ::snk::threading::Thread*,
               ::snk::threading::Thread*, ::snk::threading::Thread*, ::snk::threading::Thread*);
     snakehead::shadow::root<0>(snk_roots_, kinds);
     snakehead::shadow::root<1>(snk_roots_, wrong);
+    snakehead::set<snakehead::str> known = snakehead::set_constant<snakehead::str>({"'NoneType' object has no attribute 'n'",
+                                                                                    "'NoneType' object has no attribute 'twice'",
+                                                                                    "'NoneType' object has no attribute 'n' and no __dict__ for setting new attributes"});
     snakehead::shadow::root<2>(snk_roots_, known);
+    snakehead::shadow::safe_point();
+    snakehead::list<::snk::threading::Thread*> snk_h_comp_49_14;
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_49_14);
     for (std::int64_t snk_h_v_ZuZu49_14 = 0; snk_h_v_ZuZu49_14 < 2; ) {
         snakehead::shadow::safe_point();
