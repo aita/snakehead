@@ -1456,7 +1456,11 @@ let lower_const (k : const) : C.decl =
   match k.kvalue.e with
   | BigInt _ ->
     (* past 64 bits: each read writes the literal (Lexpr), whose data is the constant; the
-       name is kept for what other modules import *)
+       name is kept for what other modules import. A private one is not declared: MSVC does not
+       define a module's inline variable that is neither exported nor used, and then misses it *)
+    if Semantic.Cpp_shape.(private_in !cur_mod (Semantic.Names.cpp k.kname)) then
+      C.DText (Printf.sprintf "// %s: each read writes its value" k.kname)
+    else
     let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
     C.DText (Printf.sprintf "inline const snakehead::Int %s = %s;" (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
   | _ ->
