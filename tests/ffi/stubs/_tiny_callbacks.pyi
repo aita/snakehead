@@ -5,6 +5,9 @@ from typing import Any
 from _ffi_types import FFI
 
 class _Lib:
+    CB_OFF: int
+    CB_ON: int
+    def helper_mode(self, x: int, /) -> int: ...
     on_visit: Any
     by_last_digit: Any
     def tiny_each(self, n: int, visit: Any, data: Any, /) -> int: ...

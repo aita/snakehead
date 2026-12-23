@@ -47,9 +47,11 @@ let scalar c cpp kind = plain (Scalar (c, cpp, kind))
 let char_ = scalar "char" "char" KChar
 
 (* An enum is the integer type C compilers give it, under its own name (`enum color`, or the
-   typedef's of an anonymous one). *)
-let enum name ~signed = scalar name (if signed then "int" else "unsigned int") KInt
-let is_enum t = match t.d with Scalar (n, (("int" | "unsigned int") as c), KInt) -> n <> c | _ -> false
+   typedef's of an anonymous one): an int with a negative value; without one, what the target's
+   compilers take, which the C++ compiler knows (ffi.hpp: enum_int). *)
+let enum_int = "snakehead::ffi::enum_int"
+let enum name ~signed = scalar name (if signed then "int" else enum_int) KInt
+let is_enum t = match t.d with Scalar (n, c, KInt) -> c = enum_int || (c = "int" && n <> c) | _ -> false
 let void = plain Void
 
 (* cffi's name of a type (`int *`, `char[]`, `int( * )(int, void * )`), in two parts around where
