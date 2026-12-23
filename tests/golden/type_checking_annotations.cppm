@@ -37,13 +37,13 @@ struct Page : snakehead::Object {
 inline ::snk::string::Template* shown{};
 
 // L27: def shifted(math: int) -> int:
-snakehead::Int shifted(snakehead::Int math);
+SNK_SMALL snakehead::Int shifted(snakehead::Int math);
 
 // L31: def squares() -> list[int]:
 snakehead::list<snakehead::Int> squares();
 
 // L35: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

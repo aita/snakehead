@@ -19,7 +19,7 @@ inline snakehead::Int n{};
 inline bool snk_h_set_n{};
 
 // L3: def f(a: int, b: int) -> int:
-snakehead::Int f(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int f(snakehead::Int a, snakehead::Int b);
 
 // L10: def g(n: int) -> list[int]:
 snakehead::list<snakehead::Int> g(snakehead::Int n);

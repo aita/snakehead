@@ -24,7 +24,7 @@ snakehead::Int parse(snakehead::str e);
 snakehead::str first(snakehead::list<snakehead::str> words);
 
 // L29: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // except_as_parameter_rebound.py's top, which the initialisation runs.
 void snk_h_top();

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::property_setters {
 
 // L7: def __init__(self, celsius: float) -> None:
-void Thermostat::init_(double celsius)
+SNK_SMALL void Thermostat::init_(double celsius)
 {
     static constexpr snakehead::Function fn_{"__init__", "property_setters.py", 7};
     SNK_FRAME(void);
@@ -27,7 +27,6 @@ void Thermostat::init_(double celsius)
     writes = 0;
     snk_h_set_celsius(celsius);
     SNK_CHECK(10);
-    snakehead::shadow::safe_point();
 }
 
 // L13: def celsius(self) -> float:
@@ -56,7 +55,7 @@ void Thermostat::snk_h_set_celsius(double value)
 }
 
 // L25: def fahrenheit(self) -> float:
-double Thermostat::fahrenheit()
+SNK_SMALL double Thermostat::fahrenheit()
 {
     static constexpr snakehead::Function fn_{"fahrenheit", "property_setters.py", 25};
     SNK_FRAME(double);
@@ -68,14 +67,13 @@ double Thermostat::fahrenheit()
 }
 
 // L29: def fahrenheit(self, value: float) -> None:
-void Thermostat::snk_h_set_fahrenheit(double value)
+SNK_SMALL void Thermostat::snk_h_set_fahrenheit(double value)
 {
     static constexpr snakehead::Function fn_{"fahrenheit", "property_setters.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
     snk_h_set_celsius((value - 32.0) * 5.0 / 9.0);
     SNK_CHECK(30);
-    snakehead::shadow::safe_point();
 }
 
 void Thermostat::trace_fields(snakehead::Tracer& t) const
@@ -94,7 +92,7 @@ const snakehead::Descriptor Thermostat::descriptor{"Thermostat", nullptr, &Therm
                                                    snakehead::object_offset_of<Thermostat>};
 
 // L35: def celsius(self) -> float:
-double Limited::celsius()
+SNK_SMALL double Limited::celsius()
 {
     static constexpr snakehead::Function fn_{"celsius", "property_setters.py", 35};
     SNK_FRAME(double);
@@ -103,7 +101,7 @@ double Limited::celsius()
 }
 
 // L39: def celsius(self, value: float) -> None:
-void Limited::snk_h_set_celsius(double value)
+SNK_SMALL void Limited::snk_h_set_celsius(double value)
 {
     static constexpr snakehead::Function fn_{"celsius", "property_setters.py", 39};
     SNK_FRAME(void);
@@ -113,7 +111,7 @@ void Limited::snk_h_set_celsius(double value)
 }
 
 // L44: def raw(self) -> float:
-double Limited::raw()
+SNK_SMALL double Limited::raw()
 {
     static constexpr snakehead::Function fn_{"raw", "property_setters.py", 44};
     SNK_FRAME(double);
@@ -159,7 +157,7 @@ snakehead::str Account::str_()
 }
 
 // L54: def tags(self) -> list[str]:
-snakehead::list<snakehead::str> Account::tags()
+SNK_SMALL snakehead::list<snakehead::str> Account::tags()
 {
     static constexpr snakehead::Function fn_{"tags", "property_setters.py", 54};
     SNK_FRAME(snakehead::list<snakehead::str>);
@@ -174,7 +172,7 @@ snakehead::list<snakehead::str> Account::tags()
 }
 
 // L58: def tags(self, value: list[str]) -> None:
-void Account::snk_h_set_tags(snakehead::list<snakehead::str> value)
+SNK_SMALL void Account::snk_h_set_tags(snakehead::list<snakehead::str> value)
 {
     static constexpr snakehead::Function fn_{"tags", "property_setters.py", 58};
     SNK_FRAME(void);
@@ -183,14 +181,13 @@ void Account::snk_h_set_tags(snakehead::list<snakehead::str> value)
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, value);
     owner = snakehead::stored<snakehead::str>(this, snakehead::str(",").join(value));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, value);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
 // L62: def euros(self) -> int:
-snakehead::Int Account::euros()
+SNK_SMALL snakehead::Int Account::euros()
 {
     static constexpr snakehead::Function fn_{"euros", "property_setters.py", 62};
     SNK_FRAME(snakehead::Int);
@@ -199,16 +196,12 @@ snakehead::Int Account::euros()
 }
 
 // L66: def euros(self, n: int) -> None:
-void Account::snk_h_set_euros(snakehead::Int n)
+SNK_SMALL void Account::snk_h_set_euros(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"euros", "property_setters.py", 66};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     cents = snakehead::stored<snakehead::Int>(this, n * 100);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 void Account::trace_fields(snakehead::Tracer& t) const
@@ -225,7 +218,7 @@ const snakehead::Descriptor Account::descriptor{"Account", nullptr, &Account::gc
                                                 snakehead::object_offset_of<Account>};
 
 // L70: def note(s: str, a: Account) -> Account:
-Account* note(snakehead::str s, Account* a)
+SNK_SMALL Account* note(snakehead::str s, Account* a)
 {
     static constexpr snakehead::Function fn_{"note", "property_setters.py", 70};
     SNK_FRAME(Account*);
@@ -235,7 +228,7 @@ Account* note(snakehead::str s, Account* a)
 }
 
 // L75: def five() -> int:
-snakehead::Int five()
+SNK_SMALL snakehead::Int five()
 {
     static constexpr snakehead::Function fn_{"five", "property_setters.py", 75};
     SNK_FRAME(snakehead::Int);
@@ -251,15 +244,13 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Thermostat>, snakehead::stack<Limited>,
-              Thermostat*, Thermostat*, Limited*, snakehead::list<Thermostat*>, Thermostat*,
-              Limited*, Account*, snakehead::Int, snakehead::Int, snakehead::Int, Account*,
-              Account*, snakehead::Int, snakehead::Int, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, snakehead::Int, snakehead::shadow::ErasedWide);
+              Thermostat*, snakehead::list<Thermostat*>, Thermostat*, Limited*, Account*,
+              snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide);
     snakehead::stack<Thermostat> thermostat_obj;
     snakehead::shadow::root<0>(snk_roots_, thermostat_obj);
     snakehead::stack<Limited> limited_obj;
     snakehead::shadow::root<1>(snk_roots_, limited_obj);
-    Thermostat* t = snakehead::init_rooted(thermostat_obj.make(), 20.0);
+    Thermostat* t = snakehead::init(thermostat_obj.make(), 20.0);
     snakehead::shadow::root<2>(snk_roots_, t);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
@@ -302,20 +293,14 @@ void main()
     snakehead::print(celsius_4);
     snakehead::shadow::safe_point();
     // L92: both: list[Thermostat] = [Thermostat(1.0), Limited(30.0)]
-    Thermostat* thermostat_1 = snakehead::init_rooted(snakehead::make<Thermostat>(), 1.0);
-    snakehead::shadow::root<3>(snk_roots_, thermostat_1);
+    Thermostat* thermostat_1 = snakehead::init(snakehead::make<Thermostat>(), 1.0);
     SNK_CHECK(92);
-    snakehead::shadow::safe_point();
-    Limited* limited_1 = snakehead::init_rooted(snakehead::make<Limited>(), 30.0);
-    snakehead::shadow::root<4>(snk_roots_, limited_1);
+    Limited* limited_1 = snakehead::init(snakehead::make<Limited>(), 30.0);
     SNK_CHECK(92);
-    snakehead::shadow::safe_point();
     snakehead::list<Thermostat*> both{thermostat_1, limited_1};
-    snakehead::shadow::root<5>(snk_roots_, both);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, both);
     for (Thermostat* b : both) {
-        snakehead::shadow::root<6>(snk_roots_, b);
+        snakehead::shadow::root<4>(snk_roots_, b);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(93);
         b->snk_h_set_celsius(60.0);
@@ -327,21 +312,21 @@ void main()
         SNK_CHECK(96);
         snakehead::print(celsius_5, b->_c);
     }
-    snakehead::shadow::unroot<5>(snk_roots_);
-    Limited* lim = snakehead::init_rooted(limited_obj.make(), 80.0);
-    snakehead::shadow::root<7>(snk_roots_, lim);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    Limited* lim = snakehead::init(limited_obj.make(), 80.0);
+    snakehead::shadow::root<5>(snk_roots_, lim);
     SNK_CHECK(97);
     snakehead::shadow::safe_point();
     // L98: print(lim.celsius, lim.raw)
     double celsius_6 = lim->celsius();
     SNK_CHECK(98);
     double raw_1 = lim->raw();
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(98);
     snakehead::print(celsius_6, raw_1);
     snakehead::shadow::safe_point();
     Account* a = snakehead::init_rooted(snakehead::make<Account>(), "ann", 0);
-    snakehead::shadow::root<8>(snk_roots_, a);
+    snakehead::shadow::root<6>(snk_roots_, a);
     snakehead::shadow::safe_point();
     // L100: a.euros = five()
     snakehead::Int five_1 = ::snk::property_setters::five();
@@ -350,78 +335,61 @@ void main()
     SNK_CHECK(100);
     // L101: a.euros += 2
     snakehead::Int euros_1 = a->euros();
-    snakehead::shadow::root<9>(snk_roots_, euros_1);
     SNK_CHECK(101);
     a->snk_h_set_euros(euros_1 + 2);
     SNK_CHECK(101);
     // L102: print(a, a.euros)
     snakehead::Int snk_h_print_arg1_102_4 = a->euros();
-    snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg1_102_4);
     SNK_CHECK(102);
     snakehead::str snk_h_print_text0_102_4 = a->str_();
     snakehead::print(snk_h_print_text0_102_4, snk_h_print_arg1_102_4);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg1_102_4);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_value103_30 = ::snk::property_setters::five();
-    snakehead::shadow::root<11>(snk_roots_, snk_h_value103_30);
     SNK_CHECK(103);
     // L103: note("target", a).euros = five()
     Account* note_1 = ::snk::property_setters::note("target", a);
-    snakehead::shadow::root<12>(snk_roots_, note_1);
     SNK_CHECK(103);
     note_1->snk_h_set_euros(snk_h_value103_30);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_value103_30);
-    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(103);
     Account* snk_h_object104_4 = ::snk::property_setters::note("aug", a);
-    snakehead::shadow::root<13>(snk_roots_, snk_h_object104_4);
     SNK_CHECK(104);
     // L104: note("aug", a).euros -= five()
     snakehead::Int euros_2 = snk_h_object104_4->euros();
-    snakehead::shadow::root<14>(snk_roots_, euros_2);
     SNK_CHECK(104);
     snakehead::Int five_2 = ::snk::property_setters::five();
-    snakehead::shadow::root<15>(snk_roots_, five_2);
     SNK_CHECK(104);
     snk_h_object104_4->snk_h_set_euros(euros_2 - five_2);
-    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(104);
     // L105: a.tags = a.tags + ["bob"]
     snakehead::list<snakehead::str> tags_1 = a->tags();
-    snakehead::shadow::root<16>(snk_roots_, tags_1);
+    snakehead::shadow::root<7>(snk_roots_, tags_1);
     SNK_CHECK(105);
     a->snk_h_set_tags(tags_1 + snakehead::list<snakehead::str>{"bob"});
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(105);
+    snakehead::shadow::safe_point();
     // L106: print(a, a.tags)
     snakehead::list<snakehead::str> snk_h_print_arg1_106_4 = a->tags();
-    snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg1_106_4);
     SNK_CHECK(106);
     snakehead::str snk_h_print_text0_106_4 = a->str_();
     snakehead::print(snk_h_print_text0_106_4, snk_h_print_arg1_106_4);
-    snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg1_106_4);
-    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
     a->snk_h_set_euros(9);
     SNK_CHECK(107);
     // L108: print(a.cents, getattr(a, "euros"), hasattr(a, "euros"))
     snakehead::Int snk_u = a->cents;
-    snakehead::shadow::root<18>(snk_roots_, snk_u);
     snakehead::Int euros_3 = a->euros();
     SNK_CHECK(108);
     snakehead::print(snk_u, euros_3, true);
-    snakehead::shadow::root<18>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     auto snk_held_1 = std::pair<snakehead::Int, snakehead::str>{3, "carl"};
-    snakehead::shadow::root<19>(snk_roots_, snk_held_1);
+    snakehead::shadow::root<8>(snk_roots_, snk_held_1);
     auto& [snk_h_unpacked109_4_0, snk_h_unpacked109_13_1] = snk_held_1;
     a->snk_h_set_euros(snk_h_unpacked109_4_0);
     SNK_CHECK(109);
     a->owner = snakehead::stored<snakehead::str>(a, snk_h_unpacked109_13_1);
-    snakehead::shadow::root<8>(snk_roots_, a);
-    snakehead::shadow::safe_point();
     snakehead::print(a->str_());
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

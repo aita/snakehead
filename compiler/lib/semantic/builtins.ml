@@ -66,7 +66,10 @@ and printable_now ~try_ (loc : A.loc) (t : ty) =
           (not k.dataclass) || (not k.drepr) || find_method k "__repr__" <> None
           || List.for_all (fun f -> match member_ty c f.fty with
               | TFixed _ -> true
+              (* a type parameter of the class itself: printed as each instance's type (repr_text) *)
+              | TVar n when bound_of n = None -> ignore (Type_args.show ()); true
               | t ->
+                (* (an Any inside: Passes says which field, at the class) *)
                 let fine = mentions_any t || has_type_var t || ok t in
                 if not fine && !blamed = None then blamed := Some (k, f, t);
                 fine)
@@ -103,6 +106,7 @@ and printable_now ~try_ (loc : A.loc) (t : ty) =
     if not k.printed then Implicit.touch ();
     k.printed <- true;
     List.iter mark k.subclasses in
+  (* asked once: a class it has seen counts as printable the second time *)
   let fine = t = TAny || ok_top t in
   if fine || not try_ then List.iter mark !shown;
   if t = TAny then any_use loc "printing it"

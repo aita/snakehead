@@ -66,6 +66,6 @@ void classes();
 void fixed(std::uint64_t m, snakehead::dict<snakehead::Int, snakehead::Int> k);
 
 // L47: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::keyerror_class_key

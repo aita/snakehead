@@ -21,16 +21,16 @@ struct Box : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L26: def __init__(self, v):
-    void init_(snakehead::Any v);
+    SNK_SMALL void init_(snakehead::Any v);
 
     // L29: def get(self, want):
-    snakehead::Any get(snakehead::Any want);
+    SNK_SMALL snakehead::Any get(snakehead::Any want);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L5: def sign(x):
-snakehead::Any sign(snakehead::Any x);
+SNK_SMALL snakehead::Any sign(snakehead::Any x);
 
 // L12: def find(xs, y):
 snakehead::Any find(snakehead::Any xs, snakehead::Any y);

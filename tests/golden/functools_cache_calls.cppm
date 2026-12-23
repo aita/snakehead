@@ -160,7 +160,7 @@ snakehead::Int snk_h_cached_deep(snakehead::Int snk_h_how, snakehead::Int n);
 snakehead::Int snk_h_value_deep(snakehead::Int n);
 
 // L13: def deep(n: int) -> int:
-snakehead::Int deep(snakehead::Int n);
+SNK_SMALL snakehead::Int deep(snakehead::Int n);
 
 // L13: def deep(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_deep();
@@ -173,8 +173,8 @@ void snk_h_clear_deep();
 namespace snk::functools_cache_calls {
 
 // L18: @lru_cache(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
-snakehead::list<snakehead::Int> _decorated_pick(Color c, std::pair<snakehead::Int,
-                                                snakehead::str> xs, bool flag = false);
+SNK_SMALL snakehead::list<snakehead::Int> _decorated_pick(Color c, std::pair<snakehead::Int,
+                                                          snakehead::str> xs, bool flag = false);
 
 }  // namespace snk::functools_cache_calls
 
@@ -190,8 +190,8 @@ snakehead::list<snakehead::Int> snk_h_value_pick(Color c, std::pair<snakehead::I
                                                  snakehead::str> xs, bool flag);
 
 // L18: che(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
-snakehead::list<snakehead::Int> pick(Color c, std::pair<snakehead::Int, snakehead::str> xs,
-                                     bool flag = false);
+SNK_SMALL snakehead::list<snakehead::Int> pick(Color c, std::pair<snakehead::Int,
+                                               snakehead::str> xs, bool flag = false);
 
 // L18: he(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
 ::snk::functools::CacheInfo* snk_h_info_pick();
@@ -217,7 +217,7 @@ snakehead::Int snk_h_cached_again(snakehead::Int snk_h_how, snakehead::Int n);
 snakehead::Int snk_h_value_again(snakehead::Int n);
 
 // L24: che(maxsize=1) def again(n: int) -> int:
-snakehead::Int again(snakehead::Int n);
+SNK_SMALL snakehead::Int again(snakehead::Int n);
 
 // L24: he(maxsize=1) def again(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_again();
@@ -230,11 +230,11 @@ void snk_h_clear_again();
 namespace snk::functools_cache_calls {
 
 // L30: @cache def maybe(s: str | None, k: int | None = None) -> str | None:
-std::variant<snakehead::str, std::monostate> _decorated_maybe(std::variant<snakehead::str,
-                                                              std::monostate> s,
-                                                              std::variant<snakehead::Int,
-                                                              std::monostate> k = std::variant<snakehead::Int,
-                                                              std::monostate>{std::in_place_index<1>});
+SNK_SMALL std::variant<snakehead::str, std::monostate> _decorated_maybe(std::variant<snakehead::str,
+                                                                        std::monostate> s,
+                                                                        std::variant<snakehead::Int,
+                                                                        std::monostate> k = std::variant<snakehead::Int,
+                                                                        std::monostate>{std::in_place_index<1>});
 
 }  // namespace snk::functools_cache_calls
 
@@ -254,10 +254,11 @@ std::variant<snakehead::str, std::monostate> snk_h_value_maybe(std::variant<snak
                                                                std::monostate> k);
 
 // L30: def maybe(s: str | None, k: int | None = None) -> str | None:
-std::variant<snakehead::str, std::monostate> maybe(std::variant<snakehead::str, std::monostate> s,
-                                                   std::variant<snakehead::Int,
-                                                   std::monostate> k = std::variant<snakehead::Int,
-                                                   std::monostate>{std::in_place_index<1>});
+SNK_SMALL std::variant<snakehead::str, std::monostate> maybe(std::variant<snakehead::str,
+                                                             std::monostate> s,
+                                                             std::variant<snakehead::Int,
+                                                             std::monostate> k = std::variant<snakehead::Int,
+                                                             std::monostate>{std::in_place_index<1>});
 
 // L30: def maybe(s: str | None, k: int | None = None) -> str | None:
 ::snk::functools::CacheInfo* snk_h_info_maybe();
@@ -270,7 +271,7 @@ void snk_h_clear_maybe();
 namespace snk::functools_cache_calls {
 
 // L36: @cache def now() -> int:
-snakehead::Int _decorated_now();
+SNK_SMALL snakehead::Int _decorated_now();
 
 }  // namespace snk::functools_cache_calls
 
@@ -283,7 +284,7 @@ snakehead::Int snk_h_cached_now(snakehead::Int snk_h_how);
 snakehead::Int snk_h_value_now();
 
 // L36: def now() -> int:
-snakehead::Int now();
+SNK_SMALL snakehead::Int now();
 
 // L36: def now() -> int:
 ::snk::functools::CacheInfo* snk_h_info_now();
@@ -292,7 +293,7 @@ snakehead::Int now();
 void snk_h_clear_now();
 
 // L42: def apply(f: Callable[[int], int], n: int) -> int:
-snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int n);
+SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int n);
 
 // L46: def main() -> None:
 void main();
@@ -315,7 +316,7 @@ snakehead::Int snk_h_cached_fail(snakehead::Int snk_h_how, snakehead::Int n);
 snakehead::Int snk_h_value_fail(snakehead::Int n);
 
 // L63: def fail(n: int) -> int:
-snakehead::Int fail(snakehead::Int n);
+SNK_SMALL snakehead::Int fail(snakehead::Int n);
 
 // L63: def fail(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_fail();

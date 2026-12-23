@@ -28,22 +28,22 @@ struct K : snakehead::Object {
     snakehead::Int n{};
 
     // L17: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L20: def __eq__(self, other: object) -> bool:
-    bool eq_(K* other);
+    SNK_SMALL bool eq_(K* other);
 
     // L24: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L28: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     // L31: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     // L34: def __format__(self, spec: str) -> str:
-    snakehead::str format_(snakehead::str spec);
+    SNK_SMALL snakehead::str format_(snakehead::str spec);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -92,22 +92,22 @@ inline snakehead::list<snakehead::str> LOG = snakehead::list<snakehead::str>::of
 inline snakehead::dict<snakehead::str, snakehead::Int> COUNT = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
 
 // L10: def tick(s: str) -> int:
-snakehead::Int tick(snakehead::str s);
+SNK_SMALL snakehead::Int tick(snakehead::str s);
 
 // L48: def now() -> int:
-snakehead::Int now();
+SNK_SMALL snakehead::Int now();
 
 // L52: def size(xs: list[str]) -> int:
-snakehead::Int size(snakehead::list<snakehead::str> xs);
+SNK_SMALL snakehead::Int size(snakehead::list<snakehead::str> xs);
 
 // L56: def ints(a: int, b: int, c: int) -> str:
-snakehead::str ints(snakehead::Int a, snakehead::Int b, snakehead::Int c);
+SNK_SMALL snakehead::str ints(snakehead::Int a, snakehead::Int b, snakehead::Int c);
 
 // L60: def strs(a: str, b: str, c: str) -> str:
-snakehead::str strs(snakehead::str a, snakehead::str b, snakehead::str c);
+SNK_SMALL snakehead::str strs(snakehead::str a, snakehead::str b, snakehead::str c);
 
 // L64: def bools(a: bool, b: int, c: bool, d: int) -> str:
-snakehead::str bools(bool a, snakehead::Int b, bool c, snakehead::Int d);
+SNK_SMALL snakehead::str bools(bool a, snakehead::Int b, bool c, snakehead::Int d);
 
 // L68: def main() -> None:
 void main();
@@ -117,7 +117,7 @@ void main();
 void more();
 
 // L116: def s_of(a: K, b: K) -> list[int]:
-snakehead::list<snakehead::Int> s_of(K* a, K* b);
+SNK_SMALL snakehead::list<snakehead::Int> s_of(K* a, K* b);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

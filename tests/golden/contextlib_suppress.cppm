@@ -44,10 +44,10 @@ struct Resource : snakehead::Object {
     bool closed{};
 
     // L20: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L24: def close(self) -> None:
-    void close();
+    SNK_SMALL void close();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -61,10 +61,10 @@ struct Only : snakehead::Object {
     const snakehead::Descriptor* other{};
 
     // L32: def __init__(self, kind: type[BaseException], other: type[BaseException]) -> None:
-    void init_(const snakehead::Descriptor* kind, const snakehead::Descriptor* other);
+    SNK_SMALL void init_(const snakehead::Descriptor* kind, const snakehead::Descriptor* other);
 
     // L36: def __enter__(self) -> "Only":
-    Only* enter_();
+    SNK_SMALL Only* enter_();
 
     // L39: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
     bool exit_(const snakehead::Descriptor* exc_type, snakehead::BaseException*,

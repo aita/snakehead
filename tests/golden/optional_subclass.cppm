@@ -32,10 +32,10 @@ struct Sub : Base {
 };
 
 // L12: def to_base(s: Sub | None) -> Base | None:
-Base* to_base(Sub* s);
+SNK_SMALL Base* to_base(Sub* s);
 
 // L16: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // optional_subclass.py's top, which the initialisation runs.
 void snk_h_top();

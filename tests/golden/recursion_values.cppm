@@ -39,10 +39,10 @@ struct Square : Shape {
     snakehead::Int side{};
 
     // L34: def __init__(self, side: int) -> None:
-    void init_(snakehead::Int side);
+    SNK_SMALL void init_(snakehead::Int side);
 
     // L37: def area(self) -> int:
-    snakehead::Int area() override;
+    SNK_SMALL snakehead::Int area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -53,25 +53,27 @@ struct Circle : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L42: def area(self) -> int:
-    snakehead::Int area() override;
+    SNK_SMALL snakehead::Int area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L7: def inc(n: int) -> int:
-snakehead::Int inc(snakehead::Int n);
+SNK_SMALL snakehead::Int inc(snakehead::Int n);
 
 // L11: def shout(s: str) -> str:
-snakehead::str shout(snakehead::str s);
+SNK_SMALL snakehead::str shout(snakehead::str s);
 
 // L15: def apply_int(f: Callable[[int], int], x: int) -> int:
-snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
+SNK_SMALL snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f,
+                                   snakehead::Int x);
 
 // L19: def apply_str(f: Callable[[str], str], x: str) -> str:
-snakehead::str apply_str(snakehead::fn<snakehead::str(snakehead::str)> f, snakehead::str x);
+SNK_SMALL snakehead::str apply_str(snakehead::fn<snakehead::str(snakehead::str)> f,
+                                   snakehead::str x);
 
 // L23: def callback(n: int) -> int:
-snakehead::Int callback(snakehead::Int n);
+SNK_SMALL snakehead::Int callback(snakehead::Int n);
 
 // L46: def total(shapes: list[Shape]) -> int:
 snakehead::Int total(snakehead::list<Shape*> shapes);

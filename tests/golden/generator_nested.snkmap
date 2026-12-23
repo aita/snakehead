@@ -23,84 +23,84 @@ c 122 150 21 walk_gen
 157 26 print("walk closed")
 c 154 158 21 walk_gen
 176 22 try:
-c 162 203 21 walk_gen
-275 38 for i in range(n):
-287 39 yield start + i
-c 263 301 37 count_gen
-364 49 for n in names:
-376 50 yield prefix + n
-c 352 390 48 inner_gen
-447 62 total = 0.0
-448 63 n = 0
-449 64 while True:
-456 65 x = yield total / n * scale if n > 0 else 0.0
-481 66 total += x
-482 67 n += 1
-c 436 487 61 avg_gen
-534 11 def each(extra: int) -> Iterator[int]:
-f 535 540 11 each
-550 8 def scaled(xs: list[int], k: int) -> list[int]:
-555 9 offset = k * 100
-556 11 def each(extra: int) -> Iterator[int]:
-559 15 return [y for y in each(1)]
-l 577 587
-l 588 592
-f 551 595 8 scaled
-597 21 def walk() -> Iterator[str]:
-f 598 603 21 walk
-612 18 def first_two(xs: list[str]) -> None:
-617 19 label = "item"
-618 21 def walk() -> Iterator[str]:
-619 28 n = 0
-632 29 for s in walk():
-647 30 print(s)
-649 31 n += 1
-652 32 if n == 2:
-653 33 break
-l 641 657
-l 658 662
-663 29 for s in walk():
-f 613 664 18 first_two
-666 37 def count(n: int) -> Iterator[int]:
-f 667 672 37 count
-680 36 def make_counter(start: int) -> Callable[[int], Iterator[int]]:
-685 37 def count(n: int) -> Iterator[int]:
-686 41 return count
-f 681 687 36 make_counter
-689 48 def inner() -> Iterator[str]:
-f 690 695 48 inner
-703 47 def middle() -> None:
-708 48 def inner() -> Iterator[str]:
-717 52 for s in inner():
-732 53 print(s)
-l 726 736
-l 737 741
-742 52 for s in inner():
-f 704 743 47 middle
-752 44 def outer(names: list[str]) -> None:
-757 45 prefix = ">"
-758 47 def middle() -> None:
-761 55 middle()
-f 753 765 44 outer
-767 61 def avg() -> Generator[float, float, None]:
-f 768 773 61 avg
-781 58 def averages() -> None:
-786 59 scale = 2.0
-787 61 def avg() -> Generator[float, float, None]:
-793 69 g = avg()
-802 70 print(next(g))
-809 71 print(g.send(1.0))
-816 72 print(g.send(3.0))
-f 782 823 58 averages
-826 75 def main() -> None:
-835 76 print(scaled([1, 2, 3], 2))
-844 77 first_two(["a", "b", "c"])
-846 78 c = make_counter(10)
-853 79 for v in c(3):
-868 80 print("count", v)
-l 862 872
-l 873 877
-879 79 for v in c(3):
-880 81 outer(["x", "y"])
-882 82 averages()
-f 827 884 75 main
+c 162 198 21 walk_gen
+270 38 for i in range(n):
+281 39 yield start + i
+c 258 295 37 count_gen
+358 49 for n in names:
+370 50 yield prefix + n
+c 346 384 48 inner_gen
+441 62 total = 0.0
+442 63 n = 0
+443 64 while True:
+450 65 x = yield total / n * scale if n > 0 else 0.0
+475 66 total += x
+476 67 n += 1
+c 430 481 61 avg_gen
+528 11 def each(extra: int) -> Iterator[int]:
+f 529 534 11 each
+544 8 def scaled(xs: list[int], k: int) -> list[int]:
+549 9 offset = k * 100
+550 11 def each(extra: int) -> Iterator[int]:
+553 15 return [y for y in each(1)]
+l 571 580
+l 581 585
+f 545 588 8 scaled
+590 21 def walk() -> Iterator[str]:
+f 591 596 21 walk
+605 18 def first_two(xs: list[str]) -> None:
+610 19 label = "item"
+611 21 def walk() -> Iterator[str]:
+612 28 n = 0
+625 29 for s in walk():
+640 30 print(s)
+642 31 n += 1
+644 32 if n == 2:
+645 33 break
+l 634 649
+l 650 654
+655 29 for s in walk():
+f 606 656 18 first_two
+658 37 def count(n: int) -> Iterator[int]:
+f 659 664 37 count
+672 36 def make_counter(start: int) -> Callable[[int], Iterator[int]]:
+677 37 def count(n: int) -> Iterator[int]:
+678 41 return count
+f 673 679 36 make_counter
+681 48 def inner() -> Iterator[str]:
+f 682 687 48 inner
+695 47 def middle() -> None:
+700 48 def inner() -> Iterator[str]:
+709 52 for s in inner():
+724 53 print(s)
+l 718 728
+l 729 733
+734 52 for s in inner():
+f 696 735 47 middle
+744 44 def outer(names: list[str]) -> None:
+749 45 prefix = ">"
+750 47 def middle() -> None:
+753 55 middle()
+f 745 757 44 outer
+759 61 def avg() -> Generator[float, float, None]:
+f 760 765 61 avg
+773 58 def averages() -> None:
+778 59 scale = 2.0
+779 61 def avg() -> Generator[float, float, None]:
+785 69 g = avg()
+794 70 print(next(g))
+801 71 print(g.send(1.0))
+808 72 print(g.send(3.0))
+f 774 815 58 averages
+818 75 def main() -> None:
+827 76 print(scaled([1, 2, 3], 2))
+836 77 first_two(["a", "b", "c"])
+838 78 c = make_counter(10)
+845 79 for v in c(3):
+860 80 print("count", v)
+l 854 864
+l 865 869
+871 79 for v in c(3):
+872 81 outer(["x", "y"])
+874 82 averages()
+f 819 876 75 main

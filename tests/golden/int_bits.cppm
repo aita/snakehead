@@ -20,7 +20,7 @@ export namespace snk::int_bits {
 inline snakehead::Int HUGE_{};
 
 // L9: def bits(x: int) -> int:
-snakehead::Int bits(snakehead::Int x);
+SNK_SMALL snakehead::Int bits(snakehead::Int x);
 
 // L13: def main() -> None:
 void main();

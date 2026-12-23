@@ -23,16 +23,16 @@ struct Node : snakehead::Object {
     snakehead::list<snakehead::Int> tags{};
 
     // L9: def __init__(self, n: int, next: "Node | None" = None) -> None:
-    void init_(snakehead::Int n, Node* next = nullptr);
+    SNK_SMALL void init_(snakehead::Int n, Node* next = nullptr);
 
     // L14: def me(self) -> "Node":
-    Node* me();
+    SNK_SMALL Node* me();
 
     // L17: def other(self, o: "Node") -> "Node":
-    Node* other(Node* o);
+    SNK_SMALL Node* other(Node* o);
 
     // L20: def bump(self) -> int:
-    snakehead::Int bump();
+    SNK_SMALL snakehead::Int bump();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -45,10 +45,10 @@ struct Keeper : snakehead::Object {
     snakehead::list<Node*> all{};
 
     // L26: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L30: def keep(self, n: Node) -> int:
-    snakehead::Int keep(Node* n);
+    SNK_SMALL snakehead::Int keep(Node* n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -77,10 +77,10 @@ struct P : snakehead::Object {
     bool eq_(const P* snk_h_other) const;
 
     // L157: def add(self, o: "P") -> "P":
-    P* add(P* o);
+    SNK_SMALL P* add(P* o);
 
     // L160: def swap(self) -> "P":
-    P* swap();
+    SNK_SMALL P* swap();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -92,13 +92,13 @@ struct Ctx : snakehead::Object {
     snakehead::member<Node> n{};
 
     // L246: def __init__(self, n: Node) -> None:
-    void init_(Node* n);
+    SNK_SMALL void init_(Node* n);
 
     // L249: def __enter__(self) -> Node:
-    Node* enter_();
+    SNK_SMALL Node* enter_();
 
     // L252: def __exit__(self, a: object, b: object, c: object) -> bool:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -138,7 +138,7 @@ struct f8 final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snak
 };
 
 // L35: def ident(n: Node) -> Node:
-Node* ident(Node* n);
+SNK_SMALL Node* ident(Node* n);
 
 // L40: def pick(a: Node, b: Node, k: int) -> Node:
 Node* pick(Node* a, Node* b, snakehead::Int k);

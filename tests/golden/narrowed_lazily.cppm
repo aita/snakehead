@@ -23,7 +23,7 @@ struct N : snakehead::Object {
     snakehead::Int k{};
 
     // L6: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -43,7 +43,7 @@ struct M : snakehead::Object {
     snakehead::Int k{};
 
     // L42: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -55,10 +55,10 @@ struct H : snakehead::Object {
     snakehead::member<M> c{};
 
     // L53: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L56: def f(self) -> int:
-    snakehead::Int f();
+    SNK_SMALL snakehead::Int f();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -67,13 +67,13 @@ inline N* snk_h_class_C_cur{};
 inline N* g{};
 
 // L17: def lazy() -> int:
-snakehead::Int lazy();
+SNK_SMALL snakehead::Int lazy();
 
 // L23: def lazy_g() -> int:
-snakehead::Int lazy_g();
+SNK_SMALL snakehead::Int lazy_g();
 
 // L46: def loc(x: M | None) -> int:
-snakehead::Int loc(M* x);
+SNK_SMALL snakehead::Int loc(M* x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

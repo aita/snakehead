@@ -287,27 +287,30 @@ let template_prefix (f : func) = template_head f.fast.type_params
 (* The shadow stack's frame, when the measurement asks for one (Shadow): the parameters that
    are references (not a boxed one, whose cell is a local), and `this` in a method of a class
    that is not a value. *)
-let shadow_frame ?(this = false) ~allocates ~enter (params : param list) body =
+let shadow_frame ?(this = false) ~recursive ~allocates ~enter (params : param list) body =
   if not (Shadow.enabled ()) then body
   else
     (* SNK_ROOTS is a macro of snakehead/check.hpp too, which a module then includes *)
     let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
-    Shadow.frame ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
+    Shadow.frame ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
+
+(* SNK_SMALL before a function the C++ compiler is told to inline (Small) *)
+let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SMALL ")
 
 let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = shadow_frame ~allocates:(f.unsafe <> None) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
+  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_hidden f.name in
   let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
   C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
             name = func_decl_cpp f; params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params;
             qual = ""; inits = [];
-            body; fsrc = Some (def_id m f.floc_); prefix = template_prefix f }
+            body; fsrc = Some (def_id m f.floc_); prefix = small_prefix (Semantic.Small.func_size f) ^ template_prefix f }
 
 (* A constrained generic function checked once per combination of its constraints (Hir.func.mono):
    the function template declared, then an explicit specialisation for each combination with its
@@ -373,7 +376,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   (* in a method: self is the field self_ *)
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = shadow_frame ~allocates:(f.unsafe <> None) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
+  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
   let body = with_frame ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
@@ -580,7 +583,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
     if not (Shadow.enabled ()) then body
     else
       let () = uses_tests := true in
-      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~allocates:(f.unsafe <> None)
+      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(f.unsafe <> None)
         ~enter:(Semantic.Effects.counts_func f) ~params:[ ("this", "decltype(this)"); ("out", "decltype(out)") ] body in
   let step_fn = { C.comment = [ "The machine: runs to the next yield (true) or to the end (false)." ];
                   ret = "bool"; name = step; params = [ targ elt ^ "& out" ]; qual = ""; inits = [];
@@ -724,7 +727,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then boxed else me.msig.params) body in
+  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~recursive:(Semantic.Effects.is_recursive_meth me) ~allocates:(Semantic.Effects.meth_steps me) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then boxed else me.msig.params) body in
   let body = List.map (fun (p : param) ->
       let of_object = match me.msig.params with et :: _ when et == p -> C.Id (given p)
                                               | _ -> C.Call (C.Id "static_cast<const snakehead::Object*>", [ C.Id (given p) ]) in
@@ -732,13 +735,13 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   (* a method the runtime calls (dict keys, printing, a with statement) runs as an unrooted
      frame: the runtime's frame under it may hold references in no root (SPEC.md 10, 0.2) *)
   let body =
-    if Shadow.enabled () && me.munsafe <> None && (runtime_called me || is_exit || me.mname = "__enter__")
+    if Shadow.enabled () && Semantic.Effects.meth_steps me && (runtime_called me || is_exit || me.mname = "__enter__")
     then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
   let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = method_qual c me; inits = []; body;
              fsrc = Some (def_id m me.mloc);
-             prefix = template_head me.mast.type_params
+             prefix = small_prefix (Semantic.Small.meth_size me) ^ template_head me.mast.type_params
                       ^ method_prefix c me } in
   if not out_of_line then (C.MFunc f, [])
   else
@@ -1603,6 +1606,20 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let enum_pieces = List.concat_map (function
       | IEnum en -> [ (not (List.mem en.ename m.private_names), C.DBlank :: lower_enum src en) ]
       | _ -> []) m.items in
+  (* The prototypes, each with the Protocol of this module it stands after: the last that
+     constrains a type parameter of it (template_head names its concept); None: before every class *)
+  let protos = Hashtbl.fold (fun _ (g : func) acc -> g :: acc) used_early []
+               |> List.filter (fun (g : func) -> g.generator = None)
+               |> List.sort (fun (a : func) b -> compare a.floc_.line b.floc_.line)
+               |> List.map (fun (g : func) ->
+                   let constrains (c : cls) =
+                     List.exists (fun (t : Syntax.Ast.type_param) -> match Hashtbl.find_opt protocol_tvars t.tname with Some p -> p == c | None -> false)
+                       g.fast.type_params in
+                   let after = List.fold_left (fun acc i -> match i with IClass c when constrains c -> Some c | _ -> acc) None m.items in
+                   (after,
+                    (not (List.mem g.name m.private_names),
+                     C.DText (Printf.sprintf "%s%s %s(%s);" (template_prefix g) (cty g.fsig.ret) (func_decl_cpp g)
+                                (String.concat ", " (param_decls ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false g.fsig.params)))))) in
   let pieces = List.concat_map (fun item ->
       if (match item with IEnum _ -> true | _ -> false) then [] else
       let name = match item with IConst k -> k.kname | IClass c -> c.cname | IFunc f -> f.name | IEnum en -> en.ename in
@@ -1657,14 +1674,11 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
         | IClass c, Some l, _ when c == l && not (methods_make_gens && last_gen <> None) -> var_pieces @ flush ()
         | IClass c, Some l, _ when c == l -> var_pieces
         | _ -> [] in
-      (exported, sep @ ds) :: after) m.items in
-  let protos = Hashtbl.fold (fun _ (g : func) acc -> g :: acc) used_early []
-               |> List.filter (fun (g : func) -> g.generator = None)
-               |> List.sort (fun (a : func) b -> compare a.floc_.line b.floc_.line)
-               |> List.map (fun (g : func) ->
-                   (not (List.mem g.name m.private_names),
-                    C.DText (Printf.sprintf "%s%s %s(%s);" (template_prefix g) (cty g.fsig.ret) (func_decl_cpp g)
-                               (String.concat ", " (param_decls ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false g.fsig.params))))) in
+      let mine = match item with
+        | IClass c -> List.filter_map (function Some p, (e, d) when p == c -> Some (e, [ C.DBlank; d ]) | _ -> None) protos
+        | _ -> [] in
+      (exported, sep @ ds) :: mine @ after) m.items in
+  let protos = List.filter_map (fun (after, p) -> if after = None then Some p else None) protos in
   let fwd = List.map (fun (c : cls) -> (not (List.mem c.cname m.private_names),
                                         C.DText (Printf.sprintf "%sstruct %s;" (template_head c.tparams) (cls_name c)))) forward in
   let pre = fwd @ protos in

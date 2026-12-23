@@ -12,4 +12,4 @@ class Settings: heap dataclass
   field level: int
   dataclass eq repr; init(level: int = 1)
 def $init() -> None: may raise RecursionError; noalloc
-cpp-interface d50955f72d04d24d80a600265ef363e8
+cpp-interface 0234510fcb3e6b6ea2270a57c9777e29

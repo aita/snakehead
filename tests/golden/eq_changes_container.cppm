@@ -26,7 +26,7 @@ struct World : snakehead::Object {
     snakehead::Int how{};
     snakehead::Int calls{};
 
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -37,13 +37,13 @@ struct Item : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
 
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     bool eq_(Item* other);
 
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

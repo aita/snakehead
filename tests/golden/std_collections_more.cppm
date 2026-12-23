@@ -51,7 +51,7 @@ struct M : snakehead::Object {
     snakehead::Int which{};
 
     // L15: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L21: def __repr__(self) -> str:
     snakehead::str repr_();
@@ -129,7 +129,7 @@ template <class T> const snakehead::Descriptor Tree<T>::descriptor{"Tree", nullp
                                                                    snakehead::object_offset_of<Tree<T>>};
 
 // L38: def one() -> int:
-snakehead::Int one();
+SNK_SMALL snakehead::Int one();
 
 // L43: int
 struct lambda_closure_0 {

@@ -40,12 +40,12 @@ f 165 171 49 __eq__
 205 34 a = A(1)
 208 35 b = B(1, 2)
 212 36 print(a == A(1), a == b, b == a, b == B(1, 2), b == B(1, 3), b != B(1, 3))
-266 37 c = C(0, 0)
-270 38 print(c == a, a == c, b == c, c != b)
-296 39 xs: list[A] = [a, b, c]
-299 40 print([x == A(1) for x in xs])
-f 188 329 33 run
-332 53 run()
-351 54 print(A2() == B2(), B2() == B2())
-f 333 360 1 <module>
-363 53 run()
+264 37 c = C(0, 0)
+268 38 print(c == a, a == c, b == c, c != b)
+290 39 xs: list[A] = [a, b, c]
+293 40 print([x == A(1) for x in xs])
+f 188 323 33 run
+326 53 run()
+345 54 print(A2() == B2(), B2() == B2())
+f 327 354 1 <module>
+357 53 run()

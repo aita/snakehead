@@ -21,13 +21,13 @@ inline snakehead::Int X{};
 inline bool snk_h_set_X{};
 
 // L6: def setx() -> None:
-void setx();
+SNK_SMALL void setx();
 
 // L11: def show() -> None:
-void show();
+SNK_SMALL void show();
 
 // L20: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

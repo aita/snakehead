@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::eq_none_container {
 
 // L10: def __init__(self, v: int) -> None:
-void K::init_(snakehead::Int v)
+SNK_SMALL void K::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_none_container.py", 10};
     SNK_FRAME(void);
@@ -27,7 +27,7 @@ void K::init_(snakehead::Int v)
 }
 
 // L13: def __eq__(self, other: Any) -> bool:
-bool K::eq_(snakehead::Any other)
+SNK_SMALL bool K::eq_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_none_container.py", 13};
     SNK_FRAME(bool);
@@ -94,7 +94,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<H>, snakehead::stack<H>, snakehead::stack<H>,
               snakehead::stack<H>, snakehead::stack<H>, snakehead::stack<H>, K*,
               snakehead::list<K*>, snakehead::Int, snakehead::Int, snakehead::list<K*>,
-              snakehead::list<K*>, snakehead::list<K*>, snakehead::Int);
+              snakehead::list<K*>, snakehead::list<K*>);
     snakehead::stack<H> h_obj;
     snakehead::shadow::root<0>(snk_roots_, h_obj);
     snakehead::stack<H> h_obj_1;
@@ -178,13 +178,9 @@ void main()
     snakehead::shadow::safe_point();
     // L33: print(len(zs), zs[0] is None)
     snakehead::Int snk_u_5 = snakehead::len(zs);
-    snakehead::shadow::root<13>(snk_roots_, snk_u_5);
-    snakehead::shadow::root<12>(snk_roots_, zs);
-    snakehead::shadow::safe_point();
     bool snk_u_6 = zs[0] == nullptr;
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::print(snk_u_5, snk_u_6);
-    snakehead::shadow::root<13>(snk_roots_, snk_u_5);
     snakehead::shadow::safe_point();
 }
 

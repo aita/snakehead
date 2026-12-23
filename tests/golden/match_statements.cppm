@@ -134,19 +134,19 @@ struct Box : snakehead::Object {
     snakehead::Int h{};
 
     // L35: def __init__(self, w: int, h: int) -> None:
-    void init_(snakehead::Int w, snakehead::Int h);
+    SNK_SMALL void init_(snakehead::Int w, snakehead::Int h);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L40: def http(status: int) -> str:
-snakehead::str http(snakehead::Int status);
+SNK_SMALL snakehead::str http(snakehead::Int status);
 
 // L54: def color_name(c: Color) -> str:
-snakehead::str color_name(Color c);
+SNK_SMALL snakehead::str color_name(Color c);
 
 // L64: def warm(c: Color) -> bool:
-bool warm(Color c);
+SNK_SMALL bool warm(Color c);
 
 // L72: def where(p: Point) -> str:
 snakehead::str where(Point* p);
@@ -155,7 +155,7 @@ snakehead::str where(Point* p);
 snakehead::str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> s);
 
 // L106: def flag(b: bool) -> str:
-snakehead::str flag(bool b);
+SNK_SMALL snakehead::str flag(bool b);
 
 // L114: def value(v: int | str | float | None) -> str:
 snakehead::str value(std::variant<double, snakehead::Int, snakehead::str, std::monostate> v);
@@ -170,13 +170,13 @@ snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> t);
 snakehead::str nested(snakehead::list<Point*> points);
 
 // L176: def grid(x: int, y: int) -> str:
-snakehead::str grid(snakehead::Int x, snakehead::Int y);
+SNK_SMALL snakehead::str grid(snakehead::Int x, snakehead::Int y);
 
 // L190: def settings(d: dict[str, int]) -> str:
 snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d);
 
 // L202: def maybe(n: int | None) -> int:
-snakehead::Int maybe(std::variant<snakehead::Int, std::monostate> n);
+SNK_SMALL snakehead::Int maybe(std::variant<snakehead::Int, std::monostate> n);
 
 // L210: def rows(table: list[tuple[str, int]]) -> list[str]:
 snakehead::list<snakehead::str> rows(snakehead::list<std::pair<snakehead::str,

@@ -24,7 +24,7 @@ snakehead::str op(snakehead::Int k, snakehead::Int n, snakehead::Int z, snakehea
                   snakehead::list<snakehead::Int> xs, double f);
 
 // L78: def mid(k: int, n: int) -> str:
-snakehead::str mid(snakehead::Int k, snakehead::Int n);
+SNK_SMALL snakehead::str mid(snakehead::Int k, snakehead::Int n);
 
 // L85: def direct(k: int, n: int, z: int) -> float:
 // Straight in a loop, with a clean-up.

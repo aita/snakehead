@@ -19,4 +19,4 @@ class C(A): heap
   def m(x: int) -> int: may raise RecursionError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-cpp-interface a04f86fbbc0c0194b3a77c284ada705f
+cpp-interface 164e08addfb705808924838bd91fba46

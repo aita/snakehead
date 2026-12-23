@@ -47,18 +47,18 @@ constexpr double e = 2.718281828459045;
 
 // L54: def sqrt(x: float, /) -> float:
 // Return the square root of x.
-double sqrt(double x);
+SNK_SMALL double sqrt(double x);
 
 // L66: def exp(x: float, /) -> float:
 // Return e raised to the power of x.
-double exp(double x);
+SNK_SMALL double exp(double x);
 
 }  // namespace snk::math
 
 namespace snk::math {
 
 // L87: def _log(x: float, /) -> float:
-double _log(double x);
+SNK_SMALL double _log(double x);
 
 // L90: def _ln(x: int | float) -> float:
 // The natural logarithm of x; an int not above zero is CPython's domain error, whose message
@@ -74,13 +74,13 @@ export namespace snk::math {
 // Return the logarithm of x to the given base.
 //
 // If the base is not specified, returns the natural logarithm (base e) of x.
-double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehead::Int,
-           std::monostate> base = std::variant<double, snakehead::Int,
-           std::monostate>{std::in_place_index<2>});
+SNK_SMALL double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehead::Int,
+                     std::monostate> base = std::variant<double, snakehead::Int,
+                     std::monostate>{std::in_place_index<2>});
 
 // L146: def pow(x: float, y: float, /) -> float:
 // Return x**y (x to the power of y).
-double pow(double x, double y);
+SNK_SMALL double pow(double x, double y);
 
 // L259: def hypot(*coordinates: float) -> float:
 // Multidimensional Euclidean distance from the origin to a point.
@@ -102,10 +102,10 @@ double hypot(snakehead::tuple_of<double> coordinates);
 namespace snk::math {
 
 // L311: def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float:
-double _vector_norm(snakehead::list<double> vec, double biggest, bool found_nan);
+SNK_SMALL double _vector_norm(snakehead::list<double> vec, double biggest, bool found_nan);
 
 // L345: def _floor(x: float, /) -> int:
-snakehead::Int _floor(double x);
+SNK_SMALL snakehead::Int _floor(double x);
 
 }  // namespace snk::math
 
@@ -115,35 +115,35 @@ export namespace snk::math {
 // Return the floor of x as an Integral.
 //
 // This is the largest integer <= x.
-snakehead::Int floor(std::variant<double, snakehead::Int> x);
+SNK_SMALL snakehead::Int floor(std::variant<double, snakehead::Int> x);
 
 // L403: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
-double fabs(double x);
+SNK_SMALL double fabs(double x);
 
 // L419: def fmod(x: float, y: float, /) -> float:
 // Return fmod(x, y), according to platform C.
 //
 // x % y may differ.
-double fmod(double x, double y);
+SNK_SMALL double fmod(double x, double y);
 
 // L448: def ldexp(x: float, i: int, /) -> float:
 // Return x * (2**i).
 //
 // This is essentially the inverse of frexp().
-double ldexp(double x, snakehead::Int i);
+SNK_SMALL double ldexp(double x, snakehead::Int i);
 
 // L517: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
-bool isnan(double x);
+SNK_SMALL bool isnan(double x);
 
 // L523: def isinf(x: float, /) -> bool:
 // Return True if x is a positive or negative infinity, and False otherwise.
-bool isinf(double x);
+SNK_SMALL bool isinf(double x);
 
 // L529: def isfinite(x: float, /) -> bool:
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
-bool isfinite(double x);
+SNK_SMALL bool isfinite(double x);
 
 // L563: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
@@ -160,7 +160,7 @@ snakehead::Int factorial(snakehead::Int n);
 namespace snk::math {
 
 // L647: def _gcd2(a: int, b: int, /) -> int:
-snakehead::Int _gcd2(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int _gcd2(snakehead::Int a, snakehead::Int b);
 
 }  // namespace snk::math
 
@@ -176,7 +176,7 @@ namespace snk::math {
 
 // L675: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
-snakehead::Int _bit_length(snakehead::Int n);
+SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
 
 }  // namespace snk::math
 

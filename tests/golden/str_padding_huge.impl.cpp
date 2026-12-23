@@ -166,7 +166,6 @@ void main()
                             SNK_CHECK(26);
                             snakehead::print(k, w, snakehead::len(r), r.slice(0, 20));
                             snakehead::shadow::root<3>(snk_roots_, k);
-                            snakehead::shadow::root<4>(snk_roots_, r);
                             snakehead::shadow::root<1>(snk_roots_, w);
                         },
                         snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::MemoryError, snakehead::ValueError>([&](snakehead::Exception* e) {

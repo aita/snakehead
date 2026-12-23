@@ -61,13 +61,13 @@ struct Key : snakehead::Object {
     virtual bool ne_(snakehead::Any other);
 
     // L10: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     // L13: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L16: def __eq__(self, other: Any) -> bool:
-    bool eq_(snakehead::Any other);
+    SNK_SMALL bool eq_(snakehead::Any other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -80,7 +80,7 @@ struct Ne : Key {
     static const snakehead::Descriptor descriptor;
 
     // L23: def __ne__(self, other: Any) -> bool:
-    bool ne_(snakehead::Any other) override;
+    SNK_SMALL bool ne_(snakehead::Any other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

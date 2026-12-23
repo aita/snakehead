@@ -5,37 +5,37 @@ file number_text_space.impl.cpp number_text_space.py
 25 4 r = ""
 31 5 for ch in s:
 40 6 r += str(ord(ch)) + " "
-50 7 try:
-54 8 r += f"int {int(s)} "
-l 51 64
-66 10 r += "int - "
-l 65 68
+49 7 try:
+53 8 r += f"int {int(s)} "
+l 50 63
+65 10 r += "int - "
+l 64 68
 69 7 try:
 71 11 try:
 75 12 r += f"int8 {int(s, 8)} "
 l 72 85
 87 14 r += "int8 - "
-l 86 90
-91 11 try:
-93 15 try:
-97 16 r += f"float {float(s)} "
-l 94 105
-107 18 r += "float - "
-l 106 110
-111 15 try:
-113 19 print(r)
-f 20 117 3 f
-120 22 def main() -> None:
-126 23 for c in ["\x1c", "\x1d", "\x1e", "\x1f", "\x85", "\xa0", "\u2028", "\u3000", " ", "\t", "\x0b", "\x0c", "\x00", "\x7f", "\u200b"]:
-138 24 f(c + "12")
-140 25 f("12" + c)
-142 26 f("\xa0" + c + "12")
-144 27 f(c + "\xa0" + "12")
-146 28 f("12" + c + "\xa0")
-148 29 f(c + "٣")
-150 30 f("+" + c + "3")
-152 31 f("٣" + c)
-154 32 f(c)
-f 121 158 22 main
-161 35 main()
-f 162 169 1 <module>
+l 86 91
+92 11 try:
+94 15 try:
+98 16 r += f"float {float(s)} "
+l 95 106
+108 18 r += "float - "
+l 107 112
+113 15 try:
+115 19 print(r)
+f 20 118 3 f
+121 22 def main() -> None:
+127 23 for c in ["\x1c", "\x1d", "\x1e", "\x1f", "\x85", "\xa0", "\u2028", "\u3000", " ", "\t", "\x0b", "\x0c", "\x00", "\x7f", "\u200b"]:
+139 24 f(c + "12")
+141 25 f("12" + c)
+143 26 f("\xa0" + c + "12")
+145 27 f(c + "\xa0" + "12")
+147 28 f("12" + c + "\xa0")
+149 29 f(c + "٣")
+151 30 f("+" + c + "3")
+153 31 f("٣" + c)
+155 32 f(c)
+f 122 159 22 main
+162 35 main()
+f 163 170 1 <module>

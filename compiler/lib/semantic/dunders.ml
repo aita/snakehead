@@ -94,11 +94,11 @@ let check_iop_below loc (t : ty) (op : A.binop) =
     | None -> ())
   | _ -> ()
 
-(* Whether `x op= v` of an x of type [t] is a call of its class's method, in place or not (a
-   frozen value dataclass's operators are C++ operators). *)
+(* Whether `x op= v` of an x of type [t] is a call of its class's method, in place or not: x = x op v
+   without an in-place one, as of a frozen value dataclass, whose operators C++ calls. *)
 let aug (t : ty) (op : A.binop) =
   match t with
-  | TClass c when not c.value -> iop t op <> None || (match binop op with Some n -> find t n <> None | None -> false)
+  | TClass _ -> iop t op <> None || (match binop op with Some n -> find t n <> None | None -> false)
   | _ -> false
 
 let order (op : A.cmpop) =

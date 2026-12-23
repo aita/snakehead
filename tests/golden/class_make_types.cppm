@@ -54,7 +54,7 @@ struct Animal : snakehead::Object {
     snakehead::Int legs{};
 
     // L6: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -66,7 +66,7 @@ struct Bird : Animal {
     snakehead::Int wings{};
 
     // L11: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -80,20 +80,21 @@ struct Tag : snakehead::Object {
     snakehead::Int scale{};
 
     // L17: def __init__(self, value: int | str | None, animal: Animal | None = None, scale: int = 1) -> None:
-    void init_(std::variant<snakehead::Int, snakehead::str, std::monostate> value,
-               Animal* animal = nullptr, snakehead::Int scale = 1);
+    SNK_SMALL void init_(std::variant<snakehead::Int, snakehead::str, std::monostate> value,
+                         Animal* animal = nullptr, snakehead::Int scale = 1);
 
     // L23: def of(cls, value: int | str | None) -> "Tag":
-    Tag* of(std::variant<snakehead::Int, snakehead::str, std::monostate> value);
+    SNK_SMALL Tag* of(std::variant<snakehead::Int, snakehead::str, std::monostate> value);
 
     // L27: def held(cls, value: int | str | None, animal: Animal | None) -> "Tag":
-    Tag* held(std::variant<snakehead::Int, snakehead::str, std::monostate> value, Animal* animal);
+    SNK_SMALL Tag* held(std::variant<snakehead::Int, snakehead::str, std::monostate> value,
+                        Animal* animal);
 
     // L31: def scaled(cls, n: int) -> "Tag":
-    Tag* scaled(snakehead::Int n);
+    SNK_SMALL Tag* scaled(snakehead::Int n);
 
     // L34: def show(self) -> str:
-    snakehead::str show();
+    SNK_SMALL snakehead::str show();
 
     // L23: def of(cls, value: int | str | None) -> "Tag":
     virtual Tag* snk_h_new_0_Tag_1(std::variant<snakehead::Int, snakehead::str,
@@ -118,7 +119,7 @@ struct Text : Tag {
     static const snakehead::Descriptor descriptor;
 
     // L40: def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) -> None:
-    void init_(snakehead::str value, Animal* animal = nullptr, snakehead::Int scale = 5);
+    SNK_SMALL void init_(snakehead::str value, Animal* animal = nullptr, snakehead::Int scale = 5);
 
     // L39: class Text(Tag):
     Tag* snk_h_new_0_Tag_1(std::variant<snakehead::Int, snakehead::str,
@@ -143,8 +144,8 @@ struct Number : Tag {
     static const snakehead::Descriptor descriptor;
 
     // L45: def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
-    void init_(std::variant<snakehead::Int, std::monostate> value, Bird* animal = nullptr,
-               snakehead::Int scale = 3);
+    SNK_SMALL void init_(std::variant<snakehead::Int, std::monostate> value, Bird* animal = nullptr,
+                         snakehead::Int scale = 3);
 
     // L44: class Number(Tag):
     Tag* snk_h_new_0_Tag_1(std::variant<snakehead::Int, snakehead::str,
@@ -169,8 +170,8 @@ struct Listed : Tag {
     static const snakehead::Descriptor descriptor;
 
     // L51: def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) -> None:
-    void init_(snakehead::list<snakehead::Int> value, Animal* animal = nullptr,
-               snakehead::Int scale = 1);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> value, Animal* animal = nullptr,
+                         snakehead::Int scale = 1);
 
     // L50: class Listed(Tag):
     Tag* snk_h_new_0_Tag_1(std::variant<snakehead::Int, snakehead::str,
@@ -195,7 +196,7 @@ struct Problem : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
 
     // L57: def of(cls, text: str) -> "Problem":
-    Problem* of(snakehead::str text);
+    SNK_SMALL Problem* of(snakehead::str text);
 
     // L57: def of(cls, text: str) -> "Problem":
     virtual Problem* snk_h_new_2_Problem_1(snakehead::Any snk_h_maker_arg0);
@@ -209,7 +210,7 @@ struct Named : Problem {
     static const snakehead::Descriptor descriptor;
 
     // L62: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L61: class Named(Problem):
     Problem* snk_h_new_2_Problem_1(snakehead::Any snk_h_maker_arg0) override;

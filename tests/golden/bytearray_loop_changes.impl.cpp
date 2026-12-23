@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -42,17 +43,12 @@ void main()
             snakehead::shadow::root<2>(snk_roots_, x = x_item_1);
             SNK_SAFEPOINT(6);
             seen.append(x);
-            snakehead::shadow::root<2>(snk_roots_, x);
-            if (x % 2 == 0 && snakehead::len(a) < 12) {
-                snakehead::shadow::root<0>(snk_roots_, a);
+            if (static_cast<std::int64_t>(x.low_bits() & 1ULL) == 0 && snakehead::len(a) < 12) {
                 a.append(x + 1);
                 SNK_CHECK(9);
-            } else {
-                snakehead::shadow::root<0>(snk_roots_, a);
-                if (x == 99) {
-                    a.pop();
-                    SNK_CHECK(11);
-                }
+            } else if (x == 99) {
+                a.pop();
+                SNK_CHECK(11);
             }
         }
     }
@@ -105,7 +101,6 @@ void main()
         SNK_SAFEPOINT(20);
         if (snk_h_v_y_20_33 > 110) {
             snk_h_comp_20_33.append(snk_h_v_y_20_33);
-            snakehead::shadow::root<12>(snk_roots_, snk_h_v_y_20_33);
         }
     }
     snakehead::print(b, snk_h_comp_20_13, snk_h_comp_20_33);

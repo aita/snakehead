@@ -26,4 +26,4 @@ def _bit_length(n: int) -> int: noalloc; escapes n
 def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; may allocate; escapes n
 def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate; escapes k
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 718de4486010ff6af99b90af9def25bc
+cpp-interface 495e9f71f6b8a16fca2fc590748969ac

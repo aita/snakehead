@@ -29,7 +29,7 @@ struct Shape : ::snk::abc::ABC {
     virtual snakehead::str name();
 
     // L17: def describe(self) -> str:
-    snakehead::str describe();
+    SNK_SMALL snakehead::str describe();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -41,13 +41,13 @@ struct Square : Shape {
     double side{};
 
     // L22: def __init__(self, side: float) -> None:
-    void init_(double side);
+    SNK_SMALL void init_(double side);
 
     // L25: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     // L28: def name(self) -> str:
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -63,10 +63,10 @@ struct Circle : Shape {
     void init_(double r);
 
     // L36: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     // L39: def name(self) -> str:
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -88,7 +88,7 @@ struct Tag : Named {
     static const snakehead::Descriptor descriptor;
 
     // L49: def label(self) -> str:
-    snakehead::str label() override;
+    SNK_SMALL snakehead::str label() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

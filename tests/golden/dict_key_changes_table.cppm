@@ -24,7 +24,7 @@ struct Box : snakehead::Object {
     snakehead::dict<Key*, snakehead::Int> d{};
     bool armed{};
 
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -36,11 +36,11 @@ struct Key : snakehead::Object {
     snakehead::Int n{};
     snakehead::str name{};
 
-    void init_(snakehead::Int n, snakehead::str name);
+    SNK_SMALL void init_(snakehead::Int n, snakehead::str name);
 
     bool eq_(Key* other);
 
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -54,7 +54,7 @@ struct Clear : snakehead::Object {
     snakehead::dict<Key2*, snakehead::Int> d{};
     bool armed{};
 
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -65,11 +65,11 @@ struct Key2 : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
 
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     bool eq_(Key2* other);
 
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -87,7 +87,7 @@ inline snakehead::frozenset<double> f = snakehead::frozenset<double>(nullptr);
 void main();
 
 // L76: def signs(s: set[float]) -> list[float]:
-snakehead::list<double> signs(snakehead::set<double> s);
+SNK_SMALL snakehead::list<double> signs(snakehead::set<double> s);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

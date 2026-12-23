@@ -54,7 +54,7 @@ struct S : R {
     static const snakehead::Descriptor descriptor;
 
     // L16: def __repr__(self) -> str:
-    snakehead::str repr_() override;
+    SNK_SMALL snakehead::str repr_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -68,10 +68,10 @@ struct Told : P {
     snakehead::str repr_() const override;
 
     // L21: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     // L24: def __str__(self) -> str:
-    snakehead::str str_() override;
+    SNK_SMALL snakehead::str str_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

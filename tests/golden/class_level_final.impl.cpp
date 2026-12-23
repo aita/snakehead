@@ -43,7 +43,7 @@ const snakehead::Descriptor Last::descriptor{"Last", &A::descriptor, &Last::gc_t
                                              snakehead::ancestors<A>};
 
 // L38: def twice(self) -> int:
-snakehead::Int Mid::twice()
+SNK_SMALL snakehead::Int Mid::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "class_level_final.py", 38};
     SNK_FRAME(snakehead::Int);
@@ -78,7 +78,7 @@ const snakehead::Descriptor Mid::descriptor{"Mid", &A::descriptor, &Mid::gc_type
                                             snakehead::ancestors<A>};
 
 // L44: def copy(self) -> Self:
-Low* Low::copy()
+SNK_SMALL Low* Low::copy()
 {
     static constexpr snakehead::Function fn_{"copy", "class_level_final.py", 44};
     SNK_FRAME(Low*);
@@ -90,7 +90,7 @@ Low* Low::copy()
 }
 
 // L48: def low(cls) -> Self:
-Low* Low::low()
+SNK_SMALL Low* Low::low()
 {
     static constexpr snakehead::Function fn_{"low", "class_level_final.py", 48};
     SNK_FRAME(Low*);
@@ -102,7 +102,7 @@ Low* Low::low()
 }
 
 // L43: class Low(Mid):
-A* Low::snk_h_new_0_A_1(snakehead::Int snk_h_maker_arg0)
+SNK_SMALL A* Low::snk_h_new_0_A_1(snakehead::Int snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(A*);
     SNK_ENTER();
@@ -132,7 +132,7 @@ const snakehead::Descriptor Low::descriptor{"Low", &Mid::descriptor, &Low::gc_ty
                                             snakehead::ancestors<A, Mid>};
 
 // L54: def unit(cls) -> Self:
-Shape* Shape::unit()
+SNK_SMALL Shape* Shape::unit()
 {
     static constexpr snakehead::Function fn_{"unit", "class_level_final.py", 54};
     SNK_FRAME(Shape*);
@@ -147,7 +147,7 @@ Shape* Shape::unit()
 }
 
 // L57: def another(self) -> Self:
-Shape* Shape::another()
+SNK_SMALL Shape* Shape::another()
 {
     static constexpr snakehead::Function fn_{"another", "class_level_final.py", 57};
     SNK_FRAME(Shape*);
@@ -198,7 +198,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", &::snk::abc::ABC::descrip
                                               snakehead::ancestors<::snk::abc::ABC>};
 
 // L66: def sides(self) -> int:
-snakehead::Int Square::sides()
+SNK_SMALL snakehead::Int Square::sides()
 {
     static constexpr snakehead::Function fn_{"sides", "class_level_final.py", 66};
     SNK_FRAME(snakehead::Int);
@@ -207,7 +207,7 @@ snakehead::Int Square::sides()
 }
 
 // L65: class Square(Shape):
-Shape* Square::snk_h_new_1_Shape_0()
+SNK_SMALL Shape* Square::snk_h_new_1_Shape_0()
 {
     SNK_LIB_FRAME(Shape*);
     SNK_ENTER();
@@ -343,15 +343,13 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Mid>, snakehead::stack<Low>, A*, snakehead::str,
               snakehead::Int, A*, snakehead::str, A*, Last*, snakehead::str, snakehead::Int, A*,
-              snakehead::str, A*, Low*, snakehead::Int, Low*, Shape*, Square*, Shape*, A*, Mid*,
-              Low*, Last*, snakehead::shadow::ErasedWide, A*, Mid*, Mid*, snakehead::Int, Low*,
-              Low*);
+              snakehead::str, A*, Low*, snakehead::Int, Low*, Shape*, Square*,
+              snakehead::shadow::ErasedWide, A*, Mid*, Mid*, snakehead::Int, Low*);
     snakehead::stack<Mid> mid_obj;
     snakehead::shadow::root<0>(snk_roots_, mid_obj);
     snakehead::stack<Low> low_obj;
     snakehead::shadow::root<1>(snk_roots_, low_obj);
     ::snk::class_level_final::snk_h_class_A_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"a"});
-    snakehead::shadow::safe_point();
     // L29: print(type(A.make(1)).__name__, A.count())
     A* make_1 = snakehead::class_object<A>()->make(1);
     snakehead::shadow::root<2>(snk_roots_, make_1);
@@ -359,7 +357,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(make_1));
     snakehead::shadow::root<3>(snk_roots_, snk_u);
-    snakehead::shadow::root<2>(snk_roots_, make_1);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int count_1 = snakehead::class_object<A>()->count();
@@ -373,7 +370,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::class_level_final::snk_h_class_Last_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"l",
                                                                                                                                                  "m"});
-    snakehead::shadow::safe_point();
     // L70: print(type(Last.make(2)).__name__, type(Last.own(3)).__name__, Last.count())
     A* make_2 = snakehead::class_object<Last>()->make(2);
     snakehead::shadow::root<5>(snk_roots_, make_2);
@@ -381,7 +377,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(make_2));
     snakehead::shadow::root<6>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<5>(snk_roots_, make_2);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     A* own_1 = snakehead::class_object<Last>()->own(3);
@@ -396,7 +391,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(tmp_1));
     snakehead::shadow::root<9>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<8>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int count_2 = snakehead::class_object<Last>()->count();
@@ -417,7 +411,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::str snk_u_3 = snakehead::type_attr_name(snakehead::type_of(make_3));
     snakehead::shadow::root<12>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<11>(snk_roots_, make_3);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     A* own_2 = snakehead::class_object<Low>()->own(3);
@@ -462,43 +455,31 @@ void snk_h_top()
     snakehead::print(sides_1);
     snakehead::shadow::safe_point();
     ::snk::class_level_final::shape = snakehead::stored_global<Shape*>(snakehead::make<Square>());
-    snakehead::shadow::safe_point();
     // L74: print(shape.another().sides())
     Shape* another_1 = ::snk::class_level_final::shape->another();
-    snakehead::shadow::root<19>(snk_roots_, another_1);
     SNK_CHECK(74);
     snakehead::Int sides_2 = another_1->sides();
-    snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(74);
     snakehead::print(sides_2);
     snakehead::shadow::safe_point();
     // L75: kept: list[A] = [A(1), Mid(3), Low(5), Last(7)]
     A* a_1 = snakehead::init(snakehead::make<A>(), 1);
-    snakehead::shadow::root<20>(snk_roots_, a_1);
     SNK_CHECK(75);
     Mid* mid_1 = snakehead::init(snakehead::make<Mid>(), 3);
-    snakehead::shadow::root<21>(snk_roots_, mid_1);
     SNK_CHECK(75);
     Low* low_2 = snakehead::init(snakehead::make<Low>(), 5);
-    snakehead::shadow::root<22>(snk_roots_, low_2);
     SNK_CHECK(75);
     Last* last_1 = snakehead::init(snakehead::make<Last>(), 7);
-    snakehead::shadow::root<23>(snk_roots_, last_1);
     SNK_CHECK(75);
     ::snk::class_level_final::kept = snakehead::stored_global<snakehead::list<A*>>(snakehead::list<A*>{a_1,
                                                                                                        mid_1,
                                                                                                        low_2,
                                                                                                        last_1});
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = ::snk::class_level_final::kept;
-        snakehead::shadow::root<24>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<19>(snk_roots_, snk_held_1);
         for (A* a_item_1 : snk_held_1) {
-            snakehead::shadow::root<25>(snk_roots_, a_item_1);
+            snakehead::shadow::root<20>(snk_roots_, a_item_1);
             snakehead::shadow::safe_point();
             ::snk::class_level_final::a = a_item_1;
             SNK_SAFEPOINT(76);
@@ -515,33 +496,31 @@ void snk_h_top()
     }
     // L79: print(Mid(4).copy().twice(), Low(1).copy().twice())
     Mid* mid_2 = snakehead::init(mid_obj.make(), 4);
-    snakehead::shadow::root<26>(snk_roots_, mid_2);
+    snakehead::shadow::root<21>(snk_roots_, mid_2);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
     A* copy_2 = mid_2->copy();
-    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
     SNK_CHECK(79);
     Mid* tmp_4 = snakehead::narrow_object<Mid, A>(copy_2);
-    snakehead::shadow::root<27>(snk_roots_, tmp_4);
+    snakehead::shadow::root<22>(snk_roots_, tmp_4);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
     snakehead::Int twice_2 = tmp_4->twice();
-    snakehead::shadow::root<28>(snk_roots_, twice_2);
-    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::root<23>(snk_roots_, twice_2);
+    snakehead::shadow::unroot<22>(snk_roots_);
     SNK_CHECK(79);
     Low* low_3 = snakehead::init(low_obj.make(), 1);
-    snakehead::shadow::root<29>(snk_roots_, low_3);
+    snakehead::shadow::root<24>(snk_roots_, low_3);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
     Low* copy_3 = low_3->copy();
-    snakehead::shadow::root<30>(snk_roots_, copy_3);
-    snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     SNK_CHECK(79);
     snakehead::Int twice_3 = copy_3->twice();
-    snakehead::shadow::unroot<30>(snk_roots_);
     SNK_CHECK(79);
     snakehead::print(twice_2, twice_3);
-    snakehead::shadow::root<28>(snk_roots_, twice_2);
+    snakehead::shadow::root<23>(snk_roots_, twice_2);
     snakehead::shadow::safe_point();
 }
 

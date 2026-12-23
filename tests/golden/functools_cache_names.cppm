@@ -28,7 +28,7 @@ struct C : snakehead::Object {
     snakehead::Int cache{};
 
     // L32: def __init__(self, cache: int) -> None:
-    void init_(snakehead::Int cache);
+    SNK_SMALL void init_(snakehead::Int cache);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -45,7 +45,7 @@ inline snakehead::Int snk_h_misses_h{};
 namespace snk::functools_cache_names {
 
 // L7: @lru_cache(maxsize=2) def f(len: int, int_: str = "a") -> int:
-snakehead::Int _decorated_f(snakehead::Int len, snakehead::str snk_u_int_ = "a");
+SNK_SMALL snakehead::Int _decorated_f(snakehead::Int len, snakehead::str snk_u_int_ = "a");
 
 }  // namespace snk::functools_cache_names
 
@@ -59,7 +59,7 @@ snakehead::Int snk_h_cached_f(snakehead::Int snk_h_how, snakehead::Int len,
 snakehead::Int snk_h_value_f(snakehead::Int len, snakehead::str snk_u_int_);
 
 // L7: che(maxsize=2) def f(len: int, int_: str = "a") -> int:
-snakehead::Int f(snakehead::Int len, snakehead::str snk_u_int_ = "a");
+SNK_SMALL snakehead::Int f(snakehead::Int len, snakehead::str snk_u_int_ = "a");
 
 // L7: he(maxsize=2) def f(len: int, int_: str = "a") -> int:
 ::snk::functools::CacheInfo* snk_h_info_f();
@@ -72,7 +72,7 @@ void snk_h_clear_f();
 namespace snk::functools_cache_names {
 
 // L12: @cache def h(x: str) -> int:
-snakehead::Int _decorated_h(snakehead::str x);
+SNK_SMALL snakehead::Int _decorated_h(snakehead::str x);
 
 }  // namespace snk::functools_cache_names
 
@@ -85,7 +85,7 @@ snakehead::Int snk_h_cached_h(snakehead::Int snk_h_how, snakehead::str x);
 snakehead::Int snk_h_value_h(snakehead::str x);
 
 // L12: def h(x: str) -> int:
-snakehead::Int h(snakehead::str x);
+SNK_SMALL snakehead::Int h(snakehead::str x);
 
 // L12: def h(x: str) -> int:
 ::snk::functools::CacheInfo* snk_h_info_h();
@@ -94,10 +94,10 @@ snakehead::Int h(snakehead::str x);
 void snk_h_clear_h();
 
 // L17: def len(x: str) -> int:
-snakehead::Int len(snakehead::str x);
+SNK_SMALL snakehead::Int len(snakehead::str x);
 
 // L21: def g(cache: dict[int, int], k: int) -> int:
-snakehead::Int g(snakehead::dict<snakehead::Int, snakehead::Int> cache, snakehead::Int k);
+SNK_SMALL snakehead::Int g(snakehead::dict<snakehead::Int, snakehead::Int> cache, snakehead::Int k);
 
 // L25: def local() -> int:
 snakehead::Int local();

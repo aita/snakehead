@@ -56,7 +56,7 @@ struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 };
 
 // L23: def clear() -> None:
-void clear();
+SNK_SMALL void clear();
 
 // L32: def go(k: int) -> str:
 snakehead::str go(snakehead::Int k);

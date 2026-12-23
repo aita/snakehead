@@ -67,11 +67,9 @@ snakehead::list<snakehead::Int> up(snakehead::Int a, snakehead::Int b, snakehead
                             SNK_SAFEPOINT(7);
                             out_.append(snakehead::own::add<1>(snakehead::own::add<3>(i * 100, j * 10),
                                                                k));
-                            snakehead::shadow::root<8>(snk_roots_, k);
                         }
                     }
                     out_.append(j);
-                    snakehead::shadow::root<6>(snk_roots_, j);
                 }
             }
         }
@@ -98,6 +96,7 @@ snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehe
     //          out.append(i)
     snakehead::Int i_from_1 = a;
     snakehead::Int i_to_1 = a + 2;
+    snakehead::Int i_by_1 = snakehead::Int(1);
     SNK_ROOTS(depth_.context(), decltype(b), decltype(c), snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<false>,
               snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int, snakehead::Int,
@@ -109,9 +108,7 @@ snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehe
     snakehead::shadow::root<2>(snk_roots_, out_);
     snakehead::shadow::root<3>(snk_roots_, i_from_1);
     snakehead::shadow::root<4>(snk_roots_, i_to_1);
-    snakehead::Int i_by_1 = snakehead::Int(1);
     snakehead::shadow::root<5>(snk_roots_, i_by_1);
-    snakehead::shadow::safe_point();
     const bool i_past_1 = snakehead::range_past(i_from_1, i_to_1, i_by_1);
     snakehead::shadow::root<3>(snk_roots_, i_from_1);
     snakehead::shadow::root<4>(snk_roots_, i_to_1);
@@ -181,13 +178,11 @@ snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehe
                                 break;
                             }
                             out_.append(snakehead::own::add<1>(i_big_1 - j, k_big_2));
-                            snakehead::shadow::root<14>(snk_roots_, k_big_2);
                         }
                     }
                 }
             }
             out_.append(i_big_1);
-            snakehead::shadow::root<7>(snk_roots_, i_big_1);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -253,7 +248,6 @@ snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehe
                                     break;
                                 }
                                 out_.append(snakehead::own::add<1>(i - j, k_big_1));
-                                snakehead::shadow::root<20>(snk_roots_, k_big_1);
                             }
                         } else {
                             std::uint64_t k_left_1 = snakehead::range_count(k_from_1, k_to_1,

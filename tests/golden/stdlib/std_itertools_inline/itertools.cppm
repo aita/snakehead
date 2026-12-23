@@ -182,11 +182,8 @@ template <class T> bool _batched<T>::snk_h_step(snakehead::tuple_of<T>& out)
         generator_1 = it;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         if (snakehead::raised()) {
             state = -1;
@@ -505,13 +502,13 @@ template <class T> bool _permutations<T>::snk_h_step(snakehead::tuple_of<T>& out
         return snakehead::detail::already_running();
     case 0:
         n = snakehead::len(pool).value();
-        if (r > n) {
+        if (r > snakehead::small(n)) {
             state = -1;
             return false;
         }
         snk_h_comp_490_14 = snakehead::list<snakehead::Int>();
         for (snk_h_v_i_490_14 = 0; snk_h_v_i_490_14 < n; snk_h_v_i_490_14++) {
-            snk_h_comp_490_14.append(snk_h_v_i_490_14);
+            snk_h_comp_490_14.append(snakehead::small(snk_h_v_i_490_14));
         }
         indices = snk_h_comp_490_14;
         snk_h_comp_491_13 = snakehead::list<snakehead::Int>();
@@ -525,7 +522,7 @@ template <class T> bool _permutations<T>::snk_h_step(snakehead::tuple_of<T>& out
                                 snk_h_v_i_491_13_a_1, snk_h_v_i_491_13_b_1, nullptr,
                                 &snk_h_v_i_491_13_cut_1);
         for (snk_h_v_i_491_13 = snk_h_v_i_491_13_a_1; snk_h_v_i_491_13 < snk_h_v_i_491_13_b_1 || snakehead::range_cut(snk_h_v_i_491_13_cut_1); snk_h_v_i_491_13++) {
-            snk_h_comp_491_13.append(n - snk_h_v_i_491_13);
+            snk_h_comp_491_13.append(snakehead::small(n - snk_h_v_i_491_13));
         }
         cycles = snk_h_comp_491_13;
         // L492: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
@@ -567,12 +564,12 @@ template <class T> bool _permutations<T>::snk_h_step(snakehead::tuple_of<T>& out
                         indices.set(k, indices[k.value() + 1]);
                     }
                     indices.set(n - 1, moved);
-                    cycles.set(i, n - i);
+                    cycles.set(i, snakehead::small(n) - i);
                 } else {
                     j = cycles[i];
                     swapped = indices[i];
-                    indices.set(i, indices[n - j]);
-                    indices.set(n - j, swapped);
+                    indices.set(i, indices[snakehead::small(n) - j]);
+                    indices.set(snakehead::small(n) - j, swapped);
                     // L508: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
                     snk_h_comp_508_33 = snakehead::list<T>();
                     // L508: [pool[indices[k]] for k in range(r)])
@@ -758,7 +755,7 @@ template <class T> bool _combinations<T>::snk_h_step(snakehead::tuple_of<T>& out
         return snakehead::detail::already_running();
     case 0:
         n = snakehead::len(pool).value();
-        if (r > n) {
+        if (r > snakehead::small(n)) {
             state = -1;
             return false;
         }
@@ -773,7 +770,7 @@ template <class T> bool _combinations<T>::snk_h_step(snakehead::tuple_of<T>& out
                                 snk_h_v_i_529_14_a_1, snk_h_v_i_529_14_b_1, nullptr,
                                 &snk_h_v_i_529_14_cut_1);
         for (snk_h_v_i_529_14 = snk_h_v_i_529_14_a_1; snk_h_v_i_529_14 < snk_h_v_i_529_14_b_1 || snakehead::range_cut(snk_h_v_i_529_14_cut_1); snk_h_v_i_529_14++) {
-            snk_h_comp_529_14.append(snk_h_v_i_529_14);
+            snk_h_comp_529_14.append(snakehead::small(snk_h_v_i_529_14));
         }
         indices = snk_h_comp_529_14;
         // L530: yield _as_tuple(*[pool[i] for i in indices])
@@ -800,7 +797,7 @@ template <class T> bool _combinations<T>::snk_h_step(snakehead::tuple_of<T>& out
             i_to_1 = snakehead::Int(0 - 1);
             i_range_1 = snakehead::RangeLoop<false>(i_from_1, i_to_1, -1);
             for (; i_range_1.next(i); ) {
-                if (indices[i] != snakehead::own::sub<1>(i + n, r)) {
+                if (indices[i] != snakehead::own::sub<1>(i + snakehead::small(n), r)) {
                     found = i;
                     break;
                 }
@@ -1011,11 +1008,8 @@ template <class A, class B, class R> bool starmap<A, B, R>::snk_h_step(R& out)
         generator_1 = iterable;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         if (snakehead::raised()) {
             state = -1;
@@ -1154,12 +1148,11 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
                                                   std::monostate>> args)
 {
     SNK_LIB_FRAME(snakehead::Iterator<T>*);
+    std::int64_t count = snakehead::len(args).value();
     SNK_ROOTS(snakehead::ctx(), decltype(iterable), decltype(args), std::variant<snakehead::Int,
               std::monostate>, std::variant<snakehead::Int, std::monostate>,
               std::variant<snakehead::Int, std::monostate>, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, iterable);
-    snakehead::shadow::root<1>(snk_roots_, args);
-    std::int64_t count = snakehead::len(args).value();
     snakehead::shadow::root<1>(snk_roots_, args);
     if (count < 1) {
         // L315: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
@@ -1290,7 +1283,6 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(sna
     while (generator_1->next(snk_h_v_x_477_11)) {
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_477_11);
         snk_h_comp_477_11.append(snk_h_v_x_477_11);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_477_11);
     }
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_477_11);
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -1300,7 +1292,6 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(sna
     snakehead::shadow::root<4>(snk_roots_, pool);
     snakehead::shadow::unroot<1>(snk_roots_);
     std::int64_t n = snakehead::len(pool).value();
-    snakehead::shadow::root<4>(snk_roots_, pool);
     snakehead::Int k = r.index() == 1 ? snakehead::Int(n) : *std::get_if<0>(&r);
     snakehead::shadow::root<5>(snk_roots_, k);
     snakehead::shadow::root<0>(snk_roots_, r);
@@ -1341,7 +1332,6 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations(sna
     while (generator_1->next(snk_h_v_x_522_25)) {
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_522_25);
         snk_h_comp_522_25.append(snk_h_v_x_522_25);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_522_25);
     }
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_522_25);
     SNK_CHECK(522);

@@ -25,7 +25,7 @@ bool Base::ne_(snakehead::Any other)
 }
 
 // L10: def __init__(self, v: int) -> None:
-void Base::init_(snakehead::Int v)
+SNK_SMALL void Base::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "ne_default_virtual.py", 10};
     SNK_FRAME(void);
@@ -34,7 +34,7 @@ void Base::init_(snakehead::Int v)
 }
 
 // L13: def __eq__(self, other: object) -> bool:
-bool Base::eq_(Base* other)
+SNK_SMALL bool Base::eq_(Base* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "ne_default_virtual.py", 13};
     SNK_FRAME(bool);
@@ -59,7 +59,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
                                              snakehead::object_offset_of<Base>};
 
 // L20: def __ne__(self, other: Any) -> bool:
-bool Sub::ne_(snakehead::Any other)
+SNK_SMALL bool Sub::ne_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__ne__", "ne_default_virtual.py", 20};
     SNK_FRAME(bool);
@@ -108,7 +108,7 @@ bool AnyBase::ne_(snakehead::Any other)
 }
 
 // L32: def __init__(self, v: int) -> None:
-void AnyBase::init_(snakehead::Int v)
+SNK_SMALL void AnyBase::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "ne_default_virtual.py", 32};
     SNK_FRAME(void);
@@ -117,7 +117,7 @@ void AnyBase::init_(snakehead::Int v)
 }
 
 // L35: def __eq__(self, other: Any) -> bool:
-bool AnyBase::eq_(snakehead::Any other)
+SNK_SMALL bool AnyBase::eq_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "ne_default_virtual.py", 35};
     SNK_FRAME(bool);
@@ -179,7 +179,7 @@ const snakehead::Descriptor Typed::descriptor{"Typed", &AnyBase::descriptor, &Ty
                                               snakehead::ancestors<AnyBase>};
 
 // L48: def __ne__(self, other: object) -> bool:
-bool Deeper::ne_(snakehead::Any other)
+SNK_SMALL bool Deeper::ne_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__ne__", "ne_default_virtual.py", 48};
     SNK_FRAME(bool);
@@ -202,7 +202,7 @@ const snakehead::Descriptor Deeper::descriptor{"Deeper", &Typed::descriptor, &De
                                                snakehead::ancestors<AnyBase, Typed>};
 
 // L53: def differ(x: Base, y: Base) -> bool:
-bool differ(Base* x, Base* y)
+SNK_SMALL bool differ(Base* x, Base* y)
 {
     static constexpr snakehead::Function fn_{"differ", "ne_default_virtual.py", 53};
     SNK_FRAME(bool);

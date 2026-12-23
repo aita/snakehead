@@ -33,7 +33,7 @@ bool Base::ne_(snakehead::Any other)
 }
 
 // L15: def __init__(self, v: int) -> None:
-void Base::init_(snakehead::Int v)
+SNK_SMALL void Base::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_reflected.py", 15};
     SNK_FRAME(void);
@@ -84,7 +84,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
                                              snakehead::object_offset_of<Base>};
 
 // L27: def __eq__(self, other: Any) -> bool:
-bool Sub::eq_(snakehead::Any other)
+SNK_SMALL bool Sub::eq_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_reflected.py", 27};
     SNK_FRAME(bool);
@@ -95,7 +95,7 @@ bool Sub::eq_(snakehead::Any other)
 }
 
 // L31: def __hash__(self) -> int:
-snakehead::Int Sub::hash_()
+SNK_SMALL snakehead::Int Sub::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "eq_reflected.py", 31};
     SNK_FRAME(snakehead::Int);
@@ -118,7 +118,7 @@ const snakehead::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_t
                                             snakehead::ancestors<Base>};
 
 // L36: def __ne__(self, other: Any) -> bool:
-bool Ne::ne_(snakehead::Any other)
+SNK_SMALL bool Ne::ne_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__ne__", "eq_reflected.py", 36};
     SNK_FRAME(bool);
@@ -154,7 +154,7 @@ const snakehead::Descriptor Deep::descriptor{"Deep", &Sub::descriptor, &Deep::gc
                                              snakehead::ancestors<Base, Sub>};
 
 // L46: def __init__(self, v: int) -> None:
-void Left::init_(snakehead::Int v)
+SNK_SMALL void Left::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_reflected.py", 46};
     SNK_FRAME(void);
@@ -163,7 +163,7 @@ void Left::init_(snakehead::Int v)
 }
 
 // L49: def __eq__(self, other: Any) -> bool:
-bool Left::eq_(snakehead::Any other)
+SNK_SMALL bool Left::eq_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_reflected.py", 49};
     SNK_FRAME(bool);
@@ -253,7 +253,7 @@ const snakehead::Descriptor Entry::descriptor{"Entry", nullptr, &Entry::gc_type,
                                               snakehead::object_offset_of<Entry>};
 
 // L67: def same(x: Base, y: Base) -> bool:
-bool same(Base* x, Base* y)
+SNK_SMALL bool same(Base* x, Base* y)
 {
     static constexpr snakehead::Function fn_{"same", "eq_reflected.py", 67};
     SNK_FRAME(bool);
@@ -266,7 +266,7 @@ bool same(Base* x, Base* y)
 }
 
 // L71: def differ(x: Base, y: Base) -> bool:
-bool differ(Base* x, Base* y)
+SNK_SMALL bool differ(Base* x, Base* y)
 {
     static constexpr snakehead::Function fn_{"differ", "eq_reflected.py", 71};
     SNK_FRAME(bool);

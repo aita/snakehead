@@ -20,7 +20,7 @@ struct Box : snakehead::Object {
     snakehead::Int a{};
 
     // L6: def __init__(self, a: int) -> None:
-    void init_(snakehead::Int a);
+    SNK_SMALL void init_(snakehead::Int a);
 
     // L9: def pick[U](self, x: U, limit: int) -> U:
     template <class U> U pick(U x, snakehead::Int limit)
@@ -40,6 +40,6 @@ struct Box : snakehead::Object {
 };
 
 // L15: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::fault_generic_method_line

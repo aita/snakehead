@@ -432,6 +432,8 @@ let rec nonzero (e : expr) =
   | Float (f, _) -> f <> 0.0
   | Int n -> n <> 0L
   | Const { kvalue; _ } -> nonzero kvalue
+  | BigInt n -> Syntax.Bigint.sign n <> 0
+  | (Neg _ | Arith _) when Types.int_folded e -> (match Types.const_big e with Some n -> Syntax.Bigint.sign n <> 0 | None -> false)   (* 2**64 *)
   | Neg x | ToFloat x | Widen x -> nonzero x
   | _ -> false
 
@@ -896,9 +898,22 @@ let dc_factory_allocates (f : field) =
 (* Every override of [m], and theirs: what a call of [m] may dispatch to. *)
 let rec all_overrides (m : meth) = List.concat_map (fun o -> o :: all_overrides o) m.moverrides
 
+(* The functions and methods a collection may run in (reaches_step below), by key; and, while that
+   is worked out, that only a callee that is one of them counts, and an int operation does not. *)
+let step_keys : (string, unit) Hashtbl.t = Hashtbl.create 64
+let for_steps = ref false
+let func_steps (f : func) =
+  let r = Hashtbl.mem step_keys (func_key f) in
+  Facts.note "steps" (fact_func_key f) (fun () -> fact_bool r); r
+let meth_steps (m : meth) =
+  let r = Hashtbl.mem step_keys (meth_key m) in
+  Facts.note "steps" (meth_key m) (fun () -> fact_bool r); r
+let func_site (f : func) = if !for_steps && f.extern = None && not (func_steps f) then None else f.unsafe
+let meth_site (m : meth) = if !for_steps && m.mhost = None && not (meth_steps m) then None else m.munsafe
+
 let meth_unsafe at (m : meth) =
-  first (Option.map (via at (meth_name m)) m.munsafe)
-    (lazy (first_of (fun (o : meth) -> Option.map (via at (meth_name o)) o.munsafe) (all_overrides m)))
+  first (Option.map (via at (meth_name m)) (meth_site m))
+    (lazy (first_of (fun (o : meth) -> Option.map (via at (meth_name o)) (meth_site o)) (all_overrides m)))
 
 (* x op= y on a str or a set makes a new one *)
 let aug_unsafe loc ty =
@@ -946,7 +961,7 @@ let big_why (r : Ranges.range) =
 let big_range r = if Ranges.in_small r then None else Some (big_why r)
 
 let big_int_site (e : expr) =
-  if not (!Syntax.Int_mode.bigint && makes_int e) then None
+  if !for_steps || not (!Syntax.Int_mode.bigint && makes_int e) then None
   else
     let r = match !cur_ranges with
       | Some r when is_int_result e.ty -> Ranges.of_expr (Lazy.force r) e
@@ -970,13 +985,13 @@ let constrained_site at (t : ty) =
         List.map (fun (c : Syntax.Ast.expr) -> match c.desc with Name ("int" | "float" | "bool" as t) -> t | _ -> "str") cs
       | _ -> [] in
     if List.mem "str" cs then Some (site at (Printf.sprintf "allocates a str where %s is str" n))
-    else if !Syntax.Int_mode.bigint && List.mem "int" cs then
+    else if !Syntax.Int_mode.bigint && (not !for_steps) && List.mem "int" cs then
       Some (site at (Printf.sprintf "makes an int that has no range where %s is int, which may be a big int, which allocates" n))
     else None
   | _ -> None
 
 let aug_int_site (s : stmt) ty =
-  if not (!Syntax.Int_mode.bigint && is_int_result ty) then None
+  if !for_steps || not (!Syntax.Int_mode.bigint && is_int_result ty) then None
   else
     let r = match !cur_ranges with
       | Some r -> Option.value (Ranges.aug (Lazy.force r) s) ~default:(Ranges.none "")
@@ -1030,7 +1045,7 @@ and expr_unsafe_ (e : expr) : unsafe option =
         here (Some (Printf.sprintf "calls the host function %s, which allocates (@allocates)" name))
       | Func { extern = Some _; fsig = { ret = TStr; _ }; name; _ } ->
         here (Some (Printf.sprintf "calls the host function %s, whose str result is copied into a new str" name))
-      | Func f | Generic (f, _) -> Option.map (via e.loc f.name) f.unsafe
+      | Func f | Generic (f, _) -> Option.map (via e.loc f.name) (func_site f)
       (* a host class's method (SPEC.md 5.2 B17, B18): what its stub says, then the overrides
          of a virtual one *)
       | Method ({ mhost = Some { allocates = true; _ }; _ } as m) ->
@@ -1636,6 +1651,75 @@ let with_tparams tps k =
 let func_unsafe (f : func) = with_tparams f.fast.type_params @@ fun () -> with_ranges f.fsig.params f.body (fun () -> block_unsafe f.body)
 let meth_body_unsafe (me : meth) = with_tparams (me.mast.type_params @ (generic_of me.mcls).tparams) @@ fun () -> with_ranges me.msig.params me.mbody (fun () -> block_unsafe me.mbody)
 
+(* Whether a collection may run while a function's body does (the shadow stack, docs/memory.md):
+   it reaches a safe point of its own or of what it calls. A body has safe points of its own when
+   it allocates something other than an int, or has a loop that allocates anything; int arithmetic
+   outside a loop has none, as it makes a bounded number of big ints and nearly always none. What
+   resumes a generator or runs a with statement counts as reaching one, and so does a call whose
+   callee is not known. [unsafe] is known for every function before (claims_and_rules). *)
+let rec calls_step (e : expr) =
+  (* the expression's own operation; no `_`: a new form must be judged here. One that runs the
+     program's code calls it by a callee known here, or is one of the runtime's, which counts as
+     unrooted while it does *)
+  (match e.e with
+   | Call (c, _, _) -> callee_steps c
+   | Operator (_, _, m, _, _) -> virtual_steps m
+   | CallValue _ -> true
+   | Comp _ -> true   (* a loop, and what it builds *)
+   | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | EnumMember _ | TypeRef _ | TypeOf _
+   | Local _ | Const _ | Self | Field _ | HasField _ | Index _
+   | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Truth _ | IsNone _
+   | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _
+   | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | NotNone _
+   | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _   (* made, not called *) -> false)
+  || List.exists calls_step (children e)
+and callee_steps (c : callee) =
+  match c with
+  | Func { extern = Some x; _ } -> x.reenters
+  | Func f | Generic (f, _) -> f.generator = None && func_steps f
+  | Method { mhost = Some _; mvirtual = true; _ } -> true   (* maybe a script's override *)
+  | Method m | GenericMethod (m, _) | Super m -> virtual_steps m
+  | Ctor (c, _) -> dc_ctor_unsafe Syntax.Ast.no_loc c <> None || Option.fold ~none:false ~some:virtual_steps (ctor_meth c)
+  | Builtin { bk = GenOp _ | JobOp _ | JobSubmit | Dyn _; _ } -> true
+  | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
+and virtual_steps m =
+  let r = Hashtbl.mem step_keys (meth_key m) || List.exists (fun o -> Hashtbl.mem step_keys (meth_key o)) (all_overrides m) in
+  Facts.note "virtual-steps" (meth_key m) (fun () -> fact_bool r); r
+and stmt_calls_step (s : stmt) =
+  (* the statement's own call, which is in no expression of it; no `_`, as above *)
+  (match s.s with
+   | BaseInit (m, _, _) -> Option.fold ~none:false ~some:virtual_steps (base_init_runs m)
+   | ForIter _ | With _ | YieldFrom _ | Yield _ | Await _ -> true
+   | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | If _ | While _
+   | ForRange _ | ForList _ | Return _ | Break | Continue | Pass | Raise _ | Try _ | SuperInit -> false)
+  || List.exists calls_step (stmt_exprs s) || List.exists (List.exists stmt_calls_step) (stmt_blocks s)
+
+(* Whether a call may allocate, an int too: what the lowering reads of a callee beside the steps *)
+let func_allocates (f : func) =
+  let r = f.unsafe <> None in
+  Facts.note "allocates" (fact_func_key f) (fun () -> fact_bool r); r
+let virtual_allocates (m : meth) =
+  let r = meth_unsafe Syntax.Ast.no_loc m <> None in
+  Facts.note "allocates" (meth_key m) (fun () -> fact_bool r); r
+
+let rec stmt_reaches_step (s : stmt) =
+  stmt_calls_step s
+  || match s.s with
+  | While _ | ForRange _ | ForList _ | ForIter _ ->
+    for_steps := false;
+    Fun.protect ~finally:(fun () -> for_steps := true) (fun () -> stmt_unsafe s <> None)
+  | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | If _ | Return _ | Break | Continue
+  | Pass | Raise _ | Try _ | With _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ ->
+    stmt_unsafe s <> None || List.exists (List.exists stmt_reaches_step) (stmt_blocks s)
+
+(* [recursive]: a recursion is a loop: where one allocates anything, an int too, it has a safe
+   point on its cycle *)
+let body_reaches_step ~recursive ~(unsafe : unsafe option) params body =
+  (recursive && unsafe <> None)
+  || with_ranges params body (fun () ->
+      for_steps := true;
+      Fun.protect ~finally:(fun () -> for_steps := false) (fun () -> List.exists stmt_reaches_step body))
+
 let claims_and_rules (p : program) =
   Bodies.reset ranges_cache;
   Hashtbl.reset mod_texts;
@@ -1671,6 +1755,20 @@ let claims_and_rules (p : program) =
   let ms' = List.filter_map (fun (me : meth) -> enter_mod me.mcls.cmod; if me.munsafe <> None then Some (me, meth_body_unsafe me) else None) meths in
   List.iter (fun ((f : func), u) -> f.unsafe <- u) fs';
   List.iter (fun ((me : meth), u) -> me.munsafe <- u) ms';
+  (* the functions a collection may run in: a fixed point again, on what is known to allocate *)
+  Hashtbl.reset step_keys;
+  let w = Callgraph.Worklist.create deps.roots in
+  let found i key = Hashtbl.replace step_keys key (); readers i (Callgraph.Worklist.dirty w) in
+  Callgraph.Worklist.run w ~round:ignore ~eval:(fun i ->
+      match deps.nodes.(i) with
+      | F f ->
+        enter_mod f.fmod;
+        if f.extern = None && not (func_steps f) && (f.generator <> None || with_tparams f.fast.type_params @@ fun () -> body_reaches_step ~recursive:(is_recursive_func f) ~unsafe:f.unsafe f.fsig.params f.body) then
+          found i (func_key f)
+      | M me ->
+        enter_mod me.mcls.cmod;
+        if not (meth_steps me) && with_tparams (me.mast.type_params @ (generic_of me.mcls).tparams) (fun () -> body_reaches_step ~recursive:(is_recursive_meth me) ~unsafe:me.munsafe me.msig.params me.mbody) then found i (meth_key me)
+      | V _ | S _ -> ());
   check_noalloc funcs meths;
   check_noraise funcs meths;
   (* (an override may raise what the method it overrides does not, 4.2: a call of the method

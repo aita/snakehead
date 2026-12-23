@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::exception_args_outlive {
 
 // L7: def __init__(self, n: int) -> None:
-void K::init_(snakehead::Int n)
+SNK_SMALL void K::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_outlive.py", 7};
     SNK_FRAME(void);
@@ -36,18 +36,12 @@ const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
                                           snakehead::object_offset_of<K>};
 
 // L12: def __init__(self, k: K, m: int) -> None:
-void Own::init_(K* k, snakehead::Int m)
+SNK_SMALL void Own::init_(K* k, snakehead::Int m)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_outlive.py", 12};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k), decltype(m));
-    snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::shadow::root<1>(snk_roots_, m);
     this->m = snakehead::stored<snakehead::Int>(this, k->n + m);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 void Own::trace_fields(snakehead::Tracer& t) const
@@ -65,7 +59,7 @@ const snakehead::Descriptor Own::descriptor{"Own", &snakehead::Exception::descri
                                             snakehead::Exception>};
 
 // L17: def __init__(self, k: K) -> None:
-void Sup::init_(K* k)
+SNK_SMALL void Sup::init_(K* k)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_outlive.py", 17};
     SNK_FRAME(void);
@@ -142,8 +136,8 @@ void f(snakehead::Int i, snakehead::Int how)
         K* k_3 = snakehead::init(snakehead::make<K>(), i);
         snakehead::shadow::root<5>(snk_roots_, k_3);
         SNK_CHECK(32);
-        Own* own_1 = snakehead::init_rooted(snakehead::exception_new(snakehead::make<Own>(), snakehead::box(k_3), snakehead::box(snakehead::Int(2))),
-                                            k_3, 2);
+        Own* own_1 = snakehead::init(snakehead::exception_new(snakehead::make<Own>(), snakehead::box(k_3), snakehead::box(snakehead::Int(2))),
+                                     k_3, 2);
         snakehead::shadow::root<6>(snk_roots_, own_1);
         snakehead::shadow::root<5>(snk_roots_, k_3);
         snakehead::shadow::unroot<5>(snk_roots_);
@@ -171,8 +165,8 @@ void f(snakehead::Int i, snakehead::Int how)
         K* k_6 = snakehead::init(snakehead::make<K>(), i);
         snakehead::shadow::root<8>(snk_roots_, k_6);
         SNK_CHECK(35);
-        Sub* sub_1 = snakehead::init_rooted(snakehead::exception_new(snakehead::make<Sub>(), snakehead::box(k_6), snakehead::box(snakehead::Int(3))),
-                                            k_6, 3);
+        Sub* sub_1 = snakehead::init(snakehead::exception_new(snakehead::make<Sub>(), snakehead::box(k_6), snakehead::box(snakehead::Int(3))),
+                                     k_6, 3);
         snakehead::shadow::root<9>(snk_roots_, sub_1);
         snakehead::shadow::root<8>(snk_roots_, k_6);
         snakehead::shadow::unroot<8>(snk_roots_);
@@ -248,7 +242,6 @@ snakehead::Int g(snakehead::Int i)
     if (i < 5) {
         snakehead::shadow::root<3>(snk_roots_,
                                    value_1 = snakehead::own::add<1>(k->n * 3, snakehead::Int(1)));
-        snakehead::shadow::safe_point();
     } else {
         snakehead::Int g_1 = ::snk::exception_args_outlive::g(i - 1);
         SNK_CHECK(49);
@@ -258,7 +251,7 @@ snakehead::Int g(snakehead::Int i)
 }
 
 // L52: def show(a: object) -> str:
-snakehead::str show(snakehead::Any a)
+SNK_SMALL snakehead::str show(snakehead::Any a)
 {
     static constexpr snakehead::Function fn_{"show", "exception_args_outlive.py", 52};
     SNK_FRAME(snakehead::str);
@@ -319,7 +312,8 @@ void main()
                     snakehead::try_(
                         [&] {
                             SNK_FRAME(void);
-                            ::snk::exception_args_outlive::f(i, how);
+                            ::snk::exception_args_outlive::f(snakehead::small(i),
+                                                             snakehead::small(how));
                             SNK_CHECK(63);
                         },
                         snakehead::except_as<snakehead::Exception, snakehead::Exception, snakehead::StopIteration>([&](snakehead::Exception* e) {

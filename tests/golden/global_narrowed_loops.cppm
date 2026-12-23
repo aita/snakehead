@@ -25,10 +25,10 @@ struct N : snakehead::Object {
     snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L10: def p(self) -> int:
-    snakehead::Int p();
+    SNK_SMALL snakehead::Int p();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -43,13 +43,13 @@ struct Loud : snakehead::Object {
     snakehead::str format_(snakehead::str);
 
     // L100: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L103: def __iadd__(self, o: int) -> "Loud":
-    Loud* snk_u_ZuZuiadd_Zu(snakehead::Int o);
+    SNK_SMALL Loud* snk_u_ZuZuiadd_Zu(snakehead::Int o);
 
     // L107: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -59,7 +59,7 @@ inline snakehead::fn<snakehead::Int(snakehead::Int)> fn{};
 inline bool snk_h_set_fn{};
 
 // L18: def clear() -> None:
-void clear();
+SNK_SMALL void clear();
 
 // L23: def b(w: int) -> int:
 snakehead::Int b(snakehead::Int w);
@@ -71,7 +71,7 @@ snakehead::Int c(snakehead::Int w);
 snakehead::Int d(snakehead::Int w);
 
 // L61: def e(w: int) -> int:
-snakehead::Int e(snakehead::Int w);
+SNK_SMALL snakehead::Int e(snakehead::Int w);
 
 // L75: def f(w: int) -> int:
 snakehead::Int f(snakehead::Int w);

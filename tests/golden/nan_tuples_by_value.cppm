@@ -41,7 +41,7 @@ struct Vec {
 inline std::pair<double, double> as_tuple_(const Vec& o) { return {o.x, o.y}; }
 
 // L13: def nan() -> float:
-double nan();
+SNK_SMALL double nan();
 
 // L20: lambda p:
 struct lambda_closure_0 {

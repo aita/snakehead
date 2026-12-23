@@ -21,15 +21,15 @@ struct Base : snakehead::Object {
     snakehead::Int n{};
     static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
 
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     bool eq_(Base* o);
 
     snakehead::Int hash_();
 
-    bool snk_u_ZuZult_Zu(Base* o);
+    SNK_SMALL bool snk_u_ZuZult_Zu(Base* o);
 
-    snakehead::str format_(snakehead::str spec);
+    SNK_SMALL snakehead::str format_(snakehead::str spec);
 
     virtual snakehead::str str_();
 
@@ -45,9 +45,9 @@ struct Derived : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::str str_() override;
+    SNK_SMALL snakehead::str str_() override;
 
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -58,46 +58,46 @@ inline snakehead::list<Base*> KEPT = snakehead::list<Base*>::of_object(nullptr);
 snakehead::Int churn(snakehead::Int n);
 
 // L51: def eq() -> bool:
-bool eq();
+SNK_SMALL bool eq();
 
 // L55: def ne() -> bool:
-bool ne();
+SNK_SMALL bool ne();
 
 // L59: def hsh() -> int:
-snakehead::Int hsh();
+SNK_SMALL snakehead::Int hsh();
 
 // L63: def lt() -> bool:
-bool lt();
+SNK_SMALL bool lt();
 
 // L67: def fmt() -> str:
-snakehead::str fmt();
+SNK_SMALL snakehead::str fmt();
 
 // L71: def fmt2() -> str:
-snakehead::str fmt2();
+SNK_SMALL snakehead::str fmt2();
 
 // L76: def derived_str() -> str:
-snakehead::str derived_str();
+SNK_SMALL snakehead::str derived_str();
 
 // L81: def derived_print() -> None:
-void derived_print();
+SNK_SMALL void derived_print();
 
 // L86: def derived_name() -> str:
-snakehead::str derived_name();
+SNK_SMALL snakehead::str derived_name();
 
 // L91: def optional_str(k: int) -> str:
-snakehead::str optional_str(snakehead::Int k);
+SNK_SMALL snakehead::str optional_str(snakehead::Int k);
 
 // L96: def in_list() -> bool:
-bool in_list();
+SNK_SMALL bool in_list();
 
 // L101: def look_up() -> int:
-snakehead::Int look_up();
+SNK_SMALL snakehead::Int look_up();
 
 // L106: def look_up_twice() -> None:
-void look_up_twice();
+SNK_SMALL void look_up_twice();
 
 // L112: def remove() -> None:
-void remove();
+SNK_SMALL void remove();
 
 // L117: def key_of(i: int) -> str:
 snakehead::str key_of(snakehead::Int i);

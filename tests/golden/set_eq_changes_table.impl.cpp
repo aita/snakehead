@@ -55,14 +55,13 @@ bool K::eq_(K* o)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, o);
     ::snk::set_eq_changes_table::LOG.append(n);
-    snakehead::shadow::safe_point();
     if (!true) {
         return false;
     }
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(o));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, o);
     if (act == 1) {
         act = 0;
         ::snk::set_eq_changes_table::S.clear();
@@ -77,7 +76,6 @@ bool K::eq_(K* o)
     if (act == 2) {
         act = 0;
         ::snk::set_eq_changes_table::S.discard(this);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         // L23: S.add(K(8, 0))
         K* k_2 = snakehead::init(snakehead::make<K>(), 8, 0);
@@ -117,7 +115,8 @@ void main()
                             snakehead::shadow::safe_point();
                             ::snk::set_eq_changes_table::S.clear();
                             // L37: S.add(K(1, act))
-                            K* k_1 = snakehead::init(snakehead::make<K>(), 1, act);
+                            K* k_1 = snakehead::init(snakehead::make<K>(), 1,
+                                                     snakehead::small(act));
                             SNK_CHECK(37);
                             ::snk::set_eq_changes_table::S.add(k_1);
                             ::snk::set_eq_changes_table::LOG.clear();

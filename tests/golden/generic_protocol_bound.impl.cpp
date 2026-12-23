@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::generic_protocol_bound {
 
 // L15: def __init__(self, name: str) -> None:
-void Resource_::init_(snakehead::str name)
+SNK_SMALL void Resource_::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_protocol_bound.py", 15};
     SNK_FRAME(void);
@@ -29,7 +29,7 @@ void Resource_::init_(snakehead::str name)
 }
 
 // L19: def close(self) -> None:
-void Resource_::close()
+SNK_SMALL void Resource_::close()
 {
     static constexpr snakehead::Function fn_{"close", "generic_protocol_bound.py", 19};
     SNK_FRAME(void);
@@ -77,7 +77,6 @@ void main()
     snakehead::with_(snk_fn_, 41, closing_1, [&](Resource_* same) {
         snakehead::shadow::root<3>(snk_roots_, same);
         snakehead::print(same->name, snakehead::same_object(same, r));
-        snakehead::shadow::root<1>(snk_roots_, r);
         snakehead::shadow::safe_point();
     });
     SNK_PASS

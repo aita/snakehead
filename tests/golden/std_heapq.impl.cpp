@@ -34,7 +34,6 @@ bool sevens::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         i_from_1 = snakehead::Int(0);
-        snakehead::shadow::safe_point();
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::safe_point();
@@ -113,7 +112,6 @@ snakehead::list<snakehead::Int> drain(snakehead::list<snakehead::Int> h)
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<1>(snk_roots_, out_);
     while (snakehead::len(h) != 0) {
-        snakehead::shadow::root<0>(snk_roots_, h);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(10);
         // L11: out.append(heappop(h))
@@ -121,9 +119,6 @@ snakehead::list<snakehead::Int> drain(snakehead::list<snakehead::Int> h)
         SNK_CHECK(11);
         out_.append(heappop_1);
     }
-    snakehead::shadow::root<0>(snk_roots_, h);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     return out_;
 }
 
@@ -156,9 +151,9 @@ void main()
               ::snk::heapq::merge<snakehead::Int>*);
     snakehead::shadow::root<0>(snk_roots_, h);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{5, 3, 8, 1, 9, 2, 7};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        for (snakehead::Int x : snk_held_1) {
+        auto&& snk_held_3 = snakehead::list<snakehead::Int>{5, 3, 8, 1, 9, 2, 7};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_3);
+        for (snakehead::Int x : snk_held_3) {
             snakehead::shadow::root<2>(snk_roots_, x);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(17);
@@ -252,18 +247,15 @@ void main()
                                                                       snakehead::str>{1, "eat"});
     SNK_CHECK(33);
     while (snakehead::len(tasks) != 0) {
-        snakehead::shadow::root<9>(snk_roots_, tasks);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(34);
-        auto snk_held_2 = ::snk::heapq::heappop<std::pair<snakehead::Int, snakehead::str>>(tasks);
-        snakehead::shadow::root<10>(snk_roots_, snk_held_2);
-        auto& [prio, name] = snk_held_2;
+        auto snk_held_4 = ::snk::heapq::heappop<std::pair<snakehead::Int, snakehead::str>>(tasks);
+        snakehead::shadow::root<10>(snk_roots_, snk_held_4);
+        auto& [prio, name] = snk_held_4;
         SNK_CHECK(35);
         snakehead::print(prio, name);
     }
-    snakehead::shadow::root<9>(snk_roots_, tasks);
     snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> words{"pear", "fig", "apple", "kiwi"};
     snakehead::shadow::root<11>(snk_roots_, words);
     ::snk::heapq::heapify<snakehead::str>(words);
@@ -343,7 +335,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(48);
                 snk_h_comp_48_10.append(snk_h_v_x_48_10);
-                snakehead::shadow::root<19>(snk_roots_, snk_h_v_x_48_10);
             }
             snakehead::shadow::root<19>(snk_roots_, snk_h_v_x_48_10);
             SNK_CHECK(48);
@@ -377,7 +368,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(49);
                 snk_h_comp_49_10.append(snk_h_v_x_49_10);
-                snakehead::shadow::root<22>(snk_roots_, snk_h_v_x_49_10);
             }
             snakehead::shadow::root<22>(snk_roots_, snk_h_v_x_49_10);
             SNK_CHECK(49);
@@ -407,7 +397,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(49);
                 snk_h_comp_49_78.append(snk_h_v_x_49_78);
-                snakehead::shadow::root<25>(snk_roots_, snk_h_v_x_49_78);
             }
             snakehead::shadow::root<25>(snk_roots_, snk_h_v_x_49_78);
             SNK_CHECK(49);
@@ -442,7 +431,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(50);
                 snk_h_comp_50_10.append(snk_h_v_x_50_10);
-                snakehead::shadow::root<28>(snk_roots_, snk_h_v_x_50_10);
             }
             snakehead::shadow::root<28>(snk_roots_, snk_h_v_x_50_10);
             SNK_CHECK(50);
@@ -475,7 +463,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(50);
                 snk_h_comp_50_61.append(snk_h_v_x_50_61);
-                snakehead::shadow::root<31>(snk_roots_, snk_h_v_x_50_61);
             }
             snakehead::shadow::root<31>(snk_roots_, snk_h_v_x_50_61);
             SNK_CHECK(50);
@@ -566,7 +553,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(52);
                 snk_h_comp_52_10.append(snk_h_v_t_52_10);
-                snakehead::shadow::root<39>(snk_roots_, snk_h_v_t_52_10);
             }
             snakehead::shadow::root<39>(snk_roots_, snk_h_v_t_52_10);
             SNK_CHECK(52);
@@ -600,7 +586,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(53);
                 snk_h_comp_53_10.append(snk_h_v_x_53_10);
-                snakehead::shadow::root<42>(snk_roots_, snk_h_v_x_53_10);
             }
             snakehead::shadow::root<42>(snk_roots_, snk_h_v_x_53_10);
             SNK_CHECK(53);

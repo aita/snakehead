@@ -4,24 +4,24 @@ file math.impl.cpp ../../stdlib/math.py
 44 675 def _bit_length(n: int) -> int:
 46 677 return n.bit_length()
 55 680 def isqrt(n: int, /) -> int:
-63 682 if n < 0:
-65 683 raise ValueError("isqrt() argument must be nonnegative")
-68 684 if n == 0:
-69 685 return 0
-71 686 c = (_bit_length(n) - 1) // 2
-74 687 a = 1
-76 688 d = 0
-84 689 for s in reversed(range(_bit_length(c))):
-106 690 prev = d
-111 691 d = c >> s
-121 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-150 690 prev = d
-155 691 d = c >> s
-164 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-188 694 return a - 1 if a > n // a else a
-198 46 inf: Final = float("inf")
-207 47 nan: Final = float("nan")
-214 46 inf: Final = float("inf")
+62 682 if n < 0:
+64 683 raise ValueError("isqrt() argument must be nonnegative")
+67 684 if n == 0:
+68 685 return 0
+70 686 c = (_bit_length(n) - 1) // 2
+73 687 a = 1
+75 688 d = 0
+83 689 for s in reversed(range(_bit_length(c))):
+105 690 prev = d
+110 691 d = c >> s
+115 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+133 690 prev = d
+138 691 d = c >> s
+143 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+156 694 return a - 1 if a > n // a else a
+162 46 inf: Final = float("inf")
+171 47 nan: Final = float("nan")
+178 46 inf: Final = float("inf")
 file int_bits.cppm int_bits.py
 file int_bits.impl.cpp int_bits.py
 23 9 def bits(x: int) -> int:
@@ -33,10 +33,10 @@ f 24 29 9 bits
 67 16 print(True.bit_length(), False.bit_length(), (5).bit_length())
 71 17 big = 3**5000
 78 18 print(big.bit_length(), math.isqrt(big) % 1000003, math.isqrt(big * big) == big, math.isqrt(2**64 - 1))
-100 19 print(HUGE, HUGE // 7, HUGE % 7, -HUGE, HUGE.bit_length(), -(2**100) + 1, [-(2**65), -(10**30)])
-f 33 107 13 main
-110 4 import math
-118 6 HUGE = -(2**70)
-123 22 main()
-f 111 125 1 <module>
-128 4 import math
+98 19 print(HUGE, HUGE // 7, HUGE % 7, -HUGE, HUGE.bit_length(), -(2**100) + 1, [-(2**65), -(10**30)])
+f 33 105 13 main
+108 4 import math
+115 6 HUGE = -(2**70)
+120 22 main()
+f 109 122 1 <module>
+125 4 import math

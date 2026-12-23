@@ -14,7 +14,7 @@ import snakehead;
 export namespace snk::format_fraction_separators {
 
 // L3: def show(x: float, spec: str) -> str:
-snakehead::str show(double x, snakehead::str spec);
+SNK_SMALL snakehead::str show(double x, snakehead::str spec);
 
 // L7: def main() -> None:
 void main();

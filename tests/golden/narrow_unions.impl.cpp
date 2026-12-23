@@ -37,7 +37,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
                                              snakehead::object_offset_of<Base>};
 
 // L13: def name(self) -> str:
-snakehead::str A::name()
+SNK_SMALL snakehead::str A::name()
 {
     static constexpr snakehead::Function fn_{"name", "narrow_unions.py", 13};
     SNK_FRAME(snakehead::str);
@@ -58,7 +58,7 @@ const snakehead::Descriptor A::descriptor{"A", &Base::descriptor, &A::gc_type, "
                                           1, snakehead::ancestors<Base>};
 
 // L18: def name(self) -> str:
-snakehead::str B::name()
+SNK_SMALL snakehead::str B::name()
 {
     static constexpr snakehead::Function fn_{"name", "narrow_unions.py", 18};
     SNK_FRAME(snakehead::str);
@@ -91,7 +91,7 @@ const snakehead::Descriptor C::descriptor{"C", &A::descriptor, &C::gc_type, "__m
                                           2, snakehead::ancestors<Base, A>};
 
 // L26: def pick_a(x: A | B) -> str:
-snakehead::str pick_a(std::variant<A*, B*> x)
+SNK_SMALL snakehead::str pick_a(std::variant<A*, B*> x)
 {
     static constexpr snakehead::Function fn_{"pick_a", "narrow_unions.py", 26};
     SNK_FRAME(snakehead::str);
@@ -105,7 +105,7 @@ snakehead::str pick_a(std::variant<A*, B*> x)
 }
 
 // L30: def pick_a3(x: A | int | None) -> str:
-snakehead::str pick_a3(std::variant<A*, snakehead::Int, std::monostate> x)
+SNK_SMALL snakehead::str pick_a3(std::variant<A*, snakehead::Int, std::monostate> x)
 {
     static constexpr snakehead::Function fn_{"pick_a3", "narrow_unions.py", 30};
     SNK_FRAME(snakehead::str);
@@ -119,7 +119,7 @@ snakehead::str pick_a3(std::variant<A*, snakehead::Int, std::monostate> x)
 }
 
 // L34: def up(x: C) -> str:
-snakehead::str up(C* x)
+SNK_SMALL snakehead::str up(C* x)
 {
     static constexpr snakehead::Function fn_{"up", "narrow_unions.py", 34};
     SNK_FRAME(snakehead::str);
@@ -131,7 +131,7 @@ snakehead::str up(C* x)
 }
 
 // L38: def to_base(x: A | None) -> str:
-snakehead::str to_base(A* x)
+SNK_SMALL snakehead::str to_base(A* x)
 {
     static constexpr snakehead::Function fn_{"to_base", "narrow_unions.py", 38};
     SNK_FRAME(snakehead::str);
@@ -145,7 +145,7 @@ snakehead::str to_base(A* x)
 }
 
 // L42: def down(x: Base | int) -> str:
-snakehead::str down(std::variant<Base*, snakehead::Int> x)
+SNK_SMALL snakehead::str down(std::variant<Base*, snakehead::Int> x)
 {
     static constexpr snakehead::Function fn_{"down", "narrow_unions.py", 42};
     SNK_FRAME(snakehead::str);
@@ -159,7 +159,7 @@ snakehead::str down(std::variant<Base*, snakehead::Int> x)
 }
 
 // L46: def widen(x: A | int) -> str:
-snakehead::str widen(std::variant<A*, snakehead::Int> x)
+SNK_SMALL snakehead::str widen(std::variant<A*, snakehead::Int> x)
 {
     static constexpr snakehead::Function fn_{"widen", "narrow_unions.py", 46};
     SNK_FRAME(snakehead::str);
@@ -173,7 +173,7 @@ snakehead::str widen(std::variant<A*, snakehead::Int> x)
 }
 
 // L50: def report(f: str) -> None:
-void report(snakehead::str f)
+SNK_SMALL void report(snakehead::str f)
 {
     static constexpr snakehead::Function fn_{"report", "narrow_unions.py", 50};
     SNK_FRAME(void);

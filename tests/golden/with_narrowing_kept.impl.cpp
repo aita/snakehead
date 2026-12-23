@@ -16,7 +16,7 @@ import contextlib;
 namespace snk::with_narrowing_kept {
 
 // L14: def __init__(self) -> None:
-void DB::init_()
+SNK_SMALL void DB::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "with_narrowing_kept.py", 14};
     SNK_FRAME(void);
@@ -25,7 +25,6 @@ void DB::init_()
     snakehead::shadow::root<0>(snk_roots_, this);
     log = snakehead::stored<snakehead::list<snakehead::str>>(this,
                                                              snakehead::list<snakehead::str>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
@@ -82,44 +81,32 @@ bool _contextmanager_tx::snk_h_step(DB*& out)
         return snakehead::detail::already_running();
     case 0:
         db->log.append("begin");
-        snakehead::shadow::safe_point();
         // L21: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::raised_is<snakehead::Exception>()) {
             // L23: except Exception:
             snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
             db->log.append("rollback");
-            snakehead::shadow::safe_point();
             // L25: raise
             snakehead::reraise();
             snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
             snakehead::generator_unhandle(this, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
+        } else if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
         } else {
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            } else {
-                // else:
-                db->log.append("commit");
-                snakehead::shadow::safe_point();
-            }
-            snakehead::shadow::safe_point();
+            // else:
+            db->log.append("commit");
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -207,12 +194,11 @@ snakehead::str f(std::variant<snakehead::Int, snakehead::str> x)
         snakehead::shadow::safe_point();
         return snakehead::to_str(*std::get_if<0>(&x) + 1);
     }
-    snakehead::shadow::safe_point();
     return *std::get_if<1>(&x);
 }
 
 // L19: def tx(db: DB) -> Iterator[DB]:
-::snk::contextlib::GeneratorContextManager_<DB*>* tx(DB* db)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<DB*>* tx(DB* db)
 {
     static constexpr snakehead::Function fn_{"tx", "with_narrowing_kept.py", 19};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<DB*>*);
@@ -248,7 +234,6 @@ snakehead::Int use(DB* db, std::variant<snakehead::Int, std::monostate> n)
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("none"))),
                       33);
         }
-        snakehead::shadow::safe_point();
         snakehead::replace(r, *std::get_if<0>(&n) + 1);
         snakehead::shadow::root<0>(snk_roots_, n);
         snakehead::shadow::root<1>(snk_roots_, r);
@@ -272,10 +257,8 @@ void snk_h_top()
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
     ::snk::with_narrowing_kept::db = snakehead::stored_global<DB*>(db_1);
-    snakehead::shadow::root<0>(snk_roots_, db_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(38);
-    snakehead::shadow::safe_point();
     // L39: print(f(1), f("a"), use(db, 3), db.log)
     snakehead::str f_1 = ::snk::with_narrowing_kept::f(std::variant<snakehead::Int,
                                                        snakehead::str>{std::in_place_index<0>, 1});

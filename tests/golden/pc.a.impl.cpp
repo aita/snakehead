@@ -24,17 +24,22 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::pc::a::snk_h_at = 2;
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     ::snk::pc::b::snk_h_init();
     SNK_CHECK(2);
+    snakehead::shadow::safe_point();
     ::snk::pc::a::snk_h_at = 4;
     ::snk::pc::a::LIMIT = 7;
     ::snk::pc::a::snk_h_at = 5;
     // L5: print("a: end", b.load(), b.read())
     snakehead::Int load_1 = ::snk::pc::b::load();
+    snakehead::shadow::root<0>(snk_roots_, load_1);
     SNK_CHECK(5);
     snakehead::Int read_1 = ::snk::pc::b::read();
     SNK_CHECK(5);
     snakehead::print("a: end", load_1, read_1);
+    snakehead::shadow::root<0>(snk_roots_, load_1);
+    snakehead::shadow::safe_point();
     ::snk::pc::a::snk_h_at = 2147483647;
 }
 

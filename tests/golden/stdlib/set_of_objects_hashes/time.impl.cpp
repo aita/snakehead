@@ -30,7 +30,7 @@ namespace snk::time {
 // perf_counter() -> float
 //
 // Performance counter for benchmarking.
-double perf_counter()
+SNK_SMALL double perf_counter()
 {
     return snakehead::time::perf_counter();
 }

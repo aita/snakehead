@@ -20,7 +20,7 @@ struct K : snakehead::Object {
     snakehead::Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -32,7 +32,7 @@ struct Own : snakehead::Exception {
     snakehead::Int m{};
 
     // L12: def __init__(self, k: K, m: int) -> None:
-    void init_(K* k, snakehead::Int m);
+    SNK_SMALL void init_(K* k, snakehead::Int m);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -43,7 +43,7 @@ struct Sup : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
 
     // L17: def __init__(self, k: K) -> None:
-    void init_(K* k);
+    SNK_SMALL void init_(K* k);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -71,7 +71,7 @@ void f(snakehead::Int i, snakehead::Int how);
 snakehead::Int g(snakehead::Int i);
 
 // L52: def show(a: object) -> str:
-snakehead::str show(snakehead::Any a);
+SNK_SMALL snakehead::str show(snakehead::Any a);
 
 // L59: def main() -> None:
 void main();

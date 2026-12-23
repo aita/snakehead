@@ -51,10 +51,10 @@ snakehead::fn<snakehead::Int(snakehead::Int)> counted(snakehead::fn<snakehead::I
 namespace snk::decorators_state {
 
 // L30: @note("a") @note("b") def one(x: int) -> int:
-snakehead::Int _decorated_one(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_one(snakehead::Int x);
 
 // L36: @counted def two(x: int) -> int:
-snakehead::Int _decorated_two(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_two(snakehead::Int x);
 
 }  // namespace snk::decorators_state
 
@@ -89,7 +89,7 @@ struct _decorated_inner_closure_4 {
 snakehead::Int outer(snakehead::Int k);
 
 // L56: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

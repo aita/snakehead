@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::exception_args_objects {
 
 // L8: def __init__(self, n: int) -> None:
-void K::init_(snakehead::Int n)
+SNK_SMALL void K::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_objects.py", 8};
     SNK_FRAME(void);
@@ -35,7 +35,7 @@ snakehead::str K::repr_()
 }
 
 // L14: def __hash__(self) -> int:
-snakehead::Int K::hash_()
+SNK_SMALL snakehead::Int K::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "exception_args_objects.py", 14};
     SNK_FRAME(snakehead::Int);
@@ -45,7 +45,7 @@ snakehead::Int K::hash_()
 }
 
 // L17: def __eq__(self, o: object) -> bool:
-bool K::eq_(K* o)
+SNK_SMALL bool K::eq_(K* o)
 {
     static constexpr snakehead::Function fn_{"__eq__", "exception_args_objects.py", 17};
     SNK_FRAME(bool);
@@ -69,7 +69,7 @@ static const bool K_repr_registered_ = snakehead::register_object_repr(&K::descr
                                                                        [](snakehead::Object* o) -> snakehead::str { return static_cast<K*>(o)->repr_(); });
 
 // L22: def __repr__(self) -> str:
-snakehead::str SK::repr_()
+SNK_SMALL snakehead::str SK::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "exception_args_objects.py", 22};
     SNK_FRAME(snakehead::str);
@@ -95,7 +95,7 @@ static const bool SK_repr_registered_ = snakehead::register_object_repr(&SK::des
                                                                         [](snakehead::Object* o) -> snakehead::str { return static_cast<SK*>(o)->repr_(); });
 
 // L27: def __init__(self, n: int) -> None:
-void T::init_(snakehead::Int n)
+SNK_SMALL void T::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_objects.py", 27};
     SNK_FRAME(void);
@@ -104,7 +104,7 @@ void T::init_(snakehead::Int n)
 }
 
 // L30: def __str__(self) -> str:
-snakehead::str T::str_()
+SNK_SMALL snakehead::str T::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "exception_args_objects.py", 30};
     SNK_FRAME(snakehead::str);
@@ -196,7 +196,7 @@ static const bool Bad_repr_registered_ = snakehead::register_object_repr(&Bad::d
                                                                          [](snakehead::Object* o) -> snakehead::str { return static_cast<Bad*>(o)->repr_(); });
 
 // L62: def __repr__(self) -> str:
-snakehead::str Deep::repr_()
+SNK_SMALL snakehead::str Deep::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "exception_args_objects.py", 62};
     SNK_FRAME(snakehead::str);
@@ -221,7 +221,7 @@ static const bool Deep_repr_registered_ = snakehead::register_object_repr(&Deep:
                                                                           [](snakehead::Object* o) -> snakehead::str { return static_cast<Deep*>(o)->repr_(); });
 
 // L67: def __init__(self, k: K, m: int) -> None:
-void Own::init_(K* k, snakehead::Int m)
+SNK_SMALL void Own::init_(K* k, snakehead::Int m)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_objects.py", 67};
     SNK_FRAME(void);
@@ -268,8 +268,6 @@ snakehead::str Bad::repr_()
                   53);
     }
     ::snk::exception_args_objects::KEPT.append(this);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     return snakehead::format("Bad", n);
 }
 
@@ -351,7 +349,7 @@ snakehead::str bad(snakehead::Int n, snakehead::Int how)
 }
 
 // L85: def maybe(k: K | None) -> Exception:
-snakehead::Exception* maybe(K* k)
+SNK_SMALL snakehead::Exception* maybe(K* k)
 {
     static constexpr snakehead::Function fn_{"maybe", "exception_args_objects.py", 85};
     SNK_FRAME(snakehead::Exception*);
@@ -657,7 +655,8 @@ void main()
                 for (; how < how_end_1; how++) {
                     snakehead::shadow::safe_point();
                     // L108: print(n, how, bad(n, how))
-                    snakehead::str bad_1 = ::snk::exception_args_objects::bad(n, how);
+                    snakehead::str bad_1 = ::snk::exception_args_objects::bad(snakehead::small(n),
+                                                                              snakehead::small(how));
                     SNK_CHECK(108);
                     snakehead::print(n, how, bad_1);
                 }

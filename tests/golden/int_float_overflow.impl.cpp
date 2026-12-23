@@ -16,7 +16,7 @@ import math;
 namespace snk::int_float_overflow {
 
 // L9: def __init__(self) -> None:
-void C::init_()
+SNK_SMALL void C::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "int_float_overflow.py", 9};
     SNK_FRAME(void);
@@ -26,12 +26,11 @@ void C::init_()
     snakehead::shadow::root<0>(snk_roots_, this);
     log = snakehead::stored<snakehead::list<snakehead::str>>(this,
                                                              snakehead::list<snakehead::str>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
 // L13: def __enter__(self) -> "C":
-C* C::enter_()
+SNK_SMALL C* C::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "int_float_overflow.py", 13};
     SNK_FRAME(C*);
@@ -40,14 +39,13 @@ C* C::enter_()
 }
 
 // L16: def __exit__(self, a: object, b: object, c: object) -> None:
-bool C::exit_(snakehead::BaseException*)
+SNK_SMALL bool C::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "int_float_overflow.py", 16};
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     log.append("exit");
-    snakehead::shadow::safe_point();
     snakehead::print("exit");
     snakehead::shadow::safe_point();
     return false;
@@ -306,22 +304,17 @@ bool gen2::snk_h_step(double& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -433,8 +426,6 @@ void withs(C* c, snakehead::Int n)
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::with_(snk_fn_, 38, c, [&](C*) {
         c->x = snakehead::to_float(n) * 0.5;
-        snakehead::shadow::root<1>(snk_roots_, n);
-        snakehead::shadow::safe_point();
         snakehead::print("not here");
         snakehead::shadow::safe_point();
     });
@@ -458,9 +449,6 @@ snakehead::str zero(snakehead::Int n, snakehead::Int d)
             // L66: return str(n / d)
             double truediv_1{};
             SNK_REQUIRE(snakehead::truediv(n, d, truediv_1), 66);
-            snakehead::shadow::root<1>(snk_roots_, d);
-            snakehead::shadow::root<0>(snk_roots_, n);
-            snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, result = snakehead::to_str(truediv_1));
             snakehead::shadow::safe_point();
         },
@@ -472,7 +460,7 @@ snakehead::str zero(snakehead::Int n, snakehead::Int d)
 }
 
 // L71: def outer(n: int, d: int) -> str:
-snakehead::str outer(snakehead::Int n, snakehead::Int d)
+SNK_SMALL snakehead::str outer(snakehead::Int n, snakehead::Int d)
 {
     static constexpr snakehead::Function fn_{"outer", "int_float_overflow.py", 71};
     SNK_FRAME(snakehead::str);
@@ -528,7 +516,7 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     // L82: print(fin(big, k))
-                    double fin_1 = ::snk::int_float_overflow::fin(big, k);
+                    double fin_1 = ::snk::int_float_overflow::fin(big, snakehead::small(k));
                     SNK_CHECK(82);
                     snakehead::print(fin_1);
                 },
@@ -567,7 +555,6 @@ void main()
             double x;
             ::snk::int_float_overflow::gen* gen_1 = snakehead::make<::snk::int_float_overflow::gen>(big);
             snakehead::shadow::root<4>(snk_roots_, gen_1);
-            snakehead::shadow::root<0>(snk_roots_, big);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -594,7 +581,6 @@ void main()
     double y;
     ::snk::int_float_overflow::gen2* gen2_1 = snakehead::make<::snk::int_float_overflow::gen2>(big);
     snakehead::shadow::root<5>(snk_roots_, gen2_1);
-    snakehead::shadow::root<0>(snk_roots_, big);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -639,7 +625,8 @@ void main()
         snk_h_comp_101_10.append(snakehead::truediv(snk_h_v_i_101_10, 2));
     }
     snakehead::print(snk_h_comp_101_10, snakehead::truediv(snakehead::len("abc"), 2),
-                     snakehead::truediv(big % 7, 2), snakehead::truediv(big & 255, 2));
+                     snakehead::truediv(big % 7, 2),
+                     snakehead::truediv(static_cast<std::int64_t>(big.low_bits() & 255ULL), 2));
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_101_10);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -664,7 +651,7 @@ void main()
 }
 
 // L112: def f(n: int) -> float:
-double f(snakehead::Int n)
+SNK_SMALL double f(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"f", "int_float_overflow.py", 112};
     SNK_FRAME(double);
@@ -678,7 +665,7 @@ double f(snakehead::Int n)
 }
 
 // L118: def g(n: int) -> float:
-double g(snakehead::Int n)
+SNK_SMALL double g(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"g", "int_float_overflow.py", 118};
     SNK_FRAME(double);
@@ -689,21 +676,13 @@ double g(snakehead::Int n)
 }
 
 // L124: def h(n: int, ys: list[float]) -> float:
-double h(snakehead::Int n, snakehead::list<double> ys)
+SNK_SMALL double h(snakehead::Int n, snakehead::list<double> ys)
 {
     static constexpr snakehead::Function fn_{"h", "int_float_overflow.py", 124};
     SNK_FRAME(double);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), decltype(ys));
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, ys);
     ys.append(snakehead::to_float(n) + 0.5);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::safe_point();
     ys.append(snakehead::to_float(n) * 0.5);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     return ys[0];
 }
 
@@ -795,9 +774,9 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::math::snk_h_init();
     SNK_CHECK(4);
-    snakehead::shadow::safe_point();
     ::snk::int_float_overflow::main();
     SNK_CHECK(109);
+    snakehead::shadow::safe_point();
     ::snk::int_float_overflow::more();
     SNK_CHECK(151);
 }

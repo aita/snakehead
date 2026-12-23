@@ -17,17 +17,13 @@ import snakehead;
 namespace snk::global_narrowed_references {
 
 // L15: def __init__(self) -> None:
-void A::init_()
+SNK_SMALL void A::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "global_narrowed_references.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     g = snakehead::stored<snakehead::fn<snakehead::Int()>>(this,
                                                            ::snk::global_narrowed_references::one);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
 }
 
 void A::trace_fields(snakehead::Tracer& t) const
@@ -43,7 +39,7 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::object_offset_of<A>};
 
 // L8: def one() -> int:
-snakehead::Int one()
+SNK_SMALL snakehead::Int one()
 {
     static constexpr snakehead::Function fn_{"one", "global_narrowed_references.py", 8};
     SNK_FRAME(snakehead::Int);
@@ -52,7 +48,7 @@ snakehead::Int one()
 }
 
 // L22: def clear(a: A) -> None:
-void clear(A* a)
+SNK_SMALL void clear(A* a)
 {
     static constexpr snakehead::Function fn_{"clear", "global_narrowed_references.py", 22};
     SNK_FRAME(void);
@@ -63,7 +59,7 @@ void clear(A* a)
 }
 
 // L29: def t1(a: A) -> int:
-snakehead::Int t1(A* a)
+SNK_SMALL snakehead::Int t1(A* a)
 {
     static constexpr snakehead::Function fn_{"t1", "global_narrowed_references.py", 29};
     SNK_FRAME(snakehead::Int);
@@ -73,7 +69,6 @@ snakehead::Int t1(A* a)
     if (::snk::global_narrowed_references::snk_h_class_A_f != nullptr) {
         ::snk::global_narrowed_references::clear(a);
         SNK_CHECK(31);
-        snakehead::shadow::safe_point();
         // L32: return A.f()
         SNK_REQUIRE(snakehead::not_none_ok(::snk::global_narrowed_references::snk_h_class_A_f, nullptr, "function"),
                     32);
@@ -88,7 +83,7 @@ snakehead::Int t1(A* a)
 }
 
 // L36: def t2(a: A) -> int:
-snakehead::Int t2(A* a)
+SNK_SMALL snakehead::Int t2(A* a)
 {
     static constexpr snakehead::Function fn_{"t2", "global_narrowed_references.py", 36};
     SNK_FRAME(snakehead::Int);
@@ -101,13 +96,11 @@ snakehead::Int t2(A* a)
     if (a->g != nullptr) {
         ::snk::global_narrowed_references::clear(a);
         SNK_CHECK(39);
-        snakehead::shadow::safe_point();
         // L40: g = a.g
         SNK_REQUIRE(snakehead::not_none_ok(a->g, "field 'g' of 'A'", "function"), 40);
         snakehead::shadow::safe_point();
         snakehead::fn<snakehead::Int()> g = snakehead::not_none(a->g);
         snakehead::shadow::root<2>(snk_roots_, g);
-        snakehead::shadow::safe_point();
         // L41: k = g()
         snakehead::Int result_1 = g();
         snakehead::shadow::root<3>(snk_roots_, result_1);
@@ -120,15 +113,14 @@ snakehead::Int t2(A* a)
 }
 
 // L45: def t3(a: A) -> int:
-snakehead::Int t3(A* a)
+SNK_SMALL snakehead::Int t3(A* a)
 {
     static constexpr snakehead::Function fn_{"t3", "global_narrowed_references.py", 45};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    ::snk::global_narrowed_references::h = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(::snk::global_narrowed_references::one);
     SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
-    ::snk::global_narrowed_references::h = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(::snk::global_narrowed_references::one);
-    snakehead::shadow::safe_point();
     if (::snk::global_narrowed_references::h != nullptr) {
         ::snk::global_narrowed_references::clear(a);
         SNK_CHECK(49);
@@ -151,11 +143,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "global_narrowed_references.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::fn<snakehead::Int(A*)>);
     ::snk::global_narrowed_references::snk_h_class_A_f = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(::snk::global_narrowed_references::one);
-    snakehead::shadow::safe_point();
     ::snk::global_narrowed_references::h = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(::snk::global_narrowed_references::one);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::fn<snakehead::Int(A*)>);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::fn<snakehead::Int(A*)>>{::snk::global_narrowed_references::t1,
                                                                                ::snk::global_narrowed_references::t2,

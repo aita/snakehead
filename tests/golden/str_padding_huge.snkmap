@@ -25,10 +25,10 @@ f 19 125 3 run
 161 25 try:
 164 26 r = run(k, w)
 167 27 print(k, w, len(r), r[:20])
-l 162 171
-173 29 print(k, w, type(e).__name__, str(e))
-l 172 177
-178 25 try:
-f 129 183 20 main
-186 32 main()
-f 187 194 1 <module>
+l 162 170
+172 29 print(k, w, type(e).__name__, str(e))
+l 171 176
+177 25 try:
+f 129 182 20 main
+185 32 main()
+f 186 193 1 <module>

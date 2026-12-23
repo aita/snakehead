@@ -22,7 +22,7 @@ constexpr std::int64_t TWO53 = std::int64_t{9007199254740992};
 constexpr std::int64_t ODD = TWO53 + 1;
 
 // L12: def same(n: int) -> bool:
-bool same(snakehead::Int n);
+SNK_SMALL bool same(snakehead::Int n);
 
 // L16: def count_below(lo: int, hi: int, n: int) -> int:
 snakehead::Int count_below(snakehead::Int lo, snakehead::Int hi, snakehead::Int n);
@@ -37,13 +37,13 @@ void literals(snakehead::Int n);
 void limits(snakehead::Int top, snakehead::Int bottom);
 
 // L47: def negatives(n: int) -> None:
-void negatives(snakehead::Int n);
+SNK_SMALL void negatives(snakehead::Int n);
 
 // L52: def counters(n: int) -> None:
 void counters(snakehead::Int n);
 
 // L57: def constants(n: int) -> None:
-void constants(snakehead::Int n);
+SNK_SMALL void constants(snakehead::Int n);
 
 // L62: def floats(n: int, m: int) -> None:
 void floats(snakehead::Int n, snakehead::Int m);

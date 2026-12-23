@@ -24,8 +24,8 @@ import snakehead;
 namespace snk::containers_in_any_dict {
 
 // L12: def t(n: int, xs: list[int]) -> tuple[list[int], int] | None:
-std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate> t(snakehead::Int n,
-                                                                                           snakehead::list<snakehead::Int> xs)
+SNK_SMALL std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate> t(snakehead::Int n,
+                                                                                                     snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"t", "containers_in_any_dict.py", 12};
     SNK_FRAME(std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>,
@@ -37,10 +37,10 @@ std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::mo
 }
 
 // L16: def f(n: int, xs: list[E], m: dict[int, E]) -> tuple[list[E], dict[int, E]] | list[tuple[E, ...]] | None:
-std::variant<snakehead::list<snakehead::tuple_of<E>>, std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>, std::monostate> f(snakehead::Int n,
-                                                                                                                                           snakehead::list<E> xs,
-                                                                                                                                           snakehead::dict<snakehead::Int,
-                                                                                                                                           E> m)
+SNK_SMALL std::variant<snakehead::list<snakehead::tuple_of<E>>, std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>, std::monostate> f(snakehead::Int n,
+                                                                                                                                                     snakehead::list<E> xs,
+                                                                                                                                                     snakehead::dict<snakehead::Int,
+                                                                                                                                                     E> m)
 {
     static constexpr snakehead::Function fn_{"f", "containers_in_any_dict.py", 16};
     SNK_FRAME(std::variant<snakehead::list<snakehead::tuple_of<E>>, std::pair<snakehead::list<E>,
@@ -66,20 +66,18 @@ void values()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1};
+    std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate> p = ::snk::containers_in_any_dict::t(1,
+                                                                                                                                  xs);
+    SNK_CHECK(28);
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>,
               std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>,
               std::monostate>, snakehead::shadow::ErasedWide, snakehead::dict<E,
               snakehead::list<E>>, snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
               snakehead::list<std::pair<snakehead::Int, snakehead::str>>>, snakehead::dict<E,
               snakehead::dict<snakehead::str, E>>, snakehead::set<std::pair<E, snakehead::Int>>,
-              snakehead::Int, snakehead::frozenset<E>, snakehead::frozenset<E>, snakehead::dict<E,
-              snakehead::list<snakehead::Int>>);
+              snakehead::Int, snakehead::frozenset<E>, snakehead::frozenset<E>);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate> p = ::snk::containers_in_any_dict::t(1,
-                                                                                                                                  xs);
     snakehead::shadow::root<1>(snk_roots_, p);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
     if (p.index() != 1) {
         std::get<0>(*std::get_if<0>(&p)).append(2);
         snakehead::shadow::root<1>(snk_roots_, p);
@@ -90,9 +88,7 @@ void values()
         snakehead::shadow::safe_point();
         auto& [ys, k] = snk_held_1;
         ys.append(3);
-        snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
     snakehead::print(xs, ::snk::containers_in_any_dict::union_text_(p));
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -143,8 +139,6 @@ void values()
     // L43: print(len(s), (E.A, 1) in s, frozenset([E.A]) == frozenset([E.A]))
     snakehead::Int snk_u = snakehead::len(s);
     snakehead::shadow::root<7>(snk_roots_, snk_u);
-    snakehead::shadow::root<6>(snk_roots_, s);
-    snakehead::shadow::safe_point();
     bool snk_u_1 = s.contains(std::pair<E, snakehead::Int>{E::A, 1});
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -163,12 +157,8 @@ void values()
     snakehead::shadow::safe_point();
     snakehead::dict<E, snakehead::list<snakehead::Int>> i = snakehead::dict<E, snakehead::list<snakehead::Int>>{{E::A,
                                                                                                                  snakehead::list<snakehead::Int>{1}}};
-    snakehead::shadow::root<10>(snk_roots_, i);
     i[E::A].append(2);
-    snakehead::shadow::safe_point();
     snakehead::print(i);
-    snakehead::shadow::root<10>(snk_roots_, i);
-    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -244,7 +234,6 @@ void tuples()
         snakehead::shadow::root<5>(snk_roots_, r);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
     // L65: print(
     //          r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
     //      )

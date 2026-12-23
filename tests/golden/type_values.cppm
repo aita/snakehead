@@ -83,7 +83,7 @@ struct Shape : snakehead::Object {
     snakehead::Int size{};
 
     // L7: def __init__(self, size: int) -> None:
-    void init_(snakehead::Int size);
+    SNK_SMALL void init_(snakehead::Int size);
 
     // L10: def area(self) -> int:
     virtual snakehead::Int area();
@@ -97,7 +97,7 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L15: def area(self) -> int:
-    snakehead::Int area() override;
+    SNK_SMALL snakehead::Int area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -108,7 +108,7 @@ struct Line : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L20: def area(self) -> int:
-    snakehead::Int area() override;
+    SNK_SMALL snakehead::Int area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -137,7 +137,7 @@ struct Factory : snakehead::Object {
 };
 
 // L37: def pick(name: str) -> type[Shape]:
-const snakehead::Descriptor* pick(snakehead::str name);
+SNK_SMALL const snakehead::Descriptor* pick(snakehead::str name);
 
 // L42: def make(t: type[Shape], n: int) -> Shape:
 Shape* make(const snakehead::Descriptor* t, snakehead::Int n);

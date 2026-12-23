@@ -214,7 +214,7 @@ const snakehead::Descriptor Row::descriptor{"Row", nullptr, &Row::gc_type, "__ma
                                             snakehead::object_offset_of<Row>};
 
 // L52: def __init__(self, n: int) -> None:
-void Token::init_(snakehead::Int n)
+SNK_SMALL void Token::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "union_classes.py", 52};
     SNK_FRAME(void);
@@ -235,8 +235,8 @@ const snakehead::Descriptor Token::descriptor{"Token", nullptr, &Token::gc_type,
                                               snakehead::object_offset_of<Token>};
 
 // L56: def eq(a: Expr, b: Expr | None) -> bool:
-bool eq(std::variant<Bin*, Call*, Name*, Num> a, std::variant<Bin*, Call*, Name*, Num,
-        std::monostate> b)
+SNK_SMALL bool eq(std::variant<Bin*, Call*, Name*, Num> a, std::variant<Bin*, Call*, Name*, Num,
+                  std::monostate> b)
 {
     static constexpr snakehead::Function fn_{"eq", "union_classes.py", 56};
     SNK_FRAME(bool);
@@ -246,8 +246,8 @@ bool eq(std::variant<Bin*, Call*, Name*, Num> a, std::variant<Bin*, Call*, Name*
 }
 
 // L60: def ne(a: Expr | None, b: Expr | None) -> bool:
-bool ne(std::variant<Bin*, Call*, Name*, Num, std::monostate> a, std::variant<Bin*, Call*, Name*,
-        Num, std::monostate> b)
+SNK_SMALL bool ne(std::variant<Bin*, Call*, Name*, Num, std::monostate> a, std::variant<Bin*, Call*,
+                  Name*, Num, std::monostate> b)
 {
     static constexpr snakehead::Function fn_{"ne", "union_classes.py", 60};
     SNK_FRAME(bool);
@@ -365,11 +365,8 @@ void main()
                      seen.contains(c3), snakehead::len(seen));
     snakehead::shadow::root<7>(snk_roots_, c3);
     snakehead::shadow::root<8>(snk_roots_, nn);
-    snakehead::shadow::root<9>(snk_roots_, seen);
     snakehead::shadow::safe_point();
     seen.set(c3, "star");
-    snakehead::shadow::root<7>(snk_roots_, c3);
-    snakehead::shadow::safe_point();
     seen.erase(c);
     snakehead::shadow::root<5>(snk_roots_, c);
     SNK_CHECK(78);
@@ -382,7 +379,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(79);
         snk_h_comp_79_10.append(snk_h_v_k_79_10);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_v_k_79_10);
     }
     snakehead::print(snk_h_comp_79_10);
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_79_10);
@@ -395,9 +391,7 @@ void main()
                                                                                                                                                                                                                  1}};
     snakehead::shadow::root<12>(snk_roots_, pairs);
     pairs.set(std::pair<snakehead::str, std::variant<Bin*, Call*, Name*, Num>>{"a", c2}, 2);
-    snakehead::shadow::safe_point();
     pairs.set(std::pair<snakehead::str, std::variant<Bin*, Call*, Name*, Num>>{"b", c2}, 3);
-    snakehead::shadow::safe_point();
     snakehead::print(pairs,
                      pairs.contains(std::pair<snakehead::str, std::variant<Bin*, Call*, Name*, Num>>{"a", c3}));
     snakehead::shadow::root<12>(snk_roots_, pairs);
@@ -456,7 +450,6 @@ void main()
     SNK_CHECK(92);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(fs));
-    snakehead::shadow::root<16>(snk_roots_, fs);
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(

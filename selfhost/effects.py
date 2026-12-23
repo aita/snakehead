@@ -304,9 +304,11 @@ def nonzero(x: Expr) -> bool:
         case FloatLit(zero):
             return not zero
         case IntLit(n):
-            return n != 0 and INT_MIN <= n <= INT_MAX
+            return n != 0
         case ConstRef(k):
             return nonzero(k.value)
+        case Neg() | Arith() if int_folded(x):   # 2**64
+            return const_big(x) != 0
         case Neg(y) | ToFloat(y, _) | Widen(y):
             return nonzero(y)
         case _:

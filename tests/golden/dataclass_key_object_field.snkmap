@@ -22,21 +22,21 @@ f 106 115 17 __hash__
 138 35 b = K(2)
 141 36 s = {F(a), F(b)}
 145 37 print(len(s), LOG)
-148 38 LOG.clear()
-150 39 d = {F(a): 1, F(b): 2}
-154 40 print(len(d), LOG)
-158 41 LOG.clear()
-160 42 print(s == {F(b)}, LOG)
-164 43 LOG.clear()
-166 44 print(len({F(a), F(b)}), LOG)
-169 45 LOG.clear()
-172 46 print({F(a), F(b)} == {F(b)}, LOG)
-185 47 LOG.clear()
-188 48 print(F(a) in s, F(b) in {F(a)}, LOG)
-206 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
-223 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
-f 119 238 33 main
-241 6 LOG: list[str] = []
-248 53 main()
-f 242 250 1 <module>
-253 6 LOG: list[str] = []
+147 38 LOG.clear()
+149 39 d = {F(a): 1, F(b): 2}
+153 40 print(len(d), LOG)
+156 41 LOG.clear()
+158 42 print(s == {F(b)}, LOG)
+162 43 LOG.clear()
+164 44 print(len({F(a), F(b)}), LOG)
+167 45 LOG.clear()
+170 46 print({F(a), F(b)} == {F(b)}, LOG)
+183 47 LOG.clear()
+186 48 print(F(a) in s, F(b) in {F(a)}, LOG)
+204 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
+222 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
+f 119 235 33 main
+238 6 LOG: list[str] = []
+245 53 main()
+f 239 247 1 <module>
+250 6 LOG: list[str] = []

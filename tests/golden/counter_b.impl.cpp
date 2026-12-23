@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::counter_b {
 
 // L7: def current() -> int:
-snakehead::Int current()
+SNK_SMALL snakehead::Int current()
 {
     static constexpr snakehead::Function fn_{"current", "counter_b.py", 7};
     SNK_FRAME(snakehead::Int);

@@ -16,7 +16,7 @@ import snakehead;
 export namespace snk::int_huge_positions {
 
 // L7: def big(sign: int) -> int:
-snakehead::Int big(snakehead::Int sign);
+SNK_SMALL snakehead::Int big(snakehead::Int sign);
 
 // L11: def bounds(n: int) -> None:
 void bounds(snakehead::Int n);

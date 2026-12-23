@@ -22,7 +22,7 @@ struct K : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
 
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     snakehead::Int hash_();
 
@@ -45,9 +45,9 @@ struct R : snakehead::Object {
     // (object.__format__: str(self), for an empty spec)
     snakehead::str format_(snakehead::str);
 
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -61,9 +61,9 @@ struct T : snakehead::Object {
     // (object.__format__: str(self), for an empty spec)
     snakehead::str format_(snakehead::str);
 
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

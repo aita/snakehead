@@ -105,8 +105,7 @@ snakehead::Int mix(snakehead::Int h, snakehead::str r)
     snakehead::list<snakehead::Int> snk_h_comp_20_25;
     std::int64_t snk_h_count20_55_20_25 = 0;
     SNK_ROOTS(depth_.context(), decltype(h), decltype(r), snakehead::list<snakehead::Int>,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
-              snakehead::Int);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<1>(snk_roots_, r);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_20_25);
@@ -125,14 +124,11 @@ snakehead::Int mix(snakehead::Int h, snakehead::str r)
             snk_h_count20_55_20_25 += 1;
             // L20: [ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
             snakehead::Int tmp_1 = snakehead::ord(snk_h_v_c_20_25);
-            snakehead::shadow::root<6>(snk_roots_, tmp_1);
             SNK_CHECK(20);
             snk_h_comp_20_25.append(snakehead::own::mul<2>(tmp_1, snk_h_v_j_20_25 + 1));
-            snakehead::shadow::root<6>(snk_roots_, tmp_1);
         }
     }
-    return snakehead::own::and_<1>(snakehead::own::add<1>(h * 31, snakehead::list_sum(snk_h_comp_20_25)),
-                                   snakehead::Int(std::int64_t{4294967295}));
+    return snakehead::small(static_cast<std::int64_t>(h.low_bits() * 31ULL + snakehead::list_sum(snk_h_comp_20_25).low_bits() & 4294967295ULL));
 }
 
 // L23: def main() -> None:
@@ -169,7 +165,8 @@ void main()
                 for (; snk_h_v_k_25_20 < snk_h_v_k_25_20_end_1; snk_h_v_k_25_20++) {
                     snakehead::shadow::safe_point();
                     // L25: [one(k, spec) for k in range(4)])
-                    snakehead::str one_1 = ::snk::format_spec_checks::one(snk_h_v_k_25_20, spec);
+                    snakehead::str one_1 = ::snk::format_spec_checks::one(snakehead::small(snk_h_v_k_25_20),
+                                                                          spec);
                     SNK_CHECK(25);
                     snk_h_comp_25_20.append(one_1);
                 }
@@ -271,7 +268,7 @@ void main()
                                                                                                                                 1);
                                                                         for (; k < k_end_1; k++) {
                                                                             snakehead::shadow::safe_point();
-                                                                            snakehead::str r = ::snk::format_spec_checks::one(k,
+                                                                            snakehead::str r = ::snk::format_spec_checks::one(snakehead::small(k),
                                                                                                                               a + s + z + h + w + g + p + t);
                                                                             SNK_CHECK(37);
                                                                             snakehead::shadow::root<3>(snk_roots_,

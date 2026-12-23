@@ -23,9 +23,9 @@ struct K : snakehead::Object {
     snakehead::Int h{};
     snakehead::Int pops{};
 
-    void init_(snakehead::Int n, snakehead::Int h, snakehead::Int pops);
+    SNK_SMALL void init_(snakehead::Int n, snakehead::Int h, snakehead::Int pops);
 
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     bool eq_(K* other);
 

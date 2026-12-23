@@ -19,13 +19,13 @@ export namespace snk::raising_operand_order {
 inline snakehead::list<snakehead::str> LOG = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L6: def tick(s: str) -> int:
-snakehead::Int tick(snakehead::str s);
+SNK_SMALL snakehead::Int tick(snakehead::str s);
 
 // L11: def show(a: float, b: float, c: float) -> str:
-snakehead::str show(double a, double b, double c);
+SNK_SMALL snakehead::str show(double a, double b, double c);
 
 // L15: def strs(a: str, b: str) -> str:
-snakehead::str strs(snakehead::str a, snakehead::str b);
+SNK_SMALL snakehead::str strs(snakehead::str a, snakehead::str b);
 
 // L19: def attempt(k: int, n: int, z: int, xs: list[int], s: str, d: dict[str, int], b: bytes) -> str:
 snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,

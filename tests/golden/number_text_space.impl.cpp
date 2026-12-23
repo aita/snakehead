@@ -39,7 +39,6 @@ void f(snakehead::str s)
             // L6: r += str(ord(ch)) + " "
             snakehead::Int tmp_1 = snakehead::ord(ch);
             snakehead::shadow::root<4>(snk_roots_, tmp_1);
-            snakehead::shadow::root<3>(snk_roots_, ch);
             SNK_CHECK(6);
             snakehead::shadow::root<1>(snk_roots_,
                                        r = snakehead::own::append(r, r_room, snakehead::to_str(tmp_1), " "));
@@ -65,6 +64,7 @@ void f(snakehead::str s)
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::shadow::root<1>(snk_roots_, r = snakehead::own::append(r, r_room, "int - "));
             snakehead::shadow::root<1>(snk_roots_, r);
+            snakehead::shadow::safe_point();
         })));
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
@@ -87,6 +87,7 @@ void f(snakehead::str s)
             snakehead::shadow::root<1>(snk_roots_,
                                        r = snakehead::own::append(r, r_room, "int8 - "));
             snakehead::shadow::root<1>(snk_roots_, r);
+            snakehead::shadow::safe_point();
         })));
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
@@ -107,11 +108,11 @@ void f(snakehead::str s)
             snakehead::shadow::root<1>(snk_roots_,
                                        r = snakehead::own::append(r, r_room, "float - "));
             snakehead::shadow::root<1>(snk_roots_, r);
+            snakehead::shadow::safe_point();
         })));
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::own::share(r, r_room));
-    snakehead::shadow::root<1>(snk_roots_, r);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }

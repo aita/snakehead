@@ -27,31 +27,31 @@ struct Popper : snakehead::Object {
     snakehead::str format_(snakehead::str);
 
     // L10: def __init__(self, xs: list[int], n: int) -> None:
-    void init_(snakehead::list<snakehead::Int> xs, snakehead::Int n);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs, snakehead::Int n);
 
     // L14: def cut(self) -> None:
-    void cut();
+    SNK_SMALL void cut();
 
     // L18: def __eq__(self, other: object) -> bool:
-    bool eq_(Popper* other);
+    SNK_SMALL bool eq_(Popper* other);
 
     // L22: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L26: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     // L30: def __enter__(self) -> int:
-    snakehead::Int enter_();
+    SNK_SMALL snakehead::Int enter_();
 
     // L34: def __exit__(self, a: object, b: object, c: object) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     // L38: def prop(self) -> int:
-    snakehead::Int prop();
+    SNK_SMALL snakehead::Int prop();
 
     // L42: def __lt__(self, other: "Popper") -> bool:
-    bool snk_u_ZuZult_Zu(Popper* other);
+    SNK_SMALL bool snk_u_ZuZult_Zu(Popper* other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

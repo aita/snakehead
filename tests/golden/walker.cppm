@@ -32,7 +32,7 @@ struct Node : snakehead::Object {
     snakehead::Int n{};
 
     // L11: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L14: def visit(self, depth: int) -> int:
     virtual snakehead::Int visit(snakehead::Int depth);
@@ -47,9 +47,9 @@ snakehead::Int walk(Node* node, snakehead::Int depth);
 snakehead::Int countdown(snakehead::Int n);
 
 // L32: def leaf(n: int) -> int:
-snakehead::Int leaf(snakehead::Int n);
+SNK_SMALL snakehead::Int leaf(snakehead::Int n);
 
 // L36: def twice(n: int) -> int:
-snakehead::Int twice(snakehead::Int n);
+SNK_SMALL snakehead::Int twice(snakehead::Int n);
 
 }  // namespace snk::walker

@@ -21,13 +21,13 @@ struct C : snakehead::Object {
     snakehead::list<snakehead::str> log{};
 
     // L9: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L13: def __enter__(self) -> "C":
-    C* enter_();
+    SNK_SMALL C* enter_();
 
     // L16: def __exit__(self, a: object, b: object, c: object) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -124,7 +124,7 @@ void withs(C* c, snakehead::Int n);
 snakehead::str zero(snakehead::Int n, snakehead::Int d);
 
 // L71: def outer(n: int, d: int) -> str:
-snakehead::str outer(snakehead::Int n, snakehead::Int d);
+SNK_SMALL snakehead::str outer(snakehead::Int n, snakehead::Int d);
 
 // L102: lambda n:
 struct lambda_closure_0 {
@@ -137,13 +137,13 @@ struct lambda_closure_0 {
 void main();
 
 // L112: def f(n: int) -> float:
-double f(snakehead::Int n);
+SNK_SMALL double f(snakehead::Int n);
 
 // L118: def g(n: int) -> float:
-double g(snakehead::Int n);
+SNK_SMALL double g(snakehead::Int n);
 
 // L124: def h(n: int, ys: list[float]) -> float:
-double h(snakehead::Int n, snakehead::list<double> ys);
+SNK_SMALL double h(snakehead::Int n, snakehead::list<double> ys);
 
 // L130: def k(n: int) -> None:
 void k(snakehead::Int n);

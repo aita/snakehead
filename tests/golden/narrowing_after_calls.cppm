@@ -54,10 +54,10 @@ struct A : snakehead::Object {
     snakehead::member<A> next{};
 
     // L7: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     // L12: def clear(self) -> int:
-    snakehead::Int clear();
+    SNK_SMALL snakehead::Int clear();
 
     // L18: def name(self) -> str:
     virtual snakehead::str name();
@@ -71,10 +71,10 @@ struct B : A {
     static const snakehead::Descriptor descriptor;
 
     // L23: def name(self) -> str:
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     // L26: def only(self) -> int:
-    snakehead::Int only();
+    SNK_SMALL snakehead::Int only();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -86,7 +86,7 @@ struct H : snakehead::Object {
     snakehead::member<A> a{};
 
     // L31: def __init__(self, a: A) -> None:
-    void init_(A* a);
+    SNK_SMALL void init_(A* a);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -115,28 +115,28 @@ struct n7 final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snak
 };
 
 // L35: def val(a: A) -> int | None:
-std::variant<snakehead::Int, std::monostate> val(A* a);
+SNK_SMALL std::variant<snakehead::Int, std::monostate> val(A* a);
 
 // L39: def uni(a: A) -> int | str:
-std::variant<snakehead::Int, snakehead::str> uni(A* a);
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> uni(A* a);
 
 // L43: def n1(a: A, f: Callable[[], int]) -> str:
-snakehead::str n1(A* a, snakehead::fn<snakehead::Int()> f);
+SNK_SMALL snakehead::str n1(A* a, snakehead::fn<snakehead::Int()> f);
 
 // L52: def n2(a: A) -> str:
-snakehead::str n2(A* a);
+SNK_SMALL snakehead::str n2(A* a);
 
 // L60: def n3(a: A | None, k: int) -> str:
 snakehead::str n3(A* a, snakehead::Int k);
 
 // L70: def nm(h: H) -> str:
-snakehead::str nm(H* h);
+SNK_SMALL snakehead::str nm(H* h);
 
 // L74: def n4(h: H, f: Callable[[], int]) -> str:
-snakehead::str n4(H* h, snakehead::fn<snakehead::Int()> f);
+SNK_SMALL snakehead::str n4(H* h, snakehead::fn<snakehead::Int()> f);
 
 // L82: def n5(x: int | str | None) -> str:
-snakehead::str n5(std::variant<snakehead::Int, snakehead::str, std::monostate> x);
+SNK_SMALL snakehead::str n5(std::variant<snakehead::Int, snakehead::str, std::monostate> x);
 
 // L93: def n6(xs: list[int | None]) -> int:
 snakehead::Int n6(snakehead::list<std::variant<snakehead::Int, std::monostate>> xs);
@@ -146,11 +146,12 @@ snakehead::list<snakehead::str> n8(snakehead::dict<snakehead::str, std::variant<
                                    std::monostate>> d);
 
 // L128: def n9(a: int | str, b: int | str) -> str:
-snakehead::str n9(std::variant<snakehead::Int, snakehead::str> a, std::variant<snakehead::Int,
-                  snakehead::str> b);
+SNK_SMALL snakehead::str n9(std::variant<snakehead::Int, snakehead::str> a,
+                            std::variant<snakehead::Int, snakehead::str> b);
 
 // L136: def n10(v: int | str | list[int]) -> str:
-snakehead::str n10(std::variant<snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str> v);
+SNK_SMALL snakehead::str n10(std::variant<snakehead::Int, snakehead::list<snakehead::Int>,
+                             snakehead::str> v);
 
 // L156: def swap() -> int:
 struct swap_closure_0 {

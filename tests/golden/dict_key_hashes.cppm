@@ -54,7 +54,7 @@ struct Log : snakehead::Object {
     snakehead::Int fail_at{};
 
     // L6: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -65,9 +65,9 @@ struct Key : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
 
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    bool eq_(Key* other);
+    SNK_SMALL bool eq_(Key* other);
 
     snakehead::Int hash_();
 
@@ -79,7 +79,7 @@ inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
 inline Log* LOG{};
 
 // L30: def counts(what: str) -> None:
-void counts(snakehead::str what);
+SNK_SMALL void counts(snakehead::str what);
 
 // L36: def main() -> None:
 void main();

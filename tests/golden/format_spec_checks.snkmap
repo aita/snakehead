@@ -19,25 +19,25 @@ l 87 90
 f 20 96 4 one
 99 19 def mix(h: int, r: str) -> int:
 105 20 return (h * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
-f 100 136 19 mix
-139 23 def main() -> None:
-152 24 for spec in [",s", "+,", " ", "#_", "z.3", "._", ".,_", ",_", ",.3y", "é", "\t", ".3,n", "c,", "+c"]:
-162 25 print(spec, [one(k, spec) for k in range(4)])
-183 26 n = 0
-185 27 h1 = 0
-187 28 for a in ["", "="]:
-194 29 for s in ["", "+", " "]:
-201 30 for z in ["", "z"]:
-208 31 for h in ["", "#"]:
-215 32 for w in ["", "07"]:
-223 33 for g in ["", ",", "_", ",,", "_,", ",_"]:
-235 34 for p in ["", ".3", ".", "._"]:
-247 35 for t in ["", "d", "x", "c", "n", "s", "f", "%", "y", "ss", "é"]:
-266 36 for k in range(4):
-274 37 r = one(k, a + s + z + h + w + g + p + t)
-277 38 n += 1
-279 39 h1 = mix(h1, r)
-300 40 print(n, h1)
-f 140 304 23 main
-307 43 main()
-f 308 315 1 <module>
+f 100 132 19 mix
+135 23 def main() -> None:
+148 24 for spec in [",s", "+,", " ", "#_", "z.3", "._", ".,_", ",_", ",.3y", "é", "\t", ".3,n", "c,", "+c"]:
+158 25 print(spec, [one(k, spec) for k in range(4)])
+180 26 n = 0
+182 27 h1 = 0
+184 28 for a in ["", "="]:
+191 29 for s in ["", "+", " "]:
+198 30 for z in ["", "z"]:
+205 31 for h in ["", "#"]:
+212 32 for w in ["", "07"]:
+220 33 for g in ["", ",", "_", ",,", "_,", ",_"]:
+232 34 for p in ["", ".3", ".", "._"]:
+244 35 for t in ["", "d", "x", "c", "n", "s", "f", "%", "y", "ss", "é"]:
+263 36 for k in range(4):
+271 37 r = one(k, a + s + z + h + w + g + p + t)
+274 38 n += 1
+276 39 h1 = mix(h1, r)
+297 40 print(n, h1)
+f 136 301 23 main
+304 43 main()
+f 305 312 1 <module>

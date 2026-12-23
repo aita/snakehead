@@ -22,16 +22,16 @@ struct K : snakehead::Object {
     static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
 
     // L8: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L11: def __repr__(self) -> str:
     virtual snakehead::str repr_();
 
     // L14: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L17: def __eq__(self, o: object) -> bool:
-    bool eq_(K* o);
+    SNK_SMALL bool eq_(K* o);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -44,7 +44,7 @@ struct SK : K {
     static const snakehead::Descriptor descriptor;
 
     // L22: def __repr__(self) -> str:
-    snakehead::str repr_() override;
+    SNK_SMALL snakehead::str repr_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -56,10 +56,10 @@ struct T : snakehead::Object {
     snakehead::Int n{};
 
     // L27: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L30: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     // L33: def __repr__(self) -> str:
     virtual snakehead::str repr_();
@@ -98,7 +98,7 @@ struct Bad : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
 
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     snakehead::str repr_();
 
@@ -111,7 +111,7 @@ struct Deep : T {
     static const snakehead::Descriptor descriptor;
 
     // L62: def __repr__(self) -> str:
-    snakehead::str repr_() override;
+    SNK_SMALL snakehead::str repr_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -123,7 +123,7 @@ struct Own : snakehead::Exception {
     snakehead::Int m{};
 
     // L67: def __init__(self, k: K, m: int) -> None:
-    void init_(K* k, snakehead::Int m);
+    SNK_SMALL void init_(K* k, snakehead::Int m);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -134,7 +134,7 @@ inline snakehead::list<Bad*> KEPT = snakehead::list<Bad*>::of_object(nullptr);
 snakehead::str bad(snakehead::Int n, snakehead::Int how);
 
 // L85: def maybe(k: K | None) -> Exception:
-snakehead::Exception* maybe(K* k);
+SNK_SMALL snakehead::Exception* maybe(K* k);
 
 // L89: def held(xs: list[int]) -> list[MyErr]:
 snakehead::list<MyErr*> held(snakehead::list<snakehead::Int> xs);

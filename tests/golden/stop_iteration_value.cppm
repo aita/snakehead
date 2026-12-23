@@ -88,7 +88,7 @@ struct plain final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 };
 
 // L21: def show(v: Any) -> str:
-snakehead::str show(snakehead::Any v);
+SNK_SMALL snakehead::str show(snakehead::Any v);
 
 // L31: def drain(g: Iterator[int]) -> None:
 void drain(snakehead::Iterator<snakehead::Int>* g);
