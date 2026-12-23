@@ -31,14 +31,14 @@ snakehead::fn<snakehead::Int(snakehead::Int)> d(snakehead::fn<snakehead::Int(sna
 namespace snk::decorplaces {
 
 // L11: @d def f(x: int) -> int:
-snakehead::Int _decorated_f(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x);
 
 }  // namespace snk::decorplaces
 
 export namespace snk::decorplaces {
 
 // L11: d def f(x: int) -> int:
-snakehead::Int f(snakehead::Int x);
+SNK_SMALL snakehead::Int f(snakehead::Int x);
 
 // decorplaces.py's top, which the initialisation runs.
 void snk_h_top();

@@ -24,10 +24,10 @@ struct Scope : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L12: def __enter__(self) -> "Scope":
-    Scope* enter_();
+    SNK_SMALL Scope* enter_();
 
     // L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> Literal[False]:
-    bool exit_(snakehead::BaseException* exc);
+    SNK_SMALL bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer&) const;
 };

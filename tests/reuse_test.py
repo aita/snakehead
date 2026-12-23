@@ -31,6 +31,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.setrecursionlimit(20_000)  # ast.unparse and NodeTransformer recurse through long chains of operators
+
 ROOT = Path(__file__).resolve().parent.parent
 STATS = re.compile(r"^inference: \d+ runs, \d+ instances, (\d+) reused")
 

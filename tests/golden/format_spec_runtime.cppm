@@ -14,7 +14,7 @@ import snakehead;
 export namespace snk::format_spec_runtime {
 
 // L5: def big(k: int) -> int:
-snakehead::Int big(snakehead::Int k);
+SNK_SMALL snakehead::Int big(snakehead::Int k);
 
 // L9: def main() -> None:
 void main();

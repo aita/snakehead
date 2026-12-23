@@ -224,8 +224,23 @@ std::int64_t hash_text(const str& s);
 std::int64_t hash_binary(const bytes& b);
 }  // namespace detail
 SNAKEHEAD_INLINE Int hash_bool(bool v) { return v ? 1 : 0; }
-// hash(obj) of an object with its own __hash__: what it gives, -1 made -2 as CPython makes it
-SNAKEHEAD_INLINE Int hash_result(Int h) { return h == Int(-1) ? Int(-2) : h; }
+// hash(obj) of an object with its own __hash__: what it gives, as CPython's slot_tp_hash takes it: as it
+// is in 64 bits, an int's hash above them, and -1 made -2
+namespace detail {
+inline std::int64_t hash_word(Int h)
+{
+    std::int64_t v;
+#if SNAKEHEAD_BIGINT
+    if (!h.is_small()) {
+        if (!bigint::to_i64(h.word(), v)) [[unlikely]]
+            v = bigint::hash(h.word());
+    } else
+#endif
+        v = h.value();
+    return v == -1 ? -2 : v;
+}
+}  // namespace detail
+SNAKEHEAD_INLINE Int hash_result(Int h) { return detail::hash_word(h); }
 
 namespace detail {
 inline std::int64_t hash_of(Int v) { return hash_int(v).value(); }
@@ -251,6 +266,26 @@ inline std::int64_t tuple_finish(std::uint64_t acc, std::uint64_t n)
         return 1546275796;
     return static_cast<std::int64_t>(acc);
 }
+// The __hash__ @dataclass generates: of the fields as a tuple hashes
+template <class T>
+std::int64_t field_hash(const T& v)
+{
+    return element_hash(v);
+}
+template <class T>
+std::int64_t field_hash(const member<T>& v)
+{
+    return element_hash(static_cast<T*>(v));
+}
+template <class... Ts>
+std::int64_t hash_of_fields(const Ts&... xs)
+{
+    std::uint64_t acc = 2870177450012600261ULL;
+    ((acc = tuple_lane(acc, field_hash(xs))), ...);
+    return tuple_finish(acc, sizeof...(Ts));
+}
+inline constexpr std::int64_t hash_of_none = 0xFCA86420;
+
 template <class A, class B>
 std::int64_t hash_of(const std::pair<A, B>& p)
 {
@@ -289,7 +324,7 @@ public:
     frozenset() : o_(make<SetObject<T>>()) {}
     explicit frozenset(SetObject<T>* o) : o_(o) {}
 
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const T& item) const
     {
         check_key(item);
@@ -513,11 +548,13 @@ std::int64_t element_hash(const T& v)
     else if constexpr (std::is_same_v<T, bytes>)
         return hash_binary(v);
     else if constexpr (std::is_same_v<T, std::monostate>)
-        return 0xFCA86420;
+        return hash_of_none;
+    else if constexpr (requires { tuple_hash(v); })   // a dataclass with a generated __hash__
+        return tuple_hash(v);
     else if constexpr (requires { v->hash_(); })
-        return hash_result(v->hash_()).value();
+        return hash_word(v->hash_());
     else if constexpr (requires { v.hash_(); })
-        return hash_result(v.hash_()).value();
+        return hash_word(v.hash_());
     else if constexpr (requires { std::variant_size<T>::value; })
         return std::visit([](const auto& x) -> std::int64_t { return element_hash(x); }, v);
     else if constexpr (std::is_pointer_v<T>)

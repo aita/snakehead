@@ -22,7 +22,7 @@ struct Node : snakehead::Object {
     snakehead::Int n{};
 
     // L5: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -36,7 +36,7 @@ struct Leaf : Node {
 };
 
 // L13: def made(n: int) -> Node:
-Node* made(snakehead::Int n);
+SNK_SMALL Node* made(snakehead::Int n);
 
 // isinstance_evaluated.py's top, which the initialisation runs.
 void snk_h_top();

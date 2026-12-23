@@ -26,6 +26,6 @@ void substitution();
 void validity_and_ids();
 
 // L46: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::std_string

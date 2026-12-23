@@ -25,7 +25,7 @@ def $value_zero(x: int) -> int: may raise RecursionError; may allocate; escapes 
 def zero(x: int) -> int: may raise RecursionError; may allocate; escapes x
 def $info_zero() -> CacheInfo: may allocate
 def $clear_zero() -> None: noalloc
-def _decorated_bad(x: float) -> float: may raise ValueError, RecursionError; noalloc
+def _decorated_bad(x: float) -> float: may raise ValueError, RecursionError; noalloc; escapes x
 def $cached_bad($how: int, x: float) -> float: may raise ValueError, RecursionError, KeyError; may allocate; escapes $how, x
 def $value_bad(x: float) -> float: may raise ValueError, RecursionError, KeyError; may allocate; escapes x
 def bad(x: float) -> float: may raise ValueError, RecursionError, KeyError; may allocate; escapes x
@@ -33,4 +33,4 @@ def $info_bad() -> CacheInfo: may allocate
 def $clear_bad() -> None: noalloc
 def $init() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, ValueError, IndexError; may allocate
 def $start() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, ValueError, IndexError; may allocate
-cpp-interface e6ec811900586c575643c6ada6492189
+cpp-interface 894164615d46cadf9c7aee5825834542

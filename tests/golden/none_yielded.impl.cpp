@@ -24,7 +24,7 @@ snakehead::str Node::str_()
 }
 
 // L7: def __init__(self, n: int) -> None:
-void Node::init_(snakehead::Int n)
+SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "none_yielded.py", 7};
     SNK_FRAME(void);
@@ -33,7 +33,7 @@ void Node::init_(snakehead::Int n)
 }
 
 // L10: def __repr__(self) -> str:
-snakehead::str Node::repr_()
+SNK_SMALL snakehead::str Node::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "none_yielded.py", 10};
     SNK_FRAME(snakehead::str);
@@ -83,7 +83,6 @@ bool nodes::snk_h_step(Node*& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L16: yield Node(1)
         node_1 = snakehead::init(snakehead::make<Node>(), 1);
         if (snakehead::raised()) {
@@ -92,7 +91,6 @@ bool nodes::snk_h_step(Node*& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         snakehead::shadow::root<1>(snk_roots_, out = node_1);
         state = 2;
         return true;
@@ -103,7 +101,6 @@ bool nodes::snk_h_step(Node*& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         last = nullptr;
         // L18: yield last
         snakehead::shadow::root<1>(snk_roots_, out = last);
@@ -116,7 +113,6 @@ bool nodes::snk_h_step(Node*& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -185,7 +181,6 @@ bool snk_u_sent::snk_h_step(Node*& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         snakehead::take_sent<true>(got, sent, "Node | None");
         snakehead::shadow::safe_point();
         snakehead::print("got", got);
@@ -198,7 +193,6 @@ bool snk_u_sent::snk_h_step(Node*& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         snakehead::shadow::root<1>(snk_roots_, out = node_1);
         state = 2;
         return true;
@@ -209,7 +203,6 @@ bool snk_u_sent::snk_h_step(Node*& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         snakehead::take_sent<true>(got, sent, "Node | None");
         snakehead::shadow::safe_point();
         snakehead::print("got", got);
@@ -438,7 +431,6 @@ bool outer::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         r = inner_1->returned;
         // L55: yield r + 1
         snakehead::shadow::root<1>(snk_roots_, out = r + 1);
@@ -451,7 +443,6 @@ bool outer::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -518,7 +509,6 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(36);
         snk_h_comp_36_11.append(snk_h_elt_36_11);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_elt_36_11);
     }
     snakehead::shadow::root<1>(snk_roots_, snk_h_elt_36_11);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -536,7 +526,6 @@ void snk_h_top()
         SNK_SAFEPOINT(36);
         if (snk_h_v_n_36_21 != nullptr) {
             snk_h_comp_36_21.append(snk_h_v_n_36_21);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_n_36_21);
         }
     }
     snakehead::shadow::root<4>(snk_roots_, snk_h_v_n_36_21);
@@ -555,7 +544,6 @@ void snk_h_top()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::none_yielded::g = snakehead::stored_global<snakehead::Generator<Node*, Node*, Node*>*>(snakehead::make<::snk::none_yielded::snk_u_sent>());
-    snakehead::shadow::safe_point();
     // L38: print(next(g), g.send(Node(5)))
     Node* tmp_2 = snakehead::next_or_stop(::snk::none_yielded::g);
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
@@ -646,7 +634,6 @@ void snk_h_top()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::none_yielded::h = snakehead::stored_global<snakehead::Iterator<snakehead::NoneType>*>(snakehead::make<::snk::none_yielded::beats>());
-    snakehead::shadow::safe_point();
     snakehead::next_or(::snk::none_yielded::h, nullptr);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
@@ -662,7 +649,6 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(58);
         snk_h_comp_58_11.append(snk_h_elt_58_11);
-        snakehead::shadow::root<20>(snk_roots_, snk_h_elt_58_11);
     }
     snakehead::shadow::root<20>(snk_roots_, snk_h_elt_58_11);
     snakehead::shadow::unroot<21>(snk_roots_);

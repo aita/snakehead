@@ -67,10 +67,10 @@ struct Sq : snakehead::Object {
     snakehead::Int n{};
 
     // L10: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L13: def area(self) -> int:
-    snakehead::Int area();
+    SNK_SMALL snakehead::Int area();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -79,7 +79,7 @@ inline Shape* one{};
 inline snakehead::fn<snakehead::Int()> g{};
 
 // L17: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // L24: def area_of(s: Shape) -> int:
 template <Shape_protocol Shape_s> snakehead::Int area_of(Shape_s s)

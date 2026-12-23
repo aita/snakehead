@@ -40,7 +40,7 @@ struct Bag : snakehead::Object {
     snakehead::list<snakehead::Int> items{};
 
     // L110: def __init__(self, items: list[int]) -> None:
-    void init_(snakehead::list<snakehead::Int> items);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> items);
 
     // L113: def total(self) -> int:
     snakehead::Int total();
@@ -115,7 +115,7 @@ snakehead::Int alias_reassigned(snakehead::list<snakehead::Int> xs, bool shrink)
 snakehead::Int wide_step(snakehead::list<snakehead::Int> xs);
 
 // L232: def first(xs: list[int]) -> int:
-snakehead::Int first(snakehead::list<snakehead::Int> xs);
+SNK_SMALL snakehead::Int first(snakehead::list<snakehead::Int> xs);
 
 // L236: def main() -> None:
 void main();

@@ -164,6 +164,11 @@ void detail::check_store_entry()
 // rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
 // back. Nothing here runs script code: the generators it finds dropped are closed at an idle
 // point or at the program's end, and the low-memory callback is called there too.
+//
+// It is a pause of the program: a time, however much is live.
+namespace {
+[[maybe_unused]] constexpr std::int64_t step_ns = 100'000;
+}  // namespace
 void shadow::step()
 {
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
@@ -182,7 +187,7 @@ void shadow::step()
     const snakehead::gc::Status status = snakehead::gc::collect();
 #else
     snakehead::gc::set_unrooted_frames(0);
-    const snakehead::gc::Status status = snakehead::gc::collect_step();
+    const snakehead::gc::Status status = snakehead::gc::collect_paced(step_ns);
 #endif
     snakehead::gc::set_unrooted_frames(depth);
     if (status != snakehead::gc::Status::ok)
@@ -192,6 +197,18 @@ void shadow::step()
 bool collect_step()
 {
     const snakehead::gc::Status status = snakehead::gc::collect_step();
+    if (status == snakehead::gc::Status::not_idle)
+        return false;
+    if (status != snakehead::gc::Status::ok)
+        gc_failed(status);
+    close_dropped_generators();
+    check_low_memory();
+    return true;
+}
+
+bool collect_within(std::int64_t ns)
+{
+    const snakehead::gc::Status status = snakehead::gc::collect_within(ns);
     if (status == snakehead::gc::Status::not_idle)
         return false;
     if (status != snakehead::gc::Status::ok)

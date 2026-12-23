@@ -80,22 +80,17 @@ bool names::snk_h_step(snakehead::str& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -381,7 +376,7 @@ void snk_h_top()
               std::pair<Color, snakehead::Int>, ::snk::generator_over_enum::pairs*,
               snakehead::list<Perm>, Perm, ::snk::generator_over_enum::perms*, snakehead::Int,
               std::pair<Color, snakehead::Int>, ::snk::generator_over_enum::pairs*,
-              snakehead::shadow::ErasedWide, std::pair<Color, snakehead::Int>);
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_42_11);
     snakehead::shadow::root<1>(snk_roots_, snk_h_elt_42_11);
     snakehead::shadow::root<2>(snk_roots_, names_1);
@@ -393,7 +388,6 @@ void snk_h_top()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(42);
                 snk_h_comp_42_11.append(snk_h_elt_42_11);
-                snakehead::shadow::root<1>(snk_roots_, snk_h_elt_42_11);
             }
             snakehead::shadow::root<1>(snk_roots_, snk_h_elt_42_11);
             SNK_CHECK(42);
@@ -418,7 +412,6 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(42);
         snk_h_comp_42_26.append(snk_h_elt_42_26);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_elt_42_26);
     }
     snakehead::shadow::root<4>(snk_roots_, snk_h_elt_42_26);
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -436,7 +429,6 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(42);
         snk_h_comp_42_41.append(snk_h_elt_42_41);
-        snakehead::shadow::root<7>(snk_roots_, snk_h_elt_42_41);
     }
     snakehead::shadow::root<7>(snk_roots_, snk_h_elt_42_41);
     snakehead::shadow::unroot<8>(snk_roots_);
@@ -468,10 +460,8 @@ void snk_h_top()
         ::snk::generator_over_enum::snk_h_set_i = true;
         // L43: for i, (c, n) in enumerate(pairs()):
         std::pair<Color, snakehead::Int> values_1 = snk_h_unpacked43_7_1;
-        snakehead::shadow::root<13>(snk_roots_, values_1);
         ::snk::generator_over_enum::c = values_1.first;
         ::snk::generator_over_enum::n = snakehead::stored_global<snakehead::Int>(values_1.second);
-        snakehead::shadow::unroot<13>(snk_roots_);
         ::snk::generator_over_enum::snk_h_set_c = true;
         ::snk::generator_over_enum::snk_h_set_n = true;
         snakehead::shadow::root<9>(snk_roots_, snk_h_count43_17 += 1);

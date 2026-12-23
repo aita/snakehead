@@ -19,13 +19,13 @@ struct Bag : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> items{};
 
-    void init_(snakehead::list<snakehead::Int> items);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> items);
 
-    snakehead::Int size();
+    SNK_SMALL snakehead::Int size();
 
-    snakehead::Int twice();
+    SNK_SMALL snakehead::Int twice();
 
-    snakehead::str name();
+    SNK_SMALL snakehead::str name();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -82,7 +82,7 @@ struct Before : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::str go();
+    SNK_SMALL snakehead::str go();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -135,6 +135,7 @@ template <class T>
 concept Sized2_protocol = requires(T x) { x->size(); };
 
 template <Sized2_protocol Sized2_extra> snakehead::Int measure(Sized2_extra extra);
+
 template <Named_protocol Named_a, Sized2_protocol Sized2_b> snakehead::str both(Named_a a,
                                                                                 Sized2_b b);
 
@@ -152,7 +153,7 @@ struct After : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L35: def go(self) -> int:
-    snakehead::Int go();
+    SNK_SMALL snakehead::Int go();
 
     // L39: def held(self) -> int:
     snakehead::Int held();
@@ -161,7 +162,7 @@ struct After : snakehead::Object {
 };
 
 // L44: def early() -> str:
-snakehead::str early();
+SNK_SMALL snakehead::str early();
 
 // L48: def measure(extra: Sized2) -> int:
 template <Sized2_protocol Sized2_extra> snakehead::Int measure(Sized2_extra extra)
@@ -183,16 +184,9 @@ template <Named_protocol Named_a, Sized2_protocol Sized2_b> snakehead::str both(
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L53: return f"{a.name()} {b.size()}"
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::str name_1 = a->name();
-    snakehead::shadow::root<2>(snk_roots_, name_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(53);
-    snakehead::shadow::safe_point();
     snakehead::Int size_1 = b->size();
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(53);
     return snakehead::format(name_1, " ", size_1);
 }

@@ -63,21 +63,21 @@ snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakeh
 namespace snk::decorators_expanded {
 
 // L54: @twice def inc(x: int) -> int:
-snakehead::Int _decorated_inc(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_inc(snakehead::Int x);
 
 }  // namespace snk::decorators_expanded
 
 export namespace snk::decorators_expanded {
 
 // L54: twice def inc(x: int) -> int:
-snakehead::Int inc(snakehead::Int x);
+SNK_SMALL snakehead::Int inc(snakehead::Int x);
 
 }  // namespace snk::decorators_expanded
 
 namespace snk::decorators_expanded {
 
 // L59: @twice @add(10, m=2) def dec(x: int) -> int:
-snakehead::Int _decorated_dec(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_dec(snakehead::Int x);
 
 // L60: add(10, m=2) def dec(x: int) -> int:
 snakehead::Int _decorated_dec_2(snakehead::Int x);
@@ -87,55 +87,55 @@ snakehead::Int _decorated_dec_2(snakehead::Int x);
 export namespace snk::decorators_expanded {
 
 // L59: twice @add(10, m=2) def dec(x: int) -> int:
-snakehead::Int dec(snakehead::Int x);
+SNK_SMALL snakehead::Int dec(snakehead::Int x);
 
 }  // namespace snk::decorators_expanded
 
 namespace snk::decorators_expanded {
 
 // L65: @log def area(w: int, h: int = 2, *more: int, unit: str = "cm") -> str:
-snakehead::str _decorated_area(snakehead::Int w, snakehead::Int h,
-                               snakehead::tuple_of<snakehead::Int> more,
-                               snakehead::str unit = "cm");
+SNK_SMALL snakehead::str _decorated_area(snakehead::Int w, snakehead::Int h,
+                                         snakehead::tuple_of<snakehead::Int> more,
+                                         snakehead::str unit = "cm");
 
 }  // namespace snk::decorators_expanded
 
 export namespace snk::decorators_expanded {
 
 // L65: log def area(w: int, h: int = 2, *more: int, unit: str = "cm") -> str:
-snakehead::str area(snakehead::Int w, snakehead::Int h, snakehead::tuple_of<snakehead::Int> more,
-                    snakehead::str unit = "cm");
+SNK_SMALL snakehead::str area(snakehead::Int w, snakehead::Int h,
+                              snakehead::tuple_of<snakehead::Int> more, snakehead::str unit = "cm");
 
 }  // namespace snk::decorators_expanded
 
 namespace snk::decorators_expanded {
 
 // L70: @log @shout("!") def greet(name: str) -> str:
-snakehead::str _decorated_greet(snakehead::str name);
+SNK_SMALL snakehead::str _decorated_greet(snakehead::str name);
 
 // L71: shout("!") def greet(name: str) -> str:
-snakehead::str _decorated_greet_2(snakehead::str name);
+SNK_SMALL snakehead::str _decorated_greet_2(snakehead::str name);
 
 }  // namespace snk::decorators_expanded
 
 export namespace snk::decorators_expanded {
 
 // L70: log @shout("!") def greet(name: str) -> str:
-snakehead::str greet(snakehead::str name);
+SNK_SMALL snakehead::str greet(snakehead::str name);
 
 }  // namespace snk::decorators_expanded
 
 namespace snk::decorators_expanded {
 
 // L76: @log def nothing() -> None:
-void _decorated_nothing();
+SNK_SMALL void _decorated_nothing();
 
 }  // namespace snk::decorators_expanded
 
 export namespace snk::decorators_expanded {
 
 // L76: log def nothing() -> None:
-void nothing();
+SNK_SMALL void nothing();
 
 }  // namespace snk::decorators_expanded
 

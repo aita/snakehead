@@ -26,7 +26,7 @@ struct Odd : snakehead::Exception {
     snakehead::Int n{};
 
     // L9: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -35,7 +35,7 @@ struct Odd : snakehead::Exception {
 snakehead::str label(snakehead::Int i);
 
 // L19: def pair(i: int, name: str) -> tuple[str, int]:
-std::pair<snakehead::str, snakehead::Int> pair(snakehead::Int i, snakehead::str name);
+SNK_SMALL std::pair<snakehead::str, snakehead::Int> pair(snakehead::Int i, snakehead::str name);
 
 // L23: def grid(n: int) -> list[list[str]]:
 snakehead::list<snakehead::list<snakehead::str>> grid(snakehead::Int n);
@@ -44,7 +44,7 @@ snakehead::list<snakehead::list<snakehead::str>> grid(snakehead::Int n);
 snakehead::Int even(snakehead::Int i);
 
 // L33: def tick(i: int) -> None:
-void tick(snakehead::Int i);
+SNK_SMALL void tick(snakehead::Int i);
 
 // L38: def main() -> None:
 void main();

@@ -53,10 +53,10 @@ struct V : snakehead::Object {
     snakehead::Int h{};
 
     // L7: def __init__(self, x: int, h: int) -> None:
-    void init_(snakehead::Int x, snakehead::Int h);
+    SNK_SMALL void init_(snakehead::Int x, snakehead::Int h);
 
     // L11: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     // L14: def __eq__(self, other: object) -> bool:
     bool eq_(V* other);
@@ -75,13 +75,13 @@ struct K : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int x{};
 
-    void init_(snakehead::Int x);
+    SNK_SMALL void init_(snakehead::Int x);
 
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
-    bool eq_(K* other);
+    SNK_SMALL bool eq_(K* other);
 
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -95,11 +95,11 @@ struct M : snakehead::Object {
     snakehead::Int x{};
     snakehead::Int act{};
 
-    void init_(snakehead::Int x);
+    SNK_SMALL void init_(snakehead::Int x);
 
     bool eq_(M* other);
 
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -125,7 +125,7 @@ void random_calls();
 void changed();
 
 // L205: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

@@ -27,10 +27,10 @@ struct Node : snakehead::Object {
     snakehead::str str_();
 
     // L7: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L10: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

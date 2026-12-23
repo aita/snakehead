@@ -33,10 +33,10 @@ struct Unit : snakehead::Object {
     snakehead::str name{};
 
     // L7: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L10: def place(self, w: world.World) -> None:
-    void place(::snk::cyclepkg::world::World* w);
+    SNK_SMALL void place(::snk::cyclepkg::world::World* w);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -58,13 +58,13 @@ struct World : snakehead::Object {
     snakehead::list<::snk::cyclepkg::units::Unit*> units{};
 
     // L7: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L10: def add(self, u: Unit) -> None:
-    void add(::snk::cyclepkg::units::Unit* u);
+    SNK_SMALL void add(::snk::cyclepkg::units::Unit* u);
 
     // L13: def spawn(self, name: str) -> Unit:
-    ::snk::cyclepkg::units::Unit* spawn(snakehead::str name);
+    SNK_SMALL ::snk::cyclepkg::units::Unit* spawn(snakehead::str name);
 
     // L18: def names(self) -> str:
     snakehead::str names();

@@ -13,6 +13,7 @@ module;
 #include <string>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module key_error_text;
@@ -54,7 +55,7 @@ const snakehead::Descriptor Spot::descriptor{"Spot", nullptr, &Spot::gc_type, "_
                                              snakehead::object_offset_of<Spot>};
 
 // L24: def __init__(self, name: str) -> None:
-void Named::init_(snakehead::str name)
+SNK_SMALL void Named::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "key_error_text.py", 24};
     SNK_FRAME(void);
@@ -63,7 +64,7 @@ void Named::init_(snakehead::str name)
 }
 
 // L27: def __eq__(self, other: object) -> bool:
-bool Named::eq_(Named* other)
+SNK_SMALL bool Named::eq_(Named* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "key_error_text.py", 27};
     SNK_FRAME(bool);
@@ -73,7 +74,7 @@ bool Named::eq_(Named* other)
 }
 
 // L30: def __hash__(self) -> int:
-snakehead::Int Named::hash_()
+SNK_SMALL snakehead::Int Named::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "key_error_text.py", 30};
     SNK_FRAME(snakehead::Int);
@@ -83,7 +84,7 @@ snakehead::Int Named::hash_()
 }
 
 // L33: def __repr__(self) -> str:
-snakehead::str Named::repr_()
+SNK_SMALL snakehead::str Named::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "key_error_text.py", 33};
     SNK_FRAME(snakehead::str);
@@ -166,7 +167,7 @@ void enums(snakehead::dict<Color, snakehead::Int> d, snakehead::dict<Level, snak
 }
 
 // L48: def spots(d: dict[Spot, int]) -> int:
-snakehead::Int spots(snakehead::dict<Spot*, snakehead::Int> d)
+SNK_SMALL snakehead::Int spots(snakehead::dict<Spot*, snakehead::Int> d)
 {
     static constexpr snakehead::Function fn_{"spots", "key_error_text.py", 48};
     SNK_FRAME(snakehead::Int);
@@ -188,7 +189,7 @@ snakehead::Int deeper(snakehead::Int n)
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_53_9);
     for (std::int64_t snk_h_v_i_53_9 = 0; snk_h_v_i_53_9 < 20; snk_h_v_i_53_9++) {
         snakehead::shadow::safe_point();
-        snk_h_comp_53_9.append(n + snk_h_v_i_53_9);
+        snk_h_comp_53_9.append(n + snakehead::small(snk_h_v_i_53_9));
     }
     snakehead::list<snakehead::Int> xs = snk_h_comp_53_9;
     snakehead::shadow::root<2>(snk_roots_, xs);

@@ -24,7 +24,7 @@ struct C : snakehead::Object {
     snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -35,7 +35,7 @@ struct D : C {
     static const snakehead::Descriptor descriptor;
 
     // L11: def low(self) -> int:
-    snakehead::Int low();
+    SNK_SMALL snakehead::Int low();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -45,7 +45,7 @@ inline std::variant<snakehead::Int, snakehead::str, std::monostate> U = std::var
 inline std::variant<snakehead::Int, snakehead::str> V{};
 
 // L19: def clear() -> None:
-void clear();
+SNK_SMALL void clear();
 
 // L25: def kept() -> str:
 snakehead::str kept();
@@ -54,7 +54,7 @@ snakehead::str kept();
 snakehead::Int sub();
 
 // L68: def other() -> None:
-void other();
+SNK_SMALL void other();
 
 // L73: def member() -> int:
 snakehead::Int member();

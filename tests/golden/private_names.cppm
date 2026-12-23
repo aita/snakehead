@@ -25,19 +25,19 @@ struct P : snakehead::Object {
     snakehead::Int snk_u_ZuP_Zupriv{};
 
     // L10: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L14: def get(self) -> int:
-    snakehead::Int get();
+    SNK_SMALL snakehead::Int get();
 
     // L17: def __helper(self) -> int:
-    snakehead::Int snk_u_ZuP_Zuhelper();
+    SNK_SMALL snakehead::Int snk_u_ZuP_Zuhelper();
 
     // L20: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     // L23: def count(self) -> int:
-    snakehead::Int count();
+    SNK_SMALL snakehead::Int count();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -49,16 +49,16 @@ struct Q : P {
     snakehead::Int snk_u_ZuQ_Zupriv{};
 
     // L28: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L32: def get2(self) -> int:
-    snakehead::Int get2();
+    SNK_SMALL snakehead::Int get2();
 
     // L35: def __helper(self) -> int:
-    snakehead::Int snk_u_ZuQ_Zuhelper();
+    SNK_SMALL snakehead::Int snk_u_ZuQ_Zuhelper();
 
     // L38: def peek(self, other: "Q") -> int:
-    snakehead::Int peek(Q* other);
+    SNK_SMALL snakehead::Int peek(Q* other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -74,10 +74,10 @@ struct Under_ : snakehead::Object {
     snakehead::Int snk_u_ZuUnder_Zux{};
 
     // L44: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L47: def x(self) -> int:
-    snakehead::Int x();
+    SNK_SMALL snakehead::Int x();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -104,7 +104,7 @@ struct D : snakehead::Object {
     snakehead::str str_();
 
     // L56: def total(self) -> int:
-    snakehead::Int total();
+    SNK_SMALL snakehead::Int total();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

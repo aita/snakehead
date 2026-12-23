@@ -1700,6 +1700,9 @@ int compare(word a, word b)
     return x.sign < 0 ? -c : c;
 }
 
+int compare_i64(word a, std::int64_t b) { return compare(a, from_i64(b)); }
+int compare_u64(word a, std::uint64_t b) { return compare(a, from_u64(b)); }
+
 int compare_double(word a, double x)
 {
     if (std::isnan(x))
@@ -1960,6 +1963,25 @@ void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)
 #if SNAKEHEAD_BIGINT
 // A big integer nothing holds any more, given back to the collector at once (int.hpp drop()).
 void release_big(bigint::word w) noexcept { snakehead::gc::release(bigint::big_of(w)); }
+
+bigint::word own_op(bigint::word a, bigint::word b, OwnOp op, unsigned owned) noexcept
+{
+    const bool into = (owned & 1) != 0 && bigint::is_big(a);   // the result in a's cell where it fits
+    bigint::word r = 0;
+    switch (op) {
+    case OwnOp::Add: r = into ? bigint::add_into(a, b) : bigint::add(a, b); break;
+    case OwnOp::Sub: r = into ? bigint::sub_into(a, b) : bigint::sub(a, b); break;
+    case OwnOp::Mul: r = into ? bigint::mul_into(a, b) : bigint::mul(a, b); break;
+    case OwnOp::Or: r = into ? bigint::or_into(a, b) : bigint::or_(a, b); break;
+    case OwnOp::And: r = bigint::and_(a, b); break;
+    case OwnOp::Xor: r = bigint::xor_(a, b); break;
+    }
+    if ((owned & 1) != 0)
+        drop(Int::of_word(a), Int::of_word(r));
+    if ((owned & 2) != 0)
+        drop(Int::of_word(b), Int::of_word(r));
+    return r;
+}
 #endif
 
 }  // namespace snakehead::detail

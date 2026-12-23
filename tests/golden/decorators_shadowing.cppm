@@ -194,95 +194,95 @@ snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakeh
 namespace snk::decorators_shadowing {
 
 // L123: @times(5) def a(x: int) -> int:
-snakehead::Int _decorated_a(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_a(snakehead::Int x);
 
 // L128: @lam(7) def b(x: int) -> int:
-snakehead::Int _decorated_b(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_b(snakehead::Int x);
 
 // L133: @comp(100) def c(x: int) -> int:
-snakehead::Int _decorated_c(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_c(snakehead::Int x);
 
 // L138: @shadow def d(x: int) -> int:
-snakehead::Int _decorated_d(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_d(snakehead::Int x);
 
 // L143: @caught(3) def caught_one(x: int) -> int:
-snakehead::Int _decorated_caught_one(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_caught_one(snakehead::Int x);
 
 // L148: @opt("a") @opt(None) def e(x: int) -> int:
-snakehead::Int _decorated_e(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_e(snakehead::Int x);
 
 // L149: opt(None) def e(x: int) -> int:
-snakehead::Int _decorated_e_2(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_e_2(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
 // L148: opt("a") @opt(None) def e(x: int) -> int:
-snakehead::Int e(snakehead::Int x);
+SNK_SMALL snakehead::Int e(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
 // L154: @limit(0) def g(x: int) -> int:
-snakehead::Int _decorated_g(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_g(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
 // L154: limit(0) def g(x: int) -> int:
-snakehead::Int g(snakehead::Int x);
+SNK_SMALL snakehead::Int g(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
 // L159: @limit(2, scale=2.5) def h(x: int) -> int:
-snakehead::Int _decorated_h(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_h(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
 // L159: limit(2, scale=2.5) def h(x: int) -> int:
-snakehead::Int h(snakehead::Int x);
+SNK_SMALL snakehead::Int h(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
 // L164: @quiet def say(s: str) -> None:
-void _decorated_say(snakehead::str s);
+SNK_SMALL void _decorated_say(snakehead::str s);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
 // L164: quiet def say(s: str) -> None:
-void say(snakehead::str s);
+SNK_SMALL void say(snakehead::str s);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
 // L169: @quiet def two(s: str) -> str:
-snakehead::str _decorated_two(snakehead::str s);
+SNK_SMALL snakehead::str _decorated_two(snakehead::str s);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
 // L169: quiet def two(s: str) -> str:
-snakehead::str two(snakehead::str s);
+SNK_SMALL snakehead::str two(snakehead::str s);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
 // L179: @shown def bye(s: str) -> None:
-void _decorated_bye(snakehead::str s);
+SNK_SMALL void _decorated_bye(snakehead::str s);
 
 }  // namespace snk::decorators_shadowing
 

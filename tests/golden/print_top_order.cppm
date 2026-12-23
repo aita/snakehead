@@ -21,7 +21,7 @@ struct P : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -51,7 +51,7 @@ struct Q : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::Int v();
+    SNK_SMALL snakehead::Int v();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -65,7 +65,7 @@ inline snakehead::Int i{};
 inline bool snk_h_set_i{};
 
 // L30: def side() -> str:
-snakehead::str side();
+SNK_SMALL snakehead::str side();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

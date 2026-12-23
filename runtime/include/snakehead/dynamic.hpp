@@ -28,7 +28,8 @@ enum class Op : std::uint8_t {
     Add, Sub, Mul, MatMul, TrueDiv, FloorDiv, Mod, Pow, LShift, RShift, And, Or, Xor,   // binary
     Eq, Ne, Lt, Le, Gt, Ge, Contains, NotContains, Is, IsNot,                             // comparisons
     Neg, Pos, Invert, Abs, Truth, Len, Str, Repr, Int, Float,                             // unary
-    Format, GetAttr, SetAttr, CallMethod, Call, GetItem, SetItem, AsList, BoxList, Next, Iter, GetSlice, SetSlice, DelItem, DelSlice, Unpack, Builtin, IAdd,   // the rest
+    Format, GetAttr, SetAttr, CallMethod, Call, GetItem, SetItem, AsList, BoxList, Next, Iter, GetSlice, SetSlice, DelItem, DelSlice, Unpack, Builtin,   // the rest
+    IAdd, ISub, IMul, IAnd, IOr, IXor,   // x op= v: a list, a set or a dict changed in place, a class's __iadd__...; else x op v
     Count
 };
 

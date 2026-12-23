@@ -127,7 +127,7 @@ let dyn_ops = Semantic.Dynamic.ops
    operands' window: a call) *)
 let dyn2_ops =
   [ "add"; "sub"; "mul"; "matmul"; "truediv"; "floordiv"; "mod"; "pow"; "lshift"; "rshift"; "and"; "or"; "xor";
-    "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot"; "getitem"; "setattr"; "iadd" ]
+    "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot"; "getitem"; "setattr"; "iadd"; "isub"; "imul"; "iand"; "ior"; "ixor" ]
 
 (* The natives runtime/vm/vm.cpp has (its native_table; tests/vm_test.py checks the two lists
    are the same): a call of another is refused here, not when the image is loaded. *)
@@ -268,6 +268,12 @@ let rec has_tvar (t : ty) =
   | TClass c -> (match c.origin with Some _ -> List.exists has_tvar c.targs | None -> c.tparams <> [])
   | t -> let found = ref false in ignore (Semantic.Types.map_ty (fun u -> if has_tvar u then found := true; u) t); !found
 
+(* how deep the types in t nest (list[list[int]]: 2), a class's type arguments too *)
+let rec type_depth (t : ty) =
+  match t with
+  | TClass c -> List.fold_left (fun d u -> max d (1 + type_depth u)) 0 c.targs
+  | t -> let d = ref 0 in ignore (Semantic.Types.map_ty (fun u -> d := max !d (1 + type_depth u); u) t); !d
+
 (* t with the type parameters in it replaced, a generic class's instance by its instance for
    the arguments *)
 let rec resolve (t : ty) =
@@ -288,6 +294,10 @@ and inst (c : cls) : cls =
       | None -> List.map (fun (p : A.type_param) -> resolve (TVar p.tname)) g.tparams in
     if List.exists has_tvar args then
       raise (Unsupported (c.cloc, Printf.sprintf "not supported by the VM yet: objects of the generic class %s outside its instances" g.cname));
+    (* every method of an instance is compiled, called or not: one that names a larger instance
+       (def wrap(self) -> Box[list[T]]) asks for them with no end *)
+    if List.exists (fun t -> type_depth t > 10) args then
+      raise (Unsupported (c.cloc, Printf.sprintf "the generic class %s, a method of which names an instance of a larger type" g.cname));
     let i = Semantic.Types.instantiate g args in
     !request_class i;
     i
@@ -1556,10 +1566,10 @@ and jump_unless fc (c : expr) =
     at
   | _ -> let r = cond fc c in jump fc "JF" r
 
-(* a for loop's or iter()'s dict walked by position (a typed dict's, not dynamic code's): the
+(* a for loop's or iter()'s dict walked by position: the
    dict and what each step gives (0 its key, 1 its value, 2 the pair), for a dict or a view *)
 and dict_walked (e : expr) =
-  let typed (d : expr) = match base_ty d.ty with TDict _ -> not (is_adict d.ty) | _ -> false in
+  let typed (d : expr) = is_adict d.ty || (match base_ty d.ty with TDict _ -> true | _ -> false) in
   let mode_of = function "keys" | "keys_view" | "$keys" -> 0 | "values" | "values_view" | "$values" -> 1 | _ -> 2 in
   match e.e with
   | _ when typed e -> Some (e, 0)
@@ -1627,7 +1637,16 @@ and dict_walk_head ?size fc loc w mode (dty : ty) =
    | _ -> abx fc "LOADI" (c + 3) 32768);
   abx fc "CALLN" c 4;
   word fc (native "dict.item_at");
+  walked_item fc loc mode dty c;
   (top, jf, c)
+
+(* What dict.item_at gives of a dict of dynamic code's keys, Anys, in register c: as its static type *)
+and walked_item fc loc mode dty c =
+  if is_adict dty then begin
+    let k, v = adict_kv dty in
+    let elt = match mode with 0 -> k | 1 -> v | _ -> TTuple [ k; v ] in
+    if base_ty elt <> TAny then (abc fc "DYNTO" c c 0; word fc (type_index loc elt))
+  end
 
 (* iter() or reversed() of a dict's view ([op]: "dictiter" or "dictrev"): the generator the
    compiler writes, given the dict, its size now, which each step compares, and for reversed()
@@ -2059,7 +2078,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   let keeps_view = match b.bk with
     | Len | Contains _ | Print _ | StrOf | ReprOf | DictView _ | AnyBox -> true
     | IterOp "iter" -> true
-    | Runtime -> (match b.info.bcall with CMethod "mapping" | CFunc ("snakehead::view_eq" | "snakehead::reversed_view" | "snakehead::iter_view") -> true | _ -> false)
+    | Runtime -> (match b.info.bcall with CMethod ("mapping" | "contains") | CFunc ("snakehead::view_eq" | "snakehead::reversed_view" | "snakehead::iter_view") -> true | _ -> false)
     | _ -> false in
   let args = if keeps_view then args else List.map (fun (a : expr) -> if live_view a.ty then view_list a else a) args in
   let arg i = List.nth args i in
@@ -2126,6 +2145,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | DelItem when is_adict (arg 0).ty -> dyn "delitem" TNone [ arg 0; any_box (arg 1) ]
   | Len when is_adict (arg 0).ty -> dyn "len" TInt [ arg 0 ]
   | Runtime when (match b.info.bcall with CMethod "mapping" -> true | _ -> false) && live_view (arg 0).ty -> into fc (view_dict (arg 0)) d
+  | Runtime when (match b.info.bcall, args with CMethod "mapping", [ a ] -> (match dict_walked a with Some (dct, 0) -> is_adict dct.ty | _ -> false) | _ -> false) ->
+    into fc (fst (Option.get (dict_walked (arg 0)))) d
   | Runtime when (match b.info.bcall with CFunc "snakehead::view_eq" -> true | _ -> false) -> compare fc loc A.Eq (arg 0) (arg 1) d
   | Runtime when (match b.info.bcall with CFunc "snakehead::reversed_view" -> true | _ -> false) && live_view (arg 0).ty ->
     (* reversed() of a view: from the dict's last entry, live, as CPython's reverse iterator *)
@@ -2136,6 +2157,14 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     (* a view of a dict the VM keeps as an Any (its keys tuples, say): a list there *)
     let elt = match base_ty ty with TIter t -> t | t -> t in
     into fc (Semantic.Builtin_facts.call (IterOp "reversed") ty loc [ { (arg 0) with ty = TList elt } ]) d
+  | Runtime when (match b.info.bcall, List.map (fun (x : expr) -> base_ty x.ty) args with CMethod "contains", TDictView (VItems, _, _) :: _ -> true | _ -> false) ->
+    (* (k, v) in d.items(): of a dict of dynamic code's keys, k looked up; of another, whose keys run
+       no code of the program, the list of its items searched *)
+    (match dict_walked (arg 0) with
+     | Some (dct, 2) when is_adict dct.ty ->
+       let items = Semantic.Builtin_facts.call (Dyn "callmethod:items") TAny loc [ dct ] in
+       dyn "contains" TBool [ any_box (arg 1); items ]
+     | _ -> compare fc loc A.In (arg 1) (view_list (arg 0)) d)
   | Len when live_view (arg 0).ty -> let r = expr fc (view_dict (arg 0)) in abc fc "DLEN" d r 0
   | DictView view when is_adict (arg 0).ty ->
     let view = match view with "keys" | "keys_view" -> "keys" | "values" | "values_view" -> "values" | _ -> "items" in
@@ -2330,9 +2359,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | _ -> () in
     go args;
     abc fc "MOV" d t 0
-  | DictSet when order = [ 0; 1; 2 ] ->   (* a comprehension's entry: its key, then its value *)
-    let rd = expr fc (arg 0) in let rk = expr fc (arg 1) in let rv = expr fc (arg 2) in abc fc "DSET" rd rk rv
-  | DictSet -> let rv = expr fc (arg 2) in let rd = expr fc (arg 0) in let rk = expr fc (arg 1) in abc fc "DSET" rd rk rv
+  | DictSet ->
+    (* d[k] = v has the value first, a dict comprehension's item its key *)
+    let r = Array.make 3 0 in
+    List.iter (fun i -> r.(i) <- expr fc (arg i)) (full_order 3 (if order = [] then [ 2; 0; 1 ] else order));
+    abc fc "DSET" r.(0) r.(1) r.(2)
   | DelItem when base_ty (arg 0).ty = TByteArray -> bytes_native fc loc "b.erase" [ arg 0; arg 1 ] [ 0; 1 ] d
   | DelItem -> (
     let rd = expr fc (arg 0) in
@@ -3878,6 +3909,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
       | _ -> abx fc "LOADI" (c + 3) 32768);
      abx fc "CALLN" c 4;
      word fc (native "dict.item_at");
+     walked_item fc loc mode dt c;
      abc fc "YIELD" c 0 0;
      jump_to fc "LOOP" 0 top
    | "iter", [ TList e ] ->

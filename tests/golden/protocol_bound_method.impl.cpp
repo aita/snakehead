@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::protocol_bound_method {
 
 // L10: def __init__(self, n: int) -> None:
-void Sq::init_(snakehead::Int n)
+SNK_SMALL void Sq::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_bound_method.py", 10};
     SNK_FRAME(void);
@@ -23,7 +23,7 @@ void Sq::init_(snakehead::Int n)
 }
 
 // L13: def area(self) -> int:
-snakehead::Int Sq::area()
+SNK_SMALL snakehead::Int Sq::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocol_bound_method.py", 13};
     SNK_FRAME(snakehead::Int);
@@ -44,7 +44,7 @@ const snakehead::Descriptor Sq::descriptor{"Sq", nullptr, &Sq::gc_type, "__main_
                                            snakehead::object_offset_of<Sq>};
 
 // L17: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "protocol_bound_method.py", 17};
     SNK_FRAME(void);
@@ -93,8 +93,6 @@ void snk_h_top()
     snakehead::shadow::root<2>(snk_roots_, sq_2);
     SNK_CHECK(30);
     ::snk::protocol_bound_method::one = snakehead::stored_global<Shape*>(snakehead::make<Shape_of<Sq*>>(sq_2));
-    snakehead::shadow::root<2>(snk_roots_, sq_2);
-    snakehead::shadow::safe_point();
     ::snk::protocol_bound_method::g = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(snakehead::bind_method(::snk::protocol_bound_method::one,
                                                                                                                        &Shape::area));
     snakehead::shadow::unroot<0>(snk_roots_);

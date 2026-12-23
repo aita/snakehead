@@ -65,12 +65,10 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
         SNK_SAFEPOINT(8);
         if (x.index() == 0) {
             n->value = snakehead::stored<snakehead::Int>(n, *std::get_if<0>(&x));
-            snakehead::shadow::root<1>(snk_roots_, n);
             snakehead::shadow::root<4>(snk_roots_, x);
             fs.append(lambda_closure_0{n});
         } else {
             s->value = snakehead::stored<snakehead::str>(s, *std::get_if<1>(&x));
-            snakehead::shadow::root<2>(snk_roots_, s);
             snakehead::shadow::root<4>(snk_roots_, x);
             fs.append(lambda_closure_1{s});
         }
@@ -90,7 +88,7 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
 }
 
 // L18: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "match_closures.py", 18};
     SNK_FRAME(void);

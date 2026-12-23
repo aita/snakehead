@@ -7,13 +7,13 @@ file isinstance_value_call.impl.cpp isinstance_value_call.py
 31 12 return F(1)
 f 26 32 10 f
 35 18 def test(n: int) -> int:
-44 19 if isinstance(f(), F) and n > 0:
-49 20 return 1
-53 21 while n < 0 and isinstance(f(), F):
-65 22 n += 1
-67 23 return n
-f 36 68 18 test
-71 15 print(isinstance(f(), F))
-85 26 print(test(1), test(-2))
-f 72 93 1 <module>
-96 15 print(isinstance(f(), F))
+42 19 if isinstance(f(), F) and n > 0:
+46 20 return 1
+52 21 while n < 0 and isinstance(f(), F):
+64 22 n += 1
+66 23 return n
+f 36 67 18 test
+70 15 print(isinstance(f(), F))
+83 26 print(test(1), test(-2))
+f 71 91 1 <module>
+94 15 print(isinstance(f(), F))

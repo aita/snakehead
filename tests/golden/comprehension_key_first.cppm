@@ -17,7 +17,7 @@ import snakehead;
 export namespace snk::comprehension_key_first {
 
 // L5: def say(n: int, x: int) -> int:
-snakehead::Int say(snakehead::Int n, snakehead::Int x);
+SNK_SMALL snakehead::Int say(snakehead::Int n, snakehead::Int x);
 
 // comprehension_key_first.py's top, which the initialisation runs.
 void snk_h_top();

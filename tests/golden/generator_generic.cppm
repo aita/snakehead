@@ -33,10 +33,10 @@ struct Point : snakehead::Object {
     snakehead::str str_();
 
     // L10: def __init__(self, x: int) -> None:
-    void init_(snakehead::Int x);
+    SNK_SMALL void init_(snakehead::Int x);
 
     // L13: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

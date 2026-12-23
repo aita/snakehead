@@ -22,10 +22,10 @@ struct Bag : snakehead::Object {
     snakehead::str unit{};
 
     // L7: def __init__(self, items: list[int]) -> None:
-    void init_(snakehead::list<snakehead::Int> items);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> items);
 
     // L11: def size(self) -> int:
-    snakehead::Int size();
+    SNK_SMALL snakehead::Int size();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -39,10 +39,10 @@ struct Rope : snakehead::Object {
     snakehead::str unit{};
 
     // L16: def __init__(self, text: str) -> None:
-    void init_(snakehead::str text);
+    SNK_SMALL void init_(snakehead::str text);
 
     // L21: def size(self) -> int:
-    snakehead::Int size();
+    SNK_SMALL snakehead::Int size();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -148,7 +148,6 @@ template <Sized2_protocol Sized2_extra> snakehead::str units(snakehead::list<Siz
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(36);
         x->unit = snakehead::stored<snakehead::str>(x, x->unit + "s");
-        snakehead::shadow::root<2>(snk_roots_, x);
     }
     // L38: return " ".join([x.unit for x in xs] + [extra.unit])
     snakehead::list<snakehead::str> snk_h_comp_38_20;
@@ -184,20 +183,11 @@ template <class T, Sized2_protocol Sized2_extra> snakehead::Int larger(snakehead
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L46: return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(extra), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, extra);
     snakehead::Int size_1 = xs[0]->size();
-    snakehead::shadow::root<2>(snk_roots_, size_1);
     SNK_CHECK(46);
-    snakehead::shadow::safe_point();
     snakehead::Int size_2 = xs[-1]->size();
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(46);
     snakehead::Int tmp_1 = snakehead::max_of<snakehead::Int>(size_1, size_2) * 100;
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    snakehead::shadow::root<2>(snk_roots_, size_1);
-    snakehead::shadow::safe_point();
     snakehead::Int size_3 = extra->size();
     SNK_CHECK(46);
     return snakehead::own::add<1>(tmp_1, size_3);

@@ -41,28 +41,28 @@ f 277 285 51 <lambda>
 290 40 def main() -> None:
 295 41 b = Bag([1, 2])
 298 42 print(max(b, default=tr(1, 9)), min(b, default=tr(2, 9)))
-415 43 print(max(gen(2), default=tr(3, 9)), min(gen(0), default=tr(4, 9)))
-480 44 print(max((x + 1 for x in b), default=tr(5, 9)))
-513 45 print(max(gen(2), key=down, default=tr(6, 9)))
-552 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
-591 47 print(sum(b, tr(8, 1)), sum(gen(2), start=tr(9, 1)))
-656 48 print(list(enumerate(b, tr(10, 1))), list(enumerate(gen(1), tr(11, 1))))
-l 673 683
-l 684 688
-l 708 718
-l 719 723
-734 49 print(sorted(b, reverse=bool(tr(13, 1))), sorted(gen(tr(12, 3)), reverse=bool(tr(14, 1))))
-804 50 print(sorted(gen(3), key=down, reverse=bool(tr(14, 0))))
-846 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
-886 52 print(max(iter(b), default=tr(18, 1)))
-923 53 print(max(bags(tr(21, 4)), default=tr(22, 1)), sum(x * y for x in bags(1) for y in bags(5)), sum((x * y for x in bags(1) for y in bags(5)), tr(23, 1)))
-1044 54 try:
-1048 55 print(max(bags(3), default=bad()))
-l 1045 1082
-1084 57 print(e)
-l 1083 1086
-1087 54 try:
-1089 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
-f 291 1135 40 main
-1138 61 main()
-f 1139 1146 1 <module>
+401 43 print(max(gen(2), default=tr(3, 9)), min(gen(0), default=tr(4, 9)))
+460 44 print(max((x + 1 for x in b), default=tr(5, 9)))
+490 45 print(max(gen(2), key=down, default=tr(6, 9)))
+526 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
+561 47 print(sum(b, tr(8, 1)), sum(gen(2), start=tr(9, 1)))
+619 48 print(list(enumerate(b, tr(10, 1))), list(enumerate(gen(1), tr(11, 1))))
+l 633 642
+l 643 647
+l 664 673
+l 674 678
+689 49 print(sorted(b, reverse=bool(tr(13, 1))), sorted(gen(tr(12, 3)), reverse=bool(tr(14, 1))))
+752 50 print(sorted(gen(3), key=down, reverse=bool(tr(14, 0))))
+791 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
+830 52 print(max(iter(b), default=tr(18, 1)))
+864 53 print(max(bags(tr(21, 4)), default=tr(22, 1)), sum(x * y for x in bags(1) for y in bags(5)), sum((x * y for x in bags(1) for y in bags(5)), tr(23, 1)))
+978 54 try:
+982 55 print(max(bags(3), default=bad()))
+l 979 1012
+1014 57 print(e)
+l 1013 1016
+1017 54 try:
+1019 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
+f 291 1062 40 main
+1065 61 main()
+f 1066 1073 1 <module>

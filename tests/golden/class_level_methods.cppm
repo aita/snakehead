@@ -26,26 +26,26 @@ struct Temperature : snakehead::Object {
     snakehead::str label{};
 
     // L8: def __init__(self, degrees: float, label: str = "t") -> None:
-    void init_(double degrees, snakehead::str label = "t");
+    SNK_SMALL void init_(double degrees, snakehead::str label = "t");
 
     // L13: def to_celsius(f: float) -> float:
-    static double to_celsius(double f);
+    SNK_SMALL static double to_celsius(double f);
 
     // L17: def names(n: int, sep: str = ",") -> str:
     // a default and a keyword
     virtual snakehead::str names(snakehead::Int n, snakehead::str sep = ",");
 
     // L22: def from_fahrenheit(cls, f: float) -> "Temperature":
-    Temperature* from_fahrenheit(double f);
+    SNK_SMALL Temperature* from_fahrenheit(double f);
 
     // L26: def zero(cls) -> "Temperature":
-    Temperature* zero();
+    SNK_SMALL Temperature* zero();
 
     // L30: def many(cls, n: int) -> "list[Temperature]":
     snakehead::list<Temperature*> many(snakehead::Int n);
 
     // L38: def show(self) -> str:
-    snakehead::str show();
+    SNK_SMALL snakehead::str show();
 
     // L22: def from_fahrenheit(cls, f: float) -> "Temperature":
     virtual Temperature* snk_h_new_0_Temperature_1_label(double snk_h_maker_arg0,
@@ -64,17 +64,17 @@ struct Reading : Temperature {
     snakehead::Int scale{};
 
     // L43: def __init__(self, degrees: float, label: str = "r", scale: int = 2) -> None:
-    void init_(double degrees, snakehead::str label = "r", snakehead::Int scale = 2);
+    SNK_SMALL void init_(double degrees, snakehead::str label = "r", snakehead::Int scale = 2);
 
     // L48: def names(n: int, sep: str = ",") -> str:
-    snakehead::str names(snakehead::Int n, snakehead::str sep = ",") override;
+    SNK_SMALL snakehead::str names(snakehead::Int n, snakehead::str sep = ",") override;
 
     // L42: class Reading(Temperature):
-    Temperature* snk_h_new_0_Temperature_1_label(double snk_h_maker_arg0,
-                                                 snakehead::str snk_h_maker_arg1) override;
+    SNK_SMALL Temperature* snk_h_new_0_Temperature_1_label(double snk_h_maker_arg0,
+                                                           snakehead::str snk_h_maker_arg1) override;
 
     // L42: class Reading(Temperature):
-    Temperature* snk_h_new_0_Temperature_1(double snk_h_maker_arg0) override;
+    SNK_SMALL Temperature* snk_h_new_0_Temperature_1(double snk_h_maker_arg0) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -87,7 +87,7 @@ struct Strict : Temperature {
     snakehead::Int extra{};
 
     // L55: def __init__(self, degrees: float, label: str, extra: int) -> None:
-    void init_(double degrees, snakehead::str label, snakehead::Int extra);
+    SNK_SMALL void init_(double degrees, snakehead::str label, snakehead::Int extra);
 
     // L52: class Strict(Temperature):
     Temperature* snk_h_new_0_Temperature_1_label(double snk_h_maker_arg0,
@@ -105,14 +105,14 @@ struct NoKeyword : Temperature {
     static const snakehead::Descriptor descriptor;
 
     // L61: def __init__(self, degrees: float) -> None:
-    void init_(double degrees);
+    SNK_SMALL void init_(double degrees);
 
     // L60: class NoKeyword(Temperature):
     Temperature* snk_h_new_0_Temperature_1_label(double snk_h_maker_arg0,
                                                  snakehead::str snk_h_maker_arg1) override;
 
     // L60: class NoKeyword(Temperature):
-    Temperature* snk_h_new_0_Temperature_1(double snk_h_maker_arg0) override;
+    SNK_SMALL Temperature* snk_h_new_0_Temperature_1(double snk_h_maker_arg0) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -126,10 +126,10 @@ struct Shape : snakehead::Object {
     virtual snakehead::str kind();
 
     // L71: def describe(cls, prefix: str) -> str:
-    snakehead::str describe(snakehead::str prefix);
+    SNK_SMALL snakehead::str describe(snakehead::str prefix);
 
     // L75: def build(cls) -> "Shape":
-    Shape* build();
+    SNK_SMALL Shape* build();
 
     // L78: def about(self) -> str:
     snakehead::str about();
@@ -146,7 +146,7 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L84: def kind(cls) -> str:
-    snakehead::str kind() override;
+    SNK_SMALL snakehead::str kind() override;
 
     // L82: class Square(Shape):
     Shape* snk_h_new_0_Shape_0() override;
@@ -160,7 +160,7 @@ struct Unit : Square {
     static const snakehead::Descriptor descriptor;
 
     // L88: class Unit(Square):
-    Shape* snk_h_new_0_Shape_0() override;
+    SNK_SMALL Shape* snk_h_new_0_Shape_0() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -184,13 +184,13 @@ struct Point : snakehead::Object {
     snakehead::str str_();
 
     // L99: def origin(cls) -> "Point":
-    Point* origin();
+    SNK_SMALL Point* origin();
 
     // L103: def on_axis(cls, x: int) -> "Point":
-    Point* on_axis(snakehead::Int x);
+    SNK_SMALL Point* on_axis(snakehead::Int x);
 
     // L109: def dist(a: "Point", b: "Point") -> int:
-    static snakehead::Int dist(Point* a, Point* b);
+    SNK_SMALL static snakehead::Int dist(Point* a, Point* b);
 
     // L99: def origin(cls) -> "Point":
     virtual Point* snk_h_new_0_Point_2(snakehead::Int snk_h_maker_arg0,
@@ -217,11 +217,11 @@ struct Point3 : Point {
     snakehead::str repr_() const override;
 
     // L114: class Point3(Point):
-    Point* snk_h_new_0_Point_2(snakehead::Int snk_h_maker_arg0,
-                               snakehead::Int snk_h_maker_arg1) override;
+    SNK_SMALL Point* snk_h_new_0_Point_2(snakehead::Int snk_h_maker_arg0,
+                                         snakehead::Int snk_h_maker_arg1) override;
 
     // L114: class Point3(Point):
-    Point* snk_h_new_0_Point_0_x(snakehead::Int snk_h_maker_arg0) override;
+    SNK_SMALL Point* snk_h_new_0_Point_0_x(snakehead::Int snk_h_maker_arg0) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -237,13 +237,13 @@ struct Vec {
     snakehead::str repr_() const;
 
     // L124: def unit(cls) -> "Vec":
-    Vec unit() const;
+    SNK_SMALL Vec unit() const;
 
     // L128: def dot(a: "Vec", b: "Vec") -> float:
-    static double dot(const Vec& a, const Vec& b);
+    SNK_SMALL static double dot(const Vec& a, const Vec& b);
 
     // L131: def norm2(self) -> float:
-    double norm2() const;
+    SNK_SMALL double norm2() const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -255,15 +255,15 @@ struct Counter : snakehead::Object {
     snakehead::Int start{};
     snakehead::Int step{};
 
-    void init_(snakehead::Int start);
+    SNK_SMALL void init_(snakehead::Int start);
 
-    static snakehead::Int clamp(snakehead::Int n);
+    SNK_SMALL static snakehead::Int clamp(snakehead::Int n);
 
-    snakehead::Int default_step();
+    SNK_SMALL snakehead::Int default_step();
 
-    static snakehead::Iterator<snakehead::Int>* upto(snakehead::Int n);
+    SNK_SMALL static snakehead::Iterator<snakehead::Int>* upto(snakehead::Int n);
 
-    snakehead::Iterator<snakehead::str>* named(snakehead::Int n);
+    SNK_SMALL snakehead::Iterator<snakehead::str>* named(snakehead::Int n);
 
     virtual Counter* snk_h_new_0_Counter_1(snakehead::Int snk_h_maker_arg0);
 
@@ -276,7 +276,7 @@ struct Sub : Counter {
     static const snakehead::Descriptor descriptor;
 
     // L160: class Sub(Counter):
-    Counter* snk_h_new_0_Counter_1(snakehead::Int snk_h_maker_arg0) override;
+    SNK_SMALL Counter* snk_h_new_0_Counter_1(snakehead::Int snk_h_maker_arg0) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -287,10 +287,10 @@ struct ParseError : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
 
     // L166: def at(cls, line: int) -> "ParseError":
-    ParseError* at(snakehead::Int line);
+    SNK_SMALL ParseError* at(snakehead::Int line);
 
     // L170: def code() -> int:
-    static snakehead::Int code();
+    SNK_SMALL static snakehead::Int code();
 
     // L166: def at(cls, line: int) -> "ParseError":
     virtual ParseError* snk_h_new_2_ParseError_1(snakehead::Any snk_h_maker_arg0);
@@ -304,7 +304,7 @@ struct EmptyInput : ParseError {
     static const snakehead::Descriptor descriptor;
 
     // L174: class EmptyInput(ParseError):
-    ParseError* snk_h_new_2_ParseError_1(snakehead::Any snk_h_maker_arg0) override;
+    SNK_SMALL ParseError* snk_h_new_2_ParseError_1(snakehead::Any snk_h_maker_arg0) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -366,7 +366,7 @@ struct Counter_named final : snakehead::Generator<snakehead::str, snakehead::Non
 };
 
 // L178: def apply(f: Callable[[int], int], n: int) -> int:
-snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int n);
+SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int n);
 
 // L182: def attempt(make: Callable[[], Temperature]) -> None:
 void attempt(snakehead::fn<Temperature*()> make);

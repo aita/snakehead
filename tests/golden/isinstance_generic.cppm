@@ -257,24 +257,24 @@ template <class T> const snakehead::Descriptor Node<T>::descriptor{"Node", nullp
                                                                    snakehead::object_offset_of<Node<T>>};
 
 // L38: def kind(a: A) -> str:
-snakehead::str kind(A* a);
+SNK_SMALL snakehead::str kind(A* a);
 
 // L46: def opt(b: Box[int] | None) -> int:
-snakehead::Int opt(Box<snakehead::Int>* b);
+SNK_SMALL snakehead::Int opt(Box<snakehead::Int>* b);
 
 // L52: def member(x: Box[int] | str) -> str:
-snakehead::str member(std::variant<Box<snakehead::Int>*, snakehead::str> x);
+SNK_SMALL snakehead::str member(std::variant<Box<snakehead::Int>*, snakehead::str> x);
 
 // L58: def either(x: Pair[int, str] | Pair[str, int] | None) -> str:
-snakehead::str either(std::variant<Pair<snakehead::Int, snakehead::str>*, Pair<snakehead::str,
-                      snakehead::Int>*, std::monostate> x);
+SNK_SMALL snakehead::str either(std::variant<Pair<snakehead::Int, snakehead::str>*,
+                                Pair<snakehead::str, snakehead::Int>*, std::monostate> x);
 
 // L64: def three(x: Pair[int, str] | Pair[str, int] | int) -> str:
-snakehead::str three(std::variant<Pair<snakehead::Int, snakehead::str>*, Pair<snakehead::str,
-                     snakehead::Int>*, snakehead::Int> x);
+SNK_SMALL snakehead::str three(std::variant<Pair<snakehead::Int, snakehead::str>*,
+                               Pair<snakehead::str, snakehead::Int>*, snakehead::Int> x);
 
 // L72: def not_box(a: A | None) -> bool:
-bool not_box(A* a);
+SNK_SMALL bool not_box(A* a);
 
 // L87: def total(t: Leaf[int] | Node[int]) -> int:
 snakehead::Int total(std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*> t);

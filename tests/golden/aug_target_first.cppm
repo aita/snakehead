@@ -14,7 +14,7 @@ import snakehead;
 export namespace snk::aug_target_first {
 
 // L2: def none(xs: list[int]) -> int:
-snakehead::Int none(snakehead::list<snakehead::Int> xs);
+SNK_SMALL snakehead::Int none(snakehead::list<snakehead::Int> xs);
 
 // L6: def main() -> None:
 void main();

@@ -24,13 +24,13 @@ struct Scope : snakehead::Object {
     snakehead::str name{};
 
     // L9: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L12: def __enter__(self) -> "Scope":
-    Scope* enter_();
+    SNK_SMALL Scope* enter_();
 
     // L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException* exc);
+    SNK_SMALL bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

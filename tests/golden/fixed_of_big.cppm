@@ -22,10 +22,10 @@ inline snakehead::list<std::int32_t> xs = snakehead::list<std::int32_t>::of_obje
 inline std::uint8_t y{};
 
 // L6: def big(n: int) -> int:
-snakehead::Int big(snakehead::Int n);
+SNK_SMALL snakehead::Int big(snakehead::Int n);
 
 // L10: def low(n: int) -> int:
-snakehead::Int low(snakehead::Int n);
+SNK_SMALL snakehead::Int low(snakehead::Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

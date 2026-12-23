@@ -20,10 +20,10 @@ struct H : snakehead::Object {
     snakehead::list<snakehead::Int> xs{};
 
     // L15: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L18: def swap(self) -> int:
-    snakehead::Int swap();
+    SNK_SMALL snakehead::Int swap();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -32,7 +32,7 @@ inline snakehead::Int N{};
 inline snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>::of_object(nullptr);
 
 // L8: def set_n(v: int) -> int:
-snakehead::Int set_n(snakehead::Int v);
+SNK_SMALL snakehead::Int set_n(snakehead::Int v);
 
 // L32: lambda x:
 struct lambda_closure_0 {
@@ -60,7 +60,7 @@ struct put_closure_2 {
 void main();
 
 // L45: def grow(d: dict[int, int]) -> int:
-snakehead::Int grow(snakehead::dict<snakehead::Int, snakehead::Int> d);
+SNK_SMALL snakehead::Int grow(snakehead::dict<snakehead::Int, snakehead::Int> d);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

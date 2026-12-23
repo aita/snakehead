@@ -540,8 +540,8 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
 #define DB(OPS, N) OPS { static constexpr StencilId t[] = T8(N); dbinary(pc, t, b, c); wrote_t(a); return true; }
     switch (static_cast<DOp>(w & 0xff)) {
     DB(case DOp::Add: case DOp::IAdd:, DADD)
-    DB(case DOp::Sub:, DSUB)
-    DB(case DOp::Mul:, DMUL)
+    DB(case DOp::Sub: case DOp::ISub:, DSUB)
+    DB(case DOp::Mul: case DOp::IMul:, DMUL)
     DB(case DOp::TrueDiv:, DTRUEDIV)
     DB(case DOp::Mod:, DMOD)
     DB(case DOp::FloorDiv:, DFLOORDIV)

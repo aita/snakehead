@@ -35,55 +35,55 @@ l 87 88
 94 33 print(a)
 96 34 m = n
 98 35 m = 7 if m < 0 else m * m
-100 36 print(m)
-103 37 c = p
-104 38 try:
-108 39 c = n < 5 < 10 // (n - 1)
-l 105 119
-l 120 121
-122 38 try:
-124 42 print(c)
-126 43 c = p
-127 44 c = n < 5 < (10 if c else 3)
-129 45 print(c)
-131 46 c = p
-132 47 c = n in [1, 2] and n in [2, 3] and c
-136 48 print(c)
-138 49 xs = [1, 2]
-140 50 xs = [len(xs), len(xs)] + xs
-144 51 print(xs)
-148 52 u = (1, n)
-150 53 u = (u[1], u[0])
-154 54 print(u)
-158 55 o: int | None = n
-162 56 o = None if o is None else o + 1
-167 57 print(o)
-170 58 for a in [q and a, a]:
-177 59 print(a)
-f 36 180 9 ops
-183 68 def divided(p: bool, zero: int) -> None:
-188 69 q = p
-191 70 try:
-195 71 p = 0 / p >= 0
-199 72 print(p)
-l 192 201
-203 74 print(e, p)
-l 202 205
-206 70 try:
-208 75 p = q
-209 76 try:
-213 77 p = zero != 1 > 0 % p
-222 78 print(p)
-l 210 224
-226 80 print(e, p)
-l 225 228
-230 76 try:
-f 184 232 68 divided
-235 62 for p in [False, True]:
-250 63 for q in [False, True]:
-258 64 for n in [1, 2]:
-267 65 ops(p, q, n, "s")
-277 83 divided(False, 0)
-280 84 divided(True, 0)
-f 236 282 1 <module>
-285 62 for p in [False, True]:
+99 36 print(m)
+102 37 c = p
+103 38 try:
+107 39 c = n < 5 < 10 // (n - 1)
+l 104 115
+l 116 117
+118 38 try:
+120 42 print(c)
+122 43 c = p
+123 44 c = n < 5 < (10 if c else 3)
+124 45 print(c)
+126 46 c = p
+127 47 c = n in [1, 2] and n in [2, 3] and c
+131 48 print(c)
+133 49 xs = [1, 2]
+135 50 xs = [len(xs), len(xs)] + xs
+138 51 print(xs)
+142 52 u = (1, n)
+144 53 u = (u[1], u[0])
+148 54 print(u)
+152 55 o: int | None = n
+156 56 o = None if o is None else o + 1
+161 57 print(o)
+164 58 for a in [q and a, a]:
+171 59 print(a)
+f 36 174 9 ops
+177 68 def divided(p: bool, zero: int) -> None:
+182 69 q = p
+185 70 try:
+189 71 p = 0 / p >= 0
+192 72 print(p)
+l 186 194
+196 74 print(e, p)
+l 195 198
+199 70 try:
+201 75 p = q
+202 76 try:
+206 77 p = zero != 1 > 0 % p
+214 78 print(p)
+l 203 216
+218 80 print(e, p)
+l 217 220
+222 76 try:
+f 178 224 68 divided
+227 62 for p in [False, True]:
+242 63 for q in [False, True]:
+250 64 for n in [1, 2]:
+259 65 ops(p, q, n, "s")
+269 83 divided(False, 0)
+272 84 divided(True, 0)
+f 228 274 1 <module>
+277 62 for p in [False, True]:

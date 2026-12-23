@@ -53,7 +53,7 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::object_offset_of<P>};
 
 // L14: def __init__(self, k: int) -> None:
-void Q::init_(snakehead::Int k)
+SNK_SMALL void Q::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "functools_cache_objects.py", 14};
     SNK_FRAME(void);
@@ -62,7 +62,7 @@ void Q::init_(snakehead::Int k)
 }
 
 // L17: def __hash__(self) -> int:
-snakehead::Int Q::hash_()
+SNK_SMALL snakehead::Int Q::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "functools_cache_objects.py", 17};
     SNK_FRAME(snakehead::Int);
@@ -72,7 +72,7 @@ snakehead::Int Q::hash_()
 }
 
 // L20: def __eq__(self, o: object) -> bool:
-bool Q::eq_(Q* o)
+SNK_SMALL bool Q::eq_(Q* o)
 {
     static constexpr snakehead::Function fn_{"__eq__", "functools_cache_objects.py", 20};
     SNK_FRAME(bool);
@@ -82,7 +82,7 @@ bool Q::eq_(Q* o)
 }
 
 // L23: def twice(self) -> int:
-snakehead::Int Q::twice()
+SNK_SMALL snakehead::Int Q::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "functools_cache_objects.py", 23};
     SNK_FRAME(snakehead::Int);
@@ -115,7 +115,7 @@ const snakehead::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
 namespace snk::functools_cache_objects {
 
 // L27: @functools.cache def show(p: P, n: int = 1) -> str:
-snakehead::str _decorated_show(P* p, snakehead::Int n)
+SNK_SMALL snakehead::str _decorated_show(P* p, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"show", "functools_cache_objects.py", 27};
     SNK_FRAME(snakehead::str);
@@ -142,7 +142,7 @@ snakehead::str snk_h_cached_show(snakehead::Int snk_h_how, P* p, snakehead::Int 
                                                                                                               p,
                                                                                                               n};
     SNK_ROOTS(snakehead::ctx(), decltype(p), decltype(n), std::tuple<snakehead::Int, P*,
-              snakehead::Int>, snakehead::str);
+              snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, snk_h_key);
@@ -157,13 +157,8 @@ snakehead::str snk_h_cached_show(snakehead::Int snk_h_how, P* p, snakehead::Int 
     ::snk::functools_cache_objects::snk_h_misses_show += 1;
     ::snk::functools_cache_objects::snk_h_misses_show = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_objects::snk_h_misses_show);
     snakehead::str snk_h_result = ::snk::functools_cache_objects::_decorated_show(p, n);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_result);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(27);
     ::snk::functools_cache_objects::snk_h_cache_show.set(snk_h_key, snk_h_result);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_key);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_result);
     return snk_h_result;
 }
 
@@ -178,7 +173,7 @@ snakehead::str snk_h_value_show(P* p, snakehead::Int n)
 }
 
 // L27: ols.cache def show(p: P, n: int = 1) -> str:
-snakehead::str show(P* p, snakehead::Int n)
+SNK_SMALL snakehead::str show(P* p, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"show", "functools_cache_objects.py", 27};
     SNK_FRAME(snakehead::str);
@@ -216,16 +211,12 @@ void snk_h_clear_show()
 namespace snk::functools_cache_objects {
 
 // L33: @functools.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
-snakehead::Int _decorated_double(Q* q, snakehead::Int k)
+SNK_SMALL snakehead::Int _decorated_double(Q* q, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"double", "functools_cache_objects.py", 33};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(q), decltype(k));
-    snakehead::shadow::root<0>(snk_roots_, q);
-    snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::print("double", q->k);
-    snakehead::shadow::safe_point();
     return q->k + k;
 }
 
@@ -256,8 +247,6 @@ snakehead::Int snk_h_cached_double(snakehead::Int snk_h_how, Q* q, snakehead::In
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
         SNK_CHECK(33);
         ::snk::functools_cache_objects::snk_h_cache_double.set(snk_h_key, snk_h_result);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_key);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_result);
         return snk_h_result;
     } else {
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
@@ -275,8 +264,6 @@ snakehead::Int snk_h_cached_double(snakehead::Int snk_h_how, Q* q, snakehead::In
             ::snk::functools_cache_objects::snk_h_cache_double.drop_first();
         }
         ::snk::functools_cache_objects::snk_h_cache_double.set(snk_h_key, snk_h_result);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_key);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_result);
     } else {
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
     }
@@ -295,7 +282,7 @@ snakehead::Int snk_h_value_double(Q* q, snakehead::Int k)
 }
 
 // L33: ols.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
-snakehead::Int double_(Q* q, snakehead::Int k)
+SNK_SMALL snakehead::Int double_(Q* q, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"double", "functools_cache_objects.py", 33};
     SNK_FRAME(snakehead::Int);
@@ -334,7 +321,7 @@ void snk_h_clear_double()
 namespace snk::functools_cache_objects {
 
 // L39: @functools.cache def edges(n: int) -> list[int]:
-snakehead::list<snakehead::Int> _decorated_edges(snakehead::Int n)
+SNK_SMALL snakehead::list<snakehead::Int> _decorated_edges(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"edges", "functools_cache_objects.py", 39};
     SNK_FRAME(snakehead::list<snakehead::Int>);
@@ -352,8 +339,7 @@ snakehead::list<snakehead::Int> snk_h_cached_edges(snakehead::Int snk_h_how, sna
     SNK_LIB_FRAME(snakehead::list<snakehead::Int>);
     std::pair<snakehead::Int, snakehead::Int> snk_h_key = std::pair<snakehead::Int, snakehead::Int>{snk_h_how,
                                                                                                     n};
-    SNK_ROOTS(snakehead::ctx(), decltype(n), std::pair<snakehead::Int, snakehead::Int>,
-              snakehead::list<snakehead::Int>);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), std::pair<snakehead::Int, snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, snk_h_key);
     if (::snk::functools_cache_objects::snk_h_cache_edges.contains(snk_h_key)) {
@@ -367,12 +353,8 @@ snakehead::list<snakehead::Int> snk_h_cached_edges(snakehead::Int snk_h_how, sna
     ::snk::functools_cache_objects::snk_h_misses_edges += 1;
     ::snk::functools_cache_objects::snk_h_misses_edges = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_objects::snk_h_misses_edges);
     snakehead::list<snakehead::Int> snk_h_result = ::snk::functools_cache_objects::_decorated_edges(n);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_result);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(39);
     ::snk::functools_cache_objects::snk_h_cache_edges.set(snk_h_key, snk_h_result);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_key);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_result);
     return snk_h_result;
 }
 
@@ -388,7 +370,7 @@ snakehead::list<snakehead::Int> snk_h_value_edges(snakehead::Int n)
 }
 
 // L39: ols.cache def edges(n: int) -> list[int]:
-snakehead::list<snakehead::Int> edges(snakehead::Int n)
+SNK_SMALL snakehead::list<snakehead::Int> edges(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"edges", "functools_cache_objects.py", 39};
     SNK_FRAME(snakehead::list<snakehead::Int>);
@@ -427,17 +409,13 @@ void snk_h_clear_edges()
 namespace snk::functools_cache_objects {
 
 // L44: @functools.cache def words(xs: tuple[str, int], fs: frozenset[int]) -> int:
-snakehead::Int _decorated_words(std::pair<snakehead::str, snakehead::Int> xs,
-                                snakehead::frozenset<snakehead::Int> fs)
+SNK_SMALL snakehead::Int _decorated_words(std::pair<snakehead::str, snakehead::Int> xs,
+                                          snakehead::frozenset<snakehead::Int> fs)
 {
     static constexpr snakehead::Function fn_{"words", "functools_cache_objects.py", 44};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(fs));
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, fs);
     snakehead::print("words");
-    snakehead::shadow::safe_point();
     return snakehead::own::add<1>(snakehead::len(std::get<0>(xs)) + std::get<1>(xs),
                                   snakehead::len(fs));
 }
@@ -455,8 +433,7 @@ snakehead::Int snk_h_cached_words(snakehead::Int snk_h_how, std::pair<snakehead:
                                                                                                                                                                                                                                         xs,
                                                                                                                                                                                                                                         fs};
     SNK_ROOTS(snakehead::ctx(), decltype(xs), decltype(fs), std::tuple<snakehead::Int,
-              std::pair<snakehead::str, snakehead::Int>, snakehead::frozenset<snakehead::Int>>,
-              snakehead::Int);
+              std::pair<snakehead::str, snakehead::Int>, snakehead::frozenset<snakehead::Int>>);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, fs);
     snakehead::shadow::root<2>(snk_roots_, snk_h_key);
@@ -471,13 +448,8 @@ snakehead::Int snk_h_cached_words(snakehead::Int snk_h_how, std::pair<snakehead:
     ::snk::functools_cache_objects::snk_h_misses_words += 1;
     ::snk::functools_cache_objects::snk_h_misses_words = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_objects::snk_h_misses_words);
     snakehead::Int snk_h_result = ::snk::functools_cache_objects::_decorated_words(xs, fs);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_result);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(44);
     ::snk::functools_cache_objects::snk_h_cache_words.set(snk_h_key, snk_h_result);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_key);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_result);
     return snk_h_result;
 }
 
@@ -494,8 +466,8 @@ snakehead::Int snk_h_value_words(std::pair<snakehead::str, snakehead::Int> xs,
 }
 
 // L44: ols.cache def words(xs: tuple[str, int], fs: frozenset[int]) -> int:
-snakehead::Int words(std::pair<snakehead::str, snakehead::Int> xs,
-                     snakehead::frozenset<snakehead::Int> fs)
+SNK_SMALL snakehead::Int words(std::pair<snakehead::str, snakehead::Int> xs,
+                               snakehead::frozenset<snakehead::Int> fs)
 {
     static constexpr snakehead::Function fn_{"words", "functools_cache_objects.py", 44};
     SNK_FRAME(snakehead::Int);
@@ -537,10 +509,9 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, Q*, snakehead::Int, Q*, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              std::pair<snakehead::str, snakehead::Int>, snakehead::frozenset<snakehead::Int>,
-              snakehead::Int, std::pair<snakehead::str, snakehead::Int>,
-              snakehead::frozenset<snakehead::Int>);
+              snakehead::list<snakehead::Int>, std::pair<snakehead::str, snakehead::Int>,
+              snakehead::frozenset<snakehead::Int>, snakehead::Int, std::pair<snakehead::str,
+              snakehead::Int>, snakehead::frozenset<snakehead::Int>);
     ::snk::functools_cache_objects::snk_h_cache_show = snakehead::stored_global<snakehead::dict<std::tuple<snakehead::Int, P*, snakehead::Int>, snakehead::str>>(snakehead::dict<std::tuple<snakehead::Int,
                                                                                                                                                                  P*,
                                                                                                                                                                  snakehead::Int>,
@@ -650,54 +621,51 @@ void snk_h_top()
     // L58: edges(1).append(5)
     snakehead::list<snakehead::Int> snk_h_cached_edges_1 = ::snk::functools_cache_objects::snk_h_cached_edges(2,
                                                                                                               1);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_cached_edges_1);
     SNK_CHECK(58);
     snk_h_cached_edges_1.append(5);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::safe_point();
     // L59: print(edges(1), edges(2))
     snakehead::list<snakehead::Int> snk_h_cached_edges_2 = ::snk::functools_cache_objects::snk_h_cached_edges(2,
                                                                                                               1);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_cached_edges_2);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_cached_edges_2);
     SNK_CHECK(59);
     snakehead::list<snakehead::Int> snk_h_cached_edges_3 = ::snk::functools_cache_objects::snk_h_cached_edges(2,
                                                                                                               2);
     SNK_CHECK(59);
     snakehead::print(snk_h_cached_edges_2, snk_h_cached_edges_3);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_cached_edges_2);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_cached_edges_2);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     // L60: print(words(("a", 1), frozenset([1, 2])), words(("a", 1), frozenset([2, 1])))
     std::pair<snakehead::str, snakehead::Int> xs = std::pair<snakehead::str, snakehead::Int>{"a",
                                                                                              1};
-    snakehead::shadow::root<12>(snk_roots_, xs);
+    snakehead::shadow::root<11>(snk_roots_, xs);
     snakehead::frozenset<snakehead::Int> tmp_1 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{1,
                                                                                                          2});
-    snakehead::shadow::root<13>(snk_roots_, tmp_1);
+    snakehead::shadow::root<12>(snk_roots_, tmp_1);
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_cached_words_1 = ::snk::functools_cache_objects::snk_h_cached_words(3, xs,
                                                                                              tmp_1);
-    snakehead::shadow::root<14>(snk_roots_, snk_h_cached_words_1);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, snk_h_cached_words_1);
     snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(60);
     std::pair<snakehead::str, snakehead::Int> xs_1 = std::pair<snakehead::str, snakehead::Int>{"a",
                                                                                                1};
-    snakehead::shadow::root<15>(snk_roots_, xs_1);
+    snakehead::shadow::root<14>(snk_roots_, xs_1);
     snakehead::frozenset<snakehead::Int> tmp_2 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{2,
                                                                                                          1});
-    snakehead::shadow::root<16>(snk_roots_, tmp_2);
+    snakehead::shadow::root<15>(snk_roots_, tmp_2);
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_cached_words_2 = ::snk::functools_cache_objects::snk_h_cached_words(3,
                                                                                              xs_1,
                                                                                              tmp_2);
-    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(60);
     snakehead::print(snk_h_cached_words_1, snk_h_cached_words_2);
-    snakehead::shadow::root<14>(snk_roots_, snk_h_cached_words_1);
+    snakehead::shadow::root<13>(snk_roots_, snk_h_cached_words_1);
     snakehead::shadow::safe_point();
 }
 

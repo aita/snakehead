@@ -41,4 +41,4 @@ def apply(f: Callable[[int], int], n: int) -> int: may raise KeyError, Recursion
 def main() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError, MemoryError, OverflowError; may allocate
 def $init() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError, MemoryError, OverflowError; may allocate
 def $start() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError, MemoryError, OverflowError; may allocate
-cpp-interface 15274d778b56756c99a6c9fdf45ae604
+cpp-interface c73e36eff2f88431e3876690de64fb8f

@@ -34,7 +34,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> twice(snakehead::fn<snakehead::Int
 namespace snk::decolib {
 
 // L16: @twice def inc(x: int) -> int:
-snakehead::Int _decorated_inc(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_inc(snakehead::Int x);
 
 }  // namespace snk::decolib
 

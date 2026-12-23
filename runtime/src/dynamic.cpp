@@ -636,6 +636,7 @@ struct SetObj : Object {
     detail::HeapVec<SetSlot> table;
     std::int64_t fill = 0, used = 0;
     std::uint64_t mask = 0, finger = 0;
+    std::uint32_t tables = 0;   // counts the tables made, for a search that an __eq__ interrupts
     void trace_fields(Tracer& t) const
     {
         for (const SetSlot& s : table)
@@ -672,7 +673,7 @@ const Descriptor RangeObj::descriptor = detail::runtime_descriptor<RangeObj>("ra
 
 // The iterators of dynamic code (dynamic.hpp's DynIterator), each a step at a time: a list's or a
 // tuple's items read live (a list appended to is read to its current end), or a list of values
-// taken when it was made (a str's, a dict's, a set's, reversed()); a range's; enumerate() and
+// taken when it was made (a str's, reversed()); a range's; a dict's or a set's; enumerate() and
 // zip() over other iterators.
 template <class T>
 constexpr Descriptor iter_descriptor(const char* name)
@@ -717,6 +718,20 @@ struct RangeIter final : DynIterator {
 };
 const GcType RangeIter::gc_type = heap_type<RangeIter>();
 const Descriptor RangeIter::descriptor = iter_descriptor<RangeIter>("range_iterator");
+
+// A dict or one of its views, or a set, by position in its table, as CPython's iterators walk
+// them: RuntimeError where its size changed (dict_iter_next, set_iter_next below).
+struct TableIter final : DynIterator {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any over;                // the dict or the set; None once it ended
+    int mode = 0;            // of a dict: 0 the keys, 1 the values, 2 the items
+    std::int64_t index = 0, used = 0, left = 0;
+    bool next(Any& out) override;
+    void trace_fields(Tracer& t) const { trace(t, over); }
+};
+const GcType TableIter::gc_type = heap_type<TableIter>();
+const Descriptor TableIter::descriptor = iter_descriptor<TableIter>("iterator");
 
 struct EnumIter final : DynIterator {
     static const GcType gc_type;
@@ -1203,7 +1218,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     if (has_table(a)) {   // __hash__; a class with __eq__ and no __hash__ is unhashable
         Any h;
         if (dunder(a, "__hash__", nullptr, 0, h)) {
-            *out = raised() ? 0 : hash_fix(hash_int(int_val(h)).value());
+            *out = raised() ? 0 : snakehead::detail::hash_word(int_val(h));   // (a generated one's too: its value is a hash already)
             return true;
         }
         if (find_member(a, "__eq__").method != nullptr || generated_by(a, "__eq__", data_eq) != nullptr) {
@@ -1297,12 +1312,13 @@ void dict_set(const Any& d, const Any& key, const Any& v)
 
 bool dict_del(const Any& d, const Any& key)
 {
+    if (is_adict(d)) {
+        adict_of(d).erase(AnyKey{key});   // (raises the KeyError itself: the key is hashed once)
+        return true;
+    }
     if (dict_find(d, key) == nullptr)
         return false;
-    if (is_adict(d))
-        adict_of(d).erase(AnyKey{key});
-    else
-        sdict_of(d).erase(str_of(key));
+    sdict_of(d).erase(str_of(key));
     return true;
 }
 
@@ -1337,6 +1353,7 @@ void table_reset(SetObj* s, std::uint64_t size)
 {
     s->table.assign(static_cast<std::size_t>(size), SetSlot{Any(), 0, 0});
     s->mask = size - 1;
+    s->tables++;
 }
 
 SetObj* new_set()
@@ -1348,19 +1365,37 @@ SetObj* new_set()
 
 Any set_any(SetObj* s) { return Any::of_object(&SetObj::descriptor, s); }
 
-// the slot of key (hash h): its own, or the empty slot that ends the search
+// whether slot j still holds what e, a copy taken before an __eq__ ran, says
+bool slot_kept(const SetObj* s, std::uint32_t tables, std::uint64_t j, const SetSlot& e)
+{
+    const SetSlot& now = s->table[static_cast<std::size_t>(j)];
+    return s->tables == tables && now.state == 1 && now.hash == e.hash && now.key.type() == e.key.type() && now.key.object() == e.key.object();
+}
+
+// the slot of key (hash h): its own, or the empty slot that ends the search; no_slot with an
+// exception pending
+constexpr std::uint64_t no_slot = ~std::uint64_t{0};
 std::uint64_t set_lookkey(SetObj* s, const Any& key, std::int64_t h)
 {
+again:   // from the start when an __eq__ made the table anew or changed the slot, as CPython's
+    const std::uint32_t tables = s->tables;
     const std::uint64_t mask = s->mask;
     std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask;
     for (;;) {
         std::uint64_t probes = i + LINEAR_PROBES <= mask ? LINEAR_PROBES : 0, j = i;
         for (;;) {
-            const SetSlot& e = s->table[j];
+            const SetSlot e = s->table[j];
             if (e.state == 0)
                 return j;
-            if (e.state == 1 && e.hash == h && equal(e.key, key))
-                return j;
+            if (e.state == 1 && e.hash == h) {
+                const bool same = AnyKey{e.key}.same_as(AnyKey{key}) || equal(e.key, key);
+                if (raised())
+                    return no_slot;
+                if (!slot_kept(s, tables, j, e))
+                    goto again;
+                if (same)
+                    return j;
+            }
             if (probes-- == 0)
                 break;
             j++;
@@ -1370,7 +1405,11 @@ std::uint64_t set_lookkey(SetObj* s, const Any& key, std::int64_t h)
     }
 }
 
-bool set_has_h(SetObj* s, const Any& key, std::int64_t h) { return s->table[set_lookkey(s, key, h)].state == 1; }
+bool set_has_h(SetObj* s, const Any& key, std::int64_t h) 
+{
+    const std::uint64_t j = set_lookkey(s, key, h);
+    return j != no_slot && s->table[j].state == 1;
+}
 bool set_has(SetObj* s, const Any& key) { return set_has_h(s, key, py_hash(key, "set element")); }
 
 void insert_clean(detail::HeapVec<SetSlot>& t, std::uint64_t mask, const Any& key, std::int64_t h)
@@ -1410,10 +1449,13 @@ void set_resize(SetObj* s, std::int64_t minused)
     s->table.swap(table);
     s->mask = size - 1;
     s->fill = s->used;
+    s->tables++;
 }
 
 void set_add_h(SetObj* s, const Any& key, std::int64_t h)
 {
+again:   // (as set_lookkey's; an equal element ends the search first, as in CPython's set_add_entry)
+    const std::uint32_t tables = s->tables;
     const std::uint64_t mask = s->mask;
     std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask;
     std::int64_t freeslot = -1;
@@ -1421,15 +1463,17 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
     for (bool found = false; !found;) {
         std::uint64_t probes = i + LINEAR_PROBES <= mask ? LINEAR_PROBES : 0, j = i;
         for (;;) {
-            const SetSlot& e = s->table[j];
+            const SetSlot e = s->table[j];
             if (e.state == 0) {
                 at = j;
                 found = true;
                 break;
             }
             if (e.state == 1 && e.hash == h) {
-                if (equal(e.key, key))
+                if (AnyKey{e.key}.same_as(AnyKey{key}) || equal(e.key, key) || raised())
                     return;   // there already
+                if (!slot_kept(s, tables, j, e))
+                    goto again;
             } else if (e.state == 2) {
                 freeslot = static_cast<std::int64_t>(j);
             }
@@ -1441,6 +1485,8 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
         i = (i * 5 + 1 + perturb) & mask;
     }
     if (freeslot >= 0) {   // a dummy's slot
+        if (s->table[static_cast<std::size_t>(freeslot)].state != 2)   // an __eq__ took it
+            goto again;
         s->table[static_cast<std::size_t>(freeslot)] = SetSlot{shaded(key), h, 1};
         s->used++;
         return;
@@ -1463,6 +1509,8 @@ void set_add(SetObj* s, const Any& key)
 bool set_discard_h(SetObj* s, const Any& key, std::int64_t h)
 {
     const std::uint64_t j = set_lookkey(s, key, h);
+    if (j == no_slot)
+        return false;
     SetSlot& e = s->table[j];
     if (e.state != 1)
         return false;
@@ -1483,19 +1531,23 @@ list<Any> set_list(SetObj* s)
     return out;
 }
 
+// fn(key, hash) of each element, in the table's order, until it gives false or raises; the table as
+// it is at each step (fn may change it), as CPython's set_next reads it
 template <class F>
 void set_each(SetObj* s, F fn)
 {
-    // over a copy of the live slots: fn may change s (an update of a set by itself)
-    list<Any> keys;
-    list<Any> hashes;
-    for (const SetSlot& e : s->table)
-        if (e.state == 1) {
-            keys.append(e.key);
-            hashes.append(Any::of_int(e.hash));
-        }
-    for (std::int64_t i = 0; i < keys.size().value(); i++)
-        fn(keys[Int(i)], hashes[Int(i)].int_value().value());
+    for (std::uint64_t i = 0; i <= s->mask; i++) {
+        const SetSlot e = s->table[static_cast<std::size_t>(i)];
+        if (e.state != 1)
+            continue;
+        if constexpr (std::is_same_v<decltype(fn(e.key, e.hash)), bool>) {
+            if (!fn(e.key, e.hash))
+                return;
+        } else
+            fn(e.key, e.hash);
+        if (raised())
+            return;
+    }
 }
 
 void set_clear(SetObj* s)
@@ -1575,6 +1627,24 @@ Any set_pop(SetObj* s)
 }
 
 bool contains_any(const Any& c, const Any& x);
+
+bool set_isdisjoint(SetObj* so, const Any& other)
+{
+    if (is_set(other)) {
+        SetObj *a = so, *b = set_obj(other);
+        if (a == b)
+            return so->used == 0;
+        if (b->used > a->used)
+            std::swap(a, b);
+        bool none = true;
+        set_each(b, [&](const Any& k, std::int64_t h) { return none = !set_has_h(a, k, h); });
+        return none;
+    }
+    for (const Any& k : values_of(other))
+        if (set_has_h(so, k, py_hash(k, "set element")))
+            return false;
+    return true;
+}
 
 SetObj* set_intersection(SetObj* so, const Any& other)
 {
@@ -1681,10 +1751,7 @@ bool set_issubset(SetObj* so, const Any& other)
     if (so->used > o->used)
         return false;
     bool all = true;
-    set_each(so, [&](const Any& k, std::int64_t h) {
-        if (all && !set_has_h(o, k, h))
-            all = false;
-    });
+    set_each(so, [&](const Any& k, std::int64_t h) { return all = set_has_h(o, k, h); });
     return all;
 }
 
@@ -1749,10 +1816,67 @@ Any call_value(const Any& f, std::string_view spec, const Any* args, std::size_t
 
 list<Any> values_of(const Any& v);
 
-// iter(v): an iterator itself; a list's or a tuple's items live; a range's; the values of a str, a
-// dict, a set or a view taken now; an object's __iter__
+// a step over the entries of a dict's table (CPython's dictiter)
+template <class T, class KeyAny>
+bool dict_iter_next(TableIter& it, const T& t, KeyAny key_any, Any& out)
+{
+    if (it.used != t.used) {
+        it.used = -1;   // (it raises again at a later step)
+        fault_message(FaultKind::RuntimeError, "dictionary changed size during iteration", 40);
+    }
+    std::size_t i = std::max(static_cast<std::size_t>(it.index), t.front);
+    while (i < t.entries.size() && !t.entries[i].live)
+        ++i;
+    const bool more = i < t.entries.size();
+    if (!more || it.left == 0) {
+        it.over = Any();   // ended
+        if (more)
+            fault_message(FaultKind::RuntimeError, "dictionary keys changed during iteration", 40);
+        return false;
+    }
+    it.index = static_cast<std::int64_t>(i) + 1;
+    it.left--;
+    const auto e = t.entries[i];
+    out = it.mode == 0 ? key_any(e.key) : it.mode == 1 ? Any(e.value) : tuple_any(list<Any>{key_any(e.key), e.value});
+    return true;
+}
+
+bool TableIter::next(Any& out)
+{
+    if (over.is_none())
+        return false;
+    if (is_set(over)) {   // (CPython's setiter)
+        const SetObj* s = set_obj(over);
+        if (used != s->used) {
+            used = -1;
+            fault_message(FaultKind::RuntimeError, "Set changed size during iteration", 33);
+        }
+        auto i = static_cast<std::size_t>(index);
+        while (i <= s->mask && s->table[i].state != 1)
+            ++i;
+        index = static_cast<std::int64_t>(i) + 1;
+        if (i > s->mask) {
+            over = Any();
+            return false;
+        }
+        out = s->table[i].key;
+        return true;
+    }
+    return is_adict(over) ? dict_iter_next(*this, adict_of(over).object()->table, [](const AnyKey& k) { return k.a; }, out)
+                          : dict_iter_next(*this, sdict_of(over).object()->table, [](const str& k) { return of_str(k); }, out);
+}
+
+// iter(v): an iterator itself; a list's or a tuple's items live; a range's; a dict's, a view's or a
+// set's; the characters of a str taken now; an object's __iter__
 Any make_iter(const Any& v)
 {
+    if (is_set(v) || is_dict(v) || view_kind(v) >= 0) {
+        TableIter* it = make<TableIter>();
+        it->over = shaded(view_kind(v) >= 0 ? view_dict(v) : v);
+        it->mode = view_kind(v) >= 0 ? view_kind(v) : 0;
+        it->used = it->left = is_set(v) ? set_obj(v)->used : dict_len(it->over);
+        return Any::of_object(&TableIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(it)));
+    }
     if (is_iter(v))
         return v;
     if (is_seq(v))
@@ -1833,6 +1957,21 @@ bool equal(const Any& a, const Any& b)
     if (is_dict(a) && is_dict(b)) {
         if (dict_len(a) != dict_len(b))
             return false;
+        if (is_adict(a) && is_adict(b)) {   // each entry of a looked up in b, by the hash a keeps, as CPython's dict_equal
+            const auto &x = adict_of(a).object()->table, &y = adict_of(b).object()->table;
+            for (std::size_t i = 0; i < x.entries.size(); ++i) {
+                const auto e = x.entries[i];
+                if (!e.live)
+                    continue;
+                const std::int64_t at = y.find(e.key, e.hash);
+                if (at < 0)
+                    return false;
+                const Any other = y.entries[static_cast<std::size_t>(at)].value;
+                if (!equal(e.value, other))
+                    return false;
+            }
+            return true;
+        }
         const list<Any> keys = dict_list(a, 0);
         for (const Any& k : keys) {
             const Any* v = dict_find(a, k);
@@ -2211,6 +2350,28 @@ void sort_list(list<Any> l, bool reverse, const Any& key = Any())
         l.set(Int(i), reverse ? a[Int(m - 1 - i)] : a[Int(i)]);
 }
 
+// list.sort, as CPython's: the list is empty while its keys are computed and compared, and gets its
+// items back in their order where one raises; one that changed the list is a ValueError after it
+void sort_in_place(const list<Any>& l, bool reverse, const Any& key)
+{
+    const list<Any> items = l.copy(), sorted_l = l.copy();
+    decltype(l.object()->items)().swap(l.object()->items);
+    bool done = false, modified = false;
+    try_finally(
+        [&] {
+            sort_list(sorted_l, reverse, key);
+            done = !raised();
+        },
+        [&] {
+            modified = l.object()->items.capacity() != 0;
+            decltype(l.object()->items)().swap(l.object()->items);
+            for (const Any& x : done ? sorted_l : items)
+                l.append(x);
+        });
+    if (done && modified)
+        fault_message(FaultKind::ValueError, "list modified during sort", 25);
+}
+
 // "name/k1,k2": the name, and the keywords whose values are the last arguments
 struct Spec {
     std::string_view name;
@@ -2346,7 +2507,7 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
         return Any();
     }
     if (name == "sort" && n == 0) {
-        sort_list(l, false);
+        sort_in_place(l, false, Any());
         return Any();
     }
     if (name == "index" || name == "count" || name == "remove") {
@@ -2377,6 +2538,25 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
 
 Any dict_method(const Any& self, std::string_view name, const Any* args, std::size_t n)
 {
+    if (is_adict(self)) {   // one lookup, one __hash__ an operation, as CPython's
+        const ADict d = adict_of(self);
+        if (name == "pop" && n == 1)
+            return d.pop(AnyKey{args[0]});
+        if (name == "pop" && n == 2)
+            return d.pop(AnyKey{args[0]}, args[1]);
+        if (name == "setdefault" && (n == 1 || n == 2))
+            return d.setdefault(AnyKey{args[0]}, n == 2 ? args[1] : Any());
+        if (name == "update" && n == 1 && is_adict(args[0])) {
+            d.update(adict_of(args[0]));
+            return Any();
+        }
+        if (name == "popitem" && n == 0) {
+            if (d.size() == 0)
+                detail::fault_key(str("popitem(): dictionary is empty"));
+            const auto [k, v] = d.popitem();
+            return tuple_any(list<Any>{k.a, v});
+        }
+    }
     if (name == "get" && (n == 1 || n == 2)) {
         const Any* v = dict_find(self, args[0]);
         return v != nullptr ? *v : (n == 2 ? args[1] : Any());
@@ -2495,6 +2675,7 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
             so->fill = r->fill;
             so->used = r->used;
             so->mask = r->mask;
+            so->tables++;
         }
         return Any();
     }
@@ -2512,7 +2693,7 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
     if (name == "issuperset" && n == 1)
         return Any::of_bool(set_issuperset(so, args[0]));
     if (name == "isdisjoint" && n == 1)
-        return Any::of_bool(set_intersection(so, args[0])->used == 0);
+        return Any::of_bool(set_isdisjoint(so, args[0]));
     attribute_error(self, name);
 }
 
@@ -2578,7 +2759,7 @@ Any call_method(const Any& self, std::string_view spec, const Any* args, std::si
                 else
                     type_error("sort() got an unexpected keyword argument '" + std::string(s.kw[i]) + "'");
             }
-            sort_list(list_of(self), truth(reverse), key);
+            sort_in_place(list_of(self), truth(reverse), key);
             return Any();
         }
         not_yet(std::string(type_name(self)) + "." + std::string(name) + "() with keyword arguments");
@@ -2715,6 +2896,7 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
     }
     if (name == "dict_of") {   // {k: v, ...}: the keys and values in turn
         ADict d;
+        d.presize(static_cast<std::int64_t>(n / 2));
         for (std::size_t i = 0; i + 1 < n; i += 2)
             d.set(AnyKey{x[i]}, x[i + 1]);
         return box_adict(d);
@@ -3006,8 +3188,32 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     switch (op) {
     case Op::Add: case Op::Sub: case Op::Mul: case Op::MatMul: case Op::TrueDiv: case Op::FloorDiv:
     case Op::Mod: case Op::Pow: case Op::LShift: case Op::RShift: case Op::And: case Op::Or: case Op::Xor:
-    case Op::IAdd: {
-        const Op o = op == Op::IAdd ? Op::Add : op;
+    case Op::IAdd: case Op::ISub: case Op::IMul: case Op::IAnd: case Op::IOr: case Op::IXor: {
+        const char* inplace = nullptr;   // the class's method of x op= v
+        const char* update = nullptr;    // the set's
+        Op o = op;
+        switch (op) {
+        case Op::IAdd: o = Op::Add, inplace = "__iadd__"; break;
+        case Op::ISub: o = Op::Sub, inplace = "__isub__", update = "difference_update"; break;
+        case Op::IMul: o = Op::Mul, inplace = "__imul__"; break;
+        case Op::IAnd: o = Op::And, inplace = "__iand__", update = "intersection_update"; break;
+        case Op::IOr: o = Op::Or, inplace = "__ior__", update = "update"; break;
+        case Op::IXor: o = Op::Xor, inplace = "__ixor__", update = "symmetric_difference_update"; break;
+        default: break;
+        }
+        if (update != nullptr && is_set(x[0]) && is_set(x[1])) {
+            (void)call_method(x[0], update, x + 1, 1);
+            return x[0];
+        }
+        if (op == Op::IOr && is_dict(x[0])) {   // dict.__ior__: a dict or pairs
+            (void)call_method(x[0], "update", x + 1, 1);
+            return x[0];
+        }
+        if (op == Op::IMul && is_list(x[0]) && (x[1].kind() == Kind::Int || x[1].kind() == Kind::Bool)) {
+            list<Any> l = list_of(x[0]);
+            l *= int_val(x[1]);
+            return x[0];
+        }
         if (op == Op::IAdd && is_list(x[0])) {   // x += v: the list extended in place, by any iterable
             (void)list_method(x[0], "extend", x + 1, 1);
             return x[0];
@@ -3022,10 +3228,17 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         if (binary(o, x[0], x[1], r))
             return r;
         if (has_table(x[0]) || has_table(x[1])) {   // x += v: __iadd__ first; then __add__, __radd__
-            if (op == Op::IAdd && dunder(x[0], "__iadd__", x + 1, 1, r))
+            if (inplace != nullptr && dunder(x[0], inplace, x + 1, 1, r))
                 return r;
             if (binary_dunder_call(o, x[0], x[1], r))
                 return r;
+        }
+        if (o == Op::Or && is_dict(x[0]) && is_dict(x[1])) {   // dict_or: a copy, updated
+            const Any d = is_adict(x[0]) ? box_adict(adict_of(x[0]).copy()) : box_adict(ADict());
+            if (!is_adict(x[0]))
+                (void)call_method(d, "update", x, 1);
+            (void)call_method(d, "update", x + 1, 1);
+            return d;
         }
         if (is_set(x[0]) && is_set(x[1])) {   // CPython's set_or, set_and, set_sub, set_xor
             SetObj* a = set_obj(x[0]);
@@ -3073,6 +3286,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     }
     case Op::Eq: case Op::Ne: {
         bool same = false;
+        if (is_set(x[0]) && is_set(x[1]) && x[0].object() == x[1].object())   // s == s looks its elements up, as set_richcompare
+            return Any::of_bool(set_issubset(set_obj(x[0]), x[1]) == (op == Op::Eq));
         if (op == Op::Ne && compare_dunder_call(op, x[0], x[1], same))
             return Any::of_bool(same);
         return Any::of_bool(equal(x[0], x[1]) == (op == Op::Eq));

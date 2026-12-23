@@ -21,11 +21,11 @@ struct K : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int x{};
 
-    void init_(snakehead::Int x);
+    SNK_SMALL void init_(snakehead::Int x);
 
-    bool eq_(K* other);
+    SNK_SMALL bool eq_(K* other);
 
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -35,7 +35,7 @@ inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
 inline snakehead::list<snakehead::Int> LOG = snakehead::list<snakehead::Int>::of_object(nullptr);
 
 // L19: def both(a: int, b: bool) -> int:
-snakehead::Int both(snakehead::Int a, bool b);
+SNK_SMALL snakehead::Int both(snakehead::Int a, bool b);
 
 // L23: def main() -> None:
 void main();

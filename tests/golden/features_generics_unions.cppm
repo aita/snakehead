@@ -27,7 +27,7 @@ struct Shape : snakehead::Object {
     snakehead::str name{};
 
     // L10: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L13: def area(self) -> float:
     virtual double area();
@@ -42,10 +42,10 @@ struct Square : Shape {
     double side{};
 
     // L18: def __init__(self, side: float) -> None:
-    void init_(double side);
+    SNK_SMALL void init_(double side);
 
     // L22: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -132,14 +132,14 @@ template <class T> snakehead::str describe(T s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L47: return s.name + ":" + str(s.area())
-    snakehead::str tmp_1 = s->name + ":";
     SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::str tmp_1 = s->name + ":";
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     double area_1 = s->area();
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(47);
-    snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::to_str(area_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
@@ -147,20 +147,20 @@ template <class T> snakehead::str describe(T s)
 }
 
 // L56: def norm(p: Vec) -> float:
-double norm(std::pair<double, double> p);
+SNK_SMALL double norm(std::pair<double, double> p);
 
 // L60: def show(v: Score) -> str:
-snakehead::str show(std::variant<snakehead::Int, snakehead::str> v);
+SNK_SMALL snakehead::str show(std::variant<snakehead::Int, snakehead::str> v);
 
 // L66: def maybe_area(s: Maybe) -> float:
-double maybe_area(Shape* s);
+SNK_SMALL double maybe_area(Shape* s);
 
 // L72: def kind(v: int | str | None) -> str:
-snakehead::str kind(std::variant<snakehead::Int, snakehead::str, std::monostate> v);
+SNK_SMALL snakehead::str kind(std::variant<snakehead::Int, snakehead::str, std::monostate> v);
 
 // L80: def lookup(d: dict[int | str, str], k: int | str) -> str:
-snakehead::str lookup(snakehead::dict<std::variant<snakehead::Int, snakehead::str>,
-                      snakehead::str> d, std::variant<snakehead::Int, snakehead::str> k);
+SNK_SMALL snakehead::str lookup(snakehead::dict<std::variant<snakehead::Int, snakehead::str>,
+                                snakehead::str> d, std::variant<snakehead::Int, snakehead::str> k);
 
 // L84: def main() -> None:
 void main();

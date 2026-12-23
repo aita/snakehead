@@ -10,21 +10,21 @@ c 27 55 21 names
 62 26 print("done")
 c 59 63 21 names
 81 22 try:
-c 67 108 21 names
-178 30 for c in Color:
-190 31 for level in Level:
-201 32 yield (c, level + c.value)
-c 166 217 29 pairs
-276 36 for p in Perm:
-289 37 yield p
-300 38 for p in Perm.R | Perm.W:
-313 39 yield ~p
-c 264 327 35 perms
-370 42 print(list(names()), list(pairs()), list(perms()))
-l 389 401
-l 402 406
-453 43 for i, (c, n) in enumerate(pairs()):
-478 44 print(i, c, n)
-482 43 for i, (c, n) in enumerate(pairs()):
-f 371 483 1 <module>
-486 42 print(list(names()), list(pairs()), list(perms()))
+c 67 103 21 names
+173 30 for c in Color:
+185 31 for level in Level:
+196 32 yield (c, level + c.value)
+c 161 212 29 pairs
+271 36 for p in Perm:
+284 37 yield p
+295 38 for p in Perm.R | Perm.W:
+308 39 yield ~p
+c 259 322 35 perms
+365 42 print(list(names()), list(pairs()), list(perms()))
+l 384 395
+l 396 400
+445 43 for i, (c, n) in enumerate(pairs()):
+468 44 print(i, c, n)
+472 43 for i, (c, n) in enumerate(pairs()):
+f 366 473 1 <module>
+476 42 print(list(names()), list(pairs()), list(perms()))

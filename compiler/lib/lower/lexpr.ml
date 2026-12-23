@@ -140,6 +140,8 @@ type ik =
   | KLit  (** a literal of C++ int (or literal arithmetic that fits it) *)
   | KRaw  (** std::int64_t: a range() counter, a constant, a host function's result *)
   | KInt  (** snakehead::Int *)
+  | KLow  (** std::uint64_t: the low 64 bits of an int, which wrapping arithmetic keeps (llow); only an
+              operand of such arithmetic, never a value lexpr_k gives *)
   | KNone  (** not an int *)
 
 let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> KNone
@@ -176,6 +178,15 @@ let proven ~line (r : Semantic.Ranges.range) c exact =
     C.Call (C.Id "snakehead::proven", [ exact; C.Id (int_literal lo); C.Id (int_literal hi); C.Id (string_of_int line) ])
   | _ -> c
 
+(* The int expression [x], lowered to [c] of kind [k], where a snakehead::Int is wanted: a machine
+   integer proven to be in the small range is made one without the test for it (snakehead::small);
+   any other converts where it goes, as C++ does. Not with --assert-ranges. *)
+let int_value (place : Analysis.placement) (x : expr) (c, k) =
+  if k = KRaw && !Syntax.Int_mode.bigint && (not !Syntax.Int_mode.assert_ranges) && x.ty = TInt && Semantic.Types.const_value x = None
+     && Semantic.Ranges.in_small (Semantic.Ranges.of_expr (Lazy.force place.ranges) x)
+  then (C.Call (C.Id "snakehead::small", [ c ]), KInt)
+  else (c, k)
+
 let as_int_k c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])
 
 (* An int past 64 bits (big integers on): a constant with a Big's layout in the program's data
@@ -190,6 +201,49 @@ let big_literal (b : Syntax.Bigint.t) =
 let small_int v = Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483647L) >= 0
 
 let masked_shift = Semantic.Types.masked_shift
+
+(* a shift's count that is a constant and not negative *)
+let low_shift (n : expr) =
+  match Semantic.Types.const_value n with
+  | Some k when Semantic.Types.const_exact n && Int64.compare k 0L >= 0 -> Some k
+  | _ -> None
+
+(* `E & m` of a constant mask m from 0 to 2**64 - 1, or `E % 2**k`, which is `E & (2**k - 1)` of a
+   negative E too: E and the mask, where only E's low 64 bits are read (docs/design/integers.md
+   section 9). Not where E is a machine integer already, nor where the operation is tested ((x << n)
+   & m of a count known when it runs has a form of its own, which can raise), nor with --assert-ranges, which computes
+   every step on an int of any size. *)
+let low_mask (place : Analysis.placement) (e : expr) =
+  let module B = Syntax.Bigint in
+  let mask (m : expr) = if Semantic.Types.int_folded m then Semantic.Types.const_big m else None in
+  let wide x = Semantic.Types.const_big x = None && not (machine64 place x) in
+  let keep x m = if wide x && B.sign m >= 0 && B.compare m (B.pow2 64) < 0 then Some (x, m) else None in
+  if (not !Syntax.Int_mode.bigint) || !Syntax.Int_mode.assert_ranges || e.ty <> TInt || Semantic.Types.int_folded e || Semantic.Effects.arith_tested e then None
+  else match e.e with
+    | Arith (Syntax.Ast.BitAnd, a, b) when a.ty = TInt && b.ty = TInt -> (
+      match (mask a, mask b) with
+      | None, Some m -> keep a m
+      | Some m, None -> keep b m
+      | _ -> None)
+    | Arith (Syntax.Ast.Mod, a, b) when a.ty = TInt && b.ty = TInt -> (
+      match mask b with
+      | Some m when B.sign m > 0 && B.is_zero (B.logand m (B.pred m)) -> keep a (B.pred m)
+      | _ -> None)
+    | _ -> None
+
+(* The operations whose result's low 64 bits need only their operands' low 64 bits: `~x` is
+   `x ^ -1`, and `x << n` counts for a constant n that is not negative. *)
+let low_step (x : expr) =
+  x.ty = TInt
+  && match x.e with
+  | Arith (Syntax.Ast.(Add | Sub | Mult | BitAnd | BitOr | BitXor), a, b) -> a.ty = TInt && b.ty = TInt
+  | Arith (Syntax.Ast.LShift, a, n) -> a.ty = TInt && low_shift n <> None
+  | Neg a -> a.ty = TInt
+  | _ -> false
+
+let low_literal (b : Syntax.Bigint.t) =
+  need "cstdint";
+  Printf.sprintf "%LuULL" (Syntax.Bigint.to_int64_wrapped b)
 
 (* An integer of a fixed width (i8 ... u64), which wraps. *)
 let fixed_int_ty = function TFixed k -> not (fixed_is_float k) | _ -> false
@@ -210,7 +264,7 @@ let is_u64_read (x : expr) = match x.e with Widen { ty = TFixed U64; _ } -> true
 let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed U64; _ } as y) -> y | _ -> x
 
 (* The C++ type of a temporary holding an expression of this kind. *)
-let temp_ty (e : expr) k = match k with KRaw | KLit when e.ty = TInt -> need "cstdint"; "std::int64_t" | _ -> cty e.ty
+let temp_ty (e : expr) k = match k with KLow -> need "cstdint"; "std::uint64_t" | KRaw | KLit when e.ty = TInt -> need "cstdint"; "std::int64_t" | _ -> cty e.ty
 
 (* A str literal where a C++ string literal would mean something else: as the
    object of a method or an index, or with another literal across an operator. *)
@@ -245,7 +299,9 @@ let rec residual_done fx (c : C.expr) =
   | C.Bin (op, a, b) when op <> "=" && not (String.ends_with ~suffix:"=" op && String.length op = 2 && op <> "==" && op <> "!=" && op <> "<=" && op <> ">=") ->
     residual_done fx a && residual_done fx b
   | C.Un (_, a) -> residual_done fx a
-  | C.Call (C.Id ("snakehead::Int" | "snakehead::floordiv" | "snakehead::to_float" | "static_cast<double>"), xs) -> List.for_all (residual_done fx) xs
+  | C.Call (C.Dot (a, "low_bits"), []) -> residual_done fx a
+  | C.Call (C.Id ("snakehead::Int" | "snakehead::floordiv" | "snakehead::to_float" | "static_cast<double>" | "static_cast<std::uint64_t>"
+                 | "static_cast<std::int64_t>" | "snakehead::own::low_bits"), xs) -> List.for_all (residual_done fx) xs
   | _ -> false
 
 (* d[m] of a dict with a u64 read as an int (Check.u64_as_int): the u64, which
@@ -397,6 +453,24 @@ let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr 
     else call
   end
 
+(* The first operand of an operator that may allocate any amount, marked so for the shadow stack's
+   pass (Cpp.mark_bulk) *)
+let bulk_operand (c : C.expr) = if Shadow.enabled () then C.Lined (C.mark_bulk, c) else c
+(* The same of an int operator, which may make a big int (Cpp.mark_int) *)
+let int_operand (c : C.expr) = if Shadow.enabled () && !Syntax.Int_mode.bigint then C.Lined (C.mark_int, c) else c
+
+(* The mark on the target of a call of a function or method of the program's, for the shadow
+   stack's pass: what its body, or for a method any override's, may do (Cpp.mark_pure ...). *)
+let call_mark (callee : callee) (target : C.expr) =
+  let module E = Semantic.Effects in
+  let mark steps allocates = C.Lined ((if steps then C.mark_steps else if allocates then C.mark_quiet else C.mark_pure), target) in
+  if not (Shadow.enabled ()) then target
+  else match callee with
+    | Func ({ extern = None; generator = None; _ } as f) | Generic (({ extern = None; generator = None; _ } as f), _) -> mark (E.func_steps f) (E.func_allocates f)
+    | Method ({ mhost = None; _ } as m) | GenericMethod ({ mhost = None; _ } as m, _) | Super ({ mhost = None; _ } as m) ->
+      mark (E.virtual_steps m) (E.virtual_allocates m)
+    | _ -> target
+
 (* Making an object: a value struct braced; one in the frame built in its storage,
    declared first in the body; others on the heap. *)
 let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
@@ -404,11 +478,11 @@ let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
   let n = match c.chost with Some q -> q | None -> cls_cpp c in
   (* made in two phases: allocated, then its init_ (the caller checks raised() after) *)
   let two_phase = init_two_phase c in
-  (* an __init__ that may allocate reaches safe points (SPEC.md 10, 0.2) while only init's
+  (* an __init__ that reaches safe points (Effects.meth_steps; SPEC.md 10, 0.2) does so while only init's
      frame holds the new object, which it returns: snakehead::init_rooted keeps it in a slot *)
   let init_fn =
-    let allocates = match init_source c with `Own m -> m.munsafe <> None | `Gen _ -> true | `None -> false in
-    if Shadow.enabled () && allocates then "snakehead::init_rooted" else "snakehead::init" in
+    let steps = match init_source c with `Own m -> Semantic.Effects.meth_steps m | `Gen _ -> true | `None -> false in
+    if Shadow.enabled () && steps then "snakehead::init_rooted" else "snakehead::init" in
   let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id init_fn, made :: cargs)) else (cargs, fun made -> made) in
   (* a program's exception class keeps its positional arguments as args, set before its __init__ *)
   let wrap = if boxed = [] then wrap else fun made -> wrap (C.Call (C.Id "snakehead::exception_new", made :: boxed)) in
@@ -917,7 +991,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       else Int64.to_string w in
     ([], C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ C.Id lit ]), KNone)
   | Call (Builtin { bk = WrapFixed k; _ }, [ x ], _) ->
-    let px, cx = lbits fx sx x in
+    let px, cx =
+      if !Syntax.Int_mode.bigint && x.ty = TInt && not (machine64 fx.place x) then begin
+        (* the width's bits are among the low 64 of an int of any size *)
+        let px, cx = llow fx sx x in
+        (px, C.Call (C.Id "static_cast<std::int64_t>", [ cx ]))
+      end else lint64 fx sx x in
     let unsigned = match k with I8 -> "std::uint8_t" | I16 -> "std::uint16_t" | I32 -> "std::uint32_t" | _ -> "" in
     (* modulo 2**N; the conversion to a signed type keeps the bits (C++20) *)
     let c = match k with
@@ -996,6 +1075,14 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ (x, _); (y, _) ] -> (x, y) | _ -> assert false in
     (pre, C.Call (C.Id "snakehead::tuple_concat", [ ca; cb ]), KNone)
+  | Arith _ when low_mask fx.place e <> None ->
+    (* only the low 64 bits are read: no intermediate is made, whatever its size *)
+    let module B = Syntax.Bigint in
+    let x, m = Option.get (low_mask fx.place e) in
+    let pre, c = llow fx sx x in
+    let c = if B.equal m (B.pred (B.pow2 64)) then c else C.Bin ("&", c, C.Id (low_literal m)) in
+    if B.fits_int64 m then (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw)
+    else (pre, C.Call (C.Id "snakehead::Int::from_u64", [ c ]), KInt)
   | Arith (Syntax.Ast.BitAnd, a, b) when masked_shift e a b <> None ->
     (* (x << n) & mask, the mask a constant that is not negative (Python's way to keep 32 bits
        of a shift): the mask's bits are below any overflow of x << n, so the shift is not
@@ -1019,6 +1106,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       | Some _ -> (pre, C.Bin (binop_text op, ca, cb), KRaw)   (* on constants: std::int64_t, proven *)
       | None -> (
         let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
+        (* an operand of an operation on snakehead::Int *)
+        let ia, ika = int_value fx.place a (ca, ka) and ib, ikb = int_value fx.place b (cb, kb) in
         match op with
         | Syntax.Ast.(Add | Sub | Mult | BitAnd | BitOr | BitXor) when machine64 fx.place e && machine64 fx.place a && machine64 fx.place b ->
           (* proven to fit 64 bits, its operands too: the machine operation (C9b) *)
@@ -1053,33 +1142,33 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
           (* an operand that is a new integer nothing else holds: given back once the result is
              made (eager freeing, Eager) *)
           let mask = (if Eager.owned a && ka = KInt then 1 else 0) lor (if Eager.owned b && kb = KInt then 2 else 0) in
-          (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" (Eager.own_fn op) mask), [ as_int ca ka; as_int cb kb ]), KInt)
+          (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" (Eager.own_fn op) mask), [ as_int ia ika; as_int ib ikb ]), KInt)
         | Syntax.Ast.(FloorDiv | Mod)
           when Eager.enabled () && ((Eager.owned a && ka = KInt) || (Eager.owned b && kb = KInt)) ->
           (* // and % of an owned operand: given back once the result is made (Eager), in the
              form that can raise (snakehead::own::floordiv, as floordiv) *)
           let mask = (if Eager.owned a && ka = KInt then 1 else 0) lor (if Eager.owned b && kb = KInt then 2 else 0) in
           let f = if op = Syntax.Ast.FloorDiv then "floordiv" else "mod" in
-          (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" f mask), [ as_int ca ka; as_int cb kb ]), KInt)
+          (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" f mask), [ as_int ia ika; as_int ib ikb ]), KInt)
         | Syntax.Ast.FloorDiv ->
           (* Int operands: raw ones would pick the double overload *)
-          (pre, C.Call (C.Id "snakehead::floordiv", [ as_int ca ka; as_int cb kb ]), KInt)
+          (pre, C.Call (C.Id "snakehead::floordiv", [ as_int ia ika; as_int ib ikb ]), KInt)
         | Syntax.Ast.Pow when Semantic.Check.const_value b <> None ->
-          (pre, C.Call (C.Id "snakehead::ipow", [ as_int ca ka; cb ]), KInt)   (* a constant exponent *)
-        | Syntax.Ast.Pow -> (pre, C.Call (C.Id "snakehead::ipow", [ as_int ca ka; as_int cb kb ]), KInt)
-        | Syntax.Ast.LShift -> (pre, C.Call (C.Id "snakehead::lshift", [ as_int ca ka; as_int cb kb ]), KInt)
-        | Syntax.Ast.RShift -> (pre, C.Call (C.Id "snakehead::rshift", [ as_int ca ka; as_int cb kb ]), KInt)
+          (pre, C.Call (C.Id "snakehead::ipow", [ as_int ia ika; cb ]), KInt)   (* a constant exponent *)
+        | Syntax.Ast.Pow -> (pre, C.Call (C.Id "snakehead::ipow", [ as_int ia ika; as_int ib ikb ]), KInt)
+        | Syntax.Ast.LShift -> (pre, C.Call (C.Id "snakehead::lshift", [ as_int ia ika; as_int ib ikb ]), KInt)
+        | Syntax.Ast.RShift -> (pre, C.Call (C.Id "snakehead::rshift", [ as_int ia ika; as_int ib ikb ]), KInt)
         | Syntax.Ast.Mult ->
           (* Int * int has an overload, which a std::int64_t operand (a literal above 2**31 - 1,
              a range counter, a constant) would be narrowed to: that one as a snakehead::Int
              *)
           let wide c k = if k = KRaw then C.Call (C.Id "snakehead::Int", [ c ]) else c in
-          if ka = KInt || kb = KInt then (pre, C.Bin ("*", wide ca ka, wide cb kb), KInt)
-          else (pre, C.Bin ("*", C.Call (C.Id "snakehead::Int", [ ca ]), wide cb kb), KInt)
+          if ika = KInt || ikb = KInt then (pre, C.Bin ("*", int_operand (wide ia ika), wide ib ikb), KInt)
+          else (pre, C.Bin ("*", int_operand (C.Call (C.Id "snakehead::Int", [ ca ])), wide cb kb), KInt)
         | _ ->
           (* checked arithmetic needs a snakehead::Int operand *)
-          if ka = KInt || kb = KInt then (pre, C.Bin (binop_text op, ca, cb), KInt)
-          else (pre, C.Bin (binop_text op, C.Call (C.Id "snakehead::Int", [ ca ]), cb), KInt))
+          if ika = KInt || ikb = KInt then (pre, C.Bin (binop_text op, int_operand ia, ib), KInt)
+          else (pre, C.Bin (binop_text op, int_operand (C.Call (C.Id "snakehead::Int", [ ca ])), cb), KInt))
     end
     else if (match a.ty with TVar _ -> true | _ -> false) && (op = Div || op = Mod || op = FloorDiv) then
       (* a constrained type parameter of int and float: the overload of either *)
@@ -1097,17 +1186,17 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       (* "ab" * n: a literal as a snakehead::str (C++ has no `const char* * std::int64_t`, and a
          range counter is one) *)
       let side (x : expr) c = if x.ty = TStr then as_str_object x c else c in
-      (pre, C.Bin ("*", side a ca, side b cb), KNone)
+      (pre, C.Bin ("*", bulk_operand (side a ca), side b cb), KNone)
     end
     else if a.ty = TStr || b.ty = TStr then begin
       (* "a" + "b": at least one side a snakehead::str *)
       let both = (match (a.e, b.e) with (Str _ | Int _), (Str _ | Int _) -> true | _ -> false) in
-      (pre, C.Bin (binop_text op, (if both then as_str_object a ca else ca), (if both then as_str_object b cb else cb)), KNone)
+      (pre, C.Bin (binop_text op, bulk_operand (if both then as_str_object a ca else ca), (if both then as_str_object b cb else cb)), KNone)
     end
     else if e.ty = TBool then
       (* bool & bool: C++ promotes to int, which would print as one *)
       (pre, C.Call (C.Id "bool", [ C.Bin (binop_text op, ca, cb) ]), KNone)
-    else (pre, C.Bin (binop_text op, ca, cb), KNone))
+    else (pre, C.Bin (binop_text op, (if holds_references e.ty then bulk_operand ca else ca), cb), KNone))
   | Neg a when fixed_int_ty e.ty ->
     let pre, x = lexpr fx sx a in
     (pre, C.Call (C.Id ("snakehead::fixed_neg<" ^ cty e.ty ^ ">"), [ x ]), KNone)
@@ -1122,7 +1211,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       (pre, proven ~line:e.loc.line (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e) (C.Un ("-", to64 x k)) (C.Un ("-", as_int_k x k)), KRaw)
     else if e.ty = TInt && k = KRaw && Semantic.Check.const_value a = None then (pre, C.Un ("-", C.Call (C.Id "snakehead::Int", [ x ])), KInt)
     else if e.ty = TInt && k = KInt && Eager.enabled () && Eager.owned a then (pre, C.Call (C.Id "snakehead::own::neg", [ x ]), KInt)
-    else (pre, C.Un ("-", x), k)
+    else (pre, C.Un ("-", (if k = KInt then int_operand x else x)), k)
   | Not { e = Truth x; _ } when (match x.ty with TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> true | _ -> false) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0"), KNone)
@@ -1204,6 +1293,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let ca, cb = match (a.e, b.e) with Str _, Str _ -> (as_str_object a ca, cb) | _ -> (ca, cb) in
+    (* an int against a machine integer: as words, where that one is small *)
+    let ca, ka = if kb = KInt then int_value fx.place a (ca, ka) else (ca, ka) in
+    let cb, kb = if ka = KInt then int_value fx.place b (cb, kb) else (cb, kb) in
     (* s[i] == "(": the code points *)
     let coded x c (lit : expr) =
       if op <> Syntax.Ast.Eq && op <> NotEq then None
@@ -1406,7 +1498,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (pre, C.Bin ((if is then "==" else "!="), c, C.Id "nullptr"), KNone)
   | Operator (sym, _, _, a, b) ->
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
-    (pre, C.Bin (sym, List.nth xs 0, List.nth xs 1), int_k e)
+    (pre, C.Bin (sym, bulk_operand (List.nth xs 0), List.nth xs 1), int_k e)
 
 (* A call of a function value: the callee, then the arguments. *)
 and lcall_value fx sx (e : expr) =
@@ -1425,10 +1517,44 @@ and lcall_value fx sx (e : expr) =
   | _ -> assert false
 
 (* An int's low 64 bits, whatever its size, as a std::int64_t. *)
-and lbits fx sx (x : expr) =
+and lint64 fx sx (x : expr) =
   let pre, c, k = lexpr_k fx sx x in
   need "cstdint";
   (pre, if k = KInt then C.Call (C.Id "static_cast<std::int64_t>", [ C.Call (C.Dot (c, "low_bits"), []) ]) else c)
+
+(* The low 64 bits of an int expression, as a std::uint64_t that wraps: of + - * & | ^ ~, a
+   negation and a shift left by a constant from their operands' low 64 bits, of anything else from
+   its value (Int::low_bits: a small int's own, a big one's read out of line). *)
+and llow fx sx (x : expr) : C.stmt list * C.expr =
+  let pre, c, _ = llow_k fx sx x in
+  (pre, c)
+and llow_k fx sx (x : expr) : C.stmt list * C.expr * ik =
+  let pair op a b =
+    let pre, xs = seq_by (fun ~text:_ x -> llow_k fx sx x) fx [ (a, "", false); (b, "", false) ] in
+    match xs with [ (ca, _); (cb, _) ] -> (pre, C.Bin (binop_text op, ca, cb), KLow) | _ -> assert false in
+  match (if Semantic.Types.int_folded x then Semantic.Types.const_big x else None) with
+  | Some b -> ([], C.Id (low_literal b), KLow)
+  | None -> (
+    match x.e with
+    (* (with --assert-ranges, the whole value first, on an int of any size) *)
+    | _ when machine64 fx.place x || not (low_step x) || !Syntax.Int_mode.assert_ranges ->
+      let pre, c, k = lexpr_k fx sx x in
+      need "cstdint";
+      let c = match k with
+        | KInt when Eager.enabled () && Eager.owned x -> C.Call (C.Id "snakehead::own::low_bits", [ c ])
+        | KInt -> C.Call (C.Dot (c, "low_bits"), [])
+        | _ -> C.Call (C.Id "static_cast<std::uint64_t>", [ c ]) in
+      (pre, c, KLow)
+    | Arith (Syntax.Ast.LShift, a, n) ->
+      let pre, c = llow fx sx a in
+      let k = Option.get (low_shift n) in
+      if Int64.compare k 64L >= 0 then (pre, C.Bin ("*", c, C.Id "0ULL"), KLow)   (* every bit past them *)
+      else (pre, C.Bin ("<<", c, C.Id (Int64.to_string k)), KLow)
+    | Arith (op, a, b) -> pair op a b
+    | Neg a ->
+      let pre, c = llow fx sx a in
+      (pre, C.Bin ("-", C.Id "0ULL", c), KLow)
+    | _ -> assert false)
 
 (* f32(x) rounds to the nearest float, checked where it is, so that an error is reported at
    this line (CPython raises OverflowError for a finite value beyond its range); f64(x) is x.
@@ -1557,10 +1683,18 @@ and lexpr fx sx ?text (e : expr) : C.stmt list * C.expr =
   let pre, c, _ = lexpr_k fx sx ?text e in
   (pre, c)
 
+(* ... whose value goes where the program holds an int of any size: a result, a local, a store *)
+and lexpr_int fx sx (e : expr) : C.stmt list * C.expr =
+  let pre, c, k = lexpr_k fx sx e in
+  (pre, fst (int_value fx.place e (c, k)))
+
 (* Operands in Python's order: those whose evaluation could be reordered
    against another become named temporaries (specification 7.5). *)
-and seq_k fx sx (items : (expr * string * bool) list) : C.stmt list * (C.expr * ik) list =
-  let lowered = List.map (fun (x, hint, text) -> (x, hint, lexpr_k fx sx ~text x)) items in
+and seq_k fx sx items = seq_by (fun ~text x -> lexpr_k fx sx ~text x) fx items
+
+(* ... each lowered by [lower] *)
+and seq_by lower fx (items : (expr * string * bool) list) : C.stmt list * (C.expr * ik) list =
+  let lowered = List.map (fun (x, hint, text) -> (x, hint, lower ~text x)) items in
   let arr = Array.of_list lowered in
   let n = Array.length arr in
   (* an operand already evaluated into a temporary has no effects left *)
@@ -1655,14 +1789,22 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
         (pre @ !extra, kargs, boxed)
       | _ -> (pre, kargs, []))
     | _ -> (pre, kargs, []) in
+  (* an int argument of a function of the program's (one of the runtime's or a host's converts
+     by its own rules) *)
+  let kargs = match callee with
+    | Func { extern = None; _ } | Generic ({ extern = None; _ }, _) | Method { mhost = None; _ } | GenericMethod ({ mhost = None; _ }, _)
+    | Super { mhost = None; _ } | Ctor ({ chost = None; _ }, _) | Builtin { info = { bcall = CMethod "append"; _ }; _ } ->
+      List.map2 (fun x ck -> int_value fx.place x ck) args kargs
+    | _ -> kargs in
   let cargs = List.map fst kargs in
+  let mark = call_mark callee in
   let ce =
     match callee with
     | Func ({ extern = Some x; _ } as f) -> host_call f x args kargs
     | Func f ->
       let n = func_cpp f in
       if f.generator <> None then C.Call (C.Id ("snakehead::make<" ^ n ^ ">"), cargs)
-      else C.Call (C.Id n, cargs)
+      else C.Call (mark (C.Id n), cargs)
     | Generic (f, tys) when f.generator <> None ->
       C.Call (C.Id ("snakehead::make<" ^ func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">>"), cargs)
     | Generic (f, tys) ->
@@ -1682,7 +1824,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
             match nested p.pty with
             | Some t -> C.Call (C.Id ("snakehead::nest_union<" ^ t ^ ">"), [ c ])
             | None -> c) f.fsig.params cargs in
-      let call = C.Call (C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"), cargs) in
+      let call = C.Call (mark (C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">")), cargs) in
       (match nested f.fsig.ret with
        | Some _ -> C.Call (C.Id ("snakehead::flat_union<" ^ cty e.ty ^ ">"), [ call ])
        | None -> call)
@@ -1702,7 +1844,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
            | Self -> self_member fx name
            | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
          in
-         C.Call (target, List.tl cargs))
+         C.Call (mark target, List.tl cargs))
     | Super ({ mhost = Some x; _ } as m) ->
       let r, cr = Option.get recv in
       host_method_call ~super:true m x (match r.e with Self -> self_expr fx | _ -> cr) (List.tl args) (List.tl kargs)
@@ -1723,7 +1865,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
           [ self; if unused = [] then b
                     else C.Call (C.Id "", [ List.fold_right (fun u rest -> C.Bin (",", u, rest)) unused b ]) ]   (* (a parenthesis) *)
         | _ -> cargs in
-      C.Call ((match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
+      C.Call (mark (match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     (* a host class's constructor takes its arguments as a host function does (a str as
        std::string_view) *)
@@ -1793,5 +1935,5 @@ let lvalue_init fx sx (x : expr) ~decl : C.stmt list * C.init =
     let pre, ce = lcall fx sx ~top:true x callee args order in
     (pre, C.Eq ce)
   | _ ->
-    let pre, ce = lexpr fx sx x in
+    let pre, ce = lexpr_int fx sx x in
     (pre, C.Eq ce)

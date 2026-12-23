@@ -39,7 +39,7 @@ struct lambda_closure_1 {
 void f();
 
 // L15: def enumerate_lens() -> list[int]:
-snakehead::list<snakehead::Int> enumerate_lens();
+SNK_SMALL snakehead::list<snakehead::Int> enumerate_lens();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

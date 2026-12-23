@@ -50,9 +50,7 @@ void snk_h_top()
     SNK_CHECK(5);
     snakehead::shadow::safe_point();
     ::snk::dynamic_set_strs::xs = snakehead::stored_global<snakehead::Any>(tmp_3);
-    snakehead::shadow::root<2>(snk_roots_, tmp_3);
     SNK_CHECK(5);
-    snakehead::shadow::safe_point();
     // L6: print(set(xs), hash("c"), hash(("a", "")))
     snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(49), "set",
                                                 {::snk::dynamic_set_strs::xs});
@@ -81,9 +79,7 @@ void snk_h_top()
     SNK_CHECK(7);
     snakehead::shadow::safe_point();
     ::snk::dynamic_set_strs::d = snakehead::stored_global<snakehead::Any>(tmp_7);
-    snakehead::shadow::root<6>(snk_roots_, tmp_7);
     SNK_CHECK(7);
-    snakehead::shadow::safe_point();
     // L8: print(d, d["a"], "b" in d)
     snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
                                                 {::snk::dynamic_set_strs::d, snakehead::box(snakehead::str("a"))});

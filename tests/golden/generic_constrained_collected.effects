@@ -1,0 +1,6 @@
+Node.__init__: noraise; noalloc
+churn: noraise; may allocate: line 12 allocates a list
+Joiner.__init__: noraise; noalloc
+Joiner.parts: noraise; may allocate: line 23 allocates a list
+Joiner.length: noraise; may allocate: line 32 calls Joiner.parts, which allocates a list (line 23)
+main: noraise; may allocate: line 43 calls Joiner.length, which calls Joiner.parts, which allocates a list (line 23)

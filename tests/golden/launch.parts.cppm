@@ -16,7 +16,7 @@ import snakehead;
 export namespace snk::launch::parts {
 
 // L5: def describe(n: int) -> str:
-snakehead::str describe(snakehead::Int n);
+SNK_SMALL snakehead::str describe(snakehead::Int n);
 
 // launch/parts.py's top, which the initialisation runs.
 void snk_h_top();

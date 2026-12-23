@@ -26,10 +26,10 @@ struct Cell : snakehead::Object {
     snakehead::fn<bool()> f{};
 
     // L20: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L23: def flip(self) -> bool:
-    bool flip();
+    SNK_SMALL bool flip();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -55,10 +55,10 @@ struct Counter : snakehead::Object {
     snakehead::Int n{};
 
     // L34: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L37: def bump(self) -> bool:
-    bool bump();
+    SNK_SMALL bool bump();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -72,10 +72,10 @@ inline snakehead::fn<snakehead::Int(snakehead::Int)> g{};
 inline snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>> h = snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>::of_object(nullptr);
 
 // L7: def yes() -> bool:
-bool yes();
+SNK_SMALL bool yes();
 
 // L11: def no() -> bool:
-bool no();
+SNK_SMALL bool no();
 
 // L15: def ident[T](x: T) -> T:
 template <class T> T ident(T x)

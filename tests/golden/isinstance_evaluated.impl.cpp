@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::isinstance_evaluated {
 
 // L5: def __init__(self, n: int) -> None:
-void Node::init_(snakehead::Int n)
+SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "isinstance_evaluated.py", 5};
     SNK_FRAME(void);
@@ -50,12 +50,12 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::g
                                              snakehead::ancestors<Node>};
 
 // L13: def made(n: int) -> Node:
-Node* made(snakehead::Int n)
+SNK_SMALL Node* made(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"made", "isinstance_evaluated.py", 13};
     SNK_FRAME(Node*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), Node*);
+    SNK_ROOTS(depth_.context(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("made", n);
     snakehead::shadow::root<0>(snk_roots_, n);
@@ -65,12 +65,11 @@ Node* made(snakehead::Int n)
     if (n > 1) {
         Leaf* leaf_1 = snakehead::init(snakehead::make<Leaf>(), n);
         SNK_CHECK(15);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = static_cast<Node*>(leaf_1));
-        snakehead::shadow::safe_point();
+        value_1 = static_cast<Node*>(leaf_1);
     } else {
         Node* node_1 = snakehead::init(snakehead::make<Node>(), n);
         SNK_CHECK(15);
-        snakehead::shadow::root<1>(snk_roots_, value_1 = node_1);
+        value_1 = node_1;
     }
     return value_1;
 }
@@ -92,11 +91,9 @@ void snk_h_top()
     Node* made_2 = ::snk::isinstance_evaluated::made(2);
     SNK_CHECK(18);
     bool snk_u_1 = snakehead::is<Leaf>(made_2);
-    snakehead::shadow::safe_point();
     Node* made_3 = ::snk::isinstance_evaluated::made(1);
     SNK_CHECK(18);
     bool snk_u_2 = snakehead::is<Leaf>(made_3);
-    snakehead::shadow::safe_point();
     snakehead::print(snk_u, snk_u_1, snk_u_2);
     snakehead::shadow::safe_point();
     // L19: if not isinstance(made(3), Node):

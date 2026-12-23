@@ -114,7 +114,7 @@ struct lambda_closure_1 {
 void iterators();
 
 // L112: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // features_data_containers.py's top, which the initialisation runs.
 void snk_h_top();

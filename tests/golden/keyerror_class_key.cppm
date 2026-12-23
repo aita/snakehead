@@ -35,6 +35,7 @@ struct A {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const A& o) { return snakehead::hash_fields(o.x); }
+inline std::int64_t tuple_hash(const A& o) { return snakehead::detail::hash_of_fields(o.x); }
 inline bool key_equal(const A& a, const A& b) { return snakehead::py_eq(a, b); }
 
 // L14: @dataclass(frozen=True)
@@ -57,6 +58,7 @@ struct B : snakehead::Object {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(B* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->y); }
+inline std::int64_t tuple_hash(B* o) { if (o == nullptr) return snakehead::detail::hash_of_none; return snakehead::detail::hash_of_fields(o->y); }
 inline bool key_equal(B* a, B* b) { return snakehead::py_eq(a, b); }
 
 // L19: def classes() -> None:
@@ -66,6 +68,6 @@ void classes();
 void fixed(std::uint64_t m, snakehead::dict<snakehead::Int, snakehead::Int> k);
 
 // L47: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::keyerror_class_key

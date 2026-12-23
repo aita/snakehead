@@ -23,7 +23,7 @@ struct F {
 };
 
 // L10: def f() -> F:
-F f();
+SNK_SMALL F f();
 
 // L18: def test(n: int) -> int:
 snakehead::Int test(snakehead::Int n);

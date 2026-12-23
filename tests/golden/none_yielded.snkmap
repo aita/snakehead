@@ -15,37 +15,37 @@ f 28 33 7 __init__
 45 11 return f"Node({self.n})"
 f 37 46 10 __repr__
 76 15 yield None
-88 16 yield Node(1)
-107 17 last: Node | None = None
-109 18 yield last
-c 64 123 14 nodes
-178 22 got = yield None
-191 23 print("got", got)
-194 24 got = yield Node(2)
-215 25 print("got", got)
-218 26 return None
-c 166 224 21 sent
-276 30 print("first")
-278 31 yield
-287 32 print("second")
-289 33 yield None
-c 268 301 29 beats
-351 49 got = yield n
-362 50 return n if got is None else got
-c 342 368 47 returned
-425 54 r = yield from returned(3)
-444 55 yield r + 1
-c 413 458 53 outer
-498 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
-557 37 g = sent()
-560 38 print(next(g), g.send(Node(5)))
-576 39 count = 0
-577 40 for _ in beats():
-583 41 count += 1
-587 40 for _ in beats():
-589 42 print(count, [1 for _ in beats()], sum(2 for _ in beats()), any(True for _ in beats()))
-648 43 h = beats()
-650 44 next(h, None)
-654 58 print(list(outer()))
-f 499 674 1 <module>
-677 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
+87 16 yield Node(1)
+104 17 last: Node | None = None
+106 18 yield last
+c 64 119 14 nodes
+174 22 got = yield None
+186 23 print("got", got)
+189 24 got = yield Node(2)
+208 25 print("got", got)
+211 26 return None
+c 162 217 21 sent
+269 30 print("first")
+271 31 yield
+280 32 print("second")
+282 33 yield None
+c 261 294 29 beats
+344 49 got = yield n
+355 50 return n if got is None else got
+c 335 361 47 returned
+418 54 r = yield from returned(3)
+436 55 yield r + 1
+c 406 449 53 outer
+489 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
+546 37 g = sent()
+548 38 print(next(g), g.send(Node(5)))
+564 39 count = 0
+565 40 for _ in beats():
+571 41 count += 1
+575 40 for _ in beats():
+577 42 print(count, [1 for _ in beats()], sum(2 for _ in beats()), any(True for _ in beats()))
+636 43 h = beats()
+637 44 next(h, None)
+641 58 print(list(outer()))
+f 490 660 1 <module>
+663 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)

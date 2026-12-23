@@ -239,40 +239,40 @@ inline bool snk_h_set_x{};
 inline std::variant<snakehead::list<E>, std::monostate> bb = std::variant<snakehead::list<E>, std::monostate>{std::monostate{}};
 
 // L22: def a(n: int) -> list[tuple[int, str]] | None:
-std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a(snakehead::Int n);
 
 // L26: def b(n: int) -> list[E] | None:
-std::variant<snakehead::list<E>, std::monostate> b(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::list<E>, std::monostate> b(snakehead::Int n);
 
 // L30: def c(n: int) -> dict[str, E] | None:
-std::variant<snakehead::dict<snakehead::str, E>, std::monostate> c(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::dict<snakehead::str, E>, std::monostate> c(snakehead::Int n);
 
 // L34: def d(n: int) -> dict[E, int] | int:
-std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int> d(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int> d(snakehead::Int n);
 
 // L38: def e(n: int) -> dict[str, tuple[int, float]] | None:
-std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>, std::monostate> e(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>, std::monostate> e(snakehead::Int n);
 
 // L42: def g(n: int) -> list[list[tuple[E, int]]] | str:
-std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>, snakehead::str> g(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>, snakehead::str> g(snakehead::Int n);
 
 // L46: def h(n: int) -> list[I] | None:
-std::variant<snakehead::list<I>, std::monostate> h(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::list<I>, std::monostate> h(snakehead::Int n);
 
 // L50: def i(n: int) -> list[S] | None:
-std::variant<snakehead::list<S>, std::monostate> i(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::list<S>, std::monostate> i(snakehead::Int n);
 
 // L54: def j(n: int) -> set[E] | None:
-std::variant<snakehead::set<E>, std::monostate> j(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::set<E>, std::monostate> j(snakehead::Int n);
 
 // L58: def k(n: int) -> list[E | None] | None:
-std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate> k(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate> k(snakehead::Int n);
 
 // L62: def m(n: int) -> list[bool] | None:
-std::variant<snakehead::list<bool>, std::monostate> m(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::list<bool>, std::monostate> m(snakehead::Int n);
 
 // L66: def o(n: int) -> tuple[list[E], bool] | None:
-std::variant<std::pair<snakehead::list<E>, bool>, std::monostate> o(snakehead::Int n);
+SNK_SMALL std::variant<std::pair<snakehead::list<E>, bool>, std::monostate> o(snakehead::Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

@@ -23,10 +23,10 @@ struct E : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
 
     // L7: def tagged(self, t: str) -> Self:
-    E* tagged(snakehead::str t);
+    SNK_SMALL E* tagged(snakehead::str t);
 
     // L12: def of(cls, n: int) -> Self:
-    E* of(snakehead::Int n);
+    SNK_SMALL E* of(snakehead::Int n);
 
     // L12: def of(cls, n: int) -> Self:
     virtual E* snk_h_new_2_E_2(snakehead::Any snk_h_maker_arg0, snakehead::Any snk_h_maker_arg1);
@@ -41,7 +41,8 @@ struct F : E {
     static constexpr std::int64_t extra = 5;
 
     // L16: class F(E):
-    E* snk_h_new_2_E_2(snakehead::Any snk_h_maker_arg0, snakehead::Any snk_h_maker_arg1) override;
+    SNK_SMALL E* snk_h_new_2_E_2(snakehead::Any snk_h_maker_arg0,
+                                 snakehead::Any snk_h_maker_arg1) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -56,7 +57,7 @@ struct P {
     snakehead::str repr_() const;
 
     // L24: def swap(self) -> Self:
-    P swap() const;
+    SNK_SMALL P swap() const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -101,11 +102,7 @@ template <class T> Box<T>* Box<T>::put(T x)
     static constexpr snakehead::Function fn_{"put", "typing_self_more.py", 33};
     SNK_FRAME(Box<T>*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     this->x = snakehead::stored<T>(this, x);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     n += 1;
     return this;
 }
@@ -156,13 +153,13 @@ struct A : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int v{};
 
-    void init_();
+    SNK_SMALL void init_();
 
     A* each(snakehead::Int k);
 
-    A* pick(A* other = nullptr);
+    SNK_SMALL A* pick(A* other = nullptr);
 
-    std::pair<A*, snakehead::Int> pair();
+    SNK_SMALL std::pair<A*, snakehead::Int> pair();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -177,7 +174,7 @@ struct B : A {
     B* go();
 
     // L65: class B(A):
-    snakehead::Int snk_h_get1_w();
+    SNK_SMALL snakehead::Int snk_h_get1_w();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

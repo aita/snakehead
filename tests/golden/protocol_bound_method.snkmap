@@ -20,7 +20,7 @@ f 48 69 17 main
 72 23 main()
 82 29 print(area_of(Sq(4)))
 92 30 one: Shape = Sq(5)
-98 31 g = one.area
-104 32 print(g())
-f 73 108 1 <module>
-111 23 main()
+96 31 g = one.area
+102 32 print(g())
+f 73 106 1 <module>
+109 23 main()

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::comprehension_key_first {
 
 // L5: def say(n: int, x: int) -> int:
-snakehead::Int say(snakehead::Int n, snakehead::Int x)
+SNK_SMALL snakehead::Int say(snakehead::Int n, snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"say", "comprehension_key_first.py", 5};
     SNK_FRAME(snakehead::Int);
@@ -116,8 +116,6 @@ void snk_h_top()
                 }
             }
             snk_h_comp_10_6.set(say_1, snk_h_comp_10_18);
-            snakehead::shadow::root<3>(snk_roots_, say_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_comp_10_18);
             snakehead::shadow::unroot<4>(snk_roots_);
         }
     }
@@ -173,7 +171,6 @@ void snk_h_top()
                                                                                snk_h_v_i_11_22_big_1);
                     SNK_CHECK(11);
                     snk_h_comp_11_22.set(say_5, snk_h_v_i_11_22_big_1);
-                    snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_11_22_big_1);
                 }
             } else {
                 for (std::int64_t snk_h_v_i_11_22 = snk_h_v_i_11_22_a_1; snk_h_v_i_11_22 < snk_h_v_i_11_22_b_1; ) {
@@ -193,7 +190,6 @@ void snk_h_top()
                 }
             }
             snk_h_comp_11_6.set(say_4 + 1, snk_h_comp_11_22);
-            snakehead::shadow::root<13>(snk_roots_, snk_h_comp_11_22);
             snakehead::shadow::unroot<13>(snk_roots_);
         }
     }
@@ -264,8 +260,6 @@ void snk_h_top()
                 }
             }
             snk_h_comp_12_6.set(snk_h_v_k_12_6, snk_h_comp_12_10);
-            snakehead::shadow::root<21>(snk_roots_, snk_h_comp_12_10);
-            snakehead::shadow::root<20>(snk_roots_, snk_h_v_k_12_6);
             snakehead::shadow::unroot<21>(snk_roots_);
         }
     }
@@ -336,7 +330,6 @@ void snk_h_top()
                 }
             }
             snk_h_comp_13_6.set("a", snk_h_comp_13_12);
-            snakehead::shadow::root<29>(snk_roots_, snk_h_comp_13_12);
             snakehead::shadow::unroot<29>(snk_roots_);
         }
     }
@@ -363,7 +356,6 @@ void snk_h_top()
                     SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), snk_h_v_k_15_10, floordiv_1),
                                 15);
                     snakehead::shadow::root<37>(snk_roots_, floordiv_1);
-                    snakehead::shadow::root<36>(snk_roots_, snk_h_v_k_15_10);
                     snakehead::list<snakehead::Int> snk_h_comp_15_19;
                     snakehead::shadow::root<38>(snk_roots_, snk_h_comp_15_19);
                     for (std::int64_t snk_h_v_i_15_19 = 0; snk_h_v_i_15_19 < 2; ) {
@@ -375,14 +367,12 @@ void snk_h_top()
                             snakehead::shadow::safe_point();
                             // L15: [say(7, i) for i in range(2)] for k in [0]})
                             snakehead::Int say_11 = ::snk::comprehension_key_first::say(7,
-                                                                                        snk_h_v_i_15_19);
+                                                                                        snakehead::small(snk_h_v_i_15_19));
                             SNK_CHECK(15);
                             snk_h_comp_15_19.append(say_11);
                         }
                     }
                     snk_h_comp_15_10.set(floordiv_1, snk_h_comp_15_19);
-                    snakehead::shadow::root<37>(snk_roots_, floordiv_1);
-                    snakehead::shadow::root<38>(snk_roots_, snk_h_comp_15_19);
                     snakehead::shadow::unroot<38>(snk_roots_);
                 }
             }

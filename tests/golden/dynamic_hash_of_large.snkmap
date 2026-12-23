@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file dynamic_hash_of_large.cppm dynamic_hash_of_large.py
+19 3 class U:
+41 15 class W:
+file dynamic_hash_of_large.impl.cpp dynamic_hash_of_large.py
+19 4 def __init__(self, a, b):
+24 5 self.a = a
+25 6 self.b = b
+f 20 26 4 __init__
+29 8 def __hash__(self):
+39 9 return hash((self.a, self.b))
+f 30 51 8 __hash__
+54 11 def __eq__(self, o):
+66 12 return isinstance(o, U) and self.a == o.a and self.b == o.b
+f 55 100 11 __eq__
+117 16 def __init__(self, h):
+122 17 self.h = h
+f 118 123 16 __init__
+126 19 def __hash__(self):
+133 20 return self.h
+f 127 136 19 __hash__
+152 23 def main():
+160 24 print(hash(U(1, 2)), hash((U(1, 2), 3)))
+194 25 for h in [2**61, 2**61 - 1, 2**63 - 1, -(2**63), 2**63, 2**70 + 5, -(2**65), -1, -2]:
+212 26 print(hash(W(h)), hash((W(h), 1)))
+f 153 231 23 main
+234 29 main()
+f 235 242 1 <module>

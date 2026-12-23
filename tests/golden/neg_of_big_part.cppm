@@ -14,7 +14,7 @@ import snakehead;
 export namespace snk::neg_of_big_part {
 
 // L2: def two(n: int) -> int:
-snakehead::Int two(snakehead::Int n);
+SNK_SMALL snakehead::Int two(snakehead::Int n);
 
 // L6: def main() -> None:
 void main();

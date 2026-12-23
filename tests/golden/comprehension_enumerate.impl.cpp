@@ -209,7 +209,6 @@ void f()
                                                                                                                           snk_h_counted10_52_10_10};
                     snk_h_count10_52_10_10 += 1;
                     snk_h_comp_10_10.set(snk_h_v_p_10_10, snk_h_v_q_10_10);
-                    snakehead::shadow::root<22>(snk_roots_, snk_h_v_p_10_10);
                 }
             }
             snakehead::shadow::unroot<22>(snk_roots_);
@@ -286,7 +285,6 @@ void f()
             }
         }
         snk_h_comp_11_10.append(snk_h_comp_11_11);
-        snakehead::shadow::root<28>(snk_roots_, snk_h_comp_11_11);
         snakehead::shadow::unroot<28>(snk_roots_);
     }
     snakehead::shadow::unroot<26>(snk_roots_);
@@ -352,7 +350,7 @@ void f()
 }
 
 // L15: def enumerate_lens() -> list[int]:
-snakehead::list<snakehead::Int> enumerate_lens()
+SNK_SMALL snakehead::list<snakehead::Int> enumerate_lens()
 {
     static constexpr snakehead::Function fn_{"enumerate_lens", "comprehension_enumerate.py", 15};
     SNK_FRAME(snakehead::list<snakehead::Int>);

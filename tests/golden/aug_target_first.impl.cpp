@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::aug_target_first {
 
 // L2: def none(xs: list[int]) -> int:
-snakehead::Int none(snakehead::list<snakehead::Int> xs)
+SNK_SMALL snakehead::Int none(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"none", "aug_target_first.py", 2};
     SNK_FRAME(snakehead::Int);
@@ -39,8 +39,7 @@ void main()
                                                         snakehead::list<snakehead::Int>{2}};
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str,
               double>, snakehead::list<snakehead::list<snakehead::Int>>, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, ds);
     snakehead::shadow::root<2>(snk_roots_, ys);
@@ -63,15 +62,12 @@ void main()
                         snakehead::Int old_1 = xs[i];
                         snakehead::shadow::root<4>(snk_roots_, old_1);
                         snakehead::Int tmp_1 = xs.index(99);
-                        snakehead::shadow::root<5>(snk_roots_, tmp_1);
                         SNK_CHECK(15);
                         xs.set(i, old_1 * tmp_1);
                     } else if (n < 4) {
                         // L17: xs[i] += none(xs)
                         snakehead::Int old_2 = xs[i];
-                        snakehead::shadow::root<6>(snk_roots_, old_2);
                         snakehead::Int none_1 = ::snk::aug_target_first::none(xs);
-                        snakehead::shadow::root<7>(snk_roots_, none_1);
                         SNK_CHECK(17);
                         xs.set(i, old_2 + none_1);
                     } else if (n < 6) {
@@ -80,26 +76,22 @@ void main()
                         double tmp_2 = snakehead::parse_float("no");
                         SNK_CHECK(19);
                         ds.set(k, old_3 + tmp_2);
-                        snakehead::shadow::root<3>(snk_roots_, k);
                     } else if (n < 8) {
                         // L21: ys[i] += ys[7]
                         snakehead::list<snakehead::Int> old_4 = ys[i];
-                        old_4 += ys[7];
+                        snakehead::shadow::root<5>(snk_roots_, old_4);
+                        snakehead::shadow::root<5>(snk_roots_, old_4 += ys[7]);
                         ys.set(i, old_4);
+                        snakehead::shadow::unroot<5>(snk_roots_);
                     } else {
                         // L23: xs[i] //= int("x") % 7
                         snakehead::Int old_5 = xs[i];
-                        snakehead::shadow::root<8>(snk_roots_, old_5);
+                        snakehead::shadow::root<6>(snk_roots_, old_5);
                         snakehead::Int tmp_3 = snakehead::parse_int("x");
-                        snakehead::shadow::root<9>(snk_roots_, tmp_3);
                         SNK_CHECK(23);
                         snakehead::Int r_1{};
-                        snakehead::shadow::root<10>(snk_roots_, r_1);
                         SNK_REQUIRE(snakehead::floordiv(old_5, snakehead::Int(tmp_3 % 7), r_1), 23);
-                        snakehead::shadow::root<8>(snk_roots_, old_5);
-                        snakehead::shadow::root<10>(snk_roots_, r_1);
                         xs.set(i, r_1);
-                        snakehead::shadow::root<10>(snk_roots_, r_1);
                     }
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::IndexError, snakehead::KeyError, snakehead::ValueError>([&](snakehead::Exception* e) {

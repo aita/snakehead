@@ -24,10 +24,10 @@ struct K : snakehead::Object {
     snakehead::Int v{};
 
     // L10: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     // L13: def __eq__(self, other: Any) -> bool:
-    bool eq_(snakehead::Any other);
+    SNK_SMALL bool eq_(snakehead::Any other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

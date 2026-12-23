@@ -37,6 +37,39 @@ struct NoValue {
     inline void trace_fields(Tracer&) const {}
 };
 
+// The trace in pieces of a table (ListObject::trace_from): its blocks, then its entries from `from`, as
+// many as max_marks. The program runs between two pieces, and changes the table. The rule for each
+// operation of a table:
+// - one that moves an entry without the write barrier (drops the dead ones, closes a gap, sorts, makes
+//   the table anew, takes another's storage) calls snakehead::gc::before_move_inside(this) before it
+//   writes anything: the rest of the table is traced then, as it stands. An entry moved from the part
+//   not traced yet to the part that is would be freed while the table holds it;
+//   A table that takes another's storage also shades that block and what its entries refer to, unless
+//   they were all built under the barrier in the same operation: this one may be traced already;
+// - one that adds an entry or replaces a key or a value, anywhere, stores it through the barrier
+//   (shaded, stored), and one that marks an entry dead or drops the last ones does nothing more.
+// `from` counts places of the array that is traced, never live entries, and may be past the end of an
+// array that became shorter. A table with no trace_from is traced whole, in one piece that no step
+// can cut: 10 to 20 ns an entry.
+template <class Entries, class Index>
+std::size_t trace_entries(const Entries& entries, const Index& index, Tracer& t, std::size_t from, std::uint64_t max_marks)
+{
+    if (from == 0) {
+        entries.trace_buffer(t);
+        index.trace_buffer(t);
+    }
+    std::size_t i = from;
+    for (std::uint64_t n = 0; i < entries.size() && n < max_marks; ++i, ++n) {
+        const auto& e = entries[i];
+        if (!e.live)
+            continue;
+        trace(t, e.key);
+        if constexpr (requires { trace(t, e.value); })
+            trace(t, e.value);
+    }
+    return i < entries.size() ? i : snakehead::gc::trace_done;
+}
+
 // The table under dict and set, laid out as CPython's dict: the entries in
 // insertion order, and an open-addressed index of their positions. A removed
 // entry stays where it is, marked dead (and as a tombstone in the index), until
@@ -142,6 +175,7 @@ private:
     // Drop the dead entries and size the index for `need` keys at most a third full.
     void rebuild(std::int64_t need)
     {
+        snakehead::gc::before_move_inside(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         front = 0;
         std::size_t size = 8;
@@ -180,6 +214,7 @@ struct SetTable {
     HeapVec<Slot> slots;      // empty: eight unused ones, made by the first add
     std::int64_t used = 0;    // live elements
     std::int64_t fill = 0;    // and dummies
+    std::uint32_t tables = 0;   // counts the tables made, for a search that an __eq__ interrupts
 
     // whether hashing or comparing elements may run the program's code, which may raise
     static constexpr bool runs_code = !(std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int> || std::is_same_v<K, str>);
@@ -220,11 +255,12 @@ struct SetTable {
     {
         if (slots.empty())
             slots.assign(8, Slot{unused, 0});
-        Seek s = seek(key, h);
-        while (s.what == Seek::Changed) {
+        Seek s = seek(key, h, true);
+        while (s.what == Seek::Changed
+               || (s.what == Seek::Free && s.dummy_slot >= 0 && slots[static_cast<std::size_t>(s.dummy_slot)].at != dummy)) {   // (an __eq__ took it)
             if (slots.empty())
                 slots.assign(8, Slot{unused, 0});
-            s = seek(key, h);
+            s = seek(key, h, true);
         }
         if (s.what != Seek::Free)
             return false;
@@ -263,6 +299,7 @@ struct SetTable {
     {
         entries.clear();
         slots.clear();
+        tables += 1;
         used = 0;
         fill = 0;
     }
@@ -380,6 +417,7 @@ struct SetTable {
     void become(const SetTable& other)
     {
         slots.clear();
+        tables += 1;
         slots.assign(other.mask() + 1, Slot{unused, 0});
         copy_slots(other);
     }
@@ -408,10 +446,13 @@ private:
         std::int64_t dummy_slot;   // the last dummy passed, which an element added takes
     };
 
-    // The probes of set_lookkey and set_add_entry: to key's slot, or the first unused one.
-    Seek seek(const K& key, std::int64_t h) const
+    // The probes of set_lookkey and set_add_entry: to key's slot, or the first unused one. Where an
+    // __eq__ made the table anew or put another key in the slot, they start again, as CPython's;
+    // but an equal element met while adding ends them first.
+    Seek seek(const K& key, std::int64_t h, bool adding = false) const
     {
         const std::uint64_t m = mask();
+        const std::uint32_t made = tables;
         std::uint64_t perturb = static_cast<std::uint64_t>(h);
         std::int64_t last_dummy = -1;
         for (std::uint64_t i = perturb & m;; perturb >>= 5, i = (i * 5 + 1 + perturb) & m) {
@@ -434,8 +475,16 @@ private:
                 if constexpr (runs_code) {
                     if (raised())
                         return {Seek::Failed, 0, -1};
-                    if (slots.size() != m + 1 || slots[j].at != s.at || slots[j].hash != h)
-                        return {Seek::Changed, 0, -1};
+                    if (!(adding && equal)) {
+                        const Slot now = tables == made ? slots[j] : Slot{unused, 0};
+                        bool kept = now.at >= 0 && now.hash == h;
+                        if constexpr (std::is_pointer_v<K>)
+                            kept = kept && entries[static_cast<std::size_t>(now.at)].key == held;
+                        else
+                            kept = kept && now.at == s.at;
+                        if (!kept)
+                            return {Seek::Changed, 0, -1};
+                    }
                 }
                 if (equal)
                     return {Seek::Found, static_cast<std::size_t>(j), -1};
@@ -472,11 +521,13 @@ private:
                 insert_clean(fresh, s);
         slots.swap(fresh);
         fill = used;
+        tables += 1;
     }
 
     // other's slots in this table, of as many slots and unused all
     void copy_slots(const SetTable& other)
     {
+        snakehead::gc::before_move_inside(this);
         entries.clear();
         used = 0;
         for (std::size_t i = 0; i < other.slots.size(); ++i) {
@@ -507,6 +558,7 @@ private:
         std::int64_t kept = 0;
         for (std::size_t i = 0; i < entries.size(); ++i)
             moved[i] = entries[i].live ? kept++ : -1;
+        snakehead::gc::before_move_inside(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         for (Slot& s : slots)
             if (s.at >= 0)
@@ -575,6 +627,13 @@ struct HashedTable {
     std::int64_t spent = 0;            // entries placed since the index was made (dk_usable, counted up)
     std::size_t front = 0;             // every entry before it is dead: where a walk starts
     std::uint32_t changes = 0;         // counts the indexes made, for a lookup that an __eq__ interrupts
+
+    // dict_new_presized: the index of an empty dict that is about to take n entries
+    void presize(std::int64_t n)
+    {
+        if (n > 5)
+            resize(std::min((n * 3 + 1) / 2, std::int64_t{1} << 17));
+    }
 
     // The position of key's entry, or -1 (also with an exception pending).
     std::int64_t find(const K& key) const
@@ -765,6 +824,7 @@ private:
     // program runs until the last of them has moved.
     void resize(std::int64_t need)
     {
+        snakehead::gc::before_move_inside(this);   // (a trace of this table in pieces, ended first)
         entries.erase_if([](const Entry& e) { return !e.live; });
         std::size_t size = 8;
         while (size < static_cast<std::size_t>(need))
@@ -806,6 +866,7 @@ struct DictObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::DictTable<K, V> table;
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.index, t, from, max_marks); }
     void trace_fields(Tracer& t) const
     {
         for (const auto& e : table.entries)
@@ -862,13 +923,23 @@ public:
     dict() : o_(make<DictObject<K, V>>()) {}
     dict(std::initializer_list<std::pair<K, V>> items) : dict()
     {
+        presize(static_cast<std::int64_t>(items.size()));
         for (const auto& [key, value] : items) {
             check_key(key);
             o_->table.insert(key, value);
         }
     }
 
-    Int size() const { return o_->table.used; }
+    // a new dict that a display of n items is about to fill: CPython sizes its table for up to 15 at once
+    // (BUILD_MAP), which its probes, and so the calls of __eq__, depend on
+    void presize(std::int64_t n) const
+    {
+        if constexpr (!detail::plain_key<K>)
+            if (n <= 15)
+                o_->table.presize(n);
+    }
+
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
 
     // d[key]: a KeyError fault when absent. A value, not a reference into the table, which an
     // insertion (another thread's too, SPEC.md 5.3 T7) may move.
@@ -1190,7 +1261,7 @@ public:
     explicit dict_keys(DictObject<K, V>* o) : o_(o) {}
     iterator begin() const { return {o_}; }
     iterator end() const { return {o_}; }
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {
         check_lookup(key);
@@ -1231,7 +1302,7 @@ public:
     explicit dict_values(DictObject<K, V>* o) : o_(o), serial_(detail::next_view_serial()) {}
     iterator begin() const { return {o_}; }
     iterator end() const { return {o_}; }
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     std::uint64_t serial() const { return serial_; }
     ::snakehead::list<V> list() const
     {
@@ -1259,7 +1330,7 @@ public:
     explicit dict_items(DictObject<K, V>* o) : o_(o) {}
     iterator begin() const { return {o_}; }
     iterator end() const { return {o_}; }
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     // (k, v) in d.items(): the key's entry, its value equal (CPython compares the value by ==)
     bool contains(const std::pair<K, V>& kv) const;   // after py_eq, below
     ::snakehead::list<std::pair<K, V>> list() const
@@ -1403,6 +1474,7 @@ struct SetObject : Object {
     static const Descriptor descriptor;
     detail::SetTable<T> table;
     void trace_fields(Tracer& t) const { table.trace_table(t); }
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.slots, t, from, max_marks); }
 };
 
 // A dict display's unpack ({**d}): other's entries merged into `into` in order, a key already
@@ -1429,7 +1501,7 @@ public:
             add(item);
     }
 
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const T& item) const
     {
         check_key(item);

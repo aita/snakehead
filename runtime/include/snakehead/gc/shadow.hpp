@@ -141,8 +141,8 @@ struct Roots : Frame {
     }
 
 private:
-    // The slots from B to E, in halves down to 64: a fold over all of a large function's slots
-    // passes clang's limit of 256 nested expressions.
+    // The slots from B to E, in halves down to 64: clang nests a fold over all of a large function's
+    // slots 256 deep at most, and so do the checks of libstdc++'s std::apply.
     template <std::size_t B, std::size_t E>
     static void trace_range(const Roots& r, Tracer& t) noexcept
     {

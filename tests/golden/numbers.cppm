@@ -20,7 +20,7 @@ export namespace snk::numbers {
 constexpr double HALF = 0.5;
 
 // L9: def ratio(a: int, b: int) -> float:
-double ratio(snakehead::Int a, snakehead::Int b);
+SNK_SMALL double ratio(snakehead::Int a, snakehead::Int b);
 
 // L13: def main() -> None:
 void main();

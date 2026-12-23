@@ -37,7 +37,7 @@ const snakehead::Descriptor Before::descriptor{"Before", nullptr, &Before::gc_ty
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L35: def go(self) -> int:
-snakehead::Int After::go()
+SNK_SMALL snakehead::Int After::go()
 {
     static constexpr snakehead::Function fn_{"go", "protocol_called_early.py", 35};
     SNK_FRAME(snakehead::Int);
@@ -107,11 +107,8 @@ snakehead::Int Bag::twice()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L15: return measure(self) * 2
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int measure_1 = ::snk::protocol_called_early::measure<Bag*>(this);
-    snakehead::shadow::root<0>(snk_roots_, measure_1);
     SNK_CHECK(15);
-    snakehead::shadow::safe_point();
     return measure_1 * 2;
 }
 
@@ -169,7 +166,7 @@ snakehead::Int lambda_closure_0::operator()()
 }
 
 // L44: def early() -> str:
-snakehead::str early()
+SNK_SMALL snakehead::str early()
 {
     static constexpr snakehead::Function fn_{"early", "protocol_called_early.py", 44};
     SNK_FRAME(snakehead::str);

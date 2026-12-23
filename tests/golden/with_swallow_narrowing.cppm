@@ -54,13 +54,13 @@ struct Guard : snakehead::Object {
     bool quiet{};
 
     // L7: def __init__(self, quiet: bool) -> None:
-    void init_(bool quiet);
+    SNK_SMALL void init_(bool quiet);
 
     // L10: def __enter__(self) -> "Guard":
-    Guard* enter_();
+    SNK_SMALL Guard* enter_();
 
     // L13: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -72,7 +72,7 @@ struct Node : snakehead::Object {
     std::variant<snakehead::Int, std::monostate> n{};
 
     // L18: def __init__(self, n: int | None) -> None:
-    void init_(std::variant<snakehead::Int, std::monostate> n);
+    SNK_SMALL void init_(std::variant<snakehead::Int, std::monostate> n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

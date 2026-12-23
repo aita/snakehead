@@ -20,7 +20,7 @@ import functools;
 namespace snk::functools_cache_names {
 
 // L32: def __init__(self, cache: int) -> None:
-void C::init_(snakehead::Int cache)
+SNK_SMALL void C::init_(snakehead::Int cache)
 {
     static constexpr snakehead::Function fn_{"__init__", "functools_cache_names.py", 32};
     SNK_FRAME(void);
@@ -45,7 +45,7 @@ const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
 namespace snk::functools_cache_names {
 
 // L7: @lru_cache(maxsize=2) def f(len: int, int_: str = "a") -> int:
-snakehead::Int _decorated_f(snakehead::Int len, snakehead::str snk_u_int_)
+SNK_SMALL snakehead::Int _decorated_f(snakehead::Int len, snakehead::str snk_u_int_)
 {
     static constexpr snakehead::Function fn_{"f", "functools_cache_names.py", 7};
     SNK_FRAME(snakehead::Int);
@@ -81,8 +81,6 @@ snakehead::Int snk_h_cached_f(snakehead::Int snk_h_how, snakehead::Int len,
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
         SNK_CHECK(7);
         ::snk::functools_cache_names::snk_h_cache_f.set(snk_h_key, snk_h_result);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_key);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_result);
         return snk_h_result;
     } else {
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
@@ -99,8 +97,6 @@ snakehead::Int snk_h_cached_f(snakehead::Int snk_h_how, snakehead::Int len,
             ::snk::functools_cache_names::snk_h_cache_f.drop_first();
         }
         ::snk::functools_cache_names::snk_h_cache_f.set(snk_h_key, snk_h_result);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_key);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_result);
     } else {
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
     }
@@ -119,7 +115,7 @@ snakehead::Int snk_h_value_f(snakehead::Int len, snakehead::str snk_u_int_)
 }
 
 // L7: che(maxsize=2) def f(len: int, int_: str = "a") -> int:
-snakehead::Int f(snakehead::Int len, snakehead::str snk_u_int_)
+SNK_SMALL snakehead::Int f(snakehead::Int len, snakehead::str snk_u_int_)
 {
     static constexpr snakehead::Function fn_{"f", "functools_cache_names.py", 7};
     SNK_FRAME(snakehead::Int);
@@ -158,7 +154,7 @@ void snk_h_clear_f()
 namespace snk::functools_cache_names {
 
 // L12: @cache def h(x: str) -> int:
-snakehead::Int _decorated_h(snakehead::str x)
+SNK_SMALL snakehead::Int _decorated_h(snakehead::str x)
 {
     static constexpr snakehead::Function fn_{"h", "functools_cache_names.py", 12};
     SNK_FRAME(snakehead::Int);
@@ -179,8 +175,7 @@ snakehead::Int snk_h_cached_h(snakehead::Int snk_h_how, snakehead::str x)
     SNK_LIB_FRAME(snakehead::Int);
     std::pair<snakehead::Int, snakehead::str> snk_h_key = std::pair<snakehead::Int, snakehead::str>{snk_h_how,
                                                                                                     x};
-    SNK_ROOTS(snakehead::ctx(), decltype(x), std::pair<snakehead::Int, snakehead::str>,
-              snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(x), std::pair<snakehead::Int, snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, snk_h_key);
     if (::snk::functools_cache_names::snk_h_cache_h.contains(snk_h_key)) {
@@ -194,12 +189,8 @@ snakehead::Int snk_h_cached_h(snakehead::Int snk_h_how, snakehead::str x)
     ::snk::functools_cache_names::snk_h_misses_h += 1;
     ::snk::functools_cache_names::snk_h_misses_h = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_names::snk_h_misses_h);
     snakehead::Int snk_h_result = ::snk::functools_cache_names::_decorated_h(x);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_result);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(12);
     ::snk::functools_cache_names::snk_h_cache_h.set(snk_h_key, snk_h_result);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_key);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_result);
     return snk_h_result;
 }
 
@@ -214,7 +205,7 @@ snakehead::Int snk_h_value_h(snakehead::str x)
 }
 
 // L12: def h(x: str) -> int:
-snakehead::Int h(snakehead::str x)
+SNK_SMALL snakehead::Int h(snakehead::str x)
 {
     static constexpr snakehead::Function fn_{"h", "functools_cache_names.py", 12};
     SNK_FRAME(snakehead::Int);
@@ -248,7 +239,7 @@ void snk_h_clear_h()
 }
 
 // L17: def len(x: str) -> int:
-snakehead::Int len(snakehead::str x)
+SNK_SMALL snakehead::Int len(snakehead::str x)
 {
     static constexpr snakehead::Function fn_{"len", "functools_cache_names.py", 17};
     SNK_FRAME(snakehead::Int);
@@ -257,7 +248,7 @@ snakehead::Int len(snakehead::str x)
 }
 
 // L21: def g(cache: dict[int, int], k: int) -> int:
-snakehead::Int g(snakehead::dict<snakehead::Int, snakehead::Int> cache, snakehead::Int k)
+SNK_SMALL snakehead::Int g(snakehead::dict<snakehead::Int, snakehead::Int> cache, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"g", "functools_cache_names.py", 21};
     SNK_FRAME(snakehead::Int);
@@ -283,7 +274,6 @@ snakehead::Int local()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(27);
         snk_h_comp_27_12.append(snk_h_v_cache_27_12);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_cache_27_12);
     }
     snakehead::list<snakehead::Int> wraps = snk_h_comp_27_12;
     snakehead::shadow::root<3>(snk_roots_, wraps);

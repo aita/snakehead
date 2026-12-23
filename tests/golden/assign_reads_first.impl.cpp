@@ -39,9 +39,9 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
     SNK_ENTER();
     bool a = p;
     a = q && a;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::Int>, std::pair<snakehead::Int, snakehead::Int>,
-              std::variant<snakehead::Int, std::monostate>, snakehead::shadow::ErasedWide);
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::list<snakehead::Int>,
+              std::pair<snakehead::Int, snakehead::Int>, std::variant<snakehead::Int,
+              std::monostate>, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print(a);
     snakehead::shadow::safe_point();
@@ -96,7 +96,6 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
     snakehead::Int m = n;
     snakehead::shadow::root<1>(snk_roots_, m);
     snakehead::shadow::root<1>(snk_roots_, m = m < 0 ? snakehead::Int(7) : m * m);
-    snakehead::shadow::safe_point();
     snakehead::print(m);
     snakehead::shadow::root<1>(snk_roots_, m);
     snakehead::shadow::safe_point();
@@ -109,10 +108,7 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
             chain_1 = n < 5;
             if (chain_1) {
                 snakehead::Int floordiv_1{};
-                snakehead::shadow::root<2>(snk_roots_, floordiv_1);
                 SNK_REQUIRE(snakehead::own::floordiv<2>(snakehead::Int(10), n - 1, floordiv_1), 39);
-                snakehead::shadow::root<2>(snk_roots_, floordiv_1);
-                snakehead::shadow::safe_point();
                 chain_1 = 5 < floordiv_1;
             }
             c = chain_1;
@@ -125,7 +121,6 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
     snakehead::shadow::safe_point();
     c = p;
     c = n < 5 && 5 < (c ? snakehead::Int(10) : snakehead::Int(3));
-    snakehead::shadow::safe_point();
     snakehead::print(c);
     snakehead::shadow::safe_point();
     c = p;
@@ -136,40 +131,39 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
     snakehead::print(c);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{1, 2};
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    snakehead::shadow::root<3>(snk_roots_,
+    snakehead::shadow::root<2>(snk_roots_, xs);
+    snakehead::shadow::root<2>(snk_roots_,
                                xs = snakehead::list<snakehead::Int>{snakehead::len(xs), snakehead::len(xs)} + xs);
-    snakehead::shadow::root<3>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     snakehead::print(xs);
-    snakehead::shadow::root<3>(snk_roots_, xs);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, xs);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> u = std::pair<snakehead::Int, snakehead::Int>{1, n};
-    snakehead::shadow::root<4>(snk_roots_, u);
-    snakehead::shadow::root<4>(snk_roots_, u = std::pair<snakehead::Int,
+    snakehead::shadow::root<3>(snk_roots_, u);
+    snakehead::shadow::root<3>(snk_roots_, u = std::pair<snakehead::Int,
                                snakehead::Int>{std::get<1>(u), std::get<0>(u)});
-    snakehead::shadow::root<4>(snk_roots_, u);
+    snakehead::shadow::root<3>(snk_roots_, u);
     snakehead::shadow::safe_point();
     snakehead::print(u);
-    snakehead::shadow::root<4>(snk_roots_, u);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, u);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> o = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                   n};
-    snakehead::shadow::root<5>(snk_roots_, o);
+    snakehead::shadow::root<4>(snk_roots_, o);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::root<5>(snk_roots_, o = o.index() == 1 ? std::variant<snakehead::Int,
+    snakehead::shadow::root<4>(snk_roots_, o = o.index() == 1 ? std::variant<snakehead::Int,
                                std::monostate>{std::in_place_index<1>} : std::variant<snakehead::Int,
                                std::monostate>{std::in_place_index<0>, *std::get_if<0>(&o) + 1});
-    snakehead::shadow::root<5>(snk_roots_, o);
+    snakehead::shadow::root<4>(snk_roots_, o);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::assign_reads_first::union_text_(o));
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<bool>{q && a, a};
-        snakehead::shadow::root<6>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<5>(snk_roots_, snk_held_1);
         for (bool a_item_1 : snk_held_1) {
             snakehead::shadow::safe_point();
             a = a_item_1;
@@ -194,7 +188,6 @@ void divided(bool p, snakehead::Int zero)
             // L71: p = 0 / p >= 0
             double truediv_1{};
             SNK_REQUIRE(snakehead::truediv(0, snakehead::Int(p), truediv_1), 71);
-            snakehead::shadow::safe_point();
             p = truediv_1 >= 0;
             snakehead::print(p);
             snakehead::shadow::safe_point();
@@ -215,7 +208,6 @@ void divided(bool p, snakehead::Int zero)
             if (chain_1) {
                 std::int64_t mod64_1{};
                 SNK_REQUIRE(snakehead::mod64(0, snakehead::Int(p).value(), mod64_1), 77);
-                snakehead::shadow::safe_point();
                 chain_1 = 1 > mod64_1;
             }
             p = chain_1;

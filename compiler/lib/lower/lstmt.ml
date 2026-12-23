@@ -260,8 +260,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     in
     split pre (main :: (if raises_call x then [ check_stmt fx sx ] else []))
   | SetField (obj, _, f, x) ->
-    let pre, xs = seq fx sx [ (x, "", false); (obj, "", false) ] in
-    let cx, co = (List.nth xs 0, List.nth xs 1) in
+    let pre, xs = seq_k fx sx [ (x, "", false); (obj, "", false) ] in
+    let cx, co = (fst (int_value fx.place x (List.nth xs 0)), fst (List.nth xs 1)) in
     let target = field_cpp ~write:true fx co obj f in
     (* the write barrier for a reference not in a member<T> (which shades by itself), and T7's
        store entry (snakehead::stored): the holder, an object's address or the field's *)
@@ -278,7 +278,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
-    let cv, cl, ci = (List.nth xs 0, List.nth xs 1, List.nth xs 2) in
+    let cv, cl, ci = (fst (int_value fx.place x (List.nth xks 0)), List.nth xs 1, List.nth xs 2) in
     (* a list's set(): CPython's message for a store out of range; a bytearray's checks the byte *)
     let store = match l.ty with
       | TList _ when not (unchecked_index l i) -> set_at cl ci cv
@@ -677,10 +677,10 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
       C.Bin (binop_text op, a, b)   (* Flag values: the enum's own operators *)
     | BitAnd | BitOr | BitXor when target_h.ty = TBool -> C.Call (C.Id "bool", [ C.Bin (binop_text op, a, b) ])   (* b &= c of bools *)
     | BitAnd | BitOr | BitXor when target_h.ty = TInt -> C.Bin (binop_text op, a, C.Call (C.Id "snakehead::Int", [ b ]))
-    | _ -> C.Bin (binop_text op, a, b)
+    | _ -> C.Bin (binop_text op, (if target_h.ty = TInt then int_operand a else if holds_references target_h.ty then bulk_operand a else a), b)
   in
   if in_place then begin
-    let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, cx))) in
+    let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, bulk_operand cx))) in
     (* a container's element is stored back after it changes in place, as CPython's
        __setitem__ follows __iadd__ *)
     if reorder || write <> None then begin
@@ -716,7 +716,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
     | Syntax.Ast.Div when not (Semantic.Effects.nonzero x) ->
       split (pre_target @ pre_v) (store (C.Call (C.Id "snakehead::div", [ source; cx ])))
     | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) && not frozen && write = None ->
-      split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, cx))) ]
+      split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, if target_h.ty = TInt then int_operand cx else cx))) ]
     | _ -> split (pre_target @ pre_v) (store (combine source cx))
   end
 
@@ -973,7 +973,7 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
           let pre, ce = lcall fx sx ~top:true x c a o in
           (pre @ [ C.s (C.ExprS ce); check_stmt fx sx ], ce)
         | Call (c, a, o) -> lcall fx sx ~top:true x c a o
-        | _ -> lexpr fx sx x
+        | _ -> lexpr_int fx sx x
       in
       (match x.e with
        | Call (_, _, _) when fx.framed && raises_call x && x.ty = TNone && not (reenters_call x) ->
@@ -983,7 +983,7 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
     (* inside a guard's lambda: keep the value, leave the lambda *)
     let pre, value = match x with
       | None -> ([], None)
-      | Some x -> let p, e = lexpr fx sx x in (p, Some e)
+      | Some x -> let p, e = lexpr_int fx sx x in (p, Some e)
     in
     let set_result = match value with
       | Some v -> fx.need_result <- true; [ C.s (C.ExprS (C.Bin ("=", C.Id fx.result_name, v))) ]

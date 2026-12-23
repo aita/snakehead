@@ -1,0 +1,81 @@
+snakehead-sourcemap 1
+file dynamic_set_changed_by_eq.cppm dynamic_set_changed_by_eq.py
+18 3 class K:
+41 25 ACT.append(lambda: big.clear())
+49 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+file dynamic_set_changed_by_eq.impl.cpp dynamic_set_changed_by_eq.py
+32 4 def __init__(self, x, h):
+37 5 self.x = x
+38 6 self.h = h
+f 33 39 4 __init__
+42 8 def __repr__(self):
+52 9 return f"K{self.x}"
+f 43 58 8 __repr__
+61 11 def __hash__(self):
+68 12 return self.h
+f 62 71 11 __hash__
+74 14 def __eq__(self, other):
+87 15 if ACT:
+93 16 ACT.pop()()
+104 17 return self.x == other.x
+f 75 118 14 __eq__
+120 25 ACT.append(lambda: big.clear())
+f 121 132 25 <lambda>
+139 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+f 140 151 33 <lambda>
+f 159 184 33 <lambda>
+f 192 218 33 <lambda>
+f 226 270 33 <lambda>
+278 23 def main():
+297 24 big = {K(i, i) for i in range(3000)}
+371 25 ACT.append(lambda: big.clear())
+376 26 big.add(K(-1, 2900))
+391 27 print(big, len(big))
+402 28 ops = ["add", "discard", "in", "|=", "&=", "-=", "^=", "|", "&", "-", "^", "<=", "=="]
+447 29 for op in ops:
+460 30 for act in range(4):
+470 31 s = {K(i, i % 3) for i in range(5)}
+501 32 t = {K(i, i % 3) for i in range(3, 9)}
+530 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+550 34 ACT[:] = [acts[act]]
+562 35 x = K(77, 1)
+568 36 r = None
+569 37 try:
+598 38 if op == "add":
+603 39 s.add(x)
+630 40 elif op == "discard":
+635 41 s.discard(x)
+661 42 elif op == "in":
+667 43 r = x in s
+694 44 elif op == "|=":
+700 45 s |= t
+725 46 elif op == "&=":
+731 47 s &= t
+754 48 elif op == "-=":
+760 49 s -= t
+782 50 elif op == "^=":
+788 51 s ^= t
+808 52 elif op == "|":
+814 53 r = s | t
+831 54 elif op == "&":
+837 55 r = s & t
+852 56 elif op == "-":
+858 57 r = s - t
+871 58 elif op == "^":
+877 59 r = s ^ t
+888 60 elif op == "<=":
+894 61 r = s <= t
+902 63 r = s == t
+l 570 920
+922 65 print(e)
+l 921 923
+924 37 try:
+926 66 ACT[:] = []
+946 67 print(op, act, s, t, r)
+955 29 for op in ops:
+f 279 956 23 main
+959 0 
+968 20 ACT = []
+976 70 main()
+f 960 978 1 <module>
+981 0 

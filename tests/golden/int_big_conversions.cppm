@@ -18,31 +18,31 @@ import snakehead;
 export namespace snk::int_big_conversions {
 
 // L6: def big(n: int) -> int:
-snakehead::Int big(snakehead::Int n);
+SNK_SMALL snakehead::Int big(snakehead::Int n);
 
 // L10: def huge() -> int:
-snakehead::Int huge();
+SNK_SMALL snakehead::Int huge();
 
 // L14: def digits() -> int:
-snakehead::Int digits();
+SNK_SMALL snakehead::Int digits();
 
 // L18: def show(name: str, f: Callable[[], str]) -> None:
 void show(snakehead::str name, snakehead::fn<snakehead::str()> f);
 
 // L25: def as_float() -> str:
-snakehead::str as_float();
+SNK_SMALL snakehead::str as_float();
 
 // L31: def divided() -> str:
-snakehead::str divided();
+SNK_SMALL snakehead::str divided();
 
 // L37: def mixed() -> str:
-snakehead::str mixed();
+SNK_SMALL snakehead::str mixed();
 
 // L44: def in_list() -> str:
 snakehead::str in_list();
 
 // L50: def as_text() -> str:
-snakehead::str as_text();
+SNK_SMALL snakehead::str as_text();
 
 // L56: def in_finally() -> str:
 snakehead::str in_finally();
@@ -51,52 +51,52 @@ snakehead::str in_finally();
 snakehead::str slices();
 
 // L76: def get_item() -> str:
-snakehead::str get_item();
+SNK_SMALL snakehead::str get_item();
 
 // L80: def get_char() -> str:
-snakehead::str get_char();
+SNK_SMALL snakehead::str get_char();
 
 // L84: def get_byte() -> str:
-snakehead::str get_byte();
+SNK_SMALL snakehead::str get_byte();
 
 // L88: def set_item() -> str:
-snakehead::str set_item();
+SNK_SMALL snakehead::str set_item();
 
 // L94: def del_item() -> str:
-snakehead::str del_item();
+SNK_SMALL snakehead::str del_item();
 
 // L100: def del_past() -> str:
-snakehead::str del_past();
+SNK_SMALL snakehead::str del_past();
 
 // L106: def pop_item() -> str:
-snakehead::str pop_item();
+SNK_SMALL snakehead::str pop_item();
 
 // L110: def pop_none() -> str:
-snakehead::str pop_none();
+SNK_SMALL snakehead::str pop_none();
 
 // L115: def repeat_str() -> str:
-snakehead::str repeat_str();
+SNK_SMALL snakehead::str repeat_str();
 
 // L119: def repeat_list() -> str:
-snakehead::str repeat_list();
+SNK_SMALL snakehead::str repeat_list();
 
 // L123: def zeros() -> str:
-snakehead::str zeros();
+SNK_SMALL snakehead::str zeros();
 
 // L127: def byte_values() -> str:
-snakehead::str byte_values();
+SNK_SMALL snakehead::str byte_values();
 
 // L131: def code_point() -> str:
-snakehead::str code_point();
+SNK_SMALL snakehead::str code_point();
 
 // L135: def base() -> str:
-snakehead::str base();
+SNK_SMALL snakehead::str base();
 
 // L139: def tabs() -> str:
-snakehead::str tabs();
+SNK_SMALL snakehead::str tabs();
 
 // L143: def rounded() -> str:
-snakehead::str rounded();
+SNK_SMALL snakehead::str rounded();
 
 // int_big_conversions.py's top, which the initialisation runs.
 void snk_h_top();

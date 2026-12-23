@@ -52,13 +52,13 @@ struct K : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int x{};
 
-    void init_(snakehead::Int x);
+    SNK_SMALL void init_(snakehead::Int x);
 
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     bool eq_(K* other);
 
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

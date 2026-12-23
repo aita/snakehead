@@ -62,17 +62,8 @@ template <class T> void Box<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "generic_classes.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(item));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, item);
     this->item = snakehead::stored<T>(this, item);
-    snakehead::shadow::root<1>(snk_roots_, item);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     history = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L14: def get(self) -> T:
@@ -90,15 +81,8 @@ template <class T> void Box<T>::put(T item)
     static constexpr snakehead::Function fn_{"put", "generic_classes.py", 17};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(item));
-    snakehead::shadow::root<0>(snk_roots_, item);
     this->item = snakehead::stored<T>(this, item);
-    snakehead::shadow::root<0>(snk_roots_, item);
-    snakehead::shadow::safe_point();
     history.append(item);
-    snakehead::shadow::root<0>(snk_roots_, item);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L21: def apply(self, f: Callable[[T], T]) -> None:
@@ -116,10 +100,7 @@ template <class T> void Box<T>::apply(snakehead::fn<T(T)> f)
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     put(result_1);
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(22);
-    snakehead::shadow::safe_point();
 }
 
 // L27: def copy(self) -> "Box[T]":
@@ -183,7 +164,6 @@ template <class T> void Stack<T>::init_()
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
@@ -194,7 +174,6 @@ template <class T> void Stack<T>::push(T x)
     SNK_FRAME(void);
     SNK_ENTER();
     items.append(x);
-    snakehead::shadow::safe_point();
 }
 
 // L38: def pop(self) -> T:
@@ -353,7 +332,7 @@ struct Tag : snakehead::Object {
     snakehead::str s{};
 
     // L106: def __init__(self, s: str) -> None:
-    void init_(snakehead::str s);
+    SNK_SMALL void init_(snakehead::str s);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -410,7 +389,6 @@ template <class T> void Tagged<T>::init_(T v)
     SNK_CHECK(101);
     tag = tag_1;
     this->v = snakehead::stored<T>(this, v);
-    snakehead::shadow::safe_point();
 }
 
 // L57: def unbox[T](b: Box[T]) -> T:
@@ -439,7 +417,6 @@ template <class T> Stack<T>* fill(Stack<T>* s, snakehead::list<T> xs)
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(62);
         s->push(x);
-        snakehead::shadow::root<2>(snk_roots_, x);
         SNK_CHECK(63);
     }
     return s;

@@ -22,7 +22,7 @@ struct C : snakehead::Object {
     snakehead::list<snakehead::Int> v{};
 
     // L14: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -34,13 +34,13 @@ struct Key : snakehead::Object {
     snakehead::Int x{};
 
     // L78: def __init__(self, x: int) -> None:
-    void init_(snakehead::Int x);
+    SNK_SMALL void init_(snakehead::Int x);
 
     // L81: def __eq__(self, other: object) -> bool:
-    bool eq_(Key* other);
+    SNK_SMALL bool eq_(Key* other);
 
     // L84: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -55,7 +55,7 @@ struct D : snakehead::Object {
     snakehead::dict<snakehead::str, snakehead::Int> d{};
 
     // L118: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -63,17 +63,17 @@ struct D : snakehead::Object {
 inline snakehead::bytearray G = snakehead::bytearray::of_object(nullptr);
 
 // L3: def show(xs: list[list[int]]) -> list[int]:
-snakehead::list<snakehead::Int> show(snakehead::list<snakehead::list<snakehead::Int>> xs);
+SNK_SMALL snakehead::list<snakehead::Int> show(snakehead::list<snakehead::list<snakehead::Int>> xs);
 
 // L8: def shift(xs: list[list[int]]) -> list[int]:
-snakehead::list<snakehead::Int> shift(snakehead::list<snakehead::list<snakehead::Int>> xs);
+SNK_SMALL snakehead::list<snakehead::Int> shift(snakehead::list<snakehead::list<snakehead::Int>> xs);
 
 // L18: def swap(c: C) -> list[int]:
-snakehead::list<snakehead::Int> swap(C* c);
+SNK_SMALL snakehead::list<snakehead::Int> swap(C* c);
 
 // L23: def drop(d: dict[str, list[int]]) -> list[int]:
-snakehead::list<snakehead::Int> drop(snakehead::dict<snakehead::str,
-                                     snakehead::list<snakehead::Int>> d);
+SNK_SMALL snakehead::list<snakehead::Int> drop(snakehead::dict<snakehead::str,
+                                               snakehead::list<snakehead::Int>> d);
 
 // L28: def main() -> None:
 void main();

@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::creatures {
 
 // L8: def __init__(self, name: str) -> None:
-void Animal::init_(snakehead::str name)
+SNK_SMALL void Animal::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "creatures.py", 8};
     SNK_FRAME(void);
@@ -50,7 +50,7 @@ const snakehead::Descriptor Animal::descriptor{"creatures.Animal", nullptr, &Ani
                                                snakehead::object_offset_of<Animal>};
 
 // L16: def __init__(self, name: str, tricks: int) -> None:
-void Dog::init_(snakehead::str name, snakehead::Int tricks)
+SNK_SMALL void Dog::init_(snakehead::str name, snakehead::Int tricks)
 {
     static constexpr snakehead::Function fn_{"__init__", "creatures.py", 16};
     SNK_FRAME(void);
@@ -61,7 +61,7 @@ void Dog::init_(snakehead::str name, snakehead::Int tricks)
 }
 
 // L20: def sound(self) -> str:
-snakehead::str Dog::sound()
+SNK_SMALL snakehead::str Dog::sound()
 {
     static constexpr snakehead::Function fn_{"sound", "creatures.py", 20};
     SNK_FRAME(snakehead::str);
@@ -84,7 +84,7 @@ const snakehead::Descriptor Dog::descriptor{"creatures.Dog", &Animal::descriptor
                                             snakehead::ancestors<Animal>};
 
 // L25: def __init__(self, name: str) -> None:
-void Puppy::init_(snakehead::str name)
+SNK_SMALL void Puppy::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "creatures.py", 25};
     SNK_FRAME(void);
@@ -197,7 +197,7 @@ const snakehead::Descriptor Spot::descriptor{"creatures.Spot", nullptr, nullptr,
                                              snakehead::Kind::Value};
 
 // L46: def tricks_of(a: Animal) -> int:
-snakehead::Int tricks_of(Animal* a)
+SNK_SMALL snakehead::Int tricks_of(Animal* a)
 {
     static constexpr snakehead::Function fn_{"tricks_of", "creatures.py", 46};
     SNK_FRAME(snakehead::Int);
@@ -209,7 +209,7 @@ snakehead::Int tricks_of(Animal* a)
 }
 
 // L53: def kind(a: Animal) -> str:
-snakehead::str kind(Animal* a)
+SNK_SMALL snakehead::str kind(Animal* a)
 {
     static constexpr snakehead::Function fn_{"kind", "creatures.py", 53};
     SNK_FRAME(snakehead::str);

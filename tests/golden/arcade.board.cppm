@@ -25,13 +25,13 @@ struct Board : snakehead::Object {
     void init_();
 
     // L11: def put(self, row: int, col: int, value: int) -> None:
-    void put(snakehead::Int row, snakehead::Int col, snakehead::Int value);
+    SNK_SMALL void put(snakehead::Int row, snakehead::Int col, snakehead::Int value);
 
     // L14: def get(self, row: int, col: int) -> int:
-    snakehead::Int get(snakehead::Int row, snakehead::Int col);
+    SNK_SMALL snakehead::Int get(snakehead::Int row, snakehead::Int col);
 
     // L17: def score(self) -> int:
-    snakehead::Int score();
+    SNK_SMALL snakehead::Int score();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

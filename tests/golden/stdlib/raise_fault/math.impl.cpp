@@ -40,7 +40,7 @@ namespace snk::math {
 
 // L54: def sqrt(x: float, /) -> float:
 // Return the square root of x.
-double sqrt(double x)
+SNK_SMALL double sqrt(double x)
 {
     SNK_LIB_FRAME(double);
     // L54: def sqrt(x: float, /) -> float:

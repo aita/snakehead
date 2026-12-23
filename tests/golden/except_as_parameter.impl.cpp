@@ -49,7 +49,7 @@ snakehead::Int parse(snakehead::str e)
 }
 
 // L13: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "except_as_parameter.py", 13};
     SNK_FRAME(void);

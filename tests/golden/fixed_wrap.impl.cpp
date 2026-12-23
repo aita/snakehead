@@ -46,7 +46,7 @@ snakehead::str Board::str_()
 }
 
 // L26: def occupied(self) -> u64:
-std::uint64_t Board::occupied()
+SNK_SMALL std::uint64_t Board::occupied()
 {
     static constexpr snakehead::Function fn_{"occupied", "fixed_wrap.py", 26};
     SNK_FRAME(std::uint64_t);
@@ -102,7 +102,7 @@ const snakehead::Descriptor Drone::descriptor{"Drone", nullptr, &Drone::gc_type,
                                               &Drone_table_};
 
 // L35: def north(bb: u64) -> u64:
-std::uint64_t north(std::uint64_t bb)
+SNK_SMALL std::uint64_t north(std::uint64_t bb)
 {
     static constexpr snakehead::Function fn_{"north", "fixed_wrap.py", 35};
     SNK_FRAME(std::uint64_t);
@@ -111,7 +111,7 @@ std::uint64_t north(std::uint64_t bb)
 }
 
 // L39: def east(bb: u64) -> u64:
-std::uint64_t east(std::uint64_t bb)
+SNK_SMALL std::uint64_t east(std::uint64_t bb)
 {
     static constexpr snakehead::Function fn_{"east", "fixed_wrap.py", 39};
     SNK_FRAME(std::uint64_t);
@@ -121,7 +121,7 @@ std::uint64_t east(std::uint64_t bb)
 }
 
 // L43: def west(bb: u64) -> u64:
-std::uint64_t west(std::uint64_t bb)
+SNK_SMALL std::uint64_t west(std::uint64_t bb)
 {
     static constexpr snakehead::Function fn_{"west", "fixed_wrap.py", 43};
     SNK_FRAME(std::uint64_t);
@@ -145,7 +145,6 @@ snakehead::Int popcount(std::uint64_t bb)
         bb = snakehead::fixed_and<std::uint64_t>(bb,
                                                  snakehead::fixed_sub<std::uint64_t>(bb, static_cast<std::uint64_t>(1)));
         snakehead::shadow::root<0>(snk_roots_, n = snakehead::own::add<1>(n, snakehead::Int(1)));
-        snakehead::shadow::root<0>(snk_roots_, n);
     }
     snakehead::shadow::safe_point();
     return n;
@@ -158,18 +157,16 @@ snakehead::Int lsb(std::uint64_t bb)
     static constexpr snakehead::Function fn_{"lsb", "fixed_wrap.py", 55};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     std::uint64_t low = snakehead::fixed_and<std::uint64_t>(bb,
                                                             snakehead::fixed_neg<std::uint64_t>(bb));
-    snakehead::shadow::safe_point();
     snakehead::Int i = 0;
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, i);
     while (snakehead::cmp_gt(low, 1)) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(59);
         low = snakehead::fixed_rshift<std::uint64_t>(low, snakehead::Int(1).clamped());
         snakehead::shadow::root<0>(snk_roots_, i = snakehead::own::add<1>(i, snakehead::Int(1)));
-        snakehead::shadow::root<0>(snk_roots_, i);
     }
     snakehead::shadow::safe_point();
     return i;
@@ -224,7 +221,7 @@ std::uint64_t king_moves(snakehead::Int sq)
 }
 
 // L80: def pick(c: bool) -> u8:
-std::uint8_t pick(bool c)
+SNK_SMALL std::uint8_t pick(bool c)
 {
     static constexpr snakehead::Function fn_{"pick", "fixed_wrap.py", 80};
     SNK_FRAME(std::uint8_t);
@@ -238,24 +235,22 @@ void kept()
     static constexpr snakehead::Function fn_{"kept", "fixed_wrap.py", 84};
     SNK_FRAME(void);
     SNK_ENTER();
+    std::pair<std::uint8_t, std::uint8_t> t = std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
+                                                                                    static_cast<std::uint8_t>(1)};
+    auto snk_held_1 = std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
+                                                            static_cast<std::uint8_t>(1)};
+    auto& [p, q] = snk_held_1;
+    auto snk_held_2 = t;
+    auto& [a, b] = snk_held_2;
     SNK_ROOTS(depth_.context(), std::pair<std::uint8_t, std::uint8_t>,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
               snakehead::list<snakehead::Int>, snakehead::dict<snakehead::Int, snakehead::Int>,
               snakehead::Int, snakehead::Int, snakehead::set<snakehead::Int>, snakehead::Int,
               snakehead::Int, snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::str,
               snakehead::str, snakehead::str);
-    std::pair<std::uint8_t, std::uint8_t> t = std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
-                                                                                    static_cast<std::uint8_t>(1)};
     snakehead::shadow::root<0>(snk_roots_, t);
-    snakehead::shadow::safe_point();
-    auto snk_held_1 = std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
-                                                            static_cast<std::uint8_t>(1)};
     snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-    snakehead::shadow::safe_point();
-    auto& [p, q] = snk_held_1;
-    auto snk_held_2 = t;
     snakehead::shadow::root<2>(snk_roots_, snk_held_2);
-    auto& [a, b] = snk_held_2;
     snakehead::print(static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(std::get<0>(t), static_cast<std::uint8_t>(1))),
                      t,
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p, static_cast<std::uint8_t>(1))),
@@ -266,11 +261,9 @@ void kept()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     bool c = static_cast<std::int64_t>(q) == 1;
-    snakehead::shadow::safe_point();
     // L90: print((u8(250) if c else u8(1)) + 10, pick(c) + 10, max(u8(200), u8(100)) + 100, min(u8(3), u8(9), u8(1)) - 2)
     std::int64_t snk_u = static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(c ? static_cast<std::uint8_t>(250) : static_cast<std::uint8_t>(1),
                                                                                       static_cast<std::uint8_t>(10)));
-    snakehead::shadow::safe_point();
     std::uint8_t pick_1 = ::snk::fixed_wrap::pick(c);
     SNK_CHECK(90);
     snakehead::print(snk_u,
@@ -280,7 +273,6 @@ void kept()
     snakehead::shadow::safe_point();
     std::uint64_t m = snakehead::fixed_xor<std::uint64_t>(static_cast<std::uint64_t>(0),
                                                           static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL}));
-    snakehead::shadow::safe_point();
     std::uint64_t k = std::uint64_t{18446744073709551607ULL};
     // L93: print(m / 3, k / 7, k / m, 7 / m, -7 / k, m / -3, float(m), m * 1.5, hash(m), hash(k), max(m, k), min(k, u64(0)))
     double tmp_1 = snakehead::truediv_u64_int(m, 3);
@@ -311,7 +303,6 @@ void kept()
                                                                                                          2}};
     snakehead::shadow::root<4>(snk_roots_, d);
     std::uint8_t n = static_cast<std::uint8_t>(1);
-    snakehead::shadow::safe_point();
     xs.insert(static_cast<std::int64_t>(n), 9);
     snakehead::shadow::safe_point();
     // L98: print(xs.pop(n), n in xs, xs.index(n), xs.count(n), d.get(n, 0), d[n], n in d, "ab".zfill(n + 2))
@@ -358,7 +349,6 @@ void kept()
     snakehead::print(snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snakehead::count_u64(xs, m),
                      snakehead::len(s), snakehead::cmp_ne(m, 0),
                      snakehead::cmp_ne(static_cast<std::uint64_t>(0), 0));
-    snakehead::shadow::root<7>(snk_roots_, s);
     snakehead::shadow::root<8>(snk_roots_, snk_u_5);
     snakehead::shadow::root<9>(snk_roots_, snk_u_6);
     snakehead::shadow::root<3>(snk_roots_, xs);
@@ -369,7 +359,6 @@ void kept()
                                                                                                          {3, 4}};
     snakehead::shadow::root<10>(snk_roots_, dd);
     std::uint64_t k3 = static_cast<std::uint64_t>(3);
-    snakehead::shadow::safe_point();
     snakehead::setitem_u64(dd, k3, snakehead::getitem_u64(dd, k3) + 1);
     snakehead::shadow::root<10>(snk_roots_, dd);
     snakehead::shadow::safe_point();
@@ -388,7 +377,6 @@ void kept()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t r = static_cast<std::int64_t>(static_cast<std::uint8_t>(250));
-    snakehead::shadow::safe_point();
     // L110: print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" % (u8(4), u8(7)))
     snakehead::str snk_u_7 = snakehead::format(snakehead::format_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(250)), "d"),
                                                " ",
@@ -398,9 +386,7 @@ void kept()
     snakehead::shadow::root<11>(snk_roots_, snk_u_7);
     snakehead::shadow::safe_point();
     std::uint8_t snk_h_arg1_110_77 = static_cast<std::uint8_t>(4);
-    snakehead::shadow::safe_point();
     std::uint8_t snk_h_arg2_110_77 = static_cast<std::uint8_t>(7);
-    snakehead::shadow::safe_point();
     // L110: "%*d|" % (u8(4), u8(7)))
     snakehead::str tmp_9 = snakehead::format_int(static_cast<std::int64_t>(snk_h_arg2_110_77),
                                                  snakehead::format(snakehead::percent_spec("", "d", "d", static_cast<std::int64_t>(snk_h_arg1_110_77), false, 0)));
@@ -430,9 +416,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Board>, Board*, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<std::uint8_t>,
-              Drone*);
+              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::Int, snakehead::list<std::uint8_t>, Drone*);
     snakehead::stack<Board> board_obj;
     snakehead::shadow::root<0>(snk_roots_, board_obj);
     snakehead::print(FILE_A, FILE_H, RANK_8, ALL);
@@ -442,7 +427,6 @@ void main()
                      snakehead::cmp_eq(ALL, static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
     snakehead::shadow::safe_point();
     std::uint64_t h8 = snakehead::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1), 63);
-    snakehead::shadow::safe_point();
     // L117: print(h8, h8 << 1, north(RANK_8), west(h8), east(h8))
     std::uint64_t north_1 = ::snk::fixed_wrap::north(RANK_8);
     SNK_CHECK(117);
@@ -466,7 +450,6 @@ void main()
                                                                                                             static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
     snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_120_4);
     SNK_CHECK(120);
-    snakehead::shadow::safe_point();
     snakehead::Int snk_h_print_arg3_120_4 = ::snk::fixed_wrap::lsb(b->black);
     snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_120_4);
     SNK_CHECK(120);
@@ -474,7 +457,6 @@ void main()
     snakehead::list<snakehead::Int> squares_1 = ::snk::fixed_wrap::squares(RANK_8);
     SNK_CHECK(120);
     snakehead::Int snk_h_print_arg4_120_4 = squares_1[-1];
-    snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg4_120_4);
     snakehead::str snk_h_print_text0_120_4 = b->str_();
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(snk_h_print_text0_120_4, snk_h_print_arg1_120_4, snk_h_print_arg2_120_4,
@@ -482,51 +464,43 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_120_4);
     snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_120_4);
     snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_120_4);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg4_120_4);
     snakehead::shadow::safe_point();
     // L121: print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
     std::uint64_t king_moves_1 = ::snk::fixed_wrap::king_moves(0);
     SNK_CHECK(121);
     snakehead::list<snakehead::Int> squares_2 = ::snk::fixed_wrap::squares(king_moves_1);
-    snakehead::shadow::root<6>(snk_roots_, squares_2);
+    snakehead::shadow::root<5>(snk_roots_, squares_2);
     SNK_CHECK(121);
     std::uint64_t king_moves_2 = ::snk::fixed_wrap::king_moves(63);
     SNK_CHECK(121);
     snakehead::list<snakehead::Int> squares_3 = ::snk::fixed_wrap::squares(king_moves_2);
-    snakehead::shadow::root<7>(snk_roots_, squares_3);
+    snakehead::shadow::root<6>(snk_roots_, squares_3);
     SNK_CHECK(121);
     std::uint64_t king_moves_3 = ::snk::fixed_wrap::king_moves(27);
     SNK_CHECK(121);
     snakehead::Int popcount_1 = ::snk::fixed_wrap::popcount(king_moves_3);
     SNK_CHECK(121);
     snakehead::print(squares_2, squares_3, popcount_1);
-    snakehead::shadow::root<6>(snk_roots_, squares_2);
-    snakehead::shadow::root<7>(snk_roots_, squares_3);
+    snakehead::shadow::root<5>(snk_roots_, squares_2);
+    snakehead::shadow::root<6>(snk_roots_, squares_3);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     std::uint64_t x = static_cast<std::uint64_t>(5);
-    snakehead::shadow::safe_point();
     x = snakehead::fixed_sub<std::uint64_t>(x, static_cast<std::uint64_t>(7));
-    snakehead::shadow::safe_point();
     x = snakehead::fixed_mul<std::uint64_t>(x, static_cast<std::uint64_t>(3));
-    snakehead::shadow::safe_point();
     // L125: print(x, x // 2, x % 1000, x ^ ALL, -x, +x)
     std::uint64_t fixed_floordiv_1{};
     SNK_REQUIRE(snakehead::fixed_floordiv<std::uint64_t>(x, static_cast<std::uint64_t>(2), fixed_floordiv_1),
                 125);
-    snakehead::shadow::safe_point();
     std::uint64_t fixed_mod_1{};
     SNK_REQUIRE(snakehead::fixed_mod<std::uint64_t>(x, static_cast<std::uint64_t>(1000), fixed_mod_1),
                 125);
-    snakehead::shadow::safe_point();
     snakehead::print(x, fixed_floordiv_1, fixed_mod_1, snakehead::fixed_xor<std::uint64_t>(x, ALL),
                      snakehead::fixed_neg<std::uint64_t>(x), x);
     snakehead::shadow::safe_point();
     std::uint8_t y = static_cast<std::uint8_t>(250);
-    snakehead::shadow::safe_point();
     y = snakehead::fixed_add<std::uint8_t>(y, static_cast<std::uint8_t>(10));
-    snakehead::shadow::safe_point();
     snakehead::print(static_cast<std::int64_t>(y),
                      static_cast<std::int64_t>(snakehead::fixed_mul<std::uint8_t>(static_cast<std::uint8_t>(200), static_cast<std::uint8_t>(2))),
                      static_cast<std::int64_t>(snakehead::fixed_sub<std::uint8_t>(static_cast<std::uint8_t>(3), static_cast<std::uint8_t>(5))),
@@ -535,29 +509,21 @@ void main()
                      static_cast<std::int64_t>(snakehead::fixed_rshift<std::uint8_t>(static_cast<std::uint8_t>(255), 4)));
     snakehead::shadow::safe_point();
     std::int8_t z = static_cast<std::int8_t>(127);
-    snakehead::shadow::safe_point();
     z = snakehead::fixed_add<std::int8_t>(z, static_cast<std::int8_t>(1));
-    snakehead::shadow::safe_point();
     // L131: print(z, -i8(-128), i8(-7) // 2, i8(-7) % 2, i8(-128) // -1, i8(-1) >> 10)
     std::int64_t snk_u = static_cast<std::int64_t>(snakehead::fixed_neg<std::int8_t>(static_cast<std::int8_t>(-128)));
-    snakehead::shadow::safe_point();
     std::int8_t fixed_floordiv_2{};
     SNK_REQUIRE(snakehead::fixed_floordiv<std::int8_t>(static_cast<std::int8_t>(-7), static_cast<std::int8_t>(2), fixed_floordiv_2),
                 131);
-    snakehead::shadow::safe_point();
-    std::int64_t snk_u_1 = static_cast<std::int64_t>(fixed_floordiv_2);
-    snakehead::shadow::safe_point();
     std::int8_t fixed_mod_2{};
     SNK_REQUIRE(snakehead::fixed_mod<std::int8_t>(static_cast<std::int8_t>(-7), static_cast<std::int8_t>(2), fixed_mod_2),
                 131);
-    snakehead::shadow::safe_point();
-    std::int64_t snk_u_2 = static_cast<std::int64_t>(fixed_mod_2);
-    snakehead::shadow::safe_point();
     std::int8_t fixed_floordiv_3{};
     SNK_REQUIRE(snakehead::fixed_floordiv<std::int8_t>(static_cast<std::int8_t>(-128), static_cast<std::int8_t>(-1), fixed_floordiv_3),
                 131);
-    snakehead::shadow::safe_point();
-    snakehead::print(static_cast<std::int64_t>(z), snk_u, snk_u_1, snk_u_2,
+    snakehead::print(static_cast<std::int64_t>(z), snk_u,
+                     static_cast<std::int64_t>(fixed_floordiv_2),
+                     static_cast<std::int64_t>(fixed_mod_2),
                      static_cast<std::int64_t>(fixed_floordiv_3),
                      static_cast<std::int64_t>(snakehead::fixed_rshift<std::int8_t>(static_cast<std::int8_t>(-1), 10)));
     snakehead::shadow::safe_point();
@@ -567,22 +533,19 @@ void main()
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint16_t>(static_cast<std::uint16_t>(65535), static_cast<std::uint16_t>(1))));
     snakehead::shadow::safe_point();
     // L133: print(1 + u8(255), 3 - u16(5), 1 << u8(10), u32(7) / 2, u8(3) ** 2)
-    std::int64_t snk_u_3 = static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(static_cast<std::uint8_t>(1),
+    std::int64_t snk_u_1 = static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(static_cast<std::uint8_t>(1),
                                                                                         static_cast<std::uint8_t>(255)));
-    snakehead::shadow::safe_point();
-    std::int64_t snk_u_4 = static_cast<std::int64_t>(snakehead::fixed_sub<std::uint16_t>(static_cast<std::uint16_t>(3),
+    std::int64_t snk_u_2 = static_cast<std::int64_t>(snakehead::fixed_sub<std::uint16_t>(static_cast<std::uint16_t>(3),
                                                                                          static_cast<std::uint16_t>(5)));
-    snakehead::shadow::safe_point();
     snakehead::Int lshift_1{};
-    snakehead::shadow::root<8>(snk_roots_, lshift_1);
-    SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::Int(static_cast<std::int64_t>(static_cast<std::uint8_t>(10))), lshift_1),
+    snakehead::shadow::root<7>(snk_roots_, lshift_1);
+    SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::small(static_cast<std::int64_t>(static_cast<std::uint8_t>(10))), lshift_1),
                 133);
-    snakehead::shadow::root<8>(snk_roots_, lshift_1);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_3, snk_u_4, lshift_1,
+    snakehead::shadow::root<7>(snk_roots_, lshift_1);
+    snakehead::print(snk_u_1, snk_u_2, lshift_1,
                      snakehead::truediv(static_cast<std::int64_t>(static_cast<std::uint32_t>(7)), 2),
                      snakehead::pow64(static_cast<std::int64_t>(static_cast<std::uint8_t>(3)), 2));
-    snakehead::shadow::root<8>(snk_roots_, lshift_1);
+    snakehead::shadow::root<7>(snk_roots_, lshift_1);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::Int::from_u64(snakehead::fixed_rshift<std::uint64_t>(h8, 1)) + 1,
                      static_cast<std::int64_t>(static_cast<std::uint8_t>(255)) * 2,
@@ -591,25 +554,23 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<std::uint8_t> counts{static_cast<std::uint8_t>(254),
                                          static_cast<std::uint8_t>(1)};
-    snakehead::shadow::root<9>(snk_roots_, counts);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::root<8>(snk_roots_, counts);
     counts.set(0, snakehead::fixed_add<std::uint8_t>(counts[0], static_cast<std::uint8_t>(3)));
-    snakehead::shadow::safe_point();
     snakehead::print(counts,
                      snakehead::sorted(snakehead::list<std::uint64_t>{h8, static_cast<std::uint64_t>(1), ALL}, false));
-    snakehead::shadow::root<9>(snk_roots_, counts);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::root<8>(snk_roots_, counts);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     Drone* d = snakehead::init_rooted(snakehead::make<Drone>(), static_cast<std::int32_t>(5));
-    snakehead::shadow::root<10>(snk_roots_, d);
+    snakehead::shadow::root<9>(snk_roots_, d);
     snakehead::shadow::safe_point();
     snakehead::reflect::set(d, "armour",
                             snakehead::box(snakehead::Int(std::int64_t{1099511627783})));
-    snakehead::shadow::root<10>(snk_roots_, d);
+    snakehead::shadow::root<9>(snk_roots_, d);
     SNK_CHECK(139);
     snakehead::shadow::safe_point();
     snakehead::print(static_cast<std::int64_t>(d->armour), d->str_());
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::fixed_wrap::kept();
     SNK_CHECK(141);

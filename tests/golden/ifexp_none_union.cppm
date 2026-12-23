@@ -52,7 +52,7 @@ inline std::variant<snakehead::str, std::monostate> x = std::variant<snakehead::
 inline std::variant<snakehead::Int, std::monostate> y = std::variant<snakehead::Int, std::monostate>{std::monostate{}};
 
 // L11: def f(flag: bool) -> str:
-snakehead::str f(bool flag);
+SNK_SMALL snakehead::str f(bool flag);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

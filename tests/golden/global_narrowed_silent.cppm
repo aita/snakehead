@@ -27,7 +27,7 @@ struct N : snakehead::Object {
     snakehead::list<snakehead::Int> xs{};
 
     // L8: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -36,7 +36,7 @@ inline N* cur{};
 inline N* a{};
 
 // L18: def set_cur() -> None:
-void set_cur();
+SNK_SMALL void set_cur();
 
 // L23: @noraise
 // L24: def f1(a: N) -> int:

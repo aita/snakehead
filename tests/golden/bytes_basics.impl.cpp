@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::bytes_basics {
 
 // L4: def show(label: str, b: bytes) -> None:
-void show(snakehead::str label, snakehead::bytes b)
+SNK_SMALL void show(snakehead::str label, snakehead::bytes b)
 {
     static constexpr snakehead::Function fn_{"show", "bytes_basics.py", 4};
     SNK_FRAME(void);
@@ -41,8 +41,6 @@ snakehead::Int total(snakehead::bytes b)
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(10);
         snakehead::shadow::root<1>(snk_roots_, s = snakehead::own::add<1>(s, x));
-        snakehead::shadow::root<1>(snk_roots_, s);
-        snakehead::shadow::root<2>(snk_roots_, x);
     }
     return s;
 }
@@ -199,13 +197,9 @@ void main()
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
     if (snakehead::len(a) != 0) {
-        snakehead::shadow::root<0>(snk_roots_, a);
         snakehead::print("non-empty");
         snakehead::shadow::safe_point();
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, a);
     }
-    snakehead::shadow::safe_point();
     if (snakehead::len(snakehead::bytes(std::string_view("", 0))) == 0) {
         snakehead::print("empty");
         snakehead::shadow::safe_point();
@@ -239,7 +233,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(39);
         snk_h_comp_39_17.append(snakehead::len(snk_h_v_b_39_17));
-        snakehead::shadow::root<19>(snk_roots_, snk_h_v_b_39_17);
     }
     snakehead::print(blobs, snk_h_comp_39_17);
     snakehead::shadow::root<17>(snk_roots_, blobs);
@@ -280,16 +273,13 @@ void main()
     snakehead::shadow::safe_point();
     ba.append(100);
     SNK_CHECK(44);
-    snakehead::shadow::safe_point();
     ba.extend(snakehead::bytes(std::string_view("ef", 2)));
     snakehead::shadow::safe_point();
     ba.extend(snakehead::list<snakehead::Int>{103, 104});
     SNK_CHECK(46);
     snakehead::shadow::safe_point();
     ba.set(0, 65);
-    snakehead::shadow::safe_point();
     ba.set(1, ba[1] + 1);
-    snakehead::shadow::safe_point();
     snakehead::print(ba);
     snakehead::shadow::root<23>(snk_roots_, ba);
     snakehead::shadow::safe_point();
@@ -343,6 +333,7 @@ void main()
     snakehead::shadow::root<23>(snk_roots_, ba);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<23>(snk_roots_, ba *= 2);
+    snakehead::shadow::safe_point();
     snakehead::print(ba);
     snakehead::shadow::root<23>(snk_roots_, ba);
     snakehead::shadow::safe_point();
@@ -371,7 +362,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::bytes tmp_18 = snakehead::bytes::of_count(snakehead::len(tmp_17));
     snakehead::shadow::root<28>(snk_roots_, tmp_18);
-    snakehead::shadow::root<27>(snk_roots_, tmp_17);
     snakehead::shadow::unroot<27>(snk_roots_);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();

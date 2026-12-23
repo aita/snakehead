@@ -8,6 +8,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
   CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
 
+- `(x << n) & m` with a constant mask `m` that is not negative gives 0 for a count so large that CPython
+  cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
+  (docs/design/integers.md section 9).
+
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython
@@ -62,6 +66,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   not call `o.__len__()` for a length hint; `set(d)` hashes the keys again; `print()` makes the
   texts of all its arguments before it writes the first. Each saves a step or an iterator that
   nearly no program can tell from CPython's.
+- `list.sort()` of dynamic code whose key or `__lt__` changes the list may call the program's `__lt__`
+  another number of times than CPython before it raises "list modified during sort".
+- CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
+  object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
+- On the VM, an iterator of `map()` whose function raised StopIteration is over: `next()` after that does not call
+  the function again.
 - A generator expression given to `any()` or `all()` has no `<genexpr>` frame in a traceback, being a
   loop here (item 33), and a `range()` counter past 64 bits raises `OverflowError` where the loop's
   variable is a machine integer (item 34).
@@ -254,6 +264,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `+ - * / // %`, unary `-` and comparisons on constrained type parameters, a generic function as
   a value where the type expected has type parameters of the callee open once the call's
   other arguments are checked,
+  a generic function that calls itself with a type made from its own type parameter,
   a dataclass deriving from a generic dataclass, a type parameter named as a generic base's that
   stands for another type, `isinstance()` of a `Box[T]` with a class deriving from `Box[int]`, and
   `vars()` or `getattr()` with a computed name of the fields such a class inherits.

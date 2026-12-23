@@ -413,24 +413,24 @@ snakehead::str describe(Perm p);
 void main();
 
 // L29: def parse(s: str) -> "Color":
-Color Color_parse(snakehead::str s);
+SNK_SMALL Color Color_parse(snakehead::str s);
 
 // L33: def first(cls) -> "Color":
 Color Color_first();
 
 // L39: def count(cls) -> int:
-snakehead::Int Color_count();
+SNK_SMALL snakehead::Int Color_count();
 
 // L43: def warm(self) -> bool:
-bool Color_warm(Color self);
+SNK_SMALL bool Color_warm(Color self);
 
 // L46: def mix(self, other: "Color") -> str:
-snakehead::str Color_mix(Color self, Color other);
+SNK_SMALL snakehead::str Color_mix(Color self, Color other);
 
 // L54: def __str__(self) -> str:
-snakehead::str Suit_str_(Suit self);
+SNK_SMALL snakehead::str Suit_str_(Suit self);
 
 // L57: def __repr__(self) -> str:
-snakehead::str Suit_repr_(Suit self);
+SNK_SMALL snakehead::str Suit_repr_(Suit self);
 
 }  // namespace snk::enum_features

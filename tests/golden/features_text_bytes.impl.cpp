@@ -161,7 +161,6 @@ void str_ops()
     // L19: print(len("héllo"), "héllo"[1], "héllo"[::-1], "héllo".upper())
     snakehead::Int snk_u_7 = snakehead::len("héllo");
     snakehead::shadow::root<17>(snk_roots_, snk_u_7);
-    snakehead::shadow::safe_point();
     snakehead::str snk_u_8 = snakehead::str("héllo")[1];
     snakehead::shadow::root<18>(snk_roots_, snk_u_8);
     snakehead::shadow::safe_point();
@@ -245,8 +244,6 @@ void bytes_ops()
     // L30: print(b, len(b), b[0], b[-1], b[1:3], b[::-1], b + b"!", b"ab" * 2)
     snakehead::Int snk_u = snakehead::len(b);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = b[0];
     snakehead::shadow::root<2>(snk_roots_, snk_u_1);
     snakehead::Int snk_u_2 = b[-1];
@@ -438,7 +435,6 @@ void bytearray_ops()
     snakehead::shadow::safe_point();
     ba.append(100);
     SNK_CHECK(42);
-    snakehead::shadow::safe_point();
     ba.extend(snakehead::bytes(std::string_view("ef", 2)));
     snakehead::shadow::safe_point();
     ba.insert(0, 65);
@@ -448,7 +444,6 @@ void bytearray_ops()
     snakehead::shadow::root<0>(snk_roots_, ba);
     snakehead::shadow::safe_point();
     ba.set(0, 90);
-    snakehead::shadow::safe_point();
     ba.set_slice(1, 3, snakehead::bytes(std::string_view("XY", 2)));
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
@@ -501,6 +496,7 @@ void bytearray_ops()
     snakehead::shadow::root<0>(snk_roots_, ba += snakehead::bytes(std::string_view("!", 1)));
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_, ba *= 2);
+    snakehead::shadow::safe_point();
     snakehead::print(ba);
     snakehead::shadow::root<0>(snk_roots_, ba);
     snakehead::shadow::safe_point();
@@ -545,7 +541,7 @@ void bytearray_ops()
 }
 
 // L65: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "features_text_bytes.py", 65};
     SNK_FRAME(void);

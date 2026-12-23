@@ -51,18 +51,16 @@ const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc
                                                 snakehead::object_offset_of<Counter>};
 
 // L15: def total(c: Counter) -> int:
-snakehead::Int total(Counter* c)
+SNK_SMALL snakehead::Int total(Counter* c)
 {
     static constexpr snakehead::Function fn_{"total", "fixed_u64.py", 15};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(c));
-    snakehead::shadow::root<0>(snk_roots_, c);
     return snakehead::Int::from_u64(c->hits) + snakehead::Int::from_u64(c->misses);
 }
 
 // L19: def bump(c: Counter, n: int) -> None:
-void bump(Counter* c, snakehead::Int n)
+SNK_SMALL void bump(Counter* c, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"bump", "fixed_u64.py", 19};
     SNK_FRAME(void);
@@ -88,7 +86,6 @@ void main()
     ::snk::fixed_u64::bump(c, 10);
     SNK_CHECK(25);
     c->misses = static_cast<std::uint64_t>(1099511627776);
-    snakehead::shadow::safe_point();
     // L27: print(c.hits, c.misses, total(c), c)
     std::uint64_t snk_u = c->hits;
     std::uint64_t snk_u_1 = c->misses;
@@ -100,20 +97,15 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
-    snakehead::shadow::safe_point();
     snakehead::print(big, snakehead::fixed_sub<std::uint64_t>(big, static_cast<std::uint64_t>(1)));
     snakehead::shadow::safe_point();
     std::uint64_t w = static_cast<std::uint64_t>(12345);
-    snakehead::shadow::safe_point();
     snakehead::print(w, snakehead::fixed_mul<std::uint64_t>(w, static_cast<std::uint64_t>(2)));
     snakehead::shadow::safe_point();
     snakehead::list<std::uint64_t> xs{static_cast<std::uint64_t>(1), static_cast<std::uint64_t>(2)};
     snakehead::shadow::root<3>(snk_roots_, xs);
-    snakehead::shadow::safe_point();
     xs.append(static_cast<std::uint64_t>(3));
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::fixed_add<std::uint64_t>(xs[0], xs[2]), snakehead::len(xs));
-    snakehead::shadow::root<3>(snk_roots_, xs);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t n = -3;

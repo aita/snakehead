@@ -43,7 +43,7 @@ snakehead::fn<snakehead::fn<snakehead::Int(snakehead::str)>(snakehead::fn<snakeh
 namespace snk::decorators_wrappers {
 
 // L24: @retry(times=2) def parse(s: str) -> int:
-snakehead::Int _decorated_parse(snakehead::str s);
+SNK_SMALL snakehead::Int _decorated_parse(snakehead::str s);
 
 }  // namespace snk::decorators_wrappers
 
@@ -57,7 +57,8 @@ snakehead::Int parse(snakehead::str s);
 namespace snk::decorators_wrappers {
 
 // L41: @timed def total(xs: list[int], *, start: int = 0) -> int:
-snakehead::Int _decorated_total(snakehead::list<snakehead::Int> xs, snakehead::Int start = 0);
+SNK_SMALL snakehead::Int _decorated_total(snakehead::list<snakehead::Int> xs,
+                                          snakehead::Int start = 0);
 
 }  // namespace snk::decorators_wrappers
 
@@ -112,22 +113,23 @@ snakehead::fn<bool(snakehead::Int)> positive(snakehead::fn<bool(snakehead::Int)>
 namespace snk::decorators_wrappers {
 
 // L58: @positive def even(x: int) -> bool:
-bool _decorated_even(snakehead::Int x);
+SNK_SMALL bool _decorated_even(snakehead::Int x);
 
 }  // namespace snk::decorators_wrappers
 
 export namespace snk::decorators_wrappers {
 
 // L58: positive def even(x: int) -> bool:
-bool even(snakehead::Int x);
+SNK_SMALL bool even(snakehead::Int x);
 
 }  // namespace snk::decorators_wrappers
 
 namespace snk::decorators_wrappers {
 
 // L71: @timed def clash(args: list[int], names: str, k: int = 1, g: int = 2, f: int = 3) -> str:
-snakehead::str _decorated_clash(snakehead::list<snakehead::Int> args, snakehead::str names,
-                                snakehead::Int k = 1, snakehead::Int g = 2, snakehead::Int f = 3);
+SNK_SMALL snakehead::str _decorated_clash(snakehead::list<snakehead::Int> args,
+                                          snakehead::str names, snakehead::Int k = 1,
+                                          snakehead::Int g = 2, snakehead::Int f = 3);
 
 }  // namespace snk::decorators_wrappers
 

@@ -13,6 +13,7 @@ module;
 #include <string>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module key_error_text;
@@ -163,6 +164,8 @@ struct Spot : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(Spot* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->x,
                                                                                                                                        o->tag); }
+inline std::int64_t tuple_hash(Spot* o) { if (o == nullptr) return snakehead::detail::hash_of_none; return snakehead::detail::hash_of_fields(o->x,
+                                                                                                                                             o->tag); }
 inline bool key_equal(Spot* a, Spot* b) { return snakehead::py_eq(a, b); }
 
 // L23: class Named:
@@ -172,16 +175,16 @@ struct Named : snakehead::Object {
     snakehead::str name{};
 
     // L24: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L27: def __eq__(self, other: object) -> bool:
-    bool eq_(Named* other);
+    SNK_SMALL bool eq_(Named* other);
 
     // L30: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L33: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -192,7 +195,7 @@ inline bool key_equal(Named* a, Named* b) { return snakehead::py_eq(a, b); }
 void enums(snakehead::dict<Color, snakehead::Int> d, snakehead::dict<Level, snakehead::Int> e);
 
 // L48: def spots(d: dict[Spot, int]) -> int:
-snakehead::Int spots(snakehead::dict<Spot*, snakehead::Int> d);
+SNK_SMALL snakehead::Int spots(snakehead::dict<Spot*, snakehead::Int> d);
 
 // L52: def deeper(n: int) -> int:
 snakehead::Int deeper(snakehead::Int n);
