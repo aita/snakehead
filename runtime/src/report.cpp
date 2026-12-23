@@ -704,10 +704,18 @@ bool own_text(BaseException* e, bool as_str, str& out)
     return true;
 }
 
-// Whether the text of a value in an exception's args runs script code: an exception of a class
+#if SNAKEHEAD_BIGINT
+bool big_int(const Int& v) { return !v.is_small(); }
+#else
+bool big_int(const Int&) { return false; }
+#endif
+
+// Whether the text of a value in an exception's args runs script code or may raise: an exception of a class
 // with its own __str__ or __repr__, itself or inside
 bool runs_own_text(const Any& a, std::unordered_set<const void*>& seen)
 {
+    if (any_is_int(a) && !any_is_bool(a))
+        return big_int(unbox_int(a));   // past 4300 digits its text raises
     // (each object once: a value may be held many times, and inside itself)
     if (a.object() == nullptr || seen.size() > 100000 || !seen.insert(a.object()).second)
         return false;

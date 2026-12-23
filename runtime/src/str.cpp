@@ -1811,6 +1811,7 @@ str format_int(Int v, std::string_view spec_text)
         const Int m = negative ? -v : v;
         const int base = spec_base(p);
         std::string digits = base == 10 ? bigint::to_decimal(m.word()) : bigint::to_base(m.word(), base, false);
+        onward_if_raised();   // (past 4300 digits: as to_text(Int))
         if (p.type == 'X')
             for (char& c : digits)
                 c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));

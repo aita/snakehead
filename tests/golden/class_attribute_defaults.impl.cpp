@@ -218,8 +218,8 @@ snakehead::str Base::show()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L23: return f"{type(self).__name__} {self.count} {self.label} {self.scale} {self.sides} {self.owner is None}"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int, snakehead::str,
-              snakehead::Int, Base*);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int, snakehead::Int,
+              snakehead::str, snakehead::Int, snakehead::Int, Base*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
@@ -244,21 +244,25 @@ snakehead::str Base::show()
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::safe_point();
+    snakehead::Int tmp_2 = snakehead::int_text(snk_h_attribute_value_0);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_attribute_value_0);
+    snakehead::shadow::safe_point();
     snakehead::str snk_h_attribute_value_1;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_attribute_value_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_attribute_value_1);
     if (snakehead::field_is_set(this, &Base::fields_set_, 1)) {
         snakehead::shadow::root<0>(snk_roots_, this);
         // L23: self.label} {self.scale} {self.sides} {self.owner is None}"
         SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 1, "label"), 23);
         snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<3>(snk_roots_,
+        snakehead::shadow::root<4>(snk_roots_,
                                    snk_h_attribute_value_1 = snakehead::get_field(this, &Base::label, &Base::fields_set_, 1, "label"));
         snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<0>(snk_roots_, this);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_attribute_value_1 = snk_h_get0_label());
+        snakehead::shadow::root<4>(snk_roots_, snk_h_attribute_value_1 = snk_h_get0_label());
         SNK_CHECK(23);
         snakehead::shadow::safe_point();
     }
@@ -280,23 +284,27 @@ snakehead::str Base::show()
     }
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_attribute_value_3;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_attribute_value_3);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_attribute_value_3);
     if (snakehead::field_is_set(this, &Base::fields_set_, 4)) {
         snakehead::shadow::root<0>(snk_roots_, this);
         // L23: self.sides} {self.owner is None}"
         SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 4, "sides"), 23);
         snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_attribute_value_3 = snakehead::get_field(this, &Base::sides, &Base::fields_set_, 4, "sides"));
         snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<0>(snk_roots_, this);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_attribute_value_3 = snk_h_get0_sides());
+        snakehead::shadow::root<5>(snk_roots_, snk_h_attribute_value_3 = snk_h_get0_sides());
         SNK_CHECK(23);
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::safe_point();
+    snakehead::Int tmp_3 = snakehead::int_text(snk_h_attribute_value_3);
+    snakehead::shadow::root<6>(snk_roots_, tmp_3);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_attribute_value_3);
     snakehead::shadow::safe_point();
     Base* snk_h_attribute_value_4;
     if (snakehead::field_is_set(this, &Base::fields_set_, 3)) {
@@ -305,20 +313,20 @@ snakehead::str Base::show()
         SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 3, "owner"), 23);
         snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<5>(snk_roots_,
+        snakehead::shadow::root<7>(snk_roots_,
                                    snk_h_attribute_value_4 = snakehead::get_field(this, &Base::owner, &Base::fields_set_, 3, "owner"));
         snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<0>(snk_roots_, this);
-        snakehead::shadow::root<5>(snk_roots_,
+        snakehead::shadow::root<7>(snk_roots_,
                                    snk_h_attribute_value_4 = ::snk::class_attribute_defaults::snk_h_class_Base_owner);
     }
     snakehead::shadow::safe_point();
-    bool tmp_2 = snk_h_attribute_value_4 == nullptr;
-    snakehead::shadow::unroot<5>(snk_roots_);
-    return snakehead::format(tmp_1, " ", snk_h_attribute_value_0, " ", snk_h_attribute_value_1, " ",
-                             snk_h_attribute_value_2, " ", snk_h_attribute_value_3, " ", tmp_2);
+    bool tmp_4 = snk_h_attribute_value_4 == nullptr;
+    snakehead::shadow::unroot<7>(snk_roots_);
+    return snakehead::format(tmp_1, " ", tmp_2, " ", snk_h_attribute_value_1, " ",
+                             snk_h_attribute_value_2, " ", tmp_3, " ", tmp_4);
 }
 
 // L5: class Base:

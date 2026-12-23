@@ -753,6 +753,8 @@ class Effects:
                 return self.err("IndexError")
             case "snakehead::exception_notes":
                 return self.err("AttributeError")
+            case "snakehead::int_text":  # past 4300 digits it leaves at once
+                return []
             case "snakehead::len_result":  # a negative __len__
                 return self.err("ValueError")
             case "snakehead::delitem_u64" | "popitem":

@@ -1,0 +1,32 @@
+snakehead-sourcemap 1
+file int_text_noraise.cppm int_text_noraise.py
+19 7 class D:
+file int_text_noraise.impl.cpp int_text_noraise.py
+g 25
+g 31
+51 13 def fixed(n: i64, b: bool, x: float) -> str:
+56 14 return f"{n} {b} {x}" + str(5)
+f 52 57 13 fixed
+61 18 def ranged(n: int) -> str:
+68 19 if -(2**63) <= n < 2**63:
+72 20 return str(n)
+76 21 return "big"
+f 62 77 18 ranged
+81 25 def caught(n: int) -> str:
+90 26 try:
+92 27 return f"<{n}>"
+l 91 95
+97 29 return "too long"
+l 96 98
+100 26 try:
+f 82 103 25 caught
+107 33 def counted(k: i64) -> int:
+116 34 t = 0
+118 35 for i in range(10):
+120 36 print(i, end=" ")
+121 37 t += len(str(i))
+126 38 print(D(k, "a"), [k])
+137 39 return t
+f 108 138 33 counted
+141 42 print(fixed(i64(3), True, 1.5), ranged(7), ranged(10**5000), caught(10**5000), caught(4), counted(i64(2)))
+f 142 191 1 <module>

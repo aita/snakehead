@@ -27,7 +27,8 @@ snakehead::str f_closure_0::operator()(snakehead::Int a, snakehead::tuple_of<sna
     snakehead::shadow::root<1>(snk_roots_, rest);
     snakehead::shadow::root<2>(snk_roots_, k);
     snakehead::shadow::root<3>(snk_roots_, m);
-    return snakehead::format(a, " ", snakehead::list_sum(rest), " ", k, " ", m);
+    return snakehead::format(snakehead::int_text(a), " ", snakehead::list_sum(rest), " ", k, " ",
+                             m);
 }
 
 void f_closure_0::trace_fields(snakehead::Tracer&) const {}

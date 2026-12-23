@@ -255,8 +255,9 @@ snakehead::str classify(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(58);
         snakehead::shadow::safe_point();
-        snakehead::Int tmp_9 = tmp_8->major;
+        snakehead::Int tmp_9 = snakehead::int_text(tmp_8->major);
         snakehead::shadow::root<9>(snk_roots_, tmp_9);
+        snakehead::shadow::safe_point();
         Release* tmp_10 = snakehead::unbox_object<Release>(v, nullptr);
         snakehead::shadow::root<10>(snk_roots_, tmp_10);
         snakehead::shadow::root<0>(snk_roots_, v);
@@ -275,8 +276,9 @@ snakehead::str classify(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(60);
         snakehead::shadow::safe_point();
-        snakehead::Int tmp_12 = tmp_11->major;
+        snakehead::Int tmp_12 = snakehead::int_text(tmp_11->major);
         snakehead::shadow::root<12>(snk_roots_, tmp_12);
+        snakehead::shadow::safe_point();
         Version* tmp_13 = snakehead::unbox_object<Version>(v, nullptr);
         snakehead::shadow::root<13>(snk_roots_, tmp_13);
         snakehead::shadow::root<0>(snk_roots_, v);

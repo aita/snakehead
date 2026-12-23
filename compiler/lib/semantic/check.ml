@@ -785,7 +785,27 @@ and fstring fs loc (parts : A.expr list) =
       format_field v.loc v' conv spec
     | _ -> error p.loc "unsupported f-string part"
   in
-  mk (Format (List.map part parts)) TStr loc
+  (* each piece's text is made before the next piece is evaluated: the text of an int may raise
+     (past 4300 digits), so where a later piece may have effects or raise too, the int is tested,
+     and a container that may hold one turned into text, in its place *)
+  let rec plain (x : expr) = match x.e with
+    | Int _ | BigInt _ | Str _ | Float _ | Bool _ | None_ | Local _ | Const _ | Self | EnumMember _ -> true
+    | Call (Builtin { bk = EnumName | EnumValue | Len; _ }, [ y ], _) -> plain y
+    | Field (o, _, _) -> plain o   (* (one not set yet raises: which of the two errors comes first is not kept) *)
+    | Widen y | ToFloat y | Neg y -> plain y
+    | Arith ((A.Add | A.Sub | A.Mult), a, b) -> plain a && plain b
+    | _ -> false in
+  let rec ordered = function
+    | FValue v :: rest when !Syntax.Int_mode.bigint && List.exists (function FValue y | FFixed (y, _) -> not (plain y) | FLit _ -> false) rest ->
+      let v = match (v.ty, v.e) with
+        | TInt, (Int _ | Widen { ty = TFixed _; _ } | Call (Builtin { bk = EnumValue | Len; _ }, _, _)) -> v
+        | TInt, _ -> call_rt (runtime ~fails:true (CFunc "snakehead::int_text")) TInt v.loc [ v ]
+        | (TList _ | TDict _ | TTuple _ | TTupleOf _ | TSet _ | TFrozenSet _), _ when Effects.int_in_text v.ty -> str_builtin v.loc v
+        | _ -> v in
+      FValue v :: ordered rest
+    | p :: rest -> p :: ordered rest
+    | [] -> [] in
+  mk (Format (ordered (List.map part parts))) TStr loc
 
 (* {k: v, ...}: of the types expected, or of the first item's *)
 and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =

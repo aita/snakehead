@@ -52,8 +52,8 @@ snakehead::str Walker::where()
     static constexpr snakehead::Function fn_{"where", "tables.py", 33};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(at.x, ",", at.y, " ", ::snk::tables::NAMES[0], " ",
-                             ::snk::tables::SCALE);
+    return snakehead::format(snakehead::int_text(at.x), ",", snakehead::int_text(at.y), " ",
+                             ::snk::tables::NAMES[0], " ", ::snk::tables::SCALE);
 }
 
 // L37: def area() -> int:

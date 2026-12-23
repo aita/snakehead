@@ -4,6 +4,7 @@
 // reports as a status. (The report of a fault is report.cpp's.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
+#include "snakehead/bigint.hpp"
 #include "snakehead/any.hpp"
 #include "snakehead/list.hpp"
 #include "snakehead/str.hpp"
@@ -1679,6 +1680,27 @@ bool detail::fault_to_pending()
     return true;
 }
 
+namespace {
+
+// str(e) of an exception whose argument is an int, for the report: past 4300 digits CPython's str()
+// raises there, and the report says so
+std::string int_message(const Int& v)
+{
+#if SNAKEHEAD_BIGINT
+    if (!v.is_small()) {
+        std::string text = bigint::to_decimal(v.word());
+        if (raised()) {
+            ctx().raised = nullptr;
+            return "<exception str() failed>";
+        }
+        return text;
+    }
+#endif
+    return to_text(v);
+}
+
+}  // namespace
+
 std::string detail::uncaught_message(const BaseException* e)
 {
     std::string text = descriptor_of(e)->name;
@@ -1695,7 +1717,7 @@ std::string detail::uncaught_message(const BaseException* e)
     else if (any_is_bool(a))
         arg = unbox_bool(a) ? "True" : "False";
     else if (any_is_int(a))
-        arg = to_text(unbox_int(a));
+        arg = int_message(unbox_int(a));
     else if (any_is_float(a))
         arg = to_text(unbox_float(a));
     else if (a.is_none())

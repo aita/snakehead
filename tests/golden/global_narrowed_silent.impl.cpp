@@ -99,10 +99,9 @@ snakehead::Int f1(N* a)
         std::pair<snakehead::Int, snakehead::Int> p = std::pair<snakehead::Int, snakehead::Int>{k,
                                                                                                 t};
         snakehead::shadow::root<3>(snk_roots_, p);
-        snakehead::str s = snakehead::to_str(snakehead::Int(k)) + snakehead::format(t, "-",
+        snakehead::str s = snakehead::to_str(snakehead::Int(k)) + snakehead::format(a->name, "-",
                                                                                     snakehead::format_int(k, "3"));
         snakehead::shadow::root<4>(snk_roots_, s);
-        snakehead::shadow::root<1>(snk_roots_, t);
         snakehead::shadow::safe_point();
         snakehead::Int m = snakehead::min_of<snakehead::Int>(k,
                                                              t) + snakehead::max_of<snakehead::Int>(snakehead::max_of<snakehead::Int>(1, k), 3);
@@ -112,10 +111,9 @@ snakehead::Int f1(N* a)
         if (0 < k && k < 10) {
             snakehead::shadow::root<1>(snk_roots_, t += m);
         }
-        snakehead::print(k, t, s, snakehead::len(ys), std::get<0>(p));
+        snakehead::print(k, s, snakehead::len(ys), std::get<0>(p) > 0);
         snakehead::shadow::root<3>(snk_roots_, p);
         snakehead::shadow::root<4>(snk_roots_, s);
-        snakehead::shadow::root<1>(snk_roots_, t);
         snakehead::shadow::root<2>(snk_roots_, ys);
         snakehead::shadow::unroot<3>(snk_roots_);
         snakehead::shadow::unroot<4>(snk_roots_);

@@ -758,6 +758,19 @@ SNAKEHEAD_INLINE void check_key(const std::tuple<Ts...>& t)
 std::string to_text(const str& s);
 std::string to_text(std::int64_t v);
 std::string to_text(Int v);
+// v, an f-string's piece whose text is made after the pieces to its right are evaluated: CPython's
+// ValueError now where it has more than 4300 digits (to_text raises it)
+#if SNAKEHEAD_BIGINT
+SNAKEHEAD_COLD void int_text_big(Int v);
+SNAKEHEAD_INLINE Int int_text(Int v)
+{
+    if (!v.is_small()) [[unlikely]]
+        int_text_big(v);
+    return v;
+}
+#else
+SNAKEHEAD_INLINE Int int_text(Int v) { return v; }
+#endif
 std::string to_text(int v);
 std::string to_text(double v);          // repr(): shortest round trip, Python's spelling
 std::string to_text(bool v);

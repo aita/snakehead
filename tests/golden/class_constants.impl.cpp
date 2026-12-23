@@ -207,7 +207,8 @@ snakehead::str Shape::describe()
     SNK_ENTER();
     // L45: return f"{self.names[0]} {self.sides} {self.area_unit} {self.default_color.name} {self.note}"
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str, snakehead::Int,
-              snakehead::str, Color, snakehead::str, std::variant<snakehead::str, std::monostate>);
+              snakehead::Int, snakehead::str, Color, snakehead::str, std::variant<snakehead::str,
+              std::monostate>);
     snakehead::list<snakehead::str> snk_h_get0_names_1 = snk_h_get0_names();
     snakehead::shadow::root<0>(snk_roots_, snk_h_get0_names_1);
     SNK_CHECK(45);
@@ -219,25 +220,29 @@ snakehead::str Shape::describe()
     snakehead::shadow::root<2>(snk_roots_, snk_h_get0_sides_1);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
+    snakehead::Int tmp_2 = snakehead::int_text(snk_h_get0_sides_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_get0_sides_1);
+    snakehead::shadow::safe_point();
     snakehead::str snk_h_get0_area_unit_1 = snk_h_get0_area_unit();
-    snakehead::shadow::root<3>(snk_roots_, snk_h_get0_area_unit_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_get0_area_unit_1);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
     Color snk_h_get0_default_color_1 = snk_h_get0_default_color();
-    snakehead::shadow::root<4>(snk_roots_, snk_h_get0_default_color_1);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_get0_default_color_1);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_2 = snakehead::str(enum_name_(snk_h_get0_default_color_1));
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_get0_default_color_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::str tmp_3 = snakehead::str(enum_name_(snk_h_get0_default_color_1));
+    snakehead::shadow::root<6>(snk_roots_, tmp_3);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_get0_default_color_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> snk_h_get0_note_1 = snk_h_get0_note();
-    snakehead::shadow::root<6>(snk_roots_, snk_h_get0_note_1);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_get0_note_1);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
-    return snakehead::format(tmp_1, " ", snk_h_get0_sides_1, " ", snk_h_get0_area_unit_1, " ",
-                             tmp_2, " ", ::snk::class_constants::union_text_(snk_h_get0_note_1));
+    return snakehead::format(tmp_1, " ", tmp_2, " ", snk_h_get0_area_unit_1, " ", tmp_3, " ",
+                             ::snk::class_constants::union_text_(snk_h_get0_note_1));
 }
 
 // L48: def info(cls) -> str:

@@ -168,6 +168,7 @@ let rec silent (x : expr) =
   | Format ps -> List.for_all (function FLit _ -> true | FValue y | FFixed (y, _) -> basic y) ps
   | Index (y, i) -> silent y && basic i && (match y.ty with TList _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false)
   | Call (Builtin { bk = Len; _ }, [ y ], _) -> silent y && (y.ty = TStr || container y.ty)
+  | Call (Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ }, [ y ], _) -> silent y   (* a piece of an f-string *)
   | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, [ y ], _) when String.starts_with ~prefix:"std::get<" n -> silent y   (* t[0] of a tuple *)
   | Call (Builtin b, ys, _) -> quiet_builtin b && List.for_all basic ys
   | IsNone (y, _) | ToFloat y | Widen y | ToUnion (_, y) | WidenUnion y | NotNone (y, _) | UnionGet (y, _) | IsInstance (y, _) | InstanceOf (y, _)
