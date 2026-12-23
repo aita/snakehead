@@ -1,9 +1,71 @@
-Bag.__iter__: noraise; may allocate: line 11 allocates a list
+clear: noraise; noalloc
+Bag.__iter__: noraise; may allocate: line 35 allocates a list
 Bag.__len__: noraise; noalloc
 Bag.__getitem__: noraise; noalloc
+Bag.__contains__: noraise; noalloc
 Bag.__eq__: noraise; noalloc
 Bag.__bool__: noraise; noalloc
+Bag.q: noraise; noalloc
+Bag.$set_q: noraise; noalloc
+Sized.__len__: noraise; noalloc
+Shown.__str__: noraise; noalloc
+Clearing.__init__: noraise; noalloc
+Clearing.make: may raise AttributeError; may allocate: line 85 allocates a N object (it escapes: stored in a module variable at line 85)
+Clearing.__enter__: noraise; noalloc
+Clearing.__exit__: noraise; noalloc
+Clearing.$new_0_Clearing_0: noraise; may allocate: line 83 allocates a Clearing object (it escapes: returned at line 83)
 N.__init__: noraise; noalloc
-f: may raise ValueError, AttributeError, IndexError; may allocate: line 45 allocates a N object (it escapes: stored in a module variable at line 45)
-$init: may raise ValueError, IndexError; may allocate: line 40 allocates a Bag object (it escapes: stored in a module variable at line 40)
-$start: may raise ValueError, IndexError; may allocate: line 39 calls $init, which allocates a Bag object (it escapes: stored in a module variable at line 40) (line 40)
+N.p: noraise; noalloc
+add: noraise; may allocate: line 114 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+truth_if: may raise AttributeError; may allocate: line 125 allocates a N object (it escapes: stored in a module variable at line 125)
+truth_not: may raise AttributeError; may allocate: line 134 allocates a N object (it escapes: stored in a module variable at line 134)
+truth_and: may raise AttributeError; may allocate: line 144 allocates a N object (it escapes: stored in a module variable at line 144)
+truth_and_read: may raise AttributeError; may allocate: line 153 allocates a N object (it escapes: stored in a module variable at line 153)
+truth_or: may raise AttributeError; may allocate: line 162 allocates a N object (it escapes: stored in a module variable at line 162)
+truth_pass: may raise AttributeError; may allocate: line 171 allocates a N object (it escapes: stored in a module variable at line 171)
+truth_ifexp: may raise AttributeError; may allocate: line 181 allocates a N object (it escapes: stored in a module variable at line 181)
+truth_while: may raise AttributeError; may allocate: line 189 allocates a N object (it escapes: stored in a module variable at line 189)
+truth_guard: may raise AttributeError; may allocate: line 198 allocates a N object (it escapes: stored in a module variable at line 198)
+truth_assert: may raise AssertionError, AttributeError; may allocate: line 208 allocates a N object (it escapes: stored in a module variable at line 208)
+truth_len: may raise ValueError, AttributeError; may allocate: line 217 allocates a N object (it escapes: stored in a module variable at line 217)
+truth_bool: may raise AttributeError; may allocate: line 226 allocates a N object (it escapes: stored in a module variable at line 226)
+length: may raise ValueError, AttributeError; may allocate: line 235 allocates a N object (it escapes: stored in a module variable at line 235)
+index: may raise AttributeError; may allocate: line 243 allocates a N object (it escapes: stored in a module variable at line 243)
+equal: may raise AttributeError; may allocate: line 251 allocates a N object (it escapes: stored in a module variable at line 251)
+contains: may raise AttributeError; may allocate: line 259 allocates a N object (it escapes: stored in a module variable at line 259)
+loop: may raise ValueError, AttributeError; may allocate: line 267 allocates a N object (it escapes: stored in a module variable at line 267)
+loop_later: may raise AttributeError; may allocate: line 276 allocates a N object (it escapes: stored in a module variable at line 276)
+loop_while: may raise AttributeError; may allocate: line 289 allocates a N object (it escapes: stored in a module variable at line 289)
+biggest: may raise ValueError, AttributeError; may allocate: line 301 allocates a N object (it escapes: stored in a module variable at line 301)
+pair: may raise ValueError, AttributeError; may allocate: line 309 allocates a N object (it escapes: stored in a module variable at line 309)
+text: may raise AttributeError; may allocate: line 318 allocates a N object (it escapes: stored in a module variable at line 318)
+text_same: may raise AttributeError; may allocate: line 327 allocates a N object (it escapes: stored in a module variable at line 327)
+printed: may raise AttributeError; may allocate: line 336 allocates a N object (it escapes: stored in a module variable at line 336)
+enum_text: may raise AttributeError; may allocate: line 345 allocates a N object (it escapes: stored in a module variable at line 345)
+enum_format: may raise AttributeError; may allocate: line 354 allocates a N object (it escapes: stored in a module variable at line 354)
+enum_same: may raise AttributeError; may allocate: line 363 allocates a N object (it escapes: stored in a module variable at line 363)
+enum_property: may raise AttributeError; may allocate: line 371 allocates a N object (it escapes: stored in a module variable at line 371)
+enum_property_before: may raise AttributeError; may allocate: line 379 allocates a N object (it escapes: stored in a module variable at line 379)
+enum_repr: may raise AttributeError; may allocate: line 388 allocates a N object (it escapes: stored in a module variable at line 388)
+getter: may raise AttributeError; may allocate: line 397 allocates a N object (it escapes: stored in a module variable at line 397)
+getter_before: may raise AttributeError; may allocate: line 405 allocates a N object (it escapes: stored in a module variable at line 405)
+setter: may raise AttributeError; may allocate: line 414 allocates a N object (it escapes: stored in a module variable at line 414)
+made: may raise AttributeError; may allocate: line 423 allocates a N object (it escapes: stored in a module variable at line 423)
+class_made: may raise AttributeError; may allocate: line 432 allocates a N object (it escapes: stored in a module variable at line 432)
+lambda_later: may raise AttributeError; may allocate: line 440 allocates a N object (it escapes: stored in a module variable at line 440)
+handler: may raise AttributeError; may allocate: line 450 allocates a N object (it escapes: stored in a module variable at line 450)
+final: may raise AttributeError; may allocate: line 462 allocates a N object (it escapes: stored in a module variable at line 462)
+with_: may raise AttributeError; may allocate: line 474 allocates a N object (it escapes: stored in a module variable at line 474)
+else_: may raise AttributeError; may allocate: line 483 allocates a N object (it escapes: stored in a module variable at line 483)
+elif_: may raise AttributeError; may allocate: line 495 allocates a N object (it escapes: stored in a module variable at line 495)
+argument: may raise ValueError, AttributeError; may allocate: line 506 allocates a N object (it escapes: stored in a module variable at line 506)
+augmented: may raise ValueError, AttributeError; may allocate: line 514 allocates a N object (it escapes: stored in a module variable at line 514)
+comprehension: may raise ValueError, AttributeError; may allocate: line 525 allocates a N object (it escapes: stored in a module variable at line 525)
+kept: noraise; may allocate: line 533 allocates a N object (it escapes: stored in a module variable at line 533)
+kept_text: noraise; may allocate: line 545 allocates a N object (it escapes: stored in a module variable at line 545)
+Mode_rank: noraise; noalloc
+Mode_str_: noraise; noalloc
+Mode_repr_: noraise; noalloc
+$init: may raise ValueError, AssertionError; may allocate: line 118 allocates a Bag object (it escapes: stored in a module variable at line 118)
+$start: may raise ValueError, AssertionError; may allocate: line 117 calls $init, which allocates a Bag object (it escapes: stored in a module variable at line 118) (line 118)
+lambda (line 442): may raise AttributeError; noalloc

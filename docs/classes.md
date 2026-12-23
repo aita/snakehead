@@ -309,7 +309,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     field. Any other value is a
     variable of the module under a hidden name (`$class_Shape_names`, or a module constant where it
     folds), assigned by a statement after the class (`Class_consts`): evaluated once, where CPython
-    evaluates it, and one object that every reader shares. A name the class body bound before is
+    evaluates it, and one object that every reader shares. A function such a value calls may not name the
+    class anywhere in its body, a branch not taken included: its name is bound once the body ends. A name the class body bound before is
     read there through the class; a comprehension's body does not see it, as in CPython.
   - `C.X` reads the value of the nearest class that binds X. Read through an object, `cls` or
     `type(x)`, it is the value of the object's class: where some class of the program gives the name

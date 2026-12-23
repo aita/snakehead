@@ -530,6 +530,12 @@ instead, converted at the call ("The host API and the project file").
   its class and the members' names (CPython's `__name__`) into the call, and the runtime picks
   the member held (an object's own class), the text built by one cold function
   (`detail::narrowed_type_fault`) at the caller's line.
+- A module variable that a function rebinds, a class attribute the program assigns and a local a nested
+  function assigns are read again with the same check. For an optional reference (`N | None`) the
+  check is left out where only forms known to run no code of the program stand between the test and the
+  read (`Narrow.silent`, `Narrow.silent_unit`: names, constants, plain fields, the operators and
+  comparisons of int, float, bool and str); any other form counts as running code
+  (`tests/cases/global_narrowed_dunders.py`). A field, and a member of a union, is always checked.
 - An assignment to a field narrows it to the value's type, as mypy does: after `self.kids = []`
   (a `list[Node] | None` field) or `if self.kids is None: self.kids = []`, `self.kids.append(k)`
   is accepted, each read checked again as above. The narrowing ends where a test's would: at an

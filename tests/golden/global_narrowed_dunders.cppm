@@ -4,10 +4,14 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The special methods of an object that run between a test of a module variable and a read of it, in
-// the same expression or before it.
+// What may run code of the program between a test of a module variable and a read of it, one
+// function each: the read is checked again (CPython raises AttributeError); in the last two nothing
+// runs.
 module;
 
+#include <array>
+#include <cstdint>
+#include <string>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -17,50 +21,333 @@ import snakehead;
 
 export namespace snk::global_narrowed_dunders {
 
-// L7: class Bag:
+// L15: class Mode(Enum):
+enum class Mode { FAST };
+inline constexpr snakehead::Descriptor Mode_type_{"Mode", nullptr, nullptr, "__main__",
+                                                  snakehead::type_id("__main__", "Mode"),
+                                                  snakehead::Kind::Enum};
+
+inline constexpr std::array<Mode, 1> enum_members_(Mode)
+{
+    return {Mode::FAST};
+}
+
+inline const char* enum_name_(Mode c)
+{
+    constexpr const char* names[] = {"FAST"};
+    return names[static_cast<int>(c)];
+}
+
+inline snakehead::Int enum_value_(Mode c)
+{
+    constexpr std::int64_t values[] = {1};
+    return values[static_cast<int>(c)];
+}
+
+// Mode(value): the member's position, -1 for none (then the caller raises ValueError)
+inline int enum_index_(Mode, snakehead::Int value)
+{
+    for (Mode c : enum_members_(Mode{}))
+        if (enum_value_(c) == value)
+            return static_cast<int>(c);
+    return -1;
+}
+
+// the error's message (not inlined: the error is then reported at the caller's line; the
+// caller's line number, unused, keeps two calls from being merged)
+[[gnu::noinline]] inline const char* enum_missing_(Mode, snakehead::Int value, int)
+{
+    static std::string message;
+    message = snakehead::to_text(value) + " is not a valid Mode";
+    return message.c_str();
+}
+
+// Mode[name]: the member's position, -1 for none (then the caller raises KeyError)
+inline int enum_name_index_(Mode, const snakehead::str& name)
+{
+    for (Mode c : enum_members_(Mode{}))
+        if (name == enum_name_(c))
+            return static_cast<int>(c);
+    return -1;
+}
+
+snakehead::str Mode_str_(Mode self);
+snakehead::str Mode_repr_(Mode self);
+inline std::string to_text(Mode c) { return ::snk::global_narrowed_dunders::Mode_str_(c).text(); }  // its __str__
+
+inline std::string repr_text(Mode c) { return ::snk::global_narrowed_dunders::Mode_repr_(c).text(); }  // its __repr__
+
+inline std::uint64_t hash_key(Mode c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline bool key_equal(Mode a, Mode b) { return a == b; }
+void clear();
+snakehead::str Mode_str_(Mode self);
+snakehead::Int Mode_rank(Mode self);
+
+// L32: class Bag:
 struct Bag : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
+    // L33: def __iter__(self) -> Iterator[int]:
     snakehead::Iterator<snakehead::Int>* snk_u_ZuZuiter_Zu();
 
+    // L37: def __len__(self) -> int:
     snakehead::Int snk_u_ZuZulen_Zu();
 
+    // L41: def __getitem__(self, i: int) -> int:
     snakehead::Int snk_u_ZuZugetitem_Zu(snakehead::Int i);
 
+    // L45: def __contains__(self, x: object) -> bool:
+    bool snk_u_ZuZucontains_Zu(snakehead::Any x);
+
+    // L49: def __eq__(self, o: object) -> bool:
     bool eq_(Bag* o);
 
+    // L53: def __bool__(self) -> bool:
     bool snk_u_ZuZubool_Zu();
+
+    // L58: def q(self) -> int:
+    snakehead::Int q();
+
+    // L62: def q(self, v: int) -> None:
+    void snk_h_set_q(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L34: class N:
+// L66: class Sized:
+struct Sized : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    // L67: def __len__(self) -> int:
+    snakehead::Int snk_u_ZuZulen_Zu();
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L72: class Shown:
+struct Shown : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    // (object.__format__: str(self), for an empty spec)
+    snakehead::str format_(snakehead::str);
+
+    // L73: def __str__(self) -> str:
+    snakehead::str str_();
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L78: class Clearing:
+struct Clearing : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    void init_();
+
+    snakehead::Int make(snakehead::Int w);
+
+    void enter_();
+
+    bool exit_(snakehead::BaseException*);
+
+    Clearing* snk_h_new_0_Clearing_0();
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L103: class N:
 struct N : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int k{};
 
-    // L35: def __init__(self, k: int) -> None:
+    // L104: def __init__(self, k: int) -> None:
     void init_(snakehead::Int k);
+
+    // L108: def p(self) -> int:
+    snakehead::Int p();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline N* cur{};
 inline Bag* bag{};
-inline snakehead::Int w{};
-inline bool snk_h_set_w{};
+inline Sized* sized{};
+inline Shown* shown{};
+inline snakehead::fn<snakehead::Int(snakehead::Int)> f{};
+inline bool snk_h_set_f{};
 
-// L43: def f(w: int) -> int:
-snakehead::Int f(snakehead::Int w);
+// L10: def clear() -> None:
+void clear();
+
+// L113: def add(a: int, b: int) -> int:
+snakehead::Int add(snakehead::Int a, snakehead::Int b);
+
+// L123: def truth_if(w: int) -> int:
+snakehead::Int truth_if(snakehead::Int w);
+
+// L132: def truth_not(w: int) -> int:
+snakehead::Int truth_not(snakehead::Int w);
+
+// L142: def truth_and(w: int) -> int:
+snakehead::Int truth_and(snakehead::Int w);
+
+// L151: def truth_and_read(w: int) -> int:
+snakehead::Int truth_and_read(snakehead::Int w);
+
+// L160: def truth_or(w: int) -> int:
+snakehead::Int truth_or(snakehead::Int w);
+
+// L169: def truth_pass(w: int) -> int:
+snakehead::Int truth_pass(snakehead::Int w);
+
+// L179: def truth_ifexp(w: int) -> int:
+snakehead::Int truth_ifexp(snakehead::Int w);
+
+// L187: def truth_while(w: int) -> int:
+snakehead::Int truth_while(snakehead::Int w);
+
+// L196: def truth_guard(w: int) -> int:
+snakehead::Int truth_guard(snakehead::Int w);
+
+// L206: def truth_assert(w: int) -> int:
+snakehead::Int truth_assert(snakehead::Int w);
+
+// L215: def truth_len(w: int) -> int:
+snakehead::Int truth_len(snakehead::Int w);
+
+// L224: def truth_bool(w: int) -> int:
+snakehead::Int truth_bool(snakehead::Int w);
+
+// L233: def length(w: int) -> int:
+snakehead::Int length(snakehead::Int w);
+
+// L241: def index(w: int) -> int:
+snakehead::Int index(snakehead::Int w);
+
+// L249: def equal(w: int) -> int:
+snakehead::Int equal(snakehead::Int w);
+
+// L257: def contains(w: int) -> int:
+snakehead::Int contains(snakehead::Int w);
+
+// L265: def loop(w: int) -> int:
+snakehead::Int loop(snakehead::Int w);
+
+// L274: def loop_later(w: int) -> int:
+snakehead::Int loop_later(snakehead::Int w);
+
+// L287: def loop_while(w: int) -> int:
+snakehead::Int loop_while(snakehead::Int w);
+
+// L299: def biggest(w: int) -> int:
+snakehead::Int biggest(snakehead::Int w);
+
+// L307: def pair(w: int) -> int:
+snakehead::Int pair(snakehead::Int w);
+
+// L316: def text(w: int) -> int:
+snakehead::Int text(snakehead::Int w);
+
+// L325: def text_same(w: int) -> int:
+snakehead::Int text_same(snakehead::Int w);
+
+// L334: def printed(w: int) -> int:
+snakehead::Int printed(snakehead::Int w);
+
+// L343: def enum_text(w: int) -> int:
+snakehead::Int enum_text(snakehead::Int w);
+
+// L352: def enum_format(w: int) -> int:
+snakehead::Int enum_format(snakehead::Int w);
+
+// L361: def enum_same(w: int) -> int:
+snakehead::Int enum_same(snakehead::Int w);
+
+// L369: def enum_property(w: int) -> int:
+snakehead::Int enum_property(snakehead::Int w);
+
+// L377: def enum_property_before(w: int) -> int:
+snakehead::Int enum_property_before(snakehead::Int w);
+
+// L386: def enum_repr(w: int) -> int:
+snakehead::Int enum_repr(snakehead::Int w);
+
+// L395: def getter(w: int) -> int:
+snakehead::Int getter(snakehead::Int w);
+
+// L403: def getter_before(w: int) -> int:
+snakehead::Int getter_before(snakehead::Int w);
+
+// L412: def setter(w: int) -> int:
+snakehead::Int setter(snakehead::Int w);
+
+// L421: def made(w: int) -> int:
+snakehead::Int made(snakehead::Int w);
+
+// L430: def class_made(w: int) -> int:
+snakehead::Int class_made(snakehead::Int w);
+
+// L442: lambda:
+struct lambda_closure_0 {
+    snakehead::Int operator()();
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L438: def lambda_later(w: int) -> int:
+snakehead::Int lambda_later(snakehead::Int w);
+
+// L448: def handler(w: int) -> int:
+snakehead::Int handler(snakehead::Int w);
+
+// L460: def final(w: int) -> int:
+snakehead::Int final(snakehead::Int w);
+
+// L472: def with_(w: int) -> int:
+snakehead::Int with_(snakehead::Int w);
+
+// L481: def else_(w: int) -> int:
+snakehead::Int else_(snakehead::Int w);
+
+// L493: def elif_(w: int) -> int:
+snakehead::Int elif_(snakehead::Int w);
+
+// L504: def argument(w: int) -> int:
+snakehead::Int argument(snakehead::Int w);
+
+// L512: def augmented(w: int) -> int:
+snakehead::Int augmented(snakehead::Int w);
+
+// L523: def comprehension(w: int) -> int:
+snakehead::Int comprehension(snakehead::Int w);
+
+// L531: def kept(w: int) -> int:
+snakehead::Int kept(snakehead::Int w);
+
+// L543: def kept_text(w: int) -> int:
+snakehead::Int kept_text(snakehead::Int w);
+
+// L27: def rank(self) -> int:
+snakehead::Int Mode_rank(Mode self);
+
+// L18: def __str__(self) -> str:
+snakehead::str Mode_str_(Mode self);
+
+// L22: def __repr__(self) -> str:
+snakehead::str Mode_repr_(Mode self);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, cur);
     snakehead::trace(snk_h_tracer, bag);
-    snakehead::trace(snk_h_tracer, w);
+    snakehead::trace(snk_h_tracer, sized);
+    snakehead::trace(snk_h_tracer, shown);
+    snakehead::trace(snk_h_tracer, f);
 }
 
 // global_narrowed_dunders.py's top, which the initialisation runs.
@@ -69,7 +356,7 @@ void snk_h_top();
 // The module's initialisation (global_narrowed_dunders.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L39: cur:
+// L117: cur:
 void snk_h_start();
 
 }  // namespace snk::global_narrowed_dunders

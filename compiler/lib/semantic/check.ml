@@ -955,6 +955,7 @@ and check_cond fs (e : A.expr) : expr =
     let x = as_bound (check_expr fs e) in
     (* the test's code runs before what it guards (Narrow.code_ran) *)
     count_expr x;
+    if not (silent x && basic_ty x.ty) then incr loud;   (* its own truth too *)
     Dunders.check_truth e.loc x.ty;
     match x.ty with
     | TClass c when Dunders.truth x.ty <> None -> dunder_truth fs e.loc x c
@@ -7088,10 +7089,14 @@ and check_stmt fs (st : A.stmt) : stmt list =
     | A.Match (x, _) -> Some [ x ]
     | A.Try _ | A.FunctionDef _ | A.ClassDef _ -> Some []
     | _ -> None in
+  (match st.s with
+   | A.Assign _ | A.AnnAssign _ | A.AugAssign _ | A.Expr _ | A.Return _ | A.If _ | A.While _ | A.Pass | A.Break | A.Continue | A.Global _ -> ()
+   | _ -> incr loud);
   let saved = !current_unit in
   current_unit := (match head with Some h -> h | None -> W.stmt_exprs st);
   let ss = Fun.protect ~finally:(fun () -> current_unit := saved) (fun () -> check_stmt_counted fs st) in
   if head = None then count_stmts ss;
+  if not (List.for_all silent_stmt ss) then incr loud;
   (* an exit: the count goes to its targets (Narrow.frames) *)
   (match st.s with
    | A.Raise _ -> exit_raise ()
@@ -7476,7 +7481,11 @@ and class_attr_target fs (t : A.expr) =
   | A.Attribute ({ desc = A.Name n; _ }, f) when lookup_local fs n = None -> (
     match global_of fs n with
     | Some (GClass c) when c.ckind = CKPlain && List.mem_assoc f c.moved && not (List.mem f c.finals) -> (
-      match (constant_value fs t.loc c f).e with
+      (* the variable itself, not what a test narrowed it to *)
+      let rec place (x : expr) = match x.e with
+        | NotNone (y, _) | UnionGet (y, _) | NarrowedAs (y, _, _, _) | Call (Builtin { bk = AnyGet _; _ }, [ y ], _) -> place y
+        | e -> e in
+      match place (constant_value fs t.loc c f) with
       | Local v ->   (* (of the module's top scope while its initialisation is checked) *)
         let h = List.assoc f c.moved in
         let h = if c.cmod = !cur_mod then h else h ^ "$" ^ c.cmod in
