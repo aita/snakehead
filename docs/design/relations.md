@@ -377,10 +377,19 @@ pass's end are those of the last walk, whose facts are the ones the goals inside
 `tests/relations_test.py` runs it on the programs of its tests, and on every random one; of 12,000 of these it
 refused none, and 3 functions were not complete.
 
-**What the document does not say**: that a rule of section 2 gives a fact where it says so, that a fact holds where a
-goal uses it (it names the statement that found it), and what each expression's term is. A checker has these
-from the program, by the walk's rules (point 2 above); should it be easier to be told the term of each
-expression, that is one more table.
+### What a checker finds from the HIR
+
+The document proves each inequality from others. Two things it does not hold, and a checker of a whole function has
+to find from the program's HIR, by the walk's rules (point 2 above):
+
+1. **Whether a fact is there to use.** The document names the statement that found a fact (`at`) or the meet that
+   kept it, not that a rule of section 2 gives it there, nor that the place of a goal is reached only past
+   it: a fact of one branch does not serve the other.
+2. **Which term an expression is.** The goal of `xs[i]` is a term; that it speaks of the value `i` has there, and
+   of the length `xs` has there, follows from the bindings and from what ends them (section 3).
+
+A table of each expression's term would spare a checker part of the second. It is not written: it is one more table
+if a checker turns out to need it.
 
 ## 9. Measurements
 
@@ -399,6 +408,24 @@ Linux, 4 cores, clang 18.1.3, CPython 3.14.6; against the compiler before this w
 
 What stays, in `tests/cases`: a list that came from a call or was changed by one, a list a function
 value may have changed, a generator's after its `yield`, an index that is an element of another list.
+
+**Why the others stay.** Counted at `c22e63cd` over `selfhost/`, `tests/corpus`, `bench/` and the drafts of `tools/`, with the
+parts of `stdlib/` that they and `tests/cases` use, each index once: 230 of 406 keep their check. The reasons were
+given by hand from `--checks` and the source, one for each index, the first where several hold:
+
+| Reason | programs | `selfhost/` | `stdlib/` | all |
+|---|---|---|---|---|
+| the index was read from a list or a field, or is a call's result (`values[h[0]]`, a number of a JSON file) | 3 | 65 | 24 | 92 |
+| something between may change the list: a comparison of a type parameter's values, a `yield`, a call | 0 | 3 | 44 | 47 |
+| the length is not known: of a list a call returned, of one of two lists that go together, of a list in a list | 9 | 20 | 5 | 34 |
+| the index is a parameter, also of a closure: only the callers know it is inside | 3 | 11 | 17 | 31 |
+| it is inside, but may count from the end: the check stays and cannot raise | 1 | 17 | 2 | 20 |
+| a product, or a sum of counters the candidates do not have | 4 | 0 | 1 | 5 |
+| the index may be outside, and the program catches the `IndexError` | 1 | 0 | 0 | 1 |
+| **kept, of the indexes** | 21 of 100 | 116 of 171 | 93 of 135 | 230 of 406 |
+
+39 of `selfhost/`'s are the reader of the HIR's JSON, whose indexes are data; 64 of `stdlib/`'s are `heapq`, where
+each `<` of two elements may run code that holds the list.
 
 **Speed**, release build, medians of 9 runs of `bench/relations/index.py 4` (`measure.py`), whose loops
 are indexes and comparisons. An index loses its check, and a counter becomes a machine integer:
