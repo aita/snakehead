@@ -42,6 +42,17 @@ CASES = [
 ]
 
 
+def version(snakehead: Path) -> int:
+    """`snakehead --version` names the release that snakehead.opam does."""
+    r = subprocess.run([str(snakehead), "--version"], capture_output=True, text=True, cwd=ROOT, stdin=subprocess.DEVNULL)
+    opam = (ROOT / "snakehead.opam").read_text(encoding="utf-8")
+    want = next(line for line in opam.splitlines() if line.startswith("version:")).split('"')[1]
+    if r.returncode != 0 or r.stdout.strip() != f"snakehead {want}":
+        print(f"FAIL --version: exit {r.returncode}, {r.stdout!r}, snakehead.opam {want!r}")
+        return 1
+    return 0
+
+
 def quiet_build(snakehead: Path) -> int:
     """A build of main.py (the C++ module snk_u_main; __snk_u_main before, a name clang
     reserves) prints no compiler warning."""
@@ -160,6 +171,7 @@ def main() -> int:
             print(f"FAIL snakehead {' '.join(argv)}: expected {expected!r}\n  got: {r.stderr.strip()!r}")
             failed += 1
     print(f"{len(CASES) - failed} of {len(CASES)} command-line errors as expected")
+    failed += version(args.snakehead)
     failed += quiet_build(args.snakehead)
     failed += ast_compare_paths(args.snakehead)
     failed += object_collisions(args.snakehead)

@@ -330,15 +330,18 @@ void load(Drone* obj, snakehead::dict<snakehead::str, snakehead::Any> saved)
     static constexpr snakehead::Function fn_{"load", "reflect_fields.py", 84};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(obj), decltype(saved), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(depth_.context(), decltype(obj), decltype(saved), snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, obj);
     snakehead::shadow::root<1>(snk_roots_, saved);
     {
-        auto&& snk_held_1 = saved.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        auto&& snk_held_2 = saved.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_1) {
+        for (auto snk_held_1 : snk_held_2) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(85);
             // L86: if hasattr(obj, k):            # Drone is closed: False is CPython's answer
             //          reflect.set(obj, k, v)     # converts 3 into 3.0 for speed, on both sides
@@ -370,17 +373,19 @@ void names(Point* p)
     //          elif isinstance(v, str):
     //              print(" ", k, "=", repr(v))
     SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::shadow::ErasedWide, snakehead::str);
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(p);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(93);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_2 = tmp_1.items();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_2);
+        auto&& snk_held_4 = tmp_1.items();
+        snakehead::shadow::root<1>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_2) {
+        for (auto snk_held_3 : snk_held_4) {
+            snakehead::shadow::root<2>(snk_roots_, snk_held_3);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_3;
             SNK_SAFEPOINT(93);
             if (snakehead::any_is_int(v)) {
                 // L95: print(" ", k, "=", v)
@@ -390,11 +395,11 @@ void names(Point* p)
             } else if (snakehead::any_is_str(v)) {
                 // L97: print(" ", k, "=", repr(v))
                 snakehead::str tmp_3 = snakehead::unbox_str(v, nullptr);
-                snakehead::shadow::root<2>(snk_roots_, tmp_3);
+                snakehead::shadow::root<3>(snk_roots_, tmp_3);
                 SNK_CHECK(97);
                 snakehead::print(" ", k, "=", snakehead::repr(tmp_3));
-                snakehead::shadow::root<2>(snk_roots_, tmp_3);
-                snakehead::shadow::unroot<2>(snk_roots_);
+                snakehead::shadow::root<3>(snk_roots_, tmp_3);
+                snakehead::shadow::unroot<3>(snk_roots_);
             }
         }
     }
@@ -433,9 +438,9 @@ void main()
     snakehead::print(d->speed, d->hp, d->label);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::str>{"hp", "LIMIT", "describe", "nothing"};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_3);
-        for (snakehead::str n : snk_held_3) {
+        auto&& snk_held_5 = snakehead::list<snakehead::str>{"hp", "LIMIT", "describe", "nothing"};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_5);
+        for (snakehead::str n : snk_held_5) {
             snakehead::shadow::root<2>(snk_roots_, n);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(107);
@@ -656,9 +661,9 @@ void main()
     snakehead::list<bool> snk_h_comp_142_10;
     snakehead::shadow::root<26>(snk_roots_, snk_h_comp_142_10);
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::str>{"range_km", "fuel"};
-        snakehead::shadow::root<27>(snk_roots_, snk_held_4);
-        for (snakehead::str snk_h_v_n_142_10 : snk_held_4) {
+        auto&& snk_held_6 = snakehead::list<snakehead::str>{"range_km", "fuel"};
+        snakehead::shadow::root<27>(snk_roots_, snk_held_6);
+        for (snakehead::str snk_h_v_n_142_10 : snk_held_6) {
             snakehead::shadow::root<28>(snk_roots_, snk_h_v_n_142_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(142);
@@ -716,10 +721,10 @@ void main()
     snakehead::list<bool> snk_h_comp_154_10;
     snakehead::shadow::root<31>(snk_roots_, snk_h_comp_154_10);
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::str>{"_Secret__pin", "__pin", "_hint",
+        auto&& snk_held_7 = snakehead::list<snakehead::str>{"_Secret__pin", "__pin", "_hint",
                                                             "pin"};
-        snakehead::shadow::root<32>(snk_roots_, snk_held_5);
-        for (snakehead::str snk_h_v_n_154_10 : snk_held_5) {
+        snakehead::shadow::root<32>(snk_roots_, snk_held_7);
+        for (snakehead::str snk_h_v_n_154_10 : snk_held_7) {
             snakehead::shadow::root<33>(snk_roots_, snk_h_v_n_154_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(154);

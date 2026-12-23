@@ -369,8 +369,8 @@ void shlex::push_source(snakehead::Any newstream, std::variant<snakehead::str,
 void shlex::pop_source()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::shadow::ErasedWide,
-              snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, std::tuple<snakehead::Any,
+              snakehead::Any, snakehead::Any>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dyn::eval(snakehead::dyn::Op(36), "close", {instream});
     SNK_CHECK(137);
@@ -379,9 +379,9 @@ void shlex::pop_source()
                                                 {filestack, snakehead::box(snakehead::Int(0))});
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(138);
-    auto snk_held_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
-                                                   snakehead::Any,
-                                                   snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {tmp_1}));
+    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> snk_held_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
+                                                                                                         snakehead::Any,
+                                                                                                         snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {tmp_1}));
     snakehead::shadow::root<2>(snk_roots_, snk_held_1);
     auto& [snk_h_unpacked138_9_0, snk_h_unpacked138_22_1, snk_h_unpacked138_37_2] = snk_held_1;
     SNK_CHECK(138);

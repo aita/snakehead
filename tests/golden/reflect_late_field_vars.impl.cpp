@@ -88,7 +88,7 @@ void Child::announce()
     SNK_ENTER();
     // L25: print("late", hasattr(self, ["late"][0]))
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, this);
     bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"late"}[0]);
     SNK_CHECK(25);
@@ -102,11 +102,13 @@ void Child::announce()
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = tmp_2.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        auto&& snk_held_2 = tmp_2.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_1) {
+        for (auto snk_held_1 : snk_held_2) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(26);
             snakehead::print(k);
         }
@@ -134,7 +136,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), Child*, snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::init_rooted(snakehead::make<Base>());
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
@@ -151,11 +153,13 @@ void main()
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_2 = tmp_1.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        auto&& snk_held_4 = tmp_1.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_2) {
+        for (auto snk_held_3 : snk_held_4) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_3);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_3;
             SNK_SAFEPOINT(33);
             snakehead::print(k);
         }

@@ -188,13 +188,16 @@ snakehead::fn<snakehead::str()> loop_pairs(snakehead::list<std::pair<snakehead::
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::fn<snakehead::str()> last = lambda_closure_2{};
     SNK_ROOTS(depth_.context(), decltype(pairs), snakehead::Cell<snakehead::str>*,
-              snakehead::Cell<snakehead::Int>*, snakehead::fn<snakehead::str()>);
+              snakehead::Cell<snakehead::Int>*, snakehead::fn<snakehead::str()>,
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, pairs);
     snakehead::shadow::root<1>(snk_roots_, name);
     snakehead::shadow::root<2>(snk_roots_, n);
     snakehead::shadow::root<3>(snk_roots_, last);
-    for (auto [name_value, n_value] : pairs) {
+    for (auto snk_held_1 : pairs) {
+        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
+        auto& [name_value, n_value] = snk_held_1;
         SNK_SAFEPOINT(24);
         name->value = snakehead::stored<snakehead::str>(name, name_value);
         n->value = snakehead::stored<snakehead::Int>(n, n_value);
@@ -321,8 +324,8 @@ snakehead::fn<snakehead::Int()> unpacked()
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* a = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<snakehead::Int>* b = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    auto snk_held_1 = std::pair<snakehead::Int, snakehead::Int>{1, 2};
-    auto& [a_value, b_value] = snk_held_1;
+    auto snk_held_2 = std::pair<snakehead::Int, snakehead::Int>{1, 2};
+    auto& [a_value, b_value] = snk_held_2;
     a->value = snakehead::stored<snakehead::Int>(a, a_value);
     b->value = snakehead::stored<snakehead::Int>(b, b_value);
     snakehead::fn<snakehead::Int()> get = lambda_closure_7{b, a};
@@ -372,9 +375,9 @@ snakehead::fn<snakehead::str()> with_targets()
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::shadow::root<1>(snk_roots_, get);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::str>{"a", "b"};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
-        for (snakehead::str label : snk_held_2) {
+        auto&& snk_held_3 = snakehead::list<snakehead::str>{"a", "b"};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_3);
+        for (snakehead::str label : snk_held_3) {
             snakehead::shadow::root<3>(snk_roots_, label);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(74);
