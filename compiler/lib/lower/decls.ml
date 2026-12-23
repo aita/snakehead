@@ -675,7 +675,7 @@ let init_of fx (x : expr) : C.init =
    default ne_, str_ or format_ of a class above (Hir.ne_defaults, cls.dstr, cls.dfmt), which C++ wants marked so once any member of
    the class is (-Winconsistent-missing-override). *)
 let overrides_host (c : cls) (me : meth) =
-  match Option.bind c.base (fun b -> find_method b me.mname) with
+  match Option.bind c.base (fun b -> plain_method b me.mname) with
   | Some bm -> bm.mvirtual
   | None ->
     let rec default_above (k : cls option) =
@@ -742,7 +742,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let body =
     if Shadow.enabled () && Semantic.Effects.meth_steps me && (runtime_called me || is_exit || me.mname = "__enter__")
     then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
-  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
+  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.hidden_frame me) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = method_qual c me; inits = []; body;
              fsrc = Some (def_id m me.mloc);

@@ -169,7 +169,10 @@ let declines_type ?(or_false = false) (t : ty) (m : meth) =
 (* The classes at or below [c] that define a method [name] of their own *)
 let rec own_below (c : cls) name =
   let c = generic_of c in
-  (match List.find_opt (fun (m : meth) -> m.mname = name) c.methods with Some m -> [ (c, m) ] | None -> [])
+  (* (one of a wider signature than its base's is under a hidden name: Hir.bridges) *)
+  let is_it (m : meth) =
+    shown_own m.mname = name && not (List.mem_assq m !bridges) in
+  (match List.find_opt is_it c.methods with Some m -> [ (c, m) ] | None -> [])
   @ List.concat_map (fun k -> own_below k name) c.subclasses
 
 (* The methods [name] an object of a [c] may have: [c]'s, own or inherited, and those of the classes

@@ -3702,7 +3702,7 @@ let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_sel
 let qualnames : (func * string) list ref = ref []
 
 (* (no file: a method the compiler made, whose frame no traceback shows) *)
-let meth_file (m : meth) file = if Semantic.Decl.trampoline_of_name m.mname then "" else file
+let meth_file (m : meth) file = if Semantic.Decl.hidden_frame m then "" else file
 
 let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>"
@@ -4281,7 +4281,7 @@ let emit_class (c : cls) =
   List.iter (fun (i, k) -> u32 b i; u32 b k) defaults;
   let names = vtable_names c in
   u32 b (List.length names);
-  List.iter (fun n -> match find_method c n with Some m -> str b (mlink c m) | None -> str b "") names;
+  List.iter (fun n -> match plain_method c n with Some m -> str b (mlink c m) | None -> str b "") names;
   str b (match find_method c "__repr__" with Some m -> mlink c m | None -> "");
   str b (match find_method c "__str__" with Some m -> mlink c m | None -> "");
   !img.classes <- (class_link c, base_link, b) :: !img.classes;

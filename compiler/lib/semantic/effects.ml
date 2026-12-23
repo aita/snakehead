@@ -1542,7 +1542,7 @@ let raises_and_fails (p : program) =
       | S k when k = resumed_by_loop -> iterator_values ()
       | S k when k = host_reentry ->
         List.filter_map (fun (o : meth) ->
-            match Option.bind o.mcls.base (fun b -> find_method b o.mname) with
+            match Option.bind o.mcls.base (fun b -> plain_method b o.mname) with
             | Some bm when bm.mcls.chost <> None -> Some (Callgraph.V o)
             | _ -> None) meths
         @ List.map value (List.rev !host_fns)

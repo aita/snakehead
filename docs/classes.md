@@ -69,6 +69,15 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     code cannot skip the `__init__` (`T* x = snakehead::make<T>();` does not compile). A script
     class deriving from a host class is allocated with the host class's default constructor
     (its `super().__init__()` takes no arguments) and runs its own `__init__` as `init_`.
+- An override may have another signature than its base's, where mypy takes it: a result of a
+  subclass or of one member of the base's union (`-> "B"` under `-> "A"`), parameters of wider types,
+  and more parameters, with defaults. C++ needs one signature for a virtual function, so such an
+  override is two methods (`Decl.make_bridge`, `Hir.bridges`): a bridge of the base's name and
+  signature, which a call through the base's type reaches and no traceback shows, and the method
+  itself under a hidden name, which the bridge calls and every other call names
+  (`Hir.find_method`). A class below overrides the latter, with a bridge of its own where its
+  defaults differ. Not yet: static and class methods, generic classes, signatures that name Self, and
+  an override of an overloaded method. Tests: `tests/cases/override_wider.py`.
 - `super().m(args)` in a method (a generator method too) calls the method `m` the base classes
   give (the nearest above the class), on `self`, as itself: the C++ call names the class that
   defines it (`Entity::update(dt)`, the callee `Hir.Super`), so no override is called, as

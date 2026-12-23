@@ -113,6 +113,7 @@ INTO_DYNAMIC = "a value given to a dynamic module's Any parameter: only its hint
 LOOPED_FUNCTIONS = "functions called through a loop over a tuple or a list of them: the loop's element type is asked for before their results are inferred"
 SELF_HINT = "a Self hint: inference writes the class the method is written in, which a use of a subclass's result (`Circle(1).set_scale(2).set_radius(3)`), or a result of another method with a written Self, does not fit"
 PROPERTY_SETTER = "a property with a setter: an assignment to it is no call inference follows, so its setter needs hints, and its getter is not inferred apart from it"
+WIDER_OVERRIDE = "a family of overrides of different signatures (Hir.bridges): what a method takes and gives beyond the others' is only in its own hints, and inference types a family as one"
 OBJECT_PARAMETER = "by design: a parameter hinted object (__contains__'s): inference writes the type the calls pass"
 UNCALLED = "a function the program never calls, or calls only with arguments that do not fit (CPython raises TypeError): it is not inferred (D7)"
 INIT_CALLED_LATER = "an __init__ whose field is read, or whose class is passed on, where the checker comes before the first call that would fill its parameters"
@@ -1247,6 +1248,21 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/operators_dates.py::date.__add__": UNCALLED,
     "tests/cases/std_heapq_objects.py::Queue.__init__:self.heap": PARTIAL_TYPES,
     "tests/cases/number_methods.py::Span.__round__": NARROWED_UNIONS,
+    "tests/cases/override_wider.py::Shape.grown": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Shape.parent": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Shape.label": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Shape.find": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Shape.note": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Square.grown": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Square.parent": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Square.__add__": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Square.label": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Square.find": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Square.note": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Tile.find": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Mosaic.grown": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::Mosaic.__add__": WIDER_OVERRIDE,
+    "tests/cases/override_wider.py::through_shape": WIDER_OVERRIDE,
     "tests/cases/overload_methods.py::Delta.__init__": INIT_CALLED_LATER,
     "tests/cases/overload_methods.py::Shelf.__init__": GENERIC_CLASSES,
     "tests/cases/unpack_other_types.py::f": NARROWED_UNIONS,

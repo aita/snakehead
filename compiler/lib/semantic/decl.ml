@@ -1520,6 +1520,105 @@ let check_bases classes =
         error cls.cloc "deriving from the frozen dataclass %s is not supported yet (a frozen dataclass is a C++ value struct)" b.cname
       | _ -> ()) classes
 
+(* The default value of each parameter of [f] (a method's, without self) as written, in the
+   signature's order (by position, *args, keyword-only). *)
+let default_exprs (f : A.funcdef) =
+  let a = f.fargs in
+  let static = List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators in
+  let positional = match a.posonlyargs @ a.args with ps when static -> ps | _self :: rest -> rest | [] -> [] in
+  let npos = List.length positional and nd = List.length a.defaults in
+  List.mapi (fun i _ -> if i >= npos - nd then Some (List.nth a.defaults (i - (npos - nd))) else None) positional
+  @ (match a.vararg with Some _ -> [ None ] | None -> [])
+  @ a.kw_defaults
+
+(* Whether a method of signature [m] may stand for one of signature [b] (what a class above gives
+   it) through a bridge, as mypy takes it: the parameters of [b], each of a type [m]'s takes, then
+   others with defaults, and a result that is one of [b]'s (an object of a subclass, a member of its
+   union) *)
+let widens (b : signature) (m : signature) =
+  let n = List.length b.params in
+  let fits ~target ty =
+    let probe = mk (Local (new_var "probe" ty)) ty A.no_loc in
+    equal_ty target ty
+    || (not (target = TFloat || ty = TAny || target = TAny))
+       && (try Syntax.Diag.quietly (fun () -> ignore (expect_ty A.no_loc ~target probe)); true with Syntax.Diag.Error _ -> false) in
+  let plain (p : param) = p.pkind = Positional || p.pkind = PosOnly in
+  List.length m.params >= n
+  && List.for_all plain b.params
+  && List.for_all2 (fun (x : param) (y : param) ->
+      plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && fits ~target:y.pty x.pty)
+    b.params (List.filteri (fun i _ -> i < n) m.params)
+  && List.for_all (fun (p : param) -> p.pdefault <> None && p.pkind <> VarArgs) (List.filteri (fun i _ -> i >= n) m.params)
+  && (if b.ret = TNone || m.ret = TNone then b.ret = m.ret || (b.ret <> TNone && fits ~target:b.ret m.ret) else fits ~target:b.ret m.ret)
+
+let moved_facts ~from ~into =
+  let move table = Option.iter (fun v -> Hashtbl.replace table (meth_key into) v) (Hashtbl.find_opt table (meth_key from)) in
+  move class_method_calls;
+  move overloads
+
+(* The method [name] of signature [seen], its defaults [m]'s, that calls [target] of self: a bridge
+   to [m]'s body, which is there *)
+let bridge_to (seen : signature) name ~target (m : meth) =
+  let loc = m.mloc in
+  let e d = A.mk d loc in
+  let first k xs = List.filteri (fun i _ -> i < k) xs in
+  let n = List.length seen.params in
+  let own = first n m.msig.params in
+  let it = e (A.Attribute (e (A.Name "self"), target)) in
+  let call = if is_user_property m then it else e (A.Call (it, List.map (fun (p : param) -> e (A.Name p.pname)) own, [])) in
+  let self = List.hd (m.mast.fargs.posonlyargs @ m.mast.fargs.args) in
+  let fargs = { A.posonlyargs = []; args = { self with annotation = None } :: List.map (fun (p : param) -> { A.name = p.pname; annotation = None; aloc = loc }) own;
+                vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = List.filter_map Fun.id (first n (default_exprs m.mast)) } in
+  let body = [ { A.s = (if seen.ret = TNone then A.Expr call else A.Return (Some call)); sloc = loc } ] in
+  { m with mname = name; mast = { m.mast with fname = name; fargs; body; returns = None };
+           msig = { params = List.map2 (fun (b : param) (p : param) -> { b with pname = p.pname; pdefault = p.pdefault; pvar = new_var p.pname b.pty }) seen.params own;
+                    ret = seen.ret };
+           mbody = []; moverrides = []; mdoc = None }
+
+(* Method [m] of [cls], which overrides one of signature [seen] with another that widens it, made two
+   (Hir.bridges): the bridge comes back. *)
+let make_bridge (cls : cls) (seen : signature) (m : meth) =
+  let shown = shown_own m.mname in
+  let name = Printf.sprintf "%s%d_%s_%s" own_prefix (String.length shown) shown cls.cname in
+  let wide = { m with mname = name } in
+  let bridge = bridge_to seen m.mname ~target:name m in
+  moved_facts ~from:m ~into:wide;
+  Hashtbl.remove overloads (meth_key bridge);
+  Hashtbl.replace Syntax.Diag.shown_names name shown;
+  bridges := (bridge, wide) :: !bridges;
+  cls.methods <- List.concat_map (fun x -> if x == m then [ bridge; wide ] else [ x ]) cls.methods;
+  bridge
+
+let same_default (a : param) (b : param) =
+  match (a.pdefault, b.pdefault) with
+  | None, None -> true
+  | Some d, Some d' -> const_same d d'
+  | _ -> false
+
+(* Method [m] of [cls], which overrides the one behind the bridges of the classes above, [b] the
+   nearest: under that one's name, with a bridge of its own for each of theirs whose defaults are
+   not [m]'s (a call through the base that leaves an argument out takes the object's class's) *)
+let behind_bridges (cls : cls) (b : cls) (bm : meth) (m : meth) =
+  let renamed = { m with mname = bm.mname } in
+  moved_facts ~from:m ~into:renamed;
+  let rec own name =
+    match plain_method b name with
+    | Some br when List.mem_assq br !bridges ->
+      let w = List.assq br !bridges in
+      let same = List.for_all2 same_default br.msig.params (List.filteri (fun i _ -> i < List.length br.msig.params) m.msig.params) in
+      if same then own w.mname
+      else begin
+        let x = bridge_to br.msig name ~target:w.mname m in
+        bridges := (x, renamed) :: !bridges;
+        br.mvirtual <- true;
+        br.moverrides <- br.moverrides @ [ x ];
+        x :: own w.mname
+      end
+    | _ -> [] in
+  let made = own m.mname in
+  cls.methods <- List.concat_map (fun x -> if x == m then made @ [ renamed ] else [ x ]) cls.methods;
+  renamed
+
 (* A method a subclass overrides is virtual: same signature (the "may raise" part is checked
    with the effects). *)
 let overrides classes =
@@ -1580,7 +1679,15 @@ let overrides classes =
                 let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
                 let seen = { params = List.map (fun p -> { p with pty = member_ty b p.pty }) bm.msig.params; ret = member_ty b bm.msig.ret } in
                 let seen = if signature_names_self bm.msig then bm.msig else seen in
-                if not (overrides_signature seen m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
+                (* one that overrides the method behind a bridge has its name *)
+                let m =
+                  if bm.mname = m.mname then m
+                  else behind_bridges cls b bm m in
+                let m =
+                  if overrides_signature seen m.msig || implicit bm.msig || implicit m.msig then m
+                  else if (not (is_class_level m)) && m.mast.type_params = [] && not (signature_names_self bm.msig || signature_names_self m.msig)
+                          && not (Hashtbl.mem overloads (meth_key bm)) && cls.tparams = [] && widens seen m.msig then make_bridge cls seen m
+                  else error m.mloc "%s overrides %s.%s with a different signature" (shown_own m.mname) bm.mcls.cname (shown_own m.mname) in
                 (* Self in an override: C++ takes another class's pointer as a result only *)
                 if List.exists (fun p -> mentions_self p.pty) (bm.msig.params @ m.msig.params) then
                   error m.mloc "%s overrides %s.%s, one of whose parameters is a Self: not supported yet" m.mname bm.mcls.cname m.mname;
@@ -1640,13 +1747,21 @@ let maker_prefix = Names.hidden "new_"
 (* a method the compiler made between a call and what it calls, which no traceback shows *)
 let trampoline_of_name n = String.starts_with ~prefix:trampoline_prefix n || String.starts_with ~prefix:maker_prefix n
 
-let rec family_members (m : meth) = m :: List.concat_map family_members m.moverrides
-
-let same_default (a : param) (b : param) =
-  match (a.pdefault, b.pdefault) with
-  | None, None -> true
-  | Some d, Some d' -> const_same d d'
+(* Whether [m] is a bridge (Hir.bridges), read from its checked body, which a program read from HIR
+   JSON has too: a call of the method behind it *)
+let is_bridge (m : meth) =
+  let behind (x : expr) = match x.e with
+    | Call (Method w, { e = Self; _ } :: _, _) -> String.starts_with ~prefix:own_prefix w.mname && w.mname <> m.mname && shown_own w.mname = shown_own m.mname
+    | _ -> false in
+  match m.mbody with
+  | [ { s = Return (Some x) | ExprStmt x; _ } ] ->
+    let rec any (x : expr) = behind x || List.exists any (children x) in
+    any x
   | _ -> false
+
+let hidden_frame (m : meth) = trampoline_of_name m.mname || is_bridge m
+
+let rec family_members (m : meth) = m :: List.concat_map family_members m.moverrides
 
 (* For each parameter of [m]: whether an override below [m] gives it another default or none, so
    that a call through [m] leaving it out must take the receiver's (the trampoline). *)
@@ -1656,17 +1771,6 @@ let varying_defaults (m : meth) =
       p.pdefault <> None
       && List.exists (fun (o : meth) -> match List.nth_opt o.msig.params i with Some q -> not (same_default p q) | None -> true) below)
     m.msig.params
-
-(* The default value of each parameter of [f] (a method's, without self) as written, in the
-   signature's order (by position, *args, keyword-only). *)
-let default_exprs (f : A.funcdef) =
-  let a = f.fargs in
-  let static = List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators in
-  let positional = match a.posonlyargs @ a.args with ps when static -> ps | _self :: rest -> rest | [] -> [] in
-  let npos = List.length positional and nd = List.length a.defaults in
-  List.mapi (fun i _ -> if i >= npos - nd then Some (List.nth a.defaults (i - (npos - nd))) else None) positional
-  @ (match a.vararg with Some _ -> [ None ] | None -> [])
-  @ a.kw_defaults
 
 (* CPython's TypeError for arguments missing from a call of [qual] (Python/ceval.c
    missing_arguments): "C.f() missing 2 required positional arguments: 'a' and 'b'". *)
@@ -1726,7 +1830,7 @@ let make_trampoline (m : meth) =
   let call = e (A.Call (e (A.Attribute (name "self", m.mname)), pos_args, kw_args)) in
   let last = if m.msig.ret = TNone then [ st (A.Expr call) ] else [ st (A.Return (Some call)) ] in
   let arg n = { A.name = n; annotation = None; aloc = loc } in
-  let tname = trampoline_prefix ^ m.mname in
+  let tname = trampoline_prefix ^ (if Names.is_hidden m.mname then String.sub m.mname 1 (String.length m.mname - 1) else m.mname) in
   let fargs = { A.posonlyargs = []; args = List.map arg ("self" :: mask :: List.filter_map (fun (p : param) -> if p.pkind = Positional || p.pkind = PosOnly then Some p.pname else None) params);
                 vararg = List.find_map (fun (p : param) -> if p.pkind = VarArgs then Some (arg p.pname) else None) params;
                 kwonlyargs = List.filter_map (fun (p : param) -> if p.pkind = KwOnly then Some (arg p.pname) else None) params;
@@ -1745,7 +1849,7 @@ let make_trampoline (m : meth) =
 let add_default_trampolines classes =
   let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
   let script_base (x : meth) = match x.mcls.base with
-    | Some b -> (match find_method b x.mname with Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin -> Some bm | _ -> None)
+    | Some b -> (match plain_method b x.mname with Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin -> Some bm | _ -> None)
     | None -> None in
   let same_defaults (a : meth) (b : meth) =
     List.length a.msig.params = List.length b.msig.params && List.for_all2 same_default a.msig.params b.msig.params in
@@ -1760,13 +1864,13 @@ let add_default_trampolines classes =
               let r = root m in
               if r.mcls.cmod <> cls.cmod && not (same_defaults bm m) then
                 error m.mloc "%s overrides %s.%s with different default argument values, %s being defined in another module: not supported by Snakehead yet (CPython uses the override's default; define the override in %s's module, or give it the same defaults)"
-                  m.mname bm.mcls.cname m.mname r.mcls.cname r.mcls.cname
+                  (shown_own m.mname) bm.mcls.cname (shown_own m.mname) r.mcls.cname r.mcls.cname
             | None ->
               let members = family_members m in
               if m.moverrides <> [] && trampoline_of m = None && List.exists (fun o -> not (same_defaults m o)) members then begin
                 List.iter (fun (o : meth) ->
                     if implicit o.msig then
-                      error o.mloc "%s overrides %s.%s with different default argument values in a method without type hints: not supported by Snakehead yet (annotate it)" o.mname m.mcls.cname m.mname) members;
+                      error o.mloc "%s overrides %s.%s with different default argument values in a method without type hints: not supported by Snakehead yet (annotate it)" (shown_own o.mname) m.mcls.cname (shown_own m.mname)) members;
                 let pairs = List.map (fun (o : meth) -> (o, make_trampoline o)) members in
                 default_trampolines := pairs @ !default_trampolines;
                 List.iter (fun ((o : meth), t) ->
