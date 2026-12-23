@@ -1246,6 +1246,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/operators_dates.py::timedelta.__mul__": NARROWED_UNIONS,
     "tests/cases/operators_dates.py::date.__add__": UNCALLED,
     "tests/cases/std_heapq_objects.py::Queue.__init__:self.heap": PARTIAL_TYPES,
+    "tests/cases/number_methods.py::Span.__round__": NARROWED_UNIONS,
     "tests/cases/overload_methods.py::Delta.__init__": INIT_CALLED_LATER,
     "tests/cases/overload_methods.py::Shelf.__init__": GENERIC_CLASSES,
     "tests/cases/unpack_other_types.py::f": NARROWED_UNIONS,

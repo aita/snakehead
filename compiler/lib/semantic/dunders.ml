@@ -95,6 +95,7 @@ let op_text (op : A.binop) =
    [name]'s receiver is the right operand *)
 let declined_text name =
   match op_of_method name with
+  | None when name = "__divmod__" -> Some ("unsupported operand type(s) for divmod(): '", false)
   | Some (op, reflected) -> Some (Printf.sprintf "unsupported operand type(s) for %s: '" (op_text op), reflected)
   | None ->
     let order = [ ("__lt__", "<"); ("__le__", "<="); ("__gt__", ">"); ("__ge__", ">=") ] in
@@ -141,8 +142,9 @@ let declines (m : meth) =
     | s :: rest -> List.exists (block left) (Syntax.Ast_walk.blocks s) || block left rest in
   block (match m.msig.params with [ p ] -> members p.pty | _ -> [ TNone ]) m.mast.body
 
-(* Whether [m] returns NotImplemented for every operand of type [t], one its parameter does not take *)
-let declines_type (t : ty) (m : meth) =
+(* Whether [m] returns NotImplemented for every operand of type [t], one its parameter does not take;
+   [or_false]: or False *)
+let declines_type ?(or_false = false) (t : ty) (m : meth) =
   let test = operand_test m (match m.msig.params with [ p ] -> p.pname | _ -> "") in
   (* `No: another answer on some path; `On: it runs on past its end for some *)
   let rec block left (b : A.stmt list) =
@@ -150,6 +152,10 @@ let declines_type (t : ty) (m : meth) =
     | _ when left = [] -> `Yes
     | [] -> `On
     | { A.s = A.Return (Some { desc = A.Name "NotImplemented"; _ }); _ } :: _ -> `Yes
+    | { A.s = A.Return (Some { desc = A.Constant (A.Bool false); _ }); _ } :: _ when or_false -> `Yes
+    (* `return isinstance(other, C) and ...` *)
+    | { A.s = A.Return (Some { desc = A.BoolOp (A.And, c :: _); _ }); _ } :: _
+      when or_false && (match test left c with Some ([], _) -> true | _ -> false) -> `Yes
     | { A.s = A.If (c, body, orelse); _ } :: rest -> (
       let yes, no = Option.value (test left c) ~default:(left, left) in
       match (block yes body, block no orelse) with

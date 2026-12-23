@@ -3525,10 +3525,17 @@ and call_builtin_fn fs loc n args kws =
   | "next" -> builtin_next fs loc args kws
   | "len" -> builtin_len fs loc args kws
   | "int" when List.length args <> 1 || kws <> [] -> int_base_call fs loc args kws
-  | "int" -> int_of loc (one ())
-  | "float" -> float_of loc (one ())
+  | "int" -> (
+    let x = one () in
+    match special_result fs loc x [ "__int__"; "__index__" ] [] (Some TInt) with Some r -> r | None -> int_of loc x)
+  | "float" -> (
+    let x = one () in
+    match special_result fs loc x [ "__float__" ] [] (Some TFloat) with
+    | Some r -> r
+    | None -> (match special_result fs loc x [ "__index__" ] [] (Some TInt) with Some r -> float_of loc r | None -> float_of loc x))
   | "abs" -> (
     let x = one () in
+    match special_result fs loc x [ "__abs__" ] [] None with Some r -> r | None ->
     match soft_number x with
     | Some n -> soft_relaxed := true; mk (Call (Builtin { bk = Abs; info = info_of Abs (TVar n) }, [ x ], [ 0 ])) (TVar n) loc
     | None -> abs_of loc x)
@@ -3880,9 +3887,11 @@ and builtin_round fs loc args (kws : A.keyword list) =
     | [ a ], [ { arg = Some "ndigits"; value; _ } ] -> [ a; value ]
     | _ -> error loc "round() takes only ndigits=... as a keyword" in
   let number (a : A.expr) = enum_as_value (as_bound (check_expr fs a)) in
+  let special (x : expr) ns = special_result fs loc x [ "__round__" ] ns None in
   match args with
   | [ a ] | [ a; { desc = A.Constant A.None_; _ } ] -> (
     let x = number a in
+    match special x (List.map (fun a -> check_expr fs a) (List.tl args)) with Some r -> r | None ->
     no_any x "passing it to round()";
     match x.ty with
     | TFloat -> call_builtin Round TInt loc [ x ]
@@ -3892,6 +3901,7 @@ and builtin_round fs loc args (kws : A.keyword list) =
     let x = number a in
     no_any x "passing it to round()";
     let n' = number n in
+    match special x [ n' ] with Some r -> r | None ->
     if n'.ty <> TInt then error n.loc "round()'s ndigits must be an int, not a %s" (ty_name n'.ty);
     match x.ty with
     | TFloat | TInt -> call_builtin (RoundDigits x.ty) x.ty loc [ x; n' ]
@@ -3901,6 +3911,9 @@ and builtin_round fs loc args (kws : A.keyword list) =
 (* divmod(a, b): (a // b, a % b) of ints, or of floats where either is a float *)
 and builtin_divmod fs loc args kws =
   match simple_args fs loc "divmod" args kws 2 with
+  | [ ({ ty = TClass _; _ } as a); b ] when Dunders.find a.ty "__divmod__" <> None ->
+    if Dunders.find b.ty "__rdivmod__" <> None then error loc "divmod() where both classes may have a method for it (__divmod__, __rdivmod__) is not supported yet";
+    Option.get (special_result fs loc a [ "__divmod__" ] [ b ] None)
   | [ a; b ] -> (
     let a = enum_as_value a and b = enum_as_value b in
     match (a.ty, b.ty) with
@@ -5667,6 +5680,36 @@ and method_overload_call fs loc (c : cls) (m : meth) sigs pos named call =
   List.iter (fun p -> no_inner_self loc c m.mcls p.pty) m.msig.params;
   if mentions_self m.msig.ret then no_inner_self loc c m.mcls (TList m.msig.ret);
   overload_pick fs loc (m.mcls.cname ^ "." ^ m.mname) ~std:(Dunders.trusted m.mcls) sigs impl pos named (fun xs order -> call xs order impl.ret loc)
+
+(* What a built-in gives of an object [x] through the first of its class's methods [names]: abs(x)
+   is x.__abs__(), round(x, n) x.__round__(n) with [args] the rest. None where [x] is no object
+   with one. [ret]: the type the built-in's result must have. *)
+and special_result fs loc (x : expr) names (args : expr list) (ret : ty option) =
+  match (x.ty, List.find_opt (fun n -> Dunders.find x.ty n <> None) names) with
+  | TClass c, Some n ->
+    let m = Option.get (find_method c n) in
+    let r = match method_overloads c m with
+      | Some sigs ->
+        method_overload_call fs loc c m sigs args [] (fun xs order -> mk (Call (Method m, x :: xs, 0 :: List.map (fun i -> i + 1) order)))
+      | None ->
+        let ps = m.msig.params in
+        let given = List.length args in
+        if given > List.length ps || List.exists (fun p -> p.pkind = KwOnly || p.pkind = VarArgs) ps then
+          error loc "%s.%s does not take the %d argument(s) this call gives it" c.cname n given;
+        (* the others by their defaults *)
+        let rest = List.filteri (fun i _ -> i >= given) ps in
+        let rest = List.map (fun (p : param) -> match p.pdefault with
+            | Some d -> d
+            | None -> error loc "%s.%s needs its argument %s here" c.cname n p.pname) rest in
+        let xs = List.mapi (fun i (a : expr) -> expect_ty a.loc ~target:(member_ty c (List.nth ps i).pty) a) args in
+        if m.mast.type_params <> [] || implicit_meth m then
+          dunder_of fs loc x c n (List.map (fun (a : expr) -> (a.loc, a)) args) ~order:(List.init (1 + given) Fun.id)
+        else self_result fs loc c m.mcls m.msig.ret (fun t -> mk (Call (Method m, x :: xs @ rest, List.init (1 + List.length ps) Fun.id)) t loc) in
+    (match ret with
+     | Some t when not (equal_ty r.ty t) -> error loc "%s of %s must be annotated -> %s" n c.cname (ty_name t)
+     | _ -> ());
+    Some r
+  | _ -> None
 
 (* len(o): __len__'s result, checked as CPython's len() does (a standard module's own is not
    negative) *)

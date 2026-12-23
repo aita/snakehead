@@ -280,6 +280,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     class has it and is `x = x op v` otherwise; where only a class below has it, a compile-time error, as is the
     truth of an object that only a class below decides (its `__bool__`), in whichever module that
     class is (below). `-o`, `+o`, `~o`: `__neg__`, `__pos__`, `__invert__`.
+  - `abs(o)`, `round(o)`, `round(o, n)`, `int(o)`, `float(o)`, `divmod(o, p)`: `__abs__`, `__round__`,
+    `__int__` (else `__index__`), `__float__` (else `__index__`), `__divmod__`
+    (`Check.special_result`; `tests/cases/number_methods.py`). Not yet: `__rdivmod__`, `math.floor()`,
+    `ceil()` and `trunc()` of objects, `hex()` and the like through `__index__`.
   - `sorted()`, `list.sort()`, `min()` and `max()` of objects (a list of them, or the arguments of
     `min(a, b)`) without `key=`: `<` (`>` in `max()`) of two of them, `__lt__` or the order of
     `@dataclass(order=True)`, made as `lambda a, b: a < b` where the call is (`Check.order_fn`) and
