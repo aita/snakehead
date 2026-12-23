@@ -1,0 +1,8 @@
+free: noraise; may allocate: line 22 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+A.__init__: noraise; noalloc
+A.go: noraise; may allocate: line 43 allocates a list
+A.total: noraise; may allocate: line 47 makes an int that has no range (`self.repr_text` is a field of plain int), which may be a big int, which allocates
+A.lam: may raise ValueError; may allocate: line 51 allocates a list
+$init: may raise ValueError; may allocate: line 54 calls A.go, which allocates a list (line 43)
+$start: may raise ValueError; may allocate: line 54 calls $init, which calls A.go, which allocates a list (line 43)
+lambda (line 51): noraise; may allocate: line 51 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates

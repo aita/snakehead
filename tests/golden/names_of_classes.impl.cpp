@@ -94,7 +94,7 @@ snakehead::Int snk_h_type_A::go()
         snakehead::Int helper_1 = ::snk::names_of_classes::helper(1);
         snakehead::shadow::root<5>(snk_roots_, helper_1);
         SNK_CHECK(43);
-        return snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(tmp_1, helper_1), helper), snakehead::Int(LIMIT)), LIMIT), snakehead_),
+        return snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(tmp_1, helper_1), helper), snakehead::Int(::snk::names_of_classes::LIMIT)), LIMIT), snakehead_),
                                       c->v);
     }
     return 0;

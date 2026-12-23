@@ -17,6 +17,8 @@ let cpp_keywords =
     "unsigned"; "using"; "virtual"; "void"; "volatile"; "wchar_t"; "while"; "xor"; "xor_eq";
     (* names the generated code itself uses *)
     "snakehead"; "std"; "state"; "out"; "descriptor"; "type";
+    (* functions it calls unqualified (argument-dependent lookup), which a member would hide *)
+    "repr_text"; "to_text";
     (* the test macros (snakehead/check.hpp) *)
     "SNK_FRAME"; "SNK_LIB_FRAME"; "SNK_ENTER"; "SNK_ENTER_POLL"; "SNK_SAFEPOINT"; "SNK_POLL"; "SNK_CHECK"; "SNK_REQUIRE"; "SNK_PASS"; "SNK_RAISE";
     (* members every class struct has *)
@@ -110,7 +112,10 @@ let member_stems =
     "exc"; "caller_exc";
     (* the locals a generated dunder declares (Decls.generated_guard, repr_running):
        recursion_depth_, repr_running_ *)
-    "recursion_depth"; "repr_running" ]
+    "recursion_depth"; "repr_running";
+    (* the functions beside an Enum, a union or a NamedTuple, called unqualified (Enum_cpp, Decls) *)
+    "enum_name"; "enum_value"; "enum_index"; "enum_members"; "enum_missing"; "enum_name_index"; "enum_name_or_none";
+    "enum_value_members"; "enum_flag_name"; "enum_invert"; "enum_contains"; "enum_bit_count"; "union_text"; "union_repr"; "as_tuple" ]
 
 (* The C++ name of a Python name, one to one. Most names keep their spelling; a
    keyword takes a trailing underscore (type -> type_); a name with one leading underscore and a
@@ -146,9 +151,9 @@ let cpp name =
   else if is_upper stem.[0] || keyword_name stem || List.mem stem member_stems then escape name
   else name
 
-(* The C++ names of the program's classes and enums that something inside a struct or a function
+(* The C++ names of the program's classes, enums and constants that something inside a struct or a function
    of the program's is named too (a field, a method, a parameter, a local, a type parameter): C++
-   would take the name for that one where the type is meant (Cnames.note_hidden_types fills it
+   would take the name for that one where the type or the constant is meant (Cnames.note_hidden_types fills it
    before the lowering). *)
 let hidden_types : (string, unit) Hashtbl.t = Hashtbl.create 4
 

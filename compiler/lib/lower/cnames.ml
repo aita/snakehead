@@ -105,6 +105,12 @@ let runtime_const_cpp = function SysArgv -> "snakehead::sys::argv" | HostValue q
 (* A class's name as an identifier: its definition's, without type arguments *)
 let cls_name (c : cls) = qualify c.cmod (Semantic.Names.type_cpp c.cname)
 
+(* A module's constant as code names it: fully qualified where something else is named so too (a
+   method would read its class's field of that name). *)
+let const_cpp (k : const) =
+  let n = Semantic.Names.cpp k.kname in
+  if k.kmod <> "" && Hashtbl.mem Semantic.Names.hidden_types n then module_var_cpp k.kmod n else qualify k.kmod n
+
 (* Fills Names.hidden_types for the program [p]. Not a class the code of a [host] names. *)
 let note_hidden_types ~host (p : program) =
   let module N = Semantic.Names in
@@ -114,6 +120,7 @@ let note_hidden_types ~host (p : program) =
   items (function
       | IClass c when c.chost = None && not (host && c.host_export) -> Hashtbl.replace types (N.cpp c.cname) ()
       | IEnum en -> Hashtbl.replace types (N.cpp en.ename) ()
+      | IConst k -> Hashtbl.replace types (N.cpp k.kname) ()
       | _ -> ());
   let taken n = if Hashtbl.mem types n then Hashtbl.replace N.hidden_types n () in
   let body params (b : stmt list) =
