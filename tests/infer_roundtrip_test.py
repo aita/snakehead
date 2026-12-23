@@ -115,6 +115,13 @@ VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen datacla
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/dynamic_exit.py::go": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::noexc": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::fin": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::gen": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::keep": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::Mixed.__exit__": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::Bools.__exit__": DYNAMIC_MODULE,
     "tests/cases/exit_literal.py::Quiet.__exit__": WITH_UNHINTED,
     "tests/cases/exit_literal.py::Loud.__exit__": WITH_UNHINTED,
     "tests/cases/exit_literal.py::narrowed:x": PARTIAL_TYPES,
