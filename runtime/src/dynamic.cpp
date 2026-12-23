@@ -2637,6 +2637,13 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         }
         return x[0];
     }
+    if (name == "free") {   // the same read in a closure
+        if (x[0].type() == &unbound_desc) {
+            free_var_unbound(std::string(str_of(x[1]).view()).c_str(), false);
+            return Any();
+        }
+        return x[0];
+    }
     if (name == "getattr" || name == "hasattr") {   // an object's attribute by name
         only({});
         if (name == "getattr")
@@ -2937,7 +2944,7 @@ std::string text(const Any& a, bool as_str)
     if (Any r; as_str && dunder(a, "__str__", nullptr, 0, r))
         return raised() ? std::string() : std::string(str_of(r).view());
     if (as_str && any_is_object<BaseException>(a))   // (its message; repr_into's is ValueError('...'))
-        return std::string(exception_str(static_cast<BaseException*>(a.object())).view());
+        return std::string(exception_own_str(static_cast<BaseException*>(a.object())).view());
     std::string out;
     repr_into(out, a, 0);
     return out;

@@ -736,6 +736,23 @@ let assigned_names (body : A.stmt list) =
   List.iter stmt body;
   names
 
+(* A body without its statements that assign one name, `x = v`, `x: T = v` and `x += v` (their
+   values stay): the names left in it are assigned in some other way. *)
+let rec without_plain_assignments (body : A.stmt list) : A.stmt list =
+  let block = without_plain_assignments in
+  List.map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Assign ([ { desc = A.Name _; _ } ], v) | A.AnnAssign ({ desc = A.Name _; _ }, _, Some v, _)
+      | A.AugAssign ({ desc = A.Name _; _ }, _, v) -> { s with s = A.Expr v }
+      | A.If (c, a, b) -> { s with s = A.If (c, block a, block b) }
+      | A.While (c, a, b) -> { s with s = A.While (c, block a, block b) }
+      | A.For (t, it, a, b) -> { s with s = A.For (t, it, block a, block b) }
+      | A.With (items, a) -> { s with s = A.With (items, block a) }
+      | A.Try (a, hs, b, f) ->
+        { s with s = A.Try (block a, List.map (fun (h : A.handler) -> { h with hbody = block h.hbody }) hs, block b, block f) }
+      | A.Match (x, cases) -> { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = block c.mbody }) cases) }
+      | _ -> s) body
+
 (* The names an except clause binds with `as` in a function's own body (a nested def's or
    class's body is a scope of its own, as for assigned_names). *)
 let handler_names (body : A.stmt list) =

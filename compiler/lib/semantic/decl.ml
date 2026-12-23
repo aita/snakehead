@@ -771,9 +771,14 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
     error s.sloc "%s must be `def %s(self) -> str`" f.fname f.fname;
   (* the report of an uncaught exception and the traceback module call an exception class's own
      __str__ through a registration beside its descriptor, which a template has one of per
-     instantiation (E3) *)
+     instantiation (E3); so do str(e) and repr(e) where only the object tells the class *)
   if f.fname = "__str__" && cls.tparams <> [] && Hir.subclass cls Exceptions.base_exc then
     error s.sloc "a generic exception class's own __str__ is not supported by Snakehead yet: the report of an uncaught exception cannot call it (SPEC.md 4.2); define it on a class that is not generic";
+  if f.fname = "__repr__" && cls.tparams <> [] && Hir.subclass cls Exceptions.base_exc then
+    error s.sloc "a generic exception class's own __repr__ is not supported yet: repr(e) of a base class's variable cannot call it; define it on a class that is not generic";
+  (* an exception in an f-string or format() shows its str() (Builtins.exc_text) *)
+  if f.fname = "__format__" && Hir.subclass cls Exceptions.base_exc then
+    error s.sloc "a __format__ of an exception class is not supported yet: an f-string and format() show an exception by its __str__";
   if f.fname = "__format__" && ((match msig.params with [ p ] -> p.pty <> TStr || p.pkind = KwOnly | _ -> true) || msig.ret <> TStr) then
     error s.sloc "__format__ must be `def __format__(self, spec: str) -> str`";
   if f.fname = "__post_init__" && not cls.dataclass then error s.sloc "__post_init__ outside a dataclass is never called";

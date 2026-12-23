@@ -51,6 +51,31 @@ let generator_of used fname =
    their __exit__, so never dropped unfinished once entered (Passes' warning does not apply). *)
 let generated : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
 
+(* The @contextmanager functions, by file and place, through whose yield every exception passes
+   on: none of their handlers around it runs to its end, returns, breaks or continues. A with of
+   a call of one swallows nothing. *)
+let passes_on : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+
+let rec always_raises (body : A.stmt list) =
+  let rec leaves (s : A.stmt) =
+    (match s.s with A.Return _ | A.Break | A.Continue -> true | _ -> false) || List.exists (List.exists leaves) (W.blocks s) in
+  (match List.rev body with { s = A.Raise _; _ } :: _ -> true | _ -> false) && not (List.exists leaves body)
+
+and raises_through (body : A.stmt list) =
+  List.for_all (fun (s : A.stmt) ->
+      match s.s with
+      | A.Try (b, hs, o, f) ->
+        (not (W.contains_yield b) || List.for_all (fun (h : A.handler) -> always_raises h.hbody) hs)
+        && f_plain f && List.for_all raises_through ((b :: List.map (fun (h : A.handler) -> h.hbody) hs) @ [ o ])
+      | A.With (_, b) -> not (W.contains_yield b)
+      | A.FunctionDef _ | A.ClassDef _ -> true
+      | _ -> List.for_all raises_through (W.blocks s)) body
+
+(* a finally that a jump does not leave (it would drop the exception) *)
+and f_plain (f : A.stmt list) =
+  List.for_all (fun (s : A.stmt) ->
+      match s.s with A.Return _ | A.Break | A.Continue -> false | _ -> List.for_all f_plain (W.blocks s)) f
+
 let is_generated (loc : A.loc) = Hashtbl.mem generated (!Diag.file, loc)
 
 (* The decorated function's own name, by its module's file (as [generated]), its generator's name
@@ -253,6 +278,7 @@ let split ~in_class ~gname (s : A.stmt) (fd : A.funcdef) =
     | d :: _ -> { loc with A.line = d.loc.line; col = d.loc.col }
     | [] -> loc in
   Hashtbl.replace generated (!Diag.file, at) ();
+  if raises_through fd.body then Hashtbl.replace passes_on (!Diag.file, loc) ();
   name_source gname at.line fd.fname;
   [ { A.s = A.FunctionDef gen; sloc = at }; { s with s = A.FunctionDef wrapper } ]
 

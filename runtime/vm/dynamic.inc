@@ -3055,6 +3055,12 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
                                           + "' where it is not associated with a value");
         return x[0];
     }
+    if (name == "free") {   // the same read in a closure
+        if (x[0].u == UNBOUND)
+            throw_text<NameError>("cannot access free variable '" + std::string(as_str(x[1]).view())
+                                  + "' where it is not associated with a value in enclosing scope");
+        return x[0];
+    }
     if (name == "set_of" || name == "set_ofc") {   // {a, b, ...}: each added in turn
         Object* s = new_set();
         for (std::uint32_t i = 0; i < n; i++)
