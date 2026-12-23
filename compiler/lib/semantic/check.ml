@@ -4367,7 +4367,7 @@ and builtin_reversed fs loc args kws =
    | [ { desc = A.Call ({ desc = A.Name "range"; _ }, _, _); _ } ] when builtin_name fs "range" ->
      error loc "reversed(range(...)) is supported only in a for loop"
    | _ -> ());
-  match List.map (fun (x : expr) -> match x.ty with TDictView _ -> x | _ -> as_seq x) (simple_args fs loc "reversed" args kws 1) with
+  match List.map (fun (x : expr) -> match x.ty with TDictView _ -> x | TDict _ -> dict_keys_view x | _ -> as_seq x) (simple_args fs loc "reversed" args kws 1) with
   | [ ({ ty = TDictView (w, k, v); _ } as x) ] ->
     (* a dict view, from its last entry, live as CPython's reverse iterator *)
     call_rt (runtime ~allocates:"allocates an iterator" (CFunc "snakehead::reversed_view")) (TIter (dview_elt w k v)) loc [ x ]
@@ -4377,7 +4377,7 @@ and builtin_reversed fs loc args kws =
     call_builtin (IterOp "reversed") (TIter TStr) loc [ chars ]
   | [ ({ ty = TClass c; _ } as x) ] when Dunders.find x.ty "__reversed__" <> None -> dunder_iter fs ~name:"__reversed__" loc x c
   | [ { ty = TIter _ | TGen _; _ } ] -> error loc "reversed() of an iterator: it has no end to start from (CPython: TypeError)"
-  | [ x ] -> error loc "reversed() of a %s is not supported yet (of a list or a str it is)" (ty_name x.ty)
+  | [ x ] -> error loc "reversed() of a %s is not supported yet (of a list, a str or a dict it is)" (ty_name x.ty)
   | _ -> assert false
 
 (* The function map() or filter() calls, of the sources' element types [elts]: a function

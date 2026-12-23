@@ -580,7 +580,7 @@ all the elements at once (`list()`, `tuple()`, `sorted()`, `set()`, `frozenset()
 `list(d.keys())` makes the one list CPython makes). The lazy consumers, `iter()`, `zip()`, `map()`,
 `filter()` and `enumerate()` outside a `for`, take the dict's own iterator
 (`snakehead::iter_view`), and `reversed()` walks the entries from the last
-(`snakehead::reversed_view`), both live with CPython's `RuntimeError` when the dict changes size
+(`snakehead::reversed_view`; of the dict itself, `reversed(d)`, its keys), both live with CPython's `RuntimeError` when the dict changes size
 between two steps (`for x in enumerate(d.items())` and the other `for` forms loop over the dict
 itself, no iterator made). Indexing a view, `append()` and the other list methods are compile-time errors with
 mypy's messages; `isdisjoint()`, `.mapping`, `is` between views and `==` with other types (a list:
