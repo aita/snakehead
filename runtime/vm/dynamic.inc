@@ -2921,10 +2921,8 @@ struct FormatArgs {
         throw_key(of_str(str(name)));
     }
     Word attr(Word v, std::string_view name) { return dyn_getattr(v, name); }
-    Word item(Word v, std::string_view key, bool index)
-    {
-        return dyn_getitem(v, index ? box_int(std::stoll(std::string(key))) : of_str(str(key)));
-    }
+    Word item(Word v, std::string_view key) { return dyn_getitem(v, of_str(str(key))); }
+    Word item(Word v, std::int64_t index) { return dyn_getitem(v, box_int(index)); }
     std::string text(Word v, char conversion, const std::string& spec)
     {
         if (conversion == 'a')

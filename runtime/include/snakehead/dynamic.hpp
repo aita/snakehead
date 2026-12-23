@@ -226,7 +226,7 @@ list<T> to_list_by(const Any& a, const char* type, F convert);
 bool repr_dynamic(std::string& out, const Any& a);
 // s.format(...) of dynamic code: the fields {name.attr[key]!r:spec} replaced. The engine gives the
 // values (V) and what is done with them: of.positional(i) and of.named(name) an argument,
-// of.attr(v, name) and of.item(v, key, is_index), and of.text(v, conversion, spec) its text.
+// of.attr(v, name) and of.item(v, key) (a str or an index), and of.text(v, conversion, spec) its text.
 template <class V, class Of>
 struct FieldFormatter {
     Of& of;
@@ -236,6 +236,18 @@ struct FieldFormatter {
     {
         raise_text<ValueError>(message, std::char_traits<char>::length(message));
         raise_onward();
+    }
+    // the int of decimal digits
+    static std::int64_t number(std::string_view digits)
+    {
+        std::int64_t n = 0;
+        for (const char c : digits) {
+            const int d = c - '0';
+            if (n > (INT64_MAX - d) / 10)
+                bad("Too many decimal digits in format string");
+            n = n * 10 + d;
+        }
+        return n;
     }
     V value(std::string_view field)
     {
@@ -254,7 +266,7 @@ struct FieldFormatter {
                 if (next > 0)
                     bad("cannot switch from automatic field numbering to manual field specification");
                 next = -1;
-                return of.positional(std::stoll(std::string(first)));
+                return of.positional(number(first));
             }
             return of.named(first);
         };
@@ -274,7 +286,7 @@ struct FieldFormatter {
             if (attribute)
                 v = of.attr(v, name);
             else {
-                v = of.item(v, name, digits(name));
+                v = digits(name) ? of.item(v, number(name)) : of.item(v, name);
                 end++;
                 if (end < field.size() && field[end] != '.' && field[end] != '[')
                     bad("Only '.' or '[' may follow ']' in format field specifier");

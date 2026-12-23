@@ -908,7 +908,10 @@ let rec dyn_reads_as (t : ty) =
   | TAny | TInt | TFloat | TBool | TStr | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
   | TOptional t -> dyn_reads_as t
   | TList e -> dyn_reads_as e && (match e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
-  | TFunc _ | TGen _ | TIter _ -> true   (* its type arguments not checked *)
+  (* a function or an iterator of dynamic code takes and gives Anys, which typed code would read as
+     its own types' values *)
+  | TFunc (ps, r) -> List.for_all (fun p -> p = TAny) ps && (r = TAny || r = TNone)
+  | TIter t | TGen (t, _, _) -> t = TAny
   | TClass _ -> unboxable t = None
   | TTuple ts -> List.for_all dyn_reads_as ts   (* a copy *)
   | TUnion ts -> List.for_all dyn_union_member ts
@@ -949,6 +952,8 @@ let dyn_to loc ~target (e : expr) =
       dyn "builtin:union" TAny loc (e :: mk (Str (ty_name target)) TStr loc :: List.map type_of ts)
     | _ -> e in
   if dyn_reads_as target then Builtin_facts.call (DynTo target) target loc [ e ]
+  else if (match target with TFunc _ | TOptional (TFunc _) -> true | _ -> false) then
+    error loc "a function held in an untyped name of dynamic code where %s is expected is not supported yet: it takes and gives Anys (write it there, as a lambda or as the name of a def with hints)" (ty_name target)
   else error loc "an Any value of dynamic code where %s is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)" (ty_name target)
 
 (* The Literal value a constant expression is: an int, str or bool literal, -n, an Enum member,
