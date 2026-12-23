@@ -194,5 +194,7 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   summary says how many did.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
   machines, and each machine among its processors.
-- **What is cached**: the opam switch and Emscripten's SDK, each keyed on its version. Snakehead's own build cache is not kept from one job to another: a stale entry would
-  hide a fault.
+- **What is cached**: the opam switch and Emscripten's SDK, each keyed on its version. Snakehead's
+  own build cache is not kept from one job to another: a stale entry would hide a fault.
+- **The oracle** on Linux is a pinned CPython 3.14 with `math` built in (`CPYTHON_VERSION`):
+  `tests/modules/shadow_math` fails under one that has it as an extension module.
