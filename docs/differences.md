@@ -112,9 +112,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 `snakehead repl` compiles each chunk before it runs, so some of what CPython finds when a line runs
 is an error when it is typed, and nothing of that chunk runs:
 
-- A function that uses a name not bound yet is refused (`unknown function f`): define `f` first.
-- `def` and `class` inside an `if` or another block, `del x` and `global x` of a variable that has no
-  value yet are not supported at the prompt.
+- `class` inside an `if` or another block is not supported.
+- An error of the checker (`error: ...`) has no counterpart in CPython: the construct is outside the
+  language, or what dynamic code can hold (an Enum's member in a variable, "Not yet" below).
+- With `--typed` a function that uses a name not bound yet is refused: define that first.
+
+A name nothing binds raises `NameError` when it is read, as in CPython, so a function may be typed
+before the ones it calls. The compiler's warnings are not shown at the prompt.
 
 A name bound again (`def f` typed a second time, `f = 5`, an import) means the new thing in the
 functions, methods, lambdas and nested functions typed before, whose code is compiled again. Where

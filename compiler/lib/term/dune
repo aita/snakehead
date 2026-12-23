@@ -1,0 +1,4 @@
+(library
+ (name term)
+ (wrapped false)
+ (libraries unix))

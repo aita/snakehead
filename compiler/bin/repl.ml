@@ -140,6 +140,9 @@ type state = {
   cells : cell list;   (* as typed *)
   numbers : (string * int) list;   (* each name bound so far: how often it was bound anew *)
   vars : string list;   (* the variables that hold anything (dynamic code's), which are Anys *)
+  loose : string list;
+      (* those of them that may not be bound: the statement that would bind it may not have come to it
+         (`if c: x = 1`, `global x` in a function). A read tests it, and raises NameError. *)
 }
 
 let number numbers n = Option.value (List.assoc_opt n numbers) ~default:0
@@ -226,11 +229,27 @@ let rec map_types f (s : A.stmt) : A.stmt =
 
 let mk = A.mk
 
-(* The chunk's statements as the prompt means them. A str on its own is a value to show, where the
+(* The numbers of the functions made in blocks, by line: above any definition's of the session *)
+let block_functions = 1_000_000
+
+(* The chunk's statements as the prompt means them. [bound]: whether the session binds a name. `exit()`
+   and `quit()` leave, as CPython's do; the names alone say so. A str on its own is a value to show, where the
    checker takes it for a comment: made the f-string without fields, which it does not. *)
-let rec as_typed (s : A.stmt) : A.stmt =
-  let b = List.map as_typed in
+let rec as_typed ~bound (s : A.stmt) : A.stmt =
+  (* (a function made in a block is a value given to a variable, as every def is in CPython) *)
+  let b = List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef f ->
+        let hidden = Printf.sprintf "%s$%d" f.fname (block_functions + s.sloc.line) in
+        [ { s with s = A.FunctionDef { f with fname = hidden } };
+          { s with s = A.Assign ([ mk (A.Name f.fname) s.sloc ], mk (A.Name hidden) s.sloc) } ]
+      | _ -> [ as_typed ~bound s ]) in
+  let leaves n = (n = "exit" || n = "quit") && not (bound n) in
   let desc = match s.s with
+    | A.Expr ({ desc = A.Call ({ desc = A.Name n; _ } as f, args, []); _ } as e) when leaves n && List.length args < 2 ->
+      A.Raise (Some { e with desc = A.Call ({ f with desc = A.Name "SystemExit" }, args, []) }, None)
+    | A.Expr ({ desc = A.Name n; _ } as e) when leaves n ->
+      let text = Printf.sprintf "Use %s() or %s to exit" n (if Sys.win32 then "Ctrl-Z plus Return" else "Ctrl-D (i.e. EOF)") in
+      A.Expr { e with desc = A.Call (mk (A.Name "print") e.loc, [ mk (A.Constant (A.Str text)) e.loc ], []) }
     | A.Expr ({ desc = A.Constant (A.Str _); _ } as e) -> A.Expr { e with desc = A.JoinedStr [ e ] }
     | A.For (t, it, x, y) -> A.For (t, it, b x, b y)
     | A.While (c, x, y) -> A.While (c, b x, b y)
@@ -311,6 +330,7 @@ type plan = {
   own : cell list;          (* the chunk's cells that stay *)
   body : A.stmt list;       (* what it runs *)
   redo : cell list;         (* the earlier cells to compile again *)
+  loose_here : string list; (* the variables that may not be bound where the chunk's code reads them *)
 }
 
 (* What the chunk [stmts], at the lines [first] to [last], binds and what that changes.
@@ -331,6 +351,29 @@ let plan ~dynamic ~retype (st : state) (stmts : A.stmt list) ~first ~last =
   let bind n = numbers := (n, number !numbers n + 1) :: List.remove_assoc n !numbers; if not (List.mem n !changed) then changed := n :: !changed in
   let same_import n what = number st.numbers n > 0 && List.mem what (imported n) in
   let vars = if dynamic then Semantic.Dynamic.to_declare ~params:[] stmts else [] in
+  (* a function's `global x` of a name nothing binds yet: a variable, bound once the function has run *)
+  let rec globals (s : A.stmt) =
+    (match s.s with A.Global ns -> ns | A.FunctionDef f -> List.concat_map globals f.body | A.ClassDef c -> List.concat_map globals c.cbody
+                  | _ -> List.concat_map (List.concat_map globals) (W.blocks s)) in
+  let is_bound n = List.mem n st.vars || List.mem n vars || current n <> None || (number st.numbers n > 0 && imported n <> []) in
+  let promised = if dynamic then List.sort_uniq compare (List.filter (fun n -> not (is_bound n)) (List.concat_map globals stmts)) else [] in
+  let vars = vars @ promised in
+  (* `del x`: the name is not bound any more; the variable lets go of its value *)
+  let deleted = List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.Delete ts when dynamic -> List.filter_map (fun (t : A.expr) -> match t.desc with A.Name n when is_bound n -> Some n | _ -> None) ts
+      | _ -> []) stmts in
+  let stmts = List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.Delete ts when dynamic ->
+        List.filter_map (fun (t : A.expr) ->
+            let at desc = Some { s with s = desc } in
+            match t.desc with
+            | A.Name n when List.mem n st.vars ->
+              at (A.Assign ([ { t with desc = A.Name (Printf.sprintf "%s$%d" n (number st.numbers n)) } ], mk (A.Constant A.None_) t.loc))
+            | A.Name n when is_bound n -> None
+            | A.Name _ -> at (A.Expr t)   (* (its NameError) *)
+            (* (`del d[k]`: in a block, since the checker takes none at a module's top) *)
+            | _ -> at (A.If (mk (A.Constant (A.Bool true)) t.loc, [ { s with s = A.Delete [ t ] } ], []))) ts
+      | _ -> [ s ]) stmts in
   List.iter (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f -> bind f.fname
@@ -351,6 +394,7 @@ let plan ~dynamic ~retype (st : state) (stmts : A.stmt list) ~first ~last =
         match current n with
         | Some { kind = Typed_var; _ } when not (List.mem n retype) -> ()
         | _ -> bind n) vars;
+  List.iter bind deleted;
   let numbers = !numbers and changed = !changed in
   let cell kind name stmt = { kind; name; number = number numbers name; numbers; stmt; first; last; stubs = [] } in
   (* the chunk's own statements: what they evaluate before they bind (a base, a decorator, a
@@ -398,10 +442,30 @@ let plan ~dynamic ~retype (st : state) (stmts : A.stmt list) ~first ~last =
     | Typed_var -> List.exists (fun d -> d.name = c.name && d.number = c.number) own
     | Def | Class | Code -> false in
   let cells = List.filter (fun c -> not (again c)) st.cells in
+  let fresh = List.filter (fun n -> not (List.mem n st.vars) && List.mem n changed) vars in
+  (* the variables the chunk binds for certain, if it ends *)
+  let sure = List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.Assign (ts, _) -> List.concat_map W.target_names ts
+      | A.With (items, _) -> List.concat_map (fun (i : A.withitem) -> match i.optional_vars with Some t -> W.target_names t | None -> []) items
+      | _ -> []) stmts in
+  (* a loop's variables are bound where its body reads them *)
+  let looped = match stmts with
+    | [ { s = A.For (t, it, _, _); _ } ] ->
+      let read = Hashtbl.create 8 in
+      W.names_in_expr read it;
+      List.filter (fun n -> not (Hashtbl.mem read n)) (W.target_names t)
+    | _ -> [] in
+  (* one assignment binds or raises; else a new variable starts as not bound *)
+  let single = match stmts with [ { s = A.Assign ([ { desc = A.Name _; _ } ], _); _ } ] -> true | _ -> false in
+  let unbound_first = if single || not dynamic then [] else List.filter (fun n -> before n = None) fresh in
+  let start = List.map (fun n ->
+      let l = (List.hd stmts).sloc in
+      { A.s = A.Assign ([ mk (A.Name n) l ], mk (A.Name Semantic.Dynamic.unbound_name) l); sloc = l }) unbound_first in
   let after = { cells = cells @ own; numbers;
                 vars = List.filter (fun n -> not (List.exists (fun c -> c.name = n && c.number = number numbers n) own)
                                              && not (List.mem n changed && not (List.mem n vars))) st.vars
-                       @ List.filter (fun n -> not (List.mem n st.vars) && List.mem n changed) vars } in
+                       @ fresh;
+                loose = List.filter (fun n -> not (List.mem n sure || List.mem n deleted)) (st.loose @ fresh) } in
   (* a cell is compiled again where it mentions a name bound anew; where it is generic, so are
      those that mention it, whose code names its instances *)
   let rec closure names redo =
@@ -415,7 +479,8 @@ let plan ~dynamic ~retype (st : state) (stmts : A.stmt list) ~first ~last =
           | _ -> None) more in
       (* (typed code may leave out a result's type, which then depends on what is called) *)
       closure (if dynamic then generic else List.map (fun c -> c.name) more) (redo @ more) in
-  { after; own; body = prelude @ stmts; redo = closure changed [] }
+  { after; own; body = start @ prelude @ stmts; redo = closure changed [];
+    loose_here = List.filter (fun n -> not (List.mem n looped)) (st.loose @ unbound_first) }
 
 (* The program to check: what is still defined, then the chunk. *)
 let program ~dynamic (p : plan) =
@@ -437,16 +502,25 @@ let program ~dynamic (p : plan) =
 
 (* -- the device ----------------------------------------------------------------------- *)
 
-let send (dev_out, dev_in) image =
-  output_string dev_in "SHRP";
+type device = {
+  dev_out : in_channel;
+  dev_in : out_channel;
+  mutable features : string list;   (* what it says it does beside running images *)
+}
+
+type outcome = Done | Raised | Stopped | Refused | Exit of int | Other
+
+(* An image sent and run; [quiet]: its output given back and not shown. *)
+let send ?(quiet = false) d image =
+  output_string d.dev_in "SHRP";
   let n = String.length image in
-  output_string dev_in (String.init 4 (fun i -> Char.chr ((n lsr (8 * i)) land 0xff)));
-  output_string dev_in image;
-  flush dev_in;
+  output_string d.dev_in (String.init 4 (fun i -> Char.chr ((n lsr (8 * i)) land 0xff)));
+  output_string d.dev_in image;
+  flush d.dev_in;
   (* the device's output, shown as it comes, until its end mark: "\x1e", the status and a newline *)
-  let buf = Bytes.create 4096 in
+  let buf = Bytes.create 4096 and kept = Buffer.create 64 in
   let rec wait mark =
-    match In_channel.input dev_out buf 0 (Bytes.length buf) with
+    match In_channel.input d.dev_out buf 0 (Bytes.length buf) with
     | 0 -> prerr_endline "repl: the device closed the connection"; exit 1
     | n ->
       let got = Bytes.sub_string buf 0 n in
@@ -454,59 +528,141 @@ let send (dev_out, dev_in) image =
         | Some m, _ -> ("", Some (m ^ got))
         | None, Some i -> (String.sub got 0 i, Some (String.sub got i (n - i)))
         | None, None -> (got, None) in
-      print_string shown;
-      flush stdout;
+      if quiet then Buffer.add_string kept shown else (print_string shown; flush stdout);
       match mark with
-      | Some m when String.contains m '\n' -> int_of_string_opt (String.trim (String.sub m 1 (String.index m '\n' - 1)))
+      | Some m when String.contains m '\n' -> String.trim (String.sub m 1 (String.index m '\n' - 1))
       | _ -> wait mark in
-  wait None
+  let status = wait None in
+  let outcome = match String.split_on_char ' ' status with
+    | [ "0" ] -> Done
+    | [ "1" ] -> Raised
+    | [ "2" ] -> Stopped
+    | [ "3" ] -> Refused
+    | [ "4"; code ] -> Exit (Option.value (int_of_string_opt code) ~default:1)
+    | _ -> Other in
+  (outcome, Buffer.contents kept)
+
+(* What the device does (docs/design/repl.md, 2): the question is an image of length 0, which a
+   device from before it refuses. A board's greeting may come before the answer. *)
+let ask_features d =
+  match send ~quiet:true d "" with
+  | Done, answer ->
+    List.iter (fun line ->
+        match String.split_on_char ' ' (String.trim line) with
+        | "features:" :: fs -> d.features <- fs
+        | _ -> ()) (String.split_on_char '\n' answer)
+  | _ -> ()
+
+(* -- Ctrl-C ----------------------------------------------------------------------------- *)
+
+exception Interrupted
+
+let on_ctrl_c f = try ignore (Sys.signal Sys.sigint f) with Invalid_argument _ | Sys_error _ -> ()
+
+(* [f] reads what is typed: Ctrl-C drops it *)
+let reading f =
+  on_ctrl_c (Sys.Signal_handle (fun _ -> raise Interrupted));
+  Fun.protect ~finally:(fun () -> on_ctrl_c Sys.Signal_ignore) f
+
+(* [f] waits for the device, which Ctrl-C reaches by itself where it is on this machine. *)
+let running d f =
+  if not (List.mem "signal" d.features) then begin
+    let asked = ref false in
+    on_ctrl_c (Sys.Signal_handle (fun _ ->
+        if !asked then exit 130;
+        asked := true;
+        prerr_endline "\nrepl: this device cannot be interrupted; Ctrl-C again leaves the REPL"))
+  end;
+  Fun.protect ~finally:(fun () -> on_ctrl_c Sys.Signal_ignore) f
+
+(* -- the loop ---------------------------------------------------------------------------- *)
+
+(* A chunk as typed, for its errors and tracebacks *)
+type typed = { from : int;   (* its first line in the session's text *)
+               name : string;   (* "<stdin>-3" *)
+               text : string }
 
 let run ~project ~device:cmd ~dynamic () =
-  (* a name for the program's file, in a directory of its own (no file is written) *)
-  let dir = Filename.concat (Filename.get_temp_dir_name ()) (Printf.sprintf "snakehead-repl-%d" (Unix.getpid ())) in
-  let file = Filename.concat dir "repl.py" in
+  (* a name for the program's file (there is none): in the current directory, whose modules an
+     import finds, as `python` does *)
+  let file = Filename.concat (Sys.getcwd ()) "<stdin>.py" in
   (* dynamic code (docs/design/microcontroller.md, 9.8) unless --typed *)
   if dynamic then Semantic.Dynamic.forced := [ file ];
+  Semantic.Dynamic.late_names := dynamic;
   Semantic.Class_consts.open_ended := true;
-  let device = Unix.open_process cmd in
-  set_binary_mode_out (snd device) true;
+  let dev_out, dev_in = Unix.open_process cmd in
+  let device = { dev_out; dev_in; features = [] } in
+  set_binary_mode_out dev_in true;
+  on_ctrl_c Sys.Signal_ignore;
   let text = Buffer.create 4096 and lines = ref 0 in   (* all that was typed: a line's number is its own for good *)
-  let starts = ref [] in   (* the chunks' first lines, the last first *)
-  let own_line l = match List.find_opt (fun s -> s <= l) !starts with Some s -> l - s + 1 | None -> l in
-  let state = ref { cells = []; numbers = []; vars = [] } and chunks = ref 0 in
-  let place (l : A.loc) = if l = A.no_loc then l else { l with A.line = own_line l.line; end_line = own_line l.end_line } in
-  let complain (l : A.loc) msg =
-    (* (an error in another module is at that module's file) *)
-    let own = !Diag.file = "" || !Diag.file = file || !Diag.file = "repl.py" in
-    prerr_endline (Vmgen.written_name (if own then Diag.format ~file:"<stdin>" (place l) msg else Diag.format ~file:!Diag.file l msg)) in
+  let chunks = ref [] in   (* the last first *)
+  let chunk_at l = List.find_opt (fun c -> c.from <= l) !chunks in
+  let state = ref { cells = []; numbers = []; vars = []; loose = [] } and sent = ref 0 in
+  let shown = ref false in   (* whether `_` has a value: one was shown *)
+  let own_error () = !Diag.file = "" || !Diag.file = file || !Diag.file = "<stdin>.py" in
+  (* An error found before the chunk runs, as CPython shows a SyntaxError: its place, the line and
+     the part of it that is meant *)
+  let complain ?(kind = "error") (l : A.loc) msg =
+    let msg = Vmgen.written_name msg in
+    let kind, msg = match msg with
+      | "unexpected indent" -> ("IndentationError", msg)
+      | _ -> (kind, msg) in
+    if not (own_error ()) then prerr_endline (Diag.format ~file:!Diag.file l msg)
+    else begin
+      let l = A.written l in
+      (match chunk_at l.line with
+       | Some c when l.line > 0 ->
+         let line = l.line - c.from + 1 in
+         Printf.eprintf "  File \"%s\", line %d\n" c.name line;
+         (match List.nth_opt (String.split_on_char '\n' c.text) (line - 1) with
+          | Some code when String.trim code <> "" ->
+            let rec indent i = if i < String.length code && (code.[i] = ' ' || code.[i] = '\t') then indent (i + 1) else i in
+            let skip = indent 0 in
+            let until = min (String.length code) (if l.end_line = l.line && l.end_col > l.col then l.end_col else l.col + 1) in
+            let width a b = if a >= b || a >= String.length code then max 0 (b - a) else Term.width (String.sub code a (min b (String.length code) - a)) in
+            Printf.eprintf "    %s\n    %s%s\n" (String.trim code)
+              (String.make (width skip (max skip l.col)) ' ') (String.make (max 1 (width (max skip l.col) until)) '^')
+          | _ -> ())
+       | _ -> ());
+      Printf.eprintf "%s: %s\n" kind msg
+    end in
   let made = Hashtbl.create 64 in   (* the types of the device's variables and fields, by its names *)
+  let has_last (st : state) = dynamic && !shown && List.mem "shown" device.features && number st.numbers "_" = 0 in
   let compile (p : plan) ~first ~last =
     Hashtbl.reset Vmgen.device_names;
     List.iter (fun (n, k) -> if k > 1 then Hashtbl.replace Vmgen.device_names n (Printf.sprintf "%s$%d" n k);
                 (* (the first definition is the plain name there, whatever the tree calls it) *)
                 Hashtbl.replace Vmgen.device_names (n ^ "$1") n) p.after.numbers;
-    Semantic.Dynamic.known := p.after.vars;
+    let last_shown = has_last p.after in
+    if last_shown then Hashtbl.replace Vmgen.device_names "_" "$last";
+    let in_chunk (l : A.loc) = l.line >= first && l.line <= last in
+    Vmgen.maybe_undefined := (fun n l -> (n = "_" && last_shown) || List.mem n (if in_chunk l then p.loose_here else p.after.loose));
+    Semantic.Dynamic.known := (if last_shown then "_" :: p.after.vars else p.after.vars);
     Semantic.Front.given := Some (file, (Buffer.contents text, program ~dynamic p));
-    Diag.warning_view := (fun w ->
-        if w.wloc.line >= first && w.wloc.line <= last then Some { w with wfile = "<stdin>"; wloc = place w.wloc } else None);
+    (* (what differs from CPython is of interest in a program, and what always raises is about to) *)
+    Diag.warning_view := (fun _ -> None);
     Diag.file := "";
     let program = Semantic.Front.load_program ~project file in
     let within cells (l : A.loc) = List.exists (fun c -> l.line >= c.first && l.line <= c.last) cells in
-    incr chunks;
+    incr sent;
     let rec values (s : A.stmt) =
       match s.s with
       | A.Expr _ -> [ s.sloc ]
       | A.FunctionDef _ | A.ClassDef _ -> []
       | _ -> List.concat_map (List.concat_map values) (W.blocks s) in
     let values = List.concat_map values p.body in
-    Vmgen.compile_chunk program ~fresh:(fun l -> l.line >= first && l.line <= last) ~again:(within p.redo) ~shows:(fun l -> List.mem l values) ~line:own_line ~chunk:!chunks in
+    let place l = match chunk_at l with Some c -> (c.name, l - c.from + 1) | None -> ("<stdin>", l) in
+    let sources = if List.mem "lines" device.features then
+        List.filter_map (fun c -> if c.from = first || List.exists (fun d -> d.first = c.from) p.redo then Some (c.name, c.text) else None) !chunks
+      else [] in
+    Vmgen.compile_chunk program ~fresh:in_chunk ~again:(within p.redo) ~shows:(fun l -> List.mem l values) ~place ~lines:sources ~first ~chunk:!sent in
   (* the chunk compiled, an earlier function that no longer checks against it made one that raises
      the error when it is called. Error: what is wrong with the chunk itself, and where. *)
   let rec attempt (p : plan) ~first ~last =
     let failed (l : A.loc) msg =
       let here c = l.line >= c.first && l.line <= c.last in
       match List.find_opt (fun c -> here c && not (List.memq c p.own)) p.after.cells with
-      | Some c when !Diag.file = "" || !Diag.file = file || !Diag.file = "repl.py" -> (
+      | Some c when own_error () -> (
         match function_at l.line c.stmt with
         | Some at when not (List.mem_assoc at c.stubs) ->
           let c' = { c with stubs = (at, Vmgen.written_name msg) :: c.stubs } in
@@ -529,12 +685,18 @@ let run ~project ~device:cmd ~dynamic () =
                Printf.sprintf "%s, which has a value already, would be a %s here and no longer a %s: use another name, or start again" name t (Hashtbl.find made n))
       | None -> Ok (p, (image, links, types)) in
   let deliver (image, links, types) =
-    let status = send device image in
-    if status <> Some 3 then begin
+    let outcome, _ = running device (fun () -> send device image) in
+    if outcome <> Refused then begin
       List.iter (fun l -> Hashtbl.replace Vmgen.on_device l ()) links;
       List.iter (fun (n, t) -> Hashtbl.replace made n t) types
     end;
-    status in
+    outcome in
+  let leave code =
+    close_out dev_in;
+    (* a board's serial line has no end of input: the device stops when it is told to *)
+    (try Unix.kill (Unix.process_pid (dev_out, dev_in)) Sys.sigterm with Unix.Unix_error _ -> ());
+    ignore (Unix.close_process (dev_out, dev_in));
+    exit code in
   let chunk_run (stmts : A.stmt list) ~first ~last =
     let before = !state in
     (* (what is compiled again is checked as it was typed) *)
@@ -552,46 +714,58 @@ let run ~project ~device:cmd ~dynamic () =
     | Error (l, msg) -> complain l msg
     | Ok (p, image) ->
       match deliver image with
-      | Some 0 -> state := p.after
-      | Some 1 ->
+      | Done ->
+        if List.exists (fun (s : A.stmt) -> match s.s with A.Expr _ -> true | _ -> W.blocks s <> []) p.body then shown := true;
+        state := p.after
+      | Raised ->
         (* it raised: an assignment or an import alone has bound nothing *)
         let bound_nothing = match stmts with
           | [ { s = A.Assign ([ { desc = A.Name _; _ } ], _) | A.AnnAssign ({ desc = A.Name _; _ }, _, _, _) | A.Import _ | A.ImportFrom _; _ } ] -> true
           | _ -> false in
-        if not bound_nothing || p.after.numbers = before.numbers then state := p.after
+        (* (else a variable the chunk was to bind may not be) *)
+        if not bound_nothing then state := { p.after with loose = List.sort_uniq compare (p.after.loose @ p.loose_here) }
+        else if p.after.numbers = before.numbers then state := p.after
         else if p.redo <> [] then begin
           (* what was compiled for the new meaning goes back to the earlier one *)
           let old = List.filter (fun c -> List.exists (fun d -> d.stmt == c.stmt) p.redo) before.cells in
-          match attempt { after = before; own = []; body = []; redo = old } ~first ~last with
+          match attempt { after = before; own = []; body = []; redo = old; loose_here = [] } ~first ~last with
           | Ok (p, image) -> ignore (deliver image); state := p.after
           | Error (l, msg) -> complain l msg
         end
-      | _ -> () in
-  print_endline "Snakehead REPL (the register VM; an empty line ends a block, Ctrl-D quits)";
+      | Exit code -> leave (code land 0xff)
+      | Stopped | Refused | Other -> () in
+  let say_hello () =
+    print_endline "Snakehead REPL (the register VM; an empty line ends a block, Ctrl-D quits)";
+    flush stdout in
+  say_hello ();
+  ask_features device;
+  let typed_chunk chunk =
+    let first = !lines + 1 in
+    let last = first + List.length (String.split_on_char '\n' chunk) - 1 in
+    chunks := { from = first; name = Printf.sprintf "<stdin>-%d" (List.length !chunks); text = chunk } :: !chunks;
+    Buffer.add_string text chunk;
+    Buffer.add_char text '\n';
+    lines := last;
+    let bound n = number !state.numbers n > 0 in
+    (* parsed at its lines of the session's text *)
+    Diag.file := "";
+    match Syntax.Parse.module_ (String.make (first - 1) '\n' ^ chunk ^ "\n") with
+    | exception Diag.Error (l, msg) -> complain ~kind:"SyntaxError" l msg
+    | { A.body = [] } -> ()
+    | { A.body } ->
+      match body with
+      (* (a device that does not tell a SystemExit from another end of a chunk) *)
+      | [ { s = A.Expr { desc = A.Call ({ desc = A.Name ("exit" | "quit" as n); _ }, [], []); _ }; _ } ]
+        when not (bound n) && not (List.mem "exit" device.features) -> leave 0
+      | _ -> chunk_run (List.map (as_typed ~bound) body) ~first ~last in
   let rec loop () =
-    match read_chunk () with
+    match reading read_chunk with
+    | exception Interrupted -> print_endline "\nKeyboardInterrupt"; loop ()
     | None -> print_newline ()
     | Some "" -> loop ()
     | Some chunk ->
-      let first = !lines + 1 in
-      let count = List.length (String.split_on_char '\n' chunk) in
-      let last = first + count - 1 in
-      starts := first :: !starts;
-      (* parsed at its lines of the session's text *)
-      Diag.file := "";
-      (match Syntax.Parse.module_ (String.make !lines '\n' ^ chunk ^ "\n") with
-       | exception Diag.Error (l, msg) -> complain l msg
-       | { A.body = [] } -> ()
-       | { A.body } -> 
-         Buffer.add_string text chunk;
-         Buffer.add_char text '\n';
-         lines := last;
-         chunk_run (List.map as_typed body) ~first ~last);
+      typed_chunk chunk;
       flush stderr;
       loop () in
   loop ();
-  close_out (snd device);
-  (* a board's serial line has no end of input: the device stops when it is told to *)
-  (try Unix.kill (Unix.process_pid device) Sys.sigterm with Unix.Unix_error _ -> ());
-  ignore (Unix.close_process device);
-  exit 0
+  leave 0

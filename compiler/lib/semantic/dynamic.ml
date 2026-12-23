@@ -32,6 +32,20 @@ let forced : string list ref = ref []
    assigned, whose statements are not in the program any more *)
 let known : string list ref = ref []
 
+(* Whether a name nothing binds is left to the run in such a file, where reading it raises
+   NameError: at the REPL's prompt, where a function is often typed before the ones it calls *)
+let late_names = ref false
+
+(* Whether a function of [body] has a parameter without a hint (self and cls apart) *)
+let rec lacks_hints (body : A.stmt list) =
+  List.exists (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef f ->
+        let a = f.fargs in
+        List.exists (fun (x : A.arg) -> x.annotation = None && x.name <> "self" && x.name <> "cls")
+          (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg)
+      | A.ClassDef c -> lacks_hints c.cbody
+      | _ -> false) body
+
 (* The marker on a line of its own among the first ten. *)
 let is_dynamic_source (src : string) =
   let rec scan n = function

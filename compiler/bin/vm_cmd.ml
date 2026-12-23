@@ -137,5 +137,6 @@ let vm ?program ~project ?runtime ~out ~run ~args file =
 let repl ~project ?runtime ~device ~dynamic () =
   let device = match device with
     | Some d -> "exec " ^ d
-    | None -> Filename.quote_command (shvm ?runtime ~project ()) [ "--repl" ] in
+    (* (exec: no shell between, which Ctrl-C would end) *)
+    | None -> (if Sys.win32 then "" else "exec ") ^ Filename.quote_command (shvm ?runtime ~project ()) [ "--repl" ] in
   Repl.run ~project ~device ~dynamic ()

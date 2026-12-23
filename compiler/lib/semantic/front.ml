@@ -557,7 +557,10 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.Ctxmgr.module_ ast in
       (* the program's own decorators (Syntax.Decorate) *)
       let forced = List.mem u.path !Dynamic.forced in
-      let dynamic = Dynamic.is_dynamic_source src || forced in
+      (* (a module without hints that the REPL's prompt imports: what its functions take would be
+         inferred from the calls typed so far, another thing at each chunk) *)
+      let dynamic = Dynamic.is_dynamic_source src || forced
+                    || (!Dynamic.late_names && not (Stdmods.in_dir u.path) && Dynamic.lacks_hints ast.body) in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)

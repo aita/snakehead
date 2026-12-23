@@ -4187,6 +4187,11 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
                                           + "' where it is not associated with a value");
         return x[0];
     }
+    if (name == "defined") {   // a read of the prompt's variable that may not be bound (yet, or any more)
+        if (x[0].u == UNBOUND)
+            throw_text<NameError>("name '" + std::string(as_str(x[1]).view()) + "' is not defined");
+        return x[0];
+    }
     if (name == "free") {   // the same read in a closure
         if (x[0].u == UNBOUND)
             throw_text<NameError>("cannot access free variable '" + std::string(as_str(x[1]).view())

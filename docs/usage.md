@@ -190,7 +190,9 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   default. `--device CMD` names another: any command that speaks the protocol on its stdin and
   stdout, such as a board's serial line. A name typed again (`def f` a second time) means the new
   definition in the functions typed before too, as in CPython; what differs from CPython's prompt is
-  in [differences.md](differences.md), "The REPL".
+  in [differences.md](differences.md), "The REPL". `_` is the last value shown; Ctrl-C stops what
+  runs; `exit()`, `quit()` and Ctrl-D leave, `sys.exit(n)` with the status n. An `import` finds the
+  modules of the current directory.
 - `shvm` is found through `SNAKEHEAD_SHVM`; otherwise `runtime/vm/build.py` builds it into
   `build/vm/shvm`. The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and

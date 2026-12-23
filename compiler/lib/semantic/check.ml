@@ -1188,6 +1188,12 @@ and typed_by_top fs n =
   | Some t when !Implicit.active && t.menv.globals == fs.menv.globals && t != fs && Hashtbl.mem pending_vars n -> Hashtbl.find_opt t.vars n
   | _ -> None
 
+(* A name nothing binds, in code of the REPL's prompt: reading it raises NameError when it runs, as
+   in CPython (a name bound later compiles this code again) *)
+and late_name () = !Dynamic.late_names && dynamic_now () && List.mem !Syntax.Diag.file !Dynamic.forced
+and undefined_name loc n =
+  dyn "builtin:defined" TAny loc [ dyn "builtin:unbound" TAny loc []; mk (Str n) TStr loc ]
+
 and check_name fs loc n =
   match lookup_local fs n with
   | None when bound_in_unit fs loc n -> check_name fs loc n
@@ -1304,6 +1310,7 @@ and check_name fs loc n =
              use after it is a NameError (UnboundLocalError in a function) when it runs *)
           error loc "%s is unbound here: an except clause's `as` name is deleted at the end of the clause (CPython raises NameError); assign it to another variable inside the clause" n
         | _ when forward_ref fs loc n -> check_name fs loc n
+        | _ when late_name () -> undefined_name loc n
         | _ -> cycle_not_ready loc n; error loc "unknown name %s" n)
     end
 
@@ -3546,6 +3553,7 @@ and call_builtin_fn fs loc n args kws =
     if List.mem n python_builtin_functions then error loc "%s() is not supported yet" n
     else if List.mem n python_builtin_exceptions then
       error loc "creating the built-in exception %s is not supported: define an exception class of your own (class E(Exception))" n
+    else if late_name () then undefined_name loc n   (* (its arguments are not evaluated: the name is read first) *)
     else (cycle_not_ready loc n; error loc "unknown function %s" n)
 
 and int_base_call fs loc (args : A.expr list) (kws : A.keyword list) =

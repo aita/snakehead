@@ -847,9 +847,11 @@ let late_bind = ref false
 (* The module whose function is compiled, and whether it is its initialisation *)
 let here_mod = ref "" and in_init = ref false
 
-(* the line the image records for line [l] of the module compiled: a REPL chunk's are its own *)
-let chunk_line : (int -> int) ref = ref Fun.id
-let image_line l = if !chunk_mod <> "" && !here_mod = !chunk_mod then !chunk_line l else l
+(* the file and the line the image records for line [l] of the module compiled: a REPL chunk's are
+   its own ("<stdin>-3") *)
+let chunk_place : (int -> string * int) ref = ref (fun l -> ("", l))
+let in_chunk () = !chunk_mod <> "" && !here_mod = !chunk_mod
+let image_line l = if in_chunk () then snd (!chunk_place l) else l
 
 let at_line fc (l : loc) =
   if l.line > 0 && l.line <> fc.line then begin
@@ -1036,8 +1038,14 @@ let cmp_suffix (o : A.cmpop) = match o with
 (* A read of a local of dynamic code that may come before its first assignment (Defassign): the
    value checked, UnboundLocalError where it is still "unbound". The read inside is placed on
    line -1, a place no read is recorded at. *)
+(* the REPL's variables that may not be bound where the chunk's code reads them *)
+let maybe_undefined : (string -> loc -> bool) ref = ref (fun _ _ -> false)
+
 let unbound_check (x : expr) (v : var) =
   match x.e with
+  | Local { vglobal = Some md; _ } when x.loc.line >= 0 && md = !chunk_mod && !maybe_undefined v.vname x.loc ->
+    Some (Semantic.Builtin_facts.call (Dyn "builtin:defined") TAny x.loc
+            [ { x with loc = { x.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = x.loc } ])
   (* a module variable the top may leave unassigned (Hir.var.vmaybe), read outside the top: its flag
      tested, CPython's NameError, or another module's AttributeError *)
   (* (the REPL's module's were set by the chunks before this one) *)
@@ -3644,6 +3652,7 @@ let source_line file line =
   if line >= 1 && line <= Array.length lines then String.trim lines.(line - 1) else ""
 
 let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?ret fc =
+  let file = if file <> "" && in_chunk () then fst (!chunk_place defloc.line) else file in
   let b = Buffer.create 256 in
   (* (each with a NUL after it, not counted: the loader reads them where the image is, as C
      strings; image version 20) *)
@@ -4543,11 +4552,12 @@ let compile (p : program) : string =
    modules, which the chunk or an earlier one imports, what [on_device] does not name: all of a
    module at first, later what a chunk is the first to reach. The chunk's top-level statements
    become the image's entry, which shows the value of an expression statement at a place of
-   [shows]. [line]: the line a
-   traceback shows for one of the first module's. The image, the links it adds to [on_device],
+   [shows]. [place]: the file and the line a traceback shows for a line of the first module's;
+   [lines]: each of those files' text, whose lines the image carries ([]: no source lines, which take
+   room on a board). [first]: the chunk's first line. The image, the links it adds to [on_device],
    and what the code takes the words of the first module's variables and of its objects' fields
    for: their types, by the names the device has for them. *)
-let compile_chunk (p : program) ~fresh ~again ~shows ~line ~chunk : string * string list * (string * string) list =
+let compile_chunk (p : program) ~fresh ~again ~shows ~place ~lines ~first ~chunk : string * string list * (string * string) list =
   img := new_img ();
   reflect_records := false;
   host_calls := [];
@@ -4555,20 +4565,21 @@ let compile_chunk (p : program) ~fresh ~again ~shows ~line ~chunk : string * str
   Hashtbl.reset requested_instances;
   register_closures p;
   let m = p.root in
-  let file_of (k : module_) = if k == m then "<stdin>" else k.file in
+  let file_of (k : module_) = if k == m then "<stdin>" else k.file in   (* (a function's is its chunk's: emit_func) *)
   Hashtbl.reset file_paths;
   Hashtbl.reset file_lines;
   Hashtbl.reset src_lines;
   Hashtbl.reset module_files;
   List.iter (fun (k : module_) ->
-      if k != m then Hashtbl.replace file_paths (file_of k) k.source;
+      if k != m && lines <> [] then Hashtbl.replace file_paths (file_of k) k.source;
       Hashtbl.replace module_files k.mod_name (file_of k)) p.modules;
+  List.iter (fun (file, text) -> Hashtbl.replace file_paths file text) lines;
   chunk_mod := m.mod_name;
-  chunk_line := line;
+  chunk_place := place;
   echoes := shows;
   compiled_again := (fun l -> again l);
   late_bind := true;
-  Fun.protect ~finally:(fun () -> late_bind := false; chunk_mod := ""; chunk_line := Fun.id; compiled_again := (fun _ -> false)) @@ fun () ->
+  Fun.protect ~finally:(fun () -> late_bind := false; chunk_mod := ""; chunk_place := (fun l -> ("", l)); compiled_again := (fun _ -> false)) @@ fun () ->
   let added = ref [] in
   (* whether the image has what [link] names: a definition of the first module by its place *)
   let wanted (k : module_) link (l : loc) =
@@ -4603,7 +4614,7 @@ let compile_chunk (p : program) ~fresh ~again ~shows ~line ~chunk : string * str
   cur_file := "<stdin>";
   let fc, n = compile_body ~echo:true ~self:false ~params:[] body in
   let name = Printf.sprintf "%s.$chunk%d" m.mod_name chunk in
-  emit_func ~link:name ~shown:"<module>" ~file:"<stdin>" ~defloc:A.no_loc ~nparams:n fc;
+  emit_func ~link:name ~shown:"<module>" ~file:"<stdin>" ~defloc:{ A.no_loc with line = first } ~nparams:n fc;
   compile_instances ();
   let image = write_image ~entry:name in
   let variables = match Hashtbl.find_opt Semantic.Context.pctx.module_globals m.mod_name with

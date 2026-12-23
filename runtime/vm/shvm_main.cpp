@@ -2,9 +2,17 @@
 // shvm: the register VM on a desktop. `shvm IMAGE [ARG...]` runs an image `snakehead vm` compiled
 // (its sys.argv the image's path and the arguments);
 // `shvm --repl` is the REPL's device side on stdin and stdout (snakehead repl starts it).
+#include <csignal>
 #include <cstdio>
 #include <cstring>
 #include <vector>
+
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 #include "vm.hpp"
 #if defined(SNAKEHEAD_VM_MODULES)
@@ -16,9 +24,33 @@ import snakehead;
 #endif
 
 namespace {
+// Ctrl-C at the prompt is the host's, which has the terminal: this process, in the same group,
+// gets the signal too, and takes it only while a chunk runs.
+// (A program's second Ctrl-C ends it where the first still waits for a safe point: here it would end
+// the session.)
+void take_ctrl_c(bool take)
+{
+#if defined(_WIN32)
+    [[maybe_unused]] static const BOOL installed = SetConsoleCtrlHandler([](DWORD event) -> BOOL {
+        if (event != CTRL_C_EVENT)
+            return FALSE;
+        snakehead::request_interrupt();
+        return TRUE;
+    }, TRUE);
+    SetConsoleCtrlHandler(nullptr, take ? FALSE : TRUE);
+#else
+    std::signal(SIGINT, take ? [](int) { snakehead::request_interrupt(); } : SIG_IGN);
+#endif
+    // (one that came as the last chunk ended is not the next one's)
+    snakehead::detail::interrupt_state.fetch_and(~snakehead::detail::interrupt_requested, std::memory_order_relaxed);
+}
+
 bool read_stdin(void*, std::uint8_t* buf, std::size_t n)
 {
-    return std::fread(buf, 1, n, stdin) == n;
+    take_ctrl_c(false);
+    const bool got = std::fread(buf, 1, n, stdin) == n;
+    take_ctrl_c(true);
+    return got;
 }
 }  // namespace
 
@@ -48,7 +80,7 @@ void body()
     const int argc = g_argc;
     char** argv = g_argv;
     if (argc == 2 && std::strcmp(argv[1], "--repl") == 0) {
-        snakehead::vm::repl(read_stdin, nullptr);
+        snakehead::vm::repl(read_stdin, nullptr, " signal lines");
         return;
     }
     if (argc < 2) {

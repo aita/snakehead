@@ -448,6 +448,133 @@ for i in range(3): print(i, end=" ")
 
 print()
 5
+=== the last value shown
+5
+_
+_ + 1
+None
+_
+_ = "mine"
+7
+_
+=== the last value shown, not an int
+"a"
+_ * 2
+_
+[1, 2]
+_[0]
+_
+=== a function typed before the one it calls
+def g(): return f(1)
+
+g()
+def f(n): return n * 2
+
+g()
+=== a lambda typed before the function it calls
+h = lambda n: f(n) + 1
+def f(n): return n
+
+h(3)
+=== names nothing binds
+zz
+x = zz
+x
+def f():
+    print("first")
+    return zz
+
+f()
+zz.a
+zz(1)
+zz[0]
+=== a name a branch may not bind
+if False: y = 1
+
+y
+if True: y = 1
+
+y
+=== a loop's variable
+for i in range(3): pass
+
+i
+=== del
+del_me = 5
+del del_me
+del_me
+del nothing
+def f(): return 1
+
+g = f
+def h(): return f()
+
+del f
+g()
+h()
+f()
+a, b = 1, 2
+del a, b
+a
+b
+d = {"a": 1}
+del d["a"]
+d
+xs = [1, 2, 3]
+del xs[0]
+xs
+=== a global a function makes
+def f():
+    global c
+    c = 5
+
+c
+f()
+c
+=== a function that reads a variable bound later and deleted
+def f():
+    return c
+
+f()
+c = 3
+f()
+del c
+f()
+=== what a statement that failed bound
+try:
+    v = 1 // 0
+except ZeroDivisionError:
+    pass
+
+v
+=== exit alone and exit()
+exit
+quit
+exit()
+5
+=== sys.exit()
+import sys
+sys.exit(3)
+5
+=== SystemExit
+raise SystemExit("bye")
+5
+=== SystemExit from a function
+def f():
+    raise SystemExit
+
+f()
+5
+=== a function made in a block
+if True:
+    def q(n):
+        return 1 if n == 0 else q(n - 1)
+
+q(3)
+for i in range(2):
+    def q(): return i
+
+q()
 === typed: a function typed again with another result, a variable made by the first
 def g(n: int) -> int:
     return n

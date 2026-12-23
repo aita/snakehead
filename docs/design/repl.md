@@ -7,7 +7,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 the board's use as it was. CPython 3.14's prompt is the model: where this note says nothing, what it
 does is meant.
 
-Status: section 1 is built; the others are in the order they are built in.
+Status: sections 1 to 3 are built, but for `interrupt` and holding a value of any type; the others are in the order they are built in.
 
 ## 1. What a session is
 
@@ -42,9 +42,10 @@ The last two differ from CPython ([differences.md](../differences.md)).
 
 **A name not bound yet.** CPython takes `def g(): return f()` before there is an `f`. The checker
 refuses it, which is right for a file and wrong at a prompt, where helpers are often typed second.
-At the prompt a function's unknown global will be a variable that is not set: reading it raises
-`NameError`, and binding it is a name bound anew, which compiles the function again. A chunk's own
-statement that reads an unknown name stays an error before it runs, worded as CPython's.
+At the prompt reading such a name compiles to raising its `NameError`, and binding it is a name bound
+anew, which compiles the function again. A variable that may or may not be bound (`if c: x = 1`, a
+`global x` in a function, a statement that raised) starts with a word no value has, and its reads test
+for it. `del x` unbinds a name in the same way.
 
 ## 2. The protocol
 
@@ -53,18 +54,22 @@ newline. What is added is asked for by the host and may be missing: a device tha
 works as before.
 
 - **What the device can do.** The host's first message is an empty chunk: `SHRP` and length 0.
-  A device of today answers it as an image it refuses (status 3), and the host uses none of the
-  additions. A new one answers status 0 and, before the mark, a line with its features by name.
+  A device from before this note answers it as an image it refuses (status 3), and the host uses none
+  of the additions. A new one answers status 0 and, before the mark, a line with its features by name.
   A board's banner comes before that answer, so the host reads up to the first mark.
+- **`lines`**: tracebacks show source lines, which the host puts into the images. A board does not say
+  it: they take RAM there.
+- **`shown`**: the device keeps the last value shown (`_`).
 - **`exit`**: status 4 and the exit code (`\x1e4 3`), for a `SystemExit` that leaves a chunk. Without
   it the host knows `exit()` and `quit()` only as they are typed.
-- **`interrupt`**: on this machine SIGINT (Windows: the console's Ctrl-C) reaches the VM by itself,
-  as a program's does; it raises `KeyboardInterrupt` at the next safe point. While no chunk runs the
-  device ignores it. Over a serial line the host sends the byte 3, which a board reads at its safe
+- **`signal`**: on this machine SIGINT (Windows: the console's Ctrl-C) reaches the VM by itself,
+  as a program's does; it raises `KeyboardInterrupt` at the next safe point, and ends a sleep. While
+  no chunk runs the device ignores it.
+- **`interrupt`** (not built): over a serial line the host sends the byte 3, which a board reads at its safe
   points; a board without this feature cannot be stopped, and the host says so and offers to leave.
-- **`quiet`**: a chunk whose head is `SHRQ` runs with its output kept from the user: what completion
-  and `dir()` ask with. The host reads the output itself. Without it, completion knows the names the
-  host knows (globals, modules, definitions' members) and nothing of a value.
+
+What completion asks needs no addition: it is a chunk like any other, whose output the host keeps for
+itself and whose code catches what it raises.
 
 ## 3. The basics
 
@@ -76,9 +81,8 @@ works as before.
   is half typed.
 - **Tracebacks** name a chunk `<stdin>-N` and show its lines. The lines travel in the image, as a
   program's do.
-- **The checker's errors** at the prompt are `File "<stdin>-N", line L`, the line, a caret and one line of
-  message, without the hint. Its warnings of what may differ from CPython are off by default at the
-  prompt: they are about programs.
+- **The checker's errors** at the prompt are `File "<stdin>-N", line L`, the line, carets and one line of
+  message. Its warnings are not shown there: they are about programs.
 - **A value of any type in a variable.** Dynamic code refuses to hold an `Enum` member, a `dict` or
   `set` of plain typed words, or a value class. Each is refused with an error now. They are gaps of
   dynamic code, not of the prompt, and are closed there one by one.

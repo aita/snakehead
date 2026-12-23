@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """The register VM (runtime/vm, compiler/lib/vm; docs/design/microcontroller.md) against CPython.
 
-    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus]
+    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl]
 
 Each program in tests/vm/cases is compiled to bytecode (`snakehead vm FILE --run`) and run on
 shvm; its stdout, its exit status and the last line of its stderr (the exception, when one
@@ -254,9 +254,9 @@ def repl_sessions(cmd: list[str], env: dict[str, str], out: Path) -> int:
         py = subprocess.run([sys.executable, "-i", "-q", "-I"], input=text, capture_output=True, text=True, cwd=out, timeout=60)
         printed, errors = prompt_output(vm)
         printed = printed[1:]   # (its first line says what it is)
-        if vm.returncode != 0 or (printed, errors) != prompt_output(py):
+        if vm.returncode != py.returncode or (printed, errors) != prompt_output(py):
             failures += 1
-            print(f"FAIL repl session: {name} (exit {vm.returncode})")
+            print(f"FAIL repl session: {name} (exit {vm.returncode}, CPython {py.returncode})")
             print(f"  got     {printed} {errors}\n  CPython {' '.join(map(str, prompt_output(py)))}")
     if failures == 0:
         print(f"ok   repl sessions ({len(sessions)}, as CPython's prompt)")
@@ -270,6 +270,7 @@ def main() -> int:
     ap.add_argument("--device", help="the REPL's device command (default: shvm --repl)")
     ap.add_argument("--corpus", action="store_true",
                     help="also run every program of corpus_test the VM compiles, against CPython")
+    ap.add_argument("--repl", action="store_true", help="the REPL's transcript and sessions only")
     args = ap.parse_args()
     require_oracle("tests/vm_test.py")
 
@@ -296,7 +297,7 @@ def main() -> int:
     out = ROOT / "build" / "vm_tests"
     out.mkdir(parents=True, exist_ok=True)
 
-    for case in sorted(CASES.glob("*.py")):
+    for case in [] if args.repl else sorted(CASES.glob("*.py")):
         image = out / (case.stem + ".shbc")
         vm = subprocess.run([str(args.snakehead), "vm", str(case), "-o", str(image), "--run"],
                             capture_output=True, text=True, cwd=CASES, env=env, timeout=300)
@@ -322,7 +323,7 @@ def main() -> int:
 
     # host programs: the VM calls their C++ through the glue `snakehead vm` generates and builds
     # into a shvm of their own; CPython runs them with the host's Python twin beside them
-    for twin, prog in HOST_PROGRAMS:
+    for twin, prog in [] if args.repl else HOST_PROGRAMS:
         src = ROOT / prog
         image = out / ("host_" + src.stem + ".shbc")
         vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(image), "--run"],
@@ -343,11 +344,12 @@ def main() -> int:
     if args.corpus:
         failures += corpus(args.snakehead, shvm, out)
 
-    failures += verify_check(args.snakehead, shvm, out, defs)
-    failures += typed_dict_check(args.snakehead.resolve(), env, out)
+    if not args.repl:
+        failures += verify_check(args.snakehead, shvm, out, defs)
+        failures += typed_dict_check(args.snakehead.resolve(), env, out)
 
-    # the tethered REPL
-    cmd = [str(args.snakehead), "repl"] + (["--device", args.device] if args.device else [])
+    # the REPL
+    cmd = [str(args.snakehead.resolve()), "repl"] + (["--device", args.device] if args.device else [])
     transcript = (ROOT / "tests" / "vm" / "repl.txt").read_text()
     r = subprocess.run(cmd, input=transcript, capture_output=True, text=True, cwd=out, env=env, timeout=600)
     got = (r.stdout + r.stderr).replace("\r\n", "\n")
