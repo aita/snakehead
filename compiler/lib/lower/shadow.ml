@@ -258,7 +258,8 @@ let safe_point () = C.s (C.ExprS (C.Call (C.Id safe_point_fn, [])))
 let hoisted = ref 0
 
 let hoist (x : C.stmt) : C.stmt list =
-  let made (e : C.expr) = calls e || (match e with C.Braced _ -> true | _ -> false) in
+  (* (C.Bin: a + b of two lists makes one, which only the loop over it holds) *)
+  let made (e : C.expr) = calls e || (match e with C.Braced _ | C.Bin _ -> true | _ -> false) in
   let plain n = n <> "" && String.for_all (function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false) n in
   (* whether the body may write the local n: an assignment, or n passed by name to a call of the
      runtime's (an out parameter) *)

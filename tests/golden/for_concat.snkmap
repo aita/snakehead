@@ -1,0 +1,21 @@
+snakehead-sourcemap 1
+file for_concat.cppm for_concat.py
+0 20 main()
+17 1 class Box:
+file for_concat.impl.cpp for_concat.py
+0 20 main()
+17 2 def __init__(self, n: int) -> None:
+22 3 self.n = n
+f 18 23 2 __init__
+26 5 def next(self) -> Box:
+32 6 return Box(self.n + 1)
+f 27 38 5 next
+53 9 def main() -> None:
+59 10 a = [Box(1), Box(2)]
+72 11 b = [Box(3)]
+78 12 total = 0
+80 13 for x in a + b:
+87 14 y = x.next()
+89 15 total += y.n + x.n
+92 16 print(total)
+f 54 95 9 main
