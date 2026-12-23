@@ -463,8 +463,8 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::list_of_containers::ux = snakehead::stored_global<std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>(std::variant<snakehead::Int,
                                                                                                                             snakehead::list<snakehead::Int>>{std::in_place_index<0>, 5});
-    snakehead::print(snakehead::py_contains(::snk::list_of_containers::uv, ::snk::list_of_containers::ux),
-                     !snakehead::py_contains(::snk::list_of_containers::uv, ::snk::list_of_containers::ux));
+    snakehead::print(snakehead::py_contains(::snk::list_of_containers::uv, std::variant<snakehead::Int, snakehead::list<snakehead::Int>>{std::in_place_index<0>, *std::get_if<0>(&::snk::list_of_containers::ux)}),
+                     !snakehead::py_contains(::snk::list_of_containers::uv, std::variant<snakehead::Int, snakehead::list<snakehead::Int>>{std::in_place_index<0>, *std::get_if<0>(&::snk::list_of_containers::ux)}));
     snakehead::shadow::safe_point();
     ::snk::list_of_containers::uw = snakehead::stored_global<snakehead::list<std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::str, std::monostate>>>(snakehead::list<std::variant<snakehead::dict<snakehead::str,
                                                                                                                                                                              snakehead::Int>,

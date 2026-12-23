@@ -20,6 +20,9 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
+#include "snakehead/trace.hpp"
+#endif
 #include "snakehead/bigint.hpp"
 #endif
 
@@ -227,6 +230,9 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
 
 void write_line(std::FILE* stream, const std::string& line)
 {
+#if defined(SNAKEHEAD_HOST_TRACE)
+    host_trace::host_line(stream, line);
+#endif
     LineSink sink = nullptr;
     void* data = nullptr;
     {

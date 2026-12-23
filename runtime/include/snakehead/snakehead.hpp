@@ -16,3 +16,6 @@
 #include "reflect.hpp"
 #include "str.hpp"
 #include "threads.hpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
+#include "trace.hpp"
+#endif

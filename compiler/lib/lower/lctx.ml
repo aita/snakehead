@@ -82,6 +82,10 @@ type sctx = {
    it in the object's order of first assignments, where the class keeps one (Semantic.Unset). *)
 let in_init = ref false
 
+(* snakehead-formal build: host calls through snakehead::trace's, and each function and method of the
+   program noting where host code calls it (runtime trace.hpp), for `snakehead-formal interp` *)
+let host_trace = ref false
+
 (* Lowering a module's initialisation (Decls.lower_init): the module. Its own variables are
    read there directly; elsewhere one the top may leave unassigned is read through its flag
    (Hir.var.vmaybe, Lexpr). *)

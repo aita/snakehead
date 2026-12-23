@@ -1,0 +1,18 @@
+int ranges: 11 functions verified (0 locals with a range, 30 expressions)
+empty: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+made: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+listed: accepted, raise set verified, frame placement verified, pure verified
+text: accepted, raise set verified, frame placement verified, pure verified
+shown: accepted, raise set verified, frame placement verified, changing no object verified
+framed: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+reset: accepted, raise set verified, frame placement verified, allocating nothing verified
+same[int]: accepted, raise set verified, frame placement verified, pure verified
+same[str]: accepted, raise set verified, frame placement verified, pure verified
+$init: accepted with 4 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified
+$start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+Gauge.__init__: accepted, raise set verified, frame placement verified, pure verified
+Gauge.set: accepted, raise set verified, frame placement verified, allocating nothing verified
+Gauge.above: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+class Gauge: every field set before it is read, verified
+class Span: every field set before it is read, verified
+formal: 14 accepted (1 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 12 verified, 2 given the compiler's for opaque parts; frame placements: 14 verified, 0 given the compiler's
