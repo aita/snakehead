@@ -195,7 +195,8 @@ code and the runtime have nothing of what follows. How the threads' side works:
   own thread unlinks and frees the cell; on any other it pushes the cell onto the queue of the
   region it is linked in (one compare-and-swap, repeated while others push). The queue is emptied as
   that region's mark starts, all of them at a shared cycle's first stop. A thread's end promotes what
-  its handles hold and moves their cells to the shared space's roots.
+  its handles hold and moves their cells to the shared space's roots. A handle notes the thread that
+  made it, and `get()` compares: on another it is a RuntimeError until `share()` promoted what it holds.
   `tests/runtime/threads_handles.cpp`.
 - **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
   that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads
@@ -207,7 +208,13 @@ code and the runtime have nothing of what follows. How the threads' side works:
   builtins.md; host code still has `dict::find()`'s pointer, 5.2 B15), and every store of a
   reference goes through the store entry (built, below), so no load needs the load check. A bounds proof holds only for an object that has not escaped, or that is unpromoted
   when the loop starts and not published by it; a narrowed field is loaded once into a local.
-  Generators stay on the thread that made them.
+  Generators stay on the thread that made them: one that another thread took out of a shared object is
+  in its region's inbound set while anything refers to it, on whichever thread.
+- **What holds a collection up.** A thread that waits (a `Lock`, `join`, `result()`) under a frame of
+  the runtime that holds references in no root (a `sort` key, a host's callback) withdraws every stop for
+  as long as it waits: no shared cycle starts or ends meanwhile, and the shared heap grows by what the
+  other threads make. The same wait in the program's own code holds nothing up. So a key function or a
+  callback should not wait for long.
 - **The store entry** (built for T7; on in a program with threads, and in a build with
   `SNAKEHEAD_GC_STORE_ENTRY`). `snakehead::stored(holder, v)` (`core.hpp`) is the write barrier and,
   when the holder is shared (`snakehead::gc::shared_at`, which takes any address inside the

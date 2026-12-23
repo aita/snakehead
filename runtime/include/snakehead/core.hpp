@@ -566,16 +566,30 @@ constexpr GcType heap_type(bool rescan = false)
 #if defined(SNAKEHEAD_THREADS)
 // In a program with threads the root is a cell apart, so that any thread may let go of the handle
 // (SPEC.md 5.3 T6): one the heap is not of puts the cell on a queue, with no lock.
+//
+// What it holds is read (get(), a copy) and replaced on the thread that made the handle, in a release
+// build too: on another it is a RuntimeError, as nothing keeps that thread and the collector of
+// the handle's own apart. share(), on the handle's own thread, promotes what the handle holds,
+// which any thread may use from then on; so may it what the handle of a thread that has ended holds.
+// (Two threads that use one handle at once, one of them replacing its value, are the host's to keep
+// apart, as with any variable of its own.)
 namespace detail {
 // Whether the calling thread is the one that uses its current heap: not one a host started
 // itself (threads.cpp).
 bool on_own_heap() noexcept;
+template <class T>
+SNAKEHEAD_NOINLINE void publish(const T& v);
+template <class T>
+SNAKEHEAD_INLINE void dropping(const T& v) noexcept;
+[[noreturn]] SNAKEHEAD_COLD void handle_elsewhere();   // threads.cpp
 }  // namespace detail
 template <class T>
 class Handle {
     struct Cell {
         snakehead::gc::RootCell root;
         T value;
+        const void* thread;                // the one that made it (its Context)
+        std::atomic<bool> shared{false};   // share() was called
     };
     static_assert(std::is_trivially_destructible_v<T>, "a Handle holds a reference, or a value of them");
 
@@ -586,23 +600,60 @@ public:
         void* const p = std::malloc(sizeof(Cell));
         if (p == nullptr) [[unlikely]]
             gc_failed(snakehead::gc::Status::out_of_memory);
-        c_ = ::new (p) Cell{{}, value};
+        c_ = ::new (p) Cell{{}, value, &ctx()};
         c_->root.root.trace_root = &trace_this;
         if (snakehead::gc::link_root_cell(&c_->root) != snakehead::gc::Status::ok) [[unlikely]]
             finalizer_misuse("makes a Handle");
     }
-    Handle(const Handle& other) : Handle(other.c_->value) {}
-    Handle& operator=(const Handle& other) { return *this = other.c_->value; }
+    Handle(const Handle& other) : Handle(other.get()) {}
+    Handle& operator=(const Handle& other) { return *this = other.get(); }
     Handle& operator=(T value)
     {
+        check();
+        if (anyones()) [[unlikely]] {
+            detail::publish(value);
+            detail::dropping(c_->value);   // (another thread may hold it in its frame alone)
+        }
         c_->value = value;
         return *this;
     }
-    ~Handle() { snakehead::gc::release_root_cell(&c_->root, detail::on_own_heap()); }
-    T& get() { return c_->value; }
-    const T& get() const { return c_->value; }
+    ~Handle()
+    {
+        if (anyones()) [[unlikely]]
+            detail::dropping(c_->value);
+        snakehead::gc::release_root_cell(&c_->root, detail::on_own_heap());
+    }
+    T& get()
+    {
+        check();
+        return c_->value;
+    }
+    const T& get() const
+    {
+        check();
+        return c_->value;
+    }
+    // What it holds, with all that reaches, becomes a shared object (T7), and the handle any thread's.
+    void share()
+    {
+        check();
+        if (!anyones()) {
+            detail::publish(c_->value);
+            c_->shared.store(true, std::memory_order_release);
+        }
+    }
 
 private:
+    SNAKEHEAD_INLINE bool anyones() const noexcept
+    {
+        return c_->shared.load(std::memory_order_acquire)
+               || c_->root.home.load(std::memory_order_acquire) == snakehead::gc::detail::shared_id;   // (its thread ended)
+    }
+    SNAKEHEAD_INLINE void check() const
+    {
+        if (c_->thread != &ctx() && !anyones()) [[unlikely]]
+            detail::handle_elsewhere();
+    }
     static void trace_this(const snakehead::gc::Root* n, Tracer& t) noexcept { trace(t, reinterpret_cast<const Cell*>(n)->value); }
     Cell* c_;
 };
@@ -629,6 +680,7 @@ public:
         return *this;
     }
     ~Handle() { snakehead::gc::unlink_root(this); }
+    void share() {}   // (of a program with threads)
     T& get() { return value_; }
     const T& get() const { return value_; }
 

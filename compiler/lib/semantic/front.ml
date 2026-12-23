@@ -331,7 +331,18 @@ let no_name loc m x =
     [ ( "traceback",
         [ "format_exception_only"; "format_list"; "format_stack"; "print_tb"; "print_list"; "print_last"; "print_stack";
           "extract_stack"; "walk_stack"; "walk_tb"; "clear_frames"; "TracebackException"; "StackSummary" ] ) ] in
+  (* threading's (SPEC.md 5.3), each with what does its work here *)
+  let threading =
+    [ ("current_thread", "give the thread's function its Thread or a name, or compare get_ident()");
+      ("main_thread", "keep get_ident() of the main thread");
+      ("local", "keep what is a thread's own in an object made by its function");
+      ("Timer", "a Thread that waits on an Event with a timeout (event.wait(interval)) and then calls the function");
+      ("Semaphore", "a Condition and a count"); ("BoundedSemaphore", "a Condition and a count");
+      ("Barrier", "a Condition and a count"); ("excepthook", "catch the exception in the thread's function");
+      ("enumerate", "keep the Threads in a list"); ("active_count", "keep the Threads in a list") ] in
   match List.assoc_opt m not_yet with
+  | _ when m = "threading" && List.mem_assoc x threading ->
+    error loc "threading.%s is not supported by Snakehead yet (SPEC.md 5.3): %s" x (List.assoc x threading)
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
   | _ -> error loc "module %s has no name %s" m x
 

@@ -262,7 +262,7 @@ struct Thread : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::fn<void()> _target{};
-    snakehead::str _name{};
+    snakehead::str name{};
     snakehead::Int _ident{};
     snakehead::Int _started{};
     snakehead::Int _done{};
@@ -277,14 +277,14 @@ struct Thread : snakehead::Object {
                std::monostate> name = std::variant<snakehead::str,
                std::monostate>{std::in_place_index<1>}, snakehead::str _target_name = "");
 
-    // L432: def start(self) -> None:
+    // L433: def start(self) -> None:
     // Start the thread's activity.
     //
     // It must be called at most once per thread object. It arranges for the
     // object's run() method to be invoked in a separate thread of control.
     void start();
 
-    // L440: def run(self) -> None:
+    // L441: def run(self) -> None:
     // Method representing the thread's activity.
     //
     // You may override this method in a subclass. The standard run() method
@@ -292,7 +292,7 @@ struct Thread : snakehead::Object {
     // target argument.
     void run();
 
-    // L451: def join(self, timeout: float | None = None) -> None:
+    // L452: def join(self, timeout: float | None = None) -> None:
     // Wait until the thread terminates.
     //
     // This blocks the calling thread until the thread whose join() method is
@@ -301,15 +301,11 @@ struct Thread : snakehead::Object {
     void join(std::variant<double, std::monostate> timeout = std::variant<double,
               std::monostate>{std::in_place_index<1>});
 
-    // L469: def name(self) -> str:
-    // A string used for identification purposes only.
-    snakehead::str name();
-
-    // L474: def ident(self) -> int | None:
+    // L470: def ident(self) -> int | None:
     // Thread identifier of this thread or None if it has not been started.
     std::variant<snakehead::Int, std::monostate> ident();
 
-    // L479: def is_alive(self) -> bool:
+    // L475: def is_alive(self) -> bool:
     // Return whether the thread is alive.
     bool is_alive();
 
@@ -366,7 +362,7 @@ snakehead::str _newname(snakehead::str target);
 
 export namespace snk::threading {
 
-// L526: def run() -> None:
+// L522: def run() -> None:
 template <class A, class B, class C, class D, class E, class F>
 struct run_closure_0 {
     snakehead::fn<void(A, B, C, D, E, F)> function;
@@ -385,7 +381,7 @@ template <class A, class B, class C, class D, class E, class F> void run_closure
 {
     SNK_LIB_FRAME(void);
     function(a, b, c, d, e, f);
-    SNK_CHECK(527);
+    SNK_CHECK(523);
 }
 
 template <class A, class B, class C, class D, class E, class F> void run_closure_0<A, B, C, D, E, F>::trace_fields(snakehead::Tracer& t) const
@@ -399,7 +395,7 @@ template <class A, class B, class C, class D, class E, class F> void run_closure
     snakehead::trace(t, this->f);
 }
 
-// L524: def _call6[A, B, C, D, E, F](function: Callable[[A, B, C, D, E, F], None], a: A, b: B, c: C, d: D, e: E, f: F) -> Callable[[], None]:
+// L520: def _call6[A, B, C, D, E, F](function: Callable[[A, B, C, D, E, F], None], a: A, b: B, c: C, d: D, e: E, f: F) -> Callable[[], None]:
 template <class A, class B, class C, class D, class E, class F> snakehead::fn<void()> _call6(snakehead::fn<void(A, B, C, D, E, F)> function,
                                                                                              A a,
                                                                                              B b,

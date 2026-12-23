@@ -957,6 +957,11 @@ bool on_own_heap() noexcept
     return threading::current() != nullptr || &snakehead::gc::current_heap() != &snakehead::gc::detail::the_default_heap.heap;
 }
 
+void handle_elsewhere()
+{
+    fault(FaultKind::RuntimeError, "a Handle is used on another thread than the one that made it: call its share() there first (SPEC.md 5.3 T6)");
+}
+
 void loop_stop()
 {
     const bool rooted = snakehead::gc::unrooted_frames() == ctx().rooted_depth;

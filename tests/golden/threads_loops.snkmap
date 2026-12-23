@@ -2,16 +2,16 @@ snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 47 88 class Lock:
 86 410 class Thread:
-189 495 def run() -> None:
-201 496 function(a)
-212 494 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-214 495 def run() -> None:
-215 497 return run
-219 501 def run() -> None:
-232 502 function(a, b)
-244 500 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-247 501 def run() -> None:
-248 503 return run
+185 491 def run() -> None:
+197 492 function(a)
+208 490 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+210 491 def run() -> None:
+211 493 return run
+215 497 def run() -> None:
+228 498 function(a, b)
+240 496 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+243 497 def run() -> None:
+244 499 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 93 def __init__(self) -> None:
 39 94 self._state: int = 0
@@ -28,63 +28,61 @@ file threading.impl.cpp ../../stdlib/threading.py
 93 119 _lock_release(self)
 116 418 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
 126 426 self._target = target
-131 427 self._name = _newname(_target_name) if name is None or name == "" else name
-148 428 self._ident: int = 0  # set before the thread runs
-149 429 self._started: int = 0
-150 430 self._done: int = 0
-158 432 def start(self) -> None:
-163 438 _thread_start(self, self._name, self.run)
-175 440 def run(self) -> None:
-179 447 target = self._target
-182 448 if target is not None:
-183 449 target()
-195 451 def join(self, timeout: float | None = None) -> None:
-200 458 if self._started == 0:
-202 459 raise RuntimeError("cannot join thread before it is started")
-205 460 if self._ident == get_ident():
-207 461 raise RuntimeError("cannot join current thread")
-210 462 if timeout is None:
-211 463 _thread_join(self, -1.0)
-215 465 _check_range(timeout)
-217 466 _thread_join(self, max(timeout, 0.0))
-226 469 def name(self) -> str:
-228 471 return self._name
-233 474 def ident(self) -> int | None:
-235 476 ident = self._ident
-236 477 return ident if ident != 0 else None
-242 479 def is_alive(self) -> bool:
-244 481 return self._started != 0 and not _thread_done(self)
-267 34 def get_ident() -> int:
-277 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-287 49 def _lock_release(lock: Lock) -> None: ...
-295 53 def _lock_locked(lock: Lock) -> bool: ...
-301 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-309 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-319 70 def _thread_done(thread: Thread) -> bool: ...
-325 73 def _check_range(timeout: float) -> None:
-328 74 if timeout != timeout:
-330 75 raise ValueError("Invalid value NaN (not a number)")
-333 76 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-335 77 raise OverflowError("timestamp out of range for platform time_t")
-341 80 def _check_timeout(blocking: bool, timeout: float) -> None:
-344 81 _check_range(timeout)
-346 82 if not blocking and timeout != -1.0:
-348 83 raise ValueError("can't specify a timeout for a non-blocking call")
-351 84 if timeout < 0 and timeout != -1.0:
-353 85 raise ValueError("timeout value must be a non-negative number")
-359 400 def _newname(target: str) -> str:
-366 402 with _counter_lock:
-367 403 _counter += 1
-369 404 n = _counter
-l 366 371
-372 402 with _counter_lock:
-373 405 if target != "":
-374 406 return f"Thread-{n} ({target})"
-377 407 return f"Thread-{n}"
-385 30 TIMEOUT_MAX: float = 9223372036.0
-388 396 _counter_lock = Lock()
-390 397 _counter: int = 0
-394 30 TIMEOUT_MAX: float = 9223372036.0
+131 428 self.name = _newname(_target_name) if name is None or name == "" else name
+148 429 self._ident: int = 0  # set before the thread runs
+149 430 self._started: int = 0
+150 431 self._done: int = 0
+158 433 def start(self) -> None:
+163 439 _thread_start(self, self.name, self.run)
+175 441 def run(self) -> None:
+179 448 target = self._target
+182 449 if target is not None:
+183 450 target()
+195 452 def join(self, timeout: float | None = None) -> None:
+200 459 if self._started == 0:
+202 460 raise RuntimeError("cannot join thread before it is started")
+205 461 if self._ident == get_ident():
+207 462 raise RuntimeError("cannot join current thread")
+210 463 if timeout is None:
+211 464 _thread_join(self, -1.0)
+215 466 _check_range(timeout)
+217 467 _thread_join(self, max(timeout, 0.0))
+226 470 def ident(self) -> int | None:
+228 472 ident = self._ident
+229 473 return ident if ident != 0 else None
+235 475 def is_alive(self) -> bool:
+237 477 return self._started != 0 and not _thread_done(self)
+260 34 def get_ident() -> int:
+270 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+280 49 def _lock_release(lock: Lock) -> None: ...
+288 53 def _lock_locked(lock: Lock) -> bool: ...
+294 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+302 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+312 70 def _thread_done(thread: Thread) -> bool: ...
+318 73 def _check_range(timeout: float) -> None:
+321 74 if timeout != timeout:
+323 75 raise ValueError("Invalid value NaN (not a number)")
+326 76 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+328 77 raise OverflowError("timestamp out of range for platform time_t")
+334 80 def _check_timeout(blocking: bool, timeout: float) -> None:
+337 81 _check_range(timeout)
+339 82 if not blocking and timeout != -1.0:
+341 83 raise ValueError("can't specify a timeout for a non-blocking call")
+344 84 if timeout < 0 and timeout != -1.0:
+346 85 raise ValueError("timeout value must be a non-negative number")
+352 400 def _newname(target: str) -> str:
+359 402 with _counter_lock:
+360 403 _counter += 1
+362 404 n = _counter
+l 359 364
+365 402 with _counter_lock:
+366 405 if target != "":
+367 406 return f"Thread-{n} ({target})"
+370 407 return f"Thread-{n}"
+378 30 TIMEOUT_MAX: float = 9223372036.0
+381 396 _counter_lock = Lock()
+383 397 _counter: int = 0
+387 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_loops.cppm threads_loops.py
 0 116 main()
 26 7 class Item:

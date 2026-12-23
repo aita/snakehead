@@ -40,6 +40,7 @@ def main() -> None:
     a = Thread(target=nothing, name="")
     b = Thread(target=one, args=("x",), name="mine")
     c = Thread(target=last_part, args=("x",))
+    b.name += "!"
     print(a.name.split(" ")[-1], b.name, c.name.split(" ")[-1])
 
     big = 1e30

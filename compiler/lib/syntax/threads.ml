@@ -35,37 +35,39 @@ let hidden_call n = Printf.sprintf "$thread_call%d" n
 let most_args = 6
 
 (* The local names of Thread, those of the module threading, and what the other names that
-   `from m import f as g` binds are called where they are defined. *)
+   `from m import f as g` binds are called where they are defined: of the imports in [body], those
+   of the functions in it left to them. *)
 let bindings (body : A.stmt list) =
   let direct = ref [] and modules = ref [] and renamed = ref [] in
   let rec walk (s : A.stmt) =
     (match s.s with
      | A.ImportFrom (Some "threading", aliases, 0) ->
-       List.iter (fun (a : A.alias) -> if a.aname = "Thread" then direct := Option.value a.asname ~default:a.aname :: !direct) aliases
+       List.iter (fun (a : A.alias) ->
+           if a.aname = "Thread" then direct := Option.value a.asname ~default:a.aname :: !direct
+           else if a.aname = "*" then direct := "Thread" :: !direct) aliases
      | A.ImportFrom (_, aliases, _) ->
        List.iter (fun (a : A.alias) -> Option.iter (fun n -> renamed := (n, a.aname) :: !renamed) a.asname) aliases
      | A.Import aliases ->
        List.iter (fun (a : A.alias) -> if a.aname = "threading" then modules := Option.value a.asname ~default:"threading" :: !modules) aliases
      | _ -> ());
-    List.iter (List.iter walk) (W.blocks s);
-    match s.s with
-    | A.FunctionDef f -> List.iter walk f.body
-    | A.ClassDef c -> List.iter walk c.cbody
-    | _ -> () in
+    List.iter (List.iter walk) (W.blocks s) in
   List.iter walk body;
   (!direct, !modules, !renamed)
 
 let module_ (m : A.module_) : A.module_ =
-  let direct, modules, renamed = bindings m.body in
-  if direct = [] && modules = [] then m
-  else begin
-    let used = Hashtbl.create 4 in
+  let used = Hashtbl.create 4 in
+  let rewrite_with (direct, modules, renamed) =
     let is_thread (e : A.expr) = match e.desc with
       | A.Name n -> List.mem n direct
       | A.Attribute ({ desc = A.Name md; _ }, "Thread") -> List.mem md modules
       | _ -> false in
-    let rewrite (e : A.expr) =
+    fun (e : A.expr) ->
       match e.desc with
+      | A.Call (f, _, kws)
+        when is_thread f
+          && List.exists (fun (k : A.keyword) -> match k.value.desc with
+              | A.Call ({ desc = A.Name n; _ }, _, _) -> String.starts_with ~prefix:"$thread_call" n
+              | _ -> false) kws -> e   (* rewritten in its function's turn *)
       | A.Call (f, args, kws) when is_thread f ->
         let kw n = List.find_opt (fun (k : A.keyword) -> k.arg = Some n) kws in
         List.iter (fun (k : A.keyword) ->
@@ -126,17 +128,30 @@ let module_ (m : A.module_) : A.module_ =
              else kws @ [ { A.arg = Some "_target_name"; value = A.mk (A.Constant (A.Str name)) loc; kloc = t.kloc } ] in
            { e with desc = A.Call (f, args, kws) })
       | _ -> e in
-    let body = List.map (Ctxmgr.map_stmt rewrite) m.body in
-    if Hashtbl.length used = 0 then m
-    else begin
-      let at = match body with s :: _ -> { s.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> A.no_loc in
-      let imports =
-        Hashtbl.fold (fun n () acc -> n :: acc) used [] |> List.sort compare
-        |> List.map (fun n ->
-            { A.s = A.ImportFrom (Some "threading", [ { A.aname = Printf.sprintf "_call%d" n; asname = Some (hidden_call n); alias_loc = at } ], 0); sloc = at }) in
-      let body = match body with
-        | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> doc :: imports @ rest
-        | _ -> imports @ body in
-      { A.body }
-    end
+  let some (direct, modules, _) = direct <> [] || modules <> [] in
+  (* each function's own imports in it, then the module's in all of it (its classes' bodies too) *)
+  let own_names = bindings m.body in
+  let rec inner ((_, _, renamed) as outer) (s : A.stmt) : A.stmt =
+    match s.s with
+    | A.FunctionDef f ->
+      let direct, modules, own = bindings f.body in
+      let names = (direct, modules, own @ renamed) in
+      let body = List.map (inner names) f.body in
+      let body = if some names then List.map (Ctxmgr.map_stmt (rewrite_with names)) body else body in
+      { s with s = A.FunctionDef { f with body } }
+    | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map (inner outer) c.cbody } }
+    | _ -> W.map_blocks (List.map (inner outer)) s in
+  let body = List.map (inner own_names) m.body in
+  let body = if some own_names then List.map (Ctxmgr.map_stmt (rewrite_with own_names)) body else body in
+  if Hashtbl.length used = 0 then m
+  else begin
+    let at = match body with s :: _ -> { s.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> A.no_loc in
+    let imports =
+      Hashtbl.fold (fun n () acc -> n :: acc) used [] |> List.sort compare
+      |> List.map (fun n ->
+          { A.s = A.ImportFrom (Some "threading", [ { A.aname = Printf.sprintf "_call%d" n; asname = Some (hidden_call n); alias_loc = at } ], 0); sloc = at }) in
+    let body = match body with
+      | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> doc :: imports @ rest
+      | _ -> imports @ body in
+    { A.body }
   end

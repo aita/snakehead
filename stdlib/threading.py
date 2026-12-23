@@ -424,7 +424,8 @@ class Thread:
         the form "Thread-N" where N is a small decimal number.
         """
         self._target = target
-        self._name = _newname(_target_name) if name is None or name == "" else name
+        # A string used for identification purposes only. (CPython's property, a field here)
+        self.name = _newname(_target_name) if name is None or name == "" else name
         self._ident: int = 0  # set before the thread runs
         self._started: int = 0
         self._done: int = 0
@@ -435,7 +436,7 @@ class Thread:
         It must be called at most once per thread object. It arranges for the
         object's run() method to be invoked in a separate thread of control.
         """
-        _thread_start(self, self._name, self.run)
+        _thread_start(self, self.name, self.run)
 
     def run(self) -> None:
         """Method representing the thread's activity.
@@ -464,11 +465,6 @@ class Thread:
         else:
             _check_range(timeout)
             _thread_join(self, max(timeout, 0.0))
-
-    @property
-    def name(self) -> str:
-        """A string used for identification purposes only."""
-        return self._name
 
     @property
     def ident(self) -> int | None:

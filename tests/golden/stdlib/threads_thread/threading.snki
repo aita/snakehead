@@ -59,7 +59,7 @@ class Event: heap
 def _newname(target: str) -> str: may raise KeyboardInterrupt, RuntimeError; may allocate
 class Thread: heap
   field _target: Callable[[], None] | None
-  field _name: str
+  field name: str
   field _ident: int
   field _started: int
   field _done: int
@@ -67,10 +67,9 @@ class Thread: heap
   def start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, IndexError, RuntimeError; may allocate; escapes self
   def run() -> None: virtual; may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, IndexError; may allocate; overridden in threads_thread.Selfish
   def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; noalloc; escapes timeout
-  def name() -> str: noalloc
   def ident() -> int | None: noalloc
   def is_alive() -> bool: noalloc
 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]: may allocate; escapes function
 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]: may allocate; escapes function, a
 def $init() -> None: may allocate
-cpp-interface 9f28530f08ce1a6520ca5fbdac43a8c0
+cpp-interface 20da77ac10906e712326d434659acd2f

@@ -190,7 +190,7 @@ void Worker::run()
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 500, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            snakehead::load(account)->pay(snakehead::load(n), name());
+            snakehead::load(account)->pay(snakehead::load(n), snakehead::load(name));
             SNK_CHECK(43);
             snakehead::load(seen).set(snakehead::to_str(snakehead::Int(snakehead::mod64(i, 10))),
                                       i);
@@ -670,10 +670,10 @@ void main()
                      snakehead::load_global(::snk::threads_objects::turns) > 0);
     snakehead::shadow::safe_point();
     // L138: print(ps[0].name, cs[1].name, threading.Thread(target=main).name)
-    snakehead::str snk_u_3 = ps[0]->name();
+    snakehead::str snk_u_3 = snakehead::load(ps[0]->name);
     snakehead::shadow::root<29>(snk_roots_, snk_u_3);
     snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::str snk_u_4 = cs[1]->name();
+    snakehead::str snk_u_4 = snakehead::load(cs[1]->name);
     snakehead::shadow::root<30>(snk_roots_, snk_u_4);
     snakehead::shadow::unroot<23>(snk_roots_);
     ::snk::threading::Thread* thread_3 = snakehead::init_rooted(thread_obj.make(),
@@ -684,7 +684,7 @@ void main()
     snakehead::shadow::root<31>(snk_roots_, thread_3);
     SNK_CHECK(138);
     snakehead::shadow::safe_point();
-    snakehead::str snk_u_5 = thread_3->name();
+    snakehead::str snk_u_5 = snakehead::load(thread_3->name);
     snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::print(snk_u_3, snk_u_4, snk_u_5);
     snakehead::shadow::root<29>(snk_roots_, snk_u_3);

@@ -59,7 +59,7 @@ class Event: heap
 def _newname(target: str) -> str: may raise KeyboardInterrupt, RuntimeError; may allocate
 class Thread: heap
   field _target: Callable[[], None] | None
-  field _name: str
+  field name: str
   field _ident: int
   field _started: int
   field _done: int
@@ -67,7 +67,6 @@ class Thread: heap
   def start() -> None: may raise RecursionError, KeyboardInterrupt, MemoryError, OverflowError, KeyError, ValueError, IndexError, RuntimeError; may allocate; escapes self
   def run() -> None: may raise RecursionError, KeyboardInterrupt, MemoryError, OverflowError, KeyError, ValueError, IndexError; may allocate
   def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; noalloc; escapes timeout
-  def name() -> str: noalloc
   def ident() -> int | None: noalloc
   def is_alive() -> bool: noalloc
 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]: may allocate; escapes function
@@ -76,4 +75,4 @@ def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], N
 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]: may allocate; escapes function, a, b, c
 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]: may allocate; escapes function, a, b, c, d
 def $init() -> None: may allocate
-cpp-interface 10e34ddf898aa97eb705ea0572a3693c
+cpp-interface 0880bea206d01fdc4a79474496005cb2

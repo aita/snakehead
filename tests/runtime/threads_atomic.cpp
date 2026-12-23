@@ -24,7 +24,7 @@ namespace {
 struct Thread : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    Int _done{};
+    Int _started{}, _ident{}, _done{};
     void trace_fields(Tracer&) const {}
 };
 const GcType Thread::gc_type = heap_type<Thread>();

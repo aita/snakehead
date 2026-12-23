@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <thread>
 #include <vector>
 
@@ -44,7 +45,7 @@ const Descriptor Node::descriptor = detail::runtime_descriptor<Node>("Node");
 struct Thread : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    Int _done{};
+    Int _started{}, _ident{}, _done{};
     void trace_fields(Tracer&) const {}
 };
 const GcType Thread::gc_type = heap_type<Thread>();
@@ -125,6 +126,43 @@ Thread* spawn(fn<void()> run)
     return t;
 }
 
+// h read, copied and replaced on another thread: refused unless it was shared, and the program's
+// thread goes on.
+std::atomic<int> refused{0}, used{0};
+struct Use {
+    Held* h;
+    void operator()() const
+    {
+        const auto tries = [](auto&& f) {
+            if (guarded_call([&f] { f(); })) {
+                CHECK(ctx().fault.kind == FaultKind::RuntimeError);
+                CHECK(ctx().fault.message != nullptr && std::strstr(ctx().fault.message, "share()") != nullptr);
+                ctx().fault_object = nullptr;
+                refused.fetch_add(1);
+            } else {
+                used.fetch_add(1);
+            }
+        };
+        tries([this] { check(h, 78); });
+        tries([this] {
+            Held copy(*h);   // (a handle of this thread's own)
+            check(&copy, 78);
+        });
+        tries([this] {
+            Node* n = h->get();
+            *h = nullptr;
+            *h = n;
+        });
+    }
+    void trace_fields(Tracer&) const {}
+};
+void use_elsewhere(Held* h, bool shared)
+{
+    refused = used = 0;
+    CHECK(threading::thread_join(spawn(Use{h}), -1));
+    CHECK(refused.load() == (shared ? 0 : 3) && used.load() == (shared ? 3 : 0));
+}
+
 void settle()
 {
     for (int i = 0; i < 6; ++i) {
@@ -158,7 +196,17 @@ void body()
     // the rest let go of by a thread the program did not start
     Held* const mine = hold(77);
     made.fetch_add(1);
-    std::thread other([mine] {
+    // the main thread's handle: another thread reads it only once it was shared
+    Held* const lent = hold(78);
+    made.fetch_add(1);
+    use_elsewhere(lent, false);
+    lent->share();
+    CHECK(snakehead::gc::is_shared(lent->get()) && snakehead::gc::is_shared(lent->get()->next));
+    use_elsewhere(lent, true);
+    std::thread other([mine, lent] {
+        check(lent, 78);   // (by a thread the program did not start, too)
+        delete lent;
+        let_go.fetch_add(1);
         for (int i = 0; i < lanes; ++i) {
             drop_all(i);
             delete kept[i].exchange(nullptr);

@@ -2118,6 +2118,8 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
       | None -> error k.kloc "** arguments are not supported"
       | Some name -> (
         let rec find i = function
+          | [] when name = "args" && List.exists (fun p -> p.pname = "_target_name") params ->
+            error k.kloc "Thread's args= is taken where Thread is called by its name (or as threading.Thread): elsewhere give target= a lambda that passes the arguments"
           | [] -> error k.kloc "unexpected keyword argument %s" name
           | p :: rest -> if p.pname = name && p.pkind <> VarArgs then i else find (i + 1) rest
         in
@@ -2260,6 +2262,15 @@ and simple_args fs loc name (args : A.expr list) (kws : A.keyword list) k =
   if List.mem name [ "len"; "int"; "float"; "abs"; "bool"; "ord"; "chr" ] then List.map as_value xs else xs
 
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
+  match f.desc with
+  (* a Thread's target and args= (Syntax.Threads) *)
+  | A.Name n when String.starts_with ~prefix:"$thread_call" n ->
+    (try check_call_ fs ?expected loc f args kws
+     with Syntax.Diag.Error (l, m) when String.starts_with ~prefix:"expected Callable[" m ->
+       error l "%s (the arguments in args= are those of target=, each with its type; for one that is left to its default, target=lambda: f(...))" m)
+  | _ -> check_call_ fs ?expected loc f args kws
+
+and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
   match f.desc with
   | A.Name n when (match lookup_local fs n with Some v -> local_func fs v <> None | None -> false) ->
     call_local_func fs loc f (Option.get (lookup_local fs n)) args kws

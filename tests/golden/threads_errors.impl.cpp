@@ -480,7 +480,7 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(95);
         snk_h_comp_95_10.append(std::pair<snakehead::str,
-                                snakehead::Int>{snk_h_v_w_95_10->name(), snakehead::load(snk_h_v_w_95_10->result)});
+                                snakehead::Int>{snakehead::load(snk_h_v_w_95_10->name), snakehead::load(snk_h_v_w_95_10->result)});
     }
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::print(snk_h_comp_95_10);

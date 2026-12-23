@@ -676,13 +676,13 @@ void Thread::init_(snakehead::fn<void()> target, std::variant<snakehead::str, st
     snakehead::shadow::root<1>(snk_roots_, target);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::unroot<1>(snk_roots_);
-    // L427: self._name = _newname(_target_name) if name is None or name == "" else name
+    // L428: self.name = _newname(_target_name) if name is None or name == "" else name
     snakehead::str value_1;
     snakehead::shadow::root<4>(snk_roots_, value_1);
     if (name.index() == 1 || *std::get_if<0>(&name) == "") {
         snakehead::shadow::root<2>(snk_roots_, name);
         snakehead::str _newname_1 = ::snk::threading::_newname(_target_name);
-        SNK_CHECK(427);
+        SNK_CHECK(428);
         snakehead::shadow::root<4>(snk_roots_, value_1 = _newname_1);
     } else {
         snakehead::shadow::root<2>(snk_roots_, name);
@@ -691,7 +691,7 @@ void Thread::init_(snakehead::fn<void()> target, std::variant<snakehead::str, st
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::store(_name, snakehead::stored<snakehead::str>(this, value_1));
+    snakehead::store(this->name, snakehead::stored<snakehead::str>(this, value_1));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<4>(snk_roots_, value_1);
     snakehead::store(_ident, 0);
@@ -699,7 +699,7 @@ void Thread::init_(snakehead::fn<void()> target, std::variant<snakehead::str, st
     snakehead::store(_done, 0);
 }
 
-// L432: def start(self) -> None:
+// L433: def start(self) -> None:
 // Start the thread's activity.
 //
 // It must be called at most once per thread object. It arranges for the
@@ -709,13 +709,13 @@ void Thread::start()
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::threading::thread_start(this, snakehead::load(_name),
+    snakehead::threading::thread_start(this, snakehead::load(name),
                                        snakehead::bind_method(this, &Thread::run));
     snakehead::shadow::root<0>(snk_roots_, this);
-    SNK_CHECK(438);
+    SNK_CHECK(439);
 }
 
-// L440: def run(self) -> None:
+// L441: def run(self) -> None:
 // Method representing the thread's activity.
 //
 // You may override this method in a subclass. The standard run() method
@@ -730,12 +730,12 @@ void Thread::run()
     snakehead::shadow::root<0>(snk_roots_, target);
     if (target != nullptr) {
         target();
-        SNK_CHECK(449);
+        SNK_CHECK(450);
         snakehead::shadow::safe_point();
     }
 }
 
-// L451: def join(self, timeout: float | None = None) -> None:
+// L452: def join(self, timeout: float | None = None) -> None:
 // Wait until the thread terminates.
 //
 // This blocks the calling thread until the thread whose join() method is
@@ -747,37 +747,30 @@ void Thread::join(std::variant<double, std::monostate> timeout)
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     if (snakehead::load(_started) == 0) {
-        // L459: raise RuntimeError("cannot join thread before it is started")
+        // L460: raise RuntimeError("cannot join thread before it is started")
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot join thread before it is started"))),
-                  459);
+                  460);
     }
     if (snakehead::load(_ident) == snakehead::threading::get_ident()) {
-        // L461: raise RuntimeError("cannot join current thread")
+        // L462: raise RuntimeError("cannot join current thread")
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot join current thread"))),
-                  461);
+                  462);
     }
     if (timeout.index() == 1) {
         snakehead::threading::thread_join(this, -1.0);
         snakehead::shadow::root<0>(snk_roots_, this);
-        SNK_CHECK(463);
+        SNK_CHECK(464);
     } else {
         ::snk::threading::_check_range(*std::get_if<0>(&timeout));
-        SNK_CHECK(465);
+        SNK_CHECK(466);
         snakehead::threading::thread_join(this,
                                           snakehead::max_of<double>(*std::get_if<0>(&timeout), 0.0));
         snakehead::shadow::root<0>(snk_roots_, this);
-        SNK_CHECK(466);
+        SNK_CHECK(467);
     }
 }
 
-// L469: def name(self) -> str:
-// A string used for identification purposes only.
-snakehead::str Thread::name()
-{
-    return snakehead::load(_name);
-}
-
-// L474: def ident(self) -> int | None:
+// L470: def ident(self) -> int | None:
 // Thread identifier of this thread or None if it has not been started.
 std::variant<snakehead::Int, std::monostate> Thread::ident()
 {
@@ -786,7 +779,7 @@ std::variant<snakehead::Int, std::monostate> Thread::ident()
                                                                      ident} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
 
-// L479: def is_alive(self) -> bool:
+// L475: def is_alive(self) -> bool:
 // Return whether the thread is alive.
 bool Thread::is_alive()
 {
@@ -796,7 +789,7 @@ bool Thread::is_alive()
 void Thread::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->_target);
-    snakehead::trace(t, this->_name);
+    snakehead::trace(t, this->name);
     snakehead::trace(t, this->_ident);
     snakehead::trace(t, this->_started);
     snakehead::trace(t, this->_done);
