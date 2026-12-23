@@ -977,7 +977,7 @@ Word dyn_aslist(Word v);
 
 // An Any word where a value of type t is expected (DYNTO, a parameter of a dynamic call): the
 // typed word, a float taking an int, an Optional taking None. False when it holds another type.
-bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
+bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
 {
     const TypeDesc& d = im->types[t];
     const AnyKind k = any_kind(w);
@@ -997,7 +997,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
         if (k == A_BOOL) { *out = wi(w.u == anyw::true_ ? 1 : 0); return true; }
         return false;
     case T_NONE: return k == A_NONE;
-    case T_OPT: return k == A_NONE || dyn_to(w, im, d.a, out);
+    case T_OPT: return k == A_NONE || dyn_to(w, im, d.a, out, member);
     case T_STR: return k == A_OBJ && w.p->type == &StrObject::gc_type;
     case T_LIST: {
         if (k != A_OBJ || !is_list_object(w.p))
@@ -1016,7 +1016,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
         const std::int64_t n = list_size(src);
         for (std::int64_t i = 0; i < n; i++) {
             Word x;
-            if (!dyn_to(list_get(src, i), im, d.a, &x))
+            if (!dyn_to(list_get(src, i), im, d.a, &x, member))
                 return false;
             list_append(l, x);
         }
@@ -1024,6 +1024,8 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
         return true;
     }
     case T_DICT: {
+        if (member)   // (a typed dict held as it is)
+            return k == A_OBJ && is_typed_dict(w.p, im, t);
         if (im->types[d.a].tag != T_STR || im->types[d.b].tag != T_ANY)
             return false;
         if (k == A_OBJ && is_dict_s(w.p))
@@ -1065,7 +1067,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
         Object* l = new_list(kind);
         for (std::int64_t i = 0; i < tuple_size(w.p); i++) {
             Word x;
-            if (!dyn_to(fields_of(w.p)[i], im, d.a, &x))
+            if (!dyn_to(fields_of(w.p)[i], im, d.a, &x, member))
                 return false;
             list_append(l, x);
         }
@@ -1077,7 +1079,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
             return false;
         Object* o = new_tuple(static_cast<std::uint32_t>(d.items.size()), im->trefs[t]);
         for (std::size_t i = 0; i < d.items.size(); i++)
-            if (!dyn_to(fields_of(w.p)[i], im, d.items[i], &fields_of(o)[i]))
+            if (!dyn_to(fields_of(w.p)[i], im, d.items[i], &fields_of(o)[i], member))
                 return false;
         *out = wp(o);
         return true;

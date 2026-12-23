@@ -59,6 +59,7 @@ type const = KInt of int64 | KFloat of float | KStr of string | KRaw of int64  (
 type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict of int * int | DClass of int | DOpt of int
            | DTuple of int list | DExc | DGen | DFn | DAny | DAnyOf of int list | DTupleOf of int
            | DView of int * int   (* a typed dict's view: the dict's type, 0 keys 1 values 2 items *)
+           | DKind of int   (* isinstance's: any dict (0), set (1) or frozenset (2) *)
            | DType   (* a type object: its descriptor's address *)
            | DEnum of int * int * (int * int) list * int * int
                (* its name, kind, members' (name, value) consts, its own __str__'s and __repr__'s funcrefs + 1 (0 none) *)
@@ -452,6 +453,7 @@ let rec union_member_ok (t : ty) =
   | TUnion ts -> List.for_all union_member_ok ts   (* (a type argument that is a union: one flat Any) *)
   | TOptional e -> kind_of e = KR && union_member_ok e   (* (a reference or None: an Any as it is) *)
   | TInt | TFloat | TBool | TNone | TStr | TList _ | TDict _ | TAny -> true
+  | TSet _ | TFrozenSet _ -> true   (* (a set of Anys, an Any as it is) *)
   | TClass c -> c.chost = None
   | TEnum e -> (match e.ekind with EPlain | EIntEnum | EStrEnum -> true | EFlag | EIntFlag -> false)   (* (its member boxed) *)
   | TTuple ts -> List.for_all union_member_ok ts   (* (a tuple of Anys, a typed copy read out) *)
@@ -541,6 +543,7 @@ let rec type_index loc (t : ty) : int =
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
     | DType -> "y" | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
+    | DKind k -> Printf.sprintf "k%d" k
     | DAnyOf ts -> "A" ^ String.concat "," (List.map string_of_int ts)
     | DList (e, 0) -> Printf.sprintf "l%d" e
     | DList (e, k) -> Printf.sprintf "l%d/%d" e k
@@ -572,6 +575,17 @@ and any_of loc (ts : ty list) =
 and intern_any d =
   let key = match d with DAnyOf ts -> "A" ^ String.concat "," (List.map string_of_int ts) | _ -> "a" in
   intern !img.types key (fun () -> d)
+
+(* the type that ANYIS tests for a union's member m: a dict and a set held as Anys, whose own type
+   is any Any's, by their kind *)
+let member_kind loc (m : ty) =
+  let m = match m with TVar n -> Option.value (List.assoc_opt n !tsubst) ~default:m | _ -> m in
+  let kind k = intern !img.types (Printf.sprintf "k%d" k) (fun () -> DKind k) in
+  match m with
+  | TDict _ when is_adict m -> kind 0
+  | TSet _ -> kind 1
+  | TFrozenSet _ -> kind 2
+  | _ -> type_index loc m
 
 (* a tuple's type, for the collector (NEWTUP, DITEMS): none (all ones, its fields traced
    conservatively) for one the table cannot hold *)
@@ -1079,7 +1093,7 @@ and into fc (x : expr) d =
      let r = expr fc a in
      (match m with
       | TClass c -> abc fc "ANYIS" d r 1; word fc (classref c)
-      | _ -> abc fc "ANYIS" d r 0; word fc (type_index loc m))
+      | _ -> abc fc "ANYIS" d r 0; word fc (member_kind loc m))
    | Arith (o, a, b) -> arith fc loc x.ty o a b d
    | Neg a when fixed_width loc x.ty <> None -> fixed_call fc loc (Option.get (fixed_width loc x.ty)) 10 a None d
    | Neg a -> let r = expr fc a in abc fc (if kind_of x.ty = KF then "NEGF" else "NEGI") d r 0
@@ -4007,6 +4021,7 @@ let write_image ~entry =
       | DTupleOf e -> Buffer.add_uint8 b 14; u32 b e
       | DView (t, m) -> Buffer.add_uint8 b 16; u32 b t; u32 b m
       | DType -> Buffer.add_uint8 b 17
+      | DKind k -> Buffer.add_uint8 b 19; Buffer.add_uint8 b k
       | DEnum (n, k, ms, sf, rf) ->
         Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf) types;
   u32 b im.nfuncs;

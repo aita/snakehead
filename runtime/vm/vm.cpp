@@ -219,11 +219,14 @@ snakehead::Any key_any(Word w);
 inline snakehead::Any box(const AnyKey& k) { return key_any(k.w); }
 // sets of dynamic code (dynamic.inc)
 bool is_set_object(const Object* o);
+bool is_frozenset_object(const Object* o);
 Word executor_new(bool given, std::int64_t workers);
 Word tview_new(Word dict);   // dynamic.inc
 Word job_new(Word ex);
 Word box_as(Word v, const Image* im, std::uint32_t t);
-bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out);
+// w, an Any, as a value of type t; member: a union's member (of a tuple too), whose dict may be a
+// typed one, held as it is
+bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
 std::string set_text(Object* s);
 bool sets_equal(Object* a, Object* b);
 std::int64_t set_used(Object* s);
@@ -455,8 +458,10 @@ enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_D
                                         // members' name and value consts
                               T_VIEW,   // a typed dict's keys(), values() or items() view (b: 0, 1, 2), an object of
                                         // one word, the dict (of type a): read as the dict is now
-                              T_TYPE    // a type object: its Descriptor's address (static, or of the image's
+                              T_TYPE,   // a type object: its Descriptor's address (static, or of the image's
                                         // classes: no heap object)
+                              T_KIND = 19 // only ANYIS's: any dict (a: 0), set (1) or frozenset (2), of
+                                        // whatever types (18: in the image, an Any with its members)
 };
 
 struct TypeDesc {
@@ -2363,6 +2368,7 @@ bool any_truth(Word w);
 inline std::int64_t tuple_size(const Object* o);
 // which of a union's named members (TypeDesc::items) the Any w holds: its type's index, or -1
 std::int64_t any_member(Word w, const Image* im, const TypeDesc& d);
+bool is_typed_dict(const Object* o, const Image* im, std::uint32_t t);
 int dunder_equal(Word a, Word b);
 int dunder_truth(Word w);
 const snakehead::gc::Type& gen_class_gctype();
@@ -3257,6 +3263,12 @@ inline bool is_list_object(const Object* o)
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || o->type == &VDictA::gc_type; }
 
+// whether o is a dict of the storage a dict of type t has (by its keys: strs, or ints)
+bool is_typed_dict(const Object* o, const Image* im, std::uint32_t t)
+{
+    return im->types[im->types[t].a].tag == T_STR ? is_dict_type_s(o->type) : is_dict_type_i(o->type);
+}
+
 std::int64_t any_member(Word w, const Image* im, const TypeDesc& d)
 {
     if (d.items.empty() || any_kind(w) != A_OBJ)
@@ -3521,7 +3533,10 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_LIST: return k == A_OBJ && is_list_object(w.p);
     case T_DICT: return k == A_OBJ && is_dict_object(w.p);
     case T_ENUM: { const EnumBox* e = enum_box(w); return e != nullptr && e->im == im && e->t == what; }
-    case T_TUPLE: case T_TUPOF: { Word x; return dyn_to(w, im, what, &x); }
+    case T_TUPLE: case T_TUPOF: { Word x; return dyn_to(w, im, what, &x, true); }
+    case T_KIND:
+        return k == A_OBJ && (im->types[what].a == 0 ? is_dict_object(w.p)
+                              : is_set_object(w.p) && is_frozenset_object(w.p) == (im->types[what].a == 2));
     case T_ANY: return true;
     default: return false;
     }
@@ -3587,14 +3602,14 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             *out = w;
             break;
         }
-        case T_DICT: ok = k == A_OBJ && is_dict_s(w.p); *out = w; break;
+        case T_DICT: ok = k == A_OBJ && is_typed_dict(w.p, im, what); *out = w; break;
         case T_ENUM:
             if (const EnumBox* e = enum_box(w); e != nullptr && e->im == im && e->t == what) {
                 ok = true;
                 *out = wI(std::int64_t{e->pos});
             }
             break;
-        case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out); break;   // (a tuple of Anys: a typed copy)
+        case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out, true); break;   // (a tuple of Anys: a typed copy)
         case T_ANY: ok = true; *out = w; break;
         default: break;
         }
@@ -4131,6 +4146,8 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         else if (d.tag == T_DICT) {
             d.a = r.u32();
             d.b = r.u32();
+        } else if (d.tag == T_KIND) {
+            d.a = r.u8();
         } else if (d.tag == T_VIEW) {
             d.a = r.u32();
             d.b = r.u32();

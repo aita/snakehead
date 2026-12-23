@@ -1485,7 +1485,10 @@ runtime.
 
 A union with a member that holds a typed dict or a tuple of one (`dict[str, int] | None`) names its
 members' types in the image (type tag 18; image version 22): the dict's entries are typed words,
-which `==` and the text of the union read by the type of the member the value is of.
+which `==` and the text of the union read by the type of the member the value is of. A
+member read out of the union checks the dict's storage (its keys strs, or ints), and `isinstance`
+of a member held as an Any whatever its type (a set, a frozenset, a dict of objects) tests its kind
+(type tag 19).
 
 A traceback is a value: `e.__traceback__`, `with_traceback()`, the `tb_*` attributes and the
 traceback module read the shared runtime's entries of the exception (natives over

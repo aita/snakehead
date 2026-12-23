@@ -3365,7 +3365,7 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
     let matches (m : ty) =
       match (t.A.desc, m) with
       | A.Name "int", TInt | A.Name "float", TFloat | A.Name "bool", TBool | A.Name "str", TStr
-      | A.Name "list", TList _ | A.Name "dict", TDict _ | A.Name "set", TSet _ | A.Name "tuple", TTuple _ -> true
+      | A.Name "list", TList _ | A.Name "dict", TDict _ | A.Name "set", TSet _ | A.Name "frozenset", TFrozenSet _ | A.Name "tuple", TTuple _ -> true
       | A.Name n, TClass c ->
         (match global_of fs n with Some (GClass d) -> d == c | _ -> false)
       | A.Name n, TEnum en ->
@@ -7334,7 +7334,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
   let type_expr (m : ty) (l : A.loc) =
     match m with
     | TInt -> a_name "int" l | TFloat -> a_name "float" l | TBool -> a_name "bool" l | TStr -> a_name "str" l
-    | TList _ -> a_name "list" l | TDict _ -> a_name "dict" l | TTuple _ | TTupleOf _ -> a_name "tuple" l | TSet _ -> a_name "set" l
+    | TList _ -> a_name "list" l | TDict _ -> a_name "dict" l | TTuple _ | TTupleOf _ -> a_name "tuple" l | TSet _ -> a_name "set" l | TFrozenSet _ -> a_name "frozenset" l
     | TClass c -> global_name (function GClass d -> d == c | _ -> false) l c.cname
     | TEnum en -> global_name (function GEnum e -> e == en | _ -> false) l en.ename
     | t -> error l "a pattern testing for a %s is not supported" (ty_name t) in
@@ -7532,11 +7532,11 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
     | _ -> error l "this literal pattern is not supported"
   and class_pattern path ty (ce : A.expr) ps kws kps l =
     let n = match ce.desc with A.Name n -> n | _ -> error ce.loc "a class pattern names a class" in
-    let builtin_types = [ "int"; "float"; "str"; "bool"; "list"; "dict"; "tuple"; "set" ] in
+    let builtin_types = [ "int"; "float"; "str"; "bool"; "list"; "dict"; "tuple"; "set"; "frozenset" ] in
     let matches_builtin m =
       match (n, m) with
       | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr | "list", TList _ | "dict", TDict _
-      | "tuple", (TTuple _ | TTupleOf _) | "set", TSet _ -> true
+      | "tuple", (TTuple _ | TTupleOf _) | "set", TSet _ | "frozenset", TFrozenSet _ -> true
       | _ -> false in
     let self_sub ty' =
       (* int(x), Color(c): the one positional pattern matches the subject itself *)
@@ -7787,7 +7787,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
             | Some (GEnum en), TEnum e -> en == e
             | None, _ -> (match (n, m) with
                 | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr | "list", TList _ | "dict", TDict _
-                | "tuple", (TTuple _ | TTupleOf _) | "set", TSet _ -> builtin_name fs n
+                | "tuple", (TTuple _ | TTupleOf _) | "set", TSet _ | "frozenset", TFrozenSet _ -> builtin_name fs n
                 | _ -> false)
             | _ -> false in
           if hit then Some (ty_name m) else None) members

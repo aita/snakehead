@@ -1,0 +1,16 @@
+ints: may raise KeyError; may allocate: line 19 stores into a dict, which can allocate
+strs: may raise KeyError; may allocate: line 26 allocates a list
+objects: may raise KeyError; noalloc
+first: may raise KeyError; may allocate: line 42 allocates a A object (it escapes: returned at line 42)
+by_class: may raise KeyError; may allocate: line 53 makes an int that has no range (`d.x` is a field of plain int), which may be a big int, which allocates
+two: may raise KeyError; may allocate: line 60 allocates a A object (it escapes: passed to a built-in at line 60)
+grown: noraise; may allocate: line 65 adds to a set, which can allocate
+set_or_int: noraise; noalloc
+frozen: noraise; noalloc
+frozen_or_str: noraise; noalloc
+either_set: noraise; noalloc
+same: noraise; noalloc
+pair: may raise KeyError; may allocate: line 104 makes an int that has no range (`d["a"]` is an element of plain int), which may be a big int, which allocates
+pair_or_str: may raise KeyError; may allocate: line 110 makes an int that has no range (`d[1]` is an element of plain int), which may be a big int, which allocates
+of_dicts: may raise KeyError, IndexError; noalloc
+main: may raise KeyError, ValueError, IndexError; may allocate: line 121 allocates a dict
