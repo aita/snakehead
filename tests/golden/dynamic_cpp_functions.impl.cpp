@@ -857,7 +857,7 @@ snakehead::Any lambda_closure_12::operator()(snakehead::Any w)
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
-    return snakehead::box(std::pair<snakehead::Int, snakehead::Any>{tmp_1, w});
+    return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(tmp_1), w});
 }
 
 void lambda_closure_12::trace_fields(snakehead::Tracer&) const {}

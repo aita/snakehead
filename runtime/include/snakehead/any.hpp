@@ -228,8 +228,14 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char*
         return detail::raise_unbox(a, "list", where), list<Any>{};
     return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
 }
+// A dict of dynamic code (of any keys) where a dict[str, Any] is read: a copy, when its keys are
+// all strs (dynamic.cpp sets the hook when such a dict can be); false for another value
+extern bool (*dyn_dict_hook)(const Any& a, dict<str, Any>& out);
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
+    if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
+        if (dict<str, Any> copy; dyn_dict_hook != nullptr && dyn_dict_hook(a, copy))
+            return copy;
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
         return detail::raise_unbox(a, "dict", where), dict<str, Any>{};
     return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));

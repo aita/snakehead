@@ -288,6 +288,7 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
   let kwonly = List.map2 (fun (x : A.arg) d -> make x (param_ty (-1) x) KwOnly d) a.kwonlyargs a.kw_defaults in
   let kwarg = List.map (fun (x : A.arg) -> make x (TDict (TStr, param_ty (-1) x)) KwArgs None) (Option.to_list a.kwarg) in
   let params = params @ vararg @ kwonly @ kwarg in
+  if dynamic_now () then List.iter (fun p -> Hashtbl.replace dynamic_params p.pvar.vid ()) params;
   let ret =
     match f.returns with
     | Some r -> ann_ty menv r

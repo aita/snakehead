@@ -11,7 +11,12 @@ open Cnames
 let rec box_text ?(field = false) (t : ty) (c : string) =
   match t with
   | TAny -> Some c
-  | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TTuple _ | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
+  | TInt | TFloat | TBool | TStr | TList TAny | TDict (TStr, TAny) | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
+  | TTuple ts when List.for_all (fun t -> match t with TList TAny -> true | TList _ -> false | t -> box_text t "" <> None) ts ->
+    Some ("snakehead::box(" ^ c ^ ")")
+  (* a typed list: a copy, as the VM's *)
+  | TList e when (match e with TInt | TFloat | TBool | TStr | TClass _ -> box_text e "" <> None | _ -> false) ->
+    Some ("snakehead::dyn::box_copy(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   (* a generator: an iterator of dynamic code over its values *)
   | TIter _ when not field -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
@@ -34,6 +39,10 @@ let to_text (t : ty) (v : string) =
   | TList TBool -> f "to_list_bool"
   | TList TStr -> f "to_list_str"
   | TDict (TStr, TAny) -> f "to_dict"
+  | TUnion _ when Semantic.Types.dyn_reads_as t ->
+    Some (Printf.sprintf "snakehead::dyn::to_union<%s>(%s, %s)" (cty t) v (c_string (ty_name t)))
+  | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None ->
+    Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, %b)" (cls_cpp k) v (match t with TOptional _ -> true | _ -> false))
   | _ -> None
 
 (* A function value as an Any (snakehead::dyn::function): [fty] its type (a TFunc), [c] its C++,

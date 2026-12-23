@@ -651,7 +651,16 @@ let any_reads_as (t : ty) =
    each use a dynamic operation (Dyn) that only the register VM runs. *)
 let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
-let dynamic_now () = Hashtbl.length dynamic_mods > 0 && Hashtbl.mem dynamic_mods !cur_mod
+(* Set while a typed module's argument is boxed for a function of dynamic code *)
+let boxing_for_dynamic = ref false
+
+let dynamic_now () = Hashtbl.length dynamic_mods > 0 && (!boxing_for_dynamic || Hashtbl.mem dynamic_mods !cur_mod)
+
+(* The parameters of dynamic modules' functions (their variables): an Any one takes what dynamic code
+   boxes, a tuple or a function too, from a typed caller *)
+let dynamic_params : (int, unit) Hashtbl.t = Hashtbl.create 16
+let is_dynamic_any (p : param) = p.pty = TAny && Hashtbl.mem dynamic_params p.pvar.vid
+let for_dynamic f = boxing_for_dynamic := true; Fun.protect ~finally:(fun () -> boxing_for_dynamic := false) f
 
 (* A field of a typed tuple that dynamic code boxes (the VM's box_as) *)
 let rec dyn_tuple_item (t : ty) =
@@ -717,9 +726,23 @@ let rec dyn_reads_as (t : ty) =
   | TFunc _ | TGen _ | TIter _ -> true   (* its type arguments not checked *)
   | TClass _ -> unboxable t = None
   | TTuple ts -> List.for_all dyn_reads_as ts   (* a copy *)
+  | TUnion ts -> List.for_all dyn_union_member ts
+  | _ -> false
+
+(* A member of a union an Any is read as: a type its value tells *)
+and dyn_union_member (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TNone | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
+  | TClass _ -> unboxable t = None
   | _ -> false
 
 let dyn_to loc ~target (e : expr) =
+  (* a union: the value checked to be of one of its members' types first *)
+  let e = match target with
+    | TUnion ts when dyn_reads_as target ->
+      let type_of t = mk (TypeRef (match t with TTupleOf _ -> TTuple [] | t -> t)) (TType t) loc in
+      dyn "builtin:union" TAny loc (e :: mk (Str (ty_name target)) TStr loc :: List.map type_of ts)
+    | _ -> e in
   if dyn_reads_as target then Builtin_facts.call (DynTo target) target loc [ e ]
   else error loc "an Any value of dynamic code where %s is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)" (ty_name target)
 

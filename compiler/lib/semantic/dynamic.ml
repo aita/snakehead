@@ -275,9 +275,21 @@ and nested_stmt (s : A.stmt) =
 and cls (c : A.classdef) : A.classdef =
   let annotated = List.concat_map (fun (s : A.stmt) ->
       match s.s with A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) -> [ n ] | _ -> []) c.cbody in
+  (* Base.__init__(self, ...) as super().__init__(...), where Base is the one base *)
+  let base = match c.bases with [ { desc = A.Name b; _ } ] -> Some b | _ -> None in
+  let rec base_init (s : A.stmt) =
+    let block = List.map base_init in
+    match s.s with
+    | A.Expr ({ desc = A.Call ({ desc = A.Attribute ({ desc = A.Name b; _ } as n, "__init__"); _ } as at, { desc = A.Name "self"; _ } :: args, kws); _ } as e)
+      when Some b = base ->
+      let super = { n with desc = A.Call ({ n with desc = A.Name "super" }, [], []) } in
+      { s with s = A.Expr { e with desc = A.Call ({ at with desc = A.Attribute (super, "__init__") }, args, kws) } }
+    | A.If (t, a, b) -> { s with s = A.If (t, block a, block b) }
+    | _ -> s in
   let cbody = List.map (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f ->
+        let f = if f.fname = "__init__" then { f with body = List.map base_init f.body } else f in
         let static = List.exists (fun (d : A.expr) -> match d.desc with A.Name "staticmethod" -> true | _ -> false) f.decorators in
         { s with s = A.FunctionDef (func ~is_method:(not static) ~class_fields:annotated f) }
       | A.ClassDef k -> { s with s = A.ClassDef (cls k) }
@@ -320,10 +332,16 @@ let has_genexp (m : A.module_) =
    (dynamic.inc, class_attr), so that a subclass's own value is read. *)
 let class_attr_global cls n = Printf.sprintf "_dyncls_%s__%s" cls n
 
+(* An Enum's assignments are its members *)
+let is_enum (c : A.classdef) =
+  List.exists (fun (b : A.expr) -> match b.desc with
+      | A.Name n | A.Attribute (_, n) -> List.mem n [ "Enum"; "IntEnum"; "StrEnum"; "Flag"; "IntFlag" ]
+      | _ -> false) c.bases
+
 let class_attrs (body : A.stmt list) =
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
-      | A.ClassDef c ->
+      | A.ClassDef c when not (is_enum c) ->
         let attrs, rest = List.partition_map (fun (b : A.stmt) ->
             match b.s with
             | A.Assign ([ { desc = A.Name n; _ } ], v) -> Left (n, v, b.sloc)

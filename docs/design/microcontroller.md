@@ -1136,6 +1136,13 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
 - **Objects with `__iter__` and `__next__`** in loops and built-ins, `map` and `filter` (lazy).
 - **`with` on a manager known when it runs** (PEP 343). `__exit__`'s traceback argument is None.
 - **`f"{x=}"`**, in typed code too.
+- **Every method of str**, with CPython's checks and its keyword arguments, in one place for both
+  engines (`runtime/src/dynamic_str.cpp`), and `list.index` with bounds, `dict.update(k=v)`,
+  `dict.fromkeys`, `reversed()` of a dict, `d | e`, `id()`.
+- **An Any where a union is expected** (`str | None`): checked to be one of its members.
+- **Typed classes reached from dynamic code on the C++ path**: a program with dynamic code gives
+  every plain class a table of its names, not dynamic modules' classes alone.
+- **`Base.m(self, ...)`** in a method, as `super().m(...)`.
 
 **Checks.** `tests/vm/cases/dynamic_basics.py` (arithmetic, strs, lists, dicts, a class,
 isinstance, exceptions caught by class, f-strings), `dynamic_objects.py` (dunder methods,

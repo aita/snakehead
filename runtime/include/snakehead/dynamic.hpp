@@ -14,6 +14,7 @@
 #include <string>
 #include <type_traits>
 #include <utility>
+#include <variant>
 #endif
 
 #include "any.hpp"
@@ -58,6 +59,20 @@ bool contains(const Any& a, const Any& x, bool& out);
 str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::size_t)>& arg,
             const std::function<std::string(std::size_t, bool)>& text);
 
+// s.name(args...) of a str (dynamic_str.cpp): the arguments by position, then those by the
+// keywords kw; a tuple among them is a tuple of Anys, join's one argument the list of its
+// iterable's values. False for a method it does not have (translate, format).
+struct StrResult {
+    enum Kind : std::uint8_t { Value, Strs, Three };   // value, a list of strs, or a tuple of three
+    Kind kind = Value;
+    Any value;
+    list<str> strs;
+};
+bool str_method(const str& s, std::string_view name, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw,
+                StrResult& out);
+// s.translate(table): lookup gives what a code point maps to, false for one the table lacks
+std::string translate(const str& s, const std::function<bool(const Any& code, Any& to)>& lookup);
+
 // -- the C++ path's engine (the register VM has its own: runtime/vm/dynamic.inc) -----------
 // Lowered dynamic code calls these: op on the arguments, `name` the operation's text after its
 // ':' in the compiler's spelling ("upper" of "callmethod:upper", "" for none). The values the
@@ -82,6 +97,62 @@ list<double> to_list_float(const Any& a);
 list<bool> to_list_bool(const Any& a);
 list<str> to_list_str(const Any& a);
 dict<str, Any> to_dict(const Any& a);
+// What an Any holds, as a member of a union in typed code (an int where only a float is one: no)
+template <class T>
+struct AnyTo {   // an object of class T'
+    using C = std::remove_pointer_t<T>;
+    static bool fits(const Any& a) { return any_is_object<C>(a); }
+    static T get(const Any& a) { return static_cast<T>(a.object()); }
+};
+#define SNK_ANY_TO(T, FITS, GET)                                                                                       \
+    template <>                                                                                                        \
+    struct AnyTo<T> {                                                                                                  \
+        static bool fits([[maybe_unused]] const Any& a) { return FITS; }                                               \
+        static T get([[maybe_unused]] const Any& a) { return GET; }                                                    \
+    }
+SNK_ANY_TO(std::monostate, a.is_none(), {});
+SNK_ANY_TO(Int, a.kind() == Kind::Int, to_int(a));
+SNK_ANY_TO(bool, a.kind() == Kind::Bool, to_bool(a));
+SNK_ANY_TO(double, a.kind() == Kind::Float, to_float(a));
+SNK_ANY_TO(str, a.kind() == Kind::Str, to_str(a));
+SNK_ANY_TO(list<Any>, a.type() == &ListObject<Any>::descriptor, to_list(a));
+SNK_ANY_TO(tuple_of<Any>, a.type() == &tuple_type, to_tuple(a));
+#undef SNK_ANY_TO
+template <>
+struct AnyTo<dict<str, Any>> {
+    static bool fits(const Any& a) { return any_is_dict(a); }
+    static dict<str, Any> get(const Any& a) { return to_dict(a); }
+};
+// The TypeError "expected T, got U"
+[[noreturn]] SNAKEHEAD_COLD void expected(const Any& a, const char* type);
+template <class V, std::size_t I = 0>
+V to_union(const Any& a, const char* type)
+{
+    if constexpr (I == std::variant_size_v<V>) {
+        // a bool where an int is a member, an int where a float is one
+        if constexpr (requires { V(std::in_place_type<Int>, Int()); })
+            if (a.kind() == Kind::Bool)
+                return V(std::in_place_type<Int>, to_int(a));
+        if constexpr (requires { V(std::in_place_type<double>, 0.0); })
+            if (a.kind() == Kind::Int)
+                return V(std::in_place_type<double>, to_float(a));
+        expected(a, type);
+    } else {
+        using T = std::variant_alternative_t<I, V>;
+        if (AnyTo<T>::fits(a))
+            return V(std::in_place_index<I>, AnyTo<T>::get(a));
+        return to_union<V, I + 1>(a, type);
+    }
+}
+template <class T>
+T* to_object(const Any& a, bool optional)
+{
+    if (optional && a.is_none())
+        return nullptr;
+    if (!any_is_object<T>(a))
+        expected(a, type_short_name(&T::descriptor));
+    return static_cast<T*>(a.object());
+}
 // str(a) and repr(a)
 std::string text(const Any& a, bool as_str);
 // a typed list where dynamic code takes an Any (s.split()): a copy into a list[Any], as the VM's

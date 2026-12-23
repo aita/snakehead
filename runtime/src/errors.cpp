@@ -584,6 +584,7 @@ BaseException* fault_exception() { return ctx().fault_object; }
 // repr() of a value only dynamic code makes (dynamic.cpp): set by its first operation, so that a
 // program without dynamic code (the VM's image among them) does not link that code in
 bool (*dyn_repr_hook)(std::string& out, const Any& a) = nullptr;
+bool (*dyn_dict_hook)(const Any& a, dict<str, Any>& out) = nullptr;
 
 namespace {
 
@@ -597,7 +598,7 @@ void any_repr_into(std::string& out, const Any& a, int depth)
     } else if (any_is_bool(a)) {
         out += unbox_bool(a) ? "True" : "False";
     } else if (any_is_int(a)) {
-        out += std::to_string(unbox_int(a).value());
+        out += to_text(unbox_int(a));
     } else if (any_is_float(a)) {
         out += to_text(unbox_float(a));
     } else if (any_is_str(a)) {
