@@ -459,7 +459,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
 {
     expect_clear();
     std::int64_t value = 0;
-    const int status = detail::parse_int_base(s.view(), static_cast<int>(base.value()), value);
+    const int status = detail::parse_int_base(s.view(), base < 0 || base > 36 ? -1 : static_cast<int>(base.value()), value);
     if (status == 1) [[unlikely]] {
         raise_built(FaultKind::ValueError, [&] {
             std::string message = "invalid literal for int() with base ";

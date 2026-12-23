@@ -258,80 +258,80 @@ l 900 905
 929 30 TIMEOUT_MAX: float = 9223372036.0
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-45 403 def fabs(x: float, /) -> float:
-52 517 def isnan(x: float, /) -> bool:
-59 523 def isinf(x: float, /) -> bool:
-66 529 def isfinite(x: float, /) -> bool:
-75 563 def fsum(seq: Iterable[float], /) -> float:
-78 568 partials: list[float] = []
-79 569 special_sum = 0.0
-80 570 inf_sum = 0.0
-120 571 for item in seq:
-128 572 x = item
-129 573 xsave = x
-130 574 i = 0
-131 575 for j in range(len(partials)):
-163 576 y = partials[j]
-164 577 if fabs(x) < fabs(y):
-166 578 x, y = y, x
-170 579 hi = x + y
-171 580 yr = hi - x
-172 581 lo = y - yr
-173 582 if lo != 0.0:
-174 583 partials[i] = lo
-175 584 i += 1
-177 585 x = hi
-181 576 y = partials[j]
-182 577 if fabs(x) < fabs(y):
-184 578 x, y = y, x
-188 579 hi = x + y
-189 580 yr = hi - x
-190 581 lo = y - yr
-191 582 if lo != 0.0:
-192 583 partials[i] = lo
-193 584 i += 1
-195 585 x = hi
-198 586 n = i
-199 587 if x != 0.0:
-200 588 if not isfinite(x):
-201 590 if isfinite(xsave):
-203 591 raise OverflowError("intermediate overflow in fsum")
-206 592 if isinf(xsave):
-207 593 inf_sum += xsave
-209 594 special_sum += xsave
-210 595 n = 0
-212 597 if n < len(partials):
-213 598 partials[n] = x
-215 600 partials.append(x)
-217 601 n += 1
-220 602 del partials[n:]
-225 571 for item in seq:
-226 603 if special_sum != 0.0:
-227 604 if isnan(inf_sum):
-229 605 raise ValueError("-inf + inf in fsum")
-232 606 return special_sum
-234 607 n = len(partials)
-235 608 hi = 0.0
-236 609 if n > 0:
-237 610 n -= 1
-238 611 hi = partials[n]
-239 612 lo = 0.0
-240 614 while n > 0:
-242 615 x = hi
-243 616 n -= 1
-244 617 y = partials[n]
-245 618 hi = x + y
-246 619 yr = hi - x
-247 620 lo = y - yr
-248 621 if lo != 0.0:
-249 622 break
-252 624 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
-253 625 y = lo * 2.0
-254 626 x = hi + y
-255 627 yr = x - hi
-256 628 if y == yr:
-257 629 hi = x
-261 630 return hi
+45 438 def fabs(x: float, /) -> float:
+52 552 def isnan(x: float, /) -> bool:
+59 558 def isinf(x: float, /) -> bool:
+66 564 def isfinite(x: float, /) -> bool:
+75 598 def fsum(seq: Iterable[float], /) -> float:
+78 603 partials: list[float] = []
+79 604 special_sum = 0.0
+80 605 inf_sum = 0.0
+120 606 for item in seq:
+128 607 x = item
+129 608 xsave = x
+130 609 i = 0
+131 610 for j in range(len(partials)):
+163 611 y = partials[j]
+164 612 if fabs(x) < fabs(y):
+166 613 x, y = y, x
+170 614 hi = x + y
+171 615 yr = hi - x
+172 616 lo = y - yr
+173 617 if lo != 0.0:
+174 618 partials[i] = lo
+175 619 i += 1
+177 620 x = hi
+181 611 y = partials[j]
+182 612 if fabs(x) < fabs(y):
+184 613 x, y = y, x
+188 614 hi = x + y
+189 615 yr = hi - x
+190 616 lo = y - yr
+191 617 if lo != 0.0:
+192 618 partials[i] = lo
+193 619 i += 1
+195 620 x = hi
+198 621 n = i
+199 622 if x != 0.0:
+200 623 if not isfinite(x):
+201 625 if isfinite(xsave):
+203 626 raise OverflowError("intermediate overflow in fsum")
+206 627 if isinf(xsave):
+207 628 inf_sum += xsave
+209 629 special_sum += xsave
+210 630 n = 0
+212 632 if n < len(partials):
+213 633 partials[n] = x
+215 635 partials.append(x)
+217 636 n += 1
+220 637 del partials[n:]
+225 606 for item in seq:
+226 638 if special_sum != 0.0:
+227 639 if isnan(inf_sum):
+229 640 raise ValueError("-inf + inf in fsum")
+232 641 return special_sum
+234 642 n = len(partials)
+235 643 hi = 0.0
+236 644 if n > 0:
+237 645 n -= 1
+238 646 hi = partials[n]
+239 647 lo = 0.0
+240 649 while n > 0:
+242 650 x = hi
+243 651 n -= 1
+244 652 y = partials[n]
+245 653 hi = x + y
+246 654 yr = hi - x
+247 655 lo = y - yr
+248 656 if lo != 0.0:
+249 657 break
+252 659 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+253 660 y = lo * 2.0
+254 661 x = hi + y
+255 662 yr = x - hi
+256 663 if y == yr:
+257 664 hi = x
+261 665 return hi
 265 46 inf: Final = float("inf")
 274 47 nan: Final = float("nan")
 281 46 inf: Final = float("inf")

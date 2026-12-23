@@ -152,9 +152,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     of a function written in the module (`fsum`, `factorial`, `floor` of a float) is reported at
     its line in `stdlib/`, as for heapq; so is a fault of an `@cpp` function used as a value
     (`f = math.sqrt; f(-1.0)`), at its `def` line in `stdlib/math.py`, where called directly
-    it is reported at the caller's line. `log`, `log2` and `log10` of a number not above zero
-    name it as of a float (`expected a positive input, got 0.0`), also for an int, where
-    CPython's text of an int has no value (`math.log(0)`: the int is converted at the call).
+    it is reported at the caller's line. `log`, `log2` and `log10` take an int of any size, one
+    no float holds too, and an int not above zero is CPython's `expected a positive input`,
+    without its value; `log2` and `log10` as values are their float forms.
   - `time`: `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns` (one monotonic
     clock, C++'s steady_clock, as CPython's on Linux), `time`, `time_ns` (the system clock) and
     `sleep` (blocking, with CPython's errors: a ValueError for a nan or negative length, an

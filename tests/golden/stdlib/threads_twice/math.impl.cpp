@@ -40,35 +40,35 @@ import snakehead;
 
 namespace snk::math {
 
-// L403: def fabs(x: float, /) -> float:
+// L438: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
 SNK_SMALL double fabs(double x)
 {
     return snakehead::math::fabs(x);
 }
 
-// L517: def isnan(x: float, /) -> bool:
+// L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
 SNK_SMALL bool isnan(double x)
 {
     return snakehead::math::isnan(x);
 }
 
-// L523: def isinf(x: float, /) -> bool:
+// L558: def isinf(x: float, /) -> bool:
 // Return True if x is a positive or negative infinity, and False otherwise.
 SNK_SMALL bool isinf(double x)
 {
     return snakehead::math::isinf(x);
 }
 
-// L529: def isfinite(x: float, /) -> bool:
+// L564: def isfinite(x: float, /) -> bool:
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
 SNK_SMALL bool isfinite(double x)
 {
     return snakehead::math::isfinite(x);
 }
 
-// L563: def fsum(seq: Iterable[float], /) -> float:
+// L598: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
 //
 // Assumes IEEE-754 floating-point arithmetic.
@@ -85,7 +85,7 @@ double fsum(snakehead::Iterator<double>* seq)
     double yr;
     double lo;
     snakehead::Int n;
-    // L571: for item in seq:
+    // L606: for item in seq:
     //           x = item
     //           xsave = x
     //           i = 0
@@ -129,7 +129,7 @@ double fsum(snakehead::Iterator<double>* seq)
         double xsave = x;
         std::int64_t i = 0;
         const bool partials_own_1 = partials.unshared();
-        // L575: for j in range(len(partials)):
+        // L610: for j in range(len(partials)):
         //           y = partials[j]
         //           if fabs(x) < fabs(y):
         //               x, y = y, x
@@ -162,7 +162,7 @@ double fsum(snakehead::Iterator<double>* seq)
                 snakehead::shadow::root<5>(snk_roots_, j_range_1);
                 y = partials.unchecked_asked(partials_own_1, j_big_1.value());
                 if (snakehead::math::fabs(x) < snakehead::math::fabs(y)) {
-                    // L578: x, y = y, x
+                    // L613: x, y = y, x
                     std::pair<double, double> values_2 = std::pair<double, double>{y, x};
                     x = values_2.first;
                     y = values_2.second;
@@ -180,7 +180,7 @@ double fsum(snakehead::Iterator<double>* seq)
             for (std::int64_t j = j_a_1; j < j_b_1; j++) {
                 y = partials.unchecked_asked(partials_own_1, j);
                 if (snakehead::math::fabs(x) < snakehead::math::fabs(y)) {
-                    // L578: x, y = y, x
+                    // L613: x, y = y, x
                     std::pair<double, double> values_1 = std::pair<double, double>{y, x};
                     x = values_1.first;
                     y = values_1.second;
@@ -199,9 +199,9 @@ double fsum(snakehead::Iterator<double>* seq)
         if (x != 0.0) {
             if (!snakehead::math::isfinite(x)) {
                 if (snakehead::math::isfinite(xsave)) {
-                    // L591: raise OverflowError("intermediate overflow in fsum")
+                    // L626: raise OverflowError("intermediate overflow in fsum")
                     SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("intermediate overflow in fsum"))),
-                              591);
+                              626);
                 }
                 if (snakehead::math::isinf(xsave)) {
                     inf_sum += xsave;
@@ -219,15 +219,15 @@ double fsum(snakehead::Iterator<double>* seq)
         }
         partials.erase_slice(n, nullptr);
         snakehead::shadow::root<1>(snk_roots_, n);
-        SNK_CHECK(602);
+        SNK_CHECK(637);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(571);
+    SNK_CHECK(606);
     if (special_sum != 0.0) {
         if (snakehead::math::isnan(inf_sum)) {
-            // L605: raise ValueError("-inf + inf in fsum")
+            // L640: raise ValueError("-inf + inf in fsum")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("-inf + inf in fsum"))),
-                      605);
+                      640);
         }
         return special_sum;
     }
