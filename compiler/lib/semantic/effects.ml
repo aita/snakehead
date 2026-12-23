@@ -1554,8 +1554,11 @@ let rec stmt_reaches_step (s : stmt) =
                           Fun.protect ~finally:(fun () -> for_steps := true) (fun () -> stmt_unsafe s <> None))
   | _ -> stmt_calls_step s || stmt_unsafe s <> None || List.exists (List.exists stmt_reaches_step) (stmt_blocks s)
 
-let body_reaches_step params body =
-  with_ranges params body (fun () ->
+(* [recursive]: a recursion is a loop: where one allocates anything, an int too, it has a safe
+   point on its cycle *)
+let body_reaches_step ~recursive ~(unsafe : unsafe option) params body =
+  (recursive && unsafe <> None)
+  || with_ranges params body (fun () ->
       for_steps := true;
       Fun.protect ~finally:(fun () -> for_steps := false) (fun () -> List.exists stmt_reaches_step body))
 
@@ -1602,11 +1605,11 @@ let claims_and_rules (p : program) =
       match deps.nodes.(i) with
       | F f ->
         enter_mod f.fmod;
-        if f.extern = None && not (func_steps f) && (f.generator <> None || body_reaches_step f.fsig.params f.body) then
+        if f.extern = None && not (func_steps f) && (f.generator <> None || body_reaches_step ~recursive:(is_recursive_func f) ~unsafe:f.unsafe f.fsig.params f.body) then
           found i (func_key f)
       | M me ->
         enter_mod me.mcls.cmod;
-        if not (meth_steps me) && body_reaches_step me.msig.params me.mbody then found i (meth_key me)
+        if not (meth_steps me) && body_reaches_step ~recursive:(is_recursive_meth me) ~unsafe:me.munsafe me.msig.params me.mbody then found i (meth_key me)
       | V _ | S _ -> ());
   check_noalloc funcs meths;
   check_noraise funcs meths;

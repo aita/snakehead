@@ -65,13 +65,13 @@ bool gen::snk_h_step(snakehead::Int& out)
     case 0:
         x = ::snk::int_eager::BIG * k;
         for (_ = 0; _ < 3; _++) {
+            snakehead::shadow::safe_point();
             // L231: yield x
             snakehead::shadow::root<1>(snk_roots_, out = x);
             state = 1;
             return true;
         case 1:;
             if (snakehead::raised()) {
-                snakehead::shadow::safe_point();
                 snakehead::tb_here(&fn_, 231);
                 state = -1;
                 return snakehead::raised_out(this);
@@ -173,6 +173,7 @@ snakehead::Int accumulate(snakehead::Int n)
             SNK_SAFEPOINT(17);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_,
                                            s = snakehead::own::add<3>(s, snakehead::own::mul<2>(p, snakehead::Int(i) + 1)));
             }
@@ -235,6 +236,7 @@ snakehead::Int accumulate_aug(snakehead::Int n)
             SNK_SAFEPOINT(25);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_,
                                            s = snakehead::own::add<3>(s, snakehead::own::mul<2>(p, snakehead::Int(i) + 1)));
                 snakehead::shadow::root<2>(snk_roots_, s = snakehead::own::sub<1>(s, p));
@@ -281,6 +283,7 @@ snakehead::Int doubled(snakehead::Int n)
         snakehead::shadow::safe_point();
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; ) {
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(33);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
@@ -587,6 +590,7 @@ snakehead::Int inplace(snakehead::Int n)
             SNK_SAFEPOINT(143);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
                 snakehead::shadow::root<0>(snk_roots_,
                                            s = snakehead::own::mul<1>(s, snakehead::Int(3)));
                 snakehead::shadow::root<0>(snk_roots_,
@@ -657,6 +661,7 @@ snakehead::Int fib(snakehead::Int n)
             SNK_SAFEPOINT(155);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
+                snakehead::shadow::safe_point();
                 snakehead::replace(t, a + b);
                 snakehead::shadow::root<2>(snk_roots_, t);
                 snakehead::replace(a, b);
@@ -741,6 +746,7 @@ snakehead::Int moved_in_loop(snakehead::Int n)
             SNK_SAFEPOINT(175);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
                 snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, y));
                 snakehead::replace(x, y);
                 snakehead::shadow::root<2>(snk_roots_, x);
@@ -859,6 +865,7 @@ snakehead::Int declared_in_loop(snakehead::Int n)
             SNK_SAFEPOINT(197);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
                 snakehead::replace(y, ::snk::int_eager::BIG + i);
                 snakehead::shadow::root<1>(snk_roots_, y);
                 snakehead::shadow::root<0>(snk_roots_,
@@ -968,6 +975,7 @@ snakehead::Int large(snakehead::Int n)
             SNK_SAFEPOINT(221);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
                 snakehead::replace(x, snakehead::own::add<1>(x * 7, snakehead::Int(i)));
                 snakehead::shadow::root<1>(snk_roots_, x);
             }
@@ -1033,6 +1041,7 @@ snakehead::Int fib_pairs(snakehead::Int n)
             SNK_SAFEPOINT(239);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
+                snakehead::shadow::safe_point();
                 // L240: a, b = b, a + b
                 const snakehead::Int item_1 = b;
                 const snakehead::Int item_2 = a + b;
@@ -1260,6 +1269,7 @@ snakehead::list<snakehead::Int> held_elsewhere(snakehead::Int n)
             SNK_SAFEPOINT(276);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
+                snakehead::shadow::safe_point();
                 keep.append(a);
                 // L278: a, b = b, a + b
                 std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{b,
@@ -1349,6 +1359,7 @@ snakehead::Int masked_or(snakehead::Int n)
             SNK_SAFEPOINT(296);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
+                snakehead::shadow::safe_point();
                 snakehead::shadow::root<0>(snk_roots_,
                                            x = snakehead::own::or_<1>(snakehead::lshift(x, snakehead::Int(7)), snakehead::Int(5)));
             }

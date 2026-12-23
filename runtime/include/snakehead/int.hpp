@@ -121,8 +121,8 @@ inline constexpr std::int64_t small_value(word w) { return w >> 1; }
 inline constexpr word from_bool(bool b) { return b ? true_word : false_word; }
 // The library's functions the Int's slow paths call (bigint.hpp says what each does). Cold, and never
 // inlined: link-time optimisation put them into the hot code of every loop with an int in it. Not
-// clang's preserve_most, which would spare that code's registers: with it, clang 18's link-time
-// optimisation gave wrong results (tests/int_fuzz_test.py --release).
+// clang's preserve_most, which would spare that code's registers: clang 18 miscompiles it
+// (docs/design/integers.md section 9).
 SNAKEHEAD_COLD word from_i64(std::int64_t v);
 SNAKEHEAD_COLD word from_u64(std::uint64_t v);
 SNAKEHEAD_COLD word from_i128(std::int64_t hi, std::uint64_t lo);   // the two's complement halves

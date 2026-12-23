@@ -93,7 +93,7 @@ f 195 200 74 <lambda>
 618 68 k = 3
 620 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
 652 70 for i in range(-1, 2):
-653 71 if i >= 0:
+654 71 if i >= 0:
 656 72 print(2 ** i)
 664 73 zs = [5, 3]
 666 74 zs.sort(key=lambda z: len(zs))

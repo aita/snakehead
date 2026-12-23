@@ -229,9 +229,9 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_59_13);
     for (Part* snk_h_v_p_59_13 : seen) {
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_p_59_13);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(59);
         if (snakehead::is<Strict>(snk_h_v_p_59_13)) {
-            snakehead::shadow::safe_point();
             snk_h_comp_59_13.append(static_cast<Strict*>(snk_h_v_p_59_13));
         }
     }

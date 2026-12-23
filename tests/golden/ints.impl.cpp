@@ -65,6 +65,7 @@ snakehead::Int triangle(snakehead::Int n)
             SNK_SAFEPOINT(18);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
                 snakehead::shadow::root<0>(snk_roots_,
                                            total = snakehead::own::add<1>(total, snakehead::Int(i)));
             }
@@ -118,6 +119,7 @@ double mixed(snakehead::Int n)
             SNK_SAFEPOINT(25);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 2);
             for (; i < i_end_1; i = snakehead::range_step(i, 2, i_end_1)) {
+                snakehead::shadow::safe_point();
                 // L26: acc += i / n + float(i * STEP)
                 double truediv_2{};
                 SNK_REQUIRE(snakehead::truediv(i, n, truediv_2), 26);
@@ -192,6 +194,7 @@ snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
             SNK_SAFEPOINT(37);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
                 snakehead::shadow::root<1>(snk_roots_,
                                            s = snakehead::own::add<3>(s, snakehead::small(i + 1) * xs.unchecked(i)));
             }

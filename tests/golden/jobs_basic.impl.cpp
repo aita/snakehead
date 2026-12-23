@@ -114,6 +114,7 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
                                                                                   snk_h_v_i_28_11_b_1,
                                                                                   1);
             for (; snk_h_v_i_28_11 < snk_h_v_i_28_11_end_1; snk_h_v_i_28_11++) {
+                snakehead::shadow::safe_point();
                 snk_h_comp_28_11.append(snakehead::Int(snk_h_v_i_28_11) * snakehead::Int(snk_h_v_i_28_11));
             }
         }
@@ -170,6 +171,7 @@ Tally* tally(snakehead::str name, snakehead::Int n, snakehead::Int step)
                                                                                   snk_h_v_i_32_12_b_1,
                                                                                   1);
             for (; snk_h_v_i_32_12 < snk_h_v_i_32_12_end_1; snk_h_v_i_32_12++) {
+                snakehead::shadow::safe_point();
                 snk_h_comp_32_12.append(snakehead::Int(snk_h_v_i_32_12) * step);
             }
         }

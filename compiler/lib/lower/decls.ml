@@ -282,14 +282,14 @@ let template_prefix (f : func) = template_head f.fast.type_params
 (* The shadow stack's frame, when the measurement asks for one (Shadow): the parameters that
    are references (not a boxed one, whose cell is a local), and `this` in a method of a class
    that is not a value. *)
-let shadow_frame ?(this = false) ~allocates ~enter (params : param list) body =
+let shadow_frame ?(this = false) ~recursive ~allocates ~enter (params : param list) body =
   if not (Shadow.enabled ()) then body
   else
     (* SNK_ROOTS is a macro of snakehead/check.hpp too, which a module then includes *)
     let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
-    Shadow.frame ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
+    Shadow.frame ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
 
 (* SNK_SMALL before a function the C++ compiler is told to inline (Small) *)
 let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SMALL ")
@@ -298,7 +298,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = shadow_frame ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
+  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_hidden f.name in
   let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
@@ -371,7 +371,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   (* in a method: self is the field self_ *)
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = shadow_frame ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
+  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
   let body = with_frame ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
@@ -578,7 +578,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
     if not (Shadow.enabled ()) then body
     else
       let () = uses_tests := true in
-      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~allocates:(f.unsafe <> None)
+      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(f.unsafe <> None)
         ~enter:(Semantic.Effects.counts_func f) ~params:[ ("this", "decltype(this)"); ("out", "decltype(out)") ] body in
   let step_fn = { C.comment = [ "The machine: runs to the next yield (true) or to the end (false)." ];
                   ret = "bool"; name = step; params = [ targ elt ^ "& out" ]; qual = ""; inits = [];
@@ -696,7 +696,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = shadow_frame ~this:(not c.value) ~allocates:(Semantic.Effects.meth_steps me) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then [] else me.msig.params) body in
+  let body = shadow_frame ~this:(not c.value) ~recursive:(Semantic.Effects.is_recursive_meth me) ~allocates:(Semantic.Effects.meth_steps me) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then [] else me.msig.params) body in
   (* a method the runtime calls (dict keys, printing, a with statement) runs as an unrooted
      frame: the runtime's frame under it may hold references in no root (SPEC.md 10, 0.2) *)
   let body =

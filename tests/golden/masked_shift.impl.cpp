@@ -215,6 +215,7 @@ void main()
         const std::int64_t snk_h_v_ZuZu61_10_end_1 = snakehead::range_block_end(snk_h_v_ZuZu61_10,
                                                                                 8, 1);
         for (; snk_h_v_ZuZu61_10 < snk_h_v_ZuZu61_10_end_1; snk_h_v_ZuZu61_10++) {
+            snakehead::shadow::safe_point();
             // L61: [rng.next() for _ in range(8)], rng.state)
             snakehead::Int next_1 = rng->next();
             SNK_CHECK(61);
@@ -237,6 +238,7 @@ void main()
         const std::int64_t snk_h_v_ZuZu63_10_end_1 = snakehead::range_block_end(snk_h_v_ZuZu63_10,
                                                                                 4, 1);
         for (; snk_h_v_ZuZu63_10 < snk_h_v_ZuZu63_10_end_1; snk_h_v_ZuZu63_10++) {
+            snakehead::shadow::safe_point();
             // L63: [rng.next() for _ in range(4)])
             snakehead::Int next_2 = rng->next();
             SNK_CHECK(63);

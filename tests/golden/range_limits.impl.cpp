@@ -137,6 +137,7 @@ snakehead::list<snakehead::Int> backward(snakehead::Int start, snakehead::Int st
         snk_h_v_i_31_11_left_1 -= snk_h_v_i_31_11_block_1;
         for (; snk_h_v_i_31_11_block_1-- != 0; snk_h_v_i_31_11 = snakehead::range_next(snk_h_v_i_31_11,
                                                                                        -1)) {
+            snakehead::shadow::safe_point();
             snk_h_comp_31_11.append(snk_h_v_i_31_11);
         }
     }
@@ -182,6 +183,7 @@ snakehead::list<snakehead::Int> backward_by(snakehead::Int start, snakehead::Int
             std::uint64_t i_block_1 = snakehead::range_block_steps(i_left_1);
             i_left_1 -= i_block_1;
             for (; i_block_1-- != 0; i = snakehead::range_next(i, -2)) {
+                snakehead::shadow::safe_point();
                 out_.append(i);
             }
         }
@@ -207,6 +209,7 @@ snakehead::list<snakehead::Int> backward_by(snakehead::Int start, snakehead::Int
             std::uint64_t i_block_2 = snakehead::range_block_steps(i_left_2);
             i_left_2 -= i_block_2;
             for (; i_block_2-- != 0; i = snakehead::range_next(i, 1)) {
+                snakehead::shadow::safe_point();
                 out_.append(i);
             }
         }
@@ -233,6 +236,7 @@ snakehead::list<snakehead::Int> backward_by(snakehead::Int start, snakehead::Int
             i_left_3 -= i_block_3;
             for (; i_block_3-- != 0; i = snakehead::range_next(i,
                                                                std::int64_t{-9223372036854775807})) {
+                snakehead::shadow::safe_point();
                 out_.append(i);
             }
         }
@@ -260,6 +264,7 @@ snakehead::list<snakehead::Int> backward_by(snakehead::Int start, snakehead::Int
             i_left_4 -= i_block_4;
             for (; i_block_4-- != 0; i = snakehead::range_next(i,
                                                                (-std::int64_t{9223372036854775807} - 1))) {
+                snakehead::shadow::safe_point();
                 out_.append(i);
             }
         }
@@ -326,6 +331,7 @@ void main()
                                                                     std::int64_t{9223372036854775807});
             for (; i < i_end_1; i = snakehead::range_step(i, std::int64_t{9223372036854775807},
                                                           i_end_1)) {
+                snakehead::shadow::safe_point();
                 big.append(i);
             }
         }
@@ -453,6 +459,7 @@ void main()
     snakehead::shadow::safe_point();
     for (std::int64_t i = snakehead::range_last(i_from_2, i_to_2,
                                                 i_by_1).value(); i_left_1 != 0; ) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(66);
         std::uint64_t i_block_1 = snakehead::range_block_steps(i_left_1);
         i_left_1 -= i_block_1;
@@ -477,6 +484,7 @@ void main()
     snakehead::shadow::safe_point();
     for (std::int64_t i = snakehead::range_last(i_from_3, i_to_3,
                                                 i_by_2).value(); i_left_2 != 0; ) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(68);
         std::uint64_t i_block_2 = snakehead::range_block_steps(i_left_2);
         i_left_2 -= i_block_2;

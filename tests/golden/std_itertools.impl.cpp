@@ -2199,6 +2199,7 @@ snakehead::list<snakehead::Int> range_list(snakehead::Int n)
                                                                                   snk_h_v_i_79_11_b_1,
                                                                                   1);
             for (; snk_h_v_i_79_11 < snk_h_v_i_79_11_end_1; snk_h_v_i_79_11++) {
+                snakehead::shadow::safe_point();
                 snk_h_comp_79_11.append(snk_h_v_i_79_11);
             }
         }

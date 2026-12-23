@@ -142,8 +142,13 @@ snakehead::Int depth(snakehead::Int n)
     static constexpr snakehead::Function fn_{"depth", "frames.py", 46};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::stack<Vec>, Vec*);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::stack<Vec> vec_obj;
+    snakehead::shadow::root<1>(snk_roots_, vec_obj);
     Vec* v = snakehead::init_rooted(vec_obj.make(), snakehead::to_float(n), 1.0);
+    snakehead::shadow::root<2>(snk_roots_, v);
+    snakehead::shadow::safe_point();
     if (n == 0) {
         // L49: return int(v.x)
         snakehead::Int tmp_1 = snakehead::to_int(v->x);

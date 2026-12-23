@@ -590,9 +590,9 @@ snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d)
             snakehead::shadow::root<4>(snk_roots_, snk_held_2);
             snakehead::shadow::safe_point();
             for (auto [snk_h_rest_key_192_13, snk_h_rest_value_192_13] : snk_held_2) {
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(192);
                 if (snk_h_rest_key_192_13 != "width" && snk_h_rest_key_192_13 != "height") {
-                    snakehead::shadow::safe_point();
                     snk_h_comp_192_13.set(snk_h_rest_key_192_13, snk_h_rest_value_192_13);
                 }
             }
@@ -638,12 +638,12 @@ snakehead::list<snakehead::str> rows(snakehead::list<std::pair<snakehead::str,
     snakehead::shadow::root<0>(snk_roots_, table);
     snakehead::shadow::root<1>(snk_roots_, out_);
     for (auto [snk_h_subject0_213_8, snk_h_subject1_213_8] : table) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(212);
         bool snk_h_matched_213_8 = false;
         snakehead::str name;
         snakehead::shadow::root<2>(snk_roots_, name);
         if (snk_h_subject1_213_8 == 0) {
-            snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, name = snk_h_subject0_213_8);
             out_.append(name + " has none");
             continue;
@@ -652,12 +652,10 @@ snakehead::list<snakehead::str> rows(snakehead::list<std::pair<snakehead::str,
             snakehead::Int count = snk_h_subject1_213_8;
             snakehead::shadow::root<3>(snk_roots_, count);
             if (count > 100) {
-                snakehead::shadow::safe_point();
                 snk_h_matched_213_8 = true;
                 out_.append(name + " has many");
             }
             if (!snk_h_matched_213_8) {
-                snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_, name = snk_h_subject0_213_8);
                 snakehead::shadow::root<3>(snk_roots_, count = snk_h_subject1_213_8);
                 out_.append(snakehead::format(name, " has ", count));

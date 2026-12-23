@@ -12,206 +12,206 @@ f 39 44 110 __init__
 55 116 for i in range(len(self.items)):
 79 117 total += self.items[i]
 86 116 for i in range(len(self.items)):
-89 117 total += self.items[i]
-94 118 return total
-f 48 95 113 total
-98 120 def neighbours(self) -> int:
-103 122 total = 0
-106 123 for i in range(len(self.items) - 1):
-114 124 total += self.items[i + 1] - self.items[i]
-118 125 return total
-f 99 119 120 neighbours
-122 127 def aliased(self) -> int:
-127 129 n = len(self.items)
-128 130 total = 0
-131 131 for i in range(n):
-136 132 total += self.items[i]
-139 133 return total
-f 123 140 127 aliased
-143 135 def backwards(self) -> int:
-148 137 total = 0
-151 138 for i in range(len(self.items) - 1, -1, -1):
-156 139 total = total * 10 + self.items[i]
-160 140 return total
-f 144 161 135 backwards
-176 23 def pairs(xs: list[float]) -> float:
-181 25 total = 0.0
-182 26 n = len(xs)
-183 27 for i in range(n):
-187 28 a = xs[i]
-188 29 for j in range(i + 1, n):
-192 30 total += a * xs[j]
-197 31 return total
-f 177 198 23 pairs
-201 34 def steps(xs: list[int]) -> int:
-206 36 total = 0
-210 37 for i in range(len(xs) - 1):
-216 38 total = total * 10 + (xs[i + 1] - xs[i])
-221 39 return total
-f 202 222 34 steps
-225 42 def from_one(xs: list[int]) -> int:
-230 43 total = 0
-233 44 for i in range(1, len(xs)):
-258 45 total += xs[i - 1] * xs[i]
-265 44 for i in range(1, len(xs)):
-268 45 total += xs[i - 1] * xs[i]
-273 46 return total
-f 226 274 42 from_one
-277 49 def backwards(xs: list[int]) -> int:
-282 50 total = 0
-286 51 for i in range(len(xs) - 1, -1, -1):
-291 52 total = total * 10 + xs[i]
-295 53 return total
-f 278 296 49 backwards
-299 56 def reversed_ranges(xs: list[int]) -> int:
-304 57 total = 0
-305 58 n = len(xs)
-308 59 for i in reversed(range(n)):
-331 60 total = total * 10 + xs[i]
-338 61 for k in reversed(range(1, n)):
-356 62 total = total * 10 + xs[k - 1]
-364 63 for m in reversed(range(len(xs) - 1)):
-382 64 total = total * 10 + xs[m + 1]
-389 65 return total
-f 300 390 56 reversed_ranges
-393 68 def doubled_then_summed(xs: list[int]) -> int:
-398 70 n = len(xs)
-399 71 ys = [x * 2 for x in xs]
-413 72 total = 0
-415 73 for i in range(n):
-420 74 total += xs[i] + ys[0]
-424 75 return total
-f 394 425 68 doubled_then_summed
-428 78 def prefix_pairs(xs: list[int]) -> int:
-433 79 count = 0
-438 80 for i in range(len(xs)):
-467 81 for j in range(i):
-489 82 if xs[j] < xs[i]:
-491 83 count += 1
-498 81 for j in range(i):
+90 117 total += self.items[i]
+95 118 return total
+f 48 96 113 total
+99 120 def neighbours(self) -> int:
+104 122 total = 0
+107 123 for i in range(len(self.items) - 1):
+116 124 total += self.items[i + 1] - self.items[i]
+120 125 return total
+f 100 121 120 neighbours
+124 127 def aliased(self) -> int:
+129 129 n = len(self.items)
+130 130 total = 0
+133 131 for i in range(n):
+139 132 total += self.items[i]
+142 133 return total
+f 125 143 127 aliased
+146 135 def backwards(self) -> int:
+151 137 total = 0
+154 138 for i in range(len(self.items) - 1, -1, -1):
+160 139 total = total * 10 + self.items[i]
+164 140 return total
+f 147 165 135 backwards
+180 23 def pairs(xs: list[float]) -> float:
+185 25 total = 0.0
+186 26 n = len(xs)
+187 27 for i in range(n):
+191 28 a = xs[i]
+192 29 for j in range(i + 1, n):
+196 30 total += a * xs[j]
+201 31 return total
+f 181 202 23 pairs
+205 34 def steps(xs: list[int]) -> int:
+210 36 total = 0
+214 37 for i in range(len(xs) - 1):
+221 38 total = total * 10 + (xs[i + 1] - xs[i])
+226 39 return total
+f 206 227 34 steps
+230 42 def from_one(xs: list[int]) -> int:
+235 43 total = 0
+238 44 for i in range(1, len(xs)):
+263 45 total += xs[i - 1] * xs[i]
+270 44 for i in range(1, len(xs)):
+274 45 total += xs[i - 1] * xs[i]
+279 46 return total
+f 231 280 42 from_one
+283 49 def backwards(xs: list[int]) -> int:
+288 50 total = 0
+292 51 for i in range(len(xs) - 1, -1, -1):
+298 52 total = total * 10 + xs[i]
+302 53 return total
+f 284 303 49 backwards
+306 56 def reversed_ranges(xs: list[int]) -> int:
+311 57 total = 0
+312 58 n = len(xs)
+315 59 for i in reversed(range(n)):
+339 60 total = total * 10 + xs[i]
+346 61 for k in reversed(range(1, n)):
+365 62 total = total * 10 + xs[k - 1]
+373 63 for m in reversed(range(len(xs) - 1)):
+392 64 total = total * 10 + xs[m + 1]
+399 65 return total
+f 307 400 56 reversed_ranges
+403 68 def doubled_then_summed(xs: list[int]) -> int:
+408 70 n = len(xs)
+409 71 ys = [x * 2 for x in xs]
+423 72 total = 0
+425 73 for i in range(n):
+431 74 total += xs[i] + ys[0]
+435 75 return total
+f 404 436 68 doubled_then_summed
+439 78 def prefix_pairs(xs: list[int]) -> int:
+444 79 count = 0
+449 80 for i in range(len(xs)):
+478 81 for j in range(i):
 501 82 if xs[j] < xs[i]:
 502 83 count += 1
-513 80 for i in range(len(xs)):
-516 81 for j in range(i):
-521 82 if xs[j] < xs[i]:
-522 83 count += 1
-530 84 return count
-f 429 531 78 prefix_pairs
-534 87 def smooth(xs: list[int]) -> None:
-539 89 for i in range(len(xs) - 1):
-544 90 xs[i] = xs[i] * 2
-545 91 xs[i + 1] += 1
-f 535 548 87 smooth
-551 94 def rounds(xs: list[int]) -> int:
-556 96 total = 0
-557 97 k = 0
-558 98 n = len(xs)
-563 99 while k < 2:
-566 100 for i in range(n):
-571 101 total += xs[i]
-575 102 k += 1
-577 103 return total
-f 552 578 94 rounds
-581 143 def field_of_local(bag: Bag) -> int:
-586 145 total = 0
-589 146 for i in range(len(bag.items)):
-614 147 total += bag.items[i]
-621 146 for i in range(len(bag.items)):
-624 147 total += bag.items[i]
-629 148 return total
-f 582 630 143 field_of_local
-633 154 def offsets(xs: list[int]) -> int:
-638 156 total = 0
-642 157 for i in range(len(xs) - 1):
-648 158 total += xs[i + 1] + i + 1
-652 159 return total
-f 634 653 154 offsets
-656 162 def may_reach_end(xs: list[int]) -> int:
-661 164 total = 0
-664 165 for i in range(len(xs)):
-688 166 total += i + 1
-695 165 for i in range(len(xs)):
-698 166 total += i + 1
-703 167 return total
-f 657 704 162 may_reach_end
-707 170 def scaled(xs: list[int]) -> int:
-712 172 total = 0
-715 173 for i in range(len(xs)):
-740 174 total += i * 2 + xs[i]
-747 173 for i in range(len(xs)):
-750 174 total += i * 2 + xs[i]
-755 175 return total
-f 708 756 170 scaled
-759 178 def wide_counter(xs: list[int]) -> int:
-764 180 total = 0
-768 181 for i in range(0, len(xs), 2):
-793 182 total += i + 1
-795 183 total += xs[i]
-802 181 for i in range(0, len(xs), 2):
-805 182 total += i + 1
-807 183 total += xs[i]
-812 184 return total
-f 760 813 178 wide_counter
-816 191 def negative_start(xs: list[int]) -> int:
-821 193 total = 0
-824 194 for i in range(-1, len(xs)):
-849 195 total = total * 10 + xs[i]
-856 194 for i in range(-1, len(xs)):
-859 195 total = total * 10 + xs[i]
-864 196 return total
-f 817 865 191 negative_start
-868 199 def other_list(xs: list[int], ys: list[int]) -> int:
-873 200 total = 0
-876 201 for i in range(len(xs)):
-901 202 total += ys[i]
-908 201 for i in range(len(xs)):
-911 202 total += ys[i]
-916 203 return total
-f 869 917 199 other_list
-920 206 def append_in_loop(xs: list[int]) -> int:
-925 207 total = 0
-926 208 n = len(xs)
-930 209 for i in range(n):
-935 210 xs.append(i)
-936 211 total += xs[i]
-939 212 return total
-f 921 940 206 append_in_loop
-943 215 def alias_reassigned(xs: list[int], shrink: bool) -> int:
-948 216 n = len(xs)
-949 217 if shrink:
-950 218 n = n - 1
-952 219 total = 0
-955 220 for i in range(n):
-981 221 total += xs[i]
-988 220 for i in range(n):
-991 221 total += xs[i]
-996 222 return total
-f 944 997 215 alias_reassigned
-1000 225 def wide_step(xs: list[int]) -> int:
-1005 226 total = 0
-1008 227 for i in range(0, len(xs), 2):
-1033 228 total += xs[i]
-1040 227 for i in range(0, len(xs), 2):
-1043 228 total += xs[i]
-1048 229 return total
-f 1001 1049 225 wide_step
-1052 232 def first(xs: list[int]) -> int:
-1057 233 return xs[0] + xs[len(xs) - 1]
-f 1053 1058 232 first
-1061 236 def main() -> None:
-1079 237 print(pairs([1.0, 2.0, 3.0, 4.0]), pairs([]), pairs([5.0]))
-1089 238 print(steps([1, 4, 9, 16]), steps([]), steps([7]))
-1104 239 print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
-1128 240 print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
-1146 241 ys = [1, 2, 3]
-1148 242 smooth(ys)
-1151 243 print(ys, rounds([1, 2, 3]), rounds([]))
-1165 244 print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
-1182 245 print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
-1201 246 print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
-1211 247 bag = Bag([3, 1, 4, 1, 5])
-1216 248 print(bag.total(), bag.neighbours(), bag.aliased(), bag.backwards(), Bag([]).total())
-1243 249 print(field_of_local(Bag([2, 7, 1])))
-1253 250 print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
-1269 251 print(wide_counter([1, 2, 3, 4, 5]))
-f 1062 1277 236 main
+509 81 for j in range(i):
+513 82 if xs[j] < xs[i]:
+514 83 count += 1
+525 80 for i in range(len(xs)):
+529 81 for j in range(i):
+535 82 if xs[j] < xs[i]:
+536 83 count += 1
+544 84 return count
+f 440 545 78 prefix_pairs
+548 87 def smooth(xs: list[int]) -> None:
+555 89 for i in range(len(xs) - 1):
+562 90 xs[i] = xs[i] * 2
+563 91 xs[i + 1] += 1
+f 549 566 87 smooth
+569 94 def rounds(xs: list[int]) -> int:
+574 96 total = 0
+575 97 k = 0
+576 98 n = len(xs)
+581 99 while k < 2:
+584 100 for i in range(n):
+590 101 total += xs[i]
+594 102 k += 1
+596 103 return total
+f 570 597 94 rounds
+600 143 def field_of_local(bag: Bag) -> int:
+605 145 total = 0
+608 146 for i in range(len(bag.items)):
+633 147 total += bag.items[i]
+640 146 for i in range(len(bag.items)):
+644 147 total += bag.items[i]
+649 148 return total
+f 601 650 143 field_of_local
+653 154 def offsets(xs: list[int]) -> int:
+658 156 total = 0
+662 157 for i in range(len(xs) - 1):
+669 158 total += xs[i + 1] + i + 1
+673 159 return total
+f 654 674 154 offsets
+677 162 def may_reach_end(xs: list[int]) -> int:
+682 164 total = 0
+685 165 for i in range(len(xs)):
+709 166 total += i + 1
+716 165 for i in range(len(xs)):
+720 166 total += i + 1
+725 167 return total
+f 678 726 162 may_reach_end
+729 170 def scaled(xs: list[int]) -> int:
+734 172 total = 0
+737 173 for i in range(len(xs)):
+762 174 total += i * 2 + xs[i]
+769 173 for i in range(len(xs)):
+773 174 total += i * 2 + xs[i]
+778 175 return total
+f 730 779 170 scaled
+782 178 def wide_counter(xs: list[int]) -> int:
+787 180 total = 0
+791 181 for i in range(0, len(xs), 2):
+816 182 total += i + 1
+818 183 total += xs[i]
+825 181 for i in range(0, len(xs), 2):
+829 182 total += i + 1
+831 183 total += xs[i]
+836 184 return total
+f 783 837 178 wide_counter
+840 191 def negative_start(xs: list[int]) -> int:
+845 193 total = 0
+848 194 for i in range(-1, len(xs)):
+873 195 total = total * 10 + xs[i]
+880 194 for i in range(-1, len(xs)):
+884 195 total = total * 10 + xs[i]
+889 196 return total
+f 841 890 191 negative_start
+893 199 def other_list(xs: list[int], ys: list[int]) -> int:
+898 200 total = 0
+901 201 for i in range(len(xs)):
+926 202 total += ys[i]
+933 201 for i in range(len(xs)):
+937 202 total += ys[i]
+942 203 return total
+f 894 943 199 other_list
+946 206 def append_in_loop(xs: list[int]) -> int:
+951 207 total = 0
+952 208 n = len(xs)
+956 209 for i in range(n):
+962 210 xs.append(i)
+963 211 total += xs[i]
+966 212 return total
+f 947 967 206 append_in_loop
+970 215 def alias_reassigned(xs: list[int], shrink: bool) -> int:
+975 216 n = len(xs)
+976 217 if shrink:
+977 218 n = n - 1
+979 219 total = 0
+982 220 for i in range(n):
+1008 221 total += xs[i]
+1015 220 for i in range(n):
+1019 221 total += xs[i]
+1024 222 return total
+f 971 1025 215 alias_reassigned
+1028 225 def wide_step(xs: list[int]) -> int:
+1033 226 total = 0
+1036 227 for i in range(0, len(xs), 2):
+1061 228 total += xs[i]
+1068 227 for i in range(0, len(xs), 2):
+1072 228 total += xs[i]
+1077 229 return total
+f 1029 1078 225 wide_step
+1081 232 def first(xs: list[int]) -> int:
+1086 233 return xs[0] + xs[len(xs) - 1]
+f 1082 1087 232 first
+1090 236 def main() -> None:
+1108 237 print(pairs([1.0, 2.0, 3.0, 4.0]), pairs([]), pairs([5.0]))
+1118 238 print(steps([1, 4, 9, 16]), steps([]), steps([7]))
+1133 239 print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
+1157 240 print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
+1175 241 ys = [1, 2, 3]
+1177 242 smooth(ys)
+1180 243 print(ys, rounds([1, 2, 3]), rounds([]))
+1194 244 print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
+1211 245 print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
+1230 246 print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
+1240 247 bag = Bag([3, 1, 4, 1, 5])
+1245 248 print(bag.total(), bag.neighbours(), bag.aliased(), bag.backwards(), Bag([]).total())
+1272 249 print(field_of_local(Bag([2, 7, 1])))
+1282 250 print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
+1298 251 print(wide_counter([1, 2, 3, 4, 5]))
+f 1091 1306 236 main

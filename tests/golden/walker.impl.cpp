@@ -69,8 +69,15 @@ snakehead::Int walk(Node* node, snakehead::Int depth)
         return depth;
     }
     // L21: return node.visit(depth + 1)
+    SNK_ROOTS(depth_.context(), decltype(node), decltype(depth), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, node);
+    snakehead::shadow::root<1>(snk_roots_, depth);
     snakehead::Int visit_1 = node->visit(depth + 1);
+    snakehead::shadow::root<2>(snk_roots_, visit_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(21);
+    snakehead::shadow::safe_point();
     return visit_1;
 }
 
@@ -88,8 +95,13 @@ snakehead::Int countdown(snakehead::Int n)
         return 0;
     }
     // L29: return countdown(n - 1)
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int countdown_1 = ::snk::walker::countdown(n - 1);
+    snakehead::shadow::root<1>(snk_roots_, countdown_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(29);
+    snakehead::shadow::safe_point();
     return countdown_1;
 }
 

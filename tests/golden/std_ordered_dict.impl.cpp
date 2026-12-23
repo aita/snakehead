@@ -610,6 +610,7 @@ void main()
         SNK_SAFEPOINT(79);
         const std::int64_t f_end_1 = snakehead::range_block_end(f, 6, 1);
         for (; f < f_end_1; f++) {
+            snakehead::shadow::safe_point();
             ::snk::std_ordered_dict::attempt(snakehead::small(f));
             SNK_CHECK(80);
         }

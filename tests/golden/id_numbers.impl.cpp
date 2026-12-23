@@ -61,6 +61,7 @@ void main()
         SNK_SAFEPOINT(12);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 100, 1);
         for (; i < i_end_1; i++) {
+            snakehead::shadow::safe_point();
             // L13: xs.append(Node(i))
             Node* node_1 = snakehead::init(snakehead::make<Node>(), snakehead::small(i));
             SNK_CHECK(13);
@@ -161,6 +162,7 @@ void main()
         SNK_SAFEPOINT(21);
         const std::int64_t _end_1 = snakehead::range_block_end(_, 1000, 1);
         for (; _ < _end_1; _++) {
+            snakehead::shadow::safe_point();
             // L22: xs.append(Node(0))
             Node* node_2 = snakehead::init(snakehead::make<Node>(), 0);
             SNK_CHECK(22);

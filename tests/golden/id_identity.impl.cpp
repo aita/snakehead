@@ -83,6 +83,7 @@ void fill(snakehead::list<Node*> into, snakehead::Int n)
             SNK_SAFEPOINT(11);
             const std::int64_t j_end_1 = snakehead::range_block_end(j, j_b_1, 1);
             for (; j < j_end_1; j++) {
+                snakehead::shadow::safe_point();
                 // L12: into.append(Node(j))
                 Node* node_2 = snakehead::init(snakehead::make<Node>(), j);
                 SNK_CHECK(12);
@@ -220,6 +221,7 @@ void main()
         SNK_SAFEPOINT(45);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 300, 1);
         for (; i < i_end_1; i++) {
+            snakehead::shadow::safe_point();
             snakehead::list<Node*> snk_h_comp_46_15;
             snakehead::shadow::root<19>(snk_roots_, snk_h_comp_46_15);
             for (std::int64_t snk_h_v_j_46_15 = 0; snk_h_v_j_46_15 < snakehead::mod64(i, 40); ) {
@@ -229,6 +231,7 @@ void main()
                                                                                       snakehead::mod64(i, 40),
                                                                                       1);
                 for (; snk_h_v_j_46_15 < snk_h_v_j_46_15_end_1; snk_h_v_j_46_15++) {
+                    snakehead::shadow::safe_point();
                     // L46: [Node(j) for j in range(i % 40)]
                     Node* node_1 = snakehead::init(snakehead::make<Node>(),
                                                    snakehead::small(snk_h_v_j_46_15));

@@ -127,9 +127,9 @@ c 1208 1262 129 scoped
 1339 140 yield xs[i]
 1350 141 last = 0
 1351 142 for j in range(3):
-1353 143 j = j * 10
-1354 144 last = j
-1356 145 yield j
+1354 143 j = j * 10
+1355 144 last = j
+1357 145 yield j
 1368 146 yield last + 1
 c 1311 1381 137 indexed
 1443 150 for x in xs:

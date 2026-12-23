@@ -169,6 +169,7 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
             SNK_SAFEPOINT(52);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
+                snakehead::shadow::safe_point();
                 out_.append(x);
             }
         }

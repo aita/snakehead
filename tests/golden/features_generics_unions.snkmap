@@ -76,13 +76,13 @@ f 145 150 80 lookup
 314 101 vals: list[int | str] = [1, "a", 2]
 321 102 print(vals)
 324 103 for v in vals:
-327 104 if isinstance(v, int):
+328 104 if isinstance(v, int):
 329 105 print("n", v + 10)
-333 107 print("s", v.upper())
-338 109 f: Callable[[list[int]], int] = first
-341 110 print(f([7, 8]))
-349 111 u: int | str = 5
-352 112 print(isinstance(u, (int, str)), isinstance(u, int), isinstance(u, str))
-f 154 355 84 main
-358 115 main()
-f 359 366 1 <module>
+332 107 print("s", v.upper())
+337 109 f: Callable[[list[int]], int] = first
+340 110 print(f([7, 8]))
+348 111 u: int | str = 5
+351 112 print(isinstance(u, (int, str)), isinstance(u, int), isinstance(u, str))
+f 154 354 84 main
+357 115 main()
+f 358 365 1 <module>

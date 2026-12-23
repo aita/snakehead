@@ -214,28 +214,28 @@ l 651 655
 679 52 print(pairs)
 684 53 e: Counter[int] = Counter()
 692 54 for i in range(10):
-697 55 e[i % 3] += 1
-708 56 print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
-751 57 e.clear()
-754 58 print(e, e.setdefault(5, 6), e)
-764 59 try:
-767 60 e.pop(1234)
-l 765 770
-772 62 print("KeyError", err)
-l 771 774
-775 59 try:
-776 63 try:
-783 64 for k2 in e:
-792 65 e[k2 + 1] = 0
-l 786 796
-l 797 801
-802 64 for k2 in e:
-l 777 803
-805 67 print(err2)
-l 804 807
-808 63 try:
-f 81 809 11 main
-812 3 import collections
-817 70 main()
-f 813 820 1 <module>
-823 3 import collections
+698 55 e[i % 3] += 1
+709 56 print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
+752 57 e.clear()
+755 58 print(e, e.setdefault(5, 6), e)
+765 59 try:
+768 60 e.pop(1234)
+l 766 771
+773 62 print("KeyError", err)
+l 772 775
+776 59 try:
+777 63 try:
+784 64 for k2 in e:
+793 65 e[k2 + 1] = 0
+l 787 797
+l 798 802
+803 64 for k2 in e:
+l 778 804
+806 67 print(err2)
+l 805 808
+809 63 try:
+f 81 810 11 main
+813 3 import collections
+818 70 main()
+f 814 821 1 <module>
+824 3 import collections

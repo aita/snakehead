@@ -447,11 +447,11 @@ void narrowed_updates()
     std::variant<double, std::monostate> f = std::variant<double, std::monostate>{std::in_place_index<1>};
     snakehead::shadow::root<3>(snk_roots_, f);
     for (std::int64_t i = 0; i < 3; i++) {
+        snakehead::shadow::safe_point();
         if (f.index() == 1) {
             snakehead::shadow::root<3>(snk_roots_, f = std::variant<double,
                                        std::monostate>{std::in_place_index<0>, 0.5});
         } else {
-            snakehead::shadow::safe_point();
             snakehead::shadow::root<3>(snk_roots_, f = std::variant<double,
                                        std::monostate>{std::in_place_index<0>, *std::get_if<0>(&f) + static_cast<double>(i)});
             snakehead::shadow::root<3>(snk_roots_, f);
@@ -781,6 +781,7 @@ void subclass_branches()
         const std::int64_t snk_h_v_k_168_20_end_1 = snakehead::range_block_end(snk_h_v_k_168_20, 3,
                                                                                1);
         for (; snk_h_v_k_168_20 < snk_h_v_k_168_20_end_1; snk_h_v_k_168_20++) {
+            snakehead::shadow::safe_point();
             // L168: [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
             Shade* shade_of_1 = ::snk::hunted::shade_of(snakehead::small(snk_h_v_k_168_20));
             SNK_CHECK(168);
@@ -1179,6 +1180,7 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
                                                                                        snakehead::len(prev).value() - 1,
                                                                                        1);
                 for (; snk_h_v_i_268_26 < snk_h_v_i_268_26_end_2; snk_h_v_i_268_26++) {
+                    snakehead::shadow::safe_point();
                     snk_h_comp_268_26.append(prev.unchecked(snk_h_v_i_268_26) + prev.unchecked(snk_h_v_i_268_26 + 1));
                 }
             }
@@ -1195,6 +1197,7 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
             SNK_SAFEPOINT(266);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
+                snakehead::shadow::safe_point();
                 snakehead::list<snakehead::Int> prev = rows[-1];
                 snakehead::shadow::root<5>(snk_roots_, prev);
                 // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
@@ -1209,6 +1212,7 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
                                                                                            snakehead::len(prev).value() - 1,
                                                                                            1);
                     for (; snk_h_v_i_268_26 < snk_h_v_i_268_26_end_1; snk_h_v_i_268_26++) {
+                        snakehead::shadow::safe_point();
                         snk_h_comp_268_26.append(prev.unchecked(snk_h_v_i_268_26) + prev.unchecked(snk_h_v_i_268_26 + 1));
                     }
                 }

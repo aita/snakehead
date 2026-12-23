@@ -502,6 +502,7 @@ void loops()
         const std::int64_t snk_h_v_n_127_11_end_1 = snakehead::range_block_end(snk_h_v_n_127_11, 3,
                                                                                1);
         for (; snk_h_v_n_127_11 < snk_h_v_n_127_11_end_1; snk_h_v_n_127_11++) {
+            snakehead::shadow::safe_point();
             // L127: [grow_param(original, n) for n in range(3)]
             snakehead::str grow_param_2 = ::snk::str_grow::grow_param(original,
                                                                       snakehead::small(snk_h_v_n_127_11));

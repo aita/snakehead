@@ -694,6 +694,7 @@ void main()
         SNK_SAFEPOINT(54);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 10, 1);
         for (; i < i_end_1; i++) {
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_key55_10 = snakehead::mod64(i, 3);
             snakehead::Int snk_h_aug_item55_8 = e->snk_u_ZuZugetitem_Zu(snakehead::small(snk_h_key55_10));
             snakehead::shadow::root<65>(snk_roots_, snk_h_aug_item55_8);

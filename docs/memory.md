@@ -394,10 +394,13 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   of its callers a slot and a safe point. The lowering marks each call's target with what it knows
   (`Cpp.mark_pure`, `mark_quiet`, `mark_steps`; the marks print as nothing). The runtime's functions that
   reach no safe point are listed in `Shadow` by name, none guessed.
-- **A loop's safe point** stands at the head of its body where the body allocates on every path, in
-  the branch of an `if` where only that branch does, and at the head of a block of 4096 steps, not of each
-  step, in a `range()` loop whose steps each allocate a bounded amount (an object, an append; not a list or
-  a string built).
+  In a function on a cycle of calls a call that may make a big int does count, and such a function steps when it
+  allocates anything: a recursion is a loop.
+- **Tried and taken back: a safe point once a block of 4096 steps** of a `range()` loop, or only in the branch of an `if`
+  that allocates. It saves 5 instructions a step, but a step may make a value of any size, by an operator as well
+  as by a call (`[0] * n`, `s + t`, a big int's sum), and 4096 of 1 MB are 4 GB: such a loop peaked at 1.5 GB
+  where it takes 13 MB. A safe point a step is what bounds the bytes allocated between two
+  (`tests/memory_test.py`: lists, strs and ints of 1 MB made and dropped, eleven ways).
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such
   call its own statement, with its test after it, and binds what the expression evaluated
@@ -654,7 +657,8 @@ The other programs, the same way (minimum of 9 runs; the host form, 5; instructi
 **Under a host** (`bench/host_frames`: five loads a C++ host drives frame by frame, clang 18, release; a host's
 entry is not rooted, so there every safe point does nothing and every slot is written for nobody): the frames and
 safe points were 3 to 26% of the instructions a frame; with the rules above ("Where no collection can run there is no
-frame", "A loop's safe point") they are 0 to 5%. **Not built: an option of the build
+frame") they are 5 to 6%, and 15% on the
+pool's frame of 4 us (a safe point and a slot a step of a loop of 30 instructions). **Not built: an option of the build
 for a program that runs only under a host**, without frames or safe points: what is left does not pay for
 a second kind of build, which would have to refuse a main entry, jobs and threads, and which a
 later release's steps inside long host calls would take away again.

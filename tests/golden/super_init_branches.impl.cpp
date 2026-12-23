@@ -512,7 +512,7 @@ void churn(snakehead::Int count)
     snakehead::list<Checked*> kept;
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::list<Checked*>, Checked*,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, Checked*);
     snakehead::shadow::root<0>(snk_roots_, made);
     snakehead::shadow::root<1>(snk_roots_, bad);
     snakehead::shadow::root<2>(snk_roots_, kept);
@@ -609,6 +609,8 @@ void churn(snakehead::Int count)
     snakehead::Int t = 0;
     snakehead::shadow::root<8>(snk_roots_, t);
     for (Checked* p_item_1 : kept) {
+        snakehead::shadow::root<9>(snk_roots_, p_item_1);
+        snakehead::shadow::safe_point();
         snakehead::shadow::root<3>(snk_roots_, p = p_item_1);
         SNK_SAFEPOINT(153);
         if (snakehead::is<Lazy>(p)) {

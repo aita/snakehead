@@ -40,8 +40,11 @@ snakehead::Int Deep::visit(snakehead::Int depth)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     // L16: return walk(self, depth)
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int walk_1 = ::snk::walker::walk(this, depth);
+    snakehead::shadow::root<0>(snk_roots_, walk_1);
     SNK_CHECK(16);
+    snakehead::shadow::safe_point();
     return walk_1;
 }
 
@@ -107,8 +110,13 @@ snakehead::Int Counter::down(snakehead::Int n)
         return 0;
     }
     // L50: return self.down(n - 1) + 1
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int down_1 = down(n - 1);
+    snakehead::shadow::root<1>(snk_roots_, down_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(50);
+    snakehead::shadow::safe_point();
     return down_1 + 1;
 }
 
@@ -153,12 +161,17 @@ snakehead::Int Chain::length()
     Chain* nxt = next;
     // L62: return 1 if nxt is None else 1 + nxt.length()
     snakehead::Int value_1;
+    SNK_ROOTS(depth_.context(), Chain*, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, nxt);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (nxt == nullptr) {
-        value_1 = snakehead::Int(1);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::Int(1));
     } else {
         snakehead::Int length_1 = nxt->length();
+        snakehead::shadow::root<2>(snk_roots_, length_1);
         SNK_CHECK(62);
-        value_1 = 1 + length_1;
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, value_1 = 1 + length_1);
     }
     return value_1;
 }
@@ -190,8 +203,13 @@ snakehead::Int ping(snakehead::Int n)
         return 0;
     }
     // L29: return pong(n - 1)
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int pong_1 = ::snk::cycles::pong(n - 1);
+    snakehead::shadow::root<1>(snk_roots_, pong_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(29);
+    snakehead::shadow::safe_point();
     return pong_1;
 }
 
@@ -206,8 +224,12 @@ snakehead::Int pong(snakehead::Int n)
         SNK_RAISE(snakehead::make<::snk::walker::Bad>(), 34);
     }
     // L35: return ping(n - 1) + countdown(n)
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int ping_1 = ::snk::cycles::ping(n - 1);
+    snakehead::shadow::root<1>(snk_roots_, ping_1);
     SNK_CHECK(35);
+    snakehead::shadow::safe_point();
     snakehead::Int countdown_1 = ::snk::walker::countdown(n);
     SNK_CHECK(35);
     return ping_1 + countdown_1;
@@ -220,8 +242,12 @@ SNK_SMALL snakehead::Int caller(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L39: return ping(n) + twice(n)
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int ping_1 = ::snk::cycles::ping(n);
+    snakehead::shadow::root<1>(snk_roots_, ping_1);
     SNK_CHECK(39);
+    snakehead::shadow::safe_point();
     snakehead::Int twice_1 = ::snk::walker::twice(n);
     SNK_CHECK(39);
     return ping_1 + twice_1;
@@ -236,8 +262,8 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Deep>, snakehead::stack<Shallow>,
               snakehead::stack<::snk::walker::Node>, snakehead::stack<Counter>,
               snakehead::stack<Chain>, Deep*, snakehead::Int, Shallow*, snakehead::Int,
-              ::snk::walker::Node*, snakehead::shadow::ErasedWide, snakehead::Int, Counter*,
-              Chain*);
+              ::snk::walker::Node*, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              Counter*, Chain*);
     snakehead::stack<Deep> deep_obj;
     snakehead::shadow::root<0>(snk_roots_, deep_obj);
     snakehead::stack<Shallow> shallow_obj;
@@ -293,10 +319,12 @@ void main()
                     SNK_FRAME(void);
                     // L70: print(ping(n), countdown(n))
                     snakehead::Int ping_1 = ::snk::cycles::ping(n);
+                    snakehead::shadow::root<12>(snk_roots_, ping_1);
                     SNK_CHECK(70);
                     snakehead::Int countdown_1 = ::snk::walker::countdown(n);
                     SNK_CHECK(70);
                     snakehead::print(ping_1, countdown_1);
+                    snakehead::shadow::root<12>(snk_roots_, ping_1);
                 },
                 snakehead::quiet(snakehead::except<Other>([&](Other*) {
                     snakehead::print("other", n);
@@ -310,22 +338,22 @@ void main()
         }
     }
     Counter* c = snakehead::init(counter_obj.make());
-    snakehead::shadow::root<12>(snk_roots_, c);
+    snakehead::shadow::root<13>(snk_roots_, c);
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
     // L76: print(c.down(5), c.calls)
     snakehead::Int down_1 = c->down(5);
     SNK_CHECK(76);
     snakehead::print(down_1, c->calls);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     // L77: print(Chain(4).length())
     Chain* chain_1 = snakehead::init_rooted(chain_obj.make(), 4);
-    snakehead::shadow::root<13>(snk_roots_, chain_1);
+    snakehead::shadow::root<14>(snk_roots_, chain_1);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::Int length_1 = chain_1->length();
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(77);
     snakehead::print(length_1);
     snakehead::shadow::safe_point();

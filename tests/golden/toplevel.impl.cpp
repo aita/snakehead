@@ -60,6 +60,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::toplevel::TOTAL = 0;
     for (std::int64_t i_i_1 = 0; i_i_1 < 4; i_i_1++) {
+        snakehead::shadow::safe_point();
         ::snk::toplevel::i = i_i_1;
         ::snk::toplevel::snk_h_set_i = true;
         ::snk::toplevel::TOTAL += ::snk::toplevel::i;
@@ -92,6 +93,7 @@ void snk_h_top()
     ::snk::toplevel::WORDS = snakehead::stored_global<snakehead::str>(::snk::toplevel::WORDS);
     ::snk::toplevel::k = 0;
     while (::snk::toplevel::k < 3) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(21);
         ::snk::toplevel::k += 1;
         ::snk::toplevel::k = snakehead::stored_global<snakehead::Int>(::snk::toplevel::k);

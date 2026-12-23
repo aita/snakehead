@@ -25,8 +25,8 @@ type expr =
           nothing *)
 
 (* The marks on the target of a call of the program's functions and methods, which the shadow stack's
-   pass reads (Shadow): it allocates nothing; it allocates at most big ints; a collection may run
-   in it. The first two reach no safe point. *)
+   pass reads (Shadow): it allocates nothing; no collection can run in it, but it may make big ints; one may run
+   (Effects.func_steps). *)
 let mark_pure = -1
 let mark_quiet = -2
 let mark_steps = -3

@@ -413,8 +413,8 @@ void comprehensions()
               snakehead::shadow::ErasedWide, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_90_11);
     for (std::int64_t snk_h_v_x_90_11 = 0; snk_h_v_x_90_11 < 6; snk_h_v_x_90_11++) {
+        snakehead::shadow::safe_point();
         if (snakehead::mod64(snk_h_v_x_90_11, 2) == 0) {
-            snakehead::shadow::safe_point();
             snk_h_comp_90_11.append(snakehead::small(snk_h_v_x_90_11 * snk_h_v_x_90_11));
         }
     }
@@ -429,6 +429,7 @@ void comprehensions()
         const std::int64_t snk_h_v_x_91_12_end_1 = snakehead::range_block_end(snk_h_v_x_91_12, 3,
                                                                               1);
         for (; snk_h_v_x_91_12 < snk_h_v_x_91_12_end_1; snk_h_v_x_91_12++) {
+            snakehead::shadow::safe_point();
             for (std::int64_t snk_h_v_y_91_12 = 0; snk_h_v_y_91_12 < snk_h_v_x_91_12; ) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(91);
@@ -436,6 +437,7 @@ void comprehensions()
                                                                                       snk_h_v_x_91_12,
                                                                                       1);
                 for (; snk_h_v_y_91_12 < snk_h_v_y_91_12_end_1; snk_h_v_y_91_12++) {
+                    snakehead::shadow::safe_point();
                     snk_h_comp_91_12.append(std::pair<snakehead::Int,
                                             snakehead::Int>{snk_h_v_x_91_12, snk_h_v_y_91_12});
                 }
@@ -499,6 +501,7 @@ void comprehensions()
         const std::int64_t snk_h_v_x_96_10_end_1 = snakehead::range_block_end(snk_h_v_x_96_10, 3,
                                                                               1);
         for (; snk_h_v_x_96_10 < snk_h_v_x_96_10_end_1; snk_h_v_x_96_10++) {
+            snakehead::shadow::safe_point();
             snakehead::list<snakehead::Int> snk_h_comp_96_11;
             snakehead::shadow::root<12>(snk_roots_, snk_h_comp_96_11);
             for (std::int64_t snk_h_v_y_96_11 = 0; snk_h_v_y_96_11 < snk_h_v_x_96_10; ) {
@@ -508,6 +511,7 @@ void comprehensions()
                                                                                       snk_h_v_x_96_10,
                                                                                       1);
                 for (; snk_h_v_y_96_11 < snk_h_v_y_96_11_end_1; snk_h_v_y_96_11++) {
+                    snakehead::shadow::safe_point();
                     snk_h_comp_96_11.append(snakehead::small(snk_h_v_y_96_11));
                 }
             }

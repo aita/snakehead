@@ -147,8 +147,13 @@ template <> inline snakehead::Int countdown<snakehead::Int>(snakehead::Int x)
         return 0;
     }
     // L37: return 1 + countdown(x - 1)
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::Int countdown_1 = ::snk::generic_constrained_mono::countdown<snakehead::Int>(x - 1);
+    snakehead::shadow::root<1>(snk_roots_, countdown_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(37);
+    snakehead::shadow::safe_point();
     return 1 + countdown_1;
 }
 
@@ -161,8 +166,11 @@ template <> inline snakehead::Int countdown<double>(double x)
         return 0;
     }
     // L37: return 1 + countdown(x - 1)
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int countdown_1 = ::snk::generic_constrained_mono::countdown<double>(x - 1.0);
+    snakehead::shadow::root<0>(snk_roots_, countdown_1);
     SNK_CHECK(37);
+    snakehead::shadow::safe_point();
     return 1 + countdown_1;
 }
 

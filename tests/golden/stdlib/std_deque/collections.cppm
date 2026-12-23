@@ -483,6 +483,7 @@ template <class T> void deque<T>::_fill_left()
         SNK_SAFEPOINT(88);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, -1, -1);
         for (; i > i_end_1; i--) {
+            snakehead::shadow::safe_point();
             _left.append(_right[i]);
         }
     }

@@ -1349,6 +1349,7 @@ bool indexed::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         last = 0;
         for (j_i_1 = 0; j_i_1 < 3; j_i_1++) {
+            snakehead::shadow::safe_point();
             j = j_i_1;
             j = j * 10;
             last = j;
@@ -1358,7 +1359,6 @@ bool indexed::snk_h_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
-                snakehead::shadow::safe_point();
                 snakehead::tb_here(&fn_, 145);
                 state = -1;
                 return snakehead::raised_out(this);

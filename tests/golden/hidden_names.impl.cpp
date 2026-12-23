@@ -294,6 +294,7 @@ void comp_nested()
             const std::int64_t snk_h_v_j_17_12_end_1 = snakehead::range_block_end(snk_h_v_j_17_12,
                                                                                   n, 1);
             for (; snk_h_v_j_17_12 < snk_h_v_j_17_12_end_1; snk_h_v_j_17_12++) {
+                snakehead::shadow::safe_point();
                 snk_h_comp_17_12.append(_comp_17_12.unchecked(snk_h_v_j_17_12));
             }
         }
@@ -321,6 +322,7 @@ void comp_same_block()
         SNK_SAFEPOINT(24);
         const std::int64_t snk_h_v_j_24_8_end_1 = snakehead::range_block_end(snk_h_v_j_24_8, n, 1);
         for (; snk_h_v_j_24_8 < snk_h_v_j_24_8_end_1; snk_h_v_j_24_8++) {
+            snakehead::shadow::safe_point();
             snk_h_comp_24_8.append(_comp_24_8.unchecked(snk_h_v_j_24_8));
         }
     }
@@ -457,6 +459,7 @@ void reversed_start(snakehead::Int a, snakehead::Int n)
         std::uint64_t i_block_1 = snakehead::range_block_steps(i_left_1);
         i_left_1 -= i_block_1;
         for (; i_block_1-- != 0; i = snakehead::range_next(i, -1)) {
+            snakehead::shadow::safe_point();
             out_.append(i);
         }
     }
@@ -608,9 +611,9 @@ void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
             snakehead::shadow::root<14>(snk_roots_, snk_held_2);
             snakehead::shadow::safe_point();
             for (auto [snk_h_rest_key_102_13, snk_h_rest_value_102_13] : snk_held_2) {
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(102);
                 if (snk_h_rest_key_102_13 != "a") {
-                    snakehead::shadow::safe_point();
                     snk_h_comp_102_13.set(snk_h_rest_key_102_13, snk_h_rest_value_102_13);
                 }
             }

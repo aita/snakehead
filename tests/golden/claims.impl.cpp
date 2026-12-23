@@ -196,8 +196,12 @@ snakehead::Int fib(snakehead::Int n)
         return n;
     }
     // L76: return fib(n - 1) + fib(n - 2)
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int fib_1 = ::snk::claims::fib(n - 1);
+    snakehead::shadow::root<1>(snk_roots_, fib_1);
     SNK_CHECK(76);
+    snakehead::shadow::safe_point();
     snakehead::Int fib_2 = ::snk::claims::fib(n - 2);
     SNK_CHECK(76);
     return fib_1 + fib_2;
@@ -289,9 +293,11 @@ void main()
     SNK_CHECK(109);
     snakehead::shadow::safe_point();
     for (std::int64_t _ = 0; _ < 4; ) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(110);
         const std::int64_t _end_1 = snakehead::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {
+            snakehead::shadow::safe_point();
             b->step(0.25);
             SNK_CHECK(111);
         }

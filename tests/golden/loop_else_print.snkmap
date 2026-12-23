@@ -30,10 +30,10 @@ f 72 96 17 first_square_above
 105 29 print(find([3, 1, 4], 4), find([3, 1, 4], 9))
 117 30 print(first_square_above(10))
 121 31 for row in [[1, 2], [3, 4]]:
-128 32 for v in row:
-131 33 if v == 2:
-132 34 break
-136 32 for v in row:
+129 32 for v in row:
+132 33 if v == 2:
+133 34 break
+137 32 for v in row:
 138 36 print("row without 2:", row)
 143 37 for a in [1, 2, 3]:
 151 38 for b in [10, 20]:

@@ -138,6 +138,7 @@ void main()
         const std::int64_t snk_h_v_ZuZu33_10_end_1 = snakehead::range_block_end(snk_h_v_ZuZu33_10,
                                                                                 4, 1);
         for (; snk_h_v_ZuZu33_10 < snk_h_v_ZuZu33_10_end_1; snk_h_v_ZuZu33_10++) {
+            snakehead::shadow::safe_point();
             // L33: [heapq.heappop_max(tasks) for _ in range(4)])
             std::pair<snakehead::Int, snakehead::str> heappop_max_4 = ::snk::heapq::heappop_max<std::pair<snakehead::Int, snakehead::str>>(tasks);
             SNK_CHECK(33);

@@ -22,13 +22,13 @@ f 24 78 8 grow
 129 22 other *= 1
 130 23 other.append(33)
 137 21 for _ in range(len(ba)):
-140 22 other *= 1
-141 23 other.append(33)
-147 24 print(ba)
-151 25 BUFFER.extend(b"zz")
-154 26 print(grow(BUFFER), len(BUFFER), BUFFER)
-f 82 161 17 main
-164 5 BUFFER = bytearray(2)
-f 165 177 1 <module>
-199 17 def main() -> None:
-204 30 main()
+141 22 other *= 1
+142 23 other.append(33)
+148 24 print(ba)
+152 25 BUFFER.extend(b"zz")
+155 26 print(grow(BUFFER), len(BUFFER), BUFFER)
+f 82 162 17 main
+165 5 BUFFER = bytearray(2)
+f 166 178 1 <module>
+200 17 def main() -> None:
+205 30 main()

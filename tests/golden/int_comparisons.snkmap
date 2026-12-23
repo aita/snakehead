@@ -9,14 +9,14 @@ f 23 28 12 same
 31 16 def count_below(lo: int, hi: int, n: int) -> int:
 36 17 c = 0
 37 18 for i in range(lo, hi):
-53 19 if i < n:
+54 19 if i < n:
 55 20 c += 1
 61 21 return c
 f 32 62 16 count_below
 65 24 def count_range(n: int) -> int:
 70 26 c = 0
 71 27 for i in range(n - 3, n):
-85 28 if i != 9007199254740993:
+86 28 if i != 9007199254740993:
 87 29 c += 1
 93 30 return c
 f 66 94 24 count_range

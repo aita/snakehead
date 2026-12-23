@@ -946,6 +946,7 @@ snakehead::Int dead(snakehead::Int n, Resource* first)
             SNK_SAFEPOINT(148);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
                 snakehead::list<snakehead::Int> a = ::snk::shadow_roots::made(i);
                 snakehead::shadow::root<7>(snk_roots_, a);
                 SNK_CHECK(149);

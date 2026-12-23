@@ -242,16 +242,15 @@ Tree* build(snakehead::list<snakehead::Int> values)
     snakehead::shadow::root<2>(snk_roots_, node);
     for (snakehead::Int v : values) {
         snakehead::shadow::root<3>(snk_roots_, v);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(53);
         // L54: node = node.add(v) if v % 2 == 0 else tree.root.add(v)
         Node* value_1;
         if (static_cast<std::int64_t>(v.low_bits() & 1ULL) == 0) {
-            snakehead::shadow::safe_point();
             Node* add_1 = node->add(v);
             SNK_CHECK(54);
             snakehead::shadow::root<4>(snk_roots_, value_1 = add_1);
         } else {
-            snakehead::shadow::safe_point();
             Node* add_2 = tree->root->add(v);
             SNK_CHECK(54);
             snakehead::shadow::root<4>(snk_roots_, value_1 = add_2);

@@ -61,19 +61,19 @@ f 165 173 50 first_word
 285 82 items: list[int | str] = [1, "a", 2]
 292 83 total = 0
 294 84 for it in items:
-297 85 if isinstance(it, int):
+298 85 if isinstance(it, int):
 299 86 total += it
-303 88 print("skip", it)
-308 89 print(total)
-311 90 names: dict[str, Kind | None] = {"a": Kind.RED, "b": None}
-314 91 for k in names:
-318 92 v = names[k]
-320 93 print(k, v)
-326 94 n: int | None = 3
-329 95 while n is not None:
-332 96 print("n", n)
-334 97 n = n - 1 if n > 0 else None
-341 98 q: list[int] | str = [1, 2]
-344 99 if isinstance(q, list):
-345 100 print(q[len(sys.argv) + 1])
-f 177 349 64 main
+302 88 print("skip", it)
+307 89 print(total)
+310 90 names: dict[str, Kind | None] = {"a": Kind.RED, "b": None}
+313 91 for k in names:
+317 92 v = names[k]
+319 93 print(k, v)
+325 94 n: int | None = 3
+328 95 while n is not None:
+331 96 print("n", n)
+333 97 n = n - 1 if n > 0 else None
+340 98 q: list[int] | str = [1, 2]
+343 99 if isinstance(q, list):
+344 100 print(q[len(sys.argv) + 1])
+f 177 348 64 main

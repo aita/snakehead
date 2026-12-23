@@ -453,14 +453,12 @@ let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr 
    stack's pass: what its body, or for a method any override's, may do (Cpp.mark_pure ...). *)
 let call_mark (callee : callee) (target : C.expr) =
   let module E = Semantic.Effects in
-  let mark ~steps ~allocates =
-    C.Lined ((if steps then C.mark_steps else if allocates then C.mark_quiet else C.mark_pure), target) in
+  let mark steps allocates = C.Lined ((if steps then C.mark_steps else if allocates then C.mark_quiet else C.mark_pure), target) in
   if not (Shadow.enabled ()) then target
   else match callee with
-    | Func ({ extern = None; generator = None; _ } as f) | Generic (({ extern = None; generator = None; _ } as f), _) ->
-      mark ~steps:(E.func_steps f) ~allocates:(f.unsafe <> None)
+    | Func ({ extern = None; generator = None; _ } as f) | Generic (({ extern = None; generator = None; _ } as f), _) -> mark (E.func_steps f) (f.unsafe <> None)
     | Method ({ mhost = None; _ } as m) | GenericMethod ({ mhost = None; _ } as m, _) | Super ({ mhost = None; _ } as m) ->
-      mark ~steps:(E.virtual_steps m) ~allocates:(E.meth_unsafe Syntax.Ast.no_loc m <> None)
+      mark (E.virtual_steps m) (E.meth_unsafe Syntax.Ast.no_loc m <> None)
     | _ -> target
 
 (* Making an object: a value struct braced; one in the frame built in its storage,

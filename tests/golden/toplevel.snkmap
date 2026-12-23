@@ -64,30 +64,30 @@ f 28 41 36 main
 59 9 print("top starts")
 61 10 TOTAL = 0
 62 11 for i in range(4):
-65 12 TOTAL += i
-68 13 NAMES: list[str] = []
-70 14 for w in ["a", "bb", "ccc"]:
-79 15 NAMES.append(w)
-83 16 A, B = 1, "two"
-87 17 C = D = [0]
-90 18 WORDS = "x"
-91 19 WORDS += "yz"
-93 20 k = 0
-94 21 while k < 3:
-96 22 k += 1
-99 23 if TOTAL > 3:
-100 24 MODE = "big"
-102 26 MODE = "small"
-104 27 try:
-108 28 VAL = int("12")
-l 105 114
-116 30 print("finally")
-l 115 118
-119 27 try:
-120 31 COUNTS.append(TOTAL)
-121 32 C.append(1)
-122 33 assert TOTAL == 6
-127 44 print("guard")
-129 45 main()
-f 45 131 1 <module>
-134 4 import counts
+66 12 TOTAL += i
+69 13 NAMES: list[str] = []
+71 14 for w in ["a", "bb", "ccc"]:
+80 15 NAMES.append(w)
+84 16 A, B = 1, "two"
+88 17 C = D = [0]
+91 18 WORDS = "x"
+92 19 WORDS += "yz"
+94 20 k = 0
+95 21 while k < 3:
+98 22 k += 1
+101 23 if TOTAL > 3:
+102 24 MODE = "big"
+104 26 MODE = "small"
+106 27 try:
+110 28 VAL = int("12")
+l 107 116
+118 30 print("finally")
+l 117 120
+121 27 try:
+122 31 COUNTS.append(TOTAL)
+123 32 C.append(1)
+124 33 assert TOTAL == 6
+129 44 print("guard")
+131 45 main()
+f 45 133 1 <module>
+136 4 import counts

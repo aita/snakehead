@@ -1135,6 +1135,7 @@ void iterators()
         std::uint64_t i_block_1 = snakehead::range_block_steps(i_left_1);
         i_left_1 -= i_block_1;
         for (; i_block_1-- != 0; i = snakehead::range_next(i, -1)) {
+            snakehead::shadow::safe_point();
             seen.append(i);
         }
     }
@@ -1159,6 +1160,7 @@ void iterators()
         std::uint64_t i_block_2 = snakehead::range_block_steps(i_left_2);
         i_left_2 -= i_block_2;
         for (; i_block_2-- != 0; i = snakehead::range_next(i, -3)) {
+            snakehead::shadow::safe_point();
             seen.append(i);
         }
     }
@@ -1183,6 +1185,7 @@ void iterators()
         std::uint64_t i_block_3 = snakehead::range_block_steps(i_left_3);
         i_left_3 -= i_block_3;
         for (; i_block_3-- != 0; i = snakehead::range_next(i, 3)) {
+            snakehead::shadow::safe_point();
             seen.append(i);
         }
     }
@@ -1237,6 +1240,7 @@ void iterators()
         std::uint64_t i_block_5 = snakehead::range_block_steps(i_left_5);
         i_left_5 -= i_block_5;
         for (; i_block_5-- != 0; i = snakehead::range_next(i, -1)) {
+            snakehead::shadow::safe_point();
             seen.append(i);
         }
     }
@@ -1267,6 +1271,7 @@ void iterators()
         snk_h_v_i_130_16_left_1 -= snk_h_v_i_130_16_block_1;
         for (; snk_h_v_i_130_16_block_1-- != 0; snk_h_v_i_130_16 = snakehead::range_next(snk_h_v_i_130_16,
                                                                                          -1)) {
+            snakehead::shadow::safe_point();
             snk_h_comp_130_16.append(snakehead::Int(snk_h_v_i_130_16) * snakehead::Int(snk_h_v_i_130_16));
         }
     }
@@ -2039,10 +2044,10 @@ void iterators()
     snakehead::shadow::root<126>(snk_roots_, grow);
     for (snakehead::Int v_item_1 : grow) {
         snakehead::shadow::root<127>(snk_roots_, v_item_1);
+        snakehead::shadow::safe_point();
         snakehead::shadow::root<113>(snk_roots_, v = v_item_1);
         SNK_SAFEPOINT(165);
         if (v < 4) {
-            snakehead::shadow::safe_point();
             grow.append(v + 2);
         }
     }
@@ -2255,9 +2260,9 @@ void frozensets()
         snakehead::shadow::root<24>(snk_roots_, snk_held_2);
         for (snakehead::Int snk_h_v_x_183_16 : snk_held_2) {
             snakehead::shadow::root<25>(snk_roots_, snk_h_v_x_183_16);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(183);
             if (snk_h_v_x_183_16 > 1) {
-                snakehead::shadow::safe_point();
                 snk_h_comp_183_16.append(snk_h_v_x_183_16);
             }
         }

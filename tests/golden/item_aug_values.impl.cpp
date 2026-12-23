@@ -56,15 +56,18 @@ void main()
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
             snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(11);
             xs.set_unchecked(i_big_1.value(), xs.unchecked(i_big_1.value()) * 2);
         }
         snakehead::shadow::safe_point();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(11);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
                 xs.set_unchecked(i, xs.unchecked(i) * 2);
             }
         }

@@ -1277,9 +1277,19 @@ the figures now are at the end of the section.
   with no loop, guard or recursion, is marked always inline in an optimised build with clang. The programs
   came out smaller than before all the same.
 - **Tried and left out: clang's `preserve_most`** on the slow paths, which would keep the hot code's
-  registers. It was worth 2% of the instructions at most, and with clang 18's link-time optimisation gave wrong
-  results in 9 of 10 random programs (`tests/int_fuzz_test.py --release`; the default profile was right). The cause was not
-  found: the same programs are right without the attribute.
+  registers. It was worth 2% of the instructions at most, and clang 18.1.3 miscompiles it (x86-64, from `-O1`): 9 of 10 random
+  programs gave wrong results (`tests/int_fuzz_test.py --release`). A function that saves no register but makes a
+  call pads the stack with a `push`, and undoes it with `pop %rcx`, the shortest way to drop 8 bytes, as if `rcx`
+  were free: under `preserve_most` it is the caller's. Here `floordiv`, which only calls `divmod`, lost `a` of
+  `(a * 12345) & (a // k)`. Reduced (right at `-O0`; from `-O1` it prints what the stack held, not 10):
+
+  ```cpp
+  __attribute__((preserve_most, noinline)) long f(long a, long b) { __asm__ volatile(""); return a + b; }
+  __attribute__((preserve_most, noinline)) long g(long a, long b) { long r = f(a, b); __asm__ volatile(""); return r; }
+  __attribute__((noinline)) long caller(long a, long b, long c, long d) { return g(a, b) + d; }   // d is in rcx
+  int main() { printf("%ld (10 expected)\n", caller(1, 2, 3, 7)); }
+  ```
+
 - **Judged and not built: ranges of fields, parameters and results** over the whole program (`self.state` is always 0
   to 2**31 - 1). A field would stay a word, so what a range saves on a read is its tag test: 2 of the 51 instructions of a
   draw, the slow path being out of line. It would ask that no host stores into a script object's fields, a rule
@@ -1295,14 +1305,15 @@ Instructions a frame (valgrind; `bench/host_frames/speed.py`) and the best of 7 
 
 | load | before (instructions, time) | now | now, no frames or safe points | before, `--no-bigint`, no frames |
 |---|---|---|---|---|
-| lcg | 3.57, 3.56 | 1.27, 1.11 | 1.27, 1.11 | 1.00, 1.02 |
-| entities | 2.80, 2.30 | 1.23, 1.18 | 1.60, 1.35 | 1.47, 1.23 |
-| tiles | 2.59, 1.99 | 1.06, 0.85 | 1.04, 0.75 | 1.00, 0.89 |
-| churn | 1.22, 1.15 | 1.10, 0.87 | 1.05, 1.02 | 0.99, 0.87 |
-| pool (a frame of 4 us) | 2.10, 1.43 | 1.43, 1.34 | 1.39, 1.05 | 1.00, 0.79 |
+| lcg | 3.57, 3.56 | 1.35, 1.19 | 1.27, 1.11 | 1.00, 1.00 |
+| entities | 2.80, 2.30 | 1.23, 1.00 | 1.60, 1.25 | 1.47, 1.04 |
+| tiles | 2.59, 1.99 | 1.10, 0.82 | 1.04, 0.93 | 1.00, 0.97 |
+| churn | 1.22, 1.15 | 1.11, 0.89 | 1.05, 1.13 | 0.99, 1.05 |
+| pool (a frame of 4 us) | 2.10, 1.43 | 1.62, 1.59 | 1.39, 1.45 | 1.00, 0.89 |
 
-The programs' text is 2 to 4% smaller than before, and they compile in the same time. What is left is the tag and
-overflow tests themselves: on `pool`, whose loop adds two floats and counts an int down, 8 instructions of 33. (`entities` without
+The programs' text is 2 to 4% smaller than before, and they compile in the same time. What is left shows on `pool`, whose loop adds
+two floats and counts an int field down, 22 instructions in all: 14 more a step, of which 8 are the int's (its tag, tested again
+after the operation, and an overflow flag clang keeps in a register) and 6 the safe point's and the slot's. (`entities` without
 frames counts more than with them: the C++ compiler then leaves three methods out of line that it inlines
 otherwise, being at its limit either way, as in the last column.) Nothing else 0.2 added showed: with ints of 64 bits and no
 frames, the field stores, list reads and calls of these loads count what 0.1's do, but for that inlining.

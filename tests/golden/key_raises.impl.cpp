@@ -68,8 +68,13 @@ snakehead::Int deep(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     // L14: return deep(n + 1)
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int deep_1 = ::snk::key_raises::deep(n + 1);
+    snakehead::shadow::root<1>(snk_roots_, deep_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     return deep_1;
 }
 
@@ -81,12 +86,17 @@ SNK_SMALL snakehead::Int deep_key(snakehead::Int n)
     SNK_ENTER();
     // L18: return deep(0) if n == 1 else n
     snakehead::Int value_1;
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (n == 1) {
         snakehead::Int deep_1 = ::snk::key_raises::deep(0);
+        snakehead::shadow::root<2>(snk_roots_, deep_1);
         SNK_CHECK(18);
-        value_1 = deep_1;
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, value_1 = deep_1);
     } else {
-        value_1 = n;
+        snakehead::shadow::root<1>(snk_roots_, value_1 = n);
     }
     return value_1;
 }

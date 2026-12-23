@@ -292,51 +292,51 @@ l 538 547
 l 548 552
 568 78 print(OrderedDict(b=1, a=2), OrderedDict({"q": 1}), OrderedDict(o))
 608 79 for f in range(6):
-613 80 attempt(f)
-617 81 try:
-620 82 c.popitem()
-l 618 622
-624 84 print("KeyError", e)
-l 623 626
-627 81 try:
-628 85 try:
-631 86 c.move_to_end("no")
-l 629 633
-635 88 print("KeyError", e)
-l 634 637
-638 85 try:
-639 89 try:
-642 90 c.pop("no")
-l 640 645
-647 92 print("KeyError", e)
-l 646 649
-650 89 try:
-651 93 try:
-655 94 print(c["no"])
-l 652 659
-661 96 print("KeyError", e)
-l 660 663
-664 93 try:
-665 97 try:
-668 98 del c["no"]
-l 666 670
-672 100 print("KeyError", e)
-l 671 674
-676 97 try:
-677 101 it = iter(o.items())
-679 102 o["late"] = 0
-682 103 try:
-685 104 next(it)
-l 683 689
-691 106 print("RuntimeError", e2)
-l 690 693
-695 103 try:
-696 107 lru = LRU(3)
-700 108 for k2 in [1, 2, 3, 1, 4, 5, 1, 2]:
-707 109 lru.get(k2)
-712 110 print(lru.items)
-f 287 717 49 main
-720 3 from collections import OrderedDict
-725 113 main()
-f 721 728 1 <module>
-731 3 from collections import OrderedDict
+614 80 attempt(f)
+618 81 try:
+621 82 c.popitem()
+l 619 623
+625 84 print("KeyError", e)
+l 624 627
+628 81 try:
+629 85 try:
+632 86 c.move_to_end("no")
+l 630 634
+636 88 print("KeyError", e)
+l 635 638
+639 85 try:
+640 89 try:
+643 90 c.pop("no")
+l 641 646
+648 92 print("KeyError", e)
+l 647 650
+651 89 try:
+652 93 try:
+656 94 print(c["no"])
+l 653 660
+662 96 print("KeyError", e)
+l 661 664
+665 93 try:
+666 97 try:
+669 98 del c["no"]
+l 667 671
+673 100 print("KeyError", e)
+l 672 675
+677 97 try:
+678 101 it = iter(o.items())
+680 102 o["late"] = 0
+683 103 try:
+686 104 next(it)
+l 684 690
+692 106 print("RuntimeError", e2)
+l 691 694
+696 103 try:
+697 107 lru = LRU(3)
+701 108 for k2 in [1, 2, 3, 1, 4, 5, 1, 2]:
+708 109 lru.get(k2)
+713 110 print(lru.items)
+f 287 718 49 main
+721 3 from collections import OrderedDict
+726 113 main()
+f 722 729 1 <module>
+732 3 from collections import OrderedDict

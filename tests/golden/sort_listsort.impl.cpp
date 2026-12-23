@@ -192,6 +192,7 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
             SNK_SAFEPOINT(44);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
                 snakehead::Int r = rng->next();
                 SNK_CHECK(45);
                 if (kind == "random") {
@@ -612,6 +613,7 @@ void big_cases()
                                                                                                snk_h_v_i_112_18_b_1,
                                                                                                1);
                         for (; snk_h_v_i_112_18 < snk_h_v_i_112_18_end_1; snk_h_v_i_112_18++) {
+                            snakehead::shadow::safe_point();
                             snk_h_comp_112_18.append(snk_h_v_i_112_18);
                         }
                     }
@@ -664,6 +666,7 @@ void big_cases()
                                                                                                snk_h_v_i_115_18_b_1,
                                                                                                1);
                         for (; snk_h_v_i_115_18 < snk_h_v_i_115_18_end_1; snk_h_v_i_115_18++) {
+                            snakehead::shadow::safe_point();
                             snk_h_comp_115_18.append(snk_h_v_i_115_18);
                         }
                     }

@@ -1036,6 +1036,7 @@ void main()
         SNK_SAFEPOINT(189);
         const std::int64_t how_end_1 = snakehead::range_block_end(how, 11, 1);
         for (; how < how_end_1; how++) {
+            snakehead::shadow::safe_point();
             ::snk::std_deque::mutate(snakehead::small(how));
             SNK_CHECK(190);
         }

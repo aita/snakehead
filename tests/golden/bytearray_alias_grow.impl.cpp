@@ -137,6 +137,7 @@ void main()
             SNK_SAFEPOINT(21);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
+                snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_, other *= 1);
                 other.append(33);
                 SNK_CHECK(23);

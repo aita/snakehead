@@ -89,50 +89,51 @@ let slot_type t =
 
 (* What a call may do, by its target:
 
-   - [Pure]: it allocates nothing;
-   - [Bounded]: it allocates at most a bounded amount (an object of a fixed size, an int, the
-     room of a container that grows, which doubles) and reaches no safe point;
+   - [Quiet]: it reaches no safe point, and allocates at most an object of a fixed size, an int or
+     the room of a container that grows;
    - [Steps]: a function of the program's in which a collection may run;
    - [Bulk]: any other: the runtime may allocate any amount, a host or a function value may do
      anything.
 
    A collection runs only at a safe point, never at an allocation, so nothing need be kept
-   across a call of the first two. The runtime's are listed, none guessed: each runs no code of
+   across a call of the first. The runtime's are listed, none guessed: each runs no code of
    the program's and calls no host. *)
-type reach = Pure | Bounded | Steps | Bulk
+type reach = Quiet | Steps | Bulk
 
-let pure_calls = Hashtbl.create 64
-let () = List.iter (fun f -> Hashtbl.replace pure_calls ("snakehead::" ^ f) ())
+let quiet_calls = Hashtbl.create 64
+let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
     [ "len"; "small"; "abs"; "div"; "truediv"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "shaded"; "set_field"; "get_field"; "get_field_d";
       "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "stamp_field"; "holds_member"; "not_none"; "not_none_attr_ok";
       "narrowed_ok"; "narrowed_cast"; "same_object"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_bounds";
       "floordiv64"; "mod64"; "lshift64"; "rshift64"; "pow64"; "own::low_bits"; "drop"; "hash_int"; "hash_float"; "line_arg";
       "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
-      "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
-let bounded_calls = Hashtbl.create 64
-let () = List.iter (fun f -> Hashtbl.replace bounded_calls ("snakehead::" ^ f) ())
-    [ "init"; "Int"; "Int::from_u64"; "Int::from_i128"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "abs_int"; "to_int"; "int_bit_length"; "replace" ]
+      "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod";
+      "init"; "Int"; "Int::from_u64"; "Int::from_i128"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "abs_int"; "to_int"; "int_bit_length"; "replace" ]
 (* those with a form that puts the result in their last argument *)
 let result_last = Hashtbl.create 16
 let () = List.iter (fun f -> Hashtbl.replace result_last ("snakehead::" ^ f) ())
     [ "div"; "truediv"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "own::mod"; "own::floordiv"; "floordiv64"; "mod64"; "lshift64";
       "rshift64"; "pow64"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
-let pure_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "context" ]
+let quiet_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "context"; "append"; "set" ]
 
 (* the name without its last template arguments: "snakehead::fixed_add<T>" *)
 let bare f = match String.index_opt f '<' with Some i when f.[String.length f - 1] = '>' -> String.sub f 0 i | _ -> f
 
+(* Whether the function being looked at is on a cycle of calls (frame's [recursive]): a call of
+   its that may make a big int is then followed by a safe point, as a loop's is preceded by one:
+   what it makes is made again at every depth. *)
+let on_cycle = ref false
+
 let reach_of (g : C.expr) =
   match g with
-  | C.Lined (k, _) when k = C.mark_pure -> Pure
-  | C.Lined (k, _) when k = C.mark_quiet -> Bounded
+  | C.Lined (k, _) when k = C.mark_pure || (k = C.mark_quiet && not !on_cycle) -> Quiet
+  | C.Lined (k, _) when k = C.mark_quiet -> Steps
   | C.Lined (k, _) when k = C.mark_steps -> Steps
-  | C.Id f when Hashtbl.mem pure_calls f || Hashtbl.mem pure_calls (bare f) || starts "static_cast<" f -> Pure
-  | C.Id f when Hashtbl.mem bounded_calls (bare f) || starts "snakehead::make<" f || starts "snakehead::own::" f && not (starts "snakehead::own::append" f) -> Bounded
+  | C.Id f when Hashtbl.mem quiet_calls f || Hashtbl.mem quiet_calls (bare f) || starts "static_cast<" f || starts "snakehead::make<" f
+                || starts "snakehead::own::" f && not (starts "snakehead::own::append" f) -> Quiet
   | C.Id f when starts "::snk::" f -> Steps
-  | C.Dot (_, m) when List.mem m pure_methods -> Pure
-  | C.Dot (_, ("append" | "set")) -> Bounded
+  | C.Dot (_, m) when List.mem m quiet_methods -> Quiet
   | C.Arrow _ -> Steps
   | _ -> Bulk
 
@@ -152,10 +153,10 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   | C.Cond (a, b, c) -> go a || go b || go c
   | C.Braced (_, xs) -> List.exists go xs
 
-(* whether it calls anything that may allocate: then a loop's body has a safe point *)
-let calls = calls_but (fun g -> reach_of g = Pure)
+(* whether it calls anything: then a loop's body has a safe point *)
+let calls = calls_but (fun _ -> false)
 (* whether a collection may run in it: any call but those that reach no safe point *)
-let collects = calls_but (fun g -> match reach_of g with Pure | Bounded -> true | Steps | Bulk -> false)
+let collects = calls_but (fun g -> reach_of g = Quiet)
 (* whether it calls something that may allocate any amount: not the program's functions and
    methods, which have safe points of their own or allocate a bounded amount *)
 let bulk = calls_but (fun g -> reach_of g <> Bulk)
@@ -205,7 +206,6 @@ let sub_stmts (x : C.stmt) =
 
 let rec stmt_calls (x : C.stmt) = List.exists calls (own_exprs x) || List.exists stmt_calls (sub_stmts x)
 let rec stmt_collects (x : C.stmt) = List.exists collects (own_exprs x) || List.exists stmt_collects (sub_stmts x)
-let rec stmt_bulk (x : C.stmt) = List.exists bulk (own_exprs x) || List.exists stmt_bulk (sub_stmts x)
 let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.exists (stmt_uses v) (sub_stmts x)
 
 (* A statement that uses [v] once, as an argument of its only call: the callee keeps its
@@ -365,25 +365,12 @@ let rec with_safe_points ?(in_loop = false) (xs : C.stmt list) : C.stmt list =
   fst (safe_points ~in_loop ~linear:true ~passed:false xs)
 
 and safe_points ~in_loop ~linear ~passed (xs : C.stmt list) : C.stmt list * bool =
-  (* at the head of the body, or of the branches of its ifs that call anything where nothing
-     outside them does: a step that takes none of them allocates nothing *)
-  let rec at_head a =
-    let calls_here (x : C.stmt) = match x.st with C.If (c, _, _) -> calls c | _ -> stmt_calls x in
-    if List.exists calls_here a then safe_point () :: a
-    else List.map (fun (x : C.stmt) -> match x.st with C.If (c, a, d) -> { x with C.st = C.If (c, at_head a, at_head d) } | _ -> x) a in
-  let body a = at_head (with_safe_points ~in_loop:true a) in
-  (* a range() loop run in blocks of 4096 steps (Lstmt: the outer loop's body tests for an
-     interrupt, then runs one block): the block's own safe point bounds what its steps allocate,
-     unless a step may allocate any amount *)
-  let blocks a =
-    let block (x : C.stmt) = match x.st with C.Decl (_, _, C.Eq (C.Call (C.Id ("snakehead::range_block_end" | "snakehead::range_block_steps"), _))) -> true | _ -> false in
-    let step (x : C.stmt) = match x.st with
-      | C.For (h, b) when not (List.exists stmt_bulk b) -> { x with C.st = C.For (h, with_safe_points ~in_loop:true b) }
-      | _ -> List.hd (with_safe_points ~in_loop:true [ x ]) in
-    if not (List.exists block a) then body a
-    else if List.exists stmt_calls (List.concat_map (fun (x : C.stmt) -> match x.st with C.For (_, b) -> b | _ -> []) a) then
-      safe_point () :: List.map step a
-    else a in
+  (* Every step, not only a block of a range() loop's or the branch that allocates: a step may make
+     a value of any size, by an operator too (xs * n, s + t, a big int's), so that nothing else
+     bounds the bytes allocated between two safe points (tests/memory_test.py). *)
+  let body a =
+    let a = with_safe_points ~in_loop:true a in
+    if List.exists stmt_calls a then safe_point () :: a else a in
   let passed = ref (passed && linear) in
   let one (x : C.stmt) =
     let before = !passed in
@@ -396,7 +383,7 @@ and safe_points ~in_loop ~linear ~passed (xs : C.stmt list) : C.stmt list * bool
           after := (pa || leaves a) && (pd || leaves d);
           C.If (c, a', d')
         | C.While (c, a) -> C.While (c, body a)
-        | C.For (h, a) -> C.For (h, blocks a)
+        | C.For (h, a) -> C.For (h, body a)
         | C.ForEach (t, n, r, a) -> C.ForEach (t, n, r, body a)
         | C.Block a ->
           let a, p = safe_points ~in_loop ~linear ~passed:before a in
@@ -426,8 +413,9 @@ and after_tests = function
    snakehead::activation is depth_, unless [context] names the runtime context otherwise).
    [always]: names that have a slot whatever the liveness says (a generator's `this`, whose fields
    its body names without it). *)
-let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
+let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
   let m = Lazy.force mode in
+  on_cycle := recursive;
   if m = Off || (m <> All && not allocates) then body
   else begin
     (* Safe points only where the function counts its depth: every call of such a function may
@@ -550,7 +538,7 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
           (* the runtime's operations write no argument but the last, where that takes the result;
              not so replace(v, now) and range_bounds, as any other call below *)
           | C.Call ((C.Id f | C.Dot (_, f)) as g, xs)
-            when (match reach_of g with Pure | Bounded -> not (List.mem f [ "snakehead::range_bounds"; "snakehead::replace"; "snakehead::drop" ]) | _ -> false) ->
+            when reach_of g = Quiet && not (List.mem f [ "snakehead::range_bounds"; "snakehead::replace"; "snakehead::drop" ]) ->
             (match g with C.Dot (a, _) -> go a | _ -> ());
             List.iter go xs;
             (match List.rev xs with (C.Id v | C.Un ("&", C.Id v)) :: _ when Hashtbl.mem result_last (bare f) -> add v | _ -> ())

@@ -245,6 +245,7 @@ void main()
         const std::int64_t snk_h_v_ZuZu70_13_end_1 = snakehead::range_block_end(snk_h_v_ZuZu70_13,
                                                                                 1000, 1);
         for (; snk_h_v_ZuZu70_13 < snk_h_v_ZuZu70_13_end_1; snk_h_v_ZuZu70_13++) {
+            snakehead::shadow::safe_point();
             // L70: (xs[rng.below(len(xs))] for _ in range(1000)), rng.state)
             snakehead::Int below_1 = rng->below(snakehead::len(xs));
             SNK_CHECK(70);

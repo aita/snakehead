@@ -46,13 +46,13 @@ f 132 137 30 rem3
 141 34 def countdown[T: (int, float)](x: T) -> int:
 146 35 if x <= 0:
 147 36 return 0
-150 37 return 1 + countdown(x - 1)
-f 142 153 34 countdown
-155 34 def countdown[T: (int, float)](x: T) -> int:
-160 35 if x <= 0:
-161 36 return 0
-164 37 return 1 + countdown(x - 1)
-f 156 167 34 countdown
+152 37 return 1 + countdown(x - 1)
+f 142 158 34 countdown
+160 34 def countdown[T: (int, float)](x: T) -> int:
+165 35 if x <= 0:
+166 36 return 0
+170 37 return 1 + countdown(x - 1)
+f 161 175 34 countdown
 file generic_constrained_mono.impl.cpp generic_constrained_mono.py
 0 53 main()
 20 40 def main() -> None:
@@ -62,7 +62,7 @@ file generic_constrained_mono.impl.cpp generic_constrained_mono.py
 52 44 print(total([1, 2, 3]), total([0.5, 0.25]))
 62 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
 73 46 print(countdown(3), countdown(2.5))
-80 47 print(rem3(10), rem3(-7.5))
-86 48 g: Callable[[int], int] = double
-89 49 print(g(4))
-f 21 97 40 main
+82 47 print(rem3(10), rem3(-7.5))
+88 48 g: Callable[[int], int] = double
+91 49 print(g(4))
+f 21 99 40 main

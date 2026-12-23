@@ -176,49 +176,49 @@ f 616 626 202 maybe
 629 210 def rows(table: list[tuple[str, int]]) -> list[str]:
 635 211 out: list[str] = []
 640 212 for row in table:
-642 213 match row:
-645 214 case (name, 0):
+643 213 match row:
+646 214 case (name, 0):
 648 215 out.append(name + " has none")
 649 216 continue
 651 217 case (name, count) if count > 100:
-657 218 out.append(name + " has many")
-659 217 case (name, count) if count > 100:
-661 219 case (name, count):
-663 220 out.append(f"{name} has {count}")
-670 221 return out
-f 631 671 210 rows
-674 224 def main() -> None:
-693 225 for s in [200, 301, 302, 404, 503, 418]:
-701 226 print(s, http(s))
-707 227 for c in Color:
-716 228 print(color_name(c), warm(c))
-723 229 for p in [Point(0, 0), Point(0, 5), Point(3, 0), Point(4, 4), Point(1, 2)]:
-736 230 print(where(p))
-744 231 shapes: list[Point | Line | Circle | Box | None] = [
-768 233 Line(Point(1, 1), Point(2, 2)), Circle(Point(1, 1), 7.5), Circle(Point(0, 0), 1.0), Box(3, 4)]
-770 231 shapes: list[Point | Line | Circle | Box | None] = [
-771 233 Line(Point(1, 1), Point(2, 2)), Circle(Point(1, 1), 7.5), Circle(Point(0, 0), 1.0), Box(3, 4)]
-779 234 for sh in shapes:
-784 235 print(shape(sh))
-790 236 print(flag(True), flag(False))
-796 237 values: list[int | str | float | None] = [0, 1.5, "", -3, 41, "abc", 2.25, None, 1, 0.0]
-837 238 for v in values:
-842 239 print(value(v))
-847 240 commands: list[list[str]] = [[], ["go", "north"], ["take", "the", "lamp"], ["take", "key"], ["drop", "a", "b"],
-858 242 for ws in commands:
-863 243 print(command(ws))
-868 244 for t in [(0, 0), (0, 3), (5, 0), (-5, 0), (2, 3)]:
-885 245 print(pair(t))
-891 246 print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
-902 247 print(nested([Point(3, 1), Point(3, 7)]))
-912 248 print(nested([Point(3, 1)]))
-923 249 print(nested([]))
-931 250 for x, y in [(0, 0), (0, 2), (2, 0), (3, 3), (1, 2)]:
-947 251 print(grid(x, y))
-953 252 print(settings({"width": 3, "height": 4, "depth": 5}))
-959 253 print(settings({"width": 0}))
-965 254 print(settings({"width": 7}))
-971 255 print(settings({"depth": 1, "color": 2}))
-977 256 print(maybe(None), maybe(21))
-986 257 print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
-f 675 991 224 main
+656 218 out.append(name + " has many")
+658 217 case (name, count) if count > 100:
+659 219 case (name, count):
+661 220 out.append(f"{name} has {count}")
+668 221 return out
+f 631 669 210 rows
+672 224 def main() -> None:
+691 225 for s in [200, 301, 302, 404, 503, 418]:
+699 226 print(s, http(s))
+705 227 for c in Color:
+714 228 print(color_name(c), warm(c))
+721 229 for p in [Point(0, 0), Point(0, 5), Point(3, 0), Point(4, 4), Point(1, 2)]:
+734 230 print(where(p))
+742 231 shapes: list[Point | Line | Circle | Box | None] = [
+766 233 Line(Point(1, 1), Point(2, 2)), Circle(Point(1, 1), 7.5), Circle(Point(0, 0), 1.0), Box(3, 4)]
+768 231 shapes: list[Point | Line | Circle | Box | None] = [
+769 233 Line(Point(1, 1), Point(2, 2)), Circle(Point(1, 1), 7.5), Circle(Point(0, 0), 1.0), Box(3, 4)]
+777 234 for sh in shapes:
+782 235 print(shape(sh))
+788 236 print(flag(True), flag(False))
+794 237 values: list[int | str | float | None] = [0, 1.5, "", -3, 41, "abc", 2.25, None, 1, 0.0]
+835 238 for v in values:
+840 239 print(value(v))
+845 240 commands: list[list[str]] = [[], ["go", "north"], ["take", "the", "lamp"], ["take", "key"], ["drop", "a", "b"],
+856 242 for ws in commands:
+861 243 print(command(ws))
+866 244 for t in [(0, 0), (0, 3), (5, 0), (-5, 0), (2, 3)]:
+883 245 print(pair(t))
+889 246 print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
+900 247 print(nested([Point(3, 1), Point(3, 7)]))
+910 248 print(nested([Point(3, 1)]))
+921 249 print(nested([]))
+929 250 for x, y in [(0, 0), (0, 2), (2, 0), (3, 3), (1, 2)]:
+945 251 print(grid(x, y))
+951 252 print(settings({"width": 3, "height": 4, "depth": 5}))
+957 253 print(settings({"width": 0}))
+963 254 print(settings({"width": 7}))
+969 255 print(settings({"depth": 1, "color": 2}))
+975 256 print(maybe(None), maybe(21))
+984 257 print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
+f 673 989 224 main

@@ -428,6 +428,7 @@ void main()
         SNK_SAFEPOINT(58);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 40000, 1);
         for (; i < i_end_1; i++) {
+            snakehead::shadow::safe_point();
             c->snk_u_ZuZusetitem_Zu(snakehead::small(i), snakehead::small(i));
             SNK_CHECK(59);
         }
@@ -471,6 +472,7 @@ void main()
         SNK_SAFEPOINT(65);
         const std::int64_t i_end_2 = snakehead::range_block_end(i, 1000, 1);
         for (; i < i_end_2; i++) {
+            snakehead::shadow::safe_point();
             snakehead::Int snk_h_aug_item66_8 = f->snk_u_ZuZugetitem_Zu(snakehead::small(i));
             snakehead::shadow::root<38>(snk_roots_, snk_h_aug_item66_8);
             SNK_CHECK(66);
@@ -482,6 +484,7 @@ void main()
     // L67: while len(f) > 3:
     //          f.popitem()
     while (true) {
+        snakehead::shadow::safe_point();
         snakehead::Int _len_3 = f->snk_u_ZuZulen_Zu();
         SNK_CHECK(67);
         if (!(_len_3 > 3))

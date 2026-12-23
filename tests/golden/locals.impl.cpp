@@ -150,6 +150,7 @@ Node* chain(snakehead::Int n)
             SNK_SAFEPOINT(49);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
                 Node* nxt = snakehead::init(snakehead::make<Node>(), i);
                 SNK_CHECK(50);
                 cur->next = nxt;
