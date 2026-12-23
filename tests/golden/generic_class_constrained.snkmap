@@ -52,88 +52,88 @@ f 91 99 20 show
 102 34 def sum2(self) -> T:
 107 35 t = self.items[0] * 2
 108 36 for x in self.items[1:]:
-110 37 t = t + x
-112 38 return t
-f 103 113 34 sum2
-116 34 def sum2(self) -> T:
-121 35 t = self.items[0] * 2
-122 36 for x in self.items[1:]:
-124 37 t = t + x
-126 38 return t
-f 117 127 34 sum2
-130 42 def __init__(self, x: T, y: U) -> None:
-135 43 self.x: T = x * 2
-136 44 self.y: U = y * 3
-f 131 137 42 __init__
-140 42 def __init__(self, x: T, y: U) -> None:
-145 43 self.x: T = x * 2
-146 44 self.y: U = y * 3
-f 141 147 42 __init__
-150 42 def __init__(self, x: T, y: U) -> None:
-155 43 self.x: T = x * 2
-156 44 self.y: U = y * 3
-f 151 157 42 __init__
-160 42 def __init__(self, x: T, y: U) -> None:
-165 43 self.x: T = x * 2
-166 44 self.y: U = y * 3
-f 161 167 42 __init__
-170 46 def total(self) -> float:
-175 47 return self.x * self.y * 1.0
-f 171 176 46 total
-179 46 def total(self) -> float:
-184 47 return self.x * self.y * 1.0
-f 180 185 46 total
-188 46 def total(self) -> float:
-193 47 return self.x * self.y * 1.0
-f 189 194 46 total
-197 46 def total(self) -> float:
-202 47 return self.x * self.y * 1.0
-f 198 203 46 total
-206 51 def __init__(self, x: T) -> None:
-211 52 self.x: T = abs(x)
-212 53 self.tag = "v=" + str(x)
-f 207 213 51 __init__
-216 51 def __init__(self, x: T) -> None:
-221 52 self.x: T = abs(x)
-222 53 self.tag = "v=" + str(x)
-f 217 223 51 __init__
-226 55 def doubled(self) -> T:
-231 56 return self.x * 2
-f 227 232 55 doubled
-235 55 def doubled(self) -> T:
-240 56 return self.x * 2
-f 236 241 55 doubled
-244 70 def twice(self) -> T:
-250 71 return self.total() * 2
-f 245 253 70 twice
-256 70 def twice(self) -> T:
-262 71 return self.total() * 2
-f 257 265 70 twice
-268 74 def main() -> None:
-304 75 b = Box(3)
-308 76 b.bump()
-311 77 print(b.x, b.twice(), b.show(), b.label())
-328 78 f: Box[float] = Box(1.5)
-332 79 f.bump()
-335 80 print(f.x, f.twice(), f.show(), f.label())
-348 81 a = Acc(4)
-352 82 a.add(5)
-355 83 print(a.sum2())
-360 84 c: Acc[float] = Acc(0.5)
-364 85 c.add(1.25)
-367 86 print(c.sum2())
-372 87 g = Grid(2, 3)
-377 88 print(g.x, g.y, g.total())
-388 89 h: Grid[float, int] = Grid(0.5, 4)
-393 90 print(h.x, h.y, h.total())
-402 91 p = Pair(2, 3)
-406 92 print(p, p.total(), p.twice())
-418 93 q: Pair[float] = Pair(1.5, 2.5)
-422 94 print(q, q.total(), q.twice())
-430 95 s = Show(-3)
-434 96 s.show()
-437 97 print(s.doubled())
-442 98 t: Show[float] = Show(-1.5)
-446 99 t.show()
-449 100 print(t.doubled())
-f 269 454 74 main
+109 37 t = t + x
+111 38 return t
+f 103 112 34 sum2
+115 34 def sum2(self) -> T:
+120 35 t = self.items[0] * 2
+121 36 for x in self.items[1:]:
+122 37 t = t + x
+124 38 return t
+f 116 125 34 sum2
+128 42 def __init__(self, x: T, y: U) -> None:
+133 43 self.x: T = x * 2
+134 44 self.y: U = y * 3
+f 129 135 42 __init__
+138 42 def __init__(self, x: T, y: U) -> None:
+143 43 self.x: T = x * 2
+144 44 self.y: U = y * 3
+f 139 145 42 __init__
+148 42 def __init__(self, x: T, y: U) -> None:
+153 43 self.x: T = x * 2
+154 44 self.y: U = y * 3
+f 149 155 42 __init__
+158 42 def __init__(self, x: T, y: U) -> None:
+163 43 self.x: T = x * 2
+164 44 self.y: U = y * 3
+f 159 165 42 __init__
+168 46 def total(self) -> float:
+173 47 return self.x * self.y * 1.0
+f 169 174 46 total
+177 46 def total(self) -> float:
+182 47 return self.x * self.y * 1.0
+f 178 183 46 total
+186 46 def total(self) -> float:
+191 47 return self.x * self.y * 1.0
+f 187 192 46 total
+195 46 def total(self) -> float:
+200 47 return self.x * self.y * 1.0
+f 196 201 46 total
+204 51 def __init__(self, x: T) -> None:
+209 52 self.x: T = abs(x)
+210 53 self.tag = "v=" + str(x)
+f 205 211 51 __init__
+214 51 def __init__(self, x: T) -> None:
+219 52 self.x: T = abs(x)
+220 53 self.tag = "v=" + str(x)
+f 215 221 51 __init__
+224 55 def doubled(self) -> T:
+229 56 return self.x * 2
+f 225 230 55 doubled
+233 55 def doubled(self) -> T:
+238 56 return self.x * 2
+f 234 239 55 doubled
+242 70 def twice(self) -> T:
+248 71 return self.total() * 2
+f 243 251 70 twice
+254 70 def twice(self) -> T:
+260 71 return self.total() * 2
+f 255 263 70 twice
+266 74 def main() -> None:
+302 75 b = Box(3)
+306 76 b.bump()
+309 77 print(b.x, b.twice(), b.show(), b.label())
+326 78 f: Box[float] = Box(1.5)
+330 79 f.bump()
+333 80 print(f.x, f.twice(), f.show(), f.label())
+346 81 a = Acc(4)
+350 82 a.add(5)
+353 83 print(a.sum2())
+358 84 c: Acc[float] = Acc(0.5)
+362 85 c.add(1.25)
+365 86 print(c.sum2())
+370 87 g = Grid(2, 3)
+375 88 print(g.x, g.y, g.total())
+386 89 h: Grid[float, int] = Grid(0.5, 4)
+391 90 print(h.x, h.y, h.total())
+400 91 p = Pair(2, 3)
+404 92 print(p, p.total(), p.twice())
+416 93 q: Pair[float] = Pair(1.5, 2.5)
+420 94 print(q, q.total(), q.twice())
+428 95 s = Show(-3)
+432 96 s.show()
+435 97 print(s.doubled())
+440 98 t: Show[float] = Show(-1.5)
+444 99 t.show()
+447 100 print(t.doubled())
+f 267 452 74 main

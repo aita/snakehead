@@ -98,7 +98,7 @@ let uses (x : expr) =
   let acc = ref IS.empty in
   let rec go (x : expr) =
     (match x.e with
-     | Local v -> acc := IS.add v.vid !acc
+     | Local v | Comp (_, v) -> acc := IS.add v.vid !acc   (* (the local a comprehension gives is read) *)
      | Closure f -> List.iter (fun (v : var) -> acc := IS.add v.vid !acc) f.captures
      | _ -> ());
     List.iter go (children x);
@@ -170,7 +170,7 @@ let compute ~(params : var list) ~generator (body : stmt list) =
     (* the reads: a local anywhere but where [ok] says is not exclusive *)
     let rec scan ok (x : expr) =
       (match x.e with
-       | Local v -> if not ok then no v
+       | Local v | Comp (_, v) -> if not ok then no v   (* (the local a comprehension gives is read) *)
        | Closure f -> List.iter no f.captures
        | _ -> ());
       let child_ok = match x.e with
@@ -330,6 +330,7 @@ let grow ~generator ~(name : var -> string) (body : stmt list) =
         (match x.e with
          | Local v when ok && Hashtbl.mem grown v.vid -> Hashtbl.add lent v.vid x
          | Closure f -> List.iter no f.captures
+         | Comp (_, v) -> no v   (* read as what the comprehension gives, which may be kept *)
          | _ -> ());
         List.iter (reads (lends_children x)) (children x) in
       let targets (s : stmt) = match s.s with

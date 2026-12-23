@@ -106,7 +106,6 @@ template <> snakehead::Int Acc<snakehead::Int>::sum2()
     SNK_ENTER();
     snakehead::Int t = items[0] * 2;
     for (snakehead::Int x : items.slice(1, std::int64_t{9223372036854775807})) {
-        SNK_SAFEPOINT(36);
         t = snakehead::own::add<1>(t, x);
     }
     return t;
@@ -120,7 +119,6 @@ template <> double Acc<double>::sum2()
     SNK_ENTER();
     double t = items[0] * 2.0;
     for (double x : items.slice(1, std::int64_t{9223372036854775807})) {
-        SNK_SAFEPOINT(36);
         t = t + x;
     }
     return t;

@@ -49,58 +49,58 @@ f 107 155 57 equality
 208 83 tags = {Tag(1, Cell(1, 2), 5), Tag(1, Cell(1, 2), 5), Tag(2, Cell(1, 2), 5)}
 211 84 print(len(tags), Tag(2, Cell(1, 2), 5) in tags, Tag(2, Cell(1, 3), 5) in tags)
 217 85 print(sorted([c.x for c in where]))
-f 159 230 71 keys
-233 88 def fixed() -> None:
-241 89 small: dict[i16, str] = {i16(-3): "minus three", i16(7): "seven"}
-245 90 print(small[i16(-3)], i16(7) in small, small)
-250 91 big: set[u64] = {wrap_u64(-3), u64(1)}
-254 92 print(wrap_u64(-3) in big, wrap_u64(-4) in big)
-258 93 ws: list[u32] = [u32(1), u32(4000000000)]
-262 94 print(ws, [u8(255)], {u32(3): [wrap_u64(-1)]}, (u32(9), f32(0.5)))
-270 95 fs: dict[f32, int] = {f32(0.25): 1}
-274 96 print(fs[f32(0.25)], f32(0.5) in fs)
-277 97 print(THIRD, NEG, SMALL, [THIRD])
-f 234 280 88 fixed
-283 100 def no_key() -> None:
-288 101 xs = [3, 1, 2]
-292 102 xs.sort(key=None)
-295 103 print(xs, sorted([5, 4], key=None, reverse=True), min(xs, key=None), max([1, 9], key=None))
-f 284 316 100 no_key
-319 106 def empty() -> None:
-324 107 print(any([]), all([]), len([]), len({}), len(()), sum([]), any(set()), all(dict()))
-f 320 325 106 empty
-327 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
-f 328 333 121 <lambda>
-338 110 def chains() -> None:
-343 111 n = 2
-345 112 print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
-400 113 print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
-439 114 print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) < count(0))
-484 115 for k in [2, -1, 5]:
-491 116 try:
-495 117 print(1 < middle(k) < 3, 9 < k < middle(k))
-l 492 511
-513 119 print("oops", k)
-l 512 515
-516 116 try:
-519 120 words = ["a", "bb"]
-522 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
-f 339 542 110 chains
-545 124 def flags() -> None:
-550 125 v = Color.BLUE | Color.RED
-556 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
-571 127 for c in v:
-580 128 print(c)
-585 129 print([c for c in Color.PURPLE | Color.GREEN])
-604 130 p = Perm.R | Perm.X | 8
-618 131 print(len(p), [m for m in p])
-f 546 642 124 flags
-645 134 def main() -> None:
-650 135 equality()
-653 136 keys()
-655 137 fixed()
-657 138 no_key()
-659 139 empty()
-661 140 chains()
-663 141 flags()
-f 646 665 134 main
+f 159 232 71 keys
+235 88 def fixed() -> None:
+243 89 small: dict[i16, str] = {i16(-3): "minus three", i16(7): "seven"}
+247 90 print(small[i16(-3)], i16(7) in small, small)
+252 91 big: set[u64] = {wrap_u64(-3), u64(1)}
+256 92 print(wrap_u64(-3) in big, wrap_u64(-4) in big)
+260 93 ws: list[u32] = [u32(1), u32(4000000000)]
+264 94 print(ws, [u8(255)], {u32(3): [wrap_u64(-1)]}, (u32(9), f32(0.5)))
+272 95 fs: dict[f32, int] = {f32(0.25): 1}
+276 96 print(fs[f32(0.25)], f32(0.5) in fs)
+279 97 print(THIRD, NEG, SMALL, [THIRD])
+f 236 282 88 fixed
+285 100 def no_key() -> None:
+290 101 xs = [3, 1, 2]
+294 102 xs.sort(key=None)
+297 103 print(xs, sorted([5, 4], key=None, reverse=True), min(xs, key=None), max([1, 9], key=None))
+f 286 318 100 no_key
+321 106 def empty() -> None:
+326 107 print(any([]), all([]), len([]), len({}), len(()), sum([]), any(set()), all(dict()))
+f 322 327 106 empty
+329 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+f 330 335 121 <lambda>
+340 110 def chains() -> None:
+345 111 n = 2
+347 112 print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
+386 113 print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
+425 114 print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) < count(0))
+470 115 for k in [2, -1, 5]:
+477 116 try:
+481 117 print(1 < middle(k) < 3, 9 < k < middle(k))
+l 478 497
+499 119 print("oops", k)
+l 498 501
+502 116 try:
+505 120 words = ["a", "bb"]
+508 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+f 341 528 110 chains
+531 124 def flags() -> None:
+536 125 v = Color.BLUE | Color.RED
+542 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
+557 127 for c in v:
+566 128 print(c)
+571 129 print([c for c in Color.PURPLE | Color.GREEN])
+590 130 p = Perm.R | Perm.X | 8
+604 131 print(len(p), [m for m in p])
+f 532 628 124 flags
+631 134 def main() -> None:
+636 135 equality()
+639 136 keys()
+641 137 fixed()
+643 138 no_key()
+645 139 empty()
+647 140 chains()
+649 141 flags()
+f 632 651 134 main

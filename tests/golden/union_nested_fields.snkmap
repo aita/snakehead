@@ -37,7 +37,7 @@ f 290 317 72 shown
 320 76 def main() -> None:
 343 77 print(line(P(X(A(3)))), line(P(Y(B(4)))))
 361 78 print(make(1).r.line, make(-1).r.line + make(2).r.line)
-417 79 print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
-435 80 print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
-462 81 print(shown(Sub(1)), shown(Text("c")))
-f 321 482 76 main
+416 79 print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
+434 80 print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
+461 81 print(shown(Sub(1)), shown(Text("c")))
+f 321 481 76 main

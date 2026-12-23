@@ -125,9 +125,6 @@ bool Key::eq_(Key* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     return a == other->a && b == other->b;
 }
 
@@ -170,9 +167,6 @@ bool Point::eq_(Point* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return false;
-    }
     return x + y == other->x + other->y;
 }
 

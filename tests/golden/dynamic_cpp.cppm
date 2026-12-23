@@ -5,7 +5,6 @@
 // does not read like the Python.
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module dynamic_cpp;

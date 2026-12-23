@@ -205,7 +205,9 @@ void snk_h_top()
             snk_h_comp_53_12.append(std::pair<snakehead::str, bool>{snk_h_v_k_53_12, result_4});
         }
     }
-    snakehead::print(snakehead::sorted(snk_h_comp_53_12, false));
+    snk_h_comp_53_12.sort(false);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_h_comp_53_12);
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_53_12);
     snakehead::shadow::safe_point();
     ::snk::callable_module_function::o = snakehead::stored_global<Opts*>(snakehead::init_rooted(snakehead::make<Opts>(),

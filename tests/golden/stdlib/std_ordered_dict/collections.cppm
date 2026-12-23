@@ -1519,9 +1519,6 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return false;
-    }
     // L730: return self._d == other._d and list(self) == list(other)
     SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::list<K>, K, snakehead::Iterator<K>*,
               snakehead::list<K>, K, snakehead::Iterator<K>*);

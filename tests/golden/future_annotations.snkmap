@@ -46,16 +46,16 @@ f 226 231 25 walk
 f 235 268 50 build
 271 58 def total(tree: Tree) -> int:
 277 59 return sum(n.value for n in tree.root.walk())
-f 272 296 58 total
-299 62 def depth(node: "Node") -> int:
-304 63 d = 1
-309 64 for c in node.children:
-317 65 d = max(d, 1 + depth(c))
-325 66 return d
-f 300 326 62 depth
-329 69 def main() -> None:
-336 70 tree = build([4, 1, 6, 3, 8])
-341 71 print(tree.count, total(tree))
-349 72 print(tree.deepest().value, depth(tree.root))
-359 73 print([n.value for n in tree.root.walk()])
-f 330 379 69 main
+f 272 294 58 total
+297 62 def depth(node: "Node") -> int:
+302 63 d = 1
+307 64 for c in node.children:
+315 65 d = max(d, 1 + depth(c))
+323 66 return d
+f 298 324 62 depth
+327 69 def main() -> None:
+334 70 tree = build([4, 1, 6, 3, 8])
+339 71 print(tree.count, total(tree))
+347 72 print(tree.deepest().value, depth(tree.root))
+357 73 print([n.value for n in tree.root.walk()])
+f 328 377 69 main

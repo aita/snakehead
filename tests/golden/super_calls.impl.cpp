@@ -90,8 +90,7 @@ snakehead::list<snakehead::str> Player::lines()
     snakehead::list<snakehead::str> snk_h_comp_62_12;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::Iterator<snakehead::str>*, snakehead::Iterator<snakehead::str>*,
-              snakehead::list<snakehead::str>);
+              snakehead::Iterator<snakehead::str>*, snakehead::Iterator<snakehead::str>*);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_62_12);
     for (std::int64_t snk_h_v_i_62_12 = 0; snk_h_v_i_62_12 < 2; ) {
         snakehead::shadow::safe_point();
@@ -144,11 +143,9 @@ snakehead::list<snakehead::str> Player::lines()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(63);
-    snakehead::list<snakehead::str> b = snakehead::sorted(snk_h_comp_63_18, false);
-    snakehead::shadow::root<7>(snk_roots_, b);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_63_18);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snk_h_comp_63_18.sort(false);
     snakehead::shadow::safe_point();
+    snakehead::list<snakehead::str> b = snk_h_comp_63_18;
     return a + b;
 }
 

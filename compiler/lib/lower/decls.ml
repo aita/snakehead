@@ -29,8 +29,8 @@ let fact_owner_class (c : cls) = let g = generic_of c in "c:" ^ g.cmod ^ "." ^ g
 
 (* Run [f]'s lowering with [key] as the owner of the facts it reads. Recording itself is off
    unless the build is timed (Semantic.Facts.start in lower_module). *)
-let in_fact_scope key f =
-  Semantic.Facts.enter key;
+let in_fact_scope ?body key f =
+  Semantic.Facts.enter ?body key;
   Fun.protect ~finally:Semantic.Facts.leave f
 
 (* -- per-function setup ----------------------------------------------------------- *)
@@ -294,7 +294,7 @@ let shadow_frame ?(this = false) ~allocates ~enter (params : param list) body =
     Shadow.frame ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
 
 let lower_func (m : module_) src (f : func) : C.decl =
-  in_fact_scope (fact_owner_func f) @@ fun () ->
+  in_fact_scope ~body:(func_key f) (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
   let body = finish_body fx (lblock fx top_sx f.body) in
   let body = shadow_frame ~allocates:(f.unsafe <> None) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
@@ -364,7 +364,7 @@ let trace_method ?base ?host_base (members : C.member list) =
    are read only, so copying them when the closure is made reads what CPython reads when it
    runs. Made into a snakehead::fn (a heap object holding the struct) where it is stored. *)
 let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl * C.decl list =
-  in_fact_scope (fact_owner_func f) @@ fun () ->
+  in_fact_scope ~body:(func_key f) (fact_owner_func f) @@ fun () ->
   let as_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v; pkind = Positional }) f.captures in
   let fx = make_fctx ~captured:f.captures m src ~ret:f.fsig.ret ~self_cls:f.captures_self ~params:(f.fsig.params @ as_params) ~body:f.body ~gen:None ~is_exit:false in
   (* in a method: self is the field self_ *)
@@ -410,7 +410,7 @@ let mono_args (f : func) (tys : ty list) (g : func) =
    state machine is an explicit specialisation of the generator's class template; a partial one
    where the combination keeps type parameters (those of [f]). *)
 let lower_generator ?(deferred = false) ?(specialise : string list option = None) (m : module_) src (f : func) : C.decl list * C.decl list =
-  in_fact_scope (fact_owner_func f) @@ fun () ->
+  in_fact_scope ~body:(func_key f) (fact_owner_func f) @@ fun () ->
   let elt = Option.get f.generator in
   let closes = gen_closes f in
   let base_y, base_s, base_r = match f.fsig.ret with
@@ -672,7 +672,7 @@ let overrides_host (c : cls) (me : meth) =
   | None -> me.mname = "__ne__" && (match c.base with Some b -> find_ne_default b <> None | None -> false)
 
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
-  in_fact_scope (fact_owner_meth me) @@ fun () ->
+  in_fact_scope ~body:(meth_key me) (fact_owner_meth me) @@ fun () ->
   let is_exit = me.mname = "__exit__" in
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
   in_init := me.mname = "__init__";
@@ -1405,7 +1405,7 @@ let var_decl (v : var) =
    imports runs it once), registers the variables that hold references as roots of the
    collector, then runs the module's top (Check.module_init). *)
 let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
-  in_fact_scope (fact_owner_func f) @@ fun () ->
+  in_fact_scope ~body:(func_key f) (fact_owner_func f) @@ fun () ->
   let traced = List.filter (fun (v : var) -> holds_references v.vty) vars in
   let tracer_name = Semantic.Names.cpp (Semantic.Names.hidden "trace") in
   (* hidden: a module variable that is a root may itself be named t *)

@@ -247,22 +247,18 @@ snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pa
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L52: total = sum(xs, 0.0) + sum(n for _, n in words)
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(words), snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(words));
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, words);
     double tmp_1 = snakehead::list_fsum(xs, 0.0);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_h_comp_52_30;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_52_30);
+    snakehead::Int snk_h_sum_of_comp_52_30 = 0;
     for (auto [snk_h_v_ZuZu52_30, snk_h_v_n_52_30] : words) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(52);
-        snk_h_comp_52_30.append(snk_h_v_n_52_30);
+        snk_h_sum_of_comp_52_30 += snk_h_v_n_52_30;
     }
-    double tmp_2 = snakehead::to_float(snakehead::list_sum(snk_h_comp_52_30));
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_52_30);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    double tmp_2 = snakehead::to_float(snk_h_sum_of_comp_52_30);
     snakehead::shadow::safe_point();
     double total = tmp_1 + tmp_2;
     return snakehead::format(snakehead::len(xs), " ", snakehead::len(words), " ",

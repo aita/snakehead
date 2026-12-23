@@ -109,7 +109,7 @@ bool Point::eq_(Point* other)
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
-    return true && v + snakehead::len(::snk::initorder::ORIGIN) == other->v +
+    return v + snakehead::len(::snk::initorder::ORIGIN) == other->v +
            snakehead::len(::snk::initorder::ORIGIN);
 }
 

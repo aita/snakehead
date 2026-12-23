@@ -111,7 +111,7 @@ template <class T> bool Num<T>::eq_(Num<T>* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && v == other->v;
+    return v == other->v;
 }
 
 template <class T> void Num<T>::trace_fields(snakehead::Tracer& t) const

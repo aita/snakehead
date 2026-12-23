@@ -483,14 +483,12 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_e_165_20);
         }
     }
-    snakehead::list<snakehead::Int> ranked = snakehead::sorted_by(snk_h_comp_165_20,
-                                                                  lambda_closure_0<T>{values, orders},
-                                                                  false);
-    snakehead::shadow::root<5>(snk_roots_, ranked);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_165_20);
+    snk_h_comp_165_20.sort_by(lambda_closure_0<T>{values, orders}, false);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(165);
+    snakehead::list<snakehead::Int> ranked = snk_h_comp_165_20;
+    snakehead::shadow::root<5>(snk_roots_, ranked);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::list<double> snk_h_comp_166_11;
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_166_11);
     for (T snk_h_v_ZuZu166_11 : values) {

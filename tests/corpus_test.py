@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]] [--shard K/N]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--gc-mini [BYTES]] [--assert-ranges] [--no-opt] [--release [--require-lld]] [--shard K/N]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -554,12 +554,16 @@ def main() -> int:
                     help="with --gc-mini: the arenas grow from malloc when full (not SNAKEHEAD_GC_MINI_NO_GROW)")
     ap.add_argument("--assert-ranges", action="store_true",
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
+    ap.add_argument("--no-opt", action="store_true",
+                    help="build the programs as written, without the rewrites of the HIR (SNAKEHEAD_NO_OPT=1)")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     shard.add_option(ap)
     args = ap.parse_args()
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
+    if args.no_opt:
+        os.environ["SNAKEHEAD_NO_OPT"] = "1"
     form = (["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
@@ -622,7 +626,7 @@ def main() -> int:
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
-                         + ("-asserted" if args.assert_ranges else "") + args.shard.suffix)
+                         + ("-asserted" if args.assert_ranges else "") + ("-no-opt" if args.no_opt else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
             cc_env = reserved_env(cc, build_env)
@@ -720,6 +724,8 @@ def main() -> int:
                     + (", growing" if args.gc_mini_grow else "") + ".\n")
     if args.poison_freed:
         rows.insert(0, "Freed cells filled with a pattern (--poison-freed).\n")
+    if args.no_opt:
+        rows.insert(0, "Built without the rewrites of the HIR (--no-opt).\n")
     if args.assert_ranges:
         rows.insert(0, "Every proven range checked where it runs (--assert-ranges).\n")
     if args.shard.n > 1:

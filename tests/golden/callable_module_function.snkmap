@@ -36,14 +36,14 @@ f 120 125 11 no
 187 51 table: dict[str, Callable[[], bool]] = {"y": yes, "n": no}
 190 52 table["z"] = yes
 193 53 print(sorted((k, v()) for k, v in table.items()))
-211 55 o = Opts(yes)
-216 56 print(o.check(), Opts(no).check())
-225 58 k = Counter()
-232 59 c.f = k.bump
-236 60 print(c.f(), c.f(), k.n)
-242 62 g: Callable[[int], int] = ident
-245 63 print(g(4))
-252 64 h: list[Callable[[str], str]] = [ident, ident]
-260 65 print(h[1]("s"))
-f 129 268 1 <module>
-271 42 c = Cell()
+213 55 o = Opts(yes)
+218 56 print(o.check(), Opts(no).check())
+227 58 k = Counter()
+234 59 c.f = k.bump
+238 60 print(c.f(), c.f(), k.n)
+244 62 g: Callable[[int], int] = ident
+247 63 print(g(4))
+254 64 h: list[Callable[[str], str]] = [ident, ident]
+262 65 print(h[1]("s"))
+f 129 270 1 <module>
+273 42 c = Cell()

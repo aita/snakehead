@@ -80,6 +80,11 @@ options:
   --ranges           check: print each int local's range and each int expression's, or why it has
                      none (SPEC.md 3.3; docs/design/integers.md section 2), whether it is held in
                      64 bits, 128 bits or tagged, and the conversions to a plain int that may allocate
+  --opts             check: print each rewrite of the program the compiler makes before it writes C++ or
+                     bytecode (docs/design/hir-opt.md), and each candidate it leaves, and why
+  --no-opt, --no-opt=NAME[,NAME]
+                     check --opts, cpp, vm, build, run: none of those rewrites, or all but the named; also
+                     SNAKEHEAD_NO_OPT=1 or =NAME,..., and build(opt=...) in snakehead.build
   --escapes          check: print each object made, and whether it lives in its function's frame
   --checks           check: print each list index that keeps its bounds check, and why (the others
                      are proven in range and compile unchecked)
@@ -116,6 +121,8 @@ type opts = {
   mutable escapes : bool;
   mutable checks : bool;
   mutable ranges : bool;
+  mutable opts : bool;
+  mutable no_opt : string option;  (** --no-opt (""), --no-opt=NAMES *)
   mutable args : string list;
   mutable project : string option;
   mutable explain : bool;
@@ -138,7 +145,7 @@ let jobs_count n =
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
             vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
@@ -174,6 +181,12 @@ let parse_opts args =
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
     | "--ranges" :: rest -> o.ranges <- true; go rest
+    | "--opts" :: rest -> o.opts <- true; go rest
+    | "--no-opt" :: rest -> o.no_opt <- Some ""; go rest
+    | x :: rest when String.starts_with ~prefix:"--no-opt=" x ->
+      let names = String.sub x 9 (String.length x - 9) in
+      if names = "" then (prerr_endline "--no-opt= takes the rewrites' names, or --no-opt alone"; exit 2);
+      o.no_opt <- Some names; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
     | "--timings" :: rest -> Syntax.Timing.enabled := true; go rest
     | ("-j" | "--jobs") :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
@@ -366,6 +379,7 @@ let () =
         (Some p, source) in
     let project = Semantic.Project.load ?project:o.project file in
     if program = None then Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
+    Opt.configure ~command:o.no_opt ~project:project.opt;
     match cmd with
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does
@@ -398,6 +412,14 @@ let () =
       if o.escapes then
         print_string (String.concat "" (List.map (fun l -> l ^ "\n")
           (Semantic.Escape.report (List.map (fun (m : Hir.module_) -> (m.mod_name, if m == p.root then Filename.basename file else m.file)) p.modules))));
+      if o.opts then begin
+        (* after the other reports, which are of the program as written *)
+        let met = Opt.run p in
+        List.iter (fun (m : Hir.module_) ->
+            match Opt.lines (Option.value (List.assoc_opt m.mod_name met) ~default:[]) with
+            | [] -> ()
+            | ls -> if several then print_endline ("[" ^ m.file ^ "]"); List.iter print_endline ls) p.modules
+      end;
       (* every module's file *)
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in

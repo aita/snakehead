@@ -773,14 +773,7 @@ let of_string s : string * program =
       enter_mod root.mod_name;
       (get o "source" str, { name = get o "name" str; root; modules }))
 
-(* What the analyses find on the program as it is now (Passes.analyse): the facts in the HIR
-   again (what each function raises, why it may allocate...), and the tables the lowering reads.
-   Effects computes both from what a function had, which is nothing after the checker: what the
-   file says is forgotten first, or a function a pass changed would keep facts of its old body.
-   No warnings: they were given when the program was checked. *)
+(* What the analyses find on the program as it is now *)
 let analyse (p : program) =
-  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false; f.unsafe <- None) (program_funcs p);
-  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) (program_meths p);
-  Semantic.Passes.analyse p;
-  Syntax.Diag.reset_warnings ();
+  Semantic.Passes.analyse_again p;
   enter_mod p.root.mod_name

@@ -12,6 +12,7 @@
 // Also the super().__init__ arguments and initial values the one-phase constructor rejected.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module init_dispatch;
@@ -547,23 +548,13 @@ void FromComprehension::init_(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(void);
     SNK_ENTER();
     // L139: super().__init__(len([x for x in xs]))
-    snakehead::list<snakehead::Int> snk_h_comp_139_29;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::Int>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_139_29);
+    std::int64_t snk_h_len_of_comp_139_29 = 0;
     for (snakehead::Int snk_h_v_x_139_29 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_139_29);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(139);
-        snk_h_comp_139_29.append(snk_h_v_x_139_29);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_139_29);
+        snk_h_len_of_comp_139_29 += 1;
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    Counted::init_(snakehead::len(snk_h_comp_139_29));
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_139_29);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    Counted::init_(snk_h_len_of_comp_139_29);
     SNK_CHECK(139);
-    snakehead::shadow::safe_point();
 }
 
 void FromComprehension::trace_fields(snakehead::Tracer& t) const
@@ -780,8 +771,8 @@ void main()
     snakehead::Int snk_u_11 = fromorder_1->n;
     snakehead::shadow::root<32>(snk_roots_, snk_u_11);
     snakehead::shadow::unroot<31>(snk_roots_);
-    FromComprehension* fromcomprehension_1 = snakehead::init_rooted(fromcomprehension_obj.make(),
-                                                                    snakehead::list<snakehead::Int>{1, 2});
+    FromComprehension* fromcomprehension_1 = snakehead::init(fromcomprehension_obj.make(),
+                                                             snakehead::list<snakehead::Int>{1, 2});
     snakehead::shadow::root<33>(snk_roots_, fromcomprehension_1);
     SNK_CHECK(150);
     snakehead::shadow::safe_point();

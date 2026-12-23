@@ -148,34 +148,26 @@ snakehead::str shape(std::variant<Circle*, Rect*> s)
             return "circle " + snakehead::to_str(x) + "," + snakehead::to_str(y) + " " +
                    snakehead::to_str(r);
         } else {
-            snakehead::Int w;
+            snakehead::Int w = (*std::get_if<1>(&s))->w;
             snakehead::shadow::root<6>(snk_roots_, w);
-            snakehead::Int h;
+            snakehead::shadow::root<0>(snk_roots_, s);
+            snakehead::shadow::safe_point();
+            snakehead::Int h = (*std::get_if<1>(&s))->h;
             snakehead::shadow::root<7>(snk_roots_, h);
-            if (true) {
+            snakehead::shadow::root<0>(snk_roots_, s);
+            snakehead::shadow::safe_point();
+            if (w == h) {
+                snk_h_matched_61_4 = true;
+                return "square " + snakehead::to_str(w);
+            }
+            if (!snk_h_matched_61_4) {
                 snakehead::shadow::root<6>(snk_roots_, w = (*std::get_if<1>(&s))->w);
                 snakehead::shadow::root<0>(snk_roots_, s);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<7>(snk_roots_, h = (*std::get_if<1>(&s))->h);
                 snakehead::shadow::root<0>(snk_roots_, s);
                 snakehead::shadow::safe_point();
-                if (w == h) {
-                    snk_h_matched_61_4 = true;
-                    return "square " + snakehead::to_str(w);
-                }
-            }
-            if (!snk_h_matched_61_4) {
-                if (true) {
-                    snakehead::shadow::root<6>(snk_roots_, w = (*std::get_if<1>(&s))->w);
-                    snakehead::shadow::root<0>(snk_roots_, s);
-                    snakehead::shadow::safe_point();
-                    snakehead::shadow::root<7>(snk_roots_, h = (*std::get_if<1>(&s))->h);
-                    snakehead::shadow::root<0>(snk_roots_, s);
-                    snakehead::shadow::safe_point();
-                    return "rect " + snakehead::to_str(w) + "x" + snakehead::to_str(h);
-                } else {
-                    return "?";
-                }
+                return "rect " + snakehead::to_str(w) + "x" + snakehead::to_str(h);
             }
         }
         snakehead::shadow::safe_point();

@@ -274,25 +274,23 @@ snakehead::Int total(Tree* tree)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L59: return sum(n.value for n in tree.root.walk())
-    snakehead::list<snakehead::Int> snk_h_comp_59_14;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, Node*,
-              ::snk::future_annotations::Node_walk*);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_59_14);
+    snakehead::Int snk_h_sum_of_comp_59_14 = 0;
+    SNK_ROOTS(depth_.context(), snakehead::Int, Node*, ::snk::future_annotations::Node_walk*);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_sum_of_comp_59_14);
     Node* snk_h_v_n_59_14;
     ::snk::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::snk::future_annotations::Node_walk>(tree->root);
     snakehead::shadow::root<2>(snk_roots_, Node_walk_1);
     while (Node_walk_1->snk_h_next(snk_h_v_n_59_14)) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_v_n_59_14);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(59);
-        snk_h_comp_59_14.append(snk_h_v_n_59_14->value);
+        snakehead::shadow::root<0>(snk_roots_, snk_h_sum_of_comp_59_14 += snk_h_v_n_59_14->value);
     }
     snakehead::shadow::root<1>(snk_roots_, snk_h_v_n_59_14);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
-    return snakehead::list_sum(snk_h_comp_59_14);
+    return snk_h_sum_of_comp_59_14;
 }
 
 // L62: def depth(node: "Node") -> int:

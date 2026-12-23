@@ -150,6 +150,7 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
 let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
   check_cycle_reads ();
+  ignore (Opt.run p);
   if not modules then check_no_module_hosts project p else if not header_hosts then check_header_hosts_in_modules p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
   if not modules && List.mem (p.name ^ "_main") names then
@@ -877,7 +878,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
                "runtime " ^ Printf.sprintf "%.0f" runtime_time;
-               "source " ^ file ] in
+               "source " ^ file;
+               Opt.key () ] in
   let unchanged = Syntax.Timing.phase "inputs" (fun () ->
       match previous_inputs inputs_file with
       | Some (files, dirs, old_opts, text) -> old_opts = opts && Sys.file_exists exe && inputs_text ~files ~dirs ~opts = text

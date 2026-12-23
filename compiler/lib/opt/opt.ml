@@ -1,0 +1,104 @@
+(* SPDX-License-Identifier: MIT *)
+(* The stage of rewrites of the HIR (docs/design/hir-opt.md): each rewrite, in this fixed order,
+   over every body of the program, the standard modules' too, for both back ends. The program was
+   judged before (Semantic.Passes.analyse); where a body changed, the analyses run again, so that
+   what the back ends read is of the code they compile. *)
+
+open Hir
+module Rewrite = Rewrite
+
+let rewrites : Rewrite.t list = [ Simplify.rewrite; Fuse.rewrite ]
+
+(* -- the switches ------------------------------------------------------------------ *)
+
+(* The rewrites left out, by name. Lifetime: the process; the command sets it (configure). *)
+let off : string list ref = ref []
+
+let all = List.map (fun (r : Rewrite.t) -> r.name) rewrites
+
+let check_name ~where n =
+  if not (List.mem n all) then failwith (Printf.sprintf "%s: there is no rewrite %S (%s)" where n (String.concat ", " all))
+
+let names ~where text =
+  let ns = List.filter (fun n -> n <> "") (List.map String.trim (String.split_on_char ',' text)) in
+  List.iter (check_name ~where) ns;
+  if ns = [] then failwith (where ^ " names no rewrite");
+  ns
+
+(* What to leave out: the command line's --no-opt[=NAMES] ([Some ""]: all), then the environment's
+   SNAKEHEAD_NO_OPT (1: all; 0 or empty: not set), then the project's build(opt=...). *)
+let configure ~(command : string option) ~(project : Semantic.Project.opt) =
+  off := (match (command, Sys.getenv_opt "SNAKEHEAD_NO_OPT", project) with
+      | Some "", _, _ -> all
+      | Some text, _, _ -> names ~where:"--no-opt" text
+      | None, Some "1", _ -> all
+      | None, Some text, _ when text <> "" && text <> "0" -> names ~where:"SNAKEHEAD_NO_OPT" text
+      | None, _, Semantic.Project.Opt_all -> []
+      | None, _, Opt_none -> all
+      | None, _, Opt_only ns ->
+        List.iter (check_name ~where:"build(opt=...)") ns;
+        List.filter (fun n -> not (List.mem n ns)) all)
+
+(* The setting as a key of a build's inputs *)
+let key () = "opt " ^ String.concat "," (List.filter (fun n -> not (List.mem n !off)) all)
+
+(* -- running them ------------------------------------------------------------------ *)
+
+(* What the rewrites found in one module, in the order of the source *)
+type report = (string * Rewrite.verdict list) list
+
+(* A body's rewrites, one after another: the body, whether any changed it, and what they met. The
+   facts a rewrite reads are kept for the lowering of the function they are of ([owner],
+   Semantic.Facts.carry). *)
+let rewrite_body ~owner active (body : stmt list) =
+  Semantic.Facts.carrying owner @@ fun () ->
+  List.fold_left (fun (b, changed, met) (r : Rewrite.t) ->
+      let cx = { Rewrite.rule_ = r.name; changed = false; verdicts = [] } in
+      let after = r.body cx b in
+      ((if cx.changed then after else b), changed || cx.changed, met @ List.rev cx.verdicts)) (body, false, []) active
+
+let run (p : program) : report =
+  let active = List.filter (fun (r : Rewrite.t) -> not (List.mem r.name !off)) rewrites in
+  if active = [] then []
+  else Syntax.Timing.phase "opt" @@ fun () ->
+    let any = ref false in
+    Semantic.Facts.forget_carried ();
+    let modules = List.map (fun (m : module_) -> (m.mod_name, (m, ref []))) p.modules in
+    let one ~md ~owner ~set body =
+      match List.assoc_opt md modules with
+      | None -> ()
+      | Some (m, met) ->
+        enter_mod md;
+        let after, changed, found = rewrite_body ~owner active body in
+        met := !met @ found;
+        if changed then (any := true; set (Rewrite.renumber m.stmt_locs after)) in
+    (* each function once: an instance of a constrained generic function is beside it *)
+    let seen = ref [] in
+    let rec func (f : func) =
+      if not (List.memq f !seen) then begin
+        seen := f :: !seen;
+        one ~md:f.fmod ~owner:(func_key f) ~set:(fun b -> f.body <- b) f.body;
+        List.iter (fun (_, g) -> func g) f.mono
+      end in
+    let rec meth (me : meth) =
+      one ~md:me.mcls.cmod ~owner:(meth_key me) ~set:(fun b -> me.mbody <- b) me.mbody;
+      List.iter (fun (_, g) -> meth g) me.mmono in
+    List.iter func (program_funcs p);
+    List.iter meth (program_meths p);
+    if !any then begin
+      try Semantic.Passes.analyse_again p
+      with Syntax.Diag.Error (l, why) ->
+        failwith (Printf.sprintf "internal error: a rewrite of the HIR made what the checker refuses (--no-opt compiles the program): %s"
+                    (Syntax.Diag.format ~file:!Syntax.Diag.file l why))
+    end;
+    enter_mod p.root.mod_name;
+    List.map (fun (md, (_, met)) ->
+        let place (v : Rewrite.verdict) = (v.at.line, v.at.col) in
+        (* (an instance of a constrained generic function meets what the others do: once) *)
+        let once = List.fold_left (fun acc v -> if List.mem v acc then acc else v :: acc) [] !met in
+        (md, List.stable_sort (fun a b -> compare (place a) (place b)) (List.rev once))) modules
+
+(* snakehead check --opts: a line for each candidate *)
+let lines (vs : Rewrite.verdict list) =
+  List.map (fun (v : Rewrite.verdict) ->
+      Printf.sprintf "%d: %s: %s%s" v.at.line v.rule v.what (match v.refused with None -> "" | Some why -> ": not rewritten: " ^ why)) vs

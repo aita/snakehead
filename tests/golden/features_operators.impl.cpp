@@ -247,8 +247,7 @@ void builtins()
               snakehead::str, snakehead::str, snakehead::dict<snakehead::str, snakehead::str>,
               snakehead::str, snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str,
               snakehead::Int>, snakehead::str, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>);
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, snk_held_2);
     std::pair<snakehead::Int, snakehead::Int> tmp_1 = snakehead::divmod_int(a, b);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
@@ -407,22 +406,17 @@ void builtins()
         snakehead::shadow::safe_point();
         snk_h_comp_64_63.append(snk_h_v_n_64_63);
     }
-    snakehead::list<snakehead::Int> snk_h_comp_64_96;
-    snakehead::shadow::root<23>(snk_roots_, snk_h_comp_64_96);
+    std::int64_t snk_h_sum_of_comp_64_96 = 0;
     for (std::int64_t snk_h_v_n_64_96 = 0; snk_h_v_n_64_96 < 4; snk_h_v_n_64_96++) {
-        snakehead::shadow::safe_point();
-        snk_h_comp_64_96.append(snk_h_v_n_64_96);
+        snk_h_sum_of_comp_64_96 += snk_h_v_n_64_96;
     }
-    snakehead::print(snk_h_comp_64_10, snk_h_comp_64_33, snk_h_comp_64_63,
-                     snakehead::list_sum(snk_h_comp_64_96));
+    snakehead::print(snk_h_comp_64_10, snk_h_comp_64_33, snk_h_comp_64_63, snk_h_sum_of_comp_64_96);
     snakehead::shadow::root<20>(snk_roots_, snk_h_comp_64_10);
     snakehead::shadow::root<21>(snk_roots_, snk_h_comp_64_33);
     snakehead::shadow::root<22>(snk_roots_, snk_h_comp_64_63);
-    snakehead::shadow::root<23>(snk_roots_, snk_h_comp_64_96);
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

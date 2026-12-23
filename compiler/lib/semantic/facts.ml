@@ -53,8 +53,24 @@ let stop () = enabled := false
 
 let current_owner () = match !owners with o :: _ -> o | [] -> "module"
 
-(* A function, method or class whose lowering is about to run. *)
-let enter owner = if !enabled then owners := owner :: !owners
+(* The facts read before the lowering, by a rewrite of the HIR (Opt), for the body they decided on
+   (its Hir.func_key or meth_key): its lowering's record holds them too. Kept only where the build
+   is timed, as the record is. Lifetime: one program (forget_carried). *)
+let carried : (string, (string * string * string) list) Hashtbl.t = Hashtbl.create 16
+let forget_carried () = Hashtbl.reset carried
+
+(* A function, method or class whose lowering is about to run; [body]: the key of its body, whose
+   carried facts are its first reads. *)
+let enter ?body owner =
+  if !enabled then begin
+    owners := owner :: !owners;
+    List.iter (fun (kind, id, value) ->
+        let key = (owner, kind, id) in
+        if not (Hashtbl.mem values key) then begin
+          Hashtbl.replace values key value;
+          order := key :: !order
+        end) (Option.value (Option.bind body (Hashtbl.find_opt carried)) ~default:[])
+  end
 let leave () = match !owners with _ :: t -> owners := t | [] -> ()
 
 (* Lowering read the fact [kind] of entity [id]: it is [value ()], computed only when recording
@@ -79,3 +95,15 @@ let take () : (string * (string * string) list) list =
   List.map (fun o ->
       let reads = List.filter_map (fun (o', k, i, v) -> if o' = o then Some (k ^ ":" ^ i, v) else None) sorted in
       (o, List.sort compare reads)) owners
+
+(* Run [f], keeping the facts it reads for the lowering of the body [key] names. *)
+let carrying key f =
+  if not !Syntax.Timing.enabled then f ()
+  else begin
+    start ();
+    owners := [ key ];
+    Fun.protect f ~finally:(fun () ->
+        let reads = List.rev_map (fun ((_, kind, id) as k) -> (kind, id, Hashtbl.find values k)) !order in
+        if reads <> [] then Hashtbl.replace carried key reads;
+        stop ())
+  end

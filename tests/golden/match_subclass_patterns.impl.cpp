@@ -337,7 +337,7 @@ snakehead::Int m5(std::variant<snakehead::Int, snakehead::str> x)
     SNK_ENTER();
     if (x.index() == 0) {
         return 1;
-    } else if (true && *std::get_if<1>(&x) == "a") {
+    } else if (*std::get_if<1>(&x) == "a") {
         return 0;
     } else {
         snakehead::str s = *std::get_if<1>(&x);
@@ -357,12 +357,12 @@ snakehead::str k(std::variant<snakehead::Int, snakehead::str, std::monostate> x)
         return "none";
     } else if (x.index() == 1) {
         return "str";
-    } else if (true && *std::get_if<0>(&x) == 0) {
+    } else if (*std::get_if<0>(&x) == 0) {
         snakehead::shadow::root<0>(snk_roots_, x);
         return "zero";
     } else {
         snakehead::shadow::root<0>(snk_roots_, x);
-        if (true && *std::get_if<0>(&x) == 1 || true && *std::get_if<0>(&x) == 2) {
+        if (*std::get_if<0>(&x) == 1 || *std::get_if<0>(&x) == 2) {
             snakehead::shadow::root<0>(snk_roots_, x);
             return "small";
         } else {

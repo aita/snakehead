@@ -49,6 +49,7 @@ let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) 
    [program]: [file]'s program, read back from its HIR's JSON. *)
 let compile_file ?program ~(project : Semantic.Project.t) file =
   let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
+  ignore (Opt.run p);
   let image = Vmgen.compile p in
   let glue = match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None

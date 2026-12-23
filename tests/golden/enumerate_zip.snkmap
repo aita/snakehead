@@ -102,19 +102,19 @@ l 771 775
 891 97 print(dict(enumerate(names)))
 910 98 print(sorted(set(zip([2, 1, 2], [0, 0, 0]))))
 934 99 print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
-960 100 it = zip(names, scores)
-968 101 print(next(it), next(it))
-988 102 for rest in it:
-995 103 print("rest", rest)
-1001 102 for rest in it:
-1002 104 e = enumerate(names)
-1008 105 print(next(e))
-1018 106 print(list(e))
-1042 107 print(list(zip(names)))
-1068 108 print(Grid().total())
-1077 109 pairs = [(1, "a"), (2, "b")]
-1083 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
-1105 111 print(list(zip(nums, letters, nums)))
-1130 112 closing()
-1132 113 start_cell()
-f 501 1134 64 main
+959 100 it = zip(names, scores)
+967 101 print(next(it), next(it))
+987 102 for rest in it:
+994 103 print("rest", rest)
+1000 102 for rest in it:
+1001 104 e = enumerate(names)
+1007 105 print(next(e))
+1017 106 print(list(e))
+1041 107 print(list(zip(names)))
+1067 108 print(Grid().total())
+1076 109 pairs = [(1, "a"), (2, "b")]
+1082 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
+1104 111 print(list(zip(nums, letters, nums)))
+1129 112 closing()
+1131 113 start_cell()
+f 501 1133 64 main

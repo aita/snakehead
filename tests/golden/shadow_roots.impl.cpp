@@ -585,8 +585,7 @@ snakehead::Int generators()
               ::snk::shadow_roots::chunks*, std::pair<snakehead::str,
               snakehead::list<snakehead::Int>>, ::snk::shadow_roots::pairs*,
               snakehead::shadow::ErasedWide, snakehead::Iterator<snakehead::list<snakehead::str>>*,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::str>,
-              ::snk::shadow_roots::chunks*);
+              snakehead::Int, snakehead::list<snakehead::str>, ::snk::shadow_roots::chunks*);
     snakehead::shadow::root<0>(snk_roots_, total);
     snakehead::shadow::root<1>(snk_roots_, c);
     snakehead::shadow::root<2>(snk_roots_, chunks_1);
@@ -642,8 +641,8 @@ snakehead::Int generators()
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(83);
     // L85: total += sum(len(c) for c in chunks(80))
-    snakehead::list<snakehead::Int> snk_h_comp_85_16;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_85_16);
+    snakehead::Int snk_h_sum_of_comp_85_16 = 0;
+    snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_85_16);
     snakehead::list<snakehead::str> snk_h_v_c_85_16;
     snakehead::shadow::root<8>(snk_roots_, snk_h_v_c_85_16);
     ::snk::shadow_roots::chunks* chunks_2 = snakehead::make<::snk::shadow_roots::chunks>(80);
@@ -652,19 +651,17 @@ snakehead::Int generators()
         snakehead::shadow::root<8>(snk_roots_, snk_h_v_c_85_16);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(85);
-        snk_h_comp_85_16.append(snakehead::len(snk_h_v_c_85_16));
+        snakehead::shadow::root<7>(snk_roots_,
+                                   snk_h_sum_of_comp_85_16 = snakehead::own::add<1>(snk_h_sum_of_comp_85_16, snakehead::len(snk_h_v_c_85_16)));
+        snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_85_16);
         snakehead::shadow::root<8>(snk_roots_, snk_h_v_c_85_16);
     }
     snakehead::shadow::root<8>(snk_roots_, snk_h_v_c_85_16);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(85);
     snakehead::shadow::root<0>(snk_roots_,
-                               total = snakehead::own::add<1>(total, snakehead::list_sum(snk_h_comp_85_16)));
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_85_16);
+                               total = snakehead::own::add<1>(total, snk_h_sum_of_comp_85_16));
+    snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_85_16);
     snakehead::shadow::root<0>(snk_roots_, total);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::safe_point();
     return total;
 }
 

@@ -267,8 +267,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::list<Labelled*>, snakehead::list<Shape*>, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
               Labelled*, snakehead::Any, snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::str, snakehead::str, snakehead::list<double>, Shape*, snakehead::Int,
-              Labelled*, snakehead::Int);
+              snakehead::str, snakehead::str, Shape*, snakehead::Int, Labelled*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, kept);
     snakehead::shadow::root<1>(snk_roots_, shapes);
     for (std::int64_t i = 0; i < 200; ) {
@@ -371,47 +370,55 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     // L75: print(sum((sh.area() for sh in shapes), 0.0))
-    snakehead::list<double> snk_h_comp_75_14;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_75_14);
+    double snk_h_sum_of_comp_75_14 = 0.0;
+    double snk_h_low_of_comp_75_14 = 0.0;
     for (Shape* snk_h_v_sh_75_14 : shapes) {
-        snakehead::shadow::root<13>(snk_roots_, snk_h_v_sh_75_14);
+        snakehead::shadow::root<12>(snk_roots_, snk_h_v_sh_75_14);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(75);
-        // L75: (sh.area() for sh in shapes), 0.0))
-        double area_1 = snk_h_v_sh_75_14->area();
+        double snk_h_item_of_comp_75_14 = snk_h_v_sh_75_14->area();
         SNK_CHECK(75);
-        snk_h_comp_75_14.append(area_1);
+        double snk_h_next_of_comp_75_14 = snk_h_sum_of_comp_75_14 + snk_h_item_of_comp_75_14;
+        if (snakehead::abs(snk_h_sum_of_comp_75_14) >= snakehead::abs(snk_h_item_of_comp_75_14)) {
+            snk_h_low_of_comp_75_14 += snk_h_sum_of_comp_75_14 - snk_h_next_of_comp_75_14 +
+            snk_h_item_of_comp_75_14;
+        } else {
+            snk_h_low_of_comp_75_14 += snk_h_item_of_comp_75_14 - snk_h_next_of_comp_75_14 +
+            snk_h_sum_of_comp_75_14;
+        }
+        snk_h_sum_of_comp_75_14 = snk_h_next_of_comp_75_14;
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::print(snakehead::list_fsum(snk_h_comp_75_14, 0.0));
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_75_14);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    if (snk_h_low_of_comp_75_14 != 0.0 && snk_h_low_of_comp_75_14 - snk_h_low_of_comp_75_14 == 0.0) {
+        snk_h_sum_of_comp_75_14 += snk_h_low_of_comp_75_14;
+    }
+    snakehead::print(snk_h_sum_of_comp_75_14);
     snakehead::shadow::safe_point();
     snakehead::Int total = 0;
-    snakehead::shadow::root<14>(snk_roots_, total);
+    snakehead::shadow::root<13>(snk_roots_, total);
     for (Labelled* p : kept) {
-        snakehead::shadow::root<15>(snk_roots_, p);
+        snakehead::shadow::root<14>(snk_roots_, p);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(77);
         // L78: total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
         snakehead::Int value_2;
-        snakehead::shadow::root<16>(snk_roots_, value_2);
-        if (true && !snakehead::is<Skipping>(p)) {
-            snakehead::shadow::root<15>(snk_roots_, p);
+        snakehead::shadow::root<15>(snk_roots_, value_2);
+        if (!snakehead::is<Skipping>(p)) {
+            snakehead::shadow::root<14>(snk_roots_, p);
             SNK_REQUIRE(snakehead::field_readable_ok(p, &Point::fields_set_, 0, 1, "x"), 78);
-            snakehead::shadow::root<15>(snk_roots_, p);
-            snakehead::shadow::root<16>(snk_roots_,
+            snakehead::shadow::root<14>(snk_roots_, p);
+            snakehead::shadow::root<15>(snk_roots_,
                                         value_2 = snakehead::get_field_d(p, &Point::x, &Point::fields_set_, 0, 1, "x"));
-            snakehead::shadow::root<15>(snk_roots_, p);
+            snakehead::shadow::root<14>(snk_roots_, p);
         } else {
-            snakehead::shadow::root<15>(snk_roots_, p);
-            snakehead::shadow::root<16>(snk_roots_, value_2 = snakehead::Int(0));
+            snakehead::shadow::root<14>(snk_roots_, p);
+            snakehead::shadow::root<15>(snk_roots_, value_2 = snakehead::Int(0));
         }
-        snakehead::shadow::root<14>(snk_roots_, total += value_2);
+        snakehead::shadow::root<13>(snk_roots_, total += value_2);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(total);
-    snakehead::shadow::root<14>(snk_roots_, total);
+    snakehead::shadow::root<13>(snk_roots_, total);
     snakehead::shadow::safe_point();
 }
 

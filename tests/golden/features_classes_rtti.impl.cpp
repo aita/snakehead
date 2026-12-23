@@ -155,9 +155,6 @@ bool Counter::eq_(Counter* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     return n == other->n;
 }
 
@@ -743,7 +740,7 @@ void main()
                      snakehead::type_of(c) == &Circle::descriptor, true, true);
     snakehead::shadow::root<18>(snk_roots_, c);
     snakehead::shadow::safe_point();
-    snakehead::print(true || true, true, false);
+    snakehead::print(true, true, false);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::type_attr_name(&snakehead::int_type),
                      snakehead::type_attr_name(&snakehead::StrObject::descriptor),

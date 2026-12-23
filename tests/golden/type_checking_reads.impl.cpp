@@ -56,11 +56,9 @@ double root()
     SNK_FRAME(double);
     SNK_ENTER();
     // L16: return math.sqrt(2.0)
-    if (true) {
-        // L16: math.sqrt(2.0)
-        SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'math' is not defined"))),
-                  16);
-    }
+    // L16: math.sqrt(2.0)
+    SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'math' is not defined"))),
+              16);
     double snk_h_read16_11_1 = snakehead::math::sqrt(2.0);
     SNK_CHECK(16);
     return snk_h_read16_11_1;
@@ -72,12 +70,9 @@ bool is_template(std::variant<::snk::string::Template*, snakehead::Int> o)
     static constexpr snakehead::Function fn_{"is_template", "type_checking_reads.py", 19};
     SNK_FRAME(bool);
     SNK_ENTER();
-    if (true) {
-        // L20: Template)
-        SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'Template' is not defined"))),
-                  20);
-    }
-    return o.index() == 0;
+    // L20: Template)
+    SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'Template' is not defined"))),
+              20);
 }
 
 // L23: def half() -> float:
@@ -88,11 +83,9 @@ double half()
     SNK_ENTER();
     snakehead::print("before");
     // L25: return pi / 2.0
-    if (true) {
-        // L25: pi / 2.0
-        SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'pi' is not defined"))),
-                  25);
-    }
+    // L25: pi / 2.0
+    SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'pi' is not defined"))),
+              25);
     double snk_h_read25_11_2 = ::snk::math::pi;
     return snk_h_read25_11_2 / 2.0;
 }
@@ -104,13 +97,11 @@ double half()
     SNK_FRAME(::snk::string::Template*);
     SNK_ENTER();
     // L29: return Template(s)
+    // L29: Template(s)
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
-    if (true) {
-        // L29: Template(s)
-        SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'Template' is not defined"))),
-                  29);
-    }
+    SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'Template' is not defined"))),
+              29);
     ::snk::string::Template* snk_h_read29_11_3 = snakehead::init(snakehead::make<::snk::string::Template>(),
                                                                  s);
     return snk_h_read29_11_3;
@@ -127,11 +118,9 @@ double cond(bool b)
     if (b) {
         value_1 = 1.0;
     } else {
-        if (true) {
-            // L33: pi
-            SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'pi' is not defined"))),
-                      33);
-        }
+        // L33: pi
+        SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'pi' is not defined"))),
+                  33);
         double snk_h_read33_25_4 = ::snk::math::pi;
         value_1 = snk_h_read33_25_4;
     }

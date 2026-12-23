@@ -593,7 +593,6 @@ void sorted_without_key()
               snakehead::list<std::pair<bool, snakehead::Int>>,
               snakehead::list<std::pair<snakehead::Int, bool>>,
               snakehead::list<std::pair<snakehead::Int, snakehead::Int>>,
-              snakehead::list<std::pair<snakehead::Int, snakehead::Int>>,
               snakehead::list<std::pair<snakehead::Int, snakehead::Int>>, snakehead::list<bool>,
               snakehead::list<std::pair<snakehead::Int, snakehead::str>>);
     snakehead::shadow::root<0>(snk_roots_, xs);
@@ -648,7 +647,9 @@ void sorted_without_key()
         snk_h_comp_103_24.append(std::pair<snakehead::Int,
                                  bool>{snk_h_v_b_103_24, snk_h_v_n_103_24});
     }
-    snakehead::print(flags, snakehead::sorted(snk_h_comp_103_24, false));
+    snk_h_comp_103_24.sort(false);
+    snakehead::shadow::safe_point();
+    snakehead::print(flags, snk_h_comp_103_24);
     snakehead::shadow::root<3>(snk_roots_, flags);
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_103_24);
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -662,45 +663,42 @@ void sorted_without_key()
         snk_h_comp_104_17.append(std::pair<snakehead::Int,
                                  snakehead::Int>{snakehead::mod64(snk_h_v_n_104_17, 3), snk_h_v_n_104_17});
     }
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_3 = snakehead::sorted_by(snk_h_comp_104_17,
-                                                                                            lambda_closure_0{},
-                                                                                            false);
-    snakehead::shadow::root<6>(snk_roots_, tmp_3);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_104_17);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snk_h_comp_104_17.sort_by(lambda_closure_0{}, false);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_104_74;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_104_74);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_104_74);
     for (std::int64_t snk_h_v_n_104_74 = 0; snk_h_v_n_104_74 < 7; snk_h_v_n_104_74++) {
         snakehead::shadow::safe_point();
         snk_h_comp_104_74.append(std::pair<snakehead::Int,
                                  snakehead::Int>{snakehead::mod64(snk_h_v_n_104_74, 3), snk_h_v_n_104_74});
     }
-    snakehead::print(tmp_3, snakehead::sorted(snk_h_comp_104_74, false));
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_104_74);
-    snakehead::shadow::root<6>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snk_h_comp_104_74.sort(false);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_h_comp_104_17, snk_h_comp_104_74);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_104_17);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_104_74);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     // L105: print(sorted([True, False, True]), min([True, False]))
     snakehead::list<bool> snk_u = snakehead::sorted(snakehead::list<bool>{true, false, true},
                                                     false);
-    snakehead::shadow::root<8>(snk_roots_, snk_u);
+    snakehead::shadow::root<7>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    bool tmp_4 = snakehead::list_min(snakehead::list<bool>{true, false});
+    bool tmp_3 = snakehead::list_min(snakehead::list<bool>{true, false});
     SNK_CHECK(105);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, tmp_4);
-    snakehead::shadow::root<8>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::print(snk_u, tmp_3);
+    snakehead::shadow::root<7>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> empty;
-    snakehead::shadow::root<9>(snk_roots_, empty);
+    snakehead::shadow::root<8>(snk_roots_, empty);
     snakehead::print(snakehead::sorted(empty, false),
                      snakehead::list_max_or(empty, std::pair<snakehead::Int, snakehead::str>{0, "none"}));
-    snakehead::shadow::root<9>(snk_roots_, empty);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::root<8>(snk_roots_, empty);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -41,28 +41,28 @@ f 139 150 37 check
 f 168 194 43 build
 197 49 def main() -> None:
 202 50 seen: list[Part] = []
-210 51 for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
-225 52 try:
-229 53 p = build(name, size, seen)
-232 54 print("made", p.name, p.size, p.parts)
-l 226 233
-235 56 print("refused", e.why)
-l 234 236
-237 52 try:
-240 57 for p in seen:
-245 58 print(p.name, p.size, p.parts)
-248 59 strict = [p for p in seen if isinstance(p, Strict)]
-266 60 print([s.limit for s in strict])
-279 61 seen.clear()
-281 62 refused = 0
-282 63 for i in range(20000):
-288 64 try:
-291 65 build("s" + str(i), i % 40, seen)
-l 289 294
-296 67 refused += 1
-l 295 297
-298 64 try:
-299 68 if i % 100 != 0:
-300 69 seen.pop()
-306 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
-f 198 342 49 main
+209 51 for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
+224 52 try:
+228 53 p = build(name, size, seen)
+231 54 print("made", p.name, p.size, p.parts)
+l 225 232
+234 56 print("refused", e.why)
+l 233 235
+236 52 try:
+239 57 for p in seen:
+244 58 print(p.name, p.size, p.parts)
+247 59 strict = [p for p in seen if isinstance(p, Strict)]
+265 60 print([s.limit for s in strict])
+278 61 seen.clear()
+280 62 refused = 0
+281 63 for i in range(20000):
+287 64 try:
+290 65 build("s" + str(i), i % 40, seen)
+l 288 293
+295 67 refused += 1
+l 294 296
+297 64 try:
+298 68 if i % 100 != 0:
+299 69 seen.pop()
+305 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
+f 198 330 49 main

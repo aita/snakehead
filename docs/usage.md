@@ -29,7 +29,19 @@ snakehead run app.py --cc gcc                 # g++ on PATH (Linux): always the 
 snakehead run app.py --no-bigint              # int as 64 bits that wrap: no big integers (below)
 snakehead run app.py --assert-ranges          # check every proven int range where it runs (a test mode)
 snakehead run app.py --no-eager-free          # leave every big int to the collector (none given back at once)
+snakehead run app.py --no-opt                 # without the rewrites of the checked program (below)
+snakehead check --opts app.py                 # what they rewrite, and what they leave and why
 ```
+
+Before it writes C++ or bytecode, the compiler rewrites the checked program where that is cheaper and
+does the same ([design/hir-opt.md](design/hir-opt.md)), in every profile: `sum([x * x for x in xs])`
+builds no list, a branch no constant condition reaches is dropped. `--no-opt` turns the rewrites off,
+`--no-opt=NAME,...` the named ones (`simplify`, `fuse`); `SNAKEHEAD_NO_OPT=1` (or `=NAME,...`) does the
+same in the environment, and `build(opt=False)`, or `build(opt=["simplify"])` for some alone, in
+`snakehead.build`. The command line is over the environment, which is over the project file.
+Neither the output of a program nor whether it is accepted (`@noalloc` and `@noraise` judge it as
+written) depends on them. `snakehead check` reports each with `--opts`; its other reports are of the program
+as written. The tethered REPL rewrites nothing.
 
 `--no-bigint` (or `build(bigint=False)` in `snakehead.build`) builds the whole program, its
 modules and the runtime, with `int` as Snakehead 0.1's 64-bit integer that wraps

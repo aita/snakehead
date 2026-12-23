@@ -1,0 +1,196 @@
+# Rewrites of the HIR
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A design note:
+the plan, the measurements it rests on, and each rewrite's preconditions, written as lemmas to be
+proven later on a formal model of the HIR.
+
+A stage between the analyses and the two back ends rewrites the checked program into a cheaper one
+that does the same. Both back ends (the lowering to C++ and the register VM's code generator) take
+its result, in the dev profile as in the release profile: what is tested is what ships.
+
+## Where it runs
+
+```
+check -> analyses, verdicts -> [snakehead hir writes here] -> rewrites -> analyses again -> C++ | VM
+```
+
+- **It reads** what the first run of the analyses found: what an expression may raise and whether
+  it may fail (`Effects`), side-effect levels (`Levels`).
+- **The analyses run again** on the whole program when a rewrite changed any body, so escapes,
+  claims, ranges, levels and raise sets are those of the code that is compiled. The second run's
+  cost is small (below), and one rule, "every fact is of the program compiled", is simpler to keep
+  than a list of the facts each rewrite preserves.
+- **HIR JSON** (`snakehead hir`) is written before the rewrites. `cpp --from-hir` and
+  `vm --from-hir` rewrite what they read, as a program just checked.
+- **The reports** of `snakehead check` (`--effects`, `--escapes`, `--ranges`, `--checks`) are of the
+  program as written; `--opts` is the rewrites' own.
+
+### Whether a program is accepted
+
+It must not depend on `--no-opt`, the verdicts of `@noalloc` and `@noraise` included. Two ways:
+
+1. **Judge before the rewrites** (recommended, and built). The first run of the analyses decides:
+   its errors and warnings are the program's. The second run decides nothing; an error in it is
+   the compiler's (`internal error`), as one of the lowering's assertions is.
+2. Let the specified rewrites count: `@noalloc` would accept `sum([x * 2 for x in xs])`. The
+   preconditions would then be part of the language: a change of one, or of an analysis one
+   reads, could reject a program that compiled, and `--no-opt` would have to keep the
+   verdict of the rewrites it does not run.
+
+With the first, a claim is about the source, stays put when the compiler gets better or worse, and
+costs a user of `@noalloc` one loop written by hand. The second can be added later for a
+rewrite whose rule is worth specifying, without breaking a program; the reverse is not so.
+
+The first has an obligation: **a rewrite never breaks a claim**. A function found `@noalloc` before
+must be so after. The second run checks it, since it judges the claims too.
+
+## The switches
+
+| | |
+|---|---|
+| `--no-opt` | no rewrite |
+| `--no-opt=NAME[,NAME]` | all but these |
+| `SNAKEHEAD_NO_OPT=1`, `SNAKEHEAD_NO_OPT=NAME,...` | the same, for a test suite |
+| `build(opt=False)`, `build(opt=["NAME", ...])` | in `snakehead.build`: no rewrite, or these alone |
+| `snakehead check --opts FILE` | each rewrite applied, with its line, and each candidate turned down with the first precondition that failed |
+
+The command line is over the environment, which is over the project file. An unknown name is
+an error in each.
+
+## What a rewrite may do
+
+- It makes only HIR the checker could have made. No constructor or field is added for one, so
+  neither back end knows that the stage exists.
+- Its new locals are hidden names, of a function's own (`Context.new_var`).
+- Its statements have the source places of the code they replace, so a traceback names the
+  same line. After a change, the whole body's statements get fresh ids, in order: the
+  placement of declarations compares the ids of siblings.
+- It never touches a local the user wrote, except to read it.
+- A decision that reads a whole-program fact is recorded for the function it is made in
+  (`Facts.note`), with the facts its lowering reads.
+
+## Measurements
+
+Instructions (`valgrind --tool=callgrind`), release profile, clang 18, Linux x86-64.
+
+### Kernels
+
+Each kernel written twice, as a program has it and as a rewrite would leave it, on lists of 200
+elements: instructions an element, the program's own set-up taken off.
+
+| kernel | as written | rewritten | |
+|---|---|---|---|
+| `sum([x * 2 for x in xs])` | 88 | 40 | -55% |
+| `sum([...], 0.0)`, compensated | 88 | 37 | -58% |
+| `min([x * 2 for x in xs])` | 99 | 38 | -62% |
+| `len([x for x in xs if x > 50])` | 52 | 20 | -62% |
+| `sorted([x * 2 for x in xs])`, sorted in place | 253 | 249 | -2% |
+| `",".join([w for w in ws])`, `+=` in a loop | 149 | 321 | **+115%** |
+| `"(" + w + ", " + w + ")"` as one f-string | 1174 | 521 | -56% |
+| `len(b"some bytes")`, the literal made once | 158 | 34 | -79% |
+| `d[w] = d.get(w, 0) + 1`, as `in` and `+=` | 543 | 552 | +2% |
+| `if w in d: t += d[w]`, as `get` | 155 | 161 | +4% |
+
+### Programs
+
+Which of them hold something to rewrite, and how much of their instructions it is:
+
+| program | instructions | |
+|---|---|---|
+| `selfhost/print_cpp.py --trees`, 5 trees | 802 M | `str` + `str`: 243,464 calls, 7.3%, most in chains; `bytes` literals: 187,600 objects, 3.1% and their share of the collector; 6 `join` of a comprehension |
+| `selfhost/check_effects.py`, 5 programs | 285 M | `bytes` literals: 111,656 objects, 5.2%; 15 comprehensions given to `any` or `all`, which build no list already |
+| `bench/shadow_stack/words.py` | 85 M | dict lookups 15%, two for each `counts[w] = counts.get(w, 0) + 1` |
+| `bench/vm_jit/typed.py` | 679 M | dict lookups 10%, the same statement; three comprehensions over a `range` |
+| aobench, nbody, bintrees, `interp.py` | 113 M, 178 M, 139 M, 35 M | nothing |
+
+### What follows
+
+- **fuse** pays where it applies, in programs and not in the compiler's own port: built, first.
+  `join` is left out: its list is walked twice so that the text is allocated once, which a `str`
+  grown in place does not match.
+- **Literals**: a `str` literal of 2 to 64 bytes is one object already, found by its address
+  (`str::of_literal`), one of 0 or 1 is static, and an `int` past 64 bits is a static constant.
+  A `bytes` literal is an object an evaluation: the gap, and the port's largest gain.
+- **concat** (a chain of `str` additions as one f-string) was behind the condition "if the gain is
+  shown": it is, so it comes before presize.
+- **One probe** for a dict's `get` then set needs an operation of the runtime: rewriting it to other
+  HIR gains nothing. `if k in d: d[k]` as `get` gains nothing.
+- **A builder for `+=`** is not planned: the runtime grows a `str` in place.
+
+Order: the stage with `simplify` and `fuse`; `bytes` literals; `concat`; `presize`; one probe.
+
+## The rewrites, and their lemmas
+
+Each lemma says that the body after the rewrite has the runs of the body before: the same output,
+the same calls of the program's and the host's code in the same order, the same result or
+exception, with the same traceback. Allocation, and the points where a collection or an interrupt
+may come, are not part of a run. The preconditions are tested in the order given; the report names
+the first that fails.
+
+### simplify (built)
+
+- **Constant condition.** `if True: A else: B` runs `A`; `while False: A` nothing; `not`, `and`, `or` and a
+  conditional expression of a `bool` constant likewise. A constant reads nothing and raises nothing.
+  An operand after a deciding constant is never evaluated; one before it stays.
+  *Precondition*: what is dropped holds no `yield` or `await` (a generator's states are made from them) and no nested
+  function (the module lists its definition).
+- **Dead statement.** After a `return`, `raise`, `break` or `continue` no statement of the same block runs.
+  *Precondition*: the same. The statements that build a comprehension are left whole: the last of
+  them may be all that declares the local it gives.
+- **Copies of hidden locals** were to be here: dropped. The corpus (524 programs) has 37 assignments of
+  one hidden local to another. 22 set a value that changes in a loop, so they are no copies to
+  remove; the others cost a register move the C++ compiler takes away.
+
+### fuse (built)
+
+`C` is `sum`, `min`, `max`, `len` or `sorted`, and its argument a comprehension's list `v`.
+
+- **Fusion.** The statements that build `v` make it empty once, before the loops, append to it in one
+  place, and name it nowhere else. Then `C`'s step on an element may run right after the element's
+  evaluation, not after the last one's, and `v` need not exist.
+  *Preconditions*: `v` is a local of the function's own, not shared with a closure; it is named exactly
+  twice; the step raises nothing, runs none of the program's code, and reads and writes only
+  hidden locals. The last one holds by the type of the elements: `int`, `float`, `str`, and for `min`
+  and `max` tuples of those.
+  Where an element's evaluation raises, `C` had not begun, and the step's work is seen by no one.
+- **sum of ints** is exact, or modulo 2\*\*64 with `--no-bigint`, so a start that is not settled (a literal,
+  or a local nothing assigns meanwhile) is evaluated after the loops, as before, and added last.
+- **sum of floats** makes the operations of `snakehead::list_fsum` in its order: the compensated sum of
+  CPython 3.12. *Precondition*: the start is settled, since it is the first operand.
+- **min and max** keep the first element and replace it by one that compares less (greater): the same
+  one among equals, and a nan only where it is first. After the loops, where there was no element,
+  the consumer itself is called with an empty list, for its error; or the default is
+  given. *Preconditions*: no `key=`; the default has the elements' type and is settled.
+- **len** counts. An element that does nothing but give its value (level `Pure`, raises nothing, does
+  not fail) is not evaluated; any other is.
+- **sorted** becomes `list.sort()` on `v`, which nothing else holds. The key function of
+  `sorted(..., key=f)` cannot see `v`.
+
+What it left as it was: `any` and `all` (the checker writes them as loops), `str.join` (above), a
+`set` or `dict` comprehension (its size is not the count of its elements).
+
+Both back ends met HIR they had not seen: a comprehension whose value is an `int`. The lowering took
+the local it gives for read by no one, so that eager freeing could have given a big integer back while
+it was held; `Eager` counts that read now. `Ranges` gives such a comprehension its local's range.
+
+### Results of the first step
+
+Instructions an element, on the kernels above, the program's own set-up taken off:
+
+| kernel | without | with | |
+|---|---|---|---|
+| `sum` of ints | 88 | 26 | -71% |
+| `sum` of floats | 88 | 37 | -58% |
+| `min` of ints | 99 | 24 | -76% |
+| `len` | 52 | 20 | -62% |
+| `sorted` | 253 | 246 | -3% |
+
+The programs measured above take the same instructions as before, to within 200: `selfhost/print_cpp.py`
+has one candidate, run once a program, and the others none. `fuse` is worth its place for programs that
+use these built-ins on comprehensions; the compiler's own port waits for the next steps.
+
+- **Compile time**: on `selfhost/print_cpp.py` (11 modules) the stage takes 0.06 s, all but a little of
+  it the second run of the analyses, where the front end takes 0.4 s and the C++ compiler 11 s (dev
+  profile). A program with nothing to rewrite does not pay the second run.
+- **Code size**: `print_cpp.exe` 1,265,056 bytes (1,265,368 without), `check_effects.exe` 1,520,912
+  (1,521,016).

@@ -788,7 +788,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Comp (b, v) ->
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
-    (!lblock_ref fx sx b, C.Id v.cname_, KNone)
+    (!lblock_ref fx sx b, C.Id v.cname_, if v.raw then KRaw else int_k e)
   | BigInt b -> ([], C.Id (big_literal b), KInt)
   | (Arith _ | Neg _) when !Syntax.Int_mode.bigint && e.ty = TInt && Semantic.Types.const_value e = None
                            && Semantic.Types.const_big e <> None -> (

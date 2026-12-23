@@ -108,9 +108,6 @@ void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
 // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
 bool FrameSummary::eq_(FrameSummary* other)
 {
-    if (!true) {
-        return false;
-    }
     return filename == other->filename && lineno == other->lineno && name == other->name;
 }
 

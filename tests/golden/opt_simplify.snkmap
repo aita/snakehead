@@ -1,0 +1,72 @@
+snakehead-sourcemap 1
+file opt_simplify.cppm opt_simplify.py
+0 87 main()
+22 56 def nothing() -> Iterator[int]:
+44 61 def one() -> Iterator[int]:
+74 71 def twice(x: int) -> int:
+file opt_simplify.impl.cpp opt_simplify.py
+0 87 main()
+31 57 return
+34 58 yield 1
+c 23 46 56 nothing
+96 63 yield 1
+105 64 if False:
+107 65 yield 2
+117 66 while False:
+123 67 yield 3
+c 87 136 61 one
+174 8 def said(x: str, answer: bool) -> bool:
+179 9 print("said", x)
+180 10 return answer
+f 175 181 8 said
+184 13 def conditions(n: int) -> str:
+189 15 n += 1
+194 22 if said("a", True) and True and said("b", n > 3):
+204 23 n += 10
+208 24 if said("c", False) or True or said("d", True):
+211 25 n += 20
+215 26 if said("e", True) and False and said("f", True):
+218 27 n += 40
+222 28 if False or said("g", True):
+225 29 n += 80
+227 30 word = "yes" if True else "no"
+228 31 return f"{word} {n}"
+f 185 229 13 conditions
+232 34 def jumps(xs: list[int]) -> int:
+239 35 total = 0
+240 36 for x in xs:
+249 37 if x == 2:
+250 38 continue
+252 40 if x == 5:
+253 41 break
+256 43 total += x
+261 36 for x in xs:
+262 45 return -total
+264 46 try:
+267 47 if total > 3:
+269 48 raise ValueError("large")
+l 265 272
+274 51 return len(str(e))
+l 273 278
+279 46 try:
+283 53 return total
+f 233 284 34 jumps
+286 71 def twice(x: int) -> int:
+291 72 return 2 * x
+f 287 292 71 twice
+297 70 def nested() -> Callable[[int], int]:
+302 71 def twice(x: int) -> int:
+303 74 return twice
+f 298 304 70 nested
+307 77 def main() -> None:
+318 78 print(conditions(1), "/", conditions(3))
+329 79 print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
+342 80 print(list(nothing()), list(one()), nested()(4))
+389 81 if DEBUG:
+390 82 print("debug")
+394 83 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
+f 308 414 77 main
+417 5 DEBUG = False
+f 418 423 1 <module>
+440 77 def main() -> None:
+445 87 main()

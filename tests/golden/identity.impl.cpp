@@ -35,7 +35,7 @@ bool Node::eq_(Node* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::print("eq called");
-    return true && other->name == name;
+    return other->name == name;
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const

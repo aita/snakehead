@@ -1246,11 +1246,9 @@ void main()
         SNK_CHECK(168);
         snakehead::shadow::safe_point();
     }
-    if (!false) {
-        snakehead::raise_assertion(snakehead::str("tail assert"));
-        SNK_CHECK(169);
-        snakehead::shadow::safe_point();
-    }
+    snakehead::raise_assertion(snakehead::str("tail assert"));
+    SNK_CHECK(169);
+    snakehead::shadow::safe_point();
 }
 
 // features_exceptions_generators.py's top, which the initialisation runs.

@@ -766,7 +766,7 @@ void arguments()
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<bool>,
               std::pair<double, double>, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int);
     double dist_1 = ::snk::math::dist(snakehead::iter_list(snakehead::list<double>{0.0, 1.0}),
                                       snakehead::iter_list(snakehead::list<double>{5.0, 1.0}));
     SNK_CHECK(76);
@@ -791,12 +791,10 @@ void arguments()
     double fsum_3 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{1.0, 2.5}));
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
-    double fsum_4 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{true ? 1.0 : 0.0,
-                                                                                   false ? 1.0 : 0.0}));
+    double fsum_4 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{1.0, 0.0}));
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
-    double fsum_5 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{true ? 1.0 : 0.0,
-                                                                                   2.0, 0.5}));
+    double fsum_5 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{1.0, 2.0, 0.5}));
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::print(dist_2, fsum_3, fsum_4, fsum_5);
@@ -816,9 +814,8 @@ void arguments()
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
     double nextafter_1 = ::snk::math::nextafter(1.0, 2.0, std::variant<snakehead::Int,
-                                                std::monostate>{std::in_place_index<0>, true ? snakehead::Int(1) : snakehead::Int(0)});
+                                                std::monostate>{std::in_place_index<0>, 1});
     SNK_CHECK(81);
-    snakehead::shadow::safe_point();
     snakehead::print(fsum_6, fsum_7, fsum_8, nextafter_1);
     snakehead::shadow::safe_point();
     std::pair<double, double> p = std::pair<double, double>{3.0, 4.0};
@@ -839,30 +836,24 @@ void arguments()
     snakehead::shadow::safe_point();
     // L84: print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True), math.factorial(True))
     snakehead::Int floor_1 = ::snk::math::floor(std::variant<double,
-                                                snakehead::Int>{std::in_place_index<1>, true ? snakehead::Int(1) : snakehead::Int(0)});
+                                                snakehead::Int>{std::in_place_index<1>, 1});
     snakehead::shadow::root<3>(snk_roots_, floor_1);
     SNK_CHECK(84);
-    snakehead::shadow::safe_point();
     snakehead::Int ceil_1 = ::snk::math::ceil(std::variant<double,
-                                              snakehead::Int>{std::in_place_index<1>, false ? snakehead::Int(1) : snakehead::Int(0)});
+                                              snakehead::Int>{std::in_place_index<1>, 0});
     snakehead::shadow::root<4>(snk_roots_, ceil_1);
     SNK_CHECK(84);
-    snakehead::shadow::safe_point();
     snakehead::Int trunc_1 = ::snk::math::trunc(std::variant<double,
-                                                snakehead::Int>{std::in_place_index<1>, true ? snakehead::Int(1) : snakehead::Int(0)});
+                                                snakehead::Int>{std::in_place_index<1>, 1});
     snakehead::shadow::root<5>(snk_roots_, trunc_1);
     SNK_CHECK(84);
-    snakehead::shadow::safe_point();
-    double tmp_1 = snakehead::math::sqrt(true ? 1.0 : 0.0);
+    double tmp_1 = snakehead::math::sqrt(1.0);
     SNK_CHECK(84);
     snakehead::shadow::safe_point();
-    snakehead::Int factorial_1 = ::snk::math::factorial(true ? snakehead::Int(1) : snakehead::Int(0));
-    snakehead::shadow::root<6>(snk_roots_, factorial_1);
+    snakehead::Int factorial_1 = ::snk::math::factorial(1);
     SNK_CHECK(84);
-    snakehead::shadow::safe_point();
     snakehead::print(floor_1, ceil_1, trunc_1, tmp_1, factorial_1);
     snakehead::shadow::root<4>(snk_roots_, ceil_1);
-    snakehead::shadow::root<6>(snk_roots_, factorial_1);
     snakehead::shadow::root<3>(snk_roots_, floor_1);
     snakehead::shadow::root<5>(snk_roots_, trunc_1);
     snakehead::shadow::safe_point();
@@ -870,38 +861,38 @@ void arguments()
     // L87: print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
     snakehead::Int perm_1 = ::snk::math::perm(big, std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<0>, 1});
-    snakehead::shadow::root<7>(snk_roots_, perm_1);
+    snakehead::shadow::root<6>(snk_roots_, perm_1);
     SNK_CHECK(87);
     snakehead::Int perm_2 = ::snk::math::perm(big, std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<0>, 0});
-    snakehead::shadow::root<8>(snk_roots_, perm_2);
+    snakehead::shadow::root<7>(snk_roots_, perm_2);
     SNK_CHECK(87);
     snakehead::Int comb_1 = ::snk::math::comb(big, 1);
-    snakehead::shadow::root<9>(snk_roots_, comb_1);
+    snakehead::shadow::root<8>(snk_roots_, comb_1);
     SNK_CHECK(87);
     snakehead::Int comb_2 = ::snk::math::comb(big, big - 1);
     SNK_CHECK(87);
     snakehead::print(perm_1, perm_2, comb_1, comb_2);
-    snakehead::shadow::root<9>(snk_roots_, comb_1);
-    snakehead::shadow::root<7>(snk_roots_, perm_1);
-    snakehead::shadow::root<8>(snk_roots_, perm_2);
+    snakehead::shadow::root<8>(snk_roots_, comb_1);
+    snakehead::shadow::root<6>(snk_roots_, perm_1);
+    snakehead::shadow::root<7>(snk_roots_, perm_2);
     snakehead::shadow::safe_point();
     // L88: print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
     snakehead::Int snk_u = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{-big - 1, 6});
-    snakehead::shadow::root<10>(snk_roots_, snk_u);
+    snakehead::shadow::root<9>(snk_roots_, snk_u);
     snakehead::Int snk_u_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{-4, -6});
-    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<10>(snk_roots_, snk_u_1);
     snakehead::Int snk_u_2 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{-big - 1, -1});
-    snakehead::shadow::root<12>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<11>(snk_roots_, snk_u_2);
     snakehead::Int snk_u_3 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{0, -5});
-    snakehead::shadow::root<13>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_3);
     snakehead::Int lcm_1 = ::snk::math::lcm(snakehead::tuple_of<snakehead::Int>{-big - 1, 0});
     SNK_CHECK(88);
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, lcm_1);
-    snakehead::shadow::root<10>(snk_roots_, snk_u);
-    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<12>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<13>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<9>(snk_roots_, snk_u);
+    snakehead::shadow::root<10>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<11>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_3);
     snakehead::shadow::safe_point();
 }
 
