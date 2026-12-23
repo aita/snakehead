@@ -448,6 +448,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/special_methods_truth.py::opt": NONE_CONDITION,
     "tests/cases/std_collections.py::total": MODULE_SPELLING,
     "tests/cases/std_collections.py::drain": MODULE_SPELLING,
+    "tests/cases/special_methods_aug.py::get": NONE_CONDITION,
+    "tests/cases/std_collections_more.py::Tree.__init__": GENERIC_CLASSES,
     "tests/cases/std_abc.py::Shape.area": BY_DESIGN_ABSTRACT,
     "tests/cases/std_abc.py::Shape.name": BY_DESIGN_ABSTRACT,
     "tests/cases/std_abc.py::Named.label": BY_DESIGN_ABSTRACT,
