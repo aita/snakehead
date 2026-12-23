@@ -1178,7 +1178,7 @@ Object* list_copy(Object* o)
 Word list_extreme(Object* o, bool (*less)(const Word&, const Word&), bool max, const char* what)
 {
     if (list_size(o) == 0)
-        raise_text<ValueError>(what);
+        return raise_text<ValueError>(what), wi(0);
     Word m = list_get(o, 0);
     list_each(o, [&](Word w) {
         if (max ? less(m, w) : less(w, m))
@@ -1252,7 +1252,7 @@ void sort_t(Object* o, std::uint32_t t, bool reverse)
 Word extreme_t(Object* o, std::uint32_t t, bool max)
 {
     if (list_size(o) == 0)
-        raise_text<ValueError>(max ? "max() iterable argument is empty" : "min() iterable argument is empty");
+        return raise_text<ValueError>(max ? "max() iterable argument is empty" : "min() iterable argument is empty"), wi(0);
     Word m = list_get(o, 0);
     list_each(o, [&](Word w) {
         if (max ? compare3(m, w, native_image, t) < 0 : compare3(w, m, native_image, t) < 0)
@@ -1340,7 +1340,7 @@ Word extreme_by(Object* o, Word key, Less less, bool max, const Word* dflt)
     if (n == 0) {
         if (dflt != nullptr)
             return *dflt;
-        raise_text<ValueError>(max ? "max() iterable argument is empty" : "min() iterable argument is empty");
+        return raise_text<ValueError>(max ? "max() iterable argument is empty" : "min() iterable argument is empty"), wi(0);
     }
     std::int64_t m = 0;
     for (std::int64_t i = 1; i < n; i++)
@@ -3270,7 +3270,7 @@ Word any_of_element(Object* o, std::int64_t i)
         if constexpr (std::is_same_v<T, Word>)
             return x;
         else if constexpr (std::is_same_v<T, Int>)
-            return box_int(x.value());
+            return box_int(x);
         else if constexpr (std::is_same_v<T, double>)
             return box_float(x);
         else if constexpr (std::is_same_v<T, bool>)

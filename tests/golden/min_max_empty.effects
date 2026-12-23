@@ -1,0 +1,9 @@
+main: noraise; may allocate: line 4 allocates a list
+$init: noraise; may allocate: line 34 calls main, which allocates a list (line 4)
+$start: noraise; may allocate: line 34 calls $init, which calls main, which allocates a list (line 4)
+lambda (line 19): noraise; may allocate: line 19 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 21): noraise; may allocate: line 21 allocates a str
+lambda (line 23): noraise; noalloc
+lambda (line 25): noraise; noalloc
+lambda (line 27): noraise; noalloc
+lambda (line 29): noraise; noalloc
