@@ -3115,23 +3115,37 @@ and dyn_spreadable fs (f : A.expr) =
 (* A list, tuple, set or call's arguments of dynamic code with `*x` among the items: the
    built-in [name] told which are spread (list*01: the second) *)
 and dyn_items fs name loc (elts : A.expr list) =
-  let mask = String.concat "" (List.map (fun (x : A.expr) -> match x.desc with A.Starred _ -> "1" | _ -> "0") elts) in
-  let xs = List.map (fun (x : A.expr) ->
+  dyn_spread name "list" loc (List.map (fun (x : A.expr) ->
       let e = match x.desc with A.Starred s -> s | _ -> x in
-      let v = as_bound (check_expr fs ~expected:TAny e) in
-      match v.ty with
-      | TTupleOf t when t <> TAny -> error e.loc "a %s spread in dynamic code is not supported yet" (ty_name v.ty)
-      | _ -> v) elts in
-  dyn (Printf.sprintf "builtin:%s*%s" name mask) TAny loc xs
+      ((match x.desc with A.Starred _ -> true | _ -> false), [ e ], fun () ->
+          let v = as_bound (check_expr fs ~expected:TAny e) in
+          match v.ty with
+          | TTupleOf t when t <> TAny -> error e.loc "a %s spread in dynamic code is not supported yet" (ty_name v.ty)
+          | _ -> [ v ])) elts)
+
+(* The built-in [name] of items, each whether it is spread, its expressions and their check. One
+   that is spread is read before a later item runs code, which may change it: the items up to it
+   are then a container of their own (of the built-in [part]), spread in their place *)
+and dyn_spread name part loc (items : (bool * A.expr list * (unit -> expr list)) list) =
+  let made name items =
+    dyn (Printf.sprintf "builtin:%s*%s" name (String.concat "" (List.map (fun (s, _) -> if s then "1" else "0") items)))
+      TAny loc (List.concat_map snd items) in
+  let runs (_, es, _) = List.exists (fun (e : A.expr) -> match e.desc with A.Name _ | A.Constant _ -> false | _ -> true) es in
+  let rec go before = function
+    | [] -> made name (List.rev before)
+    | (spread, _, check) :: rest ->
+      let before = (spread, check ()) :: before in
+      if spread && List.exists runs rest then go [ (true, [ made part (List.rev before) ]) ] rest else go before rest in
+  go [] items
 
 (* A dict display with `**d` among its items, or a call's keyword arguments ([name] "kwargs",
    where a name given twice is CPython's TypeError): an item is a key and a value (0) or a
    mapping (1) *)
 and dyn_dict_items fs name loc (items : (A.expr option * A.expr) list) =
-  let mask = String.concat "" (List.map (fun (k, _) -> if k = None then "1" else "0") items) in
   let any e = as_bound (check_expr fs ~expected:TAny e) in
-  let xs = List.concat_map (fun (k, v) -> match k with Some k -> [ any k; any v ] | None -> [ any v ]) items in
-  dyn (Printf.sprintf "builtin:%s*%s" name mask) TAny loc xs
+  dyn_spread name name loc (List.map (fun (k, v) ->
+      let es = Option.to_list k @ [ v ] in
+      (k = None, es, fun () -> List.map any es)) items)
 
 (* A call of dynamic code with spread arguments: its positional arguments as a list and its
    keyword arguments as a dict, bound when it runs ("callmethod:m/*", "call:/*") *)

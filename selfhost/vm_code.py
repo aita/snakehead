@@ -117,9 +117,9 @@ Cleanup = Final | Close | Leave | Handled | Nothing
 
 @dataclass(eq=False)
 class Region:
-    """A statement around whose code handlers cover: its cleanup, and the ranges of that code which are outside
-    it all the same. A jump leaving it copies its cleanup, and those of the statements around it, to where the
-    jump is: what they raise is not this statement's to handle."""
+    """A statement around whose code handlers cover: its cleanup, and the ranges of that code which are
+    outside it all the same. A jump leaving it copies its cleanup, and those of the statements around
+    it, to where the jump is: what they raise is not this statement's to handle."""
 
     cleanup: Cleanup
     holes: list[tuple[int, int]] = field(default_factory=list)
@@ -137,7 +137,7 @@ class Code:
         self.line = 0
         self.handlers: list[HandlerRange] = []
         self.loops: list[Loop] = []  # the innermost last
-        self.cleanups: list[Region] = []  # the innermost last
+        self.regions: list[Region] = []  # those of the statements around, the innermost last
         self.self_reg = 0
         self.yields: Ty = TNone()
         self.rtypes: list[tuple[int, Ty]] = []  # the registers that only ever hold one variable's values
@@ -190,22 +190,23 @@ class Code:
     def jump_to(self, op: int, a: int, target: int) -> None:
         self.patch(self.jump(op, a), target)
 
-    # -- handlers --
+    # -- regions --
 
-    def enter_region(self, cleanup: Cleanup) -> None:
-        self.cleanups.append(Region(cleanup))
-
-    def leave_region(self) -> list[tuple[int, int]]:
-        """Its holes."""
-        return self.cleanups.pop().holes
+    def enter_region(self, cleanup: Cleanup) -> Region:
+        region = Region(cleanup)
+        self.regions.append(region)
+        return region
 
     def add_handler(self, start: int, stop: int, holes: list[tuple[int, int]], cls: int, target: int, reg: int) -> None:
         """The handler of a region's code from start to stop, its holes left out."""
         begin = start
-        for a, b in sorted([(a, b) for a, b in holes if a >= start and b <= stop]) + [(stop, stop)]:
-            if a > begin:
-                self.handlers.append(HandlerRange(begin, a, target, cls, reg))
-            begin = b
+        for a, b in sorted(holes):
+            if a >= start and b <= stop:
+                if a > begin:
+                    self.handlers.append(HandlerRange(begin, a, target, cls, reg))
+                begin = b
+        if stop > begin:
+            self.handlers.append(HandlerRange(begin, stop, target, cls, reg))
 
     # -- registers --
 

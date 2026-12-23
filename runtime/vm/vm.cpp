@@ -120,7 +120,7 @@ inline Word wraw(std::int64_t v) { Word w; w.u = 0; w.i = v; return w; }
 inline Int iv(Word w) { return Int::of_word(w.i); }
 inline Word wI(Int v) { return wraw(v.word()); }
 #else
-inline Int iv(Word w) { return iv(w); }
+inline Int iv(Word w) { return Int(w.i); }
 inline Word wI(Int v) { return wraw(v.value()); }
 #endif
 // the word of an int (a bool: 0 or 1) given as a machine integer
@@ -2216,7 +2216,7 @@ const NativeEntry native_table[] = {
     {"dict.get_t", NV(x)
         Word* v = is_dict_s(a[0].p) ? dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).find(as_str(a[1]))
                                     : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).find(iv(a[1]));
-        *r = v != nullptr ? box_as(*v, native_image, static_cast<std::uint32_t>(iv(a[2]).value())) : wp(nullptr); NE},
+        *r = v != nullptr ? box_as(*v, native_image, static_cast<std::uint32_t>(iv(a[2]).value()), true) : wp(nullptr); NE},
     {"dict.get", NV(x)
         if (is_dict_s(a[0].p)) {
             auto d = dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p));
@@ -2246,7 +2246,7 @@ const NativeEntry native_table[] = {
             return;
         }
         const Word found = strs ? s.pop(as_str(a[1])) : i.pop(iv(a[1]));
-        *r = box_as(found, native_image, static_cast<std::uint32_t>(iv(a[2]).value())); NE},
+        *r = box_as(found, native_image, static_cast<std::uint32_t>(iv(a[2]).value()), true); NE},
     {"dict.pop_none", NV(x)
         *r = is_dict_s(a[0].p) ? dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).pop(as_str(a[1]), wp(nullptr))
                                : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1]), wp(nullptr)); NE},

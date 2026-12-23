@@ -61,6 +61,7 @@ classes
 classlevel
 cleanups
 closure_cells
+closure_default_captures
 closure_defaults
 closure_forward_reference
 closure_shared_targets
@@ -84,6 +85,7 @@ contains_eq
 contextlib_contextmanager
 contextlib_suppress
 control_bytes_in_source
+counter_with_json
 cycle_applyok
 cycle_callback
 cycle_classes
@@ -155,6 +157,7 @@ dict_comp_order
 dict_display_probes
 dict_dunder_calls
 dict_eval_order
+dict_get_tuple
 dict_key_changes_table
 dict_key_hashes
 dict_keys_taken
@@ -190,7 +193,9 @@ dynamic_genexp_reads
 dynamic_genexp_stop
 dynamic_hash_of_large
 dynamic_inplace
+dynamic_int_or_float
 dynamic_item_equality
+dynamic_list_of_tuples
 dynamic_map_function_stops
 dynamic_object_identity
 dynamic_properties
@@ -374,6 +379,7 @@ id_numbers
 identity
 identity_containers
 identity_keys
+identity_numbers
 ifexp_none_union
 implclash
 index_proofs_broken
@@ -517,6 +523,7 @@ numbers
 object_annotation
 object_part_after_vtable
 objects
+operator_raises
 operators
 optional_equals_none
 optional_scalar_repr
@@ -548,6 +555,7 @@ raise_fault
 raising_operand_order
 raising_operations
 raising_values
+range_counter_division
 range_limits
 range_nested_big
 range_proofs
@@ -662,6 +670,7 @@ storage_given_back
 str_find_periodic
 str_grow
 str_index_compare
+str_literal_nul
 str_padding_huge
 str_repr_family
 str_tables
@@ -776,12 +785,15 @@ vm_dynamic_frozen
 vm_dynamic_frozenset
 vm_dynamic_function_identity
 vm_dynamic_generators
+vm_dynamic_hash_first
 vm_dynamic_huge_ints
 vm_dynamic_index_loops
 vm_dynamic_inplace
+vm_dynamic_iter_changed
 vm_dynamic_kept_objects
 vm_dynamic_keyerror
 vm_dynamic_library
+vm_dynamic_live
 vm_dynamic_long_displays
 vm_dynamic_map_stop
 vm_dynamic_methods
@@ -797,6 +809,7 @@ vm_dynamic_sequences
 vm_dynamic_set_constants
 vm_dynamic_sets
 vm_dynamic_spread
+vm_dynamic_spread_order
 vm_dynamic_star_objects
 vm_dynamic_star_targets
 vm_dynamic_std_iterables

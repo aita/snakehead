@@ -69,6 +69,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #include "snakehead/str.hpp"
 #include "snakehead/bigint.hpp"
 #endif
+#include "float_text.hpp"
 #include "unicode_data.hpp"
 
 namespace snakehead {
@@ -280,7 +281,14 @@ bool is_space(char32_t c)
 bool is_number_space(char32_t c) { return is_space(c) && !(c >= 0x1C && c <= 0x1F); }
 
 // Code points that repr() escapes (see str.hpp): those str.isprintable() rejects.
-bool escaped_in_repr(char32_t c) { return (unicode::record(c).flags & unicode::printable) == 0; }
+bool escaped_in_repr(char32_t c)
+{
+#if defined(SNAKEHEAD_MCU)   // (without record()'s tables, 33 KB)
+    return !unicode::is_printable(c);
+#else
+    return (unicode::record(c).flags & unicode::printable) == 0;
+#endif
+}
 
 template <class Member>
 std::string_view strip_view(std::string_view t, bool left, bool right, Member member)
@@ -1661,10 +1669,7 @@ std::int64_t zero_group_width(const Spec& p, std::int64_t others)
 std::string to_chars_float(double a, std::chars_format f, int precision)
 {
     std::string buf(static_cast<std::size_t>(precision) + 400, '\0');
-    const auto r = std::to_chars(buf.data(), buf.data() + buf.size(), a, f, precision);
-    if (r.ec != std::errc())
-        return std::string();   // (the size above is enough: this is a bug if it happens)
-    buf.resize(static_cast<std::size_t>(r.ptr - buf.data()));
+    buf.resize(static_cast<std::size_t>(detail::float_chars(buf.data(), buf.data() + buf.size(), a, f, precision) - buf.data()));
     return buf;
 }
 
@@ -2092,11 +2097,17 @@ std::string ascii_digits(std::string_view text)
     for (std::size_t at = 0; at < text.size();) {
         const std::size_t from = at;
         const char32_t c = decode(text, at);
+#if defined(SNAKEHEAD_MCU)
+        const int digit = c >= 0x80 ? unicode::decimal_value(c) : -1;
+        if (digit >= 0) {
+            out += static_cast<char>('0' + digit);
+#else
         if (c >= 0x80 && (unicode::record(c).flags & unicode::decimal) != 0) {
             char32_t first = c;
             while ((unicode::record(first - 1).flags & unicode::decimal) != 0)
                 --first;
             out += static_cast<char>('0' + (c - first) % 10);
+#endif
         } else {
             out.append(text.substr(from, at - from));
         }

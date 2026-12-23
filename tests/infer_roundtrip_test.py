@@ -122,8 +122,18 @@ PARTIAL_BY_WALRUS = "a local that starts as None and gets its value from an assi
 
 VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen dataclass held by value for: inference writes a type parameter, whose instance for the value struct is written with const T& where the template has T, and the C++ does not compile"
 
+OVERRIDDEN_OPERATOR = "an operator applied where its override further down has no hints: the call is checked first"
+
+STAR_ARGUMENT = "a function called with a * argument: how many arguments a call of it gives is known only when it runs, so inference does not follow the call"
+
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/star_args_order.py::join": STAR_ARGUMENT,
+    "tests/cases/star_args_order.py::ended": STAR_ARGUMENT,
+    "tests/cases/star_args_order.py::only": STAR_ARGUMENT,
+    "tests/cases/star_args_order.py::total": STAR_ARGUMENT,
+    "tests/cases/star_args_order.py::Row.__init__": STAR_ARGUMENT,
+    "tests/cases/star_args_order.py::Row.with_": STAR_ARGUMENT,
     "tests/cases/dynamic_exit_any.py::M.__exit__": DYNAMIC_MODULE,
     "tests/cases/dynamic_exit_any.py::T.__exit__": DYNAMIC_MODULE,
     "tests/cases/exit_returns_int.py::Tries.__exit__": WITH_UNHINTED,
@@ -134,6 +144,25 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/eq_of_fields.py::Own.__init__": PLACEHOLDER_USE,
     "tests/cases/eq_of_fields.py::L.__init__:self.head": PARTIAL_TYPES,
     "tests/cases/eq_of_fields.py::go": NARROWED_UNIONS,
+    "tests/cases/dynamic_int_or_float.py::show": DYNAMIC_MODULE,
+    "tests/cases/dynamic_int_or_float.py::show_none": DYNAMIC_MODULE,
+    "tests/cases/dynamic_int_or_float.py::show_str": DYNAMIC_MODULE,
+    "tests/cases/dynamic_int_or_float.py::show_default": DYNAMIC_MODULE,
+    "tests/cases/dynamic_int_or_float.py::back": DYNAMIC_MODULE,
+    "tests/cases/dynamic_int_or_float.py::result": DYNAMIC_MODULE,
+    "tests/cases/dynamic_int_or_float.py::pair": DYNAMIC_MODULE,
+    "tests/cases/dynamic_int_or_float.py::rest": DYNAMIC_MODULE,
+    "tests/cases/dynamic_int_or_float.py::float_or_str": DYNAMIC_MODULE,
+    "tests/cases/dynamic_list_of_tuples.py::typed": DYNAMIC_MODULE,
+    "tests/cases/dynamic_list_of_tuples.py::annotated": DYNAMIC_MODULE,
+    "tests/cases/closure_default_captures.py::Base.go.num": NESTED_FUNCTIONS,
+    "tests/cases/closure_default_captures.py::Base.texts.show": NESTED_FUNCTIONS,
+    "tests/cases/closure_default_captures.py::Base.made.outer": NESTED_FUNCTIONS,
+    "tests/cases/closure_default_captures.py::Base.made.outer.inner": NESTED_FUNCTIONS,
+    "tests/cases/closure_default_captures.py::Base.cm.h": NESTED_FUNCTIONS,
+    "tests/cases/closure_default_captures.py::Box.get.rep": NESTED_FUNCTIONS,
+    "tests/cases/closure_default_captures.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/closure_default_captures.py::Box.get": GENERIC_CLASSES,
     "tests/cases/dynamic_exit.py::go": DYNAMIC_MODULE,
     "tests/cases/dynamic_exit.py::noexc": DYNAMIC_MODULE,
     "tests/cases/dynamic_exit.py::fin": DYNAMIC_MODULE,
@@ -805,6 +834,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dict_methods.py::main:ed": PLACEHOLDER_USE,
     "tests/cases/dict_methods.py::main:empty": PLACEHOLDER_USE,
     "tests/cases/dict_views.py::main:empty": PLACEHOLDER_USE,
+    "tests/cases/operator_raises.py": OVERRIDDEN_OPERATOR,
     "tests/cases/override_defaults.py::A.f": OVERRIDE_DEFAULTS_UNHINTED,
     "tests/cases/override_defaults.py::A.g": OVERRIDE_DEFAULTS_UNHINTED,
     "tests/cases/override_defaults.py::A.h": OVERRIDE_DEFAULTS_UNHINTED,

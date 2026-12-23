@@ -397,7 +397,8 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
   let struct_name = template_prefix f ^ name in
-  let params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params in
+  let by_value = assigned_params f.fsig.params f.body in
+  let params = param_decls ~by_value f.fsig.params in
   let call = { C.comment = []; ret = cty f.fsig.ret; name = "operator()"; params;
                qual = ""; inits = []; body; fsrc = Some (def_id m f.floc_); prefix = "" } in
   let self_field = match f.captures_self with
@@ -411,7 +412,9 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
     (C.DStruct (header_comment src ~decorators:[] f.floc_, struct_name, None,
                 fields @ [ C.MText (Printf.sprintf "%s operator()(%s);" (cty f.fsig.ret) (String.concat ", " params)); trace_method fields ],
                 Some (def_id m f.floc_)),
-     [ C.DFunc { call with name = name ^ template_args f.fast.type_params ^ "::operator()"; prefix = template_prefix f;
+     (* (the defaults are the declaration's) *)
+     [ C.DFunc { call with name = name ^ template_args f.fast.type_params ^ "::operator()";
+                           params = param_decls ~by_value ~defaults:false f.fsig.params; prefix = template_prefix f;
                            comment = header_comment src ~decorators:[] f.floc_ } ])
   else (C.DStruct (header_comment src ~decorators:[] f.floc_, struct_name, None, fields @ [ C.MFunc call; C.MBlank; trace_method fields ],
                    Some (def_id m f.floc_)), [])

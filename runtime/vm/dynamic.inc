@@ -208,6 +208,7 @@ struct DynIter : Object {
     std::int64_t stop, step;   // DI_RANGE's; of a dict or a set: its size at the start, and the entries left
     std::int32_t kind;
     std::int32_t mode;         // DI_DICT: 0 the keys, 1 the values, 2 the items
+    bool back;                 // reversed(): DI_SEQ, DI_DICT and DI_GETITEM from index down to 0
 };
 VClass dyniter_class;
 // A range object of dynamic code (range(5) as a value): the same struct, its start in index;
@@ -249,6 +250,7 @@ DynIter* new_dyniter_of(VClass& c, const char* name, Word src, DynIterKind kind,
     it->stop = it->step = 0;
     it->kind = kind;
     it->mode = 0;
+    it->back = false;
     return it;
 }
 
@@ -3452,12 +3454,12 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "index")
             return index_of_value(args, n);
         if (name == "count" || name == "remove") {
-            const std::int64_t size = l.size().value();
             std::int64_t count = 0;
-            for (std::int64_t i = 0; i < size; i++) {
+            for (std::int64_t i = 0; i < l.size().value(); i++) {
                 if (item_equal(l.unchecked(i), args[1])) {
                     if (name == "remove") {
-                        (void)l.pop(Int(i));
+                        if (i < l.size().value())   // (an __eq__ may have shortened it)
+                            (void)l.pop(Int(i));
                         return out;
                     }
                     count++;
@@ -3480,6 +3482,12 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return wp(nullptr);
         }
         if (name == "extend" && n == 2) {
+            if (is_dyniter(args[1]) || is_gen(args[1]) || script_class(args[1]) != nullptr) {   // each value appended as it comes
+                auto* it = static_cast<DynIter*>(dyn_iter(args[1], true).p);
+                for (Word x; dyn_step(it, &x);)
+                    l.append(x);
+                return out;
+            }
             Object* src = dyn_aslist(args[1]).p;   // any iterable
             const std::int64_t m = list_size(src);
             for (std::int64_t i = 0; i < m; i++)
@@ -3638,6 +3646,15 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         }
         if (name == "copy" && n == 1)
             return wp(d.copy().object());
+        if (name == "popitem" && n == 1) {
+            if (d.size().value() == 0)
+                throw_text<KeyError>("popitem(): dictionary is empty");
+            Object* t = new_tuple(2, TREF_ANY);   // (first: it may collect)
+            const auto e = d.popitem();
+            fields_of(t)[0] = of_str(e.first);
+            fields_of(t)[1] = e.second;
+            return wp(t);
+        }
         no_method(v, name);
     }
     if (v.p->type == &fn_class_gctype())
@@ -3742,16 +3759,22 @@ bool dict_step(DynIter* it, D* d, KeyWord key_word, Word* out)
     }
     std::int64_t i = std::max(it->index, static_cast<std::int64_t>(t.front));
     const auto size = static_cast<std::int64_t>(t.entries.size());
-    while (i < size && !t.entries[static_cast<std::size_t>(i)].live)
-        ++i;
-    const bool more = i < size;
-    if (!more || it->step == 0) {
+    if (it->back) {   // (CPython's dictreviter: no "keys changed")
+        i = std::min(it->index, size - 1);
+        while (i >= 0 && !t.entries[static_cast<std::size_t>(i)].live)
+            --i;
+    } else {
+        while (i < size && !t.entries[static_cast<std::size_t>(i)].live)
+            ++i;
+    }
+    const bool more = i >= 0 && i < size;
+    if (!more || (it->step == 0 && !it->back)) {
         it->src = wp(nullptr);   // ended
         if (more)
             throw_text<RuntimeError>("dictionary keys changed during iteration");
         return false;
     }
-    it->index = i + 1;
+    it->index = i + (it->back ? -1 : 1);
     it->step--;
     const auto e = t.entries[static_cast<std::size_t>(i)];
     if (it->mode == 2) {
@@ -3814,7 +3837,8 @@ bool dyn_step(DynIter* it, Word* out)
             it->index = -1;
             return false;
         }
-        *out = any_of_element(it->src.p, it->index++);
+        *out = any_of_element(it->src.p, it->index);
+        it->index += it->back ? -1 : 1;
         return true;
     case DI_GETITEM:
     case DI_NEXT: {
@@ -3830,7 +3854,7 @@ bool dyn_step(DynIter* it, Word* out)
         }
         const Word r = call_function_pending(f, args, it->kind == DI_NEXT ? 1 : 2);
         if (!raised()) {
-            it->index += it->kind == DI_GETITEM ? 1 : 0;
+            it->index += it->kind != DI_GETITEM ? 0 : it->back ? -1 : 1;
             *out = f->rtype == 0 ? r : box_dynamic(r, f->image, f->rtype - 1);
             return true;
         }
@@ -4196,13 +4220,11 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         Word acc = npos == 2 ? x[1] : kw("start", box_int(0));
         if (any_kind(acc) == A_OBJ && acc.p->type == &StrObject::gc_type)
             throw_text<TypeError>("sum() can't sum strings [use ''.join(seq) instead]");
-        Object* l = dyn_aslist(x[0]).p;
-        const std::int64_t m = list_size(l);
+        auto* it = static_cast<DynIter*>(dyn_iter(x[0], true).p);
         snakehead::dyn::FloatSum floats;   // while acc is a float: its value
         if (any_kind(acc) == A_FLOAT)
             floats.high = any_float(acc);
-        for (std::int64_t i = 0; i < m; i++) {
-            Word v = any_of_element(l, i);
+        for (Word v; dyn_step(it, &v);) {
             if (any_kind(acc) == A_FLOAT) {
                 const AnyKind k = any_kind(v);
                 if (k == A_FLOAT || k == A_INT || k == A_BOOL) {
@@ -4228,23 +4250,21 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         list<Word> args;
         for (std::uint32_t i = 0; i < npos; i++)
             args.append(x[i]);
-        Object* l = npos == 1 ? dyn_aslist(x[0]).p : args.object();
-        const std::int64_t m = list_size(l);
-        if (m == 0) {
-            if (has_default)
-                return dflt;
-            throw_text<ValueError>(std::string(name) + "() iterable argument is empty");
-        }
+        auto* it = static_cast<DynIter*>(dyn_iter(npos == 1 ? x[0] : wp(args.object()), true).p);
         const Word key = kw("key", wp(nullptr));
-        Word best = any_of_element(l, 0), best_key = call_key(key, best);
-        for (std::int64_t i = 1; i < m; i++) {
-            const Word v = any_of_element(l, i), k = call_key(key, v);
-            if (dyn_compare(name == "min" ? DOp::Lt : DOp::Gt, k, best_key)) {
+        Word best = wp(nullptr), best_key = best;
+        bool any = false;
+        for (Word v; dyn_step(it, &v);) {   // (a step at a time: key may change what is walked)
+            const Word k = call_key(key, v);
+            if (!any || dyn_compare(name == "min" ? DOp::Lt : DOp::Gt, k, best_key)) {
                 best = v;
                 best_key = k;
             }
+            any = true;
         }
-        return best;
+        if (!any && !has_default)
+            throw_text<ValueError>(std::string(name) + "() iterable argument is empty");
+        return any ? best : dflt;
     }
     if (name == "enumerate") {
         only({"start"});
@@ -4323,11 +4343,22 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         if (!seq && (any_kind(x[0]) != A_OBJ || !(is_list_object(x[0].p) || is_tuple_object(x[0].p) || x[0].p->type == &StrObject::gc_type
                                                   || is_range(x[0]) || is_dict_w(x[0]) || is_dview(x[0]))))
             throw_text<TypeError>(std::string("'") + any_type_name(x[0]) + "' object is not reversible");
-        list<Word> got;
-        if (seq)
-            for (std::int64_t i = 0, m = dyn_len(x[0]); i < m; i++)
-                got.append(dyn_getitem(x[0], box_int(i)));
-        Object* l = seq ? got.object() : dyn_aslist(x[0]).p;
+        if (seq || is_dict_w(x[0]) || is_dview(x[0]) || is_list_object(x[0].p)) {
+            DynIter* it;
+            if (seq) {
+                const std::int64_t m = dyn_len(x[0]);
+                it = new_dyniter_of(dyniter_class, "iterator", x[0], DI_GETITEM, m - 1);
+            } else {
+                it = static_cast<DynIter*>(dyn_iter(x[0], true).p);
+                const Word of = it->src;
+                it->index = it->kind == DI_SEQ ? list_size(of.p) - 1
+                                               : static_cast<std::int64_t>(is_dict_a(of) ? static_cast<VDictA*>(of.p)->table.entries.size()
+                                                                                         : static_cast<VDictS*>(of.p)->table.entries.size()) - 1;
+            }
+            it->back = true;
+            return wp(it);
+        }
+        Object* l = dyn_aslist(x[0]).p;
         list<Word> r;
         for (std::int64_t i = list_size(l) - 1; i >= 0; i--)
             r.append(any_of_element(l, i));
@@ -4464,13 +4495,17 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
     }
     if (name == "union") {   // x where a union is expected: its text, and its members' types
         const snakehead::Any a = to_any(x[0]);
+        bool is_float = false;
         for (std::uint32_t i = 2; i < n; i++) {
             const auto* t = reinterpret_cast<const Descriptor*>(fields_of(x[i].p)[0].p);
             if (snakehead::dyn::instance_of(a, t))
                 return x[0];
-            if (t == &snakehead::float_type && (any_kind(x[0]) == A_INT || any_kind(x[0]) == A_BOOL))
-                return box_float(any_Int(x[0]).value());
+            is_float = is_float || t == &snakehead::float_type;
         }
+        // an int as a float only where no member is an int, which may come after float (float | int);
+        // a bool there is the TypeError, as on the C++ path
+        if (is_float && any_kind(x[0]) == A_INT)
+            return box_float(dyn_exec(DOp::Float, "", x, 1).f);
         const std::string expected(as_str(x[1]).view());
         snakehead::detail::raise_narrowed_type(snakehead::detail::NarrowForm::narrowed, nullptr, expected.c_str(), nullptr, 0,
                                                any_type_name(x[0]));

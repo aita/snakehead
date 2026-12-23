@@ -177,6 +177,7 @@ from vm_ops import (
 )
 from vm_layout import instance_above, link_on, meth_link
 from vm_types import (
+    typed_inside,
     BOUND,
     generic_class,
     inst,
@@ -215,7 +216,6 @@ from vm_types import (
     storage_kind,
     tuple_type,
     type_index,
-    typed_inside,
     union_ok,
 )
 
@@ -500,15 +500,17 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
                 code.at_line(was)
         case Field(o, read, owner):
             read_field(g, code, line, o, read.name, owner, d)
-        case BoundMethod(o, m):
+        case BoundMethod(on, bound):
+            m = bound
+            o = on
             if generic_of(m.cls).kind == "protocol":
-                stands = receiver_class(g, o)
+                stands = receiver_class(g, on)
                 if stands is None:
-                    what = f"a method of a {m.cls.name} value bound as a value (which class's it is is not known)"
-                    raise Unsupported(what, line)
-                own = find_method(stands, m.name)
-                o = Expr(o.e, TClass(stands.index), o.line, o.col)
-                m = m if own is None else own
+                    raise Unsupported("a method of a Protocol's value bound as a value in the VM", line)
+                found = find_method(stands, m.name)
+                if found is not None:
+                    m = found
+                o = Expr(on.e, TClass(stands.index), on.line, on.col)
             r = expr(g, code, o)
             if m.host:
                 raise NotPorted("hosts")
@@ -707,30 +709,25 @@ def object_class(g: Gen, c: Cls, o: Expr) -> tuple[Cls | None, Expr]:
     if generic_of(c).kind != "protocol":
         refuse_hosts(c)
         return (c, o)
-    t = here_ty(g, o)
+    t = here_type(g, o)
     k = class_of(g, t)
     if k is not None and generic_of(k).kind != "protocol":
         return (k, Expr(o.e, t, o.line, o.col))
     return (None, o)
 
 
-def is_protocol(g: Gen, t: Ty) -> bool:
-    match base_ty(t):
-        case TClass(i):
-            return generic_of(g.program.classes[i]).kind == "protocol"
-        case _:
-            return False
-
-
-def here_ty(g: Gen, o: Expr) -> Ty:
+def here_type(g: Gen, o: Expr) -> Ty:
     """The type here of o, which the checker types as a type parameter's bound where it is a name of that
     parameter's type: a class the parameter stands for. Another expression typed as a Protocol may be a
     Protocol's value, of any class."""
     match o.e:
         case Local(v):
             t = resolve(g, v.ty)
-            if not is_protocol(g, t):
-                return t
+            match base_ty(t):
+                case TClass(i) if generic_of(g.program.classes[i]).kind == "protocol":
+                    pass
+                case _:
+                    return t
         case _:
             pass
     return resolve(g, o.ty)
@@ -918,7 +915,7 @@ def union_member(g: Gen, code: Code, line: int, a: Expr, m: Ty, d: int) -> None:
 def box_reg(g: Gen, code: Code, line: int, ty: Ty, r: int, d: int) -> None:
     """Register r's value of type ty, boxed as an Any into register d."""
     # (typed code keeps a tuple's lists as they are; dynamic code reads lists of Anys)
-    member = 0 if g.program.modules[-1].dynamic else 1
+    member = 0 if in_dynamic(g) else 1
     if enum_of(g, ty) is not None:
         code.abc(BOX, d, r, member)  # (an object of its type and position)
         code.word(type_index(g, ty, line))
@@ -929,6 +926,9 @@ def box_reg(g: Gen, code: Code, line: int, ty: Ty, r: int, d: int) -> None:
         case t if is_boxed_type(t):
             code.abc(BOX, d, r, member)
             code.word(type_index(g, ty, line))
+        case t if member == 0 and is_tuple_list(t):
+            code.abc(BOX, d, r, 0)
+            code.word(type_index(g, ty, line))
         case TUnion():
             if not union_ok(g, ty):
                 raise Unsupported("this boxed as an Any in the VM", line)
@@ -937,6 +937,18 @@ def box_reg(g: Gen, code: Code, line: int, ty: Ty, r: int, d: int) -> None:
             raise Unsupported("this boxed as an Any in the VM", line)
         case _:
             code.abc(MOV, d, r, 0)
+
+
+def in_dynamic(g: Gen) -> bool:
+    return g.program.modules[-1].dynamic
+
+
+def is_tuple_list(t: Ty) -> bool:
+    match t:
+        case TList(TTuple()):
+            return True
+        case _:
+            return False
 
 
 def is_boxed_type(t: Ty) -> bool:
@@ -1035,7 +1047,7 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
     if is_set(ty):
         vm_dyn.set_arith(g, code, line, op, a, b, d)
         return
-    if is_adict(ty) and op == "bitor":
+    if op == "bitor" and is_adict(ty):
         into(g, code, vm_dyn.dyn("or", ty, line, [a, b]), d)
         return
     t = base_ty(ty)
@@ -1148,7 +1160,7 @@ def compare(g: Gen, code: Code, line: int, op: str, a: Expr, b: Expr, d: int) ->
     member = op in ("in", "not_in")
     held = is_set(b.ty) or is_adict(b.ty)
     if is_adict(b.ty) and op in ("eq", "ne") and a.ty == b.ty and typed_inside(g, b.ty):
-        held = False  # (words that only their type explains: compared by it)
+        held = False
     if held or (is_set(a.ty) and not member) or (a.ty == ANY and b.ty == ANY):
         left = any_box(a) if held and member else a
         into(g, code, vm_dyn.dyn(vm_dyn.cmp_op(op), BOOL, line, [left, b]), d)
@@ -1384,11 +1396,12 @@ def call(g: Gen, code: Code, x: Expr, callee: Callee, args: list[Expr], order: l
             code.move(d, base)
 
 
-def receiver_class(g: Gen, x: Expr) -> Cls | None:
+def receiver_class(g: Gen, o: Expr) -> Cls | None:
     """The class whose method a Protocol's is here: the one the receiver's type parameter stands for."""
-    match base_ty(here_ty(g, x)):
-        case TClass(i) if generic_of(g.program.classes[i]).kind != "protocol" and not g.program.classes[i].builtin:
-            return g.program.classes[i]
+    match base_ty(here_type(g, o)):
+        case TClass(i):
+            c = g.program.classes[i]
+            return None if c.builtin or generic_of(c).kind == "protocol" else c
         case _:
             return None
 

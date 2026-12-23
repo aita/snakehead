@@ -2093,13 +2093,14 @@ let claims_and_rules (p : program) =
             f.name
         | None -> ()) funcs;
   (* the methods C++ operators and runtime templates call may not raise an exception of the
-     program's classes (until Q1): the operators of a value struct (+ - * /), __eq__ and
-     __hash__ (dict keys, sets), __repr__ (printing a container); __lt__ too, which nothing calls
-     yet (the checker rejects it in an Enum). A runtime error in them jumps, as before. A class
+     program's classes: the operators of a value struct (+ - * /; another class's are called as
+     its methods are), __eq__ and __hash__ (dict keys, sets), __repr__ (printing a container);
+     __lt__ too, which nothing calls yet (the checker rejects it in an Enum). A runtime error in them jumps, as before. A class
      of dynamic code's are called by the runtime's dynamic operations, which pass one on *)
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
       (* (nor is it C++ that calls the REPL's: the VM passes an exception on) *)
-      if user_classes me.mraises <> [] && not !Class_consts.open_ended && not (Hashtbl.mem Types.dynamic_mods me.mcls.cmod) && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__hash__"; "__lt__"; "__repr__" ]
+      if user_classes me.mraises <> [] && not !Class_consts.open_ended && not (Hashtbl.mem Types.dynamic_mods me.mcls.cmod)
+         && List.mem me.mname ((if me.mcls.value then [ "__add__"; "__sub__"; "__mul__"; "__truediv__" ] else []) @ [ "__eq__"; "__hash__"; "__lt__"; "__repr__" ])
       then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths
 
 (* The effects report (snakehead check --effects): one line per function and method, with what

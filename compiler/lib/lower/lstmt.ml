@@ -168,7 +168,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let target = C.Id (var_id v) in
     let pre, old = if aug_reorder (mk (Local v) v.vty s.sloc) x then begin
         let o = fresh fx "old" in
-        ((C.s (C.Decl ("std::int64_t", o, C.Eq target))) :: pre, C.Id o)
+        ((C.s (C.Decl ((need "cstdint"; "std::int64_t"), o, C.Eq target))) :: pre, C.Id o)
       end else (pre, target) in
     let tested = Semantic.Effects.arith_raises op v.vty (Some x) <> [] in
     let name = match op with FloorDiv -> "floordiv" | Mod -> "mod" | LShift -> "lshift" | Pow -> "pow" | _ -> "rshift" in
@@ -177,7 +177,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | _ -> None in
     let machine = range = None && machine64 fx.place x in
     let f, args, ty =
-      if machine then ("snakehead::" ^ name ^ "64", [ old; to64 c k ], "std::int64_t")
+      if machine then ("snakehead::" ^ name ^ "64", [ old; to64 c k ], (need "cstdint"; "std::int64_t"))
       else ("snakehead::" ^ (if op = Pow then "ipow" else name), [ C.Call (C.Id "snakehead::Int", [ old ]); as_int_k c k ], "snakehead::Int") in
     let result r = match range with
       | Some rg -> proven ~line:s.sloc.line rg target r
@@ -199,7 +199,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let reorder = aug_reorder (mk (Local v) v.vty s.sloc) x in
     let pre, old = if reorder then begin
         let o = fresh fx "old" in
-        ((C.s (C.Decl ("std::int64_t", o, C.Eq target))) :: pre, C.Id o)
+        ((C.s (C.Decl ((need "cstdint"; "std::int64_t"), o, C.Eq target))) :: pre, C.Id o)
       end else (pre, target) in
     let value =
       if (not reorder) && (k <> KInt || machine64 fx.place x) then None
@@ -839,8 +839,8 @@ and lfor_range fx sx (s : stmt) v start stop step b =
                          C.Eq (C.Call (C.Id (Printf.sprintf "snakehead::RangeLoop<%b>" (Int64.compare step 0L > 0)),
                                        [ C.Id from; C.Id upto; C.Id (int_literal step) ])))) ]
         | None ->
-          [ C.s (C.Decl ("std::int64_t", lo, C.Eq (C.Id "0")));
-            C.s (C.Decl ("std::int64_t", hi, C.Eq (C.Id "0"))) ] @ base_decl
+          [ C.s (C.Decl ((need "cstdint"; "std::int64_t"), lo, C.Eq (C.Id "0")));
+            C.s (C.Decl ((need "cstdint"; "std::int64_t"), hi, C.Eq (C.Id "0"))) ] @ base_decl
           @ [ C.s (C.ExprS (C.Call (C.Id "snakehead::range_bounds", [ C.Id from; C.Id upto; C.Id (int_literal step); C.Id lo; C.Id hi ] @ base_args))) ] in
       (pre_a @ [ C.s (C.Decl ("snakehead::Int", from, C.Eq (as_int ca ka))) ] @ pre_b
        @ [ C.s (C.Decl ("snakehead::Int", upto, C.Eq (as_int cb kb))) ] @ bounds_decls,
@@ -857,7 +857,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
         if An.stable start then ([], ca)
         else begin
           let t = fresh fx (v.cname_ ^ "_start") in
-          ([ C.s (C.Decl ("std::int64_t", t, C.Eq ca)) ], C.Id t)
+          ([ C.s (C.Decl ((need "cstdint"; "std::int64_t"), t, C.Eq ca)) ], C.Id t)
         end
       in
       let t = fresh fx (v.cname_ ^ "_stop") in
@@ -921,14 +921,14 @@ and lfor_range fx sx (s : stmt) v start stop step b =
         let stop64 = if kb = KInt then C.Call (C.Dot (cb, "value"), []) else cb in
         C.s (C.For ({ C.ftype = ty; fvar = n; fstart = ca; fcond = cond n; fstep = none },
                     [ sp;
-                      C.s (C.Decl ("const std::int64_t", e,
+                      C.s (C.Decl ((need "cstdint"; "const std::int64_t"), e,
                                    C.Eq (C.Call (C.Id "snakehead::range_block_end", [ C.Id n; stop64; C.Id (int_literal step) ]))));
                       C.s (C.For ({ C.ftype = None; fvar = ""; fstart = none; fcond = C.Bin (cmp, C.Id n, C.Id e); fstep = incr ~stop:(C.Id e) n },
                                   inner)) ]))
     end in
   need "cstdint";
   if raw then begin
-    let ty = if fx.gen <> None then None else Some "std::int64_t" in   (* a generator's counter is a field *)
+    let ty = if fx.gen <> None then None else Some (need "cstdint"; "std::int64_t") in   (* a generator's counter is a field *)
     let fast () =
       let out = stop_pre @ [ loop ~ty v.cname_ (Lazy.force body) ] in
       match left with
@@ -950,9 +950,10 @@ and lfor_range fx sx (s : stmt) v start stop step b =
         let saved = v.cname_ in
         let body2 =
           v.raw <- false;
+          Semantic.Settled.forget ();   (* (an operation of v may be tested now) *)
           v.cname_ <- big;
           in_cold_copy := true;
-          Fun.protect ~finally:(fun () -> v.raw <- true; v.cname_ <- saved; in_cold_copy := cold_copy) (fun () ->
+          Fun.protect ~finally:(fun () -> v.raw <- true; Semantic.Settled.forget (); v.cname_ <- saved; in_cold_copy := cold_copy) (fun () ->
               let lp2 = { break_flag = None; cont_flag = None } in
               let sx2 = { sx with loop = Some lp2; crossed = false } in
               loop_flags lp2 (if strip then lblock fx sx2 b else polled fx sx2 s (lblock fx sx2 b))) in
@@ -998,7 +999,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     in
     (* a generator's counter is a field (declared here, hoisted) *)
     let counter_decl, ty =
-      if fx.gen <> None then ([ C.s (C.Decl ("std::int64_t", counter, C.NoInit)) ], None) else ([], Some "std::int64_t") in
+      if fx.gen <> None then ([ C.s (C.Decl ((need "cstdint"; "std::int64_t"), counter, C.NoInit)) ], None) else ([], Some (need "cstdint"; "std::int64_t")) in
     with_src s.id
       (pre_a @ pre_b @ stop_pre @ counter_decl @ [ loop ~ty counter (set :: Lazy.force body) ])
   end

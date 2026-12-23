@@ -675,8 +675,8 @@ let box_value (x : expr) ((c : C.expr), k) =
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
     C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
-  | TList (TTuple _) -> (   (* a copy, each tuple boxed *)
-    match Dyn_conv.box_text x.ty (Cppgen.Emit.expr c) with Some b -> C.Id b | None -> C.Call (C.Id "snakehead::box", [ c ]))
+  (* a list of tuples of dynamic code: a copy, each tuple one of Anys, as the VM's *)
+  | TList (TTuple _) -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
   | _ -> C.Call (C.Id "snakehead::box", [ c ])
 
 (* s[i] of a str, lowered to [c], as the code point it is (snakehead::str::code_at): where it is
@@ -1099,7 +1099,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let owner = match x.e with
       | Local ({ vty = TVar _; _ } as v) when is_protocol m.mcls ->
         (* a parameter typed as a Protocol: the class it stands for *)
-        "std::remove_pointer_t<" ^ cty v.vty ^ ">"
+        (need "type_traits"; "std::remove_pointer_t<" ^ cty v.vty ^ ">")
       | _ -> cls_cpp (seen_by x m.mcls) in
     (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ owner ^ "::" ^ method_cpp_name m) ]), KNone)
   | Closure f ->
@@ -1775,7 +1775,7 @@ and tested_arith fx sx (e : expr) ((pre, c, k) : C.stmt list * C.expr * ik) =
     match base with
     | "fixed_floordiv" | "fixed_mod" | "fixed_lshift" | "fixed_rshift" -> (cty e.ty, KNone)
     | "ipow" | "lshift" | "rshift" | "lshift_masked" -> ("snakehead::Int", KInt)
-    | "floordiv64" | "mod64" | "lshift64" | "rshift64" | "pow64" -> ("std::int64_t", KRaw)
+    | "floordiv64" | "mod64" | "lshift64" | "rshift64" | "pow64" -> need "cstdint"; ("std::int64_t", KRaw)
     | "truediv" | "div" | "fpow" | "param_truediv" -> ("double", KNone)
     | "floordiv" | "mod" -> (
       match e.ty with

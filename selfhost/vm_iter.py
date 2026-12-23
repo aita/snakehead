@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from hir import Builtin, Call, CBuiltin, Expr, TAny, TBool, TDict, TDictView, TFunc, TGen, TIter, TList, TTuple, Ty
+from hir import Builtin, Call, CBuiltin, Expr, TBool, TDict, TDictView, TFunc, TGen, TIter, TList, TTuple, Ty
 from image import Unsupported
 from vm_code import BIAS, Code, Frame, HandlerRange, emit_func
 from vm_expr import into, lget, native, window
@@ -32,7 +32,7 @@ from vm_ops import (
     TRUTH,
     YIELD,
 )
-from vm_types import INT, Gen, base_ty, is_adict, is_typed_dict, resolve, tuple_type, ty_names, type_index
+from vm_types import ANY, INT, Gen, base_ty, is_adict, is_typed_dict, resolve, tuple_type, ty_names, type_index
 
 
 def view_mode(name: str) -> int:
@@ -49,25 +49,9 @@ def is_dict(t: Ty) -> bool:
     return is_adict(t) or is_typed_dict(t)
 
 
-def walked_item(g: Gen, code: Code, line: int, mode: int, t: Ty, c: int) -> None:
-    """What dict.item_at gives of a dict of dynamic code's keys, Anys, in register c: as its static type."""
-    match t:
-        case TDict(k, v) if is_adict(t):
-            elt: Ty = TTuple((k, v))
-            if mode == 0:
-                elt = k
-            elif mode == 1:
-                elt = v
-            if base_ty(elt) != TAny():
-                code.abc(DYNTO, c, c, 0)
-                code.word(type_index(g, elt, line))
-        case _:
-            pass
-
-
 def dict_walked(x: Expr) -> tuple[Expr, int] | None:
-    """A for loop's dict walked by position: the dict and what each step
-    gives (0 its key, 1 its value, 2 the pair), for a dict or a view."""
+    """A for loop's dict walked by position: the dict and what each step gives (0 its key, 1 its value, 2 the
+    pair), for a dict or a view."""
     if is_dict(x.ty):
         return (x, 0)
     match x.e:
@@ -118,6 +102,22 @@ def dict_walk_head(g: Gen, code: Code, line: int, w: int, mode: int, ty: Ty, siz
     native(g, code, c, 4, "dict.item_at")
     walked_item(g, code, line, mode, ty, c)
     return (top, jf, c)
+
+
+def walked_item(g: Gen, code: Code, line: int, mode: int, ty: Ty, c: int) -> None:
+    """What dict.item_at gives of a dict of dynamic code's keys, Anys, in register c: as its static type."""
+    match ty:
+        case TDict(k, v) if is_adict(ty):
+            elt: Ty = TTuple((k, v))
+            if mode == 0:
+                elt = k
+            elif mode == 1:
+                elt = v
+            if base_ty(elt) != ANY:
+                code.abc(DYNTO, c, c, 0)
+                code.word(type_index(g, elt, line))
+        case _:
+            pass
 
 
 # -- the generators ------------------------------------------------------------------------------------------

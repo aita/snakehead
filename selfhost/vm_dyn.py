@@ -122,18 +122,15 @@ def dynamic(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: lis
 
 
 def long_dict(g: Gen, code: Code, line: int, ty: Ty, args: list[Expr], d: int) -> None:
-    """A display of more items than are put in registers at once."""
-    # in CPython's groups of 17 items, each after the first a dict merged into the first (dict::display)
+    """A display of more items than are put in registers at once: in CPython's groups of 17, each after the
+    first a dict merged into the first."""
     t = code.temp(line)
     for i in range(0, len(args), 34):
-        group = dyn("builtin:dict_of", ty, line, [any_box(a) for a in args[i : i + 34]])
         saved = code.top
-        if i == 0:
-            into(g, code, group, t)
-        else:
-            p = code.temp(line)
-            into(g, code, group, p)
-            merge = dyn("ior", ty, line, [code.reg_local(t, ty, line), code.reg_local(p, ty, line)])
+        part = t if i == 0 else code.temp(line)
+        into(g, code, dyn("builtin:dict_of", ty, line, [any_box(a) for a in args[i : i + 34]]), part)
+        if i > 0:
+            merge = dyn("ior", ty, line, [code.reg_local(t, ty, line), code.reg_local(part, ty, line)])
             into(g, code, merge, code.temp(line))
         code.top = saved
     code.abc(MOV, d, t, 0)
@@ -372,13 +369,15 @@ def special_method(g: Gen, code: Code, x: Expr, cpp: str, given: list[Expr], adi
     if cpp == "mapping" and live_view(given[0].ty):
         into(g, code, view_dict(given[0]), d)
         return True
-    walked = dict_walked(given[0]) if cpp in ("mapping", "contains") and len(given) > 0 else None
-    if cpp == "mapping" and walked is not None and walked[1] == 0 and is_adict(walked[0].ty):
-        into(g, code, walked[0], d)
-        return True
+    if cpp == "mapping" and len(given) == 1:
+        walked = dict_walked(given[0])
+        if walked is not None and walked[1] == 0 and is_adict(walked[0].ty):
+            into(g, code, walked[0], d)
+            return True
     if cpp == "contains" and is_items(given[0].ty):
-        # (k, v) in d.items(): of a dict of dynamic code's keys, k looked up; of another, whose keys run no code
-        # of the program, the list of its items searched
+        # (k, v) in d.items(): of a dict of dynamic code's keys, k looked up; of another, whose keys run no code of
+        # the program, the list of its items searched
+        walked = dict_walked(given[0])
         if walked is not None and walked[1] == 2 and is_adict(walked[0].ty):
             items = dyn("callmethod:items", ANY, line, [walked[0]])
             into(g, code, dyn("contains", BOOL, line, [any_box(given[1]), items]), d)
