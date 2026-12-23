@@ -1,0 +1,7 @@
+Shape.area: noraise; noalloc
+Sq.__init__: noraise; noalloc
+Sq.area: noraise; may allocate: line 14 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 18 allocates a Sq object (it escapes: passed to Shape_of(), which keeps it at line 18)
+area_of: noraise; may allocate: line 25 makes a function value, which allocates
+$init: noraise; may allocate: line 23 calls main, which allocates a Sq object (it escapes: passed to Shape_of(), which keeps it at line 18) (line 18)
+$start: noraise; may allocate: line 23 calls $init, which calls main, which allocates a Sq object (it escapes: passed to Shape_of(), which keeps it at line 18) (line 18)

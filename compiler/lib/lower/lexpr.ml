@@ -619,6 +619,8 @@ let box_value (x : expr) ((c : C.expr), k) =
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
     C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
+  (* a list of tuples of dynamic code: a copy, each tuple one of Anys, as the VM's *)
+  | TList (TTuple _) -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
   | _ -> C.Call (C.Id "snakehead::box", [ c ])
 
 (* s[i] of a str, lowered to [c], as the code point it is (snakehead::str::code_at): where it is
@@ -1037,7 +1039,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | BoundMethod (x, m) ->
     (* the object read now, the method called through its pointer (virtual, as in Python) *)
     let pre, c = lexpr fx sx x in
-    (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ cls_cpp (seen_by x m.mcls) ^ "::" ^ method_cpp_name m) ]), KNone)
+    let owner = match x.e with
+      | Local ({ vty = TVar _; _ } as v) when is_protocol m.mcls ->
+        (* a parameter typed as a Protocol: the class it stands for *)
+        (need "type_traits"; "std::remove_pointer_t<" ^ cty v.vty ^ ">")
+      | _ -> cls_cpp (seen_by x m.mcls) in
+    (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ owner ^ "::" ^ method_cpp_name m) ]), KNone)
   | Closure f ->
     (* its struct with the captured values, read now (self first, in a method) *)
     let self_ = if f.captures_self <> None then [ self_expr fx ] else [] in
@@ -1553,11 +1560,11 @@ and lcall_value fx sx (e : expr) =
     (pre, C.Call (cc, cargs), int_k e)
   | _ -> assert false
 
-(* An int as a std::int64_t. *)
+(* An int's low 64 bits, whatever its size, as a std::int64_t. *)
 and lint64 fx sx (x : expr) =
   let pre, c, k = lexpr_k fx sx x in
   need "cstdint";
-  (pre, if k = KInt then C.Call (C.Dot (c, "value"), []) else c)
+  (pre, if k = KInt then C.Call (C.Id "static_cast<std::int64_t>", [ C.Call (C.Dot (c, "low_bits"), []) ]) else c)
 
 (* The low 64 bits of an int expression, as a std::uint64_t that wraps: of + - * & | ^ ~, a
    negation and a shift left by a constant from their operands' low 64 bits, of anything else from
@@ -1705,7 +1712,7 @@ and tested_arith fx sx (e : expr) ((pre, c, k) : C.stmt list * C.expr * ik) =
     match base with
     | "fixed_floordiv" | "fixed_mod" | "fixed_lshift" | "fixed_rshift" -> (cty e.ty, KNone)
     | "ipow" | "lshift" | "rshift" | "lshift_masked" -> ("snakehead::Int", KInt)
-    | "floordiv64" | "mod64" | "lshift64" | "rshift64" | "pow64" -> ("std::int64_t", KRaw)
+    | "floordiv64" | "mod64" | "lshift64" | "rshift64" | "pow64" -> need "cstdint"; ("std::int64_t", KRaw)
     | "truediv" | "div" | "fpow" | "param_truediv" -> ("double", KNone)
     | "floordiv" | "mod" -> (
       match e.ty with
@@ -1911,8 +1918,9 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       C.Call (mark (match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     (* a host class's constructor takes its arguments as a host function does (a str as
-       std::string_view) *)
-    | Ctor (c, site) when c.chost <> None -> ctor_call fx c site (host_args (Semantic.Check.ctor_params c) args kargs)
+       std::string_view), also as the constructor of a script class that has no __init__ of its own *)
+    | Ctor (c, site) when c.chost <> None || (match find_method c "__init__" with Some { mhost = Some _; _ } -> true | _ -> false) ->
+      ctor_call fx c site (host_args (Semantic.Check.ctor_params c) args kargs)
     | Ctor (c, site) when cargs <> [] && Hashtbl.find_opt exception_sites site = Some Boxed && subclass c Semantic.Exceptions.base_exc ->
       (* an exception class without an __init__ of its own: its arguments, boxed, are its args *)
       C.Call (C.Id ("snakehead::exception_with<" ^ cls_cpp c ^ ">"), cargs)

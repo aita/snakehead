@@ -420,7 +420,7 @@ public:
     {
         if (o_->items.empty()) [[unlikely]]
             fault(FaultKind::IndexError, "pop from empty bytearray");
-        const std::size_t i = position(index.value(), o_->items.empty() ? "pop from empty bytearray" : "pop index out of range");
+        const std::size_t i = position(index.value(), "pop index out of range");
         const Int v = o_->items[i];
         o_->items.erase(o_->items.begin() + i);
         return v;
@@ -428,9 +428,9 @@ public:
     // ba.insert(i, x): the index clamped, as CPython does
     SNAKEHEAD_INLINE void insert(Int index, Int value) const
     {
-        const std::uint8_t b = detail::byte_of(value);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         std::int64_t i = index.value();
+        const std::uint8_t b = detail::byte_of(value);
         if (i < 0)
             i = i + n < 0 ? 0 : i + n;
         i = i > n ? n : i;
@@ -506,7 +506,7 @@ public:
         a.o_->items.reserve(static_cast<std::size_t>(count));
         if (count == 0)
             return a;
-        for (std::int64_t k = 0; k < n.value(); ++k)
+        for (std::int64_t k = 0; k < n.repeat_count(); ++k)
             a.o_->items.insert(a.o_->items.end(), reinterpret_cast<const std::uint8_t*>(copy.data()),
                                reinterpret_cast<const std::uint8_t*>(copy.data()) + copy.size());
         return a;

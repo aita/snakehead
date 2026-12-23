@@ -391,7 +391,8 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
   let struct_name = template_prefix f ^ name in
-  let params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params in
+  let by_value = assigned_params f.fsig.params f.body in
+  let params = param_decls ~by_value f.fsig.params in
   let call = { C.comment = []; ret = cty f.fsig.ret; name = "operator()"; params;
                qual = ""; inits = []; body; fsrc = Some (def_id m f.floc_); prefix = "" } in
   let self_field = match f.captures_self with
@@ -405,7 +406,9 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
     (C.DStruct (header_comment src ~decorators:[] f.floc_, struct_name, None,
                 fields @ [ C.MText (Printf.sprintf "%s operator()(%s);" (cty f.fsig.ret) (String.concat ", " params)); trace_method fields ],
                 Some (def_id m f.floc_)),
-     [ C.DFunc { call with name = name ^ template_args f.fast.type_params ^ "::operator()"; prefix = template_prefix f;
+     (* (the defaults are the declaration's) *)
+     [ C.DFunc { call with name = name ^ template_args f.fast.type_params ^ "::operator()";
+                           params = param_decls ~by_value ~defaults:false f.fsig.params; prefix = template_prefix f;
                            comment = header_comment src ~decorators:[] f.floc_ } ])
   else (C.DStruct (header_comment src ~decorators:[] f.floc_, struct_name, None, fields @ [ C.MFunc call; C.MBlank; trace_method fields ],
                    Some (def_id m f.floc_)), [])
@@ -1351,6 +1354,11 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
                    (if not c.value then "if (o == nullptr) return snakehead::hash_key(std::monostate{}); " else "")
                    (if Semantic.Effects.is_recursive_generated c "__hash__" then "snakehead::recursion_guard recursion_depth_; " else "")
                    (String.concat ", " args));
+        (* CPython's value: the table of the sets and dicts such an object is kept in probes by it *)
+        C.DText (Printf.sprintf "%sinline std::int64_t tuple_hash(%s o) { %s%sreturn snakehead::detail::hash_of_fields(%s); }" head t
+                   (if not c.value then "if (o == nullptr) return snakehead::detail::hash_of_none; " else "")
+                   (if Semantic.Effects.is_recursive_generated c "__hash__" then "snakehead::recursion_guard recursion_depth_; " else "")
+                   (String.concat ", " args));
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
     | _ -> [] in
   (* an exception class's own __str__, which the report of an uncaught exception and the
@@ -1467,7 +1475,11 @@ let lower_const (k : const) : C.decl =
   match k.kvalue.e with
   | BigInt _ ->
     (* past 64 bits: each read writes the literal (Lexpr), whose data is the constant; the
-       name is kept for what other modules import *)
+       name is kept for what other modules import. A private one is not declared: MSVC does not
+       define a module's inline variable that is neither exported nor used, and then misses it *)
+    if Semantic.Cpp_shape.(private_in !cur_mod (Semantic.Names.cpp k.kname)) then
+      C.DText (Printf.sprintf "// %s: each read writes its value" k.kname)
+    else
     let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
     C.DText (Printf.sprintf "inline const snakehead::Int %s = %s;" (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
   | _ ->
