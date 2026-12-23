@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 2**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 6**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -53,6 +53,8 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 3: a method has `traceback_name`, as a function.
 - Version 4: `called_by_c`.
 - Version 5: a function has `exceptions_pass`.
+- Version 6: `typing.Self`, and what a class body binds. Of a class: `is_self`, `self_type`, `class_values`,
+  `final_names`, `object_values`; the built-in `class_object`.
 
 ## The document
 
@@ -62,7 +64,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `2` |
+| `version` | `6` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
@@ -186,6 +188,11 @@ module, assigned by its `init`.
 | `two_phase` | bool | allocated whole, then its `__init__` runs |
 | `init_skipped`, `skips_base_init` | bool | a subclass's `__init__` may skip this class's; this class's may skip its base's |
 | `maybe_unset` | [str] | its fields a read may find not set (AttributeError) |
+| `is_self` | bool | this is `typing.Self` in the class `origin`: the class itself in C++ and in the VM |
+| `self_type` | class? | the class's Self (an entry whose `is_self` is true), where the program names it |
+| `class_values` | [{`name`, `variable`}] | what its body binds to more than a number: the module's variable or constant that holds it, by name |
+| `final_names` | [str] | the names of its body that are `Final` |
+| `object_values` | [str] | its fields that its body binds too: an object that has none reads the class's |
 
 ### `fields`
 
@@ -394,6 +401,7 @@ The operations, with their arguments in order where they are not Python's:
 | `any_is`, `any_get`, `narrow` | `of`: type | isinstance of an Any; an Any narrowed, tested again; `snakehead.narrow` |
 | `dynamic` | `name`: str | an operation of dynamic code on Anys: `add`, `lt`, `truth`, `call`, `getitem`..., or with the attribute after a colon, `getattr:NAME`, `callmethod:NAME` |
 | `dynamic_to` | `of`: type | an Any of dynamic code where this type is expected, or TypeError |
+| `class_object` | `class`: class | the class as the receiver of its static and class methods (`C.m()`): an object no `__init__` ran on |
 | `executor_new`, `job_submit` | — | the executor, the function (`func_ref`), its arguments |
 | `job_op` | `name`: `result`, `done`, `shutdown` | |
 | `reflect` | `name`: str; `of`: type? | `snakehead::reflect::NAME` |

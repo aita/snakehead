@@ -46,6 +46,16 @@ let rec breaks (body : stmt list) =
       | With (_, _, _, _, a) -> breaks a
       | _ -> false) body
 
+(* The states at the breaks of the loop being followed, joined: where `while True` ends, only a
+   break leaves it, so what every break's path assigned is assigned after it. *)
+let at_breaks : state ref = ref []
+
+(* [f ()], a loop's body, and the states at its breaks *)
+let with_breaks f =
+  let outer = !at_breaks in
+  at_breaks := [];
+  Fun.protect ~finally:(fun () -> at_breaks := outer) (fun () -> f (); !at_breaks)
+
 (* Only following the paths (completes): reads are not checked. *)
 let quiet = ref false
 
@@ -181,13 +191,16 @@ and stmt (st : state) (s : stmt) : state =
     | If (c, b, o) -> e c; join (block st b) (block st o)
     (* a loop's head (a while's test, each pass) and what follows it: also after a pass, whose
        except clauses may have unbound their `as` names; what follows it also after a break *)
-    | While ({ e = Bool true; _ }, b) when not (breaks b) -> ignore (block (loop_head st b) b); []   (* while True without break *)
-    | While (c, b) -> let head = loop_head st b in expr (assigned head) c; ignore (block head b); loop_after st b
-    | ForRange (v, a, b, _, body) -> e a; e b; ignore (block (add v (loop_head st body)) body); loop_after st body
-    | ForList (v, l, body) -> e l; ignore (block (add v (loop_head st body)) body); loop_after st body
-    | ForIter (v, g, body) -> e g; ignore (block (add v (loop_head st body)) body); loop_after st body
+    | While ({ e = Bool true; _ }, b) when not (breaks b) -> loop (loop_head st b) b; []   (* while True without break *)
+    | While ({ e = Bool true; _ }, b) ->   (* left by a break only *)
+      loop_after (with_breaks (fun () -> ignore (block (loop_head st b) b))) b
+    | While (c, b) -> let head = loop_head st b in expr (assigned head) c; loop head b; loop_after st b
+    | ForRange (v, a, b, _, body) -> e a; e b; loop (add v (loop_head st body)) body; loop_after st body
+    | ForList (v, l, body) -> e l; loop (add v (loop_head st body)) body; loop_after st body
+    | ForIter (v, g, body) -> e g; loop (add v (loop_head st body)) body; loop_after st body
     | Return x -> Option.iter e x; []
-    | Break | Continue -> []
+    | Break -> at_breaks := join !at_breaks st; []
+    | Continue -> []
     | Pass | SuperInit -> st
     | Raise (x, _) -> Option.iter e x; []
     | Try (b, hs, o, f) ->
@@ -196,7 +209,14 @@ and stmt (st : state) (s : stmt) : state =
       let caught = forget (unbinds ~leaving:true b) st in
       let ends = List.fold_left (fun acc h ->
           let start = match h.hvar with Some v -> add v caught | None -> caught in
+          let before = !at_breaks in
+          at_breaks := [];
           let after = block start h.hbody in
+          (* a break out of the clause deletes its `as` name too *)
+          let left = match h.hunbind with
+            | Some v -> List.map (fun (s, k) -> (S.remove v.vid s, k)) !at_breaks
+            | None -> !at_breaks in
+          at_breaks := join before left;
           (* the clause's end deletes the `as` name: the local of that name is unbound after it *)
           let after = match h.hunbind with
             | Some v ->
@@ -221,6 +241,9 @@ and stmt (st : state) (s : stmt) : state =
 and loop_head (st : state) (body : stmt list) = forget (unbinds ~leaving:false body) st
 
 and loop_after (st : state) (body : stmt list) = forget (unbinds ~breaking:true ~leaving:false body) st
+
+(* a loop that may end without a break: what its body assigns may not be assigned after it *)
+and loop st body = ignore (with_breaks (fun () -> ignore (block st body)))
 
 (* Whether a path runs on past the end of [body]. *)
 let completes (body : stmt list) =

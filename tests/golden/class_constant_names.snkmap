@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file class_constant_names.cppm class_constant_names.py
+21 7 class A:
+33 12 class B(A):
+45 19 class Box[T]:
+58 20 def __init__(self, v: T) -> None:
+63 21 self.v = v
+f 59 64 20 __init__
+81 24 class IB(Box[int]):
+94 40 class Entry:
+107 45 class Low(Entry):
+116 52 class Tag:
+129 67 class Own:
+file class_constant_names.impl.cpp class_constant_names.py
+21 8 def __init__(self) -> None:
+26 9 self.x = 1
+f 22 27 8 __init__
+42 15 def get(self) -> int:
+47 16 return self.x
+f 43 48 15 get
+63 27 def get(self) -> int:
+68 28 return self.v
+f 64 69 27 get
+142 55 def __init__(self) -> None:
+150 56 self.id = type(self).next_id()
+f 143 158 55 __init__
+161 59 def next_id(cls) -> int:
+166 60 Tag.made += 1
+169 61 return Tag.made
+f 162 170 59 next_id
+173 31 b = B()
+198 33 print(b.x, B.x, b.get(), IB(4).v, IB.v, IB(3).get())
+222 34 b.x = 5
+223 36 print(b.x, B.x)
+225 49 print(Low(1, 9).b, Low.b)
+227 53 made = 0
+229 64 print(Tag().id, Tag().id)
+245 71 print(Own.Own)
+f 174 247 1 <module>
+250 31 b = B()

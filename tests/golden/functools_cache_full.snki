@@ -1,0 +1,13 @@
+snakehead-interface 1
+module functools_cache_full (functools_cache_full.py)
+imports functools
+def _decorated_f(x: int) -> int: may raise RecursionError; noalloc; escapes x
+def $cached_f($how: int, x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes $how, x
+def $value_f(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes x
+def f(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes x
+def $info_f() -> CacheInfo: may allocate
+def $clear_f() -> None: noalloc
+def queue() -> None: may raise KeyboardInterrupt, IndexError, KeyError, ValueError, RecursionError; may allocate
+def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
+cpp-interface 65e30536f9916b1c2fe53618bb20e29c

@@ -32,5 +32,5 @@ f 159 187 32 show
 208 40 show(Told(6))
 211 41 r = S(5)
 215 42 print(r, repr(r))
-f 191 224 1 <module>
-227 36 show(P(1))
+f 191 227 1 <module>
+230 36 show(P(1))

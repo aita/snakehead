@@ -295,7 +295,7 @@ let eq_comparable t =
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ | TFixed _ -> true
     | TLiteral (b, _) -> ok b
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
-    | TClass c when c.dataclass && c.deq && c.origin <> None ->
+    | TClass c when c.dataclass && c.deq && is_instance_cls c ->
       (* an instance of a generic dataclass: its fields at the instance's type arguments *)
       once c (fun () -> List.for_all (fun f -> ok (member_ty c f.fty)) (List.filter (fun f -> f.fopts.fcompare) (dc_fields c)))
     | TClass c when has_gen_eq c ->
@@ -320,7 +320,7 @@ let eq_comparable t =
 (* The dataclasses a comparison reaches need their eq_ generated. *)
 let rec mark_compared (t : ty) =
   match t with
-  | TClass k when gen_eq k && k.origin <> None && not k.compared ->
+  | TClass k when gen_eq k && is_instance_cls k && not k.compared ->
     (* an instance of a generic dataclass: the template's eq_, and what its fields hold at
        the instance's type arguments *)
     Implicit.touch ();
@@ -449,6 +449,7 @@ let container_method ~loc t name nargs =
   | TDict (k, v), "keys", 0 -> Some ([], TDictView (VKeys, k, v), false, false)   (* live views *)
   | TDict (k, v), "values", 0 -> Some ([], TDictView (VValues, k, v), false, false)
   | TDict (k, v), "items", 0 -> Some ([], TDictView (VItems, k, v), false, false)
+  | TDict _, "drop_first", 0 -> Some ([], TNone, true, false)   (* Syntax.Memo's alone (Check.call_attribute) *)
   | TDict _, "clear", 0 -> Some ([], TNone, true, false)
   | TSet t, "add", 1 -> Some ([ t ], TNone, true, false)
   | TSet t, "remove", 1 -> Some ([ t ], TNone, true, true)

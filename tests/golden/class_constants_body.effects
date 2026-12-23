@@ -1,0 +1,6 @@
+A.$get0_c: noraise; noalloc
+A.$get0_t: noraise; noalloc
+B.$get0_c: noraise; noalloc
+B.$get0_t: noraise; noalloc
+$init: may raise KeyError; may allocate: line 7 allocates a list
+$start: may raise KeyError; may allocate: line 7 calls $init, which allocates a list (line 7)
