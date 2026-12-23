@@ -672,3 +672,16 @@ Example break_before : Raises.func_raises_ok [[]] 0 (halve [leave; Assign 1 (Loc
 Proof. reflexivity. Qed.
 Example no_way_out : Raises.func_raises_ok [[]] 0 (halve [half]) = true.
 Proof. reflexivity. Qed.
+
+(** User classes 7 (a [ValueError]) and 8, below it, as a raise set says them: a clause that names 7
+    or a built-in base of it catches what is of 7, one that names 8 does not catch all of it; and a
+    claim of 7 covers what is of 8, an object of either among them. *)
+Definition c7 : exc := XClass [7] ValueError.
+Definition c8 : exc := XClass [8; 7] ValueError.
+
+Example caught_by_itself : handles [c7] c7 && handles [ValueError] c7 && handles [c7] c8 = true.
+Proof. vm_compute. reflexivity. Qed.
+Example not_by_one_below : handles [c8] c7 || handles [TypeError] c8 = false.
+Proof. vm_compute. reflexivity. Qed.
+Example objects_of_it : handles [c7] (XObj [8; 7] ValueError 3) && negb (handles [c8] (XObj [7] ValueError 3)) = true.
+Proof. vm_compute. reflexivity. Qed.

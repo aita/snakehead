@@ -110,14 +110,14 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 591 programs, 8527 functions are typed the same, 4706 of them with something to infer and
-2000 of those with no part typed by the compiler; 61 are not inferred; 129 definitions (238 types) are left to the
+Over 591 programs, 8530 functions are typed the same, 4708 of them with something to infer and
+2000 of those with no part typed by the compiler; 60 are not inferred; 128 definitions (237 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). The
 functions that are typed otherwise are named in the test with why (`NARROWER`, `DISPLAYS`): `typing.cast`, which
 the HIR does not keep, the instances of a function without hints, a list display in `[x] * n`, a field that only a
 function outside the slice fills. On the programs as they are
-written (`--corpus`) one definition is left to the compiler's inference, and nine functions, named in the
+written (`--corpus`) one definition is left to the compiler's inference, and eight functions, named in the
 test (`UNTYPED`), are not inferred.
 
 Inference runs in three steps:
@@ -237,7 +237,7 @@ changes. Then:
   opaque parts, in the function or in one it calls (`caller: accepted, raise set verified given ...` with
   no opaque part of its own);
 - `not verified`: neither. Nothing is then known of the claim: it may be wrong. The command does not
-  fail for it, and the test programs' are pinned: the 148 raise sets by name, the frame placements by
+  fail for it, and the test programs' are pinned: no raise set, and the frame placements by
   their count (`tests/formal/corpus.txt`).
 
 In each, the type of what an opaque part gives is the compiler's word.
@@ -258,9 +258,9 @@ operation takes; and a value put into a union outside the slice is an opaque par
 type. Three things the typing rules cannot see leave a function out rather than fail, each named in
 `tests/formal/corpus.txt`, where another fails the test:
 
-- a `match` that covers every value, or a `while True` with no `break`, has no way past it (22 functions of
+- a `match` that covers every value, or a `while True` with no `break`, has no way past it (25 functions of
   the test programs: the check must pass with those places taken as not reached, and no others);
-- a type the slice has no rules for passes for another, a `Generator` for an `Iterator`, one instance of a protocol's method for another (10 functions);
+- a type the slice has no rules for passes for another, a `Generator` for an `Iterator`, one instance of a protocol's method for another (12 functions);
 - the member a union local holds is known from an assignment, not a test (4 functions).
 
 A function that makes an object at a frame site whose `__init__` is outside the slice is left out too.
@@ -274,6 +274,10 @@ leaves that class out, as every function the compiler's definite-assignment pass
 is proved never to read one. After a `while True`, what is assigned is what every `break` of it has assigned
 (`brk_sound`); one with no `break` is never left. A function whose body may raise a class beyond the compiler's set is
 reported (`RAISES ... beyond the compiler's raise set`): the C++ may not check for that error.
+The program's own exception classes are named in it (`XClass`: the class, those of the program above it, and its
+built-in base): one stands for any object of the class or of a class below it, so a clause that names it, or a
+class above it, catches it, and one that names a class below it does not. A `raise` of one is an opaque part
+that raises any of them; the object itself is outside the slice.
 Classes the slice never raises (`RecursionError`, `KeyboardInterrupt`, ...) are left out of the
 compiler's set first.
 
@@ -302,7 +306,7 @@ called or not, so these would have no end). A union with a parameter in it (`T |
 T] | None` field) is a union of an abstract type; where an instance's is another type of the core HIR
 than that one with `T`'s type put in (`T` a class, or a union itself), the function is translated
 once more with the union a parameter of its own, and a member read from it is an opaque part. Of the test programs' 1085 generic functions and methods
-of this kind, 1039 are checked once. (Where the slice leaves out an instance by itself, its signature is
+of this kind, 1052 are checked once. (Where the slice leaves out an instance by itself, its signature is
 compared with nothing; the report counts those, and names what is beyond the limits of 64 instances and four levels.) The instances' own checks stay: raise sets, frame
 placements and the rest are verified on them.
 
@@ -468,10 +472,10 @@ verdict changes, exit 0) and of no effect (the claim is not needed, such as a pa
 
 | the claim made wrong | refused | silent | no effect |
 |---|---|---|---|
-| a class left out of a raise set | 80 | 0 | 3 |
-| another return type | 325 | 0 | 0 |
-| another parameter type | 340 | 0 | 3 |
-| a parameter said to be lent | 148 | 10 | 53 |
+| a class left out of a raise set | 97 | 0 | 9 |
+| another return type | 340 | 0 | 0 |
+| another parameter type | 357 | 0 | 3 |
+| a parameter said to be lent | 159 | 10 | 54 |
 
 On the 480 programs `tests/cases` had then (a run by hand, not pinned):
 
@@ -484,7 +488,7 @@ On the 480 programs `tests/cases` had then (a run by hand, not pinned):
 
 **A parameter said to be lent is the weakest check.** Where an opaque part may keep the parameter, a wrong
 claim is not refused: of the 519, the frame placement becomes `not verified` for 477 and verified by the
-compiler's word for 42. (With the claims as the compiler makes them, 530 placements are not verified.)
+compiler's word for 42. (With the claims as the compiler makes them, 538 placements are not verified.)
 
 The rest, by sorting the cases and looking at samples:
 
@@ -681,13 +685,13 @@ range, not what the C++ does with it); that a str is an allocation (the check re
 comes after the HIR, the C++ and the collector.
 
 How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 574 programs of
-`tests/cases`, 220 have every function in the slice and every raise set and frame placement verified, 206 of
-them given the compiler's word for some opaque part and 14 (which have no opaque part) without it. In the
+`tests/cases`, 242 have every function in the slice and every raise set and frame placement verified, 226 of
+them given the compiler's word for some opaque part and 16 without it. In the
 others the theorems speak of a part of the program, with the rest as opaque parts. Over all 850 test
-programs, 8502 functions are accepted, 4737 of them with opaque parts, and 959 are outside the slice; 2832
-raise sets are verified, 5522 given the compiler's, 148 not verified (most of them in the library modules that
-raise classes of their own); 7657 frame placements are verified, 315 given the compiler's, 530 not verified. Of the programs about class
-attributes, inherited generic classes and decorators, 502 functions are accepted and 77 left out: mostly a
+programs, 8677 functions are accepted, 4878 of them with opaque parts, and 784 are outside the slice; 2866
+raise sets are verified, 5811 given the compiler's, none not verified; 7810 frame placements are verified, 329
+given the compiler's, 538 not verified. Of the programs about class
+attributes, inherited generic classes and decorators, 502 functions are accepted and 76 left out: mostly a
 decorator's wrapper (27, a closure that captures a function value) and a class whose base is outside the slice.
 
 ## Plan

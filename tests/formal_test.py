@@ -106,7 +106,6 @@ INTERP_GAPS = {
 
 # The functions the verified inference finds no type for, and what it does not know.
 UNTYPED = {
-    ("tests/cases/global_narrowed_references.py", "t2"): "g, a function value read from a field",
     ("tests/cases/list_display_add.py", "$init"): "no local: a list display",
     ("tests/cases/union_classes.py", "main"): "x, k, fs, err, t",
     ("tests/cases/union_containers_narrowed.py", "main"): "shared, a dict of a type a parameter gives, and print's parts",

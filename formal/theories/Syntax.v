@@ -46,12 +46,15 @@ Inductive ty : Type :=
     bases, nearest first). [XUser c]: the user class [c], as an [except] clause names it.
     [XObj ms b l]: an exception object at [l] of a user class whose own classes (itself first)
     are [ms] and whose nearest built-in base is [b], or of a built-in one ([ms] empty).
-    [XMsg b m]: a built-in exception the runtime raised with the message [m]. *)
+    [XMsg b m]: a built-in exception the runtime raised with the message [m].
+    [XClass ms b]: any object of the user class whose own classes (itself first) are [ms] and whose
+    built-in base is [b], or of one below it: what a raise set says of a user class. *)
 Inductive exc : Type :=
 | XB (b : nat)
 | XUser (c : nat)
 | XObj (ms : list nat) (b : exc) (l : nat)
-| XMsg (b : exc) (m : list nat).
+| XMsg (b : exc) (m : list nat)
+| XClass (ms : list nat) (b : exc).
 
 Definition builtin_bases : list (list nat) := [
   []  (* 0 BaseException *);
@@ -203,6 +206,7 @@ Fixpoint exc_beq (x y : exc) : bool :=
   | XUser a, XUser b => Nat.eqb a b
   | XObj ms b l, XObj ms' b' l' => nats_beq ms ms' && exc_beq b b' && Nat.eqb l l'
   | XMsg b m, XMsg b' m' => exc_beq b b' && nats_beq m m'
+  | XClass ms b, XClass ms' b' => nats_beq ms ms' && exc_beq b b'
   | _, _ => false
   end.
 
@@ -213,13 +217,21 @@ Definition builtin_mro (n : nat) : list exc :=
   | None => [XB n; BaseException]
   end.
 
+(** The user classes [ms], each as a raise set and as a clause names it, then [l]. *)
+Fixpoint user_mro (ms : list nat) (b : exc) (l : list exc) : list exc :=
+  match ms with
+  | [] => l
+  | c :: ms' => XClass ms b :: XUser c :: user_mro ms' b l
+  end.
+
 (** A class and its bases, as CPython's [__mro__]. *)
 Fixpoint exc_mro (x : exc) : list exc :=
   match x with
   | XB n => builtin_mro n
   | XUser c => [XUser c; BaseException]
-  | XObj ms b l => XObj ms b l :: map XUser ms ++ exc_mro b
+  | XObj ms b l => XObj ms b l :: user_mro ms b (exc_mro b)
   | XMsg b m => XMsg b m :: exc_mro b
+  | XClass ms b => XClass ms b :: user_mro ms b (exc_mro b)
   end.
 
 (** What a call calls: a module function, or a class's constructor. *)

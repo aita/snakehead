@@ -1,7 +1,7 @@
-a raise left out: 85 refused, 0 silent, 3 of no effect
-another return type: 325 refused, 0 silent, 0 of no effect
-another parameter type: 340 refused, 0 silent, 3 of no effect
-a parameter lent: 148 refused, 10 silent, 53 of no effect
+a raise left out: 97 refused, 0 silent, 9 of no effect
+another return type: 340 refused, 0 silent, 0 of no effect
+another parameter type: 357 refused, 0 silent, 3 of no effect
+a parameter lent: 159 refused, 10 silent, 54 of no effect
 abstract.py: a parameter lent of count: count: accepted with 4 opaque parts, raise set verified given the compiler's for opaque parts, frame placement not verified
 generic_generators.py: a parameter lent of twice[int]: twice[int]: accepted with 4 opaque parts, raise set verified given the compiler's for opaque parts, frame placement not verified
 generic_unions.py: a parameter lent of same[int | str]: same[int | str]: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement not verified, pure verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
