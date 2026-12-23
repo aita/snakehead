@@ -1245,12 +1245,17 @@ template <class T> bool _advance(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(bool);
     T _;
+    SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, _);
     // L359: for _ in it:
     //           return True
     snakehead::Iterator<T>* generator_1 = it;
+    snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(_)) {
+        snakehead::shadow::root<0>(snk_roots_, _);
         return true;
     }
+    snakehead::shadow::root<0>(snk_roots_, _);
     SNK_CHECK(359);
     return false;
 }

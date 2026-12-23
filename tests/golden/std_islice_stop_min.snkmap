@@ -42,15 +42,15 @@ file itertools.cppm ../../stdlib/itertools.py
 315 331 raise ValueError("Step for islice() must be a positive integer or None.")
 318 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
 328 358 def _advance[T](it: Iterator[T]) -> bool:
-334 359 for _ in it:
-336 360 return True
-338 359 for _ in it:
-339 361 return False
-343 364 def _take[T](it: Iterator[T]) -> list[T]:
-351 365 for x in it:
-355 366 return [x]
-358 365 for x in it:
-359 367 return []
+336 359 for _ in it:
+340 360 return True
+343 359 for _ in it:
+344 361 return False
+348 364 def _take[T](it: Iterator[T]) -> list[T]:
+356 365 for x in it:
+360 366 return [x]
+363 365 for x in it:
+364 367 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 59 58 n = start
 60 59 while True:

@@ -916,10 +916,30 @@ let aug_int_site (s : stmt) ty =
 
 let aug_site (s : stmt) ty = first (aug_unsafe s.sloc ty) (lazy (first (aug_int_site s ty) (lazy (constrained_site s.sloc ty))))
 
-let rec expr_unsafe (e : expr) : unsafe option = 
-  first (expr_unsafe_ e) (lazy (match e.e with
+(* The methods the runtime calls on objects of the program's classes (as runtime_calls_raises):
+   __eq__ of a comparison, of a list's search, and with __hash__ of a dict's or a set's keys. The
+   operations that make a str or a set call __str__ or allocate themselves. *)
+let runtime_calls_unsafe (e : expr) : unsafe option =
+  let runs names (x : expr) =
+    first_of (fun c -> first_of (fun n ->
+        first_of (function Callgraph.V m | Callgraph.M m -> meth_unsafe e.loc m | Callgraph.F _ | Callgraph.S _ -> None) (runtime_dunder c n)) names)
+      (classes_in x.ty) in
+  let hashed (t : ty) = match t with TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> true | _ -> false in
+  match e.e with
+  | Compare (op, a, _) -> runs (cmp_dunders op) a
+  | Chain (xs, ops) -> first_of (runs (chain_dunders ops)) xs
+  | Index (({ ty = TDict _; _ }), k) -> runs key_dunders k
+  | Call (Builtin { bk = Contains _ | Hash _; _ }, xs, _) -> first_of (runs key_dunders) xs
+  | Call (Builtin { info = { bcall = CMethod n; _ }; _ }, r :: k :: _, _) when hashed r.ty || List.mem n [ "index"; "count"; "remove"; "contains" ] ->
+    runs key_dunders k
+  | Call (Builtin { info = { bcall = CFunc ("snakehead::py_contains" | "snakehead::py_remove" | "snakehead::py_index" | "snakehead::py_count"); _ }; _ }, r :: _, _) ->
+    runs [ "__eq__" ] r
+  | _ -> None
+
+let rec expr_unsafe (e : expr) : unsafe option =
+  first (expr_unsafe_ e) (lazy (first (runtime_calls_unsafe e) (lazy (match e.e with
       | Arith _ | Neg _ -> first (big_int_site e) (lazy (constrained_site e.loc e.ty))
-      | _ -> big_int_site e))
+      | _ -> big_int_site e))))
 
 and expr_unsafe_ (e : expr) : unsafe option =
   let here why = Option.map (site e.loc) why in
@@ -992,6 +1012,9 @@ and stmt_unsafe (s : stmt) =
       | AugField (_, _, f, _, _) -> aug_site s f.fty
       | AugIndex (l, _, _, _) -> (
         match l.ty with TList t | TDict (_, t) -> aug_site s t | _ -> None)
+      (* an iterator's own code runs at each item (a built-in's: what makes it says) *)
+      | ForIter (_, g, _) when (match g.e with Call (Builtin _, _, _) -> false | _ -> true) ->
+        Some (site s.sloc "resumes a generator, which may do anything")
       | With (_, _, enter, exit, body) ->
         first (first (meth_unsafe s.sloc enter) (lazy (meth_unsafe s.sloc exit))) (lazy (block_unsafe body))
       | BaseInit (m, _, _) ->
