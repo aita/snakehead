@@ -908,6 +908,9 @@ class Stmt:
 # -- walking ----------------------------------------------------------------------------------
 
 
+NO_EXPRS: list[Expr] = []  # (what the walkers give is only read)
+
+
 def children(x: Expr) -> list[Expr]:
     """The expressions directly inside an expression (Hir.children)."""
     match x.e:
@@ -924,7 +927,7 @@ def children(x: Expr) -> list[Expr]:
         case CallValue(f, args):
             return [f] + args
         case IntLit() | FloatLit() | StrLit() | Leaf() | Local() | ConstRef() | Closure() | FuncRef() | GenericRef() | Comp():
-            return []
+            return NO_EXPRS
 
 
 def exists_expr(p: Callable[[Expr], bool], x: Expr) -> bool:
@@ -945,11 +948,11 @@ def stmt_exprs(s: Stmt) -> list[Expr]:
         case ForRange(_, a, b, _, _):
             return [a, b]
         case Return(v) | Raise(v, _):
-            return [] if v is None else [v]
+            return NO_EXPRS if v is None else [v]
         case BaseInit(_, args):
             return args
         case Try() | Simple():
-            return []
+            return NO_EXPRS
 
 
 def stmt_blocks(s: Stmt) -> list[list[Stmt]]:
@@ -965,18 +968,32 @@ def stmt_blocks(s: Stmt) -> list[list[Stmt]]:
             return []
 
 
-def comp_blocks(x: Expr) -> list[list[Stmt]]:
-    """The statements of the comprehensions in an expression."""
+def add_comp_blocks(x: Expr, out: list[list[Stmt]]) -> None:
+    """The statements of the comprehensions in an expression. (A walk of its own: children() would
+    make a list for each node.)"""
     match x.e:
-        case Comp(b):
-            return [b]
+        case Comp(body):
+            out.append(body)
+        case IntLit() | FloatLit() | StrLit() | Leaf() | Local() | ConstRef() | Closure() | FuncRef() | GenericRef():
+            pass
+        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
+            add_comp_blocks(y, out)
+        case NotNone(y, _) | BoundMethod(y, _):
+            add_comp_blocks(y, out)
+        case Arith(_, a, b) | Compare(_, a, b) | Index(a, b) | Operator(_, a, b):
+            add_comp_blocks(a, out)
+            add_comp_blocks(b, out)
         case _:
-            return [b for y in children(x) for b in comp_blocks(y)]
+            for y in children(x):
+                add_comp_blocks(y, out)
 
 
 def sub_blocks(s: Stmt) -> list[list[Stmt]]:
     """A statement's blocks, then those of the comprehensions in its expressions."""
-    return stmt_blocks(s) + [b for x in stmt_exprs(s) for b in comp_blocks(x)]
+    out = stmt_blocks(s)
+    for x in stmt_exprs(s):
+        add_comp_blocks(x, out)
+    return out
 
 
 # -- classes ----------------------------------------------------------------------------------
