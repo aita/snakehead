@@ -491,3 +491,29 @@ def add(n: int) -> None:
 
 add(2)
 k
+
+=== generator expressions, == of a class typed again, sys.argv
+import sys
+sys.argv
+l = [1, 2, 3]
+n = 5
+sum(x * n for x in l)
+def f(y):
+    return max(x + y for x in l)
+
+f(1)
+n = 7
+sum(x * n for x in l)
+class P:
+    def __init__(self, x): self.x = x
+    def __eq__(self, o): return self.x == o.x
+    def __hash__(self): return hash(self.x)
+
+P(1) == P(1)
+len({P(1), P(1)})
+P(1) in [P(3), P(1)]
+class P:
+    def __init__(self, x): self.x = x
+
+P(1) == P(1)
+len({P(1), P(1)})
