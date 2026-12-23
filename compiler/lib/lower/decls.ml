@@ -665,7 +665,7 @@ let overrides_host (c : cls) (me : meth) =
 
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   in_fact_scope (fact_owner_meth me) @@ fun () ->
-  let is_exit = me.mname = "__exit__" in
+  let is_exit = me.mname = "__exit__" && not (is_dyn_exit me) in
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
   in_init := me.mname = "__init__";
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in

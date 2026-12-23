@@ -170,13 +170,13 @@ let closure ~out_of_line (f : func) =
 let method_ (me : meth) =
   defaults me.msig.params;
   body ~gen:false ~params:me.msig.params me.mbody;
-  if me.mname = "__exit__" then begin
+  if me.mname = "__exit__" && not (is_dyn_exit me) then begin
     match me.msig.params with
     | [ _; _; _ ] -> ()
     | _ -> error me.mloc "__exit__ must take (exc_type, exc, tb)"
   end;
   (* its C++ answers whether it swallowed the exception: a bool *)
-  if me.mname = "__exit__" then
+  if me.mname = "__exit__" && not (is_dyn_exit me) then
     (match me.msig.ret with
      | (TOptional _ | TUnion _) as t -> error me.mloc "__exit__ returning a %s is not supported yet: write -> bool (or -> None when it swallows nothing)" (ty_name t)
      | _ -> ())

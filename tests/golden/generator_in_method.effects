@@ -1,0 +1,8 @@
+Box.__init__: noraise; noalloc
+Box.items: may raise ValueError; may allocate: line 11 makes a function value, which allocates
+Box.below: may raise ValueError; may allocate: line 16 makes a function value, which allocates
+main: may raise ValueError; may allocate: line 24 allocates a Box object (it escapes: passed to Box.below, which keeps it at line 25)
+g_gen: noraise; may allocate: line 11 is a generator, whose call allocates its frame
+g_gen2: noraise; may allocate: line 16 is a generator, whose call allocates its frame
+g (line 11): noraise; may allocate: line 11 creates a generator, which allocates its frame
+g (line 16): noraise; may allocate: line 16 creates a generator, which allocates its frame

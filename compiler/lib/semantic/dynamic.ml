@@ -217,6 +217,9 @@ and stmt_returns ~only_yield (s : A.stmt) =
   | A.Match (_, cases) -> List.exists (fun (c : A.match_case) -> returns_value c.mbody) cases
   | _ -> false
 
+(* The hidden parameter of a `*args` or `**kwargs` *)
+let packed_name n = "_dyn_" ^ n
+
 let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
   let ann (x : A.arg) = match x.annotation with Some _ -> x | None -> { x with annotation = Some (any_ann x.aloc) } in
   let a = f.fargs in
@@ -225,8 +228,12 @@ let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
     | true, self :: rest, args -> (self :: List.map ann rest, List.map ann args)
     | true, [], self :: rest -> ([], self :: List.map ann rest)
     | _ -> (List.map ann a.posonlyargs, List.map ann a.args) in
-  let fargs = { a with posonlyargs = posonly; args; vararg = Option.map ann a.vararg; kwonlyargs = List.map ann a.kwonlyargs;
-                       kwarg = Option.map ann a.kwarg } in
+  (* *args and **kwargs without annotations: Anys in the body, set from hidden parameters (a
+     tuple[Any, ...] and a dict[str, Any]) *)
+  let packed = List.filter (fun (x : A.arg) -> x.annotation = None) (Option.to_list a.vararg @ Option.to_list a.kwarg) in
+  let hide (x : A.arg) = if x.annotation = None then { x with name = packed_name x.name } else x in
+  let fargs = { a with posonlyargs = posonly; args; vararg = Option.map (fun x -> ann (hide x)) a.vararg;
+                       kwonlyargs = List.map ann a.kwonlyargs; kwarg = Option.map (fun x -> ann (hide x)) a.kwarg } in
   let returns = match f.returns with
     | Some r -> Some r
     | None ->
@@ -240,13 +247,16 @@ let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
           | t -> A.mk (A.Name t) loc) in
   let params = List.map (fun (x : A.arg) -> x.name) (fargs.posonlyargs @ fargs.args @ fargs.kwonlyargs)
                @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
+  let params = List.map (fun (x : A.arg) -> x.name) packed @ params in
   let declared = to_declare ~params f.body in
-  let body = loops declared (nested f.body) in
+  let body = loops (List.map (fun (x : A.arg) -> x.name) packed @ declared) (nested f.body) in
   let body = if is_method && f.fname = "__init__" then fields class_fields body else body in
   let decls = List.map (fun n ->
       let loc = match f.body with s :: _ -> s.sloc | [] -> A.no_loc in
       local_declaration loc n) declared in
-  { f with fargs; returns; body = decls @ body }
+  let unpacked = List.map (fun (x : A.arg) ->
+      { A.s = A.AnnAssign (A.mk (A.Name x.name) x.aloc, any_ann x.aloc, Some (A.mk (A.Name (packed_name x.name)) x.aloc), true); sloc = x.aloc }) packed in
+  { f with fargs; returns; body = unpacked @ decls @ body }
 
 (* the functions and classes inside a block *)
 and nested (body : A.stmt list) = List.map nested_stmt body
@@ -293,6 +303,18 @@ let rec has_generator (body : A.stmt list) =
       | A.With (_, a) -> has_generator a
       | _ -> false) body
 
+(* Whether a generator expression is anywhere in the module (Check.dyn_genexp annotates its generator
+   -> Iterator[Any] too) *)
+let has_genexp (m : A.module_) =
+  let rec e (x : A.expr) = (match x.desc with A.GeneratorExp _ -> true | _ -> false) || List.exists e (Ast_walk.children x) in
+  let rec s (x : A.stmt) =
+    List.exists e (Ast_walk.stmt_exprs x)
+    || (match x.s with
+        | A.FunctionDef f -> List.exists s f.body
+        | A.ClassDef c -> List.exists s c.cbody
+        | _ -> List.exists (List.exists s) (Ast_walk.blocks x)) in
+  List.exists s m.body
+
 (* The class attributes of a module's classes (class C: x = 1): module variables
    _dyncls_C__x, assigned after the class, which the VM finds by the object's class and its bases
    (dynamic.inc, class_attr), so that a subclass's own value is read. *)
@@ -327,7 +349,7 @@ let module_ (m : A.module_) : A.module_ =
   let loc = { (match rest with s :: _ -> s.sloc | [] -> A.no_loc) with line = 0; end_line = 0 } in
   let import modname name =
     if imports ~modname name m.body then [] else [ { A.s = A.ImportFrom (Some modname, [ { A.aname = name; asname = None; alias_loc = loc } ], 0); sloc = loc } ] in
-  let import = import "typing" "Any" @ (if has_generator m.body then import "collections.abc" "Iterator" else []) in
+  let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" else []) in
   { A.body = head @ import @ List.map (declaration loc) declared @ rest }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op

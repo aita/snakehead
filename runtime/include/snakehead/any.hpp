@@ -128,6 +128,7 @@ inline Any box(const Any& a) { return a; }
 inline Any box(const str& s) { return Any::of_object(&StrObject::descriptor, s.object()); }
 inline Any box(const list<Any>& xs) { return Any::of_object(&ListObject<Any>::descriptor, xs.object()); }
 // a type object (snakehead::Any::of_type)
+inline Any box(const tuple_of<Any>& xs) { return Any::of_object(&tuple_type, xs.object()); }   // *args
 inline Any box(const Descriptor* d) { return d == nullptr ? Any() : Any::of_type(d); }
 inline Any box(const dict<str, Any>& d) { return Any::of_object(&DictObject<str, Any>::descriptor, d.object()); }
 // An object of a class (None for a null pointer): its own type, a subclass's where it is one.

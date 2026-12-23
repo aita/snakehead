@@ -11,7 +11,7 @@ open Cnames
 let rec box_text ?(field = false) (t : ty) (c : string) =
   match t with
   | TAny -> Some c
-  | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TTuple _ -> Some ("snakehead::box(" ^ c ^ ")")
+  | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TTuple _ | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   (* a generator: an iterator of dynamic code over its values *)
   | TIter _ when not field -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
@@ -28,6 +28,7 @@ let to_text (t : ty) (v : string) =
   | TBool -> f "to_bool"
   | TStr -> f "to_str"
   | TList TAny -> f "to_list"
+  | TTupleOf TAny -> f "to_tuple"
   | TList TInt -> f "to_list_int"
   | TList TFloat -> f "to_list_float"
   | TList TBool -> f "to_list_bool"
@@ -44,7 +45,7 @@ let function_text ~(fty : ty) ~(name : string) ~(params : param list option) ~(d
   let ps, ret = match fty with TFunc (ps, r) -> (ps, r) | _ -> ([], TAny) in
   let fn_ty = cty fty in
   let info_params = match params with
-    | Some ps -> List.map (fun (p : param) -> (p.pname, (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | _ -> 0), p.pdefault <> None)) ps
+    | Some ps -> List.map (fun (p : param) -> (p.pname, (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4 | Positional -> 0), p.pdefault <> None)) ps
     | None -> List.mapi (fun i _ -> (Printf.sprintf "arg%d" i, 1, false)) ps in
   let info =
     if info_params = [] then
@@ -55,9 +56,6 @@ let function_text ~(fty : ty) ~(name : string) ~(params : param list option) ~(d
   let args = List.mapi (fun i t ->
       let a = Printf.sprintf "a[%d]" i in
       let p = match params with Some ps -> List.nth_opt ps i | None -> None in
-      match p with
-      | Some { pkind = VarArgs; _ } -> None
-      | _ ->
         match to_text t a with
         | None -> None
         | Some x ->

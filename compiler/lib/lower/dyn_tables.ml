@@ -54,7 +54,8 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
   else begin
     let cn = cls_cpp c in
     let id = Semantic.Names.cpp c.cname in
-    let pre = "snk_dyn_" ^ id in
+    (* (a class _X is X_ in C++: no two underscores in a row, which C++ reserves) *)
+    let pre = "snk_dyn_" ^ id ^ (if String.ends_with ~suffix:"_" id then "p" else "") in
     let cast = Printf.sprintf "static_cast<%s*>(o)" cn in
     let fields = List.map (fun (f : field) ->
         field_entry ~cn:c.cname ~self_of:"o" f.fname f.fty (cast ^ "->" ^ Semantic.Names.cpp f.fname)) c.fields in
@@ -87,13 +88,12 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
           [ Printf.sprintf "inline const snakehead::dyn::Param %s[] = {%s};" (params_name i)
               (String.concat ", " (List.map (fun (p : param) ->
                    Printf.sprintf "{%s, %d, %b}" (c_string p.pname)
-                     (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | _ -> 0) (p.pdefault <> None)) ps)) ]) methods) in
+                     (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4 | Positional -> 0) (p.pdefault <> None)) ps)) ]) methods) in
     let method_entry i (me : meth) =
       let ps = me.msig.params in
       let args = List.mapi (fun i (p : param) ->
           let a = Printf.sprintf "a[%d]" i in
-          if p.pkind = VarArgs then None
-          else match to_text p.pty a with
+          match to_text p.pty a with
             | None -> None
             | Some x ->
               match p.pdefault with
@@ -126,11 +126,10 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
         [ Printf.sprintf "inline const snakehead::dyn::Param %s[] = {%s};" init_name
             (String.concat ", " (List.map (fun (p : param) ->
                  Printf.sprintf "{%s, %d, %b}" (c_string p.pname)
-                   (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | _ -> 0) (p.pdefault <> None)) cparams)) ] in
+                   (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4 | Positional -> 0) (p.pdefault <> None)) cparams)) ] in
     let cargs = List.mapi (fun i (p : param) ->
         let a = Printf.sprintf "a[%d]" i in
-        if p.pkind = VarArgs then None
-        else match to_text p.pty a with
+        match to_text p.pty a with
           | None -> None
           | Some x ->
             match p.pdefault with

@@ -2441,6 +2441,7 @@ snakehead::str vm_exception_str(BaseException* e)
     return as_str(w);
 }
 
+bool is_dynamic_iterator(const Object* o);   // dynamic.inc
 std::string object_text(Object* o, bool as_str)
 {
     const VClass* c = class_of(o);
@@ -3345,6 +3346,10 @@ std::string any_text(Word w, bool as_str_)
         return gen_text(o);
     if (o->type == &fn_class_gctype())
         return fn_text(o);
+    if (descriptor_of(o) != nullptr && is_instance(o, &BaseException::descriptor))
+        return as_str_ ? exc_text(static_cast<BaseException*>(o)) : exc_repr(static_cast<BaseException*>(o));
+    if (o->type->trace != trace_vobj && !is_dynamic_iterator(o))   // the runtime's own (object()): no VClass
+        return snakehead::any_repr_text(to_any(wp(o)));
     return object_text(o, as_str_);
 }
 

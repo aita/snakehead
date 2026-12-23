@@ -1035,9 +1035,8 @@ a typed module instead). Other modules keep today's checks.
     and gives CPython's output, exit status and report.
   What is left stops: when it compiles, with "... does not compile to C++ yet (snakehead vm
   runs it)" (an `Any` converted to a type the runtime has no conversion for), else when it runs,
-  with a TypeError "... does not run on the C++ path yet" (a parameter of a class type or
-  `*args` of a function or method called from dynamic code, a default that is a nested def's
-  local). Differences from the VM: a str, a dict, a set or a view is iterated over the values
+  with a TypeError "... does not run on the C++ path yet" (a parameter of a class type of a
+  function or method called from dynamic code, a default that is a nested def's local). Differences from the VM: a str, a dict, a set or a view is iterated over the values
   it had when the iterator was made (CPython raises RuntimeError when a dict or a set changes
   size during its loop; neither engine does). The set table is the VM's algorithm written
   again over `Any` (the VM's is over its own words); the hashes are the same functions. A value
@@ -1085,7 +1084,9 @@ a typed module instead). Other modules keep today's checks.
   (CPython would not check). A list crossing either way is copied.
 - A `for` over a str, a dict or a dict's view walks a snapshot (CPython raises RuntimeError
   when the dict changes size during the loop).
-- A function with `*args` is refused as a value, and `f(*xs)` and `f(**kw)` are refused. A call of a function value that leaves out a parameter whose default is
+- `*args` and `**kwargs` parameters, `f(*xs, **kw)` and displays with `*` and `**` work as in
+  CPython, but for a call of `super().m(...)`, of a built-in exception class, of an overloaded or
+  generic function with spread arguments of unknown length, which is a compile-time error. A call of a function value that leaves out a parameter whose default is
   not a constant (`def f(x=[])`) is a `TypeError`: the image keeps constant defaults only.
 - A set of strs iterates in another order than CPython's (whose str hashes are random per run,
   so its order is not fixed either). Sets of None, bools, ints, floats and tuples iterate, print
@@ -1111,6 +1112,31 @@ sets; calls of function values and methods with keyword arguments and defaults (
 (an object of a class of dynamic code keeps them in one more field, a dict once one is set);
 dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
 
+**What library code asked for.** Taking modules of CPython's Lib as dynamic code (docs/stdlib.md,
+"The dynamic tier") needed these, which both engines have now:
+
+- **Spread arguments.** A parameter has two more kinds, 3 (`*args`, a tuple) and 4 (`**kwargs`, a
+  `dict[str, Any]`), bound by both engines' `bind_args`. In the body an unannotated one is an Any
+  set from a hidden parameter. A call with `*xs` or `**kw` gives its positional arguments as one
+  list and those by keyword as one dict (`callmethod:m/*`, `call:/*`, `builtin:max/*`); the list
+  and the dict are made by `builtin:list*01` and `builtin:kwargs*10`, whose digits tell which
+  items are spread, as are the displays `[a, *xs]` and `{**d, "k": v}`.
+- **`(n := v)`**, as two assignments before the value.
+- **Generator expressions as values.** Each is a nested generator made where the expression is.
+  The locals it reads are passed to it, so it sees the values they have there (CPython reads them
+  when it runs). A nested generator in a method may read `self`, in typed code too.
+- **`yield from` any iterable**: a loop over it. Nothing is sent or thrown into the iterable.
+- **Methods of built-in values as values** (`add = xs.append`, `iter(xs).__next__`), and
+  `hasattr()` of them, by a table of CPython's method names (`has_builtin_method`).
+- **Built-in types as values**: `int`, `list`, ... are type objects (`type(x)` too), which are
+  called, compared, hashed (`{int: f}`) and given to `isinstance`, alone or in a tuple held by a
+  variable. `object()` makes an object of its own.
+- **`is` between two Anys**: objects by identity, and None, bools, ints, floats and type objects
+  by value, so `x is 1000` may be true where CPython's answer is false.
+- **Objects with `__iter__` and `__next__`** in loops and built-ins, `map` and `filter` (lazy).
+- **`with` on a manager known when it runs** (PEP 343). `__exit__`'s traceback argument is None.
+- **`f"{x=}"`**, in typed code too.
+
 **Checks.** `tests/vm/cases/dynamic_basics.py` (arithmetic, strs, lists, dicts, a class,
 isinstance, exceptions caught by class, f-strings), `dynamic_objects.py` (dunder methods,
 inheritance, bound methods, generators, function values, annotated functions in the same file),
@@ -1119,7 +1145,8 @@ generator left with `break`, a generator over a generator, `next()` after a `for
 inside its own loop, strs, dicts, `for ... else`), `dynamic_sequences.py` (slices, tuples,
 chained comparisons), `dynamic_builtins.py`, `dynamic_classes.py` (`and`/`or`, class attributes),
 `dynamic_dicts.py`, `dynamic_sets.py` (CPython's orders, and a run of 400 random set operations
-as CPython 3.14 runs them), `dynamic_calls.py` (keywords, defaults, their errors, attributes
+as CPython 3.14 runs them), `dynamic_spread.py` and `dynamic_values.py` (what library code asked
+for, above), `dynamic_calls.py` (keywords, defaults, their errors, attributes
 added later, `UnboundLocalError`), and the REPL's transcript
 (`tests/vm/repl.txt`, now run as dynamic code), all as CPython 3.14 on shvm, a debug build with a
 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus is unchanged (59 programs,

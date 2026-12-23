@@ -3283,14 +3283,14 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
   (* and what it returns *)
   u32 b (ty_word (match ret with Some (TGen (_, _, r)) -> Some r | _ -> None));
   (* the parameters' names, kinds (0 by position or keyword, 1 by position only, 2 by keyword
-     only, 3 *args) and defaults, for dynamic code's calls with keywords; a method's self first *)
+     only, 3 *args, 4 **kwargs) and defaults, for dynamic code's calls with keywords; a method's self first *)
   let params = List.map Option.some params in
   let params = List.init (nparams - List.length params) (fun _ -> None) @ params in
   List.iter (function
       | None -> u32 b 0; Buffer.add_uint8 b 1; Buffer.add_uint8 b 0
       | Some (p : param) ->
         u32 b (String.length p.pname); Buffer.add_string b p.pname;
-        Buffer.add_uint8 b (match p.pkind with Positional -> 0 | PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3);
+        Buffer.add_uint8 b (match p.pkind with Positional -> 0 | PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4);
         default_word b p.pdefault) params;
   u32 b fc.pc;
   (* the code starts on a 4-byte boundary of the image (write_image pads before it): the VM reads

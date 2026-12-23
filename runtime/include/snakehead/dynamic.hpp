@@ -76,6 +76,7 @@ double to_float(const Any& a);
 bool to_bool(const Any& a);
 str to_str(const Any& a);
 list<Any> to_list(const Any& a);
+tuple_of<Any> to_tuple(const Any& a);
 list<Int> to_list_int(const Any& a);
 list<double> to_list_float(const Any& a);
 list<bool> to_list_bool(const Any& a);
@@ -117,7 +118,7 @@ struct Field {
 };
 
 // A method's parameter, after self: how a call passes it (0 by position or keyword, 1 only by
-// position, 2 only by keyword) and whether it has a default.
+// position, 2 only by keyword, 3 *args, a tuple, 4 **kwargs, a dict) and whether it has a default.
 struct Param {
     const char* name;
     std::uint8_t kind;
@@ -254,6 +255,26 @@ Any from_iterator(Iterator<T>* it)
 // The iterator eval(Op::Iter) gave, for a for loop
 Iterator<Any>* iterate(const Any& it);
 
+// The type object of a built-in type by its name (int, frozenset, generator...), null for another
+const Descriptor* builtin_type(std::string_view name);
+// type(a): a class's own type object, a built-in type's by its name
+const Descriptor* type_of_value(const Any& a);
+// isinstance(a, t)
+bool instance_of(const Any& a, const Descriptor* t);
+// object(): an object of its own, which a module compares with `is`
+struct PlainObject final : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    void trace_fields(Tracer&) const {}
+};
+// Whether CPython's built-in type (by its name: "list", "str", an iterator's) has that public
+// method, or one of the dunder methods dynamic code calls by name: so that `add = xs.append` is a
+// bound method and hasattr(d, "keys") is true
+bool has_builtin_method(std::string_view type, std::string_view name);
+// The operation a dunder method of a built-in type is (xs.__len__()), its operands the object and
+// the arguments; false for another name
+bool dunder_operation(std::string_view name, std::size_t nargs, Op& op);
+
 // CPython's errors, for the engine's values too
 [[noreturn]] SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any& b);
 [[noreturn]] SNAKEHEAD_COLD void compare_error(Op op, const Any& a, const Any& b);
@@ -278,5 +299,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 // argument-dependent lookup from str.hpp's str_text and repr_text
 inline std::string to_text(const Any& a) { return dyn::text(a, true); }
 inline std::string repr_text(const Any& a) { return dyn::text(a, false); }
+// repr() of an Any the shared runtime makes itself (errors.cpp)
+std::string any_repr_text(const Any& a);
 
 }  // namespace snakehead
