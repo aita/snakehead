@@ -1,0 +1,12 @@
+P.__init__: noraise; noalloc
+mk: noraise; may allocate: line 12 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+early: noraise; may allocate: line 16 calls mk, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 12)
+find: may raise KeyError; noalloc
+attr: noraise; may allocate: line 31 makes an int that has no range (`p.v` is a field of plain int), which may be a big int, which allocates
+Lexer.__init__: noraise; noalloc
+Lexer.next: may raise IndexError; may allocate: line 44 makes an int that has no range (`self.i` is a field of plain int), which may be a big int, which allocates
+Lexer.all: may raise IndexError; may allocate: line 48 allocates a list
+Lexer.load: noraise; may allocate: line 57 allocates a P object (it escapes: stored in a field at line 57)
+main: may raise KeyError, IndexError, ValueError; may allocate: line 62 calls early, which calls mk, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 12)
+$init: may raise KeyError, IndexError, ValueError; may allocate: line 80 calls main, which calls early, which calls mk, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 12)
+$start: may raise KeyError, IndexError, ValueError; may allocate: line 80 calls $init, which calls main, which calls early, which calls mk, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 12)

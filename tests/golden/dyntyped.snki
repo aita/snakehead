@@ -1,0 +1,46 @@
+snakehead-interface 1
+module dyntyped (dyntyped.py)
+imports copy loose
+class Guard: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __enter__() -> Guard: may raise RecursionError; noalloc; escapes self
+  def __exit__(t: Any, e: Any, tb: Any) -> bool: may raise RecursionError; noalloc
+class Bag: heap dataclass
+  field name: str
+  field xs: list[int]
+  field n: int
+  field ks: list[str]
+  dataclass eq repr; init(name: str, xs: list[int] = factory List(elts=[]), n: int = 3, ks: list[str] = factory List(elts=[Constant(value="a")]))
+class Box: heap
+  field xs: list[int]
+  field ys: list[int]
+  field ss: list[str]
+  field ps: list[tuple[str, int]]
+  def __init__() -> None: may raise RecursionError; may allocate
+class Node: heap
+  field name: str
+  field first: Node | None
+  field peers: list[Node]
+  field same: list[Node]
+  field other: list[Node]
+  def __init__(name: str, first: Node | None) -> None: may raise RecursionError; may allocate; escapes name, first
+class D: heap dataclass
+  field a: list[int]
+  field b: list[int]
+  field names: list[str]
+  dataclass eq repr; init(a: list[int], b: list[int], names: list[str] = factory List(elts=[]))
+class Shape: heap
+  def area() -> float: virtual; may raise RecursionError; noalloc; overridden in dyntyped.Square
+class Square: heap
+  field s: float
+  def __init__(s: float) -> None: may raise RecursionError; noalloc; escapes s
+  def area() -> float: may raise RecursionError; noalloc
+class Holder: heap
+  field shape: Shape
+  def __init__(shape: Shape) -> None: may raise RecursionError; noalloc; escapes shape
+  def swap(shape: Shape) -> None: may raise RecursionError; noalloc; escapes shape
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, KeyboardInterrupt; may allocate
+cpp-interface dbedae923ae0f1e2f140d85c4597fb4d

@@ -72,22 +72,22 @@ f 29 35 30 __init__
 47 37 self.count -= n
 48 38 return self.count
 f 39 49 34 take
-76 42 for s in stocks:
-86 43 yield s.count
-c 68 99 41 counts
-148 49 for s in stocks:
-158 50 yield s.count
-c 144 171 46 guarded
-177 52 print("guarded done")
-c 175 178 46 guarded
-192 48 try:
-c 182 208 46 guarded
-265 60 def clamp(n: int) -> int:
-270 61 return min(n, LIMIT)
-f 266 271 60 clamp
-274 16 def label(self) -> str:
-279 17 return self.name.lower()
-f 275 280 16 Kind_label
+79 42 for s in stocks:
+91 43 yield s.count
+c 68 105 41 counts
+154 49 for s in stocks:
+164 50 yield s.count
+c 150 177 46 guarded
+183 52 print("guarded done")
+c 181 184 46 guarded
+201 48 try:
+c 188 223 46 guarded
+280 60 def clamp(n: int) -> int:
+285 61 return min(n, LIMIT)
+f 281 286 60 clamp
+289 16 def label(self) -> str:
+294 17 return self.name.lower()
+f 290 295 16 Kind_label
 file zoo.hpp zoo.py
 0 79 main()
 28 20 class Circle(Shape):

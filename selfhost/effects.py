@@ -1451,9 +1451,11 @@ class Effects:
                     out.append(NVirtual(m))
 
     def meth_reads(self, m: Meth, out: list[Node]) -> None:
+        """m, and what a default text method runs: __format__ a __str__, that one a __repr__."""
         out.append(NVirtual(m))
         for r in self.default_runs(m):
-            out.append(NVirtual(r))
+            if r is not m:
+                self.meth_reads(r, out)
 
     def reads_of(self, body: list[Stmt], out: list[Node]) -> bool:
         """Every function and method whose raise set or fail flag the effects of a body look at; the

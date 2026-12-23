@@ -833,7 +833,7 @@ void money()
     snakehead::shadow::root<13>(snk_roots_, tmp_9);
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_10 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+    snakehead::str tmp_10 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                         {a}));
     snakehead::shadow::root<14>(snk_roots_, tmp_10);
     SNK_CHECK(112);

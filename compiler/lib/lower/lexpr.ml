@@ -596,11 +596,18 @@ let box_value (x : expr) ((c : C.expr), k) =
       | Closure f ->
         let own = if f.name = "lambda" then "<lambda>" else f.name in
         ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
+      | BoundMethod (_, m) -> (m.mcls.cname ^ "." ^ m.mname, Some m.msig.params)
       | _ -> ("function", None) in
     let default_of (p : param) = match p.pdefault with
       | None | Some { e = Local _; _ } -> None
       | Some d -> !lower_default d in
-    C.Id (Dyn_conv.function_text ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
+    (* a module's function: one object, whoever reads it (a generator function's C++ is a class) *)
+    let tag = match x.e with
+      | FuncRef { generator = Some _; _ } -> (match x.e with FuncRef f -> Some (func_cpp f) | _ -> None)
+      | FuncRef { extern = None; captures = []; _ } | GenericRef ({ generator = None; _ }, _) ->
+        let c = Cppgen.Emit.expr c in Some (Printf.sprintf "std::integral_constant<decltype(&%s), &%s>" c c)
+      | _ -> None in
+    C.Id (Dyn_conv.function_text ?tag ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
   | TIter _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
@@ -773,10 +780,13 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
        let items = List.mapi (fun i _ -> Printf.sprintf "snakehead::dyn::item(t, %d)" i) ts in
        C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& t) { return %s{%s}; }" (cty e.ty) (String.concat ", " items)), [ call ])
      | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line op (ty_name t)))
+  | CForm, DynTo ((TUnion _ | TClass _ | TOptional (TClass _) | TList (TClass _ | TTuple _) | TTuple _) as t) when Dyn_conv.to_text t "" <> None ->
+    (match cargs with [ c ] -> C.Id (Option.get (Dyn_conv.to_text t (Cppgen.Emit.expr c))) | _ -> assert false)
   | CForm, DynTo t ->
     let f = match t with
       | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str"
       | TList TAny -> "to_list"
+      | TTupleOf TAny -> "to_tuple"
       | TList TInt -> "to_list_int" | TList TFloat -> "to_list_float" | TList TBool -> "to_list_bool" | TList TStr -> "to_list_str"
       | TDict (TStr, TAny) -> "to_dict"
       | t -> failwith (Printf.sprintf "line %d: dynamic code's Any used as a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line (ty_name t)) in
@@ -877,7 +887,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Comp (b, v) ->
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
-    (!lblock_ref fx sx b, C.Id v.cname_, KNone)
+    let pre = !lblock_ref fx sx b in
+    if not (Semantic.Hold.reads_as_local v) then (pre, C.Id v.cname_, KNone)
+    else
+      (* (x := e), or what Hold took into a temporary: read as any other local *)
+      let more, c, k = lexpr_k fx sx ~text { e with e = Local v } in
+      (pre @ more, c, k)
   | BigInt b -> ([], C.Id (big_literal b), KInt)
   | (Arith _ | Neg _) when !Syntax.Int_mode.bigint && e.ty = TInt && Semantic.Types.const_value e = None
                            && Semantic.Types.const_big e <> None -> (
@@ -1004,6 +1019,10 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       | I64 | U8 | U16 | U32 | U64 -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ cx ])
       | _ -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ C.Call (C.Id ("static_cast<" ^ unsigned ^ ">"), [ cx ]) ]) in
     (px, c, KNone)
+  | FuncRef ({ generator = Some _; _ } as f) ->   (* a class in C++: what makes one *)
+    let ps = List.mapi (fun i (p : param) -> (cty p.pty, Printf.sprintf "a%d" i)) f.fsig.params in
+    ([], C.Id (Printf.sprintf "+[](%s) -> %s { return snakehead::make<%s>(%s); }" (String.concat ", " (List.map (fun (t, a) -> t ^ " " ^ a) ps))
+                 (cty f.fsig.ret) (func_cpp f) (String.concat ", " (List.map snd ps))), KNone)
   | FuncRef f -> ([], C.Id (func_cpp f), KNone)
   | GenericRef (f, tys) -> ([], C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"), KNone)
   | BoundMethod (x, m) ->
@@ -1271,6 +1290,10 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     (pre, C.Bin (cmp_text op, ca, cb), KNone)
+  | Compare (((Eq | NotEq) as op), ({ ty = TOptional _; _ } as x), { e = None_; _ })
+  | Compare (((Eq | NotEq) as op), { e = None_; _ }, ({ ty = TOptional _; _ } as x)) ->
+    (* x == None of a T | None (one whose class has no __eq__: the checker): x is None *)
+    lexpr_shape fx sx { e with e = IsNone (x, op = Eq) }
   | Compare (op, a, b)
     when (match a.ty with
         | TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ | TOptional _ -> true

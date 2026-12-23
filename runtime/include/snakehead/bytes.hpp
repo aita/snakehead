@@ -57,7 +57,7 @@ namespace detail {
 // inline so that it is reported at the program's line; bytes(xs) defers its own message.
 SNAKEHEAD_INLINE std::uint8_t byte_of(Int v)
 {
-    if (static_cast<std::uint64_t>(v.clamped()) > 255) [[unlikely]]
+    if (static_cast<std::uint64_t>(v.clamped()) > 255) [[unlikely]]   // (a big int too)
         fault(FaultKind::ValueError, "byte must be in range(0, 256)");   // at the caller's line
     return static_cast<std::uint8_t>(v.value());
 }
@@ -97,7 +97,7 @@ str decode_ascii(std::string_view s);
 str decode_latin1(std::string_view s);
 // b.decode(encoding, errors) with a codec named when the program runs: the name looked up
 // as CPython's codec registry looks it up (LookupError for one not known), the error handler
-// only when the codec meets an error ("strict", "ignore", "replace" and "backslashreplace" are
+// only when the codec meets an error ("strict", "ignore", "replace", "backslashreplace" and "surrogatepass" are
 // applied; any other name is LookupError then), ValueError for an embedded NUL in either
 str decode_named(std::string_view s, const str& encoding, const str& errors);
 std::int64_t compare_bytes(std::string_view a, std::string_view b);

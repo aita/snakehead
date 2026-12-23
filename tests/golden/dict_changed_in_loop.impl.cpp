@@ -302,11 +302,11 @@ void main()
                                                 for (snakehead::Int v_item_2 : snk_held_9) {
                                                     snakehead::shadow::root<25>(snk_roots_,
                                                                                 v_item_2);
-                                                    snakehead::shadow::safe_point();
                                                     snakehead::shadow::root<9>(snk_roots_,
                                                                                v = v_item_2);
                                                     SNK_SAFEPOINT(63);
                                                     seen->value += v;
+                                                    snakehead::shadow::safe_point_big(seen->value);
                                                 }
                                             }
                                             change();

@@ -33,6 +33,9 @@ bool numbers::snk_h_step(snakehead::Int& out)
                                                               "features_data_containers.py", 8};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -40,13 +43,15 @@ bool numbers::snk_h_step(snakehead::Int& out)
         i_from_1 = snakehead::Int(0);
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::safe_point();
         for (; i_range_1.next(i); ) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L10: yield i
-            out = i;
+            snakehead::shadow::root<1>(snk_roots_, out = i);
             state = 1;
             return true;
         case 1:;
@@ -56,6 +61,7 @@ bool numbers::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -416,8 +422,8 @@ void comprehensions()
               snakehead::shadow::ErasedWide, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_90_11);
     for (std::int64_t snk_h_v_x_90_11 = 0; snk_h_v_x_90_11 < 6; snk_h_v_x_90_11++) {
-        snakehead::shadow::safe_point();
         if (snakehead::mod64(snk_h_v_x_90_11, 2) == 0) {
+            snakehead::shadow::safe_point();
             snk_h_comp_90_11.append(snakehead::small(snk_h_v_x_90_11 * snk_h_v_x_90_11));
         }
     }

@@ -8,12 +8,15 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE
+#include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <functional>
 #include <initializer_list>
 #include <string>
 #include <type_traits>
 #include <utility>
+#include <variant>
 #endif
 
 #include "any.hpp"
@@ -29,7 +32,7 @@ enum class Op : std::uint8_t {
     Eq, Ne, Lt, Le, Gt, Ge, Contains, NotContains, Is, IsNot,                             // comparisons
     Neg, Pos, Invert, Abs, Truth, Len, Str, Repr, Int, Float,                             // unary
     Format, GetAttr, SetAttr, CallMethod, Call, GetItem, SetItem, AsList, BoxList, Next, Iter, GetSlice, SetSlice, DelItem, DelSlice, Unpack, Builtin,   // the rest
-    IAdd, ISub, IMul, IAnd, IOr, IXor,   // x op= v: a list, a set or a dict changed in place, a class's __iadd__...; else x op v
+    IAdd, ISub, IMul, IMatMul, ITrueDiv, IFloorDiv, IMod, IPow, ILShift, IRShift, IAnd, IOr, IXor,   // a op= b, in the binary ones' order
     Count
 };
 
@@ -42,7 +45,8 @@ bool known(const Any& a);
 
 // a op b of two values they know (false otherwise: an operand is the engine's). Raises
 // CPython's error where CPython raises one (1 + "a", 1 / 0).
-bool binary(Op op, const Any& a, const Any& b, Any& out);
+// (inplace: a += b, which its error's text spells `+=`)
+bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace = false);
 // a == b, a < b...: the same (Eq and Ne of values of different types are an answer, not an error)
 bool compare(Op op, const Any& a, const Any& b, bool& out);
 // -a, +a, ~a, abs(a), bool(a), len(a), str(a), repr(a), int(a), float(a)
@@ -54,10 +58,61 @@ bool getitem(const Any& a, const Any& key, Any& out);
 // x in a, a a str
 bool contains(const Any& a, const Any& x, bool& out);
 
-// fmt % args: CPython's printf-style formatting of n values. arg(i) is the i-th; text(i, repr)
-// the str() (or repr()) of one these operations do not know (the engine's list, object...).
+// fmt % args: CPython's printf-style formatting of n values. arg(i) is the i-th; text(v, repr)
+// the str() (or repr()) of one these operations do not know (the engine's list, object...);
+// mapping(key) the value %(key)s takes, where args is a mapping (null: it is not one).
 str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::size_t)>& arg,
-            const std::function<std::string(std::size_t, bool)>& text);
+            const std::function<std::string(const Any&, bool)>& text, const std::function<Any(const str&)>* mapping = nullptr);
+
+// A call of a built-in type's method by name, self.name(npos arguments, nkw of them by keyword):
+// CPython's TypeError where it does not take so many. False for a method not in its table.
+bool check_method_args(const Any& self, std::string_view name, std::size_t npos, std::size_t nkw);
+
+// s.name(args...) of a str, its keyword arguments last in args and named in kw, their number
+// checked (check_method_args): every method but join, startswith and endswith of a tuple (an
+// engine's values), format, encode, translate and maketrans, for which it answers false.
+struct StrResult {
+    enum Shape : std::uint8_t { Value, List, Tuple } shape = Value;
+    Any value;         // Value
+    list<str> parts;   // the strs of a List or a Tuple
+};
+bool str_call(const str& s, std::string_view name, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw,
+              StrResult& r);
+
+// a str's method str_call answers false for: one not built yet (a TypeError that says so) or none
+[[noreturn]] SNAKEHEAD_COLD void no_str_method(const Any& self, std::string_view name);
+
+// whether CPython's type of a (a built-in one) has the attribute: hasattr()'s answer, which
+// attribute_error tells from an attribute that is not built here yet
+bool builtin_attribute(const Any& a, std::string_view name);
+
+// a slice's (or find()'s) start or stop: None, or an int, one of any size at the end it is past
+Bound bound_of(const Any& a);
+// an int as a machine integer: past 64 bits CPython's IndexError (item: x[i]) or OverflowError
+std::int64_t index_sized(const Any& a, bool item);
+// pow(b, e, m); round(x, ndigits) of a number (ndigits None: an int), false for another value;
+// hex(), oct() and bin() (base 'x', 'o', 'b'); chr()
+Any pow_mod_any(const Any& b, const Any& e, const Any& m);
+bool round_any(const Any& x, const Any& ndigits, Any& out);
+Any base_text(const Any& x, char base);
+Any chr_any(const Any& x);
+// sum() of floats, as CPython 3.14 adds them (Neumaier's compensated sum)
+struct FloatSum {
+    double high = 0, low = 0;
+    inline void add(double x)
+    {
+        const double t = high + x;
+        low += std::fabs(high) >= std::fabs(x) ? (high - t) + x : (x - t) + high;
+        high = t;
+    }
+    inline double value() const { return low != 0 && std::isfinite(low) ? high + low : high; }
+};
+
+// s.translate(table): lookup gives what a code point maps to, false for one the table lacks
+std::string translate(const str& s, const std::function<bool(const Any& code, Any& to)>& lookup);
+// str.maketrans(x[, y[, z]]) (a dict as a list of its keys and values by turns): the table's keys and
+// values by turns
+list<Any> maketrans(const Any* args, std::size_t n);
 
 // -- the C++ path's engine (the register VM has its own: runtime/vm/dynamic.inc) -----------
 // Lowered dynamic code calls these: op on the arguments, `name` the operation's text after its
@@ -77,11 +132,70 @@ double to_float(const Any& a);
 bool to_bool(const Any& a);
 str to_str(const Any& a);
 list<Any> to_list(const Any& a);
+tuple_of<Any> to_tuple(const Any& a);
 list<Int> to_list_int(const Any& a);
 list<double> to_list_float(const Any& a);
 list<bool> to_list_bool(const Any& a);
 list<str> to_list_str(const Any& a);
 dict<str, Any> to_dict(const Any& a);
+// What an Any holds, as a member of a union in typed code (an int where only a float is one: no)
+template <class T>
+struct AnyTo {   // an object of class T'
+    using C = std::remove_pointer_t<T>;
+    static inline bool fits(const Any& a) { return any_is_object<C>(a); }
+    static inline T get(const Any& a) { return static_cast<T>(a.object()); }
+};
+#define SNK_ANY_TO(T, FITS, GET)                                                                                       \
+    template <>                                                                                                        \
+    struct AnyTo<T> {                                                                                                  \
+        static inline bool fits([[maybe_unused]] const Any& a) { return FITS; }                                               \
+        static inline T get([[maybe_unused]] const Any& a) { return GET; }                                                    \
+    }
+SNK_ANY_TO(std::monostate, a.is_none(), {});
+SNK_ANY_TO(Int, a.kind() == Kind::Int, to_int(a));
+SNK_ANY_TO(bool, a.kind() == Kind::Bool, to_bool(a));
+SNK_ANY_TO(double, a.kind() == Kind::Float, to_float(a));
+SNK_ANY_TO(str, a.kind() == Kind::Str, to_str(a));
+SNK_ANY_TO(list<Any>, any_is_list(a), to_list(a));
+SNK_ANY_TO(tuple_of<Any>, a.type() == &tuple_type, to_tuple(a));
+#undef SNK_ANY_TO
+template <>
+struct AnyTo<dict<str, Any>> {
+    static inline bool fits(const Any& a) { return any_is_dict(a); }
+    static inline dict<str, Any> get(const Any& a) { return to_dict(a); }
+};
+// The TypeError "expected T, got U"
+[[noreturn]] SNAKEHEAD_COLD void expected(const Any& a, const char* type);
+// a, which must be a tuple of n items
+const Any& tuple_sized(const Any& a, std::int64_t n, const char* type);
+template <class V, std::size_t I = 0>
+V to_union(const Any& a, const char* type)
+{
+    if constexpr (I == std::variant_size_v<V>) {
+        // a bool where an int is a member, an int where a float is one
+        if constexpr (requires { V(std::in_place_type<Int>, Int()); })
+            if (a.kind() == Kind::Bool)
+                return V(std::in_place_type<Int>, to_int(a));
+        if constexpr (requires { V(std::in_place_type<double>, 0.0); })
+            if (a.kind() == Kind::Int)
+                return V(std::in_place_type<double>, to_float(a));
+        expected(a, type);
+    } else {
+        using T = std::variant_alternative_t<I, V>;
+        if (AnyTo<T>::fits(a))
+            return V(std::in_place_index<I>, AnyTo<T>::get(a));
+        return to_union<V, I + 1>(a, type);
+    }
+}
+template <class T>
+T* to_object(const Any& a, bool optional)
+{
+    if (optional && a.is_none())
+        return nullptr;
+    if (!any_is_object<T>(a))
+        expected(a, type_short_name(&T::descriptor));
+    return static_cast<T*>(a.object());
+}
 // str(a) and repr(a)
 std::string text(const Any& a, bool as_str);
 // a typed list where dynamic code takes an Any (s.split()): a copy into a list[Any], as the VM's
@@ -93,12 +207,152 @@ Any box_copy(const list<T>& xs)
         out.append(box(x));
     return box(out);
 }
+// ... a typed list that a field holds
+template <class T>
+Any box_field_list(const list<T>& xs)
+{
+    FieldList* out = make<FieldList>();
+    out->of = shaded(xs.object());
+    list<Any> items = list<Any>::of_object(out);
+    for (const T& x : xs)
+        items.append(box(x));
+    return Any::of_object(&FieldList::descriptor, out);
+}
+// ... and a list of dynamic code where a list[T] is expected, for a T no function below converts
+template <class T, class F>
+list<T> to_list_by(const Any& a, const char* type, F convert);
 // repr(a) of a dict of any key, a set, a dict view or a range into out (errors.cpp's report of an
 // exception's args); false for any other value
 bool repr_dynamic(std::string& out, const Any& a);
+// s.format(...) of dynamic code: the fields {name.attr[key]!r:spec} replaced. The engine gives the
+// values (V) and what is done with them: of.positional(i) and of.named(name) an argument,
+// of.attr(v, name) and of.item(v, key, is_index), and of.text(v, conversion, spec) its text.
+template <class V, class Of>
+struct FieldFormatter {
+    Of& of;
+    std::int64_t next = 0;   // the next {}'s argument; -1 once a field gave its number
+
+    [[noreturn]] static void bad(const char* message)
+    {
+        raise_text<ValueError>(message, std::char_traits<char>::length(message));
+        raise_onward();
+    }
+    V value(std::string_view field)
+    {
+        auto digits = [](std::string_view s) { return !s.empty() && s.find_first_not_of("0123456789") == std::string_view::npos; };
+        std::size_t end = field.find_first_of(".[");
+        if (end == std::string_view::npos)
+            end = field.size();
+        const std::string_view first = field.substr(0, end);
+        auto argument = [&]() -> V {
+            if (first.empty()) {
+                if (next < 0)
+                    bad("cannot switch from manual field specification to automatic field numbering");
+                return of.positional(next++);
+            }
+            if (digits(first)) {
+                if (next > 0)
+                    bad("cannot switch from automatic field numbering to manual field specification");
+                next = -1;
+                return of.positional(std::stoll(std::string(first)));
+            }
+            return of.named(first);
+        };
+        V v = argument();
+        while (end < field.size()) {
+            const bool attribute = field[end] == '.';
+            const std::size_t start = end + 1;
+            end = attribute ? field.find_first_of(".[", start) : field.find(']', start);
+            if (end == std::string_view::npos) {
+                if (!attribute)
+                    bad("Missing ']' in format string");
+                end = field.size();
+            }
+            const std::string_view name = field.substr(start, end - start);
+            if (name.empty())
+                bad("Empty attribute in format string");
+            if (attribute)
+                v = of.attr(v, name);
+            else {
+                v = of.item(v, name, digits(name));
+                end++;
+                if (end < field.size() && field[end] != '.' && field[end] != '[')
+                    bad("Only '.' or '[' may follow ']' in format field specifier");
+            }
+        }
+        return v;
+    }
+    std::string run(std::string_view fmt, int depth = 2)
+    {
+        if (depth == 0)
+            bad("Max string recursion exceeded");
+        std::string out;
+        for (std::size_t i = 0; i < fmt.size(); i++) {
+            const char c = fmt[i];
+            if (c != '{' && c != '}') {
+                out += c;
+                continue;
+            }
+            if (i + 1 < fmt.size() && fmt[i + 1] == c) {
+                out += fmt[i++];
+                continue;
+            }
+            if (c == '}')
+                bad("Single '}' encountered in format string");
+            if (i + 1 >= fmt.size())
+                bad("Single '{' encountered in format string");
+            // the field ends at the brace that closes it, those of a spec's own fields inside
+            std::size_t end = i + 1, mark = std::string_view::npos;
+            for (int open = 1; end < fmt.size(); end++) {
+                if (fmt[end] == '[' && mark == std::string_view::npos) {   // a key may hold any character
+                    while (end < fmt.size() && fmt[end] != ']')
+                        end++;
+                    continue;
+                }
+                open += fmt[end] == '{' ? 1 : fmt[end] == '}' ? -1 : 0;
+                if (open == 0)
+                    break;
+                if (mark == std::string_view::npos && (fmt[end] == ':' || fmt[end] == '!'))
+                    mark = end;
+            }
+            if (end >= fmt.size())
+                bad("expected '}' before end of string");
+            const V v = value(fmt.substr(i + 1, std::min(mark, end) - i - 1));
+            char conversion = 0;
+            std::string spec;
+            if (mark < end) {
+                if (fmt[mark] == '!') {
+                    if (mark + 1 >= end)
+                        bad("unmatched '{' in format spec");
+                    if (std::string_view("rsa").find(fmt[mark + 1]) == std::string_view::npos)
+                        bad(("Unknown conversion specifier " + std::string(1, fmt[mark + 1])).c_str());
+                    conversion = fmt[mark + 1];
+                    mark += 2;
+                    if (mark < end && fmt[mark] != ':')
+                        bad("expected ':' after conversion specifier");
+                }
+                if (mark < end)
+                    spec = run(fmt.substr(mark + 1, end - mark - 1), depth - 1);
+            }
+            out += of.text(v, conversion, spec);
+            i = end;
+        }
+        return out;
+    }
+};
 // a, b = v: the tuple eval(Op::Unpack) gives, as the pair or the items the C++ holds
 std::pair<Any, Any> as_pair(const Any& a);
 Any item(const Any& a, std::int64_t i);
+template <class T, class F>
+list<T> to_list_by(const Any& a, const char* type, F convert)
+{
+    if (!any_is_list(a))
+        expected(a, type);
+    list<T> out;
+    for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
+        out.append(convert(x));
+    return out;
+}
 
 // -- the classes of dynamic code on the C++ path ---------------------------------------------
 //
@@ -115,10 +369,28 @@ struct Field {
     const char* name;
     Any (*get)(Object* self);
     void (*set)(Object* self, const Any& v);
+    bool immutable = false;   // a deep copy leaves it as it is (a number, a str, an Enum's member)
+    // of a typed list: the list it holds, after making it `set` (not null, of its type) or, with
+    // `fill`, appending set's items to it
+    Object* (*list_held)(Object* self, Object* set, bool fill) = nullptr;
 };
+template <class T>
+Object* field_list(Object* self, snakehead::list<T>& f, Object* set, bool fill)
+{
+    if (set != nullptr) {
+        if (set->type != &ListObject<T>::gc_type)
+            return nullptr;
+        const auto l = snakehead::list<T>::of_object(static_cast<ListObject<T>*>(set));
+        if (fill)
+            f.extend(l);
+        else
+            f = stored(self, l);
+    }
+    return f.object();
+}
 
 // A method's parameter, after self: how a call passes it (0 by position or keyword, 1 only by
-// position, 2 only by keyword) and whether it has a default.
+// position, 2 only by keyword, 3 *args, a tuple, 4 **kwargs, a dict) and whether it has a default.
 struct Param {
     const char* name;
     std::uint8_t kind;
@@ -140,7 +412,7 @@ struct DataField {
     const char* name;
     std::uint8_t in;   // DataMethod's: repr, eq, hash
 };
-enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4 };
+enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8 };   // (order: over the fields of eq)
 
 struct ClassTable {
     const Descriptor* type;
@@ -157,12 +429,27 @@ struct ClassTable {
     const Param* init_params = nullptr;
     std::uint16_t ninit = 0;
     Any (*make)(const Any* args) = nullptr;
-    // the methods @dataclass generates for it (DataMethod's; the order methods are not among them
-    // yet, on the VM neither), which the runtime runs over these fields, its bases' among them
+    // the methods @dataclass generates for it (DataMethod's), which the runtime runs over these
+    // fields, its bases' among them
     std::uint8_t generated = 0;
     const DataField* data = nullptr;
     std::uint16_t ndata = 0;
+    // an object like o, its fields holding the same values (copy.copy); null: of no plain class
+    Any (*clone)(const Object* o) = nullptr;
 };
+template <class T>
+Any clone_object(const Object* o)
+{
+    const T& from = *static_cast<const T*>(o);
+    if constexpr (!std::is_copy_constructible_v<T> || std::is_abstract_v<T>)
+        return Any();
+    else if constexpr (snakehead::detail::has_init<T>) {
+        T* made = make<T>().object;
+        *made = from;
+        return box(static_cast<const Object*>(made));
+    } else
+        return box(static_cast<const Object*>(make<T>(from)));
+}
 
 // Files a class's table (the value is for a static initialiser).
 bool register_class(const ClassTable* t);
@@ -170,6 +457,10 @@ bool register_class(const ClassTable* t);
 bool missing(const Any& a);
 // What a table's function cannot do yet: the TypeError "... does not run on the C++ path yet".
 [[noreturn]] SNAKEHEAD_COLD void not_supported(const char* what);
+// Dynamic code changing (`what`: "append()") the list read from a typed object's field: a TypeError.
+[[noreturn]] SNAKEHEAD_COLD void refuse_field_list(std::string_view what);
+// Whether list.`name`() changes the list.
+bool changes_list(std::string_view name);
 
 // -- function values and iterators of dynamic code on the C++ path ---------------------------
 
@@ -186,6 +477,7 @@ struct FuncInfo {
 struct FuncObj : Object {
     const FuncInfo* info = nullptr;
     Any (*invoke)(FuncObj* self, const Any* args) = nullptr;
+    const Object* (*closure)(const FuncObj* self) = nullptr;   // what it boxes: a variable's is boxed again at each read
 };
 
 template <class Sig>
@@ -198,6 +490,7 @@ struct FnBox final : FuncObj {
     FnBox(fn<Sig> f_, const FuncInfo* info_, Thunk thunk_) : f(shaded(f_)), thunk(thunk_)
     {
         info = info_;
+        closure = [](const FuncObj* self) { return static_cast<const FnBox*>(self)->f.object(); };
         invoke = [](FuncObj* self, const Any* args) -> Any {
             FnBox* b = static_cast<FnBox*>(self);
             if (b->thunk == nullptr)
@@ -220,6 +513,32 @@ Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
 {
     FnBox<Sig>* b = make<FnBox<Sig>>(f, info, thunk);
     return Any::of_object(&FnBox<Sig>::descriptor, b);
+}
+
+// The object of a module's function as a value, one for all who read it, as CPython's (h is h):
+// Tag is a type of the function's own, the slot is filled where it is first read.
+struct FuncSlot {
+    std::atomic<FuncObj*> value{nullptr};
+    FuncSlot* next = nullptr;   // of the filled ones, which are roots
+};
+template <class Tag>
+inline FuncSlot function_slot;
+// Keeps `made` in the slot, unless another thread was first; gives the one that is there.
+FuncObj* keep_function(FuncSlot& slot, FuncObj* made);
+template <class Fn>
+struct fn_signature;
+template <class Sig>
+struct fn_signature<fn<Sig>> {
+    using type = Sig;
+};
+template <class Tag, class Fn, class F>
+Any module_function(F f, const FuncInfo* info, typename FnBox<typename fn_signature<Fn>::type>::Thunk thunk)
+{
+    using Box = FnBox<typename fn_signature<Fn>::type>;
+    FuncObj* o = function_slot<Tag>.value.load(std::memory_order_acquire);
+    if (o == nullptr)
+        o = keep_function(function_slot<Tag>, make<Box>(Fn(f), info, thunk));
+    return Any::of_object(&Box::descriptor, o);
 }
 
 // An iterator of dynamic code: iter(), enumerate(), zip(), reversed() of an Any, and a generator
@@ -267,8 +586,52 @@ Any from_iterator(Iterator<T>* it)
 // The iterator eval(Op::Iter) gave, for a for loop
 Iterator<Any>* iterate(const Any& it);
 
+// The type object of a built-in type by its name (int, frozenset, generator...), null for another
+const Descriptor* builtin_type(std::string_view name);
+// type(a): a class's own type object, a built-in type's by its name
+const Descriptor* type_of_value(const Any& a);
+// NotImplemented: a type object of its own, which the operators' dispatch looks for in what a
+// dunder method gives. A method whose result is typed bool (__eq__, __lt__) gives false and sets
+// `declined`, which the dispatch clears before a call and reads after it.
+extern const Descriptor not_implemented;
+extern bool declined;
+// Whether a dunder method's result says that it does not take these operands
+inline bool said_no(const Any& result)
+{
+    const bool no = declined || (result.kind() == Kind::Type && result.type_value() == &not_implemented);
+    declined = false;
+    return no;
+}
+// pow(b, e, m) of ints, as CPython's: the inverse for a negative e
+Any pow_mod(const Any& b, const Any& e, const Any& m);
+// A number's attribute (numerator, real), or the call of its method that takes no arguments; a
+// pair for as_integer_ratio(). False where it has none of that name
+bool number_attr(const Any& x, std::string_view name, Any& out);
+struct NumberResult {
+    Any value, second;
+    bool pair = false;
+};
+bool number_method(const Any& x, std::string_view name, NumberResult& out);
+// math.floor(x), ceil and trunc of a number
+bool number_whole(const Any& x, std::string_view name, Any& out);
+// isinstance(a, t)
+bool instance_of(const Any& a, const Descriptor* t);
+// object(): an object of its own, which a module compares with `is`
+struct PlainObject final : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    inline void trace_fields(Tracer&) const {}
+};
+// Whether CPython's built-in type (by its name: "list", "str", an iterator's) has that public
+// method, or one of the dunder methods dynamic code calls by name: so that `add = xs.append` is a
+// bound method and hasattr(d, "keys") is true
+bool has_builtin_method(std::string_view type, std::string_view name);
+// The operation a dunder method of a built-in type is (xs.__len__()), its operands the object and
+// the arguments; false for another name
+bool dunder_operation(std::string_view name, std::size_t nargs, Op& op);
+
 // CPython's errors, for the engine's values too
-[[noreturn]] SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any& b);
+[[noreturn]] SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any& b, bool inplace = false);
 [[noreturn]] SNAKEHEAD_COLD void compare_error(Op op, const Any& a, const Any& b);
 [[noreturn]] SNAKEHEAD_COLD void unary_error(Op op, const Any& a);
 [[noreturn]] SNAKEHEAD_COLD void attribute_error(const Any& a, std::string_view name);
@@ -291,5 +654,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 // argument-dependent lookup from str.hpp's str_text and repr_text
 inline std::string to_text(const Any& a) { return dyn::text(a, true); }
 inline std::string repr_text(const Any& a) { return dyn::text(a, false); }
+// repr() of an Any the shared runtime makes itself (errors.cpp)
+std::string any_repr_text(const Any& a);
 
 }  // namespace snakehead

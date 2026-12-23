@@ -26,22 +26,22 @@ f 71 77 20 __init__
 106 28 return n
 f 96 107 25 inner
 110 31 def middle(n: int) -> int:
-116 32 try:
-120 33 return inner(n)
-l 117 123
-126 35 print("seen", b.code)
-128 36 raise
-l 124 130
-131 32 try:
-f 111 133 31 middle
-136 39 def main() -> None:
-142 40 s = Square(3)
-144 41 print(s.name, s.sides, s.size)
-145 42 try:
-149 43 print(middle(1))
-153 44 print(middle(5))
-l 146 156
-158 46 print("cleanup")
-l 157 159
-160 42 try:
-f 137 161 39 main
+119 32 try:
+123 33 return inner(n)
+l 120 126
+129 35 print("seen", b.code)
+132 36 raise
+l 127 135
+136 32 try:
+f 111 138 31 middle
+141 39 def main() -> None:
+149 40 s = Square(3)
+153 41 print(s.name, s.sides, s.size)
+156 42 try:
+160 43 print(middle(1))
+165 44 print(middle(5))
+l 157 169
+171 46 print("cleanup")
+l 170 173
+174 42 try:
+f 142 175 39 main

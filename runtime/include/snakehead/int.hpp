@@ -197,6 +197,39 @@ SNAKEHEAD_INLINE bool word_sub(std::int64_t a, std::int64_t b, std::int64_t& r)
     return ((a ^ b) & (a ^ r)) >= 0;
 #endif
 }
+// a + b and a - b of two words: false when one of them is a big one's, or the result is. With b
+// a constant (n += 1) the sum's own low bit is a's, so that a small word is in no second
+// register, and what is asked of the result next finds its tag known.
+SNAKEHEAD_INLINE bool small_add(std::int64_t a, std::int64_t b, std::int64_t& r)
+{
+#if defined(__GNUC__) || defined(__clang__)
+    if (__builtin_constant_p(b) && (b & 1) == 0) {
+        if (word_add(a, b, r)) [[likely]]
+            if ((r & 1) == 0) [[likely]]
+                return true;
+        return false;
+    }
+#endif
+    if (((a | b) & 1) == 0) [[likely]]
+        if (word_add(a, b, r)) [[likely]]   // (two tests: joined, clang keeps the flag in a register)
+            return true;
+    return false;
+}
+SNAKEHEAD_INLINE bool small_sub(std::int64_t a, std::int64_t b, std::int64_t& r)
+{
+#if defined(__GNUC__) || defined(__clang__)
+    if (__builtin_constant_p(b) && (b & 1) == 0) {
+        if (word_sub(a, b, r)) [[likely]]
+            if ((r & 1) == 0) [[likely]]
+                return true;
+        return false;
+    }
+#endif
+    if (((a | b) & 1) == 0) [[likely]]
+        if (word_sub(a, b, r)) [[likely]]
+            return true;
+    return false;
+}
 SNAKEHEAD_INLINE bool word_mul(std::int64_t a, std::int64_t b, std::int64_t& r)
 {
 #if defined(__GNUC__) || defined(__clang__)
@@ -279,17 +312,15 @@ public:
     friend SNAKEHEAD_INLINE Int operator+(Int a, Int b)
     {
         std::int64_t r;
-        if (((a.w_ | b.w_) & 1) == 0) [[likely]]
-            if (detail::word_add(a.w_, b.w_, r)) [[likely]]   // (two tests: joined, clang keeps the flag in a register)
-                return of_word(r);
+        if (detail::small_add(a.w_, b.w_, r)) [[likely]]
+            return of_word(r);
         return of_word(bigint::add(a.w_, b.w_));
     }
     friend SNAKEHEAD_INLINE Int operator-(Int a, Int b)
     {
         std::int64_t r;
-        if (((a.w_ | b.w_) & 1) == 0) [[likely]]
-            if (detail::word_sub(a.w_, b.w_, r)) [[likely]]   // (two tests: joined, clang keeps the flag in a register)
-                return of_word(r);
+        if (detail::small_sub(a.w_, b.w_, r)) [[likely]]
+            return of_word(r);
         return of_word(bigint::sub(a.w_, b.w_));
     }
     friend SNAKEHEAD_INLINE Int operator*(Int a, Int b)
@@ -452,17 +483,15 @@ SNAKEHEAD_INLINE Int settle(Int r, const Int& a, const Int& b) noexcept
 template <unsigned M> SNAKEHEAD_INLINE Int add(const Int& a, const Int& b)
 {
     std::int64_t r;
-    if (((a.word() | b.word()) & 1) == 0) [[likely]]
-        if (detail::word_add(a.word(), b.word(), r)) [[likely]]   // (two tests: joined, clang keeps the flag in a register)
-            return Int::of_word(r);
+    if (detail::small_add(a.word(), b.word(), r)) [[likely]]
+        return Int::of_word(r);
     return Int::of_word(detail::own_op(a.word(), b.word(), detail::OwnOp::Add, M));
 }
 template <unsigned M> SNAKEHEAD_INLINE Int sub(const Int& a, const Int& b)
 {
     std::int64_t r;
-    if (((a.word() | b.word()) & 1) == 0) [[likely]]
-        if (detail::word_sub(a.word(), b.word(), r)) [[likely]]   // (two tests: joined, clang keeps the flag in a register)
-            return Int::of_word(r);
+    if (detail::small_sub(a.word(), b.word(), r)) [[likely]]
+        return Int::of_word(r);
     return Int::of_word(detail::own_op(a.word(), b.word(), detail::OwnOp::Sub, M));
 }
 template <unsigned M> SNAKEHEAD_INLINE Int mul(const Int& a, const Int& b)

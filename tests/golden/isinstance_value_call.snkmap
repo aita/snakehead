@@ -10,10 +10,10 @@ f 26 32 10 f
 42 19 if isinstance(f(), F) and n > 0:
 46 20 return 1
 52 21 while n < 0 and isinstance(f(), F):
-64 22 n += 1
-66 23 return n
-f 36 67 18 test
-70 15 print(isinstance(f(), F))
-83 26 print(test(1), test(-2))
-f 71 91 1 <module>
-94 15 print(isinstance(f(), F))
+63 22 n += 1
+67 23 return n
+f 36 68 18 test
+71 15 print(isinstance(f(), F))
+84 26 print(test(1), test(-2))
+f 72 92 1 <module>
+95 15 print(isinstance(f(), F))

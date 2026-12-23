@@ -83,7 +83,7 @@ class K:
 
     def __eq__(self, other):
         if not isinstance(other, K):
-            return False
+            return self.x == other
         LOG.append(self.x * 100 + other.x)
         if ACTS:
             LEFT[0] -= 1
@@ -125,8 +125,10 @@ class Tables:
     def key(self) -> str:
         """One of a few keys, most of whose hashes are the same or near."""
         x = self.r.randrange(24)
+        if self.kind == "mixed" and self.r.random() < 0.5:   # (a number that is equal to an object)
+            return str(x)
         k = f"K({x}, {x % self.spread})"
-        if self.kind == "K":
+        if self.kind in ("K", "mixed"):
             return k
         return f"({k}, {x % 2})" if self.kind == "tuple" else f"P({k}, {x % 2})"
 
@@ -176,14 +178,14 @@ class Tables:
 
     def unit(self, i: int) -> None:
         r = self.r
-        self.kind = r.choice(["K", "K", "K", "P", "P" if self.typed else "tuple"])
-        self.spread = r.choice([1, 2, 3, 8, 24])
-        shown = {"K": "K", "tuple": "tuple[K, int]", "P": "P"}[self.kind]
+        self.kind = r.choice(["K", "K", "K", "P", "P" if self.typed else "tuple", "K" if self.typed else "mixed"])
+        self.spread = 24 if self.kind == "mixed" else r.choice([1, 2, 3, 8, 24])
+        shown = {"K": "K", "mixed": "", "tuple": "tuple[K, int]", "P": "P"}[self.kind]
         nothing = " -> None" if self.typed else ""
         self.put(f"def u{i}(){nothing}:")
         self.depth = 1
         for name in "stde":
-            keys = [self.key() for _ in range(r.choice([0, 1, 3, 5, 9]))]
+            keys = [self.key() for _ in range(r.choice([0, 1, 3, 5, 9, 9, 40]))]   # (one of 40 has more than 8 times the elements of one of 1)
             of = f"set[{shown}]" if name in "st" else f"dict[{shown}, int]"
             if name in "st":
                 self.put(f"{name}{self.hint(of)} = " + (f"{{{', '.join(keys)}}}" if keys else "set()"))
@@ -192,9 +194,9 @@ class Tables:
         for name in "stde":
             self.put(f"def grow_{name}(){nothing}:")
             self.depth = 2
-            self.put(f"for i in range({r.choice([3, 8, 30])}):")
+            self.put(f"for i in range({r.choice([3, 8, 30, 30, 300])}):")
             self.depth = 3
-            k = {"K": "K(30 + i, i)", "tuple": "(K(30 + i, i), 0)", "P": "P(K(30 + i, i), 0)"}[self.kind]
+            k = {"K": "K(30 + i, i)", "mixed": "K(30 + i, i)", "tuple": "(K(30 + i, i), 0)", "P": "P(K(30 + i, i), 0)"}[self.kind]
             self.put(f"{name}.add({k})" if name in "st" else f"{name}[{k}] = i")
             self.depth = 1
         for n in range(r.randint(3, 7)):

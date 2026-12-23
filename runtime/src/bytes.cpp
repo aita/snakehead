@@ -160,9 +160,10 @@ void fault_encode(const char* codec, std::string_view text, const std::vector<ch
 // -- error handlers -----------------------------------------------------------------
 
 // The handlers Snakehead applies: CPython's "strict", "ignore", "replace" and
-// "backslashreplace". Any other name is looked up only when the codec meets an error (CPython
-// does the same), and is its LookupError then.
-enum class Handler : std::uint8_t { Strict, Ignore, Replace, BackslashReplace, Unknown };
+// "backslashreplace", and "surrogatepass", with which utf-8 takes a lone surrogate as its three
+// bytes (any other error is then the codec's own, as "strict" raises it). Any other name is looked
+// up only when the codec meets an error (CPython does the same), and is its LookupError then.
+enum class Handler : std::uint8_t { Strict, Ignore, Replace, BackslashReplace, SurrogatePass, Unknown };
 
 Handler handler_named(std::string_view h)
 {
@@ -174,6 +175,8 @@ Handler handler_named(std::string_view h)
         return Handler::Replace;
     if (h == "backslashreplace")
         return Handler::BackslashReplace;
+    if (h == "surrogatepass")
+        return Handler::SurrogatePass;
     return Handler::Unknown;
 }
 
@@ -250,6 +253,7 @@ bytes encode_narrow_with(const str& s, char32_t limit, const char* codec, const 
         while (end < points.size() && points[end] >= limit)
             ++end;
         switch (handler) {
+        case Handler::SurrogatePass:
         case Handler::Strict: fault_encode(codec, t, points, i, end, why); return bytes();
         case Handler::Unknown: fault_handler(hname); return bytes();
         case Handler::Ignore: break;
@@ -705,6 +709,7 @@ str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname
     out.reserve(n);
     const auto failed = [&](std::size_t start, std::size_t end, const char* why) {
         switch (handler) {
+        case Handler::SurrogatePass:
         case Handler::Strict: fault_decode("utf-8", s, start, end, why); return false;
         case Handler::Unknown: fault_handler(hname); return false;
         case Handler::Ignore: break;
@@ -731,7 +736,7 @@ str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname
             need = 2;
             if (c == 0xE0)
                 lo = 0xA0;
-            else if (c == 0xED)
+            else if (c == 0xED && handler != Handler::SurrogatePass)
                 hi = 0x9F;   // no surrogates
         } else if (c >= 0xF0 && c <= 0xF4) {
             need = 3;
@@ -784,6 +789,7 @@ str decode_ascii_with(std::string_view s, Handler handler, std::string_view hnam
             continue;
         }
         switch (handler) {
+        case Handler::SurrogatePass:
         case Handler::Strict: fault_decode("ascii", s, i, i + 1, "ordinal not in range(128)"); return str();
         case Handler::Unknown: fault_handler(hname); return str();
         case Handler::Ignore: break;
@@ -846,7 +852,7 @@ bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
     for (std::size_t i = 0; i + 1 < t.size(); ++i)
         if (static_cast<unsigned char>(t[i]) == 0xED && static_cast<unsigned char>(t[i + 1]) >= 0xA0)
             surrogate = true;
-    if (!surrogate)
+    if (!surrogate || handler == Handler::SurrogatePass)
         return bytes(t);
     const std::vector<char32_t> points = points_of(t);
     std::string out;
@@ -861,6 +867,7 @@ bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
         while (end < points.size() && is_surrogate(points[end]))
             ++end;
         switch (handler) {
+        case Handler::SurrogatePass:
         case Handler::Strict: fault_encode("utf-8", t, points, i, end, "surrogates not allowed"); return bytes();
         case Handler::Unknown: fault_handler(hname); return bytes();
         case Handler::Ignore: break;

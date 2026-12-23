@@ -68,7 +68,7 @@ snakehead::str K::repr_()
     // L17: return f"K{self.x}"
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+    snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                        {x}));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(17);

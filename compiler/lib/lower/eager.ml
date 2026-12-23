@@ -102,7 +102,7 @@ let uses (x : expr) =
      | Closure f -> List.iter (fun (v : var) -> acc := IS.add v.vid !acc) f.captures
      | _ -> ());
     List.iter go (children x);
-    List.iter (fun b -> List.iter go (block_exprs b)) (match x.e with Comp (b, _) -> [ b ] | _ -> [])
+    List.iter (fun b -> List.iter go (own_exprs b)) (match x.e with Comp (b, _) -> [ b ] | _ -> [])
   in
   go x;
   !acc
@@ -171,6 +171,7 @@ let compute ~(params : var list) ~generator (body : stmt list) =
     let rec scan ok (x : expr) =
       (match x.e with
        | Local v -> if not ok then no v
+       | Comp (_, v) -> no v   (* (v := e): v, read by what is around it *)
        | Closure f -> List.iter no f.captures
        | _ -> ());
       let child_ok = match x.e with

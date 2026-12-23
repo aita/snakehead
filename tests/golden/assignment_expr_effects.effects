@@ -1,0 +1,8 @@
+low: noraise; noalloc
+sm: noraise; noalloc
+Later.__init__: noraise; noalloc
+Later.run: noraise; may allocate: line 25 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+late: may raise NameError; may allocate: line 29 makes a function value, which allocates
+$init: may raise NameError; may allocate: line 40 calls Later.run, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 25)
+$start: may raise NameError; may allocate: line 40 calls $init, which calls late, which makes a function value, which allocates (line 29)
+show (line 29): may raise NameError; noalloc

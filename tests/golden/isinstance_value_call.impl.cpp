@@ -50,7 +50,6 @@ snakehead::Int test(snakehead::Int n)
     SNK_ROOTS(depth_.context(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
     while (true) {
-        snakehead::shadow::safe_point();
         bool and_1 = n < 0;
         if (and_1) {
             F snk_h_taken21_20 = ::snk::isinstance_value_call::f();
@@ -62,6 +61,8 @@ snakehead::Int test(snakehead::Int n)
             break;
         SNK_SAFEPOINT(21);
         snakehead::shadow::root<0>(snk_roots_, n += 1);
+        snakehead::shadow::safe_point_big(n);
+        snakehead::shadow::root<0>(snk_roots_, n);
     }
     return n;
 }

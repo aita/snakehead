@@ -59,41 +59,41 @@ f 96 200 23 change
 843 52 for i, k in enumerate(d):
 857 55 elif how == 5:
 863 56 print([bool(d.pop(k, 0)) for k in d])
-918 57 elif how == 6:
-930 58 for k in d:
-947 59 seen += 1
-954 60 change()
-956 61 break
-963 58 for k in d:
-972 63 for k in d:
-993 64 for v in d.values():
-1016 65 seen += v
-1030 64 for v in d.values():
-1031 66 change()
-1039 63 for k in d:
-1047 67 print(act, how, seen, d)
-l 480 1049
-1052 69 print(act, how, seen, e, d)
-l 1050 1068
-1071 34 try:
-1077 70 o = {K(1): 1, K(2): 2}
-1098 71 try:
-1105 72 for q in o:
-1119 73 o[K(q.x + 10)] = 1
-1150 72 for q in o:
-l 1099 1151
-1153 75 print(e, o)
-l 1152 1156
-1157 71 try:
-1158 76 f = {1.5: 1}
-1162 77 try:
-1169 78 for g in f.keys():
-1186 79 f.clear()
-1190 78 for g in f.keys():
-l 1163 1191
-1193 81 print(e, f)
-l 1192 1196
-1197 77 try:
-f 211 1198 17 main
-1201 84 main()
-f 1202 1209 1 <module>
+922 57 elif how == 6:
+934 58 for k in d:
+951 59 seen += 1
+958 60 change()
+960 61 break
+967 58 for k in d:
+976 63 for k in d:
+997 64 for v in d.values():
+1020 65 seen += v
+1034 64 for v in d.values():
+1035 66 change()
+1043 63 for k in d:
+1051 67 print(act, how, seen, d)
+l 480 1053
+1056 69 print(act, how, seen, e, d)
+l 1054 1072
+1075 34 try:
+1081 70 o = {K(1): 1, K(2): 2}
+1102 71 try:
+1109 72 for q in o:
+1123 73 o[K(q.x + 10)] = 1
+1154 72 for q in o:
+l 1103 1155
+1157 75 print(e, o)
+l 1156 1160
+1161 71 try:
+1162 76 f = {1.5: 1}
+1166 77 try:
+1173 78 for g in f.keys():
+1190 79 f.clear()
+1194 78 for g in f.keys():
+l 1167 1195
+1197 81 print(e, f)
+l 1196 1200
+1201 77 try:
+f 211 1202 17 main
+1205 84 main()
+f 1206 1213 1 <module>

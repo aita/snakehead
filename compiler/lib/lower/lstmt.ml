@@ -82,6 +82,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
 and lstmt_ fx sx (s : stmt) : C.stmt list =
   let src = Some s.id in
   let mark = with_src s.id in
+  Shadow.note_makes s;
   let comment () = C.s (C.Comment (stmt_comment fx.src s.sloc)) in
   (* statements split into several get the Python line above them *)
   let split pre body =
@@ -349,7 +350,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | TDict (_, TInt), BitOr -> Some "or"
         | TDict (_, TInt), BitXor -> Some "xor"
         | _ -> None in
-      if key = None && simple && x.ty = elem then name else None in
+      if name <> None && key = None && simple && equal_ty x.ty elem then name else None in
     let unchecked = (match l.ty with TList _ -> unchecked_index l i | _ -> false) in
     let read = if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
       else if unchecked then unchecked_at cl ci ki else C.Index (cl, ci) in

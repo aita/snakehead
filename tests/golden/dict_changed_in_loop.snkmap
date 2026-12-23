@@ -61,7 +61,7 @@ f 71 96 22 change
 286 60 break
 290 62 for k in d:
 299 63 for v in d.values():
-309 64 seen += v
+308 64 seen += v
 312 65 change()
 319 66 print(act, how, seen, d)
 l 154 320

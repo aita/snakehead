@@ -262,29 +262,36 @@ bool beats::snk_h_step(snakehead::NoneType& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"beats", "none_yielded.py", 29};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         snakehead::print("first");
+        snakehead::shadow::safe_point();
         // L31: yield
-        out = snakehead::NoneType{};
+        snakehead::shadow::root<1>(snk_roots_, out = snakehead::NoneType{});
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 31);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
         snakehead::print("second");
+        snakehead::shadow::safe_point();
         // L33: yield None
-        out = snakehead::NoneType{};
+        snakehead::shadow::root<1>(snk_roots_, out = snakehead::NoneType{});
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 33);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -336,23 +343,29 @@ bool snk_u_returned::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"returned", "none_yielded.py", 47};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L49: got = yield n
-        out = n;
+        snakehead::shadow::root<1>(snk_roots_, out = n);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 49);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
         snakehead::take_sent<true>(got, sent, "int | None");
+        snakehead::shadow::safe_point();
         // L50: return n if got is None else got
         returned = got.index() == 1 ? n : *std::get_if<0>(&got);
+        snakehead::shadow::safe_point();
         state = -1;
         return false;
     }
@@ -618,6 +631,7 @@ void snk_h_top()
     snakehead::shadow::root<18>(snk_roots_, beats_4);
     while (beats_4->snk_h_next(snk_h_v_ZuZu42_60)) {
         snakehead::shadow::root<17>(snk_roots_, snk_h_v_ZuZu42_60);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(42);
         if (true) {
             snk_h_comp_42_60 = true;

@@ -1,0 +1,17 @@
+[../../stdlib/math.py]
+_log: may raise ValueError, OverflowError; noalloc
+_ln: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 94 calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+_log2: may raise ValueError, OverflowError; noalloc
+_log10: may raise ValueError, OverflowError; noalloc
+_log_by: may raise ValueError, OverflowError; noalloc
+_log_int: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 117 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+log: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 145 calls _ln, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+log2: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 156 calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+log10: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 167 calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+_bit_length: noraise; noalloc
+$init: may raise ValueError; noalloc
+[math_log_bigint.py]
+$init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 7 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+$start: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 3 calls $init, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 7)
+lambda (line 23): may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 23 calls log2, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+lambda (line 23): may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 23 calls log10, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)

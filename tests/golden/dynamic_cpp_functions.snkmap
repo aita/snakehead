@@ -52,7 +52,7 @@ f 454 466 52 <lambda>
 f 474 486 52 <lambda>
 f 494 505 52 <lambda>
 513 42 def values():
-536 43 p = power
+534 43 p = power
 569 44 print(p(3), p(3, 3), p(2, exp=5), p(base=4), p(2, scale=10), p(2, 3, scale=2))
 607 45 inc = lambda v, by=1: v + by
 610 46 twice = compose(inc, inc)
@@ -63,65 +63,65 @@ f 494 505 52 <lambda>
 699 49 for name in sorted(table):
 701 51 print(apply_all([p, inc, twice, len], [1, 2, 3]) if False else apply_all([p, inc, twice], 3))
 754 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
-774 53 try:
-778 54 print(call())
-l 775 782
-784 56 print("TE", e)
-l 783 785
-786 53 try:
-f 514 789 42 values
-791 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
-f 792 806 61 <lambda>
-f 811 825 61 <lambda>
-829 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
-f 830 844 62 <lambda>
-f 849 862 62 <lambda>
-866 64 nums.sort(key=abs)
-f 867 880 64 <lambda>
-884 66 nums.sort(key=lambda v: -v, reverse=True)
-f 885 898 66 <lambda>
-903 59 def keys():
-910 60 words = ["pear", "fig", "banana", "kiwi"]
-923 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
-943 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
-957 63 nums = [5, -3, 2, -8]
-961 64 nums.sort(key=abs)
-965 65 print(nums)
-969 66 nums.sort(key=lambda v: -v, reverse=True)
-985 67 print(nums)
-f 904 989 59 keys
-992 70 def generators():
-1006 71 c = counter(10)
-1058 72 print(next(c), next(c))
-1070 73 for i, v in enumerate(c):
-1100 74 if i == 2:
-1104 75 break
-1106 76 print("enum", i, v)
-1111 73 for i, v in enumerate(c):
-1113 77 print(list(zip("abc", counter(0))), list(evens(7)), sum(evens(10)))
-1142 78 g = evens(5)
-1146 79 a, b, c3 = g
-1161 80 print(a, b, c3)
-1166 81 try:
-1170 82 x, y = evens(8)
-l 1167 1179
-1181 84 print("VE", e)
-l 1180 1183
-1184 81 try:
-1185 85 it = evens(4)
-1189 86 print(next(it), next(it), next(it, "end"))
-1207 87 ev = evens(9)
-1211 88 print(2 in ev, 3 in ev, next(ev, "none"))
-1227 89 seen = []
-1233 90 for v in counter(1):
-1243 91 if v > 3:
-1247 92 break
-1249 93 seen.append(v)
-1282 90 for v in counter(1):
-1283 94 print(seen)
-f 993 1287 70 generators
-1290 98 values()
-1298 99 keys()
-1300 100 generators()
-f 1291 1302 1 <module>
-1305 98 values()
+787 53 try:
+791 54 print(call())
+l 788 795
+797 56 print("TE", e)
+l 796 798
+799 53 try:
+f 514 802 42 values
+804 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
+f 805 819 61 <lambda>
+f 824 838 61 <lambda>
+842 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+f 843 857 62 <lambda>
+f 862 875 62 <lambda>
+879 64 nums.sort(key=abs)
+f 880 893 64 <lambda>
+897 66 nums.sort(key=lambda v: -v, reverse=True)
+f 898 911 66 <lambda>
+916 59 def keys():
+923 60 words = ["pear", "fig", "banana", "kiwi"]
+936 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
+956 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+970 63 nums = [5, -3, 2, -8]
+974 64 nums.sort(key=abs)
+978 65 print(nums)
+982 66 nums.sort(key=lambda v: -v, reverse=True)
+998 67 print(nums)
+f 917 1002 59 keys
+1005 70 def generators():
+1019 71 c = counter(10)
+1071 72 print(next(c), next(c))
+1083 73 for i, v in enumerate(c):
+1113 74 if i == 2:
+1117 75 break
+1119 76 print("enum", i, v)
+1124 73 for i, v in enumerate(c):
+1126 77 print(list(zip("abc", counter(0))), list(evens(7)), sum(evens(10)))
+1155 78 g = evens(5)
+1159 79 a, b, c3 = g
+1174 80 print(a, b, c3)
+1179 81 try:
+1183 82 x, y = evens(8)
+l 1180 1192
+1194 84 print("VE", e)
+l 1193 1196
+1197 81 try:
+1198 85 it = evens(4)
+1202 86 print(next(it), next(it), next(it, "end"))
+1220 87 ev = evens(9)
+1224 88 print(2 in ev, 3 in ev, next(ev, "none"))
+1240 89 seen = []
+1246 90 for v in counter(1):
+1256 91 if v > 3:
+1260 92 break
+1262 93 seen.append(v)
+1295 90 for v in counter(1):
+1296 94 print(seen)
+f 1006 1300 70 generators
+1303 98 values()
+1311 99 keys()
+1313 100 generators()
+f 1304 1315 1 <module>
+1318 98 values()

@@ -21,11 +21,11 @@ def main() -> None:
     broken = [b"a\xffb", b"\xe2\x82", b"\xe2(\xa1", b"\xed\xa0\x80", b"\xff\xff"]
     for b in broken:
         for enc in ["utf-8", "ascii"]:
-            for errors in ["ignore", "replace", "backslashreplace", "strict"]:
+            for errors in ["ignore", "replace", "backslashreplace", "surrogatepass", "strict"]:
                 decoded(b, enc, errors)
     for s in ["caf\xe9", "a" + chr(0xD800) + "b", "caf€"]:
         for enc in ["utf-8", "ascii", "latin-1"]:
-            for errors in ["ignore", "replace", "backslashreplace", "strict"]:
+            for errors in ["ignore", "replace", "backslashreplace", "surrogatepass", "strict"]:
                 encoded(s, enc, errors)
     # latin-1's decoder meets no error: a handler it does not know is not looked up, as in CPython
     bogus = "bog" + "us"

@@ -393,8 +393,8 @@ let compared_as_union (a : ty) (b : ty) =
   end else None
 
 (* The type both operands of such a comparison convert to; an error where the runtime does not
-   compare its members as CPython does. *)
-let union_operands loc (a : ty) (b : ty) =
+   compare its members as CPython does ([ne]: the operator is !=, which asks an __ne__ first). *)
+let union_operands loc ~ne (a : ty) (b : ty) =
   let ts, overlap = Option.get (compared_as_union a b) in
   if not (overlap || List.mem TNone ts) then
     error loc "comparing %s and %s is not supported" (ty_name a) (ty_name b);
@@ -405,6 +405,8 @@ let union_operands loc (a : ty) (b : ty) =
      never asks it *)
   let verify () =
   List.iter (function
+      | TClass c when ne && List.exists (fun d -> find_method d "__ne__" <> None) (c :: subtree (generic_of c)) ->
+        error loc "!= on %s is not supported yet: %s, or a class derived from it, has an __ne__ of its own" (ty_name u) c.cname
       | TClass c when find_method c "__eq__" <> None ->
         error loc "== on %s is not supported yet: %s has an __eq__ of its own, which CPython calls with a value of another member" (ty_name u) c.cname
       | TClass c when is_protocol c -> error loc "== on %s is not supported yet: %s is a Protocol" (ty_name u) c.cname
@@ -420,7 +422,7 @@ let union_operands loc (a : ty) (b : ty) =
   (* a class below a member's may come later *)
   (match classes_in_ty [] u with
    | [] -> verify ()
-   | cs -> Closed_world.check ("==union:" ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name u) verify);
+   | cs -> Closed_world.check ((if ne then "!=union:" else "==union:") ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name u) verify);
   u
 
 (* A type whose value is a C++ pointer: None is a null pointer in it too (Types.is_reference,
@@ -431,18 +433,18 @@ let rec pointer_reference = function
   | TOptional t -> pointer_reference t
   | _ -> false
 
-(* The result of d.get(k): the value's type with None. An object type is the same pointer
+(* The result of d.get(k) and d.pop(k, None): the value's type with None. An object type is the same pointer
    (TOptional); a value is a union with None (a std::variant in C++). Only the value types
    Types.union_ty admits, and objects, have a representation the runtime can return. *)
-let get_optional loc (v : ty) =
+let get_optional ?(what = "get() with one argument") loc (v : ty) =
   if pointer_reference v then union_ty loc [ (loc, v); (loc, TNone) ]
   else
     match v with
     | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ ->
       union_ty loc [ (loc, v); (loc, TNone) ]
     | _ ->
-      error loc "get() with one argument of a dict whose values are %s is not supported yet: pass a default (d.get(k, default))"
-        (ty_name v)
+      error loc "%s of a dict whose values are %s is not supported yet: pass a default of the values' type"
+        what (ty_name v)
 
 (* The methods of dict, set and str Snakehead supports: by receiver, name and number of
    arguments, their parameter types, result, whether they write the receiver and
@@ -464,6 +466,7 @@ let container_method ~loc t name nargs =
   | TDict (k, v), "copy", 0 -> Some ([], TDict (k, v), false, false)
   | TDict (k, v), "pop", 1 -> Some ([ k ], v, true, true)
   | TDict (k, v), "pop", 2 -> Some ([ k; v ], v, true, false)
+  | TDict (k, v), "pop_or_none", 1 -> Some ([ k ], get_optional ~what:"pop() with None as the default" loc v, true, false)   (* d.pop(k, None) *)
   | TDict (k, v), "setdefault", 2 -> Some ([ k; v ], v, true, false)
   | TDict (k, v), "popitem", 0 -> Some ([], TTuple [ k; v ], true, true)
   | TDict (k, v), "keys", 0 -> Some ([], TDictView (VKeys, k, v), false, false)   (* live views *)
@@ -512,7 +515,7 @@ let container_method ~loc t name nargs =
 let container_arg_read t name nargs i =
   match (t, name, nargs, i) with
   | TList _, ("pop" | "remove" | "index" | "count"), 1, 0 | TList _, "insert", 2, 0 -> true
-  | TDict _, ("get" | "pop"), _, 0 -> true
+  | TDict _, ("get" | "pop" | "pop_or_none"), _, 0 -> true
   | TSet _, ("remove" | "discard"), 1, 0 -> true
   | TStr, ("zfill" | "center" | "ljust" | "rjust"), _, 0 -> true
   | _ -> false

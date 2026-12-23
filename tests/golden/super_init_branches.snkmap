@@ -139,21 +139,21 @@ l 603 605
 606 143 try:
 610 152 t = 0
 612 153 for p in kept:
-617 154 if isinstance(p, Lazy):
-618 155 t += len(p.mine)
-622 157 t += len(p.names) + len(p.tail)
-632 158 print(made, bad, len(kept), t)
-f 507 638 138 churn
-641 161 def main() -> None:
-694 162 h = Half(True)
-699 163 print(h.n, h.on)
-702 164 h.label = "late"
-705 165 print(show(h), Half(False).label)
-721 166 print(show(Matched("one")), Matched("two").n)
-740 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
-774 168 print(show(Within(3)), Within(3).extra)
-792 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
-820 170 print(C(True).a, C(False).a, D().d, B().a)
-855 171 churn(30000)
-858 172 print(Half(True).label)
-f 642 866 161 main
+616 154 if isinstance(p, Lazy):
+617 155 t += len(p.mine)
+623 157 t += len(p.names) + len(p.tail)
+635 158 print(made, bad, len(kept), t)
+f 507 641 138 churn
+644 161 def main() -> None:
+697 162 h = Half(True)
+702 163 print(h.n, h.on)
+705 164 h.label = "late"
+708 165 print(show(h), Half(False).label)
+724 166 print(show(Matched("one")), Matched("two").n)
+743 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
+777 168 print(show(Within(3)), Within(3).extra)
+795 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
+823 170 print(C(True).a, C(False).a, D().d, B().a)
+858 171 churn(30000)
+861 172 print(Half(True).label)
+f 645 869 161 main

@@ -165,14 +165,14 @@ void main()
     //              print("sorted", xs)
     //          except ValueError as e:
     //              print(e, xs)
-    snakehead::Any tmp_1 = snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(::snk::dynamic_sort_changed::grow),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"xs", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"grow", ps, 1}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
+    snakehead::Any tmp_1 = snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::dynamic_sort_changed::grow), &::snk::dynamic_sort_changed::grow>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_sort_changed::grow,
+                                                                                                                                                                                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"xs", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"grow", ps, 1}; return &info; }(),
+                                                                                                                                                                                                                    [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(::snk::dynamic_sort_changed::clear),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"xs", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"clear", ps, 1}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
+    snakehead::Any tmp_2 = snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::dynamic_sort_changed::clear), &::snk::dynamic_sort_changed::clear>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_sort_changed::clear,
+                                                                                                                                                                                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"xs", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"clear", ps, 1}; return &info; }(),
+                                                                                                                                                                                                                      [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
     {
@@ -215,7 +215,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             snakehead::dyn::eval(snakehead::dyn::Op(36), "sort/key",
-                                 {xs, snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(::snk::dynamic_sort_changed::bad), []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"bad", ps, 1}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); })});
+                                 {xs, snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::dynamic_sort_changed::bad), &::snk::dynamic_sort_changed::bad>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_sort_changed::bad, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"bad", ps, 1}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); })});
             SNK_CHECK(34);
             snakehead::shadow::safe_point();
         },

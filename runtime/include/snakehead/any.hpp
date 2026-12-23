@@ -127,7 +127,29 @@ inline Any box(NoneType) { return Any(); }
 inline Any box(const Any& a) { return a; }
 inline Any box(const str& s) { return Any::of_object(&StrObject::descriptor, s.object()); }
 inline Any box(const list<Any>& xs) { return Any::of_object(&ListObject<Any>::descriptor, xs.object()); }
+// A typed list (list[int]) of a typed object's field as dynamic code reads it: its items as Anys,
+// and the list they were read from, by which `is`, id() and copy.deepcopy tell it. A change of it
+// would not reach the field: dynamic code's operations refuse one (dynamic.cpp).
+struct FieldList final : ListObject<Any> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Object* of = nullptr;
+    inline void trace_fields(Tracer& t) const
+    {
+        ListObject<Any>::trace_fields(t);
+        t.edge(of);
+    }
+    inline std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        if (from == 0)
+            t.edge(of);
+        return ListObject<Any>::trace_from(t, from, max_marks);
+    }
+};
+// its items as a list of its own, for typed code that takes a list[Any]
+list<Any> field_list_items(const Any& a);
 // a type object (snakehead::Any::of_type)
+inline Any box(const tuple_of<Any>& xs) { return Any::of_object(&tuple_type, xs.object()); }   // *args
 inline Any box(const Descriptor* d) { return d == nullptr ? Any() : Any::of_type(d); }
 inline Any box(const dict<str, Any>& d) { return Any::of_object(&DictObject<str, Any>::descriptor, d.object()); }
 // An object of a class (None for a null pointer): its own type, a subclass's where it is one.
@@ -135,27 +157,53 @@ inline Any box(const Object* o)
 {
     return o == nullptr ? Any() : Any::of_object(descriptor_of(o), const_cast<Object*>(o));
 }
+// a union's value, by the member it holds (an element of a tuple: zip_longest's)
+template <class... Ts>
+    requires ((requires (const Ts& x) { box(x); }) && ...)
+inline Any box(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) { return box(x); }, v);
+}
 // A tuple key (dict[tuple[...], V] and the like): its elements boxed into a tuple, so that a
 // KeyError keeps the key itself and not its repr text. An element Any cannot box (a
 // frozenset) gives no box, and dict.hpp's key_args falls back to the repr.
+// (BoxOf: a tuple within a tuple too, which a box() would not find in its own declaration)
+namespace detail {
+template <class T>
+struct BoxOf {
+    static constexpr bool ok = requires (const T& x) { box(x); };
+    static Any make(const T& x) { return box(x); }
+};
 template <class... Ts>
-    requires ((requires (const Ts& x) { box(x); }) && ...)
-inline Any box(const std::tuple<Ts...>& t)
-{
-    tuple_of<Any> items;
-    std::apply([&](const auto&... xs) { (items.append(box(xs)), ...); }, t);
-    return Any::of_object(&tuple_type, items.object());
-}
+struct BoxOf<std::tuple<Ts...>> {
+    static constexpr bool ok = (BoxOf<Ts>::ok && ...);
+    static Any make(const std::tuple<Ts...>& t)
+    {
+        tuple_of<Any> items;
+        std::apply([&](const auto&... xs) { (items.append(BoxOf<std::remove_cvref_t<decltype(xs)>>::make(xs)), ...); }, t);
+        return Any::of_object(&tuple_type, items.object());
+    }
+};
 // a two-element tuple is a std::pair in the generated C++
 template <class A, class B>
-    requires ((requires (const A& x) { box(x); }) && (requires (const B& y) { box(y); }))
-inline Any box(const std::pair<A, B>& p)
-{
-    tuple_of<Any> items;
-    items.append(box(p.first));
-    items.append(box(p.second));
-    return Any::of_object(&tuple_type, items.object());
-}
+struct BoxOf<std::pair<A, B>> {
+    static constexpr bool ok = BoxOf<A>::ok && BoxOf<B>::ok;
+    static Any make(const std::pair<A, B>& p)
+    {
+        tuple_of<Any> items;
+        items.append(BoxOf<A>::make(p.first));
+        items.append(BoxOf<B>::make(p.second));
+        return Any::of_object(&tuple_type, items.object());
+    }
+};
+}  // namespace detail
+
+template <class... Ts>
+    requires (detail::BoxOf<std::tuple<Ts...>>::ok)
+inline Any box(const std::tuple<Ts...>& t) { return detail::BoxOf<std::tuple<Ts...>>::make(t); }
+template <class A, class B>
+    requires (detail::BoxOf<std::pair<A, B>>::ok)
+inline Any box(const std::pair<A, B>& p) { return detail::BoxOf<std::pair<A, B>>::make(p); }
 
 // x is obj: the box holds that very object (or both are None).
 inline bool any_is(const Any& a, const Any& b)
@@ -223,12 +271,21 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE str unbox_str(const Any& a, const char* where 
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char* where = nullptr)
 {
-    if (a.type() != &ListObject<Any>::descriptor) [[unlikely]]
+    if (a.type() != &ListObject<Any>::descriptor) [[unlikely]] {
+        if (a.type() == &FieldList::descriptor)
+            return field_list_items(a);
         return detail::raise_unbox(a, "list", where), list<Any>{};
+    }
     return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
 }
+// A dict of dynamic code (of any keys) where a dict[str, Any] is read: a copy, when its keys are
+// all strs (dynamic.cpp sets the hook when such a dict can be); false for another value
+extern bool (*dyn_dict_hook)(const Any& a, dict<str, Any>& out);
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
+    if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
+        if (dict<str, Any> copy; dyn_dict_hook != nullptr && dyn_dict_hook(a, copy))
+            return copy;
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
         return detail::raise_unbox(a, "dict", where), dict<str, Any>{};
     return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
@@ -561,6 +618,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> narrow_any_list(const Any& a)
 {
     if (a.type() == &ListObject<Any>::descriptor) [[likely]]
         return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
+    if (a.type() == &FieldList::descriptor)
+        return field_list_items(a);
     detail::narrow_any_failed("list", a);
     return list<Any>();
 }

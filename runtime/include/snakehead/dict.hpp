@@ -31,6 +31,9 @@ SNAKEHEAD_EXPORT namespace snakehead {
 template <class K>
 Object* key_args(const K& key);
 
+template <class T>
+class set;
+
 namespace detail {
 
 struct NoValue {
@@ -367,17 +370,11 @@ struct SetTable {
             return clear();
         const auto remove = [&](const K& key, std::int64_t h) { return discard(key, h), !failed(); };
         if ((other.used >> 3) > used) {
-            // (CPython discards the elements of the intersection)
-            std::vector<std::pair<K, std::int64_t>> both;
-            SetTable& self = *this;
-            self.each([&](const K& key, std::int64_t h) {
-                if (other.find(key, h) >= 0)
-                    both.emplace_back(key, h);
-                return !failed();
-            });
-            for (const auto& [key, h] : both)
-                if (failed() || !remove(key, h))
-                    return;
+            const set<K> both;   // (CPython discards the elements of the intersection, a set)
+            both.object()->table.intersection(*this, other);
+            if (failed())
+                return;
+            both.object()->table.each(remove);
         }
         else {
             other.each(remove);
@@ -416,8 +413,8 @@ struct SetTable {
     // set_swap_bodies' effect on the set changed: other's table, slot for slot
     void become(const SetTable& other)
     {
+        table_moved(other.mask());
         slots.clear();
-        tables += 1;
         slots.assign(other.mask() + 1, Slot{unused, 0});
         copy_slots(other);
     }
@@ -506,6 +503,11 @@ private:
         }
     }
 
+    // A table of the mask `now` comes in place of this one: a search under way starts again, but for a
+    // table of eight slots in place of another, which CPython keeps in the set itself (there only the
+    // slot compared tells)
+    void table_moved(std::uint64_t now) { tables += mask() != 7 || now != 7 ? 1 : 0; }
+
     // set_table_resize: the smallest table of more than `need` slots, without dummies
     void resize(std::int64_t need)
     {
@@ -519,9 +521,9 @@ private:
         for (const Slot& s : slots)
             if (s.at >= 0)
                 insert_clean(fresh, s);
+        table_moved(size - 1);
         slots.swap(fresh);
         fill = used;
-        tables += 1;
     }
 
     // other's slots in this table, of as many slots and unused all
@@ -923,20 +925,35 @@ public:
     dict() : o_(make<DictObject<K, V>>()) {}
     dict(std::initializer_list<std::pair<K, V>> items) : dict()
     {
-        presize(static_cast<std::int64_t>(items.size()));
-        for (const auto& [key, value] : items) {
-            check_key(key);
-            o_->table.insert(key, value);
-        }
+        display(static_cast<std::int64_t>(items.size()), [&](std::int64_t i) { return items.begin()[i].first; }, [&](std::int64_t i) { return items.begin()[i].second; });
     }
 
-    // a new dict that a display of n items is about to fill: CPython sizes its table for up to 15 at once
-    // (BUILD_MAP), which its probes, and so the calls of __eq__, depend on
-    void presize(std::int64_t n) const
+    // {key(0): value(0), ...}, n items, into this new dict as CPython makes it, which its probes, and so the
+    // calls of __eq__, depend on: up to 15 at once, in a table sized for them (BUILD_MAP); more, one at a
+    // time in groups of 17, each group after the first a dict of its own that is merged in
+    template <class Key, class Value>
+    void display(std::int64_t n, const Key& key, const Value& value) const
     {
-        if constexpr (!detail::plain_key<K>)
-            if (n <= 15)
-                o_->table.presize(n);
+        const auto fill = [&](const dict& d, std::int64_t from, std::int64_t to) {
+            if constexpr (!detail::plain_key<K>)
+                if (to - from <= 15)
+                    d.o_->table.presize(to - from);
+            for (std::int64_t i = from; i < to; ++i) {
+                d.set(key(i), value(i));
+                if constexpr (!detail::plain_key<K>)
+                    if (raised())
+                        return;
+            }
+        };
+        if constexpr (detail::plain_key<K>)
+            return fill(*this, 0, n);
+        fill(*this, 0, std::min<std::int64_t>(n, 17));
+        for (std::int64_t i = 17; i < n && !raised(); i += 17) {
+            const dict part;
+            fill(part, i, std::min(n, i + 17));
+            if (!raised())
+                update(part);
+        }
     }
 
     Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
@@ -1074,6 +1091,19 @@ public:
         check_lookup(key);
         const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
         return at < 0 ? otherwise : take(at);
+    }
+    // d.pop(key, None) where V has no None of its own: get_or_none()'s result
+    SNAKEHEAD_INLINE auto pop_or_none(const K& key) const -> decltype(this->get_or_none(key))
+    {
+        check_lookup(key);
+        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
+        if constexpr (std::is_pointer_v<V>)
+            return at < 0 ? V{} : take(at);
+        else {
+            if (at < 0)
+                return std::monostate{};
+            return take(at);
+        }
     }
 
     // del d[key]: a KeyError fault when absent
