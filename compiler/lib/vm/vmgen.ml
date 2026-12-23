@@ -2739,9 +2739,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
      | "next" -> abc fc "LOADNIL" sent 0 0; resume 0
      | "next_or" ->
        abc fc "LOADNIL" sent 0 0;
+       (* the default is evaluated before the iterator is asked *)
+       let otherwise = expr fc (arg 1) in
        resume 1;
        let j = jump fc "JF" (base + 1) in
-       into fc (arg 1) base;
+       abc fc "MOV" base otherwise 0;
        let over = jump fc "JMP" 0 in
        patch fc j (here fc);
        (* next(g, d) of a union of what g yields and d's type: the value yielded boxed *)
