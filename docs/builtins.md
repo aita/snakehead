@@ -248,6 +248,14 @@ CPython's results: full case mappings with the special casings (`'ß'.upper() ==
 `repr()` escapes what `isprintable()` rejects. `zfill`, `center`, `ljust`, `rjust` (a fill of
 one character), `rfind`, `index`, `rindex`. `for ch in s` walks the code points.
 
+A str holds UTF-8, and its positions are code points. `s[i]` of an ASCII str reads the byte. A str
+of 128 code points or more that is not all ASCII keeps the place of every 64th (4 bytes each,
+after its text), so `s[i]` and `s[a:b]` walk 63 at most, wherever `i` is. `s[i] == "c"`, `!=`, and
+`s[i] in "abc"` of a literal compare the code point and make no str (`s.code_at(i) == U'c'`,
+`snakehead::text_has`); a str compared with any literal, and looked for in one (`c == "("`,
+`c in " \t"`), makes none of the literal. So a scanner may read `c = s[i]` and test `c`, or test
+`s[i]` itself, which also saves the str `c` is (tests/cases/str_index_compare.py).
+
 `find`, `rfind`, `index`, `rindex`, `count`, `startswith` and `endswith` within `s[start:end]`
 (positions in code points, adjusted as CPython adjusts them), `startswith` and `endswith` of a
 tuple of strs, `expandtabs`, `removeprefix`, `removesuffix`, `partition` and `rpartition` (an
@@ -420,11 +428,35 @@ assigned, which is CPython's order. In `__init__` a field assigned so is declare
 `self.x = v`. **Chained assignment** (`a = b = v`) evaluates `v` once into a hidden local
 (`Hidden.chained`; a constant is assigned as itself) and assigns the targets from left to
 right; an empty container there (`a = b = []`) is rejected, since its type would come from
-neither target. Starred targets (`first, *rest = xs`) are not supported yet. At a module's top both are rejected for now: a module variable is assigned one name at a time there (`tests/rejects/module_chained.py`).
+neither target.
+
+**Starred targets** (`first, *rest = xs`, `*init, last = xs`, `a, *mid, z = t`; in a `for`, a
+comprehension and a nested tuple too): the starred name takes the list of the items the other
+targets leave (`Check.assign_starred`). The value is held in a hidden local
+(`Hidden.unpacked_whole`): a list as it is, a `tuple[T, ...]`, an iterator, a dict (its keys), a
+`range()` as the list of all its items, which CPython takes too. Fewer items than the other
+targets need are CPython's `ValueError` (`not enough values to unpack (expected at least 2, got
+1)`), before anything is assigned. Of a fixed tuple the items are known when compiling: too few
+are a compile-time error, and the starred name's list is a list display of its items, so they
+need one type, as a display's do (mypy joins others to `object`), and none at all needs the
+name's type declared. A str is rejected, as mypy does (`str-unpack`), and a NamedTuple is not
+supported yet. Dynamic code unpacks at run time (`unpack:1*2`: one target before the star, two
+after). `tests/cases/star_targets.py`, `tests/cases/star_targets_module.py`,
+`tests/vm/cases/dynamic_star_targets.py`, `tests/rejects/unpack_starred_*.py`.
 
 `tuple(x)` makes a tuple of a list's items as they are then (`snakehead::to_tuple`, which
-copies them: a later change to the list does not reach it), and of a tuple itself (the same
-value, as CPython gives it); `tuple()` is `()`. `x in t` of a fixed tuple of one item type
+copies them: a later change to the list does not reach it), of another iterable's (below), and of
+a tuple itself (the same value, as CPython gives it); `tuple()` is `()`.
+
+**`list(x)`, `tuple(x)` and `set(x)` take any iterable** but a set (its order: "Dicts and sets"):
+a `range()` and an iterator the checker sees without checking the argument (a generator's call,
+`map()`, a local) by the comprehension that takes their items; an iterator any other expression
+gives, held in a hidden local first (`Check.items_taken`); a str's code points; a fixed tuple's
+items as a list display of them (evaluated once; its items need one type, as the display's).
+`sorted()`, `sum()`, `min()`, `max()` and `frozenset()` take a `range()` the same way.
+`tests/cases/from_iterables.py`.
+
+`x in t` of a fixed tuple of one item type
 compares `x` with each item by `==` (`snakehead::py_contains`); a tuple of several item types
 is rejected, and a u64 is not looked up there yet. The order comparisons `<`, `<=`, `>`, `>=`
 of two tuples of one type compare the items in turn (`std::pair`'s and `std::tuple`'s
@@ -443,14 +475,36 @@ rejects.
 Keys and elements are ints, floats, strs, bools, Enum members, fixed-width numbers, or tuples of
 them (nested too), objects with a `__hash__` of their own and frozen dataclasses (Classes), and
 some unions (Unions).
-A dict keeps insertion order and a set is walked only through `sorted()`, so the hash needs only
-to agree with equality: `-0.0` and `0.0` are one key, as in CPython. A nan key or element (alone
+A dict keeps insertion order, so its hash (`hash_key`) needs only to agree with equality: `-0.0`
+and `0.0` are one key, as in CPython. **A set keeps CPython 3.14's table** (`Objects/setobject.c`:
+`snakehead::detail::SetTable`, under `set` and `frozenset`), slot for slot: its sizes, probes,
+dummies and growth, how each operator builds its result, with `hash()`'s values
+(`detail::element_hash`). So `print(s)`, `str(s)`, `repr(s)` and f-strings show a set in CPython's
+order, `set()` and `frozenset()` when empty; an element's `__hash__` runs once an operation and
+its `__eq__` only against elements of the same hash that are not the same object. A display of
+three constants or more is one frozenset constant CPython merges into a new set, another order
+than adding them gives (`Check.set_display`, `snakehead::set_constant`). Equal constants of a
+module are one object there, the first one compiled (a nested function's before those of the code
+around it), so `{1, 9, 17}` can show the order of a `{17, 9, 1}` elsewhere in the file:
+`Ast_walk.shared_sets` finds that one. Two are equal when what is left in them is: the first of
+equal elements (`{0.0, -0.0, 1.0}` keeps `0.0`), of the same types, constant expressions folded
+(`Ast_walk.const_value`). (differences.md: a module CPython loads from a `.pyc`.)
+`set(d)` of a dict sizes the table for its keys first (`set_of_keys`), calling each key's
+`__hash__` again, where CPython reads the hash the dict keeps. The table costs memory for this
+order: a slot is 16 bytes (the hash and the element's index) beside the elements, so a set of
+1,000,000 ints peaks at 99 MB, against 73 MB for a dict's table over the same elements. A str hashes as under `PYTHONHASHSEED=0`
+(Built-in functions), so a set of strs prints in the order CPython gives it then; CPython's own
+changes from run to run, and printing one warns (`cpython-may-diff`). A set of plain Enum
+members, IntEnums, Flags or objects is not printed yet: their hashes here are not CPython's. A
+program still walks a set through `sorted()` only (SPEC.md 3.1). `tests/cases/set_text.py`,
+`set_order.py` (random changes), `set_dunder_calls.py`, `set_constants_shared.py`. A nan key or element (alone
 or in a tuple) is a ValueError fault: CPython finds one only as the same float object, which
-compiled code cannot tell. The check is inlined in each dict and set method that takes a key,
+compiled code cannot tell; dynamic code and the VM raise it too (`nan_elements_dynamic.py`). The
+check is inlined in each dict and set method that takes a key,
 so the fault is reported at the Python line.
 
 A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(k, default)`,
-`d.pop(k)`/`d.pop(k, default)`, `d.setdefault(k, v)`, `d.clear()`, iteration over its keys and
+`d.pop(k)`/`d.pop(k, default)`, `d.popitem()`, `d.setdefault(k, v)`, `d.clear()`, iteration over its keys and
 `d.items()` in a `for`. Also `d.get(k)`, None when the key is absent (`snakehead::dict::
 get_or_none`: the value type's null pointer where it is an object, else a `T | None` union in a
 std::variant, so only a value type that `Types.union_ty` admits — a union value type needs a
@@ -576,7 +630,8 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   `any`, `all`, `str.join`), which take them through the comprehension that collects them. So
   do generators: a generator call, or a generator (any `Iterator[T]`) held in a local or in a
   field of self or of a local (`sorted(g)`, `list(self.items)`); an iterator given by another
-  expression (a method's result) is not taken yet: assign it to a local first.
+  expression (a method's result) is taken by `list()`, `tuple()` and `set()` ("Tuples"); for the
+  other builtins assign it to a local first.
   - `iter()` of a list follows CPython's list iterator (it sees appends, and stays at its end
     once it got there); of a str, its code points; of a generator, the generator. `for x in
     iter(xs)` is `for x in xs`.
@@ -613,8 +668,8 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   list, a set, a str, a generator expression or an iterator; `len`, `in`, truth, `==`, `!=`,
   `<=`, `<`, `>=`, `>` (subsets), `| & - ^`, `union`, `intersection`, `difference`,
   `symmetric_difference`, `issubset`, `issuperset`, `isdisjoint` of one other frozenset, and
-  `sorted()`. Like a set it is not iterated in its own order, nor printed (CPython's order is
-  its hash order); a KeyError's message shows its elements in insertion order.
+  `sorted()`. Like a set it is not iterated in its own order; it prints as a set does
+  (`frozenset({1, 2})`), in a KeyError's message too.
 
 ## Fixed-width types
 

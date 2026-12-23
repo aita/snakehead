@@ -9,13 +9,13 @@ file generic_base.cppm generic_base.py
 141 86 def __init__(self, item: T, limit: int = 3) -> None:
 149 87 super().__init__(item)
 152 88 self.limit = limit
-f 142 156 86 __init__
-159 90 def push(self, item: T) -> bool:
-169 91 if self.size >= self.limit:
-174 92 return False
-176 93 self.put(item)
+f 142 157 86 __init__
+160 90 def push(self, item: T) -> bool:
+170 91 if self.size >= self.limit:
+175 92 return False
+177 93 self.put(item)
 180 94 return True
-f 160 181 90 push
+f 161 181 90 push
 184 96 def all(self) -> list[T]:
 189 97 return self.log
 f 185 190 96 all
@@ -42,124 +42,124 @@ f 364 370 129 __init__
 403 10 def __init__(self, item: T) -> None:
 411 11 self.item = item
 415 12 self.log: list[T] = [item]
-f 404 418 10 __init__
-421 14 def get(self) -> T:
-426 15 return self.item
-f 422 427 14 get
-430 17 def put(self, item: T) -> None:
-437 18 self.item = item
-440 19 self.log.append(item)
-f 431 443 17 put
-446 21 def swap(self, other: "Box[T]") -> None:
-451 22 mine = self.item
-456 23 self.put(other.get())
-464 24 other.put(mine)
-f 447 468 21 swap
-471 26 def with_item(self, item: T) -> Self:
-478 27 self.put(item)
-481 28 return self
-f 472 482 26 with_item
-485 31 def size(self) -> int:
-490 32 return len(self.log)
-f 486 491 31 size
-494 35 def kind() -> str:
-499 36 return "box"
-f 495 500 35 kind
-503 38 def show(self) -> str:
-511 39 return f"{type(self).__name__}:{self.kind()}:{self.size}"
-f 504 524 38 show
-527 42 def info(cls) -> str:
-536 43 return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
-f 528 553 42 info
-556 45 def is_int(self) -> bool:
-561 46 return type(self) is IntBox
-f 557 562 45 is_int
-565 48 def same(self) -> "Box[T]":
-570 49 return self
-f 566 571 48 same
-574 6 class Box[T]:
-f 575 580 6 $get0_cap
-f 584 589 6 $get0_tags
-595 145 def first[T](b: Box[T]) -> T:
-603 146 return b.get()
-f 596 608 145 first
+f 404 419 10 __init__
+422 14 def get(self) -> T:
+427 15 return self.item
+f 423 428 14 get
+431 17 def put(self, item: T) -> None:
+438 18 self.item = item
+441 19 self.log.append(item)
+f 432 445 17 put
+448 21 def swap(self, other: "Box[T]") -> None:
+453 22 mine = self.item
+458 23 self.put(other.get())
+467 24 other.put(mine)
+f 449 470 21 swap
+473 26 def with_item(self, item: T) -> Self:
+480 27 self.put(item)
+483 28 return self
+f 474 484 26 with_item
+487 31 def size(self) -> int:
+492 32 return len(self.log)
+f 488 493 31 size
+496 35 def kind() -> str:
+501 36 return "box"
+f 497 502 35 kind
+505 38 def show(self) -> str:
+513 39 return f"{type(self).__name__}:{self.kind()}:{self.size}"
+f 506 526 38 show
+529 42 def info(cls) -> str:
+538 43 return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
+f 530 555 42 info
+558 45 def is_int(self) -> bool:
+563 46 return type(self) is IntBox
+f 559 564 45 is_int
+567 48 def same(self) -> "Box[T]":
+572 49 return self
+f 568 573 48 same
+576 6 class Box[T]:
+f 577 582 6 $get0_cap
+f 586 591 6 $get0_tags
+597 145 def first[T](b: Box[T]) -> T:
+605 146 return b.get()
+f 598 611 145 first
 file generic_base.impl.cpp generic_base.py
 0 182 main()
 37 70 def __init__(self, name: str, n: int) -> None:
 46 71 super().__init__(name * n)
-49 72 self.n = n
-f 38 53 70 __init__
-56 74 def get(self) -> str:
-62 75 return "<" + super().get() + ">"
-f 57 68 74 get
-87 79 def get(self) -> int:
-92 80 return -self.item
-f 88 93 79 get
-109 114 def join(self) -> str:
-114 115 return " ".join(self.item)
-f 110 115 114 join
-135 119 def __init__(self, w: int) -> None:
-140 120 self.w = w
-f 136 141 119 __init__
-156 124 def weight(self) -> int:
-162 125 return self.item.w + sum([i.w for i in self.log])
-f 157 179 124 weight
-213 56 def double(self) -> int:
-218 57 self.item *= 2
-219 58 self.item += 1
-221 59 return self.item + self.get()
-f 214 229 56 double
-232 61 def put(self, item: int) -> None:
-239 62 super().put(item + 100)
-f 233 242 61 put
-245 65 def kind() -> str:
-250 66 return "int box"
-f 246 251 65 kind
-254 52 class IntBox(Box[int]):
-f 255 260 52 $get0_cap
-f 264 269 52 $get0_tags
-272 138 def total(boxes: list[Box[int]]) -> int:
-277 139 n = 0
-281 140 for b in boxes:
-286 141 n += b.get()
-291 142 return n
-f 273 292 138 total
-295 149 def main() -> None:
-337 150 b = IntBox(4)
-342 151 print(b.get(), b.item + 1, b.double(), b.size, b.show())
-367 152 b.put(5)
-371 153 print(b.log, b.with_item(6).double(), b.show())
-396 154 boxes: list[Box[int]] = [Box(1), b, Deep(7)]
-406 155 for x in boxes:
-410 156 x.put(10)
-413 157 print(x.show(), x.get(), isinstance(x, IntBox), type(x) is Deep)
-426 158 print(total(boxes), first(boxes[2]))
-439 159 boxes[0].swap(b)
-444 160 print(boxes[0].get(), b.get())
-456 161 n = Named("ab", 2)
-461 162 print(n.get(), n.item, n.n, n.show(), Named.kind(), IntBox.kind())
-489 163 s = Stack("a")
-494 164 print(s.push("b"), s.push("c"), s.push("d"), s.all(), s.limit, s.show())
-518 165 t: Stack[int] = Stack(1, limit=9)
-523 166 print(t.push(2), t.all(), sum(t.log))
-533 167 p = Pairs(("k", 2.5))
-540 168 print(p.key() + "!", p.value() * 2, p.show())
-554 169 w = Words(["x", "y"])
-559 170 w.push(["p", "q", "r"])
-563 171 print(w.first(), w.join(), w.all(), w.limit)
-581 172 print(ItemBox(Item(3)).weight())
-598 173 print(IntBox.info(), IntBox(1).info(), Box("a").info(), Deep(1).cap, Named("a", 1).tags)
-642 174 print([x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
-682 175 try:
-686 176 raise IntFault(41)
-l 683 691
-694 178 print(e, e.value + 1)
-l 692 703
-704 175 try:
-f 296 705 149 main
-708 8 tags = ["box"]
-715 54 tags = ["int", "box"]
-f 709 718 1 <module>
-721 8 tags = ["box"]
-740 149 def main() -> None:
-745 182 main()
+50 72 self.n = n
+f 38 55 70 __init__
+58 74 def get(self) -> str:
+65 75 return "<" + super().get() + ">"
+f 59 70 74 get
+89 79 def get(self) -> int:
+94 80 return -self.item
+f 90 95 79 get
+111 114 def join(self) -> str:
+116 115 return " ".join(self.item)
+f 112 117 114 join
+137 119 def __init__(self, w: int) -> None:
+142 120 self.w = w
+f 138 143 119 __init__
+158 124 def weight(self) -> int:
+164 125 return self.item.w + sum([i.w for i in self.log])
+f 159 182 124 weight
+216 56 def double(self) -> int:
+221 57 self.item *= 2
+222 58 self.item += 1
+224 59 return self.item + self.get()
+f 217 232 56 double
+235 61 def put(self, item: int) -> None:
+242 62 super().put(item + 100)
+f 236 246 61 put
+249 65 def kind() -> str:
+254 66 return "int box"
+f 250 255 65 kind
+258 52 class IntBox(Box[int]):
+f 259 264 52 $get0_cap
+f 268 273 52 $get0_tags
+276 138 def total(boxes: list[Box[int]]) -> int:
+281 139 n = 0
+285 140 for b in boxes:
+290 141 n += b.get()
+295 142 return n
+f 277 296 138 total
+299 149 def main() -> None:
+338 150 b = IntBox(4)
+343 151 print(b.get(), b.item + 1, b.double(), b.size, b.show())
+362 152 b.put(5)
+365 153 print(b.log, b.with_item(6).double(), b.show())
+385 154 boxes: list[Box[int]] = [Box(1), b, Deep(7)]
+397 155 for x in boxes:
+401 156 x.put(10)
+404 157 print(x.show(), x.get(), isinstance(x, IntBox), type(x) is Deep)
+418 158 print(total(boxes), first(boxes[2]))
+426 159 boxes[0].swap(b)
+430 160 print(boxes[0].get(), b.get())
+438 161 n = Named("ab", 2)
+443 162 print(n.get(), n.item, n.n, n.show(), Named.kind(), IntBox.kind())
+475 163 s = Stack("a")
+480 164 print(s.push("b"), s.push("c"), s.push("d"), s.all(), s.limit, s.show())
+500 165 t: Stack[int] = Stack(1, limit=9)
+505 166 print(t.push(2), t.all(), sum(t.log))
+515 167 p = Pairs(("k", 2.5))
+522 168 print(p.key() + "!", p.value() * 2, p.show())
+532 169 w = Words(["x", "y"])
+537 170 w.push(["p", "q", "r"])
+541 171 print(w.first(), w.join(), w.all(), w.limit)
+557 172 print(ItemBox(Item(3)).weight())
+571 173 print(IntBox.info(), IntBox(1).info(), Box("a").info(), Deep(1).cap, Named("a", 1).tags)
+616 174 print([x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
+656 175 try:
+660 176 raise IntFault(41)
+l 657 663
+666 178 print(e, e.value + 1)
+l 664 676
+677 175 try:
+f 300 678 149 main
+681 8 tags = ["box"]
+688 54 tags = ["int", "box"]
+f 682 691 1 <module>
+694 8 tags = ["box"]
+713 149 def main() -> None:
+718 182 main()

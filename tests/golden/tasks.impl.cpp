@@ -80,6 +80,7 @@ void Span::enter_()
     snakehead::shadow::safe_point();
     snakehead::print("enter", snk_u, frame_1);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -99,6 +100,7 @@ bool Span::exit_(snakehead::BaseException* exc)
     snakehead::shadow::safe_point();
     snakehead::print("exit", snk_u, frame_1, exc != nullptr);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return false;
 }
@@ -670,7 +672,6 @@ bool walker::snk_h_step(snakehead::Awaitable*& out)
         snakehead::shadow::safe_point();
         // L76: w = await nap(2)
         awaited_1 = snakehead::make<::snk::tasks::nap>(2);
-        snakehead::shadow::safe_point();
     case 1:;
         if (snakehead::delegate(awaited_1, out)) {
             snakehead::shadow::root<1>(snk_roots_, out);
@@ -703,7 +704,6 @@ bool walker::snk_h_step(snakehead::Awaitable*& out)
         // L78: texts = await load_all(["ab", "c"])
         awaited_2 = snakehead::make<::snk::tasks::load_all>(snakehead::list<snakehead::str>{"ab",
                                                                                             "c"});
-        snakehead::shadow::safe_point();
     case 2:;
         if (snakehead::delegate(awaited_2, out)) {
             snakehead::shadow::root<1>(snk_roots_, out);
@@ -735,7 +735,6 @@ bool walker::snk_h_step(snakehead::Awaitable*& out)
         snakehead::shadow::safe_point();
         // L80: with Span("walk"):
         span_1 = snakehead::init(snakehead::make<Span>(), "walk");
-        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 80);
             snakehead::shadow::safe_point();
@@ -781,7 +780,6 @@ bool walker::snk_h_step(snakehead::Awaitable*& out)
         c = counter_1;
         // L83: n = await c.tick(2)
         awaited_3 = snakehead::make<::snk::tasks::Counter_tick>(c, 2);
-        snakehead::shadow::safe_point();
     case 4:;
         if (snakehead::delegate(awaited_3, out)) {
             snakehead::shadow::root<1>(snk_roots_, out);
@@ -936,7 +934,6 @@ bool failing::snk_h_step(snakehead::Awaitable*& out)
         snakehead::shadow::safe_point();
         // L91: raise Oops(code)
         oops_1 = snakehead::init(snakehead::make<Oops>(), code);
-        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 91);
             snakehead::shadow::safe_point();
@@ -2773,7 +2770,6 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
     case 0:
         // L207: await nap(1) + await nap(1)
         awaited_15 = snakehead::make<::snk::tasks::nap>(1);
-        snakehead::shadow::safe_point();
     case 1:;
         if (snakehead::delegate(awaited_15, out)) {
             snakehead::shadow::root<1>(snk_roots_, out);
@@ -2793,7 +2789,6 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
         awaited_1 = awaited_15->returned;
         // L207: await nap(1)
         awaited_16 = snakehead::make<::snk::tasks::nap>(1);
-        snakehead::shadow::safe_point();
     case 2:;
         if (snakehead::delegate(awaited_16, out)) {
             snakehead::shadow::root<1>(snk_roots_, out);
@@ -2921,7 +2916,6 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
         snakehead::shadow::safe_point();
         // L212: await load_all(["q"])) == 1:
         awaited_17 = snakehead::make<::snk::tasks::load_all>(snakehead::list<snakehead::str>{"q"});
-        snakehead::shadow::safe_point();
     case 5:;
         if (snakehead::delegate(awaited_17, out)) {
             snakehead::shadow::root<1>(snk_roots_, out);
@@ -3068,7 +3062,6 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
         snakehead::shadow::safe_point();
         // L224: await twice("ab"), await twice(3), frame())
         awaited_19 = snakehead::make<::snk::tasks::twice<snakehead::str>>("ab");
-        snakehead::shadow::safe_point();
     case 9:;
         if (snakehead::delegate(awaited_19, out)) {
             snakehead::shadow::root<1>(snk_roots_, out);
@@ -3088,7 +3081,6 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
         awaited_7 = awaited_19->returned;
         // L224: await twice(3), frame())
         awaited_20 = snakehead::make<::snk::tasks::twice<snakehead::Int>>(3);
-        snakehead::shadow::safe_point();
     case 10:;
         if (snakehead::delegate(awaited_20, out)) {
             snakehead::shadow::root<1>(snk_roots_, out);
@@ -3120,7 +3112,6 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
         snakehead::shadow::safe_point();
         // L225: await scaled(2), await scaled(1.5), frame())
         awaited_21 = snakehead::make<::snk::tasks::scaled<snakehead::Int>>(2);
-        snakehead::shadow::safe_point();
     case 11:;
         if (snakehead::delegate(awaited_21, out)) {
             snakehead::shadow::root<1>(snk_roots_, out);
@@ -3140,7 +3131,6 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
         awaited_9 = awaited_21->returned;
         // L225: await scaled(1.5), frame())
         awaited_22 = snakehead::make<::snk::tasks::scaled<double>>(1.5);
-        snakehead::shadow::safe_point();
     case 12:;
         if (snakehead::delegate(awaited_22, out)) {
             snakehead::shadow::root<1>(snk_roots_, out);
@@ -3172,7 +3162,6 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
         snakehead::shadow::safe_point();
         // L226: await tagged(2, "t"), await tagged(1.5, [0]), frame())
         awaited_23 = snakehead::make<::snk::tasks::tagged<snakehead::Int, snakehead::str>>(2, "t");
-        snakehead::shadow::safe_point();
     case 13:;
         if (snakehead::delegate(awaited_23, out)) {
             snakehead::shadow::root<1>(snk_roots_, out);
@@ -3193,7 +3182,6 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
         // L226: await tagged(1.5, [0]), frame())
         awaited_24 = snakehead::make<::snk::tasks::tagged<double, snakehead::list<snakehead::Int>>>(1.5,
                                                                                                     snakehead::list<snakehead::Int>{0});
-        snakehead::shadow::safe_point();
     case 14:;
         if (snakehead::delegate(awaited_24, out)) {
             snakehead::shadow::root<1>(snk_roots_, out);
@@ -3744,15 +3732,12 @@ void host_exceptions()
     static constexpr snakehead::Function fn_{"host_exceptions", "tasks.py", 245};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Lost*);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L249: raise Lost(3)
             Lost* lost_1 = snakehead::init(snakehead::make<Lost>(), 3);
-            snakehead::shadow::root<0>(snk_roots_, lost_1);
             SNK_CHECK(249);
-            snakehead::shadow::safe_point();
             SNK_RAISE(lost_1, 249);
         },
         snakehead::except<mockcore::FetchError>([&](mockcore::FetchError* e) {
@@ -3798,6 +3783,9 @@ void setup()
     static constexpr snakehead::Function fn_{"setup", "tasks.py", 263};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), mockcore::Task*, snakehead::list<snakehead::BaseException*>,
+              mockcore::Task*, mockcore::Task*, snakehead::list<snakehead::BaseException*>,
+              mockcore::Task*, mockcore::Task*, mockcore::Task*, Score*);
     ::snk::tasks::host_exceptions();
     SNK_CHECK(264);
     snakehead::shadow::safe_point();
@@ -3806,9 +3794,6 @@ void setup()
     snakehead::shadow::safe_point();
     mockcore::Task* f = snakehead::host_call_allocating(mockcore::spawn,
                                                         snakehead::make<::snk::tasks::failing>(7));
-    SNK_ROOTS(depth_.context(), mockcore::Task*, snakehead::list<snakehead::BaseException*>,
-              mockcore::Task*, mockcore::Task*, snakehead::list<snakehead::BaseException*>,
-              mockcore::Task*, mockcore::Task*, mockcore::Task*, Score*);
     snakehead::shadow::root<0>(snk_roots_, f);
     SNK_CHECK(266);
     snakehead::shadow::safe_point();
@@ -3905,11 +3890,19 @@ void setup()
     snakehead::shadow::safe_point();
     snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, q);
     snakehead::shadow::root<7>(snk_roots_, q);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(286);
     snakehead::shadow::safe_point();
     snakehead::host_call_allocating(mockcore::spawn,
                                     snakehead::make<::snk::tasks::waiter>("w-quick", q));
     snakehead::shadow::root<7>(snk_roots_, q);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(287);
     snakehead::shadow::safe_point();
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::snk::tasks::spawner>());
@@ -3925,6 +3918,7 @@ void setup()
     snakehead::shadow::safe_point();
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::snk::tasks::meddler>(sc));
     snakehead::shadow::root<8>(snk_roots_, sc);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(291);
     snakehead::shadow::safe_point();
 }
@@ -3944,6 +3938,7 @@ snakehead::Int churn(snakehead::Int r)
         snakehead::shadow::safe_point();
         junk.append(snakehead::list<snakehead::Int>{r, i, r * snakehead::Int(i)});
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::len(junk);
 }
 

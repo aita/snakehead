@@ -59,6 +59,8 @@ snakehead::Any make(snakehead::Any t, snakehead::Any v)
     snakehead::shadow::root<1>(snk_roots_, v);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(37), "", {t, v});
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     return tmp_1;
@@ -70,9 +72,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_type_values.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Q> q_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Q>, snakehead::Any, Q*, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
+    snakehead::stack<Q> q_obj;
     snakehead::shadow::root<0>(snk_roots_, q_obj);
     ::snk::dynamic_type_values::t = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
@@ -151,10 +153,18 @@ void snk_h_top()
     snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(49), "hasattr",
                                                 {::snk::dynamic_type_values::t, snakehead::box(snakehead::str("nothing"))});
     snakehead::shadow::root<8>(snk_roots_, tmp_8);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_8);
     snakehead::shadow::root<8>(snk_roots_, tmp_8);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

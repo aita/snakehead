@@ -8,14 +8,14 @@ f 23 40 5 scale
 48 6 return [x * k for x in xs]
 f 44 60 5 scale
 64 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
-73 10 return (x + by) * scale
-f 66 74 9 shift
-76 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
-82 10 return (x + by) * scale
-f 78 83 9 shift
+70 10 return (x + by) * scale
+f 66 71 9 shift
+73 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
+79 10 return (x + by) * scale
+f 75 80 9 shift
 file constrained_default.impl.cpp constrained_default.py
 0 19 main()
 20 13 def main() -> None:
-26 14 print(scale([1, 2, 3]), scale([1.5], 3), scale([4], k=0))
-49 15 print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
-f 21 64 13 main
+28 14 print(scale([1, 2, 3]), scale([1.5], 3), scale([4], k=0))
+47 15 print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
+f 21 57 13 main

@@ -29,14 +29,14 @@ f 89 103 39 scale
 128 54 return text
 f 108 130 49 parse
 133 57 def main() -> None:
-139 58 n = double(21)
-158 59 s = double("ab")
-168 60 print(n + 1, s.upper())
-171 61 b = find("key")
-180 62 print(b.label)
-182 63 maybe = find("", True)
-187 64 print(maybe is None, find("x", missing_ok=False))
-195 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
-242 66 v = parse("12", True)
-257 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))
-f 134 283 57 main
+143 58 n = double(21)
+155 59 s = double("ab")
+162 60 print(n + 1, s.upper())
+166 61 b = find("key")
+172 62 print(b.label)
+175 63 maybe = find("", True)
+179 64 print(maybe is None, find("x", missing_ok=False))
+185 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
+220 66 v = parse("12", True)
+235 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))
+f 134 258 57 main

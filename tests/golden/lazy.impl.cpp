@@ -39,12 +39,8 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L10: calls = made()
     snakehead::list<snakehead::Int> made_1 = ::snk::lazy::made();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, made_1);
     SNK_CHECK(10);
-    snakehead::shadow::safe_point();
     ::snk::lazy::calls = snakehead::stored_global<snakehead::list<snakehead::Int>>(made_1);
-    snakehead::shadow::root<0>(snk_roots_, made_1);
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
 }

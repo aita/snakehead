@@ -296,18 +296,21 @@ std::int64_t detail::hash_double(double v)
     return finish(static_cast<std::int64_t>(h));
 }
 
-Int detail::hash_byte_string(const unsigned char* data, std::size_t size)
+std::int64_t detail::hash_byte_string(const unsigned char* data, std::size_t size)
 {
     if (size == 0)
         return 0;
     return finish(static_cast<std::int64_t>(siphash13(0, 0, data, size)));
 }
 
-Int hash_str(const str& s)
+std::int64_t detail::hash_text(const str& s)
 {
     // the code points, as CPython keeps the str (PEP 393): one, two or four bytes each by the
     // largest of them
     const std::string_view text = s.view();
+    // (of ASCII alone, the bytes as they are: a set's or a dict's usual str)
+    if (std::all_of(text.begin(), text.end(), [](char c) { return static_cast<unsigned char>(c) < 0x80; }))
+        return detail::hash_byte_string(reinterpret_cast<const unsigned char*>(text.data()), text.size());
     std::vector<std::uint32_t> points;
     points.reserve(text.size());
     std::uint32_t largest = 0;
@@ -345,6 +348,8 @@ Int hash_str(const str& s)
     // CPython's key under PYTHONHASHSEED=0: zeros
     return finish(static_cast<std::int64_t>(siphash13(0, 0, bytes.data(), bytes.size())));
 }
+
+Int hash_str(const str& s) { return detail::hash_text(s); }
 
 #if SNAKEHEAD_BIGINT
 namespace detail {

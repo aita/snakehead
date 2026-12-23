@@ -46,6 +46,7 @@ template <class A, class B> void Pair<A, B>::init_(A first, B second)
 // (the __eq__ @dataclass generates)
 template <class A, class B> bool Pair<A, B>::eq_(const Pair<A, B>* snk_h_other) const
 {
+    snakehead::recursion_guard recursion_depth_;
     return this == snk_h_other || snakehead::py_eq(first,
                                                    snk_h_other->first) && snakehead::py_eq(second, snk_h_other->second);
 }
@@ -225,11 +226,12 @@ struct Holder : snakehead::Object {
         SNK_FRAME(T);
         SNK_ENTER();
         snakehead::fn<T()> same = same_closure_0<T>{x};
+        // L39: return same()
         SNK_ROOTS(depth_.context(), snakehead::fn<T()>, T);
         snakehead::shadow::root<0>(snk_roots_, same);
-        // L39: return same()
         T result_1 = same();
         snakehead::shadow::root<1>(snk_roots_, result_1);
+        snakehead::shadow::unroot<0>(snk_roots_);
         SNK_CHECK(39);
         snakehead::shadow::safe_point();
         return result_1;
@@ -254,6 +256,7 @@ struct Holder : snakehead::Object {
         SNK_ROOTS(depth_.context(), snakehead::fn<void()>);
         snakehead::shadow::root<0>(snk_roots_, bump);
         bump();
+        snakehead::shadow::unroot<0>(snk_roots_);
         SNK_CHECK(47);
         snakehead::shadow::safe_point();
         return n;

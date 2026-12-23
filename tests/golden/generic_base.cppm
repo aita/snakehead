@@ -152,6 +152,7 @@ template <class T> void Stack<T>::init_(T item, snakehead::Int limit)
     this->limit = snakehead::stored<snakehead::Int>(this, limit);
     snakehead::shadow::root<1>(snk_roots_, limit);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -176,7 +177,6 @@ template <class T> bool Stack<T>::push(T item)
     this->put(item);
     snakehead::shadow::root<1>(snk_roots_, item);
     SNK_CHECK(93);
-    snakehead::shadow::safe_point();
     return true;
 }
 
@@ -414,6 +414,7 @@ template <class T> void Box<T>::init_(T item)
     snakehead::shadow::safe_point();
     log = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -439,6 +440,7 @@ template <class T> void Box<T>::put(T item)
     snakehead::shadow::safe_point();
     log.append(item);
     snakehead::shadow::root<0>(snk_roots_, item);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -449,22 +451,22 @@ template <class T> void Box<T>::swap(Box<T>* other)
     SNK_FRAME(void);
     SNK_ENTER();
     T mine = item;
+    // L23: self.put(other.get())
     SNK_ROOTS(depth_.context(), decltype(other), T, T);
     snakehead::shadow::root<0>(snk_roots_, other);
     snakehead::shadow::root<1>(snk_roots_, mine);
-    // L23: self.put(other.get())
     T get_1 = other->get();
     snakehead::shadow::root<2>(snk_roots_, get_1);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     put(get_1);
     snakehead::shadow::root<2>(snk_roots_, get_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     other->put(mine);
     snakehead::shadow::root<1>(snk_roots_, mine);
     SNK_CHECK(24);
-    snakehead::shadow::safe_point();
 }
 
 // L26: def with_item(self, item: T) -> Self:
@@ -602,6 +604,7 @@ template <class T> T first(Box<T>* b)
     snakehead::shadow::root<0>(snk_roots_, b);
     T get_1 = b->get();
     snakehead::shadow::root<1>(snk_roots_, get_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(146);
     snakehead::shadow::safe_point();
     return get_1;

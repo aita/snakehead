@@ -919,7 +919,7 @@ let rec equal_ty a b =
 let rec mentions_var n = function
   | TVar m -> m = n
   | TClass c -> List.exists (mentions_var n) c.targs
-  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t -> mentions_var n t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> mentions_var n t
   | TGen (y, s, r) -> List.exists (mentions_var n) [ y; s; r ]
   | TDict (a, b) | TDictView (_, a, b) -> mentions_var n a || mentions_var n b
   | TTuple ts | TUnion ts -> List.exists (mentions_var n) ts
@@ -944,7 +944,7 @@ let self_inside = function
 let rec has_type_var = function
   | TVar _ -> true
   | TClass c -> List.exists has_type_var c.targs
-  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t -> has_type_var t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> has_type_var t
   | TGen (y, s, r) -> List.exists has_type_var [ y; s; r ]
   | TDict (a, b) | TDictView (_, a, b) -> has_type_var a || has_type_var b
   | TTuple ts | TUnion ts -> List.exists has_type_var ts

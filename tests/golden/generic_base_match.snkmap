@@ -14,15 +14,15 @@ f 20 25 11 twice
 70 24 return "three"
 73 25 case IntBox() as i:
 80 26 return "int " + str(i.twice())
-87 27 case Box(x):
-89 28 return "box " + str(x)
-91 30 return "none"
-f 57 99 19 f
-102 33 def g(i: IntBox) -> int:
-107 35 case Box(x=v):
-108 36 return v
-f 103 109 33 g
-112 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))
+86 27 case Box(x):
+88 28 return "box " + str(x)
+90 30 return "none"
+f 57 95 19 f
+98 33 def g(i: IntBox) -> int:
+103 35 case Box(x=v):
+104 36 return v
+f 99 105 33 g
+108 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))
 167 40 b: Box[int] = IntBox(8)
 170 41 b.x += 1
 171 42 b.x //= 2
@@ -30,5 +30,5 @@ f 103 109 33 g
 177 44 half.x //= 2
 180 45 print(half.x, isinstance(b, IntBox), isinstance(b, Big), type(b) is IntBox)
 186 46 print(hasattr(b, "twice"), getattr(b, "x"), b.x, [type(k).__name__ for k in [b, Box(1), Big(2)]])
-f 113 212 1 <module>
-215 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))
+f 109 213 1 <module>
+216 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))

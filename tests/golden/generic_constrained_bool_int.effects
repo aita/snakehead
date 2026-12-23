@@ -1,4 +1,4 @@
 same: noraise; noalloc
-both: noraise; noalloc
-$init: noraise; noalloc
-$start: noraise; noalloc
+both: noraise; may allocate: line 11 makes an int that has no range where T is int, which may be a big int, which allocates
+$init: noraise; may allocate: line 15 calls both, which makes an int that has no range where T is int, which may be a big int, which allocates (line 11)
+$start: noraise; may allocate: line 14 calls $init, which calls both, which makes an int that has no range where T is int, which may be a big int, which allocates (line 11)

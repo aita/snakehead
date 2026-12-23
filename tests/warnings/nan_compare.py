@@ -29,6 +29,10 @@ class Box:
         self.v = 2.0
 
 
+def either(a: list[float] | str, b: list[float] | str) -> bool:
+    return a == b
+
+
 def main() -> None:
     ps = [(1.0, 2), (0.5, 1)]
     ps.sort()
@@ -52,6 +56,7 @@ def main() -> None:
     print(x, b.v, fs)
     t: tuple[float, ...] = (1.0, 2.0)
     print(t.index(2.0), t.count(1.0), 1.0 in d.values())
+    print(either([1.0], "a"))
 
 
 if __name__ == "__main__":

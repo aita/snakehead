@@ -245,10 +245,11 @@ let program =
   Hashtbl.replace Semantic.Types.dynamic_mods "m" ();
   Hashtbl.replace Semantic.Context.mod_inits "m" instance;
   Hashtbl.replace Semantic.Check.flags 1 (var "$set_c");
-  Hashtbl.replace Syntax.Ctxmgr.source_names ("f", func.floc_.line) "source";
+  Syntax.Ctxmgr.name_source ~file:"dir/m.py" "f" func.floc_.line "source";
   all_classes := [ host_cls; cls ];
   ne_defaults := [ (cls, meth) ];
   program_reflects := true;
+  Semantic.Type_args.classes := [ cls ];
   let m =
     { mod_name = "m"; file = "m.py"; source = "print('\u{e9}')\n"; doc = Some "doc"; main = Some func; private_names = [ "_p" ];
       items = all "item" ([ IClass cls; IFunc func; IConst (const "K" (int 1)); IEnum enum ] @ List.map (fun k -> IClass k) kinds);

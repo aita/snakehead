@@ -117,25 +117,25 @@ f 326 344 109 call_val
 347 116 def attribute(a: A, name: str) -> None:
 357 117 try:
 361 118 v: Any = getattr(a, name)
-l 358 368
-370 120 v = None
-l 369 372
-373 117 try:
-374 121 print(v is None)
-f 348 376 116 attribute
-379 124 def main() -> None:
-393 125 empty = [4]
-395 126 empty.clear()
-398 127 print(first(empty), first([4]))
-411 128 double({1: 1})
-415 129 print(third([1, 2]), third([1, 2, 3, 4]))
-429 130 print(ratio(1.0, 0.0), ratio(1.0, 4.0))
-438 131 print(guarded(-1), guarded(5))
-451 132 print(sign(-3), sign(3))
-464 133 print(typed())
-472 134 print(lookup_error())
-480 135 print(not_str(3), two_args(4))
-493 136 print(call_val(A()), call_val(B()))
-516 137 attribute(A(), "n")
-525 138 attribute(A(), "m")
-f 380 533 124 main
+l 358 369
+371 120 v = None
+l 370 373
+376 117 try:
+377 121 print(v is None)
+f 348 380 116 attribute
+383 124 def main() -> None:
+395 125 empty = [4]
+397 126 empty.clear()
+400 127 print(first(empty), first([4]))
+409 128 double({1: 1})
+412 129 print(third([1, 2]), third([1, 2, 3, 4]))
+422 130 print(ratio(1.0, 0.0), ratio(1.0, 4.0))
+429 131 print(guarded(-1), guarded(5))
+438 132 print(sign(-3), sign(3))
+447 133 print(typed())
+452 134 print(lookup_error())
+457 135 print(not_str(3), two_args(4))
+467 136 print(call_val(A()), call_val(B()))
+486 137 attribute(A(), "n")
+491 138 attribute(A(), "m")
+f 384 495 124 main

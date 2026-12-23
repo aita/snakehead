@@ -78,16 +78,13 @@ snakehead::str kept()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), snakehead::str, C*, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, result);
     bool returning = false;
     // L27: LAST = C(1)
     C* c_1 = snakehead::init(snakehead::make<C>(), 1);
-    snakehead::shadow::root<1>(snk_roots_, c_1);
     SNK_CHECK(27);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, result);
     ::snk::global_narrowed_again::LAST = snakehead::stored_global<C*>(c_1);
-    snakehead::shadow::root<1>(snk_roots_, c_1);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     ::snk::global_narrowed_again::U = snakehead::stored_global<std::variant<snakehead::Int, snakehead::str, std::monostate>>(std::variant<snakehead::Int,
@@ -99,11 +96,10 @@ snakehead::str kept()
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_again::LAST, "n"), 30);
         snakehead::shadow::safe_point();
         snakehead::Int n = snakehead::not_none(::snk::global_narrowed_again::LAST)->n;
-        snakehead::shadow::root<2>(snk_roots_, n);
+        snakehead::shadow::root<1>(snk_roots_, n);
         snakehead::shadow::safe_point();
         ::snk::global_narrowed_again::clear();
         SNK_CHECK(31);
-        snakehead::shadow::safe_point();
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -119,7 +115,7 @@ snakehead::str kept()
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 returning = false;
                 snakehead::print(n, snakehead::exception_str(e));
-                snakehead::shadow::root<2>(snk_roots_, n);
+                snakehead::shadow::root<1>(snk_roots_, n);
                 snakehead::shadow::safe_point();
             }));
         snakehead::onward_if_raised();
@@ -137,16 +133,13 @@ snakehead::Int sub()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Int, D*, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, result);
     bool returning = false;
     // L41: LAST = D(4)
     D* d_1 = snakehead::init(snakehead::make<D>(), 4);
-    snakehead::shadow::root<1>(snk_roots_, d_1);
     SNK_CHECK(41);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, result);
     ::snk::global_narrowed_again::LAST = snakehead::stored_global<C*>(d_1);
-    snakehead::shadow::root<1>(snk_roots_, d_1);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     if (snakehead::is<D>(::snk::global_narrowed_again::LAST)) {
@@ -155,12 +148,11 @@ snakehead::Int sub()
                     43);
         snakehead::shadow::safe_point();
         snakehead::Int k = snakehead::narrowed_cast<D, C>(::snk::global_narrowed_again::LAST)->low();
-        snakehead::shadow::root<2>(snk_roots_, k);
+        snakehead::shadow::root<1>(snk_roots_, k);
         SNK_CHECK(43);
         snakehead::shadow::safe_point();
         ::snk::global_narrowed_again::clear();
         SNK_CHECK(44);
-        snakehead::shadow::safe_point();
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -169,7 +161,7 @@ snakehead::Int sub()
                             46);
                 snakehead::shadow::safe_point();
                 snakehead::Int low_1 = snakehead::narrowed_cast<D, C>(::snk::global_narrowed_again::LAST)->low();
-                snakehead::shadow::root<3>(snk_roots_, low_1);
+                snakehead::shadow::root<2>(snk_roots_, low_1);
                 SNK_CHECK(46);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<0>(snk_roots_, result = low_1);
@@ -178,7 +170,7 @@ snakehead::Int sub()
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 returning = false;
                 snakehead::print(k, snakehead::exception_str(e));
-                snakehead::shadow::root<2>(snk_roots_, k);
+                snakehead::shadow::root<1>(snk_roots_, k);
                 snakehead::shadow::safe_point();
             }));
         SNK_PASS
@@ -206,9 +198,9 @@ snakehead::Int member()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
+    bool returning = false;
     SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, result);
-    bool returning = false;
     if (::snk::global_narrowed_again::V.index() == 0) {
         ::snk::global_narrowed_again::other();
         SNK_CHECK(76);
@@ -255,28 +247,18 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L53: print(kept())
     snakehead::str kept_1 = ::snk::global_narrowed_again::kept();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, C*, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, kept_1);
     SNK_CHECK(53);
-    snakehead::shadow::safe_point();
     snakehead::print(kept_1);
-    snakehead::shadow::root<0>(snk_roots_, kept_1);
     snakehead::shadow::safe_point();
     // L54: print(sub())
     snakehead::Int sub_1 = ::snk::global_narrowed_again::sub();
-    snakehead::shadow::root<1>(snk_roots_, sub_1);
     SNK_CHECK(54);
-    snakehead::shadow::safe_point();
     snakehead::print(sub_1);
-    snakehead::shadow::root<1>(snk_roots_, sub_1);
     snakehead::shadow::safe_point();
     // L55: LAST = C(2)
     C* c_1 = snakehead::init(snakehead::make<C>(), 2);
-    snakehead::shadow::root<2>(snk_roots_, c_1);
     SNK_CHECK(55);
-    snakehead::shadow::safe_point();
     ::snk::global_narrowed_again::LAST = snakehead::stored_global<C*>(c_1);
-    snakehead::shadow::root<2>(snk_roots_, c_1);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     if (::snk::global_narrowed_again::LAST != nullptr) {
@@ -287,7 +269,6 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         ::snk::global_narrowed_again::clear();
         SNK_CHECK(58);
-        snakehead::shadow::safe_point();
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -310,11 +291,8 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L84: print(member())
     snakehead::Int member_1 = ::snk::global_narrowed_again::member();
-    snakehead::shadow::root<3>(snk_roots_, member_1);
     SNK_CHECK(84);
-    snakehead::shadow::safe_point();
     snakehead::print(member_1);
-    snakehead::shadow::root<3>(snk_roots_, member_1);
     snakehead::shadow::safe_point();
 }
 

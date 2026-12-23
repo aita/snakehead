@@ -1427,6 +1427,19 @@ SNAKEHEAD_INLINE bool is(const Object* o)
     return o != nullptr && is_subtype(descriptor_of(o), &T::descriptor);
 }
 
+// isinstance(o, C) of a generic class C, whose instances (C[int], C[str]) are types of their own
+// with C's id: o's type or one of its ancestors has it. False for null.
+inline bool is_of_generic(const Object* o, std::uint64_t id)
+{
+    if (o == nullptr)
+        return false;
+    const Descriptor* d = descriptor_of(o);
+    bool found = d->id == id;
+    for (std::uint32_t i = 0; i < d->depth && !found; ++i)
+        found = d->display[i]->id == id;
+    return found;
+}
+
 template <class T, class U>
 SNAKEHEAD_INLINE T* as(U* o)
 {

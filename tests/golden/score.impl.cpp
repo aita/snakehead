@@ -165,6 +165,7 @@ snakehead::Int counter()
     SNK_ROOTS(depth_.context(), snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, bump);
     bump();
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     return ::snk::score::TICKS;

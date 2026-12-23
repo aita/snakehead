@@ -61,6 +61,7 @@ template <class T> void Box<T>::init_(T item)
     snakehead::shadow::safe_point();
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -260,6 +261,7 @@ template <class A, class B> void Pair<A, B>::init_(A a, B b)
     this->a = snakehead::stored<A>(this, a);
     snakehead::shadow::root<1>(snk_roots_, a);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

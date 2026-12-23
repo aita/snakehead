@@ -1324,6 +1324,8 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
     SNK_FRAME(std::tuple<snakehead::Int, snakehead::str, snakehead::str>);
     SNK_ENTER();
     snakehead::list<snakehead::str> names;
+    snakehead::str k;
+    snakehead::Any v;
     SNK_ROOTS(depth_.context(), decltype(o), snakehead::list<snakehead::str>, snakehead::str,
               snakehead::Any, snakehead::dict<snakehead::str, snakehead::Any>,
               snakehead::shadow::ErasedWide, std::pair<snakehead::str, snakehead::Any>,
@@ -1336,9 +1338,7 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
               std::pair<snakehead::str, snakehead::Any>);
     snakehead::shadow::root<0>(snk_roots_, o);
     snakehead::shadow::root<1>(snk_roots_, names);
-    snakehead::str k;
     snakehead::shadow::root<2>(snk_roots_, k);
-    snakehead::Any v;
     snakehead::shadow::root<3>(snk_roots_, v);
     if (o.index() == 3) {
         // L523: for k, v in vars(o).items():
@@ -1349,10 +1349,10 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
         SNK_CHECK(523);
         snakehead::shadow::safe_point();
         {
-            auto&& snk_held_5 = tmp_1.items();
-            snakehead::shadow::root<5>(snk_roots_, snk_held_5);
+            auto&& snk_held_1 = tmp_1.items();
+            snakehead::shadow::root<5>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
-            for (std::pair<snakehead::str, snakehead::Any> snk_h_item523_12 : snk_held_5) {
+            for (std::pair<snakehead::str, snakehead::Any> snk_h_item523_12 : snk_held_1) {
                 snakehead::shadow::root<6>(snk_roots_, snk_h_item523_12);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(523);
@@ -1374,10 +1374,10 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
             SNK_CHECK(526);
             snakehead::shadow::safe_point();
             {
-                auto&& snk_held_4 = tmp_2.items();
-                snakehead::shadow::root<8>(snk_roots_, snk_held_4);
+                auto&& snk_held_2 = tmp_2.items();
+                snakehead::shadow::root<8>(snk_roots_, snk_held_2);
                 snakehead::shadow::safe_point();
-                for (std::pair<snakehead::str, snakehead::Any> snk_h_item526_12 : snk_held_4) {
+                for (std::pair<snakehead::str, snakehead::Any> snk_h_item526_12 : snk_held_2) {
                     snakehead::shadow::root<9>(snk_roots_, snk_h_item526_12);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(526);
@@ -1424,11 +1424,11 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
                     SNK_CHECK(532);
                     snakehead::shadow::safe_point();
                     {
-                        auto&& snk_held_2 = tmp_4.items();
-                        snakehead::shadow::root<14>(snk_roots_, snk_held_2);
+                        auto&& snk_held_4 = tmp_4.items();
+                        snakehead::shadow::root<14>(snk_roots_, snk_held_4);
                         snakehead::shadow::safe_point();
                         for (std::pair<snakehead::str,
-                             snakehead::Any> snk_h_item532_12 : snk_held_2) {
+                             snakehead::Any> snk_h_item532_12 : snk_held_4) {
                             snakehead::shadow::root<15>(snk_roots_, snk_h_item532_12);
                             snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(532);
@@ -1449,11 +1449,11 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
                     SNK_CHECK(535);
                     snakehead::shadow::safe_point();
                     {
-                        auto&& snk_held_1 = tmp_5.items();
-                        snakehead::shadow::root<17>(snk_roots_, snk_held_1);
+                        auto&& snk_held_5 = tmp_5.items();
+                        snakehead::shadow::root<17>(snk_roots_, snk_held_5);
                         snakehead::shadow::safe_point();
                         for (std::pair<snakehead::str,
-                             snakehead::Any> snk_h_item535_12 : snk_held_1) {
+                             snakehead::Any> snk_h_item535_12 : snk_held_5) {
                             snakehead::shadow::root<18>(snk_roots_, snk_h_item535_12);
                             snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(535);
@@ -1472,6 +1472,9 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
         }
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     return {snakehead::len(names), names[0], names[-1]};
 }
@@ -1483,30 +1486,24 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     LazyW64* a = snakehead::init(snakehead::make<LazyW64>(), false);
+    SNK_CHECK(541);
+    LazyW65* b = snakehead::init(snakehead::make<LazyW65>(), false);
+    SNK_CHECK(542);
+    LazyW128* c = snakehead::init(snakehead::make<LazyW128>(), false);
+    SNK_CHECK(543);
+    LazyW129* d = snakehead::init(snakehead::make<LazyW129>(), false);
+    SNK_CHECK(544);
     SNK_ROOTS(depth_.context(), LazyW64*, LazyW65*, LazyW128*, LazyW129*, std::tuple<snakehead::Int,
               snakehead::str, snakehead::str>, std::tuple<snakehead::Int, snakehead::str,
-              snakehead::str>, std::tuple<snakehead::Int, snakehead::str, snakehead::str>,
-              std::tuple<snakehead::Int, snakehead::str, snakehead::str>, LazyW64*,
+              snakehead::str>, std::tuple<snakehead::Int, snakehead::str, snakehead::str>, LazyW64*,
               std::tuple<snakehead::Int, snakehead::str, snakehead::str>, LazyW65*,
               std::tuple<snakehead::Int, snakehead::str, snakehead::str>, LazyW128*,
-              std::tuple<snakehead::Int, snakehead::str, snakehead::str>, LazyW129*,
-              std::tuple<snakehead::Int, snakehead::str, snakehead::str>, Late65*,
+              std::tuple<snakehead::Int, snakehead::str, snakehead::str>, LazyW129*, Late65*,
               std::tuple<snakehead::Int, snakehead::str, snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, a);
-    SNK_CHECK(541);
-    snakehead::shadow::safe_point();
-    LazyW65* b = snakehead::init(snakehead::make<LazyW65>(), false);
     snakehead::shadow::root<1>(snk_roots_, b);
-    SNK_CHECK(542);
-    snakehead::shadow::safe_point();
-    LazyW128* c = snakehead::init(snakehead::make<LazyW128>(), false);
     snakehead::shadow::root<2>(snk_roots_, c);
-    SNK_CHECK(543);
-    snakehead::shadow::safe_point();
-    LazyW129* d = snakehead::init(snakehead::make<LazyW129>(), false);
     snakehead::shadow::root<3>(snk_roots_, d);
-    SNK_CHECK(544);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::field_is_set(a, &W64::fields_set_, 63),
                      snakehead::field_is_set(b, &W65::fields_set_, 64),
                      snakehead::field_is_set(c, &W128::fields_set_, 127),
@@ -1552,113 +1549,111 @@ void main()
                                                                                                                      W64*,
                                                                                                                      W65*>{std::in_place_index<3>, a});
     snakehead::shadow::root<4>(snk_roots_, count_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(552);
-    snakehead::shadow::safe_point();
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_2 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                      W128*,
                                                                                                                      W129*,
                                                                                                                      W64*,
                                                                                                                      W65*>{std::in_place_index<4>, b});
     snakehead::shadow::root<5>(snk_roots_, count_2);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(552);
-    snakehead::shadow::safe_point();
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_3 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                      W128*,
                                                                                                                      W129*,
                                                                                                                      W64*,
                                                                                                                      W65*>{std::in_place_index<1>, c});
     snakehead::shadow::root<6>(snk_roots_, count_3);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(552);
-    snakehead::shadow::safe_point();
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_4 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                      W128*,
                                                                                                                      W129*,
                                                                                                                      W64*,
                                                                                                                      W65*>{std::in_place_index<2>, d});
-    snakehead::shadow::root<7>(snk_roots_, count_4);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(552);
-    snakehead::shadow::safe_point();
     snakehead::print(count_1, count_2, count_3, count_4);
     snakehead::shadow::root<4>(snk_roots_, count_1);
     snakehead::shadow::root<5>(snk_roots_, count_2);
     snakehead::shadow::root<6>(snk_roots_, count_3);
-    snakehead::shadow::root<7>(snk_roots_, count_4);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     // L553: print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
     LazyW64* lazyw64_1 = snakehead::init(snakehead::make<LazyW64>(), true);
-    snakehead::shadow::root<8>(snk_roots_, lazyw64_1);
+    snakehead::shadow::root<7>(snk_roots_, lazyw64_1);
     SNK_CHECK(553);
-    snakehead::shadow::safe_point();
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_5 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                      W128*,
                                                                                                                      W129*,
                                                                                                                      W64*,
                                                                                                                      W65*>{std::in_place_index<3>, lazyw64_1});
-    snakehead::shadow::root<9>(snk_roots_, count_5);
+    snakehead::shadow::root<8>(snk_roots_, count_5);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(553);
-    snakehead::shadow::safe_point();
     LazyW65* lazyw65_1 = snakehead::init(snakehead::make<LazyW65>(), true);
-    snakehead::shadow::root<10>(snk_roots_, lazyw65_1);
+    snakehead::shadow::root<9>(snk_roots_, lazyw65_1);
     SNK_CHECK(553);
-    snakehead::shadow::safe_point();
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_6 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                      W128*,
                                                                                                                      W129*,
                                                                                                                      W64*,
                                                                                                                      W65*>{std::in_place_index<4>, lazyw65_1});
-    snakehead::shadow::root<11>(snk_roots_, count_6);
+    snakehead::shadow::root<10>(snk_roots_, count_6);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(553);
-    snakehead::shadow::safe_point();
     LazyW128* lazyw128_1 = snakehead::init(snakehead::make<LazyW128>(), true);
-    snakehead::shadow::root<12>(snk_roots_, lazyw128_1);
+    snakehead::shadow::root<11>(snk_roots_, lazyw128_1);
     SNK_CHECK(553);
-    snakehead::shadow::safe_point();
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_7 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                      W128*,
                                                                                                                      W129*,
                                                                                                                      W64*,
                                                                                                                      W65*>{std::in_place_index<1>, lazyw128_1});
-    snakehead::shadow::root<13>(snk_roots_, count_7);
+    snakehead::shadow::root<12>(snk_roots_, count_7);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(553);
-    snakehead::shadow::safe_point();
     LazyW129* lazyw129_1 = snakehead::init(snakehead::make<LazyW129>(), true);
-    snakehead::shadow::root<14>(snk_roots_, lazyw129_1);
+    snakehead::shadow::root<13>(snk_roots_, lazyw129_1);
     SNK_CHECK(553);
-    snakehead::shadow::safe_point();
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_8 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                      W128*,
                                                                                                                      W129*,
                                                                                                                      W64*,
                                                                                                                      W65*>{std::in_place_index<2>, lazyw129_1});
-    snakehead::shadow::root<15>(snk_roots_, count_8);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(553);
-    snakehead::shadow::safe_point();
     snakehead::print(count_5, count_6, count_7, count_8);
-    snakehead::shadow::root<9>(snk_roots_, count_5);
-    snakehead::shadow::root<11>(snk_roots_, count_6);
-    snakehead::shadow::root<13>(snk_roots_, count_7);
-    snakehead::shadow::root<15>(snk_roots_, count_8);
+    snakehead::shadow::root<8>(snk_roots_, count_5);
+    snakehead::shadow::root<10>(snk_roots_, count_6);
+    snakehead::shadow::root<12>(snk_roots_, count_7);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     Late65* e = snakehead::init(snakehead::make<Late65>());
-    snakehead::shadow::root<16>(snk_roots_, e);
+    snakehead::shadow::root<14>(snk_roots_, e);
     SNK_CHECK(554);
-    snakehead::shadow::safe_point();
     // L555: print(count(e), e.b64)
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_9 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                      W128*,
                                                                                                                      W129*,
                                                                                                                      W64*,
                                                                                                                      W65*>{std::in_place_index<0>, e});
-    snakehead::shadow::root<17>(snk_roots_, count_9);
+    snakehead::shadow::root<15>(snk_roots_, count_9);
     SNK_CHECK(555);
     SNK_REQUIRE(snakehead::field_set_ok(e, &Late65::fields_set_, 64, "b64"), 555);
-    snakehead::shadow::root<16>(snk_roots_, e);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::root<14>(snk_roots_, e);
     snakehead::shadow::safe_point();
     snakehead::print(count_9,
                      snakehead::get_field(e, &Late65::b64, &Late65::fields_set_, 64, "b64"));
-    snakehead::shadow::root<17>(snk_roots_, count_9);
-    snakehead::shadow::root<16>(snk_roots_, e);
+    snakehead::shadow::root<15>(snk_roots_, count_9);
+    snakehead::shadow::root<14>(snk_roots_, e);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

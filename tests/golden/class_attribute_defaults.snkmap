@@ -15,43 +15,43 @@ f 80 93 33 __init__
 109 12 def __init__(self) -> None:
 115 13 self.count = self.count + 1
 142 14 self.seen = self.label
-f 110 165 12 __init__
-168 16 def rename(self, s: str) -> None:
-173 17 self.label = s
-f 169 175 16 rename
-178 19 def add(self, n: int) -> None:
-184 20 self.count += n
-f 179 210 19 add
-213 22 def show(self) -> str:
-222 23 return f"{type(self).__name__} {self.count} {self.label} {self.scale} {self.sides} {self.owner is None}"
-f 214 319 22 show
-322 5 class Base:
-f 323 328 5 $get0_count
-f 332 337 5 $get0_label
-f 341 346 5 $get0_sides
-349 8 scale: float = 1.5
-364 9 owner: "Base | None" = None
-367 38 a, b, q = Base(), Low(), Quiet()
-392 39 print(a.show(), b.show(), q.show(), q.seen, b.seen)
-410 40 b.rename("B")
-413 41 a.add(5)
-416 42 b.add(7)
-419 43 a.scale = 2.5
-422 44 b.owner = a
-426 45 print(a.show(), b.show(), Base.count, Low.count, Base.label, Low.label)
-439 46 print(Low().show(), type(b).label)
-456 47 b.owner.label = "through"
-485 48 print(
-487 49 a.label,
-502 48 print(
-503 52 getattr(q, "scale"),
-516 48 print(
-518 53 getattr(b, "label", "none"),
-533 48 print(
-538 55 setattr(q, "sides", 9)
-542 56 print(q.sides, Quiet.sides, Quiet().sides)
-588 57 xs = [a, b]
-591 58 xs[1].sides = 77
-595 59 print([x.sides for x in xs])
-f 350 625 1 <module>
-628 8 scale: float = 1.5
+f 110 166 12 __init__
+169 16 def rename(self, s: str) -> None:
+174 17 self.label = s
+f 170 176 16 rename
+179 19 def add(self, n: int) -> None:
+185 20 self.count += n
+f 180 212 19 add
+215 22 def show(self) -> str:
+224 23 return f"{type(self).__name__} {self.count} {self.label} {self.scale} {self.sides} {self.owner is None}"
+f 216 322 22 show
+325 5 class Base:
+f 326 331 5 $get0_count
+f 335 340 5 $get0_label
+f 344 349 5 $get0_sides
+352 8 scale: float = 1.5
+367 9 owner: "Base | None" = None
+370 38 a, b, q = Base(), Low(), Quiet()
+399 39 print(a.show(), b.show(), q.show(), q.seen, b.seen)
+414 40 b.rename("B")
+416 41 a.add(5)
+418 42 b.add(7)
+420 43 a.scale = 2.5
+423 44 b.owner = a
+427 45 print(a.show(), b.show(), Base.count, Low.count, Base.label, Low.label)
+437 46 print(Low().show(), type(b).label)
+452 47 b.owner.label = "through"
+482 48 print(
+484 49 a.label,
+498 48 print(
+499 52 getattr(q, "scale"),
+512 48 print(
+514 53 getattr(b, "label", "none"),
+528 48 print(
+535 55 setattr(q, "sides", 9)
+539 56 print(q.sides, Quiet.sides, Quiet().sides)
+584 57 xs = [a, b]
+587 58 xs[1].sides = 77
+591 59 print([x.sides for x in xs])
+f 353 626 1 <module>
+629 8 scale: float = 1.5

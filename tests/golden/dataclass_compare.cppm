@@ -161,7 +161,7 @@ struct Tag : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Tag* o) { return snakehead::hash_fields(o->name); }
+inline std::uint64_t hash_key(Tag* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->name); }
 inline bool key_equal(Tag* a, Tag* b) { return snakehead::py_eq(a, b); }
 
 // L40: @dataclass(order=True)

@@ -264,6 +264,7 @@ template <class T> bool Stack<T>::push(T x)
     snakehead::shadow::safe_point();
     items.append(x);
     snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return true;
 }

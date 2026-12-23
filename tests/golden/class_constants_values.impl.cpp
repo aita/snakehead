@@ -113,12 +113,13 @@ snakehead::Int Calls::through()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> k = ::snk::class_constants_values::snk_h_class_Calls_key;
+    // L62: return k(2) + cls.other(3)
     SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
-    // L62: return k(2) + cls.other(3)
     snakehead::Int result_1 = k(snakehead::Int(2));
     snakehead::shadow::root<1>(snk_roots_, result_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
     snakehead::Int result_2 = ::snk::class_constants_values::snk_h_class_Calls_other(snakehead::Int(3));
@@ -175,11 +176,11 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "class_constants_values.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Calls> calls_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Calls>, snakehead::stack<Dog>,
               snakehead::shadow::ErasedWide, Values*, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, Dog*, snakehead::Int,
               const snakehead::Descriptor*);
+    snakehead::stack<Calls> calls_obj;
     snakehead::shadow::root<0>(snk_roots_, calls_obj);
     snakehead::stack<Dog> dog_obj;
     snakehead::shadow::root<1>(snk_roots_, dog_obj);
@@ -214,7 +215,6 @@ void snk_h_top()
         auto&& snk_held_1 = snakehead::list<Values*>{snakehead::make<Values>(),
                                                      snakehead::make<Other>()};
         snakehead::shadow::root<2>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
         for (Values* v_item_1 : snk_held_1) {
             snakehead::shadow::root<3>(snk_roots_, v_item_1);
             snakehead::shadow::safe_point();
@@ -297,8 +297,10 @@ void snk_h_top()
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from Dog that this call does not know (calling a type[Dog] makes the program's classes known where it is checked)"))),
                   70);
     }
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::print(make_1, snk_h_tcall_value_70_22->n);
     snakehead::shadow::root<10>(snk_roots_, make_1);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

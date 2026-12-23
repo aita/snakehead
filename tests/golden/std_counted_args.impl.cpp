@@ -37,6 +37,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
+    // L17: print(reduce(add, xs, initial=5))
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
@@ -46,7 +47,6 @@ void main()
               snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
               snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    // L17: print(reduce(add, xs, initial=5))
     snakehead::Int reduce_1 = ::snk::functools::reduce<snakehead::Int>(::snk::std_counted_args::add,
                                                                        snakehead::iter_list(xs),
                                                                        snakehead::tuple_of<snakehead::Int>{5});
@@ -76,6 +76,7 @@ void main()
                                                                        snakehead::tuple_of<snakehead::Int>{0});
     snakehead::shadow::root<4>(snk_roots_, reduce_3);
     snakehead::shadow::root<3>(snk_roots_, empty);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::print(reduce_3);
@@ -90,6 +91,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, reduce_4);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<5>(snk_roots_, one);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::print(reduce_4);
@@ -117,6 +119,7 @@ void main()
             snakehead::print("TypeError", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_PASS
     snakehead::list<std::variant<snakehead::Int, std::monostate>> stop{std::variant<snakehead::Int,
                                                                        std::monostate>{std::in_place_index<0>, 2}};
@@ -131,10 +134,12 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, islice_1);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<9>(snk_roots_, stop);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* generator_1 = islice_1;
     snakehead::shadow::root<12>(snk_roots_, generator_1);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -146,13 +151,13 @@ void main()
                 snakehead::shadow::root<10>(snk_roots_, x);
             }
             snakehead::shadow::root<10>(snk_roots_, x);
-            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
             snakehead::shadow::root<12>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(29);
     snakehead::list<std::variant<snakehead::Int, std::monostate>> four{std::variant<snakehead::Int,
                                                                        std::monostate>{std::in_place_index<0>, 1},
@@ -178,6 +183,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::Iterator<snakehead::Int>* generator_2 = islice_2;
             snakehead::shadow::root<15>(snk_roots_, generator_2);
+            snakehead::shadow::unroot<14>(snk_roots_);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -189,19 +195,20 @@ void main()
                         snakehead::shadow::root<10>(snk_roots_, x);
                     }
                     snakehead::shadow::root<10>(snk_roots_, x);
-                    snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(generator_2);
                     snakehead::shadow::root<15>(snk_roots_, generator_2);
                     snakehead::shadow::safe_point();
                 }));
+            snakehead::shadow::unroot<15>(snk_roots_);
             SNK_CHECK(33);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             snakehead::print("TypeError", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_PASS
     // L37: for x in itertools.islice(xs, 1, None):
     //          print(x)
@@ -210,10 +217,12 @@ void main()
                                                                                              std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}});
     snakehead::shadow::root<16>(snk_roots_, islice_3);
     snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* generator_3 = islice_3;
     snakehead::shadow::root<17>(snk_roots_, generator_3);
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -225,7 +234,6 @@ void main()
                 snakehead::shadow::root<10>(snk_roots_, x);
             }
             snakehead::shadow::root<10>(snk_roots_, x);
-            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_3);

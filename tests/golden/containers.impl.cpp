@@ -51,18 +51,18 @@ void main()
     static constexpr snakehead::Function fn_{"main", "containers.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::dict<snakehead::str, snakehead::Int> counts = ::snk::containers::word_counts(snakehead::list<snakehead::str>{"b",
-                                                                                                                            "a",
-                                                                                                                            "b",
-                                                                                                                            "c",
-                                                                                                                            "a",
-                                                                                                                            "b"});
     SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>, snakehead::Int,
               snakehead::shadow::ErasedWide, std::pair<snakehead::str, snakehead::Int>,
               snakehead::Int, snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int,
               snakehead::set<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::set<snakehead::Int>, snakehead::dict<snakehead::Int, snakehead::Int>,
               snakehead::dict<snakehead::Int, snakehead::Int>);
+    snakehead::dict<snakehead::str, snakehead::Int> counts = ::snk::containers::word_counts(snakehead::list<snakehead::str>{"b",
+                                                                                                                            "a",
+                                                                                                                            "b",
+                                                                                                                            "c",
+                                                                                                                            "a",
+                                                                                                                            "b"});
     snakehead::shadow::root<0>(snk_roots_, counts);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
@@ -144,11 +144,14 @@ void main()
     seen.remove(1);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    snakehead::set<snakehead::Int> odd = snakehead::set<snakehead::Int>{1, 3, 5, 7};
+    snakehead::set<snakehead::Int> odd = snakehead::set_constant<snakehead::Int>({1, 3, 5, 7});
     snakehead::shadow::root<11>(snk_roots_, odd);
+    snakehead::shadow::safe_point();
     snakehead::print(seen.sorted(), (seen | odd).sorted(), (seen & odd).sorted(),
                      (odd - seen).sorted(), seen.contains(3), snakehead::len(seen));
     snakehead::shadow::root<8>(snk_roots_, seen);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::Int> squares = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1},
                                                                                                               {2, 4},
@@ -170,8 +173,10 @@ void main()
     } else {
         snakehead::shadow::root<13>(snk_roots_, empty);
     }
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(squares[10]);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
