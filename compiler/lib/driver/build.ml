@@ -915,12 +915,12 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     (* the compiles, as jobs (Jobs: run in parallel, printed in this order); a module interface's
        BMI is provided as [bmi_name], which the units importing it wait for *)
     let jobs_rev = ref [] in
-    let compile ~key ?(interface = false) ?(generated = true) ?bmi_name ?pch ~waits src obj =
+    let compile ~key ?(interface = false) ?(generated = true) ?(engine = false) ?bmi_name ?pch ~waits src obj =
       all_objs := obj :: !all_objs;
       if not (up_to_date obj key && deps_current obj && bmi_present t ~dir ~interface ~modules src) then begin
         unmark obj;
         compiled := true;
-        let steps = Toolchain.compile_steps t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?pch ~interface ~modules ~generated src obj in
+        let steps = Toolchain.compile_steps t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?pch ~interface ~modules ~generated ~engine src obj in
         let waits = if modules then waits else (if Option.is_some pch then [ pch_name ] else []) in
         jobs_rev := List.rev_append (unit_jobs ~label:("compile " ^ Filename.basename src) ?bmi_name:(if modules then bmi_name else None)
                                        ~waits ~on_success:(fun () -> write_deps t obj; mark_built obj key) steps) !jobs_rev
@@ -1034,14 +1034,18 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
               (* the implementation unit of its module, or of its import cycle's unit *)
               let owner = Option.value (List.assoc_opt name g.owners) ~default:name in
               let imported = if owner = name then imported else closure owner in
-              compile ~key:(key (Summary.digest (List.assoc name g.impls) :: deps_of (owner :: imported)))
+              let engine = Semantic.Stdmods.is_engine name in
+              compile ~engine ~key:(key (Summary.digest (List.assoc name g.impls) :: Printf.sprintf "engine %b" engine :: deps_of (owner :: imported)))
                 ~waits:((runtime_bmi :: host_bmis) @ List.map module_bmi (owner :: imported)) file (o (name ^ "-impl"))) module_files
       else
         List.filter_map (fun (name, file) ->
             if not (Filename.check_suffix file ".cpp") then None
             else
               let h, c = List.find_map (fun (n, h, c) -> if n = name then Option.map (fun c -> (h, c)) c else None) g.headers |> Option.get in
-              Some (compile ~key:(key (Summary.digest h :: Summary.digest c :: deps_of (closure name))) ?pch ~waits:[] file (o name))) module_files in
+              (* (clang takes a precompiled header only at the optimisation it was made with) *)
+              let engine = Semantic.Stdmods.is_engine name in
+              let pch = if engine && t.profile = Toolchain.Dev then None else pch in
+              Some (compile ~engine ~key:(key (Summary.digest h :: Summary.digest c :: Printf.sprintf "engine %b" engine :: deps_of (closure name))) ?pch ~waits:[] file (o name))) module_files in
     let host_others = List.map (fun src -> compile ~key:(key [ src ]) ~generated:false ~waits:all_bmis src (obj_of src)) others in
     (* snakehead.ffi: the C translation unit of each generated module the program imports
        (Semantic.Ffi.c_unit), compiled as C with set_source's include directories and the

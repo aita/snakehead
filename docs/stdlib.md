@@ -308,6 +308,11 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     groups gives a `list[str]`. A variable or a result annotated with another type mypy accepts
     (`list[tuple[str, str]]`) takes it, each item tested. `tests/cases/std_re.py`,
     `std_re_types.py`.
+- **Engines.** The dev profile does not optimise, which a module that is a loop over a program of its own
+  pays many times over: those listed in `Stdmods.engines` (today `re._engine`) are built with `-O1`
+  there (clang, GCC and Emscripten; not MSVC), without the precompiled header, which clang takes
+  only at the optimisation it was made with: `re` is then 2.8 times CPython's time instead of 8, and a
+  program's first build takes about 4 seconds more.
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error

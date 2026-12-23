@@ -91,9 +91,8 @@ raw pointer, so a collector that moves objects may run between two reads.
   short line, and texts beyond ASCII whose places are asked (a place in such a str is counted from
   its bytes). The register VM takes 9 times CPython's time.
 - **The dev profile** does not optimise, and the engine is a loop over instructions: 8 times CPython's
-  time there. With `re/_engine.py` alone built with `-O1` it is 2.8 times, and the first build of a
-  program that imports `re` takes 4 seconds more, as the unit cannot use the precompiled header of
-  the others (question 5).
+  time there. So `re/_engine.py` is built with `-O1` in it too, which makes it 2.8 times
+  (stdlib.md, "Engines"; question 5).
 
 ## 5. What a typed program sees
 
@@ -156,8 +155,8 @@ tests of CPython's own C code.
 
 ## 8. Questions
 
-Answered: the first four as recommended, the first as a rule for every `T | Any` (types.md); the
-fifth has its numbers (section 4).
+Answered: all as recommended, the first as a rule for every `T | Any` (types.md), the fifth for the
+engine alone (section 4).
 
 1. **`group(n)`'s type.** mypy lets a program write `m.group(1).upper()` and `m.group(1) is None`
    alike.
