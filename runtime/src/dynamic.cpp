@@ -3256,10 +3256,8 @@ struct FormatArgs {
         key_error(of_str(str(name)));
     }
     Any attr(const Any& v, std::string_view name) { return eval(Op::GetAttr, name, {v}); }
-    Any item(const Any& v, std::string_view key, bool index)
-    {
-        return eval(Op::GetItem, "", {v, index ? Any::of_int(Int(static_cast<std::int64_t>(std::stoll(std::string(key))))) : of_str(str(key))});
-    }
+    Any item(const Any& v, std::string_view key) { return eval(Op::GetItem, "", {v, of_str(str(key))}); }
+    Any item(const Any& v, std::int64_t index) { return eval(Op::GetItem, "", {v, Any::of_int(Int(index))}); }
     std::string text(const Any& v, char conversion, const std::string& s)
     {
         if (conversion == 'a')
