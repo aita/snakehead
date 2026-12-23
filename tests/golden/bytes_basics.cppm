@@ -7,6 +7,7 @@
 // bytes and bytearray: literals, constructors, operators, iteration and printing.
 module;
 
+#include <string_view>
 #include "snakehead/check.hpp"
 
 export module bytes_basics;

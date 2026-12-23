@@ -599,10 +599,12 @@ inline constexpr bool is_byte_seq = std::is_same_v<T, bytes> || std::is_same_v<T
 inline Int len(const bytes& b) { return b.size(); }
 inline Int len(const bytearray& b) { return b.size(); }
 
-// Comparison byte by byte, a bytes and a bytearray alike (b"a" == bytearray(b"a"))
+// Comparison byte by byte, a bytes and a bytearray alike (b"a" == bytearray(b"a")). By compare():
+// MSVC's module form does not find std::string_view's operators from a module that does not include
+// its header
 template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
-inline bool operator==(const A& a, const B& b) { return a.view() == b.view(); }
+inline bool operator==(const A& a, const B& b) { return a.view().compare(b.view()) == 0; }
 template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
 inline bool operator!=(const A& a, const B& b) { return !(a == b); }
@@ -709,7 +711,7 @@ inline std::string repr_text(const bytearray& b) { return to_text(b); }
 // key or set element
 Int hash_bytes(const bytes& b);
 std::uint64_t hash_key(const bytes& b);
-inline bool key_equal(const bytes& a, const bytes& b) { return a.view() == b.view(); }
+inline bool key_equal(const bytes& a, const bytes& b) { return a.view().compare(b.view()) == 0; }
 
 // id(ba) of a bytearray: its object's identity number (builtins.hpp, id_of)
 inline Int id_of(const bytearray& b)

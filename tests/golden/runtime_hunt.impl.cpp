@@ -13,6 +13,7 @@
 module;
 
 #include <cstdint>
+#include <string_view>
 #include <tuple>
 #include "snakehead/check.hpp"
 

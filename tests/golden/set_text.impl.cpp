@@ -9,6 +9,7 @@
 module;
 
 #include <cstdint>
+#include <string_view>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"

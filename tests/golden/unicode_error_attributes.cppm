@@ -9,6 +9,7 @@
 // arguments, as CPython's.
 module;
 
+#include <string_view>
 #include "snakehead/check.hpp"
 
 export module unicode_error_attributes;

@@ -1,59 +1,59 @@
 snakehead-sourcemap 1
 file bytes_literals.cppm bytes_literals.py
 0 58 main()
-20 11 class Packet:
+21 11 class Packet:
 file bytes_literals.impl.cpp bytes_literals.py
 0 58 main()
-g 27
-g 33
-g 39
-58 16 def pick(k: int) -> bytes:
-63 17 if k % 3 == 0:
-64 18 return b"zero"
-66 19 return b"" if k % 3 == 1 else b"\0\0two\0"
-f 59 67 16 pick
-70 22 def joined(rounds: int) -> bytes:
-79 23 out = b""
-87 24 for k in range(rounds):
-114 25 out += pick(k) + b"|"
-120 26 piece = b"some bytes"
-122 27 if piece.startswith(b"some") and b"\0" not in piece:
-123 28 out += piece[k % 5 : 7]
-131 24 for k in range(rounds):
-136 25 out += pick(k) + b"|"
-142 26 piece = b"some bytes"
-144 27 if piece.startswith(b"some") and b"\0" not in piece:
-145 28 out += piece[k % 5 : 7]
-152 29 return out
-f 71 153 22 joined
-157 32 def in_a_job(rounds: int) -> str:
-164 34 return joined(rounds).hex()
-f 158 169 32 in_a_job
-172 37 def main() -> None:
-190 38 print(MAGIC, len(MAGIC), MAGIC[0], MAGIC[1:4])
-194 39 print(joined(9))
-200 40 kept = [pick(k) for k in range(6)]
-217 41 for _ in range(3):
-223 42 garbage = [b"x" * 1000 for _ in range(2000)]
-232 43 kept.append(garbage[-1][:2])
-237 44 print(kept, kept[0] == kept[3], pick(0) == b"zero")
-245 45 print(TABLE[b"on" + b"e"], TABLE[pick(1)], TABLE.get(b"none", 9), {pick(k): k for k in range(5)})
-278 46 p = Packet(b"h")
-283 47 print(p, p == Packet(b"h", b"\xff\0\"?\\"), hash(p.body) == hash(b"\xff\0\"?\\"))
-294 48 changed = bytearray(b"abc")
-297 49 changed += b"def"
-299 50 changed[0] = 0x5A
-301 51 print(changed, b"abc", b"trigraph??/", b"{}'%s'" b"\177\200")
-306 52 with InterpreterPoolExecutor(max_workers=2) as pool:
-315 53 jobs = [pool.submit(in_a_job, k) for k in range(4)]
-332 54 print([j.result() for j in jobs])
-l 311 348
-350 52 with InterpreterPoolExecutor(max_workers=2) as pool:
-l 349 351
-f 173 353 37 main
-356 6 MAGIC = b"\x89PNG\r\n\x1a\n"
-363 7 TABLE = {b"one": 1, b"\0": 0, b"": -1}
-f 357 366 1 <module>
-369 6 MAGIC = b"\x89PNG\r\n\x1a\n"
-388 37 def main() -> None:
-393 58 main()
+g 28
+g 34
+g 40
+59 16 def pick(k: int) -> bytes:
+64 17 if k % 3 == 0:
+65 18 return b"zero"
+67 19 return b"" if k % 3 == 1 else b"\0\0two\0"
+f 60 68 16 pick
+71 22 def joined(rounds: int) -> bytes:
+80 23 out = b""
+88 24 for k in range(rounds):
+115 25 out += pick(k) + b"|"
+121 26 piece = b"some bytes"
+123 27 if piece.startswith(b"some") and b"\0" not in piece:
+124 28 out += piece[k % 5 : 7]
+132 24 for k in range(rounds):
+137 25 out += pick(k) + b"|"
+143 26 piece = b"some bytes"
+145 27 if piece.startswith(b"some") and b"\0" not in piece:
+146 28 out += piece[k % 5 : 7]
+153 29 return out
+f 72 154 22 joined
+158 32 def in_a_job(rounds: int) -> str:
+165 34 return joined(rounds).hex()
+f 159 170 32 in_a_job
+173 37 def main() -> None:
+191 38 print(MAGIC, len(MAGIC), MAGIC[0], MAGIC[1:4])
+195 39 print(joined(9))
+201 40 kept = [pick(k) for k in range(6)]
+218 41 for _ in range(3):
+224 42 garbage = [b"x" * 1000 for _ in range(2000)]
+233 43 kept.append(garbage[-1][:2])
+238 44 print(kept, kept[0] == kept[3], pick(0) == b"zero")
+246 45 print(TABLE[b"on" + b"e"], TABLE[pick(1)], TABLE.get(b"none", 9), {pick(k): k for k in range(5)})
+279 46 p = Packet(b"h")
+284 47 print(p, p == Packet(b"h", b"\xff\0\"?\\"), hash(p.body) == hash(b"\xff\0\"?\\"))
+295 48 changed = bytearray(b"abc")
+298 49 changed += b"def"
+300 50 changed[0] = 0x5A
+302 51 print(changed, b"abc", b"trigraph??/", b"{}'%s'" b"\177\200")
+307 52 with InterpreterPoolExecutor(max_workers=2) as pool:
+316 53 jobs = [pool.submit(in_a_job, k) for k in range(4)]
+333 54 print([j.result() for j in jobs])
+l 312 349
+351 52 with InterpreterPoolExecutor(max_workers=2) as pool:
+l 350 352
+f 174 354 37 main
+357 6 MAGIC = b"\x89PNG\r\n\x1a\n"
+364 7 TABLE = {b"one": 1, b"\0": 0, b"": -1}
+f 358 367 1 <module>
+370 6 MAGIC = b"\x89PNG\r\n\x1a\n"
+389 37 def main() -> None:
+394 58 main()

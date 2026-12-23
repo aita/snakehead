@@ -20,26 +20,40 @@ module A = Syntax.Ast
 
 let plain_text (x : expr) = match x.ty with TStr | TInt | TFloat | TBool -> true | _ -> false
 
-(* The pieces of [x], and how many strs its evaluation makes to join them; [early]: the ints whose
-   text was made before the operands after them were evaluated *)
-let rec pieces ~early (x : expr) : fpart list * int =
-  let pieces = pieces ~early in
-  let int_text (y : expr) = if y.ty = TInt then early := y :: !early in
-  match x.e with
-  | Str "" -> ([], 0)
-  | Str s -> ([ FLit s ], 0)
-  | Arith (A.Add, a, b) when x.ty = TStr && a.ty = TStr && b.ty = TStr ->
-    let pa, na = pieces a and pb, nb = pieces b in
-    (pa @ pb, na + nb + 1)
-  | Format ps when List.for_all (function FLit _ -> true | FValue y | FFixed (y, _) -> plain_text y) ps ->
-    List.iter (function FValue y -> int_text y | FLit _ | FFixed _ -> ()) ps;
-    let ps = List.map (function
-        | FValue ({ ty = TStr; _ } as y) -> pieces y
-        | FLit "" -> ([], 0)
-        | p -> ([ p ], 0)) ps in
-    (List.concat_map fst ps, List.fold_left (fun n (_, k) -> n + k) 1 ps)
-  | Call (Builtin { bk = StrOf; _ }, [ ({ ty = TInt | TFloat | TBool; _ } as y) ], _) -> int_text y; ([ FValue y ], 1)
-  | _ -> ([ FValue x ], 0)
+(* A piece, and whether it is an int's text made before the operands after it were evaluated *)
+type piece = { part : fpart; early : bool }
+
+(* The pieces of [x], and how many strs its evaluation makes to join them *)
+let pieces (x : expr) : piece list * int =
+  let made = ref 0 in
+  let rec go ~root acc (x : expr) =   (* the last piece first *)
+    match x.e with
+    | Str "" -> acc
+    | Str s -> { part = FLit s; early = false } :: acc
+    | Arith (A.Add, a, b) when x.ty = TStr && a.ty = TStr && b.ty = TStr ->
+      incr made;
+      go ~root:false (go ~root:false acc a) b
+    | Format ps when List.for_all (function FLit _ -> true | FValue y | FFixed (y, _) -> plain_text y) ps ->
+      incr made;
+      List.fold_left (fun acc p ->
+          match p with
+          | FValue ({ ty = TStr; _ } as y) -> go ~root:false acc y
+          | FLit "" -> acc
+          (* (an f-string's own ints: their text is made after all its values, as before) *)
+          | FValue y -> { part = p; early = (not root) && y.ty = TInt } :: acc
+          | _ -> { part = p; early = false } :: acc) acc ps
+    | Call (Builtin { bk = StrOf; _ }, [ ({ ty = TInt | TFloat | TBool; _ } as y) ], _) ->
+      incr made;
+      { part = FValue y; early = y.ty = TInt } :: acc
+    | _ -> { part = FValue x; early = false } :: acc in
+  let ps = List.rev (go ~root:true [] x) in
+  (ps, !made)
+
+(* Whether an int's text was made before an operand that does more than give its value *)
+let out_of_order (ps : piece list) =
+  let noisy p = match p.part with FValue y | FFixed (y, _) -> not (quiet y) | FLit _ -> false in
+  List.exists (fun p -> p.early) ps
+  && fst (List.fold_left (fun (found, early) p -> (found || (early && noisy p), early || p.early)) (false, false) ps)
 
 (* Literals beside each other as one *)
 let rec merged = function
@@ -51,42 +65,32 @@ let body cx (b : stmt list) =
   let rec expr (x : expr) =
     match x.e with
     | (Arith (A.Add, _, _) | Format _) when x.ty = TStr -> (
-      let early = ref [] in
-      match pieces ~early x with
-      | ps, made when made >= 2 ->
-        (* (an f-string's own ints: their text is made after all its values, as before) *)
-        let early = match x.e with
-          | Format own -> List.filter (fun y -> not (List.exists (function FValue z -> z == y | _ -> false) own)) !early
-          | _ -> !early in
-        let rec in_order = function
-          | FValue y :: rest when List.memq y early ->
-            List.iter (function FValue z | FFixed (z, _) when not (quiet z) ->
-                refuse "an operand after an int's text runs code, and that text may be a ValueError" | _ -> ()) rest;
-            in_order rest
-          | _ :: rest -> in_order rest
-          | [] -> () in
-        let keep () = inside x in
-        candidate cx ~at:x.loc ~what:(Printf.sprintf "%d strs made one" made) ~keep:None (fun () ->
-            in_order ps;
-            match List.map (function FLit _ as p -> p | FValue y -> FValue (inside y) | FFixed (y, n) -> FFixed (inside y, n)) (merged ps) with
-            | [] -> Some { x with e = Str "" }
-            | [ FLit s ] -> Some { x with e = Str s }
-            | ps -> Some { x with e = Format ps })
-        |> (function Some x -> x | None -> keep ())
-      | _ -> inside x)
+      match pieces x with
+      | ps, made when made >= 2 -> (
+        let whole = candidate cx ~at:x.loc ~what:(Printf.sprintf "%d strs made one" made) ~keep:None (fun () ->
+            if out_of_order ps then refuse "an operand after an int's text runs code, and that text may be a ValueError";
+            Some (merged (List.map (fun p -> p.part) ps))) in
+        match whole with
+        | Some [] -> { x with e = Str "" }
+        | Some [ FLit s ] -> { x with e = Str s }
+        | Some ps -> { x with e = Format (List.map (function FLit _ as p -> p | FValue y -> FValue (inside y) | FFixed (y, n) -> FFixed (inside y, n)) ps) }
+        | None -> chain x)
+      | _ -> chain x)
     | _ -> inside x
+  (* a chain left as one: its operands *)
+  and chain (x : expr) =
+    match x.e with
+    | Arith (A.Add, a, b) when x.ty = TStr && a.ty = TStr && b.ty = TStr ->
+      let a = chain a in
+      { x with e = Arith (A.Add, a, chain b) }
+    | Arith (A.Add, _, _) | Format _ -> inside x
+    | _ -> expr x
   (* the operands of an expression that is no chain, or a piece *)
   and inside x = map_children expr block x
   and block b = List.map stmt b
   and stmt (s : stmt) =
     let appends (v : var) (x : expr) =
       match x.e with Arith (A.Add, _, _) when v.vty = TStr && x.ty = TStr -> true | _ -> false in
-    let rec chain (x : expr) =
-      match x.e with
-      | Arith (A.Add, a, b) when x.ty = TStr && a.ty = TStr && b.ty = TStr ->
-        let a = chain a in
-        { x with e = Arith (A.Add, a, chain b) }
-      | _ -> expr x in
     let rec first (x : expr) = match x.e with Arith (A.Add, a, _) when x.ty = TStr -> first a | Local v -> Some v.vid | _ -> None in
     match s.s with
     | AugLocal (v, A.Add, x) when appends v x -> { s with s = AugLocal (v, A.Add, chain x) }

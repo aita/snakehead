@@ -10,6 +10,7 @@
 // its aliases, the errors CPython raises.
 module;
 
+#include <string_view>
 #include "snakehead/check.hpp"
 
 export module item_aug_values;

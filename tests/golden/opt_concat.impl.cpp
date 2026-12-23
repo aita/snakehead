@@ -92,7 +92,7 @@ bool lines::snk_h_step(snakehead::str& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            got = snakehead::format(k, ": ") + snakehead::str("*") * k + "!";
+            got = snakehead::to_str(k) + ": " + snakehead::str("*") * k + "!";
             // L80: yield got + "/" + got + str(k * 10**30)
             snakehead::shadow::root<1>(snk_roots_,
                                        out = snakehead::format(got, "/", got, k * ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }())));

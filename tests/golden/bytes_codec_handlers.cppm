@@ -9,6 +9,7 @@
 // CPython's. "strict" still raises the codec's error, which the test catches.
 module;
 
+#include <string_view>
 #include "snakehead/check.hpp"
 
 export module bytes_codec_handlers;

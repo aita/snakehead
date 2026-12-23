@@ -307,8 +307,10 @@ let text_with_nul s =
   C.Call (C.Id "std::string_view", [ C.Id (c_string s); C.Id (string_of_int (String.length s)) ])
 
 (* A bytes literal: its one object, in the program's data (snakehead::bytes_literal; a NUL may be among
-   its bytes), each byte outside printable ASCII an octal escape (no source encoding is assumed). *)
+   its bytes), each byte outside printable ASCII an octal escape (no source encoding is assumed). The
+   header is for MSVC's module form, which finds std::string_view's operators only where it is. *)
 let bytes_literal s =
+  need "string_view";
   let b = Buffer.create (String.length s + 2) in
   Buffer.add_char b '"';
   String.iter (fun c ->

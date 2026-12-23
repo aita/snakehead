@@ -7,6 +7,7 @@
 // Bytes literals: one object each, in the program's data, that nothing changes, frees or moves.
 module;
 
+#include <string_view>
 #include "snakehead/check.hpp"
 
 export module bytes_literals;

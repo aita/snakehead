@@ -11,6 +11,7 @@
 // near the 64-bit wrap (4 * 2**62 is 0 modulo 2**64) are refused, not wrapped.
 module;
 
+#include <string_view>
 #include "snakehead/check.hpp"
 
 export module memory_sizes;

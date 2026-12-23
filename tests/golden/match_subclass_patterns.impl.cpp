@@ -144,8 +144,8 @@ snakehead::str n(std::variant<A*, snakehead::Int> v)
         snakehead::shadow::root<1>(snk_roots_, value_1);
         snakehead::shadow::safe_point();
         snakehead::shadow::safe_point();
-        snakehead::str tmp_1 = snakehead::format("B ", snakehead::narrowed_cast<B, A>(value_1)->k,
-                                                 " ");
+        snakehead::str tmp_1 = "B " + snakehead::to_str(snakehead::narrowed_cast<B,
+                                                        A>(value_1)->k) + " ";
         snakehead::shadow::root<2>(snk_roots_, tmp_1);
         snakehead::shadow::root<1>(snk_roots_, value_1);
         snakehead::shadow::unroot<1>(snk_roots_);

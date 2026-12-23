@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include <string_view>
 #include "snakehead/check.hpp"
 
 module item_aug_values;

@@ -8,6 +8,7 @@
 // same for one object, different for two that are alive together, as CPython's.
 module;
 
+#include <string_view>
 #include "snakehead/check.hpp"
 
 export module id_identity;
