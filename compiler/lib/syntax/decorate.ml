@@ -421,12 +421,59 @@ let renamed n n' (body : A.stmt list) =
   List.iter (fun s -> ignore (Ctxmgr.map_stmt (fun e -> ignore (expr e); e) s)) body;
   if !other || not !bound then None else Some (List.map (Ctxmgr.map_stmt expr) body)
 
+(* The wrappers written out so far in the module *)
+let copies = ref 0
+
+(* [body] with every place in it the [k]-th copy's (Ast.copied) *)
+let copy_body k (body : A.stmt list) =
+  let at = A.copied k in
+  let expr (e : A.expr) =
+    let arg (x : A.arg) = { x with aloc = at x.aloc } in
+    let desc = match e.desc with
+      | A.Lambda (a, b) ->
+        A.Lambda ({ a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
+                           kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg }, b)
+      | A.Call (f, xs, kws) -> A.Call (f, xs, List.map (fun (kw : A.keyword) -> { kw with kloc = at kw.kloc }) kws)
+      | d -> d in
+    { A.desc; loc = at e.loc } in
+  let rec pattern (p : A.pattern) =
+    let ps = List.map pattern in
+    { A.ploc = at p.ploc;
+      p = (match p.p with
+          | A.MatchSequence xs -> A.MatchSequence (ps xs)
+          | A.MatchMapping (ks, xs, r) -> A.MatchMapping (ks, ps xs, r)
+          | A.MatchClass (c, xs, ns, ys) -> A.MatchClass (c, ps xs, ns, ps ys)
+          | A.MatchAs (q, n) -> A.MatchAs (Option.map pattern q, n)
+          | A.MatchOr xs -> A.MatchOr (ps xs)
+          | (A.MatchValue _ | A.MatchSingleton _ | A.MatchStar _) as d -> d) } in
+  let rec stmt (s : A.stmt) =
+    let b = List.map stmt in
+    { A.sloc = at s.sloc;
+      s = (match s.s with
+          | A.FunctionDef g ->
+            let arg (x : A.arg) = { x with aloc = at x.aloc } in
+            let a = g.fargs in
+            A.FunctionDef { g with body = b g.body;
+                                   fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
+                                                    kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } }
+          | A.ClassDef c -> A.ClassDef { c with cbody = b c.cbody }
+          | A.If (c, x, o) -> A.If (c, b x, b o)
+          | A.While (c, x, o) -> A.While (c, b x, b o)
+          | A.For (t, it, x, o) -> A.For (t, it, b x, b o)
+          | A.With (items, x) -> A.With (items, b x)
+          | A.Try (x, hs, o, f) -> A.Try (b x, List.map (fun (h : A.handler) -> { h with hbody = b h.hbody; hloc = at h.hloc }) hs, b o, b f)
+          | A.Match (x, cs) -> A.Match (x, List.map (fun (c : A.match_case) -> { c with pattern = pattern c.pattern; mbody = b c.mbody }) cs)
+          | d -> d) } in
+  List.map (fun s -> stmt (Ctxmgr.map_stmt expr s)) body
+
 (* The wrapper [w] as a function [name] of its own, calling [target] (the decorated function's
    def [fd], or the wrapper below in a stack), whose __name__ is [shown]; [consts]: the module
    variables that hold the decorator's arguments, by its parameters *)
 let expand ~fresh (w : wrapping) consts ~(target : string) ~(shown : string) ~(fd : A.funcdef) name (loc : A.loc) : A.funcdef =
   let map f (b : A.stmt list) = List.map (Ctxmgr.map_stmt f) b in
-  let wd = w.wrapper in
+  (* (the first too: a decorator that is no ParamSpec's stays in the module as it is written) *)
+  incr copies;
+  let wd = { w.wrapper with body = copy_body !copies w.wrapper.body } in
   let base (e : A.expr) =
     match e.desc with
     | A.Attribute ({ desc = A.Name n; _ }, "__name__") when n = target -> { e with desc = A.Constant (A.Str shown) }
@@ -514,6 +561,7 @@ let expand ~fresh (w : wrapping) consts ~(target : string) ~(shown : string) ~(f
 let wraps_misused loc = error loc "functools.wraps is supported only as @wraps(f) on a def of a function's body"
 
 let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
+  copies := 0;
   let any = ref false in
   let rec look (s : A.stmt) =
     (match s.s with

@@ -310,26 +310,26 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs, snakehead::Int start)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
-    snakehead::list<snakehead::str> snk_h_comp_31_16;
+    snakehead::list<snakehead::str> snk_h_comp_31_200016;
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(start), snakehead::Int,
               snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, start);
     snakehead::shadow::root<2>(snk_roots_, result);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_31_16);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_31_200016);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::str>{"a", "b"};
         snakehead::shadow::root<4>(snk_roots_, snk_held_1);
-        for (snakehead::str snk_h_v_n_31_16 : snk_held_1) {
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_n_31_16);
+        for (snakehead::str snk_h_v_n_31_200016 : snk_held_1) {
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_n_31_200016);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
-            snk_h_comp_31_16.append(snk_h_v_n_31_16);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_n_31_16);
+            snk_h_comp_31_200016.append(snk_h_v_n_31_200016);
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_n_31_200016);
         }
     }
-    snakehead::list<snakehead::str> names = snk_h_comp_31_16;
+    snakehead::list<snakehead::str> names = snk_h_comp_31_200016;
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::fn<snakehead::Int(snakehead::Int)> g = lambda_closure_2{names};
     snakehead::shadow::root<6>(snk_roots_, g);
@@ -449,26 +449,26 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> result = {};
-    snakehead::list<snakehead::str> snk_h_comp_31_16;
+    snakehead::list<snakehead::str> snk_h_comp_31_300016;
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::list<snakehead::Int>,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, result);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_31_16);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_31_300016);
     {
         auto&& snk_held_2 = snakehead::list<snakehead::str>{"a", "b"};
         snakehead::shadow::root<3>(snk_roots_, snk_held_2);
-        for (snakehead::str snk_h_v_Zudecorated_n_31_16 : snk_held_2) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_Zudecorated_n_31_16);
+        for (snakehead::str snk_h_v_Zudecorated_n_31_300016 : snk_held_2) {
+            snakehead::shadow::root<4>(snk_roots_, snk_h_v_Zudecorated_n_31_300016);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
-            snk_h_comp_31_16.append(snk_h_v_Zudecorated_n_31_16);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_Zudecorated_n_31_16);
+            snk_h_comp_31_300016.append(snk_h_v_Zudecorated_n_31_300016);
+            snakehead::shadow::root<4>(snk_roots_, snk_h_v_Zudecorated_n_31_300016);
         }
     }
-    snakehead::list<snakehead::str> names = snk_h_comp_31_16;
+    snakehead::list<snakehead::str> names = snk_h_comp_31_300016;
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::fn<snakehead::Int(snakehead::Int)> g = lambda_closure_3{names};
     snakehead::shadow::root<5>(snk_roots_, g);
@@ -605,7 +605,7 @@ snakehead::str clash(snakehead::list<snakehead::Int> args, snakehead::str names,
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
-    snakehead::list<snakehead::str> snk_h_comp_31_16;
+    snakehead::list<snakehead::str> snk_h_comp_31_500016;
     SNK_ROOTS(depth_.context(), decltype(args), decltype(names), decltype(k), decltype(g),
               decltype(f), snakehead::str, snakehead::list<snakehead::str>,
               snakehead::shadow::ErasedWide, snakehead::str,
@@ -616,19 +616,19 @@ snakehead::str clash(snakehead::list<snakehead::Int> args, snakehead::str names,
     snakehead::shadow::root<3>(snk_roots_, g);
     snakehead::shadow::root<4>(snk_roots_, f);
     snakehead::shadow::root<5>(snk_roots_, result);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_31_16);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_31_500016);
     {
         auto&& snk_held_3 = snakehead::list<snakehead::str>{"a", "b"};
         snakehead::shadow::root<7>(snk_roots_, snk_held_3);
-        for (snakehead::str snk_h_v_n_31_16 : snk_held_3) {
-            snakehead::shadow::root<8>(snk_roots_, snk_h_v_n_31_16);
+        for (snakehead::str snk_h_v_n_31_500016 : snk_held_3) {
+            snakehead::shadow::root<8>(snk_roots_, snk_h_v_n_31_500016);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
-            snk_h_comp_31_16.append(snk_h_v_n_31_16);
-            snakehead::shadow::root<8>(snk_roots_, snk_h_v_n_31_16);
+            snk_h_comp_31_500016.append(snk_h_v_n_31_500016);
+            snakehead::shadow::root<8>(snk_roots_, snk_h_v_n_31_500016);
         }
     }
-    snakehead::list<snakehead::str> _decorated_names = snk_h_comp_31_16;
+    snakehead::list<snakehead::str> _decorated_names = snk_h_comp_31_500016;
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::fn<snakehead::Int(snakehead::Int)> _decorated_g = lambda_closure_5{_decorated_names};
     snakehead::shadow::root<9>(snk_roots_, _decorated_g);
