@@ -1,0 +1,15 @@
+snakehead-interface 1
+module exception_in_args_text (exception_in_args_text.py)
+imports traceback
+class Loud(Exception): heap
+  def __str__() -> str: may raise RecursionError; noalloc
+  def __repr__() -> str: may raise RecursionError; noalloc
+class Bad(Exception): heap
+  def __repr__() -> str: may raise KeyError, RecursionError; noalloc
+class Wrap(Exception): heap
+  field n: int
+  def __init__(e: Exception, n: int) -> None: may raise RecursionError; noalloc; escapes e, n
+def show(e: Exception) -> None: may raise TypeError, AttributeError, RecursionError, KeyError; may allocate
+def $init() -> None: may raise RecursionError, TypeError, AttributeError, KeyError, KeyboardInterrupt, ValueError; may allocate
+def $start() -> None: may raise RecursionError, TypeError, AttributeError, KeyError, KeyboardInterrupt, ValueError; may allocate
+cpp-interface 451775ed766e58e00129440ca86b4875

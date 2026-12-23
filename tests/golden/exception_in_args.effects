@@ -1,0 +1,4 @@
+A.__str__: noraise; noalloc
+A.__repr__: noraise; noalloc
+$init: noraise; may allocate: line 13 allocates a A object (an exception)
+$start: noraise; may allocate: line 13 calls $init, which allocates a A object (an exception) (line 13)

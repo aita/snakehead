@@ -1,0 +1,5 @@
+f: may raise KeyError; noalloc
+g: may raise RuntimeError; may allocate: line 16 makes an int that has no range (`int("x" if i == 1 else "1")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+h: noraise; may allocate: line 28 makes an int that has no range (`int("x" if i == 1 else "1")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$init: may raise KeyError; may allocate: line 36 calls g, which makes an int that has no range (`int("x" if i == 1 else "1")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 16)
+$start: may raise KeyError; may allocate: line 34 calls $init, which calls g, which makes an int that has no range (`int("x" if i == 1 else "1")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 16)
