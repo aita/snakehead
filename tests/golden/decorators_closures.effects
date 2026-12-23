@@ -1,0 +1,39 @@
+scaled: noraise; may allocate: line 30 makes a function value, which allocates
+ordered: noraise; may allocate: line 44 makes a function value, which allocates
+_decorated_one: noraise; noalloc
+one: noraise; may allocate: line 8 makes a function value, which allocates
+_decorated_two: may raise MemoryError, OverflowError; may allocate: line 58 allocates a str
+two: may raise MemoryError, OverflowError; may allocate: line 8 makes a function value, which allocates
+_decorated_bad: may raise ValueError; noalloc
+bad: may raise ValueError; may allocate: line 8 makes a function value, which allocates
+_decorated_three: noraise; may allocate: line 70 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+three: may raise IndexError; may allocate: line 16 allocates a list
+_decorated_four: noraise; may allocate: line 75 allocates a str
+four: may raise IndexError; may allocate: line 16 allocates a list
+_decorated_a: noraise; noalloc
+a: may raise ValueError; may allocate: line 32 makes a function value, which allocates
+_decorated_b: noraise; noalloc
+b: may raise ValueError; may allocate: line 32 makes a function value, which allocates
+_decorated_up: noraise; noalloc
+up: may raise ValueError; may allocate: line 45 allocates a list
+_decorated_down: noraise; may allocate: line 95 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+down: may raise ValueError; may allocate: line 45 allocates a list
+$init: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 98 calls one, which makes a function value, which allocates (line 8)
+$start: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 78 calls $init, which calls one, which makes a function value, which allocates (line 8)
+inner (line 32): may raise ValueError; may allocate: line 33 calls a function value, which may do anything
+lambda (line 35): noraise; may allocate: line 35 makes an int that has no range (`q` is a parameter of plain int), which may be a big int, which allocates
+w (line 31): may raise ValueError; may allocate: line 32 makes a function value, which allocates
+deco (line 30): noraise; may allocate: line 31 makes a function value, which allocates
+lambda (line 45): may raise ValueError; may allocate: line 45 calls a function value, which may do anything
+w (line 44): may raise ValueError; may allocate: line 45 allocates a list
+lambda (line 8): noraise; noalloc
+lambda (line 8): may raise MemoryError, OverflowError; may allocate: line 8 calls _decorated_two, which allocates a str (line 58)
+lambda (line 8): may raise ValueError; noalloc
+add (line 18): noraise; may allocate: line 19 calls _decorated_three, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 70)
+add (line 18): noraise; may allocate: line 19 calls _decorated_four, which allocates a str (line 75)
+inner (line 32): noraise; may allocate: line 33 makes an int that has no range (`f(y)` is a call's result of plain int), which may be a big int, which allocates
+lambda (line 35): noraise; may allocate: line 35 makes an int that has no range (`q` is a parameter of plain int), which may be a big int, which allocates
+inner (line 32): noraise; may allocate: line 33 makes an int that has no range (`f(y)` is a call's result of plain int), which may be a big int, which allocates
+lambda (line 35): noraise; may allocate: line 35 makes an int that has no range (`q` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 45): noraise; noalloc
+lambda (line 45): noraise; may allocate: line 45 calls _decorated_down, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 95)

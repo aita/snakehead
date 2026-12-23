@@ -1,0 +1,5 @@
+bad: noraise; may allocate: line 7 makes a function value, which allocates
+_decorated_f: noraise; noalloc
+$init: may raise ValueError; may allocate: line 15 calls bad, which makes a function value, which allocates (line 7)
+$start: may raise ValueError; may allocate: line 15 calls $init, which calls bad, which makes a function value, which allocates (line 7)
+deco (line 7): may raise ValueError; noalloc

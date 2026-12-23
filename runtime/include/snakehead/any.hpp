@@ -262,6 +262,17 @@ bool outlives_frame(const std::tuple<Ts...>& t)
     return std::apply([](const auto&... xs) { return (outlives_frame(xs) && ...); }, t);
 }
 }  // namespace detail
+// A union's key: the member it holds.
+template <class... Ts>
+Object* key_args(const std::variant<Ts...>& key)
+{
+    return std::visit([](const auto& x) -> Object* {
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return key_args(Any());
+        else
+            return key_args(x);
+    }, key);
+}
 template <class K>
 Object* key_args(const K& key)
 {

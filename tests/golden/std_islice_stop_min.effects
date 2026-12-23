@@ -2,7 +2,7 @@
 count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
 islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which makes an int that has no range (`taken` has no range), which may be a big int, which allocates (line 344)
 _islice: may raise ValueError, IndexError; may allocate: line 335 is a generator, whose call allocates its frame
-_advance: may raise IndexError, ValueError; noalloc
-_take: may raise IndexError, ValueError; may allocate: line 366 allocates a list
+_advance: may raise IndexError, ValueError; may allocate: line 359 resumes a generator, which may do anything
+_take: may raise IndexError, ValueError; may allocate: line 365 resumes a generator, which may do anything
 [std_islice_stop_min.py]
 main: may raise TypeError, IndexError; may allocate: line 8 allocates a list

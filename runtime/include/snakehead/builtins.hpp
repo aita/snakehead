@@ -188,17 +188,22 @@ Int id_of(const set<T>& s)
 // with the key CPython uses under PYTHONHASHSEED=0 (CPython's default key is random per
 // process); of a tuple, CPython's xxHash-based combination; of a frozenset, CPython's
 // shuffled exclusive or. -1 is never a hash: CPython gives -2 instead.
+namespace detail {
+inline std::int64_t hash_int64(std::int64_t x)   // (with no Int made: a host may hash a key)
+{
+    const std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x);
+    const auto h = static_cast<std::int64_t>(m % ((std::uint64_t(1) << 61) - 1));
+    const std::int64_t r = x < 0 ? -h : h;
+    return r == -1 ? -2 : r;
+}
+}  // namespace detail
 inline Int hash_int(Int v)
 {
 #if SNAKEHEAD_BIGINT
     if (!v.is_small()) [[unlikely]]
         return bigint::hash(v.word());
 #endif
-    const std::int64_t x = v.value();
-    const std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x);
-    const auto h = static_cast<std::int64_t>(m % ((std::uint64_t(1) << 61) - 1));
-    const std::int64_t r = x < 0 ? -h : h;
-    return r == -1 ? -2 : r;
+    return detail::hash_int64(v.value());
 }
 // hash(x) of a u64: its value modulo 2 ** 61 - 1, above 2**63 - 1 too (never -1)
 inline Int hash_u64(std::uint64_t v) { return static_cast<std::int64_t>(v % ((std::uint64_t(1) << 61) - 1)); }
@@ -210,9 +215,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int hash_float(double v)
     return detail::hash_double(v);
 }
 Int hash_str(const str& s);
+class bytes;
 namespace detail {
 // hash() of a sequence of bytes as CPython's _Py_HashBytes: 0 when empty, SipHash-1-3 otherwise
-Int hash_byte_string(const unsigned char* data, std::size_t size);
+std::int64_t hash_byte_string(const unsigned char* data, std::size_t size);
+// hash() of a str and of a bytes, with no Int made (a big one is an object of the heap)
+std::int64_t hash_text(const str& s);
+std::int64_t hash_binary(const bytes& b);
 }  // namespace detail
 SNAKEHEAD_INLINE Int hash_bool(bool v) { return v ? 1 : 0; }
 // hash(obj) of an object with its own __hash__: what it gives, -1 made -2 as CPython makes it
@@ -222,7 +231,7 @@ namespace detail {
 inline std::int64_t hash_of(Int v) { return hash_int(v).value(); }
 inline std::int64_t hash_of(double v) { return hash_float(v).value(); }
 inline std::int64_t hash_of(bool v) { return v ? 1 : 0; }
-inline std::int64_t hash_of(const str& s) { return hash_str(s).value(); }
+inline std::int64_t hash_of(const str& s) { return hash_text(s); }
 template <class A, class B>
 std::int64_t hash_of(const std::pair<A, B>& p);
 template <class... Ts>
@@ -246,15 +255,15 @@ template <class A, class B>
 std::int64_t hash_of(const std::pair<A, B>& p)
 {
     std::uint64_t acc = 2870177450012600261ULL;
-    acc = tuple_lane(acc, hash_of(p.first));
-    acc = tuple_lane(acc, hash_of(p.second));
+    acc = tuple_lane(acc, element_hash(p.first));
+    acc = tuple_lane(acc, element_hash(p.second));
     return tuple_finish(acc, 2);
 }
 template <class... Ts>
 std::int64_t hash_of(const std::tuple<Ts...>& t)
 {
     std::uint64_t acc = 2870177450012600261ULL;
-    std::apply([&](const auto&... xs) { ((acc = tuple_lane(acc, hash_of(xs))), ...); }, t);
+    std::apply([&](const auto&... xs) { ((acc = tuple_lane(acc, element_hash(xs))), ...); }, t);
     return tuple_finish(acc, sizeof...(Ts));
 }
 }  // namespace detail
@@ -299,43 +308,32 @@ public:
         return out;
     }
 
-    // a | b, a & b, a - b, a ^ b: new frozensets
+    // a | b, a & b, a - b, a ^ b: new frozensets, as a set's
     friend frozenset operator|(const frozenset& a, const frozenset& b)
     {
         frozenset out;
-        a.each([&](const T& item) { out.add_(item); });
-        b.each([&](const T& item) { out.add_(item); });
+        out.o_->table.merge(a.o_->table);
+        if (a.o_ != b.o_)
+            out.o_->table.merge(b.o_->table);
         return out;
     }
     friend frozenset operator&(const frozenset& a, const frozenset& b)
     {
         frozenset out;
-        a.each([&](const T& item) {
-            if (b.contains(item))
-                out.add_(item);
-        });
+        out.o_->table.intersection(a.o_->table, b.o_->table);
         return out;
     }
     friend frozenset operator-(const frozenset& a, const frozenset& b)
     {
         frozenset out;
-        a.each([&](const T& item) {
-            if (!b.contains(item))
-                out.add_(item);
-        });
+        out.o_->table.difference(a.o_->table, b.o_->table);
         return out;
     }
     friend frozenset operator^(const frozenset& a, const frozenset& b)
     {
         frozenset out;
-        a.each([&](const T& item) {
-            if (!b.contains(item))
-                out.add_(item);
-        });
-        b.each([&](const T& item) {
-            if (!a.contains(item))
-                out.add_(item);
-        });
+        out.o_->table.merge(b.o_->table);
+        out.o_->table.symmetric_difference_update(a.o_->table);
         return out;
     }
     // ==: the same elements
@@ -367,17 +365,18 @@ public:
     template <class F>
     void each(F&& f) const
     {
-        for (const auto& e : o_->table.entries)
-            if (e.live)
-                f(e.key);
+        o_->table.each([&](const T& item, std::int64_t) { return f(item), true; });
     }
 
     // made only while it is built: no frozenset changes after it is made
     void add_(const T& item) const
     {
         check_key(item);
-        o_->table.insert(item, {});
+        o_->table.add(item);
     }
+    // the elements of a set's or frozenset's table (CPython's set_merge)
+    void merge_(const SetObject<T>* s) const { o_->table.merge(s->table); }
+    SetObject<T>* object() const { return o_; }
 
     void trace_fields(Tracer& t) const { t.edge(o_); }
 
@@ -391,11 +390,12 @@ Int len(const frozenset<T>& s)
     return s.size();
 }
 
-// A frozenset as a KeyError's message shows it: its elements in insertion order (CPython's
-// order is its hash order; a message's text may differ, SPEC.md 8)
+// A frozenset's text (print, str(), repr()): its elements in its table's order, as CPython's
 template <class T>
 std::string to_text(const frozenset<T>& s)
 {
+    if (s.size() == 0)
+        return "frozenset()";
     std::string text = "frozenset({";
     bool first = true;
     s.each([&](const T& item) {
@@ -425,7 +425,7 @@ template <class T>
 frozenset<T> frozenset_of(const set<T>& s)
 {
     frozenset<T> out;
-    s.each_([&](const T& item) { out.add_(item); });
+    out.merge_(s.object());
     return out;
 }
 
@@ -439,18 +439,28 @@ set<T> set_of(const list<T>& xs)
         out.add(xs.unchecked(i));
     return out;
 }
+// set(d) of a dict, its keys given: CPython sizes the table for them first (set_update_dict)
+template <class T>
+set<T> set_of_keys(const list<T>& keys)
+{
+    set<T> out;
+    out.object()->table.expect(keys.size().value());
+    for (std::int64_t i = 0; i < keys.size().value(); ++i)
+        out.add(keys.unchecked(i));
+    return out;
+}
 template <class T>
 set<T> set_of(const set<T>& s)
 {
     set<T> out;
-    s.each_([&](const T& item) { out.add(item); });
+    out.object()->table.merge(s.object()->table);
     return out;
 }
 template <class T>
 set<T> set_of(const frozenset<T>& s)
 {
     set<T> out;
-    s.each([&](const T& item) { out.add(item); });
+    out.object()->table.merge(s.object()->table);
     return out;
 }
 
@@ -476,13 +486,44 @@ template <class T>
 std::int64_t hash_of(const frozenset<T>& s)
 {
     std::uint64_t h = 0;
-    s.each([&](const T& item) { h ^= shuffle_bits(static_cast<std::uint64_t>(hash_of(item))); });
+    s.each([&](const T& item) { h ^= shuffle_bits(static_cast<std::uint64_t>(element_hash(item))); });
     h ^= (static_cast<std::uint64_t>(s.size().value()) + 1) * 1927868237ULL;
     h ^= (h >> 11) ^ (h >> 25);
     h = h * 69069U + 907133923ULL;
     if (h == static_cast<std::uint64_t>(-1))
         h = 590923713ULL;
     return static_cast<std::int64_t>(h);
+}
+
+// hash(x) of an element of a set (SetTable): CPython's of None, a number, a str, a bytes, and a
+// tuple, a frozenset or a union of them, and an object's own __hash__; of another key (a plain
+// Enum's member, a dataclass hashed by its fields) hash_key's, which agrees with equality but
+// gives another order than CPython's (the checker prints no set of these).
+template <class T>
+std::int64_t element_hash(const T& v)
+{
+    if constexpr (std::is_same_v<T, bool>)
+        return v ? 1 : 0;
+    else if constexpr (std::is_same_v<T, std::uint64_t>)
+        return static_cast<std::int64_t>(v % ((std::uint64_t(1) << 61) - 1));
+    else if constexpr (std::is_integral_v<T>)
+        return hash_int64(static_cast<std::int64_t>(v));
+    else if constexpr (std::is_floating_point_v<T>)
+        return hash_float(static_cast<double>(v)).value();   // (a nan raises: hash() of a tuple)
+    else if constexpr (std::is_same_v<T, bytes>)
+        return hash_binary(v);
+    else if constexpr (std::is_same_v<T, std::monostate>)
+        return 0xFCA86420;
+    else if constexpr (requires { v->hash_(); })
+        return hash_result(v->hash_()).value();
+    else if constexpr (requires { v.hash_(); })
+        return hash_result(v.hash_()).value();
+    else if constexpr (requires { std::variant_size<T>::value; })
+        return std::visit([](const auto& x) -> std::int64_t { return element_hash(x); }, v);
+    else if constexpr (requires { hash_of(v); })
+        return hash_of(v);
+    else
+        return static_cast<std::int64_t>(hash_key(v));
 }
 }  // namespace detail
 

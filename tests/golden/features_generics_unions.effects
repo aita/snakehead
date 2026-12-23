@@ -6,7 +6,7 @@ Box.__init__: noraise; noalloc
 Box.get: noraise; noalloc
 first: may raise IndexError; noalloc
 pair: noraise; noalloc
-double: noraise; noalloc
+double: noraise; may allocate: line 43 makes an int that has no range where T is int, which may be a big int, which allocates
 describe: noraise; may allocate: line 47 allocates a str
 norm: noraise; noalloc
 show: noraise; may allocate: line 62 makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates

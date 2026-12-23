@@ -118,8 +118,8 @@ bool FrameSummary::eq_(FrameSummary* other)
 snakehead::str FrameSummary::repr_()
 {
     snakehead::Unrooted unrooted_;
-    return snakehead::format("<FrameSummary file ", filename, ", line ", union_text_(lineno),
-                             " in ", name, ">");
+    return snakehead::format("<FrameSummary file ", filename, ", line ",
+                             ::snk::traceback::union_text_(lineno), " in ", name, ">");
 }
 
 void FrameSummary::trace_fields(snakehead::Tracer& t) const
@@ -256,7 +256,8 @@ snakehead::str _format_frame(FrameSummary* frame)
               std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, frame);
     snakehead::str row = snakehead::format("  File \"", frame->filename, "\", line ",
-                                           union_text_(frame->lineno), ", in ", frame->name, "\n");
+                                           ::snk::traceback::union_text_(frame->lineno), ", in ",
+                                           frame->name, "\n");
     snakehead::shadow::root<1>(snk_roots_, row);
     std::variant<snakehead::str, std::monostate> line = frame->line;
     snakehead::shadow::root<2>(snk_roots_, line);

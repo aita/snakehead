@@ -1,0 +1,3 @@
+Item.__init__: noraise; noalloc
+show: noraise; may allocate: line 12 allocates a str
+main: may raise MemoryError; may allocate: line 16 allocates a Item object (it escapes: stored in a literal at line 16)

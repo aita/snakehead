@@ -4,9 +4,9 @@
 // them (a nan faults: check_key).
 //
 // A dict keeps insertion order, as CPython's does, and iterating over one that
-// gains or loses a key faults as CPython raises RuntimeError. A set is never
-// iterated in hash order (the specification, section 3.1): sorted(s) is how a
-// program walks one, so no program depends on a hash function's order.
+// gains or loses a key faults as CPython raises RuntimeError. A set keeps CPython's table
+// (SetTable), so its text shows CPython's order; a program walks one through sorted(s) (the
+// specification, section 3.1).
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
@@ -142,6 +142,366 @@ private:
         filled = 0;
         for (std::size_t i = 0; i < entries.size(); ++i)
             place(static_cast<std::int64_t>(i));
+    }
+};
+
+// hash(x) of a set's element, as CPython gives it where the runtime knows it (builtins.hpp, at the
+// end of the hashes): what a set's order comes from.
+template <class T>
+std::int64_t element_hash(const T& v);
+
+// The table under set and frozenset: CPython 3.14's (Objects/setobject.c), slot for slot, so
+// that a set's order is CPython's: its sizes, its probes (ten slots in a row, then a jump), its
+// dummies and when it grows. An element's hash is taken once an operation and kept, and __eq__
+// is called only of an element of the same hash that is not the same object. The slots hold
+// positions of `entries`, where the elements are.
+template <class K>
+struct SetTable {
+    static constexpr std::uint64_t linear_probes = 9;
+    static constexpr std::int64_t unused = -1, dummy = -2;
+    struct Entry {
+        K key;
+        bool live;
+    };
+    struct Slot {
+        std::int64_t at;   // unused, dummy, or a position in entries
+        std::int64_t hash;
+    };
+    HeapVec<Entry> entries;
+    HeapVec<Slot> slots;      // empty: eight unused ones, made by the first add
+    std::int64_t used = 0;    // live elements
+    std::int64_t fill = 0;    // and dummies
+
+    // whether hashing or comparing elements may run the program's code, which may raise
+    static constexpr bool runs_code = !(std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int> || std::is_same_v<K, str>);
+    static bool failed()
+    {
+        if constexpr (runs_code)
+            return raised();
+        else
+            return false;
+    }
+
+    std::uint64_t mask() const { return slots.empty() ? 7 : slots.size() - 1; }
+
+    // The slot of key, or -1 (also with an exception pending).
+    std::int64_t find(const K& key) const
+    {
+        const std::int64_t h = element_hash(key);   // (of an empty set too: a __hash__ runs)
+        return failed() ? -1 : find(key, h);
+    }
+    std::int64_t find(const K& key, std::int64_t h) const
+    {
+        for (;;) {   // again from the start when an __eq__ changed the table
+            if (slots.empty())
+                return -1;
+            const Seek s = seek(key, h);
+            if (s.what != Seek::Changed)
+                return s.what == Seek::Found ? static_cast<std::int64_t>(s.slot) : -1;
+        }
+    }
+
+    // Whether the element was added: not one that is there already.
+    bool add(const K& key)
+    {
+        const std::int64_t h = element_hash(key);
+        return !failed() && add(key, h);
+    }
+    bool add(const K& key, std::int64_t h)
+    {
+        if (slots.empty())
+            slots.assign(8, Slot{unused, 0});
+        Seek s = seek(key, h);
+        while (s.what == Seek::Changed) {
+            if (slots.empty())
+                slots.assign(8, Slot{unused, 0});
+            s = seek(key, h);
+        }
+        if (s.what != Seek::Free)
+            return false;
+        const std::int64_t at = place(key);
+        used += 1;
+        if (s.dummy_slot >= 0) {
+            slots[static_cast<std::size_t>(s.dummy_slot)] = Slot{at, h};
+            return true;
+        }
+        slots[s.slot] = Slot{at, h};
+        fill += 1;
+        if (static_cast<std::uint64_t>(fill) * 5 >= mask() * 3)
+            resize(used > 50000 ? used * 2 : used * 4);
+        return true;
+    }
+
+    // Whether the element was there.
+    bool discard(const K& key)
+    {
+        const std::int64_t h = element_hash(key);
+        return !failed() && discard(key, h);
+    }
+    bool discard(const K& key, std::int64_t h)
+    {
+        const std::int64_t slot = find(key, h);
+        if (slot < 0)
+            return false;
+        Slot& s = slots[static_cast<std::size_t>(slot)];
+        entries[static_cast<std::size_t>(s.at)].live = false;
+        s = Slot{dummy, -1};
+        used -= 1;
+        return true;
+    }
+
+    void clear()
+    {
+        entries.clear();
+        slots.clear();
+        used = 0;
+        fill = 0;
+    }
+
+    // f(element, its hash) in the table's order, until it gives false. f may change this table.
+    template <class F>
+    void each(F&& f) const
+    {
+        for (std::size_t i = 0; i < slots.size(); ++i)
+            if (slots[i].at >= 0) {
+                const std::int64_t h = slots[i].hash;
+                const K key = entries[static_cast<std::size_t>(slots[i].at)].key;
+                if (!f(key, h))
+                    return;
+            }
+    }
+
+    // room for n elements more, as set_update_dict makes it
+    void expect(std::int64_t n)
+    {
+        if (static_cast<std::uint64_t>(fill + n) * 5 >= mask() * 3)
+            resize((used + n) * 2);
+    }
+
+    // set_merge: other's elements added
+    void merge(const SetTable& other)
+    {
+        if (&other == this || other.used == 0)
+            return;
+        expect(other.used);
+        if (fill != 0) {
+            other.each([&](const K& key, std::int64_t h) { return add(key, h), !failed(); });
+            return;
+        }
+        if (slots.empty())
+            slots.assign(8, Slot{unused, 0});
+        if (mask() == other.mask() && other.fill == other.used) {
+            copy_slots(other);
+            return;
+        }
+        entries.clear();
+        used = 0;
+        other.each([&](const K& key, std::int64_t h) { return insert_clean(slots, Slot{place(key), h}), ++used, true; });
+        fill = used;
+    }
+
+    // set_intersection: this table, empty, made a & b
+    void intersection(const SetTable& a, const SetTable& b)
+    {
+        if (&a == &b)
+            return merge(a);
+        const SetTable& walked = b.used > a.used ? a : b;
+        const SetTable& other = b.used > a.used ? b : a;
+        walked.each([&](const K& key, std::int64_t h) {
+            if (other.find(key, h) >= 0)
+                add(key, h);
+            return !failed();
+        });
+    }
+
+    // set_difference_update_internal
+    void difference_update(const SetTable& other)
+    {
+        if (&other == this)
+            return clear();
+        const auto remove = [&](const K& key, std::int64_t h) { return discard(key, h), !failed(); };
+        if ((other.used >> 3) > used) {
+            // (CPython discards the elements of the intersection)
+            std::vector<std::pair<K, std::int64_t>> both;
+            SetTable& self = *this;
+            self.each([&](const K& key, std::int64_t h) {
+                if (other.find(key, h) >= 0)
+                    both.emplace_back(key, h);
+                return !failed();
+            });
+            for (const auto& [key, h] : both)
+                if (failed() || !remove(key, h))
+                    return;
+        }
+        else {
+            other.each(remove);
+        }
+        if (failed() || static_cast<std::uint64_t>(fill - used) <= mask() / 4)
+            return;
+        resize(used > 50000 ? used * 2 : used * 4);
+    }
+
+    // set_difference: this table, empty, made a - b
+    void difference(const SetTable& a, const SetTable& b)
+    {
+        if ((a.used >> 2) > b.used) {
+            merge(a);
+            return difference_update(b);
+        }
+        a.each([&](const K& key, std::int64_t h) {
+            if (b.find(key, h) < 0 && !failed())
+                add(key, h);
+            return !failed();
+        });
+    }
+
+    // set_symmetric_difference_update_set
+    void symmetric_difference_update(const SetTable& other)
+    {
+        if (&other == this)
+            return clear();
+        other.each([&](const K& key, std::int64_t h) {
+            if (!discard(key, h) && !failed())
+                add(key, h);
+            return !failed();
+        });
+    }
+
+    // set_swap_bodies' effect on the set changed: other's table, slot for slot
+    void become(const SetTable& other)
+    {
+        slots.clear();
+        slots.assign(other.mask() + 1, Slot{unused, 0});
+        copy_slots(other);
+    }
+
+    // each element of this in other (of as many elements: the two are equal)
+    bool within(const SetTable& other) const
+    {
+        bool all = true;
+        each([&](const K& key, std::int64_t h) { return all = other.find(key, h) >= 0; });
+        return all;
+    }
+
+    void trace_table(Tracer& t) const
+    {
+        for (const Entry& e : entries)
+            if (e.live)
+                trace(t, e.key);
+        entries.trace_buffer(t);   // (last: HeapVec::trace_buffer)
+        slots.trace_buffer(t);
+    }
+
+private:
+    struct Seek {
+        enum What { Found, Free, Failed, Changed } what;   // Failed: an exception is pending
+        std::size_t slot;
+        std::int64_t dummy_slot;   // the last dummy passed, which an element added takes
+    };
+
+    // The probes of set_lookkey and set_add_entry: to key's slot, or the first unused one.
+    Seek seek(const K& key, std::int64_t h) const
+    {
+        const std::uint64_t m = mask();
+        std::uint64_t perturb = static_cast<std::uint64_t>(h);
+        std::int64_t last_dummy = -1;
+        for (std::uint64_t i = perturb & m;; perturb >>= 5, i = (i * 5 + 1 + perturb) & m) {
+            const std::uint64_t end = i + linear_probes <= m ? i + linear_probes : i;
+            for (std::uint64_t j = i; j <= end; ++j) {
+                const Slot s = slots[j];
+                if (s.at == unused)
+                    return {Seek::Free, static_cast<std::size_t>(j), last_dummy};
+                if (s.at == dummy) {
+                    last_dummy = static_cast<std::int64_t>(j);
+                    continue;
+                }
+                if (s.hash != h)
+                    continue;
+                const K held = entries[static_cast<std::size_t>(s.at)].key;
+                if constexpr (std::is_pointer_v<K>)
+                    if (held == key)   // the same object: no __eq__
+                        return {Seek::Found, static_cast<std::size_t>(j), -1};
+                const bool equal = key_equal(held, key);
+                if constexpr (runs_code) {
+                    if (raised())
+                        return {Seek::Failed, 0, -1};
+                    if (slots.size() != m + 1 || slots[j].at != s.at || slots[j].hash != h)
+                        return {Seek::Changed, 0, -1};
+                }
+                if (equal)
+                    return {Seek::Found, static_cast<std::size_t>(j), -1};
+            }
+        }
+    }
+
+    static void insert_clean(HeapVec<Slot>& to, Slot s)
+    {
+        const std::uint64_t m = to.size() - 1;
+        std::uint64_t perturb = static_cast<std::uint64_t>(s.hash);
+        for (std::uint64_t i = perturb & m;; perturb >>= 5, i = (i * 5 + 1 + perturb) & m) {
+            const std::uint64_t end = i + linear_probes <= m ? i + linear_probes : i;
+            for (std::uint64_t j = i; j <= end; ++j)
+                if (to[j].at == unused) {
+                    to[j] = s;
+                    return;
+                }
+        }
+    }
+
+    // set_table_resize: the smallest table of more than `need` slots, without dummies
+    void resize(std::int64_t need)
+    {
+        std::size_t size = 8;
+        while (size <= static_cast<std::size_t>(need))
+            size *= 2;
+        if (size == 8 && mask() == 7 && fill == used)
+            return;
+        HeapVec<Slot> fresh;
+        fresh.assign(size, Slot{unused, 0});
+        for (const Slot& s : slots)
+            if (s.at >= 0)
+                insert_clean(fresh, s);
+        slots.swap(fresh);
+        fill = used;
+    }
+
+    // other's slots in this table, of as many slots and unused all
+    void copy_slots(const SetTable& other)
+    {
+        entries.clear();
+        used = 0;
+        for (std::size_t i = 0; i < other.slots.size(); ++i) {
+            const Slot s = other.slots[i];
+            slots[i] = s;
+            if (s.at >= 0) {
+                slots[i].at = unused;   // (place may move the entries the slots name)
+                slots[i].at = place(other.entries[static_cast<std::size_t>(s.at)].key);
+                ++used;
+            }
+        }
+        fill = other.fill;
+    }
+
+    // key among the entries, its position; the dead ones dropped when they are more than half
+    std::int64_t place(const K& key)
+    {
+        (void)stored(this, key);   // the write barrier (and T7's store entry: the table is its set's member)
+        if (entries.size() >= 16 && entries.size() > 2 * static_cast<std::size_t>(used) && !slots.empty())
+            compact();
+        entries.push_back(Entry{key, true});
+        return static_cast<std::int64_t>(entries.size() - 1);
+    }
+
+    void compact()
+    {
+        std::vector<std::int64_t> moved(entries.size(), 0);
+        std::int64_t kept = 0;
+        for (std::size_t i = 0; i < entries.size(); ++i)
+            moved[i] = entries[i].live ? kept++ : -1;
+        entries.erase_if([](const Entry& e) { return !e.live; });
+        for (Slot& s : slots)
+            if (s.at >= 0)
+                s.at = moved[static_cast<std::size_t>(s.at)];
     }
 };
 
@@ -719,15 +1079,8 @@ template <class T>
 struct SetObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    detail::Table<T, detail::NoValue> table;
-    void trace_fields(Tracer& t) const
-    {
-        for (const auto& e : table.entries)
-            if (e.live)
-                trace(t, e.key);
-        table.entries.trace_buffer(t);   // (last: HeapVec::trace_buffer)
-        table.index.trace_buffer(t);
-    }
+    detail::SetTable<T> table;
+    void trace_fields(Tracer& t) const { table.trace_table(t); }
 };
 
 // A dict display's unpack ({**d}): other's entries merged into `into` in order, a key already
@@ -763,25 +1116,21 @@ public:
     SNAKEHEAD_INLINE void add(T item) const
     {
         check_key(item);
-        o_->table.insert(item, {});
+        o_->table.add(item);
     }
 
     // s.remove(item): a KeyError fault when absent
     SNAKEHEAD_INLINE void remove(const T& item) const
     {
         check_key(item);
-        const std::int64_t at = o_->table.find(item);
-        if (at < 0) [[unlikely]]
+        if (!o_->table.discard(item) && !o_->table.failed()) [[unlikely]]
             detail::fault_key(item);
-        o_->table.remove_at(at);
     }
 
     SNAKEHEAD_INLINE void discard(const T& item) const
     {
         check_key(item);
-        const std::int64_t at = o_->table.find(item);
-        if (at >= 0)
-            o_->table.remove_at(at);
+        o_->table.discard(item);
     }
 
     void clear() const { o_->table.clear(); }
@@ -790,9 +1139,7 @@ public:
     list<T> sorted() const
     {
         std::vector<T> items;
-        for (const auto& e : o_->table.entries)
-            if (e.live)
-                items.push_back(e.key);
+        each_([&](const T& item) { items.push_back(item); });
         std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return a < b; });
         list<T> out;
         for (const T& item : items)
@@ -800,134 +1147,72 @@ public:
         return out;
     }
 
-    // a | b, a & b, a - b: new sets
+    // a | b, a & b, a ^ b, a - b: new sets, made as CPython makes them (their order is its)
     friend set operator|(const set& a, const set& b)
     {
         set out;
-        a.each([&](const T& item) { out.add(item); });
-        b.each([&](const T& item) { out.add(item); });
+        out.o_->table.merge(a.o_->table);
+        if (a.o_ != b.o_)
+            out.o_->table.merge(b.o_->table);
         return out;
     }
     friend set operator&(const set& a, const set& b)
     {
         set out;
-        a.each([&](const T& item) {
-            if (b.contains(item))
-                out.add(item);
-        });
+        out.o_->table.intersection(a.o_->table, b.o_->table);
         return out;
     }
     friend set operator^(const set& a, const set& b)
     {
         set out;
-        a.each([&](const T& item) {
-            if (!b.contains(item))
-                out.add(item);
-        });
-        b.each([&](const T& item) {
-            if (!a.contains(item))
-                out.add(item);
-        });
+        out.o_->table.merge(b.o_->table);
+        out.o_->table.symmetric_difference_update(a.o_->table);
         return out;
     }
     friend set operator-(const set& a, const set& b)
     {
         set out;
-        a.each([&](const T& item) {
-            if (!b.contains(item))
-                out.add(item);
-        });
+        out.o_->table.difference(a.o_->table, b.o_->table);
         return out;
     }
 
     // each element in other too (== of two sets, with their sizes)
-    bool within(const set& other) const
-    {
-        for (const auto& e : o_->table.entries)
-            if (e.live && !other.contains(e.key))
-                return false;
-        return true;
-    }
+    bool within(const set& other) const { return o_->table.within(other.o_->table); }
 
-private:
-    template <class F>
-    void each(F&& f) const
-    {
-        for (const auto& e : o_->table.entries)
-            if (e.live)
-                f(e.key);
-    }
-
-public:
-    // each element, in no order a program sees (frozenset(s) copies them)
+    // each element, in the table's order
     template <class F>
     void each_(F&& f) const
     {
-        each(f);
+        o_->table.each([&](const T& item, std::int64_t) { return f(item), true; });
     }
 
     // a == b (a dataclass's field): the same elements, which compare by their keys
-    friend bool operator==(const set& a, const set& b)
-    {
-        if (a.size() != b.size())
-            return false;
-        bool all = true;
-        a.each([&](const T& item) {
-            if (all && !b.contains(item))
-                all = false;
-        });
-        return all;
-    }
+    friend bool operator==(const set& a, const set& b) { return a.size() == b.size() && a.within(b); }
 
     // s |= b, s &= b, s ^= b, s -= b: the set itself changes (an alias sees it); b may be s
     // (CPython's update, intersection_update, symmetric_difference_update, difference_update)
     const set& operator|=(const set& b) const
     {
-        if (b.o_ != o_)
-            b.each([&](const T& item) { add(item); });
+        o_->table.merge(b.o_->table);
         return *this;
     }
     // CPython builds the intersection, then replaces the contents with it: the set is unchanged
     // where a comparison raises while it is built
     const set& operator&=(const set& b) const
     {
-        if (b.o_ == o_)
-            return *this;
-        set out;
-        each([&](const T& item) {
-            if (b.contains(item))
-                out.add(item);
-        });
-        clear();
-        out.each([&](const T& item) { add(item); });
+        const set out = *this & b;
+        if (!o_->table.failed())
+            o_->table.become(out.o_->table);
         return *this;
     }
     const set& operator^=(const set& b) const
     {
-        if (b.o_ == o_) {
-            clear();
-            return *this;
-        }
-        b.each([&](const T& item) {
-            const std::int64_t at = o_->table.find(item);
-            if (at >= 0)
-                o_->table.remove_at(at);
-            else
-                o_->table.insert(item, {});
-        });
+        o_->table.symmetric_difference_update(b.o_->table);
         return *this;
     }
     const set& operator-=(const set& b) const
     {
-        if (b.o_ == o_) {
-            clear();
-            return *this;
-        }
-        b.each([&](const T& item) {
-            const std::int64_t at = o_->table.find(item);
-            if (at >= 0)
-                o_->table.remove_at(at);
-        });
+        o_->table.difference_update(b.o_->table);
         return *this;
     }
 
@@ -947,6 +1232,33 @@ template <class T>
 Int len(const set<T>& s)
 {
     return s.size();
+}
+
+// print(s), str(s), repr(s): the elements in the table's order, as CPython's
+template <class T>
+std::string to_text(const set<T>& s)
+{
+    if (s.size() == 0)
+        return "set()";
+    std::string out = "{";
+    bool first = true;
+    s.each_([&](const T& item) {
+        out += first ? "" : ", ";
+        out += repr_text(item);
+        first = false;
+    });
+    return out + "}";
+}
+
+// {1, 2, 3} of constants: CPython keeps the display as a frozenset and merges it into a new set,
+// which gives another order than adding them in turn does
+template <class T>
+set<T> set_constant(std::initializer_list<T> items)
+{
+    const set<T> constant(items);
+    set<T> out;
+    out.object()->table.merge(constant.object()->table);
+    return out;
 }
 
 /// s.translate(table): each code point the table has replaced by its value (an int: that code
@@ -1318,6 +1630,8 @@ namespace detail {
 inline constexpr std::uint64_t int_max_u64 = 0x7fffffffffffffffULL;
 [[noreturn]] SNAKEHEAD_INLINE void fault_key_u64(std::uint64_t m)
 {
+    if (m <= int_max_u64)
+        fault_key(Int(static_cast<std::int64_t>(m)));
     fault_built(FaultKind::KeyError, [&] { return std::to_string(m); });
 }
 }  // namespace detail

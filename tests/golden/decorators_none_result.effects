@@ -1,0 +1,4 @@
+_decorated_say: may raise ValueError; noalloc
+say: may raise ValueError; noalloc
+$init: may raise ValueError; noalloc
+$start: may raise ValueError; noalloc

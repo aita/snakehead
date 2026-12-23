@@ -1,0 +1,16 @@
+A.name: noraise; noalloc
+Box.__init__: noraise; noalloc
+Box.name: noraise; noalloc
+Num.__init__: noraise; noalloc
+Num.__eq__: noraise; noalloc
+Pair.__init__: noraise; noalloc
+kind: noraise; may allocate: line 40 allocates a str
+opt: noraise; noalloc
+member: noraise; may allocate: line 54 makes an int that has no range (`x.v` is a field of plain int), which may be a big int, which allocates
+either: noraise; noalloc
+three: noraise; may allocate: line 66 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
+not_box: noraise; noalloc
+total: noraise; may allocate: line 90 calls total, which makes an int that has no range (`total(t.left)` is a call's result of plain int), which may be a big int, which allocates (line 90)
+main: noraise; may allocate: line 94 allocates a A object (it escapes: stored in a literal at line 94)
+$init: noraise; may allocate: line 115 calls main, which allocates a A object (it escapes: stored in a literal at line 94) (line 94)
+$start: noraise; may allocate: line 115 calls $init, which calls main, which allocates a A object (it escapes: stored in a literal at line 94) (line 94)

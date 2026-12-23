@@ -286,20 +286,47 @@ snakehead::str m4(std::variant<K*, snakehead::Int> v)
     static constexpr snakehead::Function fn_{"m4", "match_subclass_patterns.py", 68};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    bool snk_h_matched_69_4 = false;
+    bool snk_h_matched_alt_70_13 = false;
+    snakehead::Int snk_h_part_capture_p_70_13;
     SNK_ROOTS(depth_.context(), decltype(v), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, v);
-    if (v.index() == 0 && (*std::get_if<0>(&v))->q == "s" || v.index() == 0 && (*std::get_if<0>(&v))->q == "t") {
+    snakehead::shadow::root<1>(snk_roots_, snk_h_part_capture_p_70_13);
+    if (v.index() == 0 && (*std::get_if<0>(&v))->q == "s") {
         snakehead::shadow::root<0>(snk_roots_, v);
-        snakehead::Int p = true &&
-                           (*std::get_if<0>(&v))->q == "s" ? (*std::get_if<0>(&v))->p : (*std::get_if<0>(&v))->p;
-        snakehead::shadow::root<1>(snk_roots_, p);
+        snakehead::shadow::root<1>(snk_roots_,
+                                   snk_h_part_capture_p_70_13 = (*std::get_if<0>(&v))->p);
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();
-        return snakehead::format("K", p);
+        snk_h_matched_alt_70_13 = true;
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
+    }
+    snakehead::shadow::safe_point();
+    if (!snk_h_matched_alt_70_13) {
+        if (v.index() == 0 && (*std::get_if<0>(&v))->q == "t") {
+            snakehead::shadow::root<0>(snk_roots_, v);
+            snakehead::shadow::root<1>(snk_roots_,
+                                       snk_h_part_capture_p_70_13 = (*std::get_if<0>(&v))->p);
+            snakehead::shadow::root<0>(snk_roots_, v);
+            snakehead::shadow::safe_point();
+            snk_h_matched_alt_70_13 = true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, v);
+        }
+        snakehead::shadow::safe_point();
+    }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    if (snk_h_matched_alt_70_13) {
+        snakehead::Int p = snk_h_part_capture_p_70_13;
+        snk_h_matched_69_4 = true;
+        return snakehead::format("K", p);
+    }
+    if (!snk_h_matched_69_4) {
         return "o";
     }
+    snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
 // L77: def m5(x: int | str) -> int:
