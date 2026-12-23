@@ -884,7 +884,8 @@ void checked_once()
     SNK_ROOTS(depth_.context(), snakehead::stack<Bag>, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::dict<snakehead::Int,
               snakehead::Int>, snakehead::set<snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int, Bag*);
+              snakehead::shadow::ErasedWide, snakehead::Int, Bag*, snakehead::list<snakehead::Int>,
+              snakehead::Int);
     snakehead::stack<Bag> bag_obj;
     snakehead::shadow::root<0>(snk_roots_, bag_obj);
     // L185: y = apply_int(lambda v: v + 1, 3) | 4
@@ -926,6 +927,7 @@ void checked_once()
         snakehead::shadow::root<9>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (auto [k, v] : snk_held_1) {
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(190);
             snakehead::shadow::root<7>(snk_roots_, total += k + v);
         }
@@ -940,12 +942,16 @@ void checked_once()
     SNK_CHECK(192);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> items_1 = bag_1->items();
+    snakehead::shadow::root<12>(snk_roots_, items_1);
     snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(192);
     for (snakehead::Int n : items_1) {
+        snakehead::shadow::root<13>(snk_roots_, n);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(192);
         snakehead::shadow::root<7>(snk_roots_, total += n);
     }
+    snakehead::shadow::unroot<12>(snk_roots_);
     std::int64_t a = 1;
     std::int64_t many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a;
     snakehead::print(y, xs, d, s.sorted(), total, many);

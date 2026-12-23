@@ -456,6 +456,8 @@ let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr 
 (* The first operand of an operator that may allocate any amount, marked so for the shadow stack's
    pass (Cpp.mark_bulk) *)
 let bulk_operand (c : C.expr) = if Shadow.enabled () then C.Lined (C.mark_bulk, c) else c
+(* The same of an int operator, which may make a big int (Cpp.mark_int) *)
+let int_operand (c : C.expr) = if Shadow.enabled () && !Syntax.Int_mode.bigint then C.Lined (C.mark_int, c) else c
 
 (* The mark on the target of a call of a function or method of the program's, for the shadow
    stack's pass: what its body, or for a method any override's, may do (Cpp.mark_pure ...). *)
@@ -1155,12 +1157,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
              a range counter, a constant) would be narrowed to: that one as a snakehead::Int
              *)
           let wide c k = if k = KRaw then C.Call (C.Id "snakehead::Int", [ c ]) else c in
-          if ika = KInt || ikb = KInt then (pre, C.Bin ("*", wide ia ika, wide ib ikb), KInt)
-          else (pre, C.Bin ("*", C.Call (C.Id "snakehead::Int", [ ca ]), wide cb kb), KInt)
+          if ika = KInt || ikb = KInt then (pre, C.Bin ("*", int_operand (wide ia ika), wide ib ikb), KInt)
+          else (pre, C.Bin ("*", int_operand (C.Call (C.Id "snakehead::Int", [ ca ])), wide cb kb), KInt)
         | _ ->
           (* checked arithmetic needs a snakehead::Int operand *)
-          if ika = KInt || ikb = KInt then (pre, C.Bin (binop_text op, ia, ib), KInt)
-          else (pre, C.Bin (binop_text op, C.Call (C.Id "snakehead::Int", [ ca ]), cb), KInt))
+          if ika = KInt || ikb = KInt then (pre, C.Bin (binop_text op, int_operand ia, ib), KInt)
+          else (pre, C.Bin (binop_text op, int_operand (C.Call (C.Id "snakehead::Int", [ ca ])), cb), KInt))
     end
     else if (match a.ty with TVar _ -> true | _ -> false) && (op = Div || op = Mod || op = FloorDiv) then
       (* a constrained type parameter of int and float: the overload of either *)
@@ -1203,7 +1205,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       (pre, proven ~line:e.loc.line (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e) (C.Un ("-", to64 x k)) (C.Un ("-", as_int_k x k)), KRaw)
     else if e.ty = TInt && k = KRaw && Semantic.Check.const_value a = None then (pre, C.Un ("-", C.Call (C.Id "snakehead::Int", [ x ])), KInt)
     else if e.ty = TInt && k = KInt && Eager.enabled () && Eager.owned a then (pre, C.Call (C.Id "snakehead::own::neg", [ x ]), KInt)
-    else (pre, C.Un ("-", x), k)
+    else (pre, C.Un ("-", (if k = KInt then int_operand x else x)), k)
   | Not { e = Truth x; _ } when (match x.ty with TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> true | _ -> false) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0"), KNone)

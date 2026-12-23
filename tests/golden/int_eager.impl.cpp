@@ -277,6 +277,7 @@ snakehead::Int doubled(snakehead::Int n)
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
             snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(33);
             snakehead::shadow::root<0>(snk_roots_, s += s);
         }
@@ -287,6 +288,7 @@ snakehead::Int doubled(snakehead::Int n)
             SNK_SAFEPOINT(33);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
+                snakehead::shadow::safe_point();
                 snakehead::shadow::root<0>(snk_roots_, s += s);
             }
         }
@@ -796,6 +798,7 @@ snakehead::Int moved_then_break(snakehead::Int n)
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
             snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(186);
             snakehead::shadow::root<1>(snk_roots_, a = b);
             if (i_big_1 == 2) {
@@ -806,6 +809,7 @@ snakehead::Int moved_then_break(snakehead::Int n)
         snakehead::shadow::safe_point();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(186);
             snakehead::shadow::root<1>(snk_roots_, a = b);
             if (i == 2) {

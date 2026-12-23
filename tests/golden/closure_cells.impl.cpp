@@ -505,7 +505,10 @@ void add_seen_closure_8::operator()()
     static constexpr snakehead::Function fn_{"add_seen", "closure_cells.py", 154};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     for (snakehead::Int k : seen) {
+        snakehead::shadow::root<0>(snk_roots_, k);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(156);
         total->value += k;
     }

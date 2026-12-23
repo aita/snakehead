@@ -33,6 +33,8 @@ let mark_steps = -3
 (* On the first operand of an operator that may allocate any amount (a list repeated, two strs
    joined, a value class's __add__), which is no call in the tree. *)
 let mark_bulk = -4
+(* On an operand of an int operator whose result may be a big int, no call in the tree either. *)
+let mark_int = -5
 
 type init = NoInit | Eq of expr | Brace of expr list
 

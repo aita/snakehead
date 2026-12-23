@@ -672,7 +672,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
       C.Bin (binop_text op, a, b)   (* Flag values: the enum's own operators *)
     | BitAnd | BitOr | BitXor when target_h.ty = TBool -> C.Call (C.Id "bool", [ C.Bin (binop_text op, a, b) ])   (* b &= c of bools *)
     | BitAnd | BitOr | BitXor when target_h.ty = TInt -> C.Bin (binop_text op, a, C.Call (C.Id "snakehead::Int", [ b ]))
-    | _ -> C.Bin (binop_text op, (if holds_references target_h.ty then bulk_operand a else a), b)
+    | _ -> C.Bin (binop_text op, (if target_h.ty = TInt then int_operand a else if holds_references target_h.ty then bulk_operand a else a), b)
   in
   if in_place then begin
     let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, bulk_operand cx))) in
@@ -711,7 +711,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
     | Syntax.Ast.Div when not (Semantic.Effects.nonzero x) ->
       split (pre_target @ pre_v) (store (C.Call (C.Id "snakehead::div", [ source; cx ])))
     | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) && not frozen && write = None ->
-      split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, cx))) ]
+      split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, if target_h.ty = TInt then int_operand cx else cx))) ]
     | _ -> split (pre_target @ pre_v) (store (combine source cx))
   end
 

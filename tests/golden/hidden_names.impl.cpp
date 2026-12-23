@@ -368,18 +368,25 @@ void unpacked_item()
     SNK_ENTER();
     snakehead::str _item37_8 = "mine";
     snakehead::Int total = 0;
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, _item37_8);
+    snakehead::shadow::root<1>(snk_roots_, total);
     {
         auto&& snk_held_1 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{std::pair<snakehead::Int,
                                                                                        snakehead::Int>{1, 2},
                                                                                        std::pair<snakehead::Int,
                                                                                        snakehead::Int>{3, 4}};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         for (auto [a, b] : snk_held_1) {
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(40);
-            total += a * b;
+            snakehead::shadow::root<1>(snk_roots_, total += a * b);
         }
     }
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
     snakehead::print(total, _item37_8);
+    snakehead::shadow::root<0>(snk_roots_, _item37_8);
+    snakehead::shadow::root<1>(snk_roots_, total);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -716,6 +723,7 @@ void gen_item()
     snakehead::shadow::root<3>(snk_roots_, two_1);
     while (two_1->snk_h_next(snk_h_item132_8)) {
         snakehead::shadow::root<2>(snk_roots_, snk_h_item132_8);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(132);
         auto snk_held_4 = snk_h_item132_8;
         snakehead::shadow::root<4>(snk_roots_, snk_held_4);

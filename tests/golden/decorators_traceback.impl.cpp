@@ -58,15 +58,11 @@ snakehead::Int remembered_closure_1::operator()(snakehead::Int x)
     static constexpr snakehead::Function fn_{"remembered", "decorators_traceback.py", 19};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, x);
     n.set(0, n[0] + 1);
-    snakehead::shadow::safe_point();
     // L21: return f(x)
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int result_1 = f(x);
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<0>(snk_roots_, result_1);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     return result_1;

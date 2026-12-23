@@ -53,8 +53,8 @@ f 151 274 34 backward_by
 434 64 print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
 448 65 total = 0
 452 66 for i in reversed(range(LO, LO + 5)):
-470 67 total += 1
-476 68 for i in reversed(range(len(xs))):
-495 69 total += i
-499 70 print(total)
-f 278 502 51 main
+471 67 total += 1
+477 68 for i in reversed(range(len(xs))):
+497 69 total += i
+501 70 print(total)
+f 278 504 51 main

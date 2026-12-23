@@ -564,6 +564,7 @@ void ranges()
     for (; _range_1.next(_); ) {
         snakehead::shadow::root<13>(snk_roots_, _);
         snakehead::shadow::root<16>(snk_roots_, _range_1);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(80);
         snakehead::shadow::root<12>(snk_roots_, total += 1);
     }
@@ -584,6 +585,7 @@ void ranges()
     for (; _range_2.next(_); ) {
         snakehead::shadow::root<13>(snk_roots_, _);
         snakehead::shadow::root<19>(snk_roots_, _range_2);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(82);
         snakehead::shadow::root<12>(snk_roots_, total += 1);
     }

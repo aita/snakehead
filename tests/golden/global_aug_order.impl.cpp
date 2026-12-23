@@ -82,13 +82,10 @@ void snk_h_top()
     snakehead::Int old_1 = ::snk::global_aug_order::gx;
     snakehead::Int bump_1 = ::snk::global_aug_order::bump();
     SNK_CHECK(19);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, C*, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, old_1);
-    snakehead::shadow::root<1>(snk_roots_, bump_1);
     ::snk::global_aug_order::gx = old_1 + bump_1;
-    snakehead::shadow::safe_point();
     ::snk::global_aug_order::gx = snakehead::stored_global<snakehead::Int>(::snk::global_aug_order::gx);
+    SNK_ROOTS(depth_.context(), C*, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::Int);
     snakehead::print(::snk::global_aug_order::gx);
     snakehead::shadow::safe_point();
     // L22: gv: C = C(10)
@@ -98,29 +95,25 @@ void snk_h_top()
     SNK_CHECK(22);
     // L31: gv.v += rebind()
     C* target_1 = ::snk::global_aug_order::gv;
-    snakehead::shadow::root<2>(snk_roots_, target_1);
+    snakehead::shadow::root<0>(snk_roots_, target_1);
     snakehead::Int old_2 = target_1->v;
-    snakehead::shadow::root<3>(snk_roots_, old_2);
+    snakehead::shadow::root<1>(snk_roots_, old_2);
     snakehead::Int rebind_1 = ::snk::global_aug_order::rebind();
-    snakehead::shadow::root<4>(snk_roots_, rebind_1);
     SNK_CHECK(31);
     target_1->v = old_2 + rebind_1;
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(::snk::global_aug_order::gv->v);
     snakehead::shadow::safe_point();
     ::snk::global_aug_order::gl = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{10});
     // L43: gl[0] += rebind_list()
     snakehead::list<snakehead::Int> target_2 = ::snk::global_aug_order::gl;
-    snakehead::shadow::root<5>(snk_roots_, target_2);
+    snakehead::shadow::root<2>(snk_roots_, target_2);
     snakehead::Int old_3 = target_2[0];
-    snakehead::shadow::root<6>(snk_roots_, old_3);
+    snakehead::shadow::root<3>(snk_roots_, old_3);
     snakehead::Int rebind_list_1 = ::snk::global_aug_order::rebind_list();
-    snakehead::shadow::root<7>(snk_roots_, rebind_list_1);
     SNK_CHECK(43);
     target_2.set(0, old_3 + rebind_list_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(::snk::global_aug_order::gl[0]);
     snakehead::shadow::safe_point();
 }

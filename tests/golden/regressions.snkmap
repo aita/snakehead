@@ -187,16 +187,16 @@ f 859 864 190 <lambda>
 868 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
 f 869 874 192 <lambda>
 879 181 def checked_once() -> None:
-891 185 y = apply_int(lambda v: v + 1, 3) | 4
-898 186 xs = [apply_int(lambda v: v * 2, 5), 1]
-903 187 d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
-912 188 s = {apply_int(lambda v: v + 7, 0)}
-916 189 total = 0
-920 190 for k, v in {apply_int(lambda v: v, 1): 2}.items():
-930 191 total += k + v
-935 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
-947 193 total += n
-949 194 a = 1
-950 195 many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a
-951 196 print(y, xs, d, sorted(s), total, many)
-f 880 960 181 checked_once
+892 185 y = apply_int(lambda v: v + 1, 3) | 4
+899 186 xs = [apply_int(lambda v: v * 2, 5), 1]
+904 187 d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
+913 188 s = {apply_int(lambda v: v + 7, 0)}
+917 189 total = 0
+921 190 for k, v in {apply_int(lambda v: v, 1): 2}.items():
+932 191 total += k + v
+937 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
+952 193 total += n
+955 194 a = 1
+956 195 many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a
+957 196 print(y, xs, d, sorted(s), total, many)
+f 880 966 181 checked_once

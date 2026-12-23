@@ -1552,6 +1552,7 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, squares_1);
     while (squares_1->snk_h_next(s)) {
         snakehead::shadow::root<1>(snk_roots_, s);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(156);
         snakehead::shadow::root<0>(snk_roots_, total += s);
     }
