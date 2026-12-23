@@ -29,7 +29,7 @@ void f(snakehead::str s)
                      snakehead::len(snakehead::format(s, "\000b", s, "\000")),
                      snakehead::len(snakehead::str(std::string_view("a\000b", 3))),
                      snakehead::len(snakehead::str(std::string_view("a\000b", 3)) + s),
-                     snakehead::str(std::string_view("a\000b", 3)) == "a",
+                     snakehead::str(std::string_view("a\000b", 3)) == "a" + s.slice(1, snakehead::len(s)),
                      snakehead::repr(snakehead::format("x\000", s, "y")));
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::safe_point();
