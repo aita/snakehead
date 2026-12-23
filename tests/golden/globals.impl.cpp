@@ -33,20 +33,18 @@ void main()
     static constexpr snakehead::Function fn_{"main", "globals.py", 14};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<::snk::score::Board> board_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::score::Board>,
               snakehead::list<snakehead::Int>, snakehead::Int, ::snk::score::ticker*,
-              snakehead::Int, snakehead::Int);
+              snakehead::Int);
+    snakehead::stack<::snk::score::Board> board_obj;
     snakehead::shadow::root<0>(snk_roots_, board_obj);
     ::snk::score::add(3);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     ::snk::score::add(4);
     SNK_CHECK(16);
-    snakehead::shadow::safe_point();
     ::snk::score::rename("hero");
     SNK_CHECK(17);
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::score::SCORE, ::snk::globals::SCORE, ::snk::score::HISTORY,
                      ::snk::globals::HISTORY, ::snk::score::NAME, ::snk::globals::NAME);
     snakehead::shadow::safe_point();
@@ -62,7 +60,6 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, snk_h_elt_21_15);
     ::snk::score::ticker* ticker_1 = snakehead::make<::snk::score::ticker>(3);
     snakehead::shadow::root<3>(snk_roots_, ticker_1);
-    snakehead::shadow::safe_point();
     while (ticker_1->snk_h_next(snk_h_elt_21_15)) {
         snakehead::shadow::root<2>(snk_roots_, snk_h_elt_21_15);
         snakehead::shadow::safe_point();
@@ -71,25 +68,21 @@ void main()
         snakehead::shadow::root<2>(snk_roots_, snk_h_elt_21_15);
     }
     snakehead::shadow::root<2>(snk_roots_, snk_h_elt_21_15);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u = ::snk::score::TICKS;
     snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::Int counter_1 = ::snk::score::counter();
-    snakehead::shadow::root<5>(snk_roots_, counter_1);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     snakehead::print(snk_h_comp_21_15, snk_u, counter_1, ::snk::score::TICKS);
-    snakehead::shadow::root<5>(snk_roots_, counter_1);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_21_15);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::globals::double_();
     SNK_CHECK(22);
-    snakehead::shadow::safe_point();
     ::snk::globals::double_();
     SNK_CHECK(23);
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::globals::LOCAL);
     snakehead::shadow::safe_point();
 }

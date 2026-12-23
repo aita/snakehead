@@ -7,9 +7,9 @@ file cyclepkg.units.impl.cpp cyclepkg/units.py
 f 22 27 7 __init__
 30 10 def place(self, w: world.World) -> None:
 37 11 w.add(self)
-f 31 40 10 place
-56 3 from . import world
-f 57 63 1 <module>
+f 31 41 10 place
+57 3 from . import world
+f 58 64 1 <module>
 file cyclepkg.world.impl.cpp cyclepkg/world.py
 20 7 def __init__(self) -> None:
 27 8 self.units: list[Unit] = []
@@ -18,15 +18,15 @@ f 21 31 7 __init__
 39 11 self.units.append(u)
 f 35 41 10 add
 44 13 def spawn(self, name: str) -> Unit:
-52 14 u = units.Unit(name)
-58 15 u.place(self)
-62 16 return u
-f 45 63 13 spawn
-66 18 def names(self) -> str:
-72 19 return ", ".join(u.name for u in self.units)
-f 67 82 18 names
-98 2 from . import units
-f 99 105 1 <module>
+49 14 u = units.Unit(name)
+54 15 u.place(self)
+57 16 return u
+f 45 58 13 spawn
+61 18 def names(self) -> str:
+67 19 return ", ".join(u.name for u in self.units)
+f 62 77 18 names
+93 2 from . import units
+f 94 100 1 <module>
 file cyclepkg.snk_u_main.cppm cyclepkg/__main__.py
 0 13 main()
 file cyclepkg.snk_u_main.impl.cpp cyclepkg/__main__.py
@@ -34,15 +34,15 @@ file cyclepkg.snk_u_main.impl.cpp cyclepkg/__main__.py
 21 5 def main() -> None:
 30 6 w = World()
 34 7 w.spawn("ant")
-37 8 w.spawn("bee")
-41 9 print(w.names())
-f 22 48 5 main
-51 1 """Makes a world of units: world imports units, which imports world back."""
-56 2 from cyclepkg.world import World
-f 52 58 1 <module>
-61 1 """Makes a world of units: world imports units, which imports world back."""
-75 5 def main() -> None:
-80 13 main()
+36 8 w.spawn("bee")
+39 9 print(w.names())
+f 22 44 5 main
+47 1 """Makes a world of units: world imports units, which imports world back."""
+52 2 from cyclepkg.world import World
+f 48 54 1 <module>
+57 1 """Makes a world of units: world imports units, which imports world back."""
+71 5 def main() -> None:
+76 13 main()
 file cyclepkg.units.cycle_.cppm cyclepkg/units.py
 30 6 class Unit:
 file cyclepkg.units.cycle_.cppm cyclepkg/world.py

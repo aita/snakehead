@@ -36,13 +36,13 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2};
+    snakehead::list<snakehead::Int> ys;
+    // L17: print(reduce(add, xs))
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::list<snakehead::Int> ys;
     snakehead::shadow::root<1>(snk_roots_, ys);
-    // L17: print(reduce(add, xs))
     snakehead::Int reduce_1 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
                                                                        snakehead::iter_list(xs),
                                                                        snakehead::tuple_of<snakehead::Int>());
@@ -116,6 +116,7 @@ void main()
             snakehead::print("TypeError", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -129,6 +130,7 @@ void main()
             snakehead::shadow::root<9>(snk_roots_, reduce_7);
             snakehead::shadow::root<0>(snk_roots_, xs);
             snakehead::shadow::root<8>(snk_roots_, extra);
+            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(28);
             snakehead::shadow::safe_point();
             snakehead::print(reduce_7);

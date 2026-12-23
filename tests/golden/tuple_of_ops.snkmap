@@ -6,18 +6,18 @@ file tuple_of_ops.impl.cpp tuple_of_ops.py
 f 22 27 5 collect
 30 9 def main() -> None:
 35 10 t: tuple[int, ...] = (1, 2)
-50 11 u = (1, 2, 3)
-54 12 print(t + u, u + t, t * 2, 2 * t, t * 0, t < u, t == u, u == t, u < t, t != u)
-65 13 v = collect(1, 2)
-70 14 w = v
-72 15 v += (3,)
-74 16 print(v, w, collect(1, 2), v == collect(1, 2, 3), v != (1, 2, 3), collect() < (1,), (5,) > collect(4, 9))
-110 17 print(sorted([collect(2), collect(1, 5), collect(1)]), max(collect(1), collect(0, 9)), min([collect(3), collect(2, 1)]))
-161 18 print(collect(1) + collect(2, 3) == (1, 2, 3), t <= (1, 2), t >= (1, 2, 0))
+36 11 u = (1, 2, 3)
+52 12 print(t + u, u + t, t * 2, 2 * t, t * 0, t < u, t == u, u == t, u < t, t != u)
+64 13 v = collect(1, 2)
+68 14 w = v
+70 15 v += (3,)
+72 16 print(v, w, collect(1, 2), v == collect(1, 2, 3), v != (1, 2, 3), collect() < (1,), (5,) > collect(4, 9))
+109 17 print(sorted([collect(2), collect(1, 5), collect(1)]), max(collect(1), collect(0, 9)), min([collect(3), collect(2, 1)]))
+160 18 print(collect(1) + collect(2, 3) == (1, 2, 3), t <= (1, 2), t >= (1, 2, 0))
 174 19 r = collect(7)
-178 20 r2 = r
-179 21 r *= 3
-180 22 print(r, r2)
+177 20 r2 = r
+178 21 r *= 3
+179 22 print(r, r2)
 f 31 183 9 main
 186 25 main()
 f 187 194 1 <module>

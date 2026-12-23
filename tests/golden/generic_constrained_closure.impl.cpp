@@ -268,11 +268,10 @@ void main()
     static constexpr snakehead::Function fn_{"main", "generic_constrained_closure.py", 51};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Calc> calc_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Calc>, snakehead::list<snakehead::Int>,
-              snakehead::list<double>, snakehead::Int, Calc*, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<double>, Box<snakehead::Int>*,
-              snakehead::Int, snakehead::Int, snakehead::Int, Box<double>*);
+              snakehead::Int, Calc*, snakehead::Int, Box<snakehead::Int>*, snakehead::Int,
+              snakehead::Int, Box<double>*);
+    snakehead::stack<Calc> calc_obj;
     snakehead::shadow::root<0>(snk_roots_, calc_obj);
     // L52: print(doubled([1, 2, 3]))
     snakehead::list<snakehead::Int> doubled_1 = ::snk::generic_constrained_closure::doubled<snakehead::Int>(snakehead::list<snakehead::Int>{1,
@@ -283,94 +282,75 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(doubled_1);
     snakehead::shadow::root<1>(snk_roots_, doubled_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L53: print(doubled([0.5, 1.5]))
     snakehead::list<double> doubled_2 = ::snk::generic_constrained_closure::doubled<double>(snakehead::list<double>{0.5,
                                                                                                                     1.5});
-    snakehead::shadow::root<2>(snk_roots_, doubled_2);
     SNK_CHECK(53);
-    snakehead::shadow::safe_point();
     snakehead::print(doubled_2);
-    snakehead::shadow::root<2>(snk_roots_, doubled_2);
     snakehead::shadow::safe_point();
     // L54: print(scaled(2), scaled(1.5))
     snakehead::Int scaled_1 = ::snk::generic_constrained_closure::scaled<snakehead::Int>(2);
-    snakehead::shadow::root<3>(snk_roots_, scaled_1);
+    snakehead::shadow::root<2>(snk_roots_, scaled_1);
     SNK_CHECK(54);
-    snakehead::shadow::safe_point();
     double scaled_2 = ::snk::generic_constrained_closure::scaled<double>(1.5);
     SNK_CHECK(54);
-    snakehead::shadow::safe_point();
     snakehead::print(scaled_1, scaled_2);
-    snakehead::shadow::root<3>(snk_roots_, scaled_1);
+    snakehead::shadow::root<2>(snk_roots_, scaled_1);
     snakehead::shadow::safe_point();
     Calc* c = calc_obj.make();
-    snakehead::shadow::root<4>(snk_roots_, c);
+    snakehead::shadow::root<3>(snk_roots_, c);
     snakehead::shadow::safe_point();
     // L56: print(c.scaled(2), c.scaled(1.5))
     snakehead::Int scaled_3 = c->scaled<snakehead::Int>(2);
-    snakehead::shadow::root<5>(snk_roots_, scaled_3);
+    snakehead::shadow::root<4>(snk_roots_, scaled_3);
     SNK_CHECK(56);
-    snakehead::shadow::safe_point();
     double scaled_4 = c->scaled<double>(1.5);
     SNK_CHECK(56);
-    snakehead::shadow::safe_point();
     snakehead::print(scaled_3, scaled_4);
-    snakehead::shadow::root<5>(snk_roots_, scaled_3);
+    snakehead::shadow::root<4>(snk_roots_, scaled_3);
     snakehead::shadow::safe_point();
     // L57: print(c.tripled([1, 2]))
     snakehead::list<snakehead::Int> tripled_1 = c->tripled<snakehead::Int>(snakehead::list<snakehead::Int>{1,
                                                                                                            2});
-    snakehead::shadow::root<6>(snk_roots_, tripled_1);
     SNK_CHECK(57);
-    snakehead::shadow::safe_point();
     snakehead::print(tripled_1);
-    snakehead::shadow::root<6>(snk_roots_, tripled_1);
     snakehead::shadow::safe_point();
     // L58: print(c.tripled([0.5, 1.0]))
     snakehead::list<double> tripled_2 = c->tripled<double>(snakehead::list<double>{0.5, 1.0});
-    snakehead::shadow::root<7>(snk_roots_, tripled_2);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(58);
-    snakehead::shadow::safe_point();
     snakehead::print(tripled_2);
-    snakehead::shadow::root<7>(snk_roots_, tripled_2);
     snakehead::shadow::safe_point();
     Box<snakehead::Int>* b = snakehead::init(snakehead::make<Box<snakehead::Int>>(), 2);
-    snakehead::shadow::root<8>(snk_roots_, b);
+    snakehead::shadow::root<5>(snk_roots_, b);
     SNK_CHECK(59);
-    snakehead::shadow::safe_point();
     // L60: print(b.scaled(), b.nested(), b.from_self())
     snakehead::Int scaled_5 = b->scaled();
-    snakehead::shadow::root<9>(snk_roots_, scaled_5);
+    snakehead::shadow::root<6>(snk_roots_, scaled_5);
     SNK_CHECK(60);
-    snakehead::shadow::safe_point();
     snakehead::Int nested_1 = b->nested();
-    snakehead::shadow::root<10>(snk_roots_, nested_1);
+    snakehead::shadow::root<7>(snk_roots_, nested_1);
     SNK_CHECK(60);
-    snakehead::shadow::safe_point();
     snakehead::Int from_self_1 = b->from_self();
-    snakehead::shadow::root<11>(snk_roots_, from_self_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(60);
-    snakehead::shadow::safe_point();
     snakehead::print(scaled_5, nested_1, from_self_1);
-    snakehead::shadow::root<11>(snk_roots_, from_self_1);
-    snakehead::shadow::root<10>(snk_roots_, nested_1);
-    snakehead::shadow::root<9>(snk_roots_, scaled_5);
+    snakehead::shadow::root<7>(snk_roots_, nested_1);
+    snakehead::shadow::root<6>(snk_roots_, scaled_5);
     snakehead::shadow::safe_point();
     Box<double>* d = snakehead::init(snakehead::make<Box<double>>(), 1.5);
-    snakehead::shadow::root<12>(snk_roots_, d);
+    snakehead::shadow::root<8>(snk_roots_, d);
     SNK_CHECK(61);
-    snakehead::shadow::safe_point();
     // L62: print(d.scaled(), d.nested(), d.from_self())
     double scaled_6 = d->scaled();
     SNK_CHECK(62);
-    snakehead::shadow::safe_point();
     double nested_2 = d->nested();
     SNK_CHECK(62);
-    snakehead::shadow::safe_point();
     double from_self_2 = d->from_self();
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(62);
-    snakehead::shadow::safe_point();
     snakehead::print(scaled_6, nested_2, from_self_2);
     snakehead::shadow::safe_point();
 }

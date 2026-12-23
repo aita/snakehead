@@ -52,8 +52,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "optional_subclass.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    Base* b = ::snk::optional_subclass::to_base(snakehead::make<Sub>());
     SNK_ROOTS(depth_.context(), Base*, Base*);
+    Base* b = ::snk::optional_subclass::to_base(snakehead::make<Sub>());
     snakehead::shadow::root<0>(snk_roots_, b);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
@@ -61,8 +61,9 @@ void main()
     Base* to_base_1 = ::snk::optional_subclass::to_base(nullptr);
     snakehead::shadow::root<1>(snk_roots_, to_base_1);
     SNK_CHECK(18);
-    snakehead::shadow::safe_point();
     snakehead::print(b != nullptr, to_base_1 == nullptr);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

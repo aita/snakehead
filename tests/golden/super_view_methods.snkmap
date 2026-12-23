@@ -30,8 +30,8 @@ f 338 343 19 items
 346 23 def total(self) -> int:
 351 24 t = 0
 359 25 for x in super().items():
-372 26 t += x
-l 366 378
+373 26 t += x
+l 367 378
 l 379 383
 384 25 for x in super().items():
 385 27 return t
@@ -44,16 +44,16 @@ f 347 386 23 total
 f 390 414 29 names
 417 35 def halves(self) -> list[float]:
 422 36 return [v for v in super().values()]
-l 435 443
+l 436 443
 l 444 448
 f 418 451 35 halves
 454 39 def main() -> None:
 459 40 b = B()
-466 41 tens = [x for x in b.items()]
-l 475 487
-l 488 492
-497 42 print(b.total(), tens, b.names(), b.halves())
-515 43 d = {"x": 1}
-518 44 for k, v in d.items():
-525 45 print(k, v)
-f 455 528 39 main
+460 41 tens = [x for x in b.items()]
+l 472 484
+l 485 489
+496 42 print(b.total(), tens, b.names(), b.halves())
+513 43 d = {"x": 1}
+516 44 for k, v in d.items():
+523 45 print(k, v)
+f 455 526 39 main

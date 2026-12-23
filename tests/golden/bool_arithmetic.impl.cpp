@@ -25,6 +25,9 @@ void main()
     SNK_ENTER();
     std::int64_t three = 3;
     std::int64_t one = 1;
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::list<bool>, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::list<snakehead::Int>);
     snakehead::print(snakehead::Int(true).value() + snakehead::Int(true).value(),
                      -snakehead::Int(true).value(), snakehead::Int(true), snakehead::Int(true),
                      5 > three && three == snakehead::Int(true),
@@ -46,9 +49,6 @@ void main()
     double snk_u = snakehead::to_float(snakehead::Int(t));
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = snakehead::Int(f);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::list<bool>, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_2 = snakehead::Int(f);
@@ -99,6 +99,7 @@ void main()
     snakehead::Int snk_u_10 = snakehead::list_sum(snk_h_comp_18_13);
     snakehead::shadow::root<5>(snk_roots_, snk_u_10);
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_18_13);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_18_38;
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_18_38);
@@ -107,9 +108,11 @@ void main()
         SNK_SAFEPOINT(18);
         snk_h_comp_18_38.append(snakehead::Int(snk_h_v_x_18_38).value() * 10);
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::print(snk_u_10, snk_h_comp_18_38);
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_18_38);
     snakehead::shadow::root<5>(snk_roots_, snk_u_10);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -39,12 +39,8 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L5: DONE = registry.log("rules")
     snakehead::Int log_1 = ::snk::registry::log("rules");
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, log_1);
     SNK_CHECK(5);
-    snakehead::shadow::safe_point();
     ::snk::rules::DONE = snakehead::stored_global<snakehead::Int>(log_1);
-    snakehead::shadow::root<0>(snk_roots_, log_1);
     SNK_CHECK(5);
     snakehead::shadow::safe_point();
 }

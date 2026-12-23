@@ -20,7 +20,7 @@ f 112 117 38 pair
 f 121 126 42 double
 129 46 def describe[T: Shape](s: T) -> str:
 135 47 return s.name + ":" + str(s.area())
-f 130 146 46 describe
+f 130 147 46 describe
 file features_generics_unions.impl.cpp features_generics_unions.py
 24 10 def __init__(self, name: str) -> None:
 29 11 self.name = name
@@ -59,30 +59,30 @@ f 128 143 72 kind
 152 81 return d[k]
 f 148 153 80 lookup
 156 84 def main() -> None:
-187 85 print(first([1, 2, 3]), first(["a", "b"]), pair(1, "x"), pair(2.5, True))
-213 86 b1 = Box(10)
-217 87 b2 = Box("text")
-222 88 print(b1.get() + 1, b2.get().upper())
-232 89 b3: Box[float] = Box(1.5)
-237 90 print(b3.get() * 2)
-243 91 print(double(3), double(2.5), describe(Square(3.0)))
-263 93 p: Path = [(1.0, 2.0), (3.0, 4.0)]
-267 94 print(norm(p[0]), norm(p[1]))
-276 95 print(show(4), show("hi"))
-291 96 print(maybe_area(None), maybe_area(Square(2.0)), maybe_area(Shape("base")))
-313 97 print(kind(None), kind(5), kind("z"))
-336 99 d: dict[int | str, str] = {1: "one", "two": "two"}
-340 100 print(lookup(d, 1), lookup(d, "two"))
-358 101 vals: list[int | str] = [1, "a", 2]
-365 102 print(vals)
-368 103 for v in vals:
-372 104 if isinstance(v, int):
-373 105 print("n", v + 10)
-376 107 print("s", v.upper())
-380 109 f: Callable[[list[int]], int] = first
-383 110 print(f([7, 8]))
-390 111 u: int | str = 5
-393 112 print(isinstance(u, (int, str)), isinstance(u, int), isinstance(u, str))
-f 157 395 84 main
-398 115 main()
-f 399 406 1 <module>
+186 85 print(first([1, 2, 3]), first(["a", "b"]), pair(1, "x"), pair(2.5, True))
+209 86 b1 = Box(10)
+213 87 b2 = Box("text")
+218 88 print(b1.get() + 1, b2.get().upper())
+229 89 b3: Box[float] = Box(1.5)
+234 90 print(b3.get() * 2)
+240 91 print(double(3), double(2.5), describe(Square(3.0)))
+255 93 p: Path = [(1.0, 2.0), (3.0, 4.0)]
+259 94 print(norm(p[0]), norm(p[1]))
+267 95 print(show(4), show("hi"))
+279 96 print(maybe_area(None), maybe_area(Square(2.0)), maybe_area(Shape("base")))
+298 97 print(kind(None), kind(5), kind("z"))
+318 99 d: dict[int | str, str] = {1: "one", "two": "two"}
+322 100 print(lookup(d, 1), lookup(d, "two"))
+336 101 vals: list[int | str] = [1, "a", 2]
+343 102 print(vals)
+346 103 for v in vals:
+350 104 if isinstance(v, int):
+351 105 print("n", v + 10)
+354 107 print("s", v.upper())
+359 109 f: Callable[[list[int]], int] = first
+362 110 print(f([7, 8]))
+370 111 u: int | str = 5
+373 112 print(isinstance(u, (int, str)), isinstance(u, int), isinstance(u, str))
+f 157 376 84 main
+379 115 main()
+f 380 387 1 <module>

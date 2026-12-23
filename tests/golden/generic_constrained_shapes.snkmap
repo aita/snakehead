@@ -58,18 +58,18 @@ f 43 48 39 __init__
 56 40 self.x: T = x * 2
 f 52 57 39 __init__
 60 54 def main() -> None:
-82 55 h = Holder("x")
-87 56 print(h.twice(5), h.twice(1.5))
-98 57 print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
-109 58 print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
-120 59 b = Box(3)
-125 60 print(b.bump("a"))
-132 61 c = Box(1.5)
-137 62 print(c.bump(7), c.bump([1.0]))
-147 63 for v in doubles(2, "a"):
-155 64 print(v)
-159 63 for v in doubles(2, "a"):
+81 55 h = Holder("x")
+86 56 print(h.twice(5), h.twice(1.5))
+95 57 print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
+105 58 print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
+116 59 b = Box(3)
+121 60 print(b.bump("a"))
+126 61 c = Box(1.5)
+131 62 print(c.bump(7), c.bump([1.0]))
+140 63 for v in doubles(2, "a"):
+147 64 print(v)
+152 63 for v in doubles(2, "a"):
+154 65 for w in doubles(1.5, 3):
+160 66 print(w)
 162 65 for w in doubles(1.5, 3):
-169 66 print(w)
-171 65 for w in doubles(1.5, 3):
-f 61 173 54 main
+f 61 163 54 main

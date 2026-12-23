@@ -29,6 +29,7 @@ snakehead::str describe(::snk::tcheck_shapes::Shape* s)
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::str label_1 = s->label();
     snakehead::shadow::root<1>(snk_roots_, label_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     return "a " + label_1;
@@ -45,6 +46,7 @@ snakehead::str named(::snk::tcheck_b::B* x)
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::str text_1 = x->text();
     snakehead::shadow::root<1>(snk_roots_, text_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     return "named " + text_1;

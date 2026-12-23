@@ -49,17 +49,15 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
     static constexpr snakehead::Function fn_{"describe_all", "match_closures.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    snakehead::Cell<snakehead::str>* s = snakehead::make<snakehead::Cell<snakehead::str>>();
+    snakehead::list<snakehead::fn<snakehead::str()>> fs;
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Cell<snakehead::Int>*,
               snakehead::Cell<snakehead::str>*, snakehead::list<snakehead::fn<snakehead::str()>>,
               std::variant<snakehead::Int, snakehead::str>, snakehead::fn<snakehead::str()>);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::safe_point();
-    snakehead::Cell<snakehead::str>* s = snakehead::make<snakehead::Cell<snakehead::str>>();
     snakehead::shadow::root<2>(snk_roots_, s);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::fn<snakehead::str()>> fs;
     snakehead::shadow::root<3>(snk_roots_, fs);
     for (std::variant<snakehead::Int, snakehead::str> x : xs) {
         snakehead::shadow::root<4>(snk_roots_, x);
@@ -77,6 +75,9 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
             fs.append(lambda_closure_1{s});
         }
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     for (snakehead::fn<snakehead::str()> g : fs) {
         snakehead::shadow::root<5>(snk_roots_, g);
         snakehead::shadow::safe_point();
