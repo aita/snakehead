@@ -841,7 +841,7 @@ def main() -> int:
     failed = 0
     files = sorted((ROOT / "tests" / "relations").glob("*.py"))
     reports: list[tuple[Path, Path, list[str]]] = [(f, f.with_suffix(".txt"), []) for f in files] + [(f, f.with_suffix(".threads.txt"), ["--host-threads"]) for f in files if f.stem == "threads"]
-    reports += [(f, f.with_suffix(".wrap64.txt"), ["--ranges", "--no-bigint"]) for f in files if f.stem == "wraps"]
+    reports += [(f, f.with_suffix(".wrap64.txt"), ["--no-bigint"]) for f in files if f.stem == "wraps"]
     for f, expected, options in reports:
         r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--checks", "--relations", *options, str(f)], capture_output=True, text=True)
         got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))

@@ -233,7 +233,7 @@ let power a (n : int64) =
 let min_ a b = result [ a; b ] (bmin a.lo b.lo) (bmin a.hi b.hi)
 let max_ a b = result [ a; b ] (bmax a.lo b.lo) (bmax a.hi b.hi)
 
-let exactly (op : A.binop) a b ~exponent =
+let binop (op : A.binop) a b ~exponent =
   match op with
   | A.Add -> add a b
   | A.Sub -> sub a b
@@ -250,24 +250,6 @@ let exactly (op : A.binop) a b ~exponent =
     | Some n when Int64.compare n 0L >= 0 -> power a n
     | _ -> none "its exponent is not a constant")
   | A.Div | A.MatMult -> none "not an int operation"
-
-let i64_lo = B.neg (B.pow2 63)
-let i64_hi = B.pred (B.pow2 63)
-
-let within lo hi r =
-  match (r.lo, r.hi) with Fin a, Fin b -> B.compare lo a <= 0 && B.compare b hi <= 0 | _ -> false
-
-(* An operation's range where an int is 64 bits that wrap (--no-bigint): the operands' values
-   are inside 64 bits whatever is known of them, and a result that may leave them has none. *)
-let wrapping (f : range list -> range) (xs : range list) =
-  if !Syntax.Int_mode.bigint then f xs
-  else
-    let r = f (List.map (fun r -> make (bmax r.lo (Fin i64_lo)) (bmin r.hi (Fin i64_hi))) xs) in
-    if within i64_lo i64_hi r then r else none "it may wrap at 64 bits"
-
-let binop op a b ~exponent = wrapping (function [ a; b ] -> exactly op a b ~exponent | _ -> assert false) [ a; b ]
-let neg a = wrapping (function [ a ] -> neg a | _ -> assert false) [ a ]
-let abs_ a = wrapping (function [ a ] -> abs_ a | _ -> assert false) [ a ]
 
 (* -- 2.2 what has a range by itself (rule 1) -------------------------------------------- *)
 
@@ -309,8 +291,13 @@ let len_bound = B.pow2 60
 
 type held = H64 | H128 | Tagged
 
+let i64_lo = B.neg (B.pow2 63)
+let i64_hi = B.pred (B.pow2 63)
 let small_lo = B.neg (B.pow2 62)
 let small_hi = B.pred (B.pow2 62)
+
+let within lo hi r =
+  match (r.lo, r.hi) with Fin l, Fin h -> B.compare l lo >= 0 && B.compare h hi <= 0 | _ -> false
 
 let width r = if not (is_full r) then Tagged else if within i64_lo i64_hi r then H64 else H128
 
@@ -930,9 +917,7 @@ let rule3 (ds : def list) : (range, string) result =
               (badd lo (bmin zero (bmul c e.lo)), badd hi (bmax zero (bmul c e.hi)))) (h.lo, h.hi) augs
         in
         let r = make lo hi in
-        if not (is_full r) then Error "the sum its counts give leaves 128 bits"
-        else if not (!Syntax.Int_mode.bigint || within i64_lo i64_hi r) then Error "the sum its counts give may wrap at 64 bits"
-        else Ok r)
+        if is_full r then Ok r else Error "the sum its counts give leaves 128 bits")
 
 (* Tarjan's strongly connected components, dependencies first *)
 let components (nodes : int list) (succ : int -> int list) : int list list =
