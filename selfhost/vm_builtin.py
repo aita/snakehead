@@ -1,0 +1,899 @@
+# SPDX-License-Identifier: MIT
+"""The code of the calls of built-ins (vmgen.ml, `builtin`)."""
+
+from __future__ import annotations
+
+from hir import (
+    Builtin,
+    Call,
+    CBuiltin,
+    Expr,
+    FloatLit,
+    IntLit,
+    Leaf,
+    TBool,
+    TByteArray,
+    TBytes,
+    TClass,
+    TDict,
+    TEnum,
+    TFixed,
+    TFloat,
+    TFunc,
+    TInt,
+    TList,
+    TNone,
+    TOptional,
+    TStr,
+    TTuple,
+    TTupleOf,
+    TUnion,
+    Ty,
+)
+from image import NotPorted, Unsupported
+from vm_code import BIAS, Code
+from vm_expr import (
+    any_box,
+    box_reg,
+    compare,
+    expr,
+    fixed_call,
+    full_order,
+    into,
+    int_expr,
+    is_boxed_type,
+    is_view,
+    key_there,
+    lappend,
+    named_key,
+    native,
+    new_exception,
+    to_str,
+    window,
+)
+from vm_ops import (
+    ABSF,
+    ABSI,
+    BOX,
+    CHECK,
+    DDEL,
+    DITEMS,
+    DIVI,
+    DKEYS,
+    DLEN,
+    DSET,
+    DVALUES,
+    EXCSTR,
+    F2I,
+    FDIVI,
+    I2F,
+    IS,
+    LFIND,
+    LLEN,
+    LOADB,
+    LOADI,
+    LOADK,
+    LOADNIL,
+    LSLICE,
+    MODF,
+    MODI,
+    MOV,
+    NEWDICT,
+    NEWTUP,
+    PARSEF,
+    PARSEI,
+    PRINT,
+    REPR,
+    SLICE,
+    STRLEN,
+    TGET,
+    TOSTR,
+)
+from vm_types import (
+    KF,
+    KI,
+    KR,
+    NONE,
+    Gen,
+    base_ty,
+    classref,
+    dict_kind,
+    elt_of,
+    enum_of,
+    fixed_width,
+    is_adict,
+    is_bool,
+    is_flag,
+    is_int,
+    is_set,
+    is_str,
+    items_type,
+    kind_of,
+    list_kind,
+    tuple_type,
+    type_index,
+    union_ok,
+)
+
+# The runtime's functions that are one native, called with the arguments
+NATIVES = {
+    "snakehead::format_int": "format_int",
+    "snakehead::format_float": "format_float",
+    "snakehead::format_str": "format_str",
+    "snakehead::format_bool": "format_bool",
+    "snakehead::format_u64": "format_int",
+    "snakehead::percent_spec": "percent_spec",
+    "snakehead::percent_chr": "percent_chr",
+    "snakehead::time::perf_counter": "time.perf_counter",
+    "snakehead::time::perf_counter_ns": "time.perf_counter_ns",
+    "snakehead::time::time": "time.time",
+    "snakehead::time::time_ns": "time.time_ns",
+    "snakehead::time::sleep_float": "time.sleep",
+    "snakehead::time::sleep": "time.sleep_any",
+    "snakehead::time::sleep_int": "time.sleep_any",
+    "snakehead::math::vector_norm": "math.vector_norm",
+    "snakehead::exception_notes": "exc.notes",
+    "snakehead::exception_add_note": "exc.add_note",
+    "snakehead::int_to_bytes": "int.to_bytes",
+    "snakehead::int_bit_length": "int.bit_length",
+    "enum_bit_count_": "bit_count",
+    "enum_contains_": "flag.contains",
+    "snakehead::with_traceback": "exc.with_tb",
+    "snakehead::exception_traceback_read": "exc.traceback",
+    "snakehead::traceback_next": "tb.next",
+    "snakehead::traceback_lineno": "tb.lineno",
+    "snakehead::traceback_name": "tb.name",
+    "snakehead::traceback_filename": "tb.filename",
+    "snakehead::traceback_source": "tb.source",
+    "snakehead::exception_type_name": "exc.type_name",
+    "snakehead::exception_report_str": "exc.report_str",
+    "snakehead::len_result": "len_result",
+    "snakehead::hash_result": "hash_result",
+    "snakehead::exception_args": "exc.args",
+    "snakehead::to_tuple": "list.copy",
+    "snakehead::set_exception_args": "exc.setargs",
+    "snakehead::system_exit": "exc.system_exit",
+    "snakehead::with_cause": "exc.with_cause",
+    "snakehead::exception_value": "exc.value",
+    "snakehead::exception_code": "exc.code",
+    "snakehead::exception_cause": "exc.cause",
+    "snakehead::exception_context": "exc.context",
+    "snakehead::exception_suppress_context": "exc.suppress_context",
+    "snakehead::exception_repr": "exc.repr",
+    "snakehead::exception_repr_or_none": "exc.repr_or_none",
+    "snakehead::exception_str_or_none": "exc.str_or_none",
+    "snakehead::handling": "exc.handling",
+    "snakehead::sys::getrecursionlimit": "sys.getrecursionlimit",
+    "snakehead::sys::setrecursionlimit": "sys.setrecursionlimit",
+    "snakehead::list_as_floats": "list.as_floats",
+}
+
+# The math natives' parameters: f a float, i an int (runtime/include/snakehead/modules.hpp)
+MATH = {
+    "math_1": "ffii",
+    "log_of": "ff",
+    "whole": "f",
+    "nextafter_steps": "ffi",
+    "sqrt": "f",
+    "exp": "f",
+    "exp2": "f",
+    "expm1": "f",
+    "log": "f",
+    "log2": "f",
+    "log10": "f",
+    "log1p": "f",
+    "sin": "f",
+    "cos": "f",
+    "tan": "f",
+    "asin": "f",
+    "acos": "f",
+    "atan": "f",
+    "sinh": "f",
+    "cosh": "f",
+    "tanh": "f",
+    "asinh": "f",
+    "acosh": "f",
+    "atanh": "f",
+    "cbrt": "f",
+    "erf": "f",
+    "erfc": "f",
+    "fabs": "f",
+    "atan2": "ff",
+    "copysign": "ff",
+    "gamma": "f",
+    "lgamma": "f",
+    "fmod": "ff",
+    "remainder": "ff",
+    "pow": "ff",
+    "fma": "fff",
+    "ldexp": "fi",
+    "frexp_mantissa": "f",
+    "frexp_exponent": "f",
+    "modf_fraction": "f",
+    "modf_integer": "f",
+    "floor": "f",
+    "ceil": "f",
+    "trunc": "f",
+    "isnan": "f",
+    "isinf": "f",
+    "isfinite": "f",
+    "nextafter": "ff",
+    "ulp": "f",
+    "gcd2": "ii",
+}
+
+
+def one(g: Gen, code: Code, op: int, a: Expr, d: int) -> None:
+    r = expr(g, code, a)
+    code.abc(op, d, r, 0)
+
+
+def native_call(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
+    base = window(g, code, line, args, order)
+    native(g, code, base, len(args), name)
+    code.move(d, base)
+
+
+def orderable(t: Ty) -> bool:
+    match base_ty(t):
+        case TInt() | TFloat() | TBool() | TStr():
+            return True
+        case TTuple(ts):
+            return all(orderable(u) for u in ts)
+        case TList(e) | TTupleOf(e):
+            return orderable(e)
+        case _:
+            return False
+
+
+def suffix(line: int, t: Ty) -> str:
+    k = kind_of(t)
+    if k == KI:
+        return "_i"
+    if k == KF:
+        return "_f"
+    if is_str(t):
+        return "_s"
+    if orderable(t):
+        return "_t"
+    raise Unsupported("this element type in the VM", line)
+
+
+def ordered_call(g: Gen, code: Code, line: int, name: str, elt: Ty, args: list[Expr], order: list[int], d: int) -> None:
+    """The native `name` for elements of type elt: one ending in _t takes the type's index last."""
+    end = suffix(line, elt)
+    if end == "_t":
+        typed_call(g, code, line, name + end, elt, args, order, d)
+    else:
+        native_call(g, code, line, name + end, args, order, d)
+
+
+def typed_call(g: Gen, code: Code, line: int, name: str, elt: Ty, args: list[Expr], order: list[int], d: int) -> None:
+    n = len(args)
+    base = code.temps(n + 1, line)
+    for i in full_order(n, order):
+        into(g, code, args[i], base + i)
+    code.abx(LOADI, base + n, type_index(g, elt, line) + BIAS)
+    native(g, code, base, n + 1, name)
+    code.move(d, base)
+
+
+def list_item(t: Ty) -> Ty:
+    match base_ty(t):
+        case TList(e):
+            return e
+        case b:
+            return b
+
+
+def is_none_lit(x: Expr) -> bool:
+    match x.e:
+        case Leaf("none"):
+            return True
+        case _:
+            return False
+
+
+def is_sized_seq(t: Ty) -> bool:
+    match base_ty(t):
+        case TList() | TTupleOf():
+            return True
+        case _:
+            return False
+
+
+def builtin(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: list[int], d: int) -> None:
+    line = x.line
+    if any(is_view(a.ty) for a in args) or is_view(x.ty):
+        raise NotPorted("dict views")
+    if is_set(x.ty) or is_adict(x.ty) or (len(args) > 0 and (is_set(args[0].ty) or is_adict(args[0].ty))):
+        raise NotPorted("sets")
+    match b.op:
+        case "print":
+            print_(g, code, line, b, args, d)
+        case "len":
+            len_(g, code, line, args[0], d)
+        case "parse_int":
+            one(g, code, PARSEI, args[0], d)
+        case "parse_int_base":
+            native_call(g, code, line, "int_base", args, order, d)
+        case "parse_float":
+            one(g, code, PARSEF, args[0], d)
+        case "float_to_int":
+            one(g, code, F2I, args[0], d)
+        case "abs":
+            one(g, code, ABSF if kind_of(args[0].ty) == KF else ABSI, args[0], d)
+        case "round" | "ord" | "chr" | "range_last" | "pow_mod" | "third_party_notices":
+            native_call(g, code, line, b.op, args, order, d)
+        case "random_seed":
+            native_call(g, code, line, "random.seed", args, order, d)
+        case "random_random":
+            native_call(g, code, line, "random.random", args, order, d)
+        case "round_digits":
+            floats = b.of is not None and kind_of(b.of) == KF
+            native_call(g, code, line, "round_f_digits" if floats else "round_i_digits", args, order, d)
+        case "wrap_fixed":
+            match args[0].e:
+                case IntLit() if b.name == "i64":
+                    into(g, code, args[0], d)  # a literal of 64 bits: itself
+                case _:
+                    fixed_call(g, code, line, fixed_width(TFixed(b.name)), 11, args[0], None, d)
+        case "store_fixed":
+            if b.name == "f32":
+                native_call(g, code, line, "fixed.f32", args, order, d)
+            else:
+                into(g, code, args[0], d)
+        case "append":
+            rl = expr(g, code, args[0])
+            rx = expr(g, code, args[1])
+            code.abc(lappend(elt_of(line, args[0].ty)), rl, rx, 0)
+        case "contains":
+            compare(g, code, line, "not_in" if b.flag else "in", args[1], args[0], d)
+        case "dict":
+            dict_display(g, code, line, x.ty, args, d)
+        case "dict_set":
+            dict_set(g, code, line, args, order)
+        case "dict_merge":
+            native_call(g, code, line, "dict.merge", args, order, d)
+        case "del_item":
+            del_item(g, code, line, args[0], args[1])
+        case "str":
+            to_str(g, code, args[0], d)
+        case "repr":
+            r = expr(g, code, args[0])
+            code.abc(REPR, d, r, 0)
+            code.word(type_index(g, args[0].ty, line))
+        case "str_slice":
+            rs = expr(g, code, args[0])
+            base = code.temps(2, line)
+            into(g, code, args[1], base)
+            into(g, code, args[2], base + 1)
+            code.abc(SLICE if is_str(args[0].ty) else LSLICE, d, rs, base)
+        case "assert_fail":
+            t = code.temp(line)
+            code.abc(LOADB, t, 0, 0)
+            if len(args) == 1:
+                r = expr(g, code, args[0])
+                code.abc(CHECK, t, r, 1)
+            else:
+                code.abc(CHECK, t, 0, 0)
+        case "dict_view":
+            dict_view(g, code, line, b.name, args[0], d)
+        case "divmod":
+            divmod_(g, code, line, x.ty, b, args, d)
+        case "enum_name" | "enum_value":
+            enum_part(g, code, line, b.op, args, order, d)
+        case "enum_of" | "enum_named" | "enum_all":
+            e = g.program.enums[b.ref]
+            if is_flag(e):
+                raise NotPorted("flags")
+            typed_call(
+                g,
+                code,
+                line,
+                {"enum_of": "enum.of_t", "enum_named": "enum.named_t", "enum_all": "enum.all_t"}[b.op],
+                TEnum(b.ref),
+                args,
+                order,
+                d,
+            )
+        case "any_box":
+            box(g, code, line, args[0], d)
+        case "runtime":
+            runtime(g, code, x, b, args, order, d)
+        case op:
+            raise NotPorted(f"{op} {b.name}")
+
+
+def enum_part(g: Gen, code: Code, line: int, op: str, args: list[Expr], order: list[int], d: int) -> None:
+    if enum_of(g, args[0].ty) is not None:
+        typed_call(g, code, line, "enum.name_t" if op == "enum_name" else "enum.value_t", args[0].ty, args, order, d)
+    elif op == "enum_value":
+        into(g, code, args[0], d)  # (a Flag is its value)
+    else:
+        raise Unsupported("the built-in an enum's name in the VM", line)
+
+
+def print_(g: Gen, code: Code, line: int, b: Builtin, args: list[Expr], d: int) -> None:
+    values = args[2:] if b.sep_end else args
+    n = len(values)
+    base = code.temps(n + (2 if b.sep_end else 0), line)
+    # all the arguments first, then their text: print(xs, xs.pop()) shows xs after the pop
+    for i, a in enumerate(values):
+        into(g, code, a, base + i)
+    for i, a in enumerate(values):
+        if not is_str(a.ty):
+            code.abc(TOSTR, base + i, base + i, 0)
+            code.word(type_index(g, a.ty, a.line))
+    if b.sep_end:
+        into(g, code, args[0], base + n)
+        into(g, code, args[1], base + n + 1)
+    code.abc(PRINT, base, n, (1 if b.flag else 0) | (2 if b.sep_end else 0))
+
+
+def len_(g: Gen, code: Code, line: int, a: Expr, d: int) -> None:
+    match base_ty(a.ty):
+        case TList() | TTupleOf():
+            one(g, code, LLEN, a, d)
+        case TStr():
+            one(g, code, STRLEN, a, d)
+        case TDict():
+            one(g, code, DLEN, a, d)
+        case TTuple(ts):
+            code.abx(LOADI, d, len(ts) + BIAS)
+        case TBytes() | TByteArray():
+            raise NotPorted("bytes")
+        case _:
+            raise Unsupported("len() of this in the VM", line)
+
+
+def dict_display(g: Gen, code: Code, line: int, ty: Ty, args: list[Expr], d: int) -> None:
+    key_kind = 0
+    value_kind = 0
+    match base_ty(ty):
+        case TDict(k, v):
+            key_kind = 1 if is_str(k) else 0
+            value_kind = list_kind(v) + 1  # so that the collector traces the values by it
+        case _:
+            raise Unsupported("a dict whose keys are not ints or strs in the VM", line)
+    t = code.temp(line)
+    code.abc(NEWDICT, t, key_kind, value_kind)
+    for i in range(0, len(args), 2):
+        saved = code.top
+        rk = expr(g, code, args[i])
+        rv = expr(g, code, args[i + 1])
+        code.abc(DSET, t, rk, rv)
+        code.top = saved
+    code.abc(MOV, d, t, 0)
+
+
+def dict_set(g: Gen, code: Code, line: int, args: list[Expr], order: list[int]) -> None:
+    if len(order) > 0 and order[0] == 0:  # a comprehension's: the key first
+        rd = expr(g, code, args[0])
+        first = expr(g, code, args[1])
+        rk = expr(g, code, code.reg_local(first, args[1].ty, line))
+        rv = expr(g, code, args[2])
+        code.abc(DSET, rd, rk, rv)
+    else:
+        rv = expr(g, code, args[2])
+        rd = expr(g, code, args[0])
+        rk = expr(g, code, args[1])
+        code.abc(DSET, rd, rk, rv)
+
+
+def del_item(g: Gen, code: Code, line: int, c: Expr, k: Expr) -> None:
+    match base_ty(c.ty):
+        case TByteArray():
+            raise NotPorted("bytes")
+        case _:
+            pass
+    rd = expr(g, code, c)
+    rk = expr(g, code, k)
+    match base_ty(c.ty):
+        case TDict():
+            key_there(g, code, line, c.ty, rd, rk)
+            code.abc(DDEL, rd, rk, 0)
+        case TList():
+            base = code.temps(2, line)
+            code.abc(MOV, base, rd, 0)
+            code.abc(MOV, base + 1, rk, 0)
+            native(g, code, base, 2, "list.pop")
+        case _:
+            raise Unsupported("del of an item of this in the VM", line)
+
+
+def dict_view(g: Gen, code: Code, line: int, name: str, a: Expr, d: int) -> None:
+    """A dict's keys, values or items as a new list."""
+    r = expr(g, code, a)
+    match name.removeprefix("$"):
+        case "keys" | "keys_view":
+            code.abc(DKEYS, d, r, dict_kind(line, True, a.ty))
+        case "values" | "values_view":
+            code.abc(DVALUES, d, r, dict_kind(line, False, a.ty))
+        case _:
+            code.abc(DITEMS, d, r, 0)
+            code.word(items_type(g, a.ty, line))
+
+
+def as_float(code: Code, line: int, t: Ty, r: int) -> int:
+    if kind_of(t) != KI:
+        return r
+    f = code.temp(line)
+    code.abc(I2F, f, r, 0)
+    return f
+
+
+def divmod_(g: Gen, code: Code, line: int, ty: Ty, b: Builtin, args: list[Expr], d: int) -> None:
+    """divmod(a, b): (a // b, a % b), each operand evaluated once."""
+    ra = expr(g, code, args[0])
+    rb = expr(g, code, args[1])
+    base = code.temps(2, line)
+    if b.of is not None and kind_of(b.of) == KF:
+        fa = as_float(code, line, args[0].ty, ra)
+        fb = as_float(code, line, args[1].ty, rb)
+        w = code.temps(2, line)
+        code.abc(MOV, w, fa, 0)
+        code.abc(MOV, w + 1, fb, 0)
+        native(g, code, w, 2, "divmod_f")
+        code.abc(MOV, base, w, 0)
+        code.abc(MODF, base + 1, fa, fb)
+    else:
+        code.abc(FDIVI, base, ra, rb)
+        code.abc(MODI, base + 1, ra, rb)
+    code.abc(NEWTUP, d, base, 2)
+    code.word(tuple_type(g, ty, line))
+
+
+def boxed_literal(x: Expr) -> int:
+    """A literal's Any word (the VM's NaN-boxing, docs/design/microcontroller.md 9.7), or -1."""
+    match x.e:
+        case IntLit(n) if is_int(x.ty) and -(1 << 47) <= n < 1 << 47:
+            return 0xFFFF << 48 | n & (1 << 48) - 1
+        case FloatLit(_, bits) if kind_of(x.ty) == KF:
+            nan = bits & 0x7FFFFFFFFFFFFFFF > 0x7FF0000000000000
+            return (0x7FF8000000000000 if nan else bits) + (1 << 49) & (1 << 64) - 1
+        case Leaf("bool", v) if is_bool(x.ty):
+            return 6 + v
+        case _:
+            return -1
+
+
+def box(g: Gen, code: Code, line: int, x: Expr, d: int) -> None:
+    if enum_of(g, x.ty) is None:
+        w = boxed_literal(x)
+        if w >= 0:
+            # a literal: its Any word made here, a constant (no BOX each time it is met)
+            code.abx(LOADK, d, g.image.raw_const(w))
+            return
+        t = base_ty(x.ty)
+        if not is_boxed_type(t):
+            match t:
+                case TNone():
+                    code.abc(LOADNIL, d, 0, 0)
+                    return
+                case TUnion() if not union_ok(g, x.ty):
+                    raise Unsupported("this boxed as an Any in the VM", line)
+                case TOptional(e) if kind_of(e) != KR:
+                    raise Unsupported("this boxed as an Any in the VM", line)
+                case _:
+                    into(g, code, x, d)
+                    return
+    r = expr(g, code, x)
+    code.abc(BOX, d, r, 0)
+    code.word(type_index(g, x.ty, line))
+
+
+# -- the runtime's functions and methods ----------------------------------------------------------------------
+
+
+def runtime(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: list[int], d: int) -> None:
+    for a in args:
+        match base_ty(a.ty):
+            case TFunc():
+                raise NotPorted("a key= function")
+            case _:
+                pass
+    if b.form == "method":
+        method(g, code, x, b, args, order, d)
+    else:
+        function(g, code, x, b.cpp, args, order, d)
+
+
+def flagged(g: Gen, code: Code, xs: list[Expr], base: int) -> int:
+    """Optional ints into registers from base: which are omitted (None), bit i for the i-th."""
+    flags = 0
+    for i, x in enumerate(xs):
+        if is_none_lit(x):
+            flags |= 1 << i
+            code.abx(LOADI, base + i, BIAS)
+        else:
+            into(g, code, x, base + i)
+    return flags
+
+
+def slice3(g: Gen, code: Code, line: int, args: list[Expr], d: int) -> None:
+    """xs[lo:hi:step]: an omitted bound (None) flagged."""
+    base = code.temps(5, line)
+    into(g, code, args[0], base)
+    flags = flagged(g, code, args[1:3], base + 1)
+    into(g, code, args[3], base + 3)
+    code.abx(LOADI, base + 4, flags + BIAS)
+    native(g, code, base, 5, "slice3")
+    code.move(d, base)
+
+
+def slice_store(g: Gen, code: Code, line: int, name: str, args: list[Expr], d: int) -> None:
+    """xs[lo:hi(:step)] = ys (ys first, as CPython evaluates it) and del xs[lo:hi(:step)]."""
+    store = name == "set_slice"
+    bounds = args[1:-1] if store else args[1:]
+    base = code.temps(6, line)
+    if store:
+        into(g, code, args[-1], base + 4)
+    else:
+        code.abc(LOADNIL, base + 4, 0, 0)
+    into(g, code, args[0], base)
+    flags = flagged(g, code, bounds[:2], base + 1)
+    if len(bounds) == 3:
+        into(g, code, bounds[2], base + 3)
+    else:
+        code.abx(LOADI, base + 3, 1 + BIAS)
+    code.abx(LOADI, base + 5, flags + BIAS)
+    native(g, code, base, 6, "list." + name)
+    code.move(d, base)
+
+
+def str_find_at(g: Gen, code: Code, line: int, name: str, args: list[Expr], d: int) -> None:
+    """s.find(x, start[, end]): an omitted or None bound flagged (bit 0 start, bit 1 end)."""
+    base = code.temps(5, line)
+    into(g, code, args[0], base)
+    into(g, code, args[1], base + 1)
+    bounds = args[2:4]
+    for x in bounds:
+        if not is_none_lit(x) and not is_int(x.ty):
+            raise Unsupported("an optional bound of a str's method in the VM", line)
+    flags = flagged(g, code, bounds, base + 2)
+    if len(bounds) == 1:
+        flags |= 2
+        code.abx(LOADI, base + 3, BIAS)
+    code.abx(LOADI, base + 4, flags + BIAS)
+    native(g, code, base, 5, f"str.{name}_at")
+    code.move(d, base)
+
+
+def lfind(g: Gen, code: Code, line: int, mode: int, args: list[Expr], order: list[int], d: int) -> None:
+    """xs.index(x), xs.count(x), xs.remove(x) (mode 0, 1, 2), the elements compared by their type's ==."""
+    base = window(g, code, line, args, order)
+    elt = elt_of(line, args[0].ty)
+    code.abc(LFIND, d, base + 1, base)
+    code.word(type_index(g, elt, line) | mode << 30)
+
+
+def with_int(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], n: int, order: list[int], d: int) -> None:
+    """A native given one more argument, the int n, after the others."""
+    line = x.line
+    native_call(g, code, line, name, args + [int_expr(n, args[-1].line)], full_order(len(args), order) + [len(args)], d)
+
+
+def method(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: list[int], d: int) -> None:
+    line = x.line
+    name = b.cpp
+    recv = args[0].ty
+    n = len(args)
+    match base_ty(recv):
+        case TBytes() | TByteArray():
+            raise NotPorted("bytes")
+        case TStr():
+            str_method(g, code, x, name, args, order, d)
+        case TList(e) if name == "sort":
+            ordered_call(g, code, line, "list.sort", e, args, order, d)
+        case TList() | TTupleOf() if name == "slice" and n == 4:
+            slice3(g, code, line, args, d)
+        case TList() if name == "set_slice" or name == "erase_slice":
+            slice_store(g, code, line, name, args, d)
+        case TList() | TTupleOf() if name == "slice" and n == 3:
+            rl = expr(g, code, args[0])
+            base = code.temps(2, line)
+            into(g, code, args[1], base)
+            into(g, code, args[2], base + 1)
+            code.abc(LSLICE, d, rl, base)
+        case TList() if name == "list" and made_by_view(args[0]):
+            into(g, code, args[0], d)
+        case TList() | TTupleOf() if n == 2 and name in ("index", "count", "remove"):
+            lfind(g, code, line, 0 if name == "index" else 1 if name == "count" else 2, args, order, d)
+        case TList():
+            known_native(g, code, line, "list." + name, args, order, d)
+        case TDict(k, v):
+            dict_method(g, code, x, name, k, v, args, order, d)
+        case _:
+            raise NotPorted(f"method {name}")
+
+
+def made_by_view(x: Expr) -> bool:
+    match x.e:
+        case Call(CBuiltin(Builtin("dict_view"))):
+            return True
+        case _:
+            return False
+
+
+def known_native(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
+    native_call(g, code, line, name, args, order, d)
+
+
+def str_method(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: list[int], d: int) -> None:
+    line = x.line
+    n = len(args)
+    if name == "slice" and n == 4:
+        slice3(g, code, line, args, d)
+    elif n > 2 and name in ("find", "rfind", "count", "startswith", "endswith", "index", "rindex"):
+        str_find_at(g, code, line, name, args, d)
+    elif n == 2 and name in ("partition", "rpartition"):
+        with_int(g, code, x, "str." + name, args, type_index(g, x.ty, line), order, d)
+    elif n == 2 and name in ("startswith_any", "endswith_any"):
+        match base_ty(args[1].ty):
+            case TTuple(ts):
+                with_int(g, code, x, "str." + name, args, len(ts), order, d)
+            case _:
+                raise Unsupported(f"{name} of this in the VM", line)
+    else:
+        known_native(g, code, line, "str." + (name[:-1] if len(name) > 1 and name.endswith("_") else name), args, order, d)
+
+
+def dict_method(g: Gen, code: Code, x: Expr, name: str, k: Ty, v: Ty, args: list[Expr], order: list[int], d: int) -> None:
+    line = x.line
+    boxed = kind_of(v) != KR and base_ty(x.ty) != base_ty(v)  # an int | None (an Any word)
+    match name:
+        case "get" | "get_or_none":
+            if len(args) == 2 and boxed:
+                typed_call(g, code, line, "dict.get_t", v, args, order, d)
+            else:
+                native_call(g, code, line, "dict.get", args, order, d)
+        case "pop_or_none":
+            if boxed:
+                typed_call(g, code, line, "dict.pop_t", v, args, order, d)
+            else:
+                native_call(g, code, line, "dict.pop_none", args, order, d)
+        case "keys" | "keys_view" | "values" | "values_view" | "items" | "items_view":
+            dict_view(g, code, line, name, args[0], d)
+        case "popitem":
+            base = code.temps(2, line)
+            into(g, code, args[0], base)
+            code.abx(LOADI, base + 1, type_index(g, x.ty, line) + BIAS)
+            native(g, code, base, 2, "dict.popitem")
+            code.move(d, base)
+        case "pop" if len(args) == 2 and named_key(g, k):
+            base = code.temps(2, line)
+            into(g, code, args[0], base)
+            into(g, code, args[1], base + 1)
+            key_there(g, code, line, args[0].ty, base, base + 1)
+            native(g, code, base, 2, "dict.pop")
+            code.move(d, base)
+        case _:
+            known_native(g, code, line, "dict." + name, args, order, d)
+
+
+def math_native(name: str, args: list[Expr]) -> bool:
+    sig = MATH.get(name, "")
+    if len(sig) != len(args) or len(sig) == 0:
+        return False
+    for i, a in enumerate(args):
+        if sig[i] == "f" and kind_of(a.ty) != KF:
+            return False
+        if sig[i] == "i" and not is_int(a.ty):
+            return False
+    return True
+
+
+def extremes(g: Gen, code: Code, line: int, ty: Ty, least: bool, args: list[Expr], order: list[int], d: int) -> None:
+    """min(a, b, c, ...): its arguments, then folded pairwise, left to right (the first extreme wins)."""
+    name = ("min2" if least else "max2") + suffix(line, ty)
+    typed = name.endswith("_t")
+    n = len(args)
+    base = code.temps(n, line)
+    for i in full_order(n, order):
+        into(g, code, args[i], base + i)
+    w = code.temps(3, line)
+    code.abc(MOV, w, base, 0)
+    for i in range(1, n):
+        code.abc(MOV, w + 1, base + i, 0)
+        if typed:
+            code.abx(LOADI, w + 2, type_index(g, ty, line) + BIAS)
+        native(g, code, w, 3 if typed else 2, name)
+    code.move(d, w)
+
+
+def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: list[int], d: int) -> None:
+    line = x.line
+    n = len(args)
+    known = NATIVES.get(name)
+    if known is not None:
+        native_call(g, code, line, known, args, order, d)
+        return
+    match name:
+        case "snakehead::Int":
+            into(g, code, args[0], d)
+        case "snakehead::abs_int":
+            one(g, code, ABSI, args[0], d)
+        case "snakehead::exception_str":
+            one(g, code, EXCSTR, args[0], d)
+        case "snakehead::py_contains":
+            compare(g, code, line, "in", args[1], args[0], d)
+        case "snakehead::py_index":
+            lfind(g, code, line, 0, args, order, d)
+        case "snakehead::py_count":
+            lfind(g, code, line, 1, args, order, d)
+        case "snakehead::py_remove":
+            lfind(g, code, line, 2, args, order, d)
+        case "snakehead::any_is" | "snakehead::same_object":
+            ra = expr(g, code, args[0])
+            rb = expr(g, code, args[1])
+            code.abc(IS, d, ra, rb)
+        case "snakehead::truediv_u64" | "snakehead::truediv_u64_int" | "snakehead::truediv_int_u64":
+            ra = expr(g, code, args[0])
+            rb = expr(g, code, args[1])
+            code.abc(DIVI, d, ra, rb)
+        case "snakehead::free_var":
+            base = code.temps(3, line)
+            into(g, code, args[1], base)
+            into(g, code, args[2], base + 1)
+            if n > 3:
+                into(g, code, args[3], base + 2)
+            else:
+                code.abc(LOADB, base + 2, 0, 0)
+            native(g, code, base, 3, "free_var")
+            into(g, code, args[0], d)
+        case "snakehead::module_var":
+            base = code.temps(3, line)
+            for i in range(3):
+                into(g, code, args[i + 1], base + i)
+            native(g, code, base, 3, "module_var")
+            into(g, code, args[0], d)
+        case "snakehead::unreachable":
+            pass
+        case "snakehead::sum" | "snakehead::sum_list" | "snakehead::list_sum" | "snakehead::list_fsum":
+            ordered_call(g, code, line, "sum", list_item(args[0].ty), args, order, d)
+        case "snakehead::min" | "snakehead::list_min" if n == 1:
+            ordered_call(g, code, line, "min", list_item(args[0].ty), args, order, d)
+        case "snakehead::max" | "snakehead::list_max" if n == 1:
+            ordered_call(g, code, line, "max", list_item(args[0].ty), args, order, d)
+        case "snakehead::min" if n == 2:
+            ordered_call(g, code, line, "min2", x.ty, args, order, d)
+        case "snakehead::max" if n == 2:
+            ordered_call(g, code, line, "max2", x.ty, args, order, d)
+        case "snakehead::list_min_or" if n == 2:
+            ordered_call(g, code, line, "min_or", list_item(args[0].ty), args, order, d)
+        case "snakehead::list_max_or" if n == 2:
+            ordered_call(g, code, line, "max_or", list_item(args[0].ty), args, order, d)
+        case "snakehead::min_of" | "snakehead::max_of" if n >= 2:
+            extremes(g, code, line, x.ty, name == "snakehead::min_of", args, order, d)
+        case "snakehead::sorted" | "snakehead::sorted_list":
+            ordered_call(g, code, line, "sorted", list_item(args[0].ty), args, order, d)
+        case _:
+            if name.startswith("snakehead::math::") and math_native(name[17:], args):
+                native_call(g, code, line, "math." + name[17:], args, order, d)
+            elif name.startswith("snakehead::min_of<"):
+                ordered_call(g, code, line, "min2", x.ty, args, order, d)
+            elif name.startswith("snakehead::max_of<"):
+                ordered_call(g, code, line, "max2", x.ty, args, order, d)
+            elif name.startswith("std::get<") and is_tuple(args[0].ty):
+                r = expr(g, code, args[0])
+                code.abc(TGET, d, r, int(name[9:-1]))
+            elif name.startswith("snakehead::exception_with<"):
+                match base_ty(x.ty):
+                    case TClass(c):
+                        made = g.program.classes[c]
+                        if not made.builtin:
+                            raise NotPorted("classes")
+                        new_exception(g, code, line, made, args, order, d)
+                    case _:
+                        raise Unsupported("this exception in the VM", line)
+            else:
+                raise NotPorted(name)
+
+
+def is_tuple(t: Ty) -> bool:
+    match base_ty(t):
+        case TTuple():
+            return True
+        case _:
+            return False

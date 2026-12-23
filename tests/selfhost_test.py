@@ -15,10 +15,16 @@ The effects pass (selfhost/effects.py: which exceptions each function may raise,
 of it may fail) is run on every program's HIR as JSON (`snakehead hir`, docs/design/hir-json.md) and
 compared with what the OCaml pass found, which the document holds.
 
+The VM's generator (selfhost/vmgen.py, docs/design/self-hosting-vm.md), a part of which is ported,
+makes the images of the same documents: each must be byte for byte the one `snakehead vm --from-hir`
+writes, or the port says what it does not generate yet (tests/selfhost_vm_same.txt has the programs
+whose images are the same: none may be lost), and refuses the programs the compiler refuses.
+
     python tests/selfhost_test.py                # the port under CPython
     python tests/selfhost_test.py --compiled     # and compiled by Snakehead (the release profile)
     python tests/selfhost_test.py --compiled --profile dev
     python tests/selfhost_test.py --keep DIR     # leave the trees and the files in DIR
+    python tests/selfhost_test.py --update-same  # rewrite tests/selfhost_vm_same.txt
 
 The port itself: `snakehead check` accepts it, its stub is current, and mypy --strict passes when
 mypy is installed.
@@ -32,10 +38,12 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import corpus_test
+import vm_image
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -251,6 +259,79 @@ def reader_keys(hir: Path) -> bool:
     return ok
 
 
+SAME = ROOT / "tests" / "selfhost_vm_same.txt"
+
+
+def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool) -> bool:
+    """The VM's generator, on the documents effects() wrote."""
+    hir = out / "hir"
+    docs = sorted(hir.glob("*.json"))
+
+    def write(doc: Path) -> bool:
+        """The compiler's image, if it makes one."""
+        r = run([str(snakehead), "vm", "--from-hir", str(doc), "-o", str(doc.with_suffix(".want"))])
+        if r.returncode != 0 and "not supported by the VM yet" not in r.stderr:
+            print(f"FAIL snakehead vm {doc.stem}: {r.stderr.strip()}")
+        return r.returncode == 0
+
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        made = {doc.stem for doc, image in zip(docs, pool.map(write, docs)) if image}
+    sys.path[:0] = [str(PORT)]
+    import vm_ops  # type: ignore[import-not-found, unused-ignore]
+
+    ok = {k: v for k, v in vars(vm_ops).items() if k.isupper()} == {k: i for i, k in enumerate(vm_image.opcodes())}
+    if not ok:
+        print("FAIL selfhost/vm_ops.py is not runtime/vm/opcodes.def")
+    listed = set(SAME.read_text(encoding="utf-8").split())
+    for what, port in ports.items():
+        jobs = hir / f"images.{what}.list"
+        jobs.write_text("".join(f"{d} {d.with_suffix('.' + what)}\n" for d in docs), encoding="utf-8")
+        r = run([*port, str(jobs)], cwd=ROOT)
+        same: set[str] = set()
+        differ = refused = 0
+        not_yet: Counter[str] = Counter()
+        for line in r.stdout.splitlines():
+            kind, _, rest = line.partition(" ")
+            path, _, why = rest.partition(" ")
+            name = Path(path).stem
+            if kind == "image":
+                if name not in made:
+                    error = "an image, where the compiler refuses the program"
+                else:
+                    doc = Path(path)
+                    error = vm_image.difference(doc.with_suffix(".want").read_bytes(),
+                                                bytes.fromhex(doc.with_suffix("." + what).read_text(encoding="utf-8")))
+            elif kind == "unsupported":
+                error = f"refused: {why}" if name in made else ""
+                refused += error == ""
+            elif kind == "not-ported":
+                not_yet[why] += 1
+                continue
+            else:
+                print(f"{what}: {line}")
+                continue
+            if error:
+                differ += 1
+                print(f"FAIL {what}, the image of {name}: {error}")
+            elif kind == "image":
+                same.add(name)
+        seen = len(same) + differ + refused + not_yet.total()
+        if update:
+            SAME.write_text("".join(f"{name}\n" for name in sorted(same)), encoding="utf-8", newline="\n")
+            listed = same
+        lost = sorted(listed - same)
+        if lost:
+            print(f"FAIL {what}: no longer the same: {' '.join(lost)}")
+        if same - listed:
+            print(f"{what}: the same, and not in {SAME.name} (--update-same): {' '.join(sorted(same - listed))}")
+        if r.returncode != 0 or seen != len(docs):
+            print(f"FAIL {what}, images: exit status {r.returncode}, {seen} of {len(docs)} programs\n{r.stderr[-3000:]}")
+        ok &= r.returncode == 0 and seen == len(docs) and differ == 0 and not lost
+        print(f"{what}, images: {len(same)} the same, {not_yet.total()} not ported yet, {refused} refused by both, {differ} differ")
+        print("  not yet: " + ", ".join(f"{n} {why}" for why, n in not_yet.most_common()))
+    return ok
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -258,13 +339,15 @@ def main() -> int:
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     ap.add_argument("--profile", choices=["dev", "release"], default="release")
     ap.add_argument("--keep", type=Path, help="write the trees and the files here (an empty or new directory)")
+    ap.add_argument("--update-same", action="store_true", help="write the programs whose images are the same to tests/selfhost_vm_same.txt")
     args = ap.parse_args()
     require_oracle("tests/selfhost_test.py")
     ok = True
 
     main_py = str(PORT / "print_cpp.py")
     effects_py = str(PORT / "check_effects.py")
-    for file in (main_py, effects_py):
+    vmgen_py = str(PORT / "vmgen.py")
+    for file in (main_py, effects_py, vmgen_py):
         r = run([str(args.snakehead), "check", "--no-cpython-may-diff-warnings", file])
         ok &= r.returncode == 0
         print(f"snakehead check: {r.stdout.strip()}{r.stderr.strip()}")
@@ -305,9 +388,10 @@ def main() -> int:
         print(f"{len(jobs)} programs' trees ({rejected} rejected by design in one form) in {time.perf_counter() - start:.1f} s")
         ports = {"cpython": [sys.executable, main_py]}
         effects_ports = {"cpython": [sys.executable, effects_py]}
+        vmgen_ports = {"cpython": [sys.executable, vmgen_py]}
         if args.compiled:
             build = ROOT / "build" / "selfhost"
-            for file, built in ((main_py, ports), (effects_py, effects_ports)):
+            for file, built in ((main_py, ports), (effects_py, effects_ports), (vmgen_py, vmgen_ports)):
                 r = run([str(args.snakehead), "build", f"--{args.profile}", "--no-cpython-may-diff-warnings", "-o", str(build), file], cwd=ROOT)
                 if r.returncode != 0:
                     print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
@@ -326,6 +410,7 @@ def main() -> int:
             ok &= all([c.result() for c in runs])
         ok &= no_order(args.snakehead.resolve(), ports, out)
         ok &= effects(args.snakehead.resolve(), effects_ports, out, corpus)
+        ok &= images(args.snakehead.resolve(), vmgen_ports, out, args.update_same)
     print("selfhost: the same output" if ok else "selfhost: FAILED")
     return 0 if ok else 1
 

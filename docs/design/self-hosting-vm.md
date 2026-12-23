@@ -1,17 +1,38 @@
 # Porting the VM's generator: modules, order, comparison
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). Why this pass:
-[self-hosting.md](self-hosting.md), "The next pass". **Not started**: this note comes before the code.
+[self-hosting.md](self-hosting.md), "The next pass". **Started** (December 2026): the first part is ported, below; the OCaml is the one in use.
 
 `compiler/lib/vm/vmgen.ml` (4,440 lines) makes the image of a checked program (`runtime/vm`). The port reads the
 HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only the REPL uses (`compile_chunk`,
 `late_bind`, `line_base`, echo) and the host glue (`host_glue.ml`) are left out: no document describes them.
 
+## Where it stands
+
+`selfhost/vmgen.py` makes 97 of the 703 programs' images, each byte for byte the OCaml's, under CPython and
+compiled; it says of the other 606 what it lacks. Ported: the tables and the writer, functions and module initialisation,
+ints, floats, strs, tuples, lists, dicts of plain keys, their common built-ins, `print`, control flow, `try` and
+`finally`, the exceptions built in. Not yet, by the first thing each program lacks: classes (347 programs),
+closures (110), dynamic code (72), sets (16), generators and generic functions (13 each), hosts (10), `bytes` (9), others (16).
+
+**No image differed**, in the first run either: an arm not ported raises `NotPorted`, and the tables' indices
+follow the OCaml's order of evaluation (the arguments of a constructor and the items of a list from right to left, `List.map` from
+left to right), which had to be read out of each arm. That was the hard part; it is nowhere written in the OCaml.
+
+**Time**: 0.005 s for 96 images (0.29 MB), 0.073 s under CPython. By the size of the images that is the OCaml's
+speed (0.14 s for 5.5 MB), but these are the small programs: the number that counts comes with the classes.
+
+**What it met** in the language, each written another way: `match x.e:` does not narrow `x.e` itself in an arm (a capture by
+`as` does); `case Not(a) | Test("is_none", a)`, where an alternative that takes a part out also tests
+one; `type(x).__name__` of a union; `for a, _, _ in xs`;
+`is` between two lists; a local assigned again after `if x is not None: return x` stays `| None`; and gap 10, a name with one type
+in a function, by far the most often.
+
 ## Modules (`selfhost/`)
 
 | Module | From `vmgen.ml` | Holds |
 |---|---|---|
-| `image.py` | "the image's tables", `write_image`, `u32`, `u16`, `str` | the constants, types, function, class, global and native tables, each giving a key the next index the first time; the writer; the opcodes, a copy the test compares with `opcodes.def` |
+| `image.py`, `vm_ops.py` | "the image's tables", `write_image`, `u32`, `u16`, `str` | the constants, types, function, class, global and native tables, each giving a key the next index the first time; the writer; the opcodes, a copy the test compares with `opcodes.def` |
 | `vm_types.py` | `resolve`, `kind_of`, `list_kind`, `narrow_kind`, `type_index`, `any_of`, `py_name` | what a register, an element and a type's descriptor are |
 | `vm_code.py` | `fc`, `word` to `reg_of`, `emit_func` | one function's code: registers, labels and jumps, lines, handlers, the record |
 | `vm_expr.py`, `vm_stmt.py` | `expr`, `into`, `arith`, `compare`, `cond`, `index`; `stmt`, `loop_body`, `try_`, `with_` | the arms |
@@ -26,7 +47,7 @@ HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only
   whether a float is zero, the operands of a format without its text. Each arm of the port adds what it reads. The
   records are complete: `hir_json.py` reads every key a pass here may want, and `tests/selfhost_test.py` lists the
   ones left out (`UNREAD`) and fails for another.
-- **The source's lines** are in an image (`src_lines`), so the program reads the `.py` files too, by `hostio`.
+- **The source's lines** are in an image (`src_lines`); the document has each module's source.
 - **From the checker**: `Unset.chain`, `closed` and `vars_order`, `Defassign.maybe_unbound`, `Decl.dc_init_fields`,
   `Check.ctor_params`, `Builtin_facts.call`, and tables of `Reflect_types`, `Dynamic.ops` and `Exceptions`. `Unset` is
   the one of a size (430 lines); a table is copied, and the test compares it with the OCaml's text.
@@ -34,13 +55,13 @@ HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only
 ## The comparison
 
 `tests/selfhost_test.py` has each program's document. `snakehead vm --from-hir X.json -o X.want` gives the image; the
-port gives `X.got` or says what it does not take yet, `Unsupported` with a place, as the OCaml does. Three counts:
+port gives its own (as hex digits, below) or says what it does not take yet, or that the VM refuses it, as the OCaml does. Three counts:
 
 - **same**: byte for byte;
-- **not yet**: refused by the port. The test holds the list of the programs that are the same, and fails when one is
-  lost; the list only grows;
+- **not yet**: refused by the port. `tests/selfhost_vm_same.txt` lists the programs that are the same; the test
+  fails when one is lost, and `--update-same` writes the list, which only grows;
 - **differs**: always a failure. The message is the first difference, in the image's terms (table and index;
-  or function, instruction and source line), from a reader of the image in the test itself. An arm not ported must
+  or function, instruction and source line), from a reader of the image (`tests/vm_image.py`). An arm not ported must
   refuse, never guess, so that this count is zero from the first day.
 
 Of the 618 documents of today (the corpus and `tests/ffi`), 611 have an image, 5.4 MB together; the 7 the
