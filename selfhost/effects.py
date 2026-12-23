@@ -728,6 +728,8 @@ class Effects:
             return self.err("TypeError")
         if name.startswith("snakehead::format_"):
             return self.err("ValueError")
+        if name.startswith("snakehead::ffi::"):
+            return self.err("IndexError", "RuntimeError", "OverflowError", "TypeError", "ValueError", "MemoryError")
         if name.startswith("snakehead::math::"):
             return self.err("ValueError", "OverflowError")
         if name.startswith("decode_"):
@@ -1322,6 +1324,8 @@ class Effects:
                         out.append(NVirtual(m))
                 for t in self.sites.host_fns:
                     out.append(self.value(t))
+                for f in self.program.called_by_c:
+                    out.append(NFunc(f))
             case NSet(k):
                 t = self.value_types[k - FIRST_VALUE]
                 for u, target in self.sites.values:

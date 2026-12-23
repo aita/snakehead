@@ -1369,7 +1369,7 @@ let raises_and_fails (p : program) =
         @ List.map value (List.rev !host_fns)
         (* what C calls: the functions of extern "Python" (snakehead.ffi) *)
         @ List.filter_map (fun (f : func) ->
-            if List.exists (fun (d : Ffi.defined) -> d.in_module = f.fmod && d.pyname = f.name) !Ffi.defined then Some (Callgraph.F f) else None) funcs
+            if Ffi.called_by_c f.fmod f.name then Some (Callgraph.F f) else None) funcs
       | S k ->
         let t = Hashtbl.find value_types k in
         List.filter_map (fun (t', n) -> if ty_match t t' then Some n else None) (List.rev !value_calls)) in

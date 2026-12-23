@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 1): what the effects pass
+"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 2): what the effects pass
 needs of it. The raise sets and fail flags in the document are kept apart (Found), to compare with."""
 
 from __future__ import annotations
@@ -309,7 +309,10 @@ class Reader:
     def fill_func(self, f: Func, o: JObj) -> None:
         f.generator = not null(o.at("yields"))
         f.host = not null(o.at("host"))
-        f.reenters = f.host and o.obj("host").flag("reenters")
+        if f.host:
+            host = o.obj("host")
+            # (a call of a C function, through its wrapper, may run what C calls)
+            f.reenters = host.flag("reenters") or (host.text("cpp").startswith("ffi_fn_") and self.c_calls())
         f.body = self.block(o, "body")
 
     def fill_meth(self, m: Meth, o: JObj) -> None:
@@ -527,10 +530,14 @@ class Reader:
             [self.func(as_obj(x), "function") for x in o.items("method_closures")],
         )
 
+    def c_calls(self) -> bool:
+        """Whether C may call the program: a module of snakehead.ffi declares an extern "Python"."""
+        return not null(self.doc.at("called_by_c"))
+
     def program(self) -> Program:
         doc = self.doc
-        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 1:
-            raise ValueError("not a version 1 snakehead-hir document")
+        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 2:
+            raise ValueError("not a version 2 snakehead-hir document")
         if doc.text("int") != "big":
             raise ValueError("a program built with --no-bigint: this port folds ints of any size only")
         for c, o in zip(self.classes, doc.items("classes")):
@@ -544,7 +551,8 @@ class Reader:
         modules = [self.module(as_obj(m)) for m in doc.items("modules")]
         declared = [self.classes[i] for i in ints(doc, "declared_classes")]
         protocols = {as_obj(x).text("name"): self.classes[as_obj(x).integer("class")] for x in doc.items("protocol_params")}
-        return Program(doc.text("name"), modules, self.classes, declared, protocols, self.functions, self.methods)
+        called = [self.functions[i] for i in ints(doc, "called_by_c")] if self.c_calls() else []
+        return Program(doc.text("name"), modules, self.classes, declared, protocols, self.functions, self.methods, called)
 
 
 def literal(o: JObj) -> str:

@@ -166,6 +166,10 @@ def no_order(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
     return ok
 
 
+# Programs of snakehead.ffi, whose HIR the effects pass reads as well (C calls some of their functions)
+FFI = [(f"ffi_{p.stem}", f"tests/ffi/{p.name}") for p in sorted((ROOT / "tests" / "ffi").glob("*.py")) if not p.stem.endswith("_build")]
+
+
 def effects(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
     """The effects pass: each function's and method's raise set, in order, and fail flag."""
     d = out / "hir"
@@ -176,7 +180,7 @@ def effects(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
         return "" if r.returncode == 0 else f"FAIL snakehead hir {program[0]}: {r.stderr.strip()}"
 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
-        errors = [e for e in pool.map(write, programs()) if e]
+        errors = [e for e in pool.map(write, programs() + FFI) if e]
     print("".join(f"{e}\n" for e in errors), end="")
     listed = d / "list"
     listed.write_text("".join(f"{p}\n" for p in sorted(d.glob("*.json"))), encoding="utf-8")

@@ -271,6 +271,7 @@ class Program:
     protocols: dict[str, Cls]  # by the type parameter the compiler made for a parameter of one
     functions: list[Func]
     methods: list[Meth]
+    called_by_c: list[Func]  # snakehead.ffi's extern "Python" functions
 
 
 # -- callees ----------------------------------------------------------------------------------
