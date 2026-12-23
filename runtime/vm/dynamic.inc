@@ -34,12 +34,13 @@ snakehead::Any key_any(Word key)
 
 [[noreturn]] void throw_key(Word key)
 {
-    KeyError* e = make<KeyError>();
+    {   // the report's message and str(e)'s, as dict.hpp's fault_key: destroyed before the jump
+        const std::string text = any_text(key, false);
+        snakehead::fault_stage(text.data(), text.size());
+    }
     snakehead::tuple_of<snakehead::Any> args;
     args.append(key_any(key));
-    e->args_ = snakehead::shaded(static_cast<Object*>(args.object()));
-    snakehead::raise(e);
-    snakehead::raise_onward();
+    snakehead::fault_staged_args(snakehead::FaultKind::KeyError, static_cast<Object*>(args.object()));
 }
 
 // a native called from here: an exception it leaves pending goes on by a jump
