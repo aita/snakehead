@@ -732,6 +732,17 @@ namespace {
 // The subclass OSError() gives for an errno (CPython's errnomap, Objects/exceptions.c)
 BaseException* make_os_error(std::int64_t code)
 {
+#if defined(__EMSCRIPTEN__)
+    // Python's numbers are Linux's there, not Emscripten's (stdlib/snakehead_system_build.py)
+    static constexpr short numbers[][2] = {{11, EAGAIN}, {114, EALREADY}, {115, EINPROGRESS}, {32, EPIPE}, {10, ECHILD},
+        {103, ECONNABORTED}, {111, ECONNREFUSED}, {104, ECONNRESET}, {17, EEXIST}, {2, ENOENT}, {21, EISDIR},
+        {20, ENOTDIR}, {4, EINTR}, {13, EACCES}, {1, EPERM}, {3, ESRCH}, {110, ETIMEDOUT}};
+    std::int64_t native = 0;
+    for (const auto& n : numbers)
+        if (n[0] == code)
+            native = n[1];
+    code = native;
+#endif
     switch (code) {
     case EAGAIN: case EALREADY: case EINPROGRESS:
 #if EWOULDBLOCK != EAGAIN

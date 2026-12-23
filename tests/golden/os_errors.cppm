@@ -46,7 +46,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::os_errors {
 
-// L4: class DeviceError(OSError):
+// L6: class DeviceError(OSError):
 struct DeviceError : snakehead::OSError {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -54,25 +54,25 @@ struct DeviceError : snakehead::OSError {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L8: class NamedError(OSError):
+// L10: class NamedError(OSError):
 struct NamedError : snakehead::OSError {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str path{};
 
-    // L9: def __init__(self, path: str) -> None:
+    // L11: def __init__(self, path: str) -> None:
     void init_(snakehead::str path);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L14: def name(x: object) -> str:
+// L16: def name(x: object) -> str:
 snakehead::str name(snakehead::Any x);
 
-// L22: def show(e: OSError) -> None:
+// L24: def show(e: OSError) -> None:
 void show(snakehead::OSError* e);
 
-// L27: def main() -> None:
+// L29: def main() -> None:
 void main();
 
 // os_errors.py's top, which the initialisation runs.
@@ -81,7 +81,7 @@ void snk_h_top();
 // The module's initialisation (os_errors.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L62: main()
+// L1: """OSError made from an errno: the subclass it is, its attributes and its text.""" import sys class DeviceError(OSError):
 void snk_h_start();
 
 }  // namespace snk::os_errors

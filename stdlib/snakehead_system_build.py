@@ -7,7 +7,7 @@ C library or Win32, with what differs between systems inside it:
 
 - a result below zero is an error: -errno, or -(65536 + GetLastError()) of a Win32 function. An error
   is given with the result, so that nothing between the two can change errno;
-- a call that a signal interrupted gives -EINTR: the caller passes a safe point, where a Ctrl+C
+- a call that a signal interrupted gives -sys_code(EINTR): the caller passes a safe point, where a Ctrl+C
   raises KeyboardInterrupt, and calls again (PEP 475);
 - a path is UTF-8 on POSIX, and on Windows, where it becomes the UTF-16 of the wide functions, UTF-8
   in which a lone surrogate is three bytes ("surrogatepass");
@@ -140,7 +140,44 @@ static char *sys_room(size_t n)
 
 static const char *sys_data(void) { return sys_bytes; }
 
-static int64_t sys_error(void) { return -(int64_t)(errno != 0 ? errno : EIO); }
+/* The number of an error as Python sees it: the system's. On WebAssembly Linux's, not the C library's
+   own, so that a program's 2 is ENOENT there too (runtime/src/errors.cpp) */
+#if defined(__EMSCRIPTEN__)
+static const short sys_numbers[][2] = {
+    {EPERM, 1}, {ENOENT, 2}, {ESRCH, 3}, {EINTR, 4}, {EIO, 5}, {ENXIO, 6}, {E2BIG, 7}, {ENOEXEC, 8}, {EBADF,
+    9}, {ECHILD, 10}, {EAGAIN, 11}, {ENOMEM, 12}, {EACCES, 13}, {EFAULT, 14}, {EBUSY, 16}, {EEXIST, 17},
+    {EXDEV, 18}, {ENODEV, 19}, {ENOTDIR, 20}, {EISDIR, 21}, {EINVAL, 22}, {ENFILE, 23}, {EMFILE, 24},
+    {ENOTTY, 25}, {EFBIG, 27}, {ENOSPC, 28}, {ESPIPE, 29}, {EROFS, 30}, {EMLINK, 31}, {EPIPE, 32}, {EDOM,
+    33}, {ERANGE, 34}, {EDEADLK, 35}, {ENAMETOOLONG, 36}, {ENOLCK, 37}, {ENOSYS, 38}, {ENOTEMPTY, 39},
+    {EILSEQ, 84}, {EINPROGRESS, 115}, {EALREADY, 114}, {ENOTSOCK, 88}, {EDESTADDRREQ, 89}, {EMSGSIZE, 90},
+    {EPROTOTYPE, 91}, {ENOPROTOOPT, 92}, {EPROTONOSUPPORT, 93}, {EOPNOTSUPP, 95}, {EAFNOSUPPORT, 97},
+    {EADDRINUSE, 98}, {EADDRNOTAVAIL, 99}, {ENETDOWN, 100}, {ENETUNREACH, 101}, {ENETRESET, 102},
+    {ECONNABORTED, 103}, {ECONNRESET, 104}, {ENOBUFS, 105}, {EISCONN, 106}, {ENOTCONN, 107}, {ETIMEDOUT,
+    110}, {ECONNREFUSED, 111}, {ELOOP, 40}, {EHOSTUNREACH, 113}, {ECANCELED, 125}, {EOVERFLOW, 75}, {EPROTO,
+    71}, {EIDRM, 43}, {ENOMSG, 42}
+};
+static int64_t sys_code(int e)
+{
+    size_t i;
+    for (i = 0; i < sizeof sys_numbers / sizeof sys_numbers[0]; i++)
+        if (sys_numbers[i][0] == e)
+            return sys_numbers[i][1];
+    return e;
+}
+static int sys_native(int64_t code)
+{
+    size_t i;
+    for (i = 0; i < sizeof sys_numbers / sizeof sys_numbers[0]; i++)
+        if (sys_numbers[i][1] == code)
+            return sys_numbers[i][0];
+    return (int)code;
+}
+#else
+static int64_t sys_code(int e) { return e; }
+static int sys_native(int64_t code) { return (int)code; }
+#endif
+
+static int64_t sys_error(void) { return -sys_code(errno != 0 ? errno : EIO); }
 
 static int64_t sys_is_windows(void)
 {
@@ -207,7 +244,7 @@ static int64_t sys_narrow(const wchar_t *w, size_t n)
     size_t i, k = 0;
     unsigned char *out = (unsigned char *)sys_room(n * 3);
     if (out == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     for (i = 0; i < n; i++) {
         uint32_t c = (uint32_t)w[i];
         if (c >= 0xD800 && c < 0xDC00 && i + 1 < n && w[i + 1] >= 0xDC00 && w[i + 1] < 0xE000)
@@ -259,7 +296,7 @@ static int64_t sys_strerror(int64_t code)
         return (int64_t)n;
     }
 #endif
-    text = strerror((int)-code);
+    text = strerror(sys_native(-code));
     n = strlen(text);
     if (sys_room(n) == NULL)
         return 0;
@@ -336,7 +373,7 @@ static int64_t sys_check(int64_t fd)
     if (fstat((int)fd, &st) < 0)
         return sys_error();
     if (S_ISDIR(st.st_mode))
-        return -EISDIR;
+        return -sys_code(EISDIR);
     return !S_ISREG(st.st_mode);
 #endif
 }
@@ -388,13 +425,13 @@ static int64_t sys_read(int64_t fd, int64_t n, int64_t waits)
     if (n > INT_MAX)
         n = INT_MAX;
     if (sys_room((size_t)n) == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
 #if defined(_WIN32)
     SetLastError(0);
     SYS_QUIET(r = _read((int)fd, sys_bytes, (unsigned)n));
     if (waits && r <= 0 && GetLastError() == ERROR_OPERATION_ABORTED) {
         Sleep(50);   /* (the console's handler runs on a thread of its own) */
-        return -EINTR;
+        return -sys_code(EINTR);
     }
 #else
     if (waits) {
@@ -403,7 +440,7 @@ static int64_t sys_read(int64_t fd, int64_t n, int64_t waits)
         p.events = POLLIN;
         p.revents = 0;
         if (poll(&p, 1, -1) < 0 && errno == EINTR)
-            return -EINTR;
+            return -sys_code(EINTR);
     }
     r = (int64_t)read((int)fd, sys_bytes, (size_t)n);
 #endif
@@ -461,14 +498,14 @@ static int64_t sys_errno(int64_t which)
         ENETDOWN, ENETUNREACH, ENETRESET, ECONNABORTED, ECONNRESET, ENOBUFS, EISCONN, ENOTCONN, ETIMEDOUT,
         ECONNREFUSED, ELOOP, EHOSTUNREACH, ECANCELED, EOVERFLOW, ENOTSUP, EPROTO, EIDRM, ENOMSG
     };
-    return which >= 0 && which < (int64_t)(sizeof numbers / sizeof numbers[0]) ? numbers[which] : -1;
+    return which >= 0 && which < (int64_t)(sizeof numbers / sizeof numbers[0]) ? sys_code(numbers[which]) : -1;
 }
 
 /* The thread's buffer given n bytes of text */
 static int64_t sys_give(const char *text, size_t n)
 {
     if (sys_room(n) == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     memcpy(sys_bytes, text, n);
     return (int64_t)n;
 }
@@ -481,7 +518,7 @@ static int64_t sys_give_names(const char *all, size_t used)
     if (used == 0)
         return 0;
     if (sys_room(used) == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     for (i = 0; i < used; i += strlen(all + i) + 1)
         sys_bytes[k++] = all[i];
     for (i = 0; i < used;) {
@@ -509,7 +546,7 @@ static int64_t sys_win_error(void)
 #define SYS_ON_PATH(path, w, call) do { \
         BOOL ok; int64_t failed = 0; \
         wchar_t *w = sys_wide(path); \
-        if (w == NULL) return -ENOMEM; \
+        if (w == NULL) return -sys_code(ENOMEM); \
         ok = (call); \
         if (!ok) failed = sys_win_error(); \
         free(w); \
@@ -543,7 +580,7 @@ static int64_t sys_two(const char *a, const char *b, int what, DWORD flags)
     BOOL ok = FALSE;
     wchar_t *x = sys_wide(a), *y = sys_wide(b);
     if (x == NULL || y == NULL)
-        failed = -ENOMEM;
+        failed = -sys_code(ENOMEM);
     else {
         ok = what == 0 ? MoveFileExW(x, y, flags) : what == 1 ? CreateHardLinkW(y, x, NULL)
            : (BOOL)CreateSymbolicLinkW(y, x, flags);
@@ -579,7 +616,7 @@ static int64_t sys_final_path(const char *path)
     DWORD n = 0;
     HANDLE h;
     if (w == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     h = sys_look_at(w, 1);
     r = h == INVALID_HANDLE_VALUE ? sys_win_error() : 0;
     if (r == 0) {
@@ -606,7 +643,7 @@ static int64_t sys_readlink(const char *path)
     HANDLE h;
     BOOL ok;
     if (w == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     h = sys_look_at(w, 0);
     free(w);
     if (h == INVALID_HANDLE_VALUE)
@@ -621,7 +658,7 @@ static int64_t sys_readlink(const char *path)
     memcpy(&length, b.bytes + 10, 2);
     at = tag == IO_REPARSE_TAG_SYMLINK ? 20 : 16;
     if (tag != IO_REPARSE_TAG_SYMLINK && tag != IO_REPARSE_TAG_MOUNT_POINT)
-        return -EINVAL;
+        return -sys_code(EINVAL);
     {
         wchar_t *name = (wchar_t *)(b.bytes + at + offset);
         size_t k = length / sizeof(wchar_t);
@@ -637,7 +674,7 @@ static int64_t sys_chmod(const char *path, int64_t mode)
     wchar_t *w = sys_wide(path);
     DWORD a;
     if (w == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     a = GetFileAttributesW(w);
     if (a == INVALID_FILE_ATTRIBUTES
         || !SetFileAttributesW(w, mode & _S_IWRITE ? a & ~(DWORD)FILE_ATTRIBUTE_READONLY : a | FILE_ATTRIBUTE_READONLY))
@@ -678,7 +715,7 @@ static int64_t sys_utime(const char *path, int64_t atime_ns, int64_t mtime_ns, i
     FILETIME a, m;
     HANDLE h;
     if (w == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     h = CreateFileW(w, FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
     free(w);
     if (h == INVALID_HANDLE_VALUE)
@@ -735,7 +772,7 @@ static int64_t sys_stat(const char *path, int64_t follow)
     HANDLE h;
     int64_t r;
     if (w == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     h = sys_look_at(w, follow != 0);
     r = h == INVALID_HANDLE_VALUE ? sys_win_error() : sys_stat_handle(h, w);
     if (h != INVALID_HANDLE_VALUE)
@@ -749,7 +786,7 @@ static int64_t sys_fstat(int64_t fd)
     intptr_t h = -1;
     SYS_QUIET(h = _get_osfhandle((int)fd));
     if (h == -1)
-        return -EBADF;
+        return -sys_code(EBADF);
     if (GetFileType((HANDLE)h) != FILE_TYPE_DISK) {
         memset(sys_stats, 0, sizeof sys_stats);
         sys_stats[0] = GetFileType((HANDLE)h) == FILE_TYPE_CHAR ? _S_IFCHR : 0010000;
@@ -769,7 +806,7 @@ static int64_t sys_list_raw(const char *path)
     wchar_t *w;
     char *pattern = (char *)malloc(n + 5);
     if (pattern == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     memcpy(pattern, path, n);
     if (n > 0 && path[n - 1] != '/' && path[n - 1] != '\\' && path[n - 1] != ':')
         pattern[n++] = '\\';
@@ -777,7 +814,7 @@ static int64_t sys_list_raw(const char *path)
     w = sys_wide(pattern);
     free(pattern);
     if (w == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     h = FindFirstFileW(w, &d);
     free(w);
     if (h == INVALID_HANDLE_VALUE)
@@ -791,7 +828,7 @@ static int64_t sys_list_raw(const char *path)
         if (used + (size_t)r + 2 > room) {
             char *more = (char *)realloc(all, room = 2 * room + (size_t)r + 256);
             if (more == NULL) {
-                r = -ENOMEM;
+                r = -sys_code(ENOMEM);
                 break;
             }
             all = more;
@@ -820,7 +857,7 @@ static int64_t sys_listdir(const char *path)
         return r;
     all = (char *)malloc((size_t)r);
     if (all == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     memcpy(all, sys_bytes, (size_t)r);
     r = sys_give_names(all, (size_t)r);
     free(all);
@@ -873,11 +910,11 @@ static int64_t sys_random(int64_t n)
 {
     int64_t i;
     if (sys_room((size_t)n) == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     for (i = 0; i < n; i += 4) {   /* (rand_s: the system's generator, without another library) */
         unsigned v = 0;
         if (rand_s(&v) != 0)
-            return -EIO;
+            return -sys_code(EIO);
         memcpy(sys_bytes + i, &v, (size_t)(n - i < 4 ? n - i : 4));
     }
     return n;
@@ -918,7 +955,7 @@ static int64_t sys_getcwd(void)
     size_t n = 1024;
     for (;; n *= 2) {
         if (sys_room(n) == NULL)
-            return -ENOMEM;
+            return -sys_code(ENOMEM);
         if (getcwd(sys_bytes, n) != NULL)
             return (int64_t)strlen(sys_bytes);
         if (errno != ERANGE)
@@ -946,7 +983,7 @@ static int64_t sys_readlink(const char *path)
     for (;; n *= 2) {
         ssize_t r;
         if (sys_room(n) == NULL)
-            return -ENOMEM;
+            return -sys_code(ENOMEM);
         r = readlink(path, sys_bytes, n);
         if (r < 0)
             return sys_error();
@@ -954,7 +991,7 @@ static int64_t sys_readlink(const char *path)
             return (int64_t)r;
     }
 }
-static int64_t sys_final_path(const char *path) { (void)path; return -ENOSYS; }
+static int64_t sys_final_path(const char *path) { (void)path; return -sys_code(ENOSYS); }
 static int64_t sys_chmod(const char *path, int64_t mode) { return chmod(path, (mode_t)mode) < 0 ? sys_error() : 0; }
 static int64_t sys_access(const char *path, int64_t mode) { return access(path, (int)mode) == 0; }
 static int64_t sys_utime(const char *path, int64_t atime_ns, int64_t mtime_ns, int64_t now)
@@ -1028,7 +1065,7 @@ static int64_t sys_names(DIR *d, char **names, size_t *n_names)
         if (used + n + 2 > room) {
             char *more = (char *)realloc(all, room = 2 * room + n + 256);
             if (more == NULL) {
-                r = -ENOMEM;
+                r = -sys_code(ENOMEM);
                 break;
             }
             all = more;
@@ -1080,7 +1117,7 @@ static int64_t sys_random(int64_t n)
 {
     int64_t at = 0;
     if (sys_room((size_t)n) == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     while (at < n) {   /* (getentropy gives 256 bytes at most) */
         int64_t k = n - at < 256 ? n - at : 256;
         if (getentropy(sys_bytes + at, (size_t)k) < 0)
@@ -1132,7 +1169,7 @@ static int64_t sys_copy(int64_t from, int64_t to)
         return n;
     while (at < n) {
         int64_t r = sys_write(to, sys_bytes + at, n - at);
-        if (r == -EINTR)
+        if (r == -sys_code(EINTR))
             continue;
         if (r < 0)
             return r;
@@ -1354,11 +1391,11 @@ static int64_t sys_rmtree(const char *path)
     memset(&m, 0, sizeof m);
     m.path = (char *)malloc(n + 256);
     if (m.path == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     m.path_room = n + 256;
     memcpy(m.path, path, n + 1);
     sys_remove_tree(&m, n);
-    r = m.no_memory ? -ENOMEM : m.used > 0 ? sys_give(m.notes, m.used) : 0;
+    r = m.no_memory ? -sys_code(ENOMEM) : m.used > 0 ? sys_give(m.notes, m.used) : 0;
     free(m.path);
     free(m.notes);
     return r;
@@ -1372,7 +1409,7 @@ static int64_t sys_disk(const char *path, int64_t which)
     BOOL ok;
     wchar_t *w = sys_wide(path);
     if (w == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     ok = GetDiskFreeSpaceExW(w, &here, &all, &left);
     free(w);
     if (!ok)
@@ -1451,7 +1488,7 @@ static int64_t file_flush(sys_file *f)
 static void file_flush_all(sys_file *f)
 {
     if (f->fd >= 0)
-        while (file_flush(f) == -EINTR) {}
+        while (file_flush(f) == -sys_code(EINTR)) {}
 }
 
 /* The temporary file or directory whose record this is removed: 1 if that failed */
@@ -1483,7 +1520,7 @@ static int64_t file_doom(sys_file *f, const char *path, int64_t kind)
         size_t n = strlen(path) + 1;
         p = (char *)malloc(n);
         if (p == NULL)
-            return -ENOMEM;
+            return -sys_code(ENOMEM);
         memcpy(p, path, n);
     }
     sys_enter();
@@ -1587,7 +1624,7 @@ static int64_t file_buffer(sys_file *f, int64_t size)
 {
     char *p = (char *)malloc((size_t)size);
     if (p == NULL)
-        return -ENOMEM;
+        return -sys_code(ENOMEM);
     free(f->out);
     f->out = p;
     f->size = size;

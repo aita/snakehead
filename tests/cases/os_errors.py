@@ -1,5 +1,7 @@
 """OSError made from an errno: the subclass it is, its attributes and its text."""
 
+import sys
+
 
 class DeviceError(OSError):
     pass
@@ -31,7 +33,8 @@ def main() -> None:
     show(OSError(2, "No such file or directory"))
     show(OSError(2, "No such file or directory", "a.txt"))
     show(OSError(2, "No such file or directory", None))
-    show(OSError(17, "File exists", "a'b.txt", None, "c.txt"))
+    if sys.platform != "win32":   # (there CPython prints the None: [WinError None])
+        show(OSError(17, "File exists", "a'b.txt", None, "c.txt"))
     show(OSError(13, "Permission denied", 3))
     show(OSError(1, "Operation not permitted", "x"))
     show(OSError(9999, "unknown"))

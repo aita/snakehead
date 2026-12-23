@@ -167,8 +167,8 @@ _Standard.isatty: may raise Exception; may allocate: line 1871 makes an int that
 _Standard.writable: noraise; noalloc
 _Standard.write: may raise ValueError; noalloc
 _Standard.flush: may raise ValueError; noalloc
-_buffered: may raise ValueError, Exception, UnsupportedOperation, MemoryError; may allocate: line 1955 allocates a BufferedRandom object (it escapes: returned at line 1955)
-open: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, BaseException; may allocate: line 2021 allocates a str
+_buffered: may raise ValueError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnsupportedOperation; may allocate: line 1956 allocates a BufferedRandom object (it escapes: returned at line 1956)
+open: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation; may allocate: line 2025 allocates a str
 _BinaryBase___iter__: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 245 is a generator, whose call allocates its frame
 _BinaryBase__snk_iterate: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 253 is a generator, whose call allocates its frame
 BufferedFile___iter__: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 680 is a generator, whose call allocates its frame
@@ -228,9 +228,9 @@ mkdir: may raise ValueError, Exception, UnicodeEncodeError, LookupError, Unicode
 makedirs: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate: line 109 calls split, which calls split, which calls splitroot, which allocates a str (line 78)
 $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 21 calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
 [io_unclosed.py]
-Log.__init__: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, BaseException, TypeError; may allocate: line 13 calls open, which allocates a str (line 2021)
+Log.__init__: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError; may allocate: line 13 calls open, which allocates a str (line 2025)
 Log.add: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 16 calls BufferedWriter.write, which calls BufferedFile._write, which calls FileIO._put, which makes a cdata, which allocates (line 597)
-many: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, BaseException, TypeError; may allocate: line 23 calls open, which allocates a str (line 2021)
-main: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, BaseException, TypeError, UnicodeEncodeError, UnsupportedOperation, MemoryError; may allocate: line 29 calls BufferedWriter.write, which calls BufferedFile._write, which calls FileIO._put, which makes a cdata, which allocates (line 597)
+many: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError; may allocate: line 23 calls open, which allocates a str (line 2025)
+main: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, BaseException, TypeError, UnicodeEncodeError, MemoryError, UnsupportedOperation; may allocate: line 29 calls BufferedWriter.write, which calls BufferedFile._write, which calls FileIO._put, which makes a cdata, which allocates (line 597)
 $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, OSError, UnsupportedOperation, TypeError; may allocate: line 4 calls $init, which calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
 $start: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, OSError, UnsupportedOperation, TypeError; may allocate: line 1 calls $init, which calls $init, which calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)

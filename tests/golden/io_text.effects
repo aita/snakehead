@@ -201,8 +201,8 @@ _Standard.writable: noraise; noalloc
 _Standard.write: may raise ValueError; noalloc
 _Standard.flush: may raise ValueError; noalloc
 _sys_stdout: may raise ValueError, UnicodeEncodeError, LookupError, Exception, UnsupportedOperation, UnicodeDecodeError, OSError, IndexError; may allocate: line 1911 allocates a _Standard object (it escapes: passed to TextIOWrapper(), which keeps it at line 1911)
-_buffered: may raise ValueError, Exception, UnsupportedOperation, MemoryError; may allocate: line 1955 allocates a BufferedRandom object (it escapes: returned at line 1955)
-open: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, BaseException; may allocate: line 2021 allocates a str
+_buffered: may raise ValueError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnsupportedOperation; may allocate: line 1956 allocates a BufferedRandom object (it escapes: returned at line 1956)
+open: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation; may allocate: line 2025 allocates a str
 _BinaryBase___iter__: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 245 is a generator, whose call allocates its frame
 _BinaryBase__snk_iterate: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 253 is a generator, whose call allocates its frame
 BufferedFile___iter__: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 680 is a generator, whose call allocates its frame
@@ -265,12 +265,12 @@ remove: may raise ValueError, Exception, UnicodeEncodeError, LookupError, Unicod
 $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 21 calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
 [io_text.py]
 fails: noraise; may allocate: line 12 allocates a str
-put: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, BaseException, TypeError; may allocate: line 16 calls open, which allocates a str (line 2021)
-got: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, BaseException, TypeError; may allocate: line 21 calls open, which allocates a str (line 2021)
-writing: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, BaseException, TypeError, AttributeError, OverflowError, IndexError; may allocate: line 26 calls open, which allocates a str (line 2021)
-encodings: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, BaseException, TypeError, OverflowError, IndexError; may allocate: line 82 allocates a list
-line_ends: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, BaseException, TypeError, IndexError, OverflowError; may allocate: line 135 calls put, which calls open, which allocates a str (line 2021)
-positions: may raise UnicodeEncodeError, ValueError, Exception, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, BaseException, TypeError, IndexError, OverflowError, StopIteration; may allocate: line 163 allocates a bytes
+put: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError; may allocate: line 16 calls open, which allocates a str (line 2025)
+got: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError; may allocate: line 21 calls open, which allocates a str (line 2025)
+writing: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError, AttributeError, OverflowError, IndexError; may allocate: line 26 calls open, which allocates a str (line 2025)
+encodings: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError, OverflowError, IndexError; may allocate: line 82 allocates a list
+line_ends: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError, IndexError, OverflowError; may allocate: line 135 calls put, which calls open, which allocates a str (line 2025)
+positions: may raise UnicodeEncodeError, ValueError, Exception, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError, IndexError, OverflowError, StopIteration; may allocate: line 163 allocates a bytes
 memory: may raise ValueError, MemoryError, OverflowError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, UnicodeEncodeError; may allocate: line 203 allocates a StringIO object (it escapes: kept by its __enter__ or __exit__ at line 225)
 count: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate: line 237 allocates a list
 shout: may raise UnsupportedOperation, ValueError, UnicodeEncodeError, LookupError, Exception, UnicodeDecodeError, OSError, MemoryError, OverflowError; may allocate: line 241 allocates a str

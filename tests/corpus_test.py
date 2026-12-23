@@ -695,7 +695,8 @@ def main() -> int:
             exc = exception_type(py.stderr) or "none"
             stdout_text = ("same" if r.stdout == py.stdout
                            else "known difference (SPEC.md 8.1 item 3)" if wasm_known
-                           else "known difference (SPEC.md 8.1 item 1)" if stdout_known else "DIFFERENT")
+                           else "known difference (SPEC.md 8.1 item 1)" if stdout_known
+                           else f"DIFFERENT ({first_difference(r.stdout, py.stdout)})")
             report_text = "" if not compared or not py_report else (
                 "known difference (SPEC.md 8.1 item 3: RecursionError at 200)" if depth_known
                 else "known difference (CodeView)" if known and same[3]

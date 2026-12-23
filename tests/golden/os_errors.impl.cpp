@@ -15,6 +15,7 @@ module;
 module os_errors;
 
 import snakehead;
+import snakehead_sys;
 
 namespace snk::os_errors {
 
@@ -31,10 +32,10 @@ const snakehead::Descriptor DeviceError::descriptor{"DeviceError", &snakehead::O
                                                     snakehead::ancestors<snakehead::BaseException,
                                                     snakehead::Exception, snakehead::OSError>};
 
-// L9: def __init__(self, path: str) -> None:
+// L11: def __init__(self, path: str) -> None:
 void NamedError::init_(snakehead::str path)
 {
-    static constexpr snakehead::Function fn_{"__init__", "os_errors.py", 9};
+    static constexpr snakehead::Function fn_{"__init__", "os_errors.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this, snakehead::box(snakehead::Int(5)),
@@ -59,21 +60,21 @@ const snakehead::Descriptor NamedError::descriptor{"NamedError", &snakehead::OSE
                                                    snakehead::ancestors<snakehead::BaseException,
                                                    snakehead::Exception, snakehead::OSError>};
 
-// L14: def name(x: object) -> str:
+// L16: def name(x: object) -> str:
 snakehead::str name(snakehead::Any x)
 {
-    static constexpr snakehead::Function fn_{"name", "os_errors.py", 14};
+    static constexpr snakehead::Function fn_{"name", "os_errors.py", 16};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     if (snakehead::any_is_str(x)) {
         snakehead::shadow::root<0>(snk_roots_, x);
-        // L16: return repr(x)
+        // L18: return repr(x)
         snakehead::str tmp_1 = snakehead::unbox_str(x, nullptr);
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
         snakehead::shadow::root<0>(snk_roots_, x);
-        SNK_CHECK(16);
+        SNK_CHECK(18);
         snakehead::shadow::safe_point();
         return snakehead::repr(tmp_1);
     } else {
@@ -82,11 +83,11 @@ snakehead::str name(snakehead::Any x)
     snakehead::shadow::safe_point();
     if (snakehead::any_is_int(x)) {
         snakehead::shadow::root<0>(snk_roots_, x);
-        // L18: return f"int {x}"
+        // L20: return f"int {x}"
         snakehead::Int tmp_2 = snakehead::unbox_int(x, nullptr);
         snakehead::shadow::root<2>(snk_roots_, tmp_2);
         snakehead::shadow::root<0>(snk_roots_, x);
-        SNK_CHECK(18);
+        SNK_CHECK(20);
         snakehead::shadow::safe_point();
         return snakehead::format("int ", tmp_2);
     } else {
@@ -96,10 +97,10 @@ snakehead::str name(snakehead::Any x)
     return x.is_none() ? snakehead::str("none") : snakehead::str("?");
 }
 
-// L22: def show(e: OSError) -> None:
+// L24: def show(e: OSError) -> None:
 void show(snakehead::OSError* e)
 {
-    static constexpr snakehead::Function fn_{"show", "os_errors.py", 22};
+    static constexpr snakehead::Function fn_{"show", "os_errors.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(e), std::variant<snakehead::Int, std::monostate>,
@@ -109,27 +110,27 @@ void show(snakehead::OSError* e)
                      snakehead::exception_repr(e), snakehead::len(snakehead::exception_args(e)));
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::safe_point();
-    // L24: print(" ", e.errno, e.strerror, name(e.filename), name(e.filename2))
+    // L26: print(" ", e.errno, e.strerror, name(e.filename), name(e.filename2))
     std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::os_error_errno(e);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, e);
-    SNK_CHECK(24);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> tmp_2 = snakehead::os_error_strerror(e);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::root<0>(snk_roots_, e);
-    SNK_CHECK(24);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::str name_1 = ::snk::os_errors::name(snakehead::os_error_filename(e));
     snakehead::shadow::root<3>(snk_roots_, name_1);
     snakehead::shadow::root<0>(snk_roots_, e);
-    SNK_CHECK(24);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::str name_2 = ::snk::os_errors::name(snakehead::os_error_filename2(e));
     snakehead::shadow::root<4>(snk_roots_, name_2);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(24);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::print(" ", ::snk::os_errors::union_text_(tmp_1),
                      ::snk::os_errors::union_text_(tmp_2), name_1, name_2);
@@ -142,10 +143,10 @@ void show(snakehead::OSError* e)
     snakehead::shadow::safe_point();
 }
 
-// L27: def main() -> None:
+// L29: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "os_errors.py", 27};
+    static constexpr snakehead::Function fn_{"main", "os_errors.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
@@ -153,79 +154,81 @@ void main()
               snakehead::str, std::variant<snakehead::Int, std::monostate>,
               std::variant<snakehead::str, std::monostate>);
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>());
-    SNK_CHECK(28);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::str("only a text"))));
-    SNK_CHECK(29);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(2))));
-    SNK_CHECK(30);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(2)),
                                                                          snakehead::box(snakehead::str("No such file or directory"))));
-    SNK_CHECK(31);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(2)),
                                                                          snakehead::box(snakehead::str("No such file or directory")),
                                                                          snakehead::box(snakehead::str("a.txt"))));
-    SNK_CHECK(32);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(2)),
                                                                          snakehead::box(snakehead::str("No such file or directory")),
                                                                          snakehead::Any()));
-    SNK_CHECK(33);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
-    ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(17)),
-                                                                         snakehead::box(snakehead::str("File exists")),
-                                                                         snakehead::box(snakehead::str("a'b.txt")),
-                                                                         snakehead::Any(),
-                                                                         snakehead::box(snakehead::str("c.txt"))));
-    SNK_CHECK(34);
-    snakehead::shadow::safe_point();
+    if (::snk::snakehead_sys::_sys_platform != "win32") {
+        ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(17)),
+                                                                             snakehead::box(snakehead::str("File exists")),
+                                                                             snakehead::box(snakehead::str("a'b.txt")),
+                                                                             snakehead::Any(),
+                                                                             snakehead::box(snakehead::str("c.txt"))));
+        SNK_CHECK(37);
+        snakehead::shadow::safe_point();
+    }
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(13)),
                                                                          snakehead::box(snakehead::str("Permission denied")),
                                                                          snakehead::box(snakehead::Int(3))));
-    SNK_CHECK(35);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(1)),
                                                                          snakehead::box(snakehead::str("Operation not permitted")),
                                                                          snakehead::box(snakehead::str("x"))));
-    SNK_CHECK(36);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(9999)),
                                                                          snakehead::box(snakehead::str("unknown"))));
-    SNK_CHECK(37);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(0)),
                                                                          snakehead::box(snakehead::str("zero"))));
-    SNK_CHECK(38);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(2)),
                                                                          snakehead::box(snakehead::str(""))));
-    SNK_CHECK(39);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     ::snk::os_errors::show(snakehead::exception_with<snakehead::FileNotFoundError>(snakehead::box(snakehead::Int(17)),
                                                                                    snakehead::box(snakehead::str("not mapped")),
                                                                                    snakehead::box(snakehead::str("x"))));
-    SNK_CHECK(40);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     ::snk::os_errors::show(snakehead::exception_with<DeviceError>(snakehead::box(snakehead::Int(2)),
                                                                   snakehead::box(snakehead::str("stays itself")),
                                                                   snakehead::box(snakehead::str("dev"))));
-    SNK_CHECK(41);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
-    // L42: show(NamedError("n.txt"))
+    // L45: show(NamedError("n.txt"))
     NamedError* namederror_1 = snakehead::init(snakehead::make<NamedError>(), "n.txt");
-    SNK_CHECK(42);
+    SNK_CHECK(45);
     ::snk::os_errors::show(namederror_1);
-    SNK_CHECK(42);
+    SNK_CHECK(45);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{2, 17, 13, 1, 21, 20, 4, 32, 10, 3, 22};
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         for (snakehead::Int code : snk_held_1) {
             snakehead::shadow::root<1>(snk_roots_, code);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(43);
+            SNK_SAFEPOINT(46);
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(snakehead::exception_with<snakehead::OSError>(snakehead::box(code),
                                                                                                                         snakehead::box(snakehead::str("x"))))));
             snakehead::shadow::root<1>(snk_roots_, code);
@@ -234,26 +237,26 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L47: raise OSError(2, "No such file or directory", "missing")
+            // L50: raise OSError(2, "No such file or directory", "missing")
             SNK_RAISE(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::str("No such file or directory")), snakehead::box(snakehead::str("missing"))),
-                      47);
+                      50);
         },
         snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError* e) {
             SNK_FRAME(void);
-            // L49: print("caught", e, e.errno == 2)
-            // L49: print("caught", e, e.errno == 2)
+            // L52: print("caught", e, e.errno == 2)
+            // L52: print("caught", e, e.errno == 2)
             std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::os_error_errno(e);
             snakehead::shadow::root<2>(snk_roots_, tmp_1);
-            SNK_CHECK(49);
+            SNK_CHECK(52);
             snakehead::shadow::safe_point();
-            bool snk_h_print_arg2_49_8 = tmp_1 == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+            bool snk_h_print_arg2_52_8 = tmp_1 == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                2};
             snakehead::shadow::unroot<2>(snk_roots_);
-            snakehead::str snk_h_print_text1_49_8 = snakehead::exception_str(e);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_print_text1_49_8);
+            snakehead::str snk_h_print_text1_52_8 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_print_text1_52_8);
             snakehead::shadow::safe_point();
-            snakehead::print("caught", snk_h_print_text1_49_8, snk_h_print_arg2_49_8);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_print_text1_49_8);
+            snakehead::print("caught", snk_h_print_text1_52_8, snk_h_print_arg2_52_8);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_print_text1_52_8);
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
@@ -261,19 +264,19 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L51: raise OSError(17, "File exists")
+            // L54: raise OSError(17, "File exists")
             SNK_RAISE(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::Int(17)), snakehead::box(snakehead::str("File exists"))),
-                      51);
+                      54);
         },
         snakehead::except_as<snakehead::OSError, snakehead::NotADirectoryError, snakehead::FileExistsError>([&](snakehead::OSError* e) {
             SNK_FRAME(void);
-            // L53: print("caught", type(e).__name__, name(e.filename))
+            // L56: print("caught", type(e).__name__, name(e.filename))
             snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
             snakehead::shadow::root<4>(snk_roots_, snk_u);
             snakehead::shadow::safe_point();
             snakehead::str name_1 = ::snk::os_errors::name(snakehead::os_error_filename(e));
             snakehead::shadow::root<5>(snk_roots_, name_1);
-            SNK_CHECK(53);
+            SNK_CHECK(56);
             snakehead::shadow::safe_point();
             snakehead::print("caught", snk_u, name_1);
             snakehead::shadow::root<5>(snk_roots_, name_1);
@@ -286,22 +289,22 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L55: raise NamedError("deep")
+            // L58: raise NamedError("deep")
             NamedError* namederror_2 = snakehead::init(snakehead::make<NamedError>(), "deep");
-            SNK_CHECK(55);
-            SNK_RAISE(namederror_2, 55);
+            SNK_CHECK(58);
+            SNK_RAISE(namederror_2, 58);
         },
         snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
             SNK_FRAME(void);
             std::variant<snakehead::Int, std::monostate> number = snakehead::os_error_errno(e);
             snakehead::shadow::root<6>(snk_roots_, number);
-            SNK_CHECK(57);
+            SNK_CHECK(60);
             snakehead::shadow::safe_point();
             if (number.index() != 1) {
-                // L59: print(number + 1, e.strerror)
+                // L62: print(number + 1, e.strerror)
                 std::variant<snakehead::str, std::monostate> tmp_2 = snakehead::os_error_strerror(e);
                 snakehead::shadow::root<7>(snk_roots_, tmp_2);
-                SNK_CHECK(59);
+                SNK_CHECK(62);
                 snakehead::shadow::safe_point();
                 snakehead::print(*std::get_if<0>(&number) + 1,
                                  ::snk::os_errors::union_text_(tmp_2));
@@ -321,9 +324,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "os_errors.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::os_errors::main();
-    SNK_CHECK(62);
+    ::snk::snakehead_sys::snk_h_init();
     snakehead::shadow::safe_point();
+    ::snk::os_errors::main();
+    SNK_CHECK(65);
 }
 
 // The module's initialisation (os_errors.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -340,12 +344,12 @@ void snk_h_init()
     }
 }
 
-// L62: main()
+// L1: """OSError made from an errno: the subclass it is, its attributes and its text.""" import sys class DeviceError(OSError):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::os_errors::snk_h_init();
-    SNK_CHECK(62);
+    SNK_CHECK(1);
 }
 
 }  // namespace snk::os_errors

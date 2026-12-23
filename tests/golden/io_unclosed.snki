@@ -3,10 +3,10 @@ module io_unclosed (io_unclosed.py)
 imports io os
 class Log: heap
   field file: BufferedWriter
-  def __init__(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt, BaseException, TypeError; may allocate; escapes path
+  def __init__(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError; may allocate; escapes path
   def add(line: bytes) -> None: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, RecursionError; may allocate
-def many(n: int) -> int: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt, BaseException, TypeError; may allocate
-def main() -> None: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, BaseException, TypeError, RecursionError, UnicodeEncodeError, io.UnsupportedOperation, MemoryError, KeyboardInterrupt; may allocate
+def many(n: int) -> int: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError; may allocate
+def main() -> None: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, BaseException, TypeError, RecursionError, UnicodeEncodeError, MemoryError, io.UnsupportedOperation, KeyboardInterrupt; may allocate
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError; may allocate
 def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError; may allocate
 cpp-interface b0055107c4e728fc1759394a2810137d

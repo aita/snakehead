@@ -5628,32 +5628,54 @@ namespace snk::io {
 BufferedIOBase* _buffered(FileIO* raw, snakehead::str mode, snakehead::Int buffering)
 {
     SNK_LIB_FRAME(BufferedIOBase*);
-    SNK_ROOTS(snakehead::ctx(), decltype(raw), decltype(mode), decltype(buffering), snakehead::Int);
+    BufferedIOBase* result = nullptr;
+    bool returning = false;
+    SNK_ROOTS(snakehead::ctx(), decltype(raw), decltype(mode), decltype(buffering), BufferedIOBase*,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, raw);
     snakehead::shadow::root<1>(snk_roots_, mode);
     snakehead::shadow::root<2>(snk_roots_, buffering);
+    snakehead::shadow::root<3>(snk_roots_, result);
     snakehead::Int size = buffering > 1 ? buffering : snakehead::Int(DEFAULT_BUFFER_SIZE);
-    snakehead::shadow::root<3>(snk_roots_, size);
+    snakehead::shadow::root<4>(snk_roots_, size);
     snakehead::shadow::unroot<2>(snk_roots_);
     if (mode.contains("+")) {
-        // L1955: return BufferedRandom(raw, size)
-        BufferedRandom* bufferedrandom_1 = snakehead::init_rooted(snakehead::make<BufferedRandom>(),
-                                                                  raw, size);
-        SNK_CHECK(1955);
-        return bufferedrandom_1;
+        snakehead::try_(
+            [&] {
+                SNK_LIB_FRAME(void);
+                // L1956: return BufferedRandom(raw, size)
+                BufferedRandom* bufferedrandom_1 = snakehead::init_rooted(snakehead::make<BufferedRandom>(),
+                                                                          raw, size);
+                SNK_CHECK(1956);
+                snakehead::shadow::root<3>(snk_roots_, result = bufferedrandom_1);
+                returning = true;
+            },
+            snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+                SNK_LIB_FRAME(void);
+                returning = false;
+                raw->close();
+                SNK_CHECK(1958);
+                // L1959: raise
+                SNK_REQUIRE(snakehead::reraise(), 1959);
+                SNK_PASS
+            }));
+        SNK_PASS
+        if (returning)
+            return result;
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
     if (mode.contains("r")) {
-        // L1957: return BufferedReader(raw, size)
+        // L1961: return BufferedReader(raw, size)
         BufferedReader* bufferedreader_1 = snakehead::init(snakehead::make<BufferedReader>(), raw,
                                                            size);
-        SNK_CHECK(1957);
+        SNK_CHECK(1961);
         return bufferedreader_1;
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    // L1958: return BufferedWriter(raw, size)
+    // L1962: return BufferedWriter(raw, size)
     BufferedWriter* bufferedwriter_1 = snakehead::init_rooted(snakehead::make<BufferedWriter>(),
                                                               raw, size);
-    SNK_CHECK(1958);
+    SNK_CHECK(1962);
     return bufferedwriter_1;
 }
 
@@ -5661,7 +5683,7 @@ BufferedIOBase* _buffered(FileIO* raw, snakehead::str mode, snakehead::Int buffe
 
 namespace snk::io {
 
-// L1995: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None, newline: str | None = None, closefd: bool = True) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+// L1999: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None, newline: str | None = None, closefd: bool = True) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
 // Open file and return a stream.  Raise OSError upon failure.
 //
 // file is either a text giving the name (and the path if the file isn't in
@@ -5708,27 +5730,27 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
     snakehead::shadow::root<5>(snk_roots_, newline);
     bool binary = mode.contains("b");
     if (buffering == 0 && !binary) {
-        // L2020: raise ValueError("can't have unbuffered text I/O")
+        // L2024: raise ValueError("can't have unbuffered text I/O")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("can't have unbuffered text I/O"))),
-                  2020);
+                  2024);
     }
     FileIO* raw = snakehead::init_rooted(snakehead::make<FileIO>(), file, mode.replace("t", ""),
                                          closefd);
     snakehead::shadow::root<6>(snk_roots_, raw);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(2021);
+    SNK_CHECK(2025);
     if (buffering == 0) {
         return std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOWrapper*>{std::in_place_index<3>,
                                                                                                         raw};
     }
     if (!binary) {
-        // L2025: line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+        // L2029: line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
         bool or_1 = buffering == 1;
         if (!or_1) {
             bool and_1 = buffering < 0;
             if (and_1) {
                 bool isatty_1 = raw->isatty();
-                SNK_CHECK(2025);
+                SNK_CHECK(2029);
                 and_1 = isatty_1;
             }
             or_1 = and_1;
@@ -5738,24 +5760,24 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
-                // L2027: f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+                // L2031: f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
                 BufferedIOBase* _buffered_1 = ::snk::io::_buffered(raw, mode, buffering);
                 snakehead::shadow::root<8>(snk_roots_, _buffered_1);
-                SNK_CHECK(2027);
+                SNK_CHECK(2031);
                 TextIOWrapper* textiowrapper_1 = snakehead::init_rooted(snakehead::make<TextIOWrapper>(),
                                                                         _buffered_1, encoding,
                                                                         errors, newline,
                                                                         line_buffering, false);
                 snakehead::shadow::unroot<8>(snk_roots_);
-                SNK_CHECK(2027);
+                SNK_CHECK(2031);
                 snakehead::shadow::root<7>(snk_roots_, f = textiowrapper_1);
             },
             snakehead::except_as<snakehead::Exception, snakehead::LookupError, snakehead::ValueError>([&](snakehead::Exception*) {
                 SNK_LIB_FRAME(void);
                 raw->close();
-                SNK_CHECK(2029);
-                // L2030: raise
-                SNK_REQUIRE(snakehead::reraise(), 2030);
+                SNK_CHECK(2033);
+                // L2034: raise
+                SNK_REQUIRE(snakehead::reraise(), 2034);
                 SNK_PASS
             }));
         SNK_PASS
@@ -5772,26 +5794,26 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
     snakehead::shadow::root<9>(snk_roots_, size);
     snakehead::shadow::unroot<2>(snk_roots_);
     if (mode.contains("+")) {
-        // L2035: return BufferedRandom(raw, size)
+        // L2039: return BufferedRandom(raw, size)
         BufferedRandom* bufferedrandom_1 = snakehead::init_rooted(snakehead::make<BufferedRandom>(),
                                                                   raw, size);
-        SNK_CHECK(2035);
+        SNK_CHECK(2039);
         return std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOWrapper*>{std::in_place_index<0>,
                                                                                                         bufferedrandom_1};
     }
     if (mode.contains("r")) {
-        // L2037: return BufferedReader(raw, size)
+        // L2041: return BufferedReader(raw, size)
         BufferedReader* bufferedreader_1 = snakehead::init(snakehead::make<BufferedReader>(), raw,
                                                            size);
-        SNK_CHECK(2037);
+        SNK_CHECK(2041);
         return std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOWrapper*>{std::in_place_index<1>,
                                                                                                         bufferedreader_1};
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    // L2038: return BufferedWriter(raw, size)
+    // L2042: return BufferedWriter(raw, size)
     BufferedWriter* bufferedwriter_1 = snakehead::init_rooted(snakehead::make<BufferedWriter>(),
                                                               raw, size);
-    SNK_CHECK(2038);
+    SNK_CHECK(2042);
     return std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOWrapper*>{std::in_place_index<2>,
                                                                                                     bufferedwriter_1};
 }

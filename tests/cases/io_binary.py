@@ -154,7 +154,7 @@ def opening(path: str) -> None:
     except ValueError as e:
         fails("negative", e)
     try:
-        open(path, "rb", -7)
+        open(path, "rb", -7).close()
     except ValueError as e:
         fails("buffering", e)
     with open(path, "rb", buffering=3) as f, open(f.fileno(), "rb", closefd=False) as g:

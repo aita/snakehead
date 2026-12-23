@@ -1952,7 +1952,11 @@ def input(prompt: str = "", /) -> str:
 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
     size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
     if "+" in mode:
-        return BufferedRandom(raw, size)
+        try:
+            return BufferedRandom(raw, size)
+        except OSError:
+            raw.close()   # (a pipe: not seekable)
+            raise
     if "r" in mode:
         return BufferedReader(raw, size)
     return BufferedWriter(raw, size)

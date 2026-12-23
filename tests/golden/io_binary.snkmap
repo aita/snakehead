@@ -1070,41 +1070,47 @@ l 4361 4365
 5221 1847 def _write_output(which: int, data: bytes, /) -> None:
 5227 1853 def _flush_output(which: int, /) -> None: ...
 5233 1952 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
-5240 1953 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-5243 1954 if "+" in mode:
-5245 1955 return BufferedRandom(raw, size)
-5250 1956 if "r" in mode:
-5252 1957 return BufferedReader(raw, size)
-5259 1958 return BufferedWriter(raw, size)
-5290 1995 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-5314 2018 binary = "b" in mode
-5315 2019 if buffering == 0 and not binary:
-5317 2020 raise ValueError("can't have unbuffered text I/O")
-5320 2021 raw = FileIO(file, mode.replace("t", ""), closefd)
-5325 2022 if buffering == 0:
-5326 2023 return raw
-5329 2024 if not binary:
-5331 2025 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-5343 2026 try:
-5347 2027 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 5344 5357
-5360 2029 raw.close()
-5363 2030 raise
-l 5358 5365
-5366 2026 try:
-5367 2031 f.mode = mode
-5370 2032 return f
-5376 2033 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-5379 2034 if "+" in mode:
-5381 2035 return BufferedRandom(raw, size)
-5387 2036 if "r" in mode:
-5389 2037 return BufferedReader(raw, size)
-5397 2038 return BufferedWriter(raw, size)
-5405 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5407 1886 _stdin: TextIOWrapper | None = None
-5408 1887 _stdout: TextIOWrapper | None = None
-5409 1888 _stderr: TextIOWrapper | None = None
-5413 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5244 1953 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+5247 1954 if "+" in mode:
+5248 1955 try:
+5252 1956 return BufferedRandom(raw, size)
+l 5249 5257
+5261 1958 raw.close()   # (a pipe: not seekable)
+5264 1959 raise
+l 5258 5266
+5267 1955 try:
+5272 1960 if "r" in mode:
+5274 1961 return BufferedReader(raw, size)
+5281 1962 return BufferedWriter(raw, size)
+5312 1999 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+5336 2022 binary = "b" in mode
+5337 2023 if buffering == 0 and not binary:
+5339 2024 raise ValueError("can't have unbuffered text I/O")
+5342 2025 raw = FileIO(file, mode.replace("t", ""), closefd)
+5347 2026 if buffering == 0:
+5348 2027 return raw
+5351 2028 if not binary:
+5353 2029 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+5365 2030 try:
+5369 2031 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 5366 5379
+5382 2033 raw.close()
+5385 2034 raise
+l 5380 5387
+5388 2030 try:
+5389 2035 f.mode = mode
+5392 2036 return f
+5398 2037 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+5401 2038 if "+" in mode:
+5403 2039 return BufferedRandom(raw, size)
+5409 2040 if "r" in mode:
+5411 2041 return BufferedReader(raw, size)
+5419 2042 return BufferedWriter(raw, size)
+5427 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5429 1886 _stdin: TextIOWrapper | None = None
+5430 1887 _stdout: TextIOWrapper | None = None
+5431 1888 _stderr: TextIOWrapper | None = None
+5435 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 31 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -1663,77 +1669,77 @@ l 1355 1379
 l 1380 1385
 1386 152 try:
 1387 156 try:
-1391 157 open(path, "rb", -7)
-l 1388 1412
-1415 159 fails("buffering", e)
-l 1413 1418
-1419 156 try:
-1424 160 with open(path, "rb", buffering=3) as f, open(f.fileno(), "rb", closefd=False) as g:
-1481 161 print(f.read(1), g.read(2), f.read())
-l 1476 1498
-1499 160 with open(path, "rb", buffering=3) as f, open(f.fileno(), "rb", closefd=False) as g:
-l 1448 1500
-1502 162 print(g.closed, f.closed)
-f 1199 1506 135 opening
-1509 165 def memory() -> None:
-1521 166 b = io.BytesIO(b"line 1\nline 2\nrest")
-1526 167 print(b.read(3), b.tell(), b.readline(), b.readlines(), b.read(), b.seek(2), b.write(b"XY"), b.getvalue(), b.tell())
-1574 168 print(b.seek(25), b.write(b"far"), b.getvalue(), b.truncate(5), b.tell(), b.getvalue(), b.seek(-2, 2), b.read(), b.seek(-99, 1))
-1618 169 print([x for x in b], b.readable(), b.writable(), b.seekable(), b.isatty(), b.closed)
-l 1626 1636
-l 1637 1641
-1659 170 try:
-1662 171 b.seek(-1)
-l 1660 1664
-1667 173 fails("seek", e)
+1391 157 open(path, "rb", -7).close()
+l 1388 1417
+1420 159 fails("buffering", e)
+l 1418 1423
+1424 156 try:
+1429 160 with open(path, "rb", buffering=3) as f, open(f.fileno(), "rb", closefd=False) as g:
+1486 161 print(f.read(1), g.read(2), f.read())
+l 1481 1503
+1504 160 with open(path, "rb", buffering=3) as f, open(f.fileno(), "rb", closefd=False) as g:
+l 1453 1505
+1507 162 print(g.closed, f.closed)
+f 1199 1511 135 opening
+1514 165 def memory() -> None:
+1526 166 b = io.BytesIO(b"line 1\nline 2\nrest")
+1531 167 print(b.read(3), b.tell(), b.readline(), b.readlines(), b.read(), b.seek(2), b.write(b"XY"), b.getvalue(), b.tell())
+1579 168 print(b.seek(25), b.write(b"far"), b.getvalue(), b.truncate(5), b.tell(), b.getvalue(), b.seek(-2, 2), b.read(), b.seek(-99, 1))
+1623 169 print([x for x in b], b.readable(), b.writable(), b.seekable(), b.isatty(), b.closed)
+l 1631 1641
+l 1642 1646
+1664 170 try:
+1667 171 b.seek(-1)
 l 1665 1669
-1670 170 try:
-1671 174 try:
-1674 175 b.fileno()
-l 1672 1676
-1679 177 fails("fileno", e)
+1672 173 fails("seek", e)
+l 1670 1674
+1675 170 try:
+1676 174 try:
+1679 175 b.fileno()
 l 1677 1681
-1682 174 try:
-1684 178 with io.BytesIO() as c:
-1693 179 c.writelines([b"a", b"b"])
-1698 180 print(c.getvalue())
-l 1689 1702
-1705 178 with io.BytesIO() as c:
-1706 181 try:
-1709 182 c.getvalue()
-l 1707 1711
-1714 184 fails("closed", e)
+1684 177 fails("fileno", e)
+l 1682 1686
+1687 174 try:
+1689 178 with io.BytesIO() as c:
+1698 179 c.writelines([b"a", b"b"])
+1703 180 print(c.getvalue())
+l 1694 1707
+1710 178 with io.BytesIO() as c:
+1711 181 try:
+1714 182 c.getvalue()
 l 1712 1716
-1717 181 try:
-f 1510 1718 165 memory
-1721 187 def total(f: io.BufferedIOBase) -> int:
-1726 188 n = 0
-1735 189 for line in f:
-1746 190 n += len(line)
-l 1740 1752
-l 1753 1757
-1758 189 for line in f:
-1759 191 return n
-f 1722 1760 187 total
-1763 194 def main() -> None:
-1770 195 os.makedirs("build", exist_ok=True)
-1774 196 path = "build/io_binary.tmp"
-1776 197 writing(path)
-1778 198 reading(path)
-1780 199 updating(path)
-1782 200 raw(path)
-1784 201 opening(path)
-1786 202 memory()
-1789 203 print(total(io.BytesIO(b"a\nbc\n")))
-1799 204 with open(path, "rb") as f:
-1822 205 print(total(f))
-l 1818 1826
-1827 204 with open(path, "rb") as f:
-1828 206 os.remove(path)
-1832 207 print(issubclass(io.UnsupportedOperation, OSError), io.DEFAULT_BUFFER_SIZE, io.SEEK_END)
-f 1764 1834 194 main
-1837 1 """Binary files: open(), the buffered classes and the raw one, and what they raise."""
-1844 4 import os
-1846 210 main()
-f 1838 1848 1 <module>
-1851 1 """Binary files: open(), the buffered classes and the raw one, and what they raise."""
+1719 184 fails("closed", e)
+l 1717 1721
+1722 181 try:
+f 1515 1723 165 memory
+1726 187 def total(f: io.BufferedIOBase) -> int:
+1731 188 n = 0
+1740 189 for line in f:
+1751 190 n += len(line)
+l 1745 1757
+l 1758 1762
+1763 189 for line in f:
+1764 191 return n
+f 1727 1765 187 total
+1768 194 def main() -> None:
+1775 195 os.makedirs("build", exist_ok=True)
+1779 196 path = "build/io_binary.tmp"
+1781 197 writing(path)
+1783 198 reading(path)
+1785 199 updating(path)
+1787 200 raw(path)
+1789 201 opening(path)
+1791 202 memory()
+1794 203 print(total(io.BytesIO(b"a\nbc\n")))
+1804 204 with open(path, "rb") as f:
+1827 205 print(total(f))
+l 1823 1831
+1832 204 with open(path, "rb") as f:
+1833 206 os.remove(path)
+1837 207 print(issubclass(io.UnsupportedOperation, OSError), io.DEFAULT_BUFFER_SIZE, io.SEEK_END)
+f 1769 1839 194 main
+1842 1 """Binary files: open(), the buffered classes and the raw one, and what they raise."""
+1849 4 import os
+1851 210 main()
+f 1843 1853 1 <module>
+1856 1 """Binary files: open(), the buffered classes and the raw one, and what they raise."""

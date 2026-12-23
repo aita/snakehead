@@ -1,6 +1,12 @@
+[../../stdlib/snakehead_sys.py]
+_platform: noraise; noalloc
+float_info.__init__: noraise; noalloc
+float_info.__repr__: noraise; may allocate: line 50 allocates a str
+$init: noraise; may allocate: line 55 allocates a float_info object (it escapes: stored in a module variable at line 55)
+[os_errors.py]
 NamedError.__init__: noraise; noalloc
-name: may raise TypeError, AttributeError; may allocate: line 16 allocates a str
-show: may raise Exception, TypeError, AttributeError; may allocate: line 23 allocates a str
-main: may raise Exception, TypeError, AttributeError, OSError; may allocate: line 28 allocates a OSError
-$init: may raise Exception, TypeError, AttributeError, OSError; may allocate: line 62 calls main, which allocates a OSError (line 28)
-$start: may raise Exception, TypeError, AttributeError, OSError; may allocate: line 62 calls $init, which calls main, which allocates a OSError (line 28)
+name: may raise TypeError, AttributeError; may allocate: line 18 allocates a str
+show: may raise Exception, TypeError, AttributeError; may allocate: line 25 allocates a str
+main: may raise Exception, TypeError, AttributeError, OSError; may allocate: line 30 allocates a OSError
+$init: may raise Exception, TypeError, AttributeError, OSError; may allocate: line 1 calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+$start: may raise Exception, TypeError, AttributeError, OSError; may allocate: line 1 calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
