@@ -290,18 +290,6 @@ void CMemory::finalize(Object* o) noexcept
     outside.live -= static_cast<std::int64_t>(m->bytes);
 }
 
-void Lent::trace_fields(Tracer& t) const
-{
-    t.edge(array);
-#ifdef SNAKEHEAD_GC_MINI
-    // C holds the address of the bytes, and lend() the bytearray's: neither may move
-    if (array != nullptr) {
-        snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(data));
-        snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(array));
-    }
-#endif
-}
-
 void Lent::finalize(Object* o) noexcept
 {
     Lent* l = static_cast<Lent*>(o);

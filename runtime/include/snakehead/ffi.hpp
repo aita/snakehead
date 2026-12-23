@@ -221,7 +221,17 @@ struct Lent : Object {
     static const Descriptor descriptor;
     ByteArrayObject* array = nullptr;   // null once released
     const void* data = nullptr;
-    void trace_fields(Tracer& t) const;
+    inline void trace_fields(Tracer& t) const
+    {
+        t.edge(array);
+#ifdef SNAKEHEAD_GC_MINI
+        // C holds the address of the bytes, and lend() the bytearray's: neither may move
+        if (array != nullptr) {
+            snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(data));
+            snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(array));
+        }
+#endif
+    }
     static void finalize(Object* o) noexcept;
 };
 
