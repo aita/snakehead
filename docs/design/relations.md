@@ -153,7 +153,7 @@ machine. Past a limit the answer is "not proven".
 | rounds of a loop | 6 | `max_rounds` | the loop has no candidates |
 | statements walked, a function | 4000 | `max_walked` | each loop is walked once, with no candidates |
 | additions, a function | 400,000 | `max_spent` | nothing more is proven by additions |
-| additions, a module | 2,000,000 | `max_module` | the same, for the functions after it in the module |
+| additions, a module | 1,000,000 | `max_module` | the same, for the functions after it in the module |
 | the length of a container | `2**60` | `len_max` | (no list is longer) |
 
 The hypotheses are those connected to the goal through shared atoms, nearest first (a fact is taken

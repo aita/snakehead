@@ -50,7 +50,7 @@ let max_candidates = 32
 let max_rounds = 6
 let max_walked = 4000
 let max_spent = 400_000
-let max_module = 2_000_000
+let max_module = 1_000_000
 let max_hyps = 24
 let few_hyps = 8
 
