@@ -393,7 +393,7 @@ SNK_SMALL snakehead::str n5(std::variant<snakehead::Int, snakehead::str, std::mo
                                    std::monostate>{std::in_place_index<0>, snakehead::len(*std::get_if<1>(&x))});
         snakehead::shadow::root<0>(snk_roots_, x);
         snakehead::shadow::safe_point();
-        return y + snakehead::str(::snk::narrowing_after_calls::union_text_(x));
+        return y + snakehead::to_str(*std::get_if<0>(&x));
     }
     snakehead::shadow::root<0>(snk_roots_, x = std::variant<snakehead::Int, snakehead::str,
                                std::monostate>{std::in_place_index<0>, *std::get_if<0>(&x) + 1});

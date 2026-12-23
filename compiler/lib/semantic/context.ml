@@ -264,6 +264,12 @@ module Hidden = struct
      what it is *)
   let part what (loc : A.loc) = h (Printf.sprintf "part_%s_%d_%d" what loc.line loc.col)
 
+  (* the StopIteration that leaves a generator expression run as a comprehension (Check.genexp_body) *)
+  let genexp_stop loc = part "stop" loc
+  let is_genexp_stop name = String.starts_with ~prefix:(h "part_stop_") name
+
+  let is_capture name = String.starts_with ~prefix:(h "part_capture_") name
+
   (* whether a case of the match statement at [loc] has matched (where a later case cannot be
      an `elif`: one with a guard, or one whose pattern takes parts out first) *)
   let matched (loc : A.loc) = h (Printf.sprintf "matched_%d_%d" loc.line loc.col)
@@ -292,7 +298,7 @@ end
    loop of any() or all(), leaves the outer one too once the answer is known. *)
 type comp_state = {
   cs_result : var option ref;
-  cs_kind : [ `List | `Set | `Dict | `Any | `All ];
+  cs_kind : [ `List | `First | `Set | `Dict | `Any | `All ];
   cs_elt : ty option;  (** the element (a dict's key) type expected *)
   cs_val : ty option;  (** a dict's value type expected *)
   cs_name : string;
@@ -300,6 +306,9 @@ type comp_state = {
   cs_elts : A.expr list;  (** the element; a dict's key and value *)
   cs_append : A.stmt;
   cs_done : A.stmt;
+  cs_running : var option ref option;
+      (** of a generator expression: whether its own code runs, not its consumer's (a set's hash of
+          an element, the truth any() tests), once something needs to know (Check.genexp_body) *)
 }
 
 type fscope = {

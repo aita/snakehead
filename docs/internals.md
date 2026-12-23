@@ -194,7 +194,8 @@ python tests/cli_test.py                            # errors of no place (a miss
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
-python tests/selfhost_test.py [--compiled]          # selfhost/: the port of the C++ printer writes what the OCaml one writes, byte for byte
+python tests/selfhost_test.py [--compiled]          # selfhost/: the ports (the C++ printer, the effects pass, a part of the VM's
+                                                    # generator) give what the OCaml ones give, byte for byte
 python tests/dynamic_tables_test.py [--shard K/N]   # every program with classes, a dynamic module's import added: its C++ (the class tables) compiles
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python -m unittest discover -s tests/cpython-compat         # the support package
@@ -227,7 +228,12 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   summary says how many did.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
   machines, and each machine among its processors.
-- **What is cached**: the opam switch and Emscripten's SDK, each keyed on its version. Snakehead's
+- **The proofs** (`formal/README.md`): the full set runs the checks extracted from them on every test
+  program (`formal`, which needs no Rocq), and builds the proofs with Rocq (`proofs`:
+  `tests/formal_proofs_test.py`; the exact version is in `ci.yml`). The checks are an executable of
+  their own, `snakehead-formal`: the compiler's job builds and tests the compiler with its own
+  dependencies first, then installs zarith and builds this one.
+- **What is cached**: the opam switch, the switch with Rocq and Emscripten's SDK, each keyed on its version. Snakehead's
   own build cache is not kept from one job to another: a stale entry would hide a fault.
 - **The oracle** on Linux is a pinned CPython 3.14 with `math` built in (`CPYTHON_VERSION`):
   `tests/modules/shadow_math` fails under one that has it as an extension module.

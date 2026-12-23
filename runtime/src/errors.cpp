@@ -7,12 +7,17 @@
 #include "snakehead/bigint.hpp"
 #include "snakehead/any.hpp"
 #include "snakehead/list.hpp"
+#include "snakehead/modules.hpp"
 #include "snakehead/str.hpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
+#include "snakehead/trace.hpp"
+#endif
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <cctype>
 #include <cerrno>
+#include <climits>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -30,7 +35,12 @@
 #elif defined(__linux__)
 #include <dlfcn.h>
 #include <execinfo.h>
+#include <pthread.h>
+#include <sys/resource.h>
+#include <sys/syscall.h>
 #include <unistd.h>
+#elif defined(__APPLE__)
+#include <pthread.h>
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -141,7 +151,7 @@ std::int64_t repr_enter(const void* self)
     for (const void* p : repr_running)
         if (p == self)
             return -1;
-    if (repr_running.size() >= repr_limit) [[unlikely]]
+    if (repr_running.size() >= repr_limit || stack_short(ctx())) [[unlikely]]
         fault_repr_depth();
     const auto at = static_cast<std::int64_t>(repr_running.size());
     repr_running.push_back(self);
@@ -278,6 +288,9 @@ void report_fatal(Fatal kind, const char* text, const char* more)
     std::fflush(stdout);
     // the kind, the text, then the program's frames where the debug information names them
     // (SPEC.md 4.8), or the report of the fault that led to it
+#if defined(SNAKEHEAD_HOST_TRACE)
+    host_trace::fatal_event(fatal_kind_name(kind), text);
+#endif
     std::fprintf(stderr, "Fatal error: %s\n%s\n", fatal_kind_name(kind), text);
     if (more != nullptr)
         std::fputs(more, stderr);
@@ -1705,6 +1718,111 @@ void raise_float_range()
     char text[128];
     const int n = std::snprintf(text, sizeof text, "(%d, '%s')", ERANGE, why);
     raise_kind(FaultKind::OverflowError, text, static_cast<std::size_t>(n));
+}
+
+// -- the native stack and the recursion limit (SPEC.md 4.3) ----------------------------------
+
+namespace {
+
+struct StackBounds {
+    std::uintptr_t low = 0, high = 0;   // [low, high): both 0 where they are not known
+    bool found = false;                 // looked up, or given by the host (set_stack)
+};
+thread_local StackBounds stack_bounds;
+
+// What stays free below the last activation: what the runtime calls between two tests, a raise and
+// its traceback, a host function. A quarter of a small stack.
+constexpr std::uintptr_t stack_margin = 256 << 10;
+
+void find_stack(StackBounds& b)
+{
+    b = StackBounds{0, 0, true};
+#if defined(_WIN32)
+    ULONG_PTR low = 0, high = 0;
+    GetCurrentThreadStackLimits(&low, &high);
+    b.low = low;
+    b.high = high;
+#elif defined(__APPLE__)
+    b.high = reinterpret_cast<std::uintptr_t>(pthread_get_stackaddr_np(pthread_self()));
+    b.low = b.high - pthread_get_stacksize_np(pthread_self());
+#elif defined(__linux__)
+    pthread_attr_t attr;
+    if (pthread_getattr_np(pthread_self(), &attr) != 0)
+        return;
+    void* low = nullptr;
+    std::size_t size = 0;
+    if (pthread_attr_getstack(&attr, &low, &size) == 0) {
+        b.low = reinterpret_cast<std::uintptr_t>(low);
+        b.high = b.low + size;
+        // the first thread's stack grows up to the limit set where the program started; without
+        // one (ulimit -s unlimited), to 256 MiB here, so that an endless recursion ends
+        rlimit most{};
+        if (getpid() == static_cast<pid_t>(syscall(SYS_gettid)) && getrlimit(RLIMIT_STACK, &most) == 0) {
+            const std::uintptr_t most_bytes = most.rlim_cur == RLIM_INFINITY ? std::uintptr_t{256} << 20 : most.rlim_cur;
+            b.low = b.high - (std::min)(most_bytes, b.high);
+        }
+    }
+    pthread_attr_destroy(&attr);
+#endif
+}
+
+// What sys.getrecursionlimit() gives: the value set, also where the limit under way is lower.
+std::atomic<std::uint32_t> limit_set{default_depth_limit};
+
+}  // namespace
+
+std::uintptr_t detail::enter_stack()
+{
+    Context& c = ctx();
+    const std::uintptr_t was = c.stack_low;
+#if !defined(__EMSCRIPTEN__)
+    StackBounds& b = stack_bounds;
+    if (!b.found) [[unlikely]]
+        find_stack(b);
+    const std::uintptr_t here = stack_address();
+    c.stack_low = b.low <= here && here < b.high ? b.low + (std::min)(stack_margin, (b.high - b.low) / 4) : 0;
+#endif
+    return was;
+}
+
+void set_stack(void* low, std::size_t size)
+{
+    const auto at = reinterpret_cast<std::uintptr_t>(low);
+    stack_bounds = StackBounds{at, at + size, low != nullptr};
+    if (ctx().recovery != nullptr)   // script code is under way: from here on
+        detail::enter_stack();
+}
+
+extern "C" void snakehead_set_stack(void* low, unsigned long long size)
+{
+    set_stack(low, static_cast<std::size_t>(size));
+}
+
+Int sys::getrecursionlimit() { return static_cast<std::int64_t>(limit_set.load(std::memory_order_relaxed)); }
+
+void sys::setrecursionlimit(Int n) { set_limit_at(n, ctx().depth); }
+
+void sys::set_limit_at(Int n, std::uint32_t depth)
+{
+    if (n < Int(INT_MIN) || n > Int(INT_MAX))
+        return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C int");
+    const std::int64_t limit = n.value();
+    if (limit < 1)
+        return raise_kind(FaultKind::ValueError, "recursion limit must be greater or equal than 1");
+    if (depth >= limit) {
+        char text[128];
+        const int size = std::snprintf(text, sizeof text,
+                                       "cannot set the recursion limit to %d at the recursion depth %u: the limit is too low",
+                                       static_cast<int>(limit), static_cast<unsigned>(depth));
+        return raise_kind(FaultKind::RecursionError, text, static_cast<std::size_t>(size));
+    }
+    const auto set = static_cast<std::uint32_t>(limit);
+    limit_set.store(set, std::memory_order_relaxed);
+#if defined(__EMSCRIPTEN__)
+    depth_limit.store((std::min)(set, default_depth_limit), std::memory_order_relaxed);
+#else
+    depth_limit.store(set, std::memory_order_relaxed);
+#endif
 }
 
 void fault_recursion()

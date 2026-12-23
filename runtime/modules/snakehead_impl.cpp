@@ -13,6 +13,7 @@ module;
 #include <cfloat>
 #include <charconv>
 #include <chrono>
+#include <climits>
 #include <cmath>
 #include <csetjmp>
 #include <csignal>
@@ -34,6 +35,7 @@ module;
 #include <string_view>
 #include <thread>
 #include <tuple>
+#include <unordered_map>
 #include <unordered_set>
 #include <variant>
 #include <vector>
@@ -56,6 +58,8 @@ module;
 #elif defined(__linux__)
 #include <dlfcn.h>
 #include <execinfo.h>
+#include <sys/resource.h>   // errors.cpp: the bounds of the native stack
+#include <sys/syscall.h>
 #include <unistd.h>
 #include <unwind.h>
 #elif !defined(_WIN32)
@@ -106,6 +110,9 @@ extern "C++" {
 #include "../src/report.cpp"
 #include "../src/str.cpp"
 #include "../src/text.cpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
+#include "../src/trace.cpp"
+#endif
 #include "../src/unicode_data.cpp"
 #if defined(__clang__) && (__clang_major__ == 19 || __clang_major__ == 20)
 }
