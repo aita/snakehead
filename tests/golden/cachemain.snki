@@ -1,6 +1,6 @@
 snakehead-interface 1
 module cachemain (cachemain.py)
 imports cachelib
-def $init() -> None: may raise RecursionError, KeyError, IndexError, ValueError, RuntimeError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise RecursionError, KeyError, IndexError, ValueError, RuntimeError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise RecursionError, KeyError, IndexError, ValueError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, KeyError, IndexError, ValueError, KeyboardInterrupt; may allocate
 cpp-interface 632ab0845550119d3616656bce69c540

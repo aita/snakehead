@@ -66,5 +66,6 @@ f 98 106 17 <lambda>
 322 119 {"y", "x", "\u00e9"},
 324 121 print(
 329 127 print(
-f 112 344 1 <module>
-347 17 k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
+334 133 print({(2**63) ** 2, 16, 8}, {16, 8, 85070591730234615865843651857942052864})
+f 112 347 1 <module>
+350 17 k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))

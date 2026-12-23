@@ -1,0 +1,22 @@
+snakehead-interface 1
+module decorators_methods_overrides (decorators_methods_overrides.py)
+imports abc
+class Base(abc.ABC): heap
+  def m(x: int) -> str: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in decorators_methods_overrides.Impl
+  def _decorated_decorators_methods_overrides_4_Base_n() -> str: may raise NotImplementedError, RecursionError; noalloc
+  def n() -> str: virtual; may raise NotImplementedError, RecursionError; may allocate; overridden in decorators_methods_overrides.Impl
+class Impl(Base): heap
+  def m(x: int) -> str: may raise RecursionError; may allocate
+  def _decorated_decorators_methods_overrides_4_Impl_n() -> str: may raise RecursionError; noalloc
+  def n() -> str: may raise RecursionError; may allocate
+def plus(f: Callable[[A, int], int]) -> Callable[[A, int], int]: may raise RecursionError; may allocate; escapes f
+class A: heap
+  def _decorated_decorators_methods_overrides_1_A_m(x: int) -> int: may raise RecursionError; noalloc; escapes x
+  def m(x: int) -> int: virtual; may raise RecursionError; may allocate; escapes x; overridden in decorators_methods_overrides.B, decorators_methods_overrides.C
+class B(A): heap
+  def m(x: int) -> int: may raise RecursionError; may allocate; escapes x
+class C(A): heap
+  def m(x: int) -> int: may raise RecursionError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+cpp-interface a04f86fbbc0c0194b3a77c284ada705f

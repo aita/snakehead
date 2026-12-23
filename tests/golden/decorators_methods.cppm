@@ -25,43 +25,43 @@ struct C : snakehead::Object {
 
     void init_(snakehead::Int k);
 
-    snakehead::Int _decorated_decorators_methods_C_add(snakehead::Int x, snakehead::Int y = 2,
-                                                       snakehead::Int z = 3);
+    snakehead::Int _decorated_decorators_methods_1_C_add(snakehead::Int x, snakehead::Int y = 2,
+                                                         snakehead::Int z = 3);
 
     virtual snakehead::Int add(snakehead::Int x, snakehead::Int y = 2, snakehead::Int z = 3);
 
-    snakehead::Int _decorated_decorators_methods_C_m(snakehead::Int x);
+    snakehead::Int _decorated_decorators_methods_1_C_m(snakehead::Int x);
 
     snakehead::Int m(snakehead::Int x);
 
-    snakehead::Int _decorated_decorators_methods_C_both(snakehead::Int x);
+    snakehead::Int _decorated_decorators_methods_1_C_both(snakehead::Int x);
 
-    snakehead::Int _decorated_decorators_methods_C_both_2(snakehead::Int x);
+    snakehead::Int _decorated_decorators_methods_1_C_both_2(snakehead::Int x);
 
     snakehead::Int both(snakehead::Int x);
 
-    snakehead::str _decorated_decorators_methods_C_name();
+    snakehead::str _decorated_decorators_methods_1_C_name();
 
     snakehead::str name();
 
-    snakehead::Int _decorated_decorators_methods_C_more(snakehead::Int x, snakehead::Int y,
-                                                        snakehead::tuple_of<snakehead::Int> rest);
+    snakehead::Int _decorated_decorators_methods_1_C_more(snakehead::Int x, snakehead::Int y,
+                                                          snakehead::tuple_of<snakehead::Int> rest);
 
     snakehead::Int more(snakehead::Int x);
 
-    snakehead::str _decorated_decorators_methods_C_plain();
+    snakehead::str _decorated_decorators_methods_1_C_plain();
 
     snakehead::str plain();
 
-    snakehead::Int _decorated_decorators_methods_C_fact(snakehead::Int n);
+    snakehead::Int _decorated_decorators_methods_1_C_fact(snakehead::Int n);
 
     virtual snakehead::Int fact(snakehead::Int n);
 
-    void _decorated_decorators_methods_C_say();
+    void _decorated_decorators_methods_1_C_say();
 
     void say();
 
-    snakehead::str snk_u_Zudecorated_decorators_methods_C_ZuZustr_Zu();
+    snakehead::str snk_u_Zudecorated_decorators_methods_1_C_ZuZustr_Zu();
 
     snakehead::str str_();
 
@@ -74,8 +74,8 @@ struct D : C {
     static const snakehead::Descriptor descriptor;
 
     // L89: @log def add(self, x: int, y: int = 2, *, z: int = 3) -> int:
-    snakehead::Int _decorated_decorators_methods_D_add(snakehead::Int x, snakehead::Int y = 2,
-                                                       snakehead::Int z = 3);
+    snakehead::Int _decorated_decorators_methods_1_D_add(snakehead::Int x, snakehead::Int y = 2,
+                                                         snakehead::Int z = 3);
 
     // L89: log def add(self, x: int, y: int = 2, *, z: int = 3) -> int:
     snakehead::Int add(snakehead::Int x, snakehead::Int y = 2, snakehead::Int z = 3) override;
@@ -92,7 +92,7 @@ struct A : ::snk::abc::ABC {
     static const snakehead::Descriptor descriptor;
 
     // L98: @abstractmethod @log def go(self) -> int:
-    snakehead::Int _decorated_decorators_methods_A_go();
+    snakehead::Int _decorated_decorators_methods_1_A_go();
 
     // L99: log def go(self) -> int:
     virtual snakehead::Int go();
@@ -106,7 +106,7 @@ struct B : A {
     static const snakehead::Descriptor descriptor;
 
     // L105: @log def go(self) -> int:
-    snakehead::Int _decorated_decorators_methods_B_go();
+    snakehead::Int _decorated_decorators_methods_1_B_go();
 
     // L105: log def go(self) -> int:
     snakehead::Int go() override;

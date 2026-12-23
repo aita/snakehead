@@ -106,7 +106,7 @@ let expand ?(on_self = false) (k : kind) (f : A.funcdef) ~(def : A.stmt) ~impl ~
   if List.length params > 12 then unsupported "a cached function with more than 12 parameters is not supported yet";
   let ann (x : A.arg) = match x.annotation with Some t -> t | None -> unsupported "%s needs type hints to be cached" f.fname in
   let ret = match f.returns with Some r -> r | None -> unsupported "%s needs a return annotation to be cached" f.fname in
-  let none = ret.desc = A.Constant A.None_ in
+  let none = A.is_none_type ret in
   let e d = A.mk d at in
   let s d = { A.s = d; sloc = at } in
   let name n = e (A.Name n) and int n = e (A.Constant (A.Int (string_of_int n))) in
@@ -117,7 +117,8 @@ let expand ?(on_self = false) (k : kind) (f : A.funcdef) ~(def : A.stmt) ~impl ~
   let add n = s (A.AugAssign (name n, A.Add, int 1)) in
   let ret_ v = s (A.Return (Some v)) in
   let cache = "$cache_" ^ f.fname and hits = "$hits_" ^ f.fname and misses = "$misses_" ^ f.fname in
-  let how = "$how" and result = "$result" and oldest = "$oldest" in
+  let how = "$how" and result = "$result" in
+  let len x = call "$builtin_len" [ x ] in   (* (Context.Hidden.builtin: whatever `len` is in the program) *)
   let arg ?t n : A.arg = { name = n; annotation = t; aloc = at } in
   let args xs : A.arguments = { posonlyargs = []; args = xs; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
   let plain = List.map (fun (x : A.arg) -> arg ~t:(ann x) x.name) params in
@@ -156,8 +157,8 @@ let expand ?(on_self = false) (k : kind) (f : A.funcdef) ~(def : A.stmt) ~impl ~
              | None -> [ store ]
              | Some n ->   (* (a call inside this one may have stored the key already: it stays) *)
                [ s (A.If (e (A.Compare (name key, [ A.NotIn ], [ name cache ])),
-                          [ s (A.If (e (A.Compare (call "len" [ name cache ], [ A.GtE ], [ int n ])),
-                                     [ s (A.For (name oldest, name cache, [ s (A.Delete [ e (A.Subscript (name cache, name oldest)) ]); s A.Break ], [])) ],
+                          [ s (A.If (e (A.Compare (len (name cache), [ A.GtE ], [ int n ])),
+                                     [ s (A.Expr (e (A.Call (e (A.Attribute (name cache, "drop_first")), [], [])))) ],
                                      []));
                             store ],
                           [])) ])
@@ -174,15 +175,17 @@ let expand ?(on_self = false) (k : kind) (f : A.funcdef) ~(def : A.stmt) ~impl ~
     fn (cached f.fname) (args (arg ~t:(name "int") how :: plain)) ret body;
     fn (value f.fname) (args plain) ret through;
     s (A.FunctionDef { f with decorators = []; body = through });
-    fn (info f.fname) (args []) (name cacheinfo) [ ret_ (call cacheinfo [ name hits; name misses; size; call "len" [ name cache ] ]) ];
+    fn (info f.fname) (args []) (name cacheinfo) [ ret_ (call cacheinfo [ name hits; name misses; size; len (name cache) ]) ];
     fn (clear f.fname) (args []) (e (A.Constant A.None_))
       [ s (A.Global [ hits; misses ]); s (A.Expr (e (A.Call (e (A.Attribute (name cache, "clear")), [], []))));
         set hits (int 0); set misses (int 0) ] ]
 
 (* The name $cached_ and the others are given for the method [m] of the class [c], and the
-   method's def's own *)
-let method_key c m = Printf.sprintf "method_%s_%s" c m
-let method_impl c m = Printf.sprintf "_cached_%s_%s" c m
+   method's def's own. (The class's length: class A's B_c and class A_B's c are two; the file: a
+   subclass of the same name is in another.) *)
+let method_key c m = Printf.sprintf "method_%d_%s_%s" (String.length c) c m
+let method_impl file c m =
+  Printf.sprintf "_cached_%s_%d_%s_%s" (Filename.remove_extension (Filename.basename file)) (String.length c) c m
 
 (* The method [f] of the class [cname]: what stands in the class for it (its def under a name of
    its own, and a method that asks the lookup, for a call that is not one of the lookup itself: of a
@@ -190,7 +193,7 @@ let method_impl c m = Printf.sprintf "_cached_%s_%s" c m
    whose first parameter is self *)
 let expand_method (k : kind) (f : A.funcdef) ~cname ~(place : A.loc) ~cacheinfo (at : A.loc) : A.stmt list * A.stmt list =
   let a = f.fargs in
-  let key = method_key cname f.fname and impl = method_impl cname f.fname in
+  let key = method_key cname f.fname and impl = method_impl !Diag.file cname f.fname in
   let name n = A.mk (A.Name n) at in
   let self = "$self" in
   let first, posonlyargs, rest = match (a.posonlyargs, a.args) with
@@ -208,6 +211,6 @@ let expand_method (k : kind) (f : A.funcdef) ~cname ~(place : A.loc) ~cacheinfo 
   let given = List.map (fun (x : A.arg) -> name x.name) (posonlyargs @ rest @ a.kwonlyargs) in
   let ask = A.mk (A.Call (name (cached key), all_by_position at (1 + List.length given) :: name first.name :: given, [])) at in
   let body = match f.returns with
-    | Some { desc = A.Constant A.None_; _ } -> [ { A.s = A.Expr ask; sloc = at } ]
+    | Some r when A.is_none_type r -> [ { A.s = A.Expr ask; sloc = at } ]
     | _ -> [ { A.s = A.Return (Some ask); sloc = at } ] in
   ([ def; { A.s = A.FunctionDef { f with decorators = []; body }; sloc = at } ], after)

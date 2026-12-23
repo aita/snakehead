@@ -4282,6 +4282,16 @@ and memo_method fs (m : meth) part =
   | Some (GFunc g) when g.fmod = c.cmod -> Some g
   | _ -> None
 
+(* The method under functools.cache that `n.name` is, of the class [n] or of the object [o] it holds *)
+and cached_method fs n (o : A.expr) name =
+  let c = match (lookup_local fs n, global_of fs n) with
+    | None, Some (GClass c) -> Some c
+    | None, (None | Some (GModule _ | GFunc _)) when n <> "self" -> None
+    | _ -> (match (check_expr fs o).ty with TClass c -> Some c | _ -> None) in
+  match Option.bind c (fun c -> find_method c name) with
+  | Some m when memo_method fs m Syntax.Memo.cached <> None -> Some m
+  | _ -> None
+
 and memo_call fs loc (fn : func) (args : A.expr list) (kws : A.keyword list) xs order =
   match memo_part fs fn Syntax.Memo.cached with
   | None -> mk (Call (Func fn, xs, order)) fn.fsig.ret loc
@@ -4363,12 +4373,12 @@ and builtin_exception fs loc (c : cls) args kws =
    method. *)
 and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   match base.desc with
-  | A.Attribute ({ desc = A.Name n; _ }, name)
-    when List.mem attr [ "cache_info"; "cache_clear" ]
-      && (match global_of fs n with
-          | Some (GClass c) -> (match find_method c name with Some m -> memo_method fs m Syntax.Memo.cached <> None | None -> false)
-          | _ -> false) ->
-    let m = match global_of fs n with Some (GClass c) -> Option.get (find_method c name) | _ -> assert false in
+  | d when attr = "drop_first" && (match d with A.Name n -> not (Names.is_hidden n) | _ -> true)
+           && (match (check_expr fs base).ty with TDict _ -> true | _ -> false) ->
+    error loc "dict has no method drop_first"
+  | A.Attribute ({ desc = A.Name n; _ } as o, name) when List.mem attr [ "cache_info"; "cache_clear" ] && cached_method fs n o name <> None ->
+    (* C.m.cache_info(), or self.m.cache_info() *)
+    let m = Option.get (cached_method fs n o name) in
     if args <> [] || kws <> [] then error loc "%s() takes no arguments" attr;
     let g = Option.get (memo_method fs m (if attr = "cache_info" then Syntax.Memo.info else Syntax.Memo.clear)) in
     mk (Call (Func g, [], [])) g.fsig.ret loc

@@ -330,6 +330,9 @@ void snk_h_top()
                      snakehead::set<snakehead::Int>{1, 16, 8},
                      snakehead::set_constant<snakehead::Int>({([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()), 16, 8}),
                      snakehead::set_constant<snakehead::Int>({([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()), 16, 8}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::Int>({([]() noexcept { static constexpr snakehead::bigint::Constant<5> k{&snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 64u}}; return snakehead::bigint::constant_int(k); }()), 16, 8}),
+                     snakehead::set_constant<snakehead::Int>({([]() noexcept { static constexpr snakehead::bigint::Constant<5> k{&snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 64u}}; return snakehead::bigint::constant_int(k); }()), 16, 8}));
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);

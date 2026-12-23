@@ -153,8 +153,7 @@ snakehead::str snk_h_cached_small(snakehead::Int snk_h_how, snakehead::Int x, sn
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS(snakehead::ctx(), decltype(snk_h_how), decltype(x), decltype(y),
-              std::tuple<snakehead::Int, snakehead::Int, snakehead::str, double>, snakehead::str,
-              std::tuple<snakehead::Int, snakehead::Int, snakehead::str, double>);
+              std::tuple<snakehead::Int, snakehead::Int, snakehead::str, double>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, snk_h_how);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::root<2>(snk_roots_, y);
@@ -199,14 +198,7 @@ snakehead::str snk_h_cached_small(snakehead::Int snk_h_how, snakehead::Int x, sn
     if (!::snk::functools_cache::snk_h_cache_small.contains(snk_h_key)) {
         snakehead::shadow::root<3>(snk_roots_, snk_h_key);
         if (snakehead::len(::snk::functools_cache::snk_h_cache_small) >= 2) {
-            for (std::tuple<snakehead::Int, snakehead::Int, snakehead::str,
-                 double> snk_h_oldest : ::snk::functools_cache::snk_h_cache_small) {
-                snakehead::shadow::root<5>(snk_roots_, snk_h_oldest);
-                ::snk::functools_cache::snk_h_cache_small.erase(snk_h_oldest);
-                snakehead::shadow::root<5>(snk_roots_, snk_h_oldest);
-                SNK_CHECK(12);
-                break;
-            }
+            ::snk::functools_cache::snk_h_cache_small.drop_first();
         }
         ::snk::functools_cache::snk_h_cache_small.set(snk_h_key, snk_h_result);
         snakehead::shadow::root<3>(snk_roots_, snk_h_key);
@@ -285,8 +277,7 @@ void snk_h_cached_say(snakehead::Int snk_h_how, snakehead::str s)
     std::pair<snakehead::Int, snakehead::str> snk_h_key = std::pair<snakehead::Int, snakehead::str>{snk_h_how,
                                                                                                     s};
     bool snk_h_result;
-    SNK_ROOTS(snakehead::ctx(), decltype(s), std::pair<snakehead::Int, snakehead::str>,
-              std::pair<snakehead::Int, snakehead::str>);
+    SNK_ROOTS(snakehead::ctx(), decltype(s), std::pair<snakehead::Int, snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, snk_h_key);
     if (::snk::functools_cache::snk_h_cache_say.contains(snk_h_key)) {
@@ -311,14 +302,7 @@ void snk_h_cached_say(snakehead::Int snk_h_how, snakehead::str s)
     if (!::snk::functools_cache::snk_h_cache_say.contains(snk_h_key)) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         if (snakehead::len(::snk::functools_cache::snk_h_cache_say) >= 128) {
-            for (std::pair<snakehead::Int,
-                 snakehead::str> snk_h_oldest : ::snk::functools_cache::snk_h_cache_say) {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_oldest);
-                ::snk::functools_cache::snk_h_cache_say.erase(snk_h_oldest);
-                snakehead::shadow::root<2>(snk_roots_, snk_h_oldest);
-                SNK_CHECK(18);
-                break;
-            }
+            ::snk::functools_cache::snk_h_cache_say.drop_first();
         }
         ::snk::functools_cache::snk_h_cache_say.set(snk_h_key, snk_h_result);
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);

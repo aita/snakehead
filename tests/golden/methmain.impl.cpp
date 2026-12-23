@@ -17,7 +17,7 @@ import methlib;
 namespace snk::methmain {
 
 // L16: @mine def m(self, x: int) -> int:
-snakehead::Int C::_decorated_methmain_C_m(snakehead::Int x)
+snakehead::Int C::_decorated_methmain_1_C_m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"m", "methmain.py", 16};
     SNK_FRAME(snakehead::Int);
@@ -42,13 +42,13 @@ snakehead::Int C::m(snakehead::Int x)
     snakehead::print("main", "m");
     snakehead::shadow::safe_point();
     // L10: return f(*args, **kwargs)
-    snakehead::Int _decorated_methmain_C_m_1 = _decorated_methmain_C_m(x);
-    snakehead::shadow::root<1>(snk_roots_, _decorated_methmain_C_m_1);
+    snakehead::Int _decorated_methmain_1_C_m_1 = _decorated_methmain_1_C_m(x);
+    snakehead::shadow::root<1>(snk_roots_, _decorated_methmain_1_C_m_1);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
-    return _decorated_methmain_C_m_1;
+    return _decorated_methmain_1_C_m_1;
 }
 
 void C::trace_fields(snakehead::Tracer& t) const

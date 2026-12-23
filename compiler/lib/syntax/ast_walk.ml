@@ -539,7 +539,8 @@ let rec const_value (e : A.expr) : const option =
        | (CInt _ | CBig _), (A.LShift | A.RShift), CInt w when w < 0L -> None
        | CBig v, A.LShift, CInt w ->
          if w > 128L || size v + Int64.to_int w > 128 then None else Some (of_text (Dec.mul v (power "2" (Int64.to_int w))))
-       | CBig v, A.Pow, CInt w when w >= 0L -> if w > 1L then None else Some (if w = 0L then CInt 1L else CBig v)
+       | CBig v, A.Pow, CInt w when w >= 0L ->
+         if w > 128L || size v * Int64.to_int w > 128 then None else Some (of_text (power v (Int64.to_int w)))
        | CInt v, A.RShift, CInt w -> Some (CInt (Int64.shift_right v (if w > 63L then 63 else Int64.to_int w)))
        | CInt v, A.LShift, CInt w ->
          if v <> 0L && w <> 0L && (w > 128L || bits v > 128 - Int64.to_int w) then None

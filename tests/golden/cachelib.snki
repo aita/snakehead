@@ -8,20 +8,20 @@ def square(x: int, name: str) -> int: may raise KeyError, RecursionError; may al
 def $info_square() -> CacheInfo: may allocate
 def $clear_square() -> None: noalloc
 def _decorated__private(x: int) -> int: may raise RecursionError; noalloc; escapes x
-def $cached__private($how: int, x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes $how, x
-def $value__private(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes x
-def _private(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes x
+def $cached__private($how: int, x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes $how, x
+def $value__private(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes x
+def _private(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes x
 def $info__private() -> CacheInfo: may allocate
 def $clear__private() -> None: noalloc
-def through(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes x
+def through(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes x
 class Shape: value dataclass frozen
   field n: int
   dataclass eq hash repr; init(n: int)
-  def _cached_Shape_area(k: int) -> int: may raise RecursionError; may allocate
+  def _cached_cachelib_5_Shape_area(k: int) -> int: may raise RecursionError; may allocate
   def area(k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes self, k
-def $cached_method_Shape_area($how: int, $self: Shape, k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $how, $self, k
-def $value_method_Shape_area($self: Shape, k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $self, k
-def $info_method_Shape_area() -> CacheInfo: may allocate
-def $clear_method_Shape_area() -> None: noalloc
+def $cached_method_5_Shape_area($how: int, $self: Shape, k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $how, $self, k
+def $value_method_5_Shape_area($self: Shape, k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $self, k
+def $info_method_5_Shape_area() -> CacheInfo: may allocate
+def $clear_method_5_Shape_area() -> None: noalloc
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface 0db28567c42b786d4aee0ebb84afdbcf
+cpp-interface dac6f7b431cc0c5038c0257ea8ffd89e

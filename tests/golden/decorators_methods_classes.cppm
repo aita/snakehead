@@ -91,19 +91,19 @@ struct Box : snakehead::Object {
     void init_(T x);
 
     // L21: @chk def get(self) -> T:
-    T _decorated_decorators_methods_classes_Box_get();
+    T _decorated_decorators_methods_classes_3_Box_get();
 
     // L21: chk def get(self) -> T:
     T get();
 
     // L25: @chk def put(self, x: T) -> None:
-    void _decorated_decorators_methods_classes_Box_put(T x);
+    void _decorated_decorators_methods_classes_3_Box_put(T x);
 
     // L25: chk def put(self, x: T) -> None:
     void put(T x);
 
     // L29: @property @chk def val(self) -> T:
-    T _decorated_decorators_methods_classes_Box_val();
+    T _decorated_decorators_methods_classes_3_Box_val();
 
     // L30: chk def val(self) -> T:
     T val();
@@ -121,7 +121,7 @@ template <class T> void Box<T>::init_(T x)
 }
 
 // L21: @chk def get(self) -> T:
-template <class T> T Box<T>::_decorated_decorators_methods_classes_Box_get()
+template <class T> T Box<T>::_decorated_decorators_methods_classes_3_Box_get()
 {
     static constexpr snakehead::Function fn_{"get", "decorators_methods_classes.py", 21};
     SNK_FRAME(T);
@@ -137,13 +137,13 @@ template <class T> T Box<T>::get()
     SNK_ENTER();
     snakehead::print("get");
     // L12: return f(*args, **kwargs)
-    T _decorated_decorators_methods_classes_Box_get_1 = _decorated_decorators_methods_classes_Box_get();
+    T _decorated_decorators_methods_classes_3_Box_get_1 = _decorated_decorators_methods_classes_3_Box_get();
     SNK_CHECK(12);
-    return _decorated_decorators_methods_classes_Box_get_1;
+    return _decorated_decorators_methods_classes_3_Box_get_1;
 }
 
 // L25: @chk def put(self, x: T) -> None:
-template <class T> void Box<T>::_decorated_decorators_methods_classes_Box_put(T x)
+template <class T> void Box<T>::_decorated_decorators_methods_classes_3_Box_put(T x)
 {
     static constexpr snakehead::Function fn_{"put", "decorators_methods_classes.py", 25};
     SNK_FRAME(void);
@@ -158,12 +158,12 @@ template <class T> void Box<T>::put(T x)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("put");
-    _decorated_decorators_methods_classes_Box_put(x);
+    _decorated_decorators_methods_classes_3_Box_put(x);
     SNK_CHECK(12);
 }
 
 // L29: @property @chk def val(self) -> T:
-template <class T> T Box<T>::_decorated_decorators_methods_classes_Box_val()
+template <class T> T Box<T>::_decorated_decorators_methods_classes_3_Box_val()
 {
     static constexpr snakehead::Function fn_{"val", "decorators_methods_classes.py", 29};
     SNK_FRAME(T);
@@ -179,9 +179,9 @@ template <class T> T Box<T>::val()
     SNK_ENTER();
     snakehead::print("val");
     // L12: return f(*args, **kwargs)
-    T _decorated_decorators_methods_classes_Box_val_1 = _decorated_decorators_methods_classes_Box_val();
+    T _decorated_decorators_methods_classes_3_Box_val_1 = _decorated_decorators_methods_classes_3_Box_val();
     SNK_CHECK(12);
-    return _decorated_decorators_methods_classes_Box_val_1;
+    return _decorated_decorators_methods_classes_3_Box_val_1;
 }
 
 template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
@@ -209,25 +209,25 @@ struct P2 : snakehead::Object {
     void init_(snakehead::Int x);
 
     // L48: @swap def dist(self, o: "P2") -> int:
-    snakehead::Int _decorated_decorators_methods_classes_P2_dist(P2* o);
+    snakehead::Int _decorated_decorators_methods_classes_2_P2_dist(P2* o);
 
     // L48: swap def dist(self, o: "P2") -> int:
     snakehead::Int dist(P2* b);
 
     // L52: @chk def plus(self, o: "P2") -> "P2":
-    P2* _decorated_decorators_methods_classes_P2_plus(P2* o);
+    P2* _decorated_decorators_methods_classes_2_P2_plus(P2* o);
 
     // L52: chk def plus(self, o: "P2") -> "P2":
     P2* plus(P2* o);
 
     // L56: @chk def __eq__(self, o: object) -> bool:
-    bool snk_u_Zudecorated_decorators_methods_classes_P2_ZuZueq_Zu(snakehead::Any o);
+    bool snk_u_Zudecorated_decorators_methods_classes_2_P2_ZuZueq_Zu(snakehead::Any o);
 
     // L56: chk def __eq__(self, o: object) -> bool:
     bool eq_(P2* o);
 
     // L60: @chk def size(self) -> int:
-    snakehead::Int _decorated_decorators_methods_classes_P2_size();
+    snakehead::Int _decorated_decorators_methods_classes_2_P2_size();
 
     // L60: chk def size(self) -> int:
     snakehead::Int size();
@@ -288,7 +288,7 @@ struct Base : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L79: @chk def go(self, x: int) -> int:
-    snakehead::Int _decorated_decorators_methods_classes_Base_go(snakehead::Int x);
+    snakehead::Int _decorated_decorators_methods_classes_4_Base_go(snakehead::Int x);
 
     // L79: chk def go(self, x: int) -> int:
     virtual snakehead::Int go(snakehead::Int x);
@@ -316,13 +316,13 @@ struct Grand : Kid {
     static const snakehead::Descriptor descriptor;
 
     // L93: @chk def go(self, x: int) -> int:
-    snakehead::Int _decorated_decorators_methods_classes_Grand_go(snakehead::Int x);
+    snakehead::Int _decorated_decorators_methods_classes_5_Grand_go(snakehead::Int x);
 
     // L93: chk def go(self, x: int) -> int:
     snakehead::Int go(snakehead::Int x) override;
 
     // L97: @chk def fail(self) -> int:
-    snakehead::Int _decorated_decorators_methods_classes_Grand_fail();
+    snakehead::Int _decorated_decorators_methods_classes_5_Grand_fail();
 
     // L97: chk def fail(self) -> int:
     snakehead::Int fail();
@@ -345,7 +345,7 @@ snakehead::fn<snakehead::Int(P2*, P2*)> swap(snakehead::fn<snakehead::Int(P2*, P
 void main();
 
 // L73: @chk def twice(self) -> int:
-snakehead::Int E_Zudecorated_decorators_methods_classes_E_twice(E self);
+snakehead::Int E_Zudecorated_decorators_methods_classes_1_E_twice(E self);
 
 // L73: chk def twice(self) -> int:
 snakehead::Int E_twice(E self);

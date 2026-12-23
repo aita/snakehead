@@ -57,6 +57,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
+  taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
+  where CPython raises `TypeError` (the class has none).
 - A function under `functools.cache` or `lru_cache`: a call with a nan for a `float` parameter is
   counted as a miss and not kept (CPython keeps it, and finds it by the same float object), and a
   nan inside a tuple argument is the `ValueError` it is as any dict's key; an argument's own

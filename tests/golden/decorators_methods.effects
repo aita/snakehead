@@ -4,38 +4,38 @@ abstractmethod: noraise; noalloc
 times: noraise; may allocate: line 20 makes a function value, which allocates
 note: noraise; may allocate: line 33 makes a function value, which allocates
 C.__init__: noraise; noalloc
-C._decorated_decorators_methods_C_add: noraise; may allocate: line 50 makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates
-C.add: noraise; may allocate: line 12 calls C._decorated_decorators_methods_C_add, which makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates (line 50)
-C._decorated_decorators_methods_C_m: noraise; may allocate: line 54 makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates
-C.m: noraise; may allocate: line 24 calls C._decorated_decorators_methods_C_m, which makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates (line 54)
-C._decorated_decorators_methods_C_both: noraise; may allocate: line 60 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
-C._decorated_decorators_methods_C_both_2: noraise; may allocate: line 24 calls C._decorated_decorators_methods_C_both, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 60)
-C.both: noraise; may allocate: line 12 calls C._decorated_decorators_methods_C_both_2, which calls C._decorated_decorators_methods_C_both, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 60)
-C._decorated_decorators_methods_C_name: noraise; may allocate: line 65 allocates a str
+C._decorated_decorators_methods_1_C_add: noraise; may allocate: line 50 makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates
+C.add: noraise; may allocate: line 12 calls C._decorated_decorators_methods_1_C_add, which makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates (line 50)
+C._decorated_decorators_methods_1_C_m: noraise; may allocate: line 54 makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates
+C.m: noraise; may allocate: line 24 calls C._decorated_decorators_methods_1_C_m, which makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates (line 54)
+C._decorated_decorators_methods_1_C_both: noraise; may allocate: line 60 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+C._decorated_decorators_methods_1_C_both_2: noraise; may allocate: line 24 calls C._decorated_decorators_methods_1_C_both, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 60)
+C.both: noraise; may allocate: line 12 calls C._decorated_decorators_methods_1_C_both_2, which calls C._decorated_decorators_methods_1_C_both, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 60)
+C._decorated_decorators_methods_1_C_name: noraise; may allocate: line 65 allocates a str
 C.name: noraise; may allocate: line 36 allocates a str
-C._decorated_decorators_methods_C_more: noraise; may allocate: line 69 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+C._decorated_decorators_methods_1_C_more: noraise; may allocate: line 69 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 C.more: noraise; may allocate: line 24 allocates the tuple of *args
-C._decorated_decorators_methods_C_plain: noraise; noalloc
+C._decorated_decorators_methods_1_C_plain: noraise; noalloc
 C.plain: noraise; may allocate: line 36 allocates a str
-C._decorated_decorators_methods_C_fact: noraise; may allocate: line 77 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-C.fact: noraise; may allocate: line 12 calls C._decorated_decorators_methods_C_fact, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 77)
-C._decorated_decorators_methods_C_say: noraise; noalloc
+C._decorated_decorators_methods_1_C_fact: noraise; may allocate: line 77 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+C.fact: noraise; may allocate: line 12 calls C._decorated_decorators_methods_1_C_fact, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 77)
+C._decorated_decorators_methods_1_C_say: noraise; noalloc
 C.say: noraise; noalloc
-C._decorated_decorators_methods_C___str__: noraise; may allocate: line 85 allocates a str
-C.__str__: noraise; may allocate: line 12 calls C._decorated_decorators_methods_C___str__, which allocates a str (line 85)
-D._decorated_decorators_methods_D_add: noraise; may allocate: line 91 calls C.add, which calls C._decorated_decorators_methods_C_add, which makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates (line 50)
-D.add: noraise; may allocate: line 12 calls D._decorated_decorators_methods_D_add, which calls C.add, which calls C._decorated_decorators_methods_C_add, which makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates (line 50)
-D.fact: noraise; may allocate: line 94 calls C.fact, which calls C._decorated_decorators_methods_C_fact, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 77)
-A._decorated_decorators_methods_A_go: noraise; noalloc
+C._decorated_decorators_methods_1_C___str__: noraise; may allocate: line 85 allocates a str
+C.__str__: noraise; may allocate: line 12 calls C._decorated_decorators_methods_1_C___str__, which allocates a str (line 85)
+D._decorated_decorators_methods_1_D_add: noraise; may allocate: line 91 calls C.add, which calls C._decorated_decorators_methods_1_C_add, which makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates (line 50)
+D.add: noraise; may allocate: line 12 calls D._decorated_decorators_methods_1_D_add, which calls C.add, which calls C._decorated_decorators_methods_1_C_add, which makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates (line 50)
+D.fact: noraise; may allocate: line 94 calls C.fact, which calls C._decorated_decorators_methods_1_C_fact, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 77)
+A._decorated_decorators_methods_1_A_go: noraise; noalloc
 A.go: noraise; noalloc
-B._decorated_decorators_methods_B_go: noraise; may allocate: line 107 calls B.go, which calls B._decorated_decorators_methods_B_go, which makes an int that has no range (`super().go()` is a call's result of plain int), which may be a big int, which allocates (line 107)
-B.go: noraise; may allocate: line 12 calls B._decorated_decorators_methods_B_go, which makes an int that has no range (`super().go()` is a call's result of plain int), which may be a big int, which allocates (line 107)
+B._decorated_decorators_methods_1_B_go: noraise; may allocate: line 107 calls B.go, which calls B._decorated_decorators_methods_1_B_go, which makes an int that has no range (`super().go()` is a call's result of plain int), which may be a big int, which allocates (line 107)
+B.go: noraise; may allocate: line 12 calls B._decorated_decorators_methods_1_B_go, which makes an int that has no range (`super().go()` is a call's result of plain int), which may be a big int, which allocates (line 107)
 main: noraise; may allocate: line 111 allocates a C object (it escapes: stored in a literal at line 111)
 $init: noraise; may allocate: line 121 calls main, which allocates a C object (it escapes: stored in a literal at line 111) (line 111)
 $start: noraise; may allocate: line 3 calls $init, which calls main, which allocates a C object (it escapes: stored in a literal at line 111) (line 111)
-lambda (line 52): noraise; may allocate: line 52 calls C._decorated_decorators_methods_C_m, which makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates (line 54)
-lambda (line 58): noraise; may allocate: line 58 calls C._decorated_decorators_methods_C_both, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 60)
-lambda (line 63): noraise; may allocate: line 63 calls C._decorated_decorators_methods_C_name, which allocates a str (line 65)
+lambda (line 52): noraise; may allocate: line 52 calls C._decorated_decorators_methods_1_C_m, which makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates (line 54)
+lambda (line 58): noraise; may allocate: line 58 calls C._decorated_decorators_methods_1_C_both, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 60)
+lambda (line 63): noraise; may allocate: line 63 calls C._decorated_decorators_methods_1_C_name, which allocates a str (line 65)
 lambda (line 67): noraise; may allocate: line 67 allocates the tuple of *args
 lambda (line 71): noraise; noalloc
 inner (line 21): noraise; may allocate: line 24 calls a function value, which may do anything

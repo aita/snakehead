@@ -2491,6 +2491,10 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
             }
             return wp(nullptr);
         }
+        if (name == "drop_first" && n == 1) {   // functools.lru_cache's lookup
+            d.drop_first();
+            return wp(nullptr);
+        }
         if (name == "popitem" && n == 1) {
             if (d.size().value() == 0)
                 throw_text<KeyError>("popitem(): dictionary is empty");

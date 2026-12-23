@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::methlib {
 
 // L15: @log def m(self, x: int) -> int:
-snakehead::Int C::_decorated_methlib_C_m(snakehead::Int x)
+snakehead::Int C::_decorated_methlib_1_C_m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"m", "methlib.py", 15};
     SNK_FRAME(snakehead::Int);
@@ -35,17 +35,17 @@ snakehead::Int C::m(snakehead::Int x)
     snakehead::print("lib", "m");
     snakehead::shadow::safe_point();
     // L9: return f(*args, **kwargs)
-    snakehead::Int _decorated_methlib_C_m_1 = _decorated_methlib_C_m(x);
-    snakehead::shadow::root<1>(snk_roots_, _decorated_methlib_C_m_1);
+    snakehead::Int _decorated_methlib_1_C_m_1 = _decorated_methlib_1_C_m(x);
+    snakehead::shadow::root<1>(snk_roots_, _decorated_methlib_1_C_m_1);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
-    return _decorated_methlib_C_m_1;
+    return _decorated_methlib_1_C_m_1;
 }
 
 // L19: @log def n(self, x: int) -> int:
-snakehead::Int C::_decorated_methlib_C_n(snakehead::Int x)
+snakehead::Int C::_decorated_methlib_1_C_n(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"n", "methlib.py", 19};
     SNK_FRAME(snakehead::Int);
@@ -70,13 +70,13 @@ snakehead::Int C::n(snakehead::Int x)
     snakehead::print("lib", "n");
     snakehead::shadow::safe_point();
     // L9: return f(*args, **kwargs)
-    snakehead::Int _decorated_methlib_C_n_1 = _decorated_methlib_C_n(x);
-    snakehead::shadow::root<1>(snk_roots_, _decorated_methlib_C_n_1);
+    snakehead::Int _decorated_methlib_1_C_n_1 = _decorated_methlib_1_C_n(x);
+    snakehead::shadow::root<1>(snk_roots_, _decorated_methlib_1_C_n_1);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
-    return _decorated_methlib_C_n_1;
+    return _decorated_methlib_1_C_n_1;
 }
 
 void C::trace_fields(snakehead::Tracer&) const {}

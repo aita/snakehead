@@ -14,10 +14,10 @@ def $value_pick(c: Color, xs: tuple[int, str], flag: bool) -> list[int]: may rai
 def pick(c: Color, xs: tuple[int, str], flag: bool) -> list[int]: may raise KeyError, RecursionError; may allocate; escapes c, xs, flag
 def $info_pick() -> CacheInfo: may allocate
 def $clear_pick() -> None: noalloc
-def _decorated_again(n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate; escapes n
-def $cached_again($how: int, n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate; escapes $how, n
-def $value_again(n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate; escapes n
-def again(n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate; escapes n
+def _decorated_again(n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes n
+def $cached_again($how: int, n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes $how, n
+def $value_again(n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes n
+def again(n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes n
 def $info_again() -> CacheInfo: may allocate
 def $clear_again() -> None: noalloc
 def _decorated_maybe(s: str | None, k: int | None) -> str | None: may raise RecursionError; noalloc; escapes s
@@ -32,14 +32,14 @@ def $value_now() -> int: may raise KeyError, RecursionError; may allocate
 def now() -> int: may raise KeyError, RecursionError; may allocate
 def $info_now() -> CacheInfo: may allocate
 def $clear_now() -> None: noalloc
-def apply(f: Callable[[int], int], n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate; escapes n
-def main() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError, RuntimeError; may allocate
+def apply(f: Callable[[int], int], n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes n
+def main() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError; may allocate
 def _decorated_fail(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate
 def $cached_fail($how: int, n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes $how, n
 def $value_fail(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes n
 def fail(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes n
 def $info_fail() -> CacheInfo: may allocate
 def $clear_fail() -> None: noalloc
-def $init() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError, RuntimeError; may allocate
-def $start() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError, RuntimeError; may allocate
+def $init() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError; may allocate
+def $start() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError; may allocate
 cpp-interface 79ce79b9e3f26893decaaa83f6d70800

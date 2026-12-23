@@ -553,7 +553,7 @@ let expand ~fresh (w : wrapping) consts ~(target : string) ~(shown : string) ~(f
     let refused n =
       error w.wloc "%s holds what %s gives, None, and is bound to something else in %s too: not supported yet, rename one"
         n fd.fname wd.fname in
-    let body = match ret.desc with A.Constant A.None_ -> without_result ~target ~refused body | _ -> body in
+    let body = if A.is_none_type ret then without_result ~target ~refused body else body in
     if uses args body || uses kwargs body then
       error w.wloc "this wrapper uses *%s or **%s otherwise than as %s(*%s, **%s): a ParamSpec decorator is written into the function it decorates (docs/design/decorators.md)"
         vararg kwarg w.fparam vararg kwarg;
@@ -632,6 +632,8 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
      | _ -> ());
     List.iter (List.iter imports) (W.blocks s) in
   List.iter imports m.body;
+  (* (a name the module binds again itself is no longer functools') *)
+  Hashtbl.filter_map_inplace (fun n k -> if W.binding_sites m.body n > 0 then None else Some k) caches;
   if not !any && Hashtbl.length wraps = 0 && Hashtbl.length caches = 0 then m
   else begin
     let top = top_names m.body in
@@ -776,6 +778,8 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
         error first.loc "a decorator on a generator or an async method is not supported yet: such a one is not a function value here";
       if List.mem f.fname [ "__init__"; "__new__"; "__del__"; "__post_init__" ] then
         error first.loc "a decorator on %s is not supported yet: what it assigns to self is read from its own code" f.fname;
+      if f.fname = "__exit__" then
+        error first.loc "a decorator on __exit__ is not supported yet: the with statement gives it an exception, which is no object value here";
       if f.type_params <> [] then error first.loc "a decorator on a generic method is not supported yet";
       let last = (List.nth user_ds (List.length user_ds - 1)).loc in
       let named names (d : A.expr) = match d.desc with
@@ -798,7 +802,13 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
           | Error why -> error d.loc "this decorator on a method is not supported yet: %s (docs/design/decorators.md)" why) user_ds in
       (* (the class's own name: a subclass's of the same name is in another module; Decl rejects
          two that are alike even so) *)
-      let own k = fresh (Printf.sprintf "%s_%s_%s" (Filename.remove_extension (Filename.basename !Diag.file)) cname k) in
+      (* an abstract method without a body of its own: no call runs it, or what is around it *)
+      let bodyless = List.for_all (fun (s : A.stmt) -> match s.s with
+          | A.Pass | A.Expr { desc = A.Constant (A.Ellipsis | A.Str _); _ } -> true | _ -> false) f.body in
+      if bodyless && List.exists (named [ "abstractmethod" ]) above then
+        ([ { A.s = A.FunctionDef { f with decorators = above @ below_all }; sloc = at } ], [])
+      else
+      let own k = fresh (Printf.sprintf "%s_%d_%s_%s" (Filename.remove_extension (Filename.basename !Diag.file)) (String.length cname) cname k) in
       let impl = own f.fname in
       Ctxmgr.name_source impl at.line f.fname;
       let def = { A.s = A.FunctionDef { f with fname = impl; decorators = below }; sloc = at } in
@@ -888,7 +898,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
             | Some (cname, _) ->
               if cname = "" then error d.loc "functools.cache on a method of a class inside a function is not supported yet: put the class at the module's top";
               if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then error d.loc "functools.cache on %s is not supported yet" f.fname;
-              Ctxmgr.name_source (Memo.method_impl cname f.fname) at.line f.fname;
+              Ctxmgr.name_source (Memo.method_impl !Diag.file cname f.fname) at.line f.fname;
               cached := true;
               let defs, after = Memo.expand_method kind f ~cname ~place:at ~cacheinfo:(Lazy.force cacheinfo) d.loc in
               after_class := !after_class @ after;
@@ -975,15 +985,39 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
     if Hashtbl.length wraps = 0 && Hashtbl.length caches = 0 then { A.body = body }
     else begin
       (* what is left of wraps, and its import, which is gone *)
-      let check (e : A.expr) =
-        (match e.desc with
-         | A.Name n when Hashtbl.mem wraps n -> wraps_misused e.loc
-         | A.Name n when Hashtbl.mem caches n -> cache_misused e.loc n
-         | A.Attribute ({ desc = A.Name m; _ }, n) when Hashtbl.mem caches (m ^ "." ^ n) -> cache_misused e.loc n
-         | A.Attribute ({ desc = A.Name m; _ }, "wraps") when Hashtbl.mem wraps (m ^ ".wraps") -> wraps_misused e.loc
-         | _ -> ());
-        e in
-      let body = List.map (Ctxmgr.map_stmt check) body in
+      let check hidden (e : A.expr) =
+        let free n = not (List.mem n hidden) in
+        match e.desc with
+        | A.Name n when Hashtbl.mem wraps n && free n -> wraps_misused e.loc
+        | A.Name n when Hashtbl.mem caches n && free n -> cache_misused e.loc n
+        | A.Attribute ({ desc = A.Name m; _ }, n) when Hashtbl.mem caches (m ^ "." ^ n) && free m -> cache_misused e.loc n
+        | A.Attribute ({ desc = A.Name m; _ }, "wraps") when Hashtbl.mem wraps (m ^ ".wraps") && free m -> wraps_misused e.loc
+        | _ -> () in
+      (* (in each scope but where a local of the name hides it) *)
+      let rec expr hidden (e : A.expr) =
+        check hidden e;
+        let inner names xs = List.iter (expr (names @ hidden)) xs in
+        match e.desc with
+        | A.Lambda (a, b) ->
+          List.iter (expr hidden) (a.defaults @ List.filter_map Fun.id a.kw_defaults);
+          inner (List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg)) [ b ]
+        | A.ListComp (_, gs) | A.SetComp (_, gs) | A.DictComp (_, _, gs) | A.GeneratorExp (_, gs) ->
+          inner (List.concat_map (fun (g : A.comprehension) -> W.target_names g.target) gs) (W.children e)
+        | _ -> List.iter (expr hidden) (W.children e) in
+      let rec stmt hidden (s : A.stmt) =
+        match s.s with
+        | A.FunctionDef f ->
+          List.iter (expr hidden) (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
+          let own = Hashtbl.fold (fun n _ acc -> n :: acc) (W.scope_bindings f) [] in
+          List.iter (stmt (own @ hidden)) f.body
+        | A.ClassDef c ->
+          List.iter (expr hidden) (c.cdecorators @ c.bases);
+          (* (its body's names are no names of its methods) *)
+          let own = Hashtbl.fold (fun n _ acc -> n :: acc) (W.assigned_names c.cbody) [] in
+          List.iter (fun (s : A.stmt) -> match s.s with
+              | A.FunctionDef _ -> stmt hidden s | _ -> stmt (own @ hidden) s) c.cbody
+        | _ -> List.iter (expr hidden) (W.stmt_exprs s); List.iter (List.iter (stmt hidden)) (W.blocks s) in
+      List.iter (stmt []) body;
       let rec drop (s : A.stmt) =
         match s.s with
         | A.ImportFrom (Some "functools", aliases, 0) -> (

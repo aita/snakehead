@@ -2232,7 +2232,7 @@ const NativeEntry native_table[] = {
                 raise_text<RuntimeError>("dictionary changed size during iteration");
                 return -1;
             }
-            std::int64_t i = iv(a[1]).value();
+            std::int64_t i = std::max(iv(a[1]).value(), static_cast<std::int64_t>(t.front));
             const auto size = static_cast<std::int64_t>(t.entries.size());
             while (i < size && !t.entries[static_cast<std::size_t>(i)].live)
                 ++i;

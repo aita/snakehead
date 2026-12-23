@@ -7,19 +7,19 @@ square: may raise KeyError; may allocate: line 7 calls $cached_square, which mak
 $info_square: noraise; may allocate: line 7 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_square: noraise; noalloc
 _decorated__private: noraise; noalloc
-$cached__private: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 13 makes an int that has no range (`$hits__private` is a module variable), which may be a big int, which allocates
-$value__private: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 13 calls $cached__private, which makes an int that has no range (`$hits__private` is a module variable), which may be a big int, which allocates (line 13)
-_private: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 13 calls $cached__private, which makes an int that has no range (`$hits__private` is a module variable), which may be a big int, which allocates (line 13)
+$cached__private: may raise IndexError, KeyError, ValueError; may allocate: line 13 makes an int that has no range (`$hits__private` is a module variable), which may be a big int, which allocates
+$value__private: may raise IndexError, KeyError, ValueError; may allocate: line 13 calls $cached__private, which makes an int that has no range (`$hits__private` is a module variable), which may be a big int, which allocates (line 13)
+_private: may raise IndexError, KeyError, ValueError; may allocate: line 13 calls $cached__private, which makes an int that has no range (`$hits__private` is a module variable), which may be a big int, which allocates (line 13)
 $info__private: noraise; may allocate: line 13 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear__private: noraise; noalloc
-through: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 20 calls $cached__private, which makes an int that has no range (`$hits__private` is a module variable), which may be a big int, which allocates (line 13)
-Shape._cached_Shape_area: noraise; may allocate: line 30 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
-Shape.area: may raise KeyError; may allocate: line 27 calls $cached_method_Shape_area, which makes an int that has no range (`$hits_method_Shape_area` is a module variable), which may be a big int, which allocates (line 27)
-$cached_method_Shape_area: may raise KeyError; may allocate: line 27 makes an int that has no range (`$hits_method_Shape_area` is a module variable), which may be a big int, which allocates
-$value_method_Shape_area: may raise KeyError; may allocate: line 27 calls $cached_method_Shape_area, which makes an int that has no range (`$hits_method_Shape_area` is a module variable), which may be a big int, which allocates (line 27)
-$info_method_Shape_area: noraise; may allocate: line 27 allocates a CacheInfo object (its field maxsize is a int | None)
-$clear_method_Shape_area: noraise; noalloc
+through: may raise IndexError, KeyError, ValueError; may allocate: line 20 calls $cached__private, which makes an int that has no range (`$hits__private` is a module variable), which may be a big int, which allocates (line 13)
+Shape._cached_cachelib_5_Shape_area: noraise; may allocate: line 30 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Shape.area: may raise KeyError; may allocate: line 27 calls $cached_method_5_Shape_area, which makes an int that has no range (`$hits_method_5_Shape_area` is a module variable), which may be a big int, which allocates (line 27)
+$cached_method_5_Shape_area: may raise KeyError; may allocate: line 27 makes an int that has no range (`$hits_method_5_Shape_area` is a module variable), which may be a big int, which allocates
+$value_method_5_Shape_area: may raise KeyError; may allocate: line 27 calls $cached_method_5_Shape_area, which makes an int that has no range (`$hits_method_5_Shape_area` is a module variable), which may be a big int, which allocates (line 27)
+$info_method_5_Shape_area: noraise; may allocate: line 27 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_method_5_Shape_area: noraise; noalloc
 $init: noraise; may allocate: line 7 allocates a dict
 [cachemain.py]
-$init: may raise KeyError, IndexError, ValueError, RuntimeError; may allocate: line 3 calls $init, which allocates a dict (line 7)
-$start: may raise KeyError, IndexError, ValueError, RuntimeError; may allocate: line 3 calls $init, which calls $init, which allocates a dict (line 7)
+$init: may raise KeyError, IndexError, ValueError; may allocate: line 3 calls $init, which allocates a dict (line 7)
+$start: may raise KeyError, IndexError, ValueError; may allocate: line 3 calls $init, which calls $init, which allocates a dict (line 7)

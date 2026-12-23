@@ -242,7 +242,7 @@ snakehead::Int snk_h_cached_double(snakehead::Int snk_h_how, Q* q, snakehead::In
                                                                                                               k};
     snakehead::Int snk_h_result;
     SNK_ROOTS(snakehead::ctx(), decltype(q), decltype(k), std::tuple<snakehead::Int, Q*,
-              snakehead::Int>, snakehead::Int, std::tuple<snakehead::Int, Q*, snakehead::Int>);
+              snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, q);
     snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::shadow::root<2>(snk_roots_, snk_h_key);
@@ -272,14 +272,7 @@ snakehead::Int snk_h_cached_double(snakehead::Int snk_h_how, Q* q, snakehead::In
     if (!::snk::functools_cache_objects::snk_h_cache_double.contains(snk_h_key)) {
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
         if (snakehead::len(::snk::functools_cache_objects::snk_h_cache_double) >= 3) {
-            for (std::tuple<snakehead::Int, Q*,
-                 snakehead::Int> snk_h_oldest : ::snk::functools_cache_objects::snk_h_cache_double) {
-                snakehead::shadow::root<4>(snk_roots_, snk_h_oldest);
-                ::snk::functools_cache_objects::snk_h_cache_double.erase(snk_h_oldest);
-                snakehead::shadow::root<4>(snk_roots_, snk_h_oldest);
-                SNK_CHECK(33);
-                break;
-            }
+            ::snk::functools_cache_objects::snk_h_cache_double.drop_first();
         }
         ::snk::functools_cache_objects::snk_h_cache_double.set(snk_h_key, snk_h_result);
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
