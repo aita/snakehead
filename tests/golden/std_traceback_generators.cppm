@@ -26,21 +26,21 @@ struct Guard : snakehead::Object {
     // L27: def __enter__(self) -> "Guard":
     Guard* enter_();
 
-    // L30: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> bool:
+    // L30: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
     bool exit_(const snakehead::Descriptor*, snakehead::BaseException*, snakehead::Traceback* tb);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L35: class BadEnter:
+// L34: class BadEnter:
 struct BadEnter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L36: def __enter__(self) -> "BadEnter":
+    // L35: def __enter__(self) -> "BadEnter":
     BadEnter* enter_();
 
-    // L39: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> bool:
+    // L38: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> bool:
     bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -99,7 +99,7 @@ struct gen2 final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
 // L7: def lines(tb: TracebackType | None) -> list[int]:
 snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb);
 
-// L43: def main() -> None:
+// L42: def main() -> None:
 void main();
 
 // std_traceback_generators.py's top, which the initialisation runs.
@@ -108,7 +108,7 @@ void snk_h_top();
 // The module's initialisation (std_traceback_generators.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L74: main()
+// L73: main()
 void snk_h_start();
 
 }  // namespace snk::std_traceback_generators

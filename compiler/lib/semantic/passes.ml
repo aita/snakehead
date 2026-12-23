@@ -7,7 +7,7 @@
    2. raises and fails (Effects.raises_and_fails): what each function may raise, whether it
       may fail, which functions are recursive, which classes are made in two phases;
    3. escapes (Escape.run): which objects live in their function's frame; it needs the
-      recursive functions (their frame budget);
+      recursive functions (their frame budget) and what making an object may raise;
    4. the claims and the rules on effects (Effects.claims_and_rules): an object in the frame is
       no allocation, so it needs the escapes;
    5. side-effect levels (Levels.compute), which the lowering's evaluation order reads;
@@ -242,7 +242,8 @@ let analyse (p : program) =
   Jobs_check.program p;
   Unset.classes p;
   Effects.raises_and_fails p;
-  Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m);
+  Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
+    ~may_raise:(fun e -> Effects.expr_raises e <> []);
   Effects.claims_and_rules p;
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);

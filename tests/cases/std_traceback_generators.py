@@ -27,9 +27,8 @@ class Guard:
     def __enter__(self) -> "Guard":
         return self
 
-    def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> bool:
+    def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
         print("exit", lines(tb), tb is None)
-        return False
 
 
 class BadEnter:

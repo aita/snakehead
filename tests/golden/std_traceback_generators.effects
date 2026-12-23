@@ -5,6 +5,6 @@ Guard.__enter__: noraise; noalloc
 Guard.__exit__: noraise; may allocate: line 31 calls lines, which allocates a list (line 8)
 BadEnter.__enter__: may raise RuntimeError; noalloc
 BadEnter.__exit__: noraise; noalloc
-main: may raise StopIteration, ValueError; may allocate: line 45 creates a generator, which allocates its frame
-$init: may raise StopIteration, ValueError; may allocate: line 74 calls main, which creates a generator, which allocates its frame (line 45)
-$start: may raise StopIteration, ValueError; may allocate: line 74 calls $init, which calls main, which creates a generator, which allocates its frame (line 45)
+main: may raise StopIteration, ValueError; may allocate: line 44 creates a generator, which allocates its frame
+$init: may raise StopIteration, ValueError; may allocate: line 73 calls main, which creates a generator, which allocates its frame (line 44)
+$start: may raise StopIteration, ValueError; may allocate: line 73 calls $init, which calls main, which creates a generator, which allocates its frame (line 44)
