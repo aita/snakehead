@@ -54,6 +54,9 @@ class Shape(ABC):
     def unit(cls) -> Self:
         return cls()
 
+    def another(self) -> Self:
+        return type(self)()
+
     @abstractmethod
     def sides(self) -> int: ...
 
@@ -67,6 +70,8 @@ class Square(Shape):
 print(type(Last.make(2)).__name__, type(Last.own(3)).__name__, Last.count())
 print(type(Low.make(2)).__name__, Low.own(3).twice(), Low.low().x)
 print(Square.unit().sides())
+shape: Shape = Square()
+print(shape.another().sides())
 kept: list[A] = [A(1), Mid(3), Low(5), Last(7)]
 for a in kept:
     c = a.copy()

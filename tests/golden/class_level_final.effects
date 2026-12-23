@@ -15,10 +15,11 @@ Mid.$new_0_A_1: noraise; may allocate: line 37 allocates a Mid object (it escape
 Low.copy: may raise TypeError; may allocate: line 45 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 Low.low: noraise; may allocate: line 49 allocates a Low object (it escapes: returned at line 49)
 Low.$new_0_A_1: noraise; may allocate: line 43 allocates a Low object (it escapes: returned at line 43)
-Shape.unit: may raise TypeError; may allocate: line 55 calls Square.$new_1_Shape_0, which allocates a Square object (it escapes: returned at line 62) (line 62)
+Shape.unit: may raise TypeError; may allocate: line 55 calls Square.$new_1_Shape_0, which allocates a Square object (it escapes: returned at line 65) (line 65)
+Shape.another: may raise TypeError; may allocate: line 58 allocates a Square object (it escapes: returned at line 58)
 Shape.sides: may raise NotImplementedError; noalloc
 Shape.$new_1_Shape_0: may raise TypeError; noalloc
 Square.sides: noraise; noalloc
-Square.$new_1_Shape_0: noraise; may allocate: line 62 allocates a Square object (it escapes: returned at line 62)
-$init: may raise TypeError; may allocate: line 8 allocates a list
-$start: may raise TypeError; may allocate: line 3 calls $init, which allocates a list (line 8)
+Square.$new_1_Shape_0: noraise; may allocate: line 65 allocates a Square object (it escapes: returned at line 65)
+$init: may raise TypeError, NotImplementedError; may allocate: line 8 allocates a list
+$start: may raise TypeError, NotImplementedError; may allocate: line 3 calls $init, which allocates a list (line 8)

@@ -90,28 +90,27 @@ struct Shape : ::snk::abc::ABC {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L54: def unit(cls) -> Self:
     Shape* unit();
 
-    // L58: def sides(self) -> int:
+    Shape* another();
+
     virtual snakehead::Int sides();
 
-    // L54: def unit(cls) -> Self:
     virtual Shape* snk_h_new_1_Shape_0();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L61: @final
-// L62: class Square(Shape):
+// L64: @final
+// L65: class Square(Shape):
 struct Square : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L63: def sides(self) -> int:
+    // L66: def sides(self) -> int:
     snakehead::Int sides() override;
 
-    // L62: class Square(Shape):
+    // L65: class Square(Shape):
     Shape* snk_h_new_1_Shape_0() override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -119,6 +118,7 @@ struct Square : Shape {
 
 inline snakehead::list<snakehead::str> snk_h_class_A_names = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::list<snakehead::str> snk_h_class_Last_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline Shape* shape{};
 inline snakehead::list<A*> kept = snakehead::list<A*>::of_object(nullptr);
 inline A* a{};
 inline bool snk_h_set_a{};
@@ -130,6 +130,7 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, snk_h_class_A_names);
     snakehead::trace(snk_h_tracer, snk_h_class_Last_names);
+    snakehead::trace(snk_h_tracer, shape);
     snakehead::trace(snk_h_tracer, kept);
     snakehead::trace(snk_h_tracer, a);
     snakehead::trace(snk_h_tracer, c);

@@ -105,6 +105,7 @@ let is_abstractmethod (g : Context.global option) =
    those whose nearest definition, from [c] up, is abstract. *)
 let unimplemented (c : Hir.cls) =
   let rec walk seen acc (k : Hir.cls) =
+    let k = Hir.generic_of k in
     let own = List.map (fun (m : Hir.meth) -> m.mname) k.methods in
     let acc = acc @ List.filter (fun n -> not (List.mem n seen) && Hashtbl.mem abstract (abstract_key k n)) own in
     let seen = seen @ own in
