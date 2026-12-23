@@ -465,6 +465,13 @@ assigned, which is CPython's order. A name given twice (`_, x, _ = f()`) keeps t
 right; an empty container there (`a = b = []`) is rejected, since its type would come from
 neither target.
 
+**A value whose length is known only when the program runs** (`w, h = s.split("x")`,
+`A, B, C = range(3)`; a list, a `tuple[T, ...]`, a dict, a view, an iterator) is counted before the
+first name is assigned (`Check.unpack_counted`), with CPython's ValueErrors (`too many values to
+unpack (expected 2, got 3)`; without the count for an iterable that does not tell its length, of
+which one item past the names is taken). A str is rejected, as mypy does.
+`tests/cases/unpack_counted.py`.
+
 **Starred targets** (`first, *rest = xs`, `*init, last = xs`, `a, *mid, z = t`; in a `for`, a
 comprehension and a nested tuple too): the starred name takes the list of the items the other
 targets leave (`Check.assign_starred`). The value is held in a hidden local

@@ -11342,6 +11342,56 @@ and assign_chained fs loc (targets : A.expr list) (value : A.expr) =
        :: List.map (fun (t : A.expr) -> { A.s = A.Assign ([ t ], a_name tmp value.loc); sloc = loc }) targets)
   end
 
+(* a, b = v of a value whose length is known only when the program runs (a list, s.split("x"),
+   range(3)): its items in hidden names, counted before the first name is assigned, with CPython's
+   ValueErrors. A list, a tuple[T, ...] and a dict tell their length; of any other iterable one item
+   more than the names is taken, as CPython takes it. *)
+and unpack_counted fs loc (names : A.expr list) (l : A.loc) value =
+  let count = List.length names in
+  let whole = Hidden.unpacked_whole (List.hd names).loc and items = Hidden.unpacked_parts (List.hd names).loc in
+  let str s = A.mk (A.Constant (A.Str s)) l in
+  let hold name (x : expr) =
+    Hashtbl.replace fs.local_names name ();
+    let v = declare_var fs l name x.ty in
+    mk_stmt (Assign (v, x)) loc in
+  let len n = a_call (Hidden.builtin "len") [ a_name n l ] l in
+  let fault test text =
+    check_stmt fs (a_if test [ { A.s = A.Raise (Some (a_call (Hidden.builtin "ValueError") [ text ] l), None); sloc = loc } ] [] loc) in
+  let got what n = A.mk (A.JoinedStr [ str (Printf.sprintf "%s values to unpack (expected %d, got " what count); A.mk (A.FormattedValue (len n, -1, None)) l; str ")" ]) l in
+  let short n = fault (a_cmp (len n) A.Lt (a_int count l) l) (got "not enough" n) in
+  let long n told = fault (a_cmp (len n) A.Gt (a_int count l) l) (if told then got "too many" n else str (Printf.sprintf "too many values to unpack (expected %d)" count)) in
+  (* the first items of an iterable, by a loop that ends one past the names *)
+  let taken (it : A.expr) elt =
+    let one = Hidden.part "item" l in
+    let made = hold items (mk (ListLit []) (TList elt) l) in
+    let append = { A.s = A.Expr (A.mk (A.Call (A.mk (A.Attribute (a_name items l, "append")) l, [ a_name one l ], [])) l); sloc = loc } in
+    let enough = a_if (a_cmp (len items) A.Gt (a_int count l) l) [ { A.s = A.Break; sloc = loc } ] [] loc in
+    let loop = check_stmt fs { A.s = A.For (a_name one l, it, [ append; enough ], []); sloc = loc } in
+    let s = short items in
+    let t = long items false in
+    ((made :: loop) @ s @ t, items) in
+  let first, from =
+    match value with
+    | `Range it -> taken it TInt
+    | `Value (x : expr) -> (
+      let held = hold whole x in
+      match x.ty with
+      | TList _ | TTupleOf _ -> let s = short whole in let t = long whole true in ((held :: s) @ t, whole)
+      | TDict (k, _) ->
+        let s = short whole in
+        let t = long whole true in
+        let taken, from = taken (a_name whole l) k in
+        ((held :: s) @ t @ taken, from)
+      | t ->
+        let elt = match t with
+          | TDictView (w, k, v) -> dview_elt w k v
+          | TSet t | TFrozenSet t | TIter t | TGen (t, _, _) -> t
+          | _ -> assert false in
+        let taken, from = taken (a_name whole l) elt in
+        (held :: taken, from)) in
+  let parts = List.concat (List.mapi (fun k (n : A.expr) -> assign_part fs loc n (A.mk (A.Subscript (a_name from l, a_int k n.loc)) n.loc)) names) in
+  first @ parts
+
 and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
   (* a, _, _, b = v: a name's last value stays, the others go to hidden names *)
   let names = List.mapi (fun i (n : A.expr) ->
@@ -11349,6 +11399,9 @@ and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
       | A.Name x when List.exists (fun (m : A.expr) -> m.desc = A.Name x) (List.filteri (fun j _ -> j > i) names) -> a_name (Hidden.unpacked n.loc i) n.loc
       | _ -> n) names in
   let one s = [ mk_stmt s loc ] in
+  match value.desc with
+  | A.Call ({ desc = A.Name "range"; _ }, _, _) when builtin_name fs "range" && not (dynamic_now ()) -> unpack_counted fs loc names value.loc (`Range value)
+  | _ ->
   let x = check_expr fs value in
   (* a, b = v of dynamic code: v's values as a tuple of Anys, counted when it runs *)
   let fits (n : A.expr) t = match n.desc with
@@ -11405,7 +11458,7 @@ and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
         let s, _ = hold (Hidden.unpacked n.loc k) (mk (Call (Method at, [ o; mk (Int (Int64.of_int k)) TInt l ], [ 0; 1 ])) at.msig.ret l) in s) names in
     let parts = List.concat (List.mapi (fun k (n : A.expr) -> assign_part fs loc n (a_name (Hidden.unpacked n.loc k) n.loc)) names) in
     (first :: second :: short) @ long @ items @ parts
-  | TTupleOf _ -> error loc "unpacking a %s is not supported: its length is known only when the program runs (index it)" (ty_name x.ty)
+  | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TIter _ | TGen _ -> unpack_counted fs loc names value.loc (`Value x)
   | TClass c when is_frame_summary c -> traceback_not_yet ~hint:"read its attributes" loc "unpacking a FrameSummary"
   | _ -> error loc "unpacking needs a tuple of %d values" (List.length names)
 
