@@ -42,14 +42,13 @@ void main()
     static constexpr snakehead::Function fn_{"main", "jobs_generic.py", 32};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Executor* snk_h_executor_33_9 = snakehead::make_executor(2);
     SNK_ROOTS(depth_.context(), snakehead::Executor*, snakehead::Executor*,
               snakehead::Future<snakehead::Int>*, Holder<snakehead::Int>*, snakehead::Int,
               snakehead::Future<snakehead::Int>*, snakehead::Future<snakehead::Int>*,
               snakehead::list<snakehead::Int>, snakehead::Future<snakehead::str>*, snakehead::str,
-              snakehead::list<Holder<snakehead::str>*>, snakehead::Future<snakehead::str>*,
-              snakehead::list<Holder<snakehead::str>*>, snakehead::list<snakehead::str>,
-              Holder<snakehead::str>*);
+              snakehead::list<Holder<snakehead::str>*>, snakehead::list<Holder<snakehead::str>*>,
+              snakehead::list<snakehead::str>, Holder<snakehead::str>*);
+    snakehead::Executor* snk_h_executor_33_9 = snakehead::make_executor(2);
     snakehead::shadow::root<0>(snk_roots_, snk_h_executor_33_9);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
@@ -69,14 +68,11 @@ void main()
             Holder<snakehead::Int>* h = snakehead::init(snakehead::make<Holder<snakehead::Int>>(),
                                                         tmp_1);
             snakehead::shadow::root<3>(snk_roots_, h);
-            snakehead::shadow::root<2>(snk_roots_, tmp_1);
             SNK_CHECK(34);
-            snakehead::shadow::safe_point();
             // L35: print(h.get())
             snakehead::Int get_1 = h->get();
             snakehead::shadow::root<4>(snk_roots_, get_1);
             SNK_CHECK(35);
-            snakehead::shadow::safe_point();
             snakehead::print(get_1);
             snakehead::shadow::root<4>(snk_roots_, get_1);
             snakehead::shadow::safe_point();
@@ -99,7 +95,6 @@ void main()
                                                                                                                                                        tmp_3});
             snakehead::shadow::root<7>(snk_roots_, gather_1);
             SNK_CHECK(36);
-            snakehead::shadow::safe_point();
             snakehead::print(gather_1);
             snakehead::shadow::root<7>(snk_roots_, gather_1);
             snakehead::shadow::safe_point();
@@ -113,9 +108,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::str one_1 = ::snk::jobs_generic::one<snakehead::str>(tmp_4);
             snakehead::shadow::root<9>(snk_roots_, one_1);
-            snakehead::shadow::root<8>(snk_roots_, tmp_4);
             SNK_CHECK(37);
-            snakehead::shadow::safe_point();
             snakehead::print(one_1);
             snakehead::shadow::root<9>(snk_roots_, one_1);
             snakehead::shadow::safe_point();
@@ -132,23 +125,30 @@ void main()
                     snakehead::Future<snakehead::str>* tmp_5 = snakehead::submit_job(ex,
                                                                                      +[](snakehead::Int a0) -> snakehead::str { return ::snk::jobs_generic::label(a0); },
                                                                                      snk_h_v_i_38_13);
-                    snakehead::shadow::root<11>(snk_roots_, tmp_5);
                     snakehead::shadow::root<1>(snk_roots_, ex);
                     SNK_CHECK(38);
                     Holder<snakehead::str>* holder_1 = snakehead::init(snakehead::make<Holder<snakehead::str>>(),
                                                                        tmp_5);
-                    snakehead::shadow::root<11>(snk_roots_, tmp_5);
                     SNK_CHECK(38);
                     snk_h_comp_38_13.append(holder_1);
                 }
             }
+            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
             snakehead::list<Holder<snakehead::str>*> hs = snk_h_comp_38_13;
-            snakehead::shadow::root<12>(snk_roots_, hs);
+            snakehead::shadow::root<11>(snk_roots_, hs);
+            snakehead::shadow::unroot<10>(snk_roots_);
             // L39: print([x.get() for x in hs])
             snakehead::list<snakehead::str> snk_h_comp_39_14;
-            snakehead::shadow::root<13>(snk_roots_, snk_h_comp_39_14);
+            snakehead::shadow::root<12>(snk_roots_, snk_h_comp_39_14);
             for (Holder<snakehead::str>* snk_h_v_x_39_14 : hs) {
-                snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_39_14);
+                snakehead::shadow::root<13>(snk_roots_, snk_h_v_x_39_14);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(39);
                 // L39: [x.get() for x in hs])
@@ -156,13 +156,14 @@ void main()
                 SNK_CHECK(39);
                 snk_h_comp_39_14.append(get_2);
             }
+            snakehead::shadow::unroot<11>(snk_roots_);
             snakehead::print(snk_h_comp_39_14);
-            snakehead::shadow::root<13>(snk_roots_, snk_h_comp_39_14);
+            snakehead::shadow::root<12>(snk_roots_, snk_h_comp_39_14);
+            snakehead::shadow::unroot<12>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snk_h_executor_33_9->shutdown(true);
-            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }

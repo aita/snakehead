@@ -86,6 +86,8 @@ using detail::tomb_id;
 constexpr std::size_t tomb_pages = (std::size_t{id_mask} + 1) * alignment / page_size;
 /* Single pages committed at once at the range's frontier. */
 constexpr std::size_t commit_chunk = 16;
+/* Pages past the frontier made readable and writable at once (POSIX; 4 MiB). */
+constexpr std::size_t ready_chunk = 64;
 /* Single pages kept committed when they come back. */
 constexpr std::size_t page_cache = 256;
 /* Pages of released runs kept committed (64 MiB). */
@@ -104,6 +106,7 @@ struct Space {
     char *base = nullptr;
     std::size_t limit = 0;     /* pages reserved */
     std::size_t frontier = 0;  /* the first page never handed out */
+    std::size_t readied = 0;   /* POSIX: the pages before it are readable and writable (commit_frontier()) */
     std::vector<std::uint32_t> free_pages;  /* single pages, committed (their contents left as they were) */
     /* Released runs kept committed, by length (their contents left as they were). */
     std::map<std::uint32_t, std::vector<CachedRun>> cached;
@@ -263,6 +266,48 @@ bool take_free(Space &s, std::uint32_t n, std::uint32_t *start) noexcept
     return true;
 }
 
+/* The n pages at the frontier committed, `bytes` of them on Windows. On POSIX a commit takes no
+ * memory, only a system call (and, page by page, a change of the mapping), so it goes on for
+ * ready_chunk pages at least: a program that makes many large objects made a call for each. */
+bool commit_frontier(Space &s, std::size_t n, std::size_t bytes) noexcept
+{
+#if defined(_WIN32)
+    return os_commit(s.base + s.frontier * page_size, bytes) && n != 0;
+#else
+    static_cast<void>(bytes);
+    const std::size_t end = s.frontier + n;
+    if (end <= s.readied)
+        return true;
+    const std::size_t from = s.readied > s.frontier ? s.readied : s.frontier;
+    std::size_t to = end - from < ready_chunk ? from + ready_chunk : end;
+    if (to > s.limit)
+        to = s.limit;
+    /* (refused, as where the system counts what is writable: what is needed alone) */
+    if (!os_commit(s.base + from * page_size, (to - from) * page_size)) {
+        to = end;
+        if (!os_commit(s.base + from * page_size, (to - from) * page_size))
+            return false;
+    }
+    s.readied = to;
+    return true;
+#endif
+}
+
+/* A released run of n pages kept committed (false: none). Of that length only: cutting a longer
+ * one leaves pieces that later runs do not fit (measured: docs/memory.md). */
+bool take_kept(Space &s, std::uint32_t n, CachedRun *run) noexcept
+{
+    auto kept = s.cached.find(n);
+    if (kept == s.cached.end())
+        return false;
+    *run = kept->second.back();
+    kept->second.pop_back();
+    if (kept->second.empty())
+        s.cached.erase(kept);
+    s.cached_pages -= n;
+    return true;
+}
+
 /* One page for the heap `id` (null: no memory). Its contents are whatever its
  * last use left. */
 PageHeader *take_page(std::uint16_t id) noexcept
@@ -284,7 +329,7 @@ PageHeader *take_page(std::uint16_t id) noexcept
         s.committed_pages += 1;
     } else {
         const std::size_t n = s.limit - s.frontier < commit_chunk ? s.limit - s.frontier : commit_chunk;
-        if (n == 0 || !os_commit(s.base + s.frontier * page_size, n * page_size))
+        if (n == 0 || !commit_frontier(s, n, n * page_size))
             return nullptr;
         index = static_cast<std::uint32_t>(s.frontier);
         for (std::size_t i = n; i > 1; --i)
@@ -297,8 +342,8 @@ PageHeader *take_page(std::uint16_t id) noexcept
 }
 
 /* A run of n pages for the heap `id`, its first `bytes` bytes committed and
- * zero (null: no memory): a released run of that length kept committed
- * (cleared here, outside the lock), else a free one, else new pages.
+ * zero (null: no memory): a released run kept committed (take_kept();
+ * cleared here, outside the lock), else a free one, else new pages.
  * *committed is how far it is committed, for release_pages(). */
 PageHeader *take_run(std::size_t n, std::size_t bytes, std::uint16_t id, std::uint32_t *committed) noexcept
 {
@@ -312,16 +357,14 @@ PageHeader *take_run(std::size_t n, std::size_t bytes, std::uint16_t id, std::ui
             return nullptr;
         const std::size_t want = run_commit_bytes(n, bytes);
         std::uint32_t start = 0;
-        auto kept = s.cached.find(static_cast<std::uint32_t>(n));
-        if (kept != s.cached.end()) {
-            const CachedRun run = kept->second.back();
+        CachedRun run{};
+        if (take_kept(s, static_cast<std::uint32_t>(n), &run)) {
             const std::size_t have = std::size_t{run.committed} * os_page;
-            if (have < want && !os_commit(s.base + std::size_t{run.start} * page_size, want))
+            if (have < want && !os_commit(s.base + std::size_t{run.start} * page_size, want)) {
+                s.cached[static_cast<std::uint32_t>(n)].push_back(run);
+                s.cached_pages += n;
                 return nullptr;
-            kept->second.pop_back();
-            if (kept->second.empty())
-                s.cached.erase(kept);
-            s.cached_pages -= n;
+            }
             index = run.start;
             dirty = have < bytes ? have : bytes;
             *committed = static_cast<std::uint32_t>((have > want ? have : want) / os_page);
@@ -333,7 +376,7 @@ PageHeader *take_run(std::size_t n, std::size_t bytes, std::uint16_t id, std::ui
                     return nullptr;
                 }
             } else {
-                if (s.limit - s.frontier < n || !os_commit(s.base + s.frontier * page_size, want))
+                if (s.limit - s.frontier < n || !commit_frontier(s, n, want))
                     return nullptr;
                 index = s.frontier;
                 s.frontier += n;

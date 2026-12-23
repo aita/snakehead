@@ -77,7 +77,7 @@ c 825 893 68 breaks
 943 80 def main() -> None:
 954 81 try:
 957 82 for v in handler():
-964 83 print("got", v, repr(sys.exception()))
+963 83 print("got", v, repr(sys.exception()))
 969 82 for v in handler():
 l 955 971
 973 85 print("caught", repr(e))
@@ -85,35 +85,35 @@ l 972 975
 976 81 try:
 977 87 try:
 980 88 for v in named():
-987 89 print("got", v)
+986 89 print("got", v)
 991 88 for v in named():
 l 978 993
 995 91 print("caught", repr(e), "context", repr(e.__context__))
 l 994 998
 999 87 try:
 1000 93 for v in nested():
-1007 94 print("got", v)
+1006 94 print("got", v)
 1011 93 for v in nested():
 1013 96 g = shows_through()
-1017 97 print(next(g))
-1025 98 try:
-1029 99 raise LookupError("caller's")
-l 1026 1031
-1035 101 print(next(g))
-l 1032 1043
-1044 98 try:
-1045 102 try:
-1048 103 next(g)
-l 1046 1052
-1054 105 print("done")
-l 1053 1056
+1016 97 print(next(g))
+1024 98 try:
+1028 99 raise LookupError("caller's")
+l 1025 1030
+1034 101 print(next(g))
+l 1031 1042
+1043 98 try:
+1044 102 try:
+1047 103 next(g)
+l 1045 1051
+1053 105 print("done")
+l 1052 1055
 1057 102 try:
 1058 107 for v in in_finally():
-1068 108 print("got", v)
-l 1062 1074
-l 1075 1079
-1080 107 for v in in_finally():
-1081 110 for v in breaks():
-1088 111 print("got", v)
-1092 110 for v in breaks():
-f 944 1094 80 main
+1067 108 print("got", v)
+l 1061 1072
+l 1073 1077
+1079 107 for v in in_finally():
+1080 110 for v in breaks():
+1086 111 print("got", v)
+1090 110 for v in breaks():
+f 944 1091 80 main

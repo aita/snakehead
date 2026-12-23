@@ -10,14 +10,26 @@ open Types
 
 let error = Syntax.Diag.error
 
-let printable_check (loc : A.loc) (t : ty) =
+let rec printable_check (loc : A.loc) (t : ty) =
+  (* the classes below a dataclass print by their own generated __repr__: looked at again once
+     every module is checked *)
+  match List.filter (fun (c : cls) -> c.dataclass) (classes_in_ty [] t) with
+  | [] -> printable_now loc t
+  | cs ->
+    Closed_world.check ("print:" ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name t)
+      (fun () -> printable_now loc t)
+
+and printable_now (loc : A.loc) (t : ty) =
   (* a dataclass met again on the way (one holding a list of itself) is printable if the rest is *)
   let seen = ref [] in
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ -> true
     | TLiteral (b, _) -> ok b
     | TFixed _ -> true
-    | TClass c when find_method c "__repr__" <> None -> true   (* its own __repr__ is its repr_ *)
+    | TClass c when find_method c "__repr__" <> None ->   (* its own __repr__ is its repr_ *)
+      if List.exists has_type_var c.targs then ignore (Type_args.show ());
+      Type_args.print loc c;
+      true
     | TClass c when (not c.dataclass) && not c.cbuiltin && (match c.base with Some b -> b.dataclass || not b.cbuiltin | None -> false) ->
       (* an ordinary class below a dataclass: printed by the dataclass's __repr__ *)
       (match c.base with Some b -> ok (TClass b) | None -> false)
@@ -51,7 +63,7 @@ let printable_check (loc : A.loc) (t : ty) =
       | Some (TBound b) -> ok b
       | Some (TConstraints cs) -> List.for_all (fun c -> match c with TClass _ -> false | c -> ok c) cs
       | Some TOrdered -> true   (* each type it admits prints *)
-      | None -> false)
+      | None -> Type_args.show ())   (* in a generic class's __repr__: checked at each instance (Passes) *)
     | _ -> false
   in
   (* a union only at the top: its text is chosen by the member it holds *)
@@ -252,9 +264,13 @@ let repr_of loc (x : expr) =
   | TStr | TBytes | TByteArray | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TType _ -> type_repr loc x
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TOptional _ | TVar _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TNone -> none_text loc x
   | t -> error loc "repr() of a %s is not supported yet" (ty_name t)
+
+(* Whether a class below [c] has an __eq__, its own or the one @dataclass generates. *)
+let rec eq_below (c : cls) =
+  List.exists (fun (k : cls) -> List.exists (fun m -> m.mname = "__eq__") k.methods || gen_eq k || eq_below k) (generic_of c).subclasses
 
 (* == between dataclasses compares their fields, as the __eq__ @dataclass makes: fields of
    types the generated code compares as CPython does (lists, dicts and tuples element by
@@ -279,7 +295,7 @@ let eq_comparable t =
               (not (gen_eq d)) || List.for_all (fun f -> ok (c :: seen) f.fty) (List.filter (fun f -> f.fopts.fcompare) (dc_fields d)))
             (subtree (eq_root c)))
     | TVar _ -> true   (* checked at each instance *)
-    | TClass c -> not c.value   (* identity *)
+    | TClass c -> not c.value && not (eq_below c)   (* identity *)
     | TList t | TTupleOf t | TOptional t -> ok seen t
     | TDict (_, v) -> ok seen v
     | TSet _ | TFrozenSet _ -> true   (* by their keys, which compare as CPython's *)
@@ -299,8 +315,9 @@ let rec mark_compared (t : ty) =
     k.compared <- true;
     List.iter (fun f -> mark_compared (member_ty k f.fty)) (dc_fields k);
     mark_compared (TClass (generic_of k))
-  | TClass k when gen_eq k && not (generic_of k).compared ->
-    (* the eq_ of every class its objects may be of: they override one another *)
+  | TClass k when gen_eq k ->
+    (* the eq_ of every class its objects may be of: they override one another (a class marked
+       already may have one below it declared since) *)
     List.iter (fun (d : cls) ->
         if gen_eq d && not d.compared then begin
           Implicit.touch ();
@@ -309,6 +326,23 @@ let rec mark_compared (t : ty) =
         end) (subtree (eq_root k))
   | TList t | TTupleOf t | TOptional t | TDict (_, t) | TSet t -> mark_compared t
   | TTuple ts | TUnion ts -> List.iter mark_compared ts
+  | TVar _ -> Type_args.compared := true   (* the classes it stands for: Passes.check_type_args *)
+  | _ -> ()
+
+(* Values of type [t] are compared by ==: [fail] reports a type that cannot be compared as CPython
+   does; the methods it needs are marked. Now, and again when every module is checked. *)
+let comparing (t : ty) (fail : unit -> unit) =
+  let f () = if not (eq_comparable t) then fail (); mark_compared t in
+  match classes_in_ty [] t with
+  | [] -> f ()
+  | cs -> Closed_world.check ("==:" ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name t) f
+
+(* Objects of a class without an __eq__ found by identity (`a in xs`, xs.index(a)): a class below
+   it that has one would compare them. *)
+let compared_by_identity (t : ty) (fail : unit -> unit) =
+  match t with
+  | TClass c | TOptional (TClass c) when not (compared_by_eq t || c.cbuiltin) ->
+    Closed_world.check ("identity:" ^ c.cmod ^ "." ^ c.cname) (fun () -> if eq_below c then fail ())
   | _ -> ()
 
 (* A type whose value is a C++ pointer: None is a null pointer in it too (Types.is_reference,
@@ -353,6 +387,7 @@ let container_method ~loc t name nargs =
   | TDict (k, v), "pop", 1 -> Some ([ k ], v, true, true)
   | TDict (k, v), "pop", 2 -> Some ([ k; v ], v, true, false)
   | TDict (k, v), "setdefault", 2 -> Some ([ k; v ], v, true, false)
+  | TDict (k, v), "popitem", 0 -> Some ([], TTuple [ k; v ], true, true)
   | TDict (k, v), "keys", 0 -> Some ([], TDictView (VKeys, k, v), false, false)   (* live views *)
   | TDict (k, v), "values", 0 -> Some ([], TDictView (VValues, k, v), false, false)
   | TDict (k, v), "items", 0 -> Some ([], TDictView (VItems, k, v), false, false)

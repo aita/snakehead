@@ -727,7 +727,6 @@ bool with_error::snk_h_step(snakehead::Int& out)
     case 0:
         // L72: with Scope("w"):
         scope_1 = snakehead::init(snakehead::make<Scope>(), "w");
-        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 72);
             snakehead::shadow::safe_point();
@@ -1450,7 +1449,6 @@ void main()
             SNK_FRAME(void);
             ::snk::generator_finally_suspends::index_through_finally* index_through_finally_1 = snakehead::make<::snk::generator_finally_suspends::index_through_finally>(snakehead::list<snakehead::Int>{7});
             snakehead::shadow::root<1>(snk_roots_, index_through_finally_1);
-            snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -1470,6 +1468,7 @@ void main()
                     snakehead::shadow::root<1>(snk_roots_, index_through_finally_1);
                     snakehead::shadow::safe_point();
                 }));
+            snakehead::shadow::unroot<1>(snk_roots_);
             SNK_PASS
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
@@ -1482,7 +1481,6 @@ void main()
             SNK_FRAME(void);
             ::snk::generator_finally_suspends::raise_through_finally* raise_through_finally_1 = snakehead::make<::snk::generator_finally_suspends::raise_through_finally>();
             snakehead::shadow::root<2>(snk_roots_, raise_through_finally_1);
-            snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -1502,6 +1500,7 @@ void main()
                     snakehead::shadow::root<2>(snk_roots_, raise_through_finally_1);
                     snakehead::shadow::safe_point();
                 }));
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_PASS
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
@@ -1514,7 +1513,6 @@ void main()
             SNK_FRAME(void);
             ::snk::generator_finally_suspends::nested* nested_1 = snakehead::make<::snk::generator_finally_suspends::nested>(snakehead::list<snakehead::Int>{1});
             snakehead::shadow::root<3>(snk_roots_, nested_1);
-            snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -1534,6 +1532,7 @@ void main()
                     snakehead::shadow::root<3>(snk_roots_, nested_1);
                     snakehead::shadow::safe_point();
                 }));
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_PASS
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
@@ -1544,7 +1543,6 @@ void main()
     ::snk::generator_finally_suspends::caught* caught_1 = snakehead::make<::snk::generator_finally_suspends::caught>(snakehead::list<snakehead::Int>{10,
                                                                                                                                                      20});
     snakehead::shadow::root<4>(snk_roots_, caught_1);
-    snakehead::shadow::safe_point();
     while (caught_1->snk_h_next(v)) {
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();
@@ -1553,6 +1551,7 @@ void main()
         snakehead::shadow::root<0>(snk_roots_, v);
     }
     snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(132);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -1560,7 +1559,6 @@ void main()
             SNK_FRAME(void);
             ::snk::generator_finally_suspends::with_error* with_error_1 = snakehead::make<::snk::generator_finally_suspends::with_error>(snakehead::list<snakehead::Int>{4});
             snakehead::shadow::root<5>(snk_roots_, with_error_1);
-            snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -1573,13 +1571,13 @@ void main()
                     }
                     snakehead::shadow::root<0>(snk_roots_, v);
                     SNK_CHECK(136);
-                    snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(with_error_1);
                     snakehead::shadow::root<5>(snk_roots_, with_error_1);
                     snakehead::shadow::safe_point();
                 }));
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_PASS
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
@@ -1590,7 +1588,6 @@ void main()
     ::snk::generator_finally_suspends::looping* looping_1 = snakehead::make<::snk::generator_finally_suspends::looping>(snakehead::list<snakehead::Int>{0,
                                                                                                                                                         5});
     snakehead::shadow::root<6>(snk_roots_, looping_1);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1603,13 +1600,13 @@ void main()
             }
             snakehead::shadow::root<0>(snk_roots_, v);
             SNK_CHECK(141);
-            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(looping_1);
             snakehead::shadow::root<6>(snk_roots_, looping_1);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -1617,7 +1614,6 @@ void main()
             ::snk::generator_finally_suspends::delegating_finally* delegating_finally_1 = snakehead::make<::snk::generator_finally_suspends::delegating_finally>(snakehead::list<snakehead::Int>{1,
                                                                                                                                                                                                  2});
             snakehead::shadow::root<7>(snk_roots_, delegating_finally_1);
-            snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -1630,13 +1626,13 @@ void main()
                     }
                     snakehead::shadow::root<0>(snk_roots_, v);
                     SNK_CHECK(145);
-                    snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(delegating_finally_1);
                     snakehead::shadow::root<7>(snk_roots_, delegating_finally_1);
                     snakehead::shadow::safe_point();
                 }));
+            snakehead::shadow::unroot<7>(snk_roots_);
             SNK_PASS
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
@@ -1646,7 +1642,6 @@ void main()
     SNK_PASS
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::snk::generator_finally_suspends::finished_after>(snakehead::list<snakehead::Int>{3});
     snakehead::shadow::root<8>(snk_roots_, g);
-    snakehead::shadow::safe_point();
     // L151: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
     snakehead::shadow::root<9>(snk_roots_, tmp_1);
@@ -1684,6 +1679,7 @@ void main()
     SNK_PASS
     snakehead::close_by_hand(g);
     snakehead::shadow::root<8>(snk_roots_, g);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(160);
     snakehead::shadow::safe_point();
 }

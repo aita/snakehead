@@ -71,6 +71,7 @@ template <class T> void Box<T>::init_(T item)
     snakehead::shadow::safe_point();
     history = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -96,6 +97,7 @@ template <class T> void Box<T>::put(T item)
     snakehead::shadow::safe_point();
     history.append(item);
     snakehead::shadow::root<0>(snk_roots_, item);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -110,10 +112,12 @@ template <class T> void Box<T>::apply(snakehead::fn<T(T)> f)
     snakehead::shadow::root<0>(snk_roots_, f);
     T result_1 = f(item);
     snakehead::shadow::root<1>(snk_roots_, result_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     put(result_1);
     snakehead::shadow::root<1>(snk_roots_, result_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
 }
@@ -125,8 +129,8 @@ template <class T> Box<T>* Box<T>::copy()
     SNK_FRAME(Box<T>*);
     SNK_ENTER();
     // L28: return Box(self.item)
-    Box<T>* box_1 = snakehead::init_rooted(snakehead::make<Box<T>>(), item);
     SNK_ROOTS(depth_.context(), Box<T>*);
+    Box<T>* box_1 = snakehead::init_rooted(snakehead::make<Box<T>>(), item);
     snakehead::shadow::root<0>(snk_roots_, box_1);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
@@ -402,17 +406,10 @@ template <class T> void Tagged<T>::init_(T v)
     SNK_FRAME(void);
     SNK_ENTER();
     // L101: self.tag = Tag("x")
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(v), Tag*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, v);
     Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), "x");
-    snakehead::shadow::root<2>(snk_roots_, tag_1);
     SNK_CHECK(101);
-    snakehead::shadow::safe_point();
     tag = tag_1;
     this->v = snakehead::stored<T>(this, v);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, v);
     snakehead::shadow::safe_point();
 }
 

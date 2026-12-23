@@ -25,8 +25,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L9: print("x", chr(0xD800), "y" + chr(0xDFFF), file=sys.stderr)
-    snakehead::str tmp_1 = snakehead::chr(55296);
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
+    snakehead::str tmp_1 = snakehead::chr(55296);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
@@ -36,6 +36,8 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print_stderr("x", tmp_1, "y" + tmp_2);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print_with("-", "!\n", "a", "b");
     snakehead::shadow::safe_point();
@@ -45,6 +47,7 @@ void main()
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
     snakehead::print("ab", "c" + tmp_3);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

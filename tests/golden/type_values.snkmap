@@ -22,33 +22,33 @@ f 73 78 20 area
 g 101
 g 107
 113 33 def make(self, n: int) -> Shape:
-120 34 return self.kind(n)
-f 114 152 33 make
-168 37 def pick(name: str) -> type[Shape]:
-173 38 table: dict[str, type[Shape]] = {"square": Square, "line": Line}
-175 39 return table[name]
-f 169 176 37 pick
-179 42 def make(t: type[Shape], n: int) -> Shape:
-186 43 return t(n)
-f 180 216 42 make
-219 46 def main() -> None:
-224 47 kinds: list[type[Shape]] = [Square, Line, Shape]
-233 48 for k in kinds:
-239 49 s = k(3)
-262 50 print(k.__name__, s.area(), isinstance(s, Square), type(s) is k)
-273 51 print(kinds)
-276 52 f = Factory(Square)
-280 53 print(f.make(4).area(), f.fallback is None)
-291 54 print(f)
-294 55 print(pick("line").__name__, make(Square, 5).area())
-314 56 t: type[Shape] = pick("square")
-318 57 print(t == Square, t != Line, issubclass(t, Shape), issubclass(Shape, t))
-323 58 a: Any = Square
-326 59 print(a is Square, a is Line)
-330 60 e: type[Color] = Color
-332 61 print(e.__name__)
-335 62 i: type[int] = int
-337 63 print(i.__name__, i)
-340 64 print(kinds[0])
-342 65 print(f.kind.__name__, f.kind.__module__)
-f 220 344 46 main
+124 34 return self.kind(n)
+f 114 146 33 make
+162 37 def pick(name: str) -> type[Shape]:
+167 38 table: dict[str, type[Shape]] = {"square": Square, "line": Line}
+169 39 return table[name]
+f 163 170 37 pick
+173 42 def make(t: type[Shape], n: int) -> Shape:
+182 43 return t(n)
+f 174 204 42 make
+207 46 def main() -> None:
+212 47 kinds: list[type[Shape]] = [Square, Line, Shape]
+220 48 for k in kinds:
+226 49 s = k(3)
+251 50 print(k.__name__, s.area(), isinstance(s, Square), type(s) is k)
+264 51 print(kinds)
+267 52 f = Factory(Square)
+271 53 print(f.make(4).area(), f.fallback is None)
+279 54 print(f)
+282 55 print(pick("line").__name__, make(Square, 5).area())
+297 56 t: type[Shape] = pick("square")
+300 57 print(t == Square, t != Line, issubclass(t, Shape), issubclass(Shape, t))
+306 58 a: Any = Square
+309 59 print(a is Square, a is Line)
+314 60 e: type[Color] = Color
+316 61 print(e.__name__)
+320 62 i: type[int] = int
+322 63 print(i.__name__, i)
+326 64 print(kinds[0])
+329 65 print(f.kind.__name__, f.kind.__module__)
+f 208 332 46 main

@@ -55,6 +55,78 @@ struct Boom : snakehead::Exception {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
+// L168: class Quiet:
+struct Quiet : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    // L169: def __enter__(self) -> str:
+    snakehead::str enter_();
+
+    // L172: def __exit__(self, a: object, b: object, c: object) -> None:
+    bool exit_(snakehead::BaseException*);
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L176: class Res:
+struct Res : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+
+    // L177: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name);
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L181: class Mgr:
+struct Mgr : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    // L182: def __enter__(self) -> Res:
+    Res* enter_();
+
+    // L185: def __exit__(self, a: object, b: object, c: object) -> None:
+    bool exit_(snakehead::BaseException*);
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L200: class Named:
+struct Named : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+
+    // L201: def __init__(self, name: str) -> None:
+    void init_(snakehead::str name);
+
+    // L204: def __enter__(self) -> str:
+    snakehead::str enter_();
+
+    // L207: def __exit__(self, a: object, b: object, c: object) -> None:
+    bool exit_(snakehead::BaseException*);
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L233: class Box:
+struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::str> items{};
+
+    // L234: def __init__(self) -> None:
+    void init_();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+inline snakehead::list<snakehead::str> GLOBAL = snakehead::list<snakehead::str>::of_object(nullptr);
+
 // L21: def chunks(n: int) -> Iterator[list[str]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct chunks final : snakehead::Generator<snakehead::list<snakehead::str>, snakehead::NoneType, snakehead::NoneType> {
@@ -141,6 +213,62 @@ snakehead::Int big(snakehead::Int i);
 
 // L133: def bigints() -> int:
 snakehead::Int bigints();
+
+// L143: def dead(n: int, first: Resource) -> int:
+snakehead::Int dead(snakehead::Int n, Resource* first);
+
+// L189: def nested(q: Quiet, m: Mgr, flag: bool) -> str:
+snakehead::str nested(Quiet* q, Mgr* m, bool flag);
+
+// L211: def text_first(q: Quiet, m: Mgr, flag: bool) -> str:
+snakehead::str text_first(Quiet* q, Mgr* m, bool flag);
+
+// L221: def replaced() -> str:
+snakehead::str replaced();
+
+// L241: def fresh(k: int) -> list[str]:
+snakehead::list<snakehead::str> fresh(snakehead::Int k);
+
+// L245: def local() -> str:
+snakehead::str local();
+
+// L258: def swap() -> None:
+struct swap_closure_0 {
+    snakehead::Cell<snakehead::list<snakehead::str>>* q;
+    void operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L255: def closure() -> str:
+snakehead::str closure();
+
+// L270: def swap_global() -> None:
+void swap_global();
+
+// L275: def module_var() -> str:
+snakehead::str module_var();
+
+// L286: def swap_field(b: Box) -> None:
+void swap_field(Box* b);
+
+// L290: def field(b: Box) -> str:
+snakehead::str field(Box* b);
+
+// L300: def mapping() -> int:
+snakehead::Int mapping();
+
+// L310: def text() -> str:
+snakehead::str text();
+
+// L320: def numbered() -> str:
+snakehead::str numbered();
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, GLOBAL);
+}
 
 // shadow_roots.py's top, which the initialisation runs.
 void snk_h_top();

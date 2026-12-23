@@ -521,22 +521,22 @@ f 1231 1239 515 peek
 1439 533 names.append(k)
 1446 535 for k, v in vars(o).items():
 1464 536 names.append(k)
-1476 537 return (len(names), names[0], names[-1])
-f 1322 1477 520 count
-1480 540 def main() -> None:
-1485 541 a = LazyW64(False)
-1498 542 b = LazyW65(False)
-1502 543 c = LazyW128(False)
-1506 544 d = LazyW129(False)
-1510 545 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"))
-1519 546 a.a063 = 1
-1522 547 b.a064 = 2
-1525 548 setattr(c, ["a127"][0], 3)
-1530 549 d.a128 = 4
-1533 550 setattr(d, ["a064"][0], 5)
-1538 551 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"), hasattr(d, "a127"))
-1549 552 print(count(a), count(b), count(c), count(d))
-1588 553 print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
-1642 554 e = Late65()
-1647 555 print(count(e), e.b64)
-f 1481 1663 540 main
+1479 537 return (len(names), names[0], names[-1])
+f 1322 1480 520 count
+1483 540 def main() -> None:
+1488 541 a = LazyW64(False)
+1490 542 b = LazyW65(False)
+1492 543 c = LazyW128(False)
+1494 544 d = LazyW129(False)
+1507 545 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"))
+1516 546 a.a063 = 1
+1519 547 b.a064 = 2
+1522 548 setattr(c, ["a127"][0], 3)
+1527 549 d.a128 = 4
+1530 550 setattr(d, ["a064"][0], 5)
+1535 551 print(hasattr(a, "a063"), hasattr(b, "a064"), hasattr(c, "a127"), hasattr(d, "a128"), hasattr(d, "a127"))
+1546 552 print(count(a), count(b), count(c), count(d))
+1586 553 print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
+1637 554 e = Late65()
+1641 555 print(count(e), e.b64)
+f 1484 1658 540 main

@@ -8,10 +8,10 @@ l 30 39
 41 9 print("bad", str(e))
 43 10 return 0
 l 40 44
-45 6 try:
-f 21 48 5 parse
-51 13 def main() -> None:
-57 14 print(parse("3"), parse("x"))
-f 52 70 13 main
-73 17 main()
-f 74 81 1 <module>
+46 6 try:
+f 21 49 5 parse
+52 13 def main() -> None:
+59 14 print(parse("3"), parse("x"))
+f 53 68 13 main
+71 17 main()
+f 72 79 1 <module>

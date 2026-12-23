@@ -22,48 +22,48 @@ c 66 99 22 gen
 168 34 missing = counts.get("z")
 171 35 if missing is None:
 172 36 print("missing")
-176 37 found = counts.get("b")
-179 38 if found is not None:
-180 39 print("found", found + 10)
-186 41 boxes: dict[str, Box] = {"b": Box(3)}
-193 42 box = boxes.get("b")
-196 43 if box is not None:
-197 44 print(box.n)
-200 45 print(boxes.get("q") is None)
-202 47 names: dict[str, str] = {"a": "x"}
-205 48 a = names.get("a")
-208 49 if a is not None:
-209 50 print(a.upper())
-214 51 print(names.get("z") is None)
-216 52 points: dict[str, Point] = {"p": Point(1, 2)}
-219 53 p = points.get("p")
-222 54 if p is not None:
-223 55 print(p)
-228 56 print(points.get("q") is None)
-230 57 lists: dict[str, list[int]] = {"l": [1, 2]}
-233 58 l = lists.get("l")
-236 59 if l is not None:
-237 60 print(l, len(l))
-242 61 print(lists.get("m") is None)
-244 63 d: dict[str, int] = {"a": 1, "b": 2}
-247 64 d.update({"b": 20, "c": 3})
-249 65 print(d)
-252 67 e = d.copy()
-255 68 e["a"] = 100
-257 69 e["z"] = 9
-259 70 print(d, e)
-263 72 xs = [3, 1, 2, 1]
-265 73 s = set(xs)
-270 74 print(sorted(s), len(s))
-273 75 xs.append(9)
-276 76 print(sorted(s), sorted(set(xs)))
-288 77 print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
-319 78 print(sorted(set(gen(4))))
-338 80 empty: set[int] = set()
-340 81 ed: dict[str, int] = dict()
-342 82 print(sorted(empty), len(empty), ed, len(ed))
-346 84 base: dict[str, int] = {"a": 1}
-349 85 other = dict(base)
-352 86 other["b"] = 2
-354 87 print(base, other)
-f 140 358 29 main
+177 37 found = counts.get("b")
+181 38 if found is not None:
+182 39 print("found", found + 10)
+189 41 boxes: dict[str, Box] = {"b": Box(3)}
+194 42 box = boxes.get("b")
+197 43 if box is not None:
+198 44 print(box.n)
+202 45 print(boxes.get("q") is None)
+205 47 names: dict[str, str] = {"a": "x"}
+208 48 a = names.get("a")
+211 49 if a is not None:
+212 50 print(a.upper())
+217 51 print(names.get("z") is None)
+220 52 points: dict[str, Point] = {"p": Point(1, 2)}
+223 53 p = points.get("p")
+226 54 if p is not None:
+227 55 print(p)
+233 56 print(points.get("q") is None)
+236 57 lists: dict[str, list[int]] = {"l": [1, 2]}
+239 58 l = lists.get("l")
+242 59 if l is not None:
+243 60 print(l, len(l))
+249 61 print(lists.get("m") is None)
+252 63 d: dict[str, int] = {"a": 1, "b": 2}
+255 64 d.update({"b": 20, "c": 3})
+257 65 print(d)
+260 67 e = d.copy()
+263 68 e["a"] = 100
+265 69 e["z"] = 9
+267 70 print(d, e)
+273 72 xs = [3, 1, 2, 1]
+275 73 s = set(xs)
+280 74 print(sorted(s), len(s))
+283 75 xs.append(9)
+286 76 print(sorted(s), sorted(set(xs)))
+300 77 print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
+339 78 print(sorted(set(gen(4))))
+358 80 empty: set[int] = set()
+360 81 ed: dict[str, int] = dict()
+362 82 print(sorted(empty), len(empty), ed, len(ed))
+368 84 base: dict[str, int] = {"a": 1}
+372 85 other = dict(base)
+375 86 other["b"] = 2
+377 87 print(base, other)
+f 140 383 29 main

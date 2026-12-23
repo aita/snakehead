@@ -36,8 +36,8 @@ void Packed::post_init_(double scale)
     SNK_FRAME(void);
     SNK_ENTER();
     // L19: self.n *= int(scale)
-    snakehead::Int tmp_1 = snakehead::to_int(scale);
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int tmp_1 = snakehead::to_int(scale);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
@@ -169,6 +169,8 @@ void report(snakehead::str what, snakehead::Exception* e)
                      snakehead::is<snakehead::AttributeError>(e), snakehead::exception_str(e));
     snakehead::shadow::root<1>(snk_roots_, e);
     snakehead::shadow::root<0>(snk_roots_, what);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -233,6 +235,7 @@ snakehead::str text(snakehead::Any v)
     if (v.is_none()) {
         return "None";
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return "other";
 }
@@ -243,12 +246,12 @@ void main()
     static constexpr snakehead::Function fn_{"main", "reflect_errors.py", 71};
     SNK_FRAME(void);
     SNK_ENTER();
-    Packed* p = snakehead::init_rooted(snakehead::make<Packed>(), 1, 2.0);
     SNK_ROOTS(depth_.context(), Packed*, Drone*, Label*, Plain*, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::str, snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
               snakehead::Any, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::str);
+    Packed* p = snakehead::init_rooted(snakehead::make<Packed>(), 1, 2.0);
     snakehead::shadow::root<0>(snk_roots_, p);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
@@ -336,8 +339,10 @@ void main()
             snakehead::print("initvar", n, text_2, tmp_2);
             snakehead::shadow::root<4>(snk_roots_, n);
             snakehead::shadow::root<11>(snk_roots_, text_2);
+            snakehead::shadow::unroot<11>(snk_roots_);
         }
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::Any value = snakehead::box(snakehead::Int(5));
     snakehead::shadow::root<12>(snk_roots_, value);
     snakehead::shadow::safe_point();
@@ -393,6 +398,7 @@ void main()
             SNK_PASS
         }
     }
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -405,7 +411,6 @@ void main()
             SNK_FRAME(void);
             ::snk::reflect_errors::report("reflect.set frozen", e);
             SNK_CHECK(106);
-            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -450,8 +455,11 @@ void main()
                              snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_PASS
     snakehead::print(d->hp, d->speed, static_cast<double>(d->small), p->n);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

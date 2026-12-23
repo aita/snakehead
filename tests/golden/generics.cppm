@@ -134,18 +134,19 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
     SNK_FRAME(snakehead::list<T>);
     SNK_ENTER();
     snakehead::list<T> out_;
+    // L52: for _ in range(n):
+    //          out.append(x)
     SNK_ROOTS(depth_.context(), decltype(x), decltype(n), snakehead::list<T>, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, out_);
-    // L52: for _ in range(n):
-    //          out.append(x)
     snakehead::Int _from_1 = snakehead::Int(0);
     snakehead::shadow::root<3>(snk_roots_, _from_1);
     snakehead::shadow::safe_point();
     snakehead::Int _to_1 = n;
     snakehead::shadow::root<4>(snk_roots_, _to_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
@@ -192,18 +193,14 @@ template <class T> snakehead::list<T> ends(snakehead::list<T> xs)
     SNK_FRAME(snakehead::list<T>);
     SNK_ENTER();
     // L58: return [first(xs), last(xs)]
-    SNK_ROOTS(depth_.context(), decltype(xs), T, T);
+    SNK_ROOTS(depth_.context(), decltype(xs), T);
     snakehead::shadow::root<0>(snk_roots_, xs);
     T first_1 = ::snk::generics::first<T>(xs);
     snakehead::shadow::root<1>(snk_roots_, first_1);
-    snakehead::shadow::root<0>(snk_roots_, xs);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     T last_1 = ::snk::generics::last<T>(xs);
-    snakehead::shadow::root<2>(snk_roots_, last_1);
-    snakehead::shadow::root<0>(snk_roots_, xs);
     SNK_CHECK(58);
-    snakehead::shadow::safe_point();
     return snakehead::list<T>{first_1, last_1};
 }
 

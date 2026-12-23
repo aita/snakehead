@@ -34,12 +34,12 @@ snakehead::Int count_below(snakehead::Int lo, snakehead::Int hi, snakehead::Int 
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int c = 0;
+    snakehead::Int i_from_1 = lo;
+    snakehead::Int i_to_1 = hi;
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::RangeLoop<true>,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, c);
-    snakehead::Int i_from_1 = lo;
-    snakehead::Int i_to_1 = hi;
     snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
     snakehead::shadow::root<2>(snk_roots_, i_range_1);
     snakehead::shadow::safe_point();
@@ -69,10 +69,10 @@ snakehead::Int count_range(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int c = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::Int i_from_1 = n - 3;
     snakehead::Int i_to_1 = n;
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
     snakehead::shadow::root<1>(snk_roots_, i_range_1);
     snakehead::shadow::safe_point();
@@ -114,6 +114,7 @@ void literals(snakehead::Int n)
     snakehead::shadow::safe_point();
     snakehead::print(n - 1 < std::int64_t{9007199254740993} && std::int64_t{9007199254740993} < n + 2,
                      n < std::int64_t{9007199254740993} && std::int64_t{9007199254740993} <= n + 1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -133,6 +134,7 @@ void limits(snakehead::Int top, snakehead::Int bottom)
     snakehead::print(std::int64_t{9223372036854775806} < top,
                      top >= std::int64_t{9223372036854775807},
                      top <= std::int64_t{9223372036854775806});
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(bottom == -std::int64_t{9223372036854775807},
                      bottom < -std::int64_t{9223372036854775807},
@@ -140,6 +142,7 @@ void limits(snakehead::Int top, snakehead::Int bottom)
     snakehead::shadow::safe_point();
     snakehead::print(bottom <= -std::int64_t{9223372036854775807},
                      -std::int64_t{9223372036854775807} == bottom);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -202,6 +205,8 @@ void floats(snakehead::Int n, snakehead::Int m)
     snakehead::shadow::safe_point();
     snakehead::print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == fpow_2,
                      -m < -9007199254740992.0);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t big = std::int64_t{9223372036854775807};
     snakehead::print(snakehead::Int(big) == 9.223372036854775807e18,
@@ -241,6 +246,7 @@ void fixed(snakehead::Int top)
                      snakehead::cmp_lt(big, 9.223372036854775807e18),
                      snakehead::cmp_ne(small, std::int64_t{9007199254740992}));
     snakehead::shadow::root<0>(snk_roots_, top);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(static_cast<std::int64_t>(w) == -5, static_cast<std::int64_t>(w) < 0,
                      -6 < static_cast<std::int64_t>(w),
@@ -258,56 +264,41 @@ void main()
     SNK_ENTER();
     std::int64_t n = std::int64_t{9007199254740992};
     // L82: print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     bool same_1 = ::snk::int_comparisons::same(n);
     SNK_CHECK(82);
     snakehead::shadow::safe_point();
     bool same_2 = ::snk::int_comparisons::same(n + 1);
     SNK_CHECK(82);
-    snakehead::shadow::safe_point();
     snakehead::Int count_below_1 = ::snk::int_comparisons::count_below(n - 2, n + 4, n + 1);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, count_below_1);
     SNK_CHECK(82);
-    snakehead::shadow::safe_point();
     snakehead::Int count_range_1 = ::snk::int_comparisons::count_range(n + 2);
-    snakehead::shadow::root<1>(snk_roots_, count_range_1);
     SNK_CHECK(82);
-    snakehead::shadow::safe_point();
     snakehead::print(same_1, same_2, count_below_1, count_range_1);
     snakehead::shadow::root<0>(snk_roots_, count_below_1);
-    snakehead::shadow::root<1>(snk_roots_, count_range_1);
     snakehead::shadow::safe_point();
     ::snk::int_comparisons::literals(n);
     SNK_CHECK(83);
-    snakehead::shadow::safe_point();
     ::snk::int_comparisons::literals(n + 2);
     SNK_CHECK(84);
-    snakehead::shadow::safe_point();
     std::int64_t top = std::int64_t{9223372036854775807};
     ::snk::int_comparisons::limits(top, -top - 1);
     SNK_CHECK(86);
-    snakehead::shadow::safe_point();
     ::snk::int_comparisons::negatives(-n);
     SNK_CHECK(87);
-    snakehead::shadow::safe_point();
     ::snk::int_comparisons::negatives(-n - 1);
     SNK_CHECK(88);
-    snakehead::shadow::safe_point();
     ::snk::int_comparisons::counters(n + 1);
     SNK_CHECK(89);
-    snakehead::shadow::safe_point();
     ::snk::int_comparisons::constants(n);
     SNK_CHECK(90);
-    snakehead::shadow::safe_point();
     ::snk::int_comparisons::constants(n + 1);
     SNK_CHECK(91);
-    snakehead::shadow::safe_point();
     ::snk::int_comparisons::floats(n, n + 1);
     SNK_CHECK(92);
-    snakehead::shadow::safe_point();
     ::snk::int_comparisons::fixed(top);
     SNK_CHECK(93);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::int_comparisons

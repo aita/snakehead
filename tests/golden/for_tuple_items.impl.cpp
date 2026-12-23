@@ -88,11 +88,11 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L22: print(total(1, 2, 3))
-    snakehead::Int total_1 = ::snk::for_tuple_items::total(1, 2, 3);
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, snakehead::str, R*,
               S*, snakehead::shadow::ErasedWide, R*, snakehead::shadow::ErasedWide,
               std::variant<snakehead::Int, std::monostate>, S*, snakehead::shadow::ErasedWide, R*,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
+    snakehead::Int total_1 = ::snk::for_tuple_items::total(1, 2, 3);
     snakehead::shadow::root<0>(snk_roots_, total_1);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
@@ -113,13 +113,11 @@ void main()
     R* r = snakehead::init(snakehead::make<R>(), 1);
     snakehead::shadow::root<3>(snk_roots_, r);
     SNK_CHECK(25);
-    snakehead::shadow::safe_point();
     // L26: for o in (r, S(2), None):
     //          print(o is None)
     S* s_1 = snakehead::init(snakehead::make<S>(), 2);
     snakehead::shadow::root<4>(snk_roots_, s_1);
     SNK_CHECK(26);
-    snakehead::shadow::safe_point();
     {
         auto&& snk_held_3 = snakehead::list<R*>{r, s_1, nullptr};
         snakehead::shadow::root<5>(snk_roots_, snk_held_3);
@@ -151,7 +149,6 @@ void main()
     S* s_2 = snakehead::init(snakehead::make<S>(), 5);
     snakehead::shadow::root<9>(snk_roots_, s_2);
     SNK_CHECK(30);
-    snakehead::shadow::safe_point();
     {
         auto&& snk_held_5 = snakehead::list<R*>{r, s_2};
         snakehead::shadow::root<10>(snk_roots_, snk_held_5);

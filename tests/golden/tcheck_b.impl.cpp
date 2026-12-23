@@ -34,8 +34,8 @@ snakehead::str B::text()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L14: return tcheck_a.describe(self) + " " + str(self.n)
-    snakehead::str describe_1 = ::snk::tcheck_a::describe(this);
     SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str describe_1 = ::snk::tcheck_a::describe(this);
     snakehead::shadow::root<0>(snk_roots_, describe_1);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();

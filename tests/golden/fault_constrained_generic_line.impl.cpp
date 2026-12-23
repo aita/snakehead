@@ -20,21 +20,19 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L12: print(scaled(2, 3), scaled(1.5, 2))
-    snakehead::Int scaled_1 = ::snk::fault_constrained_generic_line::scaled<snakehead::Int>(2, 3);
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int scaled_1 = ::snk::fault_constrained_generic_line::scaled<snakehead::Int>(2, 3);
     snakehead::shadow::root<0>(snk_roots_, scaled_1);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     double scaled_2 = ::snk::fault_constrained_generic_line::scaled<double>(1.5, 2);
     SNK_CHECK(12);
-    snakehead::shadow::safe_point();
     snakehead::print(scaled_1, scaled_2);
     snakehead::shadow::root<0>(snk_roots_, scaled_1);
     snakehead::shadow::safe_point();
     // L13: print(scaled(2.5, -1))
     double scaled_3 = ::snk::fault_constrained_generic_line::scaled<double>(2.5, -1);
     SNK_CHECK(13);
-    snakehead::shadow::safe_point();
     snakehead::print(scaled_3);
     snakehead::shadow::safe_point();
 }

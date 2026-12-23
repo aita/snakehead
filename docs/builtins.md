@@ -450,7 +450,7 @@ compiled code cannot tell. The check is inlined in each dict and set method that
 so the fault is reported at the Python line.
 
 A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(k, default)`,
-`d.pop(k)`/`d.pop(k, default)`, `d.setdefault(k, v)`, `d.clear()`, iteration over its keys and
+`d.pop(k)`/`d.pop(k, default)`, `d.popitem()`, `d.setdefault(k, v)`, `d.clear()`, iteration over its keys and
 `d.items()` in a `for`. Also `d.get(k)`, None when the key is absent (`snakehead::dict::
 get_or_none`: the value type's null pointer where it is an object, else a `T | None` union in a
 std::variant, so only a value type that `Types.union_ty` admits — a union value type needs a

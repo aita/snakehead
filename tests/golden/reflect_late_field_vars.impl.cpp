@@ -136,12 +136,12 @@ void main()
     static constexpr snakehead::Function fn_{"main", "reflect_late_field_vars.py", 30};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), Child*, snakehead::dict<snakehead::str, snakehead::Any>,
+              snakehead::shadow::ErasedWide);
     snakehead::init_rooted(snakehead::make<Base>());
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     Child* c = snakehead::init_rooted(snakehead::make<Child>());
-    SNK_ROOTS(depth_.context(), Child*, snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, c);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
@@ -150,6 +150,7 @@ void main()
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(c);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, c);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     {

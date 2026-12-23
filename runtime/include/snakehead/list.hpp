@@ -879,6 +879,14 @@ SNAKEHEAD_INLINE tuple_of<T> to_tuple(const list<T>& xs)
 // row 6)
 double list_fsum(const list<double>& xs, double start);
 
+// len(o) of an object: what its __len__ gave, which CPython refuses below 0.
+SNAKEHEAD_INLINE Int len_result(Int n)
+{
+    if (n < Int(0)) [[unlikely]]
+        fault(FaultKind::ValueError, "__len__() should return >= 0");
+    return n;
+}
+
 // t[i] of a tuple whose items are of one type, i known only when the program runs: negative
 // indexes count from the end; an IndexError fault past either end.
 template <class Tuple>

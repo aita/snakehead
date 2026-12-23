@@ -68,27 +68,22 @@ snakehead::Int compute(snakehead::Int x)
     static constexpr snakehead::Function fn_{"compute", "visibility.py", 21};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::stack<Helper_> _helper_obj;
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::stack<Helper_>, snakehead::Int, Helper_*,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::stack<Helper_>, snakehead::Int, Helper_*);
     snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::stack<Helper_> _helper_obj;
     snakehead::shadow::root<1>(snk_roots_, _helper_obj);
     // L22: return _Helper(_shifted(x)).apply(x)
     snakehead::Int _shifted_1 = ::snk::visibility::_shifted(x);
     snakehead::shadow::root<2>(snk_roots_, _shifted_1);
-    snakehead::shadow::root<0>(snk_roots_, x);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     Helper_* _helper_1 = snakehead::init(_helper_obj.make(), _shifted_1);
     snakehead::shadow::root<3>(snk_roots_, _helper_1);
-    snakehead::shadow::root<2>(snk_roots_, _shifted_1);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::Int apply_1 = _helper_1->apply(x);
-    snakehead::shadow::root<4>(snk_roots_, apply_1);
     snakehead::shadow::root<0>(snk_roots_, x);
     SNK_CHECK(22);
-    snakehead::shadow::safe_point();
     return apply_1;
 }
 
@@ -99,18 +94,15 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L26: print(compute(2), compute(-1))
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int compute_1 = ::snk::visibility::compute(2);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, compute_1);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::Int compute_2 = ::snk::visibility::compute(-1);
-    snakehead::shadow::root<1>(snk_roots_, compute_2);
     SNK_CHECK(26);
-    snakehead::shadow::safe_point();
     snakehead::print(compute_1, compute_2);
     snakehead::shadow::root<0>(snk_roots_, compute_1);
-    snakehead::shadow::root<1>(snk_roots_, compute_2);
     snakehead::shadow::safe_point();
 }
 
