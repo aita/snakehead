@@ -4291,6 +4291,26 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         }
         return x[0];
     }
+    if (name == "bound?")
+        return box_bool(x[0].u != UNBOUND);
+    if (name == "vars") {   // the prompt's vars(x): a dict of x's attributes, a copy (CPython's is x's own)
+        const VClass* c = script_class(x[0]);
+        if (c == nullptr)
+            throw_text<TypeError>("vars() argument must have __dict__ attribute");
+        const Word v = x[0];
+        const int attrs = field_of(c, "<attrs>");
+        dict<str, Word> d;
+        const Word made = wp(d.object());
+        for (std::size_t i = 0; i < c->fields.size(); i++)
+            if (Word w; !c->fields[i].empty() && c->fields[i][0] != '<' && read_field(v.p, static_cast<std::uint32_t>(i), &w))
+                d.set(str(c->fields[i]), box_field(w, c->image, c->field_types[i]));
+        if (attrs >= 0 && fields_of(v.p)[attrs].p != nullptr) {
+            auto more = dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(v.p)[attrs].p));
+            for (const str& k : more.keys())
+                d.set(k, *more.find(k));
+        }
+        return made;
+    }
     if (name == "defined") {   // a read of the prompt's variable that may not be bound (yet, or any more)
         if (x[0].u == UNBOUND)
             throw_text<NameError>("name '" + std::string(as_str(x[1]).view()) + "' is not defined");

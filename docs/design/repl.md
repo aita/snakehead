@@ -7,7 +7,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 the board's use as it was. CPython 3.14's prompt is the model: where this note says nothing, what it
 does is meant.
 
-Status: sections 1 to 5 are built, but for `interrupt` and holding a value of any type (the Windows
+Status: sections 1 to 6 are built, but for `interrupt` and holding a value of any type (the Windows
 console's part of section 4 is written and not run yet); the others are in the order they are built in.
 
 ## 1. What a session is
@@ -128,10 +128,13 @@ in a chunk of its own that changes nothing of the session. For what dynamic code
 
 ## 6. dir(), help(), vars()
 
-`dir()` and `vars()` without arguments are the session's names, which the host has. `dir(x)` is a
-built-in of the VM's dynamic code. `help(x)` is the signature as typed and the docstring: from the
-cell, for a definition of the session's; from the module's file for an imported one. For the others
-it is the type's name and its members.
+`dir()` and `vars()` without arguments are the session's names, which the host has: the chunk gets
+them written out, with a test for a variable that may not be bound. `dir(x)` and `vars(x)` are
+built-ins of the VM's dynamic code, at the prompt only. `help(x)` (`compiler/bin/help.ml`) is the
+signature as typed and the docstring, as CPython's pydoc lays them out: from the cell, for a
+definition of the session's; from the module's file for an imported one. Of another value the device
+says the type, and of a function the name, by which its definition is found. For a built-in it is the
+address of CPython's documentation, whose texts are not copied.
 
 ## 7. Files and modules
 

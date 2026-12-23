@@ -774,6 +774,152 @@ let run ~project ~device:cmd ~dynamic () =
     flush stdout in
   say_hello ();
   ask_features device;
+  (* What the prompt itself asks of the device: the lines printed for the str [make] gives of a value,
+     the expression [text]; [] where it raises or is no expression. In a chunk of its own that
+     leaves no trace in the session. *)
+  let ask text make =
+    let line = !lines + 1 in
+    let l = { A.line; col = 0; end_line = line; end_col = 0 } in
+    match Syntax.Parse.expr_of_string text 0 (String.length text) line 0 with
+    | exception Diag.Error _ -> []
+    | e ->
+      let st s = { A.s; sloc = l } in
+      let ask = st (A.Try ([ st (A.Expr (mk (A.Call (mk (A.Name "print") l, [ make l e ], [])) l)) ],
+                           [ { A.htype = None; hname = None; hbody = [ st A.Pass ]; hloc = l } ], [], [])) in
+      match attempt (plan ~dynamic ~retype:[] !state [ ask ] ~first:line ~last:line) ~first:line ~last:line with
+      | Error _ -> []
+      | Ok (_, image) -> List.filter (( <> ) "") (String.split_on_char '\n' (snd (deliver ~quiet:true image))) in
+  let call l f args = mk (A.Call (f, args, [])) l in
+  (* the members of a value, by the device; evaluating `a.b` runs the program's code where b is a
+     property, as CPython's prompt does *)
+  let members text =
+    ask text (fun l e ->
+        call l (mk (A.Attribute (mk (A.Constant (A.Str "\n")) l, "join")) l) [ call l (mk (A.Name Semantic.Dynamic.members_name) l) [ e ] ]) in
+  (* the module the names `a.b` are; None: a value *)
+  let module_of base =
+    let st = !state in
+    let first, rest = match String.split_on_char '.' base with f :: r -> (f, r) | [] -> ("", []) in
+    let bound (c : cell) n = number c.numbers n = number st.numbers n in
+    List.find_map (fun (c : cell) -> match c.stmt.s with
+        | A.Import names -> List.find_map (fun (a : A.alias) ->
+            if import_name a = first && bound c first then
+              Some (String.concat "." ((match a.asname with Some _ -> a.aname | None -> first) :: rest)) else None) names
+        | A.ImportFrom (Some m, names, 0) -> List.find_map (fun (a : A.alias) ->
+            let sub = String.concat "." (m :: a.aname :: rest) in
+            if import_name a = first && bound c first && Complete.module_file sub <> None then Some sub else None) names
+        | _ -> None) st.cells in
+  let session_names () =
+    let st = !state in
+    let of_cell (c : cell) =
+      match c.kind with
+      | Def | Class -> if replaced st c then [] else [ c.name ^ "(" ]
+      | Typed_var -> if replaced st c then [] else [ c.name ]
+      | Import -> List.filter (fun n -> number c.numbers n = number st.numbers n) (W.import_names c.stmt)
+      | Code -> [] in
+    st.vars @ List.concat_map of_cell st.cells in
+  (* dir(), vars(), globals() and locals() of the prompt, and dir() of a module, are made of the names the
+     host knows; a variable that may not be bound is asked about where they run *)
+  let session_built_ins (stmts : A.stmt list) =
+    let st = !state in
+    let bound n = number st.numbers n > 0 in
+    let value n = List.mem n st.vars || List.exists (fun (c : cell) -> c.name = n && not (replaced st c) && match c.stmt.s with
+        | A.FunctionDef f -> f.type_params = []
+        | A.ClassDef k -> k.ctype_params = [] && not (Semantic.Dynamic.is_enum k)
+        | _ -> true) st.cells in
+    let names () = List.sort_uniq compare (List.map (fun n -> List.hd (String.split_on_char '(' n)) (session_names ())) in
+    (* [make n] for each name, [add]ed up; [none] for one not bound when it runs *)
+    let each l names ~make ~none ~add =
+      let one n =
+        if not (List.mem n st.loose) then make n
+        else mk (A.IfExp (call l (mk (A.Name Semantic.Dynamic.bound_name) l) [ mk (A.Name n) { l with A.line = -1 } ], make n, none)) l in
+      match List.map one names with [] -> none | x :: rest -> List.fold_left (fun a b -> mk (A.BinOp (a, add, b)) l) x rest in
+    let str l s = mk (A.Constant (A.Str s)) l in
+    let expr (e : A.expr) =
+      let l = e.loc in
+      match e.desc with
+      | A.Call ({ desc = A.Name "dir"; _ }, [], []) when not (bound "dir") ->
+        each l (names ()) ~make:(fun n -> mk (A.List [ str l n ]) l) ~none:(mk (A.List []) l) ~add:A.Add
+      | A.Call ({ desc = A.Name ("vars" | "globals" | "locals" as f); _ }, [], []) when not (bound f) ->
+        each l (List.filter value (names ())) ~make:(fun n -> mk (A.Dict ([ Some (str l n) ], [ mk (A.Name n) l ])) l) ~none:(mk (A.Dict ([], [])) l) ~add:A.BitOr
+      | A.Call ({ desc = A.Name "dir"; _ }, [ m ], []) when not (bound "dir") -> (
+        match Option.bind (W.dotted_name m) module_of with
+        | Some m ->
+          let names = List.sort_uniq compare (List.map (fun n -> List.hd (String.split_on_char '(' n)) (Complete.module_names m)) in
+          mk (A.List (List.map (str l) names)) l
+        | None -> e)
+      | _ -> e in
+    List.map (fun (s : A.stmt) -> match s.s with
+        | A.FunctionDef _ | A.ClassDef _ -> s
+        | _ -> Syntax.Ctxmgr.map_stmt expr s) stmts in
+  (* help(x), by what the host knows of x: a definition of the session's or of a module's file. Of a
+     value the device says its type, and of a function its name. *)
+  let help (args : A.expr list) =
+    let show lines = print_endline (String.concat "\n" lines); print_newline () in
+    let st = !state in
+    let own = lazy (Help.source ~module_:"__main__" (Buffer.contents text)) in
+    let in_session path =
+      List.find_map (fun (c : cell) ->
+          if (c.kind = Def || c.kind = Class) && c.name = List.hd path && not (replaced st c) then Help.of_definition (Lazy.force own) ~path c.stmt else None) st.cells in
+    let in_module m path =
+      match Complete.module_file m, Complete.module_body m with
+      | Some f, Some body ->
+        let src = Help.source ~module_:m (Syntax.Parse.read_file f) in
+        if path = [] then Some (Help.of_module src body)
+        else Option.bind (Help.definition (List.hd path) body) (Help.of_definition src ~path)
+      | _ -> None in
+    (* a name with its module's before it: the longest that is one *)
+    let rec split_module front = function
+      | [] -> None
+      | last :: rest ->
+        let m = String.concat "." (List.rev (last :: rest)) in
+        match module_of m with
+        | Some m when Complete.module_file m <> None -> Some (m, front)
+        | _ -> split_module (last :: front) rest in
+    let imported n =
+      List.find_map (fun (c : cell) -> match c.stmt.s with
+          | A.ImportFrom (Some m, names, 0) when number c.numbers n = number st.numbers n ->
+            List.find_map (fun (a : A.alias) -> if import_name a = n then Some (m, a.aname) else None) names
+          | _ -> None) st.cells in
+    let named path =
+      match split_module [] (List.rev path) with
+      | Some (m, rest) -> in_module m rest
+      | None ->
+        match in_session path with
+        | Some _ as found -> found
+        | None -> Option.bind (imported (List.hd path)) (fun (m, x) -> in_module m (x :: List.tl path)) in
+    let of_value (e : A.expr) =
+      let src = Lazy.force own in
+      let text = Help.text src e.loc in
+      let attribute names = ask text (fun l e ->
+          List.fold_left (fun e n -> mk (A.Attribute (e, n)) l) e names) in
+      let type_name = ask text (fun l e -> mk (A.Attribute (call l (mk (A.Name "type") l) [ e ], "__name__")) l) in
+      match type_name with
+      | [ ("function" | "method" | "builtin_function_or_method") ] -> (
+        match attribute [ "__qualname__" ] with
+        | [ q ] -> (match named (String.split_on_char '.' q) with Some h -> Some h | None -> Some (Help.of_builtin q))
+        | _ -> None)
+      | [ t ] -> (
+        match named [ t ] with
+        | Some (_ :: rest) -> Some (Printf.sprintf "Help on %s object:" t :: rest)
+        | _ -> Some (Help.of_builtin t))
+      | _ -> None in
+    let found = match args with
+      | [] -> Some Help.usage
+      | [ { desc = A.Constant (A.Str s); _ } ] when Complete.module_file s <> None -> in_module s []
+      | [ e ] -> (
+        match Option.map (String.split_on_char '.') (W.dotted_name e) with
+        | Some path -> (
+          match named path with
+          | Some _ as h -> h
+          | None ->
+            match path with
+            | [ n ] when number st.numbers n = 0 && List.mem n Complete.builtins -> Some (Help.of_builtin n)
+            | _ -> of_value e)
+        | None -> of_value e)
+      | _ -> None in
+    match found with
+    | Some lines -> show lines; true
+    | None -> false in
   let typed_chunk ~all chunk =
     let first = !lines + 1 in
     let last = first + List.length (String.split_on_char '\n' chunk) - 1 in
@@ -804,7 +950,12 @@ let run ~project ~device:cmd ~dynamic () =
               | rest -> ([], rest, last) in
             let group, rest, stop = line_end s.sloc.end_line stmts in
             let hush = if all then Fun.id else List.mapi (fun i s -> if rest = [] && i = List.length group - 1 then s else no_values s) in
-            if chunk_run (hush (List.map (as_typed ~bound) group)) ~first ~last:(if rest = [] then last else stop) then go (stop + 1) rest in
+            let ran = match group with
+              | [ { s = A.Expr { desc = A.Call ({ desc = A.Name "help"; _ }, args, []); _ }; _ } as s ] when dynamic && not (bound "help") ->
+                (* (what there is no help of: its own error, if it is one to evaluate it) *)
+                help args || chunk_run (List.map (fun a -> no_values { s with s = A.Expr a }) args) ~first ~last
+              | _ -> chunk_run (hush (List.map (as_typed ~bound) (if dynamic then session_built_ins group else group))) ~first ~last:(if rest = [] then last else stop) in
+            if ran then go (stop + 1) rest in
         go first body in
   let rec by_lines () =
     match reading read_chunk with
@@ -815,45 +966,6 @@ let run ~project ~device:cmd ~dynamic () =
       typed_chunk ~all:true chunk;
       flush stderr;
       by_lines () in
-  (* Tab: the names what is typed may go on with. The members of a value the device says, in a chunk of
-     its own that leaves no trace in the session; evaluating `a.b` runs the program's code where b is a
-     property, as CPython's prompt does. *)
-  let members base =
-    let line = !lines + 1 in
-    match Syntax.Parse.expr_of_string base 0 (String.length base) line 0 with
-    | exception Diag.Error _ -> []
-    | e ->
-      let l = { A.line; col = 0; end_line = line; end_col = 0 } in
-      let call f args = mk (A.Call (f, args, [])) l in
-      let joined = call (mk (A.Attribute (mk (A.Constant (A.Str "\n")) l, "join")) l) [ call (mk (A.Name Semantic.Dynamic.members_name) l) [ e ] ] in
-      let st s = { A.s; sloc = l } in
-      let ask = st (A.Try ([ st (A.Expr (call (mk (A.Name "print") l) [ joined ])) ],
-                           [ { A.htype = None; hname = None; hbody = [ st A.Pass ]; hloc = l } ], [], [])) in
-      match attempt (plan ~dynamic ~retype:[] !state [ ask ] ~first:line ~last:line) ~first:line ~last:line with
-      | Error _ -> []
-      | Ok (_, image) -> List.filter (( <> ) "") (String.split_on_char '\n' (snd (deliver ~quiet:true image))) in
-  (* the module the names `a.b` are; None: a value *)
-  let module_of base =
-    let st = !state in
-    let first, rest = match String.split_on_char '.' base with f :: r -> (f, r) | [] -> ("", []) in
-    let bound (c : cell) n = number c.numbers n = number st.numbers n in
-    List.find_map (fun (c : cell) -> match c.stmt.s with
-        | A.Import names -> List.find_map (fun (a : A.alias) ->
-            if import_name a = first && bound c first then
-              Some (String.concat "." ((match a.asname with Some _ -> a.aname | None -> first) :: rest)) else None) names
-        | A.ImportFrom (Some m, names, 0) -> List.find_map (fun (a : A.alias) ->
-            let sub = String.concat "." (m :: a.aname :: rest) in
-            if import_name a = first && bound c first && Complete.module_file sub <> None then Some sub else None) names
-        | _ -> None) st.cells in
-  let session_names () =
-    let st = !state in
-    let of_cell (c : cell) =
-      match c.kind with
-      | Def | Class -> if replaced st c then [] else [ c.name ^ "(" ]
-      | Typed_var -> if replaced st c then [] else [ c.name ]
-      | Import -> List.filter (fun n -> number c.numbers n = number st.numbers n) (W.import_names c.stmt)
-      | Code -> [] in
-    st.vars @ List.concat_map of_cell st.cells in
   let candidates line =
     match Complete.place line with
     | Module (package, w) -> (w, Complete.modules_in package)

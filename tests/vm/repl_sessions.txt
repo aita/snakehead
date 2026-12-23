@@ -601,6 +601,33 @@ dir(KeyError("a"))
 def dir(x): return 1
 
 dir(5)
+=== help() of the session's functions
+def f(a, b: int, /, c=2, *rest, d: int = 3, **more) -> int:
+    """What f does.
+
+    More of it,
+      indented.
+    """
+    return a
+
+help(f)
+class P:
+    """A P."""
+    def m(self, a): return a
+
+help(P.m)
+g = f
+help(g)
+help(q1w2)
+=== vars() of an object
+class P:
+    def __init__(self): self.x, self.y = 1, "a"
+
+p = P()
+p.z = [1]
+vars(p)
+vars(p)["x"]
+vars(5)
 === typed: a function typed again with another result, a variable made by the first
 def g(n: int) -> int:
     return n

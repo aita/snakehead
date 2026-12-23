@@ -152,6 +152,8 @@ let unbound_name = "<unbound>"
 (* The prompt's own built-ins (late_names): dir(x), and the names it completes `x.` with, a method's
    with "(" after it *)
 let members_name = "<members>"
+(* whether a variable is bound: <bound>(x), the read of x at a line below 0, which is not tested *)
+let bound_name = "<bound>"
 let local_declaration loc n =
   { A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, Some (A.mk (A.Name unbound_name) loc), true); sloc = loc }
 

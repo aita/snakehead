@@ -117,6 +117,11 @@ is an error when it is typed, and nothing of that chunk runs:
   language, or what dynamic code can hold (an Enum's member in a variable, "Not yet" below).
 - With `--typed` a function that uses a name not bound yet is refused: define that first.
 
+`dir()` and `vars()` without an argument give the session's names, without CPython's `__builtins__` and
+the like, and `vars()` no modules, which are no values here; `vars(x)` is a copy. `help(x)` shows the
+signatures and docstrings of the session's definitions and of modules written in Python; for a
+built-in it names CPython's documentation.
+
 A name nothing binds raises `NameError` when it is read, as in CPython, so a function may be typed
 before the ones it calls. The compiler's warnings are not shown at the prompt.
 
