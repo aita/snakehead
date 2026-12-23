@@ -734,8 +734,7 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
     snakehead::shadow::safe_point();
     snakehead::shadow::root<5>(snk_roots_, _ws = ::snk::json::decoder::WHITESPACE_STR);
     snakehead::shadow::root<6>(snk_roots_,
-                               pairs = snakehead::dyn::eval(snakehead::dyn::Op(41), "", {snakehead::box(snakehead::list<snakehead::Any>())}));
-    SNK_CHECK(95);
+                               pairs = snakehead::box(snakehead::list<snakehead::Any>()));
     snakehead::shadow::safe_point();
     // L98: nextchar = s[end:end + 1]
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
@@ -1288,8 +1287,7 @@ snakehead::Any JSONArray(snakehead::Any decoder, snakehead::Any s, snakehead::An
     snakehead::shadow::safe_point();
     snakehead::shadow::root<3>(snk_roots_, _ws = ::snk::json::decoder::WHITESPACE_STR);
     snakehead::shadow::root<4>(snk_roots_,
-                               values = snakehead::dyn::eval(snakehead::dyn::Op(41), "", {snakehead::box(snakehead::list<snakehead::Any>())}));
-    SNK_CHECK(173);
+                               values = snakehead::box(snakehead::list<snakehead::Any>()));
     snakehead::shadow::safe_point();
     // L174: nextchar = s[end:end + 1]
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",

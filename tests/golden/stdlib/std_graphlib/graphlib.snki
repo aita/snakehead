@@ -5,7 +5,7 @@ class _NodeInfo: heap
   field node: Any
   field npredecessors: Any
   field successors: Any
-  def __init__(node: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError; may allocate; escapes node
+  def __init__(node: Any) -> None: may allocate; escapes node
 class CycleError(ValueError): heap
 class TopologicalSorter: heap
   field _node2info: Any

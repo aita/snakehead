@@ -1,5 +1,5 @@
 [../../stdlib/graphlib.py]
-_NodeInfo.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, CycleError; may allocate: line 37 allocates a list
+_NodeInfo.__init__: noraise; may allocate: line 37 allocates a list
 TopologicalSorter.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, CycleError; may allocate: line 59 runs a dynamic operation, which may do anything
 TopologicalSorter._get_nodeinfo: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, CycleError; may allocate: line 69 runs a dynamic operation, which may do anything
 TopologicalSorter.add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, CycleError; may allocate: line 74 runs a dynamic operation, which may do anything
