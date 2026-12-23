@@ -361,9 +361,10 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     restore fs saved;
     List.iter (fun (v : expr) -> if v.ty <> TBool then error v.loc "`and`/`or` on a %s is not supported outside a condition" (ty_name v.ty)) vs;
     mk (if op = A.And then And vs else Or vs) TBool loc)
-  (* type(x).__name__ and type(x) is T of an Any of dynamic code *)
+  (* type(x) is T of an Any of dynamic code, T a built-in type (one of the program's, or a
+     variable, is compared as any two type objects: another class may have its name) *)
   | A.Compare ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ { desc = A.Name t; _ } ])
-    when dynamic_now () && builtin_name fs "type" && (check_expr fs a).ty = TAny ->
+    when dynamic_now () && builtin_name fs "type" && builtin_name fs t && (check_expr fs a).ty = TAny ->
     let r = dyn "builtin:typeis" TBool loc [ as_bound (check_expr fs a); mk (Str t) TStr loc ] in
     if op = A.IsNot || op = A.NotEq then mk (Not r) TBool loc else r
   | A.Compare (a, ops, cs) -> check_compare fs loc a ops cs
