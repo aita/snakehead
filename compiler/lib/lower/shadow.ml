@@ -10,6 +10,8 @@
      holds its value in which a collection may run (Live below), and for each object in the
      function's frame; no frame without a slot; the frame pushed before the first statement of
      the body in which a collection may run; a slot emptied once its local is not used again;
+   - "check": as "live", and a function without a frame ends the program when a collection runs under it
+     (tests/corpus_test.py --stress);
    - "alloc": as "live", but a slot for every local of a type that is not a number, and the
      frame pushed at the function's start (measured: docs/memory.md);
    - "all": as "alloc", in every function, allocating or not (measured);
@@ -33,6 +35,13 @@ let mode =
       | _ -> Live)
 
 let enabled () = Lazy.force mode <> Off
+
+(* SNAKEHEAD_SHADOW_STACK=check: live, and each function left without a frame because no collection can run
+   in it says so to the runtime (snakehead::shadow::NoStep), which ends the program when a collection finds it under
+   way: what the analysis claims (Effects.func_steps, reach_of below), tested by the stress mode's collections. *)
+let checked = lazy (Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK" = Some "check")
+let no_step (body : C.stmt list) =
+  if Lazy.force checked then C.s (C.Decl ("const snakehead::shadow::NoStep", "snk_no_step_", C.Brace [ C.Id "__func__" ])) :: body else body
 
 let frame_name = "snk_roots_"
 
@@ -486,7 +495,8 @@ and after_tests = function
 let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
   let m = Lazy.force mode in
   on_cycle := recursive;
-  if m = Off || (m <> All && not allocates) then body
+  if m = Off then body
+  else if m <> All && not allocates then no_step body
   else begin
     (* Safe points only where the function counts its depth: every call of such a function may
        raise RecursionError, so the lowering makes each its own statement, tested after it, and
@@ -495,7 +505,7 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
        temporary; it has no safe point of its own, and what it calls of the program's code is a
        call that may raise, hoisted in its body as in any other. *)
     let body = if allocates && enter then with_safe_points body else body in
-    if m = Live && not (List.exists stmt_collects body) then body  (* no collection runs under it *)
+    if m = Live && not (List.exists stmt_collects body) then no_step body  (* no collection runs under it *)
     else
     (* each slot: its index in order of first sight, and its C++ type *)
     let slots : (string, int * string) Hashtbl.t = Hashtbl.create 16 and n = ref 0 in

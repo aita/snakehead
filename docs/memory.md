@@ -489,7 +489,10 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   every one while less than 4 MiB is live and, past that, once a quarter of what is live was
   allocated since the last (a program that builds a chain of a million objects stays linear);
   the default profile poisons freed cells. `tests/corpus_test.py --stress` and
-  `tests/expect_test.py --stress` build with it and `SNAKEHEAD_SHADOW_STACK=live`. What it
+  `tests/expect_test.py --stress` build with it and `SNAKEHEAD_SHADOW_STACK=check`: the frames of "live", and in each
+  function that has none, because no collection can run in it, a mark in the list of frames (`shadow::NoStep`) whose tracing is
+  a fatal error that names the function. So each collection of the stress mode tests what `Effects.func_steps`
+  and the list of quiet runtime functions claim. What it
   found, in this order, and what fixed each: the locals above (a default `list`, a generator's
   `out`, `+=`), a range-for over a list display, a structured binding's tuple (`auto [a, b] =
   f()`), a new object during its `__init__`, an except clause's name shadowing a local of

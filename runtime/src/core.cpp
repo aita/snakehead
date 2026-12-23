@@ -160,6 +160,13 @@ void detail::check_store_entry()
 }
 #endif
 
+void shadow::NoStep::collected_under(const char* name) noexcept
+{
+    static char text[256];
+    std::snprintf(text, sizeof text, "a collection runs under %s, which has no frame because none can (Effects.func_steps)", name);
+    fatal(Fatal::host_contract, text);
+}
+
 // A safe point's step (snakehead/gc/shadow.hpp): taken only where every frame under way is
 // rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
 // back. Nothing here runs script code: the generators it finds dropped are closed at an idle

@@ -179,6 +179,25 @@ SNAKEHEAD_INLINE void unroot(F& f) noexcept
     std::get<K>(f.slots).clear();
 }
 
+// A function the compiler gave no frame, as no collection can run while it does: a frame whose
+// tracing ends the program. Only in the code SNAKEHEAD_SHADOW_STACK=check makes, for the stress mode,
+// whose collections at every safe point then test that claim. In the list of frames, so that a fault's jump
+// past it takes it out as any other.
+struct NoStep : Frame {
+    explicit NoStep(const char* name) noexcept : Frame{static_cast<Frame*>(ctx().shadow_frames), &found}, name_(name)
+    {
+        ctx().shadow_frames = static_cast<Frame*>(this);
+    }
+    ~NoStep() { ctx().shadow_frames = prev; }
+    NoStep(const NoStep&) = delete;
+    NoStep& operator=(const NoStep&) = delete;
+
+private:
+    static void found(const Frame* f, Tracer&) noexcept { collected_under(static_cast<const NoStep*>(f)->name_); }
+    [[noreturn]] static void collected_under(const char* name) noexcept;   // core.cpp
+    const char* name_;
+};
+
 // The frames of this thread's shadow stack above `base` (null: all of them).
 inline void trace_frames_until(Tracer& t, const void* base) noexcept
 {
