@@ -56,6 +56,7 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#include <ctime>
 #include <thread>
 #endif
 
@@ -210,6 +211,56 @@ Int time_ns()
 {
     using clock = std::chrono::system_clock;
     return static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count());
+}
+
+#if !defined(SNAKEHEAD_MCU)
+static bool local_tm(std::int64_t t, std::tm& out)
+{
+    const std::time_t when = static_cast<std::time_t>(t);
+    if (static_cast<std::int64_t>(when) != t)
+        return false;
+#if defined(_WIN32)
+    return localtime_s(&out, &when) == 0;
+#else
+    return localtime_r(&when, &out) != nullptr;
+#endif
+}
+#endif
+
+bool local_offset_of(std::int64_t t, std::int64_t& offset)
+{
+#if defined(SNAKEHEAD_MCU)
+    (void)t;
+    offset = 0;   // (a microcontroller knows no time zone: UTC)
+    return true;
+#else
+    std::tm tm{};
+    if (!local_tm(t, tm))
+        return false;
+    // the days from 1970-01-01 to tm's date (the proleptic Gregorian calendar, years from March)
+    const std::int64_t y = static_cast<std::int64_t>(tm.tm_year) + 1900 - (tm.tm_mon < 2 ? 1 : 0);
+    const std::int64_t era = (y >= 0 ? y : y - 399) / 400;
+    const std::int64_t yoe = y - era * 400;
+    const std::int64_t doy = (153 * ((tm.tm_mon + 10) % 12) + 2) / 5 + tm.tm_mday - 1;
+    const std::int64_t days = era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468;
+    offset = days * 86400 + tm.tm_hour * 3600 + tm.tm_min * 60 + tm.tm_sec - t;
+    return true;
+#endif
+}
+
+str local_name_of(Int at)
+{
+    const std::int64_t t = at.value();
+#if defined(SNAKEHEAD_MCU)
+    (void)t;
+    return str("UTC");
+#else
+    std::tm tm{};
+    char name[64] = "";
+    if (local_tm(t, tm))
+        std::strftime(name, sizeof name, "%Z", &tm);
+    return str(std::string_view(name));
+#endif
 }
 
 #if defined(SNAKEHEAD_MCU)

@@ -353,6 +353,21 @@ Int time_ns();
 // False when a request to interrupt (Ctrl+C) ended it before its time.
 bool sleep_seconds(double seconds);
 
+// The C library's local time at a POSIX time (snakehead/stdlib/datetime.py declares the two below
+// with @cpp): how many seconds it is east of UTC there, and the zone's name. False where the C
+// library has no local time for it.
+bool local_offset_of(std::int64_t t, std::int64_t& offset);
+str local_name_of(Int t);
+
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int local_offset(Int t)
+{
+    expect_clear();
+    std::int64_t offset = 0;
+    if (!local_offset_of(t.value(), offset)) [[unlikely]]
+        return raise_kind(FaultKind::OverflowError, "timestamp out of range for platform time_t"), Int{};
+    return offset;
+}
+
 // time.sleep(secs) of a float: CPython's errors, in its order: a nan length, a length whose
 // nanoseconds pass a 64-bit int (CPython's PyTime_t: about 292 years either way, infinities too),
 // a negative length, pending. The OverflowError's text is CPython's (3.14, Linux and Windows alike).

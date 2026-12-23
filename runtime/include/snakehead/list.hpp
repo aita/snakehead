@@ -184,6 +184,16 @@ public:
                 return copy();
         return *this;
     }
+    // the storage, for a host call that sees it in place (host_items)
+    const typename Slot::type* slots() const { return o_->items.begin(); }
+    // each item, as the list is at one moment: what `item` does may neither run user code nor raise
+    template <class F>
+    void each_locked(F item) const
+    {
+        const LockedRead hold(o_);
+        for (const auto& slot : o_->items)
+            item(Slot::get(slot));
+    }
 
     // Elements are given and taken as values, never as references into the storage, which a
     // resize or a pop (another thread's too, SPEC.md 5.3 T7) would leave pointing at a stale slot.

@@ -21,6 +21,7 @@ module;
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <bit>
 #include <cstring>
 #include <functional>

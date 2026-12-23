@@ -349,6 +349,19 @@ Proof. intros x Hx. unfold inter in Hx. apply filter_In in Hx. tauto. Qed.
 Lemma inter_incl_r a b : incl (inter a b) b.
 Proof. intros x Hx. unfold inter in Hx. apply filter_In in Hx as [_ H]. apply fmem_In. exact H. Qed.
 
+Lemma live_incl ks x n : incl (live ks x n) n.
+Proof.
+  unfold live. assert (H : forall n seen, incl (live_from ks x seen n) (seen ++ n)).
+  { clear n. induction n as [| f n IH]; simpl; intros seen y Hy; [apply in_or_app; auto |].
+    destruct (Nat.eqb (fact_local f) x).
+    - destruct (existsb (kind_ok (f :: seen) x) ks).
+      + apply IH in Hy. simpl in Hy. destruct Hy as [<- | Hy]; [apply in_or_app; simpl; auto |].
+        apply in_app_or in Hy as [Hy | Hy]; apply in_or_app; simpl; auto.
+      + apply in_or_app; auto.
+    - apply IH in Hy. apply in_app_or in Hy as [Hy | Hy]; apply in_or_app; simpl; auto. }
+  exact (H n []).
+Qed.
+
 (** A loop's invariant narrowing: what held before it, less the locals its body assigns. *)
 Definition loop_inv (n : list fact) (body : list stmt) : list fact :=
   filter (fun f => negb (mem (fact_local f) (assigned body))) n.
@@ -535,7 +548,7 @@ Fixpoint check_expr (n : list fact) (e : expr) : option ty :=
   | Local x =>
     match nth_error locals x with
     | Some (TOptional c) => if fmem (FIsNot x VKNone) n then Some (TClass c) else Some (TOptional c)
-    | Some (TUnion ts) => match filter (compat n x) ts with [t] => Some t | [] => Some (TUnion ts) | l => Some (TUnion l) end
+    | Some (TUnion ts) => match filter (compat (live (tkinds (TUnion ts)) x n) x) ts with [t] => Some t | [] => Some (TUnion ts) | l => Some (TUnion l) end
     | t => t
     end
   | Arith _ a b =>
@@ -800,13 +813,14 @@ Proof.
     destruct (fmem (FIsNot x VKNone) n) eqn:Hm; inversion Hc; subst.
     + apply WT_LocalNarrowed; [exact Hx | apply fmem_In; exact Hm].
     + constructor. exact Hx.
-    + destruct (filter (compat n x) ts) as [| t0 [| t1 l]] eqn:Ef; inversion Hc; subst;
-        try (constructor; exact Hx);
-        [| rewrite <- Ef; apply WT_LocalMembers; exact Hx].
-      eapply WT_LocalMember; [exact Hx | |].
-      * assert (Hi : In t (filter (compat n x) ts)) by (rewrite Ef; left; reflexivity).
+    + pose proof (live_incl (tkinds (TUnion ts)) x n) as Hl. set (n0 := live (tkinds (TUnion ts)) x n) in *.
+      change (match filter (compat n0 x) ts with [t] => Some t | [] => Some (TUnion ts) | l => Some (TUnion l) end = Some t) in Hc.
+      destruct (filter (compat n0 x) ts) as [| t0 [| t1 l]] eqn:Ef; injection Hc as <-;
+        [apply WT_Local; exact Hx | | rewrite <- Ef; apply WT_LocalMembers; [exact Hx | exact Hl]].
+      apply (WT_LocalMember _ _ _ n n0 x ts t0); [exact Hl | exact Hx | |].
+      * assert (Hi : In t0 (filter (compat n0 x) ts)) by (rewrite Ef; left; reflexivity).
         apply filter_In in Hi. tauto.
-      * intros t' Hi Hc'. assert (Hf : In t' (filter (compat n x) ts)) by (apply filter_In; auto).
+      * intros t' Hi Hc'. assert (Hf : In t' (filter (compat n0 x) ts)) by (apply filter_In; auto).
         rewrite Ef in Hf. destruct Hf as [-> | []]. reflexivity.
   - simpl in Hc.
     destruct (check_expr n e1) as [[] |] eqn:H1; try discriminate;
@@ -1003,18 +1017,43 @@ Qed.
 
 (** The narrowing after an [if]: a branch that never completes normally does not count. *)
 Definition join_narrow (n1 : list fact) (a1 : bool) (n2 : list fact) (a2 : bool) : list fact :=
-  if a1 then n2 else if a2 then n1 else inter n1 n2.
+  if a1 then n2 else if a2 then n1
+  else
+    let d1 := dead n1 in
+    let d2 := dead n2 in
+    let both := fun f => (holds n1 f || d1) && (holds n2 f || d2) in
+    filter both n1 ++ filter (fun f => both f && negb (fmem f n1)) n2 ++
+    (** [x = 5] in one and a test of [x is not None] in the other: not None after both *)
+    filter both (flat_map (fun f => match f with
+                                    | FIs x _ => if fmem f n1 && fmem f n2 then [] else map (FIsNot x) all_kinds
+                                    | FIsNot _ _ => []
+                                    end) (n1 ++ n2)).
 
-Lemma join_narrow_l n1 a1 n2 a2 : a1 = true \/ incl (join_narrow n1 a1 n2 a2) n1.
+Lemma entails_incl n n' : incl n' n -> entails n n'.
 Proof.
-  unfold join_narrow. destruct a1; [left; reflexivity | right].
-  destruct a2; [apply incl_refl | apply inter_incl_l].
+  intro H. apply Forall_forall. intros f Hf. unfold implied. apply orb_true_iff. left.
+  apply andb_true_iff. split.
+  - apply existsb_exists. exists f. split; [apply H, Hf | apply Nat.eqb_refl].
+  - apply forallb_forall. intros k _. destruct (kind_ok n (fact_local f) k) eqn:E; [simpl | reflexivity].
+    unfold kind_ok in *. rewrite forallb_forall in E. simpl. rewrite (E f (H f Hf)). reflexivity.
 Qed.
 
-Lemma join_narrow_r n1 a1 n2 a2 : a2 = true \/ incl (join_narrow n1 a1 n2 a2) n2.
+Lemma join_both n1 n2 f : In f (join_narrow n1 false n2 false) -> implied n1 f = true /\ implied n2 f = true.
 Proof.
-  unfold join_narrow. destruct a1; [right; apply incl_refl |].
-  destruct a2; [left; reflexivity | right; apply inter_incl_r].
+  unfold join_narrow. cbv zeta. intro H. apply in_app_or in H as [H | H]; [| apply in_app_or in H as [H | H]];
+    apply filter_In in H as [_ H]; [| apply andb_true_iff in H as [H _] |]; apply andb_true_iff in H; exact H.
+Qed.
+
+Lemma join_narrow_l n1 a1 n2 a2 : a1 = true \/ entails n1 (join_narrow n1 a1 n2 a2).
+Proof.
+  destruct a1; [left; reflexivity | right].
+  destruct a2; [apply entails_incl, incl_refl | apply Forall_forall; intros f H; apply (join_both _ _ _ H)].
+Qed.
+
+Lemma join_narrow_r n1 a1 n2 a2 : a2 = true \/ entails n2 (join_narrow n1 a1 n2 a2).
+Proof.
+  destruct a1; [right; apply entails_incl, incl_refl |].
+  destruct a2; [left; reflexivity | right; apply Forall_forall; intros f H; apply (join_both _ _ _ H)].
 Qed.
 
 (** The narrowing after a [try] body and its handlers: what holds at every normal end. The
@@ -1087,7 +1126,7 @@ Fixpoint check_stmt (lp : loop_ctx) (n : list fact) (s : stmt) : option (list fa
   match s with
   | Assign x e =>
     match nth_error locals x, check_expr n e with
-    | Some tx, Some t => if subb t tx then Some (assign_narrow x t n, false) else None
+    | Some tx, Some t => if subb t tx then Some (assign_narrow x tx t n, false) else None
     | _, _ => None
     end
   | SetField o c i e =>
@@ -1219,7 +1258,7 @@ Lemma check_stmt_unfold lp n s :
   match s with
   | Assign x e =>
     match nth_error locals x, check_expr n e with
-    | Some tx, Some t => if subb t tx then Some (assign_narrow x t n, false) else None
+    | Some tx, Some t => if subb t tx then Some (assign_narrow x tx t n, false) else None
     | _, _ => None
     end
   | SetField o c i e =>

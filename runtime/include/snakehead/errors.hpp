@@ -313,6 +313,16 @@ SNAKEHEAD_INLINE std::uintptr_t stack_address()
 {
 #if defined(_MSC_VER) && !defined(__clang__)
     return reinterpret_cast<std::uintptr_t>(_AddressOfReturnAddress());
+#elif defined(SNAKEHEAD_MCU) && (defined(__arm__) || defined(__mips__))
+    // The stack pointer itself: __builtin_frame_address makes the function keep a frame pointer,
+    // and Thumb-1 code reaches a local far from it by several additions each time.
+    std::uintptr_t sp;
+#if defined(__arm__)
+    __asm__ volatile("mov %0, sp" : "=r"(sp));
+#else
+    __asm__ volatile("move %0, $sp" : "=r"(sp));
+#endif
+    return sp;
 #else
     return reinterpret_cast<std::uintptr_t>(__builtin_frame_address(0));
 #endif

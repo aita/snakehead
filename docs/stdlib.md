@@ -165,6 +165,33 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     is reported at the caller's line). **For when WebAssembly builds of programs land** (
     not implemented): `time.sleep` in a web build is to be a
     compile-time error with a neutral message (naming no host), not a wait that a host provides.
+  - `datetime` (CPython 3.14's `_pydatetime.py`, typed): `date`, `time`, `datetime`, `timedelta`,
+    `timezone`, `tzinfo` (a program's own subclasses), `UTC`, `MINYEAR`, `MAXYEAR` and
+    `IsoCalendarDate`, with the C module's messages: isoformat(), fromisoformat() (as the C
+    parser reads, its quirks included), arithmetic, comparisons, hash(), repr(), str(),
+    strftime() (the module's own, the C locale's names, glibc's flags and widths), now(), today(),
+    fromtimestamp(), timestamp() and astimezone() (the C library's local time: two functions of
+    the runtime, `snakehead::time::local_offset` and `local_name_of`; a microcontroller has UTC).
+    What differs, each a compile-time error unless said:
+    - `datetime` is not a subclass of `date`: a datetime is not passed where a date is expected,
+      and `isinstance(d, date)` is False of one (no error). An override may not change the
+      signature of the method it overrides, and datetime's `replace()`, `+` and others do.
+    - Methods cannot be overloaded yet and there are no reflected operators: `d1 - d2` takes two
+      dates (or two datetimes), so `d - delta` is written `d + -delta`; `delta + d` is written
+      `d + delta`, and `2 * delta` `delta * 2`; of timedeltas, `//` takes an int (and gives a
+      timedelta) and `/` a timedelta (and gives a float).
+    - No `sorted()`, `sort()`, `min()` or `max()` of them without a `key=`, and no `abs()` of a
+      timedelta.
+    - `==` of a `timedelta | None` (what `utcoffset()` gives) and a timedelta: narrow it first.
+    - A tzinfo subclass whose methods raise the program's own exception classes does not
+      compile (datetime's `__eq__` calls them).
+    - Dynamic code passing an int to a `int | float` parameter (`timedelta(microseconds=n)`)
+      gives it a float: past 2**53 it is rounded.
+    - Not yet: `strptime()` (it needs `re`), `timetuple()` and `utctimetuple()` (there is no
+      `struct_time`), pickling and `__replace__`; `utcnow()` and `utcfromtimestamp()`
+      (deprecated) are left out.
+    Tests: `tests/cases/std_datetime.py`; 193 of the 507 tests of `datetimetester.py` that run
+    (`tests/cpython_lib_test.py datetime`, the others named with their reasons).
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
     `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
     `line`), written in the module after CPython 3.14's `StackSummary.format` and
@@ -327,10 +354,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   running it (or takes them from `--lib DIR`), makes a program of dynamic code of each test
   method, with the assertions of `tests/cpython_lib/unittest.py`, and runs it on the register VM
   and, with `--cpp`, through the C++ path. A test that is not run is named there with its reason.
-- **Modules that wait for others**: `configparser` (`re`, `ChainMap`), `tomllib` (`re`, `datetime`),
+- **Modules that wait for others**: `configparser` (`re`, `ChainMap`), `tomllib` (`re`),
   `argparse` (`re`; it also reads `os` and `gettext`), `urllib.parse` (`namedtuple`, bytes as Anys,
   `re` in a few functions), `html.parser` and `textwrap.wrap` (`re`), and the dates of `calendar`
-  (`datetime`).
+  (not yet written over `datetime`).
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error
@@ -406,6 +433,7 @@ module was the root.
 | `typing`, `dataclasses`, `enum`, `collections.abc` | the language-support parts (their own sections), `Flag` | `replace`, `asdict`, `astuple` (of a variable, of a class without subclasses; `asdict` of fields of one type, `astuple` of no lists, dicts or other objects: Dataclasses, beyond the supported part) | `types.SimpleNamespace` (no class for it) | |
 | `math` | every function and constant but `prod` and `sumprod` (a `stdlib/` module, libm through `@cpp`) | `dist`, `fsum` (floats); `factorial`, `comb`, `perm`, `gcd`, `lcm` (64-bit results) | `prod`, `sumprod` (an int or a float result by the arguments' types: generic overloads); `floor`, `ceil`, `trunc`, `log` as values (an overloaded function as a value) | |
 | `random` | `seed(int)`, `random()` (CPython's MT19937, seeding and conversion: bit-identical) | | `getrandbits`, `randint`, `randrange`, `choice`, `choices`, `shuffle`, `sample`, `uniform`, `triangular`, `gauss`, `normalvariate`, `lognormvariate`, `expovariate`, `vonmisesvariate`, `gammavariate`, `betavariate`, `paretovariate`, `weibullvariate`, `binomialvariate`, `getstate`/`setstate`, `Random`, `seed(str)` (the checker's module still: it moves to `stdlib/` as `math` did, its Mersenne Twister core through `@cpp`; `getrandbits` past 64 bits and `seed()` of a str or a large int need ints past 64 bits) | |
+| `datetime` | `date`, `time`, `datetime`, `timedelta`, `timezone`, `tzinfo`, `UTC` (a `stdlib/` module; 193 of the 507 tests that run) | `datetime` is no subclass of `date`; `d - delta` is `d + -delta` (no overloaded methods, no reflected operators); no order for `sorted()` without `key=`; no `abs()` of a timedelta | overloaded methods, reflected operators, overrides with another signature, order of objects | `strptime` (`re`), `timetuple`, pickling |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |

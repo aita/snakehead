@@ -96,6 +96,7 @@ struct Lost : mockcore::FetchError {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int code{};
+    using snk_host_ = mockcore::FetchError;
 
     // L240: def __init__(self, code: int) -> None:
     SNK_SMALL void init_(snakehead::Int code);
