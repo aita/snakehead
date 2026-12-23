@@ -80,6 +80,7 @@ note and the sections above disagree about what is built, the sections above are
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | The extent of mini-C++: program and system profiles (the runtime's core in it: decided; the rest proposed) | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
+| Loading libraries while a program runs: C libraries, bytecode modules, development DLLs (proposed) | [docs/design/loading.md](docs/design/loading.md) |
 
 ## Titles inside a section
 

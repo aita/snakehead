@@ -147,6 +147,14 @@ differs by system goes into the port layer. The collector has some 90 `#if`s now
   translation, which now needs a fixed place in the order of the work; until now it was "any time
   after the reader".
 
+**Later: the VM and its JIT in Python** (the owner's direction, 2026-12-23; after the compiler compiles
+itself). The register VM, C++ today, and a JIT would be written in the Python subset like the
+compiler. What that needs beyond the subset is this note's system profile: raw words, a frame's
+registers, atomic operations, and the port layer for executable memory. The hot loop is the
+risk: a `match` on the opcode becomes a `switch`, where the VM now uses computed `goto`. Proposed
+way: each instruction's meaning is written once, in Python, and the interpreter's loop, the JIT's
+templates and the instruction table are generated from it, so that no fast path has a second copy.
+
 ## 7. Until the reader exists
 
 The rules are kept by the build, as far as a compiler can:
