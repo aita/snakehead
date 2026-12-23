@@ -251,8 +251,7 @@ let private_names (m : module_) =
     | Some n -> n
     | None -> if md = m.mod_name then Filename.remove_extension (Filename.basename m.file) else md in
   let name md n =
-    let n = Names.cpp n in
-    if md <> "" && md <> m.mod_name && Cpp_shape.private_in md n then
+    if md <> "" && md <> m.mod_name && Cpp_shape.private_in md (Names.cpp n) then
       error !at
         "module %s uses %s of module %s, which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
         (shown m.mod_name) n (shown md) in
