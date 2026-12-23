@@ -32,8 +32,6 @@ PrettyPrinter._safe_repr: may raise TypeError, AttributeError, ValueError, Index
 _recursion: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 471 runs a dynamic operation, which may do anything
 $init: noraise; noalloc
 [std_pprint.py]
-Lines.__init__: noraise; may allocate: line 12 allocates a list
-Lines.write: noraise; may allocate: line 15 appends to a list, which can allocate
-main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 allocates a list
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 allocates a list
 $init: noraise; noalloc
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 38 calls main, which allocates a list (line 20)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 calls main, which allocates a list (line 9)

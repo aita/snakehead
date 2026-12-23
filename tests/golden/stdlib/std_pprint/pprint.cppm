@@ -309,16 +309,16 @@ inline const snakehead::dyn::ClassTable snk_dyn_Text_p_{&Text_::descriptor, snk_
 inline const bool snk_dyn_Text_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Text_p_);
 
 // the names of class _safe_key for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn__safe_key_fields_[] = {
+inline const snakehead::dyn::Field snk_dynp_safe_key_fields_[] = {
     {"obj", [](snakehead::Object* o) -> snakehead::Any { return static_cast<_safe_key*>(o)->obj; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<_safe_key*>(o)->obj = v; }},
 };
-inline const snakehead::dyn::Param snk_dyn__safe_key_params0_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Method snk_dyn__safe_key_methods_[] = {
-    {"__lt__", snk_dyn__safe_key_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<_safe_key*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+inline const snakehead::dyn::Param snk_dynp_safe_key_params0_[] = {{"other", 0, false}};
+inline const snakehead::dyn::Method snk_dynp_safe_key_methods_[] = {
+    {"__lt__", snk_dynp_safe_key_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<_safe_key*>(o)->snk_u_ZuZult_Zu(a[0])); }},
 };
-inline const snakehead::dyn::Param snk_dyn__safe_key_init_[] = {{"obj", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn__safe_key_{&_safe_key::descriptor, snk_dyn__safe_key_fields_, 1, snk_dyn__safe_key_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<_safe_key*>(o)->dyn_attrs_; }, snk_dyn__safe_key_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<_safe_key>(), a[0]))); }, &snakehead::dyn::clone_object<_safe_key>};
-inline const bool snk_dyn__safe_key_registered_ = snakehead::dyn::register_class(&snk_dyn__safe_key_);
+inline const snakehead::dyn::Param snk_dynp_safe_key_init_[] = {{"obj", 0, false}};
+inline const snakehead::dyn::ClassTable snk_dynp_safe_key_{&_safe_key::descriptor, snk_dynp_safe_key_fields_, 1, snk_dynp_safe_key_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<_safe_key*>(o)->dyn_attrs_; }, snk_dynp_safe_key_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<_safe_key>(), a[0]))); }, &snakehead::dyn::clone_object<_safe_key>};
+inline const bool snk_dynp_safe_key_registered_ = snakehead::dyn::register_class(&snk_dynp_safe_key_);
 
 // the names of class PrettyPrinter for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_PrettyPrinter_fields_[] = {

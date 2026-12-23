@@ -333,31 +333,23 @@ l 1873 1887
 3196 470 return ("<Recursion on %s with id=%s>"
 3212 0 
 file std_pprint.cppm std_pprint.py
-0 38 main()
-23 8 class Lines:
+0 27 main()
 file std_pprint.impl.cpp std_pprint.py
-0 38 main()
-23 11 def __init__(self) -> None:
-30 12 self.parts: list[str] = []
-f 24 34 11 __init__
-37 14 def write(self, text: str) -> int:
-44 15 self.parts.append(text)
-47 16 return len(text)
-f 38 48 14 write
-63 19 def main() -> None:
-68 20 numbers: list[Any] = [x * 1111 for x in range(20)]
-81 21 data: dict[str, Any] = {
-87 26 pprint(data)
-93 27 pp(data, width=40, compact=True)
-98 28 pprint(data, depth=1, indent=4, width=30)
-105 29 print(pformat([1, "a", None]), pformat(1234567, underscore_numbers=True), isreadable(numbers))
-138 30 out = Lines()
-143 31 PrettyPrinter(width=20, stream=out).pprint(["one", "two", "three", "four"])
-165 32 print(len(out.parts), "".join(out.parts), end="")
-168 33 for word in ["", "short", "two\nlines\nhere"]:
-176 34 print(pformat(word, width=10))
-f 64 185 19 main
-188 4 from pprint import PrettyPrinter, isreadable, pformat, pp, pprint
-f 189 194 1 <module>
-211 19 def main() -> None:
-216 38 main()
+0 27 main()
+23 8 def main() -> None:
+28 9 numbers: list[Any] = [x * 1111 for x in range(20)]
+41 10 data: dict[str, Any] = {
+47 15 pprint(data)
+53 16 pp(data, width=40, compact=True)
+58 17 pprint(data, depth=1, indent=4, width=30)
+65 18 print(pformat([1, "a", None]), pformat(1234567, underscore_numbers=True), isreadable(numbers))
+98 19 printer = PrettyPrinter(width=20)
+109 20 printer.pprint(["one", "two", "three", "four"])
+119 21 print(printer.pformat(numbers) == pformat(numbers, width=20))
+145 22 for word in ["", "short", "two\nlines\nhere"]:
+153 23 print(pformat(word, width=10))
+f 24 162 8 main
+165 4 from pprint import PrettyPrinter, isreadable, pformat, pp, pprint
+f 166 171 1 <module>
+188 8 def main() -> None:
+193 27 main()

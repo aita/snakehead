@@ -108,14 +108,14 @@ dict<str, Any> to_dict(const Any& a);
 template <class T>
 struct AnyTo {   // an object of class T'
     using C = std::remove_pointer_t<T>;
-    static bool fits(const Any& a) { return any_is_object<C>(a); }
-    static T get(const Any& a) { return static_cast<T>(a.object()); }
+    static inline bool fits(const Any& a) { return any_is_object<C>(a); }
+    static inline T get(const Any& a) { return static_cast<T>(a.object()); }
 };
 #define SNK_ANY_TO(T, FITS, GET)                                                                                       \
     template <>                                                                                                        \
     struct AnyTo<T> {                                                                                                  \
-        static bool fits([[maybe_unused]] const Any& a) { return FITS; }                                               \
-        static T get([[maybe_unused]] const Any& a) { return GET; }                                                    \
+        static inline bool fits([[maybe_unused]] const Any& a) { return FITS; }                                               \
+        static inline T get([[maybe_unused]] const Any& a) { return GET; }                                                    \
     }
 SNK_ANY_TO(std::monostate, a.is_none(), {});
 SNK_ANY_TO(Int, a.kind() == Kind::Int, to_int(a));
@@ -127,8 +127,8 @@ SNK_ANY_TO(tuple_of<Any>, a.type() == &tuple_type, to_tuple(a));
 #undef SNK_ANY_TO
 template <>
 struct AnyTo<dict<str, Any>> {
-    static bool fits(const Any& a) { return any_is_dict(a); }
-    static dict<str, Any> get(const Any& a) { return to_dict(a); }
+    static inline bool fits(const Any& a) { return any_is_dict(a); }
+    static inline dict<str, Any> get(const Any& a) { return to_dict(a); }
 };
 // The TypeError "expected T, got U"
 [[noreturn]] SNAKEHEAD_COLD void expected(const Any& a, const char* type);
@@ -514,7 +514,7 @@ bool instance_of(const Any& a, const Descriptor* t);
 struct PlainObject final : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    void trace_fields(Tracer&) const {}
+    inline void trace_fields(Tracer&) const {}
 };
 // Whether CPython's built-in type (by its name: "list", "str", an iterator's) has that public
 // method, or one of the dunder methods dynamic code calls by name: so that `add = xs.append` is a

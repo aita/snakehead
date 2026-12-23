@@ -68,7 +68,8 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
     let cn = cls_cpp c in
     let id = Semantic.Names.cpp c.cname in
     (* (a class _X is X_ in C++: no two underscores in a row, which C++ reserves) *)
-    let pre = "snk_dyn_" ^ id ^ (if String.ends_with ~suffix:"_" id then "p" else "") in
+    (* (nor in front of a class _x's name) *)
+    let pre = (if String.starts_with ~prefix:"_" id then "snk_dynp" else "snk_dyn_") ^ id ^ (if String.ends_with ~suffix:"_" id then "p" else "") in
     let cast = Printf.sprintf "static_cast<%s*>(o)" cn in
     let fields = List.map (fun (f : field) ->
         field_entry ~cn:c.cname ~self_of:"o" f.fname f.fty (cast ^ "->" ^ Semantic.Names.cpp f.fname)) c.fields in
