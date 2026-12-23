@@ -2173,6 +2173,18 @@ const NativeEntry native_table[] = {
         else
             *r = n > 2 ? dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1]), a[2])
                        : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1])); NE},
+    {"dict.popitem", NV(x)   // (d, the tuple's type): the last item, removed
+        Object* t = new_tuple(2, tref_of(native_image, static_cast<std::uint32_t>(iv(a[1]).value())));
+        if (is_dict_s(a[0].p)) {
+            const auto e = dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).popitem();
+            fields_of(t)[0] = of_str(e.first);
+            fields_of(t)[1] = e.second;
+        } else {
+            const auto e = dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).popitem();
+            fields_of(t)[0] = wI(e.first);
+            fields_of(t)[1] = e.second;
+        }
+        *r = wp(t); NE},
     {"dict.copy", NV(x)   // the copy keeps the dict's variant (how its values are traced)
         Object* c = is_dict_s(a[0].p) ? static_cast<Object*>(dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).copy().object())
                                       : static_cast<Object*>(dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).copy().object());
@@ -2244,7 +2256,7 @@ const NativeEntry native_table[] = {
                 return -1;
             }
             std::int64_t i = iv(a[1]).value() - 1;
-            while (i >= 0 && !t.entries[static_cast<std::size_t>(i)].live)
+            while (i >= 0 && (i >= static_cast<std::int64_t>(t.entries.size()) || !t.entries[static_cast<std::size_t>(i)].live))
                 --i;
             return i;
         };
@@ -2279,6 +2291,10 @@ const NativeEntry native_table[] = {
     {"reflect.set", NV(x) reflect_native(5, a, r); NE},
     {"reflect.fields", NV(x) reflect_native(6, a, r); NE},
     {"hash_result", NV(x) *r = iv(a[0]) == Int(-1) ? wi(-2) : a[0]; NE},   // a __hash__'s -1 is -2, as CPython's
+    {"len_result", NV(x)   // a __len__'s: not below 0
+        if (iv(a[0]) < Int(0))
+            return raise_text<ValueError>("__len__() should return >= 0");
+        *r = a[0]; NE},
     {"reflect.tag", NV(x) reflect_native(7, a, r); NE},
     {"reflect.tags", NV(x) reflect_native(8, a, r); NE},
     {"reflect.get", NV(x) reflect_native(9, a, r); NE},

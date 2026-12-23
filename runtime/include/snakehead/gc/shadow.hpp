@@ -46,6 +46,7 @@ struct Slot {   // a type that refers to nothing: no storage
     SNAKEHEAD_INLINE void set(const U&) noexcept
     {
     }
+    SNAKEHEAD_INLINE void clear() noexcept {}
     SNAKEHEAD_INLINE void trace_slot(Tracer&) const noexcept {}
 };
 
@@ -66,6 +67,7 @@ struct Slot<T> {
         const T& x = v;
         std::memcpy(bytes, static_cast<const void*>(&x), sizeof(T));
     }
+    SNAKEHEAD_INLINE void clear() noexcept { std::memset(bytes, 0, sizeof(T)); }
     SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept { trace(t, *std::launder(reinterpret_cast<const T*>(bytes))); }
 };
 
@@ -113,6 +115,7 @@ struct Slot<ErasedN<N>> {
             e.trace = [](const void* p, Tracer& t) noexcept { trace(t, *std::launder(static_cast<const V*>(p))); };
         }
     }
+    SNAKEHEAD_INLINE void clear() noexcept { e.trace = nullptr; }
     SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept
     {
         if (e.trace != nullptr)
@@ -167,6 +170,14 @@ SNAKEHEAD_INLINE T&& root(F& f, T&& v) noexcept
     return std::forward<T>(v);
 }
 
+// Slot k emptied: its local is not used again, so what it held is no root (the compiler writes
+// it where a collection may still run under the frame).
+template <std::size_t K, class F>
+SNAKEHEAD_INLINE void unroot(F& f) noexcept
+{
+    std::get<K>(f.slots).clear();
+}
+
 // The frames of this thread's shadow stack above `base` (null: all of them).
 inline void trace_frames_until(Tracer& t, const void* base) noexcept
 {
@@ -178,8 +189,9 @@ inline void trace_frames_until(Tracer& t, const void* base) noexcept
 // registers it; a job's heap traces the frames above the job's start, jobs.cpp).
 inline void trace_frames(Tracer& t, void*) noexcept { trace_frames_until(t, nullptr); }
 
-// A safe point of compiled code (SPEC.md 10, Snakehead 0.2; the compiler emits one after each
-// statement that calls something, in a function that may allocate). When the allocator asked
+// A safe point of compiled code (SPEC.md 10, Snakehead 0.2; the compiler emits one
+// at the head of each loop's body and on each path that makes a call, in a function that may
+// allocate: compiler/lib/lower/shadow.ml, safe_points). When the allocator asked
 // for a step (snakehead::gc::step_wanted()), step() takes it if every frame under way is
 // rooted: the host entries under way (unrooted frames) are exactly those up to the entry
 // whose frames are all compiled code (Context::rooted_depth, the program's main entry). Under

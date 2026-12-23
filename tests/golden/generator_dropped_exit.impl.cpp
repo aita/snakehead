@@ -87,7 +87,6 @@ bool scoped::snk_h_step(snakehead::Int& out)
     case 0:
         // L23: with Scope():
         with_1 = snakehead::make<Scope>();
-        snakehead::shadow::safe_point();
         with_1->enter_();
         snakehead::shadow::safe_point();
         if (snakehead::raised()) {
@@ -296,30 +295,23 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* s = snakehead::make<::snk::generator_dropped_exit::scoped>();
-    SNK_ROOTS(depth_.context(), snakehead::Iterator<snakehead::Int>*, snakehead::Int,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::safe_point();
     // L37: print(next(s))
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::Int tmp_1 = snakehead::next_or_stop(s);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* c = snakehead::make<::snk::generator_dropped_exit::catching>();
-    snakehead::shadow::root<2>(snk_roots_, c);
-    snakehead::shadow::safe_point();
     // L39: print(next(c))
     snakehead::Int tmp_2 = snakehead::next_or_stop(c);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::root<2>(snk_roots_, c);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_2);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {

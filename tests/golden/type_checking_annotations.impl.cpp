@@ -73,9 +73,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "type_checking_annotations.py", 35};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Page>, Page*, snakehead::Int);
     snakehead::stack<Page> page_obj;
-    SNK_ROOTS(depth_.context(), snakehead::stack<Page>, Page*, snakehead::Int,
-              snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, page_obj);
     Page* page = snakehead::init_rooted(page_obj.make(), nullptr,
                                         snakehead::list<::snk::string::Template*>());
@@ -83,19 +82,16 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(page->title == nullptr, snakehead::len(page->parts),
                      ::snk::type_checking_annotations::shown == nullptr);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L38: print(shifted(2), squares())
     snakehead::Int shifted_1 = ::snk::type_checking_annotations::shifted(2);
     snakehead::shadow::root<2>(snk_roots_, shifted_1);
     SNK_CHECK(38);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> squares_1 = ::snk::type_checking_annotations::squares();
-    snakehead::shadow::root<3>(snk_roots_, squares_1);
     SNK_CHECK(38);
-    snakehead::shadow::safe_point();
     snakehead::print(shifted_1, squares_1);
     snakehead::shadow::root<2>(snk_roots_, shifted_1);
-    snakehead::shadow::root<3>(snk_roots_, squares_1);
     snakehead::shadow::safe_point();
 }
 

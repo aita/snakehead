@@ -60,9 +60,11 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, t);
     snakehead::shadow::safe_point();
     xs.append(9);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(t, snakehead::len(t));
     snakehead::shadow::root<1>(snk_roots_, t);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::tuple_of<snakehead::str> words = snakehead::to_tuple(snakehead::list<snakehead::str>{"a",
                                                                                                     "b"});
@@ -70,6 +72,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(words, words.contains("b"), words.contains("z"));
     snakehead::shadow::root<2>(snk_roots_, words);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::tuple_of<std::pair<snakehead::Int, snakehead::Int>> pairs = snakehead::to_tuple(snakehead::list<std::pair<snakehead::Int,
                                                                                                snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, std::pair<snakehead::Int, snakehead::Int>{3, 4}});
@@ -78,6 +81,7 @@ void main()
     snakehead::print(pairs, pairs.contains(std::pair<snakehead::Int, snakehead::Int>{3, 4}),
                      snakehead::len(pairs));
     snakehead::shadow::root<3>(snk_roots_, pairs);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> u = std::pair<snakehead::Int, snakehead::Int>{1, 2};
     snakehead::shadow::root<4>(snk_roots_, u);
@@ -85,6 +89,7 @@ void main()
                      snakehead::py_eq(std::pair<snakehead::Int, snakehead::Int>{1, 2}, u),
                      std::tuple<>{});
     snakehead::shadow::root<4>(snk_roots_, u);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t one = 1;
     std::pair<bool, bool> flags = std::pair<bool, bool>{false, true};
@@ -100,10 +105,13 @@ void main()
                      false);
     snakehead::shadow::root<5>(snk_roots_, flags);
     snakehead::shadow::root<7>(snk_roots_, letters);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::py_contains(points, Point{2, 2}),
                      snakehead::py_contains(points, Point{3, 3}));
     snakehead::shadow::root<6>(snk_roots_, points);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> p = std::pair<snakehead::Int, snakehead::Int>{1, 2};
     snakehead::shadow::root<8>(snk_roots_, p);
@@ -111,6 +119,8 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, q);
     snakehead::print(p < q, p <= q, q > p, q >= p, p < std::pair<snakehead::Int,
                      snakehead::Int>{1, 2}, p <= std::pair<snakehead::Int, snakehead::Int>{1, 2});
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(std::pair<snakehead::str, bool>{"a", true} < std::pair<snakehead::str,
                      bool>{"b", false}, std::pair<snakehead::Int, std::pair<snakehead::Int,
@@ -125,6 +135,8 @@ void main()
     std::pair<double, double> g = std::pair<double, double>{1.5, 3.5};
     snakehead::shadow::root<11>(snk_roots_, g);
     snakehead::print(f < g, f <= f, g > f);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -588,6 +588,7 @@ let to_string ~source ({ name = pname; root; modules } : program) =
   key false "default_ne" (list (fun (c, m) -> obj [ ("class", cls w c); ("method", meth w m) ]) !ne_defaults);
   key false "tuple_orders" (rows (fun (md, c, m) -> obj [ ("module", str md); ("class", str c); ("method", str m) ])
                               (sorted_keys nt_order_used));
+  key false "type_arguments" (list (cls w) !Semantic.Type_args.classes);
   while not (Queue.is_empty w.todo) do (Queue.pop w.todo) () done;
   let table k t = key false k (rows raw (List.map snd (List.sort (fun (a, _) (b, _) -> compare (a : int) b) t.rows))) in
   let values k seen =

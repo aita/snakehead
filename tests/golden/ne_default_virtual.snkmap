@@ -48,9 +48,9 @@ f 204 213 53 differ
 245 60 p: Base = Plain(2)
 250 61 print(a != b, a == b, b != p, p != b, b != Base(1))
 287 62 print(differ(a, b), differ(b, b), differ(p, a))
-304 63 xs: list[AnyBase] = [Typed(1), AnyBase(1), Deeper(1)]
-318 64 for x in xs:
-323 65 print(x != AnyBase(1), x != AnyBase(3))
-f 217 341 57 main
-344 68 main()
-f 345 352 1 <module>
+296 63 xs: list[AnyBase] = [Typed(1), AnyBase(1), Deeper(1)]
+307 64 for x in xs:
+312 65 print(x != AnyBase(1), x != AnyBase(3))
+f 217 332 57 main
+335 68 main()
+f 336 343 1 <module>

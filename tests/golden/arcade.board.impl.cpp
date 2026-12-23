@@ -48,6 +48,9 @@ void Board::put(snakehead::Int row, snakehead::Int col, snakehead::Int value)
     cells.set(snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE), col), value);
     snakehead::shadow::root<1>(snk_roots_, col);
     snakehead::shadow::root<2>(snk_roots_, value);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

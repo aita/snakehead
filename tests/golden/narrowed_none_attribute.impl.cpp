@@ -57,10 +57,7 @@ void Holder::init_()
     SNK_ENTER();
     // L17: self.item: Shape | None = Circle(2.0)
     Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 2.0);
-    SNK_ROOTS(depth_.context(), Circle*);
-    snakehead::shadow::root<0>(snk_roots_, circle_1);
     SNK_CHECK(17);
-    snakehead::shadow::safe_point();
     item = circle_1;
 }
 
@@ -91,8 +88,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "narrowed_none_attribute.py", 23};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, Holder*);
     snakehead::stack<Holder> holder_obj;
-    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, Holder*, Circle*);
     snakehead::shadow::root<0>(snk_roots_, holder_obj);
     Holder* h = snakehead::init_rooted(holder_obj.make());
     snakehead::shadow::root<1>(snk_roots_, h);
@@ -107,7 +104,6 @@ void main()
         snakehead::shadow::safe_point();
         h->clear();
         SNK_CHECK(27);
-        snakehead::shadow::safe_point();
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -127,9 +123,7 @@ void main()
     snakehead::shadow::safe_point();
     // L32: h.item = Circle(3.0)
     Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 3.0);
-    snakehead::shadow::root<2>(snk_roots_, circle_1);
     SNK_CHECK(32);
-    snakehead::shadow::safe_point();
     h->item = circle_1;
     // L33: if isinstance(h.item, Circle):
     //          h.clear()
@@ -142,7 +136,6 @@ void main()
     if (snakehead::is<Circle>(snakehead::not_none(h->item))) {
         h->clear();
         SNK_CHECK(34);
-        snakehead::shadow::safe_point();
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -159,6 +152,7 @@ void main()
             }));
         SNK_PASS
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

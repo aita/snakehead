@@ -116,6 +116,19 @@ void slots()
         const std::uint64_t live = live_after_collection();
         return live;
     });
+    // a slot emptied (its local is not used again) keeps nothing, its frame still pushed
+    keeps("a slot beside emptied ones", [] {
+        SNK_ROOTS(ctx(), list<Int>, snakehead::shadow::Erased, list<Int>);
+        snakehead::shadow::root<0>(snk_roots_, big_list());
+        snakehead::shadow::root<1>(snk_roots_, big_list());
+        snakehead::shadow::root<2>(snk_roots_, big_list());
+        const std::uint64_t three = live_after_collection();
+        snakehead::shadow::unroot<0>(snk_roots_);
+        snakehead::shadow::unroot<1>(snk_roots_);
+        const std::uint64_t one = live_after_collection();
+        expect(three >= one + 2 * big, "the emptied slots' lists were freed");
+        return one;
+    });
     // frames nested: the outer one's slots are kept while the inner one is pushed
     keeps("an outer frame's slot", [] {
         SNK_ROOTS(ctx(), list<Int>);

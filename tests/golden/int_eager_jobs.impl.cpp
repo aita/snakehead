@@ -35,6 +35,7 @@ snakehead::Int total(snakehead::Int k, snakehead::Int n)
                                                                                           4, 4,
                                                                                           {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()) * k;
     snakehead::shadow::root<3>(snk_roots_, p);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     // L10: for i in range(n):
     //          s = s + p * (i + 1)
@@ -44,6 +45,7 @@ snakehead::Int total(snakehead::Int k, snakehead::Int n)
     snakehead::shadow::safe_point();
     snakehead::Int i_to_1 = n;
     snakehead::shadow::root<5>(snk_roots_, i_to_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -98,11 +100,11 @@ void main()
     static constexpr snakehead::Function fn_{"main", "int_eager_jobs.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Executor* ex = snakehead::make_executor();
     SNK_ROOTS(depth_.context(), snakehead::Executor*,
               snakehead::list<snakehead::Future<snakehead::Int>*>,
               snakehead::list<snakehead::Future<snakehead::Int>*>, snakehead::Int,
               snakehead::Future<snakehead::Int>*, snakehead::Int);
+    snakehead::Executor* ex = snakehead::make_executor();
     snakehead::shadow::root<0>(snk_roots_, ex);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
@@ -121,6 +123,7 @@ void main()
     }
     snakehead::list<snakehead::Future<snakehead::Int>*> futures = snk_h_comp_18_14;
     snakehead::shadow::root<2>(snk_roots_, futures);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::Int whole = 0;
     snakehead::shadow::root<3>(snk_roots_, whole);
     for (snakehead::Future<snakehead::Int>* f : futures) {
@@ -133,11 +136,11 @@ void main()
         snakehead::shadow::root<3>(snk_roots_, whole = whole + r);
         snakehead::print(r % 1000000007);
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(whole);
     snakehead::shadow::root<3>(snk_roots_, whole);
     snakehead::shadow::safe_point();
     ex->shutdown(true);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::int_eager_jobs

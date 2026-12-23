@@ -185,9 +185,9 @@ void plain()
     static constexpr snakehead::Function fn_{"plain", "frame_reuse_loop.py", 45};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Acc> acc_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Acc>, snakehead::stack<Acc>, snakehead::stack<D>,
-              Acc*, Acc*, snakehead::Int, D*);
+              Acc*, Acc*, D*);
+    snakehead::stack<Acc> acc_obj;
     snakehead::shadow::root<0>(snk_roots_, acc_obj);
     snakehead::stack<Acc> acc_obj_1;
     snakehead::shadow::root<1>(snk_roots_, acc_obj_1);
@@ -210,6 +210,7 @@ void plain()
             snakehead::print(a->n, a->name);
         }
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
     Acc* b = snakehead::init(acc_obj_1.make(), 1, "b");
     snakehead::shadow::root<4>(snk_roots_, b);
     SNK_CHECK(50);
@@ -222,18 +223,16 @@ void plain()
             snakehead::shadow::safe_point();
             // L52: b = Acc(larger(b, i), b.name)
             snakehead::Int larger_1 = ::snk::frame_reuse_loop::larger(b, i);
-            snakehead::shadow::root<5>(snk_roots_, larger_1);
-            snakehead::shadow::root<4>(snk_roots_, b);
             SNK_CHECK(52);
             snakehead::shadow::root<4>(snk_roots_,
                                        b = snakehead::init(snakehead::make<Acc>(), larger_1, b->name));
-            snakehead::shadow::root<5>(snk_roots_, larger_1);
             SNK_CHECK(52);
             snakehead::print(b->n, b->name);
         }
     }
+    snakehead::shadow::unroot<4>(snk_roots_);
     D* d = snakehead::init_rooted(d_obj.make(), 1, "d");
-    snakehead::shadow::root<6>(snk_roots_, d);
+    snakehead::shadow::root<5>(snk_roots_, d);
     snakehead::shadow::safe_point();
     for (std::int64_t i = 0; i < 4; ) {
         snakehead::shadow::safe_point();
@@ -241,7 +240,7 @@ void plain()
         const std::int64_t i_end_3 = snakehead::range_block_end(i, 4, 1);
         for (; i < i_end_3; i++) {
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<6>(snk_roots_,
+            snakehead::shadow::root<5>(snk_roots_,
                                        d = snakehead::init_rooted(snakehead::make<D>(), d->n + i, d->name));
             snakehead::print(d->n, d->name);
         }
@@ -254,9 +253,9 @@ void fresh()
     static constexpr snakehead::Function fn_{"fresh", "frame_reuse_loop.py", 60};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Peek> peek_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Peek>, snakehead::stack<Sub>, Peek*,
               snakehead::Int, Sub*);
+    snakehead::stack<Peek> peek_obj;
     snakehead::shadow::root<0>(snk_roots_, peek_obj);
     snakehead::stack<Sub> sub_obj;
     snakehead::shadow::root<1>(snk_roots_, sub_obj);
@@ -270,12 +269,11 @@ void fresh()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(63);
         snakehead::shadow::root<2>(snk_roots_, p = snakehead::init(snakehead::make<Peek>(), p, i));
-        snakehead::shadow::root<3>(snk_roots_, i);
-        snakehead::shadow::root<2>(snk_roots_, p);
         SNK_CHECK(64);
         snakehead::print(p->k, p->seen);
         snakehead::shadow::root<3>(snk_roots_, i += 1);
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     Sub* s = snakehead::init(sub_obj.make(), nullptr, 9);
     snakehead::shadow::root<4>(snk_roots_, s);
     SNK_CHECK(67);
@@ -288,7 +286,6 @@ void fresh()
             snakehead::shadow::safe_point();
             snakehead::shadow::root<4>(snk_roots_,
                                        s = snakehead::init(snakehead::make<Sub>(), s, j));
-            snakehead::shadow::root<4>(snk_roots_, s);
             SNK_CHECK(69);
             snakehead::print(s->k, s->last);
         }
@@ -328,9 +325,9 @@ void raised()
     static constexpr snakehead::Function fn_{"raised", "frame_reuse_loop.py", 89};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Even> even_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Even>, Even*, snakehead::shadow::ErasedWide,
               snakehead::Int);
+    snakehead::stack<Even> even_obj;
     snakehead::shadow::root<0>(snk_roots_, even_obj);
     Even* e = snakehead::init(even_obj.make(), 0);
     snakehead::shadow::root<1>(snk_roots_, e);
@@ -348,7 +345,6 @@ void raised()
                     SNK_FRAME(void);
                     // L93: e = Even(i)
                     Even* even_1 = snakehead::init(snakehead::make<Even>(), i);
-                    snakehead::shadow::root<3>(snk_roots_, i);
                     SNK_CHECK(93);
                     snakehead::shadow::root<1>(snk_roots_, e = even_1);
                 },
@@ -359,6 +355,7 @@ void raised()
         }
     }
     snakehead::print(e->n);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -368,8 +365,8 @@ void fresh_each()
     static constexpr snakehead::Function fn_{"fresh_each", "frame_reuse_loop.py", 99};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Acc> acc_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Acc>, snakehead::Int);
+    snakehead::stack<Acc> acc_obj;
     snakehead::shadow::root<0>(snk_roots_, acc_obj);
     snakehead::Int total = 0;
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -395,8 +392,8 @@ void cond()
     static constexpr snakehead::Function fn_{"cond", "frame_reuse_loop.py", 107};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Peek> peek_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Peek>, Peek*);
+    snakehead::stack<Peek> peek_obj;
     snakehead::shadow::root<0>(snk_roots_, peek_obj);
     Peek* p = snakehead::init(peek_obj.make(), nullptr, -1);
     snakehead::shadow::root<1>(snk_roots_, p);
@@ -427,19 +424,14 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::frame_reuse_loop::fresh();
     SNK_CHECK(115);
-    snakehead::shadow::safe_point();
     ::snk::frame_reuse_loop::swap();
     SNK_CHECK(116);
-    snakehead::shadow::safe_point();
     ::snk::frame_reuse_loop::raised();
     SNK_CHECK(117);
-    snakehead::shadow::safe_point();
     ::snk::frame_reuse_loop::fresh_each();
     SNK_CHECK(118);
-    snakehead::shadow::safe_point();
     ::snk::frame_reuse_loop::cond();
     SNK_CHECK(119);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (frame_reuse_loop.py's top): it runs once, at the first import of the module (again after one that raised).

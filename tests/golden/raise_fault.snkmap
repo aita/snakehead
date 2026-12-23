@@ -37,20 +37,20 @@ f 73 87 29 first
 99 40 raise KeyError(k)
 f 91 100 37 pick
 103 43 def main() -> None:
-109 44 print(checked_sqrt(16.0))
-115 45 print(kind(3), kind(0), kind(-2))
-135 46 print(pick({"a": 1, "b": 2}, "b"))
-143 47 for xs in [[4, 5], []]:
-152 48 try:
-156 49 print(first(xs))
-l 153 160
-162 51 print("empty")
-l 161 163
-165 53 print("checked", len(xs))
-l 164 167
-168 48 try:
-f 104 171 43 main
-174 6 import math
-f 175 181 1 <module>
-198 43 def main() -> None:
-203 57 main()
+111 44 print(checked_sqrt(16.0))
+117 45 print(kind(3), kind(0), kind(-2))
+132 46 print(pick({"a": 1, "b": 2}, "b"))
+137 47 for xs in [[4, 5], []]:
+146 48 try:
+150 49 print(first(xs))
+l 147 153
+155 51 print("empty")
+l 154 156
+158 53 print("checked", len(xs))
+l 157 160
+161 48 try:
+f 104 164 43 main
+167 6 import math
+f 168 174 1 <module>
+191 43 def main() -> None:
+196 57 main()

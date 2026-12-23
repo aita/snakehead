@@ -9,9 +9,9 @@ f 20 25 5 __init__
 53 13 def made(n: int) -> Node:
 60 14 print("made", n)
 64 15 return Leaf(n) if n > 1 else Node(n)
-f 54 83 13 made
-86 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
-116 19 if not isinstance(made(3), Node):
-121 20 print("never")
-f 87 124 1 <module>
-127 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
+f 54 76 13 made
+79 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
+104 19 if not isinstance(made(3), Node):
+108 20 print("never")
+f 80 111 1 <module>
+114 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))

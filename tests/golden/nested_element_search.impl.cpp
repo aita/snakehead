@@ -26,11 +26,11 @@ void nested()
     snakehead::list<snakehead::list<snakehead::str>> xs{snakehead::list<snakehead::str>{"a"},
                                                         snakehead::list<snakehead::str>{"b"},
                                                         snakehead::list<snakehead::str>{"b", "c"}};
+    // L8: print(xs.index(["b"]), xs.count(["b"]), ["b", "c"] in xs)
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::list<snakehead::str>>, snakehead::Int,
               snakehead::list<snakehead::dict<snakehead::str, snakehead::Int>>, snakehead::Int,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    // L8: print(xs.index(["b"]), xs.count(["b"]), ["b", "c"] in xs)
     snakehead::Int tmp_1 = snakehead::py_index(xs, snakehead::list<snakehead::str>{"b"});
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, xs);
@@ -69,6 +69,7 @@ void nested()
     snakehead::shadow::safe_point();
     snakehead::print(ds);
     snakehead::shadow::root<2>(snk_roots_, ds);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<std::pair<snakehead::Int, snakehead::list<snakehead::Int>>> ts{std::pair<snakehead::Int,
                                                                                    snakehead::list<snakehead::Int>>{1, snakehead::list<snakehead::Int>{2}},
@@ -95,6 +96,7 @@ void nested()
             snakehead::print(snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
 }
@@ -138,7 +140,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::nested_element_search::long_text();
     SNK_CHECK(32);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (nested_element_search.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -32,6 +32,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
+- `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
+  is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
+  `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is
+  a function or a lambda shows it as `<function>` in its repr, where CPython shows its name and
+  address. An iterator that raised "deque mutated during iteration" (or OrderedDict's) is over: a
+  `next()` after that raises StopIteration, where CPython raises the RuntimeError again.
 - Reflection (section 6; Reflection): where the member table cannot prove CPython's
   answer, a computed name faults (a class that is not closed, a field that may not be set yet, a
   method's bound method, an InitVar's class default, a dunder name, `setattr` of an unknown name
@@ -109,11 +115,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 ## Not yet
 
 - Standard modules beyond the supported part (tier 1), each with what it waits on:
-  `collections` (`deque`, `defaultdict`, `Counter`, `OrderedDict` with `move_to_end`): the
-  loader takes `collections` as one of Snakehead's own modules (for `collections.abc`), so a
-  `stdlib/collections/` would not be read, and `front.ml` is being rewritten in parallel; the
-  classes also need dunder methods on user classes (`__len__`, `__iter__`, `__getitem__`,
-  `__setitem__`, `__contains__`, `__bool__`), which Snakehead does not call yet. `key=` of
+  `collections` beyond `deque`, `defaultdict`, `Counter` and `OrderedDict` (`ChainMap`,
+  `UserDict`...; [stdlib.md](stdlib.md) lists what those four leave out). `key=` of
   `bisect`, `heapq.nsmallest`/`nlargest`/`merge` and `groupby`, `accumulate()` with a function
   of two types and `reduce()` with an initial value of another type: their signatures need
   generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` of a function

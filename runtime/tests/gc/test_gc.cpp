@@ -1018,3 +1018,77 @@ TEST(gc_a_mark_ends_while_allocation_outruns_its_steps)
     CHECK(steps < 400);
     finish_cycle();
 }
+
+/* A page the sweep found with nothing left in it is taken whole, not cell by cell (vacate_page()
+ * in gc.cpp), and may still wait to be taken when a later sweep starts: what is made in it before
+ * that sweep comes to it, its first cell too, is kept by the sweep. */
+TEST(gc_a_vacant_page_taken_before_the_next_sweep_reaches_it)
+{
+    snakehead::gc::Heap heap;
+    snakehead::gc::Heap::Scope here(heap);
+    Holder keep;
+    for (int i = 0; i < 40000; ++i)
+        make<Node>();
+    full_collection();
+    CHECK_EQ(snakehead::gc::stats().live_objects, 0u);
+    const auto pages = snakehead::gc::stats().pages;
+    CHECK(pages > 20);
+    /* a mark made due by objects of another size, and its end: a sweep with every page to come */
+    for (int i = 0; i < 1200; ++i)
+        make<Big>();
+    while (!snakehead::gc::sweeping())
+        CHECK(snakehead::gc::collect_step() == Status::ok);
+    constexpr std::uint64_t links = 20000;
+    for (std::uint64_t i = 0; i < links; ++i) {
+        Node *n = make<Node>();
+        n->value = i;
+        n->left = keep.node;
+        keep.node = n;
+    }
+    while (snakehead::gc::sweeping())
+        CHECK(snakehead::gc::collect_step() == Status::ok);
+    /* (what a sweep freed under the chain would be made again here) */
+    for (int i = 0; i < 40000; ++i)
+        make<Node>()->value = ~std::uint64_t{0};
+    std::uint64_t at = links;
+    for (const Node *n = keep.node; n != nullptr; n = n->left) {
+        --at;
+        if (n->magic != MAGIC || n->value != at)
+            break;
+    }
+    CHECK_EQ(at, 0u);
+    keep.node = nullptr;
+    full_collection();
+    CHECK_EQ(snakehead::gc::stats().live_objects, 0u);
+}
+
+/* Runs of pages of many lengths go back to the range and are taken again: each object's memory is
+ * zero when it is made and is no other live object's. */
+TEST(gc_runs_taken_again_are_zero_and_apart)
+{
+    constexpr std::size_t held = 40;
+    unsigned seed = 1;
+    for (int round = 0; round < 12; ++round) {
+        snakehead::gc::Heap heap;  /* (its end gives every run back) */
+        snakehead::gc::Heap::Scope here(heap);
+        unsigned char *at[held];
+        std::size_t size[held];
+        for (std::size_t i = 0; i < held; ++i) {
+            seed = seed * 1103515245u + 12345u;
+            size[i] = 20000 + (seed >> 8) % 600000;
+            void *p = nullptr;
+            CHECK(snakehead::gc::allocate(size[i], &p) == Status::ok);
+            at[i] = static_cast<unsigned char *>(p);
+            bool zero = true;
+            for (std::size_t k = 0; k < size[i]; ++k)
+                zero = zero && at[i][k] == 0;
+            CHECK(zero);
+            std::memset(p, static_cast<int>(i + 1), size[i]);
+        }
+        bool own = true;
+        for (std::size_t i = 0; i < held; ++i)
+            for (std::size_t k = 0; k < size[i]; ++k)
+                own = own && at[i][k] == i + 1;
+        CHECK(own);
+    }
+}

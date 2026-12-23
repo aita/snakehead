@@ -30,6 +30,7 @@ void Part::init_(snakehead::Int n)
                          0) = snakehead::stored<snakehead::Int>(this, n);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set_field(this, &Part::label, &Part::fields_set_,
                          1) = snakehead::stored<snakehead::str>(this, "");
@@ -44,6 +45,7 @@ void Part::init_(snakehead::Int n)
                          1) = snakehead::stored<snakehead::str>(this, describe_1);
     snakehead::shadow::root<2>(snk_roots_, describe_1);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

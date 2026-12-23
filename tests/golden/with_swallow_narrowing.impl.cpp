@@ -89,12 +89,11 @@ void raised(std::variant<snakehead::Int, std::monostate> v)
     //          if v is None:
     //              raise ValueError("none")
     //          print("in", v + 1)
+    Guard* guard_1 = snakehead::init(snakehead::make<Guard>(), true);
+    SNK_CHECK(23);
     SNK_ROOTS(depth_.context(), decltype(v), Guard*);
     snakehead::shadow::root<0>(snk_roots_, v);
-    Guard* guard_1 = snakehead::init(snakehead::make<Guard>(), true);
     snakehead::shadow::root<1>(snk_roots_, guard_1);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 23, guard_1, [&](Guard*) {
         SNK_FRAME(void);
         if (v.index() == 1) {
@@ -117,6 +116,7 @@ void raised(std::variant<snakehead::Int, std::monostate> v)
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -128,12 +128,11 @@ snakehead::str asserted(std::variant<snakehead::Int, std::monostate> v)
     SNK_ENTER();
     // L34: with Guard(True), Guard(False):
     //          assert v is not None
+    Guard* guard_1 = snakehead::init(snakehead::make<Guard>(), true);
+    SNK_CHECK(34);
     SNK_ROOTS(depth_.context(), decltype(v), Guard*, Guard*);
     snakehead::shadow::root<0>(snk_roots_, v);
-    Guard* guard_1 = snakehead::init(snakehead::make<Guard>(), true);
     snakehead::shadow::root<1>(snk_roots_, guard_1);
-    SNK_CHECK(34);
-    snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 34, guard_1, [&](Guard*) {
         SNK_FRAME(void);
         // L34: with Guard(True), Guard(False):
@@ -141,7 +140,6 @@ snakehead::str asserted(std::variant<snakehead::Int, std::monostate> v)
         Guard* guard_2 = snakehead::init(snakehead::make<Guard>(), false);
         snakehead::shadow::root<2>(snk_roots_, guard_2);
         SNK_CHECK(34);
-        snakehead::shadow::safe_point();
         snakehead::with_(snk_fn_, 34, guard_2, [&](Guard*) {
             SNK_FRAME(void);
             if (!(v.index() != 1)) {
@@ -166,12 +164,11 @@ snakehead::str field(Node* x)
     // L40: with Guard(True):
     //          if x.n is None:
     //              raise ValueError("field")
+    Guard* guard_1 = snakehead::init(snakehead::make<Guard>(), true);
+    SNK_CHECK(40);
     SNK_ROOTS(depth_.context(), decltype(x), Guard*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
-    Guard* guard_1 = snakehead::init(snakehead::make<Guard>(), true);
     snakehead::shadow::root<1>(snk_roots_, guard_1);
-    SNK_CHECK(40);
-    snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 40, guard_1, [&](Guard*) {
         SNK_FRAME(void);
         if (x->n.index() == 1) {
@@ -194,6 +191,7 @@ snakehead::str field(Node* x)
         snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::to_str(*std::get_if<0>(&x->n)));
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return value_1;
 }
@@ -204,6 +202,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "with_swallow_narrowing.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
     ::snk::with_swallow_narrowing::raised(std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<1>});
     SNK_CHECK(46);
@@ -211,45 +210,33 @@ void snk_h_top()
     ::snk::with_swallow_narrowing::raised(std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<0>, 3});
     SNK_CHECK(47);
-    snakehead::shadow::safe_point();
     // L48: print(asserted(None), asserted(4), field(Node(None)), field(Node(5)))
     snakehead::str asserted_1 = ::snk::with_swallow_narrowing::asserted(std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, Node*, snakehead::str, Node*,
-              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, asserted_1);
     SNK_CHECK(48);
-    snakehead::shadow::safe_point();
     snakehead::str asserted_2 = ::snk::with_swallow_narrowing::asserted(std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<0>, 4});
     snakehead::shadow::root<1>(snk_roots_, asserted_2);
     SNK_CHECK(48);
-    snakehead::shadow::safe_point();
     Node* node_1 = snakehead::init(snakehead::make<Node>(), std::variant<snakehead::Int,
                                    std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<2>(snk_roots_, node_1);
     SNK_CHECK(48);
-    snakehead::shadow::safe_point();
     snakehead::str field_1 = ::snk::with_swallow_narrowing::field(node_1);
-    snakehead::shadow::root<3>(snk_roots_, field_1);
-    snakehead::shadow::root<2>(snk_roots_, node_1);
+    snakehead::shadow::root<2>(snk_roots_, field_1);
     SNK_CHECK(48);
-    snakehead::shadow::safe_point();
     Node* node_2 = snakehead::init(snakehead::make<Node>(), std::variant<snakehead::Int,
                                    std::monostate>{std::in_place_index<0>, 5});
-    snakehead::shadow::root<4>(snk_roots_, node_2);
     SNK_CHECK(48);
-    snakehead::shadow::safe_point();
     snakehead::str field_2 = ::snk::with_swallow_narrowing::field(node_2);
-    snakehead::shadow::root<5>(snk_roots_, field_2);
-    snakehead::shadow::root<4>(snk_roots_, node_2);
     SNK_CHECK(48);
-    snakehead::shadow::safe_point();
     snakehead::print(asserted_1, asserted_2, field_1, field_2);
     snakehead::shadow::root<0>(snk_roots_, asserted_1);
     snakehead::shadow::root<1>(snk_roots_, asserted_2);
-    snakehead::shadow::root<3>(snk_roots_, field_1);
-    snakehead::shadow::root<5>(snk_roots_, field_2);
+    snakehead::shadow::root<2>(snk_roots_, field_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

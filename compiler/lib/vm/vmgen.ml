@@ -132,7 +132,7 @@ let dyn2_ops =
 
 let natives_known =
   [
-    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.key_t"; "dict.pop"; "list.clear"; "list.copy"; "list.extend";
+    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.key_t"; "dict.pop"; "dict.popitem"; "list.clear"; "list.copy"; "list.extend";
     "list.insert"; "list.pop"; "list.repeat"; "list.reverse"; "list.sort_by_f"; "list.sort_by_i";
     "list.sort_by_s"; "list.sort_f"; "list.sort_i"; "list.sort_s"; "max2_f"; "max2_i"; "max_by_f";
     "max_by_i"; "max_by_s"; "max_f"; "max_i"; "min2_f"; "min2_i"; "min_by_f"; "min_by_i"; "min_by_s";
@@ -141,7 +141,7 @@ let natives_known =
     "str.find"; "str.isalpha"; "str.isdigit"; "str.islower"; "str.isspace"; "str.isupper"; "str.join";
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
-    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "reflect.fields"; "hash_result"; "reflect.tag"; "reflect.tags"; "reflect.get"; "reflect.get_optional"; "reflect.get_list"; "reflect.get_dict"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code"; "type.form";
+    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "reflect.fields"; "hash_result"; "len_result"; "reflect.tag"; "reflect.tags"; "reflect.get"; "reflect.get_optional"; "reflect.get_list"; "reflect.get_dict"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code"; "type.form";
     "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "int.bit_length"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
@@ -1459,8 +1459,10 @@ and view_set loc (e : expr) =
 (* The head of a walk over the dict in register w (w + 1 .. w + 3 its state, set here): the
    loop's top, the jump out at its end (to patch), and the register of the step's item. The
    step's end adds 1 to w + 1 and takes 1 from w + 2. *)
-and dict_walk_head fc loc w mode (dty : ty) =
-  abc fc "DLEN" (w + 3) w 0;
+and dict_walk_head ?size fc loc w mode (dty : ty) =
+  (match size with
+   | Some r -> abc fc "MOV" (w + 3) r 0   (* its size when iter() made the iterator *)
+   | None -> abc fc "DLEN" (w + 3) w 0);
   abx fc "LOADI" (w + 1) 32768;
   abc fc "MOV" (w + 2) (w + 3) 0;
   let zero = temp loc fc in
@@ -1483,6 +1485,27 @@ and dict_walk_head fc loc w mode (dty : ty) =
   abx fc "CALLN" c 4;
   word fc (native "dict.item_at");
   (top, jf, c)
+
+(* iter() or reversed() of a dict's view ([op]: "dictiter" or "dictrev"): the generator the
+   compiler writes, given the dict, its size now, which each step compares, and for reversed()
+   the end of its entries now: both are the iterator's from its making, as CPython's, not from
+   its first step (a generator runs nothing before that). *)
+and dict_iterator fc loc op (dct : expr) mode y d =
+  let rev = op = "dictrev" in
+  let n = if rev then 3 else 2 in
+  let link = !request_iter loc (op ^ string_of_int mode) (resolve dct.ty :: List.init (n - 1) (fun _ -> TInt)) (List.init n (fun _ -> false)) y in
+  let base = temps loc fc n in
+  into fc dct base;
+  if rev then begin
+    abc fc "MOV" (base + 1) base 0;
+    abx fc "CALLN" (base + 1) 1;
+    word fc (native "dict.end_pos");
+    abc fc "MOV" (base + 2) (base + 1) 0
+  end;
+  abc fc "DLEN" (base + 1) base 0;
+  abc fc "CALL" base n 0;
+  word fc (funcref link);
+  if base <> d then abc fc "MOV" d base 0
 
 (* a bytes or bytearray native (vm.cpp's "b." ones): the arguments in their order, then a word
    flagging those omitted (None, bit i for argument i) *)
@@ -1941,11 +1964,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     (* reversed() of a view: from the dict's last entry, live, as CPython's reverse iterator *)
     let dct = view_dict (arg 0) in
     let mode = match base_ty (arg 0).ty with TDictView (VKeys, _, _) -> 0 | TDictView (VValues, _, _) -> 1 | _ -> 2 in
-    let link = !request_iter loc ("dictrev" ^ string_of_int mode) [ resolve dct.ty ] [ false ] (match base_ty ty with TIter t -> resolve t | t -> t) in
-    let base = window fc loc [ dct ] [ 0 ] in
-    abc fc "CALL" base 1 0;
-    word fc (funcref link);
-    if base <> d then abc fc "MOV" d base 0
+    dict_iterator fc loc "dictrev" dct mode (match base_ty ty with TIter t -> resolve t | t -> t) d
+  | Runtime when (match b.info.bcall with CFunc "snakehead::reversed_view" -> true | _ -> false) ->
+    (* a view of a dict the VM keeps as an Any (its keys tuples, say): a list there *)
+    let elt = match base_ty ty with TIter t -> t | t -> t in
+    into fc (Semantic.Builtin_facts.call (IterOp "reversed") ty loc [ { (arg 0) with ty = TList elt } ]) d
   | Len when live_view (arg 0).ty -> let r = expr fc (view_dict (arg 0)) in abc fc "DLEN" d r 0
   | DictView view when is_adict (arg 0).ty ->
     let view = match view with "keys" | "keys_view" -> "keys" | "values" | "values_view" -> "values" | _ -> "items" in
@@ -2282,6 +2305,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         abx fc "CALLN" base 2;
         word fc (native "dict.pop");
         if base <> d then abc fc "MOV" d base 0
+      | TDict _, "popitem" ->
+        let base = temps loc fc 2 in
+        into fc (arg 0) base;
+        abx fc "LOADI" (base + 1) (type_index loc ty + 32768);
+        abx fc "CALLN" base 2;
+        word fc (native "dict.popitem");
+        if base <> d then abc fc "MOV" d base 0
       | TDict _, n -> native_call ("dict." ^ n)
       | t, n -> unsupported loc "the method %s of %s in the VM" n (ty_name t))
     | CFunc "snakehead::Int" -> into fc (arg 0) d
@@ -2384,6 +2414,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::id_of" when List.length args = 1 && kind_of (arg 0).ty = KR -> native_call "id"
     | CFunc "snakehead::unreachable" -> ()
     | CFunc "snakehead::hash_u64" -> hash_of fc loc (arg 0) TInt d
+    | CFunc "snakehead::len_result" -> native_call "len_result"   (* a __len__'s, not negative *)
     | CFunc "snakehead::hash_result" -> native_call "hash_result"   (* a __hash__'s -1 made -2 *)
     (* a u64 in a container's operations: an int, compared by its value *)
     | CFunc "snakehead::contains_u64" -> builtin fc loc ty { bk = Contains false; info = { b.info with bcall = CForm } } args order d
@@ -2451,12 +2482,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::iter_view" when dict_walked (arg 0) <> None ->
       (* a view of a typed dict, made here: the dict walked by position, live as CPython's *)
       let dct, mode = Option.get (dict_walked (arg 0)) in
-      let t = match base_ty ty with TIter t -> resolve t | t -> t in
-      let link = !request_iter loc ("dictiter" ^ string_of_int mode) [ resolve dct.ty ] [ false ] t in
-      let base = window fc loc [ dct ] [ 0 ] in
-      abc fc "CALL" base 1 0;
-      word fc (funcref link);
-      if base <> d then abc fc "MOV" d base 0
+      dict_iterator fc loc "dictiter" dct mode (match base_ty ty with TIter t -> resolve t | t -> t) d
     | CFunc "snakehead::iter_view" ->
       (* a dict view (a list of its keys, values or items) walked *)
       let t = match base_ty ty with TIter t -> resolve t | t -> t in
@@ -2555,16 +2581,15 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let rev_list = op = "reversed" && (match args with [ a ] -> (match base_ty a.ty with TList _ -> true | _ -> false) | _ -> false) in
     (* iter() of a typed dict or a view of one: walked by position, as a for loop's *)
     let walked = if op = "iter" then (match args with [ a ] -> dict_walked a | _ -> None) else None in
-    let op, args, owned = match walked with
-      | Some (dct, mode) -> ("dictiter" ^ string_of_int mode, [ dct ], [ false ])
-      | None -> (op, args, owned) in
-    let order = if walked <> None then [ 0 ] else order in
+    (match walked with
+    | Some (dct, mode) -> dict_iterator fc loc "dictiter" dct mode (match base_ty ty with TIter t -> resolve t | t -> t) d
+    | None ->
     let link = !request_iter loc op (List.map (fun (a : expr) -> resolve a.ty) args @ (if rev_list then [ TInt ] else []))
         (owned @ (if rev_list then [ false ] else [])) (match base_ty ty with TIter t -> resolve t | t -> t) in
     let base = if rev_list then (let b = temps loc fc 2 in into fc (arg 0) b; abc fc "LLEN" (b + 1) b 0; b) else window fc loc args order in
     abc fc "CALL" base (List.length args + (if rev_list then 1 else 0)) 0;
     word fc (funcref link);
-    if base <> d then abc fc "MOV" d base 0
+    if base <> d then abc fc "MOV" d base 0)
   | RangeLast -> native_call "range_last"
   | DivMod t ->
     (* divmod(a, b): (a // b, a % b), each operand evaluated once *)
@@ -3593,27 +3618,24 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
     t in
   let top = here fc in
   (match op, tys with
-   | ("dictiter0" | "dictiter1" | "dictiter2"), [ dt ] ->
+   | ("dictiter0" | "dictiter1" | "dictiter2"), [ dt; TInt ] ->
      let w = temps loc fc 4 in
      abc fc "MOV" w (p 0) 0;
-     let top, jf, item = dict_walk_head fc loc w (Char.code op.[8] - 48) dt in
+     let top, jf, item = dict_walk_head ~size:(p 1) fc loc w (Char.code op.[8] - 48) dt in
      ends := jf :: !ends;
      abc fc "YIELD" item 0 0;
      abc fc "ADDI" (w + 1) (w + 1) one;
      abc fc "SUBI" (w + 2) (w + 2) one;
      jump_to fc "LOOP" 0 top
-   | ("dictrev0" | "dictrev1" | "dictrev2"), [ dt ] ->
+   | ("dictrev0" | "dictrev1" | "dictrev2"), [ dt; TInt; TInt ] ->
      (* w the dict, w + 1 the position, w + 2 its size when reversed() began *)
      let w = temps loc fc 3 in
      abc fc "MOV" w (p 0) 0;
-     abc fc "DLEN" (w + 2) w 0;
+     abc fc "MOV" (w + 2) (p 1) 0;
      let zero = temp loc fc in
      abx fc "LOADI" zero 32768;
      let c = temps loc fc 4 in
-     abc fc "MOV" c w 0;
-     abx fc "CALLN" c 1;
-     word fc (native "dict.end_pos");
-     abc fc "MOV" (w + 1) c 0;
+     abc fc "MOV" (w + 1) (p 2) 0;
      let top = here fc in
      for k = 0 to 2 do abc fc "MOV" (c + k) (w + k) 0 done;
      abx fc "CALLN" c 3;

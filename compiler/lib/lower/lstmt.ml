@@ -89,10 +89,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   in
   let decls_before = before_decls fx s in
   (* a str that grows in place (Eager.grow) given another value: not one that may grow *)
-  let decls_before = match s.s with
-    | Assign (v, _) when Eager.appended s = None ->
-      decls_before @ (match Eager.room v with Some room -> mark [ C.s (C.ExprS (C.Bin ("=", C.Id room, C.Id "0"))) ] | None -> [])
-    | _ -> decls_before in
+  let decls_before = match Eager.resets s with
+    | Some room -> decls_before @ mark [ C.s (C.ExprS (C.Bin ("=", C.Id room, C.Id "0"))) ]
+    | None -> decls_before in
   decls_before
   @
   match s.s with
@@ -448,7 +447,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       let t = match l.e with
         | Call (Builtin { bk = DictView view; _ }, [ d ], _) ->
           let dt = cty d.ty in
-          Printf.sprintf "%s::view<%s::%s>" dt dt
+          Printf.sprintf (if has_type_var l.ty then "typename %s::template view<typename %s::%s>" else "%s::view<%s::%s>") dt dt
             (match view with "keys" -> "Key" | "values" -> "Value" | _ -> "Item")
         | _ -> cty l.ty in
       split pre

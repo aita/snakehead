@@ -283,12 +283,12 @@ void main()
     static constexpr snakehead::Function fn_{"main", "eq_reflected.py", 75};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Ne> ne_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Ne>, snakehead::stack<Deep>, snakehead::stack<Sub>,
               snakehead::stack<Holder>, snakehead::stack<Holder>, snakehead::stack<Entry>,
               snakehead::stack<Entry>, snakehead::stack<Right>, Base*, Base*, Base*, Base*, Base*,
               Base*, snakehead::list<Base*>, Base*, snakehead::Int, Entry*, Entry*, Left*, Left*,
               Left*, snakehead::Int);
+    snakehead::stack<Ne> ne_obj;
     snakehead::shadow::root<0>(snk_roots_, ne_obj);
     snakehead::stack<Deep> deep_obj;
     snakehead::shadow::root<1>(snk_roots_, deep_obj);
@@ -307,15 +307,12 @@ void main()
     Base* b1 = snakehead::init(snakehead::make<Base>(), 1);
     snakehead::shadow::root<8>(snk_roots_, b1);
     SNK_CHECK(76);
-    snakehead::shadow::safe_point();
     Base* b2 = snakehead::init(snakehead::make<Base>(), 2);
     snakehead::shadow::root<9>(snk_roots_, b2);
     SNK_CHECK(77);
-    snakehead::shadow::safe_point();
     Base* s = snakehead::init(snakehead::make<Sub>(), 3);
     snakehead::shadow::root<10>(snk_roots_, s);
     SNK_CHECK(78);
-    snakehead::shadow::safe_point();
     Base* n = snakehead::init(ne_obj.make(), 4);
     snakehead::shadow::root<11>(snk_roots_, n);
     SNK_CHECK(79);
@@ -416,30 +413,18 @@ void main()
     snakehead::shadow::safe_point();
     // L98: print(same(b1, s), same(b2, b1))
     bool same_1 = ::snk::eq_reflected::same(b1, s);
-    snakehead::shadow::root<8>(snk_roots_, b1);
-    snakehead::shadow::root<10>(snk_roots_, s);
     SNK_CHECK(98);
-    snakehead::shadow::safe_point();
     bool same_2 = ::snk::eq_reflected::same(b2, b1);
-    snakehead::shadow::root<9>(snk_roots_, b2);
-    snakehead::shadow::root<8>(snk_roots_, b1);
     SNK_CHECK(98);
-    snakehead::shadow::safe_point();
     snakehead::print(same_1, same_2);
     snakehead::shadow::safe_point();
     snakehead::print("differ");
     snakehead::shadow::safe_point();
     // L100: print(differ(b1, n), differ(b1, b2))
     bool differ_1 = ::snk::eq_reflected::differ(b1, n);
-    snakehead::shadow::root<8>(snk_roots_, b1);
-    snakehead::shadow::root<11>(snk_roots_, n);
     SNK_CHECK(100);
-    snakehead::shadow::safe_point();
     bool differ_2 = ::snk::eq_reflected::differ(b1, b2);
-    snakehead::shadow::root<8>(snk_roots_, b1);
-    snakehead::shadow::root<9>(snk_roots_, b2);
     SNK_CHECK(100);
-    snakehead::shadow::safe_point();
     snakehead::print(differ_1, differ_2);
     snakehead::shadow::safe_point();
     snakehead::print("b1 == Sub(6)");
@@ -479,7 +464,6 @@ void main()
     Base* base_1 = snakehead::init(snakehead::make<Base>(), 2);
     snakehead::shadow::root<15>(snk_roots_, base_1);
     SNK_CHECK(107);
-    snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = snakehead::py_index(xs, base_1);
     snakehead::shadow::root<16>(snk_roots_, tmp_1);
     snakehead::shadow::root<14>(snk_roots_, xs);
@@ -513,8 +497,6 @@ void main()
     // L115: print(Holder(b1) == Holder(s))
     bool eq_7 = snakehead::init_rooted(holder_obj.make(),
                                        b1)->eq_(snakehead::init_rooted(holder_obj_1.make(), s));
-    snakehead::shadow::root<8>(snk_roots_, b1);
-    snakehead::shadow::root<10>(snk_roots_, s);
     SNK_CHECK(115);
     snakehead::shadow::safe_point();
     snakehead::print(eq_7);
@@ -533,7 +515,6 @@ void main()
     bool eq_8 = e1->eq_(e2);
     snakehead::shadow::root<18>(snk_roots_, e2);
     SNK_CHECK(119);
-    snakehead::shadow::safe_point();
     snakehead::print(eq_8);
     snakehead::shadow::safe_point();
     snakehead::print("inherited, not symmetric");
@@ -541,11 +522,9 @@ void main()
     Left* lo = snakehead::init(snakehead::make<Left>(), 1);
     snakehead::shadow::root<19>(snk_roots_, lo);
     SNK_CHECK(121);
-    snakehead::shadow::safe_point();
     Left* hi = snakehead::init(snakehead::make<Right>(), 2);
     snakehead::shadow::root<20>(snk_roots_, hi);
     SNK_CHECK(122);
-    snakehead::shadow::safe_point();
     // L123: print(lo == hi, hi == lo, lo != hi, hi == Right(3))
     bool eq_9 = snakehead::reflected(lo, hi,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snakehead::box(snk_r)); });
@@ -573,6 +552,17 @@ void main()
                                       [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snakehead::box(snk_r)); });
     snakehead::shadow::root<20>(snk_roots_, hi);
     snakehead::shadow::root<21>(snk_roots_, right_1);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(123);
     snakehead::shadow::safe_point();
     snakehead::print(eq_9, eq_10, ne_4, eq_11);
@@ -587,6 +577,8 @@ void main()
     snakehead::Int snk_u_5 = snakehead::py_count(snakehead::list<Left*>{lo}, hi);
     snakehead::shadow::root<22>(snk_roots_, snk_u_5);
     snakehead::shadow::root<20>(snk_roots_, hi);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_3, snk_u_4, snk_u_5);
     snakehead::shadow::root<22>(snk_roots_, snk_u_5);
