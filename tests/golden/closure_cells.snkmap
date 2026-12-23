@@ -130,59 +130,59 @@ f 468 488 117 apply_twice
 495 149 seen.append(k)
 f 491 496 148 remember
 503 154 def add_seen() -> None:
-508 156 for k in seen:
-510 157 total += k
-f 504 512 154 add_seen
-521 122 def main() -> None:
-537 123 bump, peek = make_counter(10)
-543 124 print(bump(), bump(), peek())
-560 125 bump2, peek2 = make_counter(0)
-565 126 print(bump2(), peek(), peek2())
-582 127 add = running_text()
-585 128 add("a")
-588 129 add("b")
-592 130 print(add("c"))
-602 131 print(late_binding(), factorial(10), fib_memo(30))
-616 132 print(greet_all(["ann"]))
-620 133 b = Button("ok")
-624 134 b.click()
-627 135 print(b.click())
-632 136 v = Vec(1.0, 2.0)
-634 137 s = v.scaler()
-638 138 print(s(3.0), s(0.5).dot(v))
-654 139 acct = Account("ann")
-657 140 dep = acct.deposit
-663 141 print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
-679 142 sav: Account = Savings("bob")
-683 143 print(apply_twice(sav.deposit, 1))
-693 144 dot_v: Callable[[Vec], float] = v.dot
-699 145 print(dot_v(Vec(3.0, 4.0)))
-705 146 seen: list[int] = []
-707 148 def remember(k: int) -> None:
-709 150 for i in range(3):
-715 151 remember(i * i)
-720 152 total = 0
-721 154 def add_seen() -> None:
-723 158 add_seen()
-728 159 print(assigned_inside())
-732 160 print(seen, total, seen[total])
-f 522 737 122 main
-739 169 def setk(v: int) -> None:
-744 171 k = v
-f 740 745 169 setk
-752 174 def deep() -> None:
-757 176 total = 7
-f 753 758 174 deep
-765 173 def outer() -> int:
-770 174 def deep() -> None:
-773 177 deep()
-777 178 return total
-f 766 778 173 outer
-786 163 def assigned_inside() -> tuple[int, int]:
-793 166 k = 1
-794 167 total = 0
-795 169 def setk(v: int) -> None:
-796 173 def outer() -> int:
-804 179 setk(5)
-809 180 return (k, outer() + total)
-f 787 819 163 assigned_inside
+509 156 for k in seen:
+513 157 total += k
+f 504 515 154 add_seen
+524 122 def main() -> None:
+540 123 bump, peek = make_counter(10)
+546 124 print(bump(), bump(), peek())
+563 125 bump2, peek2 = make_counter(0)
+568 126 print(bump2(), peek(), peek2())
+585 127 add = running_text()
+588 128 add("a")
+591 129 add("b")
+595 130 print(add("c"))
+605 131 print(late_binding(), factorial(10), fib_memo(30))
+619 132 print(greet_all(["ann"]))
+623 133 b = Button("ok")
+627 134 b.click()
+630 135 print(b.click())
+635 136 v = Vec(1.0, 2.0)
+637 137 s = v.scaler()
+641 138 print(s(3.0), s(0.5).dot(v))
+657 139 acct = Account("ann")
+660 140 dep = acct.deposit
+666 141 print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
+682 142 sav: Account = Savings("bob")
+686 143 print(apply_twice(sav.deposit, 1))
+696 144 dot_v: Callable[[Vec], float] = v.dot
+702 145 print(dot_v(Vec(3.0, 4.0)))
+708 146 seen: list[int] = []
+710 148 def remember(k: int) -> None:
+712 150 for i in range(3):
+718 151 remember(i * i)
+723 152 total = 0
+724 154 def add_seen() -> None:
+726 158 add_seen()
+731 159 print(assigned_inside())
+735 160 print(seen, total, seen[total])
+f 525 740 122 main
+742 169 def setk(v: int) -> None:
+747 171 k = v
+f 743 748 169 setk
+755 174 def deep() -> None:
+760 176 total = 7
+f 756 761 174 deep
+768 173 def outer() -> int:
+773 174 def deep() -> None:
+776 177 deep()
+780 178 return total
+f 769 781 173 outer
+789 163 def assigned_inside() -> tuple[int, int]:
+796 166 k = 1
+797 167 total = 0
+798 169 def setk(v: int) -> None:
+799 173 def outer() -> int:
+807 179 setk(5)
+812 180 return (k, outer() + total)
+f 790 822 163 assigned_inside

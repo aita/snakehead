@@ -143,6 +143,7 @@ snakehead::Int generator_case()
     snakehead::shadow::root<2>(snk_roots_, Foo_gen_1);
     while (Foo_gen_1->snk_h_next(x)) {
         snakehead::shadow::root<1>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(30);
         snakehead::shadow::root<0>(snk_roots_, total += x);
     }

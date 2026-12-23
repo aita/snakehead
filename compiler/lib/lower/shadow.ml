@@ -129,6 +129,7 @@ let reach_of (g : C.expr) =
   match g with
   | C.Lined (k, _) when k = C.mark_pure || (k = C.mark_quiet && not !on_cycle) -> Quiet
   | C.Lined (k, _) when k = C.mark_quiet -> Steps
+  | C.Lined (k, _) when k = C.mark_int -> Quiet
   | C.Lined (k, _) when k = C.mark_steps -> Steps
   | C.Id f when Hashtbl.mem quiet_calls f || Hashtbl.mem quiet_calls (bare f) || starts "static_cast<" f || starts "snakehead::make<" f
                 || starts "snakehead::own::" f && not (starts "snakehead::own::append" f) -> Quiet
@@ -146,7 +147,7 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   | C.Id s -> String.contains s '('
   | C.Line _ -> false
   | C.Call (C.Id f, _) when is_root_fn f -> false
-  | C.Lined (k, a) when k = C.mark_bulk -> not (skip e) || go a
+  | C.Lined (k, a) when k = C.mark_bulk || k = C.mark_int -> not (skip e) || go a
   | C.Call (C.Dot (a, "index"), []) -> go a   (* a union's member, not a list's index(x) *)
   (* a character of a str compared: nothing allocated, as for s[i] of a list *)
   | C.Call (C.Dot (s, ("code_at" | "code_unchecked")), xs) -> go s || List.exists go xs
@@ -157,7 +158,7 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   | C.Cond (a, b, c) -> go a || go b || go c
   | C.Braced (_, xs) -> List.exists go xs
 
-(* whether it calls anything: then a loop's body has a safe point *)
+(* whether it calls anything, or has an int operator that may make a big int: then a loop's body has a safe point *)
 let calls = calls_but (fun _ -> false)
 (* whether a collection may run in it: any call but those that reach no safe point *)
 let collects = calls_but (fun g -> reach_of g = Quiet)

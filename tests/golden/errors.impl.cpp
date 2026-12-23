@@ -256,12 +256,21 @@ snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int boun
     //                  return x * sc.depth
     Scope* scope_1 = snakehead::init(snakehead::make<Scope>(), "search");
     SNK_CHECK(59);
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(bound), snakehead::Int, Scope*, Scope*,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, bound);
+    snakehead::shadow::root<2>(snk_roots_, result);
+    snakehead::shadow::root<3>(snk_roots_, scope_1);
     snakehead::with_(snk_fn_, 59, scope_1, [&](Scope* sc) {
         SNK_FRAME(void);
+        snakehead::shadow::root<4>(snk_roots_, sc);
         for (snakehead::Int x : xs) {
+            snakehead::shadow::root<5>(snk_roots_, x);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(60);
             if (x > bound) {
-                result = x * sc->depth;
+                snakehead::shadow::root<2>(snk_roots_, result = x * sc->depth);
                 returning = true;
                 return;
             }

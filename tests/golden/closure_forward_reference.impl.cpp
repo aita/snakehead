@@ -135,19 +135,28 @@ snakehead::Int outer2()
     snakehead::Cell<snakehead::Int>* y = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_y = snakehead::make<snakehead::Cell<bool>>();
     base->value = 0;
+    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<snakehead::Int>*,
+              snakehead::Cell<bool>*, snakehead::list<snakehead::fn<snakehead::Int()>>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, base);
+    snakehead::shadow::root<1>(snk_roots_, y);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_bound_y);
     for (std::int64_t i = 0; i < 3; i++) {
+        snakehead::shadow::safe_point();
         base->value += i;
     }
     snakehead::list<snakehead::fn<snakehead::Int()>> fs;
+    snakehead::shadow::root<3>(snk_roots_, fs);
     fs.append(lambda_closure_1{y, snk_h_bound_y, base});
-    y->value = 10;
-    snk_h_bound_y->value = true;
-    // L19: return fs[0]()
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::fn<snakehead::Int()>>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, fs);
-    snakehead::Int result_1 = fs[0]();
-    snakehead::shadow::root<1>(snk_roots_, result_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    y->value = 10;
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snk_h_bound_y->value = true;
+    snakehead::shadow::unroot<2>(snk_roots_);
+    // L19: return fs[0]()
+    snakehead::Int result_1 = fs[0]();
+    snakehead::shadow::root<4>(snk_roots_, result_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     return result_1;

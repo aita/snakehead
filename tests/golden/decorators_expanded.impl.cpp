@@ -91,6 +91,7 @@ snakehead::Int inner_closure_1::operator()(snakehead::Int x)
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, _big_1);
             snakehead::shadow::root<4>(snk_roots_, _range_1);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(24);
             snakehead::shadow::root<1>(snk_roots_, total += n);
         }
@@ -101,6 +102,7 @@ snakehead::Int inner_closure_1::operator()(snakehead::Int x)
             SNK_SAFEPOINT(24);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
+                snakehead::shadow::safe_point();
                 snakehead::shadow::root<1>(snk_roots_, total += n);
             }
         }
@@ -218,6 +220,7 @@ snakehead::Int _decorated_dec_2(snakehead::Int x)
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
             snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(24);
             snakehead::shadow::root<0>(snk_roots_,
                                        total += ::snk::decorators_expanded::_decorated_dec_n);
@@ -229,6 +232,7 @@ snakehead::Int _decorated_dec_2(snakehead::Int x)
             SNK_SAFEPOINT(24);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
+                snakehead::shadow::safe_point();
                 snakehead::shadow::root<0>(snk_roots_,
                                            total += ::snk::decorators_expanded::_decorated_dec_n);
             }

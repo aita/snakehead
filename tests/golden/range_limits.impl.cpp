@@ -467,6 +467,7 @@ void main()
         std::uint64_t i_block_1 = snakehead::range_block_steps(i_left_1);
         i_left_1 -= i_block_1;
         for (; i_block_1-- != 0; i = snakehead::range_next(i, -1)) {
+            snakehead::shadow::safe_point();
             snakehead::shadow::root<19>(snk_roots_, total += 1);
         }
     }
@@ -492,6 +493,7 @@ void main()
         std::uint64_t i_block_2 = snakehead::range_block_steps(i_left_2);
         i_left_2 -= i_block_2;
         for (; i_block_2-- != 0; i = snakehead::range_next(i, -1)) {
+            snakehead::shadow::safe_point();
             snakehead::shadow::root<19>(snk_roots_, total += i);
         }
     }

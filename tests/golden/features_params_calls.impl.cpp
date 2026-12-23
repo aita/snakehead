@@ -112,9 +112,14 @@ snakehead::Int sum_all(snakehead::tuple_of<snakehead::Int> xs, snakehead::Int st
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = start;
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, total);
     for (snakehead::Int x : xs) {
+        snakehead::shadow::root<2>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(25);
-        total += x;
+        snakehead::shadow::root<1>(snk_roots_, total += x);
     }
     return total;
 }

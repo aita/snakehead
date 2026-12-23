@@ -190,7 +190,7 @@ snakehead::str seq(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int);
+              snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     if (snakehead::len(xs) == 0) {
         return "empty";
@@ -206,6 +206,8 @@ snakehead::str seq(snakehead::list<snakehead::Int> xs)
         snakehead::Int total = 0;
         snakehead::shadow::root<3>(snk_roots_, total);
         for (snakehead::Int r : rest) {
+            snakehead::shadow::root<4>(snk_roots_, r);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(82);
             snakehead::shadow::root<3>(snk_roots_, total += r);
         }

@@ -400,7 +400,9 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   that allocates. It saves 5 instructions a step, but a step may make a value of any size, by an operator as well
   as by a call (`[0] * n`, `s + t`, a big int's sum), and 4096 of 1 MB are 4 GB: such a loop peaked at 1.5 GB
   where it takes 13 MB. A safe point a step is what bounds the bytes allocated between two
-  (`tests/memory_test.py`: lists, strs and ints of 1 MB made and dropped, eleven ways).
+  (`tests/memory_test.py`: lists, strs and ints of 1 MB made and dropped, twenty-one ways). An int operator is
+  no call in the C++, so the lowering marks it (`Cpp.mark_int`): until it did, a loop that only counted a big field
+  (`c.v += 1`) had no safe point, and took 1 MB a step.
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such
   call its own statement, with its test after it, and binds what the expression evaluated

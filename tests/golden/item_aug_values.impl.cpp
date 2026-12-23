@@ -28,6 +28,15 @@ void main()
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     xs.set(0, 10);
+    xs.set(-1, xs[-1] + 5);
+    // L11: for i in range(len(xs)):
+    //          xs[i] *= 2
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::len(xs);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::list<snakehead::Int>>, snakehead::list<snakehead::Int>,
@@ -38,18 +47,6 @@ void main()
               snakehead::set<snakehead::str>, snakehead::set<snakehead::str>, snakehead::bytearray,
               snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    xs.set(-1, xs[-1] + 5);
-    snakehead::shadow::safe_point();
-    // L11: for i in range(len(xs)):
-    //          xs[i] *= 2
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<1>(snk_roots_, i_from_1);
-    snakehead::Int i_to_1 = snakehead::len(xs);
-    snakehead::shadow::root<2>(snk_roots_, i_to_1);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     snakehead::shadow::root<1>(snk_roots_, i_from_1);
     snakehead::shadow::root<2>(snk_roots_, i_to_1);
     if (i_cut_1) {
@@ -143,7 +140,6 @@ void main()
     snakehead::shadow::safe_point();
     b.set(0, 65);
     b.set(1, b[1] + 1);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> ss{"x"};
     snakehead::shadow::root<17>(snk_roots_, ss);
     ss.set(0, ss[0] + "y");
@@ -184,7 +180,6 @@ void main()
     snakehead::try_(
         [&] {
             xs.set(-9, xs[-9] + 1);
-            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             snakehead::print("IndexError", snakehead::exception_str(e));
@@ -206,7 +201,6 @@ void main()
     snakehead::try_(
         [&] {
             b.set(2, b[2] + 300);
-            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print("ValueError", snakehead::exception_str(e));

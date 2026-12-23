@@ -36,6 +36,14 @@ WAYS = {
     "value_operator": ("@dataclass(frozen=True)\nclass Vec:\n    xs: list[int]\n\n    def __add__(self, o: Vec) -> Vec:\n"
                        "        return Vec([self.xs[0] + o.xs[0]] * 131072)\n", "v = v + w\nt = v.xs[0]"),
     "big_int": ("", "x = huge + i\nt += tiny(x & 7)"),
+    # (int operators on a field: no call at all in the C++)
+    "field_in_place": ("class Cell:\n    def __init__(self, v: int) -> None:\n        self.v = v\n", "c.v += 1\nt += 1"),
+    "field_counted_and_tested": ("", "c.v -= 1\nif c.v <= 0:\n    t += 1"),
+    "field_stored": ("", "c.v = huge - i\nt += 1"),
+    "field_negated": ("", "c.v = -c.v\nt += 1"),
+    "field_inverted": ("", "c.v = ~c.v\nt += 1"),
+    "compared_only": ("", "if huge + i > c.v:\n    t += 1"),
+    "tested_in_a_branch": ("", "c.v -= 1\nif c.v <= 0:\n    t += 1\nelif i % 2 == 0:\n    xs = [i] * 131072\n    t += len(xs)"),
     "big_int_function": ("def plus(a: int, b: int) -> int:\n    return a + b\n", "t += plus(huge, i) & 7"),
     # (what it makes on the way down is garbage at once)
     "recursion": ("def plus_one(a: int) -> int:\n    return a + 1\n\n\ndef down(n: int, a: int) -> int:\n    if n == 0:\n        return 0\n    c = plus_one(a) & 7\n    return down(n - 1, a) + c\n",
@@ -46,7 +54,7 @@ WAYS = {
 def program() -> str:
     out = ["from __future__ import annotations", "", "import sys", "from dataclasses import dataclass", "from typing import Final", "", 'TEXT: Final = "0123456789abcdef"', "", "", "def tiny(n: int) -> int:", "    return n % 7", "", ""]
     for name, (defs, step) in WAYS.items():
-        out += [*defs.splitlines(), "", "", f"def way_{name}(n: int, tail: str, huge: int) -> int:", "    t = 0", *(["    v = Vec([1])", "    w = Vec([1])"] if name == "value_operator" else []), "    for i in range(n):"]
+        out += [*defs.splitlines(), "", "", f"def way_{name}(n: int, tail: str, huge: int) -> int:", "    t = 0", *(["    v = Vec([1])", "    w = Vec([1])"] if name == "value_operator" else []), *(["    c = Cell(huge)"] if "c.v" in step else []), "    for i in range(n):"]
         out += ["        " + line for line in step.splitlines()] + ["    return t", "", ""]
     out += ["def main() -> None:", '    tail = "y" * 1000000', "    huge = 1 << 8000000", "    way = sys.argv[1]"]
     for name in WAYS:
