@@ -29,6 +29,7 @@ concurrency:
 env:
   EMSDK_VERSION: "7.0.5"
   UV_VERSION: "0.14.0"
+  CPYTHON_VERSION: "3.14.6"   # (Linux)
 
 jobs:
   plan:
@@ -104,13 +105,14 @@ jobs:
       - if: runner.os == 'Linux'
         run: chmod +x _build/default/compiler/bin/main.exe
 
-      # the tests' oracle (tests/oracle.py). On Linux uv's CPython, not setup-python's, whose math is
-      # an extension module and not built in: tests/modules/shadow_math compares with the latter
+      # the tests' oracle (tests/oracle.py). tests/modules/shadow_math needs a CPython with math built
+      # in: on Linux setup-python's has it as an extension module, and so have uv's later 3.14s
       - name: CPython 3.14 (Linux)
         if: runner.os == 'Linux'
         run: |
           pipx install "uv==$UV_VERSION"
-          uv venv --managed-python --python 3.14 ~/python
+          uv venv --managed-python --python "$CPYTHON_VERSION" ~/python
+          ~/python/bin/python -c 'import sys; assert "math" in sys.builtin_module_names'
           echo "VIRTUAL_ENV=$HOME/python" >> "$GITHUB_ENV"
           echo "$HOME/python/bin" >> "$GITHUB_PATH"
       - name: CPython 3.14 (Windows)
