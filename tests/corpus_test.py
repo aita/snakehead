@@ -568,6 +568,10 @@ MINI_ARENA = 256 << 10
 # threads, SPEC.md 5.3).
 STORE_ENTRY_NOT_RUN: dict[str, str] = {
     "identity_keys": "a cached method's cache, a module's dict, hashes its self by identity",
+    "std_json": "json.encoder finds circular references by id()",
+    "std_pprint": "pprint finds recursion by id()",
+    "vm_dynamic_compat_objects": "the hash of a bound method, by its self's identity",
+    "vm_dynamic_function_identity": "id() of a module's function",
 }
 
 # Programs that --stress does not run, and why

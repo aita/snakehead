@@ -29,18 +29,18 @@ JSONDecoder.scan_once: may raise TypeError, AttributeError, ValueError, IndexErr
 JSONDecoder.raw_decode: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError; may allocate: line 392 runs a dynamic operation, which may do anything
 $init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError; may allocate: line 50 runs a dynamic operation, which may do anything
 [../../stdlib/json/_encode.py]
-_escape: may raise IndexError; may allocate: line 41 makes an int that has no range (`c` is a parameter of plain int), which may be a big int, which allocates
+_escape: may raise IndexError; may allocate: line 42 makes an int that has no range (`c` is a parameter of plain int), which may be a big int, which allocates
 _plain: noraise; noalloc
 _plain_ascii: noraise; noalloc
-encode_basestring: may raise TypeError, IndexError; may allocate: line 57 allocates a str
-encode_basestring_ascii: may raise TypeError, IndexError; may allocate: line 64 allocates a str
-float_text: may raise ValueError; may allocate: line 87 allocates a str
-PlainEncoder.__init__: noraise; may allocate: line 101 allocates a list
-PlainEncoder.encode: may raise TypeError, AttributeError, IndexError, ValueError, MemoryError, OverflowError, KeyError, RuntimeError; may allocate: line 105 allocates a list
-PlainEncoder.string: may raise TypeError, IndexError; may allocate: line 115 appends to a list, which can allocate
-PlainEncoder.value: may raise TypeError, AttributeError, IndexError, ValueError, _Other, MemoryError, OverflowError, KeyError, RuntimeError; may allocate: line 124 calls PlainEncoder.string, which appends to a list, which can allocate (line 115)
-PlainEncoder.array: may raise _Other, MemoryError, OverflowError, TypeError, AttributeError, IndexError, ValueError, KeyError, RuntimeError; may allocate: line 149 appends to a list, which can allocate
-PlainEncoder.object: may raise _Other, MemoryError, OverflowError, KeyError, RuntimeError, TypeError, IndexError, AttributeError, ValueError; may allocate: line 174 appends to a list, which can allocate
+encode_basestring: may raise TypeError, IndexError; may allocate: line 58 allocates a str
+encode_basestring_ascii: may raise TypeError, IndexError; may allocate: line 65 allocates a str
+float_text: may raise ValueError; may allocate: line 88 allocates a str
+PlainEncoder.__init__: noraise; may allocate: line 102 allocates a list
+PlainEncoder.encode: may raise TypeError, AttributeError, IndexError, ValueError, MemoryError, OverflowError, KeyError, RuntimeError; may allocate: line 106 allocates a list
+PlainEncoder.string: may raise TypeError, IndexError; may allocate: line 116 appends to a list, which can allocate
+PlainEncoder.value: may raise TypeError, AttributeError, IndexError, ValueError, _Other, MemoryError, OverflowError, KeyError, RuntimeError; may allocate: line 125 calls PlainEncoder.string, which appends to a list, which can allocate (line 116)
+PlainEncoder.array: may raise _Other, MemoryError, OverflowError, TypeError, AttributeError, IndexError, ValueError, KeyError, RuntimeError; may allocate: line 150 appends to a list, which can allocate
+PlainEncoder.object: may raise _Other, MemoryError, OverflowError, KeyError, RuntimeError, TypeError, IndexError, AttributeError, ValueError; may allocate: line 175 appends to a list, which can allocate
 $init: noraise; noalloc
 [../../stdlib/json/encoder.py]
 JSONEncoder.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 57 runs a dynamic operation, which may do anything
