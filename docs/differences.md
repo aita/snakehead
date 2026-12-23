@@ -57,6 +57,16 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
   is left out.)
+- Where a built-in calls the program's code (SPEC.md 8.1 item 32): `max()` and `min()` of an iterator
+  with `key=` take all its elements before the first call of the key; `list(o)` and `sorted(o)` do
+  not call `o.__len__()` for a length hint; `set(d)` hashes the keys again; `print()` makes the
+  texts of all its arguments before it writes the first. Each saves a step or an iterator that
+  nearly no program can tell from CPython's.
+- A generator expression given to `any()` or `all()` has no `<genexpr>` frame in a traceback, being a
+  loop here (item 33), and a `range()` counter past 64 bits raises `OverflowError` where the loop's
+  variable is a machine integer (item 34).
+- The VM shows `d.keys()`, `d.values()` and `d.items()` of a dict whose keys are neither ints nor strs
+  as plain lists.
 - A set display of three constants or more in an imported module prints in the order CPython gives
   when it compiles that module. Loaded again from its cached `.pyc`, whose sets are written sorted,
   CPython may print another (`{17, 9, 1}`, then `{1, 9, 17}`); the main file has no cache.
