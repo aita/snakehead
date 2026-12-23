@@ -317,7 +317,7 @@ snakehead::Int garbage(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_29_15_big_1);
         for (; snk_h_v_i_29_15_range_1.next(snk_h_v_i_29_15_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_29_15_big_1);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_29_15_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, snk_h_v_i_29_15_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(29);
             snk_h_comp_29_15.append(snakehead::to_str(snk_h_v_i_29_15_big_1));
@@ -371,7 +371,7 @@ pads::Pads* ports(snakehead::Int n)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(34);
             snakehead::host_call_allocating([](const auto& o, auto... a) { return o->plug(a...); },

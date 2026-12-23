@@ -4182,7 +4182,7 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
                 snakehead::shadow::root<22>(snk_roots_, k_big_1);
                 for (; k_range_1.next(k_big_1); ) {
                     snakehead::shadow::root<22>(snk_roots_, k_big_1);
-                    snakehead::shadow::root<21>(snk_roots_, k_range_1);
+                    snakehead::shadow::root_moved<21>(snk_roots_, k_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(447);
                     out_.set(k_big_1, out_[k_big_1].upper());
@@ -4358,7 +4358,7 @@ snakehead::Int _digits(snakehead::str s, snakehead::Int pos, snakehead::Int coun
         snakehead::shadow::root<5>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<5>(snk_roots_, i);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::str c = s[i];
             snakehead::shadow::root<6>(snk_roots_, c);
             if (!snakehead::text_has("0123456789", c)) {
@@ -4557,7 +4557,7 @@ std::pair<snakehead::list<snakehead::Int>, bool> _parse_hh_mm_ss_ff(snakehead::s
         snakehead::shadow::root<7>(snk_roots_, k);
         for (; k_range_1.next(k); ) {
             snakehead::shadow::root<7>(snk_roots_, k);
-            snakehead::shadow::root<6>(snk_roots_, k_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, k_range_1);
             snakehead::shadow::root<5>(snk_roots_, value *= 10);
         }
     }
