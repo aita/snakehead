@@ -845,7 +845,7 @@ public:
     friend set operator|(const set& a, const set& b)
     {
         set out;
-        a.each([&](const T& item, std::uint64_t h) { out.put(item, h); });
+        a.each([&](const T& item, std::uint64_t h) { out.add_new(item, h); });
         b.each([&](const T& item, std::uint64_t h) { out.put(item, h); });
         return out;
     }
@@ -913,8 +913,9 @@ public:
     {
         each(f);
     }
-    // an element whose table's hash is known (each_hashed's)
-    void add_hashed(const T& item, std::uint64_t h) const { put(item, h); }
+    // an element of another set (each_hashed's) into one that holds only that set's: no __eq__
+    // runs, as in CPython's copy of a set
+    void add_new(const T& item, std::uint64_t h) const { o_->table.append(item, {}, h); }
 
     // a == b (a dataclass's field): the same elements, which compare by their keys
     friend bool operator==(const set& a, const set& b)
@@ -940,7 +941,7 @@ public:
             return *this;
         const set out = *this & b;
         clear();
-        out.each([&](const T& item, std::uint64_t h) { put(item, h); });
+        out.each([&](const T& item, std::uint64_t h) { add_new(item, h); });
         return *this;
     }
     const set& operator^=(const set& b) const

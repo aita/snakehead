@@ -95,9 +95,9 @@ f 391 403 14 <lambda>
 406 106 def main() -> None:
 456 107 print(BigLam(2).out, Lam(2).out)
 471 108 print(Shown().r, Shown().f, Shown().s)
-492 109 print(Shown2().r, Shown2().f, Shown2().s)
-513 110 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
-548 111 t = Tip("t")
-553 112 print(t.tag, t.k, Mid().tag, Root().tag)
-574 113 print(EqA().same, EqB().same)
-f 407 585 106 main
+493 109 print(Shown2().r, Shown2().f, Shown2().s)
+515 110 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
+550 111 t = Tip("t")
+555 112 print(t.tag, t.k, Mid().tag, Root().tag)
+576 113 print(EqA().same, EqB().same)
+f 407 588 106 main

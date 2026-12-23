@@ -128,7 +128,8 @@ bool AnyBase::eq_(snakehead::Any other)
         snakehead::Int tmp_1 = v;
         AnyBase* tmp_2 = snakehead::unbox_object<AnyBase>(other, nullptr);
         SNK_CHECK(37);
-        return tmp_1 == tmp_2->v;
+        snakehead::Int tmp_3 = tmp_2->v;
+        return tmp_1 == tmp_3;
     }
     return false;
 }
@@ -158,7 +159,8 @@ bool Typed::ne_(snakehead::Any other)
         snakehead::Int tmp_1 = v;
         AnyBase* tmp_2 = snakehead::unbox_object<AnyBase>(other, nullptr);
         SNK_CHECK(44);
-        or_1 = tmp_1 != tmp_2->v;
+        snakehead::Int tmp_3 = tmp_2->v;
+        or_1 = tmp_1 != tmp_3;
     }
     return or_1;
 }

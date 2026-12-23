@@ -198,7 +198,8 @@ snakehead::str attempt(snakehead::Int k)
     snakehead::list<Item*> xs = ::snk::eq_changes_container::W->xs;
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::list<Item*>, snakehead::list<Item*>,
               snakehead::list<Item*>, Item*, Item*, snakehead::Int, Item*, Item*,
-              snakehead::dict<snakehead::Int, Item*>, snakehead::dict<snakehead::Int, Item*>);
+              snakehead::dict<snakehead::Int, Item*>, snakehead::dict<snakehead::Int, Item*>,
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::list<Item*> snk_h_comp_45_9;
@@ -297,8 +298,16 @@ snakehead::str attempt(snakehead::Int k)
                                                   snakehead::list<Item*>>{1, ys}));
     }
     if (k == 9) {
-        return snakehead::to_str(snakehead::py_eq(::snk::eq_changes_container::W->d,
-                                                  ::snk::eq_changes_container::W->d)) + snakehead::to_str(snakehead::py_eq(xs, xs));
+        // L67: return str(W.d == W.d) + str(xs == xs)
+        snakehead::str tmp_2 = snakehead::to_str(snakehead::py_eq(::snk::eq_changes_container::W->d,
+                                                                  ::snk::eq_changes_container::W->d));
+        snakehead::shadow::root<11>(snk_roots_, tmp_2);
+        snakehead::shadow::safe_point();
+        snakehead::str tmp_3 = snakehead::to_str(snakehead::py_eq(xs, xs));
+        snakehead::shadow::root<12>(snk_roots_, tmp_3);
+        snakehead::shadow::root<1>(snk_roots_, xs);
+        snakehead::shadow::safe_point();
+        return tmp_2 + tmp_3;
     }
     return "?";
 }
@@ -310,7 +319,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::list<Item*>, snakehead::dict<snakehead::Int, Item*>,
-              snakehead::str);
+              snakehead::str, snakehead::Int, snakehead::list<Item*>);
     for (std::int64_t how = 0; how < 5; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(72);
@@ -379,11 +388,17 @@ void main()
                                                        r = snakehead::format("error ", snakehead::exception_str(e)));
                         }));
                     SNK_PASS
-                    snakehead::print(how, k, r, snakehead::len(::snk::eq_changes_container::W->xs),
-                                     ::snk::eq_changes_container::W->xs.slice(0, 6),
-                                     snakehead::len(::snk::eq_changes_container::W->d),
+                    // L82: print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
+                    snakehead::Int snk_u = snakehead::len(::snk::eq_changes_container::W->xs);
+                    snakehead::shadow::root<3>(snk_roots_, snk_u);
+                    snakehead::list<Item*> snk_u_1 = ::snk::eq_changes_container::W->xs.slice(0, 6);
+                    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+                    snakehead::Int snk_u_2 = snakehead::len(::snk::eq_changes_container::W->d);
+                    snakehead::print(how, k, r, snk_u, snk_u_1, snk_u_2,
                                      ::snk::eq_changes_container::W->calls);
                     snakehead::shadow::root<2>(snk_roots_, r);
+                    snakehead::shadow::root<3>(snk_roots_, snk_u);
+                    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
                 }
             }
         }

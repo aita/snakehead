@@ -338,7 +338,7 @@ public:
         check_key(item);
         o_->table.insert(item, {});
     }
-    void add_hashed(const T& item, std::uint64_t h) const { o_->table.insert(item, {}, h); }
+    void add_new(const T& item, std::uint64_t h) const { o_->table.append(item, {}, h); }   // (as set's)
 
     void trace_fields(Tracer& t) const { t.edge(o_); }
 
@@ -389,7 +389,7 @@ template <class T>
 frozenset<T> frozenset_of(const set<T>& s)
 {
     frozenset<T> out;
-    s.each_hashed([&](const T& item, std::uint64_t h) { out.add_hashed(item, h); });
+    s.each_hashed([&](const T& item, std::uint64_t h) { out.add_new(item, h); });
     return out;
 }
 
@@ -407,14 +407,14 @@ template <class T>
 set<T> set_of(const set<T>& s)
 {
     set<T> out;
-    s.each_hashed([&](const T& item, std::uint64_t h) { out.add_hashed(item, h); });
+    s.each_hashed([&](const T& item, std::uint64_t h) { out.add_new(item, h); });
     return out;
 }
 template <class T>
 set<T> set_of(const frozenset<T>& s)
 {
     set<T> out;
-    s.each_hashed([&](const T& item, std::uint64_t h) { out.add_hashed(item, h); });
+    s.each_hashed([&](const T& item, std::uint64_t h) { out.add_new(item, h); });
     return out;
 }
 

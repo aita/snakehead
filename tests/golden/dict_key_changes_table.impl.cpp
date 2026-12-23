@@ -186,8 +186,9 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::dict<Key*, snakehead::Int> d = ::snk::dict_key_changes_table::BOX->d;
-    SNK_ROOTS(depth_.context(), snakehead::dict<Key*, snakehead::Int>, Key*, Key*, snakehead::Int,
-              Key*, snakehead::dict<Key2*, snakehead::Int>, Key2*, Key2*, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::dict<Key*, snakehead::Int>, Key*, snakehead::Int,
+              snakehead::Int, Key*, snakehead::Int, Key*, snakehead::dict<Key2*, snakehead::Int>,
+              Key2*, snakehead::Int, snakehead::Int, Key2*, snakehead::Int,
               snakehead::list<snakehead::Int>, Key2*);
     snakehead::shadow::root<0>(snk_roots_, d);
     std::int64_t i;
@@ -210,33 +211,42 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, key_2);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
-    snakehead::print(d.get(key_2, -1), snakehead::len(d));
-    snakehead::shadow::root<0>(snk_roots_, d);
+    snakehead::Int snk_u = d.get(key_2, -1);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::shadow::root<1>(snk_roots_, key_2);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u_1 = snakehead::len(d);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<0>(snk_roots_, d);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u, snk_u_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     ::snk::dict_key_changes_table::BOX->armed = true;
     // L58: d[Key(40, "new")] = 7
     Key* key_3 = snakehead::init(snakehead::make<Key>(), 40, "new");
-    snakehead::shadow::root<2>(snk_roots_, key_3);
+    snakehead::shadow::root<4>(snk_roots_, key_3);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     d.set(key_3, 7);
-    snakehead::shadow::root<2>(snk_roots_, key_3);
+    snakehead::shadow::root<4>(snk_roots_, key_3);
     snakehead::shadow::safe_point();
     // L59: print(len(d), d[Key(40, "new")])
-    snakehead::Int snk_u = snakehead::len(d);
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::Int snk_u_2 = snakehead::len(d);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::safe_point();
     Key* key_4 = snakehead::init(snakehead::make<Key>(), 40, "new");
-    snakehead::shadow::root<4>(snk_roots_, key_4);
+    snakehead::shadow::root<6>(snk_roots_, key_4);
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, d[key_4]);
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::Int snk_u_3 = d[key_4];
+    snakehead::print(snk_u_2, snk_u_3);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     snakehead::dict<Key2*, snakehead::Int> e = ::snk::dict_key_changes_table::CLEAR->d;
-    snakehead::shadow::root<5>(snk_roots_, e);
+    snakehead::shadow::root<7>(snk_roots_, e);
     for (std::int64_t i = 0; i < 5; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(61);
@@ -252,12 +262,20 @@ void main()
     ::snk::dict_key_changes_table::CLEAR->armed = true;
     // L64: print(e.get(Key2(4), -1), len(e))
     Key2* key2_2 = snakehead::init(snakehead::make<Key2>(), 4);
-    snakehead::shadow::root<6>(snk_roots_, key2_2);
+    snakehead::shadow::root<8>(snk_roots_, key2_2);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
-    snakehead::print(e.get(key2_2, -1), snakehead::len(e));
-    snakehead::shadow::root<5>(snk_roots_, e);
-    snakehead::shadow::root<6>(snk_roots_, key2_2);
+    snakehead::Int snk_u_4 = e.get(key2_2, -1);
+    snakehead::shadow::root<9>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<8>(snk_roots_, key2_2);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u_5 = snakehead::len(e);
+    snakehead::shadow::root<10>(snk_roots_, snk_u_5);
+    snakehead::shadow::root<7>(snk_roots_, e);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u_4, snk_u_5);
+    snakehead::shadow::root<9>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<10>(snk_roots_, snk_u_5);
     snakehead::shadow::safe_point();
     for (std::int64_t i = 0; i < 5; ) {
         snakehead::shadow::safe_point();
@@ -274,28 +292,28 @@ void main()
     ::snk::dict_key_changes_table::CLEAR->armed = true;
     // L68: e[Key2(3)] = 9
     Key2* key2_4 = snakehead::init(snakehead::make<Key2>(), 3);
-    snakehead::shadow::root<7>(snk_roots_, key2_4);
+    snakehead::shadow::root<11>(snk_roots_, key2_4);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
     e.set(key2_4, 9);
-    snakehead::shadow::root<7>(snk_roots_, key2_4);
+    snakehead::shadow::root<11>(snk_roots_, key2_4);
     snakehead::shadow::safe_point();
     // L69: print(len(e), [k.n for k in e])
-    snakehead::Int snk_u_1 = snakehead::len(e);
-    snakehead::shadow::root<8>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<5>(snk_roots_, e);
+    snakehead::Int snk_u_6 = snakehead::len(e);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_6);
+    snakehead::shadow::root<7>(snk_roots_, e);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_69_18;
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_69_18);
+    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_69_18);
     for (Key2* snk_h_v_k_69_18 : e) {
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_k_69_18);
+        snakehead::shadow::root<14>(snk_roots_, snk_h_v_k_69_18);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(69);
         snk_h_comp_69_18.append(snk_h_v_k_69_18->n);
     }
-    snakehead::print(snk_u_1, snk_h_comp_69_18);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_69_18);
-    snakehead::shadow::root<8>(snk_roots_, snk_u_1);
+    snakehead::print(snk_u_6, snk_h_comp_69_18);
+    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_69_18);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_6);
     snakehead::shadow::safe_point();
 }
 

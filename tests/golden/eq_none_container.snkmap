@@ -17,11 +17,11 @@ g 71
 117 26 print(None in xs, xs.count(None), xs.index(None))
 133 27 ys: list[Optional[K]] = [None]
 135 28 ks: list[Optional[K]] = [k]
-137 29 print(k in ys, ys == ks, ks == ys)
-144 30 print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
-161 31 zs: list[Optional[K]] = [K(2), None]
-167 32 zs.remove(None)
-171 33 print(len(zs), zs[0] is None)
-f 90 174 23 main
-177 36 main()
-f 178 185 1 <module>
+138 29 print(k in ys, ys == ks, ks == ys)
+153 30 print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
+170 31 zs: list[Optional[K]] = [K(2), None]
+176 32 zs.remove(None)
+181 33 print(len(zs), zs[0] is None)
+f 90 189 23 main
+192 36 main()
+f 193 200 1 <module>

@@ -41,37 +41,37 @@ f 160 170 41 __eq__
 f 174 180 47 __hash__
 183 51 def main() -> None:
 188 52 d = BOX.d
-194 53 for i in range(5):
-201 54 d[Key(8 * i, "k" + str(i))] = i
-207 55 BOX.armed = True
-209 56 print(d.get(Key(32, "k4"), -1), len(d))
-217 57 BOX.armed = True
-219 58 d[Key(40, "new")] = 7
-227 59 print(len(d), d[Key(40, "new")])
-238 60 e = CLEAR.d
-240 61 for i in range(5):
-247 62 e[Key2(i)] = i
-252 63 CLEAR.armed = True
-254 64 print(e.get(Key2(4), -1), len(e))
-262 65 for i in range(5):
-269 66 e[Key2(i)] = i
-274 67 CLEAR.armed = True
-276 68 e[Key2(3)] = 9
-284 69 print(len(e), [k.n for k in e])
-f 184 300 51 main
-303 76 def signs(s: set[float]) -> list[float]:
-310 77 return sorted(s)
-f 304 311 76 signs
-314 9 BOX = Box()
-333 34 CLEAR = Clear()
-341 72 main()
-344 80 a = {0.0, 1.0}
-347 81 b = {-0.0, 1.0}
-350 82 c = {-0.0}
-353 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
-390 84 a &= c
-394 85 print(signs(a))
-402 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
-412 87 print(sorted(f))
-f 315 414 1 <module>
-417 9 BOX = Box()
+195 53 for i in range(5):
+202 54 d[Key(8 * i, "k" + str(i))] = i
+208 55 BOX.armed = True
+210 56 print(d.get(Key(32, "k4"), -1), len(d))
+226 57 BOX.armed = True
+228 58 d[Key(40, "new")] = 7
+236 59 print(len(d), d[Key(40, "new")])
+248 60 e = CLEAR.d
+250 61 for i in range(5):
+257 62 e[Key2(i)] = i
+262 63 CLEAR.armed = True
+264 64 print(e.get(Key2(4), -1), len(e))
+280 65 for i in range(5):
+287 66 e[Key2(i)] = i
+292 67 CLEAR.armed = True
+294 68 e[Key2(3)] = 9
+302 69 print(len(e), [k.n for k in e])
+f 184 318 51 main
+321 76 def signs(s: set[float]) -> list[float]:
+328 77 return sorted(s)
+f 322 329 76 signs
+332 9 BOX = Box()
+351 34 CLEAR = Clear()
+359 72 main()
+362 80 a = {0.0, 1.0}
+365 81 b = {-0.0, 1.0}
+368 82 c = {-0.0}
+371 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
+408 84 a &= c
+412 85 print(signs(a))
+420 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
+430 87 print(sorted(f))
+f 333 432 1 <module>
+435 9 BOX = Box()

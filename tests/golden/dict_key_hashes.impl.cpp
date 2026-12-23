@@ -111,9 +111,10 @@ void main()
     SNK_ENTER();
     snakehead::dict<Key*, snakehead::Int> d;
     SNK_ROOTS(depth_.context(), snakehead::dict<Key*, snakehead::Int>, snakehead::list<Key*>,
-              snakehead::list<Key*>, snakehead::Int, Key*, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::dict<Key*, snakehead::Int>, snakehead::set<Key*>, Key*,
-              snakehead::set<Key*>, snakehead::dict<Key*, snakehead::Int>, snakehead::Int,
+              snakehead::list<Key*>, snakehead::Int, Key*, std::variant<snakehead::Int,
+              std::monostate>, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::dict<Key*,
+              snakehead::Int>, snakehead::set<Key*>, Key*, snakehead::set<Key*>, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::dict<Key*, snakehead::Int>, snakehead::Int,
               snakehead::list<snakehead::Int>, Key*);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::list<Key*> snk_h_comp_38_11;
@@ -150,9 +151,13 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, key_2);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snk_u_1, union_text_(d.get_or_none(key_2)));
+    std::variant<snakehead::Int, std::monostate> snk_u_2 = d.get_or_none(key_2);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
     snakehead::shadow::root<4>(snk_roots_, key_2);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u, snk_u_1, union_text_(snk_u_2));
     snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     ::snk::dict_key_hashes::counts("looked up");
     SNK_CHECK(43);
@@ -172,34 +177,34 @@ void main()
     snakehead::shadow::safe_point();
     // L48: print(d.pop(keys[6]), d.setdefault(keys[7], 0), d.setdefault(keys[6], 0))
     snakehead::Int tmp_1 = d.pop(keys[6]);
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
+    snakehead::shadow::root<6>(snk_roots_, tmp_1);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u_2 = d.setdefault(keys[7], 0);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_u_3 = d.setdefault(keys[6], 0);
+    snakehead::Int snk_u_3 = d.setdefault(keys[7], 0);
     snakehead::shadow::root<7>(snk_roots_, snk_u_3);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_1, snk_u_2, snk_u_3);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
+    snakehead::Int snk_u_4 = d.setdefault(keys[6], 0);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_4);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_1, snk_u_3, snk_u_4);
     snakehead::shadow::root<7>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<6>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     ::snk::dict_key_hashes::counts("pop, setdefault");
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
     snakehead::dict<Key*, snakehead::Int> c = d.copy();
-    snakehead::shadow::root<8>(snk_roots_, c);
+    snakehead::shadow::root<9>(snk_roots_, c);
     snakehead::shadow::safe_point();
     ::snk::dict_key_hashes::counts("copy");
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(c));
-    snakehead::shadow::root<8>(snk_roots_, c);
+    snakehead::shadow::root<9>(snk_roots_, c);
     snakehead::shadow::safe_point();
     snakehead::set<Key*> s = snakehead::set_of(keys);
-    snakehead::shadow::root<9>(snk_roots_, s);
+    snakehead::shadow::root<10>(snk_roots_, s);
     snakehead::shadow::root<2>(snk_roots_, keys);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
@@ -208,16 +213,29 @@ void main()
     snakehead::shadow::safe_point();
     // L55: t = s | {Key(50)}
     Key* key_3 = snakehead::init(snakehead::make<Key>(), 50);
-    snakehead::shadow::root<10>(snk_roots_, key_3);
+    snakehead::shadow::root<11>(snk_roots_, key_3);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     snakehead::set<Key*> t = s | snakehead::set<Key*>{key_3};
-    snakehead::shadow::root<11>(snk_roots_, t);
+    snakehead::shadow::root<12>(snk_roots_, t);
     ::snk::dict_key_hashes::counts("union");
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::len(t), snakehead::len(s & t), snakehead::len(t - s));
-    snakehead::shadow::root<11>(snk_roots_, t);
+    // L57: print(len(t), len(s & t), len(t - s))
+    snakehead::Int snk_u_5 = snakehead::len(t);
+    snakehead::shadow::root<13>(snk_roots_, snk_u_5);
+    snakehead::shadow::root<12>(snk_roots_, t);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u_6 = snakehead::len(s & t);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_6);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u_7 = snakehead::len(t - s);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_7);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u_5, snk_u_6, snk_u_7);
+    snakehead::shadow::root<13>(snk_roots_, snk_u_5);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_6);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_7);
     snakehead::shadow::safe_point();
     ::snk::dict_key_hashes::counts("ops");
     SNK_CHECK(58);
@@ -225,7 +243,7 @@ void main()
     ::snk::dict_key_hashes::LOG->hashes = 0;
     ::snk::dict_key_hashes::LOG->fail_at = 7;
     snakehead::dict<Key*, snakehead::Int> f;
-    snakehead::shadow::root<12>(snk_roots_, f);
+    snakehead::shadow::root<16>(snk_roots_, f);
     for (std::int64_t i = 0; i < 12; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(63);
@@ -250,21 +268,21 @@ void main()
                                                                              -1);
     snakehead::shadow::safe_point();
     // L69: print(len(f), [q.n for q in f])
-    snakehead::Int snk_u_4 = snakehead::len(f);
-    snakehead::shadow::root<13>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<12>(snk_roots_, f);
+    snakehead::Int snk_u_8 = snakehead::len(f);
+    snakehead::shadow::root<17>(snk_roots_, snk_u_8);
+    snakehead::shadow::root<16>(snk_roots_, f);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_69_18;
-    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_69_18);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_69_18);
     for (Key* snk_h_v_q_69_18 : f) {
-        snakehead::shadow::root<15>(snk_roots_, snk_h_v_q_69_18);
+        snakehead::shadow::root<19>(snk_roots_, snk_h_v_q_69_18);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(69);
         snk_h_comp_69_18.append(snk_h_v_q_69_18->n);
     }
-    snakehead::print(snk_u_4, snk_h_comp_69_18);
-    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_69_18);
-    snakehead::shadow::root<13>(snk_roots_, snk_u_4);
+    snakehead::print(snk_u_8, snk_h_comp_69_18);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_69_18);
+    snakehead::shadow::root<17>(snk_roots_, snk_u_8);
     snakehead::shadow::safe_point();
 }
 

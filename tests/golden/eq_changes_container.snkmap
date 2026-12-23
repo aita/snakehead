@@ -38,47 +38,47 @@ f 173 179 36 __hash__
 f 183 190 39 __repr__
 193 43 def attempt(k: int) -> str:
 198 44 xs = W.xs
-204 45 ys = [Item(i) for i in range(5)]
-220 46 if k == 0:
-222 47 return str(Item(4) in xs)
-228 48 if k == 1:
-230 49 return str(xs.index(Item(4)))
-242 50 if k == 2:
-244 51 return str(xs.count(Item(4)))
-250 52 if k == 3:
-252 53 xs.remove(Item(4))
-261 54 return "removed"
-263 55 if k == 4:
-264 56 return str(xs == ys)
-266 57 if k == 5:
-267 58 return str(ys != xs)
-269 59 if k == 6:
-270 60 e = {i: Item(i) for i in range(5)}
-287 61 return str(W.d == e)
-289 62 if k == 7:
-290 63 return str([xs, xs] == [ys, ys])
-293 64 if k == 8:
-294 65 return str((1, xs) == (1, ys))
-299 66 if k == 9:
-300 67 return str(W.d == W.d) + str(xs == xs)
-303 68 return "?"
-f 194 304 43 attempt
-307 71 def main() -> None:
-314 72 for how in range(5):
-320 73 for k in range(10):
-326 74 W.xs = [Item(i) for i in range(5)]
-345 75 W.d = {i: Item(i) for i in range(5)}
-364 76 W.how = how
-366 77 W.calls = 0
-369 78 try:
-373 79 r = attempt(k)
-l 370 376
-378 81 r = f"error {e}"
-l 377 380
-381 78 try:
-382 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
-f 308 391 71 main
-394 11 W = World()
-409 85 main()
-f 395 412 1 <module>
-415 11 W = World()
+205 45 ys = [Item(i) for i in range(5)]
+221 46 if k == 0:
+223 47 return str(Item(4) in xs)
+229 48 if k == 1:
+231 49 return str(xs.index(Item(4)))
+243 50 if k == 2:
+245 51 return str(xs.count(Item(4)))
+251 52 if k == 3:
+253 53 xs.remove(Item(4))
+262 54 return "removed"
+264 55 if k == 4:
+265 56 return str(xs == ys)
+267 57 if k == 5:
+268 58 return str(ys != xs)
+270 59 if k == 6:
+271 60 e = {i: Item(i) for i in range(5)}
+288 61 return str(W.d == e)
+290 62 if k == 7:
+291 63 return str([xs, xs] == [ys, ys])
+294 64 if k == 8:
+295 65 return str((1, xs) == (1, ys))
+300 66 if k == 9:
+302 67 return str(W.d == W.d) + str(xs == xs)
+312 68 return "?"
+f 194 313 43 attempt
+316 71 def main() -> None:
+323 72 for how in range(5):
+329 73 for k in range(10):
+335 74 W.xs = [Item(i) for i in range(5)]
+354 75 W.d = {i: Item(i) for i in range(5)}
+373 76 W.how = how
+375 77 W.calls = 0
+378 78 try:
+382 79 r = attempt(k)
+l 379 385
+387 81 r = f"error {e}"
+l 386 389
+390 78 try:
+392 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
+f 317 406 71 main
+409 11 W = World()
+424 85 main()
+f 410 427 1 <module>
+430 11 W = World()

@@ -1,0 +1,100 @@
+snakehead-sourcemap 1
+file runtime_calls_order.cppm runtime_calls_order.py
+24 16 class K:
+54 39 class D:
+70 44 class F:
+file runtime_calls_order.impl.cpp runtime_calls_order.py
+20 17 def __init__(self, n: int) -> None:
+25 18 self.n = n
+f 21 26 17 __init__
+29 20 def __eq__(self, other: object) -> bool:
+38 21 tick(f"eq{self.n}")
+41 22 return isinstance(other, K) and self.n == other.n
+f 30 42 20 __eq__
+45 24 def __hash__(self) -> int:
+52 25 tick(f"hash{self.n}")
+55 26 return 1
+f 46 56 24 __hash__
+59 28 def __str__(self) -> str:
+67 29 return f"str{self.n}:{tick('str')}"
+f 60 75 28 __str__
+78 31 def __repr__(self) -> str:
+86 32 return f"repr{self.n}:{tick('repr')}"
+f 79 94 31 __repr__
+97 34 def __format__(self, spec: str) -> str:
+105 35 return f"fmt{self.n}:{tick('fmt')}"
+f 98 113 34 __format__
+g 134
+g 158
+g 164
+182 10 def tick(s: str) -> int:
+187 11 LOG.append(s)
+189 12 COUNT["n"] += 1
+191 13 return COUNT["n"]
+f 183 192 10 tick
+195 48 def now() -> int:
+200 49 return COUNT["n"]
+f 196 201 48 now
+204 52 def size(xs: list[str]) -> int:
+209 53 return len(xs)
+f 205 210 52 size
+213 56 def ints(a: int, b: int, c: int) -> str:
+218 57 return f"{a} {b} {c}"
+f 214 219 56 ints
+222 60 def strs(a: str, b: str, c: str) -> str:
+227 61 return a + "|" + b + "|" + c
+f 223 228 60 strs
+231 64 def bools(a: bool, b: int, c: bool, d: int) -> str:
+236 65 return f"{a} {b} {c} {d}"
+f 232 237 64 bools
+240 68 def main() -> None:
+283 69 a, b = K(1), K(2)
+294 70 d = {a: 1, b: 2}
+296 71 s = {a, b}
+298 72 xs = [a, b]
+301 73 print(bools(a == b, now(), a != b, now()))
+325 74 print(bools(a in xs, now(), b in d, now()), bools(b in s, now(), a in d, now()))
+367 75 print(ints(d[b], now(), d[a]), ints(now(), d.get(b, 0), now()))
+403 76 print(ints(len(LOG), hash(a), len(LOG)))
+425 77 print(strs(str(a), str(now()), str(b)))
+452 78 print(strs(repr(a), str(len(LOG)), f"{b}"))
+477 79 print(strs(f"{a}", f"{now()}", f"{a!r}"))
+507 80 print(strs("%s" % a, str(now()), "{}".format(b)))
+542 81 print(strs(str(xs), str(now()), str(d)))
+569 82 print(strs(str((a, 1)), str(now()), f"{xs}"))
+595 83 print(now() + d[a] * 100 + now(), len(LOG) - len(str(a)) - len(LOG))
+631 84 print([now(), d[b], now()], (now(), a == a, now(), a == K(1), now()))
+676 85 print(bools(D(a) == D(b), now(), xs == [b, a], now()))
+701 86 print(ints(xs.index(b), now(), xs.count(a)), d.pop(b), now(), len(d))
+733 87 print(F(a) == F(b), now(), {F(a), F(b)} == {F(b)}, now())
+761 88 print(size(LOG), str(a), size(LOG), sep=",")
+779 89 print(now() < d[a] < now(), str(a) + str(b) + str(now()), str(now()) + str(a))
+827 90 t = now(), str(a), now()
+844 91 u = [str(a), str(now())]
+857 92 print(t, u, str(a) == str(now()), f"{now()} {a} {now()} {str(a)} {now()}")
+903 93 print(ints(now(), len(s & {b}), now()))
+924 94 print(LOG)
+f 241 926 68 main
+930 100 def more() -> None:
+935 102 LOG.clear()
+938 103 a, b, c = K(1), K(2), K(3)
+963 104 d = {a: 1, b: 2}
+965 105 s = {a, b}
+968 106 print(d.get(a, 0), COUNT["n"], d.get(c, 0), COUNT["n"], len(LOG))
+986 107 print(len(LOG), a in s, len(LOG), b in d, len(LOG), a == b, len(LOG), a != b, len(LOG))
+1016 108 print(ints(len(LOG), len(s | {c}), len(LOG)), ints(d.setdefault(c, 5), len(LOG), d.setdefault(c, 6)))
+1050 109 print(ints(len(LOG), len([x for x in s_of(a, b)]), len(LOG)))
+1082 110 print(len(LOG) + len(str(a)) * 1000 + len(LOG), len(LOG) - len(f"{b}") - len(LOG) * 1000)
+1125 111 print(bools({a: 1} == {a: 1}, len(LOG), {a: a} == {a: b}, len(LOG)), bools([a] == [b], len(LOG), (a, 1) == (a, 1), len(LOG)))
+1161 112 print(ints(d.pop(c, 9), len(LOG), d.pop(c, 9)), len({a, b, c}), len(LOG), len({a: 1, b: 2}), len(LOG))
+1193 113 print(LOG)
+f 931 1195 100 more
+1198 116 def s_of(a: K, b: K) -> list[int]:
+1203 117 return [a.n, b.n]
+f 1199 1204 116 s_of
+1207 6 LOG: list[str] = []
+1214 7 COUNT: dict[str, int] = {"n": 0}
+1217 97 main()
+1220 120 more()
+f 1208 1223 1 <module>
+1226 6 LOG: list[str] = []

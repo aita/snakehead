@@ -16,33 +16,33 @@ f 31 45 11 __eq__
 55 19 if isinstance(other, Strict) and other.v == 0:
 63 20 raise KeyError("zero")
 67 21 return not isinstance(other, Strict) or self.v != other.v
-f 49 75 18 __ne__
-90 24 def check(a: Strict, b: Strict) -> bool:
-96 25 return a == b
-f 91 99 24 check
-102 28 def main() -> None:
-127 29 a = Strict(1)
-131 30 try:
-135 31 print(a == Strict(-1))
-l 132 145
-147 33 print("caught", e)
-l 146 149
-150 30 try:
-151 34 try:
-155 35 r = a != Strict(0)
-164 36 print("no", r)
-l 152 166
-168 38 print("caught", e)
-l 167 170
-171 34 try:
-173 39 print(a == Strict(1), a != Strict(2))
-191 40 try:
-195 41 print(check(a, Strict(1)), check(a, Strict(-5)))
-l 192 215
-217 43 print("caught in call", e)
-l 216 219
-220 40 try:
-222 44 print(a == Strict(-2) or True)
-f 103 232 28 main
-235 47 main()
-f 236 243 1 <module>
+f 49 76 18 __ne__
+91 24 def check(a: Strict, b: Strict) -> bool:
+97 25 return a == b
+f 92 100 24 check
+103 28 def main() -> None:
+128 29 a = Strict(1)
+132 30 try:
+136 31 print(a == Strict(-1))
+l 133 146
+148 33 print("caught", e)
+l 147 150
+151 30 try:
+152 34 try:
+156 35 r = a != Strict(0)
+165 36 print("no", r)
+l 153 167
+169 38 print("caught", e)
+l 168 171
+172 34 try:
+174 39 print(a == Strict(1), a != Strict(2))
+192 40 try:
+196 41 print(check(a, Strict(1)), check(a, Strict(-5)))
+l 193 216
+218 43 print("caught in call", e)
+l 217 220
+221 40 try:
+223 44 print(a == Strict(-2) or True)
+f 104 233 28 main
+236 47 main()
+f 237 244 1 <module>
