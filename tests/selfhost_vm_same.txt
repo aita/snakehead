@@ -435,6 +435,7 @@ match_or_nested
 match_or_tested
 match_statements
 match_subclass_patterns
+match_subject_field
 math_log_bigint
 maybeset
 member_spellings
@@ -454,6 +455,10 @@ nan_elements_dynamic
 nan_sign_formats
 nan_tuples_by_value
 narrow_unions
+narrowed_by_assignment
+narrowed_by_assignment_asked
+narrowed_by_assignment_shared
+narrowed_by_assignment_tests
 narrowed_lazily
 narrowed_none_attribute
 narrowing_after_calls
@@ -576,6 +581,7 @@ std_collections_more
 std_copy
 std_counted_args
 std_counter
+std_datetime
 std_deepcopy_fields
 std_defaultdict
 std_deque
@@ -594,13 +600,18 @@ std_math
 std_math_fma
 std_ordered_dict
 std_pprint
+std_random
 std_shlex
 std_statistics
 std_string
+std_struct
 std_sys_maxsize
 std_textwrap
 std_time
 std_traceback
+std_traceback_frames
+std_traceback_generators
+std_traceback_text
 step_without_alloc
 stop_iteration_value
 storage_given_back
