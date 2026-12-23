@@ -1,4 +1,4 @@
-# Loading libraries while a program runs (proposed)
+# Loading libraries while a program runs
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
@@ -61,7 +61,8 @@ if lib is not None:
   an error in this mode.
 - **Closing.** `ffi.dlclose` closes; a call afterwards raises `ffi.error`. A `lib` that is only dropped leaves the library open
   until the process ends, where cffi closes it when the object is collected: a finalizer that closed it could run while a callback or a pointer
-  into the library is still alive.
+  into the library is still alive. A function taken from the library (`f = lib.f`) tests the closed
+  mark too.
 - **Search.** A path with a separator is opened as it is; a bare name goes to the system's loader, on
   Windows only in the safe directories, as now.
 - The web and iOS have no such call: `dlopen` raises `OSError` there, so the optional-library pattern
@@ -82,11 +83,16 @@ for name in names:
     importlib.import_module(name).register(app)
 ```
 
+- **`sys.path` starts empty**, where CPython's holds the script's directory and `PYTHONPATH`: nothing is
+  loaded from a directory that the program has not named. A listed difference.
 - **Order**: `sys.modules`, then the modules linked into the program (compiled, then frozen bytecode),
   then `sys.path`. A module the program holds can therefore not be replaced by a file.
 - **What an image is checked for** before anything of it runs: the instruction set's version, a hash of
   the runtime's layouts, a hash of the interface of each compiled module it imports, and the
-  bytecode itself (registers, jump targets, constant indexes in range). A failure is an
+  bytecode itself. Registers, jump targets and constant indexes in range are not enough: the registers
+  are typed and hold no tag ([microcontroller.md](microcontroller.md)), so a number read as a reference
+  would be followed. The verifier therefore checks the types of every instruction's operands, every
+  field's offset and every class's layout. A failure is an
   `ImportError` that names the difference. Today's VM trusts its images; an image from outside the
   program must be verified, once, at load.
 - **What a plug-in may import** from compiled code is what the program exports (the earlier note,
@@ -129,6 +135,8 @@ no cost: **the core's functions take the context as a parameter and never call b
 - An image runs with the VM's limits (recursion, and later instructions and memory), and a host may refuse
   modules by name before they are found. `snakehead.ffi` is refused in images unless the host
   allows it: a plug-in that can open a C library is not limited by anything else.
+- This is **not a sandbox**: a plug-in still reaches files and the modules the program exports. Verifying
+  it keeps memory safe; it does not make its author trusted.
 
 ## 7. Order
 
@@ -137,13 +145,12 @@ no cost: **the core's functions take the context as a parameter and never call b
 3. **C**, after 0.3, as decided (threads change the per-thread state).
 4. **D**: not planned.
 
-## 8. To decide
+## 8. Decided
 
-1. A C library at run time is spelled as cffi's `set_source(name, None)` and `ffi.dlopen` (proposed:
-   yes).
-2. Dropping a `lib` without `dlclose` leaves the library open (proposed: yes; a listed difference
-   from cffi, checked with cffi 2.1.1).
-3. A plug-in is found by `sys.path` and `importlib.import_module` (proposed), or by a function of
-   Snakehead's that takes a path.
-4. An image from outside the program is always verified (proposed), or only with an option.
-5. `snakehead.ffi` is refused in loaded images unless the host allows it (proposed: yes).
+1. A C library at run time is spelled as cffi's `set_source(name, None)` and `ffi.dlopen` (0.3).
+2. Dropping a `lib` without `dlclose` leaves the library open: a listed difference from cffi (checked
+   with cffi 2.1.1).
+3. A plug-in is found by `sys.path`, which starts empty, and `importlib.import_module`.
+4. An image from outside the program is always verified, the types of its instructions included; there
+   is no option to skip it. The verifier comes before `import_module`.
+5. `snakehead.ffi` is refused in loaded images unless the host allows it.

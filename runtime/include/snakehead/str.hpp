@@ -284,10 +284,11 @@ inline Int len(const str& s) { return s.size(); }
 inline bool operator==(const str& a, const str& b) { return a.view() == b.view(); }
 inline bool operator!=(const str& a, const str& b) { return a.view() != b.view(); }
 // with a C string literal: no str is made of it
+// (!= is written with ==: from a module, MSVC does not find the standard library's rewritten != in a template)
 template <std::size_t N>
 inline bool operator==(const str& a, const char (&b)[N]) { return a.view() == std::string_view(b); }
 template <std::size_t N>
-inline bool operator!=(const str& a, const char (&b)[N]) { return a.view() != std::string_view(b); }
+inline bool operator!=(const str& a, const char (&b)[N]) { return !(a == b); }
 inline bool operator<(const str& a, const str& b) { return a.view() < b.view(); }
 inline bool operator<=(const str& a, const str& b) { return a.view() <= b.view(); }
 inline bool operator>(const str& a, const str& b) { return a.view() > b.view(); }

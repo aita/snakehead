@@ -86,13 +86,45 @@ let modules_supported t = match t.kind with Gcc _ -> false | Clang _ | Msvc _ | 
 
 (* -- processes -------------------------------------------------------------------- *)
 
+(* A signal that ends this process while it runs others: SIGTERM, SIGHUP and SIGINT, on POSIX.
+   Sent to this process alone (kill, timeout), its default action would leave the processes this one
+   started running, and their output files behind. [stoppable f] runs [f got], where [got ()] is
+   the signal received so far, if any: the handler only records it (and calls [wake]), and the
+   blocking call it interrupts returns with EINTR. [f] then ends what it started ([stop_child])
+   and cleans up; once it has returned or raised, the signal is sent again with its previous
+   action back, so that the process still ends by it. A signal that was ignored (nohup, a
+   background job's SIGINT) stays so. On Windows nothing is done: a process ended by another gets
+   no signal there, and a Ctrl+C reaches the whole console. *)
+let stoppable ?(wake = fun () -> ()) f =
+  if Sys.win32 then f (fun () -> None)
+  else begin
+    let got = ref None in
+    let handle s = Sys.Signal_handle (fun _ -> (if Option.is_none !got then got := Some s); wake ()) in
+    let previous = List.map (fun s ->
+        let old = Sys.signal s (handle s) in
+        if old = Sys.Signal_ignore then Sys.set_signal s old;
+        (s, old)) [ Sys.sigterm; Sys.sighup; Sys.sigint ] in
+    Fun.protect ~finally:(fun () ->
+        List.iter (fun (s, old) -> Sys.set_signal s old) previous;
+        Option.iter (fun s -> Unix.kill (Unix.getpid ()) s) !got)
+      (fun () -> f (fun () -> !got))
+  end
+
+let stop_child pid = try Unix.kill pid Sys.sigterm with Unix.Unix_error _ -> ()
+
+(* waitpid, begun again when a signal interrupts it; [interrupted] is called each time it does. *)
+let rec waitpid ?(interrupted = fun () -> ()) pid =
+  try Unix.waitpid [] pid with Unix.Unix_error (Unix.EINTR, _, _) -> interrupted (); waitpid ~interrupted pid
+
 (* [program]: the built program, run by snakehead run: while it runs this process ignores SIGINT
    (on Windows the C runtime's SIGINT, which takes the console's Ctrl+C), so that a Ctrl+C at the
    terminal, which reaches both, leaves the program to raise KeyboardInterrupt, write its report
-   and end, and snakehead run to report its status. *)
+   and end, and snakehead run to report its status. A signal that ends this process ends the
+   one it runs (stoppable). *)
 let run ?env ?(quiet = false) ?(program = false) prog args =
   let previous = if program then Some (Sys.signal Sys.sigint Sys.Signal_ignore) else None in
   Fun.protect ~finally:(fun () -> Option.iter (Sys.set_signal Sys.sigint) previous) @@ fun () ->
+  stoppable @@ fun got ->
   let argv = Array.of_list (prog :: args) in
   let env = match env with Some e -> e | None -> Unix.environment () in
   let out_fd, err_fd =
@@ -103,13 +135,15 @@ let run ?env ?(quiet = false) ?(program = false) prog args =
     else (Unix.stdout, None)
   in
   let pid = Unix.create_process_env prog argv env Unix.stdin out_fd (if quiet then out_fd else Unix.stderr) in
-  let _, status = Unix.waitpid [] pid in
+  let interrupted () = if got () <> None then stop_child pid in
+  interrupted ();   (* (a signal that came before there was a process to end) *)
+  let _, status = waitpid ~interrupted pid in
   (* a program SIGINT ended (an uncaught KeyboardInterrupt ends so, as CPython's): 128 + 2, as a shell says *)
   let code = match status with Unix.WEXITED c -> c | Unix.WSIGNALED s when s = Sys.sigint -> 130 | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255 in
   (match err_fd with
    | Some (fd, tmp) ->
      Unix.close fd;
-     if code <> 0 then prerr_string (Syntax.Parse.read_file tmp);
+     if code <> 0 && got () = None then prerr_string (Syntax.Parse.read_file tmp);
      Sys.remove tmp
    | None -> ());
   code

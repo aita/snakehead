@@ -75,6 +75,25 @@ BUILD = ROOT / "build" / "ffi"
 CPYTHON = ROOT / "build" / "ffi-cpython"
 EXPECTED = FFI / "expected.json"
 
+# What a pointer of 4 bytes changes in the output of a CPython of 64 bits (WebAssembly): the sizes
+# of what holds pointers, and the values of the types as wide as one. (text there, text here, how often)
+POINTERS_OF_32_BITS: dict[str, list[tuple[str, str, int]]] = {
+    "pointers": [("<cdata 'char *[4]' owning 32 bytes>", "<cdata 'char *[4]' owning 16 bytes>", 1), ("\n4 8 40 8\n", "\n4 4 40 4\n", 1)],
+    "structs": [("owning 80 bytes", "owning 72 bytes", 3), ("owning 240 bytes", "owning 216 bytes", 1)],
+    "hints": [("<cdata 'struct tiny_point *' owning 80 bytes>", "<cdata 'struct tiny_point *' owning 72 bytes>", 1)],
+    "edges": [("<cdata 'uintptr_t' 18446744073709551615>", "<cdata 'uintptr_t' 4294967295>", 1),
+              ("<cdata 'size_t' 18446744073709551615>", "<cdata 'size_t' 4294967295>", 1)],
+}
+
+
+def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
+    text = str(want["stdout"])
+    for there, here, times in POINTERS_OF_32_BITS.get(program, []):
+        if text.count(there) != times:
+            raise SystemExit(f"tests/ffi_test.py: {program}: {there!r} is {text.count(there)} times in CPython's output, not {times}")
+        text = text.replace(there, here)
+    return {**want, "stdout": text}
+
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
                        "callbacks_build.py", "edges_build.py", "words_build.py")
@@ -82,8 +101,17 @@ COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", 
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
-STRESSED = ("pointers", "structs", "hints", "callbacks", "edges")
-STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1"
+STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges")
+# (and, on every system, with the enums of MSVC's target: ENUMS)
+STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
+
+# What differs where an enum without a negative value is an int (MSVC's target) and not an
+# unsigned int: the line's index in stdout, the lines there with an unsigned int (which
+# expected.json has), and with an int
+ENUMS = {"constants": (7, ["can't convert negative number to unsigned"], ["77"]),
+         "structs": (35, ["can't convert negative number to unsigned"], []),
+         "edges": (59, ["<cdata 'enum edge_color' -3: EDGE_COLD> <cdata 'edge_dir' 4294967293>"],
+                   ["<cdata 'enum edge_color' -3: EDGE_COLD> <cdata 'edge_dir' -3>"])}
 
 # args.py's cases: (what, n)
 ARGS = [("i8", 127), ("i8", 128), ("i8", -129), ("u8", 256), ("u8", -1), ("i16", -40000),
@@ -229,6 +257,18 @@ def outcome(r: subprocess.CompletedProcess[str], program: str) -> dict[str, obje
     return out
 
 
+def with_enums(program: str, want: dict[str, object], *, signed: bool) -> dict[str, object]:
+    """want, a program's outcome with either kind of enums, with this one's lines (ENUMS)."""
+    if program not in ENUMS:
+        return want
+    at, unsigned_lines, int_lines = ENUMS[program]
+    old, new = (unsigned_lines, int_lines) if signed else (int_lines, unsigned_lines)
+    lines = str(want["stdout"]).split("\n")
+    if lines[at:at + len(old)] != old or new and lines[at:at + len(new)] == new:
+        return want
+    return {**want, "stdout": "\n".join(lines[:at] + new + lines[at + len(old):])}
+
+
 def source_of(program: str) -> Path:
     """archive, untyped and apart are programs of a directory (and a project file) of their own."""
     return FFI / program / f"{program}.py" if program in ("archive", "untyped", "apart") else FFI / f"{program}.py"
@@ -287,7 +327,8 @@ def main() -> int:
         if why is not None:
             print(f"FAIL {why}")
             return 1
-        reference = cpython_outcomes()
+        # (expected.json has the outcome with unsigned enums, on every system)
+        reference = {p: with_enums(p, o, signed=False) for p, o in cpython_outcomes().items()}
         source = "CPython"
         if args.update_expected:
             EXPECTED.write_text(json.dumps(reference, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
@@ -349,7 +390,10 @@ def main() -> int:
             exe = b.stdout.strip().splitlines()[-1]
             if program in COMPARED:
                 got = outcome(run_exe(exe, src), program)
-                want = reference[program]
+                msvc_target = sys.platform == "win32" and not wasm and not cc.startswith("gcc")
+                want = with_enums(program, reference[program], signed=msvc_target)
+                if wasm:
+                    want = with_32_bits(program, want)
                 same = got == want and got["status"] == (1 if program in FAILING else 0)
                 row(program, cc, same, "same as CPython" if same else "DIFFERENT", f"--- CPython\n{want}\n--- compiled\n{got}\n")
                 if program == "tiny" and same and not wasm:
@@ -368,6 +412,7 @@ def main() -> int:
                     env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": (os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + STRESS).strip()}
                     b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-stress", *form], env=env)
                     s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
+                    want = with_enums(program, want, signed=True)
                     row(f"{program} (stress)", cc, s == want, "same, collecting at every safe point" if s == want else "DIFFERENT",
                         f"--- stress: {s}\n{b.stderr}")
             elif program == "args":

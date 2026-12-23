@@ -153,6 +153,7 @@ void main()
             snakehead::shadow::root<11>(snk_roots_, part);
         }
     }
+    acc_room = 0;
     snakehead::shadow::root<9>(snk_roots_, acc *= 2);
     snakehead::dict<snakehead::str, snakehead::str> tags = snakehead::dict<snakehead::str, snakehead::str>{{"k",
                                                                                                             "x"}};
