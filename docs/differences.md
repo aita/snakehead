@@ -76,6 +76,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- A list that crosses between typed and dynamic code (`# snakehead: dynamic`) is copied, so a change of
+  the copy does not reach the list it was made of, nor the other way round: a `list[int]` variable
+  passed to a dynamic function that appends to it, a typed function's or property's `list[int]` that is
+  a field of its object, a list of dynamic code passed as a `list[int]`. No error says so, but for a
+  typed list read from an object's field, whose change through the copy is a `TypeError`. A
+  `list[Any]` is not copied.
 - An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
   taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
   where CPython raises `TypeError` (the class has none).
