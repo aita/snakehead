@@ -618,6 +618,7 @@ struct Func {
     InPlace<RegType> rtypes;
     struct Image* image = nullptr;
     mutable Object* value = nullptr;   // the function as a value, once it is read: one object (function_value)
+    const Func* again = nullptr;       // the same function as a later image has it (relink), or null
 #if SNAKEHEAD_VM_JIT
     // the JIT's (jit/jit.inc): its code and that code's first byte, and what counts towards it
     mutable const struct jit::FnCode* jit = nullptr;
@@ -1097,6 +1098,7 @@ struct Named {
     std::vector<std::pair<std::string, Func*>> funcs;
     std::vector<std::pair<std::string, VClass*>> classes;
     std::vector<std::pair<std::string, Word*>> globals;
+    std::vector<Image*> images;
 } linker;
 
 template <class T>
@@ -4116,6 +4118,8 @@ struct FnObj : Object {
 void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
 {
     auto* o = static_cast<FnObj*>(static_cast<Object*>(g));
+    while (o->fn->again != nullptr)   // (compiled again since the value was made: relink)
+        o->fn = o->fn->again;
     t.edge(o->self_);
     // the captures go to the registers after the parameters (call_value, CALLF): typed as those
     Word* c = o->caps();
@@ -4437,7 +4441,96 @@ bool find_source_line(std::string_view file, long line, std::string_view* text)
 }
 }  // namespace
 
+namespace {
+void forget_methods();   // the caches that hold a class's methods (after dynamic.inc, which has one)
+
+// Functions an earlier image defined under the same name, compiled again because a name they use
+// was bound anew (the REPL: `def f` typed a second time, and the g that calls it). The callers in
+// the earlier images, the classes' tables and the values made of them go to the new code. The
+// values change where the collector meets them (trace_fn), so a collection is part of it: a value
+// it does not reach is never called. A generator that has started keeps the code it began in.
+void relink(const Image* im, std::size_t before)
+{
+    std::vector<std::pair<const Func*, Func*>> moved;
+    for (std::size_t i = 0; i < before; i++) {
+        Func* const old = linker.funcs[i].second;
+        for (Func* f : im->funcs)
+            if (f->name == old->name) {
+                old->again = f;
+                // (a value made of the old code has its captures copied after the parameters: into
+                // registers the frame must have, though the new code may read fewer)
+                f->nregs = std::max(f->nregs, old->nregs);
+                moved.emplace_back(old, f);
+                break;
+            }
+    }
+    if (moved.empty())
+        return;
+    auto forward = [&](auto& f) {
+        if (f != nullptr && f->again != nullptr)
+            for (const auto& [old, now] : moved)
+                if (f == old)
+                    f = now;
+    };
+    for (Image* i : linker.images) {
+        [[maybe_unused]] bool calls = false;
+        for (Func*& f : i->funcrefs) {
+            const Func* const was = f;
+            forward(f);
+            calls |= f != was;
+        }
+#if SNAKEHEAD_VM_JIT
+        // (machine code names the function it calls: made again from the bytecode)
+        if (calls)
+            for (Func* f : i->funcs) {
+                f->jit = nullptr;
+                f->jit_code = nullptr;
+                f->hot = 0;
+            }
+#endif
+        for (QSlot* q : i->qslots)
+            q->method = MethodEntry{};
+    }
+    for (auto& [link, c] : linker.classes) {
+        for (Func*& f : c->vtable)
+            forward(f);
+        for (auto& [name, f] : c->methods)
+            forward(f);
+        forward(c->repr);
+        forward(c->str_);
+    }
+    for (const auto& [old, now] : moved)
+        if (old->value != nullptr) {   // (g is still the one object: h = g; h is g)
+            now->value = old->value;
+            read_functions.push_back(now);
+        }
+    std::erase_if(linker.funcs, [](const auto& n) { return n.second->again != nullptr; });
+    forget_methods();
+    (void)snakehead::gc::collect();
+}
+
+const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out);
+}  // namespace
+
 const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
+{
+    const std::size_t funcs = linker.funcs.size(), classes = linker.classes.size(), globals = linker.globals.size();
+    const char* err = load_image(bytes, size, out);
+    if (err != nullptr) {
+        // refused: what it defined before the fault is not left behind for a later image to find
+        linker.funcs.resize(funcs);
+        linker.classes.resize(classes);
+        linker.globals.resize(globals);
+        return err;
+    }
+    linker.images.push_back(*out);
+    if (funcs != 0)
+        relink(*out, funcs);
+    return nullptr;
+}
+
+namespace {
+const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
 {
     snakehead::set_dynamic_repr(own_object_text);
     if ((reinterpret_cast<std::uintptr_t>(bytes) & 3) != 0)
@@ -4719,6 +4812,12 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             vt.push_back(r.text());
         const std::string reprf = r.text();
         const std::string strf = r.text();
+        // (a generic class's instance that an earlier image has, Box[int]: one class, whose
+        // objects the earlier chunks made)
+        if (r.error == nullptr && find_named(linker.classes, link) != nullptr) {
+            delete c;
+            continue;
+        }
         c->link = link;
         // its own methods: the image's functions named link.m
         for (const Func* f : im->funcs)
@@ -4875,6 +4974,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     *out = im;
     return nullptr;
 }
+}  // namespace
 
 std::size_t register_slots() { return SNAKEHEAD_VM_REGISTERS; }
 
@@ -4901,19 +5001,28 @@ inline std::int32_t opsBx(std::uint32_t i) { return static_cast<std::int32_t>(i 
 #include "dynamic.inc"
 
 // CALLM's method: o's class's method named `name` (found once per instruction and class)
+#if SNAKEHEAD_VM_CACHES
+struct NamedMethod {
+    const std::uint32_t* at;
+    const VClass* c;
+    const Func* f;
+};
+NamedMethod named_methods[256];
+#endif
+void forget_methods()
+{
+#if SNAKEHEAD_VM_CACHES
+    std::fill(std::begin(named_methods), std::end(named_methods), NamedMethod{});
+    std::fill(std::begin(keyed_entries<MethodEntry>), std::end(keyed_entries<MethodEntry>), Keyed<MethodEntry>{});
+#endif
+}
 const Func* method_by_name(Object* o, const std::uint32_t* at, Word name)
 {
-    struct Entry {
-        const std::uint32_t* at;
-        const VClass* c;
-        const Func* f;
-    };
     if (o == nullptr)
         snakehead::detail::raise_no_attribute(nullptr, as_str(name).text().c_str()), raise_onward();
     const VClass* c = class_of(o);
 #if SNAKEHEAD_VM_CACHES
-    static Entry cache[256];
-    Entry& e = cache[(reinterpret_cast<std::uintptr_t>(at) / sizeof(std::uint32_t) ^ reinterpret_cast<std::uintptr_t>(c) / 8) % 256];
+    NamedMethod& e = named_methods[(reinterpret_cast<std::uintptr_t>(at) / sizeof(std::uint32_t) ^ reinterpret_cast<std::uintptr_t>(c) / 8) % 256];
     if (e.at == at && e.c == c)
         return e.f;
 #endif
@@ -4921,7 +5030,7 @@ const Func* method_by_name(Object* o, const std::uint32_t* at, Word name)
     if (f == nullptr)
         snakehead::detail::raise_no_attribute(o, as_str(name).text().c_str()), raise_onward();
 #if SNAKEHEAD_VM_CACHES
-    e = Entry{at, c, f};
+    e = NamedMethod{at, c, f};
 #else
     (void)at;
 #endif

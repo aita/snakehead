@@ -791,7 +791,9 @@ let rec mentions_any = function
   | _ -> false
 
 (* What a box holds: None, a bool, an int, a float, a str, a list[Any], a dict[str, Any], or an
-   object of a (non-generic, script) class, which keeps its own type (its descriptor). A value of
+   object of a (non-generic, script) class, which keeps its own type (its descriptor). (In the
+   REPL a generic class's instance too: a variable there is an Any, whose methods the VM finds by
+   the object's class.) A value of
    another type could not be narrowed back to its type ([None]: boxable; [Some why]: not). A
    Literal's value is boxed as its type's (an int, a str, a bool). *)
 let rec unboxable (t : ty) =
@@ -802,7 +804,7 @@ let rec unboxable (t : ty) =
       Some (c.cname ^ " is a TypedDict: a dict at run time in CPython, where isinstance(x, dict) holds, but an object of its own type here")
     else if c.value then
       Some (c.cname ^ " is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own")
-    else if is_instance_cls c || c.tparams <> [] then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
+    else if (is_instance_cls c || c.tparams <> []) && not !Class_consts.open_ended then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
     else if c.chost <> None then Some "a host class's object as Any is not supported yet"
     else None in
   match t with

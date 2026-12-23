@@ -365,9 +365,10 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     restore fs saved;
     List.iter (fun (v : expr) -> if v.ty <> TBool then error v.loc "`and`/`or` on a %s is not supported outside a condition" (ty_name v.ty)) vs;
     mk (if op = A.And then And vs else Or vs) TBool loc)
-  (* type(x).__name__ and type(x) is T of an Any of dynamic code *)
+  (* type(x) is T of an Any of dynamic code, T a built-in type (one of the program's, or a
+     variable, is compared as any two type objects: another class may have its name) *)
   | A.Compare ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ { desc = A.Name t; _ } ])
-    when dynamic_now () && builtin_name fs "type" && (check_expr fs a).ty = TAny ->
+    when dynamic_now () && builtin_name fs "type" && builtin_name fs t && (check_expr fs a).ty = TAny ->
     let r = dyn "builtin:typeis" TBool loc [ as_bound (check_expr fs a); mk (Str t) TStr loc ] in
     if op = A.IsNot || op = A.NotEq then mk (Not r) TBool loc else r
   | A.Compare (a, ops, cs) -> check_compare fs loc a ops cs
@@ -12130,11 +12131,13 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
         [ mk_stmt (ExprStmt (mk (Call (Func mf, [], [])) TNone gloc)) gloc ]
       | _ -> [] in
     let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
-    if order_stmts <> [] then check_init_order ~cyclic ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+    (* (a chunk of the REPL runs after all that was typed before it, in whatever order the program has it) *)
+    let in_order = not (root && !Class_consts.open_ended) in
+    if order_stmts <> [] && in_order then check_init_order ~cyclic ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
     (* a function that rebinds such a variable (`global x`) sets its flag too *)
     let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in
-    check_def_time ~mod_name m.body;
+    if in_order then check_def_time ~mod_name m.body;
     let closures = List.map (fun c -> (c, Option.get init_fn)) init_closures @ closures in
     List.iter (fun (cls, _, _) -> if public cls.cname then cls.host_export <- true) !classes;
     let main = main_function menv main in
