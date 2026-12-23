@@ -1,0 +1,9 @@
+Node.__init__: noraise; noalloc
+give: noraise; noalloc
+names: noraise; may allocate: line 17 allocates a list
+second: may raise AttributeError; noalloc
+text: may raise AssertionError; may allocate: line 32 allocates a str
+size: noraise; noalloc
+early: noraise; may allocate: line 42 makes an int that has no range (`k` is an int out of a union), which may be a big int, which allocates
+picked: noraise; may allocate: line 46 allocates a list
+main: may raise AttributeError, AssertionError; may allocate: line 50 allocates a Node object (it escapes: passed to Node(), which keeps it at line 50)

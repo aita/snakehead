@@ -1,0 +1,64 @@
+snakehead-sourcemap 1
+file optional_truth.cppm optional_truth.py
+0 72 main()
+51 5 class Node:
+file optional_truth.impl.cpp optional_truth.py
+0 72 main()
+24 6 def __init__(self, name: str, next: "Node | None") -> None:
+29 7 self.name = name
+30 8 self.next = next
+f 25 31 6 __init__
+47 11 def give(s: str | None) -> str | None:
+52 12 print("give", s)
+53 13 return s
+f 48 54 11 give
+57 16 def names(n: Node | None) -> list[str]:
+62 17 out: list[str] = []
+66 18 while n:
+69 19 out.append(n.name)
+70 20 n = n.next
+72 21 return out
+f 58 73 16 names
+76 24 def second(n: Node | None) -> str:
+83 25 if n and n.next and n.next.name:
+93 26 return n.next.name
+96 27 return "none"
+f 77 97 24 second
+100 30 def text(s: str | None) -> str:
+107 31 assert s
+116 32 return s.upper()
+f 101 117 30 text
+120 35 def size(s: str | None) -> int:
+125 36 return len(s) if s else -1
+f 121 127 35 size
+130 39 def early(s: str | None, k: int | None) -> int:
+139 40 if not s or not k:
+142 41 return 0
+148 42 return len(s) * k
+f 132 149 39 early
+152 45 def picked(xs: list[str | None]) -> list[str]:
+158 46 return [x.upper() for x in xs if x]
+f 154 176 45 picked
+179 49 def main() -> None:
+195 50 n = Node("a", Node("b", None))
+204 51 print(names(n), names(None), second(n), second(n.next), second(None))
+230 52 print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3), early("ab", None))
+272 53 try:
+275 54 text("")
+l 273 278
+280 56 print("assert")
+l 279 282
+283 53 try:
+285 57 print(picked(["a", None, "", "b"]))
+290 58 r = "old"
+293 59 r = give(None) or r
+306 60 r = give("new") or r
+318 61 print(r)
+322 62 k = 3
+324 63 k = k and k - 1
+326 64 k = 0 or k
+331 65 print(k)
+334 66 last: str | None = "z"
+338 67 last = last and give(last + "!")
+357 68 print(last)
+f 180 360 49 main
