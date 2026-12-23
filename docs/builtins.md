@@ -114,7 +114,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `x or y` and `x and y` of values that are not bools give the operand that decides, as CPython
   does: `x if x else y` and `y if x else x`, `x` evaluated once into a hidden local
   (`Check.bool_value`), so that `x or 10` of an `int | None` is an int. The operands' types join as
-  a conditional expression's branches do (`tests/cases/bool_values.py`).
+  a conditional expression's branches do (`tests/cases/bool_values.py`). **Refused**, each a compile-time error:
+  operands with no type in common (`n or s` of an int and a str, `n or b` of an int and a bool, lists of different
+  elements); a bool first and another type after it (`b or n`, `(n > 0) and s`); a first operand whose truth
+  is not supported (an object of a class without `__bool__` and `__len__`, an `Any`). Write the conditional
+  expression, or an `if`.
 - A comparison chain `a < b < c`: each operand evaluated once, a later one only if the
   comparisons before it hold. Where a later operand needs statements before it (a raising
   call, a comprehension) or a middle one is read twice and is not stable (`a < f() < g() < c`),

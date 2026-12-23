@@ -2630,7 +2630,8 @@ and ordered_pop (b : expr) attr (args : A.expr list) (kws : A.keyword list) =
    module variable's *)
 and name_value fs n =
   let top = match !top_scope with Some t -> t == fs | None -> false in
-  if Hashtbl.mem fs.local_names n && not top then Re_groups.single_value fs.body_ast n
+  if List.mem n fs.param_names then None   (* bound by the call too *)
+  else if Hashtbl.mem fs.local_names n && not top then Re_groups.single_value fs.body_ast n
   else if lookup_local fs n <> None && not top then None
   else Re_groups.single_value !W.module_body n
 

@@ -486,23 +486,23 @@ std::int64_t _backward(State* st, std::int64_t ptr, std::int64_t n);
 // The place after a group's text at ptr, or -1 (GROUPREF).
 std::int64_t _same_group(State* st, Node_* node, std::int64_t ptr);
 
-// L1061: def _stands(st: State, node: _Node, ptr: i64) -> bool:
+// L1062: def _stands(st: State, node: _Node, ptr: i64) -> bool:
 // Whether an assertion about one character or a text (its lo is 1) holds at ptr.
 bool _stands(State* st, Node_* node, std::int64_t ptr);
 
-// L1067: def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
+// L1068: def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
 // A new context's place: what waits while the rest is matched (DO_JUMP).
 Frame_* _wait(State* st, std::int64_t jump, Node_* node, std::int64_t ptr, bool toplevel);
 
-// L1085: def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
+// L1086: def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
 // The first alternative from the i-th that the byte at ptr does not rule out, or -1.
 std::int64_t _next_alternative(State* st, Node_* node, std::int64_t i, std::int64_t ptr);
 
-// L1098: def _match(st: State, node: _Node, toplevel: bool) -> bool:
+// L1099: def _match(st: State, node: _Node, toplevel: bool) -> bool:
 // Check if the text matches the pattern from st.ptr on; where it does, st.ptr is its end.
 bool _match(State* st, Node_* node, bool toplevel);
 
-// L1606: def _search(st: State) -> bool:
+// L1607: def _search(st: State) -> bool:
 // Look for the first match from st.start on: where there is one, st.start is its start.
 bool _search(State* st);
 

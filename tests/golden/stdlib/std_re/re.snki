@@ -79,11 +79,12 @@ class Pattern: heap
   def fullmatch(string: AnyStr, pos: int, endpos: int) -> Match[AnyStr] | None: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError; may allocate; escapes self, string, pos, endpos
   def search(string: AnyStr, pos: int, endpos: int) -> Match[AnyStr] | None: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes self, string, pos, endpos
   def finditer(string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: may allocate; escapes self, string, pos, endpos
-  def findall(string: AnyStr, pos: int, endpos: int) -> list[Any]: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes string, pos, endpos
-  def _findall_texts(string: AnyStr, pos: int, endpos: int) -> list[AnyStr]: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes string, pos, endpos
-  def _findall_groups(string: AnyStr, pos: int, endpos: int) -> list[tuple[AnyStr, ...]]: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes string, pos, endpos
+  def findall(string: AnyStr, pos: int, endpos: int) -> list[Any]: may raise RecursionError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string, pos, endpos
+  def _counted(right: bool) -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError; noalloc
+  def _findall_texts(string: AnyStr, pos: int, endpos: int) -> list[AnyStr]: may raise RecursionError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string, pos, endpos
+  def _findall_groups(string: AnyStr, pos: int, endpos: int) -> list[tuple[AnyStr, ...]]: may raise RecursionError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string, pos, endpos
   def split(string: AnyStr, maxsplit: int) -> list[AnyStr | Any]: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes string
-  def _split_texts(string: AnyStr, maxsplit: int) -> list[AnyStr]: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes string
+  def _split_texts(string: AnyStr, maxsplit: int) -> list[AnyStr]: may raise RecursionError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string
   def sub(repl: Callable[[Match[AnyStr]], AnyStr] | AnyStr, string: AnyStr, count: int) -> AnyStr: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, KeyError, MemoryError, Exception, RuntimeError, TypeError, RecursionError, OverflowError; may allocate; escapes self, repl, string
   def subn(repl: Callable[[Match[AnyStr]], AnyStr] | AnyStr, string: AnyStr, count: int) -> tuple[AnyStr, int]: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, KeyError, MemoryError, Exception, RuntimeError, TypeError, RecursionError, OverflowError; may allocate; escapes self, repl, string
   def _template(repl: AnyStr) -> _Template[AnyStr]: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError; may allocate; escapes repl
@@ -117,4 +118,4 @@ def RegexFlag_str_(self: RegexFlag) -> str: may allocate
 def RegexFlag_repr_(self: RegexFlag) -> str: may allocate; escapes self
 def Pattern_finditer[AnyStr](self: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: generator; may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes self, string, pos, endpos
 def $init() -> None: may allocate
-cpp-interface 1e8257f2581701044b6b56f532dbe867
+cpp-interface f4648b04e17407fb737eafc39c563b73

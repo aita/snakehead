@@ -1034,7 +1034,8 @@ def _same_group(st: State, node: _Node, ptr: i64) -> i64:
         return i64(-1)
     if node.fold == _FOLD_NONE:
         n = e - p
-        if n > st.end - ptr or not _same_bytes(st.text, ptr, p, n):
+        # (an empty text matches past the end too: search(s, 6, 3))
+        if n > 0 and (n > st.end - ptr or not _same_bytes(st.text, ptr, p, n)):
             return i64(-1)
         return ptr + n
     text = st.text

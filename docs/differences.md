@@ -13,6 +13,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   (`expected str, got NoneType`), where CPython goes on and fails at the first operation that does
   not take None, or never.
 
+- The module `re` gives CPython 3.14's results, but for these: there is no `FutureWarning` ("Possible nested set")
+  and no `DeprecationWarning` (`count` and `maxsplit` by position), as there is no `warnings` module; `\N{NAME}`
+  in a pattern is a `PatternError`; the text is a `str` or a `bytes`, a `bytearray` is a compile-time error; a `pos` or
+  `endpos` past 64 bits (`p.match(s, 10**30)`) counts as the text's end, where CPython raises OverflowError.
+
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython

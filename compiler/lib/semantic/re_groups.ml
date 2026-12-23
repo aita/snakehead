@@ -22,6 +22,8 @@ let count ~flags (s : string) : int option =
         let i = if at (i + 1) '^' then i + 2 else i + 1 in
         inside (if at i ']' then i + 1 else i)   (* a first ] is one of the set *)
       | '(' when not (at (i + 1) '?') -> incr groups; outside (i + 1)
+      | '(' when at (i + 2) '#' ->   (* a comment, up to the first ) *)
+        (match String.index_from_opt s i ')' with Some j -> outside (j + 1) | None -> ())
       | '(' ->
         if at (i + 2) 'P' && at (i + 3) '<' then incr groups;
         if flag_x (i + 2) then verbose := true;
@@ -35,6 +37,18 @@ let count ~flags (s : string) : int option =
       | _ -> inside (i + 1) in
   outside 0;
   if (flags || !verbose) && String.contains s '#' then None else Some !groups
+
+(* Whether a comprehension or a lambda in the statements binds [n] too: a use of the name may be
+   of that one. *)
+let bound_inside (body : A.stmt list) n =
+  let names (a : A.arguments) =
+    List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+  let binds (e : A.expr) = match e.desc with
+    | A.ListComp (_, gs) | A.SetComp (_, gs) | A.DictComp (_, _, gs) | A.GeneratorExp (_, gs) ->
+      List.exists (fun (g : A.comprehension) -> List.mem n (W.target_names g.target)) gs
+    | A.Lambda (a, _) -> List.mem n (names a)
+    | _ -> false in
+  List.exists (fun s -> List.exists (W.exists_expr binds) (W.stmt_exprs s)) body
 
 (* The one value the statements [body] bind [n] to: by `n = v`, once and nowhere else; a nested
    function may not rebind it (global, nonlocal). *)
@@ -61,4 +75,4 @@ let single_value (body : A.stmt list) n : A.expr option =
     if own && Hashtbl.mem (W.assigned_names [ s ]) n && W.blocks s = []
        && (match s.s with A.Assign _ | A.AnnAssign _ | A.AugAssign _ | A.FunctionDef _ -> false | _ -> true) then others := true in
   List.iter (stmt true) body;
-  match !values with [ v ] when not !others -> Some v | _ -> None
+  match !values with [ v ] when not (!others || bound_inside body n) -> Some v | _ -> None

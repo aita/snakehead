@@ -138,6 +138,7 @@ __all__ = [
     "error", "Pattern", "Match", "A", "I", "L", "M", "S", "X", "U",
     "ASCII", "IGNORECASE", "LOCALE", "MULTILINE", "DOTALL", "VERBOSE",
     "UNICODE", "NOFLAG", "RegexFlag", "PatternError",
+    "DEBUG",   # (not in CPython's list: here a name that is not in it cannot be read as re.DEBUG)
 ]
 
 
@@ -446,8 +447,14 @@ class Pattern[AnyStr: (str, bytes)]:
                 out.append(groups)
         return out
 
+    def _counted(self, right: bool) -> None:
+        # the compiler chose the function by the groups it counted in the pattern's text
+        if not right:
+            raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
+
     def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
         # findall() of a pattern with no group, or one
+        self._counted(self.groups <= 1)
         st = self._state(string, pos, endpos)
         out: list[AnyStr] = []
         while st.search():
@@ -461,6 +468,7 @@ class Pattern[AnyStr: (str, bytes)]:
 
     def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
         # findall() of a pattern with more groups
+        self._counted(self.groups > 1)
         st = self._state(string, pos, endpos)
         out: list[tuple[AnyStr, ...]] = []
         while st.search():
@@ -495,6 +503,7 @@ class Pattern[AnyStr: (str, bytes)]:
 
     def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
         # split() of a pattern without groups, whose result holds no None
+        self._counted(self.groups == 0)
         st = self._state(string, 0, _FAR)
         out: list[AnyStr] = []
         last = st.begin

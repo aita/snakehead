@@ -1,0 +1,197 @@
+snakehead-interface 1
+module re._engine (../../stdlib/re/_engine.py)
+imports re._constants
+def text_of_str(s: str) -> Any: noalloc
+def text_of_bytes(s: bytes) -> Any: noalloc
+def str_start() -> i64: noalloc
+def bytes_start() -> i64: noalloc
+def _load(t: Any, at: i64) -> i64: noalloc
+def _code_at(t: Any, at: i64) -> i64: noalloc
+def _after(t: Any, at: i64) -> i64: noalloc
+def _before(t: Any, at: i64) -> i64: noalloc
+def _flag(table: bytes, c: i64) -> bool: noalloc
+def _span(t: Any, at: i64, end: i64, table: bytes) -> i64: noalloc
+def _skip(t: Any, at: i64, end: i64, table: bytes) -> i64: noalloc
+def _find_byte(t: Any, at: i64, end: i64, b: i64) -> i64: noalloc
+def _rfind_byte(t: Any, start: i64, at: i64, b: i64) -> i64: noalloc
+def _has_at(t: Any, at: i64, end: i64, part: bytes) -> bool: noalloc
+def _find_part(t: Any, at: i64, end: i64, part: bytes) -> i64: noalloc
+def _same_bytes(t: Any, a: i64, b: i64, n: i64) -> bool: noalloc
+def _in_category(category: i64, c: i64) -> bool: noalloc
+def _poll() -> None: may raise Exception; noalloc
+def offset_of_index(s: str, index: i64) -> i64: noalloc
+def index_of_offset(s: str, offset: i64) -> i64: noalloc
+def part_of(s: str, a: i64, b: i64) -> str: noalloc
+def str_size(s: str) -> i64: noalloc
+def _lower_unicode(c: i64) -> i64: noalloc
+def _upper_unicode(c: i64) -> i64: noalloc
+const _BYTE: int = 0
+const _TEXT: int = 1
+const _SET: int = 2
+const _ALL: int = 3
+const _SUCCESS: int = 4
+const _MARK: int = 5
+const _AT: int = 6
+const _REPEAT_ONE: int = 7
+const _MIN_REPEAT_ONE: int = 8
+const _POSSESSIVE_REPEAT_ONE: int = 9
+const _BRANCH: int = 10
+const _REPEAT: int = 11
+const _MAX_UNTIL: int = 12
+const _MIN_UNTIL: int = 13
+const _POSSESSIVE_REPEAT: int = 14
+const _ATOMIC_GROUP: int = 15
+const _GROUPREF: int = 16
+const _GROUPREF_EXISTS: int = 17
+const _ASSERT: int = 18
+const _ASSERT_NOT: int = 19
+const _FAILURE: int = 20
+const _ALT: int = 21
+const _HIGH_NONE: int = 0
+const _HIGH_ALL: int = 1
+const _HIGH_ASK: int = 2
+const _NO_LIMIT: int = 4611686018427387904
+const _FOLD_NONE: int = 0
+const _FOLD_ASCII: int = 1
+const _FOLD_UNICODE: int = 2
+const _FOLD_LOCALE: int = 3
+class _Node: heap
+  field op: i64
+  field arg: i64
+  field nxt: _Node
+  field sub: _Node
+  field lo: i64
+  field hi: i64
+  field size: i64
+  field text: bytes
+  field table: bytes
+  field wide: bytes
+  field high: i64
+  field fold: i64
+  field negated: bool
+  field words: list[int]
+  field alts: list[_Node]
+  def __init__(op: i64) -> None: may allocate; escapes self, op
+def _lower_ascii(c: i64) -> i64: may allocate; escapes c
+def _upper_ascii(c: i64) -> i64: may allocate; escapes c
+def _charset(words: list[int], ch: int) -> bool: may raise IndexError, ValueError; may allocate; escapes ch
+def _in_set(node: _Node, c: i64) -> bool: may raise IndexError, ValueError; may allocate; escapes c
+def _high_of(words: list[int], fold: int, negated: bool) -> int: may raise IndexError; may allocate
+def _utf8(c: int, out: bytearray) -> None: may raise ValueError; may allocate; escapes c
+class _Linker: heap
+  field code: list[int]
+  field istext: bool
+  field at: int
+  field refers: bool
+  def __init__(code: list[int], istext: bool) -> None: noalloc; escapes code, istext
+  def set_node(words: list[int], fold: int, negated: bool) -> _Node: may raise ValueError, MemoryError, IndexError; may allocate; escapes words, fold, negated
+  def one(i: int) -> _Node: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate
+  def block(i: int, stop: int, ends: list[_Node]) -> list[_Node]: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate; escapes i, ends
+  def body(i: int, stop: int, last: _Node) -> _Node: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate; escapes i, last
+def _after_ends(ends: list[_Node], node: _Node) -> list[_Node]: may allocate; escapes node
+def _literal_node(literal: bytearray) -> _Node: may raise IndexError; may allocate; escapes literal
+class _First: heap
+  field table: bytearray
+  field known: bool
+  field budget: int
+  def __init__() -> None: may raise ValueError, MemoryError; may allocate
+  def add(node: _Node) -> None: may raise IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+const _SEARCH_ALL: int = 0
+const _SEARCH_BYTE: int = 1
+const _SEARCH_TEXT: int = 2
+const _SEARCH_FIRST: int = 3
+const _SEARCH_SET: int = 4
+class Program: heap
+  field groups: int
+  field istext: bool
+  field node: _Node
+  field search_kind: i64
+  field least: i64
+  field part: bytes
+  field size: i64
+  field byte: i64
+  field literal: bool
+  field first: bytes
+  field set: _Node
+  field run: _Node | None
+  def __init__(code: list[int], groups: int, istext: bool) -> None: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError, KeyError; may allocate; escapes code, groups, istext
+def _mark_alternatives(start: _Node) -> None: may raise IndexError, KeyError, ValueError, MemoryError, KeyboardInterrupt, RecursionError; may allocate; escapes start
+def _follows(table: bytes, c: i64, istext: bool) -> bool: may allocate
+def _back_to(st: State, node: _Node, floor: i64, ptr: i64) -> i64: may allocate; escapes ptr
+def _run_of(node: _Node, istext: bool) -> _Node | None: may raise IndexError; may allocate; escapes node
+def _after_run(st: State, node: _Node, ptr: i64) -> i64: may raise IndexError, ValueError; may allocate; escapes ptr
+def _mark_alternative(alt: _Node) -> None: may raise ValueError, MemoryError, IndexError, KeyboardInterrupt, RecursionError; may allocate
+const _J_NONE: int = 0
+const _J_BRANCH: int = 1
+const _J_REPEAT_ONE: int = 2
+const _J_MIN_REPEAT_ONE: int = 3
+const _J_REPEAT: int = 4
+const _J_MAX_UNTIL_1: int = 5
+const _J_MAX_UNTIL_2: int = 6
+const _J_MAX_UNTIL_3: int = 7
+const _J_MIN_UNTIL_1: int = 8
+const _J_MIN_UNTIL_2: int = 9
+const _J_MIN_UNTIL_3: int = 10
+const _J_POSS_REPEAT_1: int = 11
+const _J_POSS_REPEAT_2: int = 12
+const _J_ATOMIC_GROUP: int = 13
+const _J_ASSERT: int = 14
+const _J_ASSERT_NOT: int = 15
+class _Repeat: heap
+  field count: i64
+  field node: _Node
+  field prev: _Repeat | None
+  field last_ptr: i64
+  def __init__(node: _Node, prev: _Repeat | None) -> None: noalloc; escapes node, prev
+class _Frame: heap
+  field jump: i64
+  field node: _Node
+  field ptr: i64
+  field toplevel: bool
+  field count: i64
+  field lastmark: i64
+  field lastindex: i64
+  field last_ptr: i64
+  field rep: _Repeat | None
+  field below: _Frame
+  field above: _Frame | None
+  def __init__(node: _Node) -> None: noalloc; escapes self, node
+class State: heap
+  field program: Program
+  field text: Any
+  field begin: i64
+  field start: i64
+  field end: i64
+  field ptr: i64
+  field marks: list[i64]
+  field lastmark: i64
+  field lastindex: i64
+  field must_advance: bool
+  field match_all: bool
+  field repeat: _Repeat | None
+  field saved: list[i64]
+  field steps: i64
+  field top: _Frame
+  def __init__(program: Program, text: Any, begin: i64, start: i64, end: i64) -> None: may raise MemoryError; may allocate; escapes program, text, begin, start, end
+  def again(text: Any, begin: i64, start: i64, end: i64) -> None: noalloc; escapes text, begin, start, end
+  def reset() -> None: noalloc
+  def advance() -> None: may allocate
+  def match() -> bool: may raise Exception, IndexError, ValueError, RuntimeError, KeyError; may allocate
+  def search() -> bool: may raise Exception, IndexError, ValueError, RuntimeError, KeyError, TypeError; may allocate
+def _save_marks(st: State, lastmark: i64) -> None: may raise IndexError; may allocate
+def _restore_marks(st: State, lastmark: i64) -> None: may raise IndexError; may allocate
+def _drop_marks(st: State, lastmark: i64) -> None: may raise IndexError, KeyError, ValueError; may allocate
+def _is_word(st: State, at: i64, category: i64) -> bool: may allocate
+def _at(st: State, ptr: i64, at: i64) -> bool: may allocate
+def _one(st: State, node: _Node, ptr: i64) -> i64: may raise IndexError, ValueError; may allocate
+def _is_at(st: State, node: _Node, ptr: i64) -> bool: may raise IndexError, ValueError; may allocate
+def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64: may raise IndexError, ValueError; may allocate; escapes ptr
+def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64: may allocate; escapes ptr
+def _backward(st: State, ptr: i64, n: i64) -> i64: may allocate; escapes ptr
+def _same_group(st: State, node: _Node, ptr: i64) -> i64: may raise IndexError; may allocate; escapes ptr
+def _stands(st: State, node: _Node, ptr: i64) -> bool: may raise IndexError, ValueError; may allocate; escapes ptr
+def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame: may allocate; escapes jump, node, ptr, toplevel
+def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64: may raise IndexError; may allocate; escapes i
+def _match(st: State, node: _Node, toplevel: bool) -> bool: may raise Exception, IndexError, ValueError, RuntimeError, KeyError; may allocate; escapes node, toplevel
+def _search(st: State) -> bool: may raise Exception, IndexError, ValueError, RuntimeError, KeyError, TypeError; may allocate
+cpp-interface 4a0991c4b221b14c36d5dca074611cba
