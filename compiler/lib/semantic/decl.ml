@@ -260,6 +260,7 @@ let rec signature ~const ?(loc = A.no_loc) ?none_params menv (f : A.funcdef) ~is
 and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.funcdef) ~is_method : signature =
   let a = f.fargs in
   (match a.kwarg with
+   | Some _ when dynamic_now () -> ()   (* dynamic code: a dict[str, Any] (below) *)
    | Some k -> error k.aloc "**%s is not supported: name the keyword parameters (after * they can only be passed by keyword)" k.name
    | None -> ());
   (* by position: those before / only so; then *args, then the keyword-only ones *)
@@ -322,7 +323,9 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
         error x.aloc "*%s: Unpack[...] is not supported: annotate *%s with the type of each argument" x.name x.name
       | _ -> [ make x (TTupleOf (param_ty npos x)) VarArgs None ]) in
   let kwonly = List.map2 (fun (x : A.arg) d -> make x (param_ty (-1) x) KwOnly d) a.kwonlyargs a.kw_defaults in
-  let params = params @ vararg @ kwonly in
+  let kwarg = List.map (fun (x : A.arg) -> make x (TDict (TStr, param_ty (-1) x)) KwArgs None) (Option.to_list a.kwarg) in
+  let params = params @ vararg @ kwonly @ kwarg in
+  if dynamic_now () then List.iter (fun p -> Hashtbl.replace dynamic_params p.pvar.vid ()) params;
   let ret =
     match f.returns with
     | Some r -> ann_ty menv r
@@ -1634,7 +1637,7 @@ let make_trampoline (m : meth) =
       | Some (d : A.expr) when p.pkind <> VarArgs -> [ st (A.If (masked i, [ st (A.Assign ([ name p.pname ], d)) ], [])) ]
       | _ -> []) (List.combine params defaults)) in
   (* those it has none for: CPython's TypeError, positional ones reported first *)
-  let lacking = List.filter_map (fun (i, ((p : param), d)) -> if d = None && p.pkind <> VarArgs then Some (i, p) else None)
+  let lacking = List.filter_map (fun (i, ((p : param), d)) -> if d = None && p.pkind <> VarArgs && p.pkind <> KwArgs then Some (i, p) else None)
       (List.mapi (fun i x -> (i, x)) (List.combine params defaults)) in
   if List.length lacking > 6 then error loc "an override leaving out the defaults of more than 6 parameters is not supported by Snakehead yet";
   let qual = m.mcls.cname ^ "." ^ m.mname in
@@ -1654,9 +1657,10 @@ let make_trampoline (m : meth) =
       match p.pkind with
       | Positional | PosOnly -> Some (name p.pname)
       | VarArgs -> Some (e (A.Starred (name p.pname)))
-      | KwOnly -> None) params in
+      | KwOnly | KwArgs -> None) params in
   let kw_args = List.filter_map (fun (p : param) ->
-      if p.pkind = KwOnly then Some { A.arg = Some p.pname; value = name p.pname; kloc = loc } else None) params in
+      if p.pkind = KwOnly then Some { A.arg = Some p.pname; value = name p.pname; kloc = loc }
+      else if p.pkind = KwArgs then Some { A.arg = None; value = name p.pname; kloc = loc } else None) params in
   let call = e (A.Call (e (A.Attribute (name "self", m.mname)), pos_args, kw_args)) in
   let last = if m.msig.ret = TNone then [ st (A.Expr call) ] else [ st (A.Return (Some call)) ] in
   let arg n = { A.name = n; annotation = None; aloc = loc } in

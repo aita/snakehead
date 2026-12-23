@@ -111,7 +111,8 @@ let fresh fx base =
 
 let fresh_plain fx base =
   let base = fresh_stem base in
-  if Hashtbl.mem fx.names base then fresh fx base else (Hashtbl.replace fx.names base (); base)
+  (* (a C++ keyword, of a parameter named default: numbered) *)
+  if Hashtbl.mem fx.names base || Semantic.Names.cpp base = base ^ "_" then fresh fx base else (Hashtbl.replace fx.names base (); base)
 
 let raised = C.Call (C.Id "snakehead::raised", [])
 

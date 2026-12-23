@@ -128,7 +128,8 @@ let note_unbound_globals (init : func) =
   List.iter (fun ((v : var), loc) -> if v.vglobal <> None then Hashtbl.replace unbound_globals v.vid loc)
     (unbinds ~leaving:true init.body)
 
-let rec expr (set : S.t) (e : expr) =
+(* A read, where [set] is assigned. *)
+let rec read (set : S.t) (e : expr) =
   match e.e with
   | _ when !quiet -> ()
   | Local v when !dynamic_fn && v.vglobal = None && not (S.mem v.vid set) -> 
@@ -156,9 +157,47 @@ let rec expr (set : S.t) (e : expr) =
       List.iter (fun (v : var) -> if v.vglobal = None && v.vty = TAny && not (S.mem v.vid set) then Hashtbl.replace maybe_free v.vid ()) f.captures;
     List.iter (fun (v : var) ->
         if not ((v.boxed && (v.vname = f.name || v.vforward <> None)) || Hashtbl.mem maybe_free v.vid) then
-          expr set (mk (Local v) v.vty e.loc)) f.captures
-  | Comp (b, _) -> ignore (block [ (set, []) ] b)
-  | _ -> List.iter (expr set) (children e)
+          read set (mk (Local v) v.vty e.loc)) f.captures
+  | _ -> ()
+
+(* The locals assigned after an expression, given those assigned before it: its operands in the
+   order they run (Hir.evaluated), each after what the earlier ones assign (`:=`). *)
+let rec expr (set : S.t) (e : expr) : S.t =
+  match e.e with
+  | Local _ | Closure _ -> read set e; set
+  | Comp (b, _) -> assigned_or set (block [ (set, []) ] b)
+  | And _ | Or _ | Not _ -> let t, f = cond set e in S.inter t f
+  | IfExp (c, a, b) -> let t, f = cond set c in S.inter (expr t a) (expr f b)
+  | Chain (a :: b :: rest, _) ->
+    (* a later operand runs only where the comparisons before it hold *)
+    let two = expr (expr set a) b in
+    ignore (List.fold_left expr two rest);
+    two
+  | _ -> List.fold_left expr set (evaluated e)
+
+(* The same for a condition: after it where it holds, and where it does not. *)
+and cond (set : S.t) (e : expr) : S.t * S.t =
+  match e.e with
+  | Not x -> let t, f = cond set x in (f, t)
+  | Truth x when x.ty = TBool -> cond set x
+  | And (x :: rest) ->
+    List.fold_left (fun (t, f) y -> let t', f' = cond t y in (t', S.inter f f')) (cond set x) rest
+  | Or (x :: rest) ->
+    List.fold_left (fun (t, f) y -> let t', f' = cond f y in (S.inter t t', f')) (cond set x) rest
+  | Chain (a :: b :: rest, _) ->
+    let two = expr (expr set a) b in
+    (List.fold_left expr two rest, two)
+  | Comp (b, r) when (match List.rev b with { s = Assign (v, { ty = TBool; _ }); _ } :: _ -> v == r | _ -> false) ->
+    (* a test held in a local (Check.check_cond) *)
+    let last, first = match List.rev b with l :: before -> (l, List.rev before) | [] -> assert false in
+    let set = assigned_or set (block [ (set, []) ] first) in
+    (match last.s with
+     | Assign (v, x) -> let t, f = cond set x in (S.add v.vid t, S.add v.vid f)
+     | _ -> assert false)
+  | _ -> let s = expr set e in (s, s)
+
+(* (a comprehension's statements always run on, or raise) *)
+and assigned_or set (st : state) = if st = [] then set else S.union set (assigned st)
 
 and block (st : state) (body : stmt list) : state = List.fold_left stmt st body
 
@@ -167,16 +206,20 @@ and stmt (st : state) (s : stmt) : state =
   | [] -> []
   | _ -> (
     let set = assigned st in
-    let e = expr set in
+    (* what expressions assign (`:=`), on every path *)
+    let with_ set' st = List.map (fun (s, k) -> (S.union s set', k)) st in
+    let after set' = if S.equal set' set then st else with_ set' st in
+    let e x = after (expr set x) in
+    let es xs = after (List.fold_left expr set xs) in
     match s.s with
     | Assign (v, { e = Bool b; _ }) when is_flag v -> set_flag v b st
     | Assign (_, x) when is_unbound_value x -> st
-    | Assign (v, x) -> e x; add v st
-    | ExprStmt { e = Call (Builtin { bk = AssertFail; _ }, xs, _); _ } -> List.iter e xs; []   (* assert_never(): unreachable *)
-    | SetField _ | SetIndex _ | AugField _ | AugIndex _ | ExprStmt _ | BaseInit _ -> List.iter e (stmt_exprs s); st
-    | AugLocal (v, _, x) -> e (mk (Local v) v.vty s.sloc); e x; st
-    | Unpack (vs, x) -> e x; List.fold_left (fun acc v -> add v acc) st vs
-    | Yield (x, v) | YieldFrom (x, v) | Await (x, v) -> e x; (match v with Some v -> add v st | None -> st)
+    | Assign (v, x) -> add v (e x)
+    | ExprStmt { e = Call (Builtin { bk = AssertFail; _ }, xs, _); _ } -> ignore (es xs); []   (* assert_never(): unreachable *)
+    | SetField _ | SetIndex _ | AugField _ | AugIndex _ | ExprStmt _ | BaseInit _ -> es (stmt_operands s)
+    | AugLocal (v, _, x) -> es [ mk (Local v) v.vty s.sloc; x ]
+    | Unpack (vs, x) -> List.fold_left (fun acc v -> add v acc) (e x) vs
+    | Yield (x, v) | YieldFrom (x, v) | Await (x, v) -> let st = e x in (match v with Some v -> add v st | None -> st)
     | If ({ e = Not { e = Local v; _ }; _ }, b, o) when is_flag v ->
       (* `if not matched:`: the paths where no case matched run it, the others skip it *)
       let runs = List.filter (fun (_, k) -> List.assoc_opt v.vid k <> Some true) st in
@@ -188,21 +231,26 @@ and stmt (st : state) (s : stmt) : state =
       let skips = List.filter (fun (_, k) -> List.assoc_opt v.vid k <> Some true) st in
       let after = join (block runs b) (block skips o) in
       normalise (List.map (fun (s, k) -> (s, List.remove_assoc v.vid k)) after)
-    | If (c, b, o) -> e c; join (block st b) (block st o)
+    | If (c, b, o) -> let t, f = cond set c in join (block (after t) b) (block (after f) o)
     (* a loop's head (a while's test, each pass) and what follows it: also after a pass, whose
        except clauses may have unbound their `as` names; what follows it also after a break *)
     | While ({ e = Bool true; _ }, b) when not (breaks b) -> loop (loop_head st b) b; []   (* while True without break *)
     | While ({ e = Bool true; _ }, b) ->   (* left by a break only *)
       loop_after (with_breaks (fun () -> ignore (block (loop_head st b) b))) b
-    | While (c, b) -> let head = loop_head st b in expr (assigned head) c; loop head b; loop_after st b
-    | ForRange (v, a, b, _, body) -> e a; e b; loop (add v (loop_head st body)) body; loop_after st body
-    | ForList (v, l, body) -> e l; loop (add v (loop_head st body)) body; loop_after st body
-    | ForIter (v, g, body) -> e g; loop (add v (loop_head st body)) body; loop_after st body
-    | Return x -> Option.iter e x; []
+    | While (c, b) ->
+      let head = loop_head st b in
+      let t, f = cond (assigned head) c in
+      loop (with_ t head) b;
+      (* left where the test fails, or by a break of the body, which runs where it held *)
+      loop_after (with_ (if breaks b then S.inter t f else f) st) b
+    | ForRange (v, a, b, _, body) -> let st = es [ a; b ] in loop (add v (loop_head st body)) body; loop_after st body
+    | ForList (v, l, body) -> let st = e l in loop (add v (loop_head st body)) body; loop_after st body
+    | ForIter (v, g, body) -> let st = e g in loop (add v (loop_head st body)) body; loop_after st body
+    | Return x -> Option.iter (fun x -> ignore (e x)) x; []
     | Break -> at_breaks := join !at_breaks st; []
     | Continue -> []
     | Pass | SuperInit -> st
-    | Raise (x, _) -> Option.iter e x; []
+    | Raise (x, _) -> Option.iter (fun x -> ignore (e x)) x; []
     | Try (b, hs, o, f) ->
       let normal = block (block st b) o in
       (* a handler may start anywhere in the body *)
@@ -231,7 +279,7 @@ and stmt (st : state) (s : stmt) : state =
        | [], _ | _, [] -> []
        | _ -> let extra = assigned fin in List.map (fun (s, k) -> (S.union s extra, k)) ends)
     | With (m, v, _, exit, body) ->
-      e m;
+      let st = e m in
       let start = match v with Some v -> add v st | None -> st in
       let after = block start body in
       (* an __exit__ that can return True may swallow an exception anywhere in the body, which

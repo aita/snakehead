@@ -156,7 +156,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Any>{::snk::nan_elements_dynamic::n,
-                                                            snakehead::box(std::pair<snakehead::Int, snakehead::Any>{1, ::snk::nan_elements_dynamic::n}),
+                                                            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), ::snk::nan_elements_dynamic::n}),
                                                             snakehead::box(2.5)};
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
@@ -268,8 +268,8 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::nan_elements_dynamic::store(::snk::nan_elements_dynamic::n);
     SNK_CHECK(39);
-    ::snk::nan_elements_dynamic::store(snakehead::box(std::pair<snakehead::Int,
-                                                      snakehead::Any>{1, ::snk::nan_elements_dynamic::n}));
+    ::snk::nan_elements_dynamic::store(snakehead::box(std::pair<snakehead::Any,
+                                                      snakehead::Any>{snakehead::box(snakehead::Int(1)), ::snk::nan_elements_dynamic::n}));
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
 }

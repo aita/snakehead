@@ -123,6 +123,31 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   loops come before the statement; elsewhere the HIR holds it as a `Comp` (its statements and
   the hidden local), lowered where it is among the statement's other operands, so Python's
   order of evaluation and short-circuiting (`and`, `or`, `if`-`else`, a `while` condition) hold.
+- An assignment expression `x := e` (PEP 572), wherever CPython's grammar takes one. `x` is an
+  ordinary local (a module variable under `global`, a cell under `nonlocal`), typed by its first
+  binding as any other; the expression has the type of `e`, as mypy gives it. In the HIR it is a
+  `Comp` that assigns `x` and gives it, so there is no node of its own.
+  - **Order.** Each operand has the value it has when CPython evaluates it: `x + (x := 2) + x` is 5
+    where `x` was 1, `x += (x := 5)` adds to the old `x`, and `xs[i] = (i := 2)` stores at 2. The
+    reads that a later `:=` of the statement overtakes are found on the syntax tree, in CPython's
+    order (`Ast_walk.overtaken`), and each is taken into a temporary where it stands
+    (`Narrow.held_read`), so a form the checker rewrites, which may read its operand again or in
+    another order, reads the temporary. `o.x op= v`, `o[k] op= v` and `o.x = v` whose `v` binds a name
+    the target reads are written out first. A read or a `:=` that a form would still run twice is
+    an error, never a wrong value (`semantic/hold.ml`). No other operand gets a temporary, and a program
+    without `:=` is as it was.
+  - **Scope.** In a comprehension it binds in the function around it, in a lambda in the lambda.
+    Rebinding a comprehension's variable, `:=` in a comprehension's iterable or in a comprehension
+    of a class body are CPython's SyntaxErrors, with its messages (`syntax/walrus.ml`).
+  - **Assigned or not.** The definite assignment follows the operands in their order, with one
+    answer where a condition holds and one where it does not: after `if a and (m := f()):`, `m` is
+    assigned in the body, not after the statement. A name bound only in a comprehension is not
+    assigned after it (the iterable may be empty).
+  - **Narrowing.** A test of `(x := e)` tells of `x` what a test of `x` does (`is not None`,
+    `isinstance()`, `==` of a Literal or an Enum). What a test before the statement told of `x` is
+    dropped where the statement binds it, unless every read of `x` there is in the value of its
+    only `:=` (`while (node := node.next) is not None`).
+  - Not supported yet: in a class body, a default value, a decorator or a class's bases.
 - A generator expression as the one argument of `sum`, `min`, `max`, `sorted`, `list`, `set` and
   `str.join`, which take all its elements before doing anything else, is the list (set)
   comprehension it amounts to. `any()` and `all()` (of a generator expression, a list or any

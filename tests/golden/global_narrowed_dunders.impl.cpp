@@ -493,7 +493,6 @@ snakehead::Int truth_while(snakehead::Int w)
         // L191: while bag:
         //           return cur.k
         while (true) {
-            snakehead::shadow::safe_point();
             bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();
             SNK_CHECK(191);
             if (!_bool_1)

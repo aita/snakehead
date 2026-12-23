@@ -1384,6 +1384,7 @@ void environment()
     snakehead::shadow::root<6>(snk_roots_, Environ_iter_1);
     while (Environ_iter_1->snk_h_next(snk_h_v_k_161_31)) {
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_k_161_31);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(161);
         if (!true) {
             snk_h_comp_161_31 = false;

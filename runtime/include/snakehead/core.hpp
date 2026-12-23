@@ -1391,6 +1391,7 @@ public:
     }
     R operator()(A... a) const { return o_->call(a...); }
     void trace_fields(Tracer& t) const { t.edge(o_); }
+    const Object* object() const { return o_; }   // the closure it refers to
 
 private:
     FnObject<R, A...>* o_ = nullptr;

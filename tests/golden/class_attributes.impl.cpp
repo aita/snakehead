@@ -316,10 +316,10 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::class_attributes::snk_h_class_Counter_names.append("q");
     for (std::int64_t i_i_1 = 0; i_i_1 < 3; i_i_1++) {
-        snakehead::shadow::safe_point();
         ::snk::class_attributes::i = i_i_1;
         ::snk::class_attributes::snk_h_set_i = true;
         ::snk::class_attributes::snk_h_class_Counter_made += ::snk::class_attributes::i;
+        snakehead::shadow::safe_point_big(::snk::class_attributes::snk_h_class_Counter_made);
         ::snk::class_attributes::snk_h_class_Counter_made = snakehead::stored_global<snakehead::Int>(::snk::class_attributes::snk_h_class_Counter_made);
     }
     snakehead::print(::snk::class_attributes::snk_h_class_Counter_names,

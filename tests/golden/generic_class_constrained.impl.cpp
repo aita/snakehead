@@ -134,6 +134,7 @@ template <> double Acc<double>::sum2()
         snakehead::shadow::root<0>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
         for (double x : snk_held_4) {
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(36);
             t = t + x;
         }

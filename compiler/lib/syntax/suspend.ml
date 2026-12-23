@@ -31,10 +31,14 @@ let rec has_susp (e : A.expr) =
       | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> false
       | _ -> List.exists has_susp (W.children e))
 
-(* Reading [e] after a suspension gives what reading it before gives. *)
-let rec stable (e : A.expr) =
+(* Reading [e] after a suspension gives what reading it before gives ([bound]: the names a `:=`
+   evaluated between the two binds). *)
+let rec stable ~bound (e : A.expr) =
+  let stable = stable ~bound in
   match e.desc with
-  | A.Constant _ | A.Name _ | A.Lambda _ -> true
+  | A.Name n -> not (List.mem n bound)
+  | A.Constant _ -> true
+  | A.Lambda _ -> bound = []
   | A.Call ({ desc = A.Name "super"; _ }, [], []) -> true
   | A.UnaryOp ((A.USub | A.UAdd), { desc = A.Constant _; _ }) -> true
   | A.List xs | A.Tuple xs | A.Set xs -> List.for_all stable xs
@@ -60,8 +64,8 @@ let emit cx (s : A.stmt) = cx.pre <- s :: cx.pre
 let assign loc n (v : A.expr) = { A.s = A.Assign ([ A.mk (A.Name n) loc ], v); sloc = loc }
 
 (* [e] into a local, unless it is stable. *)
-let hoist cx (e : A.expr) =
-  if stable e then e
+let hoist ?(bound = []) cx (e : A.expr) =
+  if stable ~bound e then e
   else begin
     let n = fresh cx "operand" in
     emit cx (assign e.loc n e);
@@ -102,6 +106,7 @@ let rec anf cx (e : A.expr) : A.expr =
       (match seq cx [ a; c ] with [ a'; c' ] -> re (A.Compare (a', ops, c' :: cs)) | _ -> assert false)
     | A.BinOp (a, op, b) -> (match seq cx [ a; b ] with [ a'; b' ] -> re (A.BinOp (a', op, b')) | _ -> assert false)
     | A.UnaryOp (op, a) -> re (A.UnaryOp (op, anf cx a))
+    | A.NamedExpr (t, v) -> re (A.NamedExpr (t, anf cx v))
     | A.Attribute (a, n) -> re (A.Attribute (anf cx a, n))
     | A.Starred a -> re (A.Starred (anf cx a))
     | A.Subscript (o, { desc = A.Slice (a, b, c); loc }) ->
@@ -155,7 +160,8 @@ and seq cx (xs : A.expr list) : A.expr list =
   let rec go i = function
     | [] -> []
     | x :: rest ->
-      let x' = if i < last then hoist cx (anf cx x) else if i = last then anf cx x else x in
+      let bound = List.concat_map W.walrus_in (List.filteri (fun j _ -> i + 1 + j <= last) rest) in
+      let x' = if i < last then hoist ~bound cx (anf cx x) else if i = last then anf cx x else x in
       x' :: go (i + 1) rest in
   go 0 xs
 
@@ -203,18 +209,20 @@ and stmt cx (s : A.stmt) : A.stmt list =
     (* Python reads the target before it evaluates the value: an item's or a field's current
        value is read into a local, updated there (in place, as += on a list does) and stored *)
     no_susp "in an assignment target" t;
+    let bound = W.walrus_in v in
     match t.desc with
-    | A.Name _ -> with_pre (fun () -> A.AugAssign (t, op, anf cx v))
-    | A.Attribute _ | A.Subscript _ ->
+    | A.Name n when not (List.mem n bound) -> with_pre (fun () -> A.AugAssign (t, op, anf cx v))
+    | A.Name _ | A.Attribute _ | A.Subscript _ ->
       let pre, (store, cur) = collect cx (fun () ->
           let target = match t.desc with
-            | A.Attribute (o, n) -> { t with desc = A.Attribute (hoist cx o, n) }
+            | A.Attribute (o, n) -> { t with desc = A.Attribute (hoist ~bound cx o, n) }
             | A.Subscript (o, i) -> (match seq cx [ o; i ] with
                 | [ o'; i' ] ->
-                  let o'' = hoist cx o' and i'' = hoist cx i' in
+                  let o'' = hoist ~bound cx o' in
+                  let i'' = hoist ~bound cx i' in
                   { t with desc = A.Subscript (o'', i'') }
                 | _ -> assert false)
-            | _ -> assert false in
+            | _ -> t in
           let cur = fresh cx "current" in
           emit cx (assign t.loc cur target);
           let v' = anf cx v in

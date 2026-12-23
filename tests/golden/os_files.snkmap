@@ -2260,31 +2260,31 @@ l 1364 1371
 l 1372 1375
 1376 157 try:
 1379 161 print(len(os.environ) > 0, all(isinstance(k, str) for k in os.environ), os.getpid() > 0, os.getppid() > 0)
-f 1309 1406 151 environment
-1409 164 def name_of(entry: os.DirEntry[str]) -> str:
-1414 165 return entry.name
-f 1410 1415 164 name_of
-1418 168 def main() -> None:
-1425 169 os.makedirs("build", exist_ok=True)
-1429 170 clear(ROOT)
-1431 171 directories()
-1433 172 walking()
-1435 173 files()
-1437 174 descriptors()
-1439 175 environment()
-1441 176 here = os.getcwd()
-1444 177 os.chdir(ROOT)
-1448 178 print(os.path.basename(os.getcwd()), os.path.exists("one.txt"))
-1464 179 os.chdir(here)
-1469 180 print(len(os.urandom(300)), os.strerror(errno.ENOENT), os.cpu_count() is not None, os.name in ("posix", "nt"), len(os.linesep))
-1487 181 print(repr(os.fspath(Named("x")).replace(os.sep, "/")), os.curdir, os.pardir, os.extsep)
-1499 182 clear(ROOT)
-1502 183 print(os.path.exists(ROOT))
-f 1419 1508 168 main
-1511 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
-1517 3 import errno
-1520 4 import os
-1522 7 ROOT = "build/os_files.tmp"
-1523 186 main()
-f 1512 1525 1 <module>
-1528 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
+f 1309 1407 151 environment
+1410 164 def name_of(entry: os.DirEntry[str]) -> str:
+1415 165 return entry.name
+f 1411 1416 164 name_of
+1419 168 def main() -> None:
+1426 169 os.makedirs("build", exist_ok=True)
+1430 170 clear(ROOT)
+1432 171 directories()
+1434 172 walking()
+1436 173 files()
+1438 174 descriptors()
+1440 175 environment()
+1442 176 here = os.getcwd()
+1445 177 os.chdir(ROOT)
+1449 178 print(os.path.basename(os.getcwd()), os.path.exists("one.txt"))
+1465 179 os.chdir(here)
+1470 180 print(len(os.urandom(300)), os.strerror(errno.ENOENT), os.cpu_count() is not None, os.name in ("posix", "nt"), len(os.linesep))
+1488 181 print(repr(os.fspath(Named("x")).replace(os.sep, "/")), os.curdir, os.pardir, os.extsep)
+1500 182 clear(ROOT)
+1503 183 print(os.path.exists(ROOT))
+f 1420 1509 168 main
+1512 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
+1518 3 import errno
+1521 4 import os
+1523 7 ROOT = "build/os_files.tmp"
+1524 186 main()
+f 1513 1526 1 <module>
+1529 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""

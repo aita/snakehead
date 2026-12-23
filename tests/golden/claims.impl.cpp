@@ -282,8 +282,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "claims.py", 108};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Body>, snakehead::stack<Rock>, Body*, Rock*,
-              snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Body>, snakehead::stack<Rock>, Body*,
+              snakehead::Int, Rock*, snakehead::list<snakehead::Int>);
     snakehead::stack<Body> body_obj;
     snakehead::shadow::root<0>(snk_roots_, body_obj);
     snakehead::stack<Rock> rock_obj;
@@ -293,11 +293,9 @@ void main()
     SNK_CHECK(109);
     snakehead::shadow::safe_point();
     for (std::int64_t _ = 0; _ < 4; ) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(110);
         const std::int64_t _end_1 = snakehead::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {
-            snakehead::shadow::safe_point();
             b->step(0.25);
             SNK_CHECK(111);
         }
@@ -334,20 +332,22 @@ void main()
     snakehead::shadow::safe_point();
     // L117: print(at([1, 2], 3), at([1, 2], 2))
     snakehead::Int at_1 = ::snk::claims::at(snakehead::list<snakehead::Int>{1, 2}, 3);
+    snakehead::shadow::root<3>(snk_roots_, at_1);
     SNK_CHECK(117);
     snakehead::Int at_2 = ::snk::claims::at(snakehead::list<snakehead::Int>{1, 2}, 2);
     SNK_CHECK(117);
     snakehead::print(at_1, at_2);
+    snakehead::shadow::root<3>(snk_roots_, at_1);
     snakehead::shadow::safe_point();
     Rock* r = snakehead::init(rock_obj.make(), Vec{1.0, 1.0}, Vec{-2.0, 0.5});
-    snakehead::shadow::root<3>(snk_roots_, r);
+    snakehead::shadow::root<4>(snk_roots_, r);
     SNK_CHECK(118);
     snakehead::shadow::safe_point();
     // L119: print(r.label(), r.speed(), b.label())
     snakehead::str label_1 = r->label();
     SNK_CHECK(119);
     double speed_1 = r->speed();
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(119);
     snakehead::str label_2 = b->label();
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -355,7 +355,7 @@ void main()
     snakehead::print(label_1, speed_1, label_2);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::shadow::root<4>(snk_roots_, xs);
+    snakehead::shadow::root<5>(snk_roots_, xs);
     // L121: print(peak(xs, 3))
     snakehead::Int peak_1 = ::snk::claims::peak(xs, 3);
     SNK_CHECK(121);
@@ -363,7 +363,7 @@ void main()
     snakehead::shadow::safe_point();
     // L122: print(peak(xs, 4))
     snakehead::Int peak_2 = ::snk::claims::peak(xs, 4);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(122);
     snakehead::print(peak_2);
     snakehead::shadow::safe_point();

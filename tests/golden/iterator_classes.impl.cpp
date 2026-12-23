@@ -312,11 +312,15 @@ bool Lines_Zusnk_iterate::snk_h_step(snakehead::str& out)
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         while (true) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -349,7 +353,7 @@ bool Lines_Zusnk_iterate::snk_h_step(snakehead::str& out)
             //          if not self.rest:
             //              raise StopIteration
             //          return self.rest.pop(0)
-            out = _snk_value;
+            snakehead::shadow::root<1>(snk_roots_, out = _snk_value);
             state = 1;
             return true;
         case 1:;
@@ -411,11 +415,15 @@ bool Broken_Zusnk_iterate::snk_h_step(snakehead::Int& out)
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         while (true) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -444,7 +452,7 @@ bool Broken_Zusnk_iterate::snk_h_step(snakehead::Int& out)
             }
             // L56: def __next__(self) -> int:
             //          raise ValueError("broken")
-            out = _snk_value;
+            snakehead::shadow::root<1>(snk_roots_, out = _snk_value);
             state = 1;
             return true;
         case 1:;

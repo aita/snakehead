@@ -469,4 +469,73 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/snakehead_osbase.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
+// the names of class AllowMissing for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Method snk_dyn_AllowMissing_methods_[] = {
+    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<AllowMissing*>(o)->repr_()); }},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_AllowMissing_{&AllowMissing::descriptor, nullptr, 0, snk_dyn_AllowMissing_methods_, 1, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<AllowMissing>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<AllowMissing>};
+inline const bool snk_dyn_AllowMissing_registered_ = snakehead::dyn::register_class(&snk_dyn_AllowMissing_);
+
+// the names of class stat_result for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_stat_result_fields_[] = {
+    {"st_mode", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_mode); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_mode = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"st_ino", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_ino); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_ino = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"st_dev", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_dev); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_dev = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"st_nlink", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_nlink); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_nlink = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"st_uid", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_uid); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_uid = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"st_gid", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_gid); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_gid = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"st_size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_size); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_size = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"st_atime_ns", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_atime_ns); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_atime_ns = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"st_mtime_ns", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_mtime_ns); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_mtime_ns = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"st_ctime_ns", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_ctime_ns); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_ctime_ns = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"st_blksize", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_blksize); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_blksize = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"st_blocks", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_blocks); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_blocks = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"st_atime", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_atime_); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_atime_ = snakehead::dyn::to_float(v); }, true},
+    {"st_mtime", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_mtime_); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_mtime_ = snakehead::dyn::to_float(v); }, true},
+    {"st_ctime", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->st_ctime_); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<stat_result*>(o)->st_ctime_ = snakehead::dyn::to_float(v); }, true},
+};
+inline const snakehead::dyn::Param snk_dyn_stat_result_params1_[] = {{"other", 0, false}};
+inline const snakehead::dyn::Method snk_dyn_stat_result_methods_[] = {
+    {"_key", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->_key()); }},
+    {"__eq__", snk_dyn_stat_result_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->eq_(snakehead::dyn::to_object<stat_result>(a[0], false))); }},
+    {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->hash_()); }},
+    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->repr_()); }},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_stat_result_{&stat_result::descriptor, snk_dyn_stat_result_fields_, 15, snk_dyn_stat_result_methods_, 4, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<stat_result>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<stat_result>};
+inline const bool snk_dyn_stat_result_registered_ = snakehead::dyn::register_class(&snk_dyn_stat_result_);
+
+// the names of class Environ for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_Environ_fields_[] = {
+    {"_data", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute '_data' of a 'Environ'"); }, nullptr},
+};
+inline const snakehead::dyn::Param snk_dyn_Environ_params0_[] = {{"key", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Environ_params1_[] = {{"key", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Environ_params2_[] = {{"key", 0, false}, {"value", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Environ_params3_[] = {{"key", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Environ_params4_[] = {{"key", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Environ_params8_[] = {{"key", 0, false}, {"default", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Environ_params13_[] = {{"key", 0, false}, {"value", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Environ_params14_[] = {{"key", 0, false}, {"default", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Environ_params15_[] = {{"other", 0, false}};
+inline const snakehead::dyn::Method snk_dyn_Environ_methods_[] = {
+    {"_key", snk_dyn_Environ_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Environ*>(o)->_key(snakehead::dyn::to_str(a[0]))); }},
+    {"__getitem__", snk_dyn_Environ_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Environ*>(o)->snk_u_ZuZugetitem_Zu(snakehead::dyn::to_str(a[0]))); }},
+    {"__setitem__", snk_dyn_Environ_params2_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Environ*>(o)->snk_u_ZuZusetitem_Zu(snakehead::dyn::to_str(a[0]), snakehead::dyn::to_str(a[1])); return snakehead::Any(); }},
+    {"__delitem__", snk_dyn_Environ_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Environ*>(o)->snk_u_ZuZudelitem_Zu(snakehead::dyn::to_str(a[0])); return snakehead::Any(); }},
+    {"__contains__", snk_dyn_Environ_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Environ*>(o)->snk_u_ZuZucontains_Zu(snakehead::dyn::to_str(a[0]))); }},
+    {"__len__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Environ*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__iter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<Environ*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Environ*>(o)->repr_()); }},
+    {"get", snk_dyn_Environ_params8_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Environ*>(o)->get(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1], "str | None")))); }},
+    {"keys", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<Environ*>(o)->keys()); }},
+    {"values", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<Environ*>(o)->values()); }},
+    {"items", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<Environ*>(o)->items()); }},
+    {"copy", nullptr, 0, nullptr},
+    {"setdefault", snk_dyn_Environ_params13_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Environ*>(o)->setdefault(snakehead::dyn::to_str(a[0]), snakehead::dyn::to_str(a[1]))); }},
+    {"pop", snk_dyn_Environ_params14_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Environ*>(o)->pop(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1], "str | None")))); }},
+    {"update", snk_dyn_Environ_params15_, 1, nullptr},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_Environ_{&Environ::descriptor, snk_dyn_Environ_fields_, 1, snk_dyn_Environ_methods_, 16, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Environ>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Environ>};
+inline const bool snk_dyn_Environ_registered_ = snakehead::dyn::register_class(&snk_dyn_Environ_);
+
 }  // namespace snk::snakehead_osbase

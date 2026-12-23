@@ -1,4 +1,4 @@
-# error: 2:8: import nowhere: only the standard modules Snakehead has (docs/stdlib.md) and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules
+# error: 2:8: import nowhere: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.build), nor one of the program's own
 import nowhere
 
 

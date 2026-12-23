@@ -143,6 +143,9 @@ bool numbers::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"numbers", "builtins_more.py", 43};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -154,14 +157,20 @@ bool numbers::snk_h_step(snakehead::Int& out)
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -1602,6 +1611,7 @@ void iterators()
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     while (generator_15->next(snk_h_elt_134_64)) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(134);
         if (snk_h_elt_134_64) {
             snk_h_comp_134_64 = true;
@@ -1619,6 +1629,7 @@ void iterators()
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     while (generator_16->next(snk_h_elt_134_87)) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(134);
         if (!snk_h_elt_134_87) {
             snk_h_comp_134_87 = false;
@@ -2044,10 +2055,10 @@ void iterators()
     snakehead::shadow::root<126>(snk_roots_, grow);
     for (snakehead::Int v_item_1 : grow) {
         snakehead::shadow::root<127>(snk_roots_, v_item_1);
-        snakehead::shadow::safe_point();
         snakehead::shadow::root<113>(snk_roots_, v = v_item_1);
         SNK_SAFEPOINT(165);
         if (v < 4) {
+            snakehead::shadow::safe_point();
             grow.append(v + 2);
         }
     }

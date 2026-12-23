@@ -1563,4 +1563,368 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/io.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
+// the names of class UnsupportedOperation for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::ClassTable snk_dyn_UnsupportedOperation_{&UnsupportedOperation::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<UnsupportedOperation>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<UnsupportedOperation>};
+inline const bool snk_dyn_UnsupportedOperation_registered_ = snakehead::dyn::register_class(&snk_dyn_UnsupportedOperation_);
+
+// the names of class IOBase for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_IOBase_fields_[] = {
+    {"_closed", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<IOBase*>(o)->_closed); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<IOBase*>(o)->_closed = snakehead::dyn::to_bool(v); }, true},
+};
+inline const snakehead::dyn::Param snk_dyn_IOBase_params8_[] = {{"offset", 1, false}, {"whence", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_IOBase_params10_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_IOBase_params11_[] = {{"exc_type", 0, false}, {"exc", 0, false}, {"tb", 0, false}};
+inline const snakehead::dyn::Method snk_dyn_IOBase_methods_[] = {
+    {"_check_closed", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<IOBase*>(o)->_check_closed(); return snakehead::Any(); }},
+    {"close", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<IOBase*>(o)->close(); return snakehead::Any(); }},
+    {"flush", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<IOBase*>(o)->flush(); return snakehead::Any(); }},
+    {"fileno", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<IOBase*>(o)->fileno()); }},
+    {"isatty", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<IOBase*>(o)->isatty()); }},
+    {"readable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<IOBase*>(o)->readable()); }},
+    {"writable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<IOBase*>(o)->writable()); }},
+    {"seekable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<IOBase*>(o)->seekable()); }},
+    {"seek", snk_dyn_IOBase_params8_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<IOBase*>(o)->seek(snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[1])))); }},
+    {"tell", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<IOBase*>(o)->tell()); }},
+    {"truncate", snk_dyn_IOBase_params10_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<IOBase*>(o)->truncate((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+    {"__exit__", snk_dyn_IOBase_params11_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(snakehead::detail::call_exit(static_cast<IOBase*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true))); }},
+};
+inline const snakehead::dyn::Field snk_dyn_IOBase_attrs_[] = {
+    {"closed", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<IOBase*>(o)->closed()); }, &snakehead::dyn::property_set},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_IOBase_{&IOBase::descriptor, snk_dyn_IOBase_fields_, 1, snk_dyn_IOBase_methods_, 12, snk_dyn_IOBase_attrs_, 1, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<IOBase>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<IOBase>};
+inline const bool snk_dyn_IOBase_registered_ = snakehead::dyn::register_class(&snk_dyn_IOBase_);
+
+// the names of class _BinaryBase for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params0_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params1_[] = {{"data", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params2_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params3_[] = {{"hint", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params4_[] = {{"lines", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params10_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params11_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params12_[] = {{"hint", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params13_[] = {{"data", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params14_[] = {{"lines", 1, false}};
+inline const snakehead::dyn::Method snk_dyn_BinaryBase_p_methods_[] = {
+    {"read", snk_dyn_BinaryBase_p_params0_, 1, nullptr},
+    {"write", snk_dyn_BinaryBase_p_params1_, 1, nullptr},
+    {"readline", snk_dyn_BinaryBase_p_params2_, 1, nullptr},
+    {"readlines", snk_dyn_BinaryBase_p_params3_, 1, nullptr},
+    {"writelines", snk_dyn_BinaryBase_p_params4_, 1, nullptr},
+    {"__iter__", nullptr, 0, nullptr},
+    {"__next__", nullptr, 0, nullptr},
+    {"_snk_then_close_first", nullptr, 0, nullptr},
+    {"_snk_then_close___next__", nullptr, 0, nullptr},
+    {"_snk_then_close_iterate", nullptr, 0, nullptr},
+    {"_snk_then_close_read", snk_dyn_BinaryBase_p_params10_, 1, nullptr},
+    {"_snk_then_close_readline", snk_dyn_BinaryBase_p_params11_, 1, nullptr},
+    {"_snk_then_close_readlines", snk_dyn_BinaryBase_p_params12_, 1, nullptr},
+    {"_snk_then_close_write", snk_dyn_BinaryBase_p_params13_, 1, nullptr},
+    {"_snk_then_close_writelines", snk_dyn_BinaryBase_p_params14_, 1, nullptr},
+    {"_snk_iterate", nullptr, 0, nullptr},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_BinaryBase_p_{&BinaryBase_::descriptor, nullptr, 0, snk_dyn_BinaryBase_p_methods_, 16, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<BinaryBase_>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<BinaryBase_>};
+inline const bool snk_dyn_BinaryBase_p_registered_ = snakehead::dyn::register_class(&snk_dyn_BinaryBase_p_);
+
+// the names of class RawIOBase for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Method snk_dyn_RawIOBase_methods_[] = {
+    {"readall", nullptr, 0, nullptr},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_RawIOBase_{&RawIOBase::descriptor, nullptr, 0, snk_dyn_RawIOBase_methods_, 1, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<RawIOBase>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<RawIOBase>};
+inline const bool snk_dyn_RawIOBase_registered_ = snakehead::dyn::register_class(&snk_dyn_RawIOBase_);
+
+// the names of class BufferedIOBase for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Param snk_dyn_BufferedIOBase_params0_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BufferedIOBase_params1_[] = {{"buffer", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_BufferedIOBase_params2_[] = {{"buffer", 1, false}};
+inline const snakehead::dyn::Method snk_dyn_BufferedIOBase_methods_[] = {
+    {"read1", snk_dyn_BufferedIOBase_params0_, 1, nullptr},
+    {"readinto", snk_dyn_BufferedIOBase_params1_, 1, nullptr},
+    {"readinto1", snk_dyn_BufferedIOBase_params2_, 1, nullptr},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_BufferedIOBase_{&BufferedIOBase::descriptor, nullptr, 0, snk_dyn_BufferedIOBase_methods_, 3, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<BufferedIOBase>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<BufferedIOBase>};
+inline const bool snk_dyn_BufferedIOBase_registered_ = snakehead::dyn::register_class(&snk_dyn_BufferedIOBase_);
+
+// the names of class FileIO for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_FileIO_fields_[] = {
+    {"_name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->_name); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<FileIO*>(o)->_name = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(o, snakehead::dyn::to_union<std::variant<snakehead::Int, snakehead::str>>(v, "int | str")); }, true},
+    {"closefd", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->closefd); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<FileIO*>(o)->closefd = snakehead::dyn::to_bool(v); }, true},
+    {"_flags", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->_flags); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<FileIO*>(o)->_flags = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"_seekable", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->_seekable); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<FileIO*>(o)->_seekable = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"_waits", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->_waits); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<FileIO*>(o)->_waits = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"_file", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute '_file' of a 'FileIO'"); }, nullptr},
+    {"_fd", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->_fd); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<FileIO*>(o)->_fd = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+};
+inline const snakehead::dyn::Param snk_dyn_FileIO_params10_[] = {{"offset", 1, false}, {"whence", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_FileIO_params12_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_FileIO_params13_[] = {{"n", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_FileIO_params14_[] = {{"n", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_FileIO_params15_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_FileIO_params17_[] = {{"buffer", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_FileIO_params18_[] = {{"data", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_FileIO_params20_[] = {{"size", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_FileIO_params22_[] = {{"data", 0, false}};
+inline const snakehead::dyn::Method snk_dyn_FileIO_methods_[] = {
+    {"write_only", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<FileIO*>(o)->write_only(); return snakehead::Any(); }},
+    {"shown_name", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->shown_name()); }},
+    {"_check_closed", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<FileIO*>(o)->_check_closed(); return snakehead::Any(); }},
+    {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->enter_()); }},
+    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->repr_()); }},
+    {"fileno", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->fileno()); }},
+    {"isatty", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->isatty()); }},
+    {"readable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->readable()); }},
+    {"writable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->writable()); }},
+    {"seekable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->seekable()); }},
+    {"seek", snk_dyn_FileIO_params10_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->seek(snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[1])))); }},
+    {"tell", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->tell()); }},
+    {"truncate", snk_dyn_FileIO_params12_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->truncate((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+    {"_take", snk_dyn_FileIO_params13_, 1, nullptr},
+    {"_whole", snk_dyn_FileIO_params14_, 1, nullptr},
+    {"read", snk_dyn_FileIO_params15_, 1, nullptr},
+    {"readall", nullptr, 0, nullptr},
+    {"readinto", snk_dyn_FileIO_params17_, 1, nullptr},
+    {"write", snk_dyn_FileIO_params18_, 1, nullptr},
+    {"close", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<FileIO*>(o)->close(); return snakehead::Any(); }},
+    {"_start_buffer", snk_dyn_FileIO_params20_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<FileIO*>(o)->_start_buffer(snakehead::dyn::to_int(a[0])); return snakehead::Any(); }},
+    {"_pending", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->_pending()); }},
+    {"_put", snk_dyn_FileIO_params22_, 1, nullptr},
+    {"_flush_pending", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<FileIO*>(o)->_flush_pending(); return snakehead::Any(); }},
+};
+inline const snakehead::dyn::Field snk_dyn_FileIO_attrs_[] = {
+    {"name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->name()); }, &snakehead::dyn::property_set},
+    {"mode", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(o)->mode()); }, &snakehead::dyn::property_set},
+};
+inline const snakehead::dyn::Param snk_dyn_FileIO_init_[] = {{"file", 0, false}, {"mode", 0, true}, {"closefd", 0, true}};
+inline const snakehead::dyn::ClassTable snk_dyn_FileIO_{&FileIO::descriptor, snk_dyn_FileIO_fields_, 7, snk_dyn_FileIO_methods_, 24, snk_dyn_FileIO_attrs_, 2, nullptr, snk_dyn_FileIO_init_, 3, nullptr, 0, nullptr, 0, &snakehead::dyn::clone_object<FileIO>};
+inline const bool snk_dyn_FileIO_registered_ = snakehead::dyn::register_class(&snk_dyn_FileIO_);
+
+// the names of class BufferedFile for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_BufferedFile_fields_[] = {
+    {"raw", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<FileIO*>(static_cast<BufferedFile*>(o)->raw)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<BufferedFile*>(o)->raw = snakehead::dyn::to_object<FileIO>(v, false); }},
+    {"_size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->_size); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<BufferedFile*>(o)->_size = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"_data", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute '_data' of a 'BufferedFile'"); }, nullptr, true},
+    {"_pos", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->_pos); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<BufferedFile*>(o)->_pos = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+};
+inline const snakehead::dyn::Param snk_dyn_BufferedFile_params0_[] = {{"kind", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_BufferedFile_params11_[] = {{"size", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_BufferedFile_params12_[] = {{"size", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_BufferedFile_params14_[] = {{"size", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_BufferedFile_params15_[] = {{"limit", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_BufferedFile_params16_[] = {{"data", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_BufferedFile_params18_[] = {{"offset", 1, false}, {"whence", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BufferedFile_params20_[] = {{"size", 0, false}};
+inline const snakehead::dyn::Method snk_dyn_BufferedFile_methods_[] = {
+    {"_shown", snk_dyn_BufferedFile_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->_shown(snakehead::dyn::to_str(a[0]))); }},
+    {"fileno", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->fileno()); }},
+    {"isatty", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->isatty()); }},
+    {"readable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->readable()); }},
+    {"writable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->writable()); }},
+    {"seekable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->seekable()); }},
+    {"flush", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<BufferedFile*>(o)->flush(); return snakehead::Any(); }},
+    {"_settle", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<BufferedFile*>(o)->_settle(); return snakehead::Any(); }},
+    {"close", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<BufferedFile*>(o)->close(); return snakehead::Any(); }},
+    {"__iter__", nullptr, 0, nullptr},
+    {"_fill", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->_fill()); }},
+    {"_read", snk_dyn_BufferedFile_params11_, 1, nullptr},
+    {"_read1", snk_dyn_BufferedFile_params12_, 1, nullptr},
+    {"_peek", nullptr, 0, nullptr},
+    {"_readline", snk_dyn_BufferedFile_params14_, 1, nullptr},
+    {"_long_line", snk_dyn_BufferedFile_params15_, 1, nullptr},
+    {"_write", snk_dyn_BufferedFile_params16_, 1, nullptr},
+    {"_forget", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<BufferedFile*>(o)->_forget(); return snakehead::Any(); }},
+    {"seek", snk_dyn_BufferedFile_params18_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->seek(snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[1])))); }},
+    {"tell", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->tell()); }},
+    {"_truncate", snk_dyn_BufferedFile_params20_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->_truncate(snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None"))); }},
+};
+inline const snakehead::dyn::Field snk_dyn_BufferedFile_attrs_[] = {
+    {"closed", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->closed()); }, &snakehead::dyn::property_set},
+    {"name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->name()); }, &snakehead::dyn::property_set},
+    {"mode", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<BufferedFile*>(o)->mode()); }, &snakehead::dyn::property_set},
+};
+inline const snakehead::dyn::Param snk_dyn_BufferedFile_init_[] = {{"raw", 0, false}, {"buffer_size", 0, false}};
+inline const snakehead::dyn::ClassTable snk_dyn_BufferedFile_{&BufferedFile::descriptor, snk_dyn_BufferedFile_fields_, 4, snk_dyn_BufferedFile_methods_, 21, snk_dyn_BufferedFile_attrs_, 3, nullptr, snk_dyn_BufferedFile_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<BufferedFile>(), snakehead::dyn::to_object<FileIO>(a[0], false), snakehead::dyn::to_int(a[1])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<BufferedFile>};
+inline const bool snk_dyn_BufferedFile_registered_ = snakehead::dyn::register_class(&snk_dyn_BufferedFile_);
+
+// the names of class BufferedReader for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Param snk_dyn_BufferedReader_params2_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BufferedReader_params3_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BufferedReader_params4_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BufferedReader_params5_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BufferedReader_params6_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Method snk_dyn_BufferedReader_methods_[] = {
+    {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedReader*>(o)->enter_()); }},
+    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedReader*>(o)->repr_()); }},
+    {"read", snk_dyn_BufferedReader_params2_, 1, nullptr},
+    {"read1", snk_dyn_BufferedReader_params3_, 1, nullptr},
+    {"peek", snk_dyn_BufferedReader_params4_, 1, nullptr},
+    {"readline", snk_dyn_BufferedReader_params5_, 1, nullptr},
+    {"truncate", snk_dyn_BufferedReader_params6_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedReader*>(o)->truncate((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+    {"writable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedReader*>(o)->writable()); }},
+};
+inline const snakehead::dyn::Param snk_dyn_BufferedReader_init_[] = {{"raw", 0, false}, {"buffer_size", 0, true}};
+inline const snakehead::dyn::ClassTable snk_dyn_BufferedReader_{&BufferedReader::descriptor, nullptr, 0, snk_dyn_BufferedReader_methods_, 8, nullptr, 0, nullptr, snk_dyn_BufferedReader_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<BufferedReader>(), snakehead::dyn::to_object<FileIO>(a[0], false), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(131072) : snakehead::dyn::to_int(a[1]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<BufferedReader>};
+inline const bool snk_dyn_BufferedReader_registered_ = snakehead::dyn::register_class(&snk_dyn_BufferedReader_);
+
+// the names of class BufferedWriter for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Param snk_dyn_BufferedWriter_params2_[] = {{"data", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_BufferedWriter_params4_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Method snk_dyn_BufferedWriter_methods_[] = {
+    {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedWriter*>(o)->enter_()); }},
+    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedWriter*>(o)->repr_()); }},
+    {"write", snk_dyn_BufferedWriter_params2_, 1, nullptr},
+    {"readable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedWriter*>(o)->readable()); }},
+    {"truncate", snk_dyn_BufferedWriter_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedWriter*>(o)->truncate((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+};
+inline const snakehead::dyn::Param snk_dyn_BufferedWriter_init_[] = {{"raw", 0, false}, {"buffer_size", 0, true}};
+inline const snakehead::dyn::ClassTable snk_dyn_BufferedWriter_{&BufferedWriter::descriptor, nullptr, 0, snk_dyn_BufferedWriter_methods_, 5, nullptr, 0, nullptr, snk_dyn_BufferedWriter_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<BufferedWriter>(), snakehead::dyn::to_object<FileIO>(a[0], false), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(131072) : snakehead::dyn::to_int(a[1]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<BufferedWriter>};
+inline const bool snk_dyn_BufferedWriter_registered_ = snakehead::dyn::register_class(&snk_dyn_BufferedWriter_);
+
+// the names of class BufferedRandom for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params2_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params3_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params4_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params5_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params6_[] = {{"data", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params7_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Method snk_dyn_BufferedRandom_methods_[] = {
+    {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedRandom*>(o)->enter_()); }},
+    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedRandom*>(o)->repr_()); }},
+    {"read", snk_dyn_BufferedRandom_params2_, 1, nullptr},
+    {"read1", snk_dyn_BufferedRandom_params3_, 1, nullptr},
+    {"peek", snk_dyn_BufferedRandom_params4_, 1, nullptr},
+    {"readline", snk_dyn_BufferedRandom_params5_, 1, nullptr},
+    {"write", snk_dyn_BufferedRandom_params6_, 1, nullptr},
+    {"truncate", snk_dyn_BufferedRandom_params7_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BufferedRandom*>(o)->truncate((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+};
+inline const snakehead::dyn::Param snk_dyn_BufferedRandom_init_[] = {{"raw", 0, false}, {"buffer_size", 0, true}};
+inline const snakehead::dyn::ClassTable snk_dyn_BufferedRandom_{&BufferedRandom::descriptor, nullptr, 0, snk_dyn_BufferedRandom_methods_, 8, nullptr, 0, nullptr, snk_dyn_BufferedRandom_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<BufferedRandom>(), snakehead::dyn::to_object<FileIO>(a[0], false), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(131072) : snakehead::dyn::to_int(a[1]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<BufferedRandom>};
+inline const bool snk_dyn_BufferedRandom_registered_ = snakehead::dyn::register_class(&snk_dyn_BufferedRandom_);
+
+// the names of class TextIOBase for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Param snk_dyn_TextIOBase_params0_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_TextIOBase_params1_[] = {{"s", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_TextIOBase_params2_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_TextIOBase_params3_[] = {{"hint", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_TextIOBase_params4_[] = {{"lines", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_TextIOBase_params10_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_TextIOBase_params11_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_TextIOBase_params12_[] = {{"hint", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_TextIOBase_params13_[] = {{"data", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_TextIOBase_params14_[] = {{"lines", 1, false}};
+inline const snakehead::dyn::Method snk_dyn_TextIOBase_methods_[] = {
+    {"read", snk_dyn_TextIOBase_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOBase*>(o)->read((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+    {"write", snk_dyn_TextIOBase_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOBase*>(o)->write(snakehead::dyn::to_str(a[0]))); }},
+    {"readline", snk_dyn_TextIOBase_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOBase*>(o)->readline((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(-1) : snakehead::dyn::to_int(a[0])))); }},
+    {"readlines", snk_dyn_TextIOBase_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<TextIOBase*>(o)->readlines((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+    {"writelines", snk_dyn_TextIOBase_params4_, 1, nullptr},
+    {"__iter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<TextIOBase*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"__next__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOBase*>(o)->snk_u_ZuZunext_Zu()); }},
+    {"_snk_then_close_first", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<TextIOBase*>(o)->_snk_then_close_first()); }},
+    {"_snk_then_close___next__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOBase*>(o)->snk_u_Zusnk_then_close_ZuZunext_Zu()); }},
+    {"_snk_then_close_iterate", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<TextIOBase*>(o)->_snk_then_close_iterate()); }},
+    {"_snk_then_close_read", snk_dyn_TextIOBase_params10_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOBase*>(o)->_snk_then_close_read((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+    {"_snk_then_close_readline", snk_dyn_TextIOBase_params11_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOBase*>(o)->_snk_then_close_readline((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(-1) : snakehead::dyn::to_int(a[0])))); }},
+    {"_snk_then_close_readlines", snk_dyn_TextIOBase_params12_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<TextIOBase*>(o)->_snk_then_close_readlines((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+    {"_snk_then_close_write", snk_dyn_TextIOBase_params13_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOBase*>(o)->_snk_then_close_write(snakehead::dyn::to_str(a[0]))); }},
+    {"_snk_then_close_writelines", snk_dyn_TextIOBase_params14_, 1, nullptr},
+    {"_snk_iterate", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<TextIOBase*>(o)->_snk_iterate()); }},
+};
+inline const snakehead::dyn::Field snk_dyn_TextIOBase_attrs_[] = {
+    {"encoding", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOBase*>(o)->encoding()); }, &snakehead::dyn::property_set},
+    {"errors", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOBase*>(o)->errors()); }, &snakehead::dyn::property_set},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_TextIOBase_{&TextIOBase::descriptor, nullptr, 0, snk_dyn_TextIOBase_methods_, 16, snk_dyn_TextIOBase_attrs_, 2, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<TextIOBase>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<TextIOBase>};
+inline const bool snk_dyn_TextIOBase_registered_ = snakehead::dyn::register_class(&snk_dyn_TextIOBase_);
+
+// the names of class TextIOWrapper for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_TextIOWrapper_fields_[] = {
+    {"buffer", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<BufferedIOBase*>(static_cast<TextIOWrapper*>(o)->buffer)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->buffer = snakehead::dyn::to_object<BufferedIOBase>(v, false); }},
+    {"_encoding", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_encoding); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_encoding = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
+    {"_kind", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_kind); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_kind = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"_codec", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_codec); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_codec = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
+    {"_errors", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_errors); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_errors = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
+    {"_plain", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_plain); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_plain = snakehead::dyn::to_bool(v); }, true},
+    {"line_buffering", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->line_buffering); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->line_buffering = snakehead::dyn::to_bool(v); }, true},
+    {"write_through", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->write_through); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->write_through = snakehead::dyn::to_bool(v); }, true},
+    {"mode", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->mode); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->mode = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
+    {"_universal", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_universal); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_universal = snakehead::dyn::to_bool(v); }, true},
+    {"_translate", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_translate); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_translate = snakehead::dyn::to_bool(v); }, true},
+    {"_end", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_end); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_end = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
+    {"_written_end", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_written_end); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_written_end = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
+    {"_text", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_text); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_text = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
+    {"_at", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_at); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_at = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"_tail", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute '_tail' of a 'TextIOWrapper'"); }, nullptr, true},
+    {"_raw", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute '_raw' of a 'TextIOWrapper'"); }, nullptr, true},
+    {"_seen", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_seen); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_seen = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"_telling", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_telling); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_telling = snakehead::dyn::to_bool(v); }, true},
+    {"_starting", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_starting); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_starting = snakehead::dyn::to_bool(v); }, true},
+    {"_mark_due", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_mark_due); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TextIOWrapper*>(o)->_mark_due = snakehead::dyn::to_bool(v); }, true},
+};
+inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params2_[] = {{"line_buffering", 2, true}, {"write_through", 2, true}};
+inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params10_[] = {{"data", 0, false}, {"final", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params13_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params14_[] = {{"start", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params15_[] = {{"size", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params19_[] = {{"s", 1, false}};
+inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params21_[] = {{"data", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params23_[] = {{"cookie", 1, false}, {"whence", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params24_[] = {{"pos", 1, true}};
+inline const snakehead::dyn::Method snk_dyn_TextIOWrapper_methods_[] = {
+    {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->enter_()); }},
+    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->repr_()); }},
+    {"reconfigure", snk_dyn_TextIOWrapper_params2_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<TextIOWrapper*>(o)->reconfigure((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<bool, std::monostate>>(std::variant<bool, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<bool, std::monostate>>(a[0], "bool | None")), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<bool, std::monostate>>(std::variant<bool, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<bool, std::monostate>>(a[1], "bool | None"))); return snakehead::Any(); }},
+    {"fileno", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->fileno()); }},
+    {"isatty", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->isatty()); }},
+    {"readable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->readable()); }},
+    {"writable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->writable()); }},
+    {"seekable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->seekable()); }},
+    {"flush", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<TextIOWrapper*>(o)->flush(); return snakehead::Any(); }},
+    {"close", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<TextIOWrapper*>(o)->close(); return snakehead::Any(); }},
+    {"_decode", snk_dyn_TextIOWrapper_params10_, 2, nullptr},
+    {"_more", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_more()); }},
+    {"_start_reading", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<TextIOWrapper*>(o)->_start_reading(); return snakehead::Any(); }},
+    {"read", snk_dyn_TextIOWrapper_params13_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->read((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+    {"_line_end", snk_dyn_TextIOWrapper_params14_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_line_end(snakehead::dyn::to_int(a[0]))); }},
+    {"readline", snk_dyn_TextIOWrapper_params15_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->readline((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(-1) : snakehead::dyn::to_int(a[0])))); }},
+    {"__iter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<TextIOWrapper*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"__next__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->snk_u_ZuZunext_Zu()); }},
+    {"_forget", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<TextIOWrapper*>(o)->_forget(); return snakehead::Any(); }},
+    {"write", snk_dyn_TextIOWrapper_params19_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->write(snakehead::dyn::to_str(a[0]))); }},
+    {"_bytes_read", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->_bytes_read()); }},
+    {"_characters", snk_dyn_TextIOWrapper_params21_, 1, nullptr},
+    {"tell", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->tell()); }},
+    {"seek", snk_dyn_TextIOWrapper_params23_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->seek(snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[1])))); }},
+    {"truncate", snk_dyn_TextIOWrapper_params24_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->truncate((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+    {"_snk_iterate", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<TextIOWrapper*>(o)->_snk_iterate()); }},
+};
+inline const snakehead::dyn::Field snk_dyn_TextIOWrapper_attrs_[] = {
+    {"encoding", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->encoding()); }, &snakehead::dyn::property_set},
+    {"errors", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->errors()); }, &snakehead::dyn::property_set},
+    {"newlines", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->newlines()); }, &snakehead::dyn::property_set},
+    {"closed", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->closed()); }, &snakehead::dyn::property_set},
+    {"name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TextIOWrapper*>(o)->name()); }, &snakehead::dyn::property_set},
+};
+inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_init_[] = {{"buffer", 0, false}, {"encoding", 0, true}, {"errors", 0, true}, {"newline", 0, true}, {"line_buffering", 0, true}, {"write_through", 0, true}};
+inline const snakehead::dyn::ClassTable snk_dyn_TextIOWrapper_{&TextIOWrapper::descriptor, snk_dyn_TextIOWrapper_fields_, 21, snk_dyn_TextIOWrapper_methods_, 26, snk_dyn_TextIOWrapper_attrs_, 5, nullptr, snk_dyn_TextIOWrapper_init_, 6, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<TextIOWrapper>(), snakehead::dyn::to_object<BufferedIOBase>(a[0], false), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1], "str | None")), (snakehead::dyn::missing(a[2]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[2], "str | None")), (snakehead::dyn::missing(a[3]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[3], "str | None")), (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[5]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<TextIOWrapper>};
+inline const bool snk_dyn_TextIOWrapper_registered_ = snakehead::dyn::register_class(&snk_dyn_TextIOWrapper_);
+
+// the names of class _Standard for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_Standard_p_fields_[] = {
+    {"_which", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Standard_*>(o)->_which); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Standard_*>(o)->_which = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+};
+inline const snakehead::dyn::Param snk_dyn_Standard_p_params3_[] = {{"data", 1, false}};
+inline const snakehead::dyn::Method snk_dyn_Standard_p_methods_[] = {
+    {"fileno", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Standard_*>(o)->fileno()); }},
+    {"isatty", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Standard_*>(o)->isatty()); }},
+    {"writable", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Standard_*>(o)->writable()); }},
+    {"write", snk_dyn_Standard_p_params3_, 1, nullptr},
+    {"flush", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Standard_*>(o)->flush(); return snakehead::Any(); }},
+};
+inline const snakehead::dyn::Field snk_dyn_Standard_p_attrs_[] = {
+    {"name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Standard_*>(o)->name()); }, &snakehead::dyn::property_set},
+};
+inline const snakehead::dyn::Param snk_dyn_Standard_p_init_[] = {{"which", 0, false}};
+inline const snakehead::dyn::ClassTable snk_dyn_Standard_p_{&Standard_::descriptor, snk_dyn_Standard_p_fields_, 1, snk_dyn_Standard_p_methods_, 5, snk_dyn_Standard_p_attrs_, 1, nullptr, snk_dyn_Standard_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Standard_>(), snakehead::dyn::to_int(a[0])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Standard_>};
+inline const bool snk_dyn_Standard_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Standard_p_);
+
 }  // namespace snk::io

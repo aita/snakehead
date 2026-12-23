@@ -1101,38 +1101,38 @@ f 73 97 17 first_square_above
 139 36 print("row without 2:", row)
 144 37 for a in [1, 2, 3]:
 152 38 for b in [10, 20]:
-159 41 if a == 2:
-160 42 break
-163 43 print("after inner", a)
-167 37 for a in [1, 2, 3]:
-168 45 print("not reached")
-171 46 none: list[int] = []
-173 47 for x in none:
-177 48 print(x)
-181 50 print("empty loop: else runs")
-183 51 n = 0
-185 52 while n < 3:
-188 53 n += 1
-189 54 if n == 2:
-190 55 continue
-192 56 print("n", n)
-195 58 print("while done", n)
-198 59 print("a", "b", "c", sep="-")
-200 60 print("no newline", end="")
-202 61 print(" ...then this")
-204 62 print(1, 2.5, True, None, sep=", ", end=".\n")
-206 63 print("x", "y", sep=None, end=None)
-208 64 print(1, 2, 3, sep="")
-210 65 print(end="")
-212 66 print("", end="|")
-214 67 print()
-216 68 for i in range(3):
-218 69 print(i, end=" " if i < 2 else "\n")
-220 70 print("to", "stderr", sep="_", end="!\n", file=sys.stderr)
-222 71 print("multi\nline", "text", sep="\n")
-224 72 print("last without newline", end="")
-f 101 226 28 main
-229 1 """for ... else and while ... else: the else block runs when the loop ends without a
-f 230 235 1 <module>
-252 28 def main() -> None:
-257 76 main()
+160 41 if a == 2:
+161 42 break
+164 43 print("after inner", a)
+168 37 for a in [1, 2, 3]:
+169 45 print("not reached")
+172 46 none: list[int] = []
+174 47 for x in none:
+178 48 print(x)
+182 50 print("empty loop: else runs")
+184 51 n = 0
+186 52 while n < 3:
+189 53 n += 1
+190 54 if n == 2:
+191 55 continue
+193 56 print("n", n)
+196 58 print("while done", n)
+199 59 print("a", "b", "c", sep="-")
+201 60 print("no newline", end="")
+203 61 print(" ...then this")
+205 62 print(1, 2.5, True, None, sep=", ", end=".\n")
+207 63 print("x", "y", sep=None, end=None)
+209 64 print(1, 2, 3, sep="")
+211 65 print(end="")
+213 66 print("", end="|")
+215 67 print()
+217 68 for i in range(3):
+219 69 print(i, end=" " if i < 2 else "\n")
+221 70 print("to", "stderr", sep="_", end="!\n", file=sys.stderr)
+223 71 print("multi\nline", "text", sep="\n")
+225 72 print("last without newline", end="")
+f 101 227 28 main
+230 1 """for ... else and while ... else: the else block runs when the loop ends without a
+f 231 236 1 <module>
+253 28 def main() -> None:
+258 76 main()

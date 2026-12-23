@@ -97,17 +97,19 @@ void main()
         snakehead::shadow::safe_point();
         for (snakehead::Int n_item_1 : snk_held_2) {
             snakehead::shadow::root<6>(snk_roots_, n_item_1);
-            snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, n = n_item_1);
             SNK_SAFEPOINT(22);
             snakehead::shadow::root<4>(snk_roots_, total += n);
+            snakehead::shadow::safe_point_big(total);
+            snakehead::shadow::root<4>(snk_roots_, total);
         }
     }
     for (snakehead::str k : counts) {
         snakehead::shadow::root<7>(snk_roots_, k);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(24);
         snakehead::shadow::root<4>(snk_roots_, total += snakehead::len(k));
+        snakehead::shadow::safe_point_big(total);
+        snakehead::shadow::root<4>(snk_roots_, total);
     }
     snakehead::print("total", total);
     snakehead::shadow::root<4>(snk_roots_, total);

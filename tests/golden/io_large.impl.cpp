@@ -33,7 +33,7 @@ void snk_h_top()
               snakehead::bytes, snakehead::bytes, ::snk::io::BufferedReader*,
               ::snk::io::BufferedReader*, ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*,
               snakehead::Int, snakehead::str, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::Int, snakehead::bytes);
+              snakehead::Int, snakehead::bytes, snakehead::Int);
     ::snk::os::snk_h_init();
     SNK_CHECK(3);
     snakehead::shadow::safe_point();
@@ -230,6 +230,8 @@ void snk_h_top()
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     for (snakehead::Int snk_h_elt_19_46 : tmp_8) {
+        snakehead::shadow::root<18>(snk_roots_, snk_h_elt_19_46);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(19);
         if (snk_h_elt_19_46 != 0) {
             snk_h_comp_19_46 = true;

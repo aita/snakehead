@@ -89,6 +89,7 @@ snakehead::str first(snakehead::str path)
             SNK_FRAME(void);
             while (TextIOBase_snk_then_close_iterate_1->snk_h_next(line)) {
                 snakehead::shadow::root<2>(snk_roots_, line);
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(17);
                 snakehead::shadow::root<1>(snk_roots_, result = line);
                 returning = true;
@@ -776,6 +777,7 @@ void loops(snakehead::str path)
             SNK_FRAME(void);
             while (TextIOBase_snk_then_close_iterate_8->snk_h_next(snk_h_v_line_49_55)) {
                 snakehead::shadow::root<53>(snk_roots_, snk_h_v_line_49_55);
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(49);
                 if (snk_h_v_line_49_55 == "two\n") {
                     snk_h_comp_49_55 = true;

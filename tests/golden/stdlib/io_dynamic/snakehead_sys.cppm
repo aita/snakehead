@@ -83,4 +83,24 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/snakehead_sys.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
+// the names of class float_info for dynamic code (snakehead::dyn::ClassTable)
+inline const snakehead::dyn::Field snk_dyn_float_info_fields_[] = {
+    {"max", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->max); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<float_info*>(o)->max = snakehead::dyn::to_float(v); }, true},
+    {"max_exp", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->max_exp); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<float_info*>(o)->max_exp = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"max_10_exp", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->max_10_exp); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<float_info*>(o)->max_10_exp = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"min", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->min); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<float_info*>(o)->min = snakehead::dyn::to_float(v); }, true},
+    {"min_exp", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->min_exp); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<float_info*>(o)->min_exp = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"min_10_exp", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->min_10_exp); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<float_info*>(o)->min_10_exp = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"dig", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->dig); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<float_info*>(o)->dig = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"mant_dig", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->mant_dig); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<float_info*>(o)->mant_dig = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"epsilon", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->epsilon); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<float_info*>(o)->epsilon = snakehead::dyn::to_float(v); }, true},
+    {"radix", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->radix); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<float_info*>(o)->radix = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"rounds", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->rounds); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<float_info*>(o)->rounds = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+};
+inline const snakehead::dyn::Method snk_dyn_float_info_methods_[] = {
+    {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<float_info*>(o)->repr_()); }},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_float_info_{&float_info::descriptor, snk_dyn_float_info_fields_, 11, snk_dyn_float_info_methods_, 1, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<float_info>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<float_info>};
+inline const bool snk_dyn_float_info_registered_ = snakehead::dyn::register_class(&snk_dyn_float_info_);
+
 }  // namespace snk::snakehead_sys

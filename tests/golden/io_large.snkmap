@@ -1597,6 +1597,6 @@ l 154 168
 l 190 208
 209 17 with open(path) as t:
 211 19 print(bytes(3), bytes(0), len(bytes(300000)), any(bytes(300000)))
-247 20 os.remove(path)
-f 26 250 1 <module>
-253 1 """A file read whole into its own bytes (io.FileIO._whole), and bytes(n)."""
+249 20 os.remove(path)
+f 26 252 1 <module>
+255 1 """A file read whole into its own bytes (io.FileIO._whole), and bytes(n)."""

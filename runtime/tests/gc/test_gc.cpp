@@ -982,6 +982,59 @@ TEST(gc_step_wanted_paces_safe_points)
     finish_cycle();
 }
 
+/* A safe point that may take no step (a frame under way is not rooted) lowers the flag alone
+ * (decline_step()): the step stays due, and the next allocation and the end of an unrooted frame ask for it
+ * again; request_mark() asks at once; the flag follows a switch of heaps. */
+TEST(gc_a_step_put_off_is_asked_for_again)
+{
+    snakehead::gc::Heap heap;
+    snakehead::gc::Heap::Scope here(heap);
+    Holder keep;
+    CHECK(snakehead::gc::step_due());
+    for (int i = 0; i < 3; ++i) {
+        snakehead::gc::decline_step();
+        CHECK(!snakehead::gc::step_wanted() && snakehead::gc::step_due());
+        keep.node = make<Node>();
+        CHECK(snakehead::gc::step_wanted());
+        /* with no allocation between: as the unrooted frame ends */
+        snakehead::gc::set_unrooted_frames(1);
+        snakehead::gc::decline_step();
+        CHECK(!snakehead::gc::step_wanted());
+        snakehead::gc::set_unrooted_frames(0);
+        CHECK(snakehead::gc::step_wanted());
+        /* where nothing is rooted, not for 16 KiB more */
+        const std::uint64_t before = snakehead::gc::allocated_bytes();
+        snakehead::gc::postpone_step();
+        CHECK_EQ(snakehead::gc::allocated_bytes(), before);
+        while (!snakehead::gc::step_wanted())
+            keep.node = make<Node>();
+        const std::uint64_t n = snakehead::gc::allocated_bytes() - before;
+        CHECK(n >= 16 * 1024 && n <= 16 * 1024 + 64);
+    }
+    CHECK(snakehead::gc::collect_step() == Status::ok);
+    finish_cycle();
+    CHECK(snakehead::gc::collect_step() == Status::ok);
+    CHECK(!snakehead::gc::step_wanted());
+    {
+        /* a new heap's first step is due; back here none is, which the first safe point finds */
+        snakehead::gc::Heap other;
+        snakehead::gc::Heap::Scope there(other);
+        CHECK(snakehead::gc::step_wanted() && snakehead::gc::step_due());
+    }
+    CHECK(!snakehead::gc::step_due());
+    snakehead::gc::decline_step();
+    CHECK(!snakehead::gc::step_wanted());
+    const std::uint64_t before = snakehead::gc::allocated_bytes();
+    snakehead::gc::request_mark();
+    CHECK(snakehead::gc::step_wanted() && snakehead::gc::step_due());
+    CHECK_EQ(snakehead::gc::allocated_bytes(), before);
+    snakehead::gc::set_test_mode(true);
+    snakehead::gc::postpone_step();
+    CHECK(snakehead::gc::step_due());
+    snakehead::gc::set_test_mode(false);
+    finish_cycle();
+}
+
 /* A mark ends while the program allocates, between its steps, more than a step traces: each new
  * object is grey and each link of it logged. Every object here stays reached (a chain a root
  * holds), as in a program that builds a tree; the budget's doubling ends the mark. */

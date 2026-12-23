@@ -52,6 +52,6 @@ f 129 141 39 maybe
 316 65 ob.append((4, None))
 318 66 print([(n, None if b is None else b.name()) for n, b in ob])
 340 67 for a, c in ys:
-343 68 if c is None:
+342 68 if c is None:
 344 69 print(a, "none")
 f 145 347 43 main

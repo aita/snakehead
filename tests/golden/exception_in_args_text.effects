@@ -136,8 +136,8 @@ TextIOWrapper.writable: may raise ValueError; noalloc
 TextIOWrapper.seekable: may raise ValueError, Exception; may allocate: line 1530 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 511)
 TextIOWrapper.flush: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 1535 calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 668)
 TextIOWrapper.close: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 1541 calls TextIOWrapper.flush, which calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 668)
-TextIOWrapper._decode: may raise Exception, IndexError, UnicodeDecodeError, LookupError, ValueError; may allocate: line 1558 allocates a bytes
-TextIOWrapper._more: may raise UnsupportedOperation, Exception, IndexError, UnicodeDecodeError, LookupError, ValueError; may allocate: line 1583 calls TextIOWrapper._decode, which allocates a bytes (line 1558)
+TextIOWrapper._decode: may raise Exception, IndexError, UnicodeDecodeError, LookupError, ValueError; may allocate: line 1550 allocates a bytes
+TextIOWrapper._more: may raise UnsupportedOperation, Exception, IndexError, UnicodeDecodeError, LookupError, ValueError; may allocate: line 1583 calls TextIOWrapper._decode, which allocates a bytes (line 1550)
 TextIOWrapper._start_reading: may raise ValueError, UnsupportedOperation; noalloc
 TextIOWrapper.read: may raise ValueError, UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate: line 1598 allocates a str
 TextIOWrapper._line_end: noraise; may allocate: line 1618 makes an int that has no range (`self._text.find("\n", start)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
@@ -174,8 +174,8 @@ TextIOWrapper___iter__: may raise ValueError, UnsupportedOperation, UnicodeEncod
 TextIOWrapper__snk_iterate: may raise ValueError, UnsupportedOperation, UnicodeEncodeError, IndexError, Exception, UnicodeDecodeError, LookupError; may allocate: line 1676 is a generator, whose call allocates its frame
 $init: noraise; noalloc
 [../../stdlib/traceback.py]
-_type_name: noraise; noalloc
-_safe_str: noraise; noalloc
+_type_name: noraise; may allocate: line 67 allocates a str
+_safe_str: noraise; may allocate: line 73 allocates a str
 format_exception_only: may raise ValueError; may allocate: line 228 calls _exception_only, which allocates a list (line 234)
 _exception_only: may raise ValueError; may allocate: line 234 allocates a list
 $init: noraise; noalloc

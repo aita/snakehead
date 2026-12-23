@@ -122,7 +122,7 @@ def main() -> int:
         # (the modules of its own that no CPython has, which the others import by name)
         for p in pkg.glob("snakehead_*.py"):
             shutil.move(p, stubs)
-        ok, out = mypy(sorted(stubs.glob("*.py")) + sorted(p for p in pkg.rglob("*.py") if p.name != "__init__.py" or p.parent != pkg),
+        ok, out = mypy(sorted(stubs.glob("*.py")) + sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
                        Path(tmp), [stubs])
         print(f"{'ok  ' if ok else 'FAIL'} stdlib")
         if not ok:

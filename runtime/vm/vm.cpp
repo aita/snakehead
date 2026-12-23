@@ -243,6 +243,7 @@ Word tview_new(Word dict);   // dynamic.inc
 Word job_new(Word ex);
 // member: into a union of typed code, where a tuple's list stays the same list
 Word box_as(Word v, const Image* im, std::uint32_t t, bool member = false);
+Word box_field(Word v, const Image* im, std::uint32_t t);
 // w, an Any, as a value of type t; member: a union's member (of a tuple too), whose dict may be a
 // typed one, held as it is
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
@@ -410,6 +411,25 @@ void trace_raw_list(snakehead::gc::Object* g, Tracer& t) noexcept
         mark_raw(x);
     o->items.trace_buffer(t);
 }
+// A typed object's typed list as dynamic code reads it: snakehead::FieldList over Words
+struct FieldListW final : ListObject<Word> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Object* of = nullptr;
+    void trace_fields(Tracer& t) const
+    {
+        ListObject<Word>::trace_fields(t);
+        t.edge(of);
+    }
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        if (from == 0)
+            t.edge(of);
+        return ListObject<Word>::trace_from(t, from, max_marks);
+    }
+};
+const GcType FieldListW::gc_type = snakehead::heap_type<FieldListW>();
+const Descriptor FieldListW::descriptor = snakehead::detail::runtime_descriptor<FieldListW>("list", Kind::List);
 inline void hold_raw(list<Word>& l)
 {
     static snakehead::gc::Type v = [] {
@@ -597,6 +617,7 @@ struct Func {
     };
     InPlace<RegType> rtypes;
     struct Image* image = nullptr;
+    mutable Object* value = nullptr;   // the function as a value, once it is read: one object (function_value)
 #if SNAKEHEAD_VM_JIT
     // the JIT's (jit/jit.inc): its code and that code's first byte, and what counts towards it
     mutable const struct jit::FnCode* jit = nullptr;
@@ -2491,6 +2512,20 @@ Word call_function(const Func* f, Word* args, std::uint32_t n);
 Word call_function_pending(const Func* f, Word* args, std::uint32_t n);
 std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
+int value_equal(Word a, Word b);   // dynamic.inc
+#ifndef SNAKEHEAD_VM_C_STACK_MARGIN   // (c_stack_low)
+#define SNAKEHEAD_VM_C_STACK_MARGIN 3072
+#endif
+// A comparison of two lists, tuples or dicts of Anys, counted as a call: of ones that hold
+// themselves it is a RecursionError, by the depth or by the C stack a microcontroller has left
+struct CompareDepth {
+    const snakehead::recursion_guard depth;
+    CompareDepth()
+    {
+        if (&snakehead_stack_left != nullptr && snakehead_stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN) [[unlikely]]
+            snakehead::fault_recursion();
+    }
+};
 bool any_truth(Word w);
 inline std::int64_t tuple_size(const Object* o);
 // which of a union's named members (TypeDesc::items) the Any w holds: its type's index, or -1
@@ -2605,6 +2640,7 @@ snakehead::str vm_exception_str(BaseException* e)
     return as_str(w);
 }
 
+bool is_dynamic_iterator(const Object* o);   // dynamic.inc
 bool is_script_object(const Object* o);
 
 // repr(e) of one whose script class has its own __repr__ (snakehead::exception_own_repr)
@@ -3440,6 +3476,15 @@ Word from_any(const snakehead::Any& a)
         }
         return wp(a.object());
     }
+    // a tuple of the runtime's (a KeyError's key: key_any), which is a list of Anys there
+    if (Object* o = a.object(); a.type() == &snakehead::tuple_type && o->type == &ListObject<snakehead::Any>::gc_type) {
+        const std::size_t n = static_cast<ListObject<snakehead::Any>*>(o)->items.size();
+        Object* t = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
+        for (std::size_t i = 0; i < n; i++)
+            fields_of(t)[i] = from_any(static_cast<ListObject<snakehead::Any>*>(o)->items[i]);
+        return wp(t);
+    }
+    return wp(a.object());
 }
 
 inline bool is_list_object(const Object* o)
@@ -3449,7 +3494,7 @@ inline bool is_list_object(const Object* o)
         || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type || t == &ListObject<std::uint8_t>::gc_type
         || t == &ListObject<std::int8_t>::gc_type || t == &ListObject<std::int16_t>::gc_type
         || t == &ListObject<std::uint16_t>::gc_type || t == &ListObject<std::int32_t>::gc_type
-        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type;
+        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type;
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || o->type == &VDictA::gc_type; }
 
@@ -3608,6 +3653,10 @@ std::string any_text_in(Word w, bool as_str_, const TextOf* up)
         return gen_text(o);
     if (o->type == &fn_class_gctype())
         return fn_text(o);
+    if (descriptor_of(o) != nullptr && is_instance(o, &BaseException::descriptor))   // (a class's own __str__ first)
+        return object_text(o, as_str_);
+    if (o->type->trace != trace_vobj && !is_dynamic_iterator(o))   // the runtime's own (object()): no VClass
+        return snakehead::any_repr_text(to_any(wp(o)));
     return object_text(o, as_str_);
 }
 
@@ -3628,6 +3677,8 @@ bool any_equal(Word a, Word b)
             return false;
         return any_equal(ea != nullptr ? va : a, eb != nullptr ? vb : b);
     }
+    if (is_typebox(a) || is_typebox(b))   // type objects: the same class
+        return same_typebox(a, b);
     const AnyKind ka = any_kind(a), kb = any_kind(b);
     // an object and a value of another kind: its class's __eq__, where that takes any value (one
     // written `other: object` takes its own class: SPEC.md 8.1 item 28)
@@ -3668,13 +3719,15 @@ bool any_equal(Word a, Word b)
         return true;
     if (a.p->type == &StrObject::gc_type)
         return b.p->type == &StrObject::gc_type && as_str(a) == as_str(b);
+    if (const int same = value_equal(a, b); same >= 0)
+        return same > 0;
     if (is_bytes_like(a.p) || is_bytes_like(b.p))   // (a bytes equals a bytearray of its bytes)
         return is_bytes_like(a.p) && is_bytes_like(b.p) && bview(a).view() == bview(b).view();
     if (is_list_object(a.p) && is_list_object(b.p)) {
         const std::int64_t n = list_size(a.p);
         if (n != list_size(b.p))
             return false;
-        const snakehead::recursion_guard depth;
+        const CompareDepth depth;
         for (std::int64_t i = 0; i < n; i++)
             if (!any_equal(any_of_element(a.p, i), any_of_element(b.p, i)))
                 return false;
@@ -3684,7 +3737,7 @@ bool any_equal(Word a, Word b)
         const std::int64_t n = tuple_size(a.p);
         if (n != tuple_size(b.p))
             return false;
-        const snakehead::recursion_guard depth;
+        const CompareDepth depth;
         for (std::int64_t i = 0; i < n; i++)
             if (!any_equal(fields_of(a.p)[i], fields_of(b.p)[i]))
                 return false;
@@ -3692,7 +3745,7 @@ bool any_equal(Word a, Word b)
     }
     if (const int r = ranges_or_views_equal(a, b); r >= 0)
         return r != 0;
-    const snakehead::recursion_guard depth;   // (of a dict's values and a class's __eq__)
+    const CompareDepth depth;   // (of a dict's values and a class's __eq__)
     if (int r = dicts_equal(a.p, b.p); r >= 0)
         return r != 0;
     if (is_set_object(a.p) || is_set_object(b.p))
@@ -4061,6 +4114,24 @@ FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
     o->self_ = self;
     o->ncap = ncap;
     return o;
+}
+
+// A module's function as a value: one object for all who read it, as CPython's (h is h)
+std::vector<const Func*> read_functions;
+void trace_functions(Tracer& t, void*) noexcept
+{
+    for (const Func* f : read_functions)
+        t.edge(f->value);
+}
+Object* function_value(const Func* f)
+{
+    if (f->value == nullptr) {
+        if (read_functions.empty() && snakehead::gc::add_root_tracer(trace_functions, nullptr) != snakehead::gc::Status::ok)
+            vm_fatal("the register VM could not add its functions' trace");
+        read_functions.push_back(f);
+        f->value = new_fn(f, nullptr, 0);
+    }
+    return f->value;
 }
 
 std::string fn_text(Object* o)
@@ -4981,7 +5052,7 @@ void reflect_vars(Object* o, Word* r)
     d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
     *r = wp(d.object());
     auto put = [&](std::uint32_t i) {
-        const Word v = box_as(fields_of(o)[i], c->image, c->field_types[i]);
+        const Word v = box_field(fields_of(o)[i], c->image, c->field_types[i]);
         dict<str, Word>::of_object(static_cast<VDictS*>(r->p)).set(str(c->fields[i]), v);
     };
     if (c->set_slot >= 0) {   // the fields it set, as it first set them
@@ -5447,7 +5518,7 @@ void reflect_native(int op, Word* a, Word* r)
     Word fv;
     bool found = i >= 0 && read_field(o, static_cast<std::uint32_t>(i), &fv);
     if (i >= 0 && found && op != 1)
-        *r = box_as(fv, c->image, c->field_types[static_cast<std::size_t>(i)]);
+        *r = box_field(fv, c->image, c->field_types[static_cast<std::size_t>(i)]);
     if (i < 0) {
         const std::uint8_t k = member_kind(c, n);
         if (k != 0) {
@@ -5835,6 +5906,10 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             // R[A] = the function W with the captures R[B], ..., R[B+C-1]
             const Func* f = im->funcrefs[*ip++];
             const std::uint32_t b = opB(ins), n = opC(ins);
+            if (n == 0 && b == 1) {   // a module's function
+                R[a] = wp(function_value(f));
+                break;
+            }
             FnObj* o = new_fn(f, nullptr, n);
             for (std::uint32_t i = 0; i < n; i++)
                 o->caps()[i] = R[b + i];
@@ -6601,9 +6676,6 @@ namespace {
 // where a call in the loop takes none. On a microcontroller the task's stack (12 KiB on the
 // Pico) runs out before the VM's frames (64): RecursionError, as CPython's C recursion limit,
 // once less than SNAKEHEAD_VM_C_STACK_MARGIN bytes are left (open point 13).
-#ifndef SNAKEHEAD_VM_C_STACK_MARGIN
-#define SNAKEHEAD_VM_C_STACK_MARGIN 3072
-#endif
 bool c_stack_low()
 {
     if (&snakehead_stack_left == nullptr || snakehead_stack_left() >= SNAKEHEAD_VM_C_STACK_MARGIN) [[likely]]
