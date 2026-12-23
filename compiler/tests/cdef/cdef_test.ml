@@ -49,26 +49,59 @@ let () =
   let names = List.map (fun (f : Cdef.fn) -> f.name) d.fns in
   check "names" (names = [ "f"; "g"; "h"; "k"; "n" ]);
   let f = List.nth d.fns 0 and g = List.nth d.fns 1 and h = List.nth d.fns 2 and k = List.nth d.fns 3 in
-  check "f's types" (List.map (fun (t : Cdef.ctype) -> t.c) f.args = [ "int"; "int" ] && (Option.get f.ret).c = "int");
-  check "g's result" ((Option.get g.ret).cpp = "unsigned long long" && g.args = []);
-  check "h: void, and the typedef by its name in C, resolved in C++" (h.ret = None
-      && List.map (fun (t : Cdef.ctype) -> t.c) h.args = [ "short"; "signed char"; "unsigned int"; "long"; "flags_t" ]
-      && (List.nth h.args 4).cpp = "std::uint32_t");
-  check "k's kinds" (List.map (fun (t : Cdef.ctype) -> t.kind) k.args = [ KFloat; KFloat; KBool; KBool ]);
+  check "f's types" (List.map Cdef.c_name f.args = [ "int"; "int" ] && Cdef.c_name f.ret = "int");
+  check "g's result" (Cdef.cpp_name g.ret = "unsigned long long" && g.args = []);
+  check "h: void, and the typedef by its name in C, resolved in C++ and in cffi's name" (h.ret.d = Cdef.Void
+      && List.map Cdef.c_name h.args = [ "short"; "signed char"; "unsigned int"; "long"; "flags_t" ]
+      && Cdef.cpp_name (List.nth h.args 4) = "std::uint32_t" && Cdef.show (List.nth h.args 4) = "uint32_t");
+  check "k's kinds" (List.map (fun (t : Cdef.ctype) -> match t.d with Cdef.Scalar (_, _, k) -> k | _ -> KChar) k.args = [ KFloat; KFloat; KBool; KBool ]);
   check "line of a declaration" ((List.nth d.fns 0).floc.line = 13);
-  check "the typedef, by its base" (List.map (fun (t : Cdef.tdef) -> (t.tname, t.base.c, t.tloc.line)) d.tdefs = [ ("flags_t", "uint32_t", 12) ])
+  check "the typedef, by its base" (List.map (fun (t : Cdef.tdef) -> (t.tname, Cdef.c_name t.base, t.tloc.line)) d.tdefs = [ ("flags_t", "uint32_t", 12) ])
+
+(* pointers and arrays: a type's three spellings (cffi's name, the cdef's C, C++) *)
+let () =
+  let d = parse {|
+    typedef struct box box;
+    typedef ... opaque_t;
+    typedef unsigned char byte;
+    typedef int (*callback)(int, void *);
+    const char *const *f(char *restrict s, const box *b, struct box **c, opaque_t *o);
+    void g(int a[4], const byte v[], int m[][3], callback cb, char (*name)(void)), k(FILE *);
+  |} in
+  let fn n = List.find (fun (f : Cdef.fn) -> f.name = n) d.fns in
+  let spelled t = (Cdef.show t, Cdef.c_name t, Cdef.cpp_name t) in
+  check "a result" (spelled (fn "f").ret = ("char * *", "const char *const *", "const char *const *"));
+  check "f's parameters" (List.map spelled (fn "f").args
+                          = [ ("char *", "char *", "char *"); ("struct box *", "const box *", "const void *");
+                              ("struct box * *", "struct box **", "void **"); ("opaque_t *", "opaque_t *", "void *") ]);
+  check "g's parameters: arrays are pointers" (List.map spelled (fn "g").args
+      = [ ("int *", "int *", "int *"); ("unsigned char *", "const byte *", "const unsigned char *"); ("int(*)[3]", "int (*)[3]", "int (*)[3]");
+          ("int(*)(int, void *)", "callback", "int (*)(int, void *)"); ("char(*)()", "char (*)(void)", "char (*)(void)") ]);
+  check "two declarations in one, and FILE" (List.map Cdef.show (fn "k").args = [ "FILE *" ]);
+  let env = Cdef.new_env () in
+  ignore (Cdef.parse ~env { Cdef.text = "typedef struct point point_t;"; at; skip = 0 });
+  let t text = Cdef.show (Cdef.parse_type env ~at text) in
+  check "types in strings" (List.map t [ "int[3]"; "char[]"; "point_t *"; "unsigned  int*"; "int[2][3]"; "char *[0x10]"; "long int" ]
+                            = [ "int[3]"; "char[]"; "struct point *"; "unsigned int *"; "int[2][3]"; "char *[16]"; "long" ]);
+  let bad name text want =
+    match error_of (fun () -> Cdef.parse_type env ~at text) with
+    | Some (_, msg) -> check (Printf.sprintf "%s: %S" name msg) (contains msg want)
+    | None -> check (name ^ ": accepted") false in
+  bad "a name in a type" "int x" "x is not part of a type";
+  bad "more than a type" "int *)" "unexpected )";
+  bad "unknown" "nope *" "unknown type nope";
+  bad "unfinished" "int[" "not finished"
 
 let () =
-  rejects "char" "char c(void);" "bytes";
-  rejects "pointer" "int f(int *p);" "pointers come step 2";
-  rejects "pointer result" "void *f(void);" "pointers";
-  rejects "struct" "struct s { int x; };" "struct types come step 2";
-  rejects "enum" "enum e { A, B };" "enum types";
-  rejects "define" "#define FOO 1" "#define constants come step 2";
-  rejects "callback" "int f(int (*cb)(int));" "function pointers and callbacks";
+  rejects "struct" "struct s { int x; };" "a struct's fields come later in step 2";
+  rejects "enum" "enum e { A, B };" "enum types come later in step 2";
+  rejects "define" "#define FOO 1" "#define constants come later in step 2";
+  rejects "struct by value" "struct s; int f(void); typedef void nothing;" "a typedef of void";
+  rejects "function typedef" "typedef int cb(int);" "a typedef of a function type";
+  rejects "array of functions" "int (*f[2])(int); int g[2](int);" "global variables";
+  rejects "array of unknown lengths" "void f(int a[][]);" "only an array's first length";
   rejects "extern Python" "extern \"Python\" int cb(int);" "extern \"Python\" callbacks";
   rejects "variadic" "int printf(int, ...);" "variadic functions";
-  rejects "array" "int f(int a[4]);" "array parameters";
   rejects "global" "int counter;" "global variables";
   rejects "long double" "long double f(void);" "long double";
   rejects "unknown type" "foo_t f(void);" "unknown type foo_t";
@@ -78,7 +111,7 @@ let () =
   rejects "static" "static int f(void);" "storage classes";
   rejects "no semicolon" "int f(void)" "a ; is missing";
   rejects "signed and unsigned" "signed unsigned f(void);" "both signed and unsigned";
-  rejects "line of an error" ~line:12 "\n  int f(void);\n  char g(void);\n" "bytes"
+  rejects "line of an error" ~line:12 "\n  int f(void);\n  wchar_t g(void);\n" "wchar_t"
 
 (* -- build files ----------------------------------------------------------------- *)
 
@@ -126,6 +159,9 @@ let () =
   check "C unit checks the typedef" (contains c "_Static_assert(_Generic((real)0, double: 1, default: 0), \"good_build.py:8: the cdef declares typedef double real");
   check "C unit names the line" (contains c "\"good_build.py:6: the cdef declares int (*add)(int, int)");
   check "a one-quote cdef's columns" ((List.nth m.fns 1).floc.col = 38);
+  let p = Ffi.read_build_file (build_file "const_build.py" "from cffi import FFI\nffibuilder = FFI()\nffibuilder.cdef(\"char *f(char *);\")\nffibuilder.set_source(\"m\", \"\")\n") in
+  check "a pointer's const, left out or added, as cffi builds it"
+    (contains (Ffi.c_unit p) "_Generic(&f, char *(*)(char *): 1, char *(*)(const char *): 1, const char *(*)(char *): 1, const char *(*)(const char *): 1, default: 0)");
   check "looked up: a weak reference, and a stand-in on Windows" (contains c "__attribute__((weakref(\"half\")))"
                                                                   && contains c "/alternatename:half=snakehead_ffi_absent_half")
 
@@ -143,7 +179,7 @@ let () =
   build_rejects "import cffi" "import cffi\n" "from cffi import FFI";
   build_rejects "FFI before import" "ffibuilder = FFI()\n" "imported first";
   build_rejects "cdef error at its line" ~line:7
-    "from cffi import FFI\n\nffibuilder = FFI()\nffibuilder.cdef(\"\"\"\n    int add(int a, int b);\n\n    int *p(void);\n\"\"\")\n" "pointers"
+    "from cffi import FFI\n\nffibuilder = FFI()\nffibuilder.cdef(\"\"\"\n    int add(int a, int b);\n\n    int p(int, ...);\n\"\"\")\n" "variadic"
 
 let () =
   if !failures > 0 then (Printf.printf "%d failure(s)\n" !failures; exit 1)

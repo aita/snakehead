@@ -274,6 +274,9 @@ let annotated_parts menv (e : A.expr) =
 (* Whether [n] names snakehead.reflect (`from snakehead import reflect`). *)
 let is_reflect_module menv n = Hashtbl.find_opt menv.globals n = Some (GTyping "reflect")
 
+(* The class of a cdata's C type by its name (Cdata_check's classes, which come later) *)
+let cdata_class : (string -> cls option) ref = ref (fun _ -> None)
+
 (* The type an annotation names. *)
 let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
@@ -330,6 +333,9 @@ let rec ann_ty menv (e : A.expr) : ty =
       (* mypy --strict (disallow_any_generics): a bare generic type would have Any arguments *)
       error e.loc "%s needs its type arguments: write %s (a bare generic type has implicit Any arguments, which mypy --strict rejects)"
         n (List.assoc n bare_generics)
+    (* a cdata's class (Cdata_check), which a program cannot name: only in a type's own text
+       (ty_name's), which the inference reads back, placed on line 1 *)
+    | None when e.loc.line = 1 && !cdata_class n <> None -> TClass (Option.get (!cdata_class n))
     | _ -> (
       (* a class of a module the program reads but this one does not import (a host stub's) *)
       match List.find_opt (fun (c : cls) -> c.cname = n && c.chost <> None) !all_classes with
@@ -402,6 +408,8 @@ let rec ann_ty menv (e : A.expr) : ty =
         (match n with 0 -> "no parameter type" | 1 -> "one parameter type" | n -> string_of_int n ^ " parameter types");
     TFunc (List.tl ts, List.hd ts)
   | A.Attribute ({ desc = A.Name r; _ }, n) when is_reflect_module menv r -> error e.loc "snakehead.reflect has no type %s" n
+  | A.Attribute ({ desc = A.Name r; _ }, "CData") when (match Hashtbl.find_opt menv.globals r with Some (GModule (MCffi (_, false))) -> true | _ -> false) ->
+    error e.loc "%s.CData as an annotation is not supported yet: it does not say the C type (leave the hint out where the value gives it: p = %s.new(\"int *\"))" r r
   | A.Attribute _ when W.dotted_name e <> None ->
     (* module.Class (in a string annotation: the module loader rewrote the others) *)
     ann_ty menv { e with desc = A.Name (Option.get (W.dotted_name e)) }

@@ -29,56 +29,80 @@ module F = Semantic.Ffi
 module D = Semantic.Cdef
 
 (* The C++ spelling of a function pointer type to [f]. *)
-let fptr (f : D.fn) = F.fn_type ~spell:(fun (t : D.ctype) -> t.cpp) f ""
+let fptr (f : D.fn) = F.fn_type ~cpp:true f ""
 
-let wrapper (m : F.cmod) (f : D.fn) : C.decl =
-  let param i (t : D.ctype) = match t.kind with
-    | KInt -> Printf.sprintf "snakehead::Int a%d" i
-    | KFloat -> Printf.sprintf "double a%d" i
-    | KBool -> Printf.sprintf "bool a%d" i in
-  let conv i (t : D.ctype) = match t.kind with
-    | KInt -> Printf.sprintf "static_cast<%s>(a%d.low_bits())" t.cpp i   (* checked by fits() *)
-    | KFloat when t.cpp = "float" -> Printf.sprintf "static_cast<float>(a%d)" i
-    | KFloat | KBool -> Printf.sprintf "a%d" i in
-  (* what host_call gives back, as a host function returns it *)
-  let ret = match f.ret with
-    | None -> "void"
-    | Some { kind = KInt; cpp; _ } -> Printf.sprintf "snakehead::ffi::result_t<%s>" cpp
-    | Some { kind = KFloat; _ } -> "double"
-    | Some { kind = KBool; _ } -> "bool" in
-  let fail = C.s (C.Return (if f.ret = None then None else Some (C.Id "{}"))) in
+let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
+  let param i (t : D.ctype) = match t.d with
+    | D.Scalar (_, _, D.KInt) -> Printf.sprintf "snakehead::Int a%d" i
+    | D.Scalar (_, _, D.KFloat) -> Printf.sprintf "double a%d" i
+    | D.Scalar (_, _, D.KBool) -> Printf.sprintf "bool a%d" i
+    | D.Scalar (_, _, D.KChar) -> Printf.sprintf "const snakehead::bytes& a%d" i
+    | _ -> Printf.sprintf "const snakehead::ffi::CData* a%d" i in
+  let conv i (t : D.ctype) = match t.d with
+    | D.Scalar (_, cpp, D.KInt) -> Printf.sprintf "static_cast<%s>(a%d.low_bits())" cpp i   (* checked by fits() *)
+    | D.Scalar (_, "float", _) -> Printf.sprintf "static_cast<float>(a%d)" i
+    | D.Scalar (_, _, (D.KFloat | D.KBool)) -> Printf.sprintf "a%d" i
+    | D.Scalar (_, _, D.KChar) -> Printf.sprintf "a%d.view()[0]" i
+    | _ -> Printf.sprintf "reinterpret_cast<%s>(a%d->data)" (D.cpp_name t) i in
+  (* what host_call gives back, as a host function returns it: a number, or the object cffi
+     makes of a char or a pointer *)
+  let ret, convert = match f.ret.d with
+    | D.Void -> ("void", None)
+    | D.Scalar (_, cpp, D.KInt) -> (Printf.sprintf "snakehead::ffi::result_t<%s>" cpp, Some "snakehead::ffi::result")
+    | D.Scalar (_, _, D.KFloat) -> ("double", Some "snakehead::ffi::result")
+    | D.Scalar (_, _, D.KBool) -> ("bool", Some "snakehead::ffi::result")
+    | D.Scalar (_, _, D.KChar) -> ("snakehead::bytes", Some "snakehead::ffi::of_char")
+    | _ ->
+      F.note_type cname f.ret;
+      ("snakehead::ffi::CData*", Some (Printf.sprintf "snakehead::ffi::of_pointer<%s>" (F.type_cpp f.ret))) in
+  let fail = C.s (C.Return (if convert = None then None else Some (C.Id "{}"))) in
   let id t = C.Id t in
   let looked_up = F.looked_up m in
   (* looked up: the library's function, or else the slot (Ffi.c_unit), which is null when
      nothing in the program defines the function *)
   let target = if looked_up then "fn" else F.slot_c m f in
   let call = Printf.sprintf "%s(%s)" target (String.concat ", " (List.mapi conv f.args)) in
-  (* each int argument that does not fit its C type: cffi's OverflowError *)
+  (* each int argument that does not fit its C type: cffi's OverflowError; a char that is not
+     one byte: its TypeError *)
   let checks = List.concat (List.mapi (fun i (t : D.ctype) ->
-      match t.kind with
-      | KInt -> [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::fits<%s>(a%d)" t.cpp i), [ fail ], [])) ]
-      | KFloat | KBool -> []) f.args) in
+      match t.d with
+      | D.Scalar (_, cpp, D.KInt) -> [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::fits<%s>(a%d)" cpp i), [ fail ], [])) ]
+      | D.Scalar (_, _, D.KChar) -> [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::one_byte(a%d)" i), [ fail ], [])) ]
+      | _ -> []) f.args) in
   let missing =
     if not looked_up then []
     else [ C.s (C.Decl ("auto const", "fn", C.Eq (id (Printf.sprintf "%s != nullptr ? reinterpret_cast<%s>(%s) : %s"
                                                          (F.sym_cpp m f) (fptr f) (F.sym_cpp m f) (F.slot_c m f)))));
            C.s (C.If (id "fn == nullptr",
                       [ C.s (C.ExprS (C.Call (id "snakehead::ffi::missing", [ id (Cnames.c_string m.mname); id (Cnames.c_string f.name) ]))); fail ], [])) ] in
-  let sig_text = Printf.sprintf "%s(%s) -> %s" f.name
-      (String.concat ", " (List.map (fun (t : D.ctype) -> t.c) f.args))
-      (match f.ret with None -> "void" | Some t -> t.c) in
+  let sig_text = Printf.sprintf "%s(%s) -> %s" f.name (String.concat ", " (List.map D.c_name f.args)) (D.c_name f.ret) in
   C.DFunc {
     comment = [ Printf.sprintf "%s.lib.%s (%s): %s" m.mname f.name (if looked_up then "looked up" else "linked") sig_text ];
     ret; name = F.wrapper_cpp m f; params = List.mapi param f.args; qual = " noexcept"; inits = []; fsrc = None; prefix = "";
     body = missing @ checks @ [
-        (match f.ret with
+        (match convert with
          | None -> C.s (C.ExprS (id call))
-         | Some _ -> C.s (C.Return (Some (C.Call (id "snakehead::ffi::result", [ id call ]))))) ] }
+         | Some convert -> C.s (C.Return (Some (C.Call (id convert, [ id call ]))))) ] }
+
+(* The constants of the C types whose cdata the module [cname] makes (Ffi.types_made). *)
+let types cname : C.decl list =
+  List.map (fun (t : D.ctype) ->
+      let kind, bytes, item, length = match t.d with
+        | D.Void -> ("void_", "0", None, -1)
+        | D.Scalar (_, cpp, _) -> ("number", "sizeof(" ^ cpp ^ ")", None, -1)
+        | D.Ptr b -> ("pointer", "sizeof(void*)", Some b, -1)
+        | D.Arr (b, n) -> ("array", "0", Some b, Option.value n ~default:(-1))
+        | D.Rec _ -> ("record", "0", None, -1)
+        | D.Fn _ -> ("function", "0", None, -1) in
+      C.DText (Printf.sprintf "constexpr snakehead::ffi::CType %s{%s, snakehead::ffi::CKind::%s, %s, %s, %d, nullptr};" (F.type_cpp t)
+                 (Cnames.c_string (D.show t)) kind bytes
+                 (match item with Some b -> "&" ^ F.type_cpp b | None -> "nullptr") length))
+    (Option.value (Hashtbl.find_opt F.types_made cname) ~default:[])
 
 (* The pieces of one generated module [m]. *)
-let module_decls (m : F.cmod) : C.decl list =
+let module_decls cname (m : F.cmod) : C.decl list =
   let slots = List.map (fun (f : D.fn) ->
-      C.DText (Printf.sprintf "extern \"C\" %s;" (F.fn_type ~spell:(fun (t : D.ctype) -> t.cpp) f ("const " ^ F.slot_c m f)))) m.fns in
+      C.DText (Printf.sprintf "extern \"C\" %s;" (F.fn_type ~cpp:true f ("const " ^ F.slot_c m f)))) m.fns in
   let pointers =
     if F.looked_up m then begin
       let libs = F.libs m in
@@ -100,7 +124,7 @@ let module_decls (m : F.cmod) : C.decl list =
   [ C.DComment [ Printf.sprintf "snakehead.ffi: the C functions of %s (%s), %s" m.mname (Filename.basename m.build_file)
                    (if F.looked_up m then "each library opened and each symbol looked up once, when the program starts"
                     else "linked (the C translation unit of the module defines each pointer)") ] ]
-  @ pointers @ List.concat_map (fun f -> [ C.DBlank; wrapper m f ]) m.fns
+  @ pointers @ List.concat_map (fun f -> [ C.DBlank; wrapper cname m f ]) m.fns
 
 (* The module's pieces, none when it imports no generated module. *)
 let decls (cname : string) : C.decl list =
@@ -108,4 +132,7 @@ let decls (cname : string) : C.decl list =
   | [] -> []
   | names ->
     Cnames.need "cstddef"; Cnames.need "cstdint";
-    List.concat_map (fun n -> module_decls (F.find n)) names
+    let ds = List.concat_map (fun n -> module_decls cname (F.find n)) names in
+    match types cname with
+    | [] -> ds
+    | ts -> C.DComment [ "snakehead.ffi: the C types of the module's cdata" ] :: ts @ [ C.DBlank ] @ ds

@@ -7,5 +7,9 @@ ffibuilder.cdef("""
     double half(double x);
     bool flip(bool b);
     void reset(void);
+    size_t length(const char *s);
+    int sum(const int *xs, int n);
+    typedef struct box box;
+    box *open_box(void);
 """)
 ffibuilder.set_source("_mod", '#include "mod.h"', libraries=["mod"])

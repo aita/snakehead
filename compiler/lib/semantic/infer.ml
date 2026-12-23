@@ -435,6 +435,8 @@ and hint_spelled (u : unit_in) (t : ty) : string =
   let h = hint u in
   let cls_name (c : cls) =
     let c = generic_of c in
+    if (match c.chost with Some h -> String.starts_with ~prefix:"snakehead::ffi::" h | None -> false) then
+      raise (Unwritable "it is a cdata of snakehead.ffi, whose C type no hint can say yet (keep it in the function that makes it, or in a field)");
     if c.cmod = u.cname || c.cbuiltin || c.chost <> None && List.mem_assoc c.cname u.imports = false && true then begin
       if c.cmod = u.cname || c.cbuiltin then c.cname
       else

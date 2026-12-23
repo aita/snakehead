@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* snakehead.ffi, tier 1 step 1 (decision D6; COMPILER.md,
+(* snakehead.ffi, tier 1 (decision D6; docs/hosts.md,
    "snakehead.ffi"): a static subset of cffi's API mode. A build file, which CPython runs with
    the real cffi and the compiler only reads,
 
@@ -16,7 +16,8 @@
    [read_build_file] reads the build file with literals only (the compiler runs no Python);
    Cdef parses its declarations. [scan] records which generated modules a module of the
    program imports; the checker sees `lib` as a module whose functions are host functions
-   (Check.call_module_fn, [signature_text]); the lowering writes how each is reached and a
+   (Check.call_module_fn, [signature_text]) and `ffi` as the operations of cdata
+   (Cdata_check); the lowering writes how each is reached and a
    wrapper per function (Lower.Ffi_cpp); the build compiles the C translation unit [c_unit],
    which includes the real header, checks every declaration against it and holds the
    set_source code, and puts the libraries next to the executable (desktop) or links them
@@ -45,6 +46,7 @@ type cmod = {
   build_file : string;  (** absolute *)
   fns : Cdef.fn list;
   tdefs : Cdef.tdef list;  (** the cdef's typedefs, which the C translation unit checks *)
+  env : Cdef.env;  (** the cdef's names, which the C types the program writes are read with *)
   csource : string;  (** set_source's C source *)
   keys : (string * A.loc) list;  (** set_source's libraries=: keys of snakehead.build's ffi_library *)
   include_dirs : string list;  (** set_source's include_dirs=, absolute (against the build file's directory) *)
@@ -102,6 +104,7 @@ let read_build_file path : cmod =
   let file_text = Syntax.Parse.read_file path in
   let m = Syntax.Parse.module_ file_text in
   let imported = ref false and builder = ref None in
+  let env = Cdef.new_env () in   (* one for the file's cdef() calls, as cffi's FFI() has *)
   let cdefs = ref [] and source = ref None in
   let is_builder n = !builder = Some n in
   let none_yet loc = if !builder = None then error loc "the build file makes its FFI() first: ffibuilder = FFI()" in
@@ -122,7 +125,7 @@ let read_build_file path : cmod =
       | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name b; _ }, "cdef"); _ }, args, kws); loc } when is_builder b -> (
         if kws <> [] then error loc "cdef(...) takes the declarations alone in this step (no override=, packed=, pack=)";
         match args with
-        | [ { desc = A.Constant (A.Str text); loc = at } ] -> cdefs := !cdefs @ [ Cdef.parse { Cdef.text; at; skip = opening file_text at } ]
+        | [ { desc = A.Constant (A.Str text); loc = at } ] -> cdefs := !cdefs @ [ Cdef.parse ~env { Cdef.text; at; skip = opening file_text at } ]
         | [ { desc = A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "open"; _ }, _, _); _ }, "read"); _ }, _, _); loc } ] ->
           error loc "cdef(open(...).read()): a cdef file comes later; write the declarations as a literal string"
         | _ -> error loc "cdef(...) takes the declarations as a literal string (tier 2, a cdef built by code, is not supported)")
@@ -161,14 +164,12 @@ let read_build_file path : cmod =
     | None -> error A.no_loc "the build file calls no set_source(\"module\", \"C source\", ...)" in
   let fns = List.concat_map (fun (d : Cdef.decls) -> d.fns) !cdefs in
   let tdefs = List.concat_map (fun (d : Cdef.decls) -> d.tdefs) !cdefs in
-  let rec dups = function
-    | [] -> ()
-    | (f : Cdef.fn) :: rest ->
-      if List.exists (fun (g : Cdef.fn) -> g.name = f.name) rest then error f.floc "cdef: %s is declared twice" f.name;
-      dups rest in
-  dups fns;
+  List.iter (fun (f : Cdef.fn) ->
+      List.iter (fun (t : Cdef.ctype) -> match t.d with
+          | Cdef.Rec _ -> error f.floc "cdef: %s: structs passed and returned by value %s" f.name Cdef.later
+          | _ -> ()) (f.ret :: f.args)) fns;
   Syntax.Diag.file := saved;
-  { mname; build_file = path; fns; tdefs; csource; keys; include_dirs; sloc }
+  { mname; build_file = path; fns; tdefs; env; csource; keys; include_dirs; sloc }
 
 (* -- the program's modules ------------------------------------------------------------ *)
 
@@ -181,7 +182,16 @@ let library_of : (string -> lib option option) ref = ref (fun _ -> None)
 let web = ref false
 let imports : (string, string list) Hashtbl.t = Hashtbl.create 4
 
-let reset () = Hashtbl.reset modules; Hashtbl.reset imports
+(* The C types whose cdata a module of the program makes (by its C++ module name), each after
+   the types it is made of: Lower.Ffi_cpp writes a snakehead::ffi::CType for each. Lifetime: one
+   program. *)
+let types_made : (string, Cdef.ctype list) Hashtbl.t = Hashtbl.create 4
+
+(* A list that lives as long as they do (Cdata_check's classes): emptied with them *)
+let resets : (unit -> unit) list ref = ref []
+let on_reset (l : 'a list ref) = resets := (fun () -> l := []) :: !resets; l
+
+let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; List.iter (fun f -> f ()) !resets
 
 let is_module n = Hashtbl.mem modules n
 let find n = Hashtbl.find modules n
@@ -259,15 +269,17 @@ let scan ~cname (body : A.stmt list) =
 
 (* -- names and signatures ---------------------------------------------------------------- *)
 
-let py_type (t : Cdef.ctype) = match t.kind with KInt -> "int" | KFloat -> "float" | KBool -> "bool"
-
 (* The Python signature the checker reads for [f], as a stub would write it: positional-only
-   parameters (cffi's functions take no keywords), int, float or bool for each C type. *)
+   parameters (cffi's functions take no keywords), int, float or bool for each scalar C type;
+   `object` stands for the others, whose types the checker puts in (Cdata_check.signature). *)
 let signature_text (f : Cdef.fn) =
+  let py_type (t : Cdef.ctype) = match t.d with
+    | Cdef.Scalar (_, _, Cdef.KInt) -> "int" | Cdef.Scalar (_, _, Cdef.KFloat) -> "float" | Cdef.Scalar (_, _, Cdef.KBool) -> "bool"
+    | Cdef.Void -> "None"
+    | _ -> "object" in
   let ps = List.mapi (fun i t -> Printf.sprintf "a%d: %s" i (py_type t)) f.args in
   let ps = if ps = [] then [] else ps @ [ "/" ] in
-  let ret = match f.ret with None -> "None" | Some t -> py_type t in
-  Printf.sprintf "def %s(%s) -> %s: ...\n" f.name (String.concat ", " ps) ret
+  Printf.sprintf "def %s(%s) -> %s: ...\n" f.name (String.concat ", " ps) (py_type f.ret)
 
 (* The C++ names of the generated pieces (Lower.Ffi_cpp), in the importing module's namespace,
    and the C names of the C translation unit's (global: the generated module's name in them);
@@ -282,10 +294,24 @@ let wrapper_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_fn_%s_%s_" (mangl
 let is_wrapper_cpp s = String.starts_with ~prefix:"ffi_fn_" s
 let slot_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_%s_%s" (mangle m) f.name
 
-(* A function type, spelled for C or C++: ret ( *name)(args). *)
-let fn_type ~spell (f : Cdef.fn) name =
-  let args = match f.args with [] -> "void" | ts -> String.concat ", " (List.map spell ts) in
-  Printf.sprintf "%s (*%s)(%s)" (match f.ret with None -> "void" | Some t -> spell t) name args
+(* A function pointer's type, spelled for C or C++: ret ( *name)(args). *)
+let fn_ptr (f : Cdef.fn) : Cdef.ctype = Cdef.plain (Cdef.Ptr (Cdef.plain (Cdef.Fn (f.ret, f.args))))
+let fn_type ~cpp (f : Cdef.fn) name = Cdef.declare_as ~cpp (fn_ptr f) name
+
+(* A name for a C type in C++ names: `int *` is int_P. *)
+let mangle_type name =
+  String.concat "" (List.map (function
+      | ' ' -> "_" | '*' -> "P" | '[' -> "A" | ']' -> "" | '(' -> "L" | ')' -> "R" | ',' -> "C"
+      | c -> String.make 1 c) (List.of_seq (String.to_seq name)))
+let type_cpp t = "ffi_type_" ^ mangle_type (Cdef.show t) ^ "_"
+
+(* The C type [t], noted in types_made for the module [cname]. *)
+let rec note_type cname (t : Cdef.ctype) =
+  let made () = Option.value (Hashtbl.find_opt types_made cname) ~default:[] in
+  if not (List.exists (fun u -> type_cpp u = type_cpp t) (made ())) then begin
+    (match t.d with Cdef.Ptr b | Cdef.Arr (b, _) -> note_type cname b | _ -> ());
+    Hashtbl.replace types_made cname (made () @ [ t ])
+  end
 
 (* The C name of the stand-in of a looked-up function on Windows (one per function name in the
    program: the linker takes one /alternatename per symbol), and of its pointer, which stands in
@@ -299,6 +325,25 @@ let absent_owner (m : cmod) (f : Cdef.fn) =
   match List.find_opt (fun o -> looked_up o && List.exists (fun (g : Cdef.fn) -> g.name = f.name) o.fns) (used ()) with
   | Some o -> o.mname = m.mname
   | None -> true
+
+(* [f]'s declaration with const on what its pointers point to added or left out in every way: a
+   cdef that writes `char *` where the header has `const char *` (or the other way round) builds
+   with cffi, whose own C calls the function, so it does here. Only the cdef's own spelling for
+   one with many pointers. *)
+let const_variants (f : Cdef.fn) : Cdef.fn list =
+  let rec variants (t : Cdef.ctype) : Cdef.ctype list =
+    match (t.alias, t.d) with
+    | None, Cdef.Ptr b ->
+      let bs = variants b in
+      let bs = match b.d with
+        | (Cdef.Void | Cdef.Scalar _ | Cdef.Rec _ | Cdef.Ptr _) when not (b.const && b.alias <> None) ->
+          List.concat_map (fun (b : Cdef.ctype) -> [ b; { b with const = not b.const } ]) bs
+        | _ -> bs in
+      List.map (fun b -> { t with d = Cdef.Ptr b }) bs
+    | _ -> [ t ] in
+  let all = List.fold_right (fun t acc -> List.concat_map (fun v -> List.map (fun r -> v :: r) acc) (variants t)) (f.ret :: f.args) [ [] ] in
+  if List.length all > 64 then [ f ]
+  else List.map (function ret :: args -> { f with ret; args } | [] -> f) all
 
 (* The C translation unit of [m]: set_source's code (with the real header), a check of each
    typedef and declaration against the header (a cdef that does not match it is a compile
@@ -317,7 +362,7 @@ let absent_owner (m : cmod) (f : Cdef.fn) =
 let c_unit (m : cmod) =
   let b = Buffer.create 1024 in
   let p fmt = Printf.bprintf b fmt in
-  let spell (t : Cdef.ctype) = t.c in
+  let spell = Cdef.c_name in
   let file = Filename.basename m.build_file in
   p "/* The C of %s, which cffi generates from %s: written by snakehead; do not edit. */
 " m.mname m.build_file;
@@ -333,19 +378,24 @@ let c_unit (m : cmod) =
   p "/* the cdef, checked against the declarations above */
 ";
   List.iter (fun (t : Cdef.tdef) ->
-      p "_Static_assert(_Generic((%s)0, %s: 1, default: 0), \"%s:%d: the cdef declares typedef %s %s, which the header declares otherwise\");
+      let declared = Cdef.declare_as ~cpp:false t.base t.tname in
+      let one, other = match t.base.d with
+        | Cdef.Scalar _ -> (Printf.sprintf "(%s)0" t.tname, spell t.base)
+        | _ -> (Printf.sprintf "(%s *)0" t.tname, spell (Cdef.plain (Cdef.Ptr t.base))) in
+      p "_Static_assert(_Generic(%s, %s: 1, default: 0), \"%s:%d: the cdef declares typedef %s, which the header declares otherwise\");
 "
-        t.tname t.base.c file t.tloc.line t.base.c t.tname) m.tdefs;
+        one other file t.tloc.line declared) m.tdefs;
   List.iter (fun (f : Cdef.fn) ->
-      p "_Static_assert(_Generic(&%s, %s: 1, default: 0), \"%s:%d: the cdef declares %s, which the header declares otherwise\");
+      p "_Static_assert(_Generic(&%s, %s, default: 0), \"%s:%d: the cdef declares %s, which the header declares otherwise\");
 "
-        f.name (fn_type ~spell f "") file f.floc.line (fn_type ~spell f f.name)) m.fns;
+        f.name (String.concat ", " (List.map (fun v -> fn_type ~cpp:false v "" ^ ": 1") (const_variants f)))
+        file f.floc.line (fn_type ~cpp:false f f.name)) m.fns;
   if not (looked_up m) then begin
     p "
 /* the functions, linked */
 ";
-    List.iter (fun (f : Cdef.fn) -> p "%s = &%s;
-" (fn_type ~spell f ("const " ^ slot_c m f)) f.name) m.fns
+    List.iter (fun (f : Cdef.fn) -> p "%s = (%s)&%s;
+" (fn_type ~cpp:false f ("const " ^ slot_c m f)) (fn_type ~cpp:false f "") f.name) m.fns
   end
   else begin
     p "
@@ -357,8 +407,8 @@ let c_unit (m : cmod) =
 ";
     List.iter (fun (f : Cdef.fn) ->
         if absent_owner m f then begin
-          let params = List.mapi (fun i t -> Printf.sprintf "%s a%d" (spell t) i) f.args in
-          let ret = match f.ret with None -> "void" | Some t -> spell t in
+          let params = List.mapi (fun i t -> Cdef.declare_as ~cpp:false t (Printf.sprintf "a%d" i)) f.args in
+          let ret = spell f.ret in
           let text = Printf.sprintf "cffi library '%s' has no function '%s': its libraries do not define it" m.mname f.name in
           p "%s %s(%s)
 {
@@ -367,27 +417,27 @@ let c_unit (m : cmod) =
 " i) f.args;
           p "    snakehead_host_fault(\"AttributeError\", \"%s\", %d);
 " text (String.length text);
-          (match f.ret with None -> () | Some t -> p "    return (%s)0;
-" (spell t));
+          if f.ret.d <> Cdef.Void then p "    return (%s)0;
+" (spell f.ret);
           p "}
 %s = &%s;
-" (fn_type ~spell f ("const " ^ absent_ptr_c f)) (absent_c f);
+" (fn_type ~cpp:false f ("const " ^ absent_ptr_c f)) (absent_c f);
           p "#pragma comment(linker, \"/alternatename:%s=%s\")
 " f.name (absent_c f);
           p "#pragma comment(linker, \"/alternatename:__imp_%s=%s\")
 " f.name (absent_ptr_c f)
         end;
-        p "%s = &%s;
-" (fn_type ~spell f ("const " ^ slot_c m f)) f.name) m.fns;
+        p "%s = (%s)&%s;
+" (fn_type ~cpp:false f ("const " ^ slot_c m f)) (fn_type ~cpp:false f "") f.name) m.fns;
     p "#else
 ";
     List.iter (fun (f : Cdef.fn) ->
         let r = "snakehead_ffi_ref_" ^ f.name in
         let args = match f.args with [] -> "void" | ts -> String.concat ", " (List.map spell ts) in
         p "static %s %s(%s) __attribute__((weakref(\"%s\")));
-" (match f.ret with None -> "void" | Some t -> spell t) r args f.name;
+" (spell f.ret) r args f.name;
         p "%s = &%s;
-" (fn_type ~spell f ("const " ^ slot_c m f)) r) m.fns;
+" (fn_type ~cpp:false f ("const " ^ slot_c m f)) r) m.fns;
     p "#endif
 "
   end;

@@ -441,6 +441,8 @@ struct State {
     bool marking = false;
     bool sweeping = false;
     bool in_finalizer = false;
+    /* A mark is due whatever was allocated (request_mark()). */
+    bool mark_asked = false;
     /* The barrier's log (the write barrier, below): where its next entry goes
      * and the end of its chunk. Equal (both null at first) when the next entry
      * needs a chunk; otherwise the entry before the cursor is the last one
@@ -948,6 +950,16 @@ inline bool step_wanted() noexcept
 {
     const detail::State &s = detail::current->state;
     return s.allocated_bytes >= s.step_at;
+}
+
+/* Asks for a mark at the next steps, whatever was allocated: for objects that own
+ * memory outside the heap, which paces nothing here (their finalizers free it). No
+ * effect while a mark is under way, but that the next step does not wait. */
+inline void request_mark() noexcept
+{
+    detail::State &s = detail::current->state;
+    s.mark_asked = !s.marking;
+    s.step_at = 0;
 }
 
 /* -- objects kept for their user (Type::keep) ----------------------------------

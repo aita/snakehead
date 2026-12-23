@@ -4,6 +4,9 @@
 #define TINY_BUILD
 #include "tiny.h"
 
+#include <stdlib.h>
+#include <string.h>
+
 static int stored;
 
 int8_t tiny_add_i8(int8_t a, int8_t b) { return (int8_t)(uint8_t)((uint8_t)a + (uint8_t)b); }
@@ -27,3 +30,64 @@ bool tiny_not(bool b) { return !b; }
 void tiny_store(int v) { stored = v; }
 int tiny_load(void) { return stored; }
 tiny_flags tiny_flip(tiny_flags f) { return ~f; }
+
+char tiny_upper(char c) { return c >= 'a' && c <= 'z' ? (char)(c - 'a' + 'A') : c; }
+int64_t tiny_sum(const int32_t *xs, size_t n)
+{
+    int64_t s = 0;
+    for (size_t i = 0; i < n; i++)
+        s += xs[i];
+    return s;
+}
+void tiny_fill(int32_t *xs, size_t n, int32_t first)
+{
+    for (size_t i = 0; i < n; i++)
+        xs[i] = first + (int32_t)i;
+}
+const char *tiny_greeting(void) { return "hello from C"; }
+char *tiny_find(const char *s, char c) { return strchr(s, c); }
+size_t tiny_reverse(char *s)
+{
+    size_t n = strlen(s);
+    for (size_t i = 0; i < n / 2; i++) {
+        char t = s[i];
+        s[i] = s[n - 1 - i];
+        s[n - 1 - i] = t;
+    }
+    return n;
+}
+uint32_t tiny_checksum(const unsigned char *p, size_t n)
+{
+    uint32_t h = 2166136261u;
+    for (size_t i = 0; i < n; i++)
+        h = (h ^ p[i]) * 16777619u;
+    return h;
+}
+void *tiny_same(void *p) { return p; }
+double *tiny_table(void)
+{
+    static double table[4] = {0.5, 1.5, 2.5, 3.5};
+    return table;
+}
+int tiny_split(const char *s, char sep, const char **parts, int max)
+{
+    int n = 0;
+    while (s != NULL && n < max) {
+        parts[n++] = s;
+        s = strchr(s, sep);
+        if (s != NULL)
+            s++;
+    }
+    return n;
+}
+
+struct tiny_box { int value; };
+tiny_box *tiny_box_new(int value)
+{
+    tiny_box *b = malloc(sizeof *b);
+    if (b != NULL)
+        b->value = value;
+    return b;
+}
+int tiny_box_get(const tiny_box *b) { return b->value; }
+void tiny_box_free(tiny_box *b) { free(b); }

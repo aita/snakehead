@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""snakehead.ffi (tier 1 step 1, cffi's API mode), compiled by Snakehead,
+"""snakehead.ffi (tier 1, cffi's API mode), compiled by Snakehead,
 against CPython's cffi.
 
     python tests/ffi_test.py [--cc clang] [--cc msvc] [--cc gcc] [--cc wasm] [--no-modules]
@@ -7,8 +7,8 @@ against CPython's cffi.
 
 Builds tests/ffi/tiny.c as a shared library (build/ffi/, where tests/ffi/snakehead.build's
 ffi_library("tiny", ...) finds it) with clang, or cc on Linux, and, for --cc wasm, as a static
-library with emcc. When cffi is installed, CPython builds the modules of crt_build.py,
-tiny_build.py and helper_build.py with it (build/ffi-cpython/; on Windows with MSVC's environment). Then, for each
+library with emcc. When cffi is installed, CPython builds the modules of the build files both
+sides run (CPYTHON_BUILD_FILES) with it (build/ffi-cpython/; on Windows with MSVC's environment). Then, for each
 toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of tests/ffi with
 `snakehead build` and checks:
 
@@ -18,6 +18,10 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   copied next to it are moved to another directory (desktop);
 - helper.py, a looked-up module's functions outside its library (a static function of
   set_source's code, the C runtime's abs): the same as CPython, on every system;
+- pointers.py (char, char *, pointers, ffi.new, ffi.string, ffi.buffer, ffi.cast) and
+  pointer_errors.py (what cffi raises for an index, a null pointer, an initializer): the same
+  as CPython, the error that ends the second at the same line too; again with a whole
+  collection at every safe point and freed memory poisoned (clang, desktop);
 - args.py WHAT N, an int argument that does not fit its C type: the same stdout, exit status
   and error line (cffi's OverflowError) at the same line as CPython;
 - missing.py, a function the library does not have: an AttributeError at the line of the call
@@ -53,6 +57,15 @@ BUILD = ROOT / "build" / "ffi"
 # their relative directories (include_dirs, library_dirs) name the same places
 CPYTHON = ROOT / "build" / "ffi-cpython"
 EXPECTED = FFI / "expected.json"
+
+# the build files CPython builds with cffi, and the programs whose whole outcome is compared
+CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors")
+# those of them that end with an error, on purpose
+FAILING = ("pointer_errors",)
+# those run again with a collection at every safe point: what the collector frees under C
+STRESSED = ("pointers",)
+STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1"
 
 # args.py's cases: (what, n)
 ARGS = [("i8", 127), ("i8", 128), ("i8", -129), ("u8", 256), ("u8", -1), ("i16", -40000),
@@ -151,7 +164,7 @@ def have_cffi() -> bool:
 
 
 def build_cpython_modules() -> str | None:
-    """CPython's _crt and _tiny, built with cffi in build/ffi-cpython/: the build files and the
+    """CPython's modules, built with cffi in build/ffi-cpython/: the build files and the
     header copied there, each build file run from there with cffi's default tmpdir (the
     directory it is run from, which its relative directories are read against, as running
     `python tiny_build.py` in tests/ffi would); None, or why they were not built."""
@@ -164,7 +177,7 @@ def build_cpython_modules() -> str | None:
         if menv is None:
             return "MSVC not found: CPython's cffi needs it to build the modules"
         env = menv
-    for build_file in ("crt_build.py", "tiny_build.py", "helper_build.py"):
+    for build_file in CPYTHON_BUILD_FILES:
         code = "import runpy, sys; runpy.run_path(sys.argv[1])['ffibuilder'].compile(verbose=False)"
         r = run([sys.executable, "-c", code, build_file], env=env, cwd=CPYTHON)
         if r.returncode != 0:
@@ -195,7 +208,7 @@ def outcome(r: subprocess.CompletedProcess[str], program: str) -> dict[str, obje
 def cpython_outcomes() -> dict[str, dict[str, object]]:
     env = cpython_env()
     out = {}
-    for program in ("crt", "tiny", "helper"):
+    for program in COMPARED:
         out[program] = outcome(run([sys.executable, str(FFI / f"{program}.py")], env=env), program)
     for what, n in ARGS:
         out[f"args {what} {n}"] = outcome(run([sys.executable, str(FFI / "args.py"), what, str(n)], env=env), "args")
@@ -276,7 +289,7 @@ def main() -> int:
                 r = run([str(args.snakehead), "run", str(src), "--cc", cc, "-o", str(out), *form, "--", *pargs])
             return r
 
-        for program in ("crt", "tiny", "helper", "args", "missing", "overflow", "drift", "archive"):
+        for program in (*COMPARED, "args", "missing", "overflow", "drift", "archive"):
             if program == "archive" and wasm:
                 continue
             src = FFI / "archive" / "archive.py" if program == "archive" else FFI / f"{program}.py"
@@ -298,10 +311,10 @@ def main() -> int:
                 row(program, cc, False, "BUILD FAILED", b.stdout + b.stderr)
                 continue
             exe = b.stdout.strip().splitlines()[-1]
-            if program in ("crt", "tiny", "helper"):
+            if program in COMPARED:
                 got = outcome(run_exe(exe, src), program)
                 want = reference[program]
-                same = got == want and got["status"] == 0
+                same = got == want and got["status"] == (1 if program in FAILING else 0)
                 row(program, cc, same, "same as CPython" if same else "DIFFERENT", f"--- CPython\n{want}\n--- compiled\n{got}\n")
                 if program == "tiny" and same and not wasm:
                     # the library is next to the executable, which opens it there: both moved
@@ -315,6 +328,12 @@ def main() -> int:
                     m = outcome(run([str(moved / Path(exe).name)]), program)
                     good = m == want
                     row("tiny (moved)", cc, good, "same, from another directory" if good else "DIFFERENT", f"--- moved: {m}\n")
+                if program in STRESSED and same and cc == "clang":
+                    env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": (os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + STRESS).strip()}
+                    b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-stress", *form], env=env)
+                    s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
+                    row(f"{program} (stress)", cc, s == want, "same, collecting at every safe point" if s == want else "DIFFERENT",
+                        f"--- stress: {s}\n{b.stderr}")
             elif program == "args":
                 bad = []
                 for what, n in ARGS:

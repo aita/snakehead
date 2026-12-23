@@ -77,6 +77,18 @@
   "status": 0,
   "stdout": "0\n42\n7\n"
  },
+ "pointer_errors": {
+  "error": "IndexError: index too large for cdata 'int[2]' (expected 2 < 2)",
+  "line": 136,
+  "status": 1,
+  "stdout": "array: index too large for cdata 'int[3]' (expected 3 < 3)\nowner: cdata 'int *' can only be indexed by 0\nstore: index too large for cdata 'int[3]' (expected 3 < 3)\narray: negative index\nowner: cdata 'int *' can only be indexed by 0\nstore: negative index\n2\nowner: cdata 'int *' can only be indexed by 0\nstore: integer 1099511627776 does not fit 'int'\n1\n5\nstore: integer 1099511627776 does not fit 'int'\ncannot dereference null pointer from cdata 'char *'\ncannot use string() on <cdata 'char *' NULL>\ncannot dereference null pointer from cdata 'double *'\nstored 127\ninteger 128 does not fit 'signed char'\ninteger -129 does not fit 'signed char'\nint too big to convert\nstored 65535\ninteger 65536 does not fit 'uint16_t'\ncan't convert negative number to unsigned\ninteger 2147483648 does not fit 'int'\ninitializer bytes is too long for 'char[2]' (got 3 characters)\ntoo many initializers for 'int[2]' (got 3)\nnegative array length\narray size would overflow a Py_ssize_t\ninitializer for ctype 'char' must be a bytes of length 1, not bytes\nb'A'\ninitializer for ctype 'char' must be a bytes of length 1, not bytes\ninitializer for ctype 'char' must be a bytes of length 1, not bytes\ncan't convert negative number to unsigned\nbuffer index out of range\nright operand length must match slice length\nb'abcd'\npointer subtraction: the distance between the two pointers is not a multiple of the item size\n1\n"
+ },
+ "pointers": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "b'Q' b'!'\n0 4 3\nb'hello from C' b'hello' b'h' b'f'\nb'from C' hello from C\n9 9 <cdata 'char[]' owning 9 bytes>\n8 b'desserts' b'\\x00'\nb'Des' [b'D', b'e', b's', b'\\x00', b'e', b'r', b't', b's', b'\\x00']\nb'abc' 16 <cdata 'char[16]' owning 16 bytes>\nb'xyz' b'xy' b'xyz'\nb'z' <cdata 'char *' owning 1 bytes> b'z'\nb'=value' b'(none)'\n<cdata 'char *' NULL> <cdata 'void *' NULL> True True False\nnot found\nFalse True False\nTrue\n<cdata 'int *' owning 4 bytes> 7\n24\n<cdata 'int32_t[]' owning 20 bytes> 5 [3, 1, 4, 1, 5] 14\n10 0\n[101, 102, 103, 104, 6]\n1406\n2 3 [10, 11, 12] 24\n3 103 102 True False True True\n[0, 0, 4611686018427387904] <cdata 'long long[]' owning 24 bytes>\n0 [] <cdata 'int[]' owning 0 bytes>\n0.5 3.5\n9.25\n0.10000000149011612 [0.5, 0.25, 0.0]\nTrue True [True, True]\n18446744073709551615\n-128 127\n3 <cdata 'char *[4]' owning 32 bytes> <cdata 'char *' NULL> True\n[b'x-yy-zzz', b'yy-zzz', b'zzz']\n0 <cdata 'void *' NULL>\n1 3 True\n2 b'two'\n<cdata 'int' 5> 5 255 65 <cdata 'char' b'A'>\n0.10000000149011612 3 <cdata 'double' 2.0>\n18446744073709551615 1 <cdata '_Bool' False>\n<cdata 'void *' NULL> 4096\n[1, 2, 3, 4]\n4 8 40 8\nTrue 0 4\n3 b'\\x01\\x02\\x03' b'\\x01' b'\\x03' b'\\x02\\x03' b'\\x01\\x02\\x03'\n[255, 97, 98, 0]\n4 b'\\x01\\x01\\x02\\x02'\nb'hello' 1\nTrue True False True\nb False 2\n1 True\na b'va'\nb b'vb'\n6 7 6 7 [6, 7]\n[0, 1, 4, 9, 16]\n<cdata 'struct tiny_box *' NULL> True\n4504500 [b'kept 0', b'kept 1', b'kept 2', b'kept 3', b'kept 4', b'kept 5', b'kept 6', b'kept 7']\n"
+ },
  "tiny": {
   "error": "",
   "line": 0,

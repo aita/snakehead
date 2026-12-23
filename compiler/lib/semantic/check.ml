@@ -526,6 +526,7 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
   end else
   let () = no_any v "indexing it" in
   match (v.ty, i.desc) with
+  | TClass _, _ when Cdata_check.is_cdata v.ty -> Cdata_check.index (fun ?expected a -> check_expr fs ?expected a) loc v i
   | (TBytes | TByteArray), A.Slice (lo, hi, None) ->
     let bound d = function
       | None -> mk (Int d) TInt loc
@@ -848,6 +849,7 @@ and check_cond fs (e : A.expr) : expr =
       (* a fixed-width value: x != 0, which compares a u64 over its whole range *)
       mk (Compare (A.NotEq, x, mk (Int 0L) TInt e.loc)) TBool e.loc
     | TInt | TFloat | TOptional _ | TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> mk (Truth x) TBool e.loc
+    | TClass _ when Cdata_check.is_cdata x.ty -> Cdata_check.truth e.loc x
     | TUnion _ as t ->
       error e.loc "a union (%s) as a condition is not supported yet: test isinstance() or `is None` first" (ty_name t)
     | TAny when dynamic_now () -> dyn "truth" TBool e.loc [ x ]
@@ -1079,7 +1081,7 @@ and check_attribute fs loc (base : A.expr) attr =
     | Some (GModule (MCffi (cm, true))) when Hashtbl.mem cffi_funcs (cm, attr) ->
       error loc "the C function %s.%s can only be called here (a C function as a value comes later)" m attr
     | Some (GModule (MCffi (cm, true))) -> cffi_unknown loc cm m attr
-    | Some (GModule (MCffi (_, false))) -> cffi_ffi loc m attr
+    | Some (GModule (MCffi (cm, false))) -> Cdata_check.ffi_attribute (Ffi.find cm) loc m attr
     | Some (GModule _) -> error loc "%s.%s is not supported" m attr
     | Some (GClass c) when lookup_local fs m = None && List.mem attr [ "__name__"; "__qualname__"; "__module__" ] ->
       (* a class's names, known when compiling *)
@@ -1112,6 +1114,7 @@ and check_attribute fs loc (base : A.expr) attr =
 and field_access fs loc (b : expr) attr =
   let b = attribute_read (as_bound b) attr in
   match b.ty with
+  | TClass _ when Cdata_check.is_cdata b.ty -> Cdata_check.attribute loc b attr
   | TClass c when is_typeddict c ->
     error loc "a TypedDict's keys are read as d[\"%s\"] (it has no attribute %s)" attr attr
   | TClass c when subclass c Exceptions.base_exc && List.mem attr exception_attributes
@@ -1385,6 +1388,7 @@ and check_binop fs loc op (a : expr) (b : expr) =
   | None ->
   let a = widen a and b = widen b in   (* an aug-assigned target is not widened yet *)
   match (a.ty, b.ty) with
+  | _ when Cdata_check.is_cdata a.ty || Cdata_check.is_cdata b.ty -> Cdata_check.binop loc op a b
   | TVar n, TVar m when n = m && (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
     (* a constrained type parameter: the operator must give that type for each of its types *)
     let cs = match bound_of n with Some (TConstraints cs) -> cs | _ -> assert false in
@@ -1721,6 +1725,8 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       [ tuple_of_operand loc y.ty x; y ]
     | _ -> xs in
   match (ops, xs) with
+  | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ] when Cdata_check.is_cdata x.ty || Cdata_check.is_cdata y.ty ->
+    Cdata_check.compare loc op x y
   | [ (A.Is | A.IsNot) as op ], [ x; y ] when x.ty = TAny || y.ty = TAny ->
     (* x is obj of an Any and an object: whether the box holds that very object *)
     let other = if x.ty = TAny then y else x in
@@ -2423,7 +2429,15 @@ and call_builtin_fn fs loc n args kws =
         | "bool" -> dyn "truth" TBool loc [ x ]
         | _ -> dyn "abs" TAny loc [ x ])
     | _ -> None in
+  (* of a cdata (snakehead.ffi) *)
+  let cdata = match args with
+    | [ a ] when Cdata_check.any () && kws = [] && List.mem n [ "len"; "int"; "float"; "bool"; "list"; "bytes" ]
+                 && (match a.desc with A.Starred _ | A.GeneratorExp _ | A.List _ | A.Constant _ -> false | _ -> true)
+                 && not (iterator_arg fs a) ->
+      Cdata_check.builtin loc n (check_expr fs a)
+    | _ -> None in
   match n with
+  | _ when cdata <> None -> Option.get cdata
   | _ when dyn_seq_builtin <> None -> Option.get dyn_seq_builtin
   | _ when dyn_one <> None -> Option.get dyn_one
   (* of an empty literal, whose element type nothing gives: CPython's answer *)
@@ -4037,20 +4051,18 @@ and call_module_fn fs loc m attr args kws =
         error loc "the C function %s.%s() takes its arguments written out (no *args)" m attr;
       let n = List.length fn.fsig.params and k = List.length args in
       if n <> k then error loc "the C function %s.%s() takes %d argument%s (%d given)" m attr n (if n = 1 then "" else "s") k;
-      let xs, order = bind_args fs loc fn.fsig.params args kws in
-      mk (Call (Func fn, xs, order)) fn.fsig.ret loc
+      let cmod = Ffi.find cm in
+      let xs = Cdata_check.arguments (fun ?expected a -> check_expr fs ?expected a) cmod
+          (List.find (fun (f : Cdef.fn) -> f.name = attr) cmod.fns) fn args (fun ps xs -> fst (bind_args fs loc ps xs [])) in
+      mk (Call (Func fn, xs, List.init n Fun.id)) fn.fsig.ret loc
     | None -> cffi_unknown loc cm m attr)
-  | GModule (MCffi (_, false)), _ -> cffi_ffi loc m attr
+  | GModule (MCffi (cm, false)), _ -> Cdata_check.ffi_call (fun ?expected a -> check_expr fs ?expected a) (Ffi.find cm) loc m attr args kws
   | _ -> error loc "%s.%s() is not supported" m attr
 
 (* lib.name of a generated module whose cdef has no function [attr] *)
 and cffi_unknown loc cm m attr =
-  error loc "%s.%s: the cdef of %s (its build file, %s) declares no function %s (constants, enums and globals come step 2)"
+  error loc "%s.%s: the cdef of %s (its build file, %s) declares no function %s (constants, enums and globals are not read yet)"
     m attr cm (Filename.basename (Ffi.find cm).build_file) attr
-
-(* ffi.name: what step 2 brings *)
-and cffi_ffi loc m attr =
-  error loc "%s.%s: ffi's cdata (new, cast, sizeof, typeof, string, buffer, from_buffer, NULL, addressof) comes step 2" m attr
 
 (* A call of method [attr] of [b] (checked; [f] is the call's function, b.attr). *)
 and method_call fs loc (f : A.expr) (b : expr) attr args kws =
@@ -6648,8 +6660,26 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     | Index ({ ty = TTupleOf _; _ }, _) -> error loc "a tuple cannot be changed"
     | Index ({ ty = TBytes; _ }, _) -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
     | Index (l, i) -> one (AugIndex (l, i, op, combine t))
+    | _ when Cdata_check.is_place t -> cdata_aug_assign fs loc target op value
     | _ -> error loc "unsupported target")
   | _ -> error loc "unsupported target"
+
+(* p[i] op= v of a cdata: p[i] = p[i] op v, p and i each evaluated once, first *)
+and cdata_aug_assign fs loc (target : A.expr) op (value : A.expr) =
+  let held name (e : A.expr) =
+    match e.desc with
+    | A.Name _ | A.Constant _ -> (e, [])
+    | _ -> let s = check_stmt fs (a_assign name e loc) in (a_name name e.loc, s) in
+  let target, stmts = match target.desc with
+    | A.Subscript (b, i) ->
+      let b, s = held (Hidden.prop_object target.loc) b in
+      let i, s' = held (Hidden.prop_value target.loc) i in
+      ({ target with desc = A.Subscript (b, i) }, s @ s')
+    | A.Attribute (b, f) ->
+      let b, s = held (Hidden.prop_object target.loc) b in
+      ({ target with desc = A.Attribute (b, f) }, s)
+    | _ -> (target, []) in
+  stmts @ check_assign fs loc target (A.mk (A.BinOp (target, op, value)) loc)
 
 (* An if statement: each branch sees what the condition narrows *)
 and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) =
@@ -6859,6 +6889,16 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
     if t = TNone then error iter.loc "iterating a tuple of None is not supported";
     let es = List.map (fun (x : expr) -> expect_ty x.loc ~target:t x) xs in
     loop t (fun var b -> ForList (var, mk (ListLit es) (TList t) iter.loc, b))
+  | _ when Cdata_check.any () && Cdata_check.is_array (check_expr fs iter).ty ->
+    (* an array of C's: each item when the loop comes to it, as cffi's iterator reads them *)
+    let n = Hidden.prop_object iter.loc and k = Hidden.count iter.loc in
+    let l = iter.loc in
+    let held = check_stmt fs (a_assign n iter loc) in
+    let len = Option.get (Cdata_check.builtin l "len" (check_expr fs (a_name n l))) in
+    let first_line = { loc with end_line = loc.line; end_col = loc.col } in
+    let item = { A.s = A.Assign ([ target ], A.mk (A.Subscript (a_name n l, a_name k l)) l); sloc = first_line } in
+    let var = declare_var fs l k TInt in
+    held @ loop_body fs loc (item :: source_body) (fun b -> ForRange (var, mk (Int 0L) TInt l, len, 1L, b))
   | _ -> for_iterate iter loop (check_expr fs iter)
 
 (* A loop's target: a name, or (`for a, b in ...`) a hidden loop variable unpacked at the top
@@ -8259,6 +8299,8 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
     one (ExprStmt (call_rt_ (method_fact ~allocates:"replaces part of a bytearray, which can allocate" ~writes:true ~fails:true "set_slice") TNone loc args ((n - 1) :: List.init (n - 1) Fun.id)))
   | TStr -> error loc "str is immutable"
   | TBytes -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
+  | t when Cdata_check.is_cdata t ->
+    one (ExprStmt (Cdata_check.store_slice (fun ?expected a -> check_expr fs ?expected a) loc l lo hi st value))
   | t -> error loc "assigning to a slice of a %s is not supported" (ty_name t)
 
 (* d[k] = v, xs[i] = v *)
@@ -8289,6 +8331,7 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
     let x = expect_ty value.loc ~target:t.ty x in
     (* d[k] = v: v first, then d, then k *)
     one (ExprStmt (call_builtin_ DictSet TNone loc [ l; i; x ] [ 2; 0; 1 ]))
+  | _ when Cdata_check.is_place t -> one (ExprStmt (Cdata_check.store (fun ?expected a -> check_expr fs ?expected a) loc t value))
   | Index ({ ty = TStr; _ }, _) -> error loc "str is immutable"
   | Index ({ ty = TBytes; _ }, _) -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
   | Index ({ ty = TTupleOf _; _ }, _) -> error loc "a tuple cannot be changed"
@@ -8830,7 +8873,8 @@ let import_cffi menv mod_name modname (names : A.alias list) =
           | [ { s = A.FunctionDef fd; _ } ] -> fd
           | _ -> failwith "internal error: Ffi.signature_text" in
         let fsig = signature ~const:const_expr ~loc:A.no_loc menv fd ~is_method:false in
-        let ext = { cpp = Ffi.wrapper_cpp m f; reenters = false; allocates = false } in
+        let fsig = Cdata_check.signature m f fsig in
+        let ext = { cpp = Ffi.wrapper_cpp m f; reenters = false; allocates = Cdata_check.result_allocates f } in
         Hashtbl.replace cffi_funcs (modname, f.name)
           (make_func ~fails:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:A.no_loc fd)) m.fns;
   List.iter (fun (a : A.alias) ->

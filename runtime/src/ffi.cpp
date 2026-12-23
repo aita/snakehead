@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
-// Snakehead runtime, snakehead.ffi's loader (ffi.hpp; tier 1 step 1): the one
-// translation unit that sees <windows.h> or <dlfcn.h>, so that generated code never does.
+// Snakehead runtime, snakehead.ffi (ffi.hpp; tier 1): the loader, the one
+// translation unit that sees <windows.h> or <dlfcn.h>, so that generated code never does; and
+// cdata's memory, texts and errors.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <cstddef>
 #include <cstdint>
@@ -230,6 +231,353 @@ void result_overflow()
 {
     static const char text[] = "a C result past 2**63 - 1 does not fit in an int (ints past 64 bits:)";
     snakehead_host_fault("OverflowError", text, sizeof text - 1);
+}
+
+// -- cdata ---------------------------------------------------------------------------------
+
+const GcType CMemory::gc_type = heap_type<CMemory, &CMemory::finalize>();
+const Descriptor CMemory::descriptor = snakehead::detail::runtime_descriptor<CMemory>("_cffi_backend.CMemory");
+const GcType CData::gc_type = heap_type<CData>();
+const Descriptor CData::descriptor = snakehead::detail::runtime_descriptor<CData>("_cffi_backend._CDataBase");
+const GcType Buffer::gc_type = heap_type<Buffer>();
+const Descriptor Buffer::descriptor = snakehead::detail::runtime_descriptor<Buffer>("_cffi_backend.buffer");
+
+constinit const CType void_type{"void", CKind::void_, 0, nullptr, -1, nullptr};
+constinit const CType char_type{"char", CKind::number, 1, nullptr, -1, nullptr};
+constinit const CType void_pointer_type{"void *", CKind::pointer, sizeof(void*), &void_type, -1, nullptr};
+constinit const CType char_pointer_type{"char *", CKind::pointer, sizeof(void*), &char_type, -1, nullptr};
+
+namespace {
+
+// C's heap does not pace the collector, so ffi.new does: once as much was asked for since the
+// last collection as was live after it (4 MiB at least), a mark is due. Per thread, as heaps are
+// (a job's blocks may be freed by the heap that took them in: `live` is a hint, not an account).
+struct OutsideMemory {
+    std::int64_t live = 0;
+    std::int64_t since = 0;
+    std::int64_t limit = std::int64_t{4} << 20;
+    std::uint64_t collections = 0;
+};
+thread_local OutsideMemory outside;
+
+void count_outside(std::size_t bytes)
+{
+    outside.live += static_cast<std::int64_t>(bytes);
+    outside.since += static_cast<std::int64_t>(bytes);
+    if (outside.since < outside.limit)
+        return;
+    if (const std::uint64_t n = snakehead::gc::stats().collections; n != outside.collections) {
+        outside.collections = n;
+        outside.since = static_cast<std::int64_t>(bytes);
+        outside.limit = outside.live > (std::int64_t{4} << 20) ? outside.live : std::int64_t{4} << 20;
+        if (outside.since < outside.limit)
+            return;
+    }
+    snakehead::gc::request_mark();
+}
+
+}  // namespace
+
+void CMemory::finalize(Object* o) noexcept
+{
+    CMemory* m = static_cast<CMemory*>(o);
+    std::free(m->block);
+    outside.live -= static_cast<std::int64_t>(m->bytes);
+}
+
+CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* owner)
+{
+    CData* c = make<CData>();
+    c->type = &type;
+    c->data = static_cast<unsigned char*>(data);
+    c->length = length;
+    c->owner = snakehead::shaded(owner);
+    return c;
+}
+
+CData* make_number(const CType& type, std::uint64_t bits)
+{
+    CData* c = make<CData>();
+    c->type = &type;
+    c->number = bits;
+    return c;
+}
+
+CData* read_cdata(const CType& type, unsigned char* p, Object* owner)
+{
+    if (type.kind != CKind::pointer)   // an array or a struct where it is: part of the owner's memory
+        return make_cdata(type, p, type.kind == CKind::array ? type.length : -1, owner);
+    void* v;
+    std::memcpy(&v, p, sizeof v);
+    return make_cdata(type, v, -1, nullptr);
+}
+
+CData* new_cdata(const CType& type, Int length)
+{
+    const std::size_t each = type.item->size();
+    std::int64_t n = 1;
+    if (type.kind == CKind::array) {
+#if SNAKEHEAD_BIGINT
+        const bool wide = !length.is_small();
+#else
+        const bool wide = false;
+#endif
+        if (wide || (each != 0 && static_cast<std::uint64_t>(length.value()) > static_cast<std::uint64_t>(PTRDIFF_MAX) / each))
+            return raise_kind(FaultKind::OverflowError, "array size would overflow a Py_ssize_t"), nullptr;
+        n = length.value();
+    }
+    // the owner first: when the block is there, nothing between can fail and leave it unowned.
+    // One byte more than asked for, a NUL after a `char *`'s one char, as cffi gives it
+    CMemory* memory = make<CMemory>();
+    void* block = std::calloc(static_cast<std::size_t>(n) * each + 1, 1);
+    if (block == nullptr)
+        return raise_kind(FaultKind::MemoryError, ""), nullptr;
+    memory->block = block;
+    memory->bytes = static_cast<std::size_t>(n) * each;
+    count_outside(memory->bytes);
+    CData* c = make_cdata(type, block, type.kind == CKind::array ? n : -1, memory);
+    c->owns = true;
+    return c;
+}
+
+str CData::repr_() const
+{
+    std::string out = std::string("<cdata '") + type->name + (type->kind == CKind::record && !owns ? " &' " : "' ");
+    char text[64];
+    if (type->kind == CKind::number) {
+        const std::string_view n = type->name;
+        double d;
+        std::memcpy(&d, &number, sizeof d);
+        if (n == "float" || n == "double")
+            out += to_text(d);
+        else if (n == "_Bool")
+            out += number != 0 ? "True" : "False";
+        else if (n == "char") {
+            const char ch = static_cast<char>(number);
+            out += to_text(bytes(std::string_view(&ch, 1)));
+        }
+        else if (n.starts_with("u") || n == "size_t")
+            out += std::to_string(number);
+        else
+            out += std::to_string(static_cast<std::int64_t>(number));
+    }
+    else if (owns) {
+        std::snprintf(text, sizeof text, "owning %zu bytes", target_size());
+        out += text;
+    }
+    else if (data == nullptr)
+        out += "NULL";
+    else {
+        std::snprintf(text, sizeof text, "0x%llx", static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(data)));
+        out += text;
+    }
+    return str(out + ">");
+}
+
+str Buffer::repr_() const
+{
+    char text[80];
+    std::snprintf(text, sizeof text, "<_cffi_backend.buffer object at 0x%llx>", static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(this)));
+    return str(std::string_view(text));
+}
+
+namespace {
+
+void raise_text(FaultKind kind, const std::string& text)
+{
+    raise_kind(kind, text.data(), text.size());
+}
+
+}  // namespace
+
+namespace detail {
+
+void raise_null(const CData* c)
+{
+    raise_text(FaultKind::RuntimeError, std::string("cannot dereference null pointer from cdata '") + c->type->name + "'");
+}
+
+void raise_bad_index(const CData* c, Int i)
+{
+#if SNAKEHEAD_BIGINT
+    std::int64_t w = 0;
+    if (!i.is_small() && !bigint::to_i64(i.word(), w))
+        return raise_text(FaultKind::IndexError, "cannot fit 'int' into an index-sized integer");
+#endif
+    const std::int64_t k = i.value();
+    const std::string name = std::string("cdata '") + c->type->name + "'";
+    if (c->length >= 0)
+        return raise_text(FaultKind::IndexError, k < 0 ? std::string("negative index")
+                                                       : "index too large for " + name + " (expected " + std::to_string(k) + " < " + std::to_string(c->length) + ")");
+    if (c->owns && k != 0)
+        return raise_text(FaultKind::IndexError, name + " can only be indexed by 0");
+    raise_null(c);
+}
+
+void raise_does_not_fit(Int v, bool is_unsigned, const char* name)
+{
+    if (is_unsigned && v.sign() < 0)
+        return raise_text(FaultKind::OverflowError, "can't convert negative number to unsigned");
+#if SNAKEHEAD_BIGINT
+    std::int64_t w = 0;
+    std::uint64_t u = 0;
+    if (!v.is_small() && !(is_unsigned ? bigint::to_u64(v.word(), u) : bigint::to_i64(v.word(), w)))
+        return raise_text(FaultKind::OverflowError, "int too big to convert");
+#endif
+    raise_text(FaultKind::OverflowError, "integer " + to_text(v) + " does not fit '" + name + "'");
+}
+
+void raise_not_one_byte(const char* name)
+{
+    raise_text(FaultKind::TypeError, std::string("initializer for ctype '") + name + "' must be a bytes of length 1, not bytes");
+}
+
+void raise_too_many(const char* what, const CType* type, std::int64_t given)
+{
+    raise_text(FaultKind::IndexError, std::string(what) + type->name + "' (got " + std::to_string(given) + ")");
+}
+
+void raise_result_overflow()
+{
+    raise_text(FaultKind::OverflowError, "a C value past 2**63 - 1 does not fit in an int (--no-bigint)");
+}
+
+}  // namespace detail
+
+bool fill_bytes(unsigned char* p, const CType* type, std::int64_t length, std::string_view v)
+{
+    const auto n = static_cast<std::int64_t>(v.size());
+    if (n > length) {
+        raise_text(FaultKind::IndexError, std::string("initializer bytes is too long for '") + type->name + "' (got " + std::to_string(n) + " characters)");
+        return false;
+    }
+    if (n != 0)
+        std::memcpy(p, v.data(), v.size());
+    if (n < length)
+        p[n] = 0;
+    return true;
+}
+
+bool fill_pointers(unsigned char* p, const CType* type, std::int64_t length, const list<CData*>& xs)
+{
+    if (xs.size().value() > length)
+        return detail::raise_too_many("too many initializers for '", type, xs.size().value()), false;
+    for (const CData* x : xs) {
+        std::memcpy(p, &x->data, sizeof(void*));
+        p += sizeof(void*);
+    }
+    return true;
+}
+
+bool one_byte(const bytes& b)
+{
+    if (b.view().size() == 1)
+        return true;
+    static const char text[] = "initializer for ctype 'char' must be a bytes of length 1, not bytes";
+    snakehead_host_fault("TypeError", text, sizeof text - 1);
+    return false;
+}
+
+Int distance(const CData* a, const CData* b)
+{
+    const auto size = static_cast<std::int64_t>(a->type->item->kind == CKind::void_ ? 1 : a->type->item->size());
+    const auto d = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a->data) - reinterpret_cast<std::uintptr_t>(b->data));
+    if (size > 1 && d % size != 0)
+        return raise_kind(FaultKind::ValueError, "pointer subtraction: the distance between the two pointers is not a multiple of the item size"), Int{};
+    return Int(size > 1 ? d / size : d);
+}
+
+bytes string(const CData* c, Int maxlen)
+{
+    if (c->data == nullptr) {
+        raise_text(FaultKind::RuntimeError, std::string("cannot use string() on <cdata '") + c->type->name + "' NULL>");
+        return bytes();
+    }
+    std::int64_t limit = maxlen.sign() < 0 ? -1 : maxlen.value();
+    if (c->length >= 0 && (limit < 0 || limit > c->length))
+        limit = c->length;
+    const char* p = reinterpret_cast<const char*>(c->data);
+    std::size_t n = 0;
+    if (limit < 0)
+        n = std::strlen(p);
+    else
+        while (n < static_cast<std::size_t>(limit) && p[n] != 0)
+            ++n;
+    return bytes(std::string_view(p, n));
+}
+
+Buffer* buffer(const CData* c, Int size)
+{
+    Buffer* b = make<Buffer>();
+    b->data = c->data;
+    b->size = size.sign() < 0 ? static_cast<std::int64_t>(c->target_size()) : size.value();
+    b->owner = snakehead::shaded(c->owner);
+    return b;
+}
+
+namespace {
+
+// a buffer's slice bounds, clamped as CPython clamps a sequence's
+void clamp(const Buffer* b, std::int64_t& start, std::int64_t& stop)
+{
+    const auto one = [b](std::int64_t i) {
+        if (i < 0)
+            i += b->size;
+        return i < 0 ? 0 : (i > b->size ? b->size : i);
+    };
+    start = one(start);
+    stop = one(stop);
+    if (stop < start)
+        stop = start;
+}
+
+unsigned char* buffer_at(const Buffer* b, Int i)
+{
+#if SNAKEHEAD_BIGINT
+    if (!i.is_small())
+        return raise_kind(FaultKind::IndexError, "buffer index out of range"), nullptr;
+#endif
+    std::int64_t k = i.value();
+    if (k < 0)
+        k += b->size;
+    if (k < 0 || k >= b->size)
+        return raise_kind(FaultKind::IndexError, "buffer index out of range"), nullptr;
+    return b->data + k;
+}
+
+}  // namespace
+
+bytes buffer_slice(const Buffer* b, Int start, Int stop)
+{
+    std::int64_t i = start.value(), j = stop.value();
+    clamp(b, i, j);
+    return bytes(std::string_view(reinterpret_cast<const char*>(b->data) + i, static_cast<std::size_t>(j - i)));
+}
+
+bytes buffer_item(const Buffer* b, Int i)
+{
+    const unsigned char* p = buffer_at(b, i);
+    return p != nullptr ? of_char(static_cast<char>(*p)) : bytes();
+}
+
+void set_buffer_item(const Buffer* b, Int i, const bytes& v)
+{
+    unsigned char* p = buffer_at(b, i);
+    if (p == nullptr)
+        return;
+    if (v.view().size() != 1)
+        return raise_kind(FaultKind::TypeError, "must assign a bytes of length 1, not bytes");
+    *p = static_cast<unsigned char>(v.view()[0]);
+}
+
+void set_buffer_slice(const Buffer* b, Int start, Int stop, ByteView v)
+{
+    std::int64_t i = start.value(), j = stop.value();
+    clamp(b, i, j);
+    if (static_cast<std::int64_t>(v.size) != j - i)
+        return raise_kind(FaultKind::ValueError, "right operand length must match slice length");
+    if (v.size != 0)
+        std::memmove(b->data + i, v.data, v.size);
 }
 
 }  // namespace snakehead::ffi

@@ -338,6 +338,8 @@ let runtime_raises (call : bcpp) =
   | _ when prefix "snakehead::overload_member" -> [ type_error ]
   | _ when prefix "snakehead::format_" -> [ value_error ]   (* a format spec it cannot apply *)
   | _ when prefix "snakehead::math::" -> [ value_error; overflow ]
+  (* cdata (Cdata_check): an index, a null pointer, an initializer *)
+  | _ when prefix "snakehead::ffi::" -> [ index_error; runtime_error; overflow; type_error; value_error; find "MemoryError" ]
   (* a codec named when the program runs: the codec's error, an unknown name or error
      handler (LookupError), a NUL in either (ValueError) *)
   | "decode_named" -> [ unicode_decode; find "LookupError"; value_error ]
