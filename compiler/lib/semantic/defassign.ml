@@ -46,6 +46,16 @@ let rec breaks (body : stmt list) =
       | With (_, _, _, _, a) -> breaks a
       | _ -> false) body
 
+(* The states at the breaks of the loop being followed, joined: where `while True` ends, only a
+   break leaves it, so what every break's path assigned is assigned after it. *)
+let at_breaks : state ref = ref []
+
+(* [f ()], a loop's body, and the states at its breaks *)
+let with_breaks f =
+  let outer = !at_breaks in
+  at_breaks := [];
+  Fun.protect ~finally:(fun () -> at_breaks := outer) (fun () -> f (); !at_breaks)
+
 (* Only following the paths (completes): reads are not checked. *)
 let quiet = ref false
 
@@ -59,16 +69,78 @@ let unbound_by : (int, Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 8
 
 (* Dynamic code's: a local's first value, "unbound" (Dynamic.local_declaration), is no assignment;
    a read that may come before one is recorded (by its variable and place) for the VM to check,
-   where typed code's is an error *)
+   where typed code's is an error: true for a local the function captured (a free variable, whose
+   error is a NameError) *)
 let dynamic_fn = ref false
-let maybe_unbound : (int * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 8
+let captured_here = ref S.empty
+let maybe_unbound : (int * Syntax.Ast.loc, bool) Hashtbl.t = Hashtbl.create 8
+
+(* Dynamic code's locals that a closure may read while they are "unbound": not assigned on every
+   path to where the closure is made, or unbound by an except clause. Filled as the functions
+   making the closures are checked (Passes.definite_assignment checks them until it stands);
+   the closure's reads of them are in maybe_unbound too, and raise CPython's NameError. *)
+let maybe_free : (int, unit) Hashtbl.t = Hashtbl.create 8
 let is_unbound_value (e : expr) = match e.e with Call (Builtin { bk = Dyn "builtin:unbound"; _ }, [], _) -> true | _ -> false
+
+(* The locals the except clauses of a body unbind at their ends, with the clauses' lines, for the
+   paths that do not run through the body once from its start to its end: a loop's next pass and
+   what follows it, a handler or a finally the body may leave to at any place, what follows a with
+   whose __exit__ swallows an exception. [leaving]: a clause that only leaves the function or the
+   loop counts too (a finally still runs after it); [breaking]: one that breaks the loop does
+   (what follows the loop). *)
+let rec leaves_only ~breaking (body : stmt list) =
+  let plain before =
+    not (List.exists (exists_stmt (fun s -> match s.s with Break | Continue | Return _ -> true | _ -> false)) before) in
+  match List.rev body with
+  | { s = Return _ | Raise _; _ } :: before -> plain before
+  | { s = Break; _ } :: before -> (not breaking) && plain before
+  | _ -> false
+
+and unbinds ?(breaking = false) ~leaving (body : stmt list) : (var * Syntax.Ast.loc) list =
+  List.concat_map (fun (s : stmt) ->
+      match s.s with
+      | Try (b, hs, o, f) ->
+        (* a clause that ends in a return may still raise, to a handler or a with around it *)
+        unbinds ~breaking ~leaving:(leaving || hs <> []) b
+        @ List.concat_map (fun h ->
+            (match h.hunbind with Some v when leaving || not (leaves_only ~breaking h.hbody) -> [ (v, h.hloc) ] | _ -> [])
+            @ unbinds ~breaking ~leaving h.hbody) hs
+        @ unbinds ~breaking ~leaving o @ unbinds ~breaking ~leaving f
+      | With (_, _, _, _, b) -> unbinds ~leaving:true b
+      (* a break in a nested loop leaves that one *)
+      | While _ | ForRange _ | ForList _ | ForIter _ -> List.concat_map (unbinds ~breaking:true ~leaving) (stmt_blocks s)
+      | _ -> List.concat_map (unbinds ~breaking ~leaving) (stmt_blocks s)) body
+
+(* [st] without those locals *)
+let forget (vs : (var * Syntax.Ast.loc) list) (st : state) =
+  if vs = [] then st
+  else begin
+    if not !quiet then
+      List.iter (fun ((v : var), loc) -> if not (Hashtbl.mem unbound_by v.vid) then Hashtbl.replace unbound_by v.vid loc) vs;
+    List.map (fun (s, k) -> (List.fold_left (fun s ((v : var), _) -> S.remove v.vid s) s vs, k)) st
+  end
+
+(* The module variables an except clause of their module's top unbinds, by id: the clause's
+   place. Filled from every module's initialisation before the functions are checked. *)
+let unbound_globals : (int, Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 8
+
+let note_unbound_globals (init : func) =
+  List.iter (fun ((v : var), loc) -> if v.vglobal <> None then Hashtbl.replace unbound_globals v.vid loc)
+    (unbinds ~leaving:true init.body)
 
 let rec expr (set : S.t) (e : expr) =
   match e.e with
   | _ when !quiet -> ()
-  | Local v when !dynamic_fn && v.vglobal = None && not (S.mem v.vid set) -> Hashtbl.replace maybe_unbound (v.vid, e.loc) ()
-  | Local v when v.vglobal <> None && v.vglobal <> !init_of -> ()
+  | Local v when !dynamic_fn && v.vglobal = None && not (S.mem v.vid set) -> 
+    Hashtbl.replace maybe_unbound (v.vid, e.loc) (S.mem v.vid !captured_here)
+  | Local v when v.vglobal <> None && v.vglobal <> !init_of ->
+    (match Hashtbl.find_opt unbound_globals v.vid with
+     | Some (loc : Syntax.Ast.loc) when not !dynamic_fn ->
+       (* as mypy --strict (a deleted variable, for every function of the module) *)
+       Syntax.Diag.error e.loc
+         "module variable %s may be unbound here: the except clause at line %d of its module's top deletes its `as` name %s at its end, as CPython does (CPython raises NameError when this read runs after the clause); use another name in the clause"
+         v.vname loc.line v.vname
+     | _ -> ())
   | Local v when not (S.mem v.vid set) && Hashtbl.mem unbound_by v.vid ->
     (* a compile-time difference: CPython raises UnboundLocalError only where the read runs after
        the clause ran *)
@@ -80,7 +152,11 @@ let rec expr (set : S.t) (e : expr) =
       Syntax.Diag.error e.loc "%s may be used before it is assigned" v.vname
   | Closure f ->
     (* read when it is made; a nested function calling itself reads its own cell later *)
-    List.iter (fun (v : var) -> if not (v.boxed && (v.vname = f.name || v.vforward <> None)) then expr set (mk (Local v) v.vty e.loc)) f.captures
+    if !dynamic_fn then
+      List.iter (fun (v : var) -> if v.vglobal = None && v.vty = TAny && not (S.mem v.vid set) then Hashtbl.replace maybe_free v.vid ()) f.captures;
+    List.iter (fun (v : var) ->
+        if not ((v.boxed && (v.vname = f.name || v.vforward <> None)) || Hashtbl.mem maybe_free v.vid) then
+          expr set (mk (Local v) v.vty e.loc)) f.captures
   | Comp (b, _) -> ignore (block [ (set, []) ] b)
   | _ -> List.iter (expr set) (children e)
 
@@ -113,20 +189,34 @@ and stmt (st : state) (s : stmt) : state =
       let after = join (block runs b) (block skips o) in
       normalise (List.map (fun (s, k) -> (s, List.remove_assoc v.vid k)) after)
     | If (c, b, o) -> e c; join (block st b) (block st o)
-    | While ({ e = Bool true; _ }, b) when not (breaks b) -> ignore (block st b); []   (* while True without break *)
-    | While (c, b) -> e c; ignore (block st b); st
-    | ForRange (v, a, b, _, body) -> e a; e b; ignore (block (add v st) body); st
-    | ForList (v, l, body) -> e l; ignore (block (add v st) body); st
-    | ForIter (v, g, body) -> e g; ignore (block (add v st) body); st
+    (* a loop's head (a while's test, each pass) and what follows it: also after a pass, whose
+       except clauses may have unbound their `as` names; what follows it also after a break *)
+    | While ({ e = Bool true; _ }, b) when not (breaks b) -> loop (loop_head st b) b; []   (* while True without break *)
+    | While ({ e = Bool true; _ }, b) ->   (* left by a break only *)
+      loop_after (with_breaks (fun () -> ignore (block (loop_head st b) b))) b
+    | While (c, b) -> let head = loop_head st b in expr (assigned head) c; loop head b; loop_after st b
+    | ForRange (v, a, b, _, body) -> e a; e b; loop (add v (loop_head st body)) body; loop_after st body
+    | ForList (v, l, body) -> e l; loop (add v (loop_head st body)) body; loop_after st body
+    | ForIter (v, g, body) -> e g; loop (add v (loop_head st body)) body; loop_after st body
     | Return x -> Option.iter e x; []
-    | Break | Continue -> []
+    | Break -> at_breaks := join !at_breaks st; []
+    | Continue -> []
     | Pass | SuperInit -> st
     | Raise (x, _) -> Option.iter e x; []
     | Try (b, hs, o, f) ->
       let normal = block (block st b) o in
+      (* a handler may start anywhere in the body *)
+      let caught = forget (unbinds ~leaving:true b) st in
       let ends = List.fold_left (fun acc h ->
-          let start = match h.hvar with Some v -> add v st | None -> st in
+          let start = match h.hvar with Some v -> add v caught | None -> caught in
+          let before = !at_breaks in
+          at_breaks := [];
           let after = block start h.hbody in
+          (* a break out of the clause deletes its `as` name too *)
+          let left = match h.hunbind with
+            | Some v -> List.map (fun (s, k) -> (S.remove v.vid s, k)) !at_breaks
+            | None -> !at_breaks in
+          at_breaks := join before left;
           (* the clause's end deletes the `as` name: the local of that name is unbound after it *)
           let after = match h.hunbind with
             | Some v ->
@@ -136,8 +226,7 @@ and stmt (st : state) (s : stmt) : state =
           join acc after) normal hs in
       (* the finally runs on every path; it may assume only what held before the try, less the
          locals a clause's end unbinds *)
-      let unbound = List.filter_map (fun h -> h.hunbind) hs in
-      let fin = block (List.map (fun (s, k) -> (List.fold_left (fun s (v : var) -> S.remove v.vid s) s unbound, k)) st) f in
+      let fin = block (forget (unbinds ~leaving:true [ s ]) st) f in
       (match (ends, fin) with
        | [], _ | _, [] -> []
        | _ -> let extra = assigned fin in List.map (fun (s, k) -> (S.union s extra, k)) ends)
@@ -147,7 +236,14 @@ and stmt (st : state) (s : stmt) : state =
       let after = block start body in
       (* an __exit__ that can return True may swallow an exception anywhere in the body, which
          runs after the `as` name is bound (__exit__ is not called when __enter__ raises) *)
-      if exit.msig.ret = TBool then join after start else after)
+      if exit_may_swallow m exit then join after (forget (unbinds ~leaving:true body) start) else after)
+
+and loop_head (st : state) (body : stmt list) = forget (unbinds ~leaving:false body) st
+
+and loop_after (st : state) (body : stmt list) = forget (unbinds ~breaking:true ~leaving:false body) st
+
+(* a loop that may end without a break: what its body assigns may not be assigned after it *)
+and loop st body = ignore (with_breaks (fun () -> ignore (block st body)))
 
 (* Whether a path runs on past the end of [body]. *)
 let completes (body : stmt list) =
@@ -161,9 +257,15 @@ let check_end ~ret ~(loc : Syntax.Ast.loc) ~what (st : state) =
   if st <> [] && ret <> TNone then
     Syntax.Diag.error loc "%s can reach its end without returning a %s" what (ty_name ret)
 
+let note_free md (body : stmt list) =
+  if Hashtbl.mem Types.dynamic_mods md then
+    List.iter (fun ((v : var), _) -> if v.vglobal = None && v.vty = TAny then Hashtbl.replace maybe_free v.vid ()) (unbinds ~leaving:true body)
+
 let check_func (f : func) =
   (* a closure's captures were assigned when it was made *)
-  let assigned = List.fold_left (fun s (v : var) -> S.add v.vid s) (params f.fsig.params) f.captures in
+  let assigned = List.fold_left (fun s (v : var) -> if Hashtbl.mem maybe_free v.vid then s else S.add v.vid s) (params f.fsig.params) f.captures in
+  note_free f.fmod f.body;
+  captured_here := List.fold_left (fun s (v : var) -> S.add v.vid s) S.empty f.captures;
   init_of := (if f.name = Names.hidden "init" then Some f.fmod else None);
   dynamic_fn := Hashtbl.mem Types.dynamic_mods f.fmod;
   let st = Fun.protect ~finally:(fun () -> init_of := None; dynamic_fn := false) (fun () -> block [ (assigned, []) ] f.body) in
@@ -172,6 +274,8 @@ let check_func (f : func) =
 let check_meth (m : meth) =
   if m.mcls.ckind = CKProtocol then () else
   let () = dynamic_fn := Hashtbl.mem Types.dynamic_mods m.mcls.cmod in
+  note_free m.mcls.cmod m.mbody;
+  captured_here := S.empty;
   let st = Fun.protect ~finally:(fun () -> dynamic_fn := false) (fun () -> block [ (params m.msig.params, []) ] m.mbody) in
   (* __exit__ -> bool too, as mypy asks (a missing return): its end returns None, a false *)
   if m.mname <> "__init__" then check_end ~ret:m.msig.ret ~loc:m.mloc ~what:m.mname st

@@ -1,0 +1,29 @@
+Animal.__init__: noraise; noalloc
+Bird.__init__: noraise; noalloc
+Tag.__init__: noraise; noalloc
+Tag.of: may raise TypeError; may allocate: line 24 calls Tag.$new_0_Tag_1, which allocates a Tag object (its field value is a int | str | None) (line 23)
+Tag.held: may raise TypeError; may allocate: line 28 calls Tag.$new_0_Tag_1_animal, which allocates a Tag object (its field value is a int | str | None) (line 27)
+Tag.scaled: may raise TypeError; may allocate: line 32 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Tag.show: may raise AttributeError; may allocate: line 36 allocates a str
+Tag.$new_0_Tag_1: noraise; may allocate: line 23 allocates a Tag object (its field value is a int | str | None)
+Tag.$new_0_Tag_1_animal: noraise; may allocate: line 27 allocates a Tag object (its field value is a int | str | None)
+Tag.$new_0_Tag_3: noraise; may allocate: line 31 allocates a Tag object (its field value is a int | str | None)
+Text.__init__: noraise; may allocate: line 41 allocates a str
+Text.$new_0_Tag_1: may raise TypeError; may allocate: line 39 allocates a Text object (its field value is a int | str | None)
+Text.$new_0_Tag_1_animal: may raise TypeError; may allocate: line 39 allocates a Text object (its field value is a int | str | None)
+Text.$new_0_Tag_3: may raise TypeError; may allocate: line 39 allocates a Text object (its field value is a int | str | None)
+Number.__init__: noraise; may allocate: line 47 makes an int that has no range (`value` is an int out of a union), which may be a big int, which allocates
+Number.$new_0_Tag_1: may raise TypeError; may allocate: line 44 allocates a Number object (its field value is a int | str | None)
+Number.$new_0_Tag_1_animal: may raise TypeError; may allocate: line 44 allocates a Number object (its field value is a int | str | None)
+Number.$new_0_Tag_3: may raise TypeError; may allocate: line 44 allocates a Number object (its field value is a int | str | None)
+Listed.__init__: noraise; may allocate: line 52 makes an int that has no range (`sum(value)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Listed.$new_0_Tag_1: may raise TypeError; noalloc
+Listed.$new_0_Tag_1_animal: may raise TypeError; noalloc
+Listed.$new_0_Tag_3: may raise TypeError; noalloc
+Problem.of: may raise TypeError, AttributeError; may allocate: line 58 calls Problem.$new_2_Problem_1, which allocates a Problem object (an exception) (line 57)
+Problem.$new_2_Problem_1: noraise; may allocate: line 57 allocates a Problem object (an exception)
+Named.__init__: noraise; may allocate: line 63 allocates a str
+Named.$new_2_Problem_1: may raise TypeError, AttributeError; may allocate: line 61 allocates a Named object (an exception)
+tried: may raise AttributeError; may allocate: line 68 calls Tag.of, which calls Tag.$new_0_Tag_1, which allocates a Tag object (its field value is a int | str | None) (line 23)
+$init: may raise AttributeError, IndexError, TypeError; may allocate: line 73 allocates a Tag object (its field value is a int | str | None)
+$start: may raise AttributeError, IndexError, TypeError; may allocate: line 73 calls $init, which allocates a Tag object (its field value is a int | str | None) (line 73)

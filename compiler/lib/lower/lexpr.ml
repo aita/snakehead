@@ -52,7 +52,11 @@ let self_member fx n =
   match (fx.self_via, fx.self_cls) with
   | Some v, Some c when c.value -> C.Dot (C.Id v, n)
   | Some v, _ -> C.Arrow (C.Id v, n)
+  | None, Some { tparams = _ :: _; base = Some { origin = Some _; _ }; _ } -> C.Arrow (C.Id "this", n)   (* a member of a dependent base *)
   | None, _ -> if Hashtbl.mem fx.shadow n then C.Arrow (C.Id "this", n) else C.Id n
+
+(* A class above the object [o]'s, as the object's class names it (Box<Int> for Box) *)
+let seen_by (o : expr) (k : cls) = match o.ty with TClass c | TOptional (TClass c) -> as_seen_from c k | _ -> k
 
 (* A field of an object, to read or to write ([write]). A field that may be read before it is
    set (cls.maybe_unset, Semantic.Unset) goes through the runtime: snakehead::get_field checks that
@@ -74,7 +78,7 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
   match checked with
   | Some (g, bit) ->
     (* a generic class's own field: its instance's struct (Box<snakehead::Int>) *)
-    let cn = match objh.ty with TClass c when generic_of c == g -> cls_cpp c | _ -> cls_cpp g in
+    let cn = match objh.ty with TClass c -> cls_cpp (as_seen_from c g) | _ -> cls_cpp g in
     let member = C.Id ("&" ^ cn ^ "::" ^ n) and bits = C.Id ("&" ^ cn ^ "::fields_set_") and bit = C.Id (string_of_int bit) in
     (* a write also stamps it in the object's order of first assignments (Semantic.Unset) *)
     let order = match Semantic.Unset.order_index g f.fname with
@@ -108,7 +112,7 @@ let field_test (obj : C.expr) (objh : expr) (f : field) =
     | TClass c when not c.value -> (
       match bit_field c f.fname with
       | Some (g, bit) ->
-        let cn = if generic_of c == g then cls_cpp c else cls_cpp g in
+        let cn = cls_cpp (as_seen_from c g) in
         let bits = C.Id ("&" ^ cn ^ "::fields_set_") and bit = C.Id (string_of_int bit) in
         if is_defaultable g f.fname then
           C.Call (C.Id "snakehead::field_readable_ok", [ obj; bits; bit; C.Id (string_of_int (default_words g)); attr ])
@@ -552,6 +556,10 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     C.Call (C.Id n, cargs @ [ C.Id (c_string fname); narrow_expected e.ty ] @ names)
   (* a dynamic loop's iterator is its own (made for the loop): nothing to borrow *)
   | _, IterOp "borrow" when (match args with [ { e = Call (Builtin { bk = Dyn _; _ }, _, _); _ } ] -> true | _ -> false) -> List.hd cargs
+  | CFunc n, _ when Semantic.Effects.exception_texts e <> [] ->
+    (* snakehead::exception_str -> snakehead::exception_own_str *)
+    let p = String.length "snakehead::exception_" in
+    C.Call (C.Id ("snakehead::exception_own_" ^ String.sub n p (String.length n - p)), cargs)
   | CFunc ("snakehead::set_constant" as f), SetLit ->
     let elt = match e.ty with TSet t -> cty t | _ -> assert false in
     C.Call (C.Id (f ^ "<" ^ elt ^ ">"), [ C.Braced (None, cargs) ])
@@ -606,6 +614,9 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
       (* the message as the str holds it (a NUL is legal); raised, the statement's test after it *)
       C.Call (C.Id "snakehead::raise_assertion", [ C.Call (C.Id "snakehead::str", [ m ]) ])
     | _ -> C.Call (C.Id "snakehead::raise_kind", [ C.Id "snakehead::FaultKind::AssertionError"; C.Id "\"\"" ]))
+  (* the object a class's static and class methods run on when called on the class itself *)
+  | CForm, ClassObject c when c.value -> C.Id (cls_cpp c ^ "{}")
+  | CForm, ClassObject c -> C.Call (C.Id ("snakehead::class_object<" ^ cls_cpp c ^ ">"), [])
   | CForm, EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (enum_cpp en ^ "{}") ])
   | CForm, (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> assert false   (* lowered by lexpr_k *)
   (* Any (snakehead::Any, runtime/include/snakehead/any.hpp): a value boxed, tested and read back *)
@@ -785,6 +796,10 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (pre @ [ C.s (C.Decl ("std::uint64_t", t, C.Eq c)) ], C.Id t, KNone)
   | Arith _ when (not raw) && Semantic.Effects.arith_tested e -> tested_arith fx sx e (lexpr_shape fx sx ~text ~raw:true e)
   | _ when (not raw) && Semantic.Effects.op_tested e -> tested_read fx sx e
+  | Arith _ when (not raw) && Semantic.Cpp_shape.chain_cut e && not (Semantic.Types.int_folded e) ->
+    let pre, c, k = lexpr_shape fx sx ~text ~raw:true e in
+    let t = fresh_temp fx "part" in
+    (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq c)) ], C.Id t, k)
   | Comp (b, v) ->
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
@@ -814,7 +829,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   (* a local of dynamic code read where it may not be assigned yet: UnboundLocalError then (the
      read itself placed at line -1, so that it is not checked again) *)
   | Local v when e.loc.line >= 0 && Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, e.loc) ->
-    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn "builtin:bound") TAny e.loc
+    let free = Hashtbl.find Semantic.Defassign.maybe_unbound (v.vid, e.loc) in
+    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn (if free then "builtin:free" else "builtin:bound")) TAny e.loc
                      [ { e with loc = { e.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = e.loc } ])
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
@@ -853,9 +869,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Const { kruntime = Some r; _ } -> ([], C.Id (runtime_const_cpp r), KNone)
   | Const { kcls = Some c; kname; _ } ->
     (* a ClassVar: a static constant of the struct *)
-    ([], C.Id (cls_cpp c ^ "::" ^ Semantic.Names.cpp kname), if e.ty = TInt then KRaw else KNone)
+    ([], C.Id (cls_cpp c ^ "::" ^ const_member c kname), if e.ty = TInt then KRaw else KNone)
   | Const { kvalue = { e = BigInt b; _ }; _ } -> ([], C.Id (big_literal b), KInt)   (* past 64 bits: the literal again *)
-  | Const k -> ([], C.Id (qualify k.kmod (Semantic.Names.cpp k.kname)), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
+  | Const k -> ([], C.Id (const_cpp k), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
   | Self -> ([], self_expr fx, KNone)
   | Field (obj, _, f) ->
     let pre, o = lexpr fx sx obj in
@@ -914,7 +930,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | BoundMethod (x, m) ->
     (* the object read now, the method called through its pointer (virtual, as in Python) *)
     let pre, c = lexpr fx sx x in
-    (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ cls_cpp m.mcls ^ "::" ^ method_cpp_name m) ]), KNone)
+    (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ cls_cpp (seen_by x m.mcls) ^ "::" ^ method_cpp_name m) ]), KNone)
   | Closure f ->
     (* its struct with the captured values, read now (self first, in a method) *)
     let self_ = if f.captures_self <> None then [ self_expr fx ] else [] in
@@ -1460,7 +1476,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let pre, c = operand x in
     need "cstdint";
     (test pre (C.Call (C.Id "snakehead::fits_int", [ c ])), C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw)
-  | UnionGet (({ e = Field _ | Local { boxed = true; _ }; _ } as x), k) ->
+  | UnionGet (x, k) when may_change x ->
     (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
     let pre, c = operand x in
     (test pre (C.Call (C.Id (Printf.sprintf "snakehead::holds_member<%d>" k), [ c; field_where x; narrow_expected e.ty; union_names x.ty ])),
@@ -1578,8 +1594,13 @@ and seq_k fx sx (items : (expr * string * bool) list) : C.stmt list * (C.expr * 
           if hint <> "" && not (Hashtbl.mem fx.names hint) && not (Hashtbl.mem fx.shadow hint) then fresh_plain fx hint
           else fresh fx (if hint <> "" then hint else match x.e with Call (c, _, _) -> callee_name c | _ -> "tmp") in
         Hashtbl.replace fx.temps t ();
+        (* a borrowed iterator (a snakehead::Borrowed, not a pointer): the iterator is held, borrowed
+           where it is passed *)
+        let c, passed = match c with
+          | C.Call ((C.Id "snakehead::borrow" as f), [ it ]) -> (it, C.Call (f, [ C.Id t ]))
+          | _ -> (c, C.Id t) in
         pre := !pre @ [ C.s (C.Decl (temp_ty x k, t, C.Eq c)) ];
-        out := (C.Id t, k) :: !out
+        out := (passed, k) :: !out
       end else out := (c, k) :: !out) arr;
   (!pre, List.rev !out)
 
@@ -1600,6 +1621,12 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     (* a u64 printed: to_text(std::uint64_t), the whole range *)
     lcall_k fx sx ~top { e with e = Call (callee, List.map u64_unread args, order) } callee (List.map u64_unread args) order
   | _ ->
+  let args = match callee, args with
+    | Super m, self :: xs when m.mname = "__exit__" ->
+      self :: List.mapi (fun i (x : expr) -> match Semantic.Cpp_shape.exit_argument i x with
+          | Some (Pointer y) when (List.nth m.msig.params i).pty = TAny -> y
+          | _ -> x) xs
+    | _ -> args in
   let pre, recv, kargs = lcall_args fx sx callee args order in
   (* a program's exception class made with k positional arguments: they are its args as well
      (Hir.exception_sites), boxed, so each is read twice: held in a temporary unless it is a
@@ -1665,6 +1692,8 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
        | None ->
          let name = method_cpp_name m ^ targs in
          let target = match r.e with
+           (* a static method no subclass overrides is a static member *)
+           | Call (Builtin { bk = ClassObject c; _ }, [], _) when static_member m -> C.Id (cls_cpp c ^ "::" ^ name)
            | Self -> self_member fx name
            | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
          in
@@ -1675,7 +1704,20 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     | Super m ->
       (* the base's own method, named with its class: a call no override takes *)
       let r, cr = Option.get recv in
-      let name = cls_cpp m.mcls ^ "::" ^ method_cpp_name m in
+      let name = cls_cpp (seen_by r m.mcls) ^ "::" ^ method_cpp_name m in
+      let cargs = if m.mname <> "__exit__" then cargs else
+          List.hd cargs :: List.mapi (fun i ((x : expr), c) -> match Semantic.Cpp_shape.exit_argument i x with
+              | Some (Given v) when (List.nth m.msig.params i).pty = TAny -> C.Id (Semantic.Cpp_shape.exit_given v)
+              | _ -> c) (List.combine (List.tl args) (List.tl cargs)) in
+      (* one that uses the exception alone takes it alone: the others computed, where that does
+         anything *)
+      let cargs = match cargs with
+        | [ self; a; b; c ] when m.mname = "__exit__" && not (Semantic.Cpp_shape.exit_takes_three m) ->
+          let unused = List.filter_map (fun ((x : expr), c) -> if An.stable x then None else Some (C.Call (C.Id "static_cast<void>", [ c ])))
+              [ (List.nth args 1, a); (List.nth args 3, c) ] in
+          [ self; if unused = [] then b
+                    else C.Call (C.Id "", [ List.fold_right (fun u rest -> C.Bin (",", u, rest)) unused b ]) ]   (* (a parenthesis) *)
+        | _ -> cargs in
       C.Call ((match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     (* a host class's constructor takes its arguments as a host function does (a str as

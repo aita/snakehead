@@ -1,0 +1,96 @@
+snakehead-sourcemap 1
+file list_of_containers.cppm list_of_containers.py
+23 3 class K:
+43 50 class N:
+file list_of_containers.impl.cpp list_of_containers.py
+23 4 def __init__(self, v: int) -> None:
+28 5 self.v = v
+f 24 29 4 __init__
+32 7 def __eq__(self, o: object) -> bool:
+38 8 return isinstance(o, K) and o.v == self.v
+f 33 39 7 __eq__
+42 10 def __hash__(self) -> int:
+48 11 return self.v
+f 43 49 10 __hash__
+64 51 def __init__(self, v: int) -> None:
+69 52 self.v = v
+f 65 70 51 __init__
+73 54 def __eq__(self, o: object) -> bool:
+79 55 print("eq", self.v)
+80 56 return isinstance(o, N) and o.v == self.v
+f 74 81 54 __eq__
+96 46 def among(*xs: list[int]) -> bool:
+101 47 return [1] in xs
+f 97 102 46 among
+105 14 a = [[1], [2, 3], [1]]
+123 15 print([1] in a, [9] in a, [9] not in a, a.index([2, 3]), a.count([1]))
+141 16 a.remove([1])
+144 17 print(a)
+146 18 d = [{"a": 1}, {"b": 2}]
+150 19 print({"b": 2} in d, d.index({"b": 2}), d.count({}))
+164 20 d.remove({"a": 1})
+168 21 print(d)
+170 22 s = [{1, 2}, {3}]
+174 23 print({3} in s, s.index({3}), s.count({2, 1}))
+186 24 s.remove({3})
+189 25 print(len(s))
+191 26 t = [(1, "a"), (2, "b")]
+195 27 print((2, "b") in t, t.index((2, "b")), t.count((1, "a")))
+207 28 t.remove((1, "a"))
+210 29 print(t)
+212 30 o: list[list[int] | None] = [None, [1], None]
+216 31 print(None in o, [1] in o, o.index([1]), o.count(None))
+234 32 o.remove(None)
+238 33 print(o)
+240 34 n = [[[1]], [[2], []]]
+244 35 print([[2], []] in n, n.index([[1]]))
+256 36 k = [[K(1)], [K(2)]]
+269 37 print([K(2)] in k, k.index([K(2)]), k.count([K(1)]))
+296 38 f = [[1.5], [2.5]]
+299 39 print([1.5] in f)
+302 40 tt = ([1], [2])
+305 41 print([2] in tt)
+308 42 dd = {"x": [1]}
+311 43 print([1] in dd.values(), ("x", [1]) in dd.items())
+314 59 tl = [(1, [2]), (3, [4])]
+318 60 print((3, [4]) in tl, tl.index((3, [4])))
+331 61 print(among([2], [1]), among())
+340 62 kk = [[N(1), N(2)], [N(3)]]
+355 63 print([N(3)] in kk, kk.count([N(1), N(2)]))
+376 64 b = [[True], [False]]
+379 65 print([False] in b)
+382 66 u: list[list[int] | str] = ["a", [1]]
+385 67 print(len(u))
+388 68 fz = [frozenset({1}), frozenset({2, 3})]
+403 69 print(frozenset({3, 2}) in fz)
+412 70 x = [[1, 2]]
+416 71 print([1, 2] not in x, [i for i in [[1], [2]] if i in [[2]]])
+443 72 try:
+446 73 x.remove([5])
+l 444 449
+451 75 print(e)
+l 450 453
+454 72 try:
+456 76 try:
+459 77 x.index([5])
+l 457 462
+464 79 print(e)
+l 463 466
+467 76 try:
+469 83 uv: list[int | list[int]] = [1, [2]]
+473 84 print(uv[1] in uv, uv.index(uv[1]), uv.count(uv[0]))
+485 85 ux: int | list[int] = [2]
+488 86 print(ux in uv)
+491 87 ux = 5
+494 88 print(ux in uv, ux not in uv)
+497 89 uw: list[str | dict[str, int] | None] = ["a", {"b": 1}, None]
+503 90 print(uw[1] in uw, uw.index(uw[2]), uw.count(uw[0]))
+515 91 uv.remove(uv[1])
+518 92 print(len(uv))
+521 93 one = K(1)
+527 94 uk: list[K | int] = [one, 3, K(1)]
+535 95 print(uk[0] in uk, uk.index(uk[2]), uk.count(uk[1]))
+551 96 ut: list[tuple[int, int | list[int]]] = [(1, 2), (3, [4])]
+556 97 print(ut[1] in ut, ut.index(ut[1]))
+f 106 567 1 <module>
+570 14 a = [[1], [2, 3], [1]]

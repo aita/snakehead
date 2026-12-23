@@ -1,0 +1,6 @@
+f: may raise ValueError; may allocate: line 5 allocates a list
+enumerate_lens: noraise; may allocate: line 16 allocates a list
+$init: may raise ValueError; may allocate: line 19 calls f, which allocates a list (line 5)
+$start: may raise ValueError; may allocate: line 19 calls $init, which calls f, which allocates a list (line 5)
+lambda (line 9): noraise; noalloc
+lambda (line 12): noraise; noalloc

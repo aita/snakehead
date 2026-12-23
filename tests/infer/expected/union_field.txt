@@ -1,0 +1,1 @@
+tests/infer/union_field.py:15: def twice(x: int) -> int

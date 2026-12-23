@@ -1,0 +1,10 @@
+[methlib.py]
+C._decorated_methlib_1_C_m: noraise; may allocate: line 17 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+C.m: noraise; may allocate: line 9 calls C._decorated_methlib_1_C_m, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 17)
+C._decorated_methlib_1_C_n: noraise; may allocate: line 21 calls C.m, which calls C._decorated_methlib_1_C_m, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 17)
+C.n: noraise; may allocate: line 9 calls C._decorated_methlib_1_C_n, which calls C.m, which calls C._decorated_methlib_1_C_m, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 17)
+[methmain.py]
+C._decorated_methmain_1_C_m: noraise; may allocate: line 18 calls C.m, which calls C._decorated_methlib_1_C_m, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 17)
+C.m: noraise; may allocate: line 10 calls C._decorated_methmain_1_C_m, which calls C.m, which calls C._decorated_methlib_1_C_m, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 17)
+$init: noraise; may allocate: line 21 calls C.m, which calls C._decorated_methmain_1_C_m, which calls C.m, which calls C._decorated_methlib_1_C_m, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 17)
+$start: noraise; may allocate: line 3 calls $init, which calls C.m, which calls C._decorated_methmain_1_C_m, which calls C.m, which calls C._decorated_methlib_1_C_m, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 17)

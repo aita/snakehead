@@ -52,6 +52,7 @@ struct Table {
     HeapVec<std::int64_t> index;   // -1 empty, else a position in entries
     std::int64_t used = 0;             // live entries
     std::int64_t filled = 0;           // positions placed in the index: entries, and those pop_last dropped
+    std::size_t front = 0;             // every entry before it is dead: where a walk starts (a queue's or a cache's dict)
 
     // The position of key's entry, or -1.
     std::int64_t find(const K& key) const
@@ -94,6 +95,13 @@ struct Table {
     {
         entries[static_cast<std::size_t>(at)].live = false;
         used -= 1;
+        if (static_cast<std::size_t>(at) == front)
+            skip_dead();
+    }
+    void skip_dead()
+    {
+        while (front < entries.size() && !entries[front].live)
+            ++front;
     }
 
     // Remove the last live entry and the dead ones after it, and give it (used > 0). Their
@@ -107,6 +115,7 @@ struct Table {
         Entry e = entries[entries.size() - 1];
         entries.pop_back();
         used -= 1;
+        front = std::min(front, entries.size());
         return e;
     }
 
@@ -116,6 +125,7 @@ struct Table {
         index.clear();
         used = 0;
         filled = 0;
+        front = 0;
     }
 
 private:
@@ -133,6 +143,7 @@ private:
     void rebuild(std::int64_t need)
     {
         entries.erase_if([](const Entry& e) { return !e.live; });
+        front = 0;
         std::size_t size = 8;
         while (size < static_cast<std::size_t>(need) * 3)
             size *= 2;
@@ -549,6 +560,7 @@ struct HashedTable {
     HeapVec<std::int64_t> index;   // unused, dummy, or a position in entries
     std::int64_t used = 0;             // live entries
     std::int64_t spent = 0;            // entries placed since the index was made (dk_usable, counted up)
+    std::size_t front = 0;             // every entry before it is dead: where a walk starts
     std::uint32_t changes = 0;         // counts what moves entries, for a lookup that an __eq__ interrupts
 
     // The position of key's entry, or -1 (also with an exception pending).
@@ -623,6 +635,8 @@ struct HashedTable {
         index[slot_of(at, e.hash)] = dummy;
         e.live = false;
         used -= 1;
+        while (front < entries.size() && !entries[front].live)
+            ++front;
     }
 
     // Remove the last live entry and the dead ones after it, and give it (used > 0)
@@ -634,6 +648,7 @@ struct HashedTable {
         index[slot_of(static_cast<std::int64_t>(entries.size()) - 1, e.hash)] = dummy;
         entries.pop_back();
         used -= 1;
+        front = std::min(front, entries.size());
         changes += 1;
         return e;
     }
@@ -644,6 +659,7 @@ struct HashedTable {
         index.clear();
         used = 0;
         spent = 0;
+        front = 0;
         changes += 1;
     }
 
@@ -728,6 +744,7 @@ private:
             size *= 2;
         index.assign(size, unused);
         spent = 0;
+        front = 0;
         changes += 1;
         for (std::size_t i = 0; i < entries.size(); ++i)
             place(static_cast<std::int64_t>(i), entries[i].hash);
@@ -748,6 +765,7 @@ private:
             index[i] = other.index[i];
         used = other.used;
         spent = other.spent;
+        front = other.front;
         changes += 1;
     }
 };
@@ -829,7 +847,7 @@ public:
     // insertion (another thread's too, SPEC.md 5.3 T7) may move.
     SNAKEHEAD_INLINE V operator[](const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]] {
             if (failed())
@@ -859,7 +877,7 @@ public:
                 set(key, op(old, x));
             return;
         }
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -868,7 +886,7 @@ public:
     }
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         return o_->table.find(key) >= 0;
     }
 
@@ -883,7 +901,7 @@ public:
 
     SNAKEHEAD_INLINE V get(const K& key, V otherwise) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         return at < 0 ? otherwise : o_->table.entries[static_cast<std::size_t>(at)].value;
     }
@@ -893,7 +911,7 @@ public:
     SNAKEHEAD_INLINE auto get_or_none(const K& key) const
         -> std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if constexpr (std::is_pointer_v<V>)
             return at < 0 ? V{} : o_->table.entries[static_cast<std::size_t>(at)].value;
@@ -944,7 +962,7 @@ public:
     // d.pop(key): a KeyError fault when absent
     SNAKEHEAD_INLINE V pop(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);   // (an empty dict's hashes no key, as CPython's)
         if (at < 0) [[unlikely]] {
             if (failed())
@@ -955,7 +973,7 @@ public:
     }
     SNAKEHEAD_INLINE V pop(const K& key, V otherwise) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
         return at < 0 ? otherwise : take(at);
     }
@@ -963,7 +981,7 @@ public:
     // del d[key]: a KeyError fault when absent
     SNAKEHEAD_INLINE void erase(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]] {
             if (failed())
@@ -982,6 +1000,13 @@ public:
             detail::fault_key(str("popitem(): dictionary is empty"));
         const auto e = o_->table.pop_last();
         return {e.key, e.value};
+    }
+
+    // the first item removed (functools.lru_cache's oldest); O(1) amortised
+    void drop_first() const
+    {
+        if (o_->table.used > 0)
+            o_->table.remove_at(static_cast<std::int64_t>(o_->table.front));
     }
 
     SNAKEHEAD_INLINE V setdefault(const K& key, V otherwise) const
@@ -1006,7 +1031,7 @@ public:
     class iterator {
     public:
         iterator() = default;  // a generator's field, set before it is used
-        iterator(DictObject<K, V>* o) : o_(o), used_(o->table.used), left_(o->table.used) {}
+        iterator(DictObject<K, V>* o) : o_(o), i_(o->table.front), used_(o->table.used), left_(o->table.used) {}
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
             const auto& table = o_->table;
@@ -1141,7 +1166,7 @@ public:
     Int size() const { return o_->table.used; }
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         return o_->table.find(key) >= 0;
     }
     dict<K, V> mapping() const { return dict<K, V>::of_object(o_); }
@@ -1655,7 +1680,7 @@ bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b);
 template <class K, class V>
 bool dict_items<K, V>::contains(const std::pair<K, V>& kv) const
 {
-    check_key(kv.first);
+    check_lookup(kv.first);
     const std::int64_t at = o_->table.find(kv.first);
     return at >= 0 && py_eq(o_->table.entries[static_cast<std::size_t>(at)].value, kv.second);
 }

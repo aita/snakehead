@@ -1,0 +1,6 @@
+N.__init__: noraise; noalloc
+show: noraise; noalloc
+a: may raise TypeError; may allocate: line 20 makes an int that has no range (`C.lim` is an int out of a union), which may be a big int, which allocates
+b: noraise; may allocate: line 26 allocates a N object (it escapes: stored in a module variable at line 26)
+$init: may raise TypeError; may allocate: line 32 calls a, which makes an int that has no range (`C.lim` is an int out of a union), which may be a big int, which allocates (line 20)
+$start: may raise TypeError; may allocate: line 10 calls $init, which calls a, which makes an int that has no range (`C.lim` is an int out of a union), which may be a big int, which allocates (line 20)
