@@ -254,6 +254,7 @@ void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock)
         snakehead::store(_rlock, *std::get_if<1>(&lock));
         snakehead::shadow::root<1>(snk_roots_, lock);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::store(_waiters,
                      snakehead::stored<snakehead::list<Lock*>>(this, snakehead::list<Lock*>()));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -273,6 +274,7 @@ bool Condition::acquire(bool blocking, double timeout)
         SNK_CHECK(215);
         return acquire_1;
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     RLock* rlock = snakehead::load(_rlock);
     snakehead::shadow::root<1>(snk_roots_, rlock);
     if (!(rlock != nullptr)) {
@@ -298,6 +300,7 @@ void Condition::release()
         SNK_CHECK(224);
         return;
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     RLock* rlock = snakehead::load(_rlock);
     snakehead::shadow::root<1>(snk_roots_, rlock);
     if (!(rlock != nullptr)) {
@@ -366,6 +369,7 @@ bool Condition::_is_owned()
         }
         return true;
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     RLock* rlock = snakehead::load(_rlock);
     snakehead::shadow::root<1>(snk_roots_, rlock);
     if (!(rlock != nullptr)) {
@@ -390,6 +394,7 @@ bool Condition::wait(std::variant<double, std::monostate> timeout)
     SNK_LIB_FRAME(bool);
     // L268: if not self._is_owned():
     //           raise RuntimeError("cannot wait on un-acquired lock")
+    SNK_ROOTS(snakehead::ctx(), Lock*, RLock*, snakehead::Int, Lock*);
     bool _is_owned_1 = _is_owned();
     SNK_CHECK(268);
     if (!_is_owned_1) {
@@ -398,7 +403,6 @@ bool Condition::wait(std::variant<double, std::monostate> timeout)
                   269);
     }
     Lock* waiter = snakehead::init(snakehead::make<Lock>());
-    SNK_ROOTS(snakehead::ctx(), Lock*, RLock*, snakehead::Int, Lock*);
     snakehead::shadow::root<0>(snk_roots_, waiter);
     waiter->acquire(true, -1.0);
     SNK_CHECK(271);
@@ -450,6 +454,7 @@ bool Condition::wait(std::variant<double, std::monostate> timeout)
                 snakehead::shadow::root<3>(snk_roots_, value_1);
                 snakehead::threading::lock_restore(snakehead::not_none(value_1));
                 snakehead::shadow::root<3>(snk_roots_, value_1);
+                snakehead::shadow::unroot<3>(snk_roots_);
             }
             if (!gotit && snakehead::load(_waiters).contains(waiter)) {
                 snakehead::shadow::root<0>(snk_roots_, waiter);
@@ -475,10 +480,10 @@ bool Condition::wait_for(snakehead::fn<bool()> predicate, std::variant<double,
 {
     SNK_LIB_FRAME(bool);
     std::variant<double, std::monostate> waittime = timeout;
+    double endtime = -1.0;
     SNK_ROOTS(snakehead::ctx(), decltype(predicate), std::variant<double, std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, predicate);
     snakehead::shadow::root<1>(snk_roots_, waittime);
-    double endtime = -1.0;
     bool result = predicate();
     while (!result) {
         if (waittime.index() != 1) {
@@ -531,6 +536,7 @@ void Condition::notify(snakehead::Int n)
         snakehead::shadow::root<2>(snk_roots_, waiter);
         SNK_CHECK(328);
         waiter->release();
+        snakehead::shadow::unroot<2>(snk_roots_);
         SNK_CHECK(329);
         snakehead::shadow::root<0>(snk_roots_, n -= 1);
     }
@@ -669,13 +675,13 @@ void Thread::init_(snakehead::fn<void()> target, std::variant<snakehead::str, st
     snakehead::store(_target, snakehead::stored<snakehead::fn<void()>>(this, target));
     snakehead::shadow::root<1>(snk_roots_, target);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L427: self._name = _newname(_target_name) if name is None or name == "" else name
     snakehead::str value_1;
     snakehead::shadow::root<4>(snk_roots_, value_1);
     if (name.index() == 1 || *std::get_if<0>(&name) == "") {
         snakehead::shadow::root<2>(snk_roots_, name);
         snakehead::str _newname_1 = ::snk::threading::_newname(_target_name);
-        snakehead::shadow::root<3>(snk_roots_, _target_name);
         SNK_CHECK(427);
         snakehead::shadow::root<4>(snk_roots_, value_1 = _newname_1);
     } else {
@@ -683,6 +689,8 @@ void Thread::init_(snakehead::fn<void()> target, std::variant<snakehead::str, st
         snakehead::shadow::root<4>(snk_roots_, value_1 = *std::get_if<0>(&name));
         snakehead::shadow::root<2>(snk_roots_, name);
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::store(_name, snakehead::stored<snakehead::str>(this, value_1));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<4>(snk_roots_, value_1);
@@ -928,6 +936,7 @@ snakehead::str _newname(snakehead::str target)
     if (target != "") {
         return snakehead::format("Thread-", n, " (", target, ")");
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::format("Thread-", n);
 }
 

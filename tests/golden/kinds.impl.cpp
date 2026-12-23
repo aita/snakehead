@@ -225,6 +225,7 @@ void attributes(::snk::creatures::Animal* a)
     snakehead::shadow::safe_point();
     a->name = snakehead::stored<snakehead::str>(a, a->name.upper());
     snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -234,11 +235,11 @@ void tags()
     static constexpr snakehead::Function fn_{"tags", "kinds.py", 58};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<::snk::creatures::Badge> badge_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::creatures::Badge>,
               snakehead::list<::snk::creatures::Tag*>, ::snk::creatures::Tag*,
               const snakehead::Descriptor*, snakehead::str, snakehead::Int, ::snk::creatures::Spot,
               snakehead::Int, snakehead::str);
+    snakehead::stack<::snk::creatures::Badge> badge_obj;
     snakehead::shadow::root<0>(snk_roots_, badge_obj);
     snakehead::list<::snk::creatures::Tag*> all_tags{snakehead::init_rooted(snakehead::make<::snk::creatures::Tag>(), "a"),
                                                      snakehead::init_rooted(snakehead::make<::snk::creatures::Badge>(), "b", 2),
@@ -258,9 +259,11 @@ void tags()
         snakehead::shadow::root<4>(snk_roots_, snk_h_print_text0_61_8);
         snakehead::str snk_h_print_text1_61_8 = snakehead::type_repr(snk_h_print_arg1_61_8);
         snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_61_8);
+        snakehead::shadow::unroot<3>(snk_roots_);
         snakehead::print(snk_h_print_text0_61_8, snk_h_print_text1_61_8, snk_h_print_arg2_61_8,
                          true, ::snk::creatures::Tag::KIND);
         snakehead::shadow::root<4>(snk_roots_, snk_h_print_text0_61_8);
+        snakehead::shadow::unroot<4>(snk_roots_);
         if (snakehead::is<Medal>(t)) {
             snakehead::shadow::root<2>(snk_roots_, t);
             snakehead::print("medal", static_cast<Medal*>(t)->metal, static_cast<Medal*>(t)->level);
@@ -296,6 +299,7 @@ void tags()
         snakehead::shadow::root<2>(snk_roots_, t);
         snakehead::shadow::root<5>(snk_roots_, value_1);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     ::snk::creatures::Spot s{1, 2};
     snakehead::shadow::root<6>(snk_roots_, s);
     // L68: print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
@@ -312,6 +316,8 @@ void tags()
     snakehead::shadow::root<6>(snk_roots_, s);
     snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg4_68_4);
     snakehead::shadow::root<8>(snk_roots_, snk_h_print_text1_68_4);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -324,91 +330,81 @@ void main()
     // L72: zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
     ::snk::creatures::Dog* dog_1 = snakehead::init(snakehead::make<::snk::creatures::Dog>(), "rex",
                                                    3);
-    SNK_ROOTS(depth_.context(), ::snk::creatures::Dog*, ::snk::creatures::Puppy*, Cat*, Lion*,
-              ::snk::creatures::Animal*, snakehead::list<::snk::creatures::Animal*>,
-              ::snk::creatures::Animal*, snakehead::str, snakehead::str, snakehead::Int,
-              const snakehead::Descriptor*, snakehead::str, ::snk::creatures::Animal*);
-    snakehead::shadow::root<0>(snk_roots_, dog_1);
     SNK_CHECK(72);
-    snakehead::shadow::safe_point();
     ::snk::creatures::Puppy* puppy_1 = snakehead::init(snakehead::make<::snk::creatures::Puppy>(),
                                                        "bit");
-    snakehead::shadow::root<1>(snk_roots_, puppy_1);
     SNK_CHECK(72);
-    snakehead::shadow::safe_point();
     Cat* cat_1 = snakehead::init(snakehead::make<Cat>(), "tom", 7);
-    snakehead::shadow::root<2>(snk_roots_, cat_1);
     SNK_CHECK(72);
-    snakehead::shadow::safe_point();
     Lion* lion_1 = snakehead::init(snakehead::make<Lion>(), "leo");
-    snakehead::shadow::root<3>(snk_roots_, lion_1);
     SNK_CHECK(72);
-    snakehead::shadow::safe_point();
     ::snk::creatures::Animal* animal_1 = snakehead::init(snakehead::make<::snk::creatures::Animal>(),
                                                          "blob");
-    snakehead::shadow::root<4>(snk_roots_, animal_1);
     SNK_CHECK(72);
-    snakehead::shadow::safe_point();
     snakehead::list<::snk::creatures::Animal*> zoo{dog_1, puppy_1, cat_1, lion_1, animal_1};
-    snakehead::shadow::root<5>(snk_roots_, zoo);
+    SNK_ROOTS(depth_.context(), snakehead::list<::snk::creatures::Animal*>,
+              ::snk::creatures::Animal*, snakehead::str, snakehead::str, snakehead::Int,
+              const snakehead::Descriptor*, snakehead::str, ::snk::creatures::Animal*);
+    snakehead::shadow::root<0>(snk_roots_, zoo);
     for (::snk::creatures::Animal* a : zoo) {
-        snakehead::shadow::root<6>(snk_roots_, a);
+        snakehead::shadow::root<1>(snk_roots_, a);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(73);
         // L74: print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
         snakehead::str describe_1 = ::snk::kinds::describe(a);
-        snakehead::shadow::root<7>(snk_roots_, describe_1);
-        snakehead::shadow::root<6>(snk_roots_, a);
+        snakehead::shadow::root<2>(snk_roots_, describe_1);
         SNK_CHECK(74);
         snakehead::str sound_1 = a->sound();
-        snakehead::shadow::root<8>(snk_roots_, sound_1);
+        snakehead::shadow::root<3>(snk_roots_, sound_1);
         SNK_CHECK(74);
         snakehead::Int tricks_of_1 = ::snk::creatures::tricks_of(a);
-        snakehead::shadow::root<9>(snk_roots_, tricks_of_1);
-        snakehead::shadow::root<6>(snk_roots_, a);
+        snakehead::shadow::root<4>(snk_roots_, tricks_of_1);
         SNK_CHECK(74);
         snakehead::str kind_1 = ::snk::creatures::kind(a);
-        snakehead::shadow::root<6>(snk_roots_, a);
         SNK_CHECK(74);
         snakehead::print(describe_1, "|", sound_1, "|", tricks_of_1, "|", kind_1);
-        snakehead::shadow::root<7>(snk_roots_, describe_1);
-        snakehead::shadow::root<8>(snk_roots_, sound_1);
-        snakehead::shadow::root<9>(snk_roots_, tricks_of_1);
+        snakehead::shadow::root<2>(snk_roots_, describe_1);
+        snakehead::shadow::root<3>(snk_roots_, sound_1);
+        snakehead::shadow::root<4>(snk_roots_, tricks_of_1);
+        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::unroot<3>(snk_roots_);
         // L75: print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
         const snakehead::Descriptor* snk_h_print_arg0_75_8 = snakehead::type_of(a);
-        snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg0_75_8);
-        snakehead::shadow::root<6>(snk_roots_, a);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg0_75_8);
+        snakehead::shadow::root<1>(snk_roots_, a);
         snakehead::str snk_h_print_arg1_75_8 = snakehead::type_attr_name(snakehead::type_of(a));
-        snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg1_75_8);
-        snakehead::shadow::root<6>(snk_roots_, a);
+        snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg1_75_8);
+        snakehead::shadow::root<1>(snk_roots_, a);
         bool snk_h_print_arg2_75_8 = snakehead::type_of(a) == &Cat::descriptor;
-        snakehead::shadow::root<6>(snk_roots_, a);
+        snakehead::shadow::root<1>(snk_roots_, a);
         bool snk_h_print_arg3_75_8 = snakehead::is<::snk::creatures::Dog>(a);
-        snakehead::shadow::root<6>(snk_roots_, a);
+        snakehead::shadow::root<1>(snk_roots_, a);
         snakehead::str snk_h_print_text0_75_8 = snakehead::type_repr(snk_h_print_arg0_75_8);
-        snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg0_75_8);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg0_75_8);
+        snakehead::shadow::unroot<5>(snk_roots_);
         snakehead::print(snk_h_print_text0_75_8, snk_h_print_arg1_75_8, snk_h_print_arg2_75_8,
                          snk_h_print_arg3_75_8);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg1_75_8);
+        snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg1_75_8);
+        snakehead::shadow::unroot<6>(snk_roots_);
         ::snk::kinds::attributes(a);
-        snakehead::shadow::root<6>(snk_roots_, a);
         SNK_CHECK(76);
         snakehead::print(a->name);
     }
     ::snk::creatures::Animal* leo = zoo[3];
-    snakehead::shadow::root<12>(snk_roots_, leo);
+    snakehead::shadow::root<7>(snk_roots_, leo);
+    snakehead::shadow::unroot<0>(snk_roots_);
     // L79: print(getattr(leo, "mane"))
     SNK_REQUIRE((snakehead::attr_ok<Lion, ::snk::creatures::Animal>(leo, "mane")), 79);
-    snakehead::shadow::root<12>(snk_roots_, leo);
+    snakehead::shadow::root<7>(snk_roots_, leo);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::narrowed_cast<Lion, ::snk::creatures::Animal>(leo)->mane);
-    snakehead::shadow::root<12>(snk_roots_, leo);
+    snakehead::shadow::root<7>(snk_roots_, leo);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print("creatures", "__main__", "Lion");
     snakehead::shadow::safe_point();
     ::snk::kinds::tags();
     SNK_CHECK(81);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::kinds

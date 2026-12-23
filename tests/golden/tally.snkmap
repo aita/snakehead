@@ -18,7 +18,7 @@ f 22 27 7 _square
 94 20 add(2**70)   # past the host's std::int64_t: an OverflowError, and add is not entered
 l 92 98
 102 22 print("OverflowError:", e, total())
-l 99 113
-114 19 try:
-116 23 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
-f 35 121 11 main
+l 99 114
+116 19 try:
+118 23 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
+f 35 123 11 main

@@ -37,8 +37,8 @@ void Shelf::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     // L17: self.bag = Bag(2)
-    Bag* bag_1 = snakehead::init_rooted(snakehead::make<Bag>(), 2, 10);
     SNK_ROOTS(depth_.context(), Bag*);
+    Bag* bag_1 = snakehead::init_rooted(snakehead::make<Bag>(), 2, 10);
     snakehead::shadow::root<0>(snk_roots_, bag_1);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
@@ -170,7 +170,7 @@ void Bag::init_(snakehead::Int n, snakehead::Int step)
     static constexpr snakehead::Function fn_{"__init__", "init_names_later.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), decltype(step), Tag*);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), decltype(step));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, step);
@@ -179,12 +179,12 @@ void Bag::init_(snakehead::Int n, snakehead::Int step)
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, step);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     // L9: self.tag = Tag("bag")
     Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), "bag");
-    snakehead::shadow::root<3>(snk_roots_, tag_1);
     SNK_CHECK(9);
-    snakehead::shadow::safe_point();
     tag = tag_1;
 }
 
@@ -195,8 +195,8 @@ snakehead::Int Bag::take()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L12: return next(self.items)
-    snakehead::Int tmp_1 = snakehead::next_or_stop(items);
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int tmp_1 = snakehead::next_or_stop(items);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
@@ -209,9 +209,9 @@ void main()
     static constexpr snakehead::Function fn_{"main", "init_names_later.py", 31};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Shelf>, Bag*, snakehead::Int, Bag*, snakehead::Int,
+              Shelf*);
     snakehead::stack<Shelf> shelf_obj;
-    SNK_ROOTS(depth_.context(), snakehead::stack<Shelf>, Bag*, snakehead::Int, snakehead::Int, Bag*,
-              snakehead::Int, snakehead::Int, Shelf*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, shelf_obj);
     Bag* b = snakehead::init_rooted(snakehead::make<Bag>(), 3, 10);
     snakehead::shadow::root<1>(snk_roots_, b);
@@ -221,43 +221,35 @@ void main()
     snakehead::Int take_1 = b->take();
     snakehead::shadow::root<2>(snk_roots_, take_1);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     snakehead::Int take_2 = b->take();
-    snakehead::shadow::root<3>(snk_roots_, take_2);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     snakehead::print(take_1, take_2, b->tag->name);
     snakehead::shadow::root<2>(snk_roots_, take_1);
-    snakehead::shadow::root<3>(snk_roots_, take_2);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     Bag* c = snakehead::init_rooted(snakehead::make<Bag>(), 2, 7);
-    snakehead::shadow::root<4>(snk_roots_, c);
+    snakehead::shadow::root<3>(snk_roots_, c);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     // L35: print(c.take(), c.take())
     snakehead::Int take_3 = c->take();
-    snakehead::shadow::root<5>(snk_roots_, take_3);
+    snakehead::shadow::root<4>(snk_roots_, take_3);
     SNK_CHECK(35);
-    snakehead::shadow::safe_point();
     snakehead::Int take_4 = c->take();
-    snakehead::shadow::root<6>(snk_roots_, take_4);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(35);
-    snakehead::shadow::safe_point();
     snakehead::print(take_3, take_4);
-    snakehead::shadow::root<5>(snk_roots_, take_3);
-    snakehead::shadow::root<6>(snk_roots_, take_4);
+    snakehead::shadow::root<4>(snk_roots_, take_3);
     snakehead::shadow::safe_point();
     Shelf* s = snakehead::init_rooted(shelf_obj.make());
-    snakehead::shadow::root<7>(snk_roots_, s);
+    snakehead::shadow::root<5>(snk_roots_, s);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     // L37: print(s.bag.take(), s.count)
     snakehead::Int take_5 = s->bag->take();
-    snakehead::shadow::root<8>(snk_roots_, take_5);
     SNK_CHECK(37);
-    snakehead::shadow::safe_point();
     snakehead::print(take_5, s->count);
-    snakehead::shadow::root<8>(snk_roots_, take_5);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

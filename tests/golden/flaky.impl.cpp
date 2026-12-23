@@ -44,12 +44,8 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L13: VALUE = check()
     snakehead::Int check_1 = ::snk::flaky::check();
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, check_1);
     SNK_CHECK(13);
-    snakehead::shadow::safe_point();
     ::snk::flaky::VALUE = snakehead::stored_global<snakehead::Int>(check_1);
-    snakehead::shadow::root<0>(snk_roots_, check_1);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
 }

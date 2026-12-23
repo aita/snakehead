@@ -1,0 +1,27 @@
+P.__init__: noraise; noalloc
+P.__eq__: noraise; noalloc
+Box.__init__: noraise; noalloc
+Box.__len__: noraise; noalloc
+Box.__getitem__: may raise IndexError; noalloc
+Box.__setitem__: may raise IndexError; noalloc
+Box.__contains__: noraise; noalloc
+Box.__iter__: noraise; noalloc
+Box.__repr__: noraise; may allocate: line 45 allocates a str
+Box.index: may raise ValueError; noalloc
+Box.count: noraise; noalloc
+Box.same: noraise; noalloc
+Table.__init__: noraise; may allocate: line 60 allocates a dict
+Table.__getitem__: may raise ValueError, KeyError; may allocate: line 64 calls a function value, which may do anything
+Table.__setitem__: may raise ValueError; may allocate: line 68 stores into a dict, which can allocate
+Table.__repr__: noraise; may allocate: line 71 allocates a str
+first: may raise ValueError; noalloc
+main: may raise ValueError, IndexError, KeyError; may allocate: line 81 allocates a P object (it escapes: stored in a literal at line 81)
+Box___iter__: noraise; may allocate: line 40 is a generator, whose call allocates its frame
+$init: may raise ValueError, IndexError, KeyError; may allocate: line 103 calls main, which allocates a P object (it escapes: stored in a literal at line 81) (line 81)
+$start: may raise ValueError, IndexError, KeyError; may allocate: line 103 calls $init, which calls main, which allocates a P object (it escapes: stored in a literal at line 81) (line 81)
+lambda (line 89): noraise; may allocate: line 89 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 89): noraise; may allocate: line 89 makes a function value, which allocates
+lambda (line 91): noraise; noalloc
+lambda (line 93): noraise; may allocate: line 93 allocates a list
+lambda (line 98): noraise; noalloc
+lambda (line 99): noraise; may allocate: line 99 allocates a str

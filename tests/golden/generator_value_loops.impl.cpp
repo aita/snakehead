@@ -657,19 +657,16 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* src = snakehead::make<::snk::generator_value_loops::count>(4);
+    snakehead::Int v;
+    ::snk::generator_value_loops::doubled* doubled_1 = snakehead::make<::snk::generator_value_loops::doubled>(src);
     SNK_ROOTS(depth_.context(), snakehead::Generator<snakehead::Int, snakehead::NoneType,
               snakehead::NoneType>*, snakehead::Int, ::snk::generator_value_loops::doubled*,
               snakehead::Int, snakehead::list<Shape*>, snakehead::Int,
               ::snk::generator_value_loops::all_corners*,
               ::snk::generator_value_loops::all_corners*);
     snakehead::shadow::root<0>(snk_roots_, src);
-    snakehead::shadow::safe_point();
-    snakehead::Int v;
     snakehead::shadow::root<1>(snk_roots_, v);
-    ::snk::generator_value_loops::doubled* doubled_1 = snakehead::make<::snk::generator_value_loops::doubled>(src);
     snakehead::shadow::root<2>(snk_roots_, doubled_1);
-    snakehead::shadow::root<0>(snk_roots_, src);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -689,11 +686,13 @@ void main()
             snakehead::shadow::root<2>(snk_roots_, doubled_1);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_PASS
     // L49: print("left", next(src))
     snakehead::Int tmp_1 = snakehead::next_or_stop(src);
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, src);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
     snakehead::print("left", tmp_1);
@@ -701,13 +700,11 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<Shape*> shapes{snakehead::make<Shape>(), snakehead::make<Square>()};
     snakehead::shadow::root<4>(snk_roots_, shapes);
-    snakehead::shadow::safe_point();
     snakehead::Int c;
     snakehead::shadow::root<5>(snk_roots_, c);
     ::snk::generator_value_loops::all_corners* all_corners_1 = snakehead::make<::snk::generator_value_loops::all_corners>(shapes);
     snakehead::shadow::root<6>(snk_roots_, all_corners_1);
     snakehead::shadow::root<4>(snk_roots_, shapes);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -720,18 +717,18 @@ void main()
             }
             snakehead::shadow::root<5>(snk_roots_, c);
             SNK_CHECK(51);
-            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(all_corners_1);
             snakehead::shadow::root<6>(snk_roots_, all_corners_1);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_PASS
     ::snk::generator_value_loops::all_corners* all_corners_2 = snakehead::make<::snk::generator_value_loops::all_corners>(shapes);
     snakehead::shadow::root<7>(snk_roots_, all_corners_2);
     snakehead::shadow::root<4>(snk_roots_, shapes);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -745,13 +742,13 @@ void main()
             }
             snakehead::shadow::root<5>(snk_roots_, c);
             SNK_CHECK(53);
-            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(all_corners_2);
             snakehead::shadow::root<7>(snk_roots_, all_corners_2);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_PASS
     snakehead::print("end");
     snakehead::shadow::safe_point();

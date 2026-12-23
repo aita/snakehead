@@ -79,6 +79,7 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
     HeapVec<Entry> entries;
     HeapVec<std::int64_t> index;   // -1 empty, else a position in entries
     std::int64_t used = 0;             // live entries
+    std::int64_t filled = 0;           // positions placed in the index: entries, and those pop_last dropped
 
     // The position of key's entry, or -1.
     std::int64_t find(const K& key) const
@@ -92,6 +93,8 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
             const std::int64_t at = index[slot];
             if (at < 0)
                 return -1;
+            if (static_cast<std::size_t>(at) >= entries.size()) [[unlikely]]
+                continue;   // an entry pop_last dropped
             const Entry& e = entries[static_cast<std::size_t>(at)];
             if (e.live && key_equal(e.key, key))
                 return at;
@@ -134,7 +137,7 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
             changed();
             return at;
         }
-        if ((entries.size() + 1) * 3 > index.size() * 2)
+        if (static_cast<std::size_t>(filled + 1) * 3 > index.size() * 2)
             rebuild(used + 1);
         Entry e(key, std::move(value), true);
         if constexpr (keeps_hash)
@@ -157,11 +160,29 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
         changed();
     }
 
+    // Remove the last live entry and the dead ones after it, and give it (used > 0). Their
+    // positions stay in the index, as CPython's popitem leaves dummies there: `filled` counts
+    // them, so that an insertion rebuilds the index in time. A new entry may take such a
+    // position; a lookup that meets it in the old slot compares its key as in any other.
+    Entry pop_last()
+    {
+        while (!entries[entries.size() - 1].live)
+            entries.pop_back();
+        Entry e = entries[entries.size() - 1];
+        dropping(e.key);
+        dropping(e.value);
+        entries.pop_back();
+        used -= 1;
+        changed();
+        return e;
+    }
+
     void clear()
     {
         entries.clear();
         index.clear();
         used = 0;
+        filled = 0;
         changed();
     }
 
@@ -171,6 +192,7 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
         entries.assign(from.entries.begin(), from.entries.end());
         index.assign(from.index.begin(), from.index.end());
         used = from.used;
+        filled = from.filled;
     }
 
 #if defined(SNAKEHEAD_THREADS)
@@ -231,6 +253,8 @@ private:
                             f(std::int64_t{-1}, h);
                             return;
                         }
+                        if (static_cast<std::size_t>(at) >= entries.size()) [[unlikely]]
+                            continue;   // an entry pop_last dropped
                         const Entry& e = entries[static_cast<std::size_t>(at)];
                         if (e.live && e.hash == h) {
                             candidate = e.key;
@@ -270,6 +294,7 @@ private:
         while (index[slot] >= 0)
             slot = (slot + 1) & mask;
         index[slot] = position;
+        filled += 1;
     }
 
     // Drop the dead entries and size the index for `need` keys at most a third full.
@@ -281,6 +306,7 @@ private:
         while (size < static_cast<std::size_t>(need) * 3)
             size *= 2;
         index.assign(size, -1);
+        filled = 0;
         for (std::size_t i = 0; i < entries.size(); ++i)
             place(static_cast<std::int64_t>(i));
     }
@@ -588,6 +614,19 @@ public:
     {
         const LockedWrite hold(o_);
         o_->table.clear();
+    }
+
+    // d.popitem(): the last item, removed; O(1) amortised.
+    SNAKEHEAD_INLINE std::pair<K, V> popitem() const
+    {
+        {
+            const Locked hold(o_);
+            if (o_->table.used != 0) [[likely]] {
+                const auto e = o_->table.pop_last();
+                return {e.key, e.value};
+            }
+        }
+        detail::fault_key(str("popitem(): dictionary is empty"));
     }
 
     SNAKEHEAD_INLINE V setdefault(const K& key, V otherwise) const

@@ -365,13 +365,17 @@ void attribute(A* a, snakehead::str name)
             SNK_CHECK(118);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, v = tmp_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
         },
         snakehead::quiet(snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
             snakehead::shadow::root<2>(snk_roots_, v = snakehead::Any());
             snakehead::shadow::safe_point();
         })));
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     snakehead::print(v.is_none());
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -381,12 +385,10 @@ void main()
     static constexpr snakehead::Function fn_{"main", "catch_fault_model.py", 124};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<A> a_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<B>,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::str, A*, snakehead::Int,
-              B*, snakehead::Int, A*, A*);
+              snakehead::Int, snakehead::str, A*, snakehead::Int, B*);
+    snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<B> b_obj;
     snakehead::shadow::root<1>(snk_roots_, b_obj);
@@ -397,139 +399,99 @@ void main()
     // L127: print(first(empty), first([4]))
     snakehead::Int first_1 = ::snk::catch_fault_model::first(empty);
     snakehead::shadow::root<3>(snk_roots_, first_1);
-    snakehead::shadow::root<2>(snk_roots_, empty);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(127);
-    snakehead::shadow::safe_point();
     snakehead::Int first_2 = ::snk::catch_fault_model::first(snakehead::list<snakehead::Int>{4});
-    snakehead::shadow::root<4>(snk_roots_, first_2);
     SNK_CHECK(127);
-    snakehead::shadow::safe_point();
     snakehead::print(first_1, first_2);
     snakehead::shadow::root<3>(snk_roots_, first_1);
-    snakehead::shadow::root<4>(snk_roots_, first_2);
     snakehead::shadow::safe_point();
     ::snk::catch_fault_model::double_(snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}});
     SNK_CHECK(128);
-    snakehead::shadow::safe_point();
     // L129: print(third([1, 2]), third([1, 2, 3, 4]))
     snakehead::Int third_1 = ::snk::catch_fault_model::third(snakehead::list<snakehead::Int>{1, 2});
-    snakehead::shadow::root<5>(snk_roots_, third_1);
+    snakehead::shadow::root<4>(snk_roots_, third_1);
     SNK_CHECK(129);
-    snakehead::shadow::safe_point();
     snakehead::Int third_2 = ::snk::catch_fault_model::third(snakehead::list<snakehead::Int>{1, 2,
                                                                                              3, 4});
-    snakehead::shadow::root<6>(snk_roots_, third_2);
     SNK_CHECK(129);
-    snakehead::shadow::safe_point();
     snakehead::print(third_1, third_2);
-    snakehead::shadow::root<5>(snk_roots_, third_1);
-    snakehead::shadow::root<6>(snk_roots_, third_2);
+    snakehead::shadow::root<4>(snk_roots_, third_1);
     snakehead::shadow::safe_point();
     // L130: print(ratio(1.0, 0.0), ratio(1.0, 4.0))
     double ratio_1 = ::snk::catch_fault_model::ratio(1.0, 0.0);
     SNK_CHECK(130);
-    snakehead::shadow::safe_point();
     double ratio_2 = ::snk::catch_fault_model::ratio(1.0, 4.0);
     SNK_CHECK(130);
-    snakehead::shadow::safe_point();
     snakehead::print(ratio_1, ratio_2);
     snakehead::shadow::safe_point();
     // L131: print(guarded(-1), guarded(5))
     snakehead::Int guarded_1 = ::snk::catch_fault_model::guarded(-1);
-    snakehead::shadow::root<7>(snk_roots_, guarded_1);
+    snakehead::shadow::root<5>(snk_roots_, guarded_1);
     SNK_CHECK(131);
-    snakehead::shadow::safe_point();
     snakehead::Int guarded_2 = ::snk::catch_fault_model::guarded(5);
-    snakehead::shadow::root<8>(snk_roots_, guarded_2);
     SNK_CHECK(131);
-    snakehead::shadow::safe_point();
     snakehead::print(guarded_1, guarded_2);
-    snakehead::shadow::root<7>(snk_roots_, guarded_1);
-    snakehead::shadow::root<8>(snk_roots_, guarded_2);
+    snakehead::shadow::root<5>(snk_roots_, guarded_1);
     snakehead::shadow::safe_point();
     // L132: print(sign(-3), sign(3))
     snakehead::Int sign_1 = ::snk::catch_fault_model::sign(-3);
-    snakehead::shadow::root<9>(snk_roots_, sign_1);
+    snakehead::shadow::root<6>(snk_roots_, sign_1);
     SNK_CHECK(132);
-    snakehead::shadow::safe_point();
     snakehead::Int sign_2 = ::snk::catch_fault_model::sign(3);
-    snakehead::shadow::root<10>(snk_roots_, sign_2);
     SNK_CHECK(132);
-    snakehead::shadow::safe_point();
     snakehead::print(sign_1, sign_2);
-    snakehead::shadow::root<9>(snk_roots_, sign_1);
-    snakehead::shadow::root<10>(snk_roots_, sign_2);
+    snakehead::shadow::root<6>(snk_roots_, sign_1);
     snakehead::shadow::safe_point();
     // L133: print(typed())
     snakehead::Int typed_1 = ::snk::catch_fault_model::typed();
-    snakehead::shadow::root<11>(snk_roots_, typed_1);
     SNK_CHECK(133);
-    snakehead::shadow::safe_point();
     snakehead::print(typed_1);
-    snakehead::shadow::root<11>(snk_roots_, typed_1);
     snakehead::shadow::safe_point();
     // L134: print(lookup_error())
     snakehead::str lookup_error_1 = ::snk::catch_fault_model::lookup_error();
-    snakehead::shadow::root<12>(snk_roots_, lookup_error_1);
     SNK_CHECK(134);
-    snakehead::shadow::safe_point();
     snakehead::print(lookup_error_1);
-    snakehead::shadow::root<12>(snk_roots_, lookup_error_1);
     snakehead::shadow::safe_point();
     // L135: print(not_str(3), two_args(4))
     snakehead::str not_str_1 = ::snk::catch_fault_model::not_str(3);
-    snakehead::shadow::root<13>(snk_roots_, not_str_1);
+    snakehead::shadow::root<7>(snk_roots_, not_str_1);
     SNK_CHECK(135);
-    snakehead::shadow::safe_point();
     snakehead::str two_args_1 = ::snk::catch_fault_model::two_args(4);
-    snakehead::shadow::root<14>(snk_roots_, two_args_1);
     SNK_CHECK(135);
-    snakehead::shadow::safe_point();
     snakehead::print(not_str_1, two_args_1);
-    snakehead::shadow::root<13>(snk_roots_, not_str_1);
-    snakehead::shadow::root<14>(snk_roots_, two_args_1);
+    snakehead::shadow::root<7>(snk_roots_, not_str_1);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     // L136: print(call_val(A()), call_val(B()))
     A* a_1 = snakehead::init(a_obj.make());
-    snakehead::shadow::root<15>(snk_roots_, a_1);
+    snakehead::shadow::root<8>(snk_roots_, a_1);
     SNK_CHECK(136);
     snakehead::shadow::safe_point();
     snakehead::Int call_val_1 = ::snk::catch_fault_model::call_val(a_1);
-    snakehead::shadow::root<16>(snk_roots_, call_val_1);
-    snakehead::shadow::root<15>(snk_roots_, a_1);
+    snakehead::shadow::root<9>(snk_roots_, call_val_1);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(136);
-    snakehead::shadow::safe_point();
     B* b_1 = snakehead::init(b_obj.make());
-    snakehead::shadow::root<17>(snk_roots_, b_1);
+    snakehead::shadow::root<10>(snk_roots_, b_1);
     SNK_CHECK(136);
     snakehead::shadow::safe_point();
     snakehead::Int call_val_2 = ::snk::catch_fault_model::call_val(b_1);
-    snakehead::shadow::root<18>(snk_roots_, call_val_2);
-    snakehead::shadow::root<17>(snk_roots_, b_1);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(136);
-    snakehead::shadow::safe_point();
     snakehead::print(call_val_1, call_val_2);
-    snakehead::shadow::root<16>(snk_roots_, call_val_1);
-    snakehead::shadow::root<18>(snk_roots_, call_val_2);
+    snakehead::shadow::root<9>(snk_roots_, call_val_1);
     snakehead::shadow::safe_point();
     // L137: attribute(A(), "n")
     A* a_2 = snakehead::init(snakehead::make<A>());
-    snakehead::shadow::root<19>(snk_roots_, a_2);
     SNK_CHECK(137);
-    snakehead::shadow::safe_point();
     ::snk::catch_fault_model::attribute(a_2, "n");
-    snakehead::shadow::root<19>(snk_roots_, a_2);
     SNK_CHECK(137);
-    snakehead::shadow::safe_point();
     // L138: attribute(A(), "m")
     A* a_3 = snakehead::init(snakehead::make<A>());
-    snakehead::shadow::root<20>(snk_roots_, a_3);
     SNK_CHECK(138);
-    snakehead::shadow::safe_point();
     ::snk::catch_fault_model::attribute(a_3, "m");
-    snakehead::shadow::root<20>(snk_roots_, a_3);
     SNK_CHECK(138);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::catch_fault_model

@@ -7,18 +7,18 @@ file functools.cppm ../../stdlib/functools.py
 67 40 if len(args) == 1:
 69 41 value = args[0]
 72 43 first = _take(it)
-76 44 if len(first) == 0:
-79 45 raise TypeError("reduce() of empty iterable with no initial value")
-84 46 value = first[0]
-90 47 for element in it:
-95 48 value = function(value, element)
-102 47 for element in it:
-103 49 return value
-111 52 def _take[T](it: Iterable[T]) -> list[T]:
-119 53 for x in it:
-123 54 return [x]
-126 53 for x in it:
-127 55 return []
+75 44 if len(first) == 0:
+78 45 raise TypeError("reduce() of empty iterable with no initial value")
+83 46 value = first[0]
+92 47 for element in it:
+98 48 value = function(value, element)
+105 47 for element in it:
+106 49 return value
+114 52 def _take[T](it: Iterable[T]) -> list[T]:
+120 53 for x in it:
+126 54 return [x]
+131 53 for x in it:
+132 55 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
 62 48 def count(start: int = 0, step: int = 1) -> Iterator[int]:
@@ -61,17 +61,17 @@ file itertools.cppm ../../stdlib/itertools.py
 310 329 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 313 330 if by < 1:
 315 331 raise ValueError("Step for islice() must be a positive integer or None.")
-318 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-328 358 def _advance[T](it: Iterator[T]) -> bool:
-334 359 for _ in it:
-336 360 return True
-338 359 for _ in it:
-339 361 return False
-343 364 def _take[T](it: Iterator[T]) -> list[T]:
-351 365 for x in it:
-355 366 return [x]
-358 365 for x in it:
-359 367 return []
+321 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+331 358 def _advance[T](it: Iterator[T]) -> bool:
+337 359 for _ in it:
+339 360 return True
+341 359 for _ in it:
+342 361 return False
+346 364 def _take[T](it: Iterator[T]) -> list[T]:
+352 365 for x in it:
+358 366 return [x]
+363 365 for x in it:
+364 367 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 59 58 n = start
 60 59 while True:
@@ -90,35 +90,35 @@ f 26 31 11 add
 61 18 print(functools.reduce(add, xs, initial=7))
 71 19 empty: list[int] = []
 74 20 print(reduce(add, empty, initial=0))
-84 21 one: list[int] = [0]
-87 22 print(reduce(add, xs, *one))
-98 23 two: list[int] = [1, 2]
-100 24 try:
-104 25 print(reduce(add, xs, *two))
-l 101 115
-117 27 print("TypeError", e)
-l 116 119
-120 24 try:
-121 28 stop: list[int | None] = [2]
-128 29 for x in islice(xs, *stop):
-145 30 print(x)
-l 139 150
-l 151 155
-156 29 for x in islice(xs, *stop):
-157 31 four: list[int | None] = [1, 2, 3, 4]
-166 32 try:
-171 33 for x in islice(xs, *four):
-188 34 print(x)
-l 182 193
-l 194 198
-199 33 for x in islice(xs, *four):
-l 167 200
-202 36 print("TypeError", e)
-l 201 204
-205 32 try:
-208 37 for x in itertools.islice(xs, 1, None):
-224 38 print(x)
-l 218 229
-l 230 234
-235 37 for x in itertools.islice(xs, 1, None):
-f 35 236 15 main
+85 21 one: list[int] = [0]
+88 22 print(reduce(add, xs, *one))
+100 23 two: list[int] = [1, 2]
+102 24 try:
+106 25 print(reduce(add, xs, *two))
+l 103 117
+119 27 print("TypeError", e)
+l 118 121
+123 24 try:
+124 28 stop: list[int | None] = [2]
+131 29 for x in islice(xs, *stop):
+150 30 print(x)
+l 144 154
+l 155 159
+161 29 for x in islice(xs, *stop):
+162 31 four: list[int | None] = [1, 2, 3, 4]
+171 32 try:
+176 33 for x in islice(xs, *four):
+194 34 print(x)
+l 188 198
+l 199 203
+205 33 for x in islice(xs, *four):
+l 172 206
+208 36 print("TypeError", e)
+l 207 210
+212 32 try:
+215 37 for x in itertools.islice(xs, 1, None):
+233 38 print(x)
+l 227 237
+l 238 242
+243 37 for x in itertools.islice(xs, 1, None):
+f 35 244 15 main

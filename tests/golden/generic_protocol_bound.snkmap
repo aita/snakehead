@@ -26,12 +26,12 @@ f 23 29 15 __init__
 f 33 38 19 close
 59 39 def main() -> None:
 68 40 r = _Resource("a")
-74 41 with closing(r) as same:
-81 42 print(same.name, same is r)
-l 79 84
-85 41 with closing(r) as same:
-86 43 print(r.closed)
-89 44 k = keep(_Resource("b"))
-98 45 k.close()
-101 46 print(k.name, k.closed)
-f 60 103 39 main
+73 41 with closing(r) as same:
+79 42 print(same.name, same is r)
+l 77 82
+83 41 with closing(r) as same:
+84 43 print(r.closed)
+88 44 k = keep(_Resource("b"))
+93 45 k.close()
+95 46 print(k.name, k.closed)
+f 60 98 39 main

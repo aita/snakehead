@@ -79,180 +79,180 @@ file threading.impl.cpp ../../stdlib/threading.py
 250 205 elif isinstance(lock, Lock):
 251 206 self._lock = lock
 254 208 self._rlock = lock
-257 209 self._waiters: list[Lock] = []
-264 211 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-267 213 lock = self._lock
-270 214 if lock is not None:
-272 215 return lock.acquire(blocking, timeout)
-276 216 rlock = self._rlock
-278 217 assert rlock is not None
-283 218 return rlock.acquire(blocking, timeout)
-290 220 def release(self) -> None:
-293 222 lock = self._lock
-296 223 if lock is not None:
-297 224 lock.release()
-299 225 return
-301 226 rlock = self._rlock
-303 227 assert rlock is not None
-307 228 rlock.release()
-313 230 def locked(self) -> bool:
-316 232 lock = self._lock
-317 233 if lock is not None:
-318 234 return lock.locked()
-320 235 rlock = self._rlock
-321 236 assert rlock is not None
-325 237 return rlock.locked()
-329 239 def __enter__(self) -> bool:
-334 240 return self.acquire()
-340 242 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-344 243 self.release()
-350 245 def _is_owned(self) -> bool:
-353 247 lock = self._lock
-356 248 if lock is not None:
-360 249 if lock.acquire(False):
-363 250 lock.release()
-365 251 return False
-367 252 return True
-369 253 rlock = self._rlock
-371 254 assert rlock is not None
-375 255 return rlock._is_owned()
-388 257 def wait(self, timeout: float | None = None) -> bool:
-393 268 if not self._is_owned():
-397 269 raise RuntimeError("cannot wait on un-acquired lock")
-400 270 waiter = Lock()
-403 271 waiter.acquire()
-405 272 self._waiters.append(waiter)
-407 273 rlock = self._rlock
-409 274 count = 0
-411 275 if rlock is not None:
-412 276 count = rlock._release_save()
-415 278 self.release()
-418 279 gotit = False
-419 280 try:  # restore state no matter what (e.g., KeyboardInterrupt)
-422 281 if timeout is None:
-424 282 gotit = waiter.acquire()
-427 283 elif timeout > 0:
-429 284 gotit = waiter.acquire(True, timeout)
-434 286 gotit = waiter.acquire(False)
-l 420 438
-441 288 if rlock is not None:
-442 289 rlock._acquire_restore(count, get_ident())
-444 290 elif self._lock is not None:
-446 291 _lock_restore(self._lock)
-454 292 if not gotit and waiter in self._waiters:
-456 293 self._waiters.remove(waiter)
-l 439 462
-463 280 try:  # restore state no matter what (e.g., KeyboardInterrupt)
-464 294 return gotit
-473 296 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
-477 303 waittime = timeout
-481 304 endtime = -1.0
-482 305 result = predicate()
-483 306 while not result:
-484 307 if waittime is not None:
-485 308 if endtime < 0:
-486 309 endtime = _time() + waittime
-489 311 waittime = endtime - _time()
-491 312 if waittime <= 0:
-493 313 break
-499 314 self.wait(waittime)
-502 315 result = predicate()
-504 316 return result
-512 318 def notify(self, n: int = 1) -> None:
-519 324 if not self._is_owned():
-523 325 raise RuntimeError("cannot notify on un-acquired lock")
-526 326 waiters = self._waiters
-528 327 while len(waiters) > 0 and n > 0:
-530 328 waiter = waiters.pop(0)
-533 329 waiter.release()
-535 330 n -= 1
-545 332 def notify_all(self) -> None:
-548 338 self.notify(len(self._waiters))
-568 353 def __init__(self) -> None:
-570 354 self._cond = Condition(Lock())
-572 355 self._flag = False
-577 357 def is_set(self) -> bool:
-579 359 return self._flag
-587 361 def set(self) -> None:
-590 367 with self._cond:
-592 368 self._flag = True
-593 369 self._cond.notify_all()
-l 590 595
+258 209 self._waiters: list[Lock] = []
+265 211 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+268 213 lock = self._lock
+271 214 if lock is not None:
+273 215 return lock.acquire(blocking, timeout)
+278 216 rlock = self._rlock
+280 217 assert rlock is not None
+285 218 return rlock.acquire(blocking, timeout)
+292 220 def release(self) -> None:
+295 222 lock = self._lock
+298 223 if lock is not None:
+299 224 lock.release()
+301 225 return
+304 226 rlock = self._rlock
+306 227 assert rlock is not None
+310 228 rlock.release()
+316 230 def locked(self) -> bool:
+319 232 lock = self._lock
+320 233 if lock is not None:
+321 234 return lock.locked()
+323 235 rlock = self._rlock
+324 236 assert rlock is not None
+328 237 return rlock.locked()
+332 239 def __enter__(self) -> bool:
+337 240 return self.acquire()
+343 242 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+347 243 self.release()
+353 245 def _is_owned(self) -> bool:
+356 247 lock = self._lock
+359 248 if lock is not None:
+363 249 if lock.acquire(False):
+366 250 lock.release()
+368 251 return False
+370 252 return True
+373 253 rlock = self._rlock
+375 254 assert rlock is not None
+379 255 return rlock._is_owned()
+392 257 def wait(self, timeout: float | None = None) -> bool:
+398 268 if not self._is_owned():
+402 269 raise RuntimeError("cannot wait on un-acquired lock")
+405 270 waiter = Lock()
+407 271 waiter.acquire()
+409 272 self._waiters.append(waiter)
+411 273 rlock = self._rlock
+413 274 count = 0
+415 275 if rlock is not None:
+416 276 count = rlock._release_save()
+419 278 self.release()
+422 279 gotit = False
+423 280 try:  # restore state no matter what (e.g., KeyboardInterrupt)
+426 281 if timeout is None:
+428 282 gotit = waiter.acquire()
+431 283 elif timeout > 0:
+433 284 gotit = waiter.acquire(True, timeout)
+438 286 gotit = waiter.acquire(False)
+l 424 442
+445 288 if rlock is not None:
+446 289 rlock._acquire_restore(count, get_ident())
+448 290 elif self._lock is not None:
+450 291 _lock_restore(self._lock)
+459 292 if not gotit and waiter in self._waiters:
+461 293 self._waiters.remove(waiter)
+l 443 467
+468 280 try:  # restore state no matter what (e.g., KeyboardInterrupt)
+469 294 return gotit
+478 296 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
+482 303 waittime = timeout
+483 304 endtime = -1.0
+487 305 result = predicate()
+488 306 while not result:
+489 307 if waittime is not None:
+490 308 if endtime < 0:
+491 309 endtime = _time() + waittime
+494 311 waittime = endtime - _time()
+496 312 if waittime <= 0:
+498 313 break
+504 314 self.wait(waittime)
+507 315 result = predicate()
+509 316 return result
+517 318 def notify(self, n: int = 1) -> None:
+524 324 if not self._is_owned():
+528 325 raise RuntimeError("cannot notify on un-acquired lock")
+531 326 waiters = self._waiters
+533 327 while len(waiters) > 0 and n > 0:
+535 328 waiter = waiters.pop(0)
+538 329 waiter.release()
+541 330 n -= 1
+551 332 def notify_all(self) -> None:
+554 338 self.notify(len(self._waiters))
+574 353 def __init__(self) -> None:
+576 354 self._cond = Condition(Lock())
+578 355 self._flag = False
+583 357 def is_set(self) -> bool:
+585 359 return self._flag
+593 361 def set(self) -> None:
 596 367 with self._cond:
-604 371 def clear(self) -> None:
-607 377 with self._cond:
-608 378 self._flag = False
-l 607 609
-610 377 with self._cond:
-621 380 def wait(self, timeout: float | None = None) -> bool:
-625 389 with self._cond:
-627 390 signaled = self._flag
-628 391 if not signaled:
-630 392 signaled = self._cond.wait(timeout)
-634 393 return signaled
-l 625 635
-636 389 with self._cond:
-659 418 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-669 426 self._target = target
-673 427 self._name = _newname(_target_name) if name is None or name == "" else name
-689 428 self._ident: int = 0  # set before the thread runs
-690 429 self._started: int = 0
-691 430 self._done: int = 0
-699 432 def start(self) -> None:
-704 438 _thread_start(self, self._name, self.run)
-716 440 def run(self) -> None:
-720 447 target = self._target
-723 448 if target is not None:
-724 449 target()
-736 451 def join(self, timeout: float | None = None) -> None:
-741 458 if self._started == 0:
-743 459 raise RuntimeError("cannot join thread before it is started")
-746 460 if self._ident == get_ident():
-748 461 raise RuntimeError("cannot join current thread")
-751 462 if timeout is None:
-752 463 _thread_join(self, -1.0)
-756 465 _check_range(timeout)
-758 466 _thread_join(self, max(timeout, 0.0))
-767 469 def name(self) -> str:
-769 471 return self._name
-774 474 def ident(self) -> int | None:
-776 476 ident = self._ident
-777 477 return ident if ident != 0 else None
-783 479 def is_alive(self) -> bool:
-785 481 return self._started != 0 and not _thread_done(self)
-808 34 def get_ident() -> int:
-818 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-828 49 def _lock_release(lock: Lock) -> None: ...
-836 53 def _lock_locked(lock: Lock) -> bool: ...
-842 58 def _lock_restore(lock: Lock) -> None: ...
-848 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-856 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-866 70 def _thread_done(thread: Thread) -> bool: ...
-872 73 def _check_range(timeout: float) -> None:
-875 74 if timeout != timeout:
-877 75 raise ValueError("Invalid value NaN (not a number)")
-880 76 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-882 77 raise OverflowError("timestamp out of range for platform time_t")
-888 80 def _check_timeout(blocking: bool, timeout: float) -> None:
-891 81 _check_range(timeout)
-893 82 if not blocking and timeout != -1.0:
-895 83 raise ValueError("can't specify a timeout for a non-blocking call")
-898 84 if timeout < 0 and timeout != -1.0:
-900 85 raise ValueError("timeout value must be a non-negative number")
-906 342 def _time() -> float: ...
-912 400 def _newname(target: str) -> str:
-919 402 with _counter_lock:
-920 403 _counter += 1
-922 404 n = _counter
-l 919 924
-925 402 with _counter_lock:
-926 405 if target != "":
-927 406 return f"Thread-{n} ({target})"
-929 407 return f"Thread-{n}"
-937 30 TIMEOUT_MAX: float = 9223372036.0
-940 396 _counter_lock = Lock()
-942 397 _counter: int = 0
+598 368 self._flag = True
+599 369 self._cond.notify_all()
+l 596 601
+602 367 with self._cond:
+610 371 def clear(self) -> None:
+613 377 with self._cond:
+614 378 self._flag = False
+l 613 615
+616 377 with self._cond:
+627 380 def wait(self, timeout: float | None = None) -> bool:
+631 389 with self._cond:
+633 390 signaled = self._flag
+634 391 if not signaled:
+636 392 signaled = self._cond.wait(timeout)
+640 393 return signaled
+l 631 641
+642 389 with self._cond:
+665 418 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+675 426 self._target = target
+680 427 self._name = _newname(_target_name) if name is None or name == "" else name
+697 428 self._ident: int = 0  # set before the thread runs
+698 429 self._started: int = 0
+699 430 self._done: int = 0
+707 432 def start(self) -> None:
+712 438 _thread_start(self, self._name, self.run)
+724 440 def run(self) -> None:
+728 447 target = self._target
+731 448 if target is not None:
+732 449 target()
+744 451 def join(self, timeout: float | None = None) -> None:
+749 458 if self._started == 0:
+751 459 raise RuntimeError("cannot join thread before it is started")
+754 460 if self._ident == get_ident():
+756 461 raise RuntimeError("cannot join current thread")
+759 462 if timeout is None:
+760 463 _thread_join(self, -1.0)
+764 465 _check_range(timeout)
+766 466 _thread_join(self, max(timeout, 0.0))
+775 469 def name(self) -> str:
+777 471 return self._name
+782 474 def ident(self) -> int | None:
+784 476 ident = self._ident
+785 477 return ident if ident != 0 else None
+791 479 def is_alive(self) -> bool:
+793 481 return self._started != 0 and not _thread_done(self)
+816 34 def get_ident() -> int:
+826 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+836 49 def _lock_release(lock: Lock) -> None: ...
+844 53 def _lock_locked(lock: Lock) -> bool: ...
+850 58 def _lock_restore(lock: Lock) -> None: ...
+856 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+864 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+874 70 def _thread_done(thread: Thread) -> bool: ...
+880 73 def _check_range(timeout: float) -> None:
+883 74 if timeout != timeout:
+885 75 raise ValueError("Invalid value NaN (not a number)")
+888 76 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+890 77 raise OverflowError("timestamp out of range for platform time_t")
+896 80 def _check_timeout(blocking: bool, timeout: float) -> None:
+899 81 _check_range(timeout)
+901 82 if not blocking and timeout != -1.0:
+903 83 raise ValueError("can't specify a timeout for a non-blocking call")
+906 84 if timeout < 0 and timeout != -1.0:
+908 85 raise ValueError("timeout value must be a non-negative number")
+914 342 def _time() -> float: ...
+920 400 def _newname(target: str) -> str:
+927 402 with _counter_lock:
+928 403 _counter += 1
+930 404 n = _counter
+l 927 932
+933 402 with _counter_lock:
+934 405 if target != "":
+935 406 return f"Thread-{n} ({target})"
+938 407 return f"Thread-{n}"
 946 30 TIMEOUT_MAX: float = 9223372036.0
+949 396 _counter_lock = Lock()
+951 397 _counter: int = 0
+955 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_errors.cppm threads_errors.py
 0 112 main()
 23 7 class Oops(Exception):
@@ -262,113 +262,113 @@ file threads_errors.impl.cpp threads_errors.py
 36 49 def __init__(self, n: int) -> None:
 44 50 super().__init__(name=f"worker {n}")
 50 51 self.n = n
-54 52 self.result = 0
-f 37 55 49 __init__
-58 54 def run(self) -> None:
-68 55 for i in range(self.n):
-93 56 self.result += i
-101 55 for i in range(self.n):
-105 56 self.result += i
-f 59 111 54 run
-131 11 def divide(out: list[str], n: int) -> None:
-136 12 total = 0
-141 13 for i in range(200):
-143 14 try:
-147 15 total += n // (i % 2)
-l 144 154
-156 17 total += 1
-l 155 157
-158 14 try:
-160 18 try:
-162 19 out[1000] = "x"
-l 161 164
-166 21 out.append(f"{total} {e}")
-l 165 169
-170 18 try:
-f 132 172 11 divide
-175 24 def deep(n: int) -> int:
-181 25 return 0 if n == 0 else 1 + deep(n - 1)
-f 176 196 24 deep
-199 28 def endless(n: int) -> int:
-207 29 return endless(n + 1) + 1
-f 200 212 28 endless
-215 32 def recurse(out: list[str], gate: Event) -> None:
-223 33 gate.wait()
-227 34 out.append(str(deep(800)))
-234 35 try:
-237 36 endless(0)
-l 235 240
-242 38 out.append("recursion")
-l 241 244
-245 35 try:
-f 216 246 32 recurse
-249 41 def leave(done: Event) -> None:
-256 42 try:
-260 43 sys.exit(3)
-l 257 261
-264 45 done.set()
-l 262 267
-268 42 try:
-f 250 269 41 leave
-272 59 def chain(lock: Lock) -> None:
-279 60 with lock:
-281 61 try:
-285 62 raise Oops("first")
-l 282 287
-291 64 raise ValueError("second") from e
-l 288 293
-294 61 try:
-l 279 295
-296 60 with lock:
-f 273 297 59 chain
-300 67 def main() -> None:
-317 68 out: list[str] = []
-319 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
-342 70 for t in ts:
-347 71 t.start()
-350 72 for t in ts:
-355 73 t.join()
-358 74 for line in sorted(out):
-367 75 print(line)
-371 76 out = []
-373 77 gate = Event()
-376 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
-399 79 for t in ts:
-404 80 t.start()
-407 81 gate.set()
-410 82 for t in ts:
-415 83 t.join()
-418 84 print(sorted(out))
-421 85 done = Event()
-424 86 t = Thread(target=leave, args=(done,))
-429 87 t.start()
-432 88 t.join()
-435 89 print("left", done.is_set(), t.is_alive())
-437 90 ws = [Worker(n) for n in (10, 100, 1000)]
-456 91 for w in ws:
-461 92 w.start()
-464 93 for w in ws:
-469 94 w.join()
-473 95 print([(w.name, w.result) for w in ws])
-485 96 lock = Lock()
-488 97 t = Thread(target=chain, args=(lock,), name="chained")
-493 98 t.start()
-496 99 t.join()
-499 100 print("after", lock.locked())
-501 101 try:
-504 102 t.start()
-l 502 507
+55 52 self.result = 0
+f 37 56 49 __init__
+59 54 def run(self) -> None:
+69 55 for i in range(self.n):
+94 56 self.result += i
+102 55 for i in range(self.n):
+106 56 self.result += i
+f 60 112 54 run
+132 11 def divide(out: list[str], n: int) -> None:
+137 12 total = 0
+142 13 for i in range(200):
+144 14 try:
+148 15 total += n // (i % 2)
+l 145 155
+157 17 total += 1
+l 156 158
+159 14 try:
+162 18 try:
+164 19 out[1000] = "x"
+l 163 166
+168 21 out.append(f"{total} {e}")
+l 167 171
+173 18 try:
+f 133 175 11 divide
+178 24 def deep(n: int) -> int:
+184 25 return 0 if n == 0 else 1 + deep(n - 1)
+f 179 199 24 deep
+202 28 def endless(n: int) -> int:
+210 29 return endless(n + 1) + 1
+f 203 216 28 endless
+219 32 def recurse(out: list[str], gate: Event) -> None:
+227 33 gate.wait()
+232 34 out.append(str(deep(800)))
+238 35 try:
+241 36 endless(0)
+l 239 243
+245 38 out.append("recursion")
+l 244 247
+248 35 try:
+f 220 249 32 recurse
+252 41 def leave(done: Event) -> None:
+259 42 try:
+263 43 sys.exit(3)
+l 260 264
+267 45 done.set()
+l 265 270
+271 42 try:
+f 253 272 41 leave
+275 59 def chain(lock: Lock) -> None:
+282 60 with lock:
+284 61 try:
+288 62 raise Oops("first")
+l 285 290
+294 64 raise ValueError("second") from e
+l 291 296
+297 61 try:
+l 282 298
+299 60 with lock:
+f 276 300 59 chain
+303 67 def main() -> None:
+320 68 out: list[str] = []
+322 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
+345 70 for t in ts:
+350 71 t.start()
+353 72 for t in ts:
+358 73 t.join()
+361 74 for line in sorted(out):
+370 75 print(line)
+374 76 out = []
+376 77 gate = Event()
+379 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
+401 79 for t in ts:
+406 80 t.start()
+409 81 gate.set()
+412 82 for t in ts:
+417 83 t.join()
+421 84 print(sorted(out))
+425 85 done = Event()
+428 86 t = Thread(target=leave, args=(done,))
+432 87 t.start()
+434 88 t.join()
+436 89 print("left", done.is_set(), t.is_alive())
+439 90 ws = [Worker(n) for n in (10, 100, 1000)]
+458 91 for w in ws:
+463 92 w.start()
+466 93 for w in ws:
+471 94 w.join()
+476 95 print([(w.name, w.result) for w in ws])
+490 96 lock = Lock()
+492 97 t = Thread(target=chain, args=(lock,), name="chained")
+496 98 t.start()
+498 99 t.join()
+500 100 print("after", lock.locked())
+502 101 try:
+505 102 t.start()
+l 503 507
 509 104 print(e)
 l 508 511
-512 101 try:
-513 105 try:
-517 106 Thread(target=chain, args=(lock,)).join()
-l 514 529
-531 108 print(e)
-l 530 533
-534 105 try:
-f 301 535 67 main
-538 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
-f 539 545 1 <module>
-559 67 def main() -> None:
-564 112 main()
+513 101 try:
+514 105 try:
+518 106 Thread(target=chain, args=(lock,)).join()
+l 515 528
+530 108 print(e)
+l 529 532
+533 105 try:
+f 304 534 67 main
+537 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
+f 538 544 1 <module>
+558 67 def main() -> None:
+563 112 main()

@@ -23,63 +23,63 @@ file threading.impl.cpp ../../stdlib/threading.py
 93 119 _lock_release(self)
 116 418 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
 126 426 self._target = target
-130 427 self._name = _newname(_target_name) if name is None or name == "" else name
-146 428 self._ident: int = 0  # set before the thread runs
-147 429 self._started: int = 0
-148 430 self._done: int = 0
-156 432 def start(self) -> None:
-161 438 _thread_start(self, self._name, self.run)
-173 440 def run(self) -> None:
-177 447 target = self._target
-180 448 if target is not None:
-181 449 target()
-193 451 def join(self, timeout: float | None = None) -> None:
-198 458 if self._started == 0:
-200 459 raise RuntimeError("cannot join thread before it is started")
-203 460 if self._ident == get_ident():
-205 461 raise RuntimeError("cannot join current thread")
-208 462 if timeout is None:
-209 463 _thread_join(self, -1.0)
-213 465 _check_range(timeout)
-215 466 _thread_join(self, max(timeout, 0.0))
-224 469 def name(self) -> str:
-226 471 return self._name
-231 474 def ident(self) -> int | None:
-233 476 ident = self._ident
-234 477 return ident if ident != 0 else None
-240 479 def is_alive(self) -> bool:
-242 481 return self._started != 0 and not _thread_done(self)
-265 34 def get_ident() -> int:
-275 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-285 49 def _lock_release(lock: Lock) -> None: ...
-293 53 def _lock_locked(lock: Lock) -> bool: ...
-299 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-307 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-317 70 def _thread_done(thread: Thread) -> bool: ...
-323 73 def _check_range(timeout: float) -> None:
-326 74 if timeout != timeout:
-328 75 raise ValueError("Invalid value NaN (not a number)")
-331 76 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-333 77 raise OverflowError("timestamp out of range for platform time_t")
-339 80 def _check_timeout(blocking: bool, timeout: float) -> None:
-342 81 _check_range(timeout)
-344 82 if not blocking and timeout != -1.0:
-346 83 raise ValueError("can't specify a timeout for a non-blocking call")
-349 84 if timeout < 0 and timeout != -1.0:
-351 85 raise ValueError("timeout value must be a non-negative number")
-357 400 def _newname(target: str) -> str:
-364 402 with _counter_lock:
-365 403 _counter += 1
-367 404 n = _counter
-l 364 369
-370 402 with _counter_lock:
-371 405 if target != "":
-372 406 return f"Thread-{n} ({target})"
-374 407 return f"Thread-{n}"
-382 30 TIMEOUT_MAX: float = 9223372036.0
-385 396 _counter_lock = Lock()
-387 397 _counter: int = 0
-391 30 TIMEOUT_MAX: float = 9223372036.0
+131 427 self._name = _newname(_target_name) if name is None or name == "" else name
+148 428 self._ident: int = 0  # set before the thread runs
+149 429 self._started: int = 0
+150 430 self._done: int = 0
+158 432 def start(self) -> None:
+163 438 _thread_start(self, self._name, self.run)
+175 440 def run(self) -> None:
+179 447 target = self._target
+182 448 if target is not None:
+183 449 target()
+195 451 def join(self, timeout: float | None = None) -> None:
+200 458 if self._started == 0:
+202 459 raise RuntimeError("cannot join thread before it is started")
+205 460 if self._ident == get_ident():
+207 461 raise RuntimeError("cannot join current thread")
+210 462 if timeout is None:
+211 463 _thread_join(self, -1.0)
+215 465 _check_range(timeout)
+217 466 _thread_join(self, max(timeout, 0.0))
+226 469 def name(self) -> str:
+228 471 return self._name
+233 474 def ident(self) -> int | None:
+235 476 ident = self._ident
+236 477 return ident if ident != 0 else None
+242 479 def is_alive(self) -> bool:
+244 481 return self._started != 0 and not _thread_done(self)
+267 34 def get_ident() -> int:
+277 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+287 49 def _lock_release(lock: Lock) -> None: ...
+295 53 def _lock_locked(lock: Lock) -> bool: ...
+301 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+309 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+319 70 def _thread_done(thread: Thread) -> bool: ...
+325 73 def _check_range(timeout: float) -> None:
+328 74 if timeout != timeout:
+330 75 raise ValueError("Invalid value NaN (not a number)")
+333 76 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+335 77 raise OverflowError("timestamp out of range for platform time_t")
+341 80 def _check_timeout(blocking: bool, timeout: float) -> None:
+344 81 _check_range(timeout)
+346 82 if not blocking and timeout != -1.0:
+348 83 raise ValueError("can't specify a timeout for a non-blocking call")
+351 84 if timeout < 0 and timeout != -1.0:
+353 85 raise ValueError("timeout value must be a non-negative number")
+359 400 def _newname(target: str) -> str:
+366 402 with _counter_lock:
+367 403 _counter += 1
+369 404 n = _counter
+l 366 371
+372 402 with _counter_lock:
+373 405 if target != "":
+374 406 return f"Thread-{n} ({target})"
+377 407 return f"Thread-{n}"
+385 30 TIMEOUT_MAX: float = 9223372036.0
+388 396 _counter_lock = Lock()
+390 397 _counter: int = 0
+394 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_basic.cppm threads_basic.py
 0 28 main()
 file threads_basic.impl.cpp threads_basic.py
@@ -101,18 +101,18 @@ l 82 85
 f 21 92 8 add
 95 17 def main() -> None:
 100 18 ts = [Thread(target=add, args=(1000, k)) for k in range(4)]
-125 19 for t in ts:
-130 20 t.start()
-133 21 for t in ts:
-138 22 t.join()
-141 23 print(len(items), sum(items), total)
-146 24 print(ts[0].name, ts[0].is_alive())
-f 96 154 17 main
-157 1 from threading import Condition, Event, Lock, RLock, Thread
-164 3 items: list[int] = []
-167 4 total: int = 0
-168 5 lock = Lock()
-f 158 171 1 <module>
-174 1 from threading import Condition, Event, Lock, RLock, Thread
-190 17 def main() -> None:
-195 28 main()
+126 19 for t in ts:
+131 20 t.start()
+134 21 for t in ts:
+139 22 t.join()
+143 23 print(len(items), sum(items), total)
+148 24 print(ts[0].name, ts[0].is_alive())
+f 96 156 17 main
+159 1 from threading import Condition, Event, Lock, RLock, Thread
+166 3 items: list[int] = []
+169 4 total: int = 0
+170 5 lock = Lock()
+f 160 173 1 <module>
+176 1 from threading import Condition, Event, Lock, RLock, Thread
+192 17 def main() -> None:
+197 28 main()

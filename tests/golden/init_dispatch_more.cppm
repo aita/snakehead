@@ -185,6 +185,7 @@ template <class T> void GBox<T>::init_(T item)
     SNK_ROOTS(depth_.context(), decltype(item));
     snakehead::shadow::root<0>(snk_roots_, item);
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item, item});
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     Labelled::init_();
     SNK_CHECK(66);

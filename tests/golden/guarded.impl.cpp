@@ -89,10 +89,9 @@ void snk_h_top()
     //          print("inside", OPENED.tag)
     //          TAG = OPENED.tag
     Box* box_1 = snakehead::init(snakehead::make<Box>(), "b");
-    SNK_ROOTS(depth_.context(), Box*, Box*, Oops*);
-    snakehead::shadow::root<0>(snk_roots_, box_1);
     SNK_CHECK(23);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), Box*, Box*);
+    snakehead::shadow::root<0>(snk_roots_, box_1);
     snakehead::with_(snk_fn_, 23, box_1, [&](Box* OPENED_1) {
         snakehead::shadow::root<1>(snk_roots_, OPENED_1);
         ::snk::guarded::OPENED = snakehead::stored_global<Box*>(OPENED_1);
@@ -108,9 +107,7 @@ void snk_h_top()
             SNK_FRAME(void);
             // L27: raise Oops("bad")
             Oops* oops_1 = snakehead::init(snakehead::make<Oops>(), "bad");
-            snakehead::shadow::root<2>(snk_roots_, oops_1);
             SNK_CHECK(27);
-            snakehead::shadow::safe_point();
             SNK_RAISE(oops_1, 27);
         },
         snakehead::except<Oops>([&](Oops* err) {

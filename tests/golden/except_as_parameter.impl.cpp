@@ -42,6 +42,7 @@ snakehead::Int parse(snakehead::str e)
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, result = 0);
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     return result;
@@ -54,18 +55,15 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L14: print(parse("3"), parse("x"))
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int parse_1 = ::snk::except_as_parameter::parse("3");
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, parse_1);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     snakehead::Int parse_2 = ::snk::except_as_parameter::parse("x");
-    snakehead::shadow::root<1>(snk_roots_, parse_2);
     SNK_CHECK(14);
-    snakehead::shadow::safe_point();
     snakehead::print(parse_1, parse_2);
     snakehead::shadow::root<0>(snk_roots_, parse_1);
-    snakehead::shadow::root<1>(snk_roots_, parse_2);
     snakehead::shadow::safe_point();
 }
 

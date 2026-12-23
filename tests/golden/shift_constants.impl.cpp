@@ -54,6 +54,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "shift_constants.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::print(M, MASK32, HIGH, LOW, FLAGS);
     snakehead::shadow::safe_point();
     snakehead::print(P, Q, 243, (-std::int64_t{9223372036854775807} - 1), -1, 1, 7);
@@ -64,27 +65,20 @@ void main()
     snakehead::shadow::safe_point();
     // L33: print(hash32(0x12345678, 8), hash32(-1, 4), masked(-3), masked(1 << 50))
     snakehead::Int hash32_1 = ::snk::shift_constants::hash32(305419896, 8);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, hash32_1);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     snakehead::Int hash32_2 = ::snk::shift_constants::hash32(-1, 4);
     snakehead::shadow::root<1>(snk_roots_, hash32_2);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     snakehead::Int masked_1 = ::snk::shift_constants::masked(-3);
     snakehead::shadow::root<2>(snk_roots_, masked_1);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     snakehead::Int masked_2 = ::snk::shift_constants::masked(std::int64_t{1125899906842624});
-    snakehead::shadow::root<3>(snk_roots_, masked_2);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     snakehead::print(hash32_1, hash32_2, masked_1, masked_2);
     snakehead::shadow::root<0>(snk_roots_, hash32_1);
     snakehead::shadow::root<1>(snk_roots_, hash32_2);
     snakehead::shadow::root<2>(snk_roots_, masked_1);
-    snakehead::shadow::root<3>(snk_roots_, masked_2);
     snakehead::shadow::safe_point();
     std::int64_t a = -1;
     snakehead::print(snakehead::lshift64(a, 63), snakehead::lshift64(a * 2, 62),

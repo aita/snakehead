@@ -60,6 +60,7 @@ void describe(snakehead::BaseException* e)
                      snakehead::exception_repr_or_none(snakehead::exception_context(e)),
                      snakehead::exception_suppress_context(e));
     snakehead::shadow::root<0>(snk_roots_, e);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -80,6 +81,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "exception_chaining.py", 23};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::ValueError*, snakehead::KeyError*, snakehead::OSError*,
+              snakehead::shadow::ErasedWide, snakehead::ValueError*);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -133,8 +136,6 @@ void main()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    SNK_ROOTS(depth_.context(), snakehead::ValueError*, snakehead::KeyError*, snakehead::OSError*,
-              snakehead::shadow::ErasedWide, snakehead::ValueError*);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -252,7 +253,6 @@ void main()
             {
                 auto&& snk_held_1 = snakehead::make<Exit>();
                 snakehead::shadow::root<3>(snk_roots_, snk_held_1);
-                snakehead::shadow::safe_point();
                 snakehead::with_(snk_fn_, 70, snk_held_1, [&](Exit*) {
                     SNK_FRAME(void);
                     // L71: raise KeyError("in with")
@@ -297,9 +297,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, plain);
     snakehead::shadow::safe_point();
     ::snk::exception_chaining::describe(plain);
-    snakehead::shadow::root<4>(snk_roots_, plain);
     SNK_CHECK(82);
-    snakehead::shadow::safe_point();
 }
 
 // exception_chaining.py's top, which the initialisation runs.

@@ -23,63 +23,63 @@ file threading.impl.cpp ../../stdlib/threading.py
 93 119 _lock_release(self)
 116 418 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
 126 426 self._target = target
-130 427 self._name = _newname(_target_name) if name is None or name == "" else name
-146 428 self._ident: int = 0  # set before the thread runs
-147 429 self._started: int = 0
-148 430 self._done: int = 0
-156 432 def start(self) -> None:
-161 438 _thread_start(self, self._name, self.run)
-173 440 def run(self) -> None:
-177 447 target = self._target
-180 448 if target is not None:
-181 449 target()
-193 451 def join(self, timeout: float | None = None) -> None:
-198 458 if self._started == 0:
-200 459 raise RuntimeError("cannot join thread before it is started")
-203 460 if self._ident == get_ident():
-205 461 raise RuntimeError("cannot join current thread")
-208 462 if timeout is None:
-209 463 _thread_join(self, -1.0)
-213 465 _check_range(timeout)
-215 466 _thread_join(self, max(timeout, 0.0))
-224 469 def name(self) -> str:
-226 471 return self._name
-231 474 def ident(self) -> int | None:
-233 476 ident = self._ident
-234 477 return ident if ident != 0 else None
-240 479 def is_alive(self) -> bool:
-242 481 return self._started != 0 and not _thread_done(self)
-265 34 def get_ident() -> int:
-275 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-285 49 def _lock_release(lock: Lock) -> None: ...
-293 53 def _lock_locked(lock: Lock) -> bool: ...
-299 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-307 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-317 70 def _thread_done(thread: Thread) -> bool: ...
-323 73 def _check_range(timeout: float) -> None:
-326 74 if timeout != timeout:
-328 75 raise ValueError("Invalid value NaN (not a number)")
-331 76 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-333 77 raise OverflowError("timestamp out of range for platform time_t")
-339 80 def _check_timeout(blocking: bool, timeout: float) -> None:
-342 81 _check_range(timeout)
-344 82 if not blocking and timeout != -1.0:
-346 83 raise ValueError("can't specify a timeout for a non-blocking call")
-349 84 if timeout < 0 and timeout != -1.0:
-351 85 raise ValueError("timeout value must be a non-negative number")
-357 400 def _newname(target: str) -> str:
-364 402 with _counter_lock:
-365 403 _counter += 1
-367 404 n = _counter
-l 364 369
-370 402 with _counter_lock:
-371 405 if target != "":
-372 406 return f"Thread-{n} ({target})"
-374 407 return f"Thread-{n}"
-382 30 TIMEOUT_MAX: float = 9223372036.0
-385 396 _counter_lock = Lock()
-387 397 _counter: int = 0
-391 30 TIMEOUT_MAX: float = 9223372036.0
+131 427 self._name = _newname(_target_name) if name is None or name == "" else name
+148 428 self._ident: int = 0  # set before the thread runs
+149 429 self._started: int = 0
+150 430 self._done: int = 0
+158 432 def start(self) -> None:
+163 438 _thread_start(self, self._name, self.run)
+175 440 def run(self) -> None:
+179 447 target = self._target
+182 448 if target is not None:
+183 449 target()
+195 451 def join(self, timeout: float | None = None) -> None:
+200 458 if self._started == 0:
+202 459 raise RuntimeError("cannot join thread before it is started")
+205 460 if self._ident == get_ident():
+207 461 raise RuntimeError("cannot join current thread")
+210 462 if timeout is None:
+211 463 _thread_join(self, -1.0)
+215 465 _check_range(timeout)
+217 466 _thread_join(self, max(timeout, 0.0))
+226 469 def name(self) -> str:
+228 471 return self._name
+233 474 def ident(self) -> int | None:
+235 476 ident = self._ident
+236 477 return ident if ident != 0 else None
+242 479 def is_alive(self) -> bool:
+244 481 return self._started != 0 and not _thread_done(self)
+267 34 def get_ident() -> int:
+277 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+287 49 def _lock_release(lock: Lock) -> None: ...
+295 53 def _lock_locked(lock: Lock) -> bool: ...
+301 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+309 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+319 70 def _thread_done(thread: Thread) -> bool: ...
+325 73 def _check_range(timeout: float) -> None:
+328 74 if timeout != timeout:
+330 75 raise ValueError("Invalid value NaN (not a number)")
+333 76 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+335 77 raise OverflowError("timestamp out of range for platform time_t")
+341 80 def _check_timeout(blocking: bool, timeout: float) -> None:
+344 81 _check_range(timeout)
+346 82 if not blocking and timeout != -1.0:
+348 83 raise ValueError("can't specify a timeout for a non-blocking call")
+351 84 if timeout < 0 and timeout != -1.0:
+353 85 raise ValueError("timeout value must be a non-negative number")
+359 400 def _newname(target: str) -> str:
+366 402 with _counter_lock:
+367 403 _counter += 1
+369 404 n = _counter
+l 366 371
+372 402 with _counter_lock:
+373 405 if target != "":
+374 406 return f"Thread-{n} ({target})"
+377 407 return f"Thread-{n}"
+385 30 TIMEOUT_MAX: float = 9223372036.0
+388 396 _counter_lock = Lock()
+390 397 _counter: int = 0
+394 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic.cppm threads_dynamic.py
 0 61 main()
 22 7 class Box:
@@ -107,31 +107,31 @@ f 66 131 15 whole
 148 30 b.value = v
 151 31 b.items[i % 4] = v
 153 32 b.table[f"k{i % 10}"] = v
-155 33 setattr(b, "name", f"n{who}")
-f 135 160 27 write
-163 36 def read(b: Box, bad: list[str]) -> None:
-171 37 for i in range(1500):
-179 38 if not whole(b.value):
-182 39 bad.append("value")
-186 40 if not whole(b.items[i % 4]):
-190 41 bad.append("items")
-194 42 if not whole(b.table.get(f"k{i % 10}", 0)):
-198 43 bad.append("table")
-200 44 name = getattr(b, "name")
-202 45 if not (isinstance(name, str) and name in ("n0", "n1", "n2")):
-203 46 bad.append("name")
-f 164 207 36 read
-210 49 def main() -> None:
-215 50 b = Box()
-224 51 bad: list[str] = []
-227 52 ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b, bad)) for _ in range(2)]
+156 33 setattr(b, "name", f"n{who}")
+f 135 161 27 write
+164 36 def read(b: Box, bad: list[str]) -> None:
+172 37 for i in range(1500):
+180 38 if not whole(b.value):
+183 39 bad.append("value")
+187 40 if not whole(b.items[i % 4]):
+191 41 bad.append("items")
+195 42 if not whole(b.table.get(f"k{i % 10}", 0)):
+199 43 bad.append("table")
+201 44 name = getattr(b, "name")
+203 45 if not (isinstance(name, str) and name in ("n0", "n1", "n2")):
+204 46 bad.append("name")
+f 165 209 36 read
+212 49 def main() -> None:
+222 50 b = Box()
+226 51 bad: list[str] = []
+229 52 ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b, bad)) for _ in range(2)]
 274 53 for t in ts:
 279 54 t.start()
 282 55 for t in ts:
 287 56 t.join()
-290 57 print(bad, len(b.table), len(b.items), b.name in ("n1", "n2"))
-f 211 295 49 main
-298 1 """T7 for values whose type is known at run time: Any fields and items, and fields read and written
-f 299 305 1 <module>
-319 49 def main() -> None:
-324 61 main()
+292 57 print(bad, len(b.table), len(b.items), b.name in ("n1", "n2"))
+f 213 299 49 main
+302 1 """T7 for values whose type is known at run time: Any fields and items, and fields read and written
+f 303 309 1 <module>
+323 49 def main() -> None:
+328 61 main()

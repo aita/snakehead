@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 1**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 2**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -48,6 +48,9 @@ A change of the HIR changes the format, and cannot be forgotten:
 
 Whoever changes the format raises `Format.version` and describes the new version here.
 
+- Version 1: the first.
+- Version 2: the document has `type_arguments`.
+
 ## The document
 
 One object. Its text has a line for each entry of a table, so that two documents compare line by
@@ -56,7 +59,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `1` |
+| `version` | `2` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
@@ -67,6 +70,7 @@ line; that layout is no part of the format.
 | `protocol_params` | `{name, class}`: a type parameter the compiler made for a parameter of a Protocol type, and the Protocol |
 | `default_ne` | `{class, method}`: a class with object's `__ne__` that a `__ne__` below it overrides, and the first such method |
 | `tuple_orders` | `{module, class, method}`: the order methods (`"lt_"`...) of NamedTuples that are used |
+| `type_arguments` | the classes the program gives as type arguments, the last met first: what a value of a type parameter may be, whose `__eq__` and `__repr__` generic code may run |
 | `types`, `builtins` | the tables of values |
 | `classes`, `enums`, `fields`, `functions`, `methods`, `variables`, `constants` | the tables of records |
 
@@ -465,7 +469,7 @@ version.
    ignore the section "Syntax".
 9. **Facts beside the HIR.** The checker keeps in tables what the document has as `python_name`, `path`, `dynamic`,
    `init`, `rebound`, `flag`, `traceback_name`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
-   `declared_classes`, `protocol_params`, `default_ne`, `tuple_orders`. Fields of the HIR would make a new one of them fail
+   `declared_classes`, `protocol_params`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
    the build as a constructor does; now `tests/hir_json_test.py` finds one missing only where a program's C++ or image
    changes by it.
 10. **The lowering reads the source text**: for comments, and `Decls.guard_call_line` parses it again for the

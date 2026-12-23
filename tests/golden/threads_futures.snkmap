@@ -38,63 +38,63 @@ file threading.impl.cpp ../../stdlib/threading.py
 93 119 _lock_release(self)
 116 418 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
 126 426 self._target = target
-130 427 self._name = _newname(_target_name) if name is None or name == "" else name
-146 428 self._ident: int = 0  # set before the thread runs
-147 429 self._started: int = 0
-148 430 self._done: int = 0
-156 432 def start(self) -> None:
-161 438 _thread_start(self, self._name, self.run)
-173 440 def run(self) -> None:
-177 447 target = self._target
-180 448 if target is not None:
-181 449 target()
-193 451 def join(self, timeout: float | None = None) -> None:
-198 458 if self._started == 0:
-200 459 raise RuntimeError("cannot join thread before it is started")
-203 460 if self._ident == get_ident():
-205 461 raise RuntimeError("cannot join current thread")
-208 462 if timeout is None:
-209 463 _thread_join(self, -1.0)
-213 465 _check_range(timeout)
-215 466 _thread_join(self, max(timeout, 0.0))
-224 469 def name(self) -> str:
-226 471 return self._name
-231 474 def ident(self) -> int | None:
-233 476 ident = self._ident
-234 477 return ident if ident != 0 else None
-240 479 def is_alive(self) -> bool:
-242 481 return self._started != 0 and not _thread_done(self)
-265 34 def get_ident() -> int:
-275 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-285 49 def _lock_release(lock: Lock) -> None: ...
-293 53 def _lock_locked(lock: Lock) -> bool: ...
-299 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-307 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-317 70 def _thread_done(thread: Thread) -> bool: ...
-323 73 def _check_range(timeout: float) -> None:
-326 74 if timeout != timeout:
-328 75 raise ValueError("Invalid value NaN (not a number)")
-331 76 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-333 77 raise OverflowError("timestamp out of range for platform time_t")
-339 80 def _check_timeout(blocking: bool, timeout: float) -> None:
-342 81 _check_range(timeout)
-344 82 if not blocking and timeout != -1.0:
-346 83 raise ValueError("can't specify a timeout for a non-blocking call")
-349 84 if timeout < 0 and timeout != -1.0:
-351 85 raise ValueError("timeout value must be a non-negative number")
-357 400 def _newname(target: str) -> str:
-364 402 with _counter_lock:
-365 403 _counter += 1
-367 404 n = _counter
-l 364 369
-370 402 with _counter_lock:
-371 405 if target != "":
-372 406 return f"Thread-{n} ({target})"
-374 407 return f"Thread-{n}"
-382 30 TIMEOUT_MAX: float = 9223372036.0
-385 396 _counter_lock = Lock()
-387 397 _counter: int = 0
-391 30 TIMEOUT_MAX: float = 9223372036.0
+131 427 self._name = _newname(_target_name) if name is None or name == "" else name
+148 428 self._ident: int = 0  # set before the thread runs
+149 429 self._started: int = 0
+150 430 self._done: int = 0
+158 432 def start(self) -> None:
+163 438 _thread_start(self, self._name, self.run)
+175 440 def run(self) -> None:
+179 447 target = self._target
+182 448 if target is not None:
+183 449 target()
+195 451 def join(self, timeout: float | None = None) -> None:
+200 458 if self._started == 0:
+202 459 raise RuntimeError("cannot join thread before it is started")
+205 460 if self._ident == get_ident():
+207 461 raise RuntimeError("cannot join current thread")
+210 462 if timeout is None:
+211 463 _thread_join(self, -1.0)
+215 465 _check_range(timeout)
+217 466 _thread_join(self, max(timeout, 0.0))
+226 469 def name(self) -> str:
+228 471 return self._name
+233 474 def ident(self) -> int | None:
+235 476 ident = self._ident
+236 477 return ident if ident != 0 else None
+242 479 def is_alive(self) -> bool:
+244 481 return self._started != 0 and not _thread_done(self)
+267 34 def get_ident() -> int:
+277 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+287 49 def _lock_release(lock: Lock) -> None: ...
+295 53 def _lock_locked(lock: Lock) -> bool: ...
+301 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+309 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+319 70 def _thread_done(thread: Thread) -> bool: ...
+325 73 def _check_range(timeout: float) -> None:
+328 74 if timeout != timeout:
+330 75 raise ValueError("Invalid value NaN (not a number)")
+333 76 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+335 77 raise OverflowError("timestamp out of range for platform time_t")
+341 80 def _check_timeout(blocking: bool, timeout: float) -> None:
+344 81 _check_range(timeout)
+346 82 if not blocking and timeout != -1.0:
+348 83 raise ValueError("can't specify a timeout for a non-blocking call")
+351 84 if timeout < 0 and timeout != -1.0:
+353 85 raise ValueError("timeout value must be a non-negative number")
+359 400 def _newname(target: str) -> str:
+366 402 with _counter_lock:
+367 403 _counter += 1
+369 404 n = _counter
+l 366 371
+372 402 with _counter_lock:
+373 405 if target != "":
+374 406 return f"Thread-{n} ({target})"
+377 407 return f"Thread-{n}"
+385 30 TIMEOUT_MAX: float = 9223372036.0
+388 396 _counter_lock = Lock()
+390 397 _counter: int = 0
+394 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_futures.cppm threads_futures.py
 0 107 main()
 22 7 class Node:
@@ -107,99 +107,99 @@ file threads_futures.impl.cpp threads_futures.py
 f 24 30 8 __init__
 46 13 def job(n: int) -> list[str]:
 51 14 return [f"r{i}" for i in range(n)]
-f 47 103 13 job
-106 17 def small(n: int) -> str:
-113 18 return "s" * n
-f 107 114 17 small
-117 21 def fails(n: int) -> int:
-124 22 if n % 2 == 0:
-126 23 raise ValueError(f"no {n}")
-129 24 return [1, 2][n + 5]
-f 118 130 21 fails
-133 27 def take(f: Future[list[str]], g: Future[str], out: list[int]) -> None:
-144 28 for _ in range(3):
-147 29 out.append(len(f.result()) + len(g.result()))
-156 30 if not f.done() or not g.done():
-157 31 out.append(-1)
-f 135 160 27 take
-163 34 def watch(f: Future[list[str]], out: list[int]) -> None:
-169 35 n = 0
-175 36 while not f.done():
-178 37 n += 1
-180 38 if n % 64 == 0:
-181 39 out.append(0)
-186 40 out.append(len(f.result()))
-f 165 193 34 watch
-196 43 def take_error(f: Future[int], out: list[str]) -> None:
-204 44 try:
-207 45 f.result()
-210 46 out.append("nothing")
-l 205 212
-214 48 out.append(str(e))
-l 213 216
-218 50 out.append(str(e))
-l 217 220
-221 44 try:
-f 197 222 43 take_error
-225 53 def submits(pool: InterpreterPoolExecutor, k: int, lock: Lock, out: list[int]) -> None:
-231 54 fs = [pool.submit(job, k + i) for i in range(20)]
-255 55 total = sum(len(f.result()) for f in fs)
-272 56 with lock:
-273 57 out.append(total)
-l 272 276
-277 56 with lock:
-f 227 278 53 submits
-281 60 def churn(out: list[int]) -> None:
-288 61 for k in range(30):
-294 62 head: Node | None = None
-296 63 for i in range(200):
-302 64 head = Node(i, head)
-308 65 assert head is not None
-312 66 out.append(head.n)
-f 282 315 60 churn
-317 70 return sorted(xs, key=lambda x: len(pool.submit(job, x).result()))
-f 318 338 70 <lambda>
-346 69 def by_result(pool: InterpreterPoolExecutor, xs: list[int]) -> list[int]:
-355 70 return sorted(xs, key=lambda x: len(pool.submit(job, x).result()))
-f 348 360 69 by_result
-363 73 def main() -> None:
-368 74 out: list[int] = []
-384 75 seen: list[int] = []
-386 76 errors: list[str] = []
-388 77 with InterpreterPoolExecutor(2) as pool:
-400 78 for k in range(20):
-406 79 f = pool.submit(job, 500 + k)
-412 80 g = pool.submit(small, k)
-418 81 e = pool.submit(fails, k)
-424 82 ts = [Thread(target=take, args=(f, g, out)) for _ in range(3)]
-451 83 ts.append(Thread(target=watch, args=(f, seen)))
-462 84 ts += [Thread(target=take_error, args=(e, errors)) for _ in range(2)]
-486 85 for t in ts:
-491 86 t.start()
-494 87 for t in ts:
-499 88 t.join()
-l 397 504
-506 77 with InterpreterPoolExecutor(2) as pool:
-l 505 508
-511 89 print(len(out), sum(out), min(out), sum(seen))
-531 90 print(len(errors), sorted(set(errors)))
-543 92 totals: list[int] = []
-545 93 made: list[int] = []
-547 94 lock = Lock()
-550 95 with InterpreterPoolExecutor(2) as pool:
-558 96 ts = [Thread(target=submits, args=(pool, 10 * k, lock, totals)) for k in range(4)]
-585 97 ts += [Thread(target=churn, args=(made,)) for _ in range(2)]
-606 98 for t in ts:
-611 99 t.start()
-615 100 print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in range(41)])
-638 101 for t in ts:
-643 102 t.join()
-l 555 646
-648 95 with InterpreterPoolExecutor(2) as pool:
-l 647 650
-652 103 print(sorted(totals), len(made), sum(made))
-f 364 657 73 main
-660 1 """A Future and an executor used by several threads: each gets the result, or what the job raised,
-f 661 667 1 <module>
-681 73 def main() -> None:
-686 107 main()
+f 47 104 13 job
+107 17 def small(n: int) -> str:
+114 18 return "s" * n
+f 108 115 17 small
+118 21 def fails(n: int) -> int:
+125 22 if n % 2 == 0:
+127 23 raise ValueError(f"no {n}")
+130 24 return [1, 2][n + 5]
+f 119 131 21 fails
+134 27 def take(f: Future[list[str]], g: Future[str], out: list[int]) -> None:
+145 28 for _ in range(3):
+148 29 out.append(len(f.result()) + len(g.result()))
+157 30 if not f.done() or not g.done():
+158 31 out.append(-1)
+f 136 161 27 take
+164 34 def watch(f: Future[list[str]], out: list[int]) -> None:
+170 35 n = 0
+176 36 while not f.done():
+179 37 n += 1
+181 38 if n % 64 == 0:
+182 39 out.append(0)
+187 40 out.append(len(f.result()))
+f 166 196 34 watch
+199 43 def take_error(f: Future[int], out: list[str]) -> None:
+207 44 try:
+210 45 f.result()
+213 46 out.append("nothing")
+l 208 215
+217 48 out.append(str(e))
+l 216 219
+221 50 out.append(str(e))
+l 220 223
+224 44 try:
+f 200 225 43 take_error
+228 53 def submits(pool: InterpreterPoolExecutor, k: int, lock: Lock, out: list[int]) -> None:
+234 54 fs = [pool.submit(job, k + i) for i in range(20)]
+261 55 total = sum(len(f.result()) for f in fs)
+281 56 with lock:
+282 57 out.append(total)
+l 281 285
+286 56 with lock:
+f 230 287 53 submits
+290 60 def churn(out: list[int]) -> None:
+297 61 for k in range(30):
+303 62 head: Node | None = None
+305 63 for i in range(200):
+311 64 head = Node(i, head)
+316 65 assert head is not None
+320 66 out.append(head.n)
+f 291 324 60 churn
+326 70 return sorted(xs, key=lambda x: len(pool.submit(job, x).result()))
+f 327 346 70 <lambda>
+354 69 def by_result(pool: InterpreterPoolExecutor, xs: list[int]) -> list[int]:
+363 70 return sorted(xs, key=lambda x: len(pool.submit(job, x).result()))
+f 356 369 69 by_result
+372 73 def main() -> None:
+377 74 out: list[int] = []
+378 75 seen: list[int] = []
+379 76 errors: list[str] = []
+397 77 with InterpreterPoolExecutor(2) as pool:
+409 78 for k in range(20):
+415 79 f = pool.submit(job, 500 + k)
+421 80 g = pool.submit(small, k)
+427 81 e = pool.submit(fails, k)
+433 82 ts = [Thread(target=take, args=(f, g, out)) for _ in range(3)]
+459 83 ts.append(Thread(target=watch, args=(f, seen)))
+469 84 ts += [Thread(target=take_error, args=(e, errors)) for _ in range(2)]
+493 85 for t in ts:
+498 86 t.start()
+501 87 for t in ts:
+506 88 t.join()
+l 406 511
+513 77 with InterpreterPoolExecutor(2) as pool:
+l 512 514
+518 89 print(len(out), sum(out), min(out), sum(seen))
+540 90 print(len(errors), sorted(set(errors)))
+554 92 totals: list[int] = []
+556 93 made: list[int] = []
+558 94 lock = Lock()
+560 95 with InterpreterPoolExecutor(2) as pool:
+568 96 ts = [Thread(target=submits, args=(pool, 10 * k, lock, totals)) for k in range(4)]
+593 97 ts += [Thread(target=churn, args=(made,)) for _ in range(2)]
+614 98 for t in ts:
+619 99 t.start()
+623 100 print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in range(41)])
+646 101 for t in ts:
+651 102 t.join()
+l 565 654
+656 95 with InterpreterPoolExecutor(2) as pool:
+l 655 657
+664 103 print(sorted(totals), len(made), sum(made))
+f 373 671 73 main
+674 1 """A Future and an executor used by several threads: each gets the result, or what the job raised,
+f 675 681 1 <module>
+695 73 def main() -> None:
+700 107 main()

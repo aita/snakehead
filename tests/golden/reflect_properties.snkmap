@@ -27,40 +27,40 @@ f 97 102 38 area
 137 45 if isinstance(v, float):
 140 46 print(n, "=", v)
 149 48 print(n, "is something")
-l 129 154
-156 50 print(n, "AttributeError", e)
-l 155 159
-161 52 print(n, "ValueError", e)
-l 160 164
-165 43 try:
-166 53 try:
-170 54 print("has", n, hasattr(o, n))
-l 167 178
-180 56 print("has", n, "ValueError", e)
-l 179 183
-184 53 try:
-185 57 d: Any = "dflt"
-188 58 try:
-191 59 w = getattr(o, n, d)
-198 60 print("or", n, isinstance(w, str))
-l 189 202
-204 62 print("or", n, "ValueError", e)
-l 203 207
-208 58 try:
-f 120 209 42 show
-212 71 def write(o: Rect, n: str) -> None:
-220 72 try:
-223 73 setattr(o, n, 3.0)
-l 221 228
-230 75 print(e)
-l 229 232
-233 72 try:
-f 213 234 71 write
-237 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
-266 66 for n in ["area", "broken", "bad", "w"]:
-275 67 show(o, n)
-282 68 r = Rect(1.0, 1.0)
-286 78 write(r, "area")
+l 129 155
+157 50 print(n, "AttributeError", e)
+l 156 160
+162 52 print(n, "ValueError", e)
+l 161 165
+166 43 try:
+167 53 try:
+171 54 print("has", n, hasattr(o, n))
+l 168 179
+181 56 print("has", n, "ValueError", e)
+l 180 184
+185 53 try:
+186 57 d: Any = "dflt"
+189 58 try:
+192 59 w = getattr(o, n, d)
+199 60 print("or", n, isinstance(w, str))
+l 190 204
+206 62 print("or", n, "ValueError", e)
+l 205 209
+210 58 try:
+f 120 211 42 show
+214 71 def write(o: Rect, n: str) -> None:
+222 72 try:
+225 73 setattr(o, n, 3.0)
+l 223 230
+232 75 print(e)
+l 231 234
+235 72 try:
+f 215 236 71 write
+239 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
+267 66 for n in ["area", "broken", "bad", "w"]:
+276 67 show(o, n)
+283 68 r = Rect(1.0, 1.0)
+287 78 write(r, "area")
 289 79 try:
 292 80 reflect.set(r, "area", 3.0)
 l 290 295
@@ -74,7 +74,7 @@ l 303 309
 l 310 314
 315 83 try:
 317 87 print([f.name for f in reflect.fields(r)])
-335 88 for k, v in vars(r).items():
-354 89 print(k)
-f 238 357 1 <module>
-360 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
+337 88 for k, v in vars(r).items():
+357 89 print(k)
+f 240 360 1 <module>
+363 65 for o in [Rect(2.0, 3.0), Square(4.0)]:

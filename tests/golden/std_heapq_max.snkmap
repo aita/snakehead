@@ -11,50 +11,50 @@ file heapq.cppm ../../stdlib/heapq.py
 75 246 returnitem = heap[0]
 77 247 heap[0] = lastelt
 79 248 _siftup_max(heap, 0)
-82 249 return returnitem
-86 250 return lastelt
-91 253 def heapreplace_max[T: Ordered](heap: list[T], item: T, /) -> T:
-97 255 if len(heap) == 0:
-100 256 raise IndexError("index out of range")  # CPython's _heapq message
-105 257 returnitem = heap[0]
-107 258 heap[0] = item
+81 249 return returnitem
+85 250 return lastelt
+90 253 def heapreplace_max[T: Ordered](heap: list[T], item: T, /) -> T:
+96 255 if len(heap) == 0:
+99 256 raise IndexError("index out of range")  # CPython's _heapq message
+104 257 returnitem = heap[0]
+106 258 heap[0] = item
 109 259 _siftup_max(heap, 0)
-112 260 return returnitem
-120 263 def heappushpop_max[T: Ordered](heap: list[T], item: T, /) -> T:
-126 269 if heap and item < heap[0]:
-128 270 returnitem = heap[0]
-130 271 heap[0] = item
-132 272 _siftup_max(heap, 0)
-135 273 return returnitem
-139 274 return item
-144 277 def heapify_max[T: Ordered](heap: list[T], /) -> None:
-149 279 n = len(heap)
-153 280 for i in reversed(range(n // 2)):
-165 281 _siftup_max(heap, i)
-176 316 def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-179 317 newitem = heap[pos]
-186 318 while pos > startpos:
-187 319 parentpos = (pos - 1) >> 1
-189 320 parent = heap[parentpos]
-191 321 if parent < newitem:
-192 322 heap[pos] = parent
-195 323 pos = parentpos
-196 324 continue
-198 325 break
-200 326 heap[pos] = newitem
-206 329 def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
-212 330 endpos = len(heap)
-214 331 startpos = pos
-216 332 newitem = heap[pos]
-218 333 childpos = 2 * pos + 1
-220 334 while childpos < endpos:
-221 335 rightpos = childpos + 1
-222 336 if rightpos < endpos and not heap[rightpos] < heap[childpos]:
-223 337 childpos = rightpos
-225 338 heap[pos] = heap[childpos]
-227 339 pos = childpos
-228 340 childpos = 2 * pos + 1
-231 341 heap[pos] = newitem
+111 260 return returnitem
+119 263 def heappushpop_max[T: Ordered](heap: list[T], item: T, /) -> T:
+125 269 if heap and item < heap[0]:
+127 270 returnitem = heap[0]
+129 271 heap[0] = item
+131 272 _siftup_max(heap, 0)
+133 273 return returnitem
+137 274 return item
+142 277 def heapify_max[T: Ordered](heap: list[T], /) -> None:
+147 279 n = len(heap)
+151 280 for i in reversed(range(n // 2)):
+163 281 _siftup_max(heap, i)
+173 316 def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+176 317 newitem = heap[pos]
+183 318 while pos > startpos:
+184 319 parentpos = (pos - 1) >> 1
+186 320 parent = heap[parentpos]
+188 321 if parent < newitem:
+189 322 heap[pos] = parent
+192 323 pos = parentpos
+193 324 continue
+196 325 break
+199 326 heap[pos] = newitem
+205 329 def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
+211 330 endpos = len(heap)
+213 331 startpos = pos
+215 332 newitem = heap[pos]
+217 333 childpos = 2 * pos + 1
+219 334 while childpos < endpos:
+220 335 rightpos = childpos + 1
+221 336 if rightpos < endpos and not heap[rightpos] < heap[childpos]:
+222 337 childpos = rightpos
+224 338 heap[pos] = heap[childpos]
+226 339 pos = childpos
+227 340 childpos = 2 * pos + 1
+230 341 heap[pos] = newitem
 234 342 _siftdown_max(heap, startpos, pos)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file std_heapq_max.cppm std_heapq_max.py
@@ -64,27 +64,27 @@ file std_heapq_max.impl.cpp std_heapq_max.py
 23 8 def main() -> None:
 28 9 h = [1, 5, 3, 8, 2, 9, 4]
 36 10 heapq.heapify_max(h)
-40 11 print(h)
-43 12 heapq.heappush_max(h, 6)
-47 13 heapq.heappush_max(h, 10)
-51 14 print(h)
-54 15 out: list[int] = []
-56 16 while h:
-61 17 out.append(heapq.heappop_max(h))
-68 18 print(out)
-71 19 h = [7, 3, 5]
-72 20 heapq.heapify_max(h)
-77 21 print(heapq.heapreplace_max(h, 1), h, heapq.heappushpop_max(h, 9), h, heapq.heappushpop_max(h, 2), h)
-98 22 empty: list[int] = []
-101 23 print(heapq.heappushpop_max(empty, 4), empty)
-110 24 words = ["pear", "fig", "apple", "kiwi"]
-112 25 heapq.heapify_max(words)
-117 26 print(heapq.heappop_max(words), words)
-126 27 fs = [2.5, -1.0, 0.5, -0.0, 0.0]
-128 28 heapq.heapify_max(fs)
-133 29 print(fs, heapq.heappop_max(fs), fs)
-140 30 tasks: list[tuple[int, str]] = []
-142 31 for t in [(3, "write"), (1, "plan"), (3, "test"), (2, "eat")]:
-156 32 heapq.heappush_max(tasks, t)
-163 33 print([heapq.heappop_max(tasks) for _ in range(4)])
-f 24 182 8 main
+39 11 print(h)
+42 12 heapq.heappush_max(h, 6)
+44 13 heapq.heappush_max(h, 10)
+46 14 print(h)
+49 15 out: list[int] = []
+51 16 while h:
+56 17 out.append(heapq.heappop_max(h))
+62 18 print(out)
+66 19 h = [7, 3, 5]
+67 20 heapq.heapify_max(h)
+70 21 print(heapq.heapreplace_max(h, 1), h, heapq.heappushpop_max(h, 9), h, heapq.heappushpop_max(h, 2), h)
+84 22 empty: list[int] = []
+87 23 print(heapq.heappushpop_max(empty, 4), empty)
+93 24 words = ["pear", "fig", "apple", "kiwi"]
+95 25 heapq.heapify_max(words)
+98 26 print(heapq.heappop_max(words), words)
+104 27 fs = [2.5, -1.0, 0.5, -0.0, 0.0]
+106 28 heapq.heapify_max(fs)
+109 29 print(fs, heapq.heappop_max(fs), fs)
+115 30 tasks: list[tuple[int, str]] = []
+117 31 for t in [(3, "write"), (1, "plan"), (3, "test"), (2, "eat")]:
+131 32 heapq.heappush_max(tasks, t)
+136 33 print([heapq.heappop_max(tasks) for _ in range(4)])
+f 24 156 8 main

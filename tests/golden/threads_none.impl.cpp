@@ -66,6 +66,7 @@ void flips(snakehead::Int rounds)
     snakehead::shadow::safe_point();
     snakehead::Int i_to_1 = rounds;
     snakehead::shadow::root<2>(snk_roots_, i_to_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -122,18 +123,15 @@ void reads(snakehead::set<snakehead::str> kinds, snakehead::list<snakehead::Int>
     static constexpr snakehead::Function fn_{"reads", "threads_none.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(kinds), decltype(wrong), Node*, Node*, Node*,
-              snakehead::Int, Node*);
+    SNK_ROOTS(depth_.context(), decltype(kinds), decltype(wrong), Node*, Node*, snakehead::Int,
+              Node*);
     snakehead::shadow::root<0>(snk_roots_, kinds);
     snakehead::shadow::root<1>(snk_roots_, wrong);
     if (snakehead::load_global(::snk::threads_none::cur) == nullptr) {
         // L28: cur = Node(7)
         Node* node_1 = snakehead::init(snakehead::make<Node>(), 7);
-        snakehead::shadow::root<2>(snk_roots_, node_1);
         SNK_CHECK(28);
-        snakehead::shadow::safe_point();
         snakehead::store_global(::snk::threads_none::cur, snakehead::stored_global<Node*>(node_1));
-        snakehead::shadow::root<2>(snk_roots_, node_1);
         SNK_CHECK(28);
         snakehead::shadow::safe_point();
     }
@@ -147,26 +145,28 @@ void reads(snakehead::set<snakehead::str> kinds, snakehead::list<snakehead::Int>
                     // L32: if cur.n != 7:
                     //          wrong.append(1)
                     Node* value_1 = snakehead::load_global(::snk::threads_none::cur);
-                    snakehead::shadow::root<3>(snk_roots_, value_1);
+                    snakehead::shadow::root<2>(snk_roots_, value_1);
                     SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "n"), 32);
-                    snakehead::shadow::root<3>(snk_roots_, value_1);
+                    snakehead::shadow::root<2>(snk_roots_, value_1);
                     if (snakehead::load(snakehead::not_none(value_1)->n) != 7) {
-                        snakehead::shadow::root<3>(snk_roots_, value_1);
+                        snakehead::shadow::root<2>(snk_roots_, value_1);
                         wrong.append(1);
                     } else {
-                        snakehead::shadow::root<3>(snk_roots_, value_1);
+                        snakehead::shadow::root<2>(snk_roots_, value_1);
                     }
+                    snakehead::shadow::unroot<2>(snk_roots_);
                 }
                 if (snakehead::load_global(::snk::threads_none::cur) != nullptr) {
                     // L35: if cur.twice() != 14:
                     //          wrong.append(2)
                     Node* value_2 = snakehead::load_global(::snk::threads_none::cur);
-                    snakehead::shadow::root<4>(snk_roots_, value_2);
+                    snakehead::shadow::root<3>(snk_roots_, value_2);
                     SNK_REQUIRE(snakehead::not_none_attr_ok(value_2, "twice"), 35);
-                    snakehead::shadow::root<4>(snk_roots_, value_2);
+                    snakehead::shadow::root<3>(snk_roots_, value_2);
                     snakehead::Int twice_1 = snakehead::not_none(value_2)->twice();
-                    snakehead::shadow::root<5>(snk_roots_, twice_1);
-                    snakehead::shadow::root<4>(snk_roots_, value_2);
+                    snakehead::shadow::root<4>(snk_roots_, twice_1);
+                    snakehead::shadow::root<3>(snk_roots_, value_2);
+                    snakehead::shadow::unroot<3>(snk_roots_);
                     SNK_CHECK(35);
                     if (twice_1 != 14) {
                         wrong.append(2);
@@ -175,11 +175,12 @@ void reads(snakehead::set<snakehead::str> kinds, snakehead::list<snakehead::Int>
                 if (snakehead::load_global(::snk::threads_none::cur) != nullptr) {
                     // L38: cur.n = 7
                     Node* value_3 = snakehead::load_global(::snk::threads_none::cur);
-                    snakehead::shadow::root<6>(snk_roots_, value_3);
+                    snakehead::shadow::root<5>(snk_roots_, value_3);
                     SNK_REQUIRE(snakehead::not_none_store_ok(value_3, "n"), 38);
-                    snakehead::shadow::root<6>(snk_roots_, value_3);
+                    snakehead::shadow::root<5>(snk_roots_, value_3);
                     snakehead::store(snakehead::not_none(value_3)->n, 7);
-                    snakehead::shadow::root<6>(snk_roots_, value_3);
+                    snakehead::shadow::root<5>(snk_roots_, value_3);
+                    snakehead::shadow::unroot<5>(snk_roots_);
                 }
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
@@ -196,18 +197,18 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set<snakehead::str> kinds;
+    snakehead::list<snakehead::Int> wrong;
+    snakehead::set<snakehead::str> known = snakehead::set<snakehead::str>{"'NoneType' object has no attribute 'n'",
+                                                                          "'NoneType' object has no attribute 'twice'",
+                                                                          "'NoneType' object has no attribute 'n' and no __dict__ for setting new attributes"};
+    snakehead::list<::snk::threading::Thread*> snk_h_comp_49_14;
     SNK_ROOTS(depth_.context(), snakehead::set<snakehead::str>, snakehead::list<snakehead::Int>,
               snakehead::set<snakehead::str>, snakehead::list<::snk::threading::Thread*>,
               snakehead::list<::snk::threading::Thread*>, ::snk::threading::Thread*,
               ::snk::threading::Thread*, ::snk::threading::Thread*, ::snk::threading::Thread*);
     snakehead::shadow::root<0>(snk_roots_, kinds);
-    snakehead::list<snakehead::Int> wrong;
     snakehead::shadow::root<1>(snk_roots_, wrong);
-    snakehead::set<snakehead::str> known = snakehead::set<snakehead::str>{"'NoneType' object has no attribute 'n'",
-                                                                          "'NoneType' object has no attribute 'twice'",
-                                                                          "'NoneType' object has no attribute 'n' and no __dict__ for setting new attributes"};
     snakehead::shadow::root<2>(snk_roots_, known);
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_49_14;
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_49_14);
     for (std::int64_t snk_h_v_ZuZu49_14 = 0; snk_h_v_ZuZu49_14 < 2; ) {
         snakehead::shadow::safe_point();
@@ -223,14 +224,13 @@ void main()
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "reads");
-            snakehead::shadow::root<0>(snk_roots_, kinds);
-            snakehead::shadow::root<1>(snk_roots_, wrong);
             SNK_CHECK(49);
             snk_h_comp_49_14.append(thread_1);
         }
     }
     snakehead::list<::snk::threading::Thread*> readers = snk_h_comp_49_14;
     snakehead::shadow::root<4>(snk_roots_, readers);
+    snakehead::shadow::unroot<3>(snk_roots_);
     ::snk::threading::Thread* writer = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                               ::snk::threading::_call1<snakehead::Int>(::snk::threads_none::flips, 20000),
                                                               std::variant<snakehead::str,
@@ -250,10 +250,9 @@ void main()
     }
     writer->start();
     SNK_CHECK(53);
-    snakehead::shadow::safe_point();
     writer->join(std::variant<double, std::monostate>{std::in_place_index<1>});
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(54);
-    snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_none::stop, true);
     for (::snk::threading::Thread* t_item_2 : readers) {
         snakehead::shadow::root<8>(snk_roots_, t_item_2);
@@ -263,8 +262,13 @@ void main()
         t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
         SNK_CHECK(57);
     }
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::print(snakehead::len(wrong), snakehead::len(kinds - known));
     snakehead::shadow::root<1>(snk_roots_, wrong);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

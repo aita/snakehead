@@ -30,21 +30,21 @@ f 184 198 28 tripled
 213 11 f: Callable[[T], T] = lambda v: v * 2
 228 10 def doubled[T: (int, float)](xs: list[T]) -> list[T]:
 233 11 f: Callable[[T], T] = lambda v: v * 2
-238 12 return [f(x) for x in xs]
+234 12 return [f(x) for x in xs]
 f 229 251 10 doubled
 253 10 def doubled[T: (int, float)](xs: list[T]) -> list[T]:
 258 11 f: Callable[[T], T] = lambda v: v * 2
-263 12 return [f(x) for x in xs]
+259 12 return [f(x) for x in xs]
 f 254 274 10 doubled
 277 16 def by(k: int) -> int:
 292 15 def scaled[T: (int, float)](x: T) -> T:
 297 16 def by(k: int) -> int:
 303 18 return x * by(1)
-f 293 308 15 scaled
-310 15 def scaled[T: (int, float)](x: T) -> T:
-315 16 def by(k: int) -> int:
-319 18 return x * by(1)
-f 311 324 15 scaled
+f 293 309 15 scaled
+311 15 def scaled[T: (int, float)](x: T) -> T:
+316 16 def by(k: int) -> int:
+320 18 return x * by(1)
+f 312 326 15 scaled
 file generic_constrained_closure.impl.cpp generic_constrained_closure.py
 0 66 main()
 58 25 f: Callable[[int], int] = lambda v: v * 2
@@ -99,15 +99,15 @@ f 246 251 16 by
 260 17 return k * 2
 f 256 261 16 by
 266 51 def main() -> None:
-278 52 print(doubled([1, 2, 3]))
+277 52 print(doubled([1, 2, 3]))
 288 53 print(doubled([0.5, 1.5]))
-297 54 print(scaled(2), scaled(1.5))
-307 55 c = Calc()
-311 56 print(c.scaled(2), c.scaled(1.5))
-322 57 print(c.tripled([1, 2]))
-331 58 print(c.tripled([0.5, 1.0]))
-338 59 b = Box(2)
-343 60 print(b.scaled(), b.nested(), b.from_self())
-360 61 d: Box[float] = Box(1.5)
-365 62 print(d.scaled(), d.nested(), d.from_self())
-f 267 376 51 main
+294 54 print(scaled(2), scaled(1.5))
+302 55 c = Calc()
+306 56 print(c.scaled(2), c.scaled(1.5))
+315 57 print(c.tripled([1, 2]))
+321 58 print(c.tripled([0.5, 1.0]))
+326 59 b = Box(2)
+330 60 print(b.scaled(), b.nested(), b.from_self())
+343 61 d: Box[float] = Box(1.5)
+347 62 print(d.scaled(), d.nested(), d.from_self())
+f 267 356 51 main

@@ -126,13 +126,13 @@ void Thread::init_(snakehead::fn<void()> target, std::variant<snakehead::str, st
     snakehead::store(_target, snakehead::stored<snakehead::fn<void()>>(this, target));
     snakehead::shadow::root<1>(snk_roots_, target);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L427: self._name = _newname(_target_name) if name is None or name == "" else name
     snakehead::str value_1;
     snakehead::shadow::root<4>(snk_roots_, value_1);
     if (name.index() == 1 || *std::get_if<0>(&name) == "") {
         snakehead::shadow::root<2>(snk_roots_, name);
         snakehead::str _newname_1 = ::snk::threading::_newname(_target_name);
-        snakehead::shadow::root<3>(snk_roots_, _target_name);
         SNK_CHECK(427);
         snakehead::shadow::root<4>(snk_roots_, value_1 = _newname_1);
     } else {
@@ -140,6 +140,8 @@ void Thread::init_(snakehead::fn<void()> target, std::variant<snakehead::str, st
         snakehead::shadow::root<4>(snk_roots_, value_1 = *std::get_if<0>(&name));
         snakehead::shadow::root<2>(snk_roots_, name);
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::store(_name, snakehead::stored<snakehead::str>(this, value_1));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<4>(snk_roots_, value_1);
@@ -371,6 +373,7 @@ snakehead::str _newname(snakehead::str target)
     if (target != "") {
         return snakehead::format("Thread-", n, " (", target, ")");
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::format("Thread-", n);
 }
 

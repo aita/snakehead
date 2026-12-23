@@ -708,7 +708,7 @@ let reset () =
   Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;
   Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names;
-  all_classes := []; attr_checks := []; ne_defaults := []; program_reflects := false;
+  all_classes := []; attr_checks := []; ne_defaults := []; program_reflects := false; Semantic.Type_args.reset ();
   Semantic.Front.closing := []; Semantic.Front.cycle_rejected := None
 
 (* The program of the text [s], and the file it was compiled from. *)
@@ -751,6 +751,7 @@ let of_string s : string * program =
       ne_defaults := get o "default_ne" (list (fun j -> obj j (fun o -> (get o "class" cls, get o "method" (meth r)))));
       get o "tuple_orders" (fun j -> ignore (list (fun j -> obj j (fun o ->
           Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())) j));
+      Semantic.Type_args.classes := get o "type_arguments" (list cls);
       let modules = get o "modules" (list (module_ r)) in
       (* (as Front.load_program: the module's presence says it) *)
       Syntax.Threads.on := List.exists (fun (m : module_) -> m.mod_name = "threading") modules;

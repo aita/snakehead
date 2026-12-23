@@ -135,28 +135,28 @@ l 950 968
 975 104 return n
 f 941 976 94 with_break
 979 131 def main() -> None:
-990 132 for g in gen():
-1000 133 print("gen", g)
-l 994 1006
-l 1007 1011
-1012 132 for g in gen():
-1013 134 for g in gen_continue():
-1023 135 print("gen_continue", g)
-l 1017 1029
-l 1030 1034
-1035 134 for g in gen_continue():
-1037 136 print("plain", plain())
-1045 137 print("loop_break", loop_break())
-1053 138 print("with_return", with_return())
-1061 139 print("with_break", with_break())
-1068 140 for g in gen_with():
-1078 141 print("gen_with", g)
-l 1072 1084
-l 1085 1089
-1090 140 for g in gen_with():
-1091 142 for g in gen_with_continue():
-1101 143 print("gen_with_continue", g)
-l 1095 1107
-l 1108 1112
-1113 142 for g in gen_with_continue():
-f 980 1114 131 main
+985 132 for g in gen():
+998 133 print("gen", g)
+l 992 1004
+l 1005 1009
+1011 132 for g in gen():
+1012 134 for g in gen_continue():
+1021 135 print("gen_continue", g)
+l 1015 1027
+l 1028 1032
+1034 134 for g in gen_continue():
+1036 136 print("plain", plain())
+1044 137 print("loop_break", loop_break())
+1049 138 print("with_return", with_return())
+1054 139 print("with_break", with_break())
+1058 140 for g in gen_with():
+1067 141 print("gen_with", g)
+l 1061 1072
+l 1073 1077
+1079 140 for g in gen_with():
+1080 142 for g in gen_with_continue():
+1089 143 print("gen_with_continue", g)
+l 1083 1094
+l 1095 1099
+1100 142 for g in gen_with_continue():
+f 980 1101 131 main

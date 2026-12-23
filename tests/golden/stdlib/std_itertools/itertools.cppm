@@ -3589,6 +3589,8 @@ template <class T> void GroupBy_<T>::init_(snakehead::Iterator<T>* it, snakehead
     this->key = snakehead::stored<snakehead::fn<T(T)>>(this, key);
     snakehead::shadow::root<2>(snk_roots_, key);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     value = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
     snakehead::shadow::root<0>(snk_roots_, this);
     currkey = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
@@ -3629,6 +3631,8 @@ template <class T> bool GroupBy_<T>::advance()
         SNK_CHECK(233);
         snakehead::shadow::root<3>(snk_roots_, value_1 = result_1);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     currkey = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{value_1});
     snakehead::shadow::root<0>(snk_roots_, this);
     same = false;
@@ -3684,6 +3688,7 @@ template <class T> bool TeeData_<T>::fill(snakehead::Int i)
             snakehead::shadow::root<1>(snk_roots_, got);
             values.append(got[0]);
         }
+        snakehead::shadow::unroot<1>(snk_roots_);
     }
     return i < snakehead::len(values);
 }
@@ -3825,6 +3830,9 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Step for islice() must be a positive integer or None."))),
                   331);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     return snakehead::make<::snk::itertools::_islice<T>>(iterable, first,
                                                          stop.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&stop),
                                                          by);
@@ -3854,17 +3862,19 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
-    SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
-    snakehead::shadow::root<0>(snk_roots_, x);
     // L365: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
+    SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(x)) {
         snakehead::shadow::root<0>(snk_roots_, x);
         return snakehead::list<T>{x};
     }
     snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(365);
     return snakehead::list<T>();
 }
@@ -3891,7 +3901,7 @@ template <class T> snakehead::tuple_of<snakehead::Iterator<T>*> tee(snakehead::I
     }
     TeeData_<T>* shared = snakehead::init_rooted(snakehead::make<TeeData_<T>>(), iterable);
     snakehead::shadow::root<2>(snk_roots_, shared);
-    snakehead::shadow::root<0>(snk_roots_, iterable);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::list<snakehead::Iterator<T>*> its;
     snakehead::shadow::root<3>(snk_roots_, its);
     // L400: for _ in range(n):
@@ -3900,6 +3910,7 @@ template <class T> snakehead::tuple_of<snakehead::Iterator<T>*> tee(snakehead::I
     snakehead::shadow::root<4>(snk_roots_, _from_1);
     snakehead::Int _to_1 = n;
     snakehead::shadow::root<5>(snk_roots_, _to_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
@@ -3923,6 +3934,7 @@ template <class T> snakehead::tuple_of<snakehead::Iterator<T>*> tee(snakehead::I
             its.append(shared->reader());
         }
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     return ::snk::itertools::_as_tuple<snakehead::Iterator<T>*>(snakehead::tuple_of<snakehead::Iterator<T>*>::of(snakehead::spread(its)));
 }
 
@@ -3972,9 +3984,12 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* product(snakehea
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_x_452_21);
         }
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_x_452_21);
+        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<5>(snk_roots_);
         SNK_CHECK(452);
         pools.append(snk_h_comp_452_21);
         snakehead::shadow::root<4>(snk_roots_, snk_h_comp_452_21);
+        snakehead::shadow::unroot<4>(snk_roots_);
     }
     return snakehead::make<::snk::itertools::_product<T>>(pools, repeat);
 }
@@ -3990,14 +4005,14 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(sna
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
     snakehead::list<T> snk_h_comp_477_11;
+    T snk_h_v_x_477_11;
+    // L477: [x for x in iterable]
+    snakehead::Iterator<T>* generator_1 = iterable;
     SNK_ROOTS(snakehead::ctx(), decltype(r), snakehead::list<T>, T, snakehead::Iterator<T>*,
               snakehead::list<T>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, r);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_477_11);
-    T snk_h_v_x_477_11;
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_477_11);
-    // L477: [x for x in iterable]
-    snakehead::Iterator<T>* generator_1 = iterable;
     snakehead::shadow::root<3>(snk_roots_, generator_1);
     while (generator_1->next(snk_h_v_x_477_11)) {
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_477_11);
@@ -4005,9 +4020,12 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(sna
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_477_11);
     }
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_477_11);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(477);
     snakehead::list<T> pool = snk_h_comp_477_11;
     snakehead::shadow::root<4>(snk_roots_, pool);
+    snakehead::shadow::unroot<1>(snk_roots_);
     std::int64_t n = snakehead::len(pool).value();
     snakehead::shadow::root<4>(snk_roots_, pool);
     snakehead::Int k = r.index() == 1 ? snakehead::Int(n) : *std::get_if<0>(&r);
@@ -4046,6 +4064,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations(sna
     // L522: [x for x in iterable], r)
     snakehead::Iterator<T>* generator_1 = iterable;
     snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     while (generator_1->next(snk_h_v_x_522_25)) {
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_522_25);
         snk_h_comp_522_25.append(snk_h_v_x_522_25);
@@ -4081,6 +4100,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations_wit
     // L552: [x for x in iterable], r)
     snakehead::Iterator<T>* generator_1 = iterable;
     snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     while (generator_1->next(snk_h_v_x_552_42)) {
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_552_42);
         snk_h_comp_552_42.append(snk_h_v_x_552_42);

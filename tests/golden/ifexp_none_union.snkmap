@@ -8,9 +8,9 @@ file ifexp_none_union.impl.cpp ifexp_none_union.py
 36 15 return z * 2
 f 24 37 11 f
 40 5 c = len(sys.argv) > 5
-47 6 x = "b" if c else None
-51 7 y = None if c else 3
-55 8 print(x, y)
-59 18 print(f(True), f(False))
-f 41 72 1 <module>
-75 5 c = len(sys.argv) > 5
+48 6 x = "b" if c else None
+52 7 y = None if c else 3
+56 8 print(x, y)
+60 18 print(f(True), f(False))
+f 41 69 1 <module>
+72 5 c = len(sys.argv) > 5
