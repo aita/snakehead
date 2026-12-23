@@ -6,8 +6,9 @@
 Each program in tests/vm/cases is compiled to bytecode (`snakehead vm FILE --run`) and run on
 shvm; its stdout, its exit status and the last line of its stderr (the exception, when one
 escapes) must be CPython's. Then the tethered REPL (`snakehead repl`) is fed tests/vm/repl.txt and
-its output compared with tests/vm/repl.expected (--device runs the REPL against another device:
-the QEMU board, for instance). It also checks that the compiler's opcode list is
+its output compared with tests/vm/repl.expected, and the sessions of tests/vm/repl_sessions.txt,
+whose output must be what CPython's own prompt gives (--device runs the REPL against another
+device: the QEMU board, for instance). It also checks that the compiler's opcode list is
 runtime/vm/opcodes.def's, in its order, and that its list of natives is runtime/vm/vm.cpp's.
 --corpus also runs corpus_test's programs (not its host programs, which have their own list)
 on the VM, each against CPython.
@@ -238,6 +239,35 @@ def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
     return 0
 
 
+def prompt_output(r: subprocess.CompletedProcess[str]) -> tuple[list[str], list[str]]:
+    """What a session printed, and its errors: without the prompts, and of a traceback its last line."""
+    def lines(text: str) -> list[str]:
+        return [l for l in re.sub(r"(>>> |\.\.\. )", "", text.replace("\r\n", "\n")).splitlines() if l.strip()]
+    # (nor the compiler's warnings, which CPython has none of)
+    errors = [l for l in lines(r.stderr) if not l.startswith((" ", "Traceback ")) and ": warning: " not in l]
+    return lines(r.stdout), errors
+
+
+def repl_sessions(cmd: list[str], env: dict[str, str], out: Path) -> int:
+    """tests/vm/repl_sessions.txt: each session typed at the REPL and at CPython's prompt."""
+    failures = 0
+    sessions = re.split(r"^=== ", (ROOT / "tests" / "vm" / "repl_sessions.txt").read_text(), flags=re.M)[1:]
+    for session in sessions:
+        name, text = session.split("\n", 1)
+        typed = ["--typed"] if name.startswith("typed: ") else []
+        vm = subprocess.run(cmd + typed, input=text, capture_output=True, text=True, cwd=out, env=env, timeout=600)
+        py = subprocess.run([sys.executable, "-i", "-q", "-I"], input=text, capture_output=True, text=True, cwd=out, timeout=60)
+        printed, errors = prompt_output(vm)
+        printed = printed[1:]   # (its first line says what it is)
+        if vm.returncode != 0 or (printed, errors) != prompt_output(py):
+            failures += 1
+            print(f"FAIL repl session: {name} (exit {vm.returncode})")
+            print(f"  got     {printed} {errors}\n  CPython {' '.join(map(str, prompt_output(py)))}")
+    if failures == 0:
+        print(f"ok   repl sessions ({len(sessions)}, as CPython's prompt)")
+    return failures
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -346,6 +376,8 @@ def main() -> int:
         print(got)
     else:
         print(f"ok   repl ({len(want_lines)} lines)")
+
+    failures += repl_sessions(cmd, env, out)
 
     print("ALL OK" if failures == 0 else f"{failures} FAILED")
     return 0 if failures == 0 else 1

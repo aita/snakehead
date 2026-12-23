@@ -1,0 +1,6 @@
+K.__init__: noraise; noalloc
+K.__hash__: noraise; noalloc
+K.__eq__: noraise; may allocate: line 16 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 31 allocates a K object (it escapes: passed to P(), which keeps it at line 31)
+$init: noraise; may allocate: line 27 allocates a list
+$start: noraise; may allocate: line 27 calls $init, which allocates a list (line 27)

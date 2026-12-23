@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 `compiler/lib/vm/vmgen.ml` (4,440 lines) makes the image of a checked program (`runtime/vm`). The port reads the
 HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only the REPL uses (`compile_chunk`,
-`late_bind`, `line_base`, echo) and the host glue (`host_glue.ml`) are left out: no document describes them.
+`late_bind`, `chunk_line`, echo, and the device's names of what was defined twice: `device_name`, `link_ty`, `written_name`) and the host glue (`host_glue.ml`) are left out: no document describes them.
 
 ## Where it stands
 
@@ -68,7 +68,9 @@ port gives its own (as hex digits, below) or says what it does not take yet, or 
 
 - **same**: byte for byte;
 - **not yet**: refused by the port. `tests/selfhost_vm_same.txt` lists the programs that are the same; the test
-  fails when one is lost, and `--update-same` writes the list, which only grows;
+  fails when one is lost, and `--update-same` writes the list, which only grows. It also writes
+  `tests/selfhost_vmgen_blob.txt`, the `vmgen.ml` the port follows: when images differ later, the test prints the
+  `git diff` of what the port lacks;
 - **differs**: always a failure. The message is the first difference, in the image's terms (table and index;
   or function, instruction and source line), from a reader of the image (`tests/vm_image.py`). An arm not ported must
   refuse, never guess, so that this count is zero from the first day.

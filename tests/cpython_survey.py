@@ -930,7 +930,7 @@ REASONS: list[tuple[str, str, str]] = [
     ("c", "`__del__`, `weakref` (5.2 A6)", r"__del__|weakref"),
     ("c", "frames, code objects, `__dict__`, `__annotations__`, `locals()`, `globals()`, `dir()` (8.1 item 5; 3.2; 3.6)",
      r"__dict__|__annotations__|__code__|__globals__|__closure__|tb_frame|_getframe|settrace|recursionlimit|^(locals|globals|vars|dir)\(\)|gi_frame|gi_code|setattr of a name"),
-    ("c", "a module outside the allowlist: files, pickle, copy, inspect, decimal, fractions, ... (3.4)",
+    ("c", "a module Snakehead does not have: files, `pickle`, `inspect`, `re`, `struct`, `decimal`, ... (3.4)",
      r"^import of |^import (?!enum)[\w.]+: only|^import [\w.]+: there is no such module|no module [\w.]+ beside|\(a host API needs its stub|open\(\) is not supported|unknown name (pickle|copy|warnings|io|os|gc|inspect|types|re|struct)\b"),
     ("c", "a CPython `SyntaxWarning`, an error here (7.1)", r"SyntaxWarning"),
     ("c", "`except*`, `ExceptionGroup`, `ExitStack` (3.4, later)", r"ExceptionGroup|except\*|ExitStack"),
@@ -979,7 +979,7 @@ REASONS: list[tuple[str, str, str]] = [
 
 # An error at run time that says itself that Snakehead has not built what was asked. Any other one,
 # where CPython goes on or raises another, is a wrong result, whatever words are in its text.
-NOT_BUILT = re.compile(r"is not supported in dynamic code yet|not supported by Snakehead|does not run on the C\+\+ path|, which Snakehead passes")
+NOT_BUILT = re.compile(r"is not supported in dynamic code|not supported by Snakehead|does not run on the C\+\+ path|, which Snakehead passes")
 
 
 def classify(x: dict[str, object]) -> tuple[str, str]:

@@ -47,3 +47,19 @@ def mul(k: int) -> Callable[[int], int]:
 triple = mul(3)
 triple(14)
 sorted(["ccc", "a", "bb"], key=len)
+def area(w, h):
+    return w * h
+
+def double(w):
+    print("sides", w)
+    return area(w, w) * 2
+
+double(3)
+def area(w, h, unit):
+    return str(w * h) + unit
+
+double(3)
+def double(w):
+    return area(w, w, "m") * 2
+
+double(3)

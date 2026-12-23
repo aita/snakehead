@@ -7,6 +7,7 @@
 #include "snakehead/host.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -124,6 +125,15 @@ void in_fiber()
 
 void own_stack()
 {
+#if defined(SNAKEHEAD_GC_MINI)
+    // The mini collector's Linux port scans from the stack pointer to the top of the thread's own
+    // stack: a collection on another stack reads what lies between. Without the stress mode none
+    // comes here.
+    if (std::getenv("SNAKEHEAD_GC_MINI_STRESS") != nullptr) {
+        std::printf("skipped: a stack the host made, where the mini collector cannot collect on Linux\n");
+        return;
+    }
+#endif
     std::vector<char> stack(512 << 10);
     getcontext(&fiber_side);
     fiber_side.uc_stack.ss_sp = stack.data();

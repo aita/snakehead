@@ -1,0 +1,171 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Frame
+{
+    float4x4 view_proj;
+    float4x4 view;
+    float4x4 inverse_view;
+    float4x4 steady_view_proj;
+    float4x4 last_view_proj;
+    float4x4 cascades[4];
+    float4 cascade_ends;
+    float4 cascade_texels;
+    float4 eye;
+    float4 sun;
+    float4 sun_color;
+    float4 screen;
+    float4 lens;
+    float4 counts;
+    float4 switches;
+};
+
+struct Pass
+{
+    float4 pass;
+};
+
+struct Clusters
+{
+    uint clusters[1];
+};
+
+struct main0_out
+{
+    float4 out_color [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 uv [[user(locn0)]];
+};
+
+static inline __attribute__((always_inline))
+float distance_of(thread const float& depth, constant Frame& _30)
+{
+    return _30.eye.w / fast::max(depth, 1.0000000116860974230803549289703e-07);
+}
+
+static inline __attribute__((always_inline))
+float3 unpack_normal(thread const float2& e)
+{
+    float3 n = float3(e, (1.0 - abs(e.x)) - abs(e.y));
+    float t = fast::max(-n.z, 0.0);
+    float _71;
+    if (n.x >= 0.0)
+    {
+        _71 = -t;
+    }
+    else
+    {
+        _71 = t;
+    }
+    n.x += _71;
+    float _86;
+    if (n.y >= 0.0)
+    {
+        _86 = -t;
+    }
+    else
+    {
+        _86 = t;
+    }
+    n.y += _86;
+    return fast::normalize(n);
+}
+
+static inline __attribute__((always_inline))
+float3 heat(thread const float& x)
+{
+    return fast::clamp(float3((x * 3.0) - 1.0, 1.5 - abs((x * 3.0) - 1.5), 1.2000000476837158203125 - (x * 2.400000095367431640625)), float3(0.0), float3(1.0));
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant Frame& _30 [[buffer(0)]], constant Pass& _148 [[buffer(1)]], const device Clusters& _283 [[buffer(2)]], texture2d<float> albedo_map [[texture(0)]], texture2d<float> normal_map [[texture(1)]], texture2d<float> emissive_map [[texture(2)]], texture2d<float> depth_map [[texture(3)]], texture2d<float> open_map [[texture(4)]], texture2d<float> motion_map [[texture(5)]], texture2d_array<float> shadow_maps [[texture(6)]], sampler albedo_mapSmplr [[sampler(0)]], sampler normal_mapSmplr [[sampler(1)]], sampler emissive_mapSmplr [[sampler(2)]], sampler depth_mapSmplr [[sampler(3)]], sampler open_mapSmplr [[sampler(4)]], sampler motion_mapSmplr [[sampler(5)]], sampler shadow_mapsSmplr [[sampler(6)]])
+{
+    main0_out out = {};
+    float depth = depth_map.sample(depth_mapSmplr, in.uv, level(0.0)).x;
+    float param = depth;
+    float along = distance_of(param, _30);
+    float4 surface = normal_map.sample(normal_mapSmplr, in.uv, level(0.0));
+    float3 c = float3(0.0);
+    switch (int(_148.pass.x))
+    {
+        case 1:
+        {
+            c = powr(albedo_map.sample(albedo_mapSmplr, in.uv, level(0.0)).xyz, float3(0.4545454680919647216796875));
+            break;
+        }
+        case 2:
+        {
+            float3 _174;
+            if (depth > 0.0)
+            {
+                float2 param_1 = surface.xy;
+                _174 = (unpack_normal(param_1) * 0.5) + float3(0.5);
+            }
+            else
+            {
+                _174 = float3(0.0);
+            }
+            c = _174;
+            break;
+        }
+        case 3:
+        {
+            c = float3(surface.z, albedo_map.sample(albedo_mapSmplr, in.uv, level(0.0)).w, 0.0);
+            break;
+        }
+        case 4:
+        {
+            c = powr(emissive_map.sample(emissive_mapSmplr, in.uv, level(0.0)).xyz, float3(0.4545454680919647216796875));
+            break;
+        }
+        case 5:
+        {
+            c = float3(fract(log2(along)), 1.0 - (along / 100.0), 1.0 - (along / 25.0)) * step(9.999999717180685365747194737196e-10, depth);
+            break;
+        }
+        case 6:
+        {
+            c = float3(open_map.sample(open_mapSmplr, in.uv, level(0.0)).x);
+            break;
+        }
+        case 7:
+        {
+            c = float3(((motion_map.sample(motion_mapSmplr, in.uv, level(0.0)).xy * _30.screen.xy) / float2(16.0)) + float2(0.5), 0.5);
+            break;
+        }
+        case 8:
+        {
+            float _250;
+            if (along < 1.0)
+            {
+                _250 = 0.0;
+            }
+            else
+            {
+                _250 = (log(along / 1.0) / 5.075173854827880859375) * 24.0;
+            }
+            float slice = _250;
+            uint3 k = uint3(uint2(in.uv * float2(16.0, 9.0)), uint(fast::min(slice, 23.0)));
+            uint found = _283.clusters[(k.x + (16u * (k.y + (9u * k.z)))) * 64u];
+            float param_2 = float(found) / 24.0;
+            c = (heat(param_2) * (0.550000011920928955078125 + (0.449999988079071044921875 * surface.x))) * step(9.999999717180685365747194737196e-10, depth);
+            break;
+        }
+        case 9:
+        {
+            float2 p = in.uv * 2.0;
+            float3 _338 = float3(fract(p), floor(p.x) + (2.0 * floor(p.y)));
+            c = float3(shadow_maps.sample(shadow_mapsSmplr, _338.xy, uint(rint(_338.z)), level(0.0)).x);
+            break;
+        }
+    }
+    out.out_color = float4(c, 1.0);
+    return out;
+}
+

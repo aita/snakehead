@@ -10,6 +10,7 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
+#include <array>
 #include <bit>
 #include <concepts>
 #include <cmath>
@@ -19,6 +20,7 @@
 #include <cstdint>
 #include <cstring>
 #include <initializer_list>
+#include <iterator>
 #include <new>
 #include <string>
 #include <tuple>
@@ -460,6 +462,14 @@ void trace(Tracer&, R (&)(A...))
 }
 inline void trace(Tracer&, std::nullptr_t) {}
 inline void trace(Tracer&, const char*) {}   // a C string (a literal on its way into a str)
+// an Enum's members (enum_members_), which a generator looping over them holds: no references
+template <class E, std::size_t N>
+    requires std::is_enum_v<E>
+inline void trace(Tracer&, const std::array<E, N>&) {}
+// and where such a loop stands, which is no pointer in every library (libc++'s and MSVC's std::array)
+template <class I>
+    requires(!std::is_pointer_v<I> && std::random_access_iterator<I> && std::is_enum_v<std::iter_value_t<I>>)
+inline void trace(Tracer&, const I&) {}
 template <std::size_t N>
 void trace(Tracer&, const char (&)[N])
 {

@@ -1,0 +1,9 @@
+Node.__init__: noraise; noalloc
+Node.__repr__: noraise; may allocate: line 11 allocates a str
+nodes: noraise; may allocate: line 14 is a generator, whose call allocates its frame
+sent: noraise; may allocate: line 21 is a generator, whose call allocates its frame
+beats: noraise; may allocate: line 29 is a generator, whose call allocates its frame
+returned: noraise; may allocate: line 47 is a generator, whose call allocates its frame
+outer: noraise; may allocate: line 53 is a generator, whose call allocates its frame
+$init: may raise StopIteration, ValueError, TypeError; may allocate: line 36 allocates a list
+$start: may raise StopIteration, ValueError, TypeError; may allocate: line 36 calls $init, which allocates a list (line 36)

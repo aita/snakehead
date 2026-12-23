@@ -1,0 +1,23 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct main0_out
+{
+    float4 out_color [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 texel [[user(locn0)]];
+    float4 color [[user(locn1)]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], texture2d<float> font [[texture(0)]], sampler fontSmplr [[sampler(0)]])
+{
+    main0_out out = {};
+    out.out_color = float4(in.color.xyz, in.color.w * font.read(uint2(int2(in.texel)), 0).x);
+    return out;
+}
+
