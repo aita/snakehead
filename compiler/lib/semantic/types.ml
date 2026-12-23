@@ -564,6 +564,14 @@ let rec assignable ~target (t : ty) =
   | b, TLiteral (b', _) -> equal_ty b b'   (* Literal['a'] where a str is expected *)
   | _ -> false
 
+(* Whether a value of type [t] is stored in the union [target] as it is: a member's value (or a
+   subclass's), or a union of some of the members. *)
+let member_of_union ~target (t : ty) =
+  match (target, t) with
+  | TUnion ts, TUnion us -> List.for_all (fun u -> List.exists (fun m -> assignable ~target:m u) ts) us
+  | TUnion ts, _ -> List.exists (fun m -> assignable ~target:m t) ts
+  | _ -> false
+
 (* -- Protocols ------------------------------------------------------------------------ *)
 
 (* Why class [c] does not conform to Protocol [p] (None when it does): every attribute of p is

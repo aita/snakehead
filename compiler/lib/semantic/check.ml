@@ -8818,6 +8818,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
                                   let x = unwiden (check_expr fs value) in
                                   not (Implicit.mentions_placeholder fld.fty || Implicit.mentions_placeholder x.ty)
                                   && not (assignable ~target:fld.fty x.ty)
+                                  && not (member_of_union ~target:fld.fty x.ty)
                                 | None -> false) ->
     (* an implicit __init__'s second instance that assigns another type: the field is their join
        (T | None, a common base class), else the class would be generic *)
