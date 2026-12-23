@@ -824,6 +824,18 @@ Iterator<std::pair<K, V>>* reversed_view(const dict_items<K, V>& v)
     return make<ReversedViewIter<dict_items<K, V>, std::pair<K, V>>>(v);
 }
 
+namespace detail {
+// The function of a map() or a filter() raised: a StopIteration ends the step as the iterator's end
+// does (CPython's tp_iternext gives no value, and what takes it cannot tell the two), and a later
+// step goes on with the next element. False, as next() gives.
+SNAKEHEAD_COLD inline bool function_stopped()
+{
+    if (raised_is<StopIteration>())
+        (void)take_raised();
+    return false;
+}
+}  // namespace detail
+
 // map(f, *sources): f of the next element of each source, until one of them ends (the
 // sources taken in order, as CPython takes them). f may raise: the exception is pending
 // when next() gives false.
@@ -868,7 +880,7 @@ private:
             return false;
         }
         out = f(std::get<I>(xs)...);
-        return !raised();
+        return !raised() || detail::function_stopped();
     }
 };
 template <class F, class R, class... S>
@@ -1024,8 +1036,8 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
                 keep = detail::truthy(out);
             else {
                 keep = detail::truthy(f(out));
-                if (raised())
-                    return false;
+                if (raised()) [[unlikely]]
+                    return detail::function_stopped();
             }
             if (keep)
                 return true;

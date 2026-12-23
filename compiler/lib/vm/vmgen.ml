@@ -3716,6 +3716,10 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
     word fc 1;
     ends := jump fc "JT" (t + 1) :: !ends;
     t in
+  (* the call of map()'s or filter()'s function: a StopIteration it raises is the iterator's end,
+     as CPython's (which a later next() of the iterator would go on from; this one has ended) *)
+  let call = ref None in
+  let called f = let start = here fc in f (); call := Some (start, here fc) in
   let top = here fc in
   (match op, tys with
    | ("dictiter0" | "dictiter1" | "dictiter2"), [ dt; TInt ] ->
@@ -3790,7 +3794,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      let base = temps loc fc n in
      List.iteri (fun i _ -> if i > 0 then (let t = next_of (p i) in abc fc "MOV" (base + i) t 0)) tys;
      abc fc "MOV" base (p 0) 0;
-     abc fc "CALLF" base (n - 1) 0;
+     called (fun () -> abc fc "CALLF" base (n - 1) 0);
      abc fc "YIELD" base 0 0;
      jump_to fc "LOOP" 0 top
    | "zip", _ ->
@@ -3821,7 +3825,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      if op = "filter" then begin
        abc fc "MOV" c (p 0) 0;
        abc fc "MOV" (c + 1) x 0;
-       abc fc "CALLF" c 1 0
+       called (fun () -> abc fc "CALLF" c 1 0)
      end else abc fc "MOV" c x 0;
      let r = match op, List.hd tys with "filter", TFunc (_, r) -> r | _ -> y in
      if base_ty r <> TBool then (abc fc "TRUTH" c c 0; word fc (type_index loc r));
@@ -3836,11 +3840,15 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
   let let_go () =
     List.iteri (fun i o -> if o then (let t = temps loc fc 2 in abc fc "RESUME" t (p i) (p i); word fc 5)) owned in
   List.iter (fun j -> patch fc j (here fc)) !ends;
+  (match !call with
+   | Some (hstart, hend) ->
+     fc.handlers <- [ { hstart; hend; htarget = here fc; hcls = classref Semantic.Exceptions.stop_iteration; hreg = temp loc fc } ]
+   | None -> ());
   let_go ();
   abc fc "RET0" 0 0 0;
   if List.mem true owned then begin
     let e = temp loc fc in
-    fc.handlers <- [ { hstart = top; hend = stop; htarget = here fc; hcls = -1; hreg = e } ];
+    fc.handlers <- fc.handlers @ [ { hstart = top; hend = stop; htarget = here fc; hcls = -1; hreg = e } ];
     let_go ();
     abc fc "RERAISE" e 0 0
   end;

@@ -6657,7 +6657,7 @@ int run(Image* image, bool program)
             status = program ? code : code == 0 ? 0 : 1;
         } else {
             const std::string text = format_exception(e).text();
-            std::fputs(text.c_str(), stderr);
+            std::fwrite(text.data(), 1, text.size(), stderr);   // (a message may hold a NUL)
             std::fflush(stderr);
             status = 1;
         }
