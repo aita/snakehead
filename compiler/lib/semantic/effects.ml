@@ -1363,7 +1363,9 @@ let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) b
    a generator, a coroutine or a host awaitable, a generator operation, a call of a value). *)
 let reads_of body =
   let acc = ref [] and shared = ref false in
-  let meth m = acc := (Callgraph.V m :: default_runs m) @ !acc in   (* a default __format__'s __str__ too *)
+  (* a default __format__'s __str__ too, and what a default __str__ runs, its __repr__ *)
+  let rec runs m = Callgraph.V m :: List.concat_map (function Callgraph.V r when r != m -> runs r | n -> [ n ]) (default_runs m) in
+  let meth m = acc := runs m @ !acc in
   (* the methods the runtime calls on the objects (runtime_calls_raises) *)
   let dunders names (x : expr) =
     List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_in x.ty) in
