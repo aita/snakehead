@@ -34,6 +34,14 @@ let soft_relaxed = ref false
    is the combination's own declaration of it, not a second one. *)
 let mono_init = ref false
 
+(* The body checked is one for a combination of constrained type parameters (monomorphise):
+   `isinstance(x, str)` of a value of one is known when compiling (static_test). *)
+let in_combination = ref false
+let for_combination f =
+  let saved = !in_combination in
+  in_combination := true;
+  Fun.protect ~finally:(fun () -> in_combination := saved) f
+
 (* The most combinations of constrained type parameters one function or method is checked and
    compiled for (check_combinations). *)
 let max_combinations = 64
@@ -6367,7 +6375,28 @@ and declare_var fs (loc : A.loc) name ty =
     if Hashtbl.mem fs.cells name then box fs loc v;
     v
 
-and check_block fs (body : A.stmt list) = List.concat_map (check_stmt_flagged fs) body
+and check_block fs (body : A.stmt list) =
+  match body with
+  | [] -> []
+  (* `if isinstance(x, str): return ...` in the body for T = str: what follows never runs *)
+  | ({ s = A.If (test, b, _); _ } as s) :: _ :: _ when static_test fs test = Some true && exits ~is_exit:(is_sys_exit fs) b -> check_stmt_flagged fs s
+  | s :: rest -> let first = check_stmt_flagged fs s in first @ check_block fs rest
+
+(* What `isinstance(x, str)` (a str, a bytes or a bytearray, or a tuple of them) is of a local of one
+   of those types or a number, in a body checked for a combination of constrained type parameters: mypy checks
+   only the branch that the combination runs, and so does this. *)
+and static_test fs (test : A.expr) : bool option =
+  match test.desc with
+  | A.UnaryOp (A.Not, t) -> Option.map not (static_test fs t)
+  | A.Call ({ desc = A.Name "isinstance"; _ }, [ { desc = A.Name n; _ }; t ], []) when !in_combination && builtin_name fs "isinstance" -> (
+    let named (t : A.expr) = match t.desc with
+      | A.Name (("str" | "bytes" | "bytearray") as b) when builtin_name fs b -> Some (match b with "str" -> TStr | "bytes" -> TBytes | _ -> TByteArray)
+      | _ -> None in
+    let types = List.map named (match t.desc with A.Tuple ts -> ts | _ -> [ t ]) in
+    match lookup_local fs n with
+    | Some { vty = (TStr | TBytes | TByteArray | TInt | TFloat | TBool) as ty; _ } when types <> [] && List.for_all Option.is_some types -> Some (List.mem (Some ty) types)
+    | _ -> None)
+  | _ -> None
 
 (* A statement, then the set of the flag of the local it assigns that a closure reads before
    it is assigned (forward_ref) *)
@@ -7271,6 +7300,9 @@ and cdata_aug_assign fs loc (target : A.expr) op (value : A.expr) =
 
 (* An if statement: each branch sees what the condition narrows *)
 and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) =
+  match static_test fs test with
+  | Some b -> check_block fs (if b then body else orelse)
+  | None ->
   let one s = [ mk_stmt s loc ] in
   let c = check_cond fs test in
   let then_n, else_n = narrowings fs c in
@@ -9390,7 +9422,7 @@ and monomorphise menv (f : func) (cs : (string * ty list) list) (keep : A.type_p
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
           (fun () ->
              let fs = make_scope ~function_scope:true menv ~self_cls:None ~ret:fsig.ret ~in_init:false ~gen_elt:generator params f.fast.body in
-             with_body_context menv keep (fun () -> share_targets (check_block fs f.fast.body))) in
+             with_body_context menv keep (fun () -> for_combination (fun () -> share_targets (check_block fs f.fast.body)))) in
       (* an unconstrained type parameter stays a template parameter of the combination *)
       let g = make_func ?fdoc:f.fdoc ?fcname:f.fcname ?generator ~fmod:f.fmod ~name:f.name ~fsig ~floc:f.floc_ ~body { f.fast with type_params = keep } in
       (List.map snd binding, g)) (combos cs) in
@@ -9448,7 +9480,7 @@ and monomorphise_method ?(discover = false) ?(keep = []) menv (c : cls) (m : met
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
           (fun () ->
              let fs = make_scope ~function_scope:true menv ~self_cls:(Some self_cls) ~ret:msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None params m.mast.body in
-             with_body_context menv open_tps (fun () -> share_targets (check_block fs m.mast.body))) in
+             with_body_context menv open_tps (fun () -> for_combination (fun () -> share_targets (check_block fs m.mast.body)))) in
       let g = { m with msig; mbody = body; mast = { m.mast with type_params = keep } } in
       (List.map snd binding, g)) (combos cs) in
   Implicit.touch ();
@@ -9490,7 +9522,7 @@ and discover_fields menv (c : cls) (m : meth) (bindings : (string * ty) list lis
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
         (fun () ->
            let fs = make_scope ~function_scope:true menv ~self_cls:(Some self_cls) ~ret:(subst m.msig.ret) ~in_init:true ~gen_elt:None params m.mast.body in
-           ignore (with_body_context menv [] (fun () -> share_targets (check_block fs m.mast.body))));
+           ignore (with_body_context menv [] (fun () -> for_combination (fun () -> share_targets (check_block fs m.mast.body)))));
       let rec drop k l = if k <= 0 then l else match l with [] -> [] | _ :: tl -> drop (k - 1) tl in
       (binding, drop (List.length saved_fields) c.fields)) bindings in
   c.fields <- saved_fields;

@@ -1,0 +1,12 @@
+Text.__init__: noraise; noalloc
+Text.plain: noraise; may allocate: line 11 calls decoded, which allocates a str (line 34)
+Text.part: noraise; may allocate: line 14 calls cut, which allocates a str (line 28)
+Text.code: may raise IndexError, TypeError; may allocate: line 20 allocates a str
+ends: noraise; may allocate: line 24 calls cut, which allocates a str (line 28)
+cut: noraise; may allocate: line 28 allocates a str
+decoded: noraise; may allocate: line 34 allocates a str
+encoded: may raise UnicodeEncodeError; may allocate: line 39 allocates a bytes
+kind: noraise; may allocate: line 48 allocates a str
+main: may raise IndexError, TypeError, UnicodeEncodeError; may allocate: line 53 calls Text.plain, which calls decoded, which allocates a str (line 34)
+$init: may raise IndexError, TypeError, UnicodeEncodeError; may allocate: line 59 calls main, which calls ends, which allocates a str (line 24)
+$start: may raise IndexError, TypeError, UnicodeEncodeError; may allocate: line 59 calls $init, which calls main, which calls ends, which allocates a str (line 24)

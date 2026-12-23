@@ -381,6 +381,10 @@ are rejected.
   inside such a function or method (a lambda, or a nested def) is checked per
   combination too, and each combination's closure struct has its own name
   (`tests/cases/generic_constrained_closure.py`, `tests/cases/generic_constrained_generator.py`).
+  In such a body `if isinstance(x, str)` (a str, a bytes or a bytearray, or a tuple of them) of a
+  local of one of those types or a number is known, and only the branch that runs is checked, as
+  mypy checks it: `if isinstance(s, str): return s` and then `return s.decode()`
+  (`Check.static_test`, `tests/cases/generic_constrained_branches.py`).
   An unannotated lambda whose type the constrained parameter changes needs a hint
   (`f: Callable[[T], T] = lambda ...`): inference cannot write one signature for both
   combinations (`tests/rejects/constrained_mono_closure_hint.py`).

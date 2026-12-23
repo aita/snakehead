@@ -293,6 +293,11 @@ let shadow_frame ?(this = false) ~allocates ~enter (params : param list) body =
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
     Shadow.frame ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
 
+(* The module's functions that have a prototype before their definition (Module_order.used_early).
+   A template's default arguments may not be added after its first declaration, so the definition of
+   one writes none: a call passes every argument, so they only tell the reader. *)
+let prototyped : (string, func) Hashtbl.t ref = ref (Hashtbl.create 1)
+
 let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
@@ -302,7 +307,9 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let hidden = !Lctx.init_of = None && Semantic.Names.is_hidden f.name in
   let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
   C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
-            name = func_decl_cpp f; params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params;
+            name = func_decl_cpp f;
+            params = param_decls ~by_value:(assigned_params f.fsig.params f.body)
+                ~defaults:(f.fast.type_params = [] || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
             qual = ""; inits = [];
             body; fsrc = Some (def_id m f.floc_); prefix = template_prefix f }
 
@@ -1504,6 +1511,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let m = { m with items = order.ordered } in
   let out_of_line = order.out_of_line and gens_in_body = order.gens_in_body in
   let used_early = order.used_early and forward = order.forward in
+  prototyped := used_early;
   (* each item, and whether it is exported: private names (_x, or not in __all__) are not *)
   let prev_const = ref false in
   let pending = ref [] in   (* out-of-line methods, emitted after the last class *)
@@ -1592,10 +1600,17 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let protos = Hashtbl.fold (fun _ (g : func) acc -> g :: acc) used_early []
                |> List.filter (fun (g : func) -> g.generator = None)
                |> List.sort (fun (a : func) b -> compare a.floc_.line b.floc_.line)
-               |> List.map (fun (g : func) ->
-                   (not (List.mem g.name m.private_names),
-                    C.DText (Printf.sprintf "%s%s %s(%s);" (template_prefix g) (cty g.fsig.ret) (func_decl_cpp g)
-                               (String.concat ", " (param_decls ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false g.fsig.params))))) in
+               |> List.concat_map (fun (g : func) ->
+                   let proto prefix (f : func) name =
+                     (not (List.mem g.name m.private_names),
+                      C.DText (Printf.sprintf "%s%s %s(%s);" prefix (cty f.fsig.ret) name
+                                 (String.concat ", " (param_decls ~by_value:(assigned_params f.fsig.params f.body) ~defaults:false f.fsig.params)))) in
+                   (* the explicit specialisations of a constrained one too (lower_mono): C++ takes none
+                      after the call that would instantiate it *)
+                   proto (template_prefix g) g (func_decl_cpp g)
+                   :: List.filter_map (fun (tys, (i : func)) ->
+                       if i.fast.type_params <> [] then None
+                       else Some (proto "template <> inline " i (func_decl_cpp g ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"))) g.mono) in
   let fwd = List.map (fun (c : cls) -> (not (List.mem c.cname m.private_names),
                                         C.DText (Printf.sprintf "%sstruct %s;" (template_head c.tparams) (cls_name c)))) forward in
   let pre = fwd @ protos in
