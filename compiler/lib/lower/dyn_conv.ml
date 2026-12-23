@@ -6,12 +6,23 @@
 open Hir
 open Cnames
 
+(* Whether snakehead::box takes a [t] in a tuple (any.hpp's BoxOf) *)
+let rec boxes_in_tuple (t : ty) =
+  match t with
+  | TAny | TInt | TFloat | TBool | TStr | TList TAny | TDict (TStr, TAny) -> true
+  | TClass k | TOptional (TClass k) -> not k.value
+  | TTuple ts -> List.for_all boxes_in_tuple ts
+  | TLiteral (b, _) -> boxes_in_tuple b
+  | _ -> false
+
 (* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
    yet. [field]: a field, where an object is a snakehead::member. *)
 let rec box_text ?(field = false) (t : ty) (c : string) =
   match t with
   | TAny -> Some c
-  | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TTuple _ -> Some ("snakehead::box(" ^ c ^ ")")
+  | TInt | TFloat | TBool | TStr | TList TAny | TDict (TStr, TAny) -> Some ("snakehead::box(" ^ c ^ ")")
+  | TList (TInt | TFloat | TBool | TStr) -> Some ("snakehead::dyn::box_copy(" ^ c ^ ")")   (* a copy, as the VM's *)
+  | TTuple ts when List.for_all boxes_in_tuple ts -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   (* a generator: an iterator of dynamic code over its values *)
   | TIter _ when not field -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
