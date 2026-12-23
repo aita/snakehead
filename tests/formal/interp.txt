@@ -4,4 +4,6 @@ main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
 class Node: every field set before it is read, verified
+total: integers given back early, verified (1 local)
+main: integers given back early, verified (2 locals)
 formal: 5 accepted (5 raise sets, 5 frame placements verified), 0 rejected, 0 outside the slice

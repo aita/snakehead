@@ -6,4 +6,5 @@ late: outside the slice (a comprehension)
 main: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
+total: integers given back early, verified (1 local)
 formal: 7 accepted (6 raise sets, 7 frame placements verified), 0 rejected, 1 outside the slice; 1 of the accepted with opaque parts (raise sets: 0 verified, 1 given the compiler's; frame placements: 1 verified, 0 given the compiler's)

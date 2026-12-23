@@ -69,6 +69,7 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | `theories/Reuse.v` | the reuse of a frame object's storage in a loop: nothing reads the old object |
 | `theories/Effects.v` | what a call leaves as it was: side-effect levels, and functions that allocate nothing |
 | `theories/Unset.v` | the fields that may be read before an `__init__` has set them |
+| `theories/Owner.v` | objects given back early or changed in place: only by the one reference to them |
 | `theories/Examples.v` | the interpreter against CPython's results; the checker accepting and rejecting programs |
 | `theories/Inference.v` | inference of unannotated locals, parameters, return types, class fields and displays' element types, proved sound |
 
@@ -291,10 +292,29 @@ stored in a field of `self` when that field is read. This found a bug of the com
 `super().__init__()` under an `if`, in a `try` or in a loop, a field set after it was read as if
 it were there (`tests/cases/super_init_late_nested.py`).
 
+A big `int` is an object that never changes, which any number of references may share. The lowering
+gives some back to the heap at once instead of leaving them to the collector (`eager.ml`): what
+an *exclusive* local held, when the local is assigned, and an operand that is itself the result of
+an operation. `theories/Owner.v` models a function as a command on the objects its locals hold,
+with the moves between them, and the rest of the program as a list of objects referred to from
+elsewhere. Theorem `owner_sound`: in a function the check accepts, an object is given back only
+when no other local, nothing elsewhere and no waiting operand refers to it; nothing is read after
+it was given back; and no local is read after its object moved away. The compiler's decisions are
+the input (the exclusive locals, the moves); the bridge reads from the HIR which reads lend an
+integer and which may keep it. Taken as given: that an int operation's result is never an
+operand's own object, and that the C++ does what the decisions say. This found two bugs of the
+compiler (`tests/cases/big_int_owners.py`): `a, b, c = c, c, a + 1` made two locals the owner of
+one integer, and a tuple assignment to variables shared with a closure left two references to one,
+which crashed.
+
+The model also has strs that grow in place (`OGrow`, with a room beside the local, and `OShare`,
+the read that sets it to 0): a text changes only where the local is its one holder. The compiler
+does not do this yet, so the bridge produces neither.
+
 The command exits 1 if a function is rejected, a raise set misses a class, a frame object may
 escape or be read after its storage is reused, a function changes an object, prints or
-allocates beyond the compiler's word, or a class has a field that may be read before it is set
-and that the compiler does not test.
+allocates beyond the compiler's word, a class has a field that may be read before it is set
+and that the compiler does not test, or an integer may be given back while something else holds it.
 
 `snakehead interp FILE` runs the whole program (its initialisation and `main`) through the
 extracted interpreter. `compiler/lib/formal/interp.ml` translates every function and method the
@@ -461,8 +481,8 @@ done
 3. Escape-analysis safety, with a checker for the placements `--escapes` reports (done,
    `Escape.v`), and the reuse of a frame object's storage in a loop (done, `Reuse.v`).
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`),
-   side-effect levels and `@noalloc` (done, `Effects.v`), unset fields (done, `Unset.v`). Left:
-   the range analysis.
+   side-effect levels and `@noalloc` (done, `Effects.v`), unset fields (done, `Unset.v`), integers given
+   back early (done, `Owner.v`). Left: the range analysis.
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
    (done, `Inference.v`: unannotated locals, list and dict displays, parameters from their calls,
    return types, class fields, nested functions; what is only compared is under "Type
@@ -480,7 +500,7 @@ dune build --root formal
 
 There is no `Admitted` and no axiom but Rocq's primitive floats and integers (`Print
 Assumptions` on the theorems of `Soundness.v`, `Checker.v`, `Raises.v`, `Escape.v`, `Reuse.v`,
-`Effects.v`, `Unset.v` and `Inference.v`). Another Rocq 9 release may wrap the extracted OCaml's lines elsewhere; the code
+`Effects.v`, `Unset.v`, `Owner.v` and `Inference.v`). Another Rocq 9 release may wrap the extracted OCaml's lines elsewhere; the code
 is the same but for white space.
 
 `tests/formal_test.py --corpus --reasons` runs the gate on every test program, as many at a time

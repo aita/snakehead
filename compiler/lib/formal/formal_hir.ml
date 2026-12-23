@@ -39833,6 +39833,197 @@ let unset_ok named all c =
      | None -> true)
   | None -> false
 
+type iexp =
+| Look of int
+| Zero
+| Far
+| Op of iexp * iexp
+
+type ocmd =
+| OSkip
+| OSeq of ocmd * ocmd
+| OFail
+| OThrow
+| OLeave
+| OJump
+| OChoose of ocmd * ocmd
+| OLoop of ocmd
+| OGuard of ocmd * ocmd * ocmd * ocmd
+| OEval of iexp
+| OLet of int * iexp
+| OSwap of int * iexp
+| OMove of int * int
+| OSend of int
+| OKeep of int
+| OShare of int
+| ORet of int
+| OGrow of int * iexp
+
+(** val has : int list -> int list -> int -> bool **)
+
+let has movable v x =
+  (||) (negb (memb x movable)) (memb x v)
+
+(** val reads : int list -> int list -> iexp -> bool **)
+
+let rec reads movable v = function
+| Look x -> has movable v x
+| Op (a, b) -> (&&) (reads movable v a) (reads movable v b)
+| _ -> true
+
+(** val own_value : iexp -> bool **)
+
+let own_value = function
+| Look _ -> false
+| Far -> false
+| _ -> true
+
+(** val without : int -> int list -> int list **)
+
+let without y v =
+  filter (fun x -> negb ((=) x y)) v
+
+(** val inclb : int list -> int list -> bool **)
+
+let inclb a b =
+  forallb (fun x -> memb x b) a
+
+(** val settle :
+    (int list -> (int list option * int list option) option) -> int -> int
+    list -> (int list option * int list option) option **)
+
+let rec settle f k w =
+  match f w with
+  | Some p ->
+    let (n0, j) = p in
+    (match meet0 (Some w) (meet0 n0 j) with
+     | Some w' ->
+       if inclb w w'
+       then Some ((Some w), None)
+       else ((fun fO fS n -> if n=0 then fO () else fS (n-1))
+               (fun _ -> None)
+               (fun k' -> settle f k' w')
+               k)
+     | None -> None)
+  | None -> None
+
+(** val rets : ocmd -> bool **)
+
+let rec rets = function
+| OSeq (a, b) -> (||) (rets a) (rets b)
+| OChoose (a, b) -> (||) (rets a) (rets b)
+| OLoop a -> rets a
+| OGuard (b, h, o, f) ->
+  (||) ((||) ((||) (rets b) (rets h)) (rets o)) (rets f)
+| ORet _ -> true
+| _ -> false
+
+(** val is_skip : ocmd -> bool **)
+
+let is_skip = function
+| OSkip -> true
+| _ -> false
+
+(** val chk :
+    int list -> int list -> int list -> ocmd -> int list -> (int list
+    option * int list option) option **)
+
+let rec chk excl grown movable c v =
+  match c with
+  | OSkip -> Some ((Some v), None)
+  | OSeq (a, b) ->
+    (match chk excl grown movable a v with
+     | Some p ->
+       let (o0, j1) = p in
+       (match o0 with
+        | Some v1 ->
+          (match chk excl grown movable b v1 with
+           | Some p0 -> let (n0, j2) = p0 in Some (n0, (meet0 j1 j2))
+           | None -> None)
+        | None -> Some (None, j1))
+     | None -> None)
+  | OFail -> Some ((Some v), None)
+  | OJump -> Some (None, (Some v))
+  | OChoose (a, b) ->
+    (match chk excl grown movable a v with
+     | Some p ->
+       let (n1, j1) = p in
+       (match chk excl grown movable b v with
+        | Some p0 -> let (n2, j2) = p0 in Some ((meet0 n1 n2), (meet0 j1 j2))
+        | None -> None)
+     | None -> None)
+  | OLoop a ->
+    settle (chk excl grown movable a) (Stdlib.Int.succ (length v)) v
+  | OGuard (b, h, o, f) ->
+    (match chk excl grown movable b v with
+     | Some p ->
+       let (nb, _) = p in
+       (match chk excl grown movable h [] with
+        | Some _ ->
+          (match chk excl grown movable f [] with
+           | Some p1 ->
+             let (nf, jf) = p1 in
+             (match match nb with
+                    | Some v1 -> chk excl grown movable o v1
+                    | None -> Some (None, None) with
+              | Some _ ->
+                if (||) (is_skip f)
+                     (negb ((||) ((||) (rets b) (rets h)) (rets o)))
+                then Some (nf, (meet0 nf jf))
+                else None
+              | None -> None)
+           | None -> None)
+        | None -> None)
+     | None -> None)
+  | OEval e -> if reads movable v e then Some ((Some v), None) else None
+  | OLet (x, e) ->
+    if (&&) (reads movable v e)
+         ((||) (own_value e)
+           (match e with
+            | Far -> negb (memb x excl)
+            | _ -> false))
+    then Some ((Some (x :: v)), None)
+    else None
+  | OSwap (x, e) ->
+    if (&&) ((&&) (reads movable v e) (own_value e)) (memb x excl)
+    then Some ((Some (x :: v)), None)
+    else None
+  | OMove (x, y) ->
+    if (&&)
+         ((&&) ((&&) ((&&) (memb x excl) (memb y excl)) (memb y movable))
+           (has movable v y))
+         (negb ((=) x y))
+    then Some ((Some (x :: (without y v))), None)
+    else None
+  | OSend y ->
+    if (&&) ((&&) (has movable v y) (memb y excl)) (memb y movable)
+    then Some ((Some (without y v)), None)
+    else None
+  | OKeep x ->
+    if (&&) ((&&) (has movable v x) (negb (memb x excl)))
+         (negb (memb x grown))
+    then Some ((Some v), None)
+    else None
+  | OShare x ->
+    if (&&) (has movable v x) (negb (memb x excl))
+    then Some ((Some v), None)
+    else None
+  | ORet x -> if has movable v x then Some (None, None) else None
+  | OGrow (x, e) ->
+    if (&&)
+         ((&&) ((&&) (reads movable v e) (has movable v x)) (memb x grown))
+         (negb (memb x excl))
+    then Some ((Some v), None)
+    else None
+  | _ -> Some (None, None)
+
+(** val owner_ok : int list -> int list -> int list -> ocmd -> bool **)
+
+let owner_ok excl grown movable c =
+  match chk excl grown movable c [] with
+  | Some _ -> true
+  | None -> false
+
 type efunc = { eparams : ty list; eextra : ty option list; eret : ty;
                ebody : stmt list }
 
@@ -40327,12 +40518,12 @@ let constrain_at grows g x path t0 =
     cls list -> pty list -> hierarchy -> pty list -> fact list -> expr -> pty
     option **)
 
-let rec iexpr cl rets hier g n0 e =
+let rec iexpr cl rets0 hier g n0 e =
   let elems =
     let rec elems = function
     | [] -> Some PAny0
     | e' :: es' ->
-      (match iexpr cl rets hier g n0 e' with
+      (match iexpr cl rets0 hier g n0 e' with
        | Some a ->
          (match elems es' with
           | Some b -> pjoin_h hier a b
@@ -40366,16 +40557,16 @@ let rec iexpr cl rets hier g n0 e =
    | Arith (_, _, _) -> Some PInt
    | Neg _ -> Some PInt
    | IfExp (c, a, b) ->
-     (match iexpr cl rets hier g (app (narrow true c) n0) a with
+     (match iexpr cl rets0 hier g (app (narrow true c) n0) a with
       | Some ta ->
-        (match iexpr cl rets hier g (app (narrow false c) n0) b with
+        (match iexpr cl rets0 hier g (app (narrow false c) n0) b with
          | Some tb -> pjoin_h hier ta tb
          | None -> None)
       | None -> None)
    | Call (f0, _) ->
      (match f0 with
       | Func f ->
-        (match nth_error rets f with
+        (match nth_error rets0 f with
          | Some p -> (match p with
                       | PAny0 -> None
                       | x -> Some x)
@@ -40384,7 +40575,7 @@ let rec iexpr cl rets hier g n0 e =
       | Virt (_, r) -> Some (of_ty r))
    | Field (_, c, i) -> option_map of_ty (field_ty cl c i)
    | NotNone a ->
-     (match iexpr cl rets hier g n0 a with
+     (match iexpr cl rets0 hier g n0 a with
       | Some p ->
         (match p with
          | PClass c -> Some (PClass c)
@@ -40397,7 +40588,7 @@ let rec iexpr cl rets hier g n0 e =
    | Format _ -> Some PStr
    | ListLit (_, es) -> option_map (fun x -> PList0 x) (elems es)
    | Index (a, _) ->
-     (match iexpr cl rets hier g n0 a with
+     (match iexpr cl rets0 hier g n0 a with
       | Some p -> (match p with
                    | PList0 t0 -> Some t0
                    | _ -> None)
@@ -40414,7 +40605,7 @@ let rec iexpr cl rets hier g n0 e =
           (let rec items = function
            | [] -> Some []
            | e' :: es' ->
-             (match iexpr cl rets hier g n0 e' with
+             (match iexpr cl rets0 hier g n0 e' with
               | Some a ->
                 (match items es' with
                  | Some b -> Some (a :: b)
@@ -40427,7 +40618,7 @@ let rec iexpr cl rets hier g n0 e =
          | a :: l ->
            (match l with
             | [] ->
-              (match iexpr cl rets hier g n0 a with
+              (match iexpr cl rets0 hier g n0 a with
                | Some p ->
                  (match p with
                   | PTuple0 ps -> nth_error ps i
@@ -40440,7 +40631,7 @@ let rec iexpr cl rets hier g n0 e =
          | a :: l ->
            (match l with
             | [] ->
-              (match iexpr cl rets hier g n0 a with
+              (match iexpr cl rets0 hier g n0 a with
                | Some _ -> Some PBool
                | None -> None)
             | _ :: _ -> None))
@@ -40450,7 +40641,7 @@ let rec iexpr cl rets hier g n0 e =
          | a :: l ->
            (match l with
             | [] ->
-              (match iexpr cl rets hier g n0 a with
+              (match iexpr cl rets0 hier g n0 a with
                | Some p ->
                  (match p with
                   | PFixed t0 ->
@@ -40467,9 +40658,9 @@ let rec iexpr cl rets hier g n0 e =
           (match l with
            | [] -> Some (PDict0 (PAny0, PAny0))
            | v :: r ->
-             (match iexpr cl rets hier g n0 k with
+             (match iexpr cl rets0 hier g n0 k with
               | Some a ->
-                (match iexpr cl rets hier g n0 v with
+                (match iexpr cl rets0 hier g n0 v with
                  | Some b ->
                    (match items r with
                     | Some p ->
@@ -40495,7 +40686,7 @@ let rec iexpr cl rets hier g n0 e =
             | _ :: l0 ->
               (match l0 with
                | [] ->
-                 (match iexpr cl rets hier g n0 d with
+                 (match iexpr cl rets0 hier g n0 d with
                   | Some p ->
                     (match p with
                      | PDict0 (_, v) -> Some v
@@ -40511,7 +40702,7 @@ let rec iexpr cl rets hier g n0 e =
          | d :: l ->
            (match l with
             | [] ->
-              (match iexpr cl rets hier g n0 d with
+              (match iexpr cl rets0 hier g n0 d with
                | Some p ->
                  (match p with
                   | PDict0 (k, _) -> Some (PList0 k)
@@ -40643,12 +40834,12 @@ let pelem g x =
     hierarchy -> pty -> pty list -> fact list -> stmt -> pty list * (fact
     list * bool) **)
 
-let rec istmt cl rets parts free grows hier ret g0 n0 s =
+let rec istmt cl rets0 parts free grows hier ret g0 n0 s =
   let go =
     let rec go g n1 = function
     | [] -> (g, (n1, false))
     | x :: l' ->
-      let (g1, p) = istmt cl rets parts free grows hier ret g n1 x in
+      let (g1, p) = istmt cl rets0 parts free grows hier ret g n1 x in
       let (n2, a1) = p in
       let (g2, p0) = go g1 n2 l' in
       let (n3, a2) = p0 in (g2, (n3, ((||) a1 a2)))
@@ -40666,7 +40857,7 @@ let rec istmt cl rets parts free grows hier ret g0 n0 s =
   let g = stmt_back cl parts grows ret g0 s in
   (match s with
    | Assign (x, e) ->
-     (match iexpr cl rets hier g n0 e with
+     (match iexpr cl rets0 hier g n0 e with
       | Some t0 ->
         ((constrain free hier g x t0), ((passign_narrow x t0 n0), false))
       | None -> (g, ((forget x n0), false)))
@@ -40679,7 +40870,7 @@ let rec istmt cl rets parts free grows hier ret g0 n0 s =
            let (b, p) = p0 in
            (match b with
             | BLocal x ->
-              (match iexpr cl rets hier g n0 e with
+              (match iexpr cl rets0 hier g n0 e with
                | Some t0 ->
                  ((constrain_at grows g x p (PList0 t0)), (n0, false))
                | None -> (g, (n0, false)))
@@ -40704,9 +40895,9 @@ let rec istmt cl rets parts free grows hier ret g0 n0 s =
                           let (b, p) = p0 in
                           (match b with
                            | BLocal x ->
-                             (match iexpr cl rets hier g n0 k with
+                             (match iexpr cl rets0 hier g n0 k with
                               | Some tk ->
-                                (match iexpr cl rets hier g n0 e with
+                                (match iexpr cl rets0 hier g n0 e with
                                  | Some t0 ->
                                    ((constrain_at grows g x p (PDict0 (tk,
                                       t0))),
@@ -40736,7 +40927,7 @@ let rec istmt cl rets parts free grows hier ret g0 n0 s =
         let (b, p) = p0 in
         (match b with
          | BLocal x ->
-           (match iexpr cl rets hier g n0 e with
+           (match iexpr cl rets0 hier g n0 e with
             | Some t0 -> ((constrain_at grows g x p (PList0 t0)), (n0, false))
             | None -> (g, (n0, false)))
          | BField (_, _) -> (g, (n0, false)))
@@ -40769,26 +40960,26 @@ let rec istmt cl rets parts free grows hier ret g0 n0 s =
     hierarchy -> pty -> pty list -> fact list -> stmt list -> pty
     list * (fact list * bool) **)
 
-let rec istmts cl rets parts free grows hier ret g n0 = function
+let rec istmts cl rets0 parts free grows hier ret g n0 = function
 | [] -> (g, (n0, false))
 | x :: l' ->
-  let (g1, p) = istmt cl rets parts free grows hier ret g n0 x in
+  let (g1, p) = istmt cl rets0 parts free grows hier ret g n0 x in
   let (n1, a1) = p in
-  let (g2, p0) = istmts cl rets parts free grows hier ret g1 n1 l' in
+  let (g2, p0) = istmts cl rets0 parts free grows hier ret g1 n1 l' in
   let (n2, a2) = p0 in (g2, (n2, ((||) a1 a2)))
 
 (** val iterate :
     cls list -> pty list -> pty list list -> bool list -> bool list ->
     hierarchy -> pty -> int -> stmt list -> pty list -> pty list option **)
 
-let rec iterate cl rets parts free grows hier ret fuel body g =
+let rec iterate cl rets0 parts free grows hier ret fuel body g =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun k ->
-    let g' = fst (istmts cl rets parts free grows hier ret g [] body) in
+    let g' = fst (istmts cl rets0 parts free grows hier ret g [] body) in
     if ptys_eqb g g'
     then Some g
-    else iterate cl rets parts free grows hier ret k body g')
+    else iterate cl rets0 parts free grows hier ret k body g')
     fuel
 
 (** val elabs :
@@ -41127,64 +41318,64 @@ let field_store l t0 =
     cls list -> pty list -> hierarchy -> pty list -> fact list -> expr ->
     event list **)
 
-let rec ecalls cl rets hier g n0 e =
+let rec ecalls cl rets0 hier g n0 e =
   let all =
     let rec all = function
     | [] -> []
-    | e' :: es' -> app (ecalls cl rets hier g n0 e') (all es')
+    | e' :: es' -> app (ecalls cl rets0 hier g n0 e') (all es')
     in all
   in
   (match e with
    | Arith (_, a, b) ->
-     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
-   | Neg a -> ecalls cl rets hier g n0 a
-   | Not a -> ecalls cl rets hier g n0 a
+     app (ecalls cl rets0 hier g n0 a) (ecalls cl rets0 hier g n0 b)
+   | Neg a -> ecalls cl rets0 hier g n0 a
+   | Not a -> ecalls cl rets0 hier g n0 a
    | Compare (_, a, b) ->
-     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
+     app (ecalls cl rets0 hier g n0 a) (ecalls cl rets0 hier g n0 b)
    | And (a, b) ->
-     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
+     app (ecalls cl rets0 hier g n0 a) (ecalls cl rets0 hier g n0 b)
    | Or (a, b) ->
-     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
+     app (ecalls cl rets0 hier g n0 a) (ecalls cl rets0 hier g n0 b)
    | IfExp (c, a, b) ->
-     app (ecalls cl rets hier g n0 c)
-       (app (ecalls cl rets hier g (app (narrow true c) n0) a)
-         (ecalls cl rets hier g (app (narrow false c) n0) b))
+     app (ecalls cl rets0 hier g n0 c)
+       (app (ecalls cl rets0 hier g (app (narrow true c) n0) a)
+         (ecalls cl rets0 hier g (app (narrow false c) n0) b))
    | Call (f0, args) ->
      (match f0 with
       | Func f ->
-        (ECall (f, (map (iexpr cl rets hier g n0) args))) :: (all args)
+        (ECall (f, (map (iexpr cl rets0 hier g n0) args))) :: (all args)
       | Ctor (c, _) ->
         app
           (let rec fields i = function
            | [] -> []
            | e' :: es' ->
              (EField (c, i,
-               (iexpr cl rets hier g n0 e'))) :: (fields (Stdlib.Int.succ i)
-                                                   es')
+               (iexpr cl rets0 hier g n0 e'))) :: (fields (Stdlib.Int.succ i)
+                                                    es')
            in fields 0 args)
           (all args)
       | Virt (tbl, _) ->
         app
           (map (fun p -> ECall ((snd p),
-            (map (iexpr cl rets hier g n0) args))) tbl)
+            (map (iexpr cl rets0 hier g n0) args))) tbl)
           (all args))
-   | Field (a, _, _) -> ecalls cl rets hier g n0 a
-   | IsNone (a, _) -> ecalls cl rets hier g n0 a
-   | NotNone a -> ecalls cl rets hier g n0 a
+   | Field (a, _, _) -> ecalls cl rets0 hier g n0 a
+   | IsNone (a, _) -> ecalls cl rets0 hier g n0 a
+   | NotNone a -> ecalls cl rets0 hier g n0 a
    | Concat (a, b) ->
-     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
+     app (ecalls cl rets0 hier g n0 a) (ecalls cl rets0 hier g n0 b)
    | StrCompare (_, a, b) ->
-     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
-   | Len a -> ecalls cl rets hier g n0 a
+     app (ecalls cl rets0 hier g n0 a) (ecalls cl rets0 hier g n0 b)
+   | Len a -> ecalls cl rets0 hier g n0 a
    | Format args -> all args
    | ListLit (_, args) -> all args
    | Index (a, b) ->
-     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
+     app (ecalls cl rets0 hier g n0 a) (ecalls cl rets0 hier g n0 b)
    | Append (a, b) ->
      app
        (field_store a
-         (option_map (fun x -> PList0 x) (iexpr cl rets hier g n0 b)))
-       (app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b))
+         (option_map (fun x -> PList0 x) (iexpr cl rets0 hier g n0 b)))
+       (app (ecalls cl rets0 hier g n0 a) (ecalls cl rets0 hier g n0 b))
    | X (op0, args) ->
      (match op0 with
       | XDictSet ->
@@ -41199,9 +41390,9 @@ let rec ecalls cl rets hier g n0 e =
                | v :: args0 ->
                  app
                    (field_store d
-                     (match iexpr cl rets hier g n0 k with
+                     (match iexpr cl rets0 hier g n0 k with
                       | Some a ->
-                        (match iexpr cl rets hier g n0 v with
+                        (match iexpr cl rets0 hier g n0 v with
                          | Some b -> Some (PDict0 (a, b))
                          | None -> None)
                       | None -> None))
@@ -41213,12 +41404,12 @@ let rec ecalls cl rets hier g n0 e =
     cls list -> pty list -> hierarchy -> pty list -> fact list -> stmt ->
     event list * (fact list * bool) **)
 
-let rec cstmt cl rets hier g n0 s =
+let rec cstmt cl rets0 hier g n0 s =
   let go =
     let rec go n1 = function
     | [] -> ([], (n1, false))
     | x :: l' ->
-      let (e1, p) = cstmt cl rets hier g n1 x in
+      let (e1, p) = cstmt cl rets0 hier g n1 x in
       let (n2, a1) = p in
       let (e2, p0) = go n2 l' in
       let (n3, a2) = p0 in ((app e1 e2), (n3, ((||) a1 a2)))
@@ -41235,50 +41426,50 @@ let rec cstmt cl rets hier g n0 s =
   in
   (match s with
    | Assign (x, e) ->
-     ((ecalls cl rets hier g n0 e),
-       ((match iexpr cl rets hier g n0 e with
+     ((ecalls cl rets0 hier g n0 e),
+       ((match iexpr cl rets0 hier g n0 e with
          | Some t0 -> passign_narrow x t0 n0
          | None -> forget x n0),
        false))
    | SetField (o, c, i, e) ->
      (((EField (c, i,
-       (iexpr cl rets hier g n0 e))) :: (app (ecalls cl rets hier g n0 o)
-                                          (ecalls cl rets hier g n0 e))),
+       (iexpr cl rets0 hier g n0 e))) :: (app (ecalls cl rets0 hier g n0 o)
+                                           (ecalls cl rets0 hier g n0 e))),
        (n0, false))
-   | ExprStmt e -> ((ecalls cl rets hier g n0 e), (n0, false))
+   | ExprStmt e -> ((ecalls cl rets0 hier g n0 e), (n0, false))
    | If (c, s1, s2) ->
      let (e1, p) = go (app (narrow true c) n0) s1 in
      let (n1, a1) = p in
      let (e2, p0) = go (app (narrow false c) n0) s2 in
      let (n2, a2) = p0 in
-     ((app (ecalls cl rets hier g n0 c) (app e1 e2)),
+     ((app (ecalls cl rets0 hier g n0 c) (app e1 e2)),
      ((join_narrow n1 a1 n2 a2), ((&&) a1 a2)))
    | While (c, body) ->
      let inv = loop_inv n0 body in
-     ((app (ecalls cl rets hier g inv c)
+     ((app (ecalls cl rets0 hier g inv c)
         (fst (go (app (narrow true c) inv) body))),
      (inv, false))
    | ForRange (x, a, b, _, body) ->
      let inv = range_inv n0 x body in
-     ((app (ecalls cl rets hier g n0 a)
-        (app (ecalls cl rets hier g n0 b) (fst (go inv body)))),
+     ((app (ecalls cl rets0 hier g n0 a)
+        (app (ecalls cl rets0 hier g n0 b) (fst (go inv body)))),
      (inv, false))
    | SetIndex (l, i, e) ->
      ((app
         (field_store l
-          (option_map (fun x -> PList0 x) (iexpr cl rets hier g n0 e)))
-        (app (ecalls cl rets hier g n0 e)
-          (app (ecalls cl rets hier g n0 l) (ecalls cl rets hier g n0 i)))),
+          (option_map (fun x -> PList0 x) (iexpr cl rets0 hier g n0 e)))
+        (app (ecalls cl rets0 hier g n0 e)
+          (app (ecalls cl rets0 hier g n0 l) (ecalls cl rets0 hier g n0 i)))),
        (n0, false))
    | ListLoop (x, _, k, body) ->
      let inv = list_inv n0 x k body in ((fst (go inv body)), (inv, false))
-   | SetGlobal (_, e) -> ((ecalls cl rets hier g n0 e), (n0, false))
-   | Print args -> ((flat_map (ecalls cl rets hier g n0) args), (n0, false))
+   | SetGlobal (_, e) -> ((ecalls cl rets0 hier g n0 e), (n0, false))
+   | Print args -> ((flat_map (ecalls cl rets0 hier g n0) args), (n0, false))
    | Return e0 ->
      (match e0 with
       | Some e ->
-        ((app (ecalls cl rets hier g n0 e) ((ERet
-           (iexpr cl rets hier g n0 e)) :: [])),
+        ((app (ecalls cl rets0 hier g n0 e) ((ERet
+           (iexpr cl rets0 hier g n0 e)) :: [])),
           (n0, true))
       | None -> (((ERet (Some PNone)) :: []), (n0, true)))
    | Try (body, hs, orelse, fin) ->
@@ -41299,12 +41490,12 @@ let rec cstmt cl rets hier g n0 s =
     cls list -> pty list -> hierarchy -> pty list -> fact list -> stmt list
     -> event list * (fact list * bool) **)
 
-let rec cstmts cl rets hier g n0 = function
+let rec cstmts cl rets0 hier g n0 = function
 | [] -> ([], (n0, false))
 | x :: l' ->
-  let (e1, p) = cstmt cl rets hier g n0 x in
+  let (e1, p) = cstmt cl rets0 hier g n0 x in
   let (n1, a1) = p in
-  let (e2, p0) = cstmts cl rets hier g n1 l' in
+  let (e2, p0) = cstmts cl rets0 hier g n1 l' in
   let (n2, a2) = p0 in ((app e1 e2), (n2, ((||) a1 a2)))
 
 (** val is_ret : event -> bool **)
@@ -41316,8 +41507,8 @@ let is_ret = function
 (** val cbody :
     cls list -> pty list -> hierarchy -> pty list -> stmt list -> event list **)
 
-let cbody cl rets hier g body =
-  let (es, p) = cstmts cl rets hier g [] body in
+let cbody cl rets0 hier g body =
+  let (es, p) = cstmts cl rets0 hier g [] body in
   let (_, a) = p in
   if (||) a (existsb is_ret es)
   then es
@@ -41376,18 +41567,18 @@ type sig_state = (pty list * pty) list
     list * pty list **)
 
 let fn_events hier cl st pf ps r =
-  let rets = map snd st in
+  let rets0 = map snd st in
   let free = app (map (fun _ -> false) pf.pparams) (map is_hole pf.pextra) in
   let grows = app (map is_hole pf.pparams) (map is_hole pf.pextra) in
   let g0 = app ps (map opt_pty pf.pextra) in
-  (match iterate cl rets (map fst st) free grows hier r
+  (match iterate cl rets0 (map fst st) free grows hier r
            (add
              (mul (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                (Stdlib.Int.succ 0))))
                (add (length pf.pparams) (length pf.pextra)))
              (Stdlib.Int.succ (Stdlib.Int.succ 0)))
            pf.pbody g0 with
-   | Some g -> ((cbody cl rets hier g pf.pbody), (firstn (length ps) g))
+   | Some g -> ((cbody cl rets0 hier g pf.pbody), (firstn (length ps) g))
    | None -> ([], ps))
 
 (** val fold_calls :

@@ -2508,8 +2508,115 @@ let unset_report p =
           | Error l -> "A FIELD MAY BE READ BEFORE IT IS SET (" ^ String.concat ", " l ^ ")") vs,
     List.for_all (fun (_, v) -> Result.is_ok v) vs )
 
+(* -- integers given back early (Owner.v) ---------------------------------------------- *)
+
+module Eager = Lowering.Eager
+
+(* What a function does with the integers its exclusive locals hold (Eager), as a command. The
+   decisions are the compiler's: the exclusive locals, the moves, the parallel assignments. What
+   the statements do is read from the HIR here: a read lends the integer where it is an operand
+   of an int operation, a comparison, a truth test or bit_length(), and keeps it anywhere else. *)
+let ownership (params : param list) (body : stmt list) : F.ocmd * int list * int list =
+  let ids = Hashtbl.create 16 and count = ref 0 in
+  let hidden () = incr count; !count - 1 in
+  let id (v : var) = match Hashtbl.find_opt ids v.vid with
+    | Some i -> i
+    | None -> let i = hidden () in Hashtbl.replace ids v.vid i; i in
+  let excl = ref [] and movable = ref [] in
+  let seq l = List.fold_right (fun a b -> match[@warning "-4"] a, b with F.OSkip, x | x, F.OSkip -> x | _ -> F.OSeq (a, b)) l F.OSkip in
+  let tracked (v : var) =
+    let t = Eager.exclusive v in
+    if t && not (List.mem (id v) !excl) then excl := id v :: !excl;
+    t in
+  let operand t = t = TInt || t = TBool || t = TFloat in
+  (* what evaluating [x] does before its value, and its value *)
+  let rec value (x : expr) : F.ocmd list * F.iexp =
+    let op a b =
+      let pa, a = value a in
+      let pb, b = match b with Some b -> value b | None -> ([], F.Zero) in
+      (pa @ pb, F.Op (a, b)) in
+    let test a b = let pre, e = op a b in (pre @ [ F.OEval e ], F.Zero) in
+    match[@warning "-4"] x.e with
+    | Int _ | BigInt _ | Bool _ -> ([], F.Zero)   (* a constant is no object of the heap *)
+    | _ when x.ty = TInt && Semantic.Types.int_folded x -> ([], F.Zero)
+    | Local v when tracked v -> ([], F.Look (id v))
+    | Arith (_, a, b) when a.ty = TInt && b.ty = TInt -> if x.ty = TInt then op a (Some b) else test a (Some b)
+    | Neg a when a.ty = TInt -> op a None
+    | Compare (_, a, b) when operand a.ty && operand b.ty -> test a (Some b)
+    | Truth a -> test a None
+    | Call (Builtin { info = { bcall = CFunc "snakehead::int_bit_length"; _ }; _ }, [ a ], _) -> test a None
+    | Closure f -> (List.map (fun v -> F.OKeep (id v)) (List.filter tracked f.captures), F.Far)
+    | Comp (b, _) -> ([ F.OLoop (block b) ], F.Far)
+    | _ -> (List.concat_map kept (children x) @ [ F.OFail ], F.Far)
+  and lent x = let pre, e = value x in pre @ [ F.OEval e ]
+  and kept x = match[@warning "-4"] value x with pre, F.Look v -> pre @ [ F.OKeep v ] | pre, e -> pre @ [ F.OEval e ]
+  and block b = seq (List.map stmt b)
+  and unknown vs = List.map (fun v -> F.OLet (id v, F.Far)) (List.filter tracked vs)
+  and stmt (s : stmt) : F.ocmd =
+    match[@warning "-4"] s.s with
+    (* a move resets its source only where the target is a C++ variable of its own (lstmt) *)
+    | Assign (v, { e = Local w; _ }) when Eager.is_move s && (not v.boxed) && v.vglobal = None && v.vforward = None ->
+      ignore (tracked w);
+      movable := id w :: !movable;
+      if tracked v then F.OMove (id v, id w) else F.OSend (id w)
+    | Assign (v, x) when tracked v -> let pre, e = value x in seq (pre @ [ F.OSwap (id v, e) ])
+    | AugLocal (v, _, x) when tracked v -> let pre, e = value x in seq (pre @ [ F.OSwap (id v, F.Op (F.Look (id v), e)) ])
+    | AugLocal (v, _, x) when operand v.vty -> seq (lent x)
+    | Unpack (vs, x) when Eager.is_parallel s ->
+      (* the new integers first, into hidden locals, then the moves *)
+      let items = List.map2 (fun (v : var) (x : expr) ->
+          ignore (tracked v);
+          let t = hidden () in
+          excl := t :: !excl;
+          movable := t :: !movable;
+          match[@warning "-4"] x.e with
+          | Local w when tracked w -> movable := id w :: !movable; (v, t, `Move (id w))
+          | _ -> (v, t, `New (value x))) vs (Option.get (Eager.parallel_items vs x)) in
+      seq (List.concat_map (function (_, t, `New (pre, e)) -> pre @ [ F.OLet (t, e) ] | (_, _, `Move _) -> []) items
+           @ List.filter_map (function (_, t, `Move w) -> Some (F.OMove (t, w)) | (_, _, `New _) -> None) items
+           @ List.map (fun (v, t, _) -> F.OMove (id v, t)) items)
+    | Unpack (vs, x) -> seq (kept x @ unknown vs)
+    | If (c, a, b) -> seq (lent c @ [ F.OChoose (block a, block b) ])
+    | While (c, b) -> seq (lent c @ [ F.OLoop (seq (block b :: lent c)) ])
+    | ForRange (v, a, b, _, l) -> seq (lent a @ lent b @ [ F.OLoop (seq (unknown [ v ] @ [ block l ])) ])
+    | ForList (v, x, l) | ForIter (v, x, l) -> seq (kept x @ [ F.OLoop (seq (F.OFail :: unknown [ v ] @ [ block l ])) ])
+    | Return (Some { e = Local v; _ }) when tracked v -> F.ORet (id v)
+    | Return x -> seq ((match x with Some x -> kept x | None -> []) @ [ F.OLeave ])
+    | Raise (x, v) -> seq ((match x with Some x -> kept x | None -> []) @ unknown (Option.to_list v) @ [ F.OThrow ])
+    | Break | Continue -> F.OJump
+    | Pass | SuperInit -> F.OSkip
+    | Try (b, hs, o, f) ->
+      F.OGuard (block b, List.fold_right (fun (h : handler) rest -> F.OChoose (seq (unknown (Option.to_list h.hvar) @ [ block h.hbody ]), rest)) hs F.OThrow,
+                block o, block f)
+    | With (m, v, _, _, b) -> seq (kept m @ unknown (Option.to_list v) @ [ F.OFail; F.OGuard (block b, F.OSkip, F.OSkip, F.OFail) ])
+    | Yield (x, v) | YieldFrom (x, v) | Await (x, v) -> seq (kept x @ [ F.OFail ] @ unknown (Option.to_list v))
+    | _ -> seq (List.concat_map kept (stmt_exprs s) @ [ F.OFail ]) in
+  let c = seq (unknown (List.map (fun (p : param) -> p.pvar) params) @ [ block body ]) in
+  (c, !excl, !movable)
+
+(* Each function with exclusive locals: how many, and whether the rules hold in it *)
+let owners (p : program) : (string * int * bool) list =
+  let go name cmod params generator body =
+    enter_mod cmod;
+    Eager.compute ~params:(List.map (fun (p : param) -> p.pvar) params) ~generator body;
+    if generator || not (Eager.enabled ()) then None
+    else
+      let c, excl, movable = ownership params body in
+      if excl = [] then None else Some (name, List.length excl, F.owner_ok excl [] movable c) in
+  List.filter_map (fun (f : func) -> if f.extern <> None then None else go f.name f.fmod f.fsig.params (f.generator <> None) f.body) (program_funcs p)
+  @ List.concat_map (fun (f : func) -> List.filter_map (fun (_, (g : func)) -> go f.name f.fmod g.fsig.params (g.generator <> None) g.body) f.mono) (program_funcs p)
+  @ List.filter_map (fun (m : meth) -> if m.mhost <> None then None else go (m.mcls.cname ^ "." ^ m.mname) m.mcls.cmod m.msig.params false m.mbody) (program_meths p)
+
+let owner_report p =
+  let vs = owners p in
+  ( List.map (fun (n, k, ok) ->
+        Printf.sprintf "%s: %s (%d local%s)" n
+          (if ok then "integers given back early, verified" else "AN INTEGER MAY BE GIVEN BACK WHILE IT IS IN USE") k (if k = 1 then "" else "s")) vs,
+    List.for_all (fun (_, _, ok) -> ok) vs )
+
 let report (p : program) : string list * bool =
   let vs = check p in
+  let owned, owned_ok = owner_report p in
   let fields, fields_ok = unset_report p in
   (* a maker (an __init__'s function once more for a site in a frame) only where it fails *)
   let vs = List.filter (fun (u, v, _) -> match u with
@@ -2562,7 +2669,7 @@ let report (p : program) : string list * bool =
            (n (function[@warning "-4"] Partial (_, Worst, _, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, Trusted, _, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
            (n (function[@warning "-4"] Partial (_, _, Worst, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, _, Trusted, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))) in
   let broken = List.exists (fun (_, _, e) -> e.breaks <> []) vs in
-  (List.map line vs @ fields @ [ summary ], bad = 0 && not broken && fields_ok)
+  (List.map line vs @ fields @ owned @ [ summary ], bad = 0 && not broken && fields_ok && owned_ok)
 
 (* -- type inference ------------------------------------------------------------------ *)
 

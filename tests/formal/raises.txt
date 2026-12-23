@@ -9,4 +9,6 @@ after_try: accepted, raise set verified
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
+assigned: integers given back early, verified (1 local)
+in_loop: integers given back early, verified (2 locals)
 formal: 11 accepted (11 raise sets, 11 frame placements verified), 0 rejected, 0 outside the slice

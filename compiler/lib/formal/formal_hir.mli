@@ -1572,6 +1572,56 @@ val ana :
 
 val unset_ok : int list -> int list -> cmd -> bool
 
+type iexp =
+| Look of int
+| Zero
+| Far
+| Op of iexp * iexp
+
+type ocmd =
+| OSkip
+| OSeq of ocmd * ocmd
+| OFail
+| OThrow
+| OLeave
+| OJump
+| OChoose of ocmd * ocmd
+| OLoop of ocmd
+| OGuard of ocmd * ocmd * ocmd * ocmd
+| OEval of iexp
+| OLet of int * iexp
+| OSwap of int * iexp
+| OMove of int * int
+| OSend of int
+| OKeep of int
+| OShare of int
+| ORet of int
+| OGrow of int * iexp
+
+val has : int list -> int list -> int -> bool
+
+val reads : int list -> int list -> iexp -> bool
+
+val own_value : iexp -> bool
+
+val without : int -> int list -> int list
+
+val inclb : int list -> int list -> bool
+
+val settle :
+  (int list -> (int list option * int list option) option) -> int -> int list
+  -> (int list option * int list option) option
+
+val rets : ocmd -> bool
+
+val is_skip : ocmd -> bool
+
+val chk :
+  int list -> int list -> int list -> ocmd -> int list -> (int list
+  option * int list option) option
+
+val owner_ok : int list -> int list -> int list -> ocmd -> bool
+
 type efunc = { eparams : ty list; eextra : ty option list; eret : ty;
                ebody : stmt list }
 
