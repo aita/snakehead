@@ -17,18 +17,18 @@ l 49 54
 l 29 56
 59 13 if e.__context__ is not None:
 61 14 print(repr(e.__context__), repr(e.__context__.__context__))
-85 15 print(repr(e.__cause__.__context__) if e.__cause__ is not None else "none")
-105 16 c = e.__cause__
-108 17 while c is not None:
-111 18 print("cause chain", repr(c))
-113 19 c = c.__context__
-l 57 116
-117 4 try:
-f 21 118 3 chain
-121 22 e: BaseException = ValueError("a")
-129 23 if e.__context__ is not None:
-131 24 print(repr(e.__context__.__context__))
-141 26 print("no context")
-145 27 chain()
-f 122 148 1 <module>
-151 22 e: BaseException = ValueError("a")
+88 15 print(repr(e.__cause__.__context__) if e.__cause__ is not None else "none")
+110 16 c = e.__cause__
+113 17 while c is not None:
+116 18 print("cause chain", repr(c))
+118 19 c = c.__context__
+l 57 121
+122 4 try:
+f 21 123 3 chain
+126 22 e: BaseException = ValueError("a")
+134 23 if e.__context__ is not None:
+136 24 print(repr(e.__context__.__context__))
+147 26 print("no context")
+151 27 chain()
+f 127 153 1 <module>
+156 22 e: BaseException = ValueError("a")

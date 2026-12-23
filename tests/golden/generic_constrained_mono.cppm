@@ -76,10 +76,14 @@ template <class T> T total(snakehead::list<T> xs)
     static constexpr snakehead::Function fn_{"total", "generic_constrained_mono.py", 19};
     SNK_FRAME(T);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs), T);
+    snakehead::shadow::root<0>(snk_roots_, xs);
     T t = xs[0] - xs.unchecked(0);
+    snakehead::shadow::root<1>(snk_roots_, t);
+    snakehead::shadow::safe_point();
     for (T x : xs) {
         SNK_SAFEPOINT(21);
-        t = t + x;
+        snakehead::shadow::root<1>(snk_roots_, t = t + x);
     }
     return t;
 }
@@ -154,6 +158,7 @@ template <> inline snakehead::Int countdown<snakehead::Int>(snakehead::Int x)
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::Int countdown_1 = ::snk::generic_constrained_mono::countdown<snakehead::Int>(x - 1);
     snakehead::shadow::root<1>(snk_roots_, countdown_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     return 1 + countdown_1;
@@ -168,8 +173,8 @@ template <> inline snakehead::Int countdown<double>(double x)
         return 0;
     }
     // L37: return 1 + countdown(x - 1)
-    snakehead::Int countdown_1 = ::snk::generic_constrained_mono::countdown<double>(x - 1.0);
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int countdown_1 = ::snk::generic_constrained_mono::countdown<double>(x - 1.0);
     snakehead::shadow::root<0>(snk_roots_, countdown_1);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();

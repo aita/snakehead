@@ -5,16 +5,16 @@ eq: noraise; noalloc
 ne: noraise; noalloc
 ge: noraise; noalloc
 gt: noraise; noalloc
-add: noraise; noalloc
-sub: noraise; noalloc
-mul: noraise; noalloc
+add: noraise; may allocate: line 58 allocates a str where T is str
+sub: noraise; may allocate: line 63 makes an int that has no range where T is int, which may be a big int, which allocates
+mul: noraise; may allocate: line 68 makes an int that has no range where T is int, which may be a big int, which allocates
 truediv: may raise ZeroDivisionError; noalloc
-floordiv: may raise ZeroDivisionError; noalloc
-mod: may raise ZeroDivisionError; noalloc
-neg: noraise; noalloc
-and_: noraise; noalloc
-or_: noraise; noalloc
-xor: noraise; noalloc
+floordiv: may raise ZeroDivisionError; may allocate: line 78 makes an int that has no range where T is int, which may be a big int, which allocates
+mod: may raise ZeroDivisionError; may allocate: line 83 makes an int that has no range where T is int, which may be a big int, which allocates
+neg: noraise; may allocate: line 88 makes an int that has no range where T is int, which may be a big int, which allocates
+and_: noraise; may allocate: line 93 makes an int that has no range where T is int, which may be a big int, which allocates
+or_: noraise; may allocate: line 98 makes an int that has no range where T is int, which may be a big int, which allocates
+xor: noraise; may allocate: line 103 makes an int that has no range where T is int, which may be a big int, which allocates
 invert: noraise; may allocate: line 108 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 lshift: may raise ValueError; may allocate: line 113 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 rshift: may raise ValueError; may allocate: line 118 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
@@ -30,11 +30,11 @@ delitem: may raise IndexError, KeyError, ValueError; noalloc
 [../../stdlib/string.py]
 capwords: may raise ValueError; may allocate: line 46 allocates a list
 [../../stdlib/functools.py]
-reduce: may raise TypeError, ValueError; may allocate: line 43 calls _take, which allocates a list (line 54)
-_take: may raise ValueError; may allocate: line 54 allocates a list
+reduce: may raise TypeError, ValueError; may allocate: line 44 calls _take, which resumes a generator, which may do anything (line 54)
+_take: may raise ValueError; may allocate: line 54 resumes a generator, which may do anything
 [../../stdlib/itertools.py]
 accumulate: may raise ValueError; may allocate: line 91 is a generator, whose call allocates its frame
-_take: may raise ValueError; may allocate: line 366 allocates a list
+_take: may raise ValueError; may allocate: line 365 resumes a generator, which may do anything
 [std_functools_operator.py]
 main: may raise TypeError, ValueError, ZeroDivisionError, IndexError, KeyError; may allocate: line 11 allocates a list
 lambda (line 12): noraise; noalloc

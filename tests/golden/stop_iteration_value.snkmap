@@ -20,62 +20,62 @@ c 179 201 17 plain
 253 25 return f"int {v}"
 263 26 if isinstance(v, str):
 266 27 return f"str {v}"
-276 28 return "other"
-f 240 277 21 show
-280 31 def drain(g: Iterator[int]) -> None:
-287 32 while True:
-291 33 try:
-294 34 next(g)
-l 292 297
-301 36 print(show(e.value), len(e.args))
-306 37 break
-l 298 307
-308 33 try:
-f 281 312 31 drain
-315 40 def main() -> None:
-325 41 try:
-329 42 raise StopIteration(5)
-l 326 331
-335 44 print(show(e.value), len(e.args))
-l 332 342
-343 41 try:
-344 45 try:
-348 46 raise StopIteration
-l 345 349
-353 48 print(show(e.value))
-l 350 360
-361 45 try:
-362 49 try:
-366 50 raise StopIteration("a", "b")
-l 363 368
-372 52 print(show(e.value), len(e.args))
-l 369 379
-380 49 try:
-381 53 g = counted(2)
-384 54 drain(g)
-388 55 try:
-391 56 next(g)
-l 389 395
-399 58 print("again", show(e.value))
-l 396 406
-407 55 try:
-408 59 drain(named())
-411 60 drain(plain())
-414 61 h = counted(0)
-417 62 try:
-420 63 next(h)
-l 418 424
-428 65 print("empty", show(e.value))
-l 425 435
-436 62 try:
-437 66 k = counted(1)
-441 67 print(next(k))
-449 68 try:
-452 69 k.send(None)
-l 450 456
-460 71 print("send", show(e.value))
-l 457 467
-468 68 try:
-f 316 469 40 main
-472 74 main()
-f 473 480 1 <module>
+277 28 return "other"
+f 240 278 21 show
+281 31 def drain(g: Iterator[int]) -> None:
+288 32 while True:
+292 33 try:
+295 34 next(g)
+l 293 298
+302 36 print(show(e.value), len(e.args))
+308 37 break
+l 299 309
+310 33 try:
+f 282 314 31 drain
+317 40 def main() -> None:
+327 41 try:
+331 42 raise StopIteration(5)
+l 328 333
+337 44 print(show(e.value), len(e.args))
+l 334 345
+346 41 try:
+347 45 try:
+351 46 raise StopIteration
+l 348 352
+356 48 print(show(e.value))
+l 353 364
+365 45 try:
+366 49 try:
+370 50 raise StopIteration("a", "b")
+l 367 372
+376 52 print(show(e.value), len(e.args))
+l 373 384
+385 49 try:
+386 53 g = counted(2)
+388 54 drain(g)
+391 55 try:
+394 56 next(g)
+l 392 398
+402 58 print("again", show(e.value))
+l 399 410
+412 55 try:
+413 59 drain(named())
+415 60 drain(plain())
+417 61 h = counted(0)
+419 62 try:
+422 63 next(h)
+l 420 426
+430 65 print("empty", show(e.value))
+l 427 438
+440 62 try:
+441 66 k = counted(1)
+444 67 print(next(k))
+452 68 try:
+455 69 k.send(None)
+l 453 459
+463 71 print("send", show(e.value))
+l 460 471
+472 68 try:
+f 318 473 40 main
+476 74 main()
+f 477 484 1 <module>

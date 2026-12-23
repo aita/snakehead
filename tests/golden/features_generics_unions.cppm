@@ -137,6 +137,7 @@ template <class T> snakehead::str describe(T s)
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     double area_1 = s->area();
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::to_str(area_1);

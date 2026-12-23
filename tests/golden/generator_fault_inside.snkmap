@@ -43,12 +43,12 @@ c 381 422 33 middle
 485 42 def main() -> None:
 491 43 try:
 496 44 for m in middle([1, 2]):
-507 45 print("got", m)
-l 501 513
-l 514 518
-519 44 for m in middle([1, 2]):
-l 492 520
-522 47 print("main finally")
-l 521 524
-525 43 try:
-f 486 526 42 main
+506 45 print("got", m)
+l 500 512
+l 513 517
+518 44 for m in middle([1, 2]):
+l 492 519
+521 47 print("main finally")
+l 520 523
+524 43 try:
+f 486 525 42 main

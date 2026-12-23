@@ -435,15 +435,14 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{10};
+    std::int64_t k = 0;
+    snakehead::Int s;
+    ::snk::generator_fault_outside::stack* stack_1 = snakehead::make<::snk::generator_fault_outside::stack>();
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::generator_fault_outside::stack*);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    std::int64_t k = 0;
-    snakehead::Int s;
     snakehead::shadow::root<1>(snk_roots_, s);
-    ::snk::generator_fault_outside::stack* stack_1 = snakehead::make<::snk::generator_fault_outside::stack>();
     snakehead::shadow::root<2>(snk_roots_, stack_1);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

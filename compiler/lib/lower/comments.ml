@@ -17,6 +17,7 @@ let src_line src n =
 (* The statement's source as comment lines: `L12: first line`, continuation
    lines kept in place under it. *)
 let stmt_comment src (loc : Syntax.Ast.loc) =
+  let loc = Syntax.Ast.written loc in
   let prefix = Printf.sprintf "L%d: " loc.line in
   List.init (loc.end_line - loc.line + 1) (fun k ->
       let n = loc.line + k in
@@ -33,6 +34,7 @@ let header_comment src ~(decorators : Syntax.Ast.loc list) (loc : Syntax.Ast.loc
   let deco = List.map (fun (d : Syntax.Ast.loc) -> Printf.sprintf "L%d: %s" d.line (String.trim (src_line src d.line))) decorators in
   (* scan from the definition for the colon at depth 0 *)
   let buf = Buffer.create 80 in
+  let loc = Syntax.Ast.written loc in
   let depth = ref 0 and fin = ref false and line = ref loc.line and col = ref loc.col in
   let quote = ref None in
   while not !fin && !line <= Array.length src.lines do

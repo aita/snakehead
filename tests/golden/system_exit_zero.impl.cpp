@@ -35,8 +35,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L11: print(check([4]))
-    snakehead::Int check_1 = ::snk::system_exit_zero::check(snakehead::list<snakehead::Int>{4});
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
+    snakehead::Int check_1 = ::snk::system_exit_zero::check(snakehead::list<snakehead::Int>{4});
     snakehead::shadow::root<0>(snk_roots_, check_1);
     SNK_CHECK(11);
     snakehead::shadow::safe_point();

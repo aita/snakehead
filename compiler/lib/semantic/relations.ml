@@ -31,6 +31,10 @@ module TSet = Set.Make (struct type t = L.term let compare = L.compare end)
    program. *)
 let alone = ref false
 
+(* --no-relations: nothing is proven here, for the comparison of Effects with a port of it that has
+   no prover (tests/selfhost_test.py). Lifetime: the process. *)
+let off = ref false
+
 (* The host said that threads of its own run the program's code: build(host_threads=True), the
    option --host-threads, or the program's HIR read back. Lifetime: the process. *)
 let host_threads = ref false
@@ -2165,6 +2169,7 @@ let program ~(text : string -> loc -> string) (p : program) =
   proofs := [];
   C.funcs := [];
   alone := not (!host_threads || starts_threads p);
+  if not !off then begin
   Touches.compute p;
   let vars (sg : signature) = List.map (fun (p : param) -> p.pvar) sg.params in
   List.iter (fun (m : module_) ->
@@ -2190,6 +2195,7 @@ let program ~(text : string -> loc -> string) (p : program) =
       match m.main with
       | Some f when not (List.exists (function IFunc g -> g == f | _ -> false) m.items) -> func f.name f
       | _ -> ()) p.modules
+  end
 
 (* -- snakehead check --relations ---------------------------------------------------------------------------------------- *)
 

@@ -94,6 +94,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, old_1 += snakehead::list<snakehead::Int>{9});
     ll.set_unchecked(0, old_1);
     snakehead::shadow::root<7>(snk_roots_, old_1);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     ll.set(1, snakehead::list<snakehead::Int>{7, 8});
     snakehead::shadow::safe_point();
@@ -104,11 +105,13 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, old_2 *= 2);
     ll.set_unchecked(0, old_2);
     snakehead::shadow::root<8>(snk_roots_, old_2);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(xs, ll, inner);
     snakehead::shadow::root<5>(snk_roots_, inner);
     snakehead::shadow::root<6>(snk_roots_, ll);
     snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<double> fs{1.0, 2.0};
     snakehead::shadow::root<9>(snk_roots_, fs);
@@ -128,6 +131,7 @@ void main()
     snakehead::list<snakehead::Int> old_3 = runs["r"];
     old_3 += snakehead::list<snakehead::Int>{0};
     runs.set("r", old_3);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::set<snakehead::str>> tags = snakehead::dict<snakehead::str, snakehead::set<snakehead::str>>{{"t",
                                                                                                                                             snakehead::set<snakehead::str>{"x"}}};
@@ -138,6 +142,7 @@ void main()
     snakehead::set<snakehead::str> old_4 = tags["t"];
     old_4 |= snakehead::set<snakehead::str>{"y"};
     tags.set("t", old_4);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
                                                                                              3)));
@@ -157,6 +162,9 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, fs);
     snakehead::shadow::root<5>(snk_roots_, inner);
     snakehead::shadow::root<15>(snk_roots_, ss);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -171,6 +179,7 @@ void main()
             snakehead::print("ZeroDivisionError", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -220,6 +229,9 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, b);
     snakehead::shadow::root<10>(snk_roots_, d);
     snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

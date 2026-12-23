@@ -66,6 +66,7 @@ snakehead::Int flags(snakehead::str s)
                                s.isalnum_(), s.isupper_(), s.islower_(), s.istitle_(), s.isspace_(),
                                s.isprintable_(), s.isidentifier_(), s.isascii_()};
     snakehead::shadow::root<1>(snk_roots_, bits);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int n = 0;
     snakehead::shadow::root<2>(snk_roots_, n);
@@ -86,11 +87,11 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int h = 0;
+    snakehead::Int c_from_1 = start;
+    snakehead::Int c_to_1 = stop;
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::str, snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, h);
-    snakehead::Int c_from_1 = start;
-    snakehead::Int c_to_1 = stop;
     snakehead::RangeLoop<true> c_range_1 = snakehead::RangeLoop<true>(c_from_1, c_to_1, 1);
     snakehead::shadow::root<1>(snk_roots_, c_range_1);
     snakehead::shadow::safe_point();
@@ -115,30 +116,23 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(33);
                     snakehead::shadow::root<0>(snk_roots_, h = ::snk::unicode::mix(h, s.upper()));
-                    snakehead::shadow::root<0>(snk_roots_, h);
                     SNK_CHECK(34);
                     snakehead::shadow::root<0>(snk_roots_, h = ::snk::unicode::mix(h, s.lower()));
-                    snakehead::shadow::root<0>(snk_roots_, h);
                     SNK_CHECK(35);
                     snakehead::shadow::root<0>(snk_roots_, h = ::snk::unicode::mix(h, s.title()));
-                    snakehead::shadow::root<0>(snk_roots_, h);
                     SNK_CHECK(36);
                     snakehead::shadow::root<0>(snk_roots_,
                                                h = ::snk::unicode::mix(h, s.capitalize()));
-                    snakehead::shadow::root<0>(snk_roots_, h);
                     SNK_CHECK(37);
                     snakehead::shadow::root<0>(snk_roots_,
                                                h = ::snk::unicode::mix(h, s.swapcase()));
-                    snakehead::shadow::root<0>(snk_roots_, h);
                     SNK_CHECK(38);
                     snakehead::shadow::root<0>(snk_roots_,
                                                h = ::snk::unicode::mix(h, s.casefold()));
-                    snakehead::shadow::root<0>(snk_roots_, h);
                     SNK_CHECK(39);
                     // L40: h = (h * 8191 + flags(s)) % MODULUS
                     snakehead::Int flags_1 = ::snk::unicode::flags(s);
                     snakehead::shadow::root<6>(snk_roots_, flags_1);
-                    snakehead::shadow::root<5>(snk_roots_, s);
                     SNK_CHECK(40);
                     snakehead::shadow::root<0>(snk_roots_,
                                                h = snakehead::own::mod<1>(snakehead::own::add<1>(h * 8191, flags_1), snakehead::Int(MODULUS)));
@@ -173,24 +167,24 @@ void main()
                                           "𐐀𐐨 𐒰𐓘", "à la carte",
                                           "they're bill's friends", "hello wORLD ĳssel",
                                           "ǉubljana", ""};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::str,
-              snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, words);
     snakehead::list<snakehead::str> digits{"٠١٢", "०१२", "²³", "½¼", "Ⅻ", "①②",
                                            "๑๒", "𝟘𝟙", "一二三", "42", "4²", "x²"};
-    snakehead::shadow::root<1>(snk_roots_, digits);
     snakehead::list<snakehead::Int> starts{128, 384, 412, 592, 613, 768, 880, 1024, 1328, 4256,
                                            5024, 7680, 7936, 8304, 8448, 9312, 11264, 11360, 11520,
                                            12288, 12540, 19968, 20005, 20141, 42560, 42784, 43888,
                                            44032, 64256, 65280, 65382, 66560, 66736, 119808,
                                            125184};
-    snakehead::shadow::root<2>(snk_roots_, starts);
     snakehead::list<snakehead::Int> stops{384, 411, 592, 612, 768, 880, 1024, 1328, 1424, 4352,
                                           5120, 7936, 8192, 8352, 8592, 9472, 11360, 11392, 11568,
                                           12539, 12544, 20004, 20140, 20224, 42656, 42944, 43968,
                                           44288, 64336, 65381, 65520, 66640, 66816, 120832, 125280};
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::str,
+              snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, words);
+    snakehead::shadow::root<1>(snk_roots_, digits);
+    snakehead::shadow::root<2>(snk_roots_, starts);
     snakehead::shadow::root<3>(snk_roots_, stops);
     for (snakehead::str w : words) {
         snakehead::shadow::root<4>(snk_roots_, w);
@@ -202,12 +196,12 @@ void main()
         // L69: print("   ", flags(w), len(w.upper()), len(w.lower()), w.upper().lower() == w.lower())
         snakehead::Int flags_1 = ::snk::unicode::flags(w);
         snakehead::shadow::root<5>(snk_roots_, flags_1);
-        snakehead::shadow::root<4>(snk_roots_, w);
         SNK_CHECK(69);
         snakehead::print("   ", flags_1, snakehead::len(w.upper()), snakehead::len(w.lower()),
                          w.upper().lower() == w.lower());
         snakehead::shadow::root<5>(snk_roots_, flags_1);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     for (snakehead::str d : digits) {
         snakehead::shadow::root<6>(snk_roots_, d);
         snakehead::shadow::safe_point();
@@ -219,11 +213,11 @@ void main()
         bool snk_u_3 = d.isalnum_();
         bool snk_u_4 = d.isalpha_();
         snakehead::Int flags_2 = ::snk::unicode::flags(d);
-        snakehead::shadow::root<6>(snk_roots_, d);
         SNK_CHECK(71);
         snakehead::print(d, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, flags_2);
         snakehead::shadow::root<6>(snk_roots_, d);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(snakehead::str("ß").upper() == "SS", snakehead::str("ΟΔΟΣ").lower(),
                      snakehead::str("ǅ").swapcase(), snakehead::str("ǆ").title(),
                      snakehead::str("ﬁx").capitalize());

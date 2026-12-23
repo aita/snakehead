@@ -12,21 +12,21 @@ dropwhile: may raise ValueError, IndexError; may allocate: line 169 is a generat
 filterfalse: may raise ValueError, IndexError; may allocate: line 183 is a generator, whose call allocates its frame
 groupby: noraise; may allocate: line 208 allocates a _GroupBy object (its field it is a Iterator[T])
 _GroupBy.__init__: noraise; may allocate: line 219 allocates a list
-_GroupBy.advance: may raise ValueError, IndexError; may allocate: line 228 calls _take, which allocates a list (line 366)
+_GroupBy.advance: may raise ValueError, IndexError; may allocate: line 228 calls _take, which resumes a generator, which may do anything (line 365)
 _GroupBy.same_key: may raise IndexError; noalloc
 _GroupBy.groups: noraise; may allocate: line 241 calls _GroupBy_groups, which makes an int that has no range (`self.id` is a field of plain int), which may be a big int, which allocates (line 243)
 _GroupBy.grouper: noraise; may allocate: line 252 calls _GroupBy_grouper, which allocates a list (line 260)
 zip_longest: may raise ValueError, IndexError; may allocate: line 264 is a generator, whose call allocates its frame
 islice: may raise TypeError, ValueError; may allocate: line 332 calls _islice, which makes an int that has no range (`taken` has no range), which may be a big int, which allocates (line 344)
 _islice: may raise ValueError, IndexError; may allocate: line 335 is a generator, whose call allocates its frame
-_advance: may raise ValueError, IndexError; noalloc
-_take: may raise ValueError, IndexError; may allocate: line 366 allocates a list
+_advance: may raise ValueError, IndexError; may allocate: line 359 resumes a generator, which may do anything
+_take: may raise ValueError, IndexError; may allocate: line 365 resumes a generator, which may do anything
 pairwise: may raise ValueError, IndexError; may allocate: line 370 is a generator, whose call allocates its frame
 takewhile: may raise ValueError, IndexError; may allocate: line 385 is a generator, whose call allocates its frame
 tee: may raise ValueError; may allocate: line 398 allocates a _TeeData object (its field it is a Iterator[T])
 _TeeData.__init__: noraise; may allocate: line 411 allocates a list
-_TeeData.fill: may raise ValueError, IndexError; may allocate: line 416 calls _take, which allocates a list (line 366)
-_TeeData.reader: noraise; may allocate: line 423 calls _TeeData_reader, which calls _TeeData.fill, which calls _take, which allocates a list (line 366)
+_TeeData.fill: may raise ValueError, IndexError; may allocate: line 416 calls _take, which resumes a generator, which may do anything (line 365)
+_TeeData.reader: noraise; may allocate: line 423 calls _TeeData_reader, which calls _TeeData.fill, which calls _take, which resumes a generator, which may do anything (line 365)
 product: may raise ValueError, IndexError; may allocate: line 450 allocates a list
 _product: noraise; may allocate: line 456 is a generator, whose call allocates its frame
 permutations: may raise ValueError, IndexError; may allocate: line 477 allocates a list

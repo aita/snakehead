@@ -106,8 +106,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "override_default_dropped.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<A> a_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<D>, A*, A*);
+    snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<D> d_obj;
     snakehead::shadow::root<1>(snk_roots_, d_obj);
@@ -116,8 +116,8 @@ void main()
     snakehead::shadow::safe_point();
     // L17: print(a.g())
     double snk_h_dflt_g_1 = a->snk_h_dflt_g(3, 1.5, 2);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(17);
-    snakehead::shadow::safe_point();
     snakehead::print(snk_h_dflt_g_1);
     snakehead::shadow::safe_point();
     A* d = d_obj.make();
@@ -126,7 +126,6 @@ void main()
     // L19: print(d.g(3.0, k=1))
     double g_1 = d->g(3.0, 1);
     SNK_CHECK(19);
-    snakehead::shadow::safe_point();
     snakehead::print(g_1);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -135,7 +134,6 @@ void main()
             // L21: print(d.g(k=1))
             double snk_h_dflt_g_2 = d->snk_h_dflt_g(1, 1.5, 1);
             SNK_CHECK(21);
-            snakehead::shadow::safe_point();
             snakehead::print(snk_h_dflt_g_2);
             snakehead::shadow::safe_point();
         },
@@ -150,7 +148,6 @@ void main()
             // L25: print(d.g(2.0))
             double snk_h_dflt_g_3 = d->snk_h_dflt_g(2, 2.0, 2);
             SNK_CHECK(25);
-            snakehead::shadow::safe_point();
             snakehead::print(snk_h_dflt_g_3);
             snakehead::shadow::safe_point();
         },
@@ -165,7 +162,6 @@ void main()
             // L29: print(d.g())
             double snk_h_dflt_g_4 = d->snk_h_dflt_g(3, 1.5, 2);
             SNK_CHECK(29);
-            snakehead::shadow::safe_point();
             snakehead::print(snk_h_dflt_g_4);
             snakehead::shadow::safe_point();
         },
@@ -176,7 +172,6 @@ void main()
     SNK_PASS
     d->snk_h_dflt_g(2, 4.0, 2);
     SNK_CHECK(32);
-    snakehead::shadow::safe_point();
 }
 
 // override_default_dropped.py's top, which the initialisation runs.

@@ -60,24 +60,24 @@ g 425
 g 452
 479 92 def show(s: Shape) -> None:
 487 93 print(s, s.describe())
-f 480 498 92 show
-501 96 def main() -> None:
-534 97 s = Shape("blob")
-538 98 p = Polygon("tri")
-542 99 q = Square("sq", 4, "green", 2.0, 3.0)
-546 100 t = Tagged("tag", 1, ["a"], hidden=5)
-551 101 lab = Labeled("lab", label="L")
-555 102 for x in [s, p, q, t, lab]:
-562 103 show(x)
-567 104 pl = Plain("plain", size=2.0)
-572 105 print(pl, pl.area(), pl.describe())
-586 106 c = Custom("cu", 7)
-592 107 print(c, c.depth, c.describe())
-612 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
-617 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
-628 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
-651 111 print(Shape("a", 3) in shapes)
-659 112 root = Node(1)
-662 113 leaf = Leaf(2, root, 0.5)
-667 114 print(leaf, leaf.parent, Leaf(3, leaf))
-f 502 684 96 main
+f 480 497 92 show
+500 96 def main() -> None:
+532 97 s = Shape("blob")
+536 98 p = Polygon("tri")
+540 99 q = Square("sq", 4, "green", 2.0, 3.0)
+544 100 t = Tagged("tag", 1, ["a"], hidden=5)
+549 101 lab = Labeled("lab", label="L")
+553 102 for x in [s, p, q, t, lab]:
+560 103 show(x)
+564 104 pl = Plain("plain", size=2.0)
+569 105 print(pl, pl.area(), pl.describe())
+580 106 c = Custom("cu", 7)
+586 107 print(c, c.depth, c.describe())
+604 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
+609 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
+622 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
+647 111 print(Shape("a", 3) in shapes)
+657 112 root = Node(1)
+660 113 leaf = Leaf(2, root, 0.5)
+665 114 print(leaf, leaf.parent, Leaf(3, leaf))
+f 501 681 96 main

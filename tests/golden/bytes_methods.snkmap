@@ -7,58 +7,58 @@ file bytes_methods.impl.cpp bytes_methods.py
 28 5 return data.hex() + " " + data.decode("latin-1")
 f 22 29 4 describe
 32 8 def main() -> None:
-37 9 raw = "naïve café ☕".encode("utf-8")
+53 9 raw = "naïve café ☕".encode("utf-8")
 58 10 print(raw, raw.decode(), raw.decode("utf-8"), raw.decode(encoding="UTF8"))
-81 12 b"plain".decode("ascii"),
-85 13 bytes([233, 255]).decode("latin_1"),
-89 11 print(
-90 13 bytes([233, 255]).decode("latin_1"),
-93 14 b"x".decode("utf_8", "strict"),
-97 11 print(
-98 12 b"plain".decode("ascii"),
-99 14 b"x".decode("utf_8", "strict"),
-103 16 print("Ünï".encode("utf-8").decode("latin-1"))
-110 17 print(describe(b"\x00\x10\xab\xff"), b"".hex())
-119 18 print(bytes.fromhex("de ad BE EF"), bytes.fromhex(""), bytearray.fromhex(" 01 02 "))
-137 19 print(bytes.fromhex(b"\x01\xfe".hex()) == b"\x01\xfe")
-144 21 s = b"the cat sat on the mat"
-155 22 print(
-167 27 s.find(116),
-171 22 print(
-172 27 s.find(116),
-186 31 s.index(b"on"),
-190 32 s.index(115),
-194 30 print(
-200 35 s.count(97, 0, 10),
-204 30 print(
-205 31 s.index(b"on"),
-206 32 s.index(115),
-207 35 s.count(97, 0, 10),
-211 38 print(s.find(b"at", -4), s.count(b"at", -100, 100))
-214 39 print(
-220 42 print(s.split(), s.split(b" "), s.split(b" ", 2), s.split(b"at"), s.split(maxsplit=1))
-243 43 print(b"  a  b \t c\n".split(), b"".split(), b"a,,b,".split(b","), b"  x  ".split(None, 1))
-261 44 print(
-265 49 print(
-270 55 print(b"  pad \t\n".strip(), b"  pad ".lstrip(), b"  pad ".rstrip(), b"xxpadyx".strip(b"xy"))
-275 56 print(b"--x--".lstrip(b"-"), b"--x--".rstrip(b"-"), b"aaa".strip(b"a"))
-279 57 print(b"MiXeD 123 \xe9".upper(), b"MiXeD 123 \xc9".lower())
-282 59 ba = bytearray(b"Hello, World")
-294 60 print(
-306 65 ba.split(b", "),
-311 60 print(
-312 65 ba.split(b", "),
-326 68 print(
-337 73 ba.decode(),
-341 68 print(
-342 73 ba.decode(),
-347 75 print(b"o" in ba, 87 in ba, bytearray(b"or") in ba, ba.index(b"W"))
-363 76 print(ba[2:5].upper(), bytes(ba[::-1]))
-374 78 pieces: list[bytes] = []
-380 79 for part in b"k1=v1;k2=v2;k3".split(b";"):
-389 80 kv = part.split(b"=")
-393 81 if len(kv) == 2:
-395 82 pieces.append(kv[1] + b":" + kv[0])
-401 83 print(pieces, b"|".join(pieces))
-405 84 print(bytes(range(5)), bytearray(range(250, 256)))
-f 33 431 8 main
+85 12 b"plain".decode("ascii"),
+89 13 bytes([233, 255]).decode("latin_1"),
+93 11 print(
+94 13 bytes([233, 255]).decode("latin_1"),
+98 14 b"x".decode("utf_8", "strict"),
+102 11 print(
+103 12 b"plain".decode("ascii"),
+104 14 b"x".decode("utf_8", "strict"),
+111 16 print("Ünï".encode("utf-8").decode("latin-1"))
+119 17 print(describe(b"\x00\x10\xab\xff"), b"".hex())
+129 18 print(bytes.fromhex("de ad BE EF"), bytes.fromhex(""), bytearray.fromhex(" 01 02 "))
+150 19 print(bytes.fromhex(b"\x01\xfe".hex()) == b"\x01\xfe")
+158 21 s = b"the cat sat on the mat"
+169 22 print(
+181 27 s.find(116),
+185 22 print(
+186 27 s.find(116),
+200 31 s.index(b"on"),
+204 32 s.index(115),
+208 30 print(
+214 35 s.count(97, 0, 10),
+218 30 print(
+219 31 s.index(b"on"),
+220 32 s.index(115),
+221 35 s.count(97, 0, 10),
+225 38 print(s.find(b"at", -4), s.count(b"at", -100, 100))
+228 39 print(
+234 42 print(s.split(), s.split(b" "), s.split(b" ", 2), s.split(b"at"), s.split(maxsplit=1))
+261 43 print(b"  a  b \t c\n".split(), b"".split(), b"a,,b,".split(b","), b"  x  ".split(None, 1))
+282 44 print(
+286 49 print(
+292 55 print(b"  pad \t\n".strip(), b"  pad ".lstrip(), b"  pad ".rstrip(), b"xxpadyx".strip(b"xy"))
+297 56 print(b"--x--".lstrip(b"-"), b"--x--".rstrip(b"-"), b"aaa".strip(b"a"))
+301 57 print(b"MiXeD 123 \xe9".upper(), b"MiXeD 123 \xc9".lower())
+304 59 ba = bytearray(b"Hello, World")
+316 60 print(
+328 65 ba.split(b", "),
+333 60 print(
+334 65 ba.split(b", "),
+351 68 print(
+362 73 ba.decode(),
+366 68 print(
+367 73 ba.decode(),
+375 75 print(b"o" in ba, 87 in ba, bytearray(b"or") in ba, ba.index(b"W"))
+391 76 print(ba[2:5].upper(), bytes(ba[::-1]))
+405 78 pieces: list[bytes] = []
+411 79 for part in b"k1=v1;k2=v2;k3".split(b";"):
+420 80 kv = part.split(b"=")
+424 81 if len(kv) == 2:
+426 82 pieces.append(kv[1] + b":" + kv[0])
+434 83 print(pieces, b"|".join(pieces))
+439 84 print(bytes(range(5)), bytearray(range(250, 256)))
+f 33 469 8 main

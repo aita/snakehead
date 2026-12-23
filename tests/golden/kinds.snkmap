@@ -78,28 +78,28 @@ f 127 167 28 describe
 215 48 setattr(a, "lives", a.lives - 1)
 219 49 print("now", getattr(a, "lives"))
 226 50 setattr(a, "name", a.name.upper())
-f 171 229 40 attributes
-232 58 def tags() -> None:
-243 59 all_tags: list[Tag] = [Tag("a"), Badge("b", 2), Medal("c", 3, "silver")]
-248 60 for t in all_tags:
-253 61 print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
-264 62 if isinstance(t, Medal):
-266 63 print("medal", t.metal, t.level)
-270 64 elif isinstance(t, Badge):
-272 65 print("badge", t.level)
-279 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
-299 67 s = Spot(1, 2)
-302 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
-f 233 316 58 tags
-319 71 def main() -> None:
-325 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
-354 73 for a in zoo:
-359 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
-378 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
-393 76 attributes(a)
-396 77 print(a.name)
-398 78 leo = zoo[3]
-402 79 print(getattr(leo, "mane"))
-408 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
-410 81 tags()
-f 320 413 71 main
+f 171 230 40 attributes
+233 58 def tags() -> None:
+244 59 all_tags: list[Tag] = [Tag("a"), Badge("b", 2), Medal("c", 3, "silver")]
+249 60 for t in all_tags:
+254 61 print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
+267 62 if isinstance(t, Medal):
+269 63 print("medal", t.metal, t.level)
+273 64 elif isinstance(t, Badge):
+275 65 print("badge", t.level)
+282 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
+303 67 s = Spot(1, 2)
+306 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
+f 234 322 58 tags
+325 71 def main() -> None:
+331 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
+349 73 for a in zoo:
+354 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
+372 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
+389 76 attributes(a)
+391 77 print(a.name)
+393 78 leo = zoo[3]
+398 79 print(getattr(leo, "mane"))
+405 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
+407 81 tags()
+f 326 409 71 main

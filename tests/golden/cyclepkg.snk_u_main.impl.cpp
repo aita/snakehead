@@ -23,9 +23,9 @@ void main()
     static constexpr snakehead::Function fn_{"main", "cyclepkg/__main__.py", 5};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<::snk::cyclepkg::world::World> world_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::cyclepkg::world::World>,
-              ::snk::cyclepkg::world::World*, snakehead::str);
+              ::snk::cyclepkg::world::World*);
+    snakehead::stack<::snk::cyclepkg::world::World> world_obj;
     snakehead::shadow::root<0>(snk_roots_, world_obj);
     ::snk::cyclepkg::world::World* w = snakehead::init_rooted(world_obj.make());
     snakehead::shadow::root<1>(snk_roots_, w);
@@ -33,17 +33,13 @@ void main()
     snakehead::shadow::safe_point();
     w->spawn("ant");
     SNK_CHECK(7);
-    snakehead::shadow::safe_point();
     w->spawn("bee");
     SNK_CHECK(8);
-    snakehead::shadow::safe_point();
     // L9: print(w.names())
     snakehead::str names_1 = w->names();
-    snakehead::shadow::root<2>(snk_roots_, names_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(9);
-    snakehead::shadow::safe_point();
     snakehead::print(names_1);
-    snakehead::shadow::root<2>(snk_roots_, names_1);
     snakehead::shadow::safe_point();
 }
 

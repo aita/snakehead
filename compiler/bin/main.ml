@@ -89,6 +89,8 @@ options:
   --certificates FILE
                      check: write every proof about relations between values to FILE as JSON, for a
                      checker outside the compiler (docs/design/relations.md, section 8)
+  --no-relations     prove nothing by relations between values (for tests: a pass compared with one
+                     that has no prover)
   --host-threads     check, cpp, build, run: threads of the host's run the program's code, so
                      nothing is proven of an object another thread may change (a program that
                      imports threading is compiled so by itself); the project file's
@@ -185,6 +187,7 @@ let parse_opts args =
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
+    | "--no-relations" :: rest -> Semantic.Relations.off := true; go rest
     | "--host-threads" :: rest -> Semantic.Relations.host_threads := true; go rest
     | "--relations" :: rest -> o.relations <- true; Semantic.Relations.keep_proofs := true; go rest
     | "--certificates" :: f :: rest -> Semantic.Certificates.file := Some f; go rest

@@ -1,0 +1,25 @@
+Bag.__init__: noraise; noalloc
+Bag.__len__: noraise; noalloc
+Bag.__getitem__: may raise IndexError; noalloc
+Bag.__setitem__: may raise IndexError; noalloc
+Bag.__delitem__: may raise IndexError, KeyError, ValueError; noalloc
+Bag.__contains__: noraise; noalloc
+Bag.__iter__: noraise; may allocate: line 28 creates a generator, which allocates its frame
+Bag.__reversed__: noraise; may allocate: line 33 allocates an iterator
+Bag.__add__: noraise; may allocate: line 36 allocates a list
+Bag.__and__: noraise; may allocate: line 39 allocates a list
+Bag.__iadd__: noraise; noalloc
+Bag.__lt__: noraise; noalloc
+Flag.__init__: noraise; noalloc
+Flag.__bool__: noraise; noalloc
+Holder.__init__: noraise; may allocate: line 59 allocates a list
+Neg.__len__: noraise; noalloc
+key: noraise; noalloc
+val: noraise; noalloc
+bag: noraise; noalloc
+maybe: may raise ValueError; may allocate: line 84 allocates a str
+main: may raise ValueError, IndexError, KeyError, StopIteration; may allocate: line 91 allocates a list
+Bag___iter__: noraise; may allocate: line 28 is a generator, whose call allocates its frame
+$init: may raise ValueError, IndexError, KeyError, StopIteration; may allocate: line 124 calls main, which allocates a list (line 91)
+$start: may raise ValueError, IndexError, KeyError, StopIteration; may allocate: line 124 calls $init, which calls main, which allocates a list (line 91)
+lambda (line 101): noraise; may allocate: line 101 allocates a str

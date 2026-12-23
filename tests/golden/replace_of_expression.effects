@@ -1,0 +1,5 @@
+mk: noraise; may allocate: line 21 allocates a A object (it escapes: returned at line 21)
+ch: noraise; may allocate: line 29 allocates a A object (it escapes: stored in a field at line 29)
+later: noraise; may allocate: line 34 allocates a A object (it escapes: stored in a field at line 34)
+$init: may raise TypeError, AttributeError; may allocate: line 24 allocates a A object (it escapes: passed to H(), which keeps it at line 24)
+$start: may raise TypeError, AttributeError; may allocate: line 24 calls $init, which allocates a A object (it escapes: passed to H(), which keeps it at line 24) (line 24)

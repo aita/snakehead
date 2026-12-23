@@ -25,39 +25,39 @@ c 192 226 21 maybe
 c 268 300 30 plain
 338 35 def main() -> None:
 343 36 g = running_total()
-354 37 print(next(g))
-363 38 print(g.send(3), g.send(4))
-377 39 try:
-380 40 next(g)
-l 378 384
-386 42 print("TypeError from next()")
-l 385 388
-389 39 try:
-390 44 a = adder()
-394 45 print(next(a))
-403 46 print(a.send(5), a.send(6))
-417 47 try:
-420 48 next(a)
-l 418 424
-426 50 print("TypeError from next() in t += yield t")
-l 425 428
-429 47 try:
-432 52 try:
-435 53 for v in running_total():
-442 54 print("loop", v)
-446 53 for v in running_total():
-l 433 448
-450 56 print("TypeError from a for loop")
-l 449 452
-453 52 try:
-454 58 m = maybe()
-458 59 print(next(m))
-467 60 print(m.send("a"))
+353 37 print(next(g))
+362 38 print(g.send(3), g.send(4))
+376 39 try:
+379 40 next(g)
+l 377 383
+385 42 print("TypeError from next()")
+l 384 387
+388 39 try:
+389 44 a = adder()
+392 45 print(next(a))
+401 46 print(a.send(5), a.send(6))
+415 47 try:
+418 48 next(a)
+l 416 422
+424 50 print("TypeError from next() in t += yield t")
+l 423 426
+428 47 try:
+431 52 try:
+434 53 for v in running_total():
+440 54 print("loop", v)
+445 53 for v in running_total():
+l 432 446
+448 56 print("TypeError from a for loop")
+l 447 450
+451 52 try:
+452 58 m = maybe()
+455 59 print(next(m))
+465 60 print(m.send("a"))
 477 61 print(next(m))
-486 62 print(m.send(None))
-495 64 for v in plain():
-502 65 print("value", v)
-506 64 for v in plain():
-f 339 508 35 main
-511 68 main()
-f 512 519 1 <module>
+487 62 print(m.send(None))
+498 64 for v in plain():
+504 65 print("value", v)
+508 64 for v in plain():
+f 339 509 35 main
+512 68 main()
+f 513 520 1 <module>

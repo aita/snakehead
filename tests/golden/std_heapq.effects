@@ -13,7 +13,7 @@ _siftup: may raise IndexError; may allocate: line 306 makes an int that has no r
 _merge_before: may raise IndexError; noalloc
 _merge_siftdown: may raise IndexError; noalloc
 _merge_siftup: may raise IndexError; may allocate: line 378 makes an int that has no range (`childpos` has no range), which may be a big int, which allocates
-_take: may raise IndexError, KeyError, ValueError; may allocate: line 390 allocates a list
+_take: may raise IndexError, KeyError, ValueError; may allocate: line 389 resumes a generator, which may do anything
 lambda (line 165): may raise IndexError; noalloc
 lambda (line 170): may raise IndexError; noalloc
 [std_heapq.py]

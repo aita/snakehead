@@ -96,6 +96,8 @@ void Move::assign(const Reg& src, const Reg& dst)
                                                                                               snakehead::Int,
                                                                                               snakehead::Int>{std::pair<Reg, Reg>{src, dst}, std::get<1>(wide) + 1, src.index});
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -156,6 +158,7 @@ void main()
                                        total += std::get<0>(*std::get_if<0>(&p)).index + std::get<1>(*std::get_if<0>(&p)).index);
             snakehead::shadow::root<4>(snk_roots_, p);
         }
+        snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::root<2>(snk_roots_,
                                    total += std::get<1>(std::get<0>(m->nested)).index + std::get<1>(m->nested));
         snakehead::shadow::root<2>(snk_roots_,
@@ -166,12 +169,15 @@ void main()
             snakehead::shadow::root<2>(snk_roots_, total += std::get<2>(*std::get_if<0>(&t)).kind);
             snakehead::shadow::root<5>(snk_roots_, t);
         }
+        snakehead::shadow::unroot<5>(snk_roots_);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(total);
     snakehead::shadow::root<2>(snk_roots_, total);
     snakehead::shadow::safe_point();
     std::variant<std::pair<Reg, Reg>, std::monostate> first = moves.unchecked(0)->pair;
     snakehead::shadow::root<6>(snk_roots_, first);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     if (first.index() != 1) {
         snakehead::print(std::get<0>(*std::get_if<0>(&first)),
@@ -179,6 +185,7 @@ void main()
         snakehead::shadow::root<6>(snk_roots_, first);
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

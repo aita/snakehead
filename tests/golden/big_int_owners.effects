@@ -1,0 +1,5 @@
+twice: noraise; may allocate: line 7 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+shared: noraise; may allocate: line 18 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+rotated: noraise; may allocate: line 32 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+main: noraise; may allocate: line 46 calls twice, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 7)
+lambda (line 19): noraise; may allocate: line 19 makes an int that has no range (`a` is shared with a closure that assigns it), which may be a big int, which allocates

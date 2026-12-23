@@ -42,5 +42,5 @@ l 134 137
 f 105 148 42 main
 151 7 xs: list[int] = [3, 1, 2]
 160 54 main()
-f 152 163 1 <module>
-166 7 xs: list[int] = [3, 1, 2]
+f 152 162 1 <module>
+165 7 xs: list[int] = [3, 1, 2]

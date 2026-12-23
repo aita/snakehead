@@ -1,0 +1,8 @@
+Half.__init__: noraise; noalloc
+Half.twice: noraise; may allocate: line 38 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+line: noraise; noalloc
+among: noraise; noalloc
+make: noraise; may allocate: line 65 allocates a A object (it escapes: passed to X(), which keeps it at line 65)
+twice: noraise; may allocate: line 69 calls Half.twice, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 38)
+shown: noraise; may allocate: line 73 calls Half.twice, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 38)
+main: noraise; may allocate: line 77 allocates a A object (it escapes: passed to X(), which keeps it at line 77)

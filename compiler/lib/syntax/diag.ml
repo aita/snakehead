@@ -17,6 +17,7 @@ let file = ref ""
    for one of no file (a missing toolchain, a bad option). *)
 let format ~file (loc : Ast.loc) msg =
   if loc = Ast.no_loc then Printf.sprintf "%s: error: %s" file msg else
+  let loc = Ast.written loc in
   Printf.sprintf "%s:%d:%d: error: %s" file loc.line (loc.col + 1) msg
 
 (* -- warnings: compiled code that differs from CPython, or that always raises ---------- *)
@@ -113,6 +114,10 @@ let warning_view : (warning -> warning option) ref = ref (fun w -> Some w)
 
 let flush_warnings ~default =
   let ws = List.map (fun w -> if w.wfile = "" then { w with wfile = default } else w) !warnings in
+  (* a copy's (Ast.copied) once, at the place in the file *)
+  let ws = List.fold_left (fun acc w ->
+      let at = { w with wloc = Ast.written w.wloc } in
+      if at.wloc <> w.wloc && (List.mem at ws || List.mem at acc) then acc else at :: acc) [] ws |> List.rev in
   warnings := [];
   let ws = List.filter (fun w -> not (ignored_on w)) ws in
   let ws = List.filter_map (fun w -> !warning_view w) ws in

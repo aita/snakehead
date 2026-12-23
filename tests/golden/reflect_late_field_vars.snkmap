@@ -22,8 +22,8 @@ f 72 86 20 __init__
 119 27 print(k)
 f 90 122 24 announce
 139 30 def main() -> None:
-144 31 Base()
-147 32 c = Child()
+146 31 Base()
+149 32 c = Child()
 155 33 for k, v in vars(c).items():
-167 34 print(k)
-f 140 170 30 main
+168 34 print(k)
+f 140 171 30 main

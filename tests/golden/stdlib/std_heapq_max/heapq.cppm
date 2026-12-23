@@ -76,7 +76,6 @@ template <class T> T heappop_max(snakehead::list<T> heap)
         heap.set_unchecked(0, lastelt);
         snakehead::shadow::root<1>(snk_roots_, lastelt);
         ::snk::heapq::_siftup_max<T>(heap, 0);
-        snakehead::shadow::root<0>(snk_roots_, heap);
         SNK_CHECK(248);
         return returnitem;
     } else {
@@ -105,8 +104,8 @@ template <class T> T heapreplace_max(snakehead::list<T> heap, T item)
     snakehead::shadow::root<2>(snk_roots_, returnitem);
     heap.set_unchecked(0, item);
     snakehead::shadow::root<1>(snk_roots_, item);
+    snakehead::shadow::unroot<1>(snk_roots_);
     ::snk::heapq::_siftup_max<T>(heap, 0);
-    snakehead::shadow::root<0>(snk_roots_, heap);
     SNK_CHECK(259);
     return returnitem;
 }
@@ -129,7 +128,6 @@ template <class T> T heappushpop_max(snakehead::list<T> heap, T item)
         heap.set_unchecked(0, item);
         snakehead::shadow::root<1>(snk_roots_, item);
         ::snk::heapq::_siftup_max<T>(heap, 0);
-        snakehead::shadow::root<0>(snk_roots_, heap);
         SNK_CHECK(272);
         return returnitem;
     } else {
@@ -162,7 +160,6 @@ template <class T> void heapify_max(snakehead::list<T> heap)
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
                                                 i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
         ::snk::heapq::_siftup_max<T>(heap, i);
-        snakehead::shadow::root<0>(snk_roots_, heap);
         SNK_CHECK(281);
     }
 }
@@ -217,10 +214,8 @@ template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
     heap.set(pos, newitem);
     snakehead::shadow::root<3>(snk_roots_, newitem);
     snakehead::shadow::root<1>(snk_roots_, pos);
+    snakehead::shadow::unroot<3>(snk_roots_);
     ::snk::heapq::_siftdown_max<T>(heap, startpos, pos);
-    snakehead::shadow::root<0>(snk_roots_, heap);
-    snakehead::shadow::root<1>(snk_roots_, pos);
-    snakehead::shadow::root<2>(snk_roots_, startpos);
     SNK_CHECK(342);
 }
 

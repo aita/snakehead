@@ -24,6 +24,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "nan_sign_formats.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str);
     ::snk::math::snk_h_init();
     SNK_CHECK(4);
     snakehead::shadow::safe_point();
@@ -42,8 +44,6 @@ void snk_h_top()
     SNK_CHECK(8);
     ::snk::nan_sign_formats::neg2 = snakehead::math::copysign(::snk::nan_sign_formats::pos, -1.0);
     snakehead::shadow::safe_point();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str);
     {
         auto&& snk_held_1 = snakehead::list<double>{::snk::nan_sign_formats::neg,
                                                     ::snk::nan_sign_formats::pos,
@@ -122,6 +122,10 @@ void snk_h_top()
             snakehead::shadow::root<2>(snk_roots_, snk_u_1);
             snakehead::shadow::root<3>(snk_roots_, snk_u_2);
             snakehead::shadow::root<4>(snk_roots_, snk_u_3);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
         }
     }
 }

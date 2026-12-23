@@ -8,9 +8,9 @@ file control_bytes_in_source.impl.cpp control_bytes_in_source.py
 30 8 print("ab",
 31 9 xs[1], [x * 2 for x in xs])
 42 8 print("ab",
-46 10 s = "qr"
-48 11 print(len(s))
-53 12 print("a1b", [x * 2 for x in xs],
-62 13 xs[1])
-66 14 print(len("a1b"), ord(""), ord(""))
-f 18 82 6 main
+47 10 s = "qr"
+49 11 print(len(s))
+55 12 print("a1b", [x * 2 for x in xs],
+64 13 xs[1])
+70 14 print(len("a1b"), ord(""), ord(""))
+f 18 86 6 main

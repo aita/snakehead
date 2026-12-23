@@ -11,20 +11,20 @@ f 21 26 6 __init__
 f 42 48 13 bump
 51 25 def rebind() -> int:
 57 27 gv = C(100)
-66 28 return 1
-f 52 67 25 rebind
-70 37 def rebind_list() -> int:
-75 39 gl = [100]
-77 40 return 1
-f 71 78 37 rebind_list
-81 10 gx: int = 10
-88 19 gx += bump()
-99 20 print(gx)
-102 22 gv: C = C(10)
-111 31 gv.v += rebind()
-120 32 print(gv.v)
-122 34 gl: list[int] = [10]
-125 43 gl[0] += rebind_list()
-136 44 print(gl[0])
-f 82 138 1 <module>
-141 10 gx: int = 10
+62 28 return 1
+f 52 63 25 rebind
+66 37 def rebind_list() -> int:
+71 39 gl = [100]
+73 40 return 1
+f 67 74 37 rebind_list
+77 10 gx: int = 10
+84 19 gx += bump()
+95 20 print(gx)
+98 22 gv: C = C(10)
+104 31 gv.v += rebind()
+112 32 print(gv.v)
+114 34 gl: list[int] = [10]
+117 43 gl[0] += rebind_list()
+128 44 print(gl[0])
+f 78 130 1 <module>
+133 10 gx: int = 10

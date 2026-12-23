@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 2**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 5**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -48,6 +48,12 @@ A change of the HIR changes the format, and cannot be forgotten:
 
 Whoever changes the format raises `Format.version` and describes the new version here.
 
+- Version 1: the first.
+- Version 2: the document has `type_arguments`.
+- Version 3: a method has `traceback_name`, as a function.
+- Version 4: `called_by_c`.
+- Version 5: the document has `host_threads`.
+
 ## The document
 
 One object. Its text has a line for each entry of a table, so that two documents compare line by
@@ -56,18 +62,20 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `2` |
+| `version` | `5` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
-| `host_threads` | whether threads of the host's run the program's code (`build(host_threads=True)`; relations.md, section 3). Version 2 added it |
+| `host_threads` | whether threads of the host's run the program's code (`build(host_threads=True)`; relations.md, section 3). |
 | `root` | the index in `modules` of the first module, which runs as `__main__` |
 | `modules` | the modules, each after the ones it imports (but in an import cycle), the first module last |
 | `reflects` | whether the program reflects at all (then classes keep member tables) |
 | `declared_classes` | every class the program's modules and host stubs declare, in order (closed world) |
 | `protocol_params` | `{name, class}`: a type parameter the compiler made for a parameter of a Protocol type, and the Protocol |
+| `called_by_c` | [function]?: the functions C calls (`@ffi.def_extern()` of `snakehead.ffi`), or `null` where no module the program imports declares any (`extern "Python"`): then no call of C runs the program's code |
 | `default_ne` | `{class, method}`: a class with object's `__ne__` that a `__ne__` below it overrides, and the first such method |
 | `tuple_orders` | `{module, class, method}`: the order methods (`"lt_"`...) of NamedTuples that are used |
+| `type_arguments` | the classes the program gives as type arguments, the last met first: what a value of a type parameter may be, whose `__eq__` and `__repr__` generic code may run |
 | `types`, `builtins` | the tables of values |
 | `classes`, `enums`, `fields`, `functions`, `methods`, `variables`, `constants` | the tables of records |
 
@@ -98,7 +106,8 @@ name is an entry of a table, and is named by its index there, an integer from 0.
 - **bits:** a float64's bits, 16 hexadecimal digits: `"3ff0000000000000"` is 1.0. Beside it, `text` is
   the literal as written.
 - **place** (the key `loc` and others): `[line, column, end line, end column]`, lines from 1, columns in
-  bytes of UTF-8 from 0, as CPython's `ast` has them. `[0,0,0,0]` is no place.
+  bytes of UTF-8 from 0, as CPython's `ast` has them. `[0,0,0,0]` is no place. In code the compiler
+  copies (a decorator's wrapper, in each function it is on) the k-th copy's columns have k * 100000 more.
 - **`X?`** is X or `null`; **`[X]`** a list of X.
 
 ## Modules
@@ -227,7 +236,7 @@ place of its own; `host`: `{cpp, reenters, allocates}`?, a host function: its C+
 into the program (`reenters`), and whether it `allocates` on the program's heap; `captures`: [variable], a closure's outer variables;
 `captures_self`: class?, the class whose `self` it reads.
 
-A method also has `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
+A method also has `traceback_name`, as a function; `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
 `host`: as a function's with `property`: bool (read as an attribute) and `setter`: method?, called when
 the attribute is stored.
 
@@ -415,7 +424,9 @@ argument is `{name, annotation, loc}` (`annotation`: syntax?). A constant is `in
   it chose), the record of inferred hints, the warnings (they were given when the program was checked).
 - **The analyses' results outside the HIR**: which objects live in their function's frame, the
   side-effect levels, the ranges of ints. The compiler computes them again from the document.
-- **The project**: the entry point, host sources and libraries, C code generated for cffi build files.
+- **The project**: the entry point, host sources and libraries, C code generated for cffi build files
+  and their cdefs: a program that uses `snakehead.ffi` is written and analysed, but the C++ made
+  from its document lacks the C functions' declarations.
 
 ## Size and time
 
@@ -466,7 +477,7 @@ version.
    ignore the section "Syntax".
 9. **Facts beside the HIR.** The checker keeps in tables what the document has as `python_name`, `path`, `dynamic`,
    `init`, `rebound`, `flag`, `traceback_name`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
-   `declared_classes`, `protocol_params`, `default_ne`, `tuple_orders`. Fields of the HIR would make a new one of them fail
+   `declared_classes`, `protocol_params`, `called_by_c`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
    the build as a constructor does; now `tests/hir_json_test.py` finds one missing only where a program's C++ or image
    changes by it.
 10. **The lowering reads the source text**: for comments, and `Decls.guard_call_line` parses it again for the

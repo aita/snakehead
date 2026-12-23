@@ -40,9 +40,9 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L12: print(plus_one(1))
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int plus_one_1 = ::snk::system_exit_alias::plus_one(std::variant<snakehead::Int,
                                                                    std::monostate>{std::in_place_index<0>, 1});
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, plus_one_1);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
@@ -52,11 +52,8 @@ void snk_h_top()
     // L13: print(plus_one(None))
     snakehead::Int plus_one_2 = ::snk::system_exit_alias::plus_one(std::variant<snakehead::Int,
                                                                    std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<1>(snk_roots_, plus_one_2);
     SNK_CHECK(13);
-    snakehead::shadow::safe_point();
     snakehead::print(plus_one_2);
-    snakehead::shadow::root<1>(snk_roots_, plus_one_2);
     snakehead::shadow::safe_point();
     snakehead::print("not reached");
     snakehead::shadow::safe_point();

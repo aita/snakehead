@@ -1,0 +1,21 @@
+# error: 18:5: bump is claimed @noalloc (line 16), but this calls Tag.__hash__, which allocates a str (line 13)
+from snakehead import noalloc
+
+
+class Tag:
+    def __init__(self, s: str) -> None:
+        self.s = s
+
+    def __eq__(self, o: object) -> bool:
+        return isinstance(o, Tag) and self.s == o.s
+
+    def __hash__(self) -> int:
+        return len(self.s + "!")
+
+
+@noalloc
+def bump(d: dict[Tag, float], k: Tag) -> None:
+    d[k] += 1.0
+
+
+bump({Tag("a"): 1.0}, Tag("a"))

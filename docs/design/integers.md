@@ -970,6 +970,11 @@ heap (`bigint::add_into`: the result is computed into a separate buffer first, s
 that is the same cell, `s = s + s`, is read whole); the result is then the operand's own word,
 which `drop` keeps. So `s = s + p * i` in a loop takes no cell at all once `s`'s cell is
 large enough: the product's cell is the only one taken and it is given back.
+A result under half of the cell's room is copied to a cell of its own size instead, there and
+where a sum was written in a new cell: a list of small differences of large ints would hold
+every operand-sized cell otherwise (20,000 of `(b + i) - c` at 3,170 digits: 261 MB, now 13 MB).
+The cost is where a local goes up and down by much more than what stays in it (`x + big`, then
+`x - big`, at 317 digits): 13% more instructions.
 
 Nothing is given back at a `return`, nor where the local is declared (a fresh C++ variable
 holds nothing), nor for a value whose word is the result's own (`drop(old, now)` compares the
@@ -1535,6 +1540,18 @@ products to a total no longer grows the heap inside a call; other dropped big in
 until the next collection (SPEC.md 8.1 item 2). The host boundary's message is one, the
 64-bit conversion's (point 9, section 6), and a host class's virtual method taking or giving
 `std::int64_t` is in its stub with `i64` (section 6).
+
+## After 0.2: one integer type in the compiler
+
+Decided for 0.3. The compiler holds an integer constant as an `Int64` or, past 64 bits, as a
+`Bigint` (two constructors of the HIR, `Int` and `BigInt`, and two folding functions,
+`const_value` and `const_big`), left from the time when `int` was 64 bits. One abstract type
+takes their place: a native OCaml `int` where the value fits (63 bits, exactly the small
+integers of the runtime's tagged word), limbs otherwise, one form per value, with Python's
+operations. Folding, ranges and the HIR then have one path, and the port of the compiler to
+Snakehead writes plain `int`. A width is applied only where a type has one: `i64`, `u64` and the
+others, and `--no-bigint`, wrap by a function that names the width; `Int64` stays inside the
+code that writes 64-bit words (the VM's image, C++ literals). The HIR JSON does not change.
 
 ## Not measured, not verified
 

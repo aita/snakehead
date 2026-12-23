@@ -1,0 +1,79 @@
+snakehead-sourcemap 1
+file star_targets.cppm star_targets.py
+23 8 class P:
+37 13 def gen(n: int) -> Iterator[int]:
+file star_targets.impl.cpp star_targets.py
+24 9 def __init__(self, xs: list[int]) -> None:
+29 10 self.a, *self.b = xs
+f 25 62 9 __init__
+92 14 for i in range(n):
+104 15 yield i * i
+c 81 118 13 gen
+161 18 def lists(xs: list[int]) -> None:
+166 19 first, *rest = xs
+192 20 print(first, rest)
+196 21 *init, last = xs
+212 22 print(init, last)
+216 23 a, *mid, z = xs
+235 24 print(a, mid, z)
+240 25 (*every,) = xs
+246 26 print(every, every == xs)
+250 27 [p, q, *r] = xs
+281 28 print(p, q, r)
+f 162 287 18 lists
+290 31 def others(t: tuple[int, ...], u: tuple[int, str, float], d: dict[str, int]) -> None:
+296 32 b, *s = t
+337 33 print(b, s)
+341 34 c2, *v2, e2 = u
+354 35 print(c2, v2, e2)
+358 36 (*k,) = d
+366 37 print(k)
+369 38 *o, q = gen(5)
+404 39 print(o, q)
+409 40 *w, z = range(3)
+431 41 print(w, z)
+435 42 q1, *q2 = (1, 2, 3)
+449 43 print(q1, q2)
+453 44 for h, *i in [(1, 2, 3), (4, 5, 6)]:
+476 45 print(h, i)
+480 46 for h2, *i2 in [[7, 8, 9], [1]]:
+503 47 print(h2, i2)
+508 48 print([j for _, *j in [[1, 2, 3], [4]]])
+538 49 x, (y, *ys) = 1, [2, 3, 4]
+585 50 print(x, y, ys)
+f 292 591 31 others
+594 53 def targets() -> None:
+607 54 p = P([1, 2, 3])
+611 55 print(p.a, p.b)
+613 56 xs = [10, 20, 30]
+615 57 xs[1], *p.b = xs
+640 58 print(xs, p.b)
+643 59 xs, *_ = [xs, [5]]
+661 60 fl: list[float] = []
+663 61 x4, *fl = 1, 2.0, 3.5
+675 62 print(x4, fl)
+679 63 rest = [0]
+681 64 n, *rest = xs
+707 65 print(n, rest)
+f 595 712 53 targets
+715 68 def short(xs: list[int]) -> None:
+723 69 try:
+726 70 a, b, *c = xs
+748 71 print(a, b, c)
+l 724 754
+756 73 print("ValueError", e)
+l 755 758
+760 69 try:
+f 716 762 68 short
+765 76 def main() -> None:
+773 77 lists([1, 2, 3, 4])
+776 78 others((1, 2, 3), (1, "a", 2.5), {"a": 1, "b": 2})
+781 79 targets()
+783 80 short([])
+786 81 short([1])
+788 82 short([1, 2])
+790 83 a, *b = gen(0)
+830 84 print(a, b)
+f 766 835 76 main
+838 87 main()
+f 839 846 1 <module>

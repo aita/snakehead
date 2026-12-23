@@ -42,6 +42,7 @@ void main()
             snakehead::print(snakehead::exception_repr(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int> d3 = snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int>{{std::tuple<snakehead::Int,
@@ -60,6 +61,7 @@ void main()
             snakehead::print(snakehead::exception_repr(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
 }

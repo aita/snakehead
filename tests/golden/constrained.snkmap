@@ -91,11 +91,11 @@ f 144 149 41 scaled
 152 49 def local_use() -> None:
 165 50 b = Box(1)
 170 51 print(b.twice(), b.bump("s"), b.label())
-187 52 g = Grid(1, 2.5)
-192 53 print(g.scale("v"), g.total())
-202 54 p: Point[int] = Point(1)
-205 55 print(p.scaled(2), p.tagged(0.5, 3))
-f 153 217 49 local_use
+183 52 g = Grid(1, 2.5)
+188 53 print(g.scale("v"), g.total())
+197 54 p: Point[int] = Point(1)
+200 55 print(p.scaled(2), p.tagged(0.5, 3))
+f 153 213 49 local_use
 file constrained.cppm constrained.py
 0 24 main()
 file constrained.impl.cpp constrained.py
@@ -104,13 +104,13 @@ file constrained.impl.cpp constrained.py
 45 9 local_use()
 48 10 b = Box(3)
 53 11 print(b.x, b.twice(), b.bump([1, 2]), b.label())
-74 12 f: Box[float] = Box(1.5)
-79 13 print(f.x, f.twice(), f.bump(7), f.bump("t"))
-91 14 g = Grid(2, 3)
-96 15 h: Grid[float, int] = Grid(0.5, 4)
-102 16 print(g.total(), h.total())
-111 17 print(g.scale([1]), h.scale("s"))
-121 18 p: Point[int] = Point(2)
-123 19 q: Point[float] = Point(5)
-126 20 print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
-f 24 145 8 main
+70 12 f: Box[float] = Box(1.5)
+75 13 print(f.x, f.twice(), f.bump(7), f.bump("t"))
+85 14 g = Grid(2, 3)
+90 15 h: Grid[float, int] = Grid(0.5, 4)
+96 16 print(g.total(), h.total())
+103 17 print(g.scale([1]), h.scale("s"))
+113 18 p: Point[int] = Point(2)
+115 19 q: Point[float] = Point(5)
+118 20 print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
+f 24 139 8 main

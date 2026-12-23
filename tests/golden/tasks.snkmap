@@ -46,228 +46,228 @@ f 35 41 21 __init__
 f 60 65 27 __init__
 68 30 def __enter__(self) -> None:
 75 31 print("enter", self.name, frame())
-f 69 84 30 __enter__
-87 33 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-94 35 print("exit", self.name, frame(), exc is not None)
-f 88 104 33 __exit__
-131 182 def __init__(self) -> None:
-136 183 self.points = 0
-139 184 self.log: list[str] = []
-f 132 143 182 __init__
-159 240 def __init__(self, code: int) -> None:
-164 241 super().__init__()
-165 242 self.code = code
-f 160 166 240 __init__
-201 56 woke = await sleep(n)
-233 57 return woke * 10
-c 189 239 55 nap
-295 61 out: list[str] = []
-297 62 for n in names:
-309 63 text = await fetch(n)
-332 64 out.append(text)
-336 65 return out
-c 284 342 60 load_all
-403 69 print("child", label, "starts", frame())
-415 70 await sleep(1)
-445 71 print("child", label, "ends", frame())
-c 391 459 68 child
-516 43 for _ in range(n):
-528 44 woke = await sleep(1)
-551 45 self.ticks.append(woke)
-555 46 return len(self.ticks)
-c 505 562 42 Counter_tick
-619 81 await sleep(1)
-c 614 644 74 walker
-660 75 print("walker starts", frame())
-672 76 w = await nap(2)
-692 77 print("walker woke", w, frame())
-704 78 texts = await load_all(["ab", "c"])
+f 69 85 30 __enter__
+88 33 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+95 35 print("exit", self.name, frame(), exc is not None)
+f 89 106 33 __exit__
+133 182 def __init__(self) -> None:
+138 183 self.points = 0
+141 184 self.log: list[str] = []
+f 134 145 182 __init__
+161 240 def __init__(self, code: int) -> None:
+166 241 super().__init__()
+167 242 self.code = code
+f 162 168 240 __init__
+203 56 woke = await sleep(n)
+235 57 return woke * 10
+c 191 241 55 nap
+297 61 out: list[str] = []
+299 62 for n in names:
+311 63 text = await fetch(n)
+334 64 out.append(text)
+338 65 return out
+c 286 344 60 load_all
+405 69 print("child", label, "starts", frame())
+417 70 await sleep(1)
+447 71 print("child", label, "ends", frame())
+c 393 461 68 child
+518 43 for _ in range(n):
+530 44 woke = await sleep(1)
+553 45 self.ticks.append(woke)
+557 46 return len(self.ticks)
+c 507 564 42 Counter_tick
+621 81 await sleep(1)
+c 616 646 74 walker
+662 75 print("walker starts", frame())
+674 76 w = await nap(2)
+693 77 print("walker woke", w, frame())
+705 78 texts = await load_all(["ab", "c"])
 725 79 print("walker loaded", texts, frame())
 737 80 with Span("walk"):
-772 82 c = Counter()
-783 83 n = await c.tick(2)
-802 84 print("walker ticked", n, c.ticks)
-804 85 spawn(child("late"))
-815 86 print("walker ends", frame())
-c 648 829 74 walker
-908 90 await sleep(1)
-938 91 raise Oops(code)
-c 896 956 89 failing
-1006 96 await sleep(1)
-1028 97 print("fault ahead", xs[5])
-c 1001 1032 94 faulting
-1039 99 print("faulting cleanup", frame())
-c 1036 1045 94 faulting
-1062 95 try:
-c 1049 1089 94 faulting
-1152 104 await t
-1169 105 print(name, "saw done", frame())
-c 1147 1179 102 waiter
-1196 103 try:
-1212 107 print(name, "saw Oops", e.code, frame())
-1228 103 try:
-1234 109 print(name, "saw IndexError", frame())
-1249 103 try:
-1255 111 print(name, "saw TaskCancelled", frame())
-1270 103 try:
-c 1183 1284 102 waiter
-1356 117 await t
-1373 118 print(name, "saw done", frame())
-c 1351 1383 114 witness
-1400 116 try:
-1415 120 seen.append(e)
-1418 121 print(name, "saw", type(e).__name__, frame())
-1431 122 if len(seen) == 2:
-1432 123 print(name, "same object", seen[0] is seen[1])
-1441 116 try:
-c 1387 1451 114 witness
-1516 128 while True:
-1522 129 await sleep(1)
-1545 130 print("sleeper tick", frame())
-c 1512 1556 126 sleeper
-1563 132 print("sleeper cleanup", frame())
-c 1560 1569 126 sleeper
-1586 127 try:
-c 1573 1613 126 sleeper
-1683 136 await sleep(after)
-1713 137 print("cancelling", t.number(), frame())
-1734 138 t.cancel()
-1744 139 print("cancel asked", t.number(), frame())
-c 1671 1768 135 canceller
-1822 144 await sleep(5)
-c 1817 1847 142 stubborn
-1864 143 try:
-1878 146 print("stubborn ignores the cancel", frame())
-1893 143 try:
-1901 147 await sleep(1)
-1931 148 print("stubborn ends", frame())
-c 1851 1945 142 stubborn
-2008 154 await sleep(5)
-c 2003 2033 151 swallower
-2050 153 try:
-2064 156 print("swallower swallowed the cancel", frame())
-2079 153 try:
-2087 157 print("swallower ends", frame())
-c 2037 2101 151 swallower
-2162 162 text = await fetch("")
-2185 163 print("fetched", text)
-c 2157 2189 160 bad_fetch
-2206 161 try:
-2220 165 print("fetch failed", frame())
-2235 161 try:
-c 2193 2245 160 bad_fetch
-2313 169 print("quick", label, "runs", frame())
-c 2301 2327 168 quick
-2382 174 t = spawn(quick("never"))
-2393 175 t.cancel()
-2402 176 spawn(waiter("w-never", t))
-2413 177 await sleep(1)
-2443 178 print("spawner ends", frame())
-c 2370 2457 172 spawner
-2515 195 await sleep(1)
-2545 196 return x * 2
-c 2503 2551 193 scaled
-2611 195 await sleep(1)
-2641 196 return x * 2
-c 2599 2647 193 scaled
-2697 216 try:
-2706 219 print("scorer caught", e.code, frame())
-2715 216 try:
-c 2692 2722 204 scorer
-2730 222 w = await sleep(1)
-c 2726 2737 204 scorer
-2746 217 await failing(3)
-c 2741 2760 204 scorer
-2776 207 total = await nap(1) + await nap(1)
-2817 208 print("scorer total", total, frame())
-2828 209 sc.log.append(f"fetched {await fetch('xyz')} at {frame()}")
-2873 210 sc.points += await sleep(1)
-2910 211 print("scorer points", sc.points, sc.log, frame())
-2924 212 if len(await load_all(["q"])) == 1:
-2945 213 print("scorer loaded one", frame())
-2958 214 while await sleep(1) < 12:
-2993 215 print("scorer waits", frame())
-3003 216 try:
-3019 222 w = await sleep(1)
-3051 223 print("scorer finally", w, frame())
-3062 216 try:
-3071 224 print("scorer twice", await twice("ab"), await twice(3), frame())
-3123 225 print("scorer scaled", await scaled(2), await scaled(1.5), frame())
-3175 226 print("scorer tagged", await tagged(2, "t"), await tagged(1.5, [0]), frame())
-3228 227 cc = Counter()
-3239 228 print("scorer counter", await cc.double(3), await cc.double(2.5), cc.ticks, frame())
-c 2764 3294 204 scorer
-3423 232 await sleep(3)
-3452 233 sc.points = 100
-3454 234 print("meddler set points", frame())
-c 3411 3468 231 meddler
-3529 50 woke = await sleep(1)
-3560 51 self.ticks.append(woke)
-3563 52 return x * 2
-c 3517 3569 48 Counter_double
-3631 50 woke = await sleep(1)
-3662 51 self.ticks.append(woke)
-3665 52 return x * 2
-c 3619 3671 48 Counter_double
-3718 39 def __init__(self) -> None:
-3725 40 self.ticks: list[int] = []
-f 3719 3729 39 __init__
-3732 42 async def tick(self, n: int) -> int:
-f 3733 3738 42 tick
-3743 245 def host_exceptions() -> None:
-3749 248 try:
-3753 249 raise Lost(3)
-l 3750 3758
-3760 251 print("caught", type(e).__name__, isinstance(e, Lost), isinstance(e, Exception))
-3763 252 if isinstance(e, Lost):
-3764 253 print("code", e.code)
-l 3759 3768
-3769 248 try:
-3770 254 try:
-3773 255 try:
-3777 256 raise TaskCancelled()
-l 3774 3778
-3780 258 print("TaskCancelled caught as an Exception")
-l 3779 3782
-3783 255 try:
-l 3771 3784
-3786 260 print("caught", type(e).__name__, isinstance(e, TaskCancelled), isinstance(e, Exception), isinstance(e, FetchError))
-l 3785 3791
-3792 254 try:
-f 3744 3794 245 host_exceptions
-3797 263 def setup() -> None:
-3802 264 host_exceptions()
-3805 265 spawn(walker())
-3808 266 f = spawn(failing(7))
-3816 267 spawn(waiter("w-fail", f))
-3821 268 seen_fail: list[BaseException] = []
-3823 269 spawn(witness("x-fail-1", f, seen_fail))
-3829 270 spawn(witness("x-fail-2", f, seen_fail))
-3835 271 g = spawn(faulting([1, 2]))
-3840 272 spawn(waiter("w-fault", g))
-3845 273 s = spawn(sleeper())
-3850 274 spawn(waiter("w-cancel", s))
-3855 275 seen_cancel: list[BaseException] = []
-3857 276 spawn(witness("x-cancel-1", s, seen_cancel))
-3863 277 spawn(witness("x-cancel-2", s, seen_cancel))
-3869 278 spawn(canceller(s, 2))
-3874 279 sw = spawn(swallower())
-3879 280 spawn(waiter("w-swallow", sw))
-3884 281 spawn(canceller(sw, 1))
-3889 282 st = spawn(stubborn())
-3894 283 spawn(canceller(st, 1))
-3899 284 spawn(bad_fetch())
-3902 285 q = spawn(quick("first"))
-3907 286 q.cancel()
-3911 287 spawn(waiter("w-quick", q))
-3916 288 spawn(spawner())
-3919 289 sc = Score()
-3923 290 spawn(scorer(sc))
-3927 291 spawn(meddler(sc))
-f 3798 3931 263 setup
-3935 294 def churn(r: int) -> int:
-3940 296 junk: list[list[int]] = []
-3944 297 for i in range(40):
-3946 298 junk.append([r, i, r * i])
-3948 299 return len(junk)
-f 3936 3949 294 churn
+771 82 c = Counter()
+782 83 n = await c.tick(2)
+800 84 print("walker ticked", n, c.ticks)
+802 85 spawn(child("late"))
+813 86 print("walker ends", frame())
+c 650 827 74 walker
+906 90 await sleep(1)
+936 91 raise Oops(code)
+c 894 953 89 failing
+1003 96 await sleep(1)
+1025 97 print("fault ahead", xs[5])
+c 998 1029 94 faulting
+1036 99 print("faulting cleanup", frame())
+c 1033 1042 94 faulting
+1059 95 try:
+c 1046 1086 94 faulting
+1149 104 await t
+1166 105 print(name, "saw done", frame())
+c 1144 1176 102 waiter
+1193 103 try:
+1209 107 print(name, "saw Oops", e.code, frame())
+1225 103 try:
+1231 109 print(name, "saw IndexError", frame())
+1246 103 try:
+1252 111 print(name, "saw TaskCancelled", frame())
+1267 103 try:
+c 1180 1281 102 waiter
+1353 117 await t
+1370 118 print(name, "saw done", frame())
+c 1348 1380 114 witness
+1397 116 try:
+1412 120 seen.append(e)
+1415 121 print(name, "saw", type(e).__name__, frame())
+1428 122 if len(seen) == 2:
+1429 123 print(name, "same object", seen[0] is seen[1])
+1438 116 try:
+c 1384 1448 114 witness
+1513 128 while True:
+1519 129 await sleep(1)
+1542 130 print("sleeper tick", frame())
+c 1509 1553 126 sleeper
+1560 132 print("sleeper cleanup", frame())
+c 1557 1566 126 sleeper
+1583 127 try:
+c 1570 1610 126 sleeper
+1680 136 await sleep(after)
+1710 137 print("cancelling", t.number(), frame())
+1731 138 t.cancel()
+1741 139 print("cancel asked", t.number(), frame())
+c 1668 1765 135 canceller
+1819 144 await sleep(5)
+c 1814 1844 142 stubborn
+1861 143 try:
+1875 146 print("stubborn ignores the cancel", frame())
+1890 143 try:
+1898 147 await sleep(1)
+1928 148 print("stubborn ends", frame())
+c 1848 1942 142 stubborn
+2005 154 await sleep(5)
+c 2000 2030 151 swallower
+2047 153 try:
+2061 156 print("swallower swallowed the cancel", frame())
+2076 153 try:
+2084 157 print("swallower ends", frame())
+c 2034 2098 151 swallower
+2159 162 text = await fetch("")
+2182 163 print("fetched", text)
+c 2154 2186 160 bad_fetch
+2203 161 try:
+2217 165 print("fetch failed", frame())
+2232 161 try:
+c 2190 2242 160 bad_fetch
+2310 169 print("quick", label, "runs", frame())
+c 2298 2324 168 quick
+2379 174 t = spawn(quick("never"))
+2390 175 t.cancel()
+2399 176 spawn(waiter("w-never", t))
+2410 177 await sleep(1)
+2440 178 print("spawner ends", frame())
+c 2367 2454 172 spawner
+2512 195 await sleep(1)
+2542 196 return x * 2
+c 2500 2548 193 scaled
+2608 195 await sleep(1)
+2638 196 return x * 2
+c 2596 2644 193 scaled
+2694 216 try:
+2703 219 print("scorer caught", e.code, frame())
+2712 216 try:
+c 2689 2719 204 scorer
+2727 222 w = await sleep(1)
+c 2723 2734 204 scorer
+2743 217 await failing(3)
+c 2738 2757 204 scorer
+2773 207 total = await nap(1) + await nap(1)
+2812 208 print("scorer total", total, frame())
+2823 209 sc.log.append(f"fetched {await fetch('xyz')} at {frame()}")
+2868 210 sc.points += await sleep(1)
+2905 211 print("scorer points", sc.points, sc.log, frame())
+2919 212 if len(await load_all(["q"])) == 1:
+2939 213 print("scorer loaded one", frame())
+2952 214 while await sleep(1) < 12:
+2987 215 print("scorer waits", frame())
+2997 216 try:
+3013 222 w = await sleep(1)
+3045 223 print("scorer finally", w, frame())
+3056 216 try:
+3065 224 print("scorer twice", await twice("ab"), await twice(3), frame())
+3115 225 print("scorer scaled", await scaled(2), await scaled(1.5), frame())
+3165 226 print("scorer tagged", await tagged(2, "t"), await tagged(1.5, [0]), frame())
+3216 227 cc = Counter()
+3227 228 print("scorer counter", await cc.double(3), await cc.double(2.5), cc.ticks, frame())
+c 2761 3282 204 scorer
+3411 232 await sleep(3)
+3440 233 sc.points = 100
+3442 234 print("meddler set points", frame())
+c 3399 3456 231 meddler
+3517 50 woke = await sleep(1)
+3548 51 self.ticks.append(woke)
+3551 52 return x * 2
+c 3505 3557 48 Counter_double
+3619 50 woke = await sleep(1)
+3650 51 self.ticks.append(woke)
+3653 52 return x * 2
+c 3607 3659 48 Counter_double
+3706 39 def __init__(self) -> None:
+3713 40 self.ticks: list[int] = []
+f 3707 3717 39 __init__
+3720 42 async def tick(self, n: int) -> int:
+f 3721 3726 42 tick
+3731 245 def host_exceptions() -> None:
+3736 248 try:
+3740 249 raise Lost(3)
+l 3737 3743
+3745 251 print("caught", type(e).__name__, isinstance(e, Lost), isinstance(e, Exception))
+3748 252 if isinstance(e, Lost):
+3749 253 print("code", e.code)
+l 3744 3753
+3754 248 try:
+3755 254 try:
+3758 255 try:
+3762 256 raise TaskCancelled()
+l 3759 3763
+3765 258 print("TaskCancelled caught as an Exception")
+l 3764 3767
+3768 255 try:
+l 3756 3769
+3771 260 print("caught", type(e).__name__, isinstance(e, TaskCancelled), isinstance(e, Exception), isinstance(e, FetchError))
+l 3770 3776
+3777 254 try:
+f 3732 3779 245 host_exceptions
+3782 263 def setup() -> None:
+3790 264 host_exceptions()
+3793 265 spawn(walker())
+3796 266 f = spawn(failing(7))
+3801 267 spawn(waiter("w-fail", f))
+3806 268 seen_fail: list[BaseException] = []
+3808 269 spawn(witness("x-fail-1", f, seen_fail))
+3814 270 spawn(witness("x-fail-2", f, seen_fail))
+3820 271 g = spawn(faulting([1, 2]))
+3825 272 spawn(waiter("w-fault", g))
+3830 273 s = spawn(sleeper())
+3835 274 spawn(waiter("w-cancel", s))
+3840 275 seen_cancel: list[BaseException] = []
+3842 276 spawn(witness("x-cancel-1", s, seen_cancel))
+3848 277 spawn(witness("x-cancel-2", s, seen_cancel))
+3854 278 spawn(canceller(s, 2))
+3859 279 sw = spawn(swallower())
+3864 280 spawn(waiter("w-swallow", sw))
+3869 281 spawn(canceller(sw, 1))
+3874 282 st = spawn(stubborn())
+3879 283 spawn(canceller(st, 1))
+3884 284 spawn(bad_fetch())
+3887 285 q = spawn(quick("first"))
+3892 286 q.cancel()
+3903 287 spawn(waiter("w-quick", q))
+3909 288 spawn(spawner())
+3912 289 sc = Score()
+3916 290 spawn(scorer(sc))
+3920 291 spawn(meddler(sc))
+f 3783 3925 263 setup
+3929 294 def churn(r: int) -> int:
+3934 296 junk: list[list[int]] = []
+3938 297 for i in range(40):
+3940 298 junk.append([r, i, r * i])
+3943 299 return len(junk)
+f 3930 3944 294 churn

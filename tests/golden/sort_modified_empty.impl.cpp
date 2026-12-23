@@ -159,7 +159,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::sort_modified_empty::main();
     SNK_CHECK(54);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (sort_modified_empty.py's top): it runs once, at the first import of the module (again after one that raised).

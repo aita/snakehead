@@ -204,11 +204,19 @@ let types_made : (string, Cdef.ctype list) Hashtbl.t = Hashtbl.create 4
 type defined = { in_module : string; pyname : string; cmod : cmod; cb : Cdef.callback; on_error : Syntax.Ast.expr option }
 let defined : defined list ref = ref []
 
+(* The same of a program read from its HIR's JSON (Hirjson), which has no cdefs: whether C may
+   call the program, and its functions that C calls (module, name). Lifetime: one program. *)
+let read_called_by_c : (string * string) list option ref = ref None
+let called_by_c in_module pyname =
+  match !read_called_by_c with
+  | Some fs -> List.mem (in_module, pyname) fs
+  | None -> List.exists (fun d -> d.in_module = in_module && d.pyname = pyname) !defined
+
 (* A list that lives as long as they do (Cdata_check's classes): emptied with them *)
 let resets : (unit -> unit) list ref = ref []
 let on_reset (l : 'a list ref) = resets := (fun () -> l := []) :: !resets; l
 
-let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; defined := []; List.iter (fun f -> f ()) !resets
+let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; defined := []; read_called_by_c := None; List.iter (fun f -> f ()) !resets
 
 let is_module n = Hashtbl.mem modules n
 let find n = Hashtbl.find modules n
@@ -315,7 +323,7 @@ let is_wrapper_cpp s = String.starts_with ~prefix:"ffi_fn_" s
 let defines_callbacks (m : cmod) = m.callbacks <> []
 (* Whether a call of a C function may run the program's code. Any may once there is one that C
    calls: a pointer to it goes to a function of another generated module too. *)
-let may_call_back () = List.exists defines_callbacks (used ())
+let may_call_back () = !read_called_by_c <> None || List.exists defines_callbacks (used ())
 let wrapper_calls_back cpp = is_wrapper_cpp cpp && may_call_back ()
 let slot_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_%s_%s" (mangle m) f.name
 

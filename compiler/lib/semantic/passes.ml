@@ -76,6 +76,7 @@ let check_hashed (p : program) =
             | TClass k when find_method k "__hash__" <> None -> true
             | TClass k when is_namedtuple k -> Types.hashable f.fty   (* as its tuple (Structural.nt_decls) *)
             | TClass k when (generic_of k).dhash -> hashed (generic_of k); true
+            | (TTuple _ | TTupleOf _ | TUnion _ | TOptional _) as t when Types.hashable t -> parts t; true
             | _ -> false in
           if not ok then
             Syntax.Diag.error f.floc "%s is a dict key or set element, hashed by its fields, but its field %s is a %s: not supported yet (int, str, bool, Enum and hashable objects are)"
@@ -83,8 +84,45 @@ let check_hashed (p : program) =
       Builtins.mark_compared (TClass cls);
       (* a missing key's KeyError shows its repr: generated where it can be *)
       (try Builtins.printable_check cls.cloc (TClass cls) with Syntax.Diag.Error _ -> ())
-    end in
+    end
+  (* the dataclasses a tuple or a union holds, hashed with it *)
+  and parts = function
+    | TClass k when Types.hashed_by_fields k -> hashed (generic_of k)
+    | TTuple ts | TUnion ts -> List.iter parts ts
+    | TTupleOf t | TOptional t -> parts t
+    | _ -> () in
   List.iter (fun (cls : cls) -> if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)) (program_classes p)
+
+(* What generic code does with the classes its type parameters stand for (Type_args): the
+   __eq__ and __repr__ dataclasses generate are written where it may run them, and an instance
+   printed through a __repr__ that shows values of its type parameters shows printable ones. *)
+let check_type_args (p : program) =
+  if !Type_args.compared then
+    List.iter (fun (c : cls) ->
+        if (not c.cbuiltin) && c.tparams = [] then
+          if Builtins.eq_comparable (TClass c) then Builtins.mark_compared (TClass c)
+          else if c.dataclass && c.deq then begin
+            enter_mod c.cmod;
+            Syntax.Diag.warn Syntax.Diag.May_diff c.cloc ~hint:"write an __eq__ on it"
+              "%s is held by a generic class or function, where it is compared as the same object: a field of it cannot be compared as CPython does" c.cname
+          end) !Type_args.classes;
+  let seen : cls list ref = ref [] in   (* a class may hold itself: @dataclass class N: c: deque["N"] *)
+  let rec shown () =
+    match !Type_args.printed with
+    | (_, _, c) :: rest when List.exists (fun (k : cls) -> generic_of k == generic_of c && List.for_all2 equal_ty k.targs c.targs) !seen ->
+      Type_args.printed := rest;
+      shown ()
+    | [] -> ()
+    | (m, loc, c) :: rest ->
+      Type_args.printed := rest;
+      seen := c :: !seen;
+      if List.memq (generic_of c) !Type_args.showing then begin
+        enter_mod m;
+        List.iter (Builtins.printable_check loc) c.targs
+      end;
+      shown () in
+  shown ();
+  ignore p
 
 (* The differences from CPython (SPEC.md 8.1) the compiler can see at a site, as warnings
    (Syntax.Diag.warn; COMPILER.md, Warnings): after the analyses, which say which functions are
@@ -96,7 +134,14 @@ let cpython_diffs (p : program) =
   let rec holds_float = function
     | TFloat -> true
     | TTuple ts -> List.exists holds_float ts
-    | TTupleOf t | TList t -> holds_float t
+    | TTupleOf t | TList t | TOptional t | TDict (_, t) -> holds_float t
+    | TUnion ts -> List.exists holds_float ts
+    | _ -> false in
+  (* a container of floats, itself or a union's member (a float alone compares by value in CPython
+     too) *)
+  let rec float_container = function
+    | (TTuple _ | TTupleOf _ | TList _) as t -> holds_float t
+    | TUnion ts -> List.exists (function TDict (_, t) -> holds_float t | t -> float_container t) ts
     | _ -> false in
   (* a tuple holding a float, which CPython compares with an identity test first (4.3 row 8),
      or a NamedTuple (a tuple) or a dataclass ordered as a tuple of its fields with one *)
@@ -140,8 +185,21 @@ let cpython_diffs (p : program) =
         | Syntax.Ast.With (_, b) -> W.contains_yield b || yield_in_cleanup b
         | Syntax.Ast.If (_, a, b) | Syntax.Ast.For (_, _, a, b) | Syntax.Ast.While (_, a, b) -> yield_in_cleanup a || yield_in_cleanup b
         | _ -> false) body in
+  (* a set of strs printed (alone or in a container): 8.1 item 11, as hash() of a str *)
+  let rec str_set = function
+    | TSet t | TFrozenSet t -> has_str t || str_set t
+    | TList t | TTupleOf t | TOptional t | TDictView (_, _, t) -> str_set t
+    | TDict (k, v) -> str_set k || str_set v
+    | TTuple ts | TUnion ts -> List.exists str_set ts
+    | _ -> false in
+  let set_text (x : expr) (shown : expr list) =
+    if List.exists (fun (y : expr) -> str_set y.ty) shown then
+      may ~once:"str-set-order" x.loc ~hint:"print sorted(s); CPython's order of a set of strs changes from run to run too (PYTHONHASHSEED)"
+        "a set of strs prints in the order CPython gives it under PYTHONHASHSEED=0" in
   let exprs (x : expr) =
     match x.e with
+    | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, args, _) -> set_text x args
+    | Format ps -> set_text x (List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps)
     | Call (Builtin { bk = Hash t; _ }, _, _) when has_str t ->
       (* 8.1 item 11: once per build *)
       may ~once:"str-hash" x.loc ~hint:"do not keep or print the hash of a str; CPython's changes from run to run too (PYTHONHASHSEED)"
@@ -154,7 +212,7 @@ let cpython_diffs (p : program) =
       may ~once:("math-ulp:" ^ !Syntax.Diag.file) x.loc ~hint:"compare the results with math.isclose(), not =="
         "math.sin and math.cos come from the platform's libm, which can be an ulp off CPython's results"
     | Arith (Syntax.Ast.Pow, a, b) when a.ty = TFloat && frac_pow (Builtins.const_float a) b -> row5 x.loc
-    | Compare (_, a, _) when (match a.ty with TTuple _ | TTupleOf _ | TList _ -> holds_float a.ty | _ -> false) ->
+    | Compare (_, a, _) when float_container a.ty ->
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
         "comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a)"
     | Chain (a :: _, _) when (match a.ty with TTuple _ | TTupleOf _ | TList _ -> holds_float a.ty | _ -> false) ->
@@ -205,7 +263,7 @@ let cpython_diffs (p : program) =
       (* 8.1 item 3 *)
       may loc ~hint:"keep the depth well below CPython's limit (1000), or make it a loop"
         "%s is on a cycle of calls (direct, through a function value or a method's dispatch): the depth at which RecursionError is raised differs from CPython's"
-        (if name = "lambda" then "this lambda" else name)
+        (if name = "lambda" then "this lambda" else Option.value (Syntax.Ctxmgr.source_name name loc.line) ~default:name)
     end;
     (* a @contextmanager function's generator: its __exit__ finishes or closes it (Syntax.Ctxmgr) *)
     if generator && yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
@@ -238,6 +296,7 @@ let cpython_diffs (p : program) =
 
 let analyse (p : program) =
   check_hashed p;
+  check_type_args p;
   definite_assignment p;
   Jobs_check.program p;
   Unset.classes p;
