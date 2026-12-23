@@ -655,6 +655,7 @@ void First_::add(Node_* node)
             this->table.set(node->arg, 1);
             return;
         } else if (op == SET_) {
+            budget -= 12;
             snakehead::bytes table = node->high == HIGH_NONE_ ? node->table : node->wide;
             snakehead::shadow::root<2>(snk_roots_, table);
             for (std::int64_t c = 0; c < 256; c++) {
@@ -669,21 +670,21 @@ void First_::add(Node_* node)
             snakehead::shadow::root<1>(snk_roots_, node = node->nxt);
         } else if (op == REPEAT_ONE_ || op == MIN_REPEAT_ONE_ || op == POSSESSIVE_REPEAT_ONE_) {
             add(node->sub);
-            SNK_CHECK(602);
+            SNK_CHECK(603);
             if (node->lo > 0) {
                 return;
             }
             snakehead::shadow::root<1>(snk_roots_, node = node->nxt);
         } else if (op == REPEAT_) {
             add(node->sub);
-            SNK_CHECK(607);
+            SNK_CHECK(608);
             if (node->lo > 0) {
                 return;
             }
             snakehead::shadow::root<1>(snk_roots_, node = node->nxt->nxt);
         } else if (op == POSSESSIVE_REPEAT_) {
             add(node->sub);
-            SNK_CHECK(612);
+            SNK_CHECK(613);
             if (node->lo > 0) {
                 return;
             }
@@ -697,9 +698,9 @@ void First_::add(Node_* node)
                 for (Node_* alt : snk_held_7) {
                     snakehead::shadow::root<4>(snk_roots_, alt);
                     snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(619);
+                    SNK_SAFEPOINT(620);
                     add(alt->nxt);
-                    SNK_CHECK(620);
+                    SNK_CHECK(621);
                 }
             }
             return;
@@ -728,7 +729,7 @@ const snakehead::Descriptor First_::descriptor{"re._engine._First", nullptr, &Fi
 
 namespace snk::re::_engine {
 
-// L637: def __init__(self, code: list[int], groups: int, istext: bool) -> None:
+// L638: def __init__(self, code: list[int], groups: int, istext: bool) -> None:
 void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups, bool istext)
 {
     SNK_LIB_FRAME(void);
@@ -750,7 +751,7 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
     snakehead::shadow::root<5>(snk_roots_, head);
     linker->block(0, snakehead::len(code), snakehead::list<Node_*>{head});
     snakehead::shadow::root<1>(snk_roots_, code);
-    SNK_CHECK(642);
+    SNK_CHECK(643);
     this->node = head->nxt;
     search_kind = static_cast<std::int64_t>(0);
     least = static_cast<std::int64_t>(0);
@@ -766,12 +767,12 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
     set = head;
     snakehead::shadow::unroot<5>(snk_roots_);
     ::snk::re::_engine::_mark_alternatives(this->node);
-    SNK_CHECK(652);
-    // L653: self.run: _Node | None = _run_of(self.node, istext) if not linker.refers else None
+    SNK_CHECK(653);
+    // L654: self.run: _Node | None = _run_of(self.node, istext) if not linker.refers else None
     Node_* value_1;
     if (!linker->refers) {
         Node_* _run_of_1 = ::snk::re::_engine::_run_of(this->node, istext);
-        SNK_CHECK(653);
+        SNK_CHECK(654);
         snakehead::shadow::root<6>(snk_roots_, value_1 = _run_of_1);
     } else {
         snakehead::shadow::root<6>(snk_roots_, value_1 = nullptr);
@@ -790,11 +791,11 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
                 snakehead::shadow::root<9>(snk_roots_, c);
                 if (istext) {
                     ::snk::re::_engine::_utf8(c, part);
-                    SNK_CHECK(663);
+                    SNK_CHECK(664);
                 } else if (c < 256) {
                     part.append(c);
                     snakehead::shadow::root<9>(snk_roots_, c);
-                    SNK_CHECK(665);
+                    SNK_CHECK(666);
                 } else {
                     fits = false;
                 }
@@ -815,9 +816,9 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
             return;
         }
         if ((flags & ::snk::re::_constants::SRE_INFO_CHARSET) != 0) {
-            // L679: self.set = linker.set_node(code[5:1 + code[1]], _FOLD_NONE, False)
+            // L680: self.set = linker.set_node(code[5:1 + code[1]], _FOLD_NONE, False)
             Node_* set_node_1 = linker->set_node(code.slice(5, 1 + code[1]), FOLD_NONE_, false);
-            SNK_CHECK(679);
+            SNK_CHECK(680);
             set = set_node_1;
             this->first = snakehead::stored<snakehead::bytes>(this,
                                                               set->high == HIGH_NONE_ ? set->table : set->wide);
@@ -835,11 +836,11 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
     }
     First_* first = snakehead::init_rooted(_first_obj.make());
     snakehead::shadow::root<11>(snk_roots_, first);
-    SNK_CHECK(686);
+    SNK_CHECK(687);
     first->add(node);
     snakehead::shadow::root<10>(snk_roots_, node);
     snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(687);
+    SNK_CHECK(688);
     if (first->known) {
         this->first = snakehead::stored<snakehead::bytes>(this,
                                                           snakehead::bytes::of_view(first->table));
@@ -876,7 +877,7 @@ const snakehead::Descriptor Program::descriptor{"re._engine.Program", nullptr, &
 
 namespace snk::re::_engine {
 
-// L806: def __init__(self, node: _Node, prev: "_Repeat | None") -> None:
+// L807: def __init__(self, node: _Node, prev: "_Repeat | None") -> None:
 void Repeat_::init_(Node_* node, Repeat_* prev)
 {
     count = static_cast<std::int64_t>(-1);
@@ -901,7 +902,7 @@ const snakehead::Descriptor Repeat_::descriptor{"re._engine._Repeat", nullptr, &
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<Repeat_>};
 
-// L816: def __init__(self, node: _Node) -> None:
+// L817: def __init__(self, node: _Node) -> None:
 void Frame_::init_(Node_* node)
 {
     jump = static_cast<std::int64_t>(0);
@@ -944,7 +945,7 @@ const snakehead::Descriptor Frame_::descriptor{"re._engine._Frame", nullptr, &Fr
 
 namespace snk::re::_engine {
 
-// L833: def __init__(self, program: Program, text: Any, begin: i64, start: i64, end: i64) -> None:
+// L834: def __init__(self, program: Program, text: Any, begin: i64, start: i64, end: i64) -> None:
 void State::init_(Program* program, snakehead::Any text, std::int64_t begin, std::int64_t start,
                   std::int64_t end)
 {
@@ -972,7 +973,7 @@ void State::init_(Program* program, snakehead::Any text, std::int64_t begin, std
     top = snakehead::init(snakehead::make<Frame_>(), program->node);
 }
 
-// L850: def again(self, text: Any, begin: i64, start: i64, end: i64) -> None:
+// L851: def again(self, text: Any, begin: i64, start: i64, end: i64) -> None:
 // Ready for another text: as a new one, but for the memory it holds already.
 void State::again(snakehead::Any text, std::int64_t begin, std::int64_t start, std::int64_t end)
 {
@@ -986,7 +987,7 @@ void State::again(snakehead::Any text, std::int64_t begin, std::int64_t start, s
     reset();
 }
 
-// L861: def reset(self) -> None:
+// L862: def reset(self) -> None:
 void State::reset()
 {
     lastmark = static_cast<std::int64_t>(-1);
@@ -995,7 +996,7 @@ void State::reset()
     saved.clear();
 }
 
-// L867: def advance(self) -> None:
+// L868: def advance(self) -> None:
 // After a match: the next search starts at its end, and an empty match there is no match
 // again where this one was empty.
 void State::advance()
@@ -1005,24 +1006,24 @@ void State::advance()
     reset();
 }
 
-// L874: def match(self) -> bool:
+// L875: def match(self) -> bool:
 bool State::match()
 {
     SNK_LIB_FRAME(bool);
     ptr = start;
-    // L876: return _match(self, self.program.node, True)
+    // L877: return _match(self, self.program.node, True)
     bool _match_1 = ::snk::re::_engine::_match(this, program->node, true);
-    SNK_CHECK(876);
+    SNK_CHECK(877);
     return _match_1;
 }
 
-// L878: def search(self) -> bool:
+// L879: def search(self) -> bool:
 bool State::search()
 {
     SNK_LIB_FRAME(bool);
-    // L879: return _search(self)
+    // L880: return _search(self)
     bool _search_1 = ::snk::re::_engine::_search(this);
-    SNK_CHECK(879);
+    SNK_CHECK(880);
     return _search_1;
 }
 
@@ -1502,7 +1503,7 @@ Node_* _literal_node(snakehead::bytearray literal)
     return node;
 }
 
-// L693: def _mark_alternatives(start: _Node) -> None:
+// L694: def _mark_alternatives(start: _Node) -> None:
 // Gives each alternative of the branches reached from a node its first bytes, and each
 // REPEAT_ONE those of what follows it.
 void _mark_alternatives(Node_* start)
@@ -1518,7 +1519,7 @@ void _mark_alternatives(Node_* start)
         snakehead::shadow::root<0>(snk_roots_, seen);
         Node_* node = seen.pop();
         snakehead::shadow::root<2>(snk_roots_, node);
-        SNK_CHECK(699);
+        SNK_CHECK(700);
         while (!done.contains(snakehead::id_of(node))) {
             snakehead::shadow::root<2>(snk_roots_, node);
             done.add(snakehead::id_of(node));
@@ -1530,7 +1531,7 @@ void _mark_alternatives(Node_* start)
                     snakehead::shadow::root<4>(snk_roots_, alt_item_1);
                     snakehead::shadow::root<3>(snk_roots_, alt = alt_item_1);
                     ::snk::re::_engine::_mark_alternative(alt);
-                    SNK_CHECK(705);
+                    SNK_CHECK(706);
                     seen.append(alt->nxt);
                 }
             } else if (op == GROUPREF_EXISTS_) {
@@ -1541,7 +1542,7 @@ void _mark_alternatives(Node_* start)
                 }
             } else if (op == REPEAT_ONE_) {
                 ::snk::re::_engine::_mark_alternative(node);
-                SNK_CHECK(711);
+                SNK_CHECK(712);
             } else if (!snakehead::same_object(node->sub,
                                                node) && op != MIN_REPEAT_ONE_ && op != POSSESSIVE_REPEAT_ONE_) {
                 snakehead::shadow::root<2>(snk_roots_, node);
@@ -1558,7 +1559,7 @@ void _mark_alternatives(Node_* start)
     snakehead::shadow::root<0>(snk_roots_, seen);
 }
 
-// L717: def _follows(table: bytes, c: i64, istext: bool) -> bool:
+// L718: def _follows(table: bytes, c: i64, istext: bool) -> bool:
 bool _follows(snakehead::bytes table, std::int64_t c, bool istext)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(table));
@@ -1567,7 +1568,7 @@ bool _follows(snakehead::bytes table, std::int64_t c, bool istext)
                                c) && !(istext && snakehead::fixed_and<std::int64_t>(c, static_cast<std::int64_t>(192)) == 128);
 }
 
-// L722: def _back_to(st: State, node: _Node, floor: i64, ptr: i64) -> i64:
+// L723: def _back_to(st: State, node: _Node, floor: i64, ptr: i64) -> i64:
 // The last place from ptr back to floor at which what follows the REPEAT_ONE may match, or -1
 // where there is none (it needs a character).
 std::int64_t _back_to(State* st, Node_* node, std::int64_t floor, std::int64_t ptr)
@@ -1597,7 +1598,7 @@ std::int64_t _back_to(State* st, Node_* node, std::int64_t floor, std::int64_t p
     return static_cast<std::int64_t>(-1);
 }
 
-// L737: def _run_of(node: _Node, istext: bool) -> _Node | None:
+// L738: def _run_of(node: _Node, istext: bool) -> _Node | None:
 // The repeat a pattern starts with, where nothing it repeats may start what follows it: then
 // a search that fails at a place of a run fails at every later one of it (`(\w+)@`), as the only
 // end that may do is the run's. (Not for a pattern that refers to what a group holds.)
@@ -1610,7 +1611,7 @@ Node_* _run_of(Node_* node, bool istext)
         return nullptr;
     }
     Node_* one = node->sub;
-    // L746: for c in range(128 if istext else 256):
+    // L747: for c in range(128 if istext else 256):
     //           if one.table[c] != 0 if one.op == _SET else one.arg == c:
     //               if node.arg == c or (node.arg == -2 and node.table[c] != 0) or node.arg == -1:
     //                   return None
@@ -1656,7 +1657,7 @@ Node_* _run_of(Node_* node, bool istext)
     return node;
 }
 
-// L753: def _after_run(st: State, node: _Node, ptr: i64) -> i64:
+// L754: def _after_run(st: State, node: _Node, ptr: i64) -> i64:
 // Where a search goes on that failed at ptr, for a pattern with such a repeat first.
 std::int64_t _after_run(State* st, Node_* node, std::int64_t ptr)
 {
@@ -1669,7 +1670,7 @@ std::int64_t _after_run(State* st, Node_* node, std::int64_t ptr)
     std::int64_t stop = ::snk::re::_engine::_count(st, node->sub, ptr,
                                                    static_cast<std::int64_t>(4611686018427387904));
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(756);
+    SNK_CHECK(757);
     std::int64_t at = ptr;
     while (at < stop && snakehead::re::load(text, at) < 128) {
         snakehead::shadow::root<2>(snk_roots_, text);
@@ -1686,7 +1687,7 @@ std::int64_t _after_run(State* st, Node_* node, std::int64_t ptr)
                                                       ptr) : snakehead::fixed_add<std::int64_t>(ptr, static_cast<std::int64_t>(1));
 }
 
-// L767: def _mark_alternative(alt: _Node) -> None:
+// L768: def _mark_alternative(alt: _Node) -> None:
 void _mark_alternative(Node_* alt)
 {
     SNK_LIB_FRAME(void);
@@ -1706,11 +1707,11 @@ void _mark_alternative(Node_* alt)
     }
     First_* first = snakehead::init_rooted(_first_obj.make());
     snakehead::shadow::root<3>(snk_roots_, first);
-    SNK_CHECK(775);
+    SNK_CHECK(776);
     first->add(node);
     snakehead::shadow::root<2>(snk_roots_, node);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(776);
+    SNK_CHECK(777);
     if (first->known) {
         alt->table = snakehead::stored<snakehead::bytes>(alt,
                                                          snakehead::bytes::of_view(first->table));
@@ -1719,10 +1720,10 @@ void _mark_alternative(Node_* alt)
     }
 }
 
-// L882: def _save_marks(st: State, lastmark: i64) -> None:
+// L883: def _save_marks(st: State, lastmark: i64) -> None:
 void _save_marks(State* st, std::int64_t lastmark)
 {
-    // L883: for i in range(int(lastmark) + 1):
+    // L884: for i in range(int(lastmark) + 1):
     //           st.saved.append(st.marks[i])
     SNK_ROOTS(snakehead::ctx(), decltype(st), snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
@@ -1756,7 +1757,7 @@ void _save_marks(State* st, std::int64_t lastmark)
     }
 }
 
-// L887: def _restore_marks(st: State, lastmark: i64) -> None:
+// L888: def _restore_marks(st: State, lastmark: i64) -> None:
 void _restore_marks(State* st, std::int64_t lastmark)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(st), snakehead::Int, snakehead::Int, snakehead::Int,
@@ -1766,7 +1767,7 @@ void _restore_marks(State* st, std::int64_t lastmark)
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::Int at = snakehead::len(st->saved) - n;
     snakehead::shadow::root<2>(snk_roots_, at);
-    // L890: for i in range(n):
+    // L891: for i in range(n):
     //           st.marks[i] = st.saved[at + i]
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<3>(snk_roots_, i_from_1);
@@ -1798,11 +1799,11 @@ void _restore_marks(State* st, std::int64_t lastmark)
     }
 }
 
-// L894: def _drop_marks(st: State, lastmark: i64) -> None:
+// L895: def _drop_marks(st: State, lastmark: i64) -> None:
 void _drop_marks(State* st, std::int64_t lastmark)
 {
     SNK_LIB_FRAME(void);
-    // L895: for _ in range(int(lastmark) + 1):
+    // L896: for _ in range(int(lastmark) + 1):
     //           st.saved.pop()
     SNK_ROOTS(snakehead::ctx(), decltype(st), snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
@@ -1828,17 +1829,17 @@ void _drop_marks(State* st, std::int64_t lastmark)
             snakehead::shadow::root<4>(snk_roots_, _big_1);
             snakehead::shadow::root<3>(snk_roots_, _range_1);
             st->saved.pop();
-            SNK_CHECK(896);
+            SNK_CHECK(897);
         }
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; _++) {
             st->saved.pop();
-            SNK_CHECK(896);
+            SNK_CHECK(897);
         }
     }
 }
 
-// L899: def _is_word(st: State, at: i64, category: i64) -> bool:
+// L900: def _is_word(st: State, at: i64, category: i64) -> bool:
 bool _is_word(State* st, std::int64_t at, std::int64_t category)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(st));
@@ -1851,7 +1852,7 @@ bool _is_word(State* st, std::int64_t at, std::int64_t category)
     return snakehead::re::in_category(category, c);
 }
 
-// L906: def _at(st: State, ptr: i64, at: i64) -> bool:
+// L907: def _at(st: State, ptr: i64, at: i64) -> bool:
 // Check if the place is at the given position (sre_lib.h's at).
 bool _at(State* st, std::int64_t ptr, std::int64_t at)
 {
@@ -1896,7 +1897,7 @@ bool _at(State* st, std::int64_t ptr, std::int64_t at)
     return before != here == boundary;
 }
 
-// L932: def _one(st: State, node: _Node, ptr: i64) -> i64:
+// L933: def _one(st: State, node: _Node, ptr: i64) -> i64:
 // The place after the character at ptr if the node matches it, else -1; ptr is before the end.
 std::int64_t _one(State* st, Node_* node, std::int64_t ptr)
 {
@@ -1916,13 +1917,13 @@ std::int64_t _one(State* st, Node_* node, std::int64_t ptr)
         if (c < 128 || node->high == HIGH_NONE_) {
             return static_cast<std::int64_t>(-1);
         }
-        // L942: if node.high == _HIGH_ASK and not _in_set(node, _code_at(st.text, ptr)):
+        // L943: if node.high == _HIGH_ASK and not _in_set(node, _code_at(st.text, ptr)):
         //           return i64(-1)
         bool and_1 = node->high == HIGH_ASK_;
         if (and_1) {
             bool _in_set_1 = ::snk::re::_engine::_in_set(node,
                                                          snakehead::re::code_at(st->text, ptr));
-            SNK_CHECK(942);
+            SNK_CHECK(943);
             and_1 = !_in_set_1;
         }
         if (and_1) {
@@ -1935,7 +1936,7 @@ std::int64_t _one(State* st, Node_* node, std::int64_t ptr)
                                                                   ptr) : snakehead::fixed_add<std::int64_t>(ptr, static_cast<std::int64_t>(1));
 }
 
-// L949: def _is_at(st: State, node: _Node, ptr: i64) -> bool:
+// L950: def _is_at(st: State, node: _Node, ptr: i64) -> bool:
 // Whether the node, one character or a text, matches at ptr.
 bool _is_at(State* st, Node_* node, std::int64_t ptr)
 {
@@ -1946,17 +1947,17 @@ bool _is_at(State* st, Node_* node, std::int64_t ptr)
     if (node->op == snk_u_ZuTEXT) {
         return snakehead::re::has_at(st->text, ptr, st->end, node->text);
     }
-    // L953: return ptr < st.end and _one(st, node, ptr) >= 0
+    // L954: return ptr < st.end and _one(st, node, ptr) >= 0
     bool and_1 = ptr < st->end;
     if (and_1) {
         std::int64_t _one_1 = ::snk::re::_engine::_one(st, node, ptr);
-        SNK_CHECK(953);
+        SNK_CHECK(954);
         and_1 = _one_1 >= 0;
     }
     return and_1;
 }
 
-// L956: def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
+// L957: def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
 // The place after at most so many characters in a row that the node matches.
 std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most)
 {
@@ -1993,12 +1994,12 @@ std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most)
                 } else {
                     snakehead::shadow::root<2>(snk_roots_, text);
                 }
-                // L975: if not _in_set(node, _code_at(text, ptr)):
+                // L976: if not _in_set(node, _code_at(text, ptr)):
                 //           return ptr
                 bool _in_set_1 = ::snk::re::_engine::_in_set(node,
                                                              snakehead::re::code_at(text, ptr));
                 snakehead::shadow::root<2>(snk_roots_, text);
-                SNK_CHECK(975);
+                SNK_CHECK(976);
                 if (!_in_set_1) {
                     return ptr;
                 }
@@ -2022,14 +2023,14 @@ std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most)
             } else {
                 snakehead::shadow::root<2>(snk_roots_, text);
             }
-            // L984: if node.high == _HIGH_ASK and not _in_set(node, _code_at(text, ptr)):
+            // L985: if node.high == _HIGH_ASK and not _in_set(node, _code_at(text, ptr)):
             //           return ptr
             bool and_1 = node->high == HIGH_ASK_;
             if (and_1) {
                 bool _in_set_2 = ::snk::re::_engine::_in_set(node,
                                                              snakehead::re::code_at(text, ptr));
                 snakehead::shadow::root<2>(snk_roots_, text);
-                SNK_CHECK(984);
+                SNK_CHECK(985);
                 and_1 = !_in_set_2;
             }
             if (and_1) {
@@ -2057,7 +2058,7 @@ std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most)
     return ptr;
 }
 
-// L1000: def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64:
+// L1001: def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64:
 // The place n characters after ptr, or -1 where stop comes before it.
 std::int64_t _forward(State* st, std::int64_t ptr, std::int64_t stop, std::int64_t n)
 {
@@ -2077,7 +2078,7 @@ std::int64_t _forward(State* st, std::int64_t ptr, std::int64_t stop, std::int64
     return ptr;
 }
 
-// L1012: def _backward(st: State, ptr: i64, n: i64) -> i64:
+// L1013: def _backward(st: State, ptr: i64, n: i64) -> i64:
 // The place n characters before ptr, or -1 where the text begins after it.
 std::int64_t _backward(State* st, std::int64_t ptr, std::int64_t n)
 {
@@ -2099,7 +2100,7 @@ std::int64_t _backward(State* st, std::int64_t ptr, std::int64_t n)
     return ptr;
 }
 
-// L1026: def _same_group(st: State, node: _Node, ptr: i64) -> i64:
+// L1027: def _same_group(st: State, node: _Node, ptr: i64) -> i64:
 // The place after a group's text at ptr, or -1 (GROUPREF).
 std::int64_t _same_group(State* st, Node_* node, std::int64_t ptr)
 {
@@ -2159,7 +2160,7 @@ std::int64_t _same_group(State* st, Node_* node, std::int64_t ptr)
     return ptr;
 }
 
-// L1062: def _stands(st: State, node: _Node, ptr: i64) -> bool:
+// L1063: def _stands(st: State, node: _Node, ptr: i64) -> bool:
 // Whether an assertion about one character or a text (its lo is 1) holds at ptr.
 bool _stands(State* st, Node_* node, std::int64_t ptr)
 {
@@ -2168,17 +2169,17 @@ bool _stands(State* st, Node_* node, std::int64_t ptr)
     snakehead::shadow::root<0>(snk_roots_, st);
     snakehead::shadow::root<1>(snk_roots_, node);
     std::int64_t i = ::snk::re::_engine::_backward(st, ptr, node->arg);
-    // L1065: return (i >= 0 and _is_at(st, node.sub, i)) == (node.op == _ASSERT)
+    // L1066: return (i >= 0 and _is_at(st, node.sub, i)) == (node.op == _ASSERT)
     bool and_1 = i >= 0;
     if (and_1) {
         bool _is_at_1 = ::snk::re::_engine::_is_at(st, node->sub, i);
-        SNK_CHECK(1065);
+        SNK_CHECK(1066);
         and_1 = _is_at_1;
     }
     return and_1 == (node->op == ASSERT_);
 }
 
-// L1068: def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
+// L1069: def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
 // A new context's place: what waits while the rest is matched (DO_JUMP).
 Frame_* _wait(State* st, std::int64_t jump, Node_* node, std::int64_t ptr, bool toplevel)
 {
@@ -2200,7 +2201,7 @@ Frame_* _wait(State* st, std::int64_t jump, Node_* node, std::int64_t ptr, bool 
     return f;
 }
 
-// L1086: def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
+// L1087: def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
 // The first alternative from the i-th that the byte at ptr does not rule out, or -1.
 std::int64_t _next_alternative(State* st, Node_* node, std::int64_t i, std::int64_t ptr)
 {
@@ -2227,7 +2228,7 @@ std::int64_t _next_alternative(State* st, Node_* node, std::int64_t i, std::int6
     return static_cast<std::int64_t>(-1);
 }
 
-// L1099: def _match(st: State, node: _Node, toplevel: bool) -> bool:
+// L1100: def _match(st: State, node: _Node, toplevel: bool) -> bool:
 // Check if the text matches the pattern from st.ptr on; where it does, st.ptr is its end.
 bool _match(State* st, Node_* node, bool toplevel)
 {
@@ -2247,7 +2248,7 @@ bool _match(State* st, Node_* node, bool toplevel)
         steps = snakehead::fixed_add<std::int64_t>(steps, static_cast<std::int64_t>(1));
         if (snakehead::fixed_and<std::int64_t>(steps, static_cast<std::int64_t>(4095)) == 0) {
             snakehead::re::poll();
-            SNK_CHECK(1109);
+            SNK_CHECK(1110);
         }
         bool ret = false;
         std::int64_t op = node->op;
@@ -2274,7 +2275,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                     continue;
                 }
                 if (c >= 128 && node->high != HIGH_NONE_) {
-                    // L1127: if node.high == _HIGH_ALL or _in_set(node, _code_at(text, ptr)):
+                    // L1128: if node.high == _HIGH_ALL or _in_set(node, _code_at(text, ptr)):
                     //            ptr = _after(text, ptr)
                     //            node = node.nxt
                     //            continue
@@ -2283,7 +2284,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                         bool _in_set_1 = ::snk::re::_engine::_in_set(node,
                                                                      snakehead::re::code_at(text, ptr));
                         snakehead::shadow::root<2>(snk_roots_, text);
-                        SNK_CHECK(1127);
+                        SNK_CHECK(1128);
                         or_1 = _in_set_1;
                     }
                     if (or_1) {
@@ -2327,7 +2328,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                 if (node->lo <= snakehead::fixed_sub<std::int64_t>(end, ptr)) {
                     start = ptr;
                     ptr = ::snk::re::_engine::_count(st, node->sub, start, node->hi);
-                    SNK_CHECK(1160);
+                    SNK_CHECK(1161);
                     floor = node->lo == 0 ? start : ::snk::re::_engine::_forward(st, start, ptr,
                                                                                  node->lo);
                     if (floor >= 0) {
@@ -2351,7 +2352,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                                 f->lastindex = st->lastindex;
                                 if (st->repeat != nullptr) {
                                     ::snk::re::_engine::_save_marks(st, st->lastmark);
-                                    SNK_CHECK(1182);
+                                    SNK_CHECK(1183);
                                 }
                                 snakehead::shadow::root<1>(snk_roots_, node = node->nxt);
                                 continue;
@@ -2365,7 +2366,7 @@ bool _match(State* st, Node_* node, bool toplevel)
             } else if (op == BRANCH_) {
                 i = ::snk::re::_engine::_next_alternative(st, node, static_cast<std::int64_t>(0),
                                                           ptr);
-                SNK_CHECK(1193);
+                SNK_CHECK(1194);
                 if (i >= 0) {
                     snakehead::shadow::root<4>(snk_roots_,
                                                f = ::snk::re::_engine::_wait(st, static_cast<std::int64_t>(1), node, ptr, toplevel));
@@ -2374,7 +2375,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                     f->lastindex = st->lastindex;
                     if (st->repeat != nullptr) {
                         ::snk::re::_engine::_save_marks(st, st->lastmark);
-                        SNK_CHECK(1200);
+                        SNK_CHECK(1201);
                     }
                     snakehead::shadow::root<1>(snk_roots_, node = node->alts[i]->nxt);
                     continue;
@@ -2397,9 +2398,9 @@ bool _match(State* st, Node_* node, bool toplevel)
                 if (op == MAX_UNTIL_) {
                     snakehead::shadow::root<5>(snk_roots_, rep = st->repeat);
                     if (rep == nullptr) {
-                        // L1219: raise RuntimeError("invalid SRE code")
+                        // L1220: raise RuntimeError("invalid SRE code")
                         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("invalid SRE code"))),
-                                  1219);
+                                  1220);
                     }
                     count = snakehead::fixed_add<std::int64_t>(rep->count,
                                                                static_cast<std::int64_t>(1));
@@ -2421,7 +2422,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                         f->lastmark = st->lastmark;
                         f->lastindex = st->lastindex;
                         ::snk::re::_engine::_save_marks(st, st->lastmark);
-                        SNK_CHECK(1238);
+                        SNK_CHECK(1239);
                         f->last_ptr = rep->last_ptr;
                         rep->last_ptr = ptr;
                         snakehead::shadow::root<1>(snk_roots_, node = rep->node->sub);
@@ -2447,7 +2448,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                         if (node->lo > 0) {
                             start = ptr;
                             ptr = ::snk::re::_engine::_count(st, node->sub, start, node->lo);
-                            SNK_CHECK(1268);
+                            SNK_CHECK(1269);
                             ptr = ::snk::re::_engine::_forward(st, start, ptr, node->lo);
                         }
                         if (ptr >= 0) {
@@ -2463,7 +2464,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                                 f->lastindex = st->lastindex;
                                 if (st->repeat != nullptr) {
                                     ::snk::re::_engine::_save_marks(st, st->lastmark);
-                                    SNK_CHECK(1282);
+                                    SNK_CHECK(1283);
                                 }
                                 snakehead::shadow::root<1>(snk_roots_, node = node->nxt);
                                 continue;
@@ -2474,7 +2475,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                     if (node->lo <= snakehead::fixed_sub<std::int64_t>(end, ptr)) {
                         start = ptr;
                         ptr = ::snk::re::_engine::_count(st, node->sub, start, node->hi);
-                        SNK_CHECK(1291);
+                        SNK_CHECK(1292);
                         if (node->lo == 0 || ::snk::re::_engine::_forward(st, start, ptr,
                                                                           node->lo) >= 0) {
                             snakehead::shadow::root<1>(snk_roots_, node = node->nxt);
@@ -2483,7 +2484,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                     }
                 } else if (op == GROUPREF_) {
                     ptr = ::snk::re::_engine::_same_group(st, node, ptr);
-                    SNK_CHECK(1298);
+                    SNK_CHECK(1299);
                     if (ptr >= 0) {
                         snakehead::shadow::root<1>(snk_roots_, node = node->nxt);
                         continue;
@@ -2500,11 +2501,11 @@ bool _match(State* st, Node_* node, bool toplevel)
                     snakehead::shadow::root<1>(snk_roots_, node = node->alts[i]->nxt);
                     continue;
                 } else if (node->lo == 1 && (op == ASSERT_ || op == ASSERT_NOT_)) {
-                    // L1314: if _stands(st, node, ptr):
+                    // L1315: if _stands(st, node, ptr):
                     //            node = node.nxt
                     //            continue
                     bool _stands_1 = ::snk::re::_engine::_stands(st, node, ptr);
-                    SNK_CHECK(1314);
+                    SNK_CHECK(1315);
                     if (_stands_1) {
                         snakehead::shadow::root<1>(snk_roots_, node = node->nxt);
                         continue;
@@ -2531,7 +2532,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                     f->lastindex = st->lastindex;
                     if (st->repeat != nullptr) {
                         ::snk::re::_engine::_save_marks(st, st->lastmark);
-                        SNK_CHECK(1338);
+                        SNK_CHECK(1339);
                     }
                     ptr = i;
                     toplevel = false;
@@ -2540,9 +2541,9 @@ bool _match(State* st, Node_* node, bool toplevel)
                 } else if (op == MIN_UNTIL_) {
                     snakehead::shadow::root<5>(snk_roots_, rep = st->repeat);
                     if (rep == nullptr) {
-                        // L1348: raise RuntimeError("invalid SRE code")
+                        // L1349: raise RuntimeError("invalid SRE code")
                         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("invalid SRE code"))),
-                                  1348);
+                                  1349);
                     }
                     count = snakehead::fixed_add<std::int64_t>(rep->count,
                                                                static_cast<std::int64_t>(1));
@@ -2564,7 +2565,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                     f->lastindex = st->lastindex;
                     if (st->repeat != nullptr) {
                         ::snk::re::_engine::_save_marks(st, st->lastmark);
-                        SNK_CHECK(1366);
+                        SNK_CHECK(1367);
                     }
                     snakehead::shadow::root<1>(snk_roots_, node = node->nxt);
                     continue;
@@ -2613,13 +2614,13 @@ bool _match(State* st, Node_* node, bool toplevel)
                 if (ret) {
                     if (st->repeat != nullptr) {
                         ::snk::re::_engine::_drop_marks(st, f->lastmark);
-                        SNK_CHECK(1406);
+                        SNK_CHECK(1407);
                     }
                     continue;
                 }
                 if (st->repeat != nullptr) {
                     ::snk::re::_engine::_restore_marks(st, f->lastmark);
-                    SNK_CHECK(1409);
+                    SNK_CHECK(1410);
                 }
                 st->lastmark = f->lastmark;
                 st->lastindex = f->lastindex;
@@ -2627,7 +2628,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                 i = ::snk::re::_engine::_next_alternative(st, f->node,
                                                           snakehead::fixed_add<std::int64_t>(f->count, static_cast<std::int64_t>(1)),
                                                           ptr);
-                SNK_CHECK(1413);
+                SNK_CHECK(1414);
                 if (i >= 0) {
                     f->count = i;
                     st->top = f;
@@ -2636,19 +2637,19 @@ bool _match(State* st, Node_* node, bool toplevel)
                 }
                 if (st->repeat != nullptr) {
                     ::snk::re::_engine::_drop_marks(st, f->lastmark);
-                    SNK_CHECK(1420);
+                    SNK_CHECK(1421);
                 }
             } else if (jump == J_REPEAT_ONE_) {
                 if (ret) {
                     if (st->repeat != nullptr) {
                         ::snk::re::_engine::_drop_marks(st, f->lastmark);
-                        SNK_CHECK(1425);
+                        SNK_CHECK(1426);
                     }
                     continue;
                 }
                 if (st->repeat != nullptr) {
                     ::snk::re::_engine::_restore_marks(st, f->lastmark);
-                    SNK_CHECK(1428);
+                    SNK_CHECK(1429);
                 }
                 st->lastmark = f->lastmark;
                 st->lastindex = f->lastindex;
@@ -2674,19 +2675,19 @@ bool _match(State* st, Node_* node, bool toplevel)
                 }
                 if (st->repeat != nullptr) {
                     ::snk::re::_engine::_drop_marks(st, f->lastmark);
-                    SNK_CHECK(1446);
+                    SNK_CHECK(1447);
                 }
             } else if (jump == J_MIN_REPEAT_ONE_) {
                 if (ret) {
                     if (st->repeat != nullptr) {
                         ::snk::re::_engine::_drop_marks(st, f->lastmark);
-                        SNK_CHECK(1451);
+                        SNK_CHECK(1452);
                     }
                     continue;
                 }
                 if (st->repeat != nullptr) {
                     ::snk::re::_engine::_restore_marks(st, f->lastmark);
-                    SNK_CHECK(1454);
+                    SNK_CHECK(1455);
                 }
                 st->lastmark = f->lastmark;
                 st->lastindex = f->lastindex;
@@ -2694,7 +2695,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                 snakehead::shadow::root<1>(snk_roots_, node = f->node);
                 if (ptr < end && f->count < node->hi) {
                     ptr = ::snk::re::_engine::_one(st, node->sub, ptr);
-                    SNK_CHECK(1460);
+                    SNK_CHECK(1461);
                     if (ptr >= 0) {
                         f->count = snakehead::fixed_add<std::int64_t>(f->count,
                                                                       static_cast<std::int64_t>(1));
@@ -2706,7 +2707,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                 }
                 if (st->repeat != nullptr) {
                     ::snk::re::_engine::_drop_marks(st, f->lastmark);
-                    SNK_CHECK(1468);
+                    SNK_CHECK(1469);
                 }
             } else if (jump == J_REPEAT_) {
                 snakehead::shadow::root<5>(snk_roots_, rep = f->rep);
@@ -2725,13 +2726,13 @@ bool _match(State* st, Node_* node, bool toplevel)
                     rep->last_ptr = f->last_ptr;
                     if (ret) {
                         ::snk::re::_engine::_drop_marks(st, f->lastmark);
-                        SNK_CHECK(1485);
+                        SNK_CHECK(1486);
                         continue;
                     }
                     ::snk::re::_engine::_restore_marks(st, f->lastmark);
-                    SNK_CHECK(1487);
-                    ::snk::re::_engine::_drop_marks(st, f->lastmark);
                     SNK_CHECK(1488);
+                    ::snk::re::_engine::_drop_marks(st, f->lastmark);
+                    SNK_CHECK(1489);
                     st->lastmark = f->lastmark;
                     st->lastindex = f->lastindex;
                     rep->count = snakehead::fixed_sub<std::int64_t>(f->count,
@@ -2753,15 +2754,15 @@ bool _match(State* st, Node_* node, bool toplevel)
                     if (ret) {
                         if (repeat_of_tail) {
                             ::snk::re::_engine::_drop_marks(st, f->lastmark);
-                            SNK_CHECK(1511);
+                            SNK_CHECK(1512);
                         }
                         continue;
                     }
                     if (repeat_of_tail) {
                         ::snk::re::_engine::_restore_marks(st, f->lastmark);
-                        SNK_CHECK(1514);
-                        ::snk::re::_engine::_drop_marks(st, f->lastmark);
                         SNK_CHECK(1515);
+                        ::snk::re::_engine::_drop_marks(st, f->lastmark);
+                        SNK_CHECK(1516);
                     }
                     st->lastmark = f->lastmark;
                     st->lastindex = f->lastindex;
@@ -2807,14 +2808,14 @@ bool _match(State* st, Node_* node, bool toplevel)
                         f->jump = static_cast<std::int64_t>(12);
                     } else if (ret) {
                         ::snk::re::_engine::_drop_marks(st, f->lastmark);
-                        SNK_CHECK(1556);
+                        SNK_CHECK(1557);
                         f->count = snakehead::fixed_add<std::int64_t>(f->count,
                                                                       static_cast<std::int64_t>(1));
                     } else {
                         ::snk::re::_engine::_restore_marks(st, f->lastmark);
-                        SNK_CHECK(1559);
-                        ::snk::re::_engine::_drop_marks(st, f->lastmark);
                         SNK_CHECK(1560);
+                        ::snk::re::_engine::_drop_marks(st, f->lastmark);
+                        SNK_CHECK(1561);
                         st->lastmark = f->lastmark;
                         st->lastindex = f->lastindex;
                         ptr = f->ptr;
@@ -2825,7 +2826,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                         f->lastmark = st->lastmark;
                         f->lastindex = st->lastindex;
                         ::snk::re::_engine::_save_marks(st, st->lastmark);
-                        SNK_CHECK(1570);
+                        SNK_CHECK(1571);
                         f->ptr = ptr;
                         st->top = f;
                         toplevel = false;
@@ -2851,16 +2852,16 @@ bool _match(State* st, Node_* node, bool toplevel)
                 if (ret) {
                     if (st->repeat != nullptr) {
                         ::snk::re::_engine::_drop_marks(st, f->lastmark);
-                        SNK_CHECK(1594);
+                        SNK_CHECK(1595);
                     }
                     ret = false;
                     continue;
                 }
                 if (st->repeat != nullptr) {
                     ::snk::re::_engine::_restore_marks(st, f->lastmark);
-                    SNK_CHECK(1598);
-                    ::snk::re::_engine::_drop_marks(st, f->lastmark);
                     SNK_CHECK(1599);
+                    ::snk::re::_engine::_drop_marks(st, f->lastmark);
+                    SNK_CHECK(1600);
                 }
                 st->lastmark = f->lastmark;
                 st->lastindex = f->lastindex;
@@ -2879,7 +2880,7 @@ bool _match(State* st, Node_* node, bool toplevel)
     snakehead::unreachable();
 }
 
-// L1607: def _search(st: State) -> bool:
+// L1608: def _search(st: State) -> bool:
 // Look for the first match from st.start on: where there is one, st.start is its start.
 bool _search(State* st)
 {
@@ -2920,10 +2921,10 @@ bool _search(State* st)
                 return true;
             }
             st->ptr = ptr;
-            // L1635: if _match(st, node, False):
+            // L1636: if _match(st, node, False):
             //            return True
             bool _match_1 = ::snk::re::_engine::_match(st, node, false);
-            SNK_CHECK(1635);
+            SNK_CHECK(1636);
             if (_match_1) {
                 return true;
             }
@@ -2940,13 +2941,13 @@ bool _search(State* st)
             if (ptr >= end) {
                 return false;
             }
-            // L1649: if asserts and not _stands(st, node, ptr):
+            // L1650: if asserts and not _stands(st, node, ptr):
             //            ptr = _after(text, ptr) if program.istext else ptr + 1
             //            continue
             bool and_1 = asserts;
             if (and_1) {
                 bool _stands_1 = ::snk::re::_engine::_stands(st, node, ptr);
-                SNK_CHECK(1649);
+                SNK_CHECK(1650);
                 and_1 = !_stands_1;
             }
             if (and_1) {
@@ -2955,7 +2956,7 @@ bool _search(State* st)
                 snakehead::shadow::root<2>(snk_roots_, text);
                 continue;
             }
-            // L1652: if (kind == _SEARCH_FIRST or program.set.high != _HIGH_ASK or _load(text, ptr) < 128
+            // L1653: if (kind == _SEARCH_FIRST or program.set.high != _HIGH_ASK or _load(text, ptr) < 128
             //                or _in_set(program.set, _code_at(text, ptr))):
             //            st.start = ptr
             //            st.ptr = ptr
@@ -2977,28 +2978,28 @@ bool _search(State* st)
                 bool _in_set_1 = ::snk::re::_engine::_in_set(program->set,
                                                              snakehead::re::code_at(text, ptr));
                 snakehead::shadow::root<2>(snk_roots_, text);
-                SNK_CHECK(1653);
+                SNK_CHECK(1654);
                 or_1 =
                         _in_set_1;
             }
             if (or_1) {
                 st->start = ptr;
                 st->ptr = ptr;
-                // L1656: if _match(st, node, False):
+                // L1657: if _match(st, node, False):
                 //            return True
                 bool _match_2 = ::snk::re::_engine::_match(st, node, false);
-                SNK_CHECK(1656);
+                SNK_CHECK(1657);
                 if (_match_2) {
                     return true;
                 }
                 st->reset();
                 if (program->run != nullptr) {
-                    // L1660: ptr = _after_run(st, program.run, ptr)
+                    // L1661: ptr = _after_run(st, program.run, ptr)
                     SNK_REQUIRE(snakehead::not_none_ok(program->run, "field 'run' of 'Program'", "_Node"),
-                                1660);
+                                1661);
                     ptr = ::snk::re::_engine::_after_run(st, snakehead::not_none(program->run),
                                                          ptr);
-                    SNK_CHECK(1660);
+                    SNK_CHECK(1661);
                     continue;
                 }
             }
@@ -3008,10 +3009,10 @@ bool _search(State* st)
         }
     }
     st->ptr = ptr;
-    // L1666: if _match(st, node, True):
+    // L1667: if _match(st, node, True):
     //            return True
     bool _match_3 = ::snk::re::_engine::_match(st, node, true);
-    SNK_CHECK(1666);
+    SNK_CHECK(1667);
     if (_match_3) {
         return true;
     }
@@ -3028,10 +3029,10 @@ bool _search(State* st)
         st->reset();
         st->start = ptr;
         st->ptr = ptr;
-        // L1678: if _match(st, node, False):
+        // L1679: if _match(st, node, False):
         //            return True
         bool _match_4 = ::snk::re::_engine::_match(st, node, false);
-        SNK_CHECK(1678);
+        SNK_CHECK(1679);
         if (_match_4) {
             return true;
         }

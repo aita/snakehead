@@ -591,6 +591,7 @@ class _First:
                 self.table[int(node.arg)] = 1
                 return
             elif op == _SET:
+                self.budget -= 12   # (256 bytes to look at)
                 table = node.table if node.high == _HIGH_NONE else node.wide
                 for c in range(256):
                     if table[c] != 0:
