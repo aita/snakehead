@@ -274,12 +274,12 @@ threads on 8 cores.
 What makes them so:
 
 - **A step has a time, not a part of the work**: a safe point gives the collector 0.1 ms, shared by the
-  thread's region (`snakehead::gc::collect_within`) and the shared heap, in slices of 64 objects or 256
+  thread's region (`snakehead::gc::collect_paced`) and the shared heap, in slices of 64 objects or 256
   references, one page, or half a megabyte given back to the system; a list or a dict is traced in
   pieces too. A mark that falls behind is stepped more often, down to every 2 KiB allocated, not longer.
   A program without threads has the same steps ("How long a step is", below).
-- **What a thread makes at once it pays for**: beside that budget, a nanosecond for each four bytes
-  it allocated since its last step (a list of a million copied), and, once the threads promoted a
+- **What a thread makes at once it pays for**: a step after a large allocation is longer by the
+  part of its region's room that it used ("The bound on the heap", below), and, once the threads promoted a
   quarter of what a cycle has room for, one for each byte it promoted. Without it a cycle falls
   behind such a thread and ends in a stop of tens of milliseconds, or hundreds.
 - **A stop ends the steps under way** at their next slice, and is waited for awake for 50 µs, about what
