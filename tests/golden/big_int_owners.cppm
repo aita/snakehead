@@ -8,7 +8,6 @@
 // assignment that gives one object to two targets, and one whose targets a closure shares.
 module;
 
-#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
