@@ -32,10 +32,10 @@ snakehead::str fails(snakehead::Int n);
 // L28: def loops(path: str) -> None:
 void loops(snakehead::str path);
 
-// L57: def statements(path: str) -> None:
+// L58: def statements(path: str) -> None:
 void statements(snakehead::str path);
 
-// L83: def main() -> None:
+// L84: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.

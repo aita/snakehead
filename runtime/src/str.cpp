@@ -662,7 +662,9 @@ bool str::endswith(const str& suffix) const { return view().ends_with(suffix.vie
 Int str::find(const str& part) const
 {
     const std::size_t at = view().find(part.view());
-    return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
+    if (at == std::string_view::npos)
+        return -1;
+    return all_ascii() ? static_cast<std::int64_t>(at) : code_points(view().substr(0, at));
 }
 
 Int str::count(const str& part) const
@@ -1196,7 +1198,9 @@ str str::zfill(Int width) const
 Int str::rfind(const str& part) const
 {
     const auto at = view().rfind(part.view());
-    return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
+    if (at == std::string_view::npos)
+        return -1;
+    return all_ascii() ? static_cast<std::int64_t>(at) : code_points(view().substr(0, at));
 }
 
 namespace {
@@ -1236,7 +1240,10 @@ Int str::find(const str& part, Bound start, Bound end) const
     const std::string_view t = view();
     const std::size_t from = offset_of(*this, a), to = offset_of(*this, b);
     const std::size_t at = t.substr(from, to - from).find(part.view());
-    return at == std::string_view::npos ? -1 : a + code_points(t.substr(from, at));
+    if (at == std::string_view::npos)
+        return -1;
+    // (an ASCII text's bytes are its code points)
+    return a + (all_ascii() ? static_cast<std::int64_t>(at) : code_points(t.substr(from, at)));
 }
 
 Int str::rfind(const str& part, Bound start, Bound end) const
@@ -1249,7 +1256,10 @@ Int str::rfind(const str& part, Bound start, Bound end) const
     const std::string_view t = view();
     const std::size_t from = offset_of(*this, a), to = offset_of(*this, b);
     const std::size_t at = t.substr(from, to - from).rfind(part.view());
-    return at == std::string_view::npos ? -1 : a + code_points(t.substr(from, at));
+    if (at == std::string_view::npos)
+        return -1;
+    // (an ASCII text's bytes are its code points)
+    return a + (all_ascii() ? static_cast<std::int64_t>(at) : code_points(t.substr(from, at)));
 }
 
 Int str::count(const str& part, Bound start, Bound end) const

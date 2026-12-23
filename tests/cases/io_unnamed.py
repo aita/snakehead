@@ -45,6 +45,7 @@ def loops(path: str) -> None:
     print(list(open(path)), sorted(open(path)), free() - before)
     print(sum([len(line) for line in open(path, "rb")]), free() - before)
     print(next(open(path)), next(open(path, "rb")), free() - before)
+    print(next(open(path), "none"), next(open("/dev/null" if os.name == "posix" else "nul"), "none"), free() - before)
     print({line[0]: len(line) for line in open(path)}, any(line == "two\n" for line in open(path)), free() - before)
     for line in open(path):
         for other in open(path):

@@ -3418,7 +3418,12 @@ and builtin_next fs loc args kws =
     let twin = then_close "__next__" in
     dunder_of fs loc g' c (if unnamed_file g' && Dunders.find g'.ty twin <> None then twin else "__next__") [] ~order:[ 0 ]
   | _ ->
-  let g' = Option.value (iterate_object g') ~default:g' in
+  let g' = match g'.ty with
+    (* next(open(p), d): its first line, the file closed before it is given *)
+    | TClass c when unnamed_file g' && find_method c (then_close "first") <> None ->
+      let m = Option.get (find_method c (then_close "first")) in
+      mk (Call (Method m, [ g' ], [ 0 ])) (member_ty c m.msig.ret) g'.loc
+    | _ -> Option.value (iterate_object g') ~default:g' in
   if dyn_any [ g' ] then dyn "next" TAny loc (g' :: List.map (fun d -> as_bound (check_expr fs d)) (Option.to_list d)) else
   let y = match g'.ty with
     | TIter y | TGen (y, _, _) -> y

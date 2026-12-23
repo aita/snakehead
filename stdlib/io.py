@@ -258,6 +258,14 @@ class _BinaryBase(IOBase):
 
     # The methods the compiler calls on a file without a name (Types.unnamed_file)
 
+    def _snk_then_close_first(self) -> Iterator[bytes]:
+        try:
+            line = self.readline()
+        finally:
+            self.close()
+        if line:
+            yield line
+
     def _snk_then_close___next__(self) -> bytes:
         try:
             return self.__next__()
@@ -1281,6 +1289,14 @@ class TextIOBase(IOBase):
         return line
 
     # The methods the compiler calls on a file without a name (Types.unnamed_file)
+
+    def _snk_then_close_first(self) -> Iterator[str]:
+        try:
+            line = self.readline()
+        finally:
+            self.close()
+        if line:
+            yield line
 
     def _snk_then_close___next__(self) -> str:
         try:
