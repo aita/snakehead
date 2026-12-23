@@ -52,7 +52,7 @@ def main() -> int:
             built = a.out / ("cpp_" + src.stem)
             subprocess.run([a.snakehead, "build", str(src), "--cc", "clang", "--release", "--no-debug", "-o", str(built)],
                            check=True, capture_output=True, cwd=ROOT)
-            engines["C++"] = ([str(next(p for p in built.glob(f"*-release/{src.stem}") if p.is_file()))], env)
+            engines["C++"] = ([str(next(built.glob(f"*-release/{src.stem}.exe")))], env)
         if not a.no_python:
             engines["CPython"] = ([sys.executable, str(src)], dict(env, PYTHON_JIT="0"))
             engines["CPython JIT"] = ([sys.executable, str(src)], dict(env, PYTHON_JIT="1"))

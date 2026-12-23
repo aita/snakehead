@@ -115,9 +115,34 @@ bool install(const std::vector<unsigned char>& bytes)
     return true;
 }
 
+// Where the fields of an object of register r's class start, or 0 where it is not known: a script
+// class's type, and no class that keeps them elsewhere than its bases do (a host's).
+std::uint32_t fields_at(const Func* fn, std::uint32_t r)
+{
+    const std::uint64_t plain = align8(sizeof(VObj));
+    for (const Func::RegType& rt : fn->rtypes) {
+        if (rt.reg != r)
+            continue;
+        const TypeDesc* d = &fn->image->types[rt.type()];
+        if (d->tag == T_OPT)
+            d = &fn->image->types[d->a];
+        if (d->tag != T_CLASS)
+            return 0;
+        const VClass* c = fn->image->classrefs[d->a].vc;
+        if (c == nullptr || c->exception || c->field_offset != plain)
+            return 0;
+        for (const auto& [name, k] : linker.classes)
+            if (!k->exception && k->field_offset != plain)
+                return 0;
+        return static_cast<std::uint32_t>(plain);
+    }
+    return 0;
+}
+
 // -- instructions done by a function ----------------------------------------------------------------
 
-// Each does what the dispatch loop's case does, by the same functions; 1 with an exception pending.
+// Each does what the dispatch loop's case does, by the same functions: 0, 1 with an exception
+// pending, or 2 having done nothing (the interpreter does it).
 using Helper = std::uint64_t (*)(Word* R, std::uint32_t ins, const Image* im, const std::uint32_t* ip, Cell* cell);
 
 #define JH(name) std::uint64_t name([[maybe_unused]] Word* R, [[maybe_unused]] std::uint32_t ins, [[maybe_unused]] const Image* im, \
@@ -188,6 +213,26 @@ JH(h_dynto)
     if (raised())
         return 1;
     R[opA(ins)] = v;
+    return 0;
+}
+
+// a for loop of dynamic code over a list, a range, enumerate's or zip's iterator (a generator's
+// resumption is the interpreter's)
+JH(h_resume)
+{
+    Object* const o = R[opB(ins)].p;
+    const auto mode = static_cast<ResumeMode>(ip[1] & 0x7f);
+    if (o->type != &dyniter_class.gctype || mode == M_DROP || mode == M_CLOSE || static_cast<DynIter*>(o)->kind == DI_GEN)
+        return 2;
+    const std::uint32_t a = opA(ins);
+    Word x;
+    if (dyn_step(static_cast<DynIter*>(o), &x)) {
+        R[a] = x;
+        R[a + 1] = wi(0);
+    } else {
+        R[a].u = 0;
+        R[a + 1] = wi(1);
+    }
     return 0;
 }
 
@@ -626,7 +671,17 @@ void Compiler::instruction(std::uint32_t pc)
     }
     case RET: emit(now.in_t(a) ? ST_RET_T : ST_RET_M, pc); break;
     case RET0: emit(ST_RET_0, pc); break;
-    case CALLN: helper(pc, &h_calln, a); break;
+    case CALLN: {
+        static const Image::Native sqrt_native = native_named("math.sqrt");
+        if (im->natives[w] == sqrt_native) {
+            emit(now.in_f(a) ? ST_SQRT_F : ST_SQRT_M, pc);
+            wrote_f(a);
+        } else {
+            helper(pc, &h_calln, a);
+        }
+        break;
+    }
+    case RESUME: helper(pc, &h_resume, a); break;
     case NEW:
         if (im->classrefs[opBx(ins)].vc == nullptr) {
             leave(pc);
@@ -638,11 +693,19 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     case GETF: case TGET: {
         const bool fl = float_next(next, a) || is_float_reg(a), t = now.in_t(b);
-        emit(fl ? (t ? ST_GETFF_T : ST_GETFF_M) : t ? ST_GETF_T : ST_GETF_M, pc).v[H_OFS] = reg(c);
+        if (const std::uint32_t at = op == TGET ? static_cast<std::uint32_t>(tuple_class.field_offset) : fields_at(fn, b); at != 0)
+            emit(fl ? (t ? ST_GETFFK_T : ST_GETFFK_M) : t ? ST_GETFK_T : ST_GETFK_M, pc).v[H_OFS] = at + reg(c);
+        else
+            emit(fl ? (t ? ST_GETFF_T : ST_GETFF_M) : t ? ST_GETF_T : ST_GETF_M, pc).v[H_OFS] = reg(c);
         fl ? wrote_f(a) : wrote_t(a);
         break;
     }
-    case SETF: emit(now.in_f(c) ? ST_SETF_F : now.in_t(c) ? ST_SETF_T : ST_SETF_M, pc).v[H_OFS] = reg(b); break;
+    case SETF:
+        if (const std::uint32_t at = fields_at(fn, a); at != 0)
+            emit(now.in_f(c) ? ST_SETFK_F : now.in_t(c) ? ST_SETFK_T : ST_SETFK_M, pc).v[H_OFS] = at + reg(b);
+        else
+            emit(now.in_f(c) ? ST_SETF_F : now.in_t(c) ? ST_SETF_T : ST_SETF_M, pc).v[H_OFS] = reg(b);
+        break;
     case LGET: case LGETI: case LGETR: { static constexpr StencilId t[] = T6(LGET); binary(pc, t, b, c); wrote_t(a); break; }
     case LGETF: { static constexpr StencilId t[] = T6(LGETF); binary(pc, t, b, c); wrote_f(a); break; }
     case LGETB: { static constexpr StencilId t[] = T6(LGETB); binary(pc, t, b, c); wrote_t(a); break; }

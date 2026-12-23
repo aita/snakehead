@@ -165,6 +165,20 @@ FUNARY(M) FUNARY(F)
     STENCIL(NAME##_##B_##C_) { t = i64{F_##B_(B) OP F_##C_(C)} << 1; REG(A).i = t; NEXT; }
 VARIANTS_F(FCOMPARE, EQF, ==) VARIANTS_F(FCOMPARE, NEF, !=) VARIANTS_F(FCOMPARE, LTF, <)
 VARIANTS_F(FCOMPARE, LEF, <=) VARIANTS_F(FCOMPARE, GTF, >) VARIANTS_F(FCOMPARE, GEF, >=)
+// math.sqrt(R[A]) into R[A]
+#define SQRT(B_) \
+    STENCIL(SQRT_##B_) \
+    { \
+        const double x = F_##B_(A); \
+        if (unlikely(!(x >= 0.0))) \
+            EXIT; \
+        double r; \
+        __asm__("sqrtsd %1, %0" : "=x"(r) : "x"(x)); \
+        f = r; \
+        REG(A).f = f; \
+        NEXT; \
+    }
+SQRT(M) SQRT(F)
 // an int / an int: exact doubles (below 2**53) divided once
 STENCIL(DIVI)
 {
@@ -298,14 +312,15 @@ RETURN(RET_0, 0)
 
 // -- an instruction done by a function of the VM's ------------------------------------------------
 
-// J_helper does the whole instruction with the interpreter's own functions: 0, or not 0 with an
-// exception pending. A fault inside jumps to the dispatch loop's entry over this code's frame.
+// J_helper does the whole instruction with the interpreter's own functions: 0; 1 with an exception
+// pending; 2 having done nothing, for the interpreter to do it. A fault inside jumps to the dispatch loop's entry over this code's frame.
 STENCIL(HELPER)
 {
     const u32* const ip = reinterpret_cast<const u32*>(H64(J_IP));
     fr->ip = ip;
-    if (unlikely(J_helper(R, static_cast<u32>(H64(J_INS)), reinterpret_cast<const void*>(H64(J_IM)), ip, reinterpret_cast<Cell*>(H64(J_CELL))) != 0))
-        return H64(J_RAISED);
+    const u64 r = J_helper(R, static_cast<u32>(H64(J_INS)), reinterpret_cast<const void*>(H64(J_IM)), ip, reinterpret_cast<Cell*>(H64(J_CELL)));
+    if (unlikely(r != 0))
+        return r == 1 ? H64(J_RAISED) : H(PC);
     __asm__("" : "=x"(f));
     t = REG(A).i;
     NEXT;
@@ -332,6 +347,14 @@ AI W* fields(void* o)
     STENCIL(GETF_##B_) { t = fields(P_##B_(B))->i; REG(A).i = t; NEXT; } \
     STENCIL(GETFF_##B_) { f = fields(P_##B_(B))->f; REG(A).f = f; NEXT; }
 FIELD(M) FIELD(T)
+// (the same, the fields' place in the object known when the code is made: J_OFS from the object)
+#define FIELD_AT(B_) \
+    STENCIL(GETFK_##B_) { t = *reinterpret_cast<i64*>(static_cast<char*>(P_##B_(B)) + H(OFS)); REG(A).i = t; NEXT; } \
+    STENCIL(GETFFK_##B_) { f = *reinterpret_cast<double*>(static_cast<char*>(P_##B_(B)) + H(OFS)); REG(A).f = f; NEXT; }
+FIELD_AT(M) FIELD_AT(T)
+STENCIL(SETFK_M) { const i64 v = REG(C).i; *reinterpret_cast<i64*>(static_cast<char*>(REG(A).p) + H(OFS)) = v; NEXT; }
+STENCIL(SETFK_T) { *reinterpret_cast<i64*>(static_cast<char*>(REG(A).p) + H(OFS)) = t; NEXT; }
+STENCIL(SETFK_F) { *reinterpret_cast<double*>(static_cast<char*>(REG(A).p) + H(OFS)) = f; NEXT; }
 STENCIL(SETF_M) { const i64 v = REG(C).i; fields(REG(A).p)->i = v; NEXT; }
 STENCIL(SETF_T) { fields(REG(A).p)->i = t; NEXT; }
 STENCIL(SETF_F) { fields(REG(A).p)->f = f; NEXT; }
