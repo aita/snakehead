@@ -132,7 +132,7 @@ let dyn2_ops =
 
 let natives_known =
   [
-    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.pop"; "list.clear"; "list.copy"; "list.extend";
+    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.pop"; "list.clear"; "list.copy"; "list.erase"; "list.extend";
     "list.insert"; "list.pop"; "list.repeat"; "list.reverse"; "list.sort_by_f"; "list.sort_by_i";
     "list.sort_by_s"; "list.sort_f"; "list.sort_i"; "list.sort_s"; "max2_f"; "max2_i"; "max_by_f";
     "max_by_i"; "max_by_s"; "max_f"; "max_i"; "min2_f"; "min2_i"; "min_by_f"; "min_by_i"; "min_by_s";
@@ -2100,7 +2100,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       abc fc "MOV" base rd 0;
       abc fc "MOV" (base + 1) rk 0;
       abx fc "CALLN" base 2;
-      word fc (native "list.pop")
+      word fc (native "list.erase")
     | t -> unsupported loc "del of a %s item in the VM" (ty_name t))
   | StrOf -> to_str fc (arg 0) d
   | ReprOf -> let r = expr fc (arg 0) in abc fc "REPR" d r 0; word fc (type_index loc (arg 0).ty)

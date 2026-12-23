@@ -66,7 +66,7 @@ std::int64_t hash_double(double v);   // not a nan
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigits)
 {
     expect_clear();
-    const double r = detail::round_digits(x, ndigits.value());
+    const double r = detail::round_digits(x, ndigits.clamped());
     if (std::isinf(r) && !std::isinf(x)) [[unlikely]]
         return raise_kind(FaultKind::OverflowError, "rounded value too large to represent"), 0.0;
     return r;
@@ -80,7 +80,8 @@ inline Int round_int_digits(Int n, Int ndigits)
 {
     if (ndigits.sign() >= 0)
         return n;
-    if (!ndigits.is_small() || ndigits.value() < -100000)   // 10 ** k beyond any int that exists
+    // 10 ** k is above 2 ** (3 * k): past 2 * abs(n) the answer is 0, however large k is
+    if (!ndigits.is_small() || -ndigits.value() > bigint::bit_length(n.word()) / 3 + 1)
         return 0;
     const Int p = ipow(Int(10), -ndigits.value());
     Int q = floordiv(n, p);
@@ -216,7 +217,13 @@ Int hash_byte_string(const unsigned char* data, std::size_t size);
 }  // namespace detail
 SNAKEHEAD_INLINE Int hash_bool(bool v) { return v ? 1 : 0; }
 // hash(obj) of an object with its own __hash__: what it gives, -1 made -2 as CPython makes it
-SNAKEHEAD_INLINE Int hash_result(Int h) { return h == Int(-1) ? Int(-2) : h; }
+// (and one past 64 bits hashed as an int)
+SNAKEHEAD_INLINE Int hash_result(Int h)
+{
+    if (h.clamped() != h) [[unlikely]]
+        h = hash_int(h);
+    return h == Int(-1) ? Int(-2) : h;
+}
 
 namespace detail {
 inline std::int64_t hash_of(Int v) { return hash_int(v).value(); }

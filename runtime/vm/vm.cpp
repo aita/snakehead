@@ -1734,6 +1734,7 @@ const NativeEntry native_table[] = {
     {"str.title", NV(x) *r = of_str(as_str(a[0]).title()); NE},
     {"str.capitalize", NV(x) *r = of_str(as_str(a[0]).capitalize()); NE},
     {"list.pop", NV(x) *r = visit_list(a[0].p, [&](auto l) { return to_w(n > 1 ? l.pop(iv(a[1])) : l.pop()); }); NE},
+    {"list.erase", NV(x) visit_list(a[0].p, [&](auto l) { l.erase(iv(a[1])); }); *r = wi(0); NE},
     {"list.insert", NV(x)
         visit_list(a[0].p, [&](auto l) {
             using T = std::remove_cvref_t<decltype(l.pop())>;
@@ -4613,7 +4614,7 @@ void str_trans_native(int op, Word* a, std::uint32_t n, Word* r)
         } else if (is_int)
             code = iv(w);
         if (is_int) {
-            if (code.value() < 0 || code.value() > 0x10FFFF)
+            if (!code.is_small() || code.value() < 0 || code.value() > 0x10FFFF)
                 return raise_text<ValueError>("character mapping must be in range(0x110000)");
             snakehead::detail::append_code_point(out, static_cast<char32_t>(code.value()));
         } else if (is_str)

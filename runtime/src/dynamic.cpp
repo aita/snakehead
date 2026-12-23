@@ -487,7 +487,7 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
             break;
         case 'c':
             if (is_intlike(v)) {
-                const std::int64_t c = int_of(v);
+                const std::int64_t c = int_val(v).clamped();
                 if (c < 0 || c > 0x10FFFF)
                     fault(FaultKind::OverflowError, "%c arg not in range(0x110000)");
                 out += pad(std::string(chr(Int(c)).view()));
@@ -515,7 +515,7 @@ bool getitem(const Any& a, const Any& key, Any& out)
     if (a.kind() == Kind::Str) {
         if (!is_intlike(key))
             type_error(std::string("string indices must be integers, not ") + quoted(key));
-        out = of_str(str_of(a)[Int(int_of(key))]);
+        out = of_str(str_of(a)[int_val(key)]);
         return true;
     }
     if (!known(a))
@@ -1131,7 +1131,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     if (has_table(a)) {   // __hash__; a class with __eq__ and no __hash__ is unhashable
         Any h;
         if (dunder(a, "__hash__", nullptr, 0, h)) {
-            *out = raised() ? 0 : hash_fix(hash_int(int_val(h)).value());
+            *out = raised() ? 0 : hash_result(int_val(h)).value();
             return true;
         }
         if (find_member(a, "__eq__").method != nullptr) {
@@ -1912,7 +1912,7 @@ std::int64_t index_in(const Any& key, std::int64_t n, const char* what)
 {
     if (!is_intlike(key))
         type_error(std::string(what) + " indices must be integers or slices, not " + type_name(key));
-    std::int64_t i = int_of(key);
+    std::int64_t i = int_val(key).index();
     if (i < 0)
         i += n;
     if (i < 0 || i >= n)
@@ -1920,10 +1920,14 @@ std::int64_t index_in(const Any& key, std::int64_t n, const char* what)
     return i;
 }
 
-std::int64_t need_int(const Any& a)
+void need_intlike(const Any& a)
 {
     if (!is_intlike(a))
         type_error(quoted(a) + " object cannot be interpreted as an integer");
+}
+std::int64_t need_int(const Any& a)
+{
+    need_intlike(a);
     return int_of(a);
 }
 
@@ -1934,7 +1938,7 @@ Bound slice_bound(const Any& a)
         return nullptr;
     if (!is_intlike(a))
         type_error("slice indices must be integers or None or have an __index__ method");
-    return Bound(int_of(a));
+    return Bound(int_val(a));
 }
 
 Int slice_step(const Any& a)
@@ -1964,8 +1968,7 @@ bool contains_any(const Any& c, const Any& x)
         const RangeObj* r = range_obj(c);
         if (!is_intlike(x))
             return contains_any(list_any(values_of(c)), x);
-        const std::int64_t d = int_of(x) - r->start, n = range_len(r);
-        return n > 0 && d % r->step == 0 && d / r->step >= 0 && d / r->step < n;
+        return range_holds(int_val(x), r->start, r->step, range_len(r));
     }
     if (const int k = view_kind(c); k >= 0) {   // a key; a value; a (key, value) pair
         const Any d = view_dict(c);
@@ -2751,34 +2754,9 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
                 return r;
             binary_error(Op::Pow, x[0], x[1]);
         }
-        const std::int64_t b = need_int(x[0]), m = need_int(x[2]);
-        std::int64_t e = need_int(x[1]);
-        if (m == 0)
-            fault(FaultKind::ValueError, "pow() 3rd argument cannot be 0");
-        if (e < 0)
-            fault(FaultKind::ValueError, "pow() 2nd argument cannot be negative when 3rd argument specified");
-        // a * c mod mm without a 128-bit type (32-bit targets): by doubling
-        const std::uint64_t mm = m < 0 ? 0 - static_cast<std::uint64_t>(m) : static_cast<std::uint64_t>(m);
-        auto mulmod = [mm](std::uint64_t a, std::uint64_t c) {
-            std::uint64_t acc = 0;
-            for (a %= mm; c > 0; c >>= 1) {
-                if (c & 1)
-                    acc = acc >= mm - a ? acc - (mm - a) : acc + a;
-                a = a >= mm - a ? a - (mm - a) : a + a;
-            }
-            return acc;
-        };
-        const std::int64_t bm = mm > static_cast<std::uint64_t>(INT64_MAX) ? b : b % static_cast<std::int64_t>(mm);
-        std::uint64_t acc = 1 % mm, base = static_cast<std::uint64_t>(bm < 0 ? bm + static_cast<std::int64_t>(mm) : bm);
-        for (; e > 0; e >>= 1) {
-            if (e & 1)
-                acc = mulmod(acc, base);
-            base = mulmod(base, base);
-        }
-        std::int64_t out = static_cast<std::int64_t>(acc);
-        if (m < 0 && out != 0)
-            out += m;   // the sign of the modulus, as CPython's
-        return Any::of_int(out);
+        for (int i = 0; i < 3; i++)
+            need_intlike(x[i]);
+        return Any::of_int(pow_mod(int_val(x[0]), int_val(x[1]), int_val(x[2])));
     }
     if (name == "divmod") {
         only({});
@@ -2792,9 +2770,9 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         const Any nd = npos == 2 ? x[1] : kw("ndigits", Any(), &given);
         const bool digits = given && !nd.is_none();
         if (is_intlike(x[0]))
-            return Any::of_int(digits ? round_int_digits(int_val(x[0]), Int(need_int(nd))) : int_val(x[0]));
+            return Any::of_int(digits ? round_int_digits(int_val(x[0]), (need_intlike(nd), int_val(nd))) : int_val(x[0]));
         if (x[0].kind() == Kind::Float)
-            return digits ? Any::of_float(round_float_digits(x[0].float_value(), Int(need_int(nd))))
+            return digits ? Any::of_float(round_float_digits(x[0].float_value(), (need_intlike(nd), int_val(nd))))
                           : Any::of_int(round_float(x[0].float_value()));
         type_error(std::string("type ") + type_name(x[0]) + " doesn't define __round__ method");
     }
@@ -2808,7 +2786,8 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
     if (name == "chr") {
         only({});
         arity(1, 1);
-        return of_str(chr(Int(need_int(x[0]))));
+        need_intlike(x[0]);
+        return of_str(chr(int_val(x[0])));
     }
     if (name == "hex" || name == "oct" || name == "bin") {
         only({});
@@ -2921,11 +2900,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             const Any& k = la || ta ? x[1] : x[0];
             if (!is_intlike(k))
                 type_error(std::string("can't multiply sequence by non-int of type '") + type_name(k) + "'");
-            list<Any> out;
-            const list<Any> items = list_of(l);
-            for (std::int64_t t = 0; t < int_of(k); t++)
-                for (const Any& v : items)
-                    out.append(v);
+            const list<Any> out = list_of(l) * int_val(k);
             return is_list(l) ? list_any(out) : tuple_any(out);
         }
         binary_error(o, x[0], x[1]);
@@ -2998,7 +2973,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             const std::int64_t size = l.size().value();
             if (!is_intlike(x[1]))
                 type_error(std::string("list indices must be integers or slices, not ") + type_name(x[1]));
-            const std::int64_t i = int_of(x[1]) < 0 ? int_of(x[1]) + size : int_of(x[1]);
+            const std::int64_t at = int_val(x[1]).index(), i = at < 0 ? at + size : at;
             if (i < 0 || i >= size)
                 fault(FaultKind::IndexError, "list assignment index out of range");
             l.set(Int(i), x[2]);
@@ -3048,7 +3023,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             if (!is_intlike(x[1]))
                 type_error(std::string("list indices must be integers or slices, not ") + type_name(x[1]));
             const std::int64_t size = l.size().value();
-            const std::int64_t i = int_of(x[1]) < 0 ? int_of(x[1]) + size : int_of(x[1]);
+            const std::int64_t at = int_val(x[1]).index(), i = at < 0 ? at + size : at;
             if (i < 0 || i >= size)
                 fault(FaultKind::IndexError, "list assignment index out of range");
             l.erase(Int(i));

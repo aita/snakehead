@@ -52,6 +52,16 @@ bool format(const Any& a, std::string_view spec, Any& out);
 bool getitem(const Any& a, const Any& key, Any& out);
 // x in a, a a str
 bool contains(const Any& a, const Any& x, bool& out);
+// x in the range of n values from start by step (a range object of dynamic code, both paths):
+// compared, not subtracted as machine integers, which may pass 64 bits
+inline bool range_holds(Int x, std::int64_t start, std::int64_t step, std::int64_t n)
+{
+    if (n <= 0)
+        return false;
+    const Int d = x - Int(start);
+    const Int at = floordiv(d, Int(step));
+    return d % Int(step) == Int(0) && at >= Int(0) && at < Int(n);
+}
 
 // fmt % args: CPython's printf-style formatting of n values. arg(i) is the i-th; text(i, repr)
 // the str() (or repr()) of one these operations do not know (the engine's list, object...).

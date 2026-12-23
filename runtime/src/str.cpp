@@ -596,7 +596,7 @@ str str::slice(Int start, Int stop) const
             i += n;
         return i < 0 ? 0 : (i > n ? n : i);
     };
-    const std::int64_t a = clamp(start.value()), b = clamp(stop.value());
+    const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
     if (b <= a)
         return str(std::string_view());
     const std::string_view t = view();
@@ -1278,7 +1278,7 @@ bool str::endswith(const str& suffix, Bound start, Bound end) const
 str str::expandtabs(Int tabsize) const
 {
     // CPython's tabsize is a C int
-    if (tabsize.value() > INT32_MAX || tabsize.value() < INT32_MIN) [[unlikely]]
+    if (tabsize.clamped() > INT32_MAX || tabsize.clamped() < INT32_MIN) [[unlikely]]
         fault(FaultKind::OverflowError, "Python int too large to convert to C int");
     const std::string_view t = view();
     std::string out;
@@ -1779,6 +1779,10 @@ str format_int(Int v, std::string_view spec_text)
     case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
         return format_float(to_float(v), spec_text);   // CPython takes float(v)
     case 'c':
+        // CPython's x is a C long, 32 bits on Windows: 64 on every platform here
+        if (!v.is_small() && v.clamped() != v)
+            fault_message(FaultKind::OverflowError, "Python int too large to convert to C long",
+                          sizeof "Python int too large to convert to C long" - 1);
         if (v < 0 || v > 0x10FFFF)
             fault_message(FaultKind::OverflowError, "%c arg not in range(0x110000)",
                           sizeof "%c arg not in range(0x110000)" - 1);

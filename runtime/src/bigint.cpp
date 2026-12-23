@@ -1941,6 +1941,22 @@ double big_to_float(bigint::word w)
     return r;
 }
 
+std::int64_t big_to_index(bigint::word w)
+{
+    std::int64_t v = 0;
+    if (bigint::to_i64(w, v))
+        return v;
+    fault(FaultKind::IndexError, "cannot fit 'int' into an index-sized integer");
+}
+
+std::int64_t big_to_count(bigint::word w)
+{
+    std::int64_t v = 0;
+    if (bigint::to_i64(w, v))
+        return v;
+    fault(FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer");
+}
+
 void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)
 {
     std::string text = "a range the compiler proved does not hold (--assert-ranges): line " + std::to_string(line) + ", ";

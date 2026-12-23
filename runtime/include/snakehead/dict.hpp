@@ -927,7 +927,7 @@ Int len(const set<T>& s)
 namespace detail {
 inline bool append_translated(std::string& out, const Int& code)
 {
-    if (code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
+    if (!code.is_small() || code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
         return false;
     append_code_point(out, static_cast<char32_t>(code.value()));
     return true;

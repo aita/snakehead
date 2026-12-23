@@ -436,7 +436,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
             const Word r = dyn_call(f, &self, 1, 1, {});
             if (any_kind(r) != A_INT && any_kind(r) != A_BOOL)
                 throw_text<TypeError>("__hash__ method should return an integer");
-            *out = hash_fix(any_kind(r) == A_BOOL ? (r.u == anyw::true_ ? 1 : 0) : any_int(r));
+            *out = snakehead::hash_result(any_kind(r) == A_BOOL ? Int(r.u == anyw::true_ ? 1 : 0) : any_Int(r)).value();
             return true;
         }
         if (find_method(c, "__eq__") != nullptr || c->dataclass_eq) {   // (a dataclass's eq without its hash)
@@ -1339,6 +1339,9 @@ std::int64_t index_of(Word key)
     throw_text<TypeError>(std::string("list indices must be integers or slices, not ") + any_type_name(key));
 }
 
+// v[key]'s position: as index_of, a big one the IndexError CPython raises for it
+std::int64_t position_of(Word key) { return any_kind(key) == A_INT ? any_Int(key).index() : index_of(key); }
+
 bool is_tuple_w(Word w) { return any_kind(w) == A_OBJ && is_tuple_object(w.p); }
 
 // a tuple of Anys of a list's elements, and back
@@ -1440,11 +1443,9 @@ Word dyn_binary(DOp op, Word a, Word b)
         const Word l = la ? a : b, k = la ? b : a;
         const AnyKind kk = any_kind(k);
         if (kk == A_INT || kk == A_BOOL) {
-            list<Word> out_l;
-            const std::int64_t times = index_of(k);
-            Object* src = any_list_of(l.p);
-            for (std::int64_t t = 0; t < times; t++)
-                list_each(src, [&](Word w) { out_l.append(w); });
+            list<Word> once;
+            list_each(any_list_of(l.p), [&](Word w) { once.append(w); });
+            const list<Word> out_l = once * (kk == A_INT ? any_Int(k) : Int(index_of(k)));
             return wp(out_l.object());
         }
         throw_text<TypeError>(std::string("can't multiply sequence by non-int of type '") + any_type_name(k) + "'");
@@ -1508,9 +1509,7 @@ bool dyn_contains(Word c, Word x)
             const Word l = dyn_aslist(c);
             return dyn_contains(l, x);
         }
-        const std::int64_t v = index_of(x), d = v - r->index;
-        const std::int64_t n = range_len(r);
-        return n > 0 && d % r->step == 0 && d / r->step >= 0 && d / r->step < n;
+        return snakehead::dyn::range_holds(any_kind(x) == A_INT ? any_Int(x) : Int(index_of(x)), r->index, r->step, range_len(r));
     }
     if (is_tuple_w(c)) {
         for (std::int64_t i = 0; i < tuple_size(c.p); i++)
@@ -1563,7 +1562,7 @@ Word dyn_getitem(Word v, Word key)
     if (snakehead::dyn::getitem(vv, kk, r))
         return from_any(r);
     if (any_kind(v) == A_OBJ && is_list_object(v.p)) {
-        std::int64_t i = index_of(key);
+        std::int64_t i = position_of(key);
         const std::int64_t n = list_size(v.p);
         if (i < 0)
             i += n;
@@ -1575,7 +1574,7 @@ Word dyn_getitem(Word v, Word key)
         const auto* r = static_cast<const DynIter*>(v.p);
         if (any_kind(key) != A_INT && any_kind(key) != A_BOOL)
             throw_text<TypeError>(std::string("range indices must be integers or slices, not ") + any_type_name(key));
-        std::int64_t i = index_of(key);
+        std::int64_t i = position_of(key);
         const std::int64_t n = range_len(r);
         if (i < 0)
             i += n;
@@ -1586,7 +1585,7 @@ Word dyn_getitem(Word v, Word key)
     if (is_tuple_w(v)) {
         if (any_kind(key) != A_INT && any_kind(key) != A_BOOL)
             throw_text<TypeError>(std::string("tuple indices must be integers or slices, not ") + any_type_name(key));
-        std::int64_t i = index_of(key);
+        std::int64_t i = position_of(key);
         const std::int64_t n = tuple_size(v.p);
         if (i < 0)
             i += n;
@@ -1610,7 +1609,7 @@ Word dyn_getitem(Word v, Word key)
 void dyn_setitem(Word v, Word key, Word x)
 {
     if (any_kind(v) == A_OBJ && v.p->type == &ListObject<Word>::gc_type) {
-        std::int64_t i = index_of(key);
+        std::int64_t i = position_of(key);
         auto l = list_at<Word>(v.p);
         const std::int64_t n = l.size().value();
         if (i < 0)
@@ -1644,7 +1643,7 @@ snakehead::Bound slice_bound(Word w)
         return nullptr;
     if (k != A_INT && k != A_BOOL)
         throw_text<TypeError>("slice indices must be integers or None or have an __index__ method");
-    return snakehead::Bound(index_of(w));
+    return k == A_INT ? snakehead::Bound(any_Int(w)) : snakehead::Bound(index_of(w));
 }
 
 Int slice_step(Word w)
@@ -1685,7 +1684,7 @@ void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
 void dyn_delitem(Word v, Word key)
 {
     if (any_kind(v) == A_OBJ && is_list_object(v.p)) {
-        std::int64_t i = index_of(key);
+        std::int64_t i = position_of(key);
         const std::int64_t n = list_size(v.p);
         if (i < 0)
             i += n;
@@ -2907,6 +2906,7 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
             throw_text<TypeError>(std::string("'") + any_type_name(w) + "' object cannot be interpreted as an integer");
         return index_of(w);
     };
+    auto int_arg = [&](Word w) { return any_kind(w) == A_INT ? any_Int(w) : Int(need_int(w)); };
     if (name == "round") {
         only({"ndigits"});
         arity(1, 2);
@@ -2916,13 +2916,13 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         const AnyKind k = any_kind(x[0]);
         if (k == A_INT || k == A_BOOL) {
             const Int v = k == A_INT ? any_Int(x[0]) : Int(index_of(x[0]));
-            return box_int(digits ? snakehead::round_int_digits(v, Int(need_int(nd))) : v);
+            return box_int(digits ? snakehead::round_int_digits(v, int_arg(nd)) : v);
         }
         if (k == A_FLOAT) {
             const double f = any_float(x[0]);
             if (!digits)
                 return box_int(snakehead::round_float(f));
-            return box_float(snakehead::round_float_digits(f, Int(need_int(nd))));
+            return box_float(snakehead::round_float_digits(f, int_arg(nd)));
         }
         throw_text<TypeError>(std::string("type ") + any_type_name(x[0]) + " doesn't define __round__ method");
     }
@@ -2939,44 +2939,19 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         arity(2, 3);
         if (npos == 2 || any_kind(x[2]) == A_NONE)
             return dyn_binary(DOp::Pow, x[0], x[1]);
-        std::int64_t b = need_int(x[0]), e = need_int(x[1]), m = need_int(x[2]);
-        if (m == 0)
-            throw_text<ValueError>("pow() 3rd argument cannot be 0");
-        if (e < 0)
-            throw_text<ValueError>("pow() 2nd argument cannot be negative when 3rd argument specified");
-        // a * b mod mm without a 128-bit type (32-bit targets): by doubling
-        const std::uint64_t mm = m < 0 ? 0 - static_cast<std::uint64_t>(m) : static_cast<std::uint64_t>(m);
-        auto mulmod = [mm](std::uint64_t a, std::uint64_t c) {
-            std::uint64_t r = 0;
-            for (a %= mm; c > 0; c >>= 1) {
-                if (c & 1)
-                    r = r >= mm - a ? r - (mm - a) : r + a;
-                a = a >= mm - a ? a - (mm - a) : a + a;
-            }
-            return r;
-        };
-        const std::int64_t bm = b % static_cast<std::int64_t>(mm == 0 ? 1 : mm);
-        std::uint64_t r = 1 % mm, base = static_cast<std::uint64_t>(bm < 0 ? bm + static_cast<std::int64_t>(mm) : bm);
-        for (; e > 0; e >>= 1) {
-            if (e & 1)
-                r = mulmod(r, base);
-            base = mulmod(base, base);
-        }
-        std::int64_t out = static_cast<std::int64_t>(r);
-        if (m < 0 && out != 0)
-            out += m;   // the sign of the modulus, as CPython's
-        return box_int(out);
+        const Int b = int_arg(x[0]), e = int_arg(x[1]), m = int_arg(x[2]);
+        return box_int(snakehead::pow_mod(b, e, m));
     }
     if (name == "hex" || name == "oct" || name == "bin") {
         only({});
         arity(1, 1);
-        const Int v = any_kind(x[0]) == A_INT ? any_Int(x[0]) : Int(need_int(x[0]));
+        const Int v = int_arg(x[0]);
         return of_str(snakehead::format_int(v, name == "hex" ? "#x" : name == "oct" ? "#o" : "#b"));
     }
     if (name == "chr") {
         only({});
         arity(1, 1);
-        return of_str(snakehead::chr(Int(need_int(x[0]))));
+        return of_str(snakehead::chr(int_arg(x[0])));
     }
     if (name == "ord") {
         only({});
