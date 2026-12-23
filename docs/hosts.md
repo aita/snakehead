@@ -296,6 +296,11 @@ implemented and tested.
 
   `function(...)` takes `reenters`, `allocates`, `name` (the Python name of a function),
   `property`, `setter`, `optional` and `no_override` (above).
+
+  `reenters`, `allocates` and `noraise` can be said in the C++ instead:
+  `[[clang::annotate("snakehead::allocates")]]` before the declaration, or a macro for it. Clang's JSON
+  dump leaves the text of an annotation out (clang 17 to 20), so stubgen takes it from a second, plain
+  dump, and stops with an error where it cannot (`tests/stubgen_test.py`).
 - **Python to C++: names.** A module's public names are exported from its C++ module; names
   starting with `_` are not (dunder names such as `__init__` are protocol, not private).
   `__all__`, where present, decides instead. Members starting with `_` stay ordinary C++
