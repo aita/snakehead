@@ -8,6 +8,7 @@
    them (section 4). *)
 
 open Hir
+open Chunk
 module A = Syntax.Ast
 
 exception Unsupported of loc * string
@@ -95,73 +96,6 @@ let const_index k =
   intern !img.consts key (fun () -> k)
 
 (* -- names ----------------------------------------------------------------------------- *)
-
-(* In a chunk of the REPL, a name of its module that was bound more than once (`def f` typed
-   again) has a name on the device for each definition: the first is `f`, the second `f$2`, so
-   that what was made of an earlier one goes on with it. The tree has the last one as `f` and an
-   earlier one, where something still refers to it, as `f$1`. [device_names]: the device's name
-   of each that differs from the tree's; [chunk_mod]: that module ("": no chunk). *)
-let device_names : (string, string) Hashtbl.t = Hashtbl.create 8
-let chunk_mod = ref ""
-(* The same of a whole module loaded again: `m$2` *)
-let device_modules : (string, string) Hashtbl.t = Hashtbl.create 8
-let device_module md = if Hashtbl.length device_modules = 0 then md else Option.value (Hashtbl.find_opt device_modules md) ~default:md
-
-let device_name md n =
-  if md <> !chunk_mod || Hashtbl.length device_names = 0 then n
-  else match Hashtbl.find_opt device_names n with
-    | Some d -> d
-    | None ->
-      (* (a class attribute's variable has its class's name in it, by which the VM finds it) *)
-      let prefix = "_dyncls_" in
-      if not (String.starts_with ~prefix n) then n
-      else
-        let of_class = Hashtbl.fold (fun c d acc ->
-            let p = prefix ^ c ^ "__" in
-            if String.starts_with ~prefix:p n && (match acc with Some (q, _) -> String.length q < String.length p | None -> true)
-            then Some (p, d) else acc) device_names None in
-        match of_class with
-        | Some (p, d) -> prefix ^ d ^ "__" ^ String.sub n (String.length p) (String.length n - String.length p)
-        | None -> n
-
-(* A type's name as part of a link (Box[P]): the classes in it by their device's names *)
-let link_ty t =
-  let s = ty_name t in
-  if !chunk_mod = "" || Hashtbl.length device_names = 0 then s
-  else begin
-    let b = Buffer.create (String.length s) and n = String.length s in
-    let ident c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' || c = '$' || Char.code c >= 128 in
-    let rec go i =
-      if i < n then
-        if ident s.[i] then begin
-          let j = ref i in
-          while !j < n && ident s.[!j] do incr j done;
-          Buffer.add_string b (device_name !chunk_mod (String.sub s i (!j - i)));
-          go !j
-        end
-        else (Buffer.add_char b s.[i]; go (i + 1)) in
-    go 0;
-    Buffer.contents b
-  end
-
-(* A name, or a text with names in it, as the program wrote it: an earlier definition's (`P$1`)
-   without its number *)
-let written_name s =
-  if not (String.contains s '$') then s
-  else begin
-    let b = Buffer.create (String.length s) and n = String.length s in
-    let digit i = i < n && s.[i] >= '0' && s.[i] <= '9' in
-    let rec go i =
-      if i < n then
-        if s.[i] = '$' && i > 0 && digit (i + 1) then begin
-          let j = ref (i + 1) in
-          while digit !j do incr j done;
-          go !j
-        end
-        else (Buffer.add_char b s.[i]; go (i + 1)) in
-    go 0;
-    Buffer.contents b
-  end
 
 let func_link (f : func) = device_module f.fmod ^ "." ^ device_name f.fmod f.name
 let meth_link (m : meth) = device_module m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ m.mname
@@ -795,10 +729,6 @@ type fc = {
           its type: the collector traces them by it (docs/design/moving_gc.md, 4.5) *)
 }
 
-(* which of the chunk's expression statements were typed, by place (the checker makes others: the
-   call of a with statement's __enter__) *)
-let echoes : (loc -> bool) ref = ref (fun _ -> true)
-
 let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; fresh = -1; lines = []; line = 0;
                      handlers = []; loops = []; finallies = []; echo; self_reg = 0; yields = TNone; rtypes = [] }
 
@@ -868,23 +798,13 @@ let temps loc fc n =
   if fc.top > fc.maxreg then fc.maxreg <- fc.top;
   r
 
-(* a REPL chunk: a later chunk may override any method in a subclass, so every method call
-   goes through the vtable *)
-let late_bind = ref false
-
 (* The module whose function is compiled, and whether it is its initialisation *)
 let here_mod = ref "" and in_init = ref false
-
-(* the file and the line the image records for line [l] of the module compiled: a REPL chunk's are
-   its own ("<stdin>-3") *)
-let chunk_place : (int -> string * int) ref = ref (fun l -> ("", l))
-let in_chunk () = !chunk_mod <> "" && !here_mod = !chunk_mod
-let image_line l = if in_chunk () then snd (!chunk_place l) else l
 
 let at_line fc (l : loc) =
   if l.line > 0 && l.line <> fc.line then begin
     fc.line <- l.line;
-    fc.lines <- (fc.pc, image_line l.line) :: fc.lines
+    fc.lines <- (fc.pc, image_line !here_mod l.line) :: fc.lines
   end
 
 let reg_of loc fc (v : var) =
@@ -3757,7 +3677,7 @@ let source_line file line =
   if line >= 1 && line <= Array.length lines then String.trim lines.(line - 1) else ""
 
 let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?ret fc =
-  let file = if file <> "" && in_chunk () then fst (!chunk_place defloc.line) else file in
+  let file = if file = "" then file else image_file !here_mod file defloc.line in
   let b = Buffer.create 256 in
   (* (each with a NUL after it, not counted: the loader reads them where the image is, as C
      strings; image version 20) *)
@@ -3766,7 +3686,7 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
   zstr b shown;
   zstr b (Option.value qual ~default:shown);   (* as a value's repr and errors name it (CPython's __qualname__) *)
   zstr b (if Semantic.Names.is_hidden shown then "" else file);   (* (without one: in no traceback) *)
-  u32 b (max 0 (image_line defloc.line));
+  u32 b (max 0 (image_line !here_mod defloc.line));
   u16 b nparams;
   u16 b (max fc.maxreg (max nparams 1));
   (* the parameters' and the result's types, for dynamic code's calls (each 1 + its index; 0:
@@ -3952,11 +3872,6 @@ let requested_instances : (string, unit) Hashtbl.t = Hashtbl.create 8
 
 let inst_link base tys = base ^ "[" ^ String.concat ", " (List.map link_ty tys) ^ "]"
 
-(* What the device has of the REPL's earlier chunks: the links of the functions and classes of
-   other modules and of the generics' instances. [Repl] adds a chunk's once the device took it. *)
-let on_device : (string, unit) Hashtbl.t = Hashtbl.create 64
-(* whether the chunk compiles again what is at this place *)
-let compiled_again : (loc -> bool) ref = ref (fun _ -> false)
 let needs_instance link loc =
   not (Hashtbl.mem requested_instances link) && (!compiled_again loc || not (Hashtbl.mem on_device link))
 
@@ -4651,90 +4566,8 @@ let compile (p : program) : string =
     | _ -> p.root.mod_name ^ ".$start" in
   write_image ~entry
 
-(* A REPL chunk: an image of what the device does not have yet. The program is all that is still
-   defined of what was typed; of its first module, [fresh] says which places the chunk itself is
-   at, and [again] which earlier definitions are compiled again, because a name in them was bound
-   anew: the device replaces their code by the links they have (vm.cpp, relink). Of the other
-   modules, which the chunk or an earlier one imports, what [on_device] does not name: all of a
-   module at first, later what a chunk is the first to reach. The chunk's top-level statements
-   become the image's entry, which shows the value of an expression statement at a place of
-   [shows]. [place]: the file and the line a traceback shows for a line of the first module's;
-   [lines]: each of those files' text, whose lines the image carries ([]: no source lines, which take
-   room on a board). [first]: the chunk's first line. The image, the links it adds to [on_device],
-   and what the code takes the device's words for, by the names the device has: the types of the first
-   module's variables, and each class's fields and method slots. *)
-let compile_chunk (p : program) ~fresh ~again ~shows ~place ~lines ~first ~chunk : string * string list * (string * string) list =
-  img := new_img ();
-  reflect_records := false;
-  host_calls := [];
-  Queue.clear pending_instances;
-  Hashtbl.reset requested_instances;
-  register_closures p;
-  let m = p.root in
-  let file_of (k : module_) = if k == m then "<stdin>" else k.file in   (* (a function's is its chunk's: emit_func) *)
-  Hashtbl.reset file_paths;
-  Hashtbl.reset file_lines;
-  Hashtbl.reset src_lines;
-  Hashtbl.reset module_files;
-  List.iter (fun (k : module_) ->
-      if k != m && lines <> [] then Hashtbl.replace file_paths (file_of k) k.source;
-      Hashtbl.replace module_files k.mod_name (file_of k)) p.modules;
-  List.iter (fun (file, text) -> Hashtbl.replace file_paths file text) lines;
-  chunk_mod := m.mod_name;
-  chunk_place := place;
-  echoes := shows;
-  compiled_again := (fun l -> again l);
-  late_bind := true;
-  Fun.protect ~finally:(fun () -> late_bind := false; chunk_mod := ""; chunk_place := (fun l -> ("", l)); compiled_again := (fun _ -> false)) @@ fun () ->
-  let added = ref [] in
-  (* whether the image has what [link] names: a definition of the first module by its place *)
-  let wanted (k : module_) link (l : loc) =
-    if k == m then fresh l || again l
-    else not (Hashtbl.mem on_device link) && (added := link :: !added; true) in
-  let own_classes (k : module_) = List.filter_map (function IClass c when c.chost = None -> Some (k, c) | _ -> None) k.items in
-  let all_classes = List.concat_map own_classes p.modules in
-  class_files := List.map (fun (k, c) -> (c, file_of k)) all_classes;
-  let classes = List.filter (fun ((k : module_), c) -> wanted k (class_link c) c.cloc) all_classes in
-  refuse_host_bases (List.map snd classes);
-  let classes = List.filter (fun (_, c) -> not (is_generic_def c)) classes in
-  List.iter (fun ((k : module_), c) ->
-      let file = file_of k in
-      List.iter (compile_meth file) (generic_of c).methods;
-      here_mod := k.mod_name;
-      if (generic_of c).dataclass && (generic_of c).dinit <> None then compile_dc_init file c) classes;
-  List.iter (fun (k : module_) ->
-      let file = file_of k in
-      let func (f : func) = if wanted k (fn_link f) f.floc_ then compile_func file f in
-      List.iter (function
-          | IFunc f when k == m && (f.name = "$init" || f.name = "$start") -> ()
-          | IFunc f -> func f
-          | _ -> ()) k.items;
-      List.iter (fun ((f : func), (outer : func)) -> if outer.fast.type_params = [] then func f) k.closures;
-      List.iter (fun ((f : func), _) -> func f) k.method_closures) p.modules;
-  (* (a class compiled again is the one the device has: its methods only) *)
-  List.iter emit_class (ordered_classes (List.filter_map (fun ((k : module_), (c : cls)) -> if k == m && again c.cloc then None else Some c) classes));
-  if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
-  let top = List.find_map (function IFunc f when f.name = "$init" -> Some f | _ -> None) m.items in
-  let body = match top with Some f -> List.filter (fun (s : stmt) -> fresh s.sloc) f.body | None -> [] in
-  here_mod := m.mod_name;
-  cur_file := "<stdin>";
-  let fc, n = compile_body ~echo:true ~self:false ~params:[] body in
-  let name = Printf.sprintf "%s.$chunk%d" m.mod_name chunk in
-  emit_func ~link:name ~shown:"<module>" ~file:"<stdin>" ~defloc:{ A.no_loc with line = first } ~nparams:n fc;
-  compile_instances ();
-  let image = write_image ~entry:name in
-  let variables = match Hashtbl.find_opt Semantic.Context.pctx.module_globals m.mod_name with
-    | Some globals -> Hashtbl.fold (fun _ g acc -> match g with
-        | Semantic.Context.GVar v when v.vglobal = Some m.mod_name -> (global_link v, link_ty v.vty) :: acc
-        | _ -> acc) globals []
-    | None -> [] in
-  let layouts = List.filter_map (fun (_, (c : cls)) ->
-      if is_generic_def c then None
-      else
-        let own = List.map (fun (f : field) -> f.fname ^ ": " ^ link_ty f.fty) (all_fields c) in
-        let hidden = if tracked c then [ "(fields that may not be set)" ] else [] in
-        Some (class_link c, Printf.sprintf "class of %s; %s" (String.concat ", " (own @ hidden)) (String.concat " " (vtable_names c)))) all_classes in
-  (image, Hashtbl.fold (fun l () acc -> l :: acc) requested_instances !added, variables @ layouts)
-
 (* the host glue (Host_glue), for the vm command *)
 module Host_glue = Host_glue
+
+(* what a chunk of the REPL changes in the code (Chunk), for the REPL *)
+module Chunk = Chunk

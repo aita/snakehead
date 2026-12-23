@@ -13,7 +13,7 @@
 
    A definition replaced is not gone either: `h = f` before the second `def f` keeps the first, an
    object keeps its class. Each definition of a name has its number, by which the device knows it
-   (Vmgen.device_names); in the program that is checked the last is `f` and an earlier one `f$1`,
+   (Vmgen.Chunk.device_names); in the program that is checked the last is `f` and an earlier one `f$1`,
    there only where something still needs it. A type named by an earlier cell (a base class, an
    annotation) stays the class it was, because the objects made then are laid out by it. *)
 module A = Syntax.Ast
@@ -692,7 +692,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
   (* An error found before the chunk runs, as CPython shows a SyntaxError: its place, the line and
      the part of it that is meant *)
   let complain ?(kind = "error") (l : A.loc) msg =
-    let msg = Vmgen.written_name msg in
+    let msg = Vmgen.Chunk.written_name msg in
     let kind, msg = match msg with
       | "unexpected indent" -> ("IndentationError", msg)
       | _ -> (kind, msg) in
@@ -722,12 +722,12 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     match Hashtbl.fold (fun c (p, _) acc -> if p = path then Some c else acc) module_files None with
     | None -> (src, tree)
     | Some md ->
-      let have = Hashtbl.length Vmgen.on_device in
+      let have = Hashtbl.length Vmgen.Chunk.on_device in
       match Hashtbl.find_opt interfaces path with
       | Some (n, t, known) when n = have && t == tree -> (src, known)
       | _ ->
-        let link n = Vmgen.device_module md ^ "." ^ n in
-        let known = { A.body = Interface.of_module ~on_device:(fun n -> Hashtbl.mem Vmgen.on_device (link n)) tree.body } in
+        let link n = Vmgen.Chunk.device_module md ^ "." ^ n in
+        let known = { A.body = Interface.of_module ~on_device:(fun n -> Hashtbl.mem Vmgen.Chunk.on_device (link n)) tree.body } in
         Hashtbl.replace interfaces path (have, tree, known);
         (src, known) in
   (* the modules' files as they were when they were first imported: the device has their code *)
@@ -747,12 +747,12 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
   let has_last (st : state) = dynamic && !shown && List.mem "shown" device.features
     && not (List.mem "_" st.vars || List.exists (fun (c : cell) -> not (replaced st c) && (c.name = "_" || (c.kind = Import && List.mem "_" (W.import_names c.stmt)))) st.cells) in
   let compile_with ~whole (p : plan) ~first ~last =
-    Hashtbl.reset Vmgen.device_names;
-    List.iter (fun (n, k) -> if k > 1 then Hashtbl.replace Vmgen.device_names n (Printf.sprintf "%s$%d" n k);
+    Hashtbl.reset Vmgen.Chunk.device_names;
+    List.iter (fun (n, k) -> if k > 1 then Hashtbl.replace Vmgen.Chunk.device_names n (Printf.sprintf "%s$%d" n k);
                 (* (the first definition is the plain name there, whatever the tree calls it) *)
-                Hashtbl.replace Vmgen.device_names (n ^ "$1") n) p.after.numbers;
+                Hashtbl.replace Vmgen.Chunk.device_names (n ^ "$1") n) p.after.numbers;
     let last_shown = has_last p.after in
-    if last_shown then Hashtbl.replace Vmgen.device_names "_" "$last";
+    if last_shown then Hashtbl.replace Vmgen.Chunk.device_names "_" "$last";
     let in_chunk (l : A.loc) = l.line >= first && l.line <= last in
     Vmgen.maybe_undefined := (fun n l -> (n = "_" && last_shown) || List.mem n (if in_chunk l then p.loose_here else p.after.loose));
     Semantic.Dynamic.late := [];
@@ -778,7 +778,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
         let used = List.filter_map chunk_at (first :: List.map (fun c -> c.first) p.redo) in
         List.filter_map (fun c -> if List.memq c used then Some (c.name, c.text) else None) !chunks
       else [] in
-    Vmgen.compile_chunk program ~fresh:in_chunk ~again:(within p.redo) ~shows:(fun l -> List.mem l values) ~place ~lines:sources ~first ~chunk:!sent in
+    Repl_chunk.compile_chunk program ~fresh:in_chunk ~again:(within p.redo) ~shows:(fun l -> List.mem l values) ~place ~lines:sources ~first ~chunk:!sent in
   (* What the chunk does not name is not in the program ([program]), and of the modules the bodies the
      device has are not (Interface). Where that is seen to matter, all is: a name the session binds is
      met as one that nothing does; an error; a class laid out as the device's is not. *)
@@ -799,7 +799,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
       | Some c when own_error () -> (
         match function_at l.line c.stmt with
         | Some at when not (List.mem_assoc at c.stubs) ->
-          let c' = { c with stubs = (at, Vmgen.written_name msg) :: c.stubs } in
+          let c' = { c with stubs = (at, Vmgen.Chunk.written_name msg) :: c.stubs } in
           let swap = List.map (fun d -> if d == c then c' else d) in
           let redo = if List.memq c p.redo then swap p.redo else c' :: p.redo in
           attempt { p with after = { p.after with cells = swap p.after.cells }; redo } ~first ~last
@@ -821,7 +821,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
   let deliver ?quiet (image, links, types) =
     let outcome, written, answer = running device (fun () -> send ?quiet device image) in
     if outcome <> Refused then begin
-      List.iter (fun l -> Hashtbl.replace Vmgen.on_device l ()) links;
+      List.iter (fun l -> Hashtbl.replace Vmgen.Chunk.on_device l ()) links;
       List.iter (fun (n, t) -> Hashtbl.replace made n t) types
     end;
     (outcome, if List.mem "escaped" device.features then answer else written) in
@@ -1070,7 +1070,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     (first, last) in
   let count = ref 0 in   (* the texts typed *)
   (* %reload m: the module's file read again, its code new on the device under a name of its own
-     (Vmgen.device_modules), so that what was made of the earlier stays as it is, and its top run. So are
+     (Vmgen.Chunk.device_modules), so that what was made of the earlier stays as it is, and its top run. So are
      the program's modules that import it, whose code names its functions. The session's functions
      that mention it are compiled again. What is laid out by a class of the module (a class derived from
      one, a variable of its type) cannot follow: it is not defined any more. *)
@@ -1081,7 +1081,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     | Some f when std f -> prerr_endline (Printf.sprintf "%%reload: %s is a standard module" m)
     | Some f when not (Hashtbl.mem loaded f) -> prerr_endline (Printf.sprintf "%%reload: %s is not imported" m)
     | Some f ->
-      let before = Hashtbl.copy loaded and names_before = Hashtbl.copy Vmgen.device_modules in
+      let before = Hashtbl.copy loaded and names_before = Hashtbl.copy Vmgen.Chunk.device_modules in
       (* the modules by their files, with what each imports *)
       let own = Hashtbl.fold (fun f (_, (tree : A.module_)) acc -> if std f then acc else (f, tree.body) :: acc) loaded [] in
       let rec imports (s : A.stmt) =
@@ -1131,7 +1131,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
           | Some (md, py) ->
             let k = 1 + Option.value (Hashtbl.find_opt loads md) ~default:1 in
             Hashtbl.replace loads md k;
-            Hashtbl.replace Vmgen.device_modules md (Printf.sprintf "%s$%d" md k);
+            Hashtbl.replace Vmgen.Chunk.device_modules md (Printf.sprintf "%s$%d" md k);
             Some py) again in
       let first, last = add_text (Printf.sprintf "<stdin>-%d" !count) ("import " ^ m) in
       incr count;
@@ -1140,7 +1140,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
       let plan = { after; own = []; body = []; redo = List.map snd fresh; loose_here = []; reloads = import m :: List.map import (List.filter (( <> ) m) modules) } in
       let back () =
         Hashtbl.reset loaded; Hashtbl.iter (Hashtbl.replace loaded) before;
-        Hashtbl.reset Vmgen.device_modules; Hashtbl.iter (Hashtbl.replace Vmgen.device_modules) names_before in
+        Hashtbl.reset Vmgen.Chunk.device_modules; Hashtbl.iter (Hashtbl.replace Vmgen.Chunk.device_modules) names_before in
       match attempt plan ~first ~last with
       | Error (l, msg) -> back (); complain l msg   (* (the loaded one is as it was) *)
       | Ok (p, image) ->
