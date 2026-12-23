@@ -1,0 +1,253 @@
+# SPDX-License-Identifier: MIT
+"""Random programs without hints that mix types on purpose, as dynamic code, against CPython.
+
+    python tests/dynamic_random_test.py [--seeds A:B] [--cpp] [--keep DIR]
+
+Each program has two classes, some functions, methods and module variables, and values of several types
+(int, float, bool, None, str, objects, lists that two names share) that reach the same names on some paths.
+Every statement that may raise prints the exception's type. The register VM runs each; with --cpp the C++ path
+too. A program the compiler refuses is counted, and is a failure only if it says so of a type.
+"""
+
+import argparse
+import random
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from os import cpu_count
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"
+
+HEAD = '''# snakehead: dynamic
+class P:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+        self.items = []
+        self.link = None
+
+    def add(self, v):
+        self.items.append(v)
+        return self
+
+    def total(self):
+        n = 0
+        for v in self.items:
+            n = n + v
+        return n
+
+    def scale(self, k):
+        self.x = self.x * k
+        return self.x
+
+    def __repr__(self):
+        return "P(%r, %r, %r)" % (self.x, self.y, self.items)
+
+
+class Q(P):
+    def scale(self, k):
+        self.y = k
+        return self.y
+
+    def only(self, a, b=2):
+        return a + b
+
+
+def attempt(f, *args):
+    try:
+        return f(*args)
+    except Exception as e:
+        return type(e).__name__
+
+
+'''
+
+
+class Gen:
+    def __init__(self, seed: int) -> None:
+        self.r = random.Random(seed)
+        self.functions: list[tuple[str, int]] = []
+        self.globals: list[str] = []
+
+    def constant(self) -> str:
+        return self.r.choice(["0", "1", "2", "3", "7", "-1", "0.5", "1.5", "2.0", "True", "False", '"a"', '"bc"', "None", "10**19"])
+
+    def number(self) -> str:
+        return self.r.choice(["0", "1", "2", "3", "5", "0.5", "2.0", "True"])
+
+    def expr(self, names: list[str], depth: int = 2) -> str:
+        r = self.r
+        if depth == 0 or r.random() < 0.3:
+            pick = r.random()
+            if names and pick < 0.65:
+                return r.choice(names)
+            return self.constant() if pick < 0.85 else self.number()
+        sub = lambda: self.expr(names, depth - 1)  # noqa: E731
+        kind = r.randrange(17)
+        if kind < 5:
+            return f"({sub()} {r.choice(['+', '-', '*', '+', '//', '/', '%'])} {sub()})"
+        if kind == 5:
+            return f"({sub()} {r.choice(['<', '<=', '==', '!=', '>'])} {sub()})"
+        if kind == 16 and names:
+            return f"({r.choice(names)} {r.choice(['is', 'is not'])} {r.choice([*names, 'None'])})"
+        if kind == 6:
+            return f"({sub()} if {sub()} else {sub()})"
+        if kind == 7:
+            return f"[{', '.join(sub() for _ in range(r.randrange(4)))}]"
+        if kind == 8:
+            return f"({sub()}, {sub()})"
+        if kind == 9 and self.functions:
+            name, n = r.choice(self.functions)
+            return f"{name}({', '.join(sub() for _ in range(n))})"
+        if kind == 10:
+            return f"{r.choice(['P', 'Q'])}({sub()}, {sub()})"
+        if kind == 11 and names:
+            return f"{r.choice(names)}.{r.choice(['x', 'y', 'items', 'link', 'total()', 'z'])}"
+        # (CPython looks a method up before the arguments: an argument that raises too would tell)
+        if kind == 12 and names:
+            return f"{r.choice(names)}.{r.choice(['scale', 'add', 'only'])}({r.choice([*names, self.constant()])})"
+        if kind == 13 and names:
+            return f"{r.choice(names)}[{r.choice(['0', '1', '-1', '0:2'])}]"
+        if kind == 14:
+            return f"{r.choice(['len', 'str', 'repr', 'bool', 'int', 'float', 'abs'])}({sub()})"
+        if kind == 15:
+            return f"({sub()} {r.choice(['and', 'or'])} {sub()})"
+        return f"(not {sub()})"
+
+    def block(self, names: list[str], own: list[str], depth: int, indent: str) -> list[str]:
+        out: list[str] = []
+        for _ in range(self.r.randrange(1, 4)):
+            out += self.statement(names, own, depth, indent)
+        return out
+
+    def statement(self, names: list[str], own: list[str], depth: int, indent: str) -> list[str]:
+        r = self.r
+        kind = r.randrange(14)
+        if kind < 5 or not own:
+            fresh = f"v{len(own)}"
+            name = fresh if not own or r.random() < 0.4 else r.choice(own)
+            line = f"{indent}{name} = {self.expr(names)}"
+            if name not in own:
+                own.append(name)
+            if name not in names:
+                names.append(name)
+            return [line]
+        if kind == 5:
+            return [f"{indent}{r.choice(own)} {r.choice(['+=', '-=', '*='])} {self.expr(names, 1)}"]
+        if kind == 6:
+            return [f"{indent}{r.choice(names)}.{r.choice(['x', 'y', 'link', 'items'])} = {self.expr(names, 1)}"]
+        if kind == 7:
+            return [f"{indent}{r.choice(names)}.append({r.choice([*names, self.constant()])})"]
+        if kind == 8:
+            return [f"{indent}{r.choice(names)}[0] = {self.expr(names, 1)}"]
+        if kind == 9:
+            return [f"{indent}print({', '.join(self.expr(names, 1) for _ in range(2))})"]
+        if depth == 0:
+            return [f"{indent}pass"]
+        if kind == 10:
+            out = [f"{indent}if {self.expr(names, 1)}:", *self.block(list(names), own, depth - 1, indent + "    ")]
+            if r.random() < 0.5:
+                out += [f"{indent}else:", *self.block(list(names), own, depth - 1, indent + "    ")]
+            return out
+        if kind == 11:
+            i = f"i{depth}"
+            return [f"{indent}for {i} in range({r.randrange(1, 4)}):", *self.block([*names, i], own, depth - 1, indent + "    ")]
+        if kind == 12:
+            i = f"e{depth}"
+            return [f"{indent}for {i} in {r.choice(names)}:", *self.block([*names, i], own, depth - 1, indent + "    ")]
+        return [f"{indent}try:", *self.block(list(names), own, depth - 1, indent + "    "),
+                f"{indent}except Exception as e:", f"{indent}    print(type(e).__name__)"]
+
+    def program(self) -> str:
+        r = self.r
+        out = [HEAD]
+        for g in range(r.randrange(3)):
+            out.append(f"g{g} = {self.constant()}\n")
+            self.globals.append(f"g{g}")
+        out.append("\n\n")
+        for k in range(r.randrange(2, 5)):
+            n = r.randrange(1, 4)
+            params = [f"p{i}" for i in range(n)]
+            names = [*params, *self.globals]
+            body = self.block(names, [], 2, "    ")
+            body.append(f"    return {self.expr([x for x in names], 1)}")
+            out.append(f"def f{k}({', '.join(params)}):\n" + "\n".join(body) + "\n\n\n")
+            self.functions.append((f"f{k}", n))
+        out.append("def main():\n    p = P(1, 2.5)\n    q = Q(2, 3)\n    xs = [1, 2]\n    ys = xs\n")
+        names = ["p", "q", "xs", "ys"]
+        for _ in range(r.randrange(4, 9)):
+            name, n = r.choice(self.functions)
+            out.append(f"    try:\n        print(attempt({name}, {', '.join(self.expr(names, 1) if r.random() < 0.3 else r.choice([*names, self.constant(), self.number()]) for _ in range(n))}))\n    except Exception as e:\n        print(type(e).__name__)\n")
+        name, n = r.choice(self.functions)
+        out.append(f"    try:\n        print({name}({', '.join(self.constant() for _ in range(n))}))\n    except Exception as e:\n        print(type(e).__name__)\n")
+        out.append("    print(p, q, xs, ys, xs is ys)\n\n\nmain()\n")
+        return "".join(out)
+
+
+def run(command: list[str], cwd: Path) -> tuple[int, str, str]:
+    try:
+        r = subprocess.run(command, capture_output=True, text=True, cwd=cwd, timeout=60)
+    except subprocess.TimeoutExpired:
+        return 124, "", "timeout"
+    return r.returncode, r.stdout, r.stderr
+
+
+def one(shvm: Path, seed: int, cpp: bool, keep: Path | None) -> tuple[str, str]:
+    """'same', 'refused', 'skipped' (CPython fails, takes too long or recurses) or 'FAIL', and why."""
+    text = Gen(seed).program()
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+        path = d / f"r{seed}.py"
+        path.write_text(text, encoding="utf-8")
+        code, want, _ = run([sys.executable, str(path)], d)
+        # (print() writes what comes before the argument whose repr() recurses; here it writes nothing)
+        if code or len(want) > 100_000 or "RecursionError" in want:
+            return "skipped", ""
+        state, why = "same", ""
+        for way in ["vm", "run"] if cpp else ["vm"]:
+            image = d / "image.shbc"
+            code, got, err = run([str(SNAKEHEAD), way, str(path), "-o", str(image if way == "vm" else d / "build")], d)
+            if way == "vm" and code == 0:
+                code, got, err = run([str(shvm), str(image)], d)
+            if got == want and code == 0:
+                continue
+            errors = [x for x in err.splitlines() if "error" in x]
+            if code and not got and errors:
+                state, why = "refused", errors[-1]
+            else:
+                state, why = "FAIL", f"{way}: exit {code}, {err.strip().splitlines()[-1:] or ''}"
+            if keep:
+                (keep / path.name).write_text(text, encoding="utf-8")
+            break
+        return state, why
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--seeds", default="0:60")
+    parser.add_argument("--cpp", action="store_true")
+    parser.add_argument("--keep", type=Path)
+    args = parser.parse_args()
+    a, b = map(int, args.seeds.split(":"))
+    if args.keep:
+        args.keep.mkdir(parents=True, exist_ok=True)
+    built = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], capture_output=True, text=True)
+    if built.returncode:
+        print("FAIL: shvm does not build")
+        return 1
+    shvm = Path(built.stdout.strip().splitlines()[-1])
+    with ThreadPoolExecutor(cpu_count()) as pool:
+        results = list(pool.map(lambda s: one(shvm, s, args.cpp, args.keep), range(a, b)))
+    for seed, (state, why) in zip(range(a, b), results, strict=True):
+        if state in ("FAIL", "refused"):
+            print(f"{state} seed {seed}: {why}")
+    count = {s: sum(r[0] == s for r in results) for s in ("same", "refused", "skipped", "FAIL")}
+    print(", ".join(f"{n} {s}" for s, n in count.items()))
+    return 1 if count["FAIL"] or not count["same"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

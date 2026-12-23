@@ -25,13 +25,13 @@ struct X : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-inline snakehead::Any e{};
+inline snakehead::ValueError* e{};
 inline snakehead::ValueError* c{};
 inline snakehead::Int i{};
 inline bool snk_h_set_i{};
 
 // L7: def f(n):
-snakehead::Any f(snakehead::Int n);
+snakehead::ValueError* f(snakehead::Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

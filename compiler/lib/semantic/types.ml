@@ -901,10 +901,10 @@ let rec hinted_place (e : expr) = match e.e with
   | Field (_, c, f) -> hinted_field c f
   | Index (x, _) | NotNone (x, _) | UnionGet (x, _) | NarrowedAs (x, _, _, _) -> hinted_place x
   | _ -> false
-(* into a container of that type; of another object's method nothing is known *)
+(* into a container of that type *)
 let into_elements (x : expr) f = match x.ty with
   | TList _ | TDict _ | TSet _ -> into (hinted_place x) f
-  | _ -> into_ Unknown f
+  | _ -> into_ Hinted f   (* (of a built-in type: what its method takes) *)
 
 (* An __exit__ of dynamic code's: its parameters Anys, not (exc_type, exc, tb) as the C++'s with
    passes them *)
@@ -1251,7 +1251,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* CPython would keep the object, an int whose arithmetic wraps, where Snakehead keeps an int *)
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
-  | _ when e.ty = TAny && (match !into_hinted with Inferred _ -> true | _ -> false) && mixed_now () ->
+  | _ when e.ty = TAny && !into_hinted <> Hinted && mixed_now () ->
     suspect ();
     error loc "an Any value where only %s was seen" (ty_name target)
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e

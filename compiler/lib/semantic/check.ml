@@ -304,7 +304,7 @@ and check_expr_at fs ?expected (e : A.expr) : expr =
   | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _
     when expected = None && mixed_now () && not !any_display -> (
     (* a display whose parts have no one type holds Anys *)
-    try check_display fs e with Syntax.Diag.Error _ ->
+    try into_ (Inferred None) (fun () -> check_display fs e) with Syntax.Diag.Error _ ->
       Anys.suspect := None;
       any_display := true;
       Fun.protect ~finally:(fun () -> any_display := false) (fun () -> check_display fs e))
@@ -10300,6 +10300,7 @@ and nested_def fs loc (f : A.funcdef) =
   let ret = match f.returns with Some r -> ann_ty fs.menv r | None -> error loc "function %s needs a return annotation" f.fname in
   (* declared before its body: it may call itself (through its cell, set after it is made) *)
   let var = declare_var fs loc f.fname (TFunc (List.map (fun p -> p.pty) params, ret)) in
+  note_var var;   (* (a def, not a value of unknown making: Types.to_any) *)
   let inner = closure_scope fs ~ret params f.body in
   let nonlocals = W.nonlocal_names f.body in
   List.iter (fun n ->
@@ -10353,6 +10354,7 @@ and nested_generator fs loc (f : A.funcdef) =
   let ret = match f.returns with Some r -> ann_ty fs.menv r | None -> error loc "function %s needs a return annotation" f.fname in
   let fsig, generator = generator_of loc f { params; ret } in
   let var = declare_var fs loc f.fname (TFunc (List.map (fun p -> p.pty) params, fsig.ret)) in
+  note_var var;   (* (a def, not a value of unknown making: Types.to_any) *)
   let inner = closure_scope ~gen_elt:generator fs ~ret:fsig.ret params f.body in
   let body = check_block inner f.body in
   if List.memq var inner.captures then error loc "a nested generator making itself is not supported yet";

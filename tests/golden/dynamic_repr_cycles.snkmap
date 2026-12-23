@@ -7,12 +7,12 @@ file dynamic_repr_cycles.impl.cpp dynamic_repr_cycles.py
 f 20 26 3 __str__
 41 7 def f(n):
 49 8 xs = [1]
-67 9 b = ValueError(xs) if n == 1 else ValueError(xs, 2)
-71 10 xs.append(b)
+64 9 b = ValueError(xs) if n == 1 else ValueError(xs, 2)
+69 10 xs.append(b)
 73 11 xs.append(b)
-76 12 print(repr(b))
-85 13 print(str(b))
-93 14 print(b, [b], xs)
+77 12 print(repr(b))
+80 13 print(str(b))
+84 14 print(b, [b], xs)
 97 15 d = {"a": 1}
 104 16 d["d"] = d
 107 17 print(d, ValueError(d))

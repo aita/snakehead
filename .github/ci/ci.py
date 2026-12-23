@@ -114,6 +114,7 @@ JOBS = [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py"),
         py("tests/marker_test.py"),
+        py("tests/dynamic_random_test.py", "--seeds", "0:300"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
     ]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
