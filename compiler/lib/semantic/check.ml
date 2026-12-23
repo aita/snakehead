@@ -1078,7 +1078,7 @@ and check_attribute fs loc (base : A.expr) attr =
       (* an int is 64 bits (SPEC.md 3.3), so the largest list index and int is 2**63 - 1, as
          CPython's sys.maxsize is on a 64-bit build *)
       mk (Int Int64.max_int) TInt loc
-    | Some (GModule (MCffi (cm, true))) when Hashtbl.mem cffi_funcs (cm, attr) ->
+    | Some (GModule (MCffi (cm, true))) when Hashtbl.mem cffi_funcs (!cur_mod, cm, attr) ->
       error loc "the C function %s.%s can only be called here (a C function as a value comes later)" m attr
     | Some (GModule (MCffi (cm, true))) -> (
       match Cdata_check.lib_value (Ffi.find cm) loc attr with
@@ -4046,7 +4046,7 @@ and call_module_fn fs loc m attr args kws =
     ignore (simple_args fs loc attr args kws 0);
     call_rt (runtime ~level:Ordered (CFunc "snakehead::handling")) (TOptional (TClass Exceptions.base_exc)) loc []
   | GModule (MCffi (cm, true)), _ -> (
-    match Hashtbl.find_opt cffi_funcs (cm, attr) with
+    match Hashtbl.find_opt cffi_funcs (!cur_mod, cm, attr) with
     | Some fn ->
       (* cffi's functions take their arguments by position *)
       if kws <> [] then error loc "the C function %s.%s() takes no keyword arguments" m attr;
@@ -8874,7 +8874,7 @@ let import_cffi menv mod_name modname (names : A.alias list) =
   let m = Ffi.find modname in
   (* its libraries' keys are in snakehead.build (an error in the build file otherwise) *)
   ignore (Ffi.libs m);
-  if not (Hashtbl.fold (fun (mn, _) _ acc -> acc || mn = modname) cffi_funcs false) then
+  if not (Hashtbl.fold (fun (md, mn, _) _ acc -> acc || (md = mod_name && mn = modname)) cffi_funcs false) then
     List.iter (fun (f : Cdef.fn) ->
         let fd = match (Syntax.Parse.module_ (Ffi.signature_text f)).body with
           | [ { s = A.FunctionDef fd; _ } ] -> fd
@@ -8882,7 +8882,7 @@ let import_cffi menv mod_name modname (names : A.alias list) =
         let fsig = signature ~const:const_expr ~loc:A.no_loc menv fd ~is_method:false in
         let fsig = Cdata_check.signature m f fsig in
         let ext = { cpp = Ffi.wrapper_cpp m f; reenters = false; allocates = Cdata_check.result_allocates f || Ffi.may_call_back () } in
-        Hashtbl.replace cffi_funcs (modname, f.name)
+        Hashtbl.replace cffi_funcs (mod_name, modname, f.name)
           (make_func ~fails:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:A.no_loc fd)) m.fns;
   List.iter (fun (a : A.alias) ->
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule (MCffi (modname, a.aname = "lib")))) names
@@ -9577,14 +9577,13 @@ type module_state = {
   ms_method_closures : (func * cls) list;
   ms_lifted : func list;
   ms_in_progress : (string, unit) Hashtbl.t;
-  ms_cffi : (string * string, func) Hashtbl.t;
   ms_pending : (string, unit) Hashtbl.t;
 }
 
 let save_state () =
   { ms_mod = !cur_mod; ms_body = !W.module_body; ms_foreign = !W.module_foreign; ms_closures = mctx.closures;
     ms_method_closures = mctx.method_closures; ms_lifted = mctx.lifted; ms_in_progress = Hashtbl.copy mctx.in_progress;
-    ms_cffi = Hashtbl.copy cffi_funcs; ms_pending = Hashtbl.copy pending_vars }
+    ms_pending = Hashtbl.copy pending_vars }
 
 let restore_state s =
   let refill dst src = Hashtbl.reset dst; Hashtbl.iter (Hashtbl.replace dst) src in
@@ -9595,7 +9594,6 @@ let restore_state s =
   mctx.method_closures <- s.ms_method_closures;
   mctx.lifted <- s.ms_lifted;
   refill mctx.in_progress s.ms_in_progress;
-  refill cffi_funcs s.ms_cffi;
   refill pending_vars s.ms_pending
 
 (* A module's check as phases (check_module runs them back to back): the declarations of
@@ -9620,6 +9618,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
   let p0 () =
     reset_module ();
     enter_mod mod_name;
+    Hashtbl.filter_map_inplace (fun (md, _, _) f -> if md = mod_name then None else Some f) cffi_funcs;
     W.module_body := m.body;
     Hashtbl.replace module_bodies mod_name m.body;
     (* a Final whose value names another module's variable is a variable *)

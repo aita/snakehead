@@ -374,13 +374,15 @@ CData* new_cdata(const CType& type, Int length)
     std::int64_t n = 1;
     if (type.kind == CKind::array) {
 #if SNAKEHEAD_BIGINT
-        const bool wide = !length.is_small();
-#else
-        const bool wide = false;
+        if (!length.is_small() && !bigint::to_i64(length.word(), n))
+            return raise_kind(FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer"), nullptr;
+        if (length.is_small())
 #endif
-        if (wide || (each != 0 && static_cast<std::uint64_t>(length.value()) > static_cast<std::uint64_t>(PTRDIFF_MAX) / each))
+            n = length.value();
+        if (n < 0)
+            return raise_kind(FaultKind::ValueError, "negative array length"), nullptr;
+        if (each != 0 && static_cast<std::uint64_t>(n) > static_cast<std::uint64_t>(PTRDIFF_MAX) / each)
             return raise_kind(FaultKind::OverflowError, "array size would overflow a Py_ssize_t"), nullptr;
-        n = length.value();
     }
     CMemory* memory = new_memory(static_cast<std::size_t>(n) * each);
     if (memory == nullptr)
@@ -406,10 +408,8 @@ str CData::repr_() const
             const char ch = static_cast<char>(number);
             out += to_text(bytes(std::string_view(&ch, 1)));
         }
-        else if (n.starts_with("u") || n == "size_t")
-            out += std::to_string(number);
         else {
-            out += std::to_string(static_cast<std::int64_t>(number));
+            out += type->is_unsigned ? std::to_string(number) : std::to_string(static_cast<std::int64_t>(number));
             // an enum's: the first enumerator of that value
             for (const EnumName* e = type->names; e != nullptr && e->name != nullptr; ++e) {
                 int negative = 0;

@@ -97,6 +97,13 @@ def casts() -> None:
         print(ffi.cast("enum edge_color", k), ffi.cast("edge_dir", k))
 
 
+def enums() -> None:
+    print(ffi.cast("enum shade", 0), ffi.cast("enum shade_names", 1), ffi.cast("enum shade_N", 1))
+    for k in (0, -2, 3):
+        print(ffi.cast("ui_mode", k))
+    print(ffi.cast("uintptr_t", 2**64 - 1), ffi.cast("size_t", -1), ffi.cast("intptr_t", -1), ffi.cast("unsigned char", 200))
+
+
 def memory() -> None:
     text = ffi.new("char[]", b"world")
     b = ffi.buffer(text)
@@ -112,13 +119,20 @@ def memory() -> None:
     show(lambda: str(flag.on))
 
 
+def lengths() -> None:
+    for n in (-1, -(2**62), -(2**63), 2**62, 2**63 - 1, 2**63, -(2**70), 2**70):
+        show(lambda: str(ffi.new("int[]", n)))
+
+
 def main() -> None:
     other_module_calls_back()
     written_literal()
     held()
     names()
     casts()
+    enums()
     memory()
+    lengths()
 
 
 if __name__ == "__main__":

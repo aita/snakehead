@@ -127,7 +127,7 @@ let types cname : C.decl list =
                 (List.find_opt (fun (e : D.enum_) -> e.ename = n) m.enums))
             (List.map F.find (F.imports_of cname) @ F.used ())
         | _ -> None in
-      let table = F.type_cpp t ^ "names_" in
+      let table = F.type_cpp t ^ "N_" in
       let names_decls = match names with
         | None -> []
         | Some cs ->
@@ -141,7 +141,11 @@ let types cname : C.decl list =
                               | None -> Printf.sprintf "{%s, 0, &%s}, " (Cnames.c_string c.cname) (F.const_c m c)) cs))) ] in
       names_decls @ [ C.DText (Printf.sprintf "constexpr snakehead::ffi::CType %s{%s, snakehead::ffi::CKind::%s, %s, %s, %d, %s%s};" (F.type_cpp t)
                  (Cnames.c_string (D.show t)) kind bytes
-                 (match item with Some b -> "&" ^ F.type_cpp b | None -> "nullptr") length layout (if names = None then "" else ", " ^ table)) ])
+                 (match item with Some b -> "&" ^ F.type_cpp b | None -> "nullptr") length layout (match t.d with
+                    | D.Scalar (_, cpp, _) ->
+                      let cpp = if String.starts_with ~prefix:"std::" cpp then String.sub cpp 5 (String.length cpp - 5) else cpp in
+                      Printf.sprintf ", %s, %b" (if names = None then "nullptr" else table) (String.starts_with ~prefix:"u" cpp || cpp = "size_t")
+                    | _ -> "")) ])
     (Option.value (Hashtbl.find_opt F.types_made cname) ~default:[])
 
 (* The pieces of one generated module [m]. *)

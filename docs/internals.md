@@ -96,7 +96,7 @@ compiles one program, or `snakehead build` one program per run):
 | `Hir.mod_files`, `mod_private`, `mod_pynames` | each module's file, private names, Python name | one program: reset by `Front.load_program` |
 | `Hir.next_id`, `Hir.next_site` | statement ids (the source map) and allocation site ids | the process: unique across programs |
 | `Context.fctx`, `mctx`, `pctx` | the checker's body, module and program state | as `context.ml` says: a body, a module (`reset_module`), the program |
-| `Context.cffi_funcs` | the C functions of the generated modules a module imports (snakehead.ffi) | one module: `reset_module` |
+| `Context.cffi_funcs` | the C functions of the generated modules each module imports (snakehead.ffi) | a module's: until its next check starts (`Check.module_phases`) |
 | `Narrow.path_ids`, `path_info` | field narrowings' ids | the program, as variable ids |
 | `Stubs.cache`, `Stubs.unusable` | stubs read, definitions left out | one program: `Front.load_program` resets the cache |
 | `Ffi.modules`, `Ffi.imports`, `Ffi.library_of`, `Ffi.web` | the modules the project's cffi build files generate, which of them each module imports, the library keys for the build's target (snakehead.ffi) | one program: `Front.load_program` sets them (`Ffi.web`: `Build.build`, before it) |
