@@ -112,7 +112,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   Unicode tables, which `tools/unicode_tables.py` writes with the notice); code CPython itself
   carries under another licence (MT19937, csiphash, unicodeobject.c's Secret Labs notice) keeps
   that notice verbatim. The canonical texts are in the repository's `licenses/`;
-  `tests/licenses` checks the copies. Today: bisect, functools (reduce), heapq, itertools,
+  `tests/licenses` checks the copies. Today: bisect, collections, functools (reduce), heapq, itertools,
   math and textwrap, contextlib, string and traceback, and in the runtime math's C++
   (`src/math.cpp`, `modules.hpp`). The public functions and classes of every standard module
   carry CPython 3.14's docstrings (with a "Snakehead:" line where the module is narrower than
@@ -213,6 +213,39 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     which take the same nan object as equal (identity first) and a different nan as unequal,
     so a nan that is one object in several inputs may come out in another order (compiled
     code has no identity of floats).
+  - `collections` (`stdlib/collections.py`; `collections.abc` stays the compiler's own, and
+    importing it does not bring this module in): `deque`, `defaultdict`, `Counter` and
+    `OrderedDict`, with CPython 3.14's messages and reprs.
+    - `deque`: every method, `maxlen`, `+ * += *=`, `==`, `in`, indexing, `reversed()`, and
+      RuntimeError when it changed while iterated (a count of the changes, as CPython's
+      `state`: `rotate(0)` is one, `d[i] = x`, `reverse()` and `extend([])` are not). It is two
+      lists, the items before some point last first and those after it in order, so each end is
+      the end of a list; an end whose list is empty takes half of the other's. A push or a pop
+      costs O(1) amortised (one in a while moves half the items, where CPython's blocks never
+      move any), indexing O(1) anywhere (CPython's O(n) in the middle), and no removed item is
+      kept alive. `d.extend(d)` takes the items d had (the compiler calls `_iter_of` for an
+      argument of the receiver's class). Not yet: `< <= > >=`.
+      `bench/collections/deque_bench.py` (nanoseconds per operation, best of 3, release build,
+      clang 18, against CPython 3.14.6 on the same machine): @@TABLE@@
+    - `defaultdict`, `Counter` and `OrderedDict` are dicts in CPython; here each is a class that
+      holds one, since a class cannot derive from `dict[K, V]` yet. What the class does not
+      define (`get`, `keys`, `items`, `pop`, `setdefault`...) is called on the dict it holds, through
+      its `_dict()`; `dict(d)`, `d == {...}` and a method taking a mapping read its `_as_dict()`
+      (`Dunders.as_dict`). An iterable and a mapping given to a constructor, `update()` or
+      `subtract()` are typeshed's overloads: `Check.mapping_args` passes a mapping, or the
+      keyword arguments of `Counter(a=1)`, as the parameter `_mapping`; the two in one call are
+      not supported yet. A class given as the factory is shown in the repr
+      (`Check.shown_class`).
+    - `OrderedDict` is CPython's Python version: a linked list of the keys beside the dict, so
+      `move_to_end()` and `popitem()` are O(1) at both ends; `keys()`, `values()` and `items()`
+      give live views (`odict_keys`...: iterated, `len()`, `in` but for items, `reversed()`, repr;
+      no set operators). `Counter.most_common(n)` sorts all the counts.
+    - An argument for their `Iterable` parameters may be a list, a tuple, a str, a dict (its keys),
+      a dict view, an iterator, `range(...)`, an object with an `__iter__`, and for a constructor a
+      generator expression, taken whole before the object is made (`d.extend(x for x in xs)` is an
+      error, as a set is, whose order is CPython's hash order).
+    - Tests: `tests/cases/std_deque.py`, `std_counter.py`, `std_defaultdict.py`,
+      `std_ordered_dict.py`, `std_collections.py`, `tests/rejects/deque_*.py`.
   - `bisect`: `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`,
     `insort` (lists, without `key=`).
   - `itertools`: `count` (ints), `cycle`, `repeat`, `chain`, `islice`, `accumulate`,
@@ -332,7 +365,7 @@ module was the root.
 | `random` | `seed(int)`, `random()` (CPython's MT19937, seeding and conversion: bit-identical) | | `getrandbits`, `randint`, `randrange`, `choice`, `choices`, `shuffle`, `sample`, `uniform`, `triangular`, `gauss`, `normalvariate`, `lognormvariate`, `expovariate`, `vonmisesvariate`, `gammavariate`, `betavariate`, `paretovariate`, `weibullvariate`, `binomialvariate`, `getstate`/`setstate`, `Random`, `seed(str)` (the checker's module still: it moves to `stdlib/` as `math` did, its Mersenne Twister core through `@cpp`; `getrandbits` past 64 bits and `seed()` of a str or a large int need ints past 64 bits) | |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
-| `collections` | | | `deque`, `defaultdict`, `Counter`, `OrderedDict` (the loader takes `collections` as the compiler's own for `collections.abc`; dunder methods of user classes: `__len__`, `__iter__`, `__getitem__`, `__contains__`) | |
+| `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |
 | `heapq` | `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`, `nlargest`, `merge`, the max-heap functions | | `key=` of `nsmallest`, `nlargest`, `merge` (generic overloads) | |
 | `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |
 | `itertools` | `count`, `cycle`, `repeat`, `chain`, `islice`, `accumulate`, `pairwise`, `batched`, `takewhile`, `dropwhile`, `filterfalse`, `compress`, `tee` (indexed: unpacking `tuple[Iterator[T], ...]` waits on the compiler), `permutations`, `combinations`, `combinations_with_replacement`, `product` (one element type) | `groupby` (key of the elements' type), `zip_longest` (two iterables of one type), `starmap` (a function of two arguments) | `chain.from_iterable` (an attribute of a function), `starmap` and `zip_longest` of other arities (variadic types), `product` of several element types, `groupby` with a key of another type (generic overloads), `filterfalse(None, ...)` (truth of a type parameter), `count` of floats | |

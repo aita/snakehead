@@ -6,8 +6,10 @@ class _Link: heap
   field prev: _Link[K] | None
   field next: _Link[K] | None
   def __init__(key: K) -> None: noalloc; escapes key
-def _links[K, V](od: OrderedDict[K, V]) -> Iterator[K]: generator; may raise RuntimeError; noalloc; escapes od
-def _links_reversed[K, V](od: OrderedDict[K, V]) -> Iterator[K]: generator; may raise RuntimeError; noalloc; escapes od
+def _links[K, V](od: OrderedDict[K, V], curr: _Link[K] | None, state: int) -> Iterator[K]: generator; may raise RuntimeError; noalloc; escapes od, curr, state
+def _links_reversed[K, V](od: OrderedDict[K, V], curr: _Link[K] | None, state: int) -> Iterator[K]: generator; may raise RuntimeError; noalloc; escapes od, curr, state
+def _values_of[K, V](od: OrderedDict[K, V], keys: Iterator[K]) -> Iterator[V]: generator; may raise RuntimeError, ValueError, KeyError; noalloc; escapes od, keys
+def _items_of[K, V](od: OrderedDict[K, V], keys: Iterator[K]) -> Iterator[tuple[K, V]]: generator; may raise RuntimeError, ValueError, KeyError; noalloc; escapes od, keys
 class odict_keys: heap
   field _od: OrderedDict[K, V]
   def __init__(od: OrderedDict[K, V]) -> None: noalloc; escapes od
@@ -20,16 +22,16 @@ class odict_values: heap
   field _od: OrderedDict[K, V]
   def __init__(od: OrderedDict[K, V]) -> None: noalloc; escapes od
   def __len__() -> int: noalloc
-  def __iter__() -> Iterator[V]: noalloc; escapes self
-  def __reversed__() -> Iterator[V]: noalloc; escapes self
+  def __iter__() -> Iterator[V]: noalloc
+  def __reversed__() -> Iterator[V]: noalloc
   def __contains__(value: V) -> bool: may raise RuntimeError, ValueError, KeyError; may allocate; escapes value
   def __repr__() -> str: may raise RuntimeError, ValueError, KeyError; may allocate
 class odict_items: heap
   field _od: OrderedDict[K, V]
   def __init__(od: OrderedDict[K, V]) -> None: noalloc; escapes od
   def __len__() -> int: noalloc
-  def __iter__() -> Iterator[tuple[K, V]]: noalloc; escapes self
-  def __reversed__() -> Iterator[tuple[K, V]]: noalloc; escapes self
+  def __iter__() -> Iterator[tuple[K, V]]: noalloc
+  def __reversed__() -> Iterator[tuple[K, V]]: noalloc
   def __repr__() -> str: may raise RuntimeError, ValueError, KeyError; may allocate
 class OrderedDict: heap
   field _d: dict[K, V]
@@ -37,7 +39,7 @@ class OrderedDict: heap
   field _first: _Link[K] | None
   field _last: _Link[K] | None
   field _state: int
-  def __init__(iterable: Iterator[tuple[K, V]] | None, _mapping: dict[K, V] | None) -> None: may raise RuntimeError, KeyError, ValueError; may allocate
+  def __init__(iterable: Iterator[tuple[K, V]] | None, _mapping: dict[K, V] | None) -> None: may raise RuntimeError, ValueError, KeyError; may allocate
   def _dict() -> dict[K, V]: noalloc
   def _as_dict() -> dict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
   def _append(link: _Link[K]) -> None: may allocate; escapes link
@@ -53,7 +55,7 @@ class OrderedDict: heap
   def keys() -> odict_keys[K, V]: may allocate; escapes self
   def values() -> odict_values[K, V]: may allocate; escapes self
   def items() -> odict_items[K, V]: may allocate; escapes self
-  def update(iterable: Iterator[tuple[K, V]] | None, _mapping: dict[K, V] | None) -> None: may raise RuntimeError, KeyError, ValueError; may allocate
+  def update(iterable: Iterator[tuple[K, V]] | None, _mapping: dict[K, V] | None) -> None: may raise RuntimeError, ValueError, KeyError; may allocate
   def clear() -> None: may allocate
   def pop(key: K, default: tuple[V, ...]) -> V: may raise ValueError, IndexError, KeyError; may allocate; escapes key
   def popitem(last: bool) -> tuple[K, V]: may raise KeyError, ValueError, IndexError; may allocate
@@ -61,10 +63,6 @@ class OrderedDict: heap
   def setdefault(key: K, default: V) -> V: may raise ValueError, KeyError; may allocate; escapes key, default
   def copy() -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
   def __copy__() -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
-  def __eq__(other: OrderedDict[K, V]) -> bool: may raise RuntimeError, KeyError, ValueError; may allocate; escapes self, other
+  def __eq__(other: OrderedDict[K, V]) -> bool: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self, other
   def __or__(value: OrderedDict[K, V]) -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self, value
-def odict_values___iter__[K, V](self: odict_values[K, V]) -> Iterator[V]: generator; may raise RuntimeError, KeyError, ValueError; noalloc; escapes self
-def odict_values___reversed__[K, V](self: odict_values[K, V]) -> Iterator[V]: generator; may raise RuntimeError, KeyError, ValueError; noalloc; escapes self
-def odict_items___iter__[K, V](self: odict_items[K, V]) -> Iterator[tuple[K, V]]: generator; may raise RuntimeError, KeyError, ValueError; noalloc; escapes self
-def odict_items___reversed__[K, V](self: odict_items[K, V]) -> Iterator[tuple[K, V]]: generator; may raise RuntimeError, KeyError, ValueError; noalloc; escapes self
-cpp-interface ec33aecf7a61e67b5add2bfe41be6094
+cpp-interface 248937c40834ec9e8ecb80cae64fbe14

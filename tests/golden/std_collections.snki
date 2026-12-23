@@ -7,7 +7,7 @@ class Node: heap
   def __init__(name: str) -> None: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes name
   def __repr__() -> str: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def bfs(g: dict[str, list[str]], start: str) -> list[str]: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes start
-def total(q: deque[int]) -> int: may raise RuntimeError, IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes q
+def total(q: deque[int]) -> int: may raise RuntimeError, IndexError, ValueError, KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes q
 def drain(q: deque[tuple[int, str]]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError; may allocate
 def remember(s: str) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError; may allocate; escapes s
 def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError, RuntimeError; may allocate

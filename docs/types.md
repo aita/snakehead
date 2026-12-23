@@ -405,6 +405,17 @@ are rejected.
   in a method of a generic class, or in a generic method, is a struct template whose
   `operator()` is defined after the class (`template <class T> T same_closure<T>::operator()()`).
   Not yet: deriving from a generic class (`class IntBox(Box[int])`).
+- **Objects behind a type parameter** (`semantic/type_args.ml`). `x in xs`, `xs.index(x)`,
+  `xs.count(x)`, `xs.remove(x)` and `==` on a `list[T]` compare by the `__eq__` of the class T
+  stands for (they compared addresses before), and a generic class's `__repr__` may show values
+  of its type parameters (`f"Box({self.xs!r})"`), which is checked where an instance is printed
+  (`tests/rejects/generic_repr_unprintable.py`). A generic body is checked once, so its effects
+  count the methods of every class the program gives as a type argument. A dataclass one of
+  whose fields cannot be compared is compared as the same object there, with a
+  `cpython-may-diff` warning at the class.
+- A class where a `Callable` is expected (`f: Callable[[], list[int]] = list`, `defaultdict(int)`):
+  the lambda that calls it, for `int`, `float`, `str`, `bool`, `list`, `dict`, `set` and the program's
+  classes.
 
 A generic function becomes a C++ function template; a call names its type arguments
 (`first<snakehead::Int>(xs)`), since deduction would take an int literal as `int`. A generic class

@@ -349,8 +349,9 @@ void main()
               ::snk::collections::OrderedDict<snakehead::str, snakehead::Int>*,
               snakehead::dict<snakehead::str, snakehead::Int>,
               ::snk::collections::OrderedDict<snakehead::str, snakehead::Int>*, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::Int, LRU*, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>*, LRU*,
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, ordereddict_obj);
     snakehead::stack<::snk::collections::OrderedDict<snakehead::str, snakehead::Int>> ordereddict_obj_1;
     snakehead::shadow::root<1>(snk_roots_, ordereddict_obj_1);
@@ -769,29 +770,48 @@ void main()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
+    snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>* it = o->items()->snk_u_ZuZuiter_Zu();
+    snakehead::shadow::root<40>(snk_roots_, it);
+    snakehead::shadow::safe_point();
+    o->snk_u_ZuZusetitem_Zu("late", 0);
+    SNK_CHECK(102);
+    snakehead::shadow::safe_point();
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            snakehead::next_or_stop(it);
+            snakehead::shadow::root<40>(snk_roots_, it);
+            SNK_CHECK(104);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e2) {
+            snakehead::print("RuntimeError", snakehead::exception_str(e2));
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
     LRU* lru = snakehead::init_rooted(lru_obj.make(), 3);
-    snakehead::shadow::root<40>(snk_roots_, lru);
-    SNK_CHECK(101);
+    snakehead::shadow::root<41>(snk_roots_, lru);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 2, 3, 1, 4, 5, 1, 2};
-        snakehead::shadow::root<41>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<42>(snk_roots_, snk_held_1);
         for (snakehead::Int k2 : snk_held_1) {
-            snakehead::shadow::root<42>(snk_roots_, k2);
+            snakehead::shadow::root<43>(snk_roots_, k2);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(102);
+            SNK_SAFEPOINT(108);
             lru->get(k2);
-            snakehead::shadow::root<42>(snk_roots_, k2);
-            SNK_CHECK(103);
+            snakehead::shadow::root<43>(snk_roots_, k2);
+            SNK_CHECK(109);
         }
     }
-    // L104: print(lru.items)
+    // L110: print(lru.items)
     snakehead::str _str_2 = lru->items->str_();
-    snakehead::shadow::root<43>(snk_roots_, _str_2);
-    SNK_CHECK(104);
+    snakehead::shadow::root<44>(snk_roots_, _str_2);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
     snakehead::print(_str_2);
-    snakehead::shadow::root<43>(snk_roots_, _str_2);
+    snakehead::shadow::root<44>(snk_roots_, _str_2);
     snakehead::shadow::safe_point();
 }
 
@@ -802,7 +822,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::std_ordered_dict::main();
-    SNK_CHECK(107);
+    SNK_CHECK(113);
     snakehead::shadow::safe_point();
 }
 

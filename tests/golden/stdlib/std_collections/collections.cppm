@@ -41,14 +41,13 @@ export namespace snk::collections {
 
 template <class T> struct deque;
 template <class K> struct Counter;
-template <class K, class V> struct odict_items;
-template <class K, class V> struct odict_values;
 template <class K, class V> struct OrderedDict;
 
 }  // namespace snk::collections
 
 namespace snk::collections {
 
+template <class K> struct Link_;
 template <class T> void _move(snakehead::list<T> a, snakehead::list<T> b, snakehead::Int n);
 
 }  // namespace snk::collections
@@ -533,7 +532,7 @@ template <class K> const snakehead::Descriptor Link_<K>::descriptor{"collections
 
 export namespace snk::collections {
 
-// L468: class odict_keys[K, V]:
+// L474: class odict_keys[K, V]:
 // What OrderedDict.keys() gives: a live view of its keys.
 template <class K, class V>
 struct odict_keys : snakehead::Object {
@@ -577,7 +576,7 @@ template <class K, class V> const snakehead::Descriptor odict_keys<K, V>::descri
                                                                                      snakehead::object_offset_of<odict_keys<K,
                                                                                      V>>};
 
-// L490: class odict_values[K, V]:
+// L496: class odict_values[K, V]:
 // What OrderedDict.values() gives: a live view of its values.
 template <class K, class V>
 struct odict_values : snakehead::Object {
@@ -621,7 +620,7 @@ template <class K, class V> const snakehead::Descriptor odict_values<K, V>::desc
                                                                                        snakehead::object_offset_of<odict_values<K,
                                                                                        V>>};
 
-// L514: class odict_items[K, V]:
+// L518: class odict_items[K, V]:
 // What OrderedDict.items() gives: a live view of its (key, value) pairs.
 template <class K, class V>
 struct odict_items : snakehead::Object {
@@ -663,7 +662,7 @@ template <class K, class V> const snakehead::Descriptor odict_items<K, V>::descr
                                                                                       snakehead::object_offset_of<odict_items<K,
                                                                                       V>>};
 
-// L535: class OrderedDict[K, V]:
+// L537: class OrderedDict[K, V]:
 // Dictionary that remembers insertion order
 template <class K, class V>
 struct OrderedDict : snakehead::Object {
@@ -772,7 +771,7 @@ template <class K, class V> const snakehead::Descriptor OrderedDict<K, V>::descr
 
 template <class K> struct Counter;
 
-// L768: lambda item:
+// L770: lambda item:
 template <class K>
 struct lambda_closure_0 {
     snakehead::Int operator()(std::pair<K, snakehead::Int> item);
@@ -781,7 +780,7 @@ struct lambda_closure_0 {
 
 template <class K> void lambda_closure_0<K>::trace_fields(snakehead::Tracer&) const {}
 
-// L714: class Counter[K]:
+// L716: class Counter[K]:
 // Dict subclass for counting hashable items.  Sometimes called a bag
 // or multiset.  Elements are stored as dictionary keys and their counts
 // are stored as dictionary values.
@@ -1145,7 +1144,7 @@ template <class T> const snakehead::Descriptor _deque_items_reversed<T>::descrip
                                                                                     0,
                                                                                     snakehead::object_offset_of<_deque_items_reversed<T>>};
 
-// L446: def _links[K, V](od: "OrderedDict[K, V]") -> Iterator[K]:
+// L446: def _links[K, V](od: "OrderedDict[K, V]", curr: _Link[K] | None, state: int) -> Iterator[K]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class K, class V>
 struct _links final : snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType> {
@@ -1157,11 +1156,11 @@ struct _links final : snakehead::Generator<K, snakehead::NoneType, snakehead::No
     using snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::returned;
     OrderedDict<K, V>* od = nullptr;
-    snakehead::Int state_;
     Link_<K>* curr = nullptr;
+    snakehead::Int state_;
     Link_<K>* after = nullptr;
 
-    explicit _links(OrderedDict<K, V>* od);
+    _links(OrderedDict<K, V>* od, Link_<K>* curr, snakehead::Int state_);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(K& out);
@@ -1175,7 +1174,13 @@ struct _links final : snakehead::Generator<K, snakehead::NoneType, snakehead::No
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class K, class V> _links<K, V>::_links(OrderedDict<K, V>* od) : od(od) {}
+template <class K, class V> _links<K, V>::_links(OrderedDict<K, V>* od, Link_<K>* curr,
+                                                 snakehead::Int state_)
+    : od(od),
+      curr(curr),
+      state_(state_)
+{
+}
 
 // The machine: runs to the next yield (true) or to the end (false).
 template <class K, class V> bool _links<K, V>::snk_h_step(K& out)
@@ -1186,17 +1191,15 @@ template <class K, class V> bool _links<K, V>::snk_h_step(K& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        state_ = od->_state;
-        curr = od->_first;
         while (curr != nullptr) {
             if (od->_state != state_) {
-                // L451: raise RuntimeError("OrderedDict mutated during iteration")
+                // L449: raise RuntimeError("OrderedDict mutated during iteration")
                 snakehead::raise(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("OrderedDict mutated during iteration"))));
                 state = -1;
                 return snakehead::raised_out(this);
             }
             after = curr->next;
-            // L453: yield curr.key
+            // L451: yield curr.key
             out = curr->key;
             state = 1;
             return true;
@@ -1234,8 +1237,8 @@ template <class K, class V> void _links<K, V>::trace_fields(snakehead::Tracer& t
 {
     snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->od);
-    snakehead::trace(t, this->state_);
     snakehead::trace(t, this->curr);
+    snakehead::trace(t, this->state_);
     snakehead::trace(t, this->after);
 }
 
@@ -1253,7 +1256,7 @@ template <class K, class V> const snakehead::Descriptor _links<K, V>::descriptor
                                                                                  snakehead::object_offset_of<_links<K,
                                                                                  V>>};
 
-// L457: def _links_reversed[K, V](od: "OrderedDict[K, V]") -> Iterator[K]:
+// L455: def _links_reversed[K, V](od: "OrderedDict[K, V]", curr: _Link[K] | None, state: int) -> Iterator[K]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class K, class V>
 struct _links_reversed final : snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType> {
@@ -1265,11 +1268,11 @@ struct _links_reversed final : snakehead::Generator<K, snakehead::NoneType, snak
     using snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::returned;
     OrderedDict<K, V>* od = nullptr;
-    snakehead::Int state_;
     Link_<K>* curr = nullptr;
+    snakehead::Int state_;
     Link_<K>* before = nullptr;
 
-    explicit _links_reversed(OrderedDict<K, V>* od);
+    _links_reversed(OrderedDict<K, V>* od, Link_<K>* curr, snakehead::Int state_);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(K& out);
@@ -1283,7 +1286,12 @@ struct _links_reversed final : snakehead::Generator<K, snakehead::NoneType, snak
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class K, class V> _links_reversed<K, V>::_links_reversed(OrderedDict<K, V>* od) : od(od)
+template <class K, class V> _links_reversed<K, V>::_links_reversed(OrderedDict<K, V>* od,
+                                                                   Link_<K>* curr,
+                                                                   snakehead::Int state_)
+    : od(od),
+      curr(curr),
+      state_(state_)
 {
 }
 
@@ -1296,17 +1304,15 @@ template <class K, class V> bool _links_reversed<K, V>::snk_h_step(K& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        state_ = od->_state;
-        curr = od->_last;
         while (curr != nullptr) {
             if (od->_state != state_) {
-                // L462: raise RuntimeError("OrderedDict mutated during iteration")
+                // L458: raise RuntimeError("OrderedDict mutated during iteration")
                 snakehead::raise(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("OrderedDict mutated during iteration"))));
                 state = -1;
                 return snakehead::raised_out(this);
             }
             before = curr->prev;
-            // L464: yield curr.key
+            // L460: yield curr.key
             out = curr->key;
             state = 1;
             return true;
@@ -1344,8 +1350,8 @@ template <class K, class V> void _links_reversed<K, V>::trace_fields(snakehead::
 {
     snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->od);
-    snakehead::trace(t, this->state_);
     snakehead::trace(t, this->curr);
+    snakehead::trace(t, this->state_);
     snakehead::trace(t, this->before);
 }
 
@@ -1366,479 +1372,327 @@ template <class K, class V> const snakehead::Descriptor _links_reversed<K, V>::d
                                                                                           snakehead::object_offset_of<_links_reversed<K,
                                                                                           V>>};
 
+// L464: def _values_of[K, V](od: "OrderedDict[K, V]", keys: Iterator[K]) -> Iterator[V]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+template <class K, class V>
+struct _values_of final : snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
+    using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::state;
+    using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::sent;
+    using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::returned;
+    OrderedDict<K, V>* od = nullptr;
+    snakehead::Iterator<K>* keys = nullptr;
+    K key;
+    V _getitem_1;
+    snakehead::Iterator<K>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
+
+    _values_of(OrderedDict<K, V>* od, snakehead::Iterator<K>* keys);
+
+    // L465: for: the body, to its next yield (false when it ends)
+    bool body_1(V& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(V& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(V& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(V& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class K, class V> _values_of<K, V>::_values_of(OrderedDict<K, V>* od,
+                                                         snakehead::Iterator<K>* keys)
+    : od(od),
+      keys(keys)
+{
+}
+
+// L465: for: the body, to its next yield (false when it ends)
+template <class K, class V> bool _values_of<K, V>::body_1(V& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(key)) {
+            // L466: yield od[key]
+            _getitem_1 = od->snk_u_ZuZugetitem_Zu(key);
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            out = _getitem_1;
+            tstate_1 = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+template <class K, class V> bool _values_of<K, V>::snk_h_step(V& out)
+{
+    const int snk_h_resume = state;
+    state = snakehead::running_state;
+    switch (snk_h_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
+    case 0:
+        // L465: for key in keys:
+        generator_1 = keys;
+    case 1:;
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+            state = 1;
+            return true;
+        }
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class K, class V> SNK_ALWAYS_INLINE bool _values_of<K, V>::snk_h_next(V& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class K, class V> bool _values_of<K, V>::next(V& out)
+{
+    snakehead::Unrooted unrooted_;
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class K, class V> void _values_of<K, V>::snk_h_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+}
+
+template <class K, class V> void _values_of<K, V>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->od);
+    snakehead::trace(t, this->keys);
+    snakehead::trace(t, this->key);
+    snakehead::trace(t, this->_getitem_1);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
+}
+
+template <class K, class V> const snakehead::GcType _values_of<K, V>::gc_type{sizeof(_values_of<K, V>),
+                                                                              &snakehead::trace_object<_values_of<K,
+                                                                              V>>, nullptr, true, 0,
+                                                                              &_values_of<K,
+                                                                              V>::descriptor,
+                                                                              nullptr, false,
+                                                                              nullptr,
+                                                                              &snakehead::keep_suspended<_values_of<K,
+                                                                              V>>};
+template <class K, class V> const snakehead::Descriptor _values_of<K, V>::descriptor{"_values_of",
+                                                                                     nullptr,
+                                                                                     &_values_of<K,
+                                                                                     V>::gc_type,
+                                                                                     nullptr, 0,
+                                                                                     snakehead::Kind::Class,
+                                                                                     0,
+                                                                                     snakehead::object_offset_of<_values_of<K,
+                                                                                     V>>};
+
+// L469: def _items_of[K, V](od: "OrderedDict[K, V]", keys: Iterator[K]) -> Iterator[tuple[K, V]]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+template <class K, class V>
+struct _items_of final : snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
+    using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::state;
+    using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::sent;
+    using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::returned;
+    OrderedDict<K, V>* od = nullptr;
+    snakehead::Iterator<K>* keys = nullptr;
+    K key;
+    V _getitem_1;
+    snakehead::Iterator<K>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
+
+    _items_of(OrderedDict<K, V>* od, snakehead::Iterator<K>* keys);
+
+    // L470: for: the body, to its next yield (false when it ends)
+    bool body_1(std::pair<K, V>& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(std::pair<K, V>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<K, V>& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(std::pair<K, V>& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class K, class V> _items_of<K, V>::_items_of(OrderedDict<K, V>* od,
+                                                       snakehead::Iterator<K>* keys)
+    : od(od),
+      keys(keys)
+{
+}
+
+// L470: for: the body, to its next yield (false when it ends)
+template <class K, class V> bool _items_of<K, V>::body_1(std::pair<K, V>& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(key)) {
+            // L471: yield (key, od[key])
+            _getitem_1 = od->snk_u_ZuZugetitem_Zu(key);
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            out = std::pair<K, V>{key, _getitem_1};
+            tstate_1 = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+template <class K, class V> bool _items_of<K, V>::snk_h_step(std::pair<K, V>& out)
+{
+    const int snk_h_resume = state;
+    state = snakehead::running_state;
+    switch (snk_h_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
+    case 0:
+        // L470: for key in keys:
+        generator_1 = keys;
+    case 1:;
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+            state = 1;
+            return true;
+        }
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class K, class V> SNK_ALWAYS_INLINE bool _items_of<K, V>::snk_h_next(std::pair<K, V>& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class K, class V> bool _items_of<K, V>::next(std::pair<K, V>& out)
+{
+    snakehead::Unrooted unrooted_;
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class K, class V> void _items_of<K, V>::snk_h_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+}
+
+template <class K, class V> void _items_of<K, V>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->od);
+    snakehead::trace(t, this->keys);
+    snakehead::trace(t, this->key);
+    snakehead::trace(t, this->_getitem_1);
+    snakehead::trace(t, this->generator_1);
+    snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
+}
+
+template <class K, class V> const snakehead::GcType _items_of<K, V>::gc_type{sizeof(_items_of<K, V>),
+                                                                             &snakehead::trace_object<_items_of<K,
+                                                                             V>>, nullptr, true, 0,
+                                                                             &_items_of<K,
+                                                                             V>::descriptor,
+                                                                             nullptr, false,
+                                                                             nullptr,
+                                                                             &snakehead::keep_suspended<_items_of<K,
+                                                                             V>>};
+template <class K, class V> const snakehead::Descriptor _items_of<K, V>::descriptor{"_items_of",
+                                                                                    nullptr,
+                                                                                    &_items_of<K,
+                                                                                    V>::gc_type,
+                                                                                    nullptr, 0,
+                                                                                    snakehead::Kind::Class,
+                                                                                    0,
+                                                                                    snakehead::object_offset_of<_items_of<K,
+                                                                                    V>>};
+
 }  // namespace snk::collections
 
 export namespace snk::collections {
 
-// L499: def __iter__(self) -> Iterator[V]:
-// A generator: a state machine on the heap; `state` says where next() resumes.
-template <class K, class V>
-struct odict_values_ZuZuiter_Zu final : snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
-    using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::returned;
-    odict_values<K, V>* self = nullptr;
-    K key;
-    ::snk::collections::_links<K, V>* _links_1 = nullptr;
-    V _getitem_1;
-
-    explicit odict_values_ZuZuiter_Zu(odict_values<K, V>* self);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(V& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(V& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(V& out) override;
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-template <class K, class V> odict_values_ZuZuiter_Zu<K, V>::odict_values_ZuZuiter_Zu(odict_values<K,
-                                                                                     V>* self)
-    : self(self)
-{
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-template <class K, class V> bool odict_values_ZuZuiter_Zu<K, V>::snk_h_step(V& out)
-{
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
-    case 0:
-        _links_1 = snakehead::make<::snk::collections::_links<K, V>>(self->_od);
-        while (_links_1->snk_h_next(key)) {
-            // L501: yield self._od[key]
-            _getitem_1 = self->_od->snk_u_ZuZugetitem_Zu(key);
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            out = _getitem_1;
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-        }
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-template <class K, class V> SNK_ALWAYS_INLINE bool odict_values_ZuZuiter_Zu<K, V>::snk_h_next(V& out)
-{
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-template <class K, class V> bool odict_values_ZuZuiter_Zu<K, V>::next(V& out)
-{
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
-    return yielded_;
-}
-
-template <class K, class V> void odict_values_ZuZuiter_Zu<K, V>::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->key);
-    snakehead::trace(t, this->_links_1);
-    snakehead::trace(t, this->_getitem_1);
-}
-
-template <class K, class V> const snakehead::GcType odict_values_ZuZuiter_Zu<K, V>::gc_type{sizeof(odict_values_ZuZuiter_Zu<K, V>),
-                                                                                            &snakehead::trace_object<odict_values_ZuZuiter_Zu<K,
-                                                                                            V>>,
-                                                                                            nullptr,
-                                                                                            true, 0,
-                                                                                            &odict_values_ZuZuiter_Zu<K,
-                                                                                            V>::descriptor};
-template <class K, class V> const snakehead::Descriptor odict_values_ZuZuiter_Zu<K, V>::descriptor{"odict_values___iter__",
-                                                                                                   nullptr,
-                                                                                                   &odict_values_ZuZuiter_Zu<K,
-                                                                                                   V>::gc_type,
-                                                                                                   nullptr,
-                                                                                                   0,
-                                                                                                   snakehead::Kind::Class,
-                                                                                                   0,
-                                                                                                   snakehead::object_offset_of<odict_values_ZuZuiter_Zu<K,
-                                                                                                   V>>};
-
-// L503: def __reversed__(self) -> Iterator[V]:
-// A generator: a state machine on the heap; `state` says where next() resumes.
-template <class K, class V>
-struct odict_values_ZuZureversed_Zu final : snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
-    using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::returned;
-    odict_values<K, V>* self = nullptr;
-    K key;
-    ::snk::collections::_links_reversed<K, V>* _links_reversed_1 = nullptr;
-    V _getitem_1;
-
-    explicit odict_values_ZuZureversed_Zu(odict_values<K, V>* self);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(V& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(V& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(V& out) override;
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-template <class K, class V> odict_values_ZuZureversed_Zu<K, V>::odict_values_ZuZureversed_Zu(odict_values<K,
-                                                                                             V>* self)
-    : self(self)
-{
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-template <class K, class V> bool odict_values_ZuZureversed_Zu<K, V>::snk_h_step(V& out)
-{
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
-    case 0:
-        _links_reversed_1 = snakehead::make<::snk::collections::_links_reversed<K, V>>(self->_od);
-        while (_links_reversed_1->snk_h_next(key)) {
-            // L505: yield self._od[key]
-            _getitem_1 = self->_od->snk_u_ZuZugetitem_Zu(key);
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            out = _getitem_1;
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-        }
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-template <class K, class V> SNK_ALWAYS_INLINE bool odict_values_ZuZureversed_Zu<K, V>::snk_h_next(V& out)
-{
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-template <class K, class V> bool odict_values_ZuZureversed_Zu<K, V>::next(V& out)
-{
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
-    return yielded_;
-}
-
-template <class K, class V> void odict_values_ZuZureversed_Zu<K, V>::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->key);
-    snakehead::trace(t, this->_links_reversed_1);
-    snakehead::trace(t, this->_getitem_1);
-}
-
-template <class K, class V> const snakehead::GcType odict_values_ZuZureversed_Zu<K, V>::gc_type{sizeof(odict_values_ZuZureversed_Zu<K, V>),
-                                                                                                &snakehead::trace_object<odict_values_ZuZureversed_Zu<K,
-                                                                                                V>>,
-                                                                                                nullptr,
-                                                                                                true,
-                                                                                                0,
-                                                                                                &odict_values_ZuZureversed_Zu<K,
-                                                                                                V>::descriptor};
-template <class K, class V> const snakehead::Descriptor odict_values_ZuZureversed_Zu<K, V>::descriptor{"odict_values___reversed__",
-                                                                                                       nullptr,
-                                                                                                       &odict_values_ZuZureversed_Zu<K,
-                                                                                                       V>::gc_type,
-                                                                                                       nullptr,
-                                                                                                       0,
-                                                                                                       snakehead::Kind::Class,
-                                                                                                       0,
-                                                                                                       snakehead::object_offset_of<odict_values_ZuZureversed_Zu<K,
-                                                                                                       V>>};
-
-// L523: def __iter__(self) -> Iterator[tuple[K, V]]:
-// A generator: a state machine on the heap; `state` says where next() resumes.
-template <class K, class V>
-struct odict_items_ZuZuiter_Zu final : snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
-    using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::returned;
-    odict_items<K, V>* self = nullptr;
-    K key;
-    ::snk::collections::_links<K, V>* _links_1 = nullptr;
-    V _getitem_1;
-
-    explicit odict_items_ZuZuiter_Zu(odict_items<K, V>* self);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(std::pair<K, V>& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<K, V>& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(std::pair<K, V>& out) override;
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-template <class K, class V> odict_items_ZuZuiter_Zu<K, V>::odict_items_ZuZuiter_Zu(odict_items<K,
-                                                                                   V>* self)
-    : self(self)
-{
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-template <class K, class V> bool odict_items_ZuZuiter_Zu<K, V>::snk_h_step(std::pair<K, V>& out)
-{
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
-    case 0:
-        _links_1 = snakehead::make<::snk::collections::_links<K, V>>(self->_od);
-        while (_links_1->snk_h_next(key)) {
-            // L525: yield (key, self._od[key])
-            _getitem_1 = self->_od->snk_u_ZuZugetitem_Zu(key);
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            out = std::pair<K, V>{key, _getitem_1};
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-        }
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-template <class K, class V> SNK_ALWAYS_INLINE bool odict_items_ZuZuiter_Zu<K, V>::snk_h_next(std::pair<K,
-                                                                                             V>& out)
-{
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-template <class K, class V> bool odict_items_ZuZuiter_Zu<K, V>::next(std::pair<K, V>& out)
-{
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
-    return yielded_;
-}
-
-template <class K, class V> void odict_items_ZuZuiter_Zu<K, V>::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->key);
-    snakehead::trace(t, this->_links_1);
-    snakehead::trace(t, this->_getitem_1);
-}
-
-template <class K, class V> const snakehead::GcType odict_items_ZuZuiter_Zu<K, V>::gc_type{sizeof(odict_items_ZuZuiter_Zu<K, V>),
-                                                                                           &snakehead::trace_object<odict_items_ZuZuiter_Zu<K,
-                                                                                           V>>,
-                                                                                           nullptr,
-                                                                                           true, 0,
-                                                                                           &odict_items_ZuZuiter_Zu<K,
-                                                                                           V>::descriptor};
-template <class K, class V> const snakehead::Descriptor odict_items_ZuZuiter_Zu<K, V>::descriptor{"odict_items___iter__",
-                                                                                                  nullptr,
-                                                                                                  &odict_items_ZuZuiter_Zu<K,
-                                                                                                  V>::gc_type,
-                                                                                                  nullptr,
-                                                                                                  0,
-                                                                                                  snakehead::Kind::Class,
-                                                                                                  0,
-                                                                                                  snakehead::object_offset_of<odict_items_ZuZuiter_Zu<K,
-                                                                                                  V>>};
-
-// L527: def __reversed__(self) -> Iterator[tuple[K, V]]:
-// A generator: a state machine on the heap; `state` says where next() resumes.
-template <class K, class V>
-struct odict_items_ZuZureversed_Zu final : snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
-    using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::returned;
-    odict_items<K, V>* self = nullptr;
-    K key;
-    ::snk::collections::_links_reversed<K, V>* _links_reversed_1 = nullptr;
-    V _getitem_1;
-
-    explicit odict_items_ZuZureversed_Zu(odict_items<K, V>* self);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(std::pair<K, V>& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<K, V>& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(std::pair<K, V>& out) override;
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-template <class K, class V> odict_items_ZuZureversed_Zu<K, V>::odict_items_ZuZureversed_Zu(odict_items<K,
-                                                                                           V>* self)
-    : self(self)
-{
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-template <class K, class V> bool odict_items_ZuZureversed_Zu<K, V>::snk_h_step(std::pair<K, V>& out)
-{
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
-    case 0:
-        _links_reversed_1 = snakehead::make<::snk::collections::_links_reversed<K, V>>(self->_od);
-        while (_links_reversed_1->snk_h_next(key)) {
-            // L529: yield (key, self._od[key])
-            _getitem_1 = self->_od->snk_u_ZuZugetitem_Zu(key);
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            out = std::pair<K, V>{key, _getitem_1};
-            state = 1;
-            return true;
-        case 1:;
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-        }
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-template <class K, class V> SNK_ALWAYS_INLINE bool odict_items_ZuZureversed_Zu<K, V>::snk_h_next(std::pair<K,
-                                                                                                 V>& out)
-{
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-template <class K, class V> bool odict_items_ZuZureversed_Zu<K, V>::next(std::pair<K, V>& out)
-{
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
-    return yielded_;
-}
-
-template <class K, class V> void odict_items_ZuZureversed_Zu<K, V>::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->key);
-    snakehead::trace(t, this->_links_reversed_1);
-    snakehead::trace(t, this->_getitem_1);
-}
-
-template <class K, class V> const snakehead::GcType odict_items_ZuZureversed_Zu<K, V>::gc_type{sizeof(odict_items_ZuZureversed_Zu<K, V>),
-                                                                                               &snakehead::trace_object<odict_items_ZuZureversed_Zu<K,
-                                                                                               V>>,
-                                                                                               nullptr,
-                                                                                               true,
-                                                                                               0,
-                                                                                               &odict_items_ZuZureversed_Zu<K,
-                                                                                               V>::descriptor};
-template <class K, class V> const snakehead::Descriptor odict_items_ZuZureversed_Zu<K, V>::descriptor{"odict_items___reversed__",
-                                                                                                      nullptr,
-                                                                                                      &odict_items_ZuZureversed_Zu<K,
-                                                                                                      V>::gc_type,
-                                                                                                      nullptr,
-                                                                                                      0,
-                                                                                                      snakehead::Kind::Class,
-                                                                                                      0,
-                                                                                                      snakehead::object_offset_of<odict_items_ZuZureversed_Zu<K,
-                                                                                                      V>>};
-
-// L773: def elements(self) -> Iterator[K]:
+// L775: def elements(self) -> Iterator[K]:
 // Iterator over elements repeating each as many times as its count.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class K>
@@ -1851,12 +1705,12 @@ struct Counter_elements final : snakehead::Generator<K, snakehead::NoneType, sna
     using snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::returned;
     Counter<K>* self = nullptr;
-    std::pair<K, snakehead::Int> snk_h_item775_12;
+    std::pair<K, snakehead::Int> snk_h_item777_12;
     K elem;
     snakehead::Int count;
     snakehead::Int _;
-    typename snakehead::dict<K, snakehead::Int>::template view<typename snakehead::dict<K, snakehead::Int>::Item> snk_h_item775_12_seq_1;
-    snakehead::iterator_of<typename snakehead::dict<K, snakehead::Int>::template view<typename snakehead::dict<K, snakehead::Int>::Item>> snk_h_item775_12_it_1;
+    typename snakehead::dict<K, snakehead::Int>::template view<typename snakehead::dict<K, snakehead::Int>::Item> snk_h_item777_12_seq_1;
+    snakehead::iterator_of<typename snakehead::dict<K, snakehead::Int>::template view<typename snakehead::dict<K, snakehead::Int>::Item>> snk_h_item777_12_it_1;
     std::pair<K, snakehead::Int> values_1;
     snakehead::Int _from_1;
     snakehead::Int _to_1;
@@ -1887,20 +1741,20 @@ template <class K> bool Counter_elements<K>::snk_h_step(K& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        snk_h_item775_12_seq_1 = self->_d.items();
-        snk_h_item775_12_it_1 = snk_h_item775_12_seq_1.begin();
-        while (snk_h_item775_12_it_1 != snk_h_item775_12_seq_1.end()) {
-            snk_h_item775_12 = *snk_h_item775_12_it_1;
-            ++snk_h_item775_12_it_1;
-            // L775: for elem, count in self._d.items():
-            values_1 = snk_h_item775_12;
+        snk_h_item777_12_seq_1 = self->_d.items();
+        snk_h_item777_12_it_1 = snk_h_item777_12_seq_1.begin();
+        while (snk_h_item777_12_it_1 != snk_h_item777_12_seq_1.end()) {
+            snk_h_item777_12 = *snk_h_item777_12_it_1;
+            ++snk_h_item777_12_it_1;
+            // L777: for elem, count in self._d.items():
+            values_1 = snk_h_item777_12;
             elem = values_1.first;
             count = values_1.second;
             _from_1 = snakehead::Int(0);
             _to_1 = count;
             _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
             for (; _range_1.next(_); ) {
-                // L777: yield elem
+                // L779: yield elem
                 out = elem;
                 state = 1;
                 return true;
@@ -1938,12 +1792,12 @@ template <class K> void Counter_elements<K>::trace_fields(snakehead::Tracer& t) 
 {
     snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->self);
-    snakehead::trace(t, this->snk_h_item775_12);
+    snakehead::trace(t, this->snk_h_item777_12);
     snakehead::trace(t, this->elem);
     snakehead::trace(t, this->count);
     snakehead::trace(t, this->_);
-    snakehead::trace(t, this->snk_h_item775_12_seq_1);
-    snakehead::trace(t, this->snk_h_item775_12_it_1);
+    snakehead::trace(t, this->snk_h_item777_12_seq_1);
+    snakehead::trace(t, this->snk_h_item777_12_it_1);
     snakehead::trace(t, this->values_1);
     snakehead::trace(t, this->_from_1);
     snakehead::trace(t, this->_to_1);
@@ -2905,159 +2759,179 @@ template <class T> bool deque<T>::eq_(deque<T>* other)
     return snakehead::py_eq(_items_1, _items_2);
 }
 
-// L471: def __init__(self, od: "OrderedDict[K, V]") -> None:
+// L477: def __init__(self, od: "OrderedDict[K, V]") -> None:
 template <class K, class V> void odict_keys<K, V>::init_(OrderedDict<K, V>* od)
 {
     _od = od;
 }
 
-// L474: def __len__(self) -> int:
+// L480: def __len__(self) -> int:
 template <class K, class V> snakehead::Int odict_keys<K, V>::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L475: return len(self._od)
+    // L481: return len(self._od)
     snakehead::Int _len_1 = _od->snk_u_ZuZulen_Zu();
-    SNK_CHECK(475);
+    SNK_CHECK(481);
     return _len_1;
 }
 
-// L477: def __iter__(self) -> Iterator[K]:
+// L483: def __iter__(self) -> Iterator[K]:
 template <class K, class V> snakehead::Iterator<K>* odict_keys<K, V>::snk_u_ZuZuiter_Zu()
 {
-    return snakehead::make<::snk::collections::_links<K, V>>(_od);
+    return snakehead::make<::snk::collections::_links<K, V>>(_od, _od->_first, _od->_state);
 }
 
-// L480: def __reversed__(self) -> Iterator[K]:
+// L486: def __reversed__(self) -> Iterator[K]:
 template <class K, class V> snakehead::Iterator<K>* odict_keys<K, V>::snk_u_ZuZureversed_Zu()
 {
-    return snakehead::make<::snk::collections::_links_reversed<K, V>>(_od);
+    return snakehead::make<::snk::collections::_links_reversed<K, V>>(_od, _od->_last, _od->_state);
 }
 
-// L483: def __contains__(self, key: K, /) -> bool:
+// L489: def __contains__(self, key: K, /) -> bool:
 template <class K, class V> bool odict_keys<K, V>::snk_u_ZuZucontains_Zu(K key)
 {
     SNK_LIB_FRAME(bool);
-    // L484: return key in self._od
+    // L490: return key in self._od
     bool _contains_1 = _od->snk_u_ZuZucontains_Zu(key);
-    SNK_CHECK(484);
+    SNK_CHECK(490);
     return _contains_1;
 }
 
-// L486: def __repr__(self) -> str:
+// L492: def __repr__(self) -> str:
 template <class K, class V> snakehead::str odict_keys<K, V>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L487: return f"odict_keys({list(self._od._as_dict())!r})"
+    // L493: return f"odict_keys({list(self._od._as_dict())!r})"
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::dict<K, V>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dict<K, V> _as_dict_1 = _od->_as_dict();
     snakehead::shadow::root<1>(snk_roots_, _as_dict_1);
-    SNK_CHECK(487);
+    SNK_CHECK(493);
     return snakehead::format("odict_keys(", _as_dict_1.keys_view().list(), ")");
 }
 
-// L493: def __init__(self, od: "OrderedDict[K, V]") -> None:
+// L499: def __init__(self, od: "OrderedDict[K, V]") -> None:
 template <class K, class V> void odict_values<K, V>::init_(OrderedDict<K, V>* od)
 {
     _od = od;
 }
 
-// L496: def __len__(self) -> int:
+// L502: def __len__(self) -> int:
 template <class K, class V> snakehead::Int odict_values<K, V>::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L497: return len(self._od)
+    // L503: return len(self._od)
     snakehead::Int _len_1 = _od->snk_u_ZuZulen_Zu();
-    SNK_CHECK(497);
+    SNK_CHECK(503);
     return _len_1;
 }
 
-// L499: def __iter__(self) -> Iterator[V]:
+// L505: def __iter__(self) -> Iterator[V]:
 template <class K, class V> snakehead::Iterator<V>* odict_values<K, V>::snk_u_ZuZuiter_Zu()
 {
-    return snakehead::make<::snk::collections::odict_values_ZuZuiter_Zu<K, V>>(this);
+    // L506: return _values_of(self._od, _links(self._od, self._od._first, self._od._state))
+    OrderedDict<K, V>* od = _od;
+    snakehead::Iterator<K>* keys = snakehead::make<::snk::collections::_links<K, V>>(_od,
+                                                                                     _od->_first,
+                                                                                     _od->_state);
+    return snakehead::make<::snk::collections::_values_of<K, V>>(od, keys);
 }
 
-// L503: def __reversed__(self) -> Iterator[V]:
+// L508: def __reversed__(self) -> Iterator[V]:
 template <class K, class V> snakehead::Iterator<V>* odict_values<K, V>::snk_u_ZuZureversed_Zu()
 {
-    return snakehead::make<::snk::collections::odict_values_ZuZureversed_Zu<K, V>>(this);
+    // L509: return _values_of(self._od, _links_reversed(self._od, self._od._last, self._od._state))
+    OrderedDict<K, V>* od = _od;
+    snakehead::Iterator<K>* keys = snakehead::make<::snk::collections::_links_reversed<K, V>>(_od,
+                                                                                              _od->_last,
+                                                                                              _od->_state);
+    return snakehead::make<::snk::collections::_values_of<K, V>>(od, keys);
 }
 
-// L507: def __contains__(self, value: V, /) -> bool:
+// L511: def __contains__(self, value: V, /) -> bool:
 template <class K, class V> bool odict_values<K, V>::snk_u_ZuZucontains_Zu(V value)
 {
     SNK_LIB_FRAME(bool);
-    // L508: return value in list(self._od._as_dict().values())
+    // L512: return value in list(self._od._as_dict().values())
     SNK_ROOTS(snakehead::ctx(), decltype(value), snakehead::dict<K, V>);
     snakehead::shadow::root<0>(snk_roots_, value);
     snakehead::dict<K, V> _as_dict_1 = _od->_as_dict();
     snakehead::shadow::root<1>(snk_roots_, _as_dict_1);
-    SNK_CHECK(508);
+    SNK_CHECK(512);
     return snakehead::py_contains(_as_dict_1.values_view().list(), value);
 }
 
-// L510: def __repr__(self) -> str:
+// L514: def __repr__(self) -> str:
 template <class K, class V> snakehead::str odict_values<K, V>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L511: return f"odict_values({list(self._od._as_dict().values())!r})"
+    // L515: return f"odict_values({list(self._od._as_dict().values())!r})"
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::dict<K, V>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dict<K, V> _as_dict_1 = _od->_as_dict();
     snakehead::shadow::root<1>(snk_roots_, _as_dict_1);
-    SNK_CHECK(511);
+    SNK_CHECK(515);
     return snakehead::format("odict_values(", _as_dict_1.values_view().list(), ")");
 }
 
-// L517: def __init__(self, od: "OrderedDict[K, V]") -> None:
+// L521: def __init__(self, od: "OrderedDict[K, V]") -> None:
 template <class K, class V> void odict_items<K, V>::init_(OrderedDict<K, V>* od)
 {
     _od = od;
 }
 
-// L520: def __len__(self) -> int:
+// L524: def __len__(self) -> int:
 template <class K, class V> snakehead::Int odict_items<K, V>::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L521: return len(self._od)
+    // L525: return len(self._od)
     snakehead::Int _len_1 = _od->snk_u_ZuZulen_Zu();
-    SNK_CHECK(521);
+    SNK_CHECK(525);
     return _len_1;
 }
 
-// L523: def __iter__(self) -> Iterator[tuple[K, V]]:
+// L527: def __iter__(self) -> Iterator[tuple[K, V]]:
 template <class K, class V> snakehead::Iterator<std::pair<K, V>>* odict_items<K, V>::snk_u_ZuZuiter_Zu()
 {
-    return snakehead::make<::snk::collections::odict_items_ZuZuiter_Zu<K, V>>(this);
+    // L528: return _items_of(self._od, _links(self._od, self._od._first, self._od._state))
+    OrderedDict<K, V>* od = _od;
+    snakehead::Iterator<K>* keys = snakehead::make<::snk::collections::_links<K, V>>(_od,
+                                                                                     _od->_first,
+                                                                                     _od->_state);
+    return snakehead::make<::snk::collections::_items_of<K, V>>(od, keys);
 }
 
-// L527: def __reversed__(self) -> Iterator[tuple[K, V]]:
+// L530: def __reversed__(self) -> Iterator[tuple[K, V]]:
 template <class K, class V> snakehead::Iterator<std::pair<K, V>>* odict_items<K, V>::snk_u_ZuZureversed_Zu()
 {
-    return snakehead::make<::snk::collections::odict_items_ZuZureversed_Zu<K, V>>(this);
+    // L531: return _items_of(self._od, _links_reversed(self._od, self._od._last, self._od._state))
+    OrderedDict<K, V>* od = _od;
+    snakehead::Iterator<K>* keys = snakehead::make<::snk::collections::_links_reversed<K, V>>(_od,
+                                                                                              _od->_last,
+                                                                                              _od->_state);
+    return snakehead::make<::snk::collections::_items_of<K, V>>(od, keys);
 }
 
-// L531: def __repr__(self) -> str:
+// L533: def __repr__(self) -> str:
 template <class K, class V> snakehead::str odict_items<K, V>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L532: return f"odict_items({list(self._od._as_dict().items())!r})"
+    // L534: return f"odict_items({list(self._od._as_dict().items())!r})"
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::dict<K, V>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::dict<K, V> _as_dict_1 = _od->_as_dict();
     snakehead::shadow::root<1>(snk_roots_, _as_dict_1);
-    SNK_CHECK(532);
+    SNK_CHECK(534);
     return snakehead::format("odict_items(", _as_dict_1.items_view().list(), ")");
 }
 
-// L542: def __init__(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
+// L544: def __init__(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
 template <class K, class V> void OrderedDict<K, V>::init_(snakehead::Iterator<std::pair<K,
                                                           V>>* iterable,
                                                           std::variant<snakehead::dict<K, V>,
@@ -3078,37 +2952,39 @@ template <class K, class V> void OrderedDict<K, V>::init_(snakehead::Iterator<st
     update(iterable, _mapping);
     snakehead::shadow::root<2>(snk_roots_, _mapping);
     snakehead::shadow::root<1>(snk_roots_, iterable);
-    SNK_CHECK(548);
+    SNK_CHECK(550);
 }
 
-// L550: def _dict(self) -> dict[K, V]:
+// L552: def _dict(self) -> dict[K, V]:
 template <class K, class V> snakehead::dict<K, V> OrderedDict<K, V>::_dict()
 {
     return _d;
 }
 
-// L553: def _as_dict(self) -> dict[K, V]:
+// L555: def _as_dict(self) -> dict[K, V]:
 template <class K, class V> snakehead::dict<K, V> OrderedDict<K, V>::_as_dict()
 {
     SNK_LIB_FRAME(snakehead::dict<K, V>);
-    snakehead::dict<K, V> snk_h_comp_554_15;
+    snakehead::dict<K, V> snk_h_comp_556_15;
     SNK_ROOTS(snakehead::ctx(), snakehead::dict<K, V>, K, ::snk::collections::_links<K, V>*);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_554_15);
-    K snk_h_v_key_554_15;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_554_15);
-    ::snk::collections::_links<K, V>* _links_1 = snakehead::make<::snk::collections::_links<K, V>>(this);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_556_15);
+    K snk_h_v_key_556_15;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_556_15);
+    ::snk::collections::_links<K, V>* _links_1 = snakehead::make<::snk::collections::_links<K, V>>(this,
+                                                                                                   _first,
+                                                                                                   _state);
     snakehead::shadow::root<2>(snk_roots_, _links_1);
-    while (_links_1->snk_h_next(snk_h_v_key_554_15)) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_554_15);
-        snk_h_comp_554_15.set(snk_h_v_key_554_15, _d[snk_h_v_key_554_15]);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_554_15);
+    while (_links_1->snk_h_next(snk_h_v_key_556_15)) {
+        snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_556_15);
+        snk_h_comp_556_15.set(snk_h_v_key_556_15, _d[snk_h_v_key_556_15]);
+        snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_556_15);
     }
-    snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_554_15);
-    SNK_CHECK(554);
-    return snk_h_comp_554_15;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_v_key_556_15);
+    SNK_CHECK(556);
+    return snk_h_comp_556_15;
 }
 
-// L556: def _append(self, link: _Link[K]) -> None:
+// L558: def _append(self, link: _Link[K]) -> None:
 template <class K, class V> void OrderedDict<K, V>::_append(Link_<K>* link)
 {
     Link_<K>* last = _last;
@@ -3123,7 +2999,7 @@ template <class K, class V> void OrderedDict<K, V>::_append(Link_<K>* link)
     _state += 1;
 }
 
-// L567: def _unlink(self, link: _Link[K]) -> None:
+// L569: def _unlink(self, link: _Link[K]) -> None:
 template <class K, class V> void OrderedDict<K, V>::_unlink(Link_<K>* link)
 {
     Link_<K>* before = link->prev;
@@ -3141,37 +3017,37 @@ template <class K, class V> void OrderedDict<K, V>::_unlink(Link_<K>* link)
     _state += 1;
 }
 
-// L580: def __len__(self) -> int:
+// L582: def __len__(self) -> int:
 template <class K, class V> snakehead::Int OrderedDict<K, V>::snk_u_ZuZulen_Zu()
 {
     return snakehead::len(_d);
 }
 
-// L583: def __iter__(self) -> Iterator[K]:
+// L585: def __iter__(self) -> Iterator[K]:
 template <class K, class V> snakehead::Iterator<K>* OrderedDict<K, V>::snk_u_ZuZuiter_Zu()
 {
-    return snakehead::make<::snk::collections::_links<K, V>>(this);
+    return snakehead::make<::snk::collections::_links<K, V>>(this, _first, _state);
 }
 
-// L586: def __reversed__(self) -> Iterator[K]:
+// L588: def __reversed__(self) -> Iterator[K]:
 template <class K, class V> snakehead::Iterator<K>* OrderedDict<K, V>::snk_u_ZuZureversed_Zu()
 {
-    return snakehead::make<::snk::collections::_links_reversed<K, V>>(this);
+    return snakehead::make<::snk::collections::_links_reversed<K, V>>(this, _last, _state);
 }
 
-// L589: def __contains__(self, key: K, /) -> bool:
+// L591: def __contains__(self, key: K, /) -> bool:
 template <class K, class V> bool OrderedDict<K, V>::snk_u_ZuZucontains_Zu(K key)
 {
     return _d.contains(key);
 }
 
-// L592: def __getitem__(self, key: K, /) -> V:
+// L594: def __getitem__(self, key: K, /) -> V:
 template <class K, class V> V OrderedDict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
     return _d[key];
 }
 
-// L595: def __setitem__(self, key: K, value: V, /) -> None:
+// L597: def __setitem__(self, key: K, value: V, /) -> None:
 template <class K, class V> void OrderedDict<K, V>::snk_u_ZuZusetitem_Zu(K key, V value)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(key), decltype(value), Link_<K>*);
@@ -3195,7 +3071,7 @@ template <class K, class V> void OrderedDict<K, V>::snk_u_ZuZusetitem_Zu(K key, 
     snakehead::shadow::root<1>(snk_roots_, value);
 }
 
-// L602: def __delitem__(self, key: K, /) -> None:
+// L604: def __delitem__(self, key: K, /) -> None:
 template <class K, class V> void OrderedDict<K, V>::snk_u_ZuZudelitem_Zu(K key)
 {
     SNK_LIB_FRAME(void);
@@ -3203,15 +3079,15 @@ template <class K, class V> void OrderedDict<K, V>::snk_u_ZuZudelitem_Zu(K key)
     snakehead::shadow::root<0>(snk_roots_, key);
     _d.erase(key);
     snakehead::shadow::root<0>(snk_roots_, key);
-    SNK_CHECK(603);
-    // L604: self._unlink(self._map.pop(key))
+    SNK_CHECK(605);
+    // L606: self._unlink(self._map.pop(key))
     Link_<K>* tmp_1 = _map.pop(key);
     snakehead::shadow::root<0>(snk_roots_, key);
-    SNK_CHECK(604);
+    SNK_CHECK(606);
     _unlink(tmp_1);
 }
 
-// L606: def __repr__(self) -> str:
+// L608: def __repr__(self) -> str:
 template <class K, class V> snakehead::str OrderedDict<K, V>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -3222,14 +3098,14 @@ template <class K, class V> snakehead::str OrderedDict<K, V>::repr_()
     if (snakehead::len(_d) == 0) {
         return "OrderedDict()";
     }
-    // L609: return f"OrderedDict({self._as_dict()!r})"
+    // L611: return f"OrderedDict({self._as_dict()!r})"
     snakehead::dict<K, V> _as_dict_1 = _as_dict();
     snakehead::shadow::root<1>(snk_roots_, _as_dict_1);
-    SNK_CHECK(609);
+    SNK_CHECK(611);
     return snakehead::format("OrderedDict(", _as_dict_1, ")");
 }
 
-// L611: def keys(self) -> odict_keys[K, V]:
+// L613: def keys(self) -> odict_keys[K, V]:
 // D.keys() -> a set-like object providing a view on D's keys
 template <class K, class V> odict_keys<K, V>* OrderedDict<K, V>::keys()
 {
@@ -3238,7 +3114,7 @@ template <class K, class V> odict_keys<K, V>* OrderedDict<K, V>::keys()
     return snakehead::init(snakehead::make<odict_keys<K, V>>(), this);
 }
 
-// L615: def values(self) -> odict_values[K, V]:
+// L617: def values(self) -> odict_values[K, V]:
 // D.values() -> an object providing a view on D's values
 template <class K, class V> odict_values<K, V>* OrderedDict<K, V>::values()
 {
@@ -3247,7 +3123,7 @@ template <class K, class V> odict_values<K, V>* OrderedDict<K, V>::values()
     return snakehead::init(snakehead::make<odict_values<K, V>>(), this);
 }
 
-// L619: def items(self) -> odict_items[K, V]:
+// L621: def items(self) -> odict_items[K, V]:
 // D.items() -> a set-like object providing a view on D's items
 template <class K, class V> odict_items<K, V>* OrderedDict<K, V>::items()
 {
@@ -3256,7 +3132,7 @@ template <class K, class V> odict_items<K, V>* OrderedDict<K, V>::items()
     return snakehead::init(snakehead::make<odict_items<K, V>>(), this);
 }
 
-// L623: def update(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
+// L625: def update(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
 // D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F.
 template <class K, class V> void OrderedDict<K, V>::update(snakehead::Iterator<std::pair<K,
                                                            V>>* iterable,
@@ -3273,42 +3149,42 @@ template <class K, class V> void OrderedDict<K, V>::update(snakehead::Iterator<s
     V value;
     snakehead::shadow::root<3>(snk_roots_, value);
     if (iterable != nullptr) {
-        std::pair<K, V> snk_h_item626_16;
-        snakehead::shadow::root<4>(snk_roots_, snk_h_item626_16);
-        // L626: for key, value in iterable:
+        std::pair<K, V> snk_h_item628_16;
+        snakehead::shadow::root<4>(snk_roots_, snk_h_item628_16);
+        // L628: for key, value in iterable:
         //           self[key] = value
         snakehead::Iterator<std::pair<K, V>>* generator_1 = iterable;
         snakehead::shadow::root<5>(snk_roots_, generator_1);
-        while (generator_1->next(snk_h_item626_16)) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_item626_16);
-            // L626: for key, value in iterable:
-            std::pair<K, V> values_1 = snk_h_item626_16;
+        while (generator_1->next(snk_h_item628_16)) {
+            snakehead::shadow::root<4>(snk_roots_, snk_h_item628_16);
+            // L628: for key, value in iterable:
+            std::pair<K, V> values_1 = snk_h_item628_16;
             snakehead::shadow::root<2>(snk_roots_, key = values_1.first);
             snakehead::shadow::root<3>(snk_roots_, value = values_1.second);
             snk_u_ZuZusetitem_Zu(key, value);
             snakehead::shadow::root<2>(snk_roots_, key);
             snakehead::shadow::root<3>(snk_roots_, value);
-            SNK_CHECK(627);
+            SNK_CHECK(629);
         }
-        snakehead::shadow::root<4>(snk_roots_, snk_h_item626_16);
-        SNK_CHECK(626);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_item628_16);
+        SNK_CHECK(628);
     }
     if (_mapping.index() != 1) {
-        for (std::pair<K, V> snk_h_item629_16 : (*std::get_if<0>(&_mapping)).items()) {
-            snakehead::shadow::root<6>(snk_roots_, snk_h_item629_16);
-            // L629: for key, value in _mapping.items():
-            std::pair<K, V> values_2 = snk_h_item629_16;
+        for (std::pair<K, V> snk_h_item631_16 : (*std::get_if<0>(&_mapping)).items()) {
+            snakehead::shadow::root<6>(snk_roots_, snk_h_item631_16);
+            // L631: for key, value in _mapping.items():
+            std::pair<K, V> values_2 = snk_h_item631_16;
             snakehead::shadow::root<2>(snk_roots_, key = values_2.first);
             snakehead::shadow::root<3>(snk_roots_, value = values_2.second);
             snk_u_ZuZusetitem_Zu(key, value);
             snakehead::shadow::root<2>(snk_roots_, key);
             snakehead::shadow::root<3>(snk_roots_, value);
-            SNK_CHECK(630);
+            SNK_CHECK(632);
         }
     }
 }
 
-// L632: def clear(self) -> None:
+// L634: def clear(self) -> None:
 // Remove all items from ordered dict.
 template <class K, class V> void OrderedDict<K, V>::clear()
 {
@@ -3319,7 +3195,7 @@ template <class K, class V> void OrderedDict<K, V>::clear()
     _state += 1;
 }
 
-// L640: def pop(self, key: K, /, *default: V) -> V:
+// L642: def pop(self, key: K, /, *default: V) -> V:
 // od.pop(key[,default]) -> v, remove specified key and return the corresponding value.
 //
 // If the key is not found, return the default if given; otherwise,
@@ -3341,16 +3217,16 @@ template <class K, class V> V OrderedDict<K, V>::pop(K key, snakehead::tuple_of<
     V value = _d.pop(key);
     snakehead::shadow::root<2>(snk_roots_, value);
     snakehead::shadow::root<0>(snk_roots_, key);
-    SNK_CHECK(648);
-    // L649: self._unlink(self._map.pop(key))
+    SNK_CHECK(650);
+    // L651: self._unlink(self._map.pop(key))
     Link_<K>* tmp_1 = _map.pop(key);
     snakehead::shadow::root<0>(snk_roots_, key);
-    SNK_CHECK(649);
+    SNK_CHECK(651);
     _unlink(tmp_1);
     return value;
 }
 
-// L652: def popitem(self, last: bool = True) -> tuple[K, V]:
+// L654: def popitem(self, last: bool = True) -> tuple[K, V]:
 // Remove and return a (key, value) pair from the dictionary.
 //
 // Pairs are returned in LIFO order if last is true or FIFO order if false.
@@ -3361,23 +3237,23 @@ template <class K, class V> std::pair<K, V> OrderedDict<K, V>::popitem(bool last
     SNK_ROOTS(snakehead::ctx(), Link_<K>*, K);
     snakehead::shadow::root<0>(snk_roots_, link);
     if (link == nullptr) {
-        // L659: raise KeyError("dictionary is empty")
+        // L661: raise KeyError("dictionary is empty")
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("dictionary is empty"))),
-                  659);
+                  661);
     }
     _unlink(link);
     snakehead::shadow::root<0>(snk_roots_, link);
     _map.erase(link->key);
-    SNK_CHECK(661);
-    // L662: return (link.key, self._d.pop(link.key))
+    SNK_CHECK(663);
+    // L664: return (link.key, self._d.pop(link.key))
     K tmp_1 = link->key;
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     V tmp_2 = _d.pop(link->key);
-    SNK_CHECK(662);
+    SNK_CHECK(664);
     return {tmp_1, tmp_2};
 }
 
-// L664: def move_to_end(self, key: K, last: bool = True) -> None:
+// L666: def move_to_end(self, key: K, last: bool = True) -> None:
 // Move an existing element to the end (or beginning if last is false).
 //
 // Raise KeyError if the element does not exist.
@@ -3412,7 +3288,7 @@ template <class K, class V> void OrderedDict<K, V>::move_to_end(K key, bool last
     _state += 1;
 }
 
-// L686: def setdefault(self, key: K, default: V) -> V:
+// L688: def setdefault(self, key: K, default: V) -> V:
 // Insert key with a value of default if key is not in the dictionary.
 //
 // Return the value for key if key is in the dictionary, else default.
@@ -3427,43 +3303,43 @@ template <class K, class V> V OrderedDict<K, V>::setdefault(K key, V default_)
         snk_u_ZuZusetitem_Zu(key, default_);
         snakehead::shadow::root<1>(snk_roots_, default_);
         snakehead::shadow::root<0>(snk_roots_, key);
-        SNK_CHECK(692);
+        SNK_CHECK(694);
     } else {
         snakehead::shadow::root<0>(snk_roots_, key);
     }
     return _d[key];
 }
 
-// L695: def copy(self) -> "OrderedDict[K, V]":
+// L697: def copy(self) -> "OrderedDict[K, V]":
 // od.copy() -> a shallow copy of od
 template <class K, class V> OrderedDict<K, V>* OrderedDict<K, V>::copy()
 {
     SNK_LIB_FRAME(OrderedDict<K, V>*);
-    // L697: return OrderedDict(_mapping=self._as_dict())
+    // L699: return OrderedDict(_mapping=self._as_dict())
     snakehead::dict<K, V> _as_dict_1 = _as_dict();
     SNK_ROOTS(snakehead::ctx(), snakehead::dict<K, V>);
     snakehead::shadow::root<0>(snk_roots_, _as_dict_1);
-    SNK_CHECK(697);
+    SNK_CHECK(699);
     OrderedDict<K, V>* ordereddict_1 = snakehead::init_rooted(snakehead::make<OrderedDict<K, V>>(),
                                                               nullptr,
                                                               std::variant<snakehead::dict<K, V>,
                                                               std::monostate>{std::in_place_index<0>, _as_dict_1});
-    SNK_CHECK(697);
+    SNK_CHECK(699);
     return ordereddict_1;
 }
 
-// L699: def __copy__(self) -> "OrderedDict[K, V]":
+// L701: def __copy__(self) -> "OrderedDict[K, V]":
 // od.copy() -> a shallow copy of od
 template <class K, class V> OrderedDict<K, V>* OrderedDict<K, V>::snk_u_ZuZucopy_Zu()
 {
     SNK_LIB_FRAME(OrderedDict<K, V>*);
-    // L701: return self.copy()
+    // L703: return self.copy()
     OrderedDict<K, V>* copy_1 = copy();
-    SNK_CHECK(701);
+    SNK_CHECK(703);
     return copy_1;
 }
 
-// L703: def __eq__(self, other: object) -> bool:
+// L705: def __eq__(self, other: object) -> bool:
 template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other)
 {
     SNK_LIB_FRAME(bool);
@@ -3472,62 +3348,62 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
     if (!true) {
         return false;
     }
-    // L706: return self._d == other._d and list(self) == list(other)
+    // L708: return self._d == other._d and list(self) == list(other)
     SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::list<K>, K, snakehead::Iterator<K>*,
               snakehead::list<K>, K, snakehead::Iterator<K>*);
     snakehead::shadow::root<0>(snk_roots_, other);
     bool and_1 = snakehead::py_eq(_d, other->_d);
     if (and_1) {
-        snakehead::list<K> snk_h_comp_706_44;
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_706_44);
-        K snk_h_elt_706_44;
-        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_706_44);
-        // L706: self) == list(other)
+        snakehead::list<K> snk_h_comp_708_44;
+        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_708_44);
+        K snk_h_elt_708_44;
+        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_708_44);
+        // L708: self) == list(other)
         snakehead::Iterator<K>* generator_1 = snk_u_ZuZuiter_Zu();
         snakehead::shadow::root<3>(snk_roots_, generator_1);
         snakehead::try_(
             [&] {
-                while (generator_1->next(snk_h_elt_706_44)) {
-                    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_706_44);
-                    snk_h_comp_706_44.append(snk_h_elt_706_44);
-                    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_706_44);
+                while (generator_1->next(snk_h_elt_708_44)) {
+                    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_708_44);
+                    snk_h_comp_708_44.append(snk_h_elt_708_44);
+                    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_708_44);
                 }
-                snakehead::shadow::root<2>(snk_roots_, snk_h_elt_706_44);
+                snakehead::shadow::root<2>(snk_roots_, snk_h_elt_708_44);
             },
             snakehead::finally([&] {
                 snakehead::close_generator(generator_1);
                 snakehead::shadow::root<3>(snk_roots_, generator_1);
             }));
-        SNK_CHECK(706);
-        snakehead::list<K> snk_h_comp_706_58;
-        snakehead::shadow::root<4>(snk_roots_, snk_h_comp_706_58);
-        K snk_h_elt_706_58;
-        snakehead::shadow::root<5>(snk_roots_, snk_h_elt_706_58);
-        // L706: other)
+        SNK_CHECK(708);
+        snakehead::list<K> snk_h_comp_708_58;
+        snakehead::shadow::root<4>(snk_roots_, snk_h_comp_708_58);
+        K snk_h_elt_708_58;
+        snakehead::shadow::root<5>(snk_roots_, snk_h_elt_708_58);
+        // L708: other)
         snakehead::Iterator<K>* generator_2 = other->snk_u_ZuZuiter_Zu();
         snakehead::shadow::root<6>(snk_roots_, generator_2);
         snakehead::try_(
             [&] {
-                while (generator_2->next(snk_h_elt_706_58)) {
-                    snakehead::shadow::root<5>(snk_roots_, snk_h_elt_706_58);
-                    snk_h_comp_706_58.append(snk_h_elt_706_58);
-                    snakehead::shadow::root<5>(snk_roots_, snk_h_elt_706_58);
+                while (generator_2->next(snk_h_elt_708_58)) {
+                    snakehead::shadow::root<5>(snk_roots_, snk_h_elt_708_58);
+                    snk_h_comp_708_58.append(snk_h_elt_708_58);
+                    snakehead::shadow::root<5>(snk_roots_, snk_h_elt_708_58);
                 }
-                snakehead::shadow::root<5>(snk_roots_, snk_h_elt_706_58);
+                snakehead::shadow::root<5>(snk_roots_, snk_h_elt_708_58);
             },
             snakehead::finally([&] {
                 snakehead::close_generator(generator_2);
                 snakehead::shadow::root<6>(snk_roots_, generator_2);
             }));
-        SNK_CHECK(706);
-        and_1 = snakehead::py_eq(snk_h_comp_706_44, snk_h_comp_706_58);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_706_44);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_comp_706_58);
+        SNK_CHECK(708);
+        and_1 = snakehead::py_eq(snk_h_comp_708_44, snk_h_comp_708_58);
+        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_708_44);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_comp_708_58);
     }
     return and_1;
 }
 
-// L708: def __or__(self, value: "OrderedDict[K, V]", /) -> "OrderedDict[K, V]":
+// L710: def __or__(self, value: "OrderedDict[K, V]", /) -> "OrderedDict[K, V]":
 template <class K, class V> OrderedDict<K, V>* OrderedDict<K, V>::snk_u_ZuZuor_Zu(OrderedDict<K,
                                                                                   V>* value)
 {
@@ -3536,18 +3412,18 @@ template <class K, class V> OrderedDict<K, V>* OrderedDict<K, V>::snk_u_ZuZuor_Z
     snakehead::shadow::root<0>(snk_roots_, value);
     OrderedDict<K, V>* d = copy();
     snakehead::shadow::root<1>(snk_roots_, d);
-    SNK_CHECK(709);
-    // L710: d.update(_mapping=value._as_dict())
+    SNK_CHECK(711);
+    // L712: d.update(_mapping=value._as_dict())
     snakehead::dict<K, V> _as_dict_1 = value->_as_dict();
     snakehead::shadow::root<2>(snk_roots_, _as_dict_1);
-    SNK_CHECK(710);
+    SNK_CHECK(712);
     d->update(nullptr, std::variant<snakehead::dict<K, V>,
               std::monostate>{std::in_place_index<0>, _as_dict_1});
-    SNK_CHECK(710);
+    SNK_CHECK(712);
     return d;
 }
 
-// L722: def __init__(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
+// L724: def __init__(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
 // Create a new, empty Counter object.  And if given, count elements
 // from an input iterable.  Or, initialize the count from another mapping
 // of elements to their counts.
@@ -3566,46 +3442,46 @@ template <class K> void Counter<K>::init_(snakehead::Iterator<K>* iterable,
     update(iterable, _mapping);
     snakehead::shadow::root<2>(snk_roots_, _mapping);
     snakehead::shadow::root<1>(snk_roots_, iterable);
-    SNK_CHECK(728);
+    SNK_CHECK(730);
 }
 
-// L730: def _dict(self) -> dict[K, int]:
+// L732: def _dict(self) -> dict[K, int]:
 template <class K> snakehead::dict<K, snakehead::Int> Counter<K>::_dict()
 {
     return _d;
 }
 
-// L733: def _as_dict(self) -> dict[K, int]:
+// L735: def _as_dict(self) -> dict[K, int]:
 template <class K> snakehead::dict<K, snakehead::Int> Counter<K>::_as_dict()
 {
     return _d;
 }
 
-// L736: def __len__(self) -> int:
+// L738: def __len__(self) -> int:
 template <class K> snakehead::Int Counter<K>::snk_u_ZuZulen_Zu()
 {
     return snakehead::len(_d);
 }
 
-// L739: def __iter__(self) -> Iterator[K]:
+// L741: def __iter__(self) -> Iterator[K]:
 template <class K> snakehead::Iterator<K>* Counter<K>::snk_u_ZuZuiter_Zu()
 {
     return snakehead::iter_view(_d.keys_view());
 }
 
-// L742: def __reversed__(self) -> Iterator[K]:
+// L744: def __reversed__(self) -> Iterator[K]:
 template <class K> snakehead::Iterator<K>* Counter<K>::snk_u_ZuZureversed_Zu()
 {
     return snakehead::reversed_view(_d.keys_view());
 }
 
-// L745: def __contains__(self, key: K, /) -> bool:
+// L747: def __contains__(self, key: K, /) -> bool:
 template <class K> bool Counter<K>::snk_u_ZuZucontains_Zu(K key)
 {
     return _d.contains(key);
 }
 
-// L748: def __getitem__(self, key: K, /) -> int:
+// L750: def __getitem__(self, key: K, /) -> int:
 // The count of elements not in the Counter is zero.
 template <class K> snakehead::Int Counter<K>::snk_u_ZuZugetitem_Zu(K key)
 {
@@ -3614,38 +3490,38 @@ template <class K> snakehead::Int Counter<K>::snk_u_ZuZugetitem_Zu(K key)
     return _d.get(key, 0);
 }
 
-// L752: def __setitem__(self, key: K, value: int, /) -> None:
+// L754: def __setitem__(self, key: K, value: int, /) -> None:
 template <class K> void Counter<K>::snk_u_ZuZusetitem_Zu(K key, snakehead::Int value)
 {
     _d.set(key, value);
 }
 
-// L755: def __delitem__(self, elem: K, /) -> None:
+// L757: def __delitem__(self, elem: K, /) -> None:
 // Like dict.__delitem__() but does not raise KeyError for missing values.
 template <class K> void Counter<K>::snk_u_ZuZudelitem_Zu(K elem)
 {
     SNK_LIB_FRAME(void);
     if (_d.contains(elem)) {
         _d.erase(elem);
-        SNK_CHECK(758);
+        SNK_CHECK(760);
     }
 }
 
-// L760: def total(self) -> int:
+// L762: def total(self) -> int:
 // Sum of the counts
 template <class K> snakehead::Int Counter<K>::total()
 {
     return snakehead::list_sum(_d.values_view().list());
 }
 
-// L764: def most_common(self, n: int | None = None) -> list[tuple[K, int]]:
+// L766: def most_common(self, n: int | None = None) -> list[tuple[K, int]]:
 // List the n most common elements and their counts from the most
 // common to the least.  If n is None, then list all element counts.
 template <class K> snakehead::list<std::pair<K, snakehead::Int>> Counter<K>::most_common(std::variant<snakehead::Int,
                                                                                          std::monostate> n)
 {
     SNK_LIB_FRAME(snakehead::list<std::pair<K, snakehead::Int>>);
-    // L768: items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+    // L770: items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
     SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::list<std::pair<K, snakehead::Int>>);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::list<std::pair<K, snakehead::Int>> snk_u = _d.items_view().list();
@@ -3653,21 +3529,21 @@ template <class K> snakehead::list<std::pair<K, snakehead::Int>> Counter<K>::mos
     snakehead::list<std::pair<K, snakehead::Int>> items = snakehead::sorted_by(snk_u, snk_u_1,
                                                                                true);
     snakehead::shadow::root<1>(snk_roots_, items);
-    SNK_CHECK(768);
+    SNK_CHECK(770);
     if (n.index() == 1) {
         return items;
     }
     return items.slice(0, snakehead::max_of<snakehead::Int>(*std::get_if<0>(&n), 0));
 }
 
-// L773: def elements(self) -> Iterator[K]:
+// L775: def elements(self) -> Iterator[K]:
 // Iterator over elements repeating each as many times as its count.
 template <class K> snakehead::Iterator<K>* Counter<K>::elements()
 {
     return snakehead::make<::snk::collections::Counter_elements<K>>(this);
 }
 
-// L779: def update(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
+// L781: def update(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
 // Like dict.update() but add counts instead of replacing them.
 //
 // Source can be an iterable, a dictionary, or another Counter instance.
@@ -3683,7 +3559,7 @@ template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
     snakehead::shadow::root<1>(snk_roots_, _mapping);
     snakehead::shadow::root<2>(snk_roots_, elem);
     if (iterable != nullptr) {
-        // L785: for elem in iterable:
+        // L787: for elem in iterable:
         //           self._d[elem] = self._d.get(elem, 0) + 1
         snakehead::Iterator<K>* generator_1 = iterable;
         snakehead::shadow::root<3>(snk_roots_, generator_1);
@@ -3693,13 +3569,13 @@ template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
             snakehead::shadow::root<2>(snk_roots_, elem);
         }
         snakehead::shadow::root<2>(snk_roots_, elem);
-        SNK_CHECK(785);
+        SNK_CHECK(787);
     }
     if (_mapping.index() != 1) {
-        for (std::pair<K, snakehead::Int> snk_h_item788_16 : (*std::get_if<0>(&_mapping)).items()) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_item788_16);
-            // L788: for elem, count in _mapping.items():
-            std::pair<K, snakehead::Int> values_1 = snk_h_item788_16;
+        for (std::pair<K, snakehead::Int> snk_h_item790_16 : (*std::get_if<0>(&_mapping)).items()) {
+            snakehead::shadow::root<4>(snk_roots_, snk_h_item790_16);
+            // L790: for elem, count in _mapping.items():
+            std::pair<K, snakehead::Int> values_1 = snk_h_item790_16;
             snakehead::shadow::root<2>(snk_roots_, elem = values_1.first);
             snakehead::Int count = values_1.second;
             snakehead::shadow::root<5>(snk_roots_, count);
@@ -3709,7 +3585,7 @@ template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
     }
 }
 
-// L791: def subtract(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
+// L793: def subtract(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
 // Like dict.update() but subtracts counts instead of replacing them.
 // Counts can be reduced below zero.  Both the inputs and outputs are
 // allowed to contain zero and negative counts.
@@ -3727,7 +3603,7 @@ template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
     snakehead::shadow::root<1>(snk_roots_, _mapping);
     snakehead::shadow::root<2>(snk_roots_, elem);
     if (iterable != nullptr) {
-        // L799: for elem in iterable:
+        // L801: for elem in iterable:
         //           self._d[elem] = self._d.get(elem, 0) - 1
         snakehead::Iterator<K>* generator_1 = iterable;
         snakehead::shadow::root<3>(snk_roots_, generator_1);
@@ -3737,13 +3613,13 @@ template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
             snakehead::shadow::root<2>(snk_roots_, elem);
         }
         snakehead::shadow::root<2>(snk_roots_, elem);
-        SNK_CHECK(799);
+        SNK_CHECK(801);
     }
     if (_mapping.index() != 1) {
-        for (std::pair<K, snakehead::Int> snk_h_item802_16 : (*std::get_if<0>(&_mapping)).items()) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_item802_16);
-            // L802: for elem, count in _mapping.items():
-            std::pair<K, snakehead::Int> values_1 = snk_h_item802_16;
+        for (std::pair<K, snakehead::Int> snk_h_item804_16 : (*std::get_if<0>(&_mapping)).items()) {
+            snakehead::shadow::root<4>(snk_roots_, snk_h_item804_16);
+            // L804: for elem, count in _mapping.items():
+            std::pair<K, snakehead::Int> values_1 = snk_h_item804_16;
             snakehead::shadow::root<2>(snk_roots_, elem = values_1.first);
             snakehead::Int count = values_1.second;
             snakehead::shadow::root<5>(snk_roots_, count);
@@ -3753,7 +3629,7 @@ template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
     }
 }
 
-// L805: def popitem(self) -> tuple[K, int]:
+// L807: def popitem(self) -> tuple[K, int]:
 // Remove and return a (key, value) pair as a 2-tuple.
 //
 // Pairs are returned in LIFO (last-in, first-out) order.
@@ -3764,45 +3640,45 @@ template <class K> std::pair<K, snakehead::Int> Counter<K>::popitem()
     SNK_ROOTS(snakehead::ctx(), decltype(this), K);
     snakehead::shadow::root<0>(snk_roots_, this);
     if (snakehead::len(_d) == 0) {
-        // L812: raise KeyError("popitem(): dictionary is empty")
+        // L814: raise KeyError("popitem(): dictionary is empty")
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("popitem(): dictionary is empty"))),
-                  812);
+                  814);
     }
     K key = snakehead::next_or_stop(snakehead::reversed_view(_d.keys_view()));
     snakehead::shadow::root<1>(snk_roots_, key);
-    SNK_CHECK(813);
-    // L814: return (key, self._d.pop(key))
+    SNK_CHECK(815);
+    // L816: return (key, self._d.pop(key))
     snakehead::Int tmp_1 = _d.pop(key);
     snakehead::shadow::root<1>(snk_roots_, key);
-    SNK_CHECK(814);
+    SNK_CHECK(816);
     return {key, tmp_1};
 }
 
-// L816: def copy(self) -> "Counter[K]":
+// L818: def copy(self) -> "Counter[K]":
 // Return a shallow copy.
 template <class K> Counter<K>* Counter<K>::copy()
 {
     SNK_LIB_FRAME(Counter<K>*);
-    // L818: return Counter(_mapping=self._d)
+    // L820: return Counter(_mapping=self._d)
     Counter<K>* counter_1 = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
                                                    std::variant<snakehead::dict<K, snakehead::Int>,
                                                    std::monostate>{std::in_place_index<0>, _d});
-    SNK_CHECK(818);
+    SNK_CHECK(820);
     return counter_1;
 }
 
-// L820: def __copy__(self) -> "Counter[K]":
+// L822: def __copy__(self) -> "Counter[K]":
 // Return a shallow copy.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZucopy_Zu()
 {
     SNK_LIB_FRAME(Counter<K>*);
-    // L822: return self.copy()
+    // L824: return self.copy()
     Counter<K>* copy_1 = copy();
-    SNK_CHECK(822);
+    SNK_CHECK(824);
     return copy_1;
 }
 
-// L824: def __repr__(self) -> str:
+// L826: def __repr__(self) -> str:
 template <class K> snakehead::str Counter<K>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -3816,25 +3692,25 @@ template <class K> snakehead::str Counter<K>::repr_()
         return "Counter()";
     }
     snakehead::shadow::safe_point();
-    snakehead::dict<K, snakehead::Int> snk_h_comp_827_16;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_827_16);
-    // L827: {elem: count for elem, count in self.most_common()}
+    snakehead::dict<K, snakehead::Int> snk_h_comp_829_16;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_829_16);
+    // L829: {elem: count for elem, count in self.most_common()}
     snakehead::list<std::pair<K, snakehead::Int>> most_common_1 = most_common(std::variant<snakehead::Int,
                                                                               std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<2>(snk_roots_, most_common_1);
-    SNK_CHECK(827);
+    SNK_CHECK(829);
     snakehead::shadow::safe_point();
-    for (auto [snk_h_v_elem_827_16, snk_h_v_count_827_16] : most_common_1) {
+    for (auto [snk_h_v_elem_829_16, snk_h_v_count_829_16] : most_common_1) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(827);
-        snk_h_comp_827_16.set(snk_h_v_elem_827_16, snk_h_v_count_827_16);
+        SNK_SAFEPOINT(829);
+        snk_h_comp_829_16.set(snk_h_v_elem_829_16, snk_h_v_count_829_16);
     }
-    snakehead::dict<K, snakehead::Int> shown = snk_h_comp_827_16;
+    snakehead::dict<K, snakehead::Int> shown = snk_h_comp_829_16;
     snakehead::shadow::root<3>(snk_roots_, shown);
     return snakehead::format("Counter(", shown, ")");
 }
 
-// L830: def __eq__(self, other: object) -> bool:
+// L832: def __eq__(self, other: object) -> bool:
 // True if all counts agree. Missing counts are treated as zero.
 template <class K> bool Counter<K>::eq_(Counter<K>* other)
 {
@@ -3844,19 +3720,19 @@ template <class K> bool Counter<K>::eq_(Counter<K>* other)
     if (!true) {
         return false;
     }
-    // L834: return self <= other and other <= self
+    // L836: return self <= other and other <= self
     bool _le_1 = snk_u_ZuZule_Zu(other);
-    SNK_CHECK(834);
+    SNK_CHECK(836);
     bool and_1 = _le_1;
     if (and_1) {
         bool _le_2 = other->snk_u_ZuZule_Zu(this);
-        SNK_CHECK(834);
+        SNK_CHECK(836);
         and_1 = _le_2;
     }
     return and_1;
 }
 
-// L836: def __le__(self, other: "Counter[K]", /) -> bool:
+// L838: def __le__(self, other: "Counter[K]", /) -> bool:
 // True if all counts in self are a subset of those in other.
 template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
 {
@@ -3865,26 +3741,26 @@ template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
     K elem;
     for (K elem_item_1 : _d) {
         elem = elem_item_1;
-        SNK_SAFEPOINT(838);
-        // L839: if self[elem] > other[elem]:
+        SNK_SAFEPOINT(840);
+        // L841: if self[elem] > other[elem]:
         //           return False
         snakehead::Int _getitem_1 = snk_u_ZuZugetitem_Zu(elem);
-        SNK_CHECK(839);
+        SNK_CHECK(841);
         snakehead::Int _getitem_2 = other->snk_u_ZuZugetitem_Zu(elem);
-        SNK_CHECK(839);
+        SNK_CHECK(841);
         if (_getitem_1 > _getitem_2) {
             return false;
         }
     }
     for (K elem_item_2 : other->_d) {
         elem = elem_item_2;
-        SNK_SAFEPOINT(841);
-        // L842: if self[elem] > other[elem]:
+        SNK_SAFEPOINT(843);
+        // L844: if self[elem] > other[elem]:
         //           return False
         snakehead::Int _getitem_3 = snk_u_ZuZugetitem_Zu(elem);
-        SNK_CHECK(842);
+        SNK_CHECK(844);
         snakehead::Int _getitem_4 = other->snk_u_ZuZugetitem_Zu(elem);
-        SNK_CHECK(842);
+        SNK_CHECK(844);
         if (_getitem_3 > _getitem_4) {
             return false;
         }
@@ -3892,53 +3768,53 @@ template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
     return true;
 }
 
-// L846: def __lt__(self, other: "Counter[K]", /) -> bool:
+// L848: def __lt__(self, other: "Counter[K]", /) -> bool:
 // True if all counts in self are a proper subset of those in other.
 template <class K> bool Counter<K>::snk_u_ZuZult_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    // L848: return self <= other and self != other
+    // L850: return self <= other and self != other
     bool _le_1 = snk_u_ZuZule_Zu(other);
-    SNK_CHECK(848);
+    SNK_CHECK(850);
     bool and_1 = _le_1;
     if (and_1) {
         bool ne_1 = !this->eq_(other);
-        SNK_CHECK(848);
+        SNK_CHECK(850);
         and_1 = ne_1;
     }
     return and_1;
 }
 
-// L850: def __ge__(self, other: "Counter[K]", /) -> bool:
+// L852: def __ge__(self, other: "Counter[K]", /) -> bool:
 // True if all counts in self are a superset of those in other.
 template <class K> bool Counter<K>::snk_u_ZuZuge_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
-    // L852: return other <= self
+    // L854: return other <= self
     bool _le_1 = other->snk_u_ZuZule_Zu(this);
-    SNK_CHECK(852);
+    SNK_CHECK(854);
     return _le_1;
 }
 
-// L854: def __gt__(self, other: "Counter[K]", /) -> bool:
+// L856: def __gt__(self, other: "Counter[K]", /) -> bool:
 // True if all counts in self are a proper superset of those in other.
 template <class K> bool Counter<K>::snk_u_ZuZugt_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
-    // L856: return self >= other and self != other
+    // L858: return self >= other and self != other
     bool _ge_1 = snk_u_ZuZuge_Zu(other);
-    SNK_CHECK(856);
+    SNK_CHECK(858);
     bool and_1 = _ge_1;
     if (and_1) {
         bool ne_1 = !this->eq_(other);
-        SNK_CHECK(856);
+        SNK_CHECK(858);
         and_1 = ne_1;
     }
     return and_1;
 }
 
-// L858: def __add__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L860: def __add__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Add counts from two counters.
 template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
 {
@@ -3952,34 +3828,34 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
                                                 std::variant<snakehead::dict<K, snakehead::Int>,
                                                 std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<1>(snk_roots_, result);
-    SNK_CHECK(860);
+    SNK_CHECK(862);
     K elem;
     snakehead::shadow::root<2>(snk_roots_, elem);
     snakehead::Int count;
     snakehead::shadow::root<3>(snk_roots_, count);
-    for (std::pair<K, snakehead::Int> snk_h_item861_12 : _d.items()) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_item861_12);
-        // L861: for elem, count in self._d.items():
-        std::pair<K, snakehead::Int> values_1 = snk_h_item861_12;
+    for (std::pair<K, snakehead::Int> snk_h_item863_12 : _d.items()) {
+        snakehead::shadow::root<4>(snk_roots_, snk_h_item863_12);
+        // L863: for elem, count in self._d.items():
+        std::pair<K, snakehead::Int> values_1 = snk_h_item863_12;
         snakehead::shadow::root<2>(snk_roots_, elem = values_1.first);
         snakehead::shadow::root<3>(snk_roots_, count = values_1.second);
-        // L862: newcount = count + other[elem]
+        // L864: newcount = count + other[elem]
         snakehead::Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);
         snakehead::shadow::root<2>(snk_roots_, elem);
-        SNK_CHECK(862);
+        SNK_CHECK(864);
         snakehead::Int newcount = count + _getitem_1;
         snakehead::shadow::root<5>(snk_roots_, newcount);
         if (newcount > 0) {
             result->snk_u_ZuZusetitem_Zu(elem, newcount);
             snakehead::shadow::root<2>(snk_roots_, elem);
             snakehead::shadow::root<5>(snk_roots_, newcount);
-            SNK_CHECK(864);
+            SNK_CHECK(866);
         }
     }
-    for (std::pair<K, snakehead::Int> snk_h_item865_12 : other->_d.items()) {
-        snakehead::shadow::root<6>(snk_roots_, snk_h_item865_12);
-        // L865: for elem, count in other._d.items():
-        std::pair<K, snakehead::Int> values_2 = snk_h_item865_12;
+    for (std::pair<K, snakehead::Int> snk_h_item867_12 : other->_d.items()) {
+        snakehead::shadow::root<6>(snk_roots_, snk_h_item867_12);
+        // L867: for elem, count in other._d.items():
+        std::pair<K, snakehead::Int> values_2 = snk_h_item867_12;
         snakehead::shadow::root<2>(snk_roots_, elem = values_2.first);
         snakehead::shadow::root<3>(snk_roots_, count = values_2.second);
         if (!_d.contains(elem) && count > 0) {
@@ -3987,7 +3863,7 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
             result->snk_u_ZuZusetitem_Zu(elem, count);
             snakehead::shadow::root<3>(snk_roots_, count);
             snakehead::shadow::root<2>(snk_roots_, elem);
-            SNK_CHECK(867);
+            SNK_CHECK(869);
         } else {
             snakehead::shadow::root<2>(snk_roots_, elem);
         }
@@ -3995,7 +3871,7 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
     return result;
 }
 
-// L870: def __sub__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L872: def __sub__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Subtract count, but keep only results with positive counts.
 template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
 {
@@ -4009,41 +3885,41 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
                                                 std::variant<snakehead::dict<K, snakehead::Int>,
                                                 std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<1>(snk_roots_, result);
-    SNK_CHECK(872);
+    SNK_CHECK(874);
     K elem;
     snakehead::shadow::root<2>(snk_roots_, elem);
     snakehead::Int count;
     snakehead::shadow::root<3>(snk_roots_, count);
-    for (std::pair<K, snakehead::Int> snk_h_item873_12 : _d.items()) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_item873_12);
-        // L873: for elem, count in self._d.items():
-        std::pair<K, snakehead::Int> values_1 = snk_h_item873_12;
+    for (std::pair<K, snakehead::Int> snk_h_item875_12 : _d.items()) {
+        snakehead::shadow::root<4>(snk_roots_, snk_h_item875_12);
+        // L875: for elem, count in self._d.items():
+        std::pair<K, snakehead::Int> values_1 = snk_h_item875_12;
         snakehead::shadow::root<2>(snk_roots_, elem = values_1.first);
         snakehead::shadow::root<3>(snk_roots_, count = values_1.second);
-        // L874: newcount = count - other[elem]
+        // L876: newcount = count - other[elem]
         snakehead::Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);
         snakehead::shadow::root<2>(snk_roots_, elem);
-        SNK_CHECK(874);
+        SNK_CHECK(876);
         snakehead::Int newcount = count - _getitem_1;
         snakehead::shadow::root<5>(snk_roots_, newcount);
         if (newcount > 0) {
             result->snk_u_ZuZusetitem_Zu(elem, newcount);
             snakehead::shadow::root<2>(snk_roots_, elem);
             snakehead::shadow::root<5>(snk_roots_, newcount);
-            SNK_CHECK(876);
+            SNK_CHECK(878);
         }
     }
-    for (std::pair<K, snakehead::Int> snk_h_item877_12 : other->_d.items()) {
-        snakehead::shadow::root<6>(snk_roots_, snk_h_item877_12);
-        // L877: for elem, count in other._d.items():
-        std::pair<K, snakehead::Int> values_2 = snk_h_item877_12;
+    for (std::pair<K, snakehead::Int> snk_h_item879_12 : other->_d.items()) {
+        snakehead::shadow::root<6>(snk_roots_, snk_h_item879_12);
+        // L879: for elem, count in other._d.items():
+        std::pair<K, snakehead::Int> values_2 = snk_h_item879_12;
         snakehead::shadow::root<2>(snk_roots_, elem = values_2.first);
         snakehead::shadow::root<3>(snk_roots_, count = values_2.second);
         if (!_d.contains(elem) && count < 0) {
             snakehead::shadow::root<2>(snk_roots_, elem);
             result->snk_u_ZuZusetitem_Zu(elem, 0 - count);
             snakehead::shadow::root<2>(snk_roots_, elem);
-            SNK_CHECK(879);
+            SNK_CHECK(881);
         } else {
             snakehead::shadow::root<2>(snk_roots_, elem);
         }
@@ -4051,7 +3927,7 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
     return result;
 }
 
-// L882: def __or__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L884: def __or__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Union is the maximum of value in either of the input counters.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
 {
@@ -4063,21 +3939,21 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
                                                 std::variant<snakehead::dict<K, snakehead::Int>,
                                                 std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<1>(snk_roots_, result);
-    SNK_CHECK(884);
+    SNK_CHECK(886);
     K elem;
     snakehead::shadow::root<2>(snk_roots_, elem);
     snakehead::Int count;
     snakehead::shadow::root<3>(snk_roots_, count);
-    for (std::pair<K, snakehead::Int> snk_h_item885_12 : _d.items()) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_item885_12);
-        // L885: for elem, count in self._d.items():
-        std::pair<K, snakehead::Int> values_1 = snk_h_item885_12;
+    for (std::pair<K, snakehead::Int> snk_h_item887_12 : _d.items()) {
+        snakehead::shadow::root<4>(snk_roots_, snk_h_item887_12);
+        // L887: for elem, count in self._d.items():
+        std::pair<K, snakehead::Int> values_1 = snk_h_item887_12;
         snakehead::shadow::root<2>(snk_roots_, elem = values_1.first);
         snakehead::shadow::root<3>(snk_roots_, count = values_1.second);
-        // L886: newcount = max(count, other[elem])
+        // L888: newcount = max(count, other[elem])
         snakehead::Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);
         snakehead::shadow::root<2>(snk_roots_, elem);
-        SNK_CHECK(886);
+        SNK_CHECK(888);
         snakehead::Int newcount = snakehead::max_of<snakehead::Int>(count, _getitem_1);
         snakehead::shadow::root<5>(snk_roots_, newcount);
         snakehead::shadow::root<3>(snk_roots_, count);
@@ -4085,13 +3961,13 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
             result->snk_u_ZuZusetitem_Zu(elem, newcount);
             snakehead::shadow::root<2>(snk_roots_, elem);
             snakehead::shadow::root<5>(snk_roots_, newcount);
-            SNK_CHECK(888);
+            SNK_CHECK(890);
         }
     }
-    for (std::pair<K, snakehead::Int> snk_h_item889_12 : other->_d.items()) {
-        snakehead::shadow::root<6>(snk_roots_, snk_h_item889_12);
-        // L889: for elem, count in other._d.items():
-        std::pair<K, snakehead::Int> values_2 = snk_h_item889_12;
+    for (std::pair<K, snakehead::Int> snk_h_item891_12 : other->_d.items()) {
+        snakehead::shadow::root<6>(snk_roots_, snk_h_item891_12);
+        // L891: for elem, count in other._d.items():
+        std::pair<K, snakehead::Int> values_2 = snk_h_item891_12;
         snakehead::shadow::root<2>(snk_roots_, elem = values_2.first);
         snakehead::shadow::root<3>(snk_roots_, count = values_2.second);
         if (!_d.contains(elem) && count > 0) {
@@ -4099,7 +3975,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
             result->snk_u_ZuZusetitem_Zu(elem, count);
             snakehead::shadow::root<3>(snk_roots_, count);
             snakehead::shadow::root<2>(snk_roots_, elem);
-            SNK_CHECK(891);
+            SNK_CHECK(893);
         } else {
             snakehead::shadow::root<2>(snk_roots_, elem);
         }
@@ -4107,7 +3983,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
     return result;
 }
 
-// L894: def __and__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L896: def __and__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Intersection is the minimum of corresponding counts.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuand_Zu(Counter<K>* other)
 {
@@ -4118,48 +3994,48 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuand_Zu(Counter<K>* other)
                                                 std::variant<snakehead::dict<K, snakehead::Int>,
                                                 std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<1>(snk_roots_, result);
-    SNK_CHECK(896);
+    SNK_CHECK(898);
     for (auto [elem, count] : _d.items()) {
-        // L898: newcount = min(count, other[elem])
+        // L900: newcount = min(count, other[elem])
         snakehead::Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);
-        SNK_CHECK(898);
+        SNK_CHECK(900);
         snakehead::Int newcount = snakehead::min_of<snakehead::Int>(count, _getitem_1);
         snakehead::shadow::root<2>(snk_roots_, newcount);
         if (newcount > 0) {
             result->snk_u_ZuZusetitem_Zu(elem, newcount);
             snakehead::shadow::root<2>(snk_roots_, newcount);
-            SNK_CHECK(900);
+            SNK_CHECK(902);
         }
     }
     return result;
 }
 
-// L903: def _keep_positive(self) -> "Counter[K]":
+// L905: def _keep_positive(self) -> "Counter[K]":
 // Internal method to strip elements with a negative or zero count
 template <class K> Counter<K>* Counter<K>::_keep_positive()
 {
     SNK_LIB_FRAME(Counter<K>*);
-    // L905: for elem in [elem for elem, count in self._d.items() if not count > 0]:
+    // L907: for elem in [elem for elem, count in self._d.items() if not count > 0]:
     //           del self._d[elem]
-    snakehead::list<K> snk_h_comp_905_20;
+    snakehead::list<K> snk_h_comp_907_20;
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<K>, K);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_905_20);
-    for (auto [snk_h_v_elem_905_20, snk_h_v_count_905_20] : _d.items()) {
-        if (!(snk_h_v_count_905_20 > 0)) {
-            snk_h_comp_905_20.append(snk_h_v_elem_905_20);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_907_20);
+    for (auto [snk_h_v_elem_907_20, snk_h_v_count_907_20] : _d.items()) {
+        if (!(snk_h_v_count_907_20 > 0)) {
+            snk_h_comp_907_20.append(snk_h_v_elem_907_20);
         }
     }
-    for (K elem : snk_h_comp_905_20) {
+    for (K elem : snk_h_comp_907_20) {
         snakehead::shadow::root<2>(snk_roots_, elem);
         _d.erase(elem);
         snakehead::shadow::root<2>(snk_roots_, elem);
-        SNK_CHECK(906);
+        SNK_CHECK(908);
     }
     return this;
 }
 
-// L909: def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L911: def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Inplace add from another counter, keeping only positive counts.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiadd_Zu(Counter<K>* other)
 {
@@ -4167,19 +4043,19 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiadd_Zu(Counter<K>* other)
     SNK_ROOTS(snakehead::ctx(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
     for (auto [elem, count] : other->_d.items()) {
-        snakehead::Int snk_h_aug_item912_12 = snk_u_ZuZugetitem_Zu(elem);
-        SNK_CHECK(912);
-        snk_h_aug_item912_12 += count;
-        snk_u_ZuZusetitem_Zu(elem, snk_h_aug_item912_12);
-        SNK_CHECK(912);
+        snakehead::Int snk_h_aug_item914_12 = snk_u_ZuZugetitem_Zu(elem);
+        SNK_CHECK(914);
+        snk_h_aug_item914_12 += count;
+        snk_u_ZuZusetitem_Zu(elem, snk_h_aug_item914_12);
+        SNK_CHECK(914);
     }
-    // L913: return self._keep_positive()
+    // L915: return self._keep_positive()
     Counter<K>* _keep_positive_1 = _keep_positive();
-    SNK_CHECK(913);
+    SNK_CHECK(915);
     return _keep_positive_1;
 }
 
-// L915: def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L917: def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Inplace subtract counter, but keep only results with positive counts.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuisub_Zu(Counter<K>* other)
 {
@@ -4187,19 +4063,19 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuisub_Zu(Counter<K>* other)
     SNK_ROOTS(snakehead::ctx(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
     for (auto [elem, count] : other->_d.items()) {
-        snakehead::Int snk_h_aug_item918_12 = snk_u_ZuZugetitem_Zu(elem);
-        SNK_CHECK(918);
-        snk_h_aug_item918_12 -= count;
-        snk_u_ZuZusetitem_Zu(elem, snk_h_aug_item918_12);
-        SNK_CHECK(918);
+        snakehead::Int snk_h_aug_item920_12 = snk_u_ZuZugetitem_Zu(elem);
+        SNK_CHECK(920);
+        snk_h_aug_item920_12 -= count;
+        snk_u_ZuZusetitem_Zu(elem, snk_h_aug_item920_12);
+        SNK_CHECK(920);
     }
-    // L919: return self._keep_positive()
+    // L921: return self._keep_positive()
     Counter<K>* _keep_positive_1 = _keep_positive();
-    SNK_CHECK(919);
+    SNK_CHECK(921);
     return _keep_positive_1;
 }
 
-// L921: def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L923: def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Inplace union is the maximum of value from either counter.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuior_Zu(Counter<K>* other)
 {
@@ -4207,23 +4083,23 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuior_Zu(Counter<K>* other)
     SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, other);
     for (auto [elem, other_count] : other->_d.items()) {
-        // L924: if other_count > self[elem]:
+        // L926: if other_count > self[elem]:
         //           self[elem] = other_count
         snakehead::Int _getitem_1 = snk_u_ZuZugetitem_Zu(elem);
         snakehead::shadow::root<1>(snk_roots_, _getitem_1);
-        SNK_CHECK(924);
+        SNK_CHECK(926);
         if (other_count > _getitem_1) {
             snk_u_ZuZusetitem_Zu(elem, other_count);
-            SNK_CHECK(925);
+            SNK_CHECK(927);
         }
     }
-    // L926: return self._keep_positive()
+    // L928: return self._keep_positive()
     Counter<K>* _keep_positive_1 = _keep_positive();
-    SNK_CHECK(926);
+    SNK_CHECK(928);
     return _keep_positive_1;
 }
 
-// L928: def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L930: def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Inplace intersection is the minimum of corresponding counts.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiand_Zu(Counter<K>* other)
 {
@@ -4231,25 +4107,25 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiand_Zu(Counter<K>* other)
     SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, other);
     for (auto [elem, count] : _d.items()) {
-        // L931: if other[elem] < count:
+        // L933: if other[elem] < count:
         //           self[elem] = other[elem]
         snakehead::Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);
         snakehead::shadow::root<1>(snk_roots_, _getitem_1);
-        SNK_CHECK(931);
+        SNK_CHECK(933);
         if (_getitem_1 < count) {
-            // L932: self[elem] = other[elem]
+            // L934: self[elem] = other[elem]
             snakehead::Int _getitem_2 = other->snk_u_ZuZugetitem_Zu(elem);
-            SNK_CHECK(932);
+            SNK_CHECK(934);
             snk_u_ZuZusetitem_Zu(elem, _getitem_2);
-            SNK_CHECK(932);
+            SNK_CHECK(934);
         }
     }
-    // L933: return self._keep_positive()
+    // L935: return self._keep_positive()
     Counter<K>* _keep_positive_1 = _keep_positive();
-    SNK_CHECK(933);
+    SNK_CHECK(935);
     return _keep_positive_1;
 }
-// L768: lambda item:
+// L770: lambda item:
 template <class K> snakehead::Int lambda_closure_0<K>::operator()(std::pair<K, snakehead::Int> item)
 {
     return std::get<1>(item);

@@ -443,9 +443,7 @@ class _Link[K]:
         self.next: _Link[K] | None = None
 
 
-def _links[K, V](od: "OrderedDict[K, V]") -> Iterator[K]:
-    state = od._state
-    curr = od._first
+def _links[K, V](od: "OrderedDict[K, V]", curr: _Link[K] | None, state: int) -> Iterator[K]:
     while curr is not None:
         if od._state != state:
             raise RuntimeError("OrderedDict mutated during iteration")
@@ -454,15 +452,23 @@ def _links[K, V](od: "OrderedDict[K, V]") -> Iterator[K]:
         curr = after
 
 
-def _links_reversed[K, V](od: "OrderedDict[K, V]") -> Iterator[K]:
-    state = od._state
-    curr = od._last
+def _links_reversed[K, V](od: "OrderedDict[K, V]", curr: _Link[K] | None, state: int) -> Iterator[K]:
     while curr is not None:
         if od._state != state:
             raise RuntimeError("OrderedDict mutated during iteration")
         before = curr.prev
         yield curr.key
         curr = before
+
+
+def _values_of[K, V](od: "OrderedDict[K, V]", keys: Iterator[K]) -> Iterator[V]:
+    for key in keys:
+        yield od[key]
+
+
+def _items_of[K, V](od: "OrderedDict[K, V]", keys: Iterator[K]) -> Iterator[tuple[K, V]]:
+    for key in keys:
+        yield (key, od[key])
 
 
 class odict_keys[K, V]:
@@ -475,10 +481,10 @@ class odict_keys[K, V]:
         return len(self._od)
 
     def __iter__(self) -> Iterator[K]:
-        return _links(self._od)
+        return _links(self._od, self._od._first, self._od._state)
 
     def __reversed__(self) -> Iterator[K]:
-        return _links_reversed(self._od)
+        return _links_reversed(self._od, self._od._last, self._od._state)
 
     def __contains__(self, key: K, /) -> bool:
         return key in self._od
@@ -497,12 +503,10 @@ class odict_values[K, V]:
         return len(self._od)
 
     def __iter__(self) -> Iterator[V]:
-        for key in _links(self._od):
-            yield self._od[key]
+        return _values_of(self._od, _links(self._od, self._od._first, self._od._state))
 
     def __reversed__(self) -> Iterator[V]:
-        for key in _links_reversed(self._od):
-            yield self._od[key]
+        return _values_of(self._od, _links_reversed(self._od, self._od._last, self._od._state))
 
     def __contains__(self, value: V, /) -> bool:
         return value in list(self._od._as_dict().values())
@@ -521,12 +525,10 @@ class odict_items[K, V]:
         return len(self._od)
 
     def __iter__(self) -> Iterator[tuple[K, V]]:
-        for key in _links(self._od):
-            yield (key, self._od[key])
+        return _items_of(self._od, _links(self._od, self._od._first, self._od._state))
 
     def __reversed__(self) -> Iterator[tuple[K, V]]:
-        for key in _links_reversed(self._od):
-            yield (key, self._od[key])
+        return _items_of(self._od, _links_reversed(self._od, self._od._last, self._od._state))
 
     def __repr__(self) -> str:
         return f"odict_items({list(self._od._as_dict().items())!r})"
@@ -551,7 +553,7 @@ class OrderedDict[K, V]:
         return self._d
 
     def _as_dict(self) -> dict[K, V]:
-        return {key: self._d[key] for key in _links(self)}
+        return {key: self._d[key] for key in _links(self, self._first, self._state)}
 
     def _append(self, link: _Link[K]) -> None:
         last = self._last
@@ -581,10 +583,10 @@ class OrderedDict[K, V]:
         return len(self._d)
 
     def __iter__(self) -> Iterator[K]:
-        return _links(self)
+        return _links(self, self._first, self._state)
 
     def __reversed__(self) -> Iterator[K]:
-        return _links_reversed(self)
+        return _links_reversed(self, self._last, self._state)
 
     def __contains__(self, key: K, /) -> bool:
         return key in self._d

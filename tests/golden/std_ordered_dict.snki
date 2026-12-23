@@ -6,9 +6,9 @@ def attempt(how: int) -> None: may raise ValueError, RuntimeError, KeyError, Ind
 class LRU: heap
   field size: int
   field items: OrderedDict[int, str]
-  def __init__(size: int) -> None: may raise RuntimeError, KeyError, ValueError, RecursionError; may allocate; escapes size
+  def __init__(size: int) -> None: may raise RuntimeError, ValueError, KeyError, RecursionError; may allocate; escapes size
   def get(k: int) -> str: may raise ValueError, KeyError, IndexError, RecursionError; may allocate; escapes k
-def main() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, RecursionError, IndexError; may allocate
-def $init() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, RecursionError, IndexError; may allocate
-def $start() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, RecursionError, IndexError; may allocate
+def main() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, RecursionError, IndexError, StopIteration; may allocate
+def $init() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, RecursionError, IndexError, StopIteration; may allocate
+def $start() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, RecursionError, IndexError, StopIteration; may allocate
 cpp-interface b6a03f724b0e626623e425cb65b79b5b

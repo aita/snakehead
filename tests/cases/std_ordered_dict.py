@@ -98,6 +98,12 @@ def main() -> None:
         del c["no"]
     except KeyError as e:
         print("KeyError", e)
+    it = iter(o.items())
+    o["late"] = 0
+    try:
+        next(it)
+    except RuntimeError as e2:
+        print("RuntimeError", e2)
     lru = LRU(3)
     for k2 in [1, 2, 3, 1, 4, 5, 1, 2]:
         lru.get(k2)
