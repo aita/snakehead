@@ -5,7 +5,7 @@ double[int]: accepted, raise set verified
 double[str]: accepted, raise set verified
 total[Sq]: outside the slice (rejected by the verified checker with its opaque parts)
 keep[Sq]: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
-main: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts (a frame object an __init__ makes: its placement not checked)
+main: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
 Sq.__init__: accepted, raise set verified
 Sq.area: accepted, raise set verified
-formal: 9 accepted (7 raise sets, 8 frame placements verified), 0 rejected, 1 outside the slice; 2 of the accepted with opaque parts (raise sets: 0 verified, 2 given the compiler's; frame placements: 1 verified, 0 given the compiler's)
+formal: 9 accepted (7 raise sets, 9 frame placements verified), 0 rejected, 1 outside the slice; 2 of the accepted with opaque parts (raise sets: 0 verified, 2 given the compiler's; frame placements: 2 verified, 0 given the compiler's)

@@ -39220,6 +39220,11 @@ let func_raises_ok t0 f fn =
   forallb (handles (claims t0 f))
     (snd (rss t0 (seq 0 (length fn.fparams)) fn.fbody))
 
+(** val maker : int list -> int -> bool **)
+
+let maker mK f =
+  mem f mK
+
 (** val borrowed : bool list list -> int -> int -> bool **)
 
 let borrowed b f i =
@@ -39227,100 +39232,106 @@ let borrowed b f i =
   | Some bs -> nth i bs false
   | None -> false
 
-(** val sens : int list -> int list -> expr -> bool **)
+(** val sens : int list -> int list -> int list -> expr -> bool **)
 
-let rec sens fS k = function
+let rec sens fS mK k = function
 | Local x -> mem x k
-| And (_, b) -> sens fS k b
-| Or (_, b) -> sens fS k b
-| IfExp (_, a, b) -> (||) (sens fS k a) (sens fS k b)
-| Call (f, _) -> (match f with
-                  | Ctor (_, s) -> mem s fS
-                  | _ -> false)
-| NotNone a -> sens fS k a
+| And (_, b) -> sens fS mK k b
+| Or (_, b) -> sens fS mK k b
+| IfExp (_, a, b) -> (||) (sens fS mK k a) (sens fS mK k b)
+| Call (f0, _) ->
+  (match f0 with
+   | Func f -> maker mK f
+   | Ctor (_, s) -> mem s fS
+   | Virt (tbl, _) -> existsb (fun pr -> maker mK (snd pr)) tbl)
+| NotNone a -> sens fS mK k a
 | X (op, args) ->
   (match op with
    | XTupleGet _ ->
      (match args with
       | [] -> false
       | a :: l -> (match l with
-                   | [] -> sens fS k a
+                   | [] -> sens fS mK k a
                    | _ :: _ -> false))
    | XAnyGet _ ->
      (match args with
       | [] -> false
       | a :: l -> (match l with
-                   | [] -> sens fS k a
+                   | [] -> sens fS mK k a
                    | _ :: _ -> false))
    | _ -> false)
 | _ -> false
 
 (** val pass_ok :
-    int list -> bool list list -> int list -> int -> int -> expr list -> bool **)
+    int list -> bool list list -> int list -> int list -> int -> int -> expr
+    list -> bool **)
 
-let rec pass_ok fS b k f i = function
+let rec pass_ok fS b mK k f i = function
 | [] -> true
 | a :: args' ->
-  (&&) ((||) (negb (sens fS k a)) (borrowed b f i))
-    (pass_ok fS b k f (Stdlib.Int.succ i) args')
+  (&&) ((||) (negb (sens fS mK k a)) (borrowed b f i))
+    (pass_ok fS b mK k f (Stdlib.Int.succ i) args')
 
 (** val pass_bs :
-    int list -> int list -> bool list -> int -> expr list -> bool **)
+    int list -> int list -> int list -> bool list -> int -> expr list -> bool **)
 
-let rec pass_bs fS k bs i = function
+let rec pass_bs fS mK k bs i = function
 | [] -> true
 | a :: args' ->
-  (&&) ((||) (negb (sens fS k a)) (nth i bs false))
-    (pass_bs fS k bs (Stdlib.Int.succ i) args')
+  (&&) ((||) (negb (sens fS mK k a)) (nth i bs false))
+    (pass_bs fS mK k bs (Stdlib.Int.succ i) args')
 
-(** val eok : int list -> bool list list -> int list -> expr -> bool **)
+(** val eok :
+    int list -> bool list list -> int list -> int list -> expr -> bool **)
 
-let rec eok fS b k = function
-| Arith (_, a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
-| Neg a -> eok fS b k a
-| Not a -> eok fS b k a
-| Compare (_, a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
-| And (a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
-| Or (a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
+let rec eok fS b mK k = function
+| Arith (_, a, b0) -> (&&) (eok fS b mK k a) (eok fS b mK k b0)
+| Neg a -> eok fS b mK k a
+| Not a -> eok fS b mK k a
+| Compare (_, a, b0) -> (&&) (eok fS b mK k a) (eok fS b mK k b0)
+| And (a, b0) -> (&&) (eok fS b mK k a) (eok fS b mK k b0)
+| Or (a, b0) -> (&&) (eok fS b mK k a) (eok fS b mK k b0)
 | IfExp (c, a, b0) ->
-  (&&) ((&&) (eok fS b k c) (eok fS b k a)) (eok fS b k b0)
+  (&&) ((&&) (eok fS b mK k c) (eok fS b mK k a)) (eok fS b mK k b0)
 | Call (f0, args) ->
   (match f0 with
-   | Func f -> (&&) (pass_ok fS b k f 0 args) (forallb (eok fS b k) args)
+   | Func f ->
+     (&&) (pass_ok fS b mK k f 0 args) (forallb (eok fS b mK k) args)
    | Ctor (_, _) ->
-     (&&) (forallb (fun a -> negb (sens fS k a)) args)
-       (forallb (eok fS b k) args)
+     (&&) (forallb (fun a -> negb (sens fS mK k a)) args)
+       (forallb (eok fS b mK k) args)
    | Virt (tbl, _) ->
-     (&&) (forallb (fun pr -> pass_ok fS b k (snd pr) 0 args) tbl)
-       (forallb (eok fS b k) args))
-| Field (a, _, _) -> eok fS b k a
-| IsNone (a, _) -> eok fS b k a
-| NotNone a -> eok fS b k a
-| Concat (a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
-| StrCompare (_, a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
-| Len a -> eok fS b k a
-| Format parts -> forallb (eok fS b k) parts
+     (&&) (forallb (fun pr -> pass_ok fS b mK k (snd pr) 0 args) tbl)
+       (forallb (eok fS b mK k) args))
+| Field (a, _, _) -> eok fS b mK k a
+| IsNone (a, _) -> eok fS b mK k a
+| NotNone a -> eok fS b mK k a
+| Concat (a, b0) -> (&&) (eok fS b mK k a) (eok fS b mK k b0)
+| StrCompare (_, a, b0) -> (&&) (eok fS b mK k a) (eok fS b mK k b0)
+| Len a -> eok fS b mK k a
+| Format parts -> forallb (eok fS b mK k) parts
 | ListLit (_, es) ->
-  (&&) (forallb (fun a -> negb (sens fS k a)) es) (forallb (eok fS b k) es)
-| Index (a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
+  (&&) (forallb (fun a -> negb (sens fS mK k a)) es)
+    (forallb (eok fS b mK k) es)
+| Index (a, b0) -> (&&) (eok fS b mK k a) (eok fS b mK k b0)
 | Append (a, b0) ->
-  (&&) ((&&) (eok fS b k a) (eok fS b k b0)) (negb (sens fS k b0))
+  (&&) ((&&) (eok fS b mK k a) (eok fS b mK k b0)) (negb (sens fS mK k b0))
 | Global _ -> false
 | X (op, args) ->
   (match op with
-   | XFloat _ -> forallb (eok fS b k) args
+   | XFloat _ -> forallb (eok fS b mK k) args
    | XTuple ->
-     (&&) (forallb (fun a -> negb (sens fS k a)) args)
-       (forallb (eok fS b k) args)
-   | XTupleGet _ -> forallb (eok fS b k) args
-   | XIsKind _ -> forallb (eok fS b k) args
-   | XAnyGet _ -> forallb (eok fS b k) args
+     (&&) (forallb (fun a -> negb (sens fS mK k a)) args)
+       (forallb (eok fS b mK k) args)
+   | XTupleGet _ -> forallb (eok fS b mK k) args
+   | XIsKind _ -> forallb (eok fS b mK k) args
+   | XAnyGet _ -> forallb (eok fS b mK k) args
    | XDictNew (_, _) ->
-     (&&) (forallb (fun a -> negb (sens fS k a)) args)
-       (forallb (eok fS b k) args)
-   | XDictGet -> forallb (eok fS b k) args
+     (&&) (forallb (fun a -> negb (sens fS mK k a)) args)
+       (forallb (eok fS b mK k) args)
+   | XDictGet -> forallb (eok fS b mK k) args
    | XDictSet ->
-     (&&) (forallb (eok fS b k) args)
+     (&&) (forallb (eok fS b mK k) args)
        (match args with
         | [] -> false
         | _ :: l ->
@@ -39331,46 +39342,49 @@ let rec eok fS b k = function
               | [] -> false
               | v :: l1 ->
                 (match l1 with
-                 | [] -> (&&) (negb (sens fS k k0)) (negb (sens fS k v))
+                 | [] -> (&&) (negb (sens fS mK k k0)) (negb (sens fS mK k v))
                  | _ :: _ -> false))))
-   | XDictHas -> forallb (eok fS b k) args
-   | XDictLen -> forallb (eok fS b k) args
-   | XDictKeys -> forallb (eok fS b k) args
+   | XDictHas -> forallb (eok fS b mK k) args
+   | XDictLen -> forallb (eok fS b mK k) args
+   | XDictKeys -> forallb (eok fS b mK k) args
    | XOpaque (_, _, _, bs) ->
-     (&&) (pass_bs fS k bs 0 args) (forallb (eok fS b k) args)
+     (&&) (pass_bs fS mK k bs 0 args) (forallb (eok fS b mK k) args)
    | _ -> false)
 | _ -> true
 
-(** val sok : int list -> bool list list -> int list -> stmt -> bool **)
+(** val sok :
+    int list -> bool list list -> int list -> bool -> int list -> stmt -> bool **)
 
-let rec sok fS b k = function
-| Assign (x, e) -> (&&) (eok fS b k e) ((||) (negb (sens fS k e)) (mem x k))
+let rec sok fS b mK mk k = function
+| Assign (x, e) ->
+  (&&) (eok fS b mK k e) ((||) (negb (sens fS mK k e)) (mem x k))
 | SetField (o, _, _, e) ->
-  (&&) ((&&) (eok fS b k o) (eok fS b k e)) (negb (sens fS k e))
-| ExprStmt e -> eok fS b k e
+  (&&) ((&&) (eok fS b mK k o) (eok fS b mK k e)) (negb (sens fS mK k e))
+| ExprStmt e -> eok fS b mK k e
 | If (c, s1, s2) ->
-  (&&) ((&&) (eok fS b k c) (forallb (sok fS b k) s1))
-    (forallb (sok fS b k) s2)
-| While (c, body) -> (&&) (eok fS b k c) (forallb (sok fS b k) body)
+  (&&) ((&&) (eok fS b mK k c) (forallb (sok fS b mK mk k) s1))
+    (forallb (sok fS b mK mk k) s2)
+| While (c, body) -> (&&) (eok fS b mK k c) (forallb (sok fS b mK mk k) body)
 | ForRange (_, a, b0, _, body) ->
-  (&&) ((&&) (eok fS b k a) (eok fS b k b0)) (forallb (sok fS b k) body)
+  (&&) ((&&) (eok fS b mK k a) (eok fS b mK k b0))
+    (forallb (sok fS b mK mk k) body)
 | SetIndex (a, b0, e) ->
-  (&&) ((&&) ((&&) (eok fS b k e) (eok fS b k a)) (eok fS b k b0))
-    (negb (sens fS k e))
-| ListLoop (_, _, _, body) -> forallb (sok fS b k) body
+  (&&) ((&&) ((&&) (eok fS b mK k e) (eok fS b mK k a)) (eok fS b mK k b0))
+    (negb (sens fS mK k e))
+| ListLoop (_, _, _, body) -> forallb (sok fS b mK mk k) body
 | SetGlobal (_, _) -> false
-| Print args -> forallb (eok fS b k) args
+| Print args -> forallb (eok fS b mK k) args
 | Return e0 ->
   (match e0 with
-   | Some e -> (&&) (eok fS b k e) (negb (sens fS k e))
+   | Some e -> (&&) (eok fS b mK k e) ((||) mk (negb (sens fS mK k e)))
    | None -> true)
 | Try (body, hs, orelse, fin) ->
   (&&)
     ((&&)
-      ((&&) (forallb (sok fS b k) body)
-        (forallb (fun hd0 -> forallb (sok fS b k) (snd hd0)) hs))
-      (forallb (sok fS b k) orelse))
-    (forallb (sok fS b k) fin)
+      ((&&) (forallb (sok fS b mK mk k) body)
+        (forallb (fun hd0 -> forallb (sok fS b mK mk k) (snd hd0)) hs))
+      (forallb (sok fS b mK mk k) orelse))
+    (forallb (sok fS b mK mk k) fin)
 | _ -> true
 
 (** val assigns : stmt -> (int * expr) list **)
@@ -39388,34 +39402,120 @@ let rec assigns = function
 | _ -> []
 
 (** val close :
-    int list -> int -> (int * expr) list -> int list -> int list **)
+    int list -> int list -> int -> (int * expr) list -> int list -> int list **)
 
-let rec close fS n0 asg k =
+let rec close fS mK n0 asg k =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> k)
     (fun n' ->
-    close fS n' asg
+    close fS mK n' asg
       (app k
         (map fst
           (filter (fun xe ->
-            (&&) (sens fS k (snd xe)) (negb (mem (fst xe) k))) asg))))
+            (&&) (sens fS mK k (snd xe)) (negb (mem (fst xe) k))) asg))))
     n0
 
-(** val kept : int list -> bool list list -> int -> func -> int list **)
+(** val kept :
+    int list -> bool list list -> int list -> int -> func -> int list **)
 
-let kept fS b f fn =
+let kept fS b mK f fn =
   let asg = flat_map assigns fn.fbody in
-  close fS (Stdlib.Int.succ (length asg)) asg
+  close fS mK (Stdlib.Int.succ (length asg)) asg
     (filter (borrowed b f) (seq 0 (length fn.fparams)))
 
-(** val func_esc_ok : int list -> bool list list -> int -> func -> bool **)
+(** val func_esc_ok :
+    int list -> bool list list -> int list -> int -> func -> bool **)
 
-let func_esc_ok fS b f fn =
-  let k = kept fS b f fn in
+let func_esc_ok fS b mK f fn =
+  let k = kept fS b mK f fn in
   (&&)
     (forallb (fun i -> (||) (negb (borrowed b f i)) (mem i k))
       (seq 0 (length fn.fparams)))
-    (forallb (sok fS b k) fn.fbody)
+    (forallb (sok fS b mK (maker mK f) k) fn.fbody)
+
+(** val funcs_esc_ok :
+    int list -> bool list list -> int list -> int -> func list -> bool **)
+
+let rec funcs_esc_ok fS b mK i = function
+| [] -> true
+| fn :: fs' ->
+  (&&) (func_esc_ok fS b mK i fn)
+    (funcs_esc_ok fS b mK (Stdlib.Int.succ i) fs')
+
+(** val esc_ok : program -> int list -> bool list list -> int list -> bool **)
+
+let esc_ok p fS b mK =
+  funcs_esc_ok fS b mK 0 p.funcs
+
+(** val names : int -> expr -> bool **)
+
+let rec names x = function
+| Local y -> (=) y x
+| Arith (_, a, b) -> (||) (names x a) (names x b)
+| Neg a -> names x a
+| Not a -> names x a
+| Compare (_, a, b) -> (||) (names x a) (names x b)
+| And (a, b) -> (||) (names x a) (names x b)
+| Or (a, b) -> (||) (names x a) (names x b)
+| IfExp (c, a, b) -> (||) ((||) (names x c) (names x a)) (names x b)
+| Call (_, args) -> existsb (names x) args
+| Field (a, _, _) -> names x a
+| IsNone (a, _) -> names x a
+| NotNone a -> names x a
+| Concat (a, b) -> (||) (names x a) (names x b)
+| StrCompare (_, a, b) -> (||) (names x a) (names x b)
+| Len a -> names x a
+| Format args -> existsb (names x) args
+| ListLit (_, args) -> existsb (names x) args
+| Index (a, b) -> (||) (names x a) (names x b)
+| Append (a, b) -> (||) (names x a) (names x b)
+| X (_, args) -> existsb (names x) args
+| _ -> false
+
+(** val makes : int -> int list -> expr -> bool **)
+
+let makes s0 mK = function
+| Call (f0, _) ->
+  (match f0 with
+   | Func f -> maker mK f
+   | Ctor (_, s) -> (=) s s0
+   | Virt (_, _) -> false)
+| _ -> false
+
+(** val reuse_stmt :
+    int -> int list -> bool -> int list -> int -> bool -> stmt -> bool **)
+
+let rec reuse_stmt s0 mK calm k x g = function
+| Assign (y, e) ->
+  (||) (negb (sens (s0 :: []) mK k e))
+    ((&&) ((&&) ((&&) ((=) y x) (makes s0 mK e)) (negb (names x e)))
+      ((||) (negb g) calm))
+| If (_, s1, s2) ->
+  (&&) (forallb (reuse_stmt s0 mK calm k x g) s1)
+    (forallb (reuse_stmt s0 mK calm k x g) s2)
+| While (_, body) -> forallb (reuse_stmt s0 mK calm k x g) body
+| ForRange (_, _, _, _, body) -> forallb (reuse_stmt s0 mK calm k x g) body
+| ListLoop (_, _, _, body) -> forallb (reuse_stmt s0 mK calm k x g) body
+| Try (body, hs, orelse, fin) ->
+  (&&)
+    ((&&)
+      ((&&) (forallb (reuse_stmt s0 mK calm k x true) body)
+        (forallb (fun hd0 ->
+          forallb (reuse_stmt s0 mK calm k x true) (snd hd0)) hs))
+      (forallb (reuse_stmt s0 mK calm k x true) orelse))
+    (forallb (reuse_stmt s0 mK calm k x true) fin)
+| _ -> true
+
+(** val reuse_ok :
+    program -> int -> bool list list -> int list -> bool -> int -> int -> bool **)
+
+let reuse_ok p s0 b mK calm f x =
+  match nth_error p.funcs f with
+  | Some fn ->
+    let k = kept (s0 :: []) b mK f fn in
+    (&&) ((&&) (esc_ok p (s0 :: []) b mK) (forallb ((=) x) k))
+      (forallb (reuse_stmt s0 mK calm k x false) fn.fbody)
+  | None -> false
 
 type efunc = { eparams : ty list; eextra : ty option list; eret : ty;
                ebody : stmt list }

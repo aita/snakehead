@@ -37,6 +37,12 @@ Variable FS : list nat.
 (** Each function's parameters, borrowed ([true]) or escaping. *)
 Variable B : list (list bool).
 
+(** The makers: the functions that may give back an object made at a frame site (the function of
+    a class's [__init__], which makes the object its caller places in its own frame). *)
+Variable MK : list nat.
+
+Definition maker (f : nat) : bool := mem f MK.
+
 Definition borrowed (f i : nat) : bool :=
   match nth_error B f with Some bs => nth i bs false | None => false end.
 
@@ -47,6 +53,8 @@ Fixpoint sens (K : list nat) (e : expr) : bool :=
   match e with
   | Local x => mem x K
   | Call (Ctor _ s) _ => mem s FS
+  | Call (Func f) _ => maker f
+  | Call (Virt tbl _) _ => existsb (fun pr => maker (snd pr)) tbl
   | IfExp _ a b => sens K a || sens K b
   | And _ b | Or _ b => sens K b
   | NotNone a => sens K a
@@ -92,23 +100,24 @@ Fixpoint eok (K : list nat) (e : expr) : bool :=
   | X _ _ => false
   end.
 
-Fixpoint sok (K : list nat) (s : stmt) : bool :=
+(** [mk]: whether the function is a maker, which may return such an object. *)
+Fixpoint sok (mk : bool) (K : list nat) (s : stmt) : bool :=
   match s with
   | Assign x e => eok K e && (negb (sens K e) || mem x K)
   | SetField o _ _ e => eok K o && eok K e && negb (sens K e)
   | ExprStmt e => eok K e
-  | If c s1 s2 => eok K c && forallb (sok K) s1 && forallb (sok K) s2
-  | While c body => eok K c && forallb (sok K) body
-  | ForRange _ a b _ body => eok K a && eok K b && forallb (sok K) body
+  | If c s1 s2 => eok K c && forallb (sok mk K) s1 && forallb (sok mk K) s2
+  | While c body => eok K c && forallb (sok mk K) body
+  | ForRange _ a b _ body => eok K a && eok K b && forallb (sok mk K) body
   | SetIndex a b e => eok K e && eok K a && eok K b && negb (sens K e)
-  | ListLoop _ _ _ body => forallb (sok K) body
+  | ListLoop _ _ _ body => forallb (sok mk K) body
   | SetGlobal _ _ => false
   | Print args => forallb (eok K) args
-  | Return (Some e) => eok K e && negb (sens K e)
+  | Return (Some e) => eok K e && (mk || negb (sens K e))
   | Return None | Raise _ | Break | Continue | Pass => true
   | Try body hs orelse fin =>
-    forallb (sok K) body && forallb (fun hd => forallb (sok K) (snd hd)) hs &&
-    forallb (sok K) orelse && forallb (sok K) fin
+    forallb (sok mk K) body && forallb (fun hd => forallb (sok mk K) (snd hd)) hs &&
+    forallb (sok mk K) orelse && forallb (sok mk K) fin
   end.
 
 (** The assignments of a statement. *)
@@ -139,7 +148,7 @@ Definition kept (f : nat) (fn : func) : list nat :=
 Definition func_esc_ok (f : nat) (fn : func) : bool :=
   let K := kept f fn in
   forallb (fun i => negb (borrowed f i) || mem i K) (seq 0 (length (fparams fn))) &&
-  forallb (sok K) (fbody fn).
+  forallb (sok (maker f) K) (fbody fn).
 
 Fixpoint funcs_esc_ok (i : nat) (fs : list func) : bool :=
   match fs with
@@ -439,18 +448,18 @@ Definition ok_a (K : list nat) (es : list expr) (h : heap) (o : outcome (list va
   | Halt _ _ | Timeout | Stuck => True
   end.
 
-Definition ok_s (K : list nat) (h : heap) (o : outcome result) : Prop :=
+Definition ok_s (mk : bool) (K : list nat) (h : heap) (o : outcome result) : Prop :=
   match o with
   | Ok r =>
     hok h (snd (res_state r)) /\ sto_ok K (snd (res_state r)) (fst (res_state r)) /\
-    match r with RReturn v _ h' => notframe h' v | _ => True end
+    match r with RReturn v _ h' => mk = false -> notframe h' v | _ => True end
   | Exn _ h' => hok h h'
   | Halt _ _ | Timeout | Stuck => True
   end.
 
-Definition ok_c (h : heap) (o : outcome (value * heap)) : Prop :=
+Definition ok_c (mk : bool) (h : heap) (o : outcome (value * heap)) : Prop :=
   match o with
-  | Ok (v, h') => hok h h' /\ notframe h' v
+  | Ok (v, h') => hok h h' /\ (mk = false -> notframe h' v)
   | Exn _ h' => hok h h'
   | Halt _ _ | Timeout | Stuck => True
   end.
@@ -459,9 +468,9 @@ Definition ok_c (h : heap) (o : outcome (value * heap)) : Prop :=
     reaches it only as a lent argument. *)
 Hypothesis Hopq : forall t rs bs vs h, G h ->
   (forall i v, nth_error vs i = Some v -> nth i bs false = false -> notframe h v) ->
-  ok_c h (opq t rs bs vs h).
+  ok_c false h (opq t rs bs vs h).
 
-Lemma ok_s_lift K h h1 o : hok h h1 -> ok_s K h1 o -> ok_s K h o.
+Lemma ok_s_lift mk K h h1 o : hok h h1 -> ok_s mk K h1 o -> ok_s mk K h o.
 Proof.
   intros H1 H. destruct o as [r | x h' | ?hm ?hh | |]; simpl in *; auto; [| eauto using hok_trans].
   destruct H as (H2 & H3 & H4). split; [eauto using hok_trans | auto].
@@ -515,18 +524,18 @@ Definition expr_esc fuel := forall K st h e,
 Definition args_esc fuel := forall K st h es,
   G h -> sto_ok K h st -> forallb (eok K) es = true -> ok_a K es h (eval_args p opq fuel st h es).
 
-Definition stmt_esc fuel := forall K st h s,
-  G h -> sto_ok K h st -> sok K s = true -> ok_s K h (exec_stmt p opq fuel st h s).
+Definition stmt_esc fuel := forall mk K st h s,
+  G h -> sto_ok K h st -> sok mk K s = true -> ok_s mk K h (exec_stmt p opq fuel st h s).
 
-Definition stmts_esc fuel := forall K st h ss,
-  G h -> sto_ok K h st -> forallb (sok K) ss = true -> ok_s K h (exec_stmts p opq fuel st h ss).
+Definition stmts_esc fuel := forall mk K st h ss,
+  G h -> sto_ok K h st -> forallb (sok mk K) ss = true -> ok_s mk K h (exec_stmts p opq fuel st h ss).
 
 Definition call_esc fuel := forall f vs h,
   G h -> (forall i v, nth_error vs i = Some v -> borrowed f i = false -> notframe h v) ->
-  ok_c h (call p opq fuel f vs h).
+  ok_c (maker f) h (call p opq fuel f vs h).
 
-Lemma ok_s_bind K h (o : outcome result) (k : result -> outcome result) :
-  ok_s K h o -> (forall r, o = Ok r -> ok_s K h (Ok r) -> ok_s K h (k r)) -> ok_s K h (bind o k).
+Lemma ok_s_bind mk K h (o : outcome result) (k : result -> outcome result) :
+  ok_s mk K h o -> (forall r, o = Ok r -> ok_s mk K h (Ok r) -> ok_s mk K h (k r)) -> ok_s mk K h (bind o k).
 Proof. intros H Hk. destruct o; simpl in *; auto. Qed.
 
 (** An ending in the statement's frame [st] with heap [h'] ([Hk : hok h h']). *)
@@ -633,7 +642,7 @@ Proof.
         pose proof (IHc f vs h1 (proj1 Hk1) Hb) as Hc.
         destruct (call p opq fuel f vs h1) as [[v h2] | x h2 | ?hm ?hh | |]; simpl in Hc |- *; auto;
           [| eauto using hok_trans].
-        destruct Hc as [Hk2 Hv]. split; [eauto using hok_trans | auto].
+        destruct Hc as [Hk2 Hv]. split; [eauto using hok_trans | exact Hv].
       * apply andb_true_iff in He as [Hn Hes].
         pose proof (IHa K st h args HG Hst Hes) as Ha.
         destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
@@ -659,7 +668,13 @@ Proof.
         pose proof (IHc f _ h1 (proj1 Hk1) Hb) as Hc.
         destruct (call p opq fuel f _ h1) as [[v h2] | x h2 | ?hm ?hh | |]; simpl in Hc |- *; auto;
           [| eauto using hok_trans].
-        destruct Hc as [Hk2 Hv]. split; [eauto using hok_trans | auto].
+        destruct Hc as [Hk2 Hv]. split; [eauto using hok_trans |].
+        intro Hs. apply Hv. destruct (maker f) eqn:Emk; [| reflexivity].
+        unfold vlookup in Ev. destruct (find _ tbl) as [[c' f'] |] eqn:Ef; try discriminate.
+        injection Ev as <-. apply find_some in Ef as [Ein _].
+        assert (Hx : existsb (fun pr : nat * nat => maker (snd pr)) tbl = true)
+          by (apply existsb_exists; exists (c', f'); auto).
+        congruence.
     + (* field *)
       destruct (eval_expr p opq fuel st h e) as [[vo h1] | x h1 | ?hm ?hh | |] eqn:E1; simpl; auto;
         sub IHe K st h e E1 He; [| exact Hsub].
@@ -861,7 +876,7 @@ Proof.
       destruct H2 as [Hk2 Hvs]. split; [eauto using hok_trans |].
       constructor; auto. intro Hs. eapply notframe_grow; [apply Hk2 | auto].
   - (* statements *)
-    intros K st h s HG Hst Hs.
+    intros mk K st h s HG Hst Hs.
     destruct s as [x e | o c i e | e | c s1 s2 | c body | x a b step body | a b e | x tmp k body
                   | g e | args | [e |] | x | body hs orelse fin | | | ]; simpl in Hs |- *.
     + (* assignment *)
@@ -906,15 +921,15 @@ Proof.
       destruct H1 as [Hk1 _].
       assert (Hst1 : sto_ok K h1 st) by (eapply sto_ok_grow; [apply Hk1 | exact Hst]).
       destruct vc as [| [] | | | | | | |]; simpl; auto; try (fin_st Hk1; fail).
-      pose proof (IHss K st h1 body (proj1 Hk1) Hst1 Hb) as H2.
+      pose proof (IHss mk K st h1 body (proj1 Hk1) Hst1 Hb) as H2.
       destruct (exec_stmts p opq fuel st h1 body) as [r | x2 h2 | ?hm ?hh | |]; simpl in H2 |- *; auto;
         [| eauto using hok_trans].
       destruct r as [st2 h2 | st2 h2 | st2 h2 | v st2 h2 | x2 st2 h2]; simpl in H2 |- *;
         destruct H2 as (Hk2 & Hst2 & Hv).
-      * eapply (ok_s_lift K h h2); [eauto using hok_trans |].
+      * eapply (ok_s_lift mk K h h2); [eauto using hok_trans |].
         apply IHs; [apply Hk2 | exact Hst2 | simpl; rewrite Hc, Hb; reflexivity].
       * split; [eauto using hok_trans | split; [exact Hst2 | exact I]].
-      * eapply (ok_s_lift K h h2); [eauto using hok_trans |].
+      * eapply (ok_s_lift mk K h h2); [eauto using hok_trans |].
         apply IHs; [apply Hk2 | exact Hst2 | simpl; rewrite Hc, Hb; reflexivity].
       * split; [eauto using hok_trans | split; [exact Hst2 | exact Hv]].
       * split; [eauto using hok_trans | split; [exact Hst2 | exact I]].
@@ -932,16 +947,16 @@ Proof.
       destruct va, vb; simpl; auto.
       destruct (Z.eqb step 0); simpl; [fin_st Hk |].
       destruct (if Z.ltb 0 step then Z.ltb n n0 else Z.ltb n0 n); simpl; [| fin_st Hk].
-      pose proof (IHss K (update st x (VInt n)) h2 body (proj1 Hk)
+      pose proof (IHss mk K (update st x (VInt n)) h2 body (proj1 Hk)
                     (sto_ok_update K h2 st x (VInt n) Hst2 (fun _ => I)) Hbody) as H3.
       destruct (exec_stmts p opq fuel (update st x (VInt n)) h2 body) as [r | x3 h3 | ?hm ?hh | |];
         simpl in H3 |- *; auto; [| eauto using hok_trans].
       destruct r as [st3 h3 | st3 h3 | st3 h3 | v st3 h3 | x3 st3 h3]; simpl in H3 |- *;
         destruct H3 as (Hk3 & Hst3 & Hv).
-      * eapply (ok_s_lift K h h3); [eauto using hok_trans |].
+      * eapply (ok_s_lift mk K h h3); [eauto using hok_trans |].
         apply IHs; [apply Hk3 | exact Hst3 | simpl; rewrite Hbody; reflexivity].
       * split; [eauto using hok_trans | split; [exact Hst3 | exact I]].
-      * eapply (ok_s_lift K h h3); [eauto using hok_trans |].
+      * eapply (ok_s_lift mk K h h3); [eauto using hok_trans |].
         apply IHs; [apply Hk3 | exact Hst3 | simpl; rewrite Hbody; reflexivity].
       * split; [eauto using hok_trans | split; [exact Hst3 | exact Hv]].
       * split; [eauto using hok_trans | split; [exact Hst3 | exact I]].
@@ -978,16 +993,16 @@ Proof.
         try (split; [apply hok_refl; exact HG | split; [exact Hst | exact I]]).
       destruct vk as [n | | | | | | | |]; simpl; auto.
       destruct (list_next h vl n) as [ve |] eqn:En; [| split; [apply hok_refl; exact HG | split; [exact Hst | exact I]]].
-      pose proof (IHss K (update (update st k (VInt (n + 1))) x ve) h body HG
+      pose proof (IHss mk K (update (update st k (VInt (n + 1))) x ve) h body HG
                     (sto_ok_update K h _ x ve (sto_ok_update K h st k (VInt (n + 1)) Hst (fun _ => I))
                        (fun _ => list_next_esc h vl n ve HG En)) Hs) as H3.
       destruct (exec_stmts p opq fuel _ h body) as [r | x3 h3 | ?hm ?hh | |]; simpl in H3 |- *; auto.
       destruct r as [st3 h3 | st3 h3 | st3 h3 | v st3 h3 | x3 st3 h3]; simpl in H3 |- *;
         destruct H3 as (Hk3 & Hst3 & Hv).
-      * eapply (ok_s_lift K h h3); [exact Hk3 |].
+      * eapply (ok_s_lift mk K h h3); [exact Hk3 |].
         apply IHs; [apply Hk3 | exact Hst3 | simpl; exact Hs].
       * split; [exact Hk3 | split; [exact Hst3 | exact I]].
-      * eapply (ok_s_lift K h h3); [exact Hk3 |].
+      * eapply (ok_s_lift mk K h h3); [exact Hk3 |].
         apply IHs; [apply Hk3 | exact Hst3 | simpl; exact Hs].
       * split; [exact Hk3 | split; [exact Hst3 | exact Hv]].
       * split; [exact Hk3 | split; [exact Hst3 | exact I]].
@@ -1002,14 +1017,14 @@ Proof.
       pose proof (IHe K st h e HG Hst He) as H1.
       destruct (eval_expr p opq fuel st h e) as [[v h1] | x1 h1 | ?hm ?hh | |]; simpl in H1 |- *; auto; [| fin_st H1].
       destruct H1 as [Hk1 Hv]. split; [exact Hk1 | split; [eapply sto_ok_grow; [apply Hk1 | exact Hst] |]].
-      apply Hv. destruct (sens K e); simpl in Hn; congruence.
-    + split; [apply hok_refl; exact HG | split; [exact Hst | exact I]].
+      intros ->. apply Hv. destruct (sens K e); simpl in Hn; congruence.
+    + split; [apply hok_refl; exact HG | split; [exact Hst | intros _; exact I]].
     + split; [apply hok_refl; exact HG | split; [exact Hst | exact I]].
     + (* try *)
       apply andb_true_iff in Hs as [Hs Hf]. apply andb_true_iff in Hs as [Hs Ho].
       apply andb_true_iff in Hs as [Hb Hh].
       apply ok_s_bind.
-      { pose proof (IHss K st h body HG Hst Hb) as H1.
+      { pose proof (IHss mk K st h body HG Hst Hb) as H1.
         apply ok_s_bind; [exact H1 |]. intros r0 _ H0.
         destruct r0 as [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1]; simpl in H0 |- *; auto.
         - destruct H0 as (Hk1 & Hst1 & _). eapply ok_s_lift; [exact Hk1 |].
@@ -1024,21 +1039,21 @@ Proof.
       intros r _ Hr.
       destruct r as [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1]; simpl in Hr |- *;
         destruct Hr as (Hk1 & Hst1 & Hv);
-        pose proof (IHss K st1 h1 fin (proj1 Hk1) Hst1 Hf) as H2;
+        pose proof (IHss mk K st1 h1 fin (proj1 Hk1) Hst1 Hf) as H2;
         destruct (exec_stmts p opq fuel st1 h1 fin) as [rf | x2 h2 | ?hm ?hh | |]; simpl in H2 |- *; auto;
         try (eauto using hok_trans; fail);
         destruct rf as [st2 h2 | st2 h2 | st2 h2 | v2 st2 h2 | x2 st2 h2]; simpl in H2 |- *;
         destruct H2 as (Hk2 & Hst2 & Hv2);
         (split; [eauto using hok_trans | split; [exact Hst2 |
-           first [exact I | exact Hv2 | (eapply notframe_grow; [apply Hk2 | exact Hv])]]]).
+           first [exact I | exact Hv2 | (intro Hmk; eapply notframe_grow; [apply Hk2 | exact (Hv Hmk)])]]]).
     + split; [apply hok_refl; exact HG | split; [exact Hst | exact I]].
     + split; [apply hok_refl; exact HG | split; [exact Hst | exact I]].
     + split; [apply hok_refl; exact HG | split; [exact Hst | exact I]].
   - (* statement lists *)
-    intros K st h ss HG Hst Hss. destruct ss as [| s ss]; simpl in Hss |- *.
+    intros mk K st h ss HG Hst Hss. destruct ss as [| s ss]; simpl in Hss |- *.
     + split; [apply hok_refl; exact HG | split; [exact Hst | exact I]].
     + apply andb_true_iff in Hss as [Hs Hss].
-      pose proof (IHs K st h s HG Hst Hs) as H1.
+      pose proof (IHs mk K st h s HG Hst Hs) as H1.
       destruct (exec_stmt p opq fuel st h s) as [r | x h1 | ?hm ?hh | |]; simpl in H1 |- *; auto.
       destruct r as [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1]; simpl in H1 |- *; auto.
       destruct H1 as (Hk1 & Hst1 & _).
@@ -1054,9 +1069,9 @@ Proof.
       apply andb_true_iff in Er as [_ Er]. apply Nat.ltb_lt in Er. rewrite Nat.sub_0_r in E.
       apply (Hb x v E). destruct (borrowed f x) eqn:Ebx; auto.
       rewrite (kept_borrowed f fn x Hf ltac:(lia) Ebx) in Hx. discriminate. }
-    assert (Hbody : forallb (sok (kept f fn)) (fbody fn) = true).
+    assert (Hbody : forallb (sok (maker f) (kept f fn)) (fbody fn) = true).
     { unfold func_esc_ok in Hf. apply andb_true_iff in Hf. tauto. }
-    pose proof (IHss (kept f fn) (bind_args 0 vs empty_store) h (fbody fn) HG Hst Hbody) as H.
+    pose proof (IHss (maker f) (kept f fn) (bind_args 0 vs empty_store) h (fbody fn) HG Hst Hbody) as H.
     destruct (exec_stmts p opq fuel _ h (fbody fn)) as [r | x h' | ?hm ?hh | |]; simpl in H |- *; auto.
     destruct r as [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1]; simpl in H |- *; auto;
       destruct H as (Hk & _ & Hv); auto.
@@ -1067,7 +1082,7 @@ Qed.
     object. (A program starts so: [G_empty], its start called with no arguments.) *)
 Theorem escape_sound fuel f vs h v h' :
   G h -> (forall i w, nth_error vs i = Some w -> borrowed f i = false -> notframe h w) ->
-  call p opq fuel f vs h = Ok (v, h') -> G h' /\ notframe h' v.
+  call p opq fuel f vs h = Ok (v, h') -> G h' /\ (maker f = false -> notframe h' v).
 Proof.
   intros HG Hb E. destruct (escape_all fuel) as (_ & _ & _ & _ & Hc).
   specialize (Hc f vs h HG Hb). rewrite E in Hc. destruct Hc as [[HG' _] Hv]. auto.
@@ -1080,13 +1095,13 @@ Corollary frame_objects_unreferenced fuel f vs h v h' :
   G h -> (forall i w, nth_error vs i = Some w -> borrowed f i = false -> notframe h w) ->
   call p opq fuel f vs h = Ok (v, h') ->
   forall l s, nth_error (vlist (sites h')) l = Some (Some s) -> In s FS ->
-  v <> VRef l /\ forall l' c ws, nth_error (olist h') l' = Some (c, ws) -> ~ In (VRef l) ws.
+  (maker f = false -> v <> VRef l) /\ forall l' c ws, nth_error (olist h') l' = Some (c, ws) -> ~ In (VRef l) ws.
 Proof.
   intros HG Hb E l s Hl Hs. destruct (escape_sound fuel f vs h v h' HG Hb E) as [[_ Ho] Hv].
   assert (Hm : mem s FS = true).
   { unfold mem. apply existsb_exists. exists s. split; auto. apply Nat.eqb_refl. }
   split.
-  - intros ->. destruct Hv as (s' & Hs' & Hm'). rewrite Hl in Hs'. injection Hs' as <-.
+  - intros Hmk ->. destruct (Hv Hmk) as (s' & Hs' & Hm'). rewrite Hl in Hs'. injection Hs' as <-.
     simpl in Hm'. congruence.
   - intros l' c ws Hw Hin. specialize (Ho l' c ws Hw). rewrite Forall_forall in Ho.
     destruct (Ho _ Hin) as (s' & Hs' & Hm'). rewrite Hl in Hs'. injection Hs' as <-.

@@ -1464,26 +1464,48 @@ val rss : exc list list -> int list -> stmt list -> int list option * exc list
 
 val func_raises_ok : exc list list -> int -> func -> bool
 
+val maker : int list -> int -> bool
+
 val borrowed : bool list list -> int -> int -> bool
 
-val sens : int list -> int list -> expr -> bool
+val sens : int list -> int list -> int list -> expr -> bool
 
 val pass_ok :
-  int list -> bool list list -> int list -> int -> int -> expr list -> bool
+  int list -> bool list list -> int list -> int list -> int -> int -> expr
+  list -> bool
 
-val pass_bs : int list -> int list -> bool list -> int -> expr list -> bool
+val pass_bs :
+  int list -> int list -> int list -> bool list -> int -> expr list -> bool
 
-val eok : int list -> bool list list -> int list -> expr -> bool
+val eok : int list -> bool list list -> int list -> int list -> expr -> bool
 
-val sok : int list -> bool list list -> int list -> stmt -> bool
+val sok :
+  int list -> bool list list -> int list -> bool -> int list -> stmt -> bool
 
 val assigns : stmt -> (int * expr) list
 
-val close : int list -> int -> (int * expr) list -> int list -> int list
+val close :
+  int list -> int list -> int -> (int * expr) list -> int list -> int list
 
-val kept : int list -> bool list list -> int -> func -> int list
+val kept : int list -> bool list list -> int list -> int -> func -> int list
 
-val func_esc_ok : int list -> bool list list -> int -> func -> bool
+val func_esc_ok :
+  int list -> bool list list -> int list -> int -> func -> bool
+
+val funcs_esc_ok :
+  int list -> bool list list -> int list -> int -> func list -> bool
+
+val esc_ok : program -> int list -> bool list list -> int list -> bool
+
+val names : int -> expr -> bool
+
+val makes : int -> int list -> expr -> bool
+
+val reuse_stmt :
+  int -> int list -> bool -> int list -> int -> bool -> stmt -> bool
+
+val reuse_ok :
+  program -> int -> bool list list -> int list -> bool -> int -> int -> bool
 
 type efunc = { eparams : ty list; eextra : ty option list; eret : ty;
                ebody : stmt list }

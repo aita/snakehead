@@ -1,7 +1,7 @@
 label: accepted, raise set verified
 total: accepted, raise set verified
 name_or: accepted, raise set verified
-main: accepted, raise set verified (a frame object an __init__ makes: its placement not checked)
+main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
 Shape.__init__: accepted, raise set verified
@@ -9,4 +9,4 @@ Shape.area: accepted, raise set verified
 Rect.__init__: accepted, raise set verified
 Rect.area: accepted, raise set verified
 Square.__init__: accepted, raise set verified
-formal: 11 accepted (11 raise sets, 10 frame placements verified), 0 rejected, 0 outside the slice
+formal: 11 accepted (11 raise sets, 11 frame placements verified), 0 rejected, 0 outside the slice

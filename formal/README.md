@@ -66,6 +66,7 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | `theories/Checker.v` | an executable typed-HIR checker, proved to accept only well-typed programs |
 | `theories/Raises.v` | what a function may raise, with definite assignment: a function's claimed raise set, checked, is sound |
 | `theories/Escape.v` | escape analysis: a checked placement of objects in their function's frame never lets one outlive it |
+| `theories/Reuse.v` | the reuse of a frame object's storage in a loop: nothing reads the old object |
 | `theories/Examples.v` | the interpreter against CPython's results; the checker accepting and rejecting programs |
 | `theories/Inference.v` | inference of unannotated locals, parameters, return types, class fields and displays' element types, proved sound |
 
@@ -101,8 +102,8 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 347 programs, 3775 functions are typed the same, 2502 of them with something to infer and
-1087 of those with no part typed by the compiler; 25 are not inferred; 48 definitions (93 types) are left to the
+Over 348 programs, 3790 functions are typed the same, 2512 of them with something to infer and
+1096 of those with no part typed by the compiler; 25 are not inferred; 48 definitions (93 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). Four functions
 are typed more narrowly: `typing.cast`, which the HIR does not keep. On the programs as they are
@@ -237,12 +238,26 @@ value that is no frame object holds none either: a tuple's items are looked into
 a type whose values hold no object (`int`, `float`, `str`, tuples of those...) is taken as kept,
 whatever the compiler's summary, since no frame object can be passed to it. Theorem `frame_objects_unreferenced`: no field ever refers to a frame object and a call
 never returns one, so nothing refers to it once the function that made it returns. A function
-where the placement fails that is reported (`FRAME OBJECT MAY ESCAPE`). Not modelled: in a loop
-the compiler reuses a frame object's storage at the next iteration, and its frame budget; both
-only make it place fewer objects in the frame.
+where the placement fails that is reported (`FRAME OBJECT MAY ESCAPE`). An object a class's `__init__` makes is
+made by the function of that `__init__` (a *maker*, one per site in a frame), which may give it
+back; the function that holds it is then checked as for one it makes itself. Not modelled: the
+frame budget, which only makes the compiler place fewer objects in the frame.
+
+In a loop the compiler makes a site's object in the same storage at each iteration, over the one
+of the iteration before. `theories/Reuse.v` checks that nothing reads the old one any more: no
+other local of the function may hold an object of the site, the object made is assigned to the
+one local with arguments that do not name it, and no `try` of the function goes on after an
+exception while it is made (unless the raise analysis finds that it raises nothing). Theorem
+`reuse_sound` says it of every statement a run of the function reaches (`always`, which follows
+the interpreter): where the site makes its next object, no field, list or dict refers to an
+earlier one, no local but that one does, and making the new one does not depend on what that
+local holds (`eval_expr_reads`). `--formal` reports a function that may read an object whose
+storage was reused (`FRAME OBJECT MAY BE READ AFTER ITS STORAGE IS REUSED`). This found a bug of
+the compiler: `a = C(a.n + 1)` in a loop cleared the storage before `a.n` was read
+(`tests/cases/frame_reuse_loop.py`).
 
 The command exits 1 if a function is rejected, a raise set misses a class, or a frame object may
-escape.
+escape or be read after its storage is reused.
 
 `snakehead interp FILE` runs the whole program (its initialisation and `main`) through the
 extracted interpreter. `compiler/lib/formal/interp.ml` translates every function and method the
@@ -304,8 +319,8 @@ reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
-module as plain Python), as `tests/corpus_test.py` does. The corpus (593
-programs, 4 of them checked but not run) gives: 529 identical to CPython, 31 stopping as their
+module as plain Python), as `tests/corpus_test.py` does. The corpus (594
+programs, 4 of them checked but not run) gives: 530 identical to CPython, 31 stopping as their
 `# expect:` line and the compiled program do (some of them replaying a host), 18 rejected by the
 compiler's checker (programs the compiler refuses, exit 1), none different, and 11 not run: they
 use what the interpreter does not model (dynamic code, type objects as values, reflection of
@@ -334,9 +349,8 @@ function taking an object of it first, the same other parameters, and a result b
 raise set is the table's functions' (`Raises.v`), and each of them must take its arguments as
 the escape check asks (`Escape.v`). `C(args)` of a class with its own `__init__` calls a function made from it: the
 object built with the values the `__init__` first stores (the compiler allocates it whole, too),
-then the rest of the `__init__` run on it, returning the object. So the frame placement of such
-an object is the `__init__` function's, not its caller's: a function that places one in its
-frame is reported (`its placement not checked`) and not counted as verified.
+then the rest of the `__init__` run on it, returning the object. Where the compiler
+places the object in its caller's frame, the site has a function of its own (a maker, above).
 
 An instance of a generic class (`Box[int]`) is a class of its own, as C++ instantiates the
 template: the bridge copies the class with the instance's types for its type parameters, for
@@ -408,7 +422,7 @@ done
 2. The typed-HIR checker, extracted to OCaml and run on the compiler's HIR (done, as
    `check --formal`), and the slice grown until most of the test programs are inside it.
 3. Escape-analysis safety, with a checker for the placements `--escapes` reports (done,
-   `Escape.v`; the reuse of a frame object's storage in a loop is not yet modelled).
+   `Escape.v`), and the reuse of a frame object's storage in a loop (done, `Reuse.v`).
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`), unset fields,
    side-effect levels, realtime / `@noalloc`.
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed

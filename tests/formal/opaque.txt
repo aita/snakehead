@@ -4,9 +4,9 @@ peek: accepted with 7 opaque parts, raise set verified given the compiler's for 
 caught: accepted, raise set verified
 trusted: accepted, raise set verified
 kept: accepted, raise set verified
-lent: accepted, raise set verified (a frame object an __init__ makes: its placement not checked)
+lent: accepted, raise set verified
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
 Box.__init__: accepted, raise set verified
-formal: 11 accepted (8 raise sets, 10 frame placements verified), 0 rejected, 0 outside the slice; 3 of the accepted with opaque parts (raise sets: 0 verified, 3 given the compiler's; frame placements: 3 verified, 0 given the compiler's)
+formal: 11 accepted (8 raise sets, 11 frame placements verified), 0 rejected, 0 outside the slice; 3 of the accepted with opaque parts (raise sets: 0 verified, 3 given the compiler's; frame placements: 3 verified, 0 given the compiler's)

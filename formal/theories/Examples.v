@@ -540,14 +540,14 @@ Proof. vm_compute. reflexivity. Qed.
     In [prog2]'s [main], the outer [Node] (site 1) can live in [main]'s frame: [total] borrows
     its parameter (it only reads it). The inner two (sites 2, 3) are stored in the outer one's
     field, so they must be on the heap. *)
-Example escape2 : esc_ok prog2 [1%nat] [[true]; []] = true.
+Example escape2 : esc_ok prog2 [1%nat] [[true]; []] [] = true.
 Proof. vm_compute. reflexivity. Qed.
 
-Example escape2_field : esc_ok prog2 [1%nat; 2%nat] [[true]; []] = false.
+Example escape2_field : esc_ok prog2 [1%nat; 2%nat] [[true]; []] [] = false.
 Proof. vm_compute. reflexivity. Qed.
 
 (** A frame object passed to a parameter its callee does not borrow. *)
-Example escape2_param : esc_ok prog2 [1%nat] [[false]; []] = false.
+Example escape2_param : esc_ok prog2 [1%nat] [[false]; []] [] = false.
 Proof. vm_compute. reflexivity. Qed.
 
 (** <<
@@ -562,10 +562,10 @@ Definition prog6 : program := {|
   meta := []; rt := ex_rt;
 |}.
 
-Example escape6 : esc_ok prog6 [] [[]] = true.
+Example escape6 : esc_ok prog6 [] [[]] [] = true.
 Proof. vm_compute. reflexivity. Qed.
 
-Example escape6_returned : esc_ok prog6 [1%nat] [[]] = false.
+Example escape6_returned : esc_ok prog6 [1%nat] [[]] [] = false.
 Proof. vm_compute. reflexivity. Qed.
 
 (** ** Strings

@@ -99,8 +99,10 @@ let class_fits (c : cls) =
 
 (* What the slice translates into a function of the Rocq HIR: a module function, a method (the
    object its first parameter), or a class's own __init__ as the function that makes the
-   object. *)
-type unit_ = UFunc of func | UMeth of meth | UInit of meth | UVal of fv
+   object: one for the objects on the heap, [heap_site], and one more for each allocation site
+   the compiler places in a frame, so that the escape check sees that site's object where it is
+   made and in the function that holds it. *)
+type unit_ = UFunc of func | UMeth of meth | UInit of meth * int | UVal of fv
 
 (* A function value, defunctionalised: a closure (a nested def or a lambda, with the outer
    locals it captures) or a module function as a value. Each kind is a class of the Rocq HIR
@@ -231,7 +233,7 @@ let class_copy (g : cls) tys = List.find_map (fun (c, (g', k)) -> if g' == g && 
 let unit_qual = function
   | UFunc f -> f.name
   | UMeth m -> m.mcls.cname ^ "." ^ m.mname
-  | UInit m -> m.mcls.cname ^ ".__init__"
+  | UInit (m, _) -> m.mcls.cname ^ ".__init__"
   | UVal (FClo f) -> f.name ^ " (value)"
   | UVal (FRef f) -> f.name ^ " (value)"
 
@@ -250,7 +252,7 @@ let unit_name u =
         "[" ^ String.concat ", " (List.map ty_name (List.filteri (fun i _ -> i >= n) tys)) ^ "]"
       | _ -> "" in
     class_text m.mcls ^ "." ^ m.mname ^ own
-  | UInit m -> class_text m.mcls ^ ".__init__"
+  | UInit (m, _) -> class_text m.mcls ^ ".__init__"
   | UFunc g -> (
     match List.assq_opt g !mono_copies with
     | Some (_, tys) -> unit_qual u ^ "[" ^ String.concat ", " (List.map ty_name tys) ^ "]"
@@ -260,7 +262,8 @@ let unit_name u =
 let same_unit a b =
   match (a, b) with
   | UFunc f, UFunc g -> f == g
-  | UMeth m, UMeth n | UInit m, UInit n -> m == n
+  | UMeth m, UMeth n -> m == n
+  | UInit (m, a), UInit (n, b) -> m == n && a = b
   | UVal a, UVal b -> same_fv a b
   | (UFunc _ | UMeth _ | UInit _ | UVal _), (UFunc _ | UMeth _ | UInit _ | UVal _) -> false
 
@@ -271,6 +274,10 @@ let same_unit a b =
    the compiler's own raise set and escape summary for it (XOpaque, Syntax.v), 3 (inference's,
    which compares types only) as 1, with an exception object a value of an abstract type (see
    [exc_object]): a handler that binds one, and a raise of one, are then inside *)
+(* The allocation site of an object an __init__'s function makes for the heap: none of the
+   compiler's *)
+let heap_site = -1
+
 type env = { classes : cls list; funcs : unit_ list; run : bool; globals : (string * string, int) Hashtbl.t; opq : int }
 
 (* What only the interpreter takes: outside the slice the proofs cover. *)
@@ -1144,10 +1151,10 @@ and expr_slice env ls (x : expr) : F.expr =
     F.Call (F.Virt (tbl, ty env x.ty), List.map (expr env ls) args)
   (* super().m(...): the base class's method itself, never virtual *)
   | Call (Super m, args, order) when m.mname <> "__init__" -> call env ls (UMeth m) args order
-  | Call (Ctor (c, _), args, order) when init_of (made_cls x c) <> None ->
+  | Call (Ctor (c, site), args, order) when init_of (made_cls x c) <> None ->
     let c = made_cls x c in
     ignore (cls_index env c);
-    call env ls (UInit (Option.get (init_of c))) args order
+    call env ls (UInit (Option.get (init_of c), maker_site env site)) args order
   | Call (Ctor (c, site), args, order) ->
     let c = made_cls x c in
     if not (in_order order) then outside "arguments evaluated out of parameter order";
@@ -1332,7 +1339,7 @@ and expr_slice env ls (x : expr) : F.expr =
   | Bytes _ -> outside "an expression outside the slice (bytes)"
 
 (* The function that makes an object of [c], where [c] has the slice's shape but was left out *)
-and made_by env (c : cls) = Option.bind (init_of c) (fun m -> unit_index env (UInit m))
+and made_by env (c : cls) = Option.bind (init_of c) (fun m -> unit_index env (UInit (m, heap_site)))
 
 (* The function of an abstract class's __init__ (its own or the nearest base's), taking the
    object first *)
@@ -1341,6 +1348,10 @@ and init_unit env (c : cls) =
   | Some m, _ -> unit_index env (UMeth m)
   | None, Some b when not c.dataclass -> init_unit env b
   | None, _ -> None
+
+(* The function that makes the object of [site]: the site's own where the compiler places it in a
+   frame *)
+and maker_site env site = if (env.opq = 1 || env.opq = 2) && Semantic.Escape.is_frame site then site else heap_site
 
 and fv_new env ls (x : expr) (f : func) =
   match index_of (fun a (b, _) -> same_fv a b) (match[@warning "-4"] x.e with Closure _ -> FClo f | _ -> FRef f) !fv_list with
@@ -1612,7 +1623,7 @@ and stmts_of env ls (s : stmt) : F.stmt list =
      object, or of the one that makes an object of a class of the slice *)
   | BaseInit (m, args, _) when types_only ->
     let args' = List.map (expr env ls) args in
-    (match unit_index env (UMeth m), unit_index env (UInit m) with
+    (match unit_index env (UMeth m), unit_index env (UInit (m, heap_site)) with
      | Some i, _ -> [ F.ExprStmt (F.Call (F.Func i, expr env ls (mk Self (TClass m.mcls) s.sloc) :: args')) ]
      | None, Some i -> [ F.ExprStmt (F.Call (F.Func i, args')) ]
      | None, None -> [ act TNone args ])
@@ -1778,11 +1789,6 @@ let rec field_inits (fields : field list) (body : stmt list) =
     (x :: xs, rest)
   | _, _ -> outside "an __init__ that does not first set every field, in order"
 
-(* The allocation site of the object an __init__'s function makes: none of the compiler's (the
-   compiler's sites are its callers' C(...), whose placement the slice does not check: see
-   [uncovered]). *)
-let init_site (_ : cls) = -1
-
 (* The HIR with the combination's types for its type parameters (tsubst): each expression's
    type, and the type arguments of the calls in it. Expressions the slice does not take keep
    their own (the slice then leaves them out). *)
@@ -1813,7 +1819,7 @@ and sub_stmt (st : stmt) : stmt =
 
 let new_locals init = { tbl = Hashtbl.create 8; tys = []; self = None; init; names = []; ftys = []; cells = []; pro = []; gen = None }
 
-let init_fn env (m : meth) : F.func =
+let init_fn env site (m : meth) : F.func =
   (* C(args): the object made with the values the __init__ first stores in its fields (as
      the compiler allocates it whole), then the rest of the __init__ run on it *)
   let c = m.mcls in
@@ -1838,7 +1844,7 @@ let init_fn env (m : meth) : F.func =
   let inits, rest = field_inits c.fields body in
   let inits = List.map (expr env ls) (base_vals @ inits) in
   let s = fresh_local ls (TClass c) in
-  let mk = F.Assign (s, F.Call (F.Ctor (cls_index env c, init_site c), inits)) in
+  let mk = F.Assign (s, F.Call (F.Ctor (cls_index env c, site), inits)) in
   ls.self <- Some s;
   let rest = block env ls rest in
   finish env ls ps (ty env (TClass c)) ((pre @ mk :: rest) @ [ F.Return (Some (F.Local s)) ])
@@ -1847,9 +1853,9 @@ let unit_fn env (u : unit_) : F.func =
   let bounded_of (ps : Syntax.Ast.type_param list) = List.filter_map (fun (p : Syntax.Ast.type_param) -> if p.tbound <> None then Some p.tname else None) ps in
   bounded := (match u with
       | UFunc f | UVal (FClo f | FRef f) -> bounded_of f.fast.type_params
-      | UMeth m | UInit m -> bounded_of m.mast.type_params @ bounded_of (base_cls m.mcls).tparams);
+      | UMeth m | UInit (m, _) -> bounded_of m.mast.type_params @ bounded_of (base_cls m.mcls).tparams);
   tsubst := (match u with UFunc f | UVal (FRef f) -> Option.value (List.assq_opt f !mono_binding) ~default:[]
-                      | UMeth m | UInit m -> Option.value (List.assq_opt m !meth_binding) ~default:[] | UVal (FClo _) -> []);
+                      | UMeth m | UInit (m, _) -> Option.value (List.assq_opt m !meth_binding) ~default:[] | UVal (FClo _) -> []);
   cur_unit := unit_name u;
   match u with
   | UFunc f ->
@@ -1872,7 +1878,7 @@ let unit_fn env (u : unit_) : F.func =
     let ps = ty env self_ty :: params env ls m.msig in
     let ret = ty env m.msig.ret in
     finish env ls ps ret (block env ls body)
-  | UInit m when env.opq = 3 && (match init_fn env { m with mbody = m.mbody } with _ -> false | exception Outside _ -> true) ->
+  | UInit (m, _) when env.opq = 3 && (match init_fn env heap_site { m with mbody = m.mbody } with _ -> false | exception Outside _ -> true) ->
     (* inference, an __init__ of another shape: an object, the __init__'s statements on it (a
        store of a field seen as any other's), the object *)
     let ls = new_locals true in
@@ -1882,7 +1888,7 @@ let unit_fn env (u : unit_) : F.func =
     ls.self <- Some s;
     let body = block env ls (if !tsubst = [] then m.mbody else List.map sub_stmt m.mbody) in
     finish env ls ps (ty env t) (F.Assign (s, F.X (F.XOpaque (ty env t, [], [], []), [])) :: body @ [ F.Return (Some (F.Local s)) ])
-  | UInit m -> init_fn env m
+  | UInit (m, site) -> init_fn env site m
   | UVal kind ->
     (* a function value's function: its object first (the captured values its fields) *)
     let i = match index_of same_fv kind (List.map fst !fv_list) with Some i -> i | None -> outside "a function value the slice did not find" in
@@ -1949,20 +1955,88 @@ let rec sites_s acc (s : F.stmt) =
   | F.SetGlobal (_, e) -> sites_e acc e
   | F.Return None | F.Raise _ | F.Break | F.Continue | F.Pass -> acc
 
-(* How the compiler's frame placement fares in an accepted function: safe (Escape.v), an object
-   it places in a frame may escape, or it places in a frame an object an __init__ makes, which
-   the slice makes in that __init__'s function and so does not check. *)
-type frame = Frame_safe | Frame_escapes | Frame_uncovered
+(* The kind a tag of inference's encodings is of (see [tagged]), "" for another type *)
+let tag_name i = Hashtbl.fold (fun n (j, _) acc -> if j + abstract_from = i && String.starts_with ~prefix:"\000tag " n then String.sub n 5 (String.length n - 5) else acc) tvar_names ""
+
+(* The nodes of a translated body that [here] counts *)
+let rec count_e here (e : F.expr) =
+  let kids = match e with
+    | F.Call (_, args) | F.Format args | F.ListLit (_, args) | F.X (_, args) -> args
+    | F.Arith (_, a, b) | F.Compare (_, a, b) | F.And (a, b) | F.Or (a, b) | F.Concat (a, b) | F.StrCompare (_, a, b)
+    | F.Index (a, b) | F.Append (a, b) -> [ a; b ]
+    | F.Neg a | F.Not a | F.Field (a, _, _) | F.IsNone (a, _) | F.NotNone a | F.Len a -> [ a ]
+    | F.IfExp (c, a, b) -> [ c; a; b ]
+    | F.Int _ | F.Bool _ | F.None_ | F.Local _ | F.Str _ | F.Global _ -> [] in
+  List.fold_left (fun n a -> n + count_e here a) (if here e then 1 else 0) kids
+
+let rec count_s here (s : F.stmt) =
+  let e = count_e here in
+  let block = List.fold_left (fun n s -> n + count_s here s) 0 in
+  match s with
+  | F.Assign (_, a) | F.ExprStmt a | F.Return (Some a) | F.SetGlobal (_, a) -> e a
+  | F.SetField (o, _, _, a) -> e o + e a
+  | F.If (c, a, b) -> e c + block a + block b
+  | F.While (c, b) -> e c + block b
+  | F.ForRange (_, a, b, _, body) -> e a + e b + block body
+  | F.SetIndex (a, b, c) -> e a + e b + e c
+  | F.ListLoop (_, _, _, body) -> block body
+  | F.Print args -> List.fold_left (fun n a -> n + e a) 0 args
+  | F.Try (b, hs, o, f) -> block b + List.fold_left (fun n (_, h) -> n + block h) 0 hs + block o + block f
+  | F.Return None | F.Raise _ | F.Break | F.Continue | F.Pass -> 0
+
+let opaques_s = count_s (fun e -> match[@warning "-4"] e with F.X (F.XOpaque _, _) -> true | _ -> false)
+
+(* The parts of a body whose types the translation takes from the compiler (inference's report:
+   what its types rest on): an opaque part, but for the ones that stand for a choice or a kind's
+   tag, and a virtual call, whose result is of the overridden method's (the Callable's) type *)
+let given_types_s = count_s (fun e -> match[@warning "-4"] e with
+    | F.X (F.XOpaque ((F.TBool | F.TParam _) as t, _, _, _), []) -> (match[@warning "-4"] t with F.TParam i -> tag_name i = "" | _ -> false)
+    | F.X (F.XOpaque _, _) | F.Call (F.Virt _, _) -> true
+    | _ -> false)
+
+(* The frame sites a translated body makes objects of in a loop: a constructor's own, or a
+   maker's ([makers]: each maker's function, with its site) *)
+let loop_sites makers (fn : F.func) =
+  let site (e : F.expr) = match[@warning "-4"] e with
+    | F.Call (F.Ctor (_, s), _) when Semantic.Escape.is_frame s -> Some s
+    | F.Call (F.Func f, _) -> List.assoc_opt f makers
+    | _ -> None in
+  let found = ref [] in
+  let rec go in_loop (s : F.stmt) =
+    let block = List.iter (go in_loop) and loop = List.iter (go true) in
+    let note e = ignore (count_e (fun e -> (match site e with Some s when not (List.mem s !found) -> found := s :: !found | _ -> ()); false) e) in
+    match s with
+    | F.If (c, a, b) -> (if in_loop then note c); block a; block b
+    | F.While (c, b) -> note c; loop b
+    | F.ForRange (_, _, _, _, b) | F.ListLoop (_, _, _, b) -> loop b
+    | F.Try (b, hs, o, f) -> block b; List.iter (fun (_, h) -> block h) hs; block o; block f
+    | F.Assign (_, e) | F.ExprStmt e | F.Return (Some e) | F.SetGlobal (_, e) -> if in_loop then note e
+    | F.SetField (o, _, _, e) -> if in_loop then (note o; note e)
+    | F.SetIndex (a, b, e) -> if in_loop then (note a; note b; note e)
+    | F.Print es -> if in_loop then List.iter note es
+    | F.Return None | F.Raise _ | F.Break | F.Continue | F.Pass -> () in
+  List.iter (go false) fn.fbody;
+  List.rev !found
+
+(* How the compiler's frame placement fares in an accepted function: safe, or an object it places
+   in a frame may escape (Escape.v) *)
+type frame = Frame_safe | Frame_escapes
+
+(* How the reuse of a frame object's storage at each iteration of a loop fares (Reuse.v), over the
+   function's sites in loops, how many: verified; verified given the compiler's summaries for
+   opaque parts of the program; not verified, because of what another function may do with such
+   an object; or the function itself may read an object whose storage is reused *)
+type reuse = No_loop | Reuse_verified of int | Reuse_trusted of int | Reuse_unverified of int | Reuse_read
 
 (* An accepted function's raise set and frame placement. *)
-type verdict = Accepted of raises * frame | Rejected | Left_out of string | Partial of int * partial * partial
+type verdict = Accepted of raises * frame * reuse | Rejected | Left_out of string | Partial of int * partial * partial * reuse
 
 (* A function with constructs outside the slice taken as opaque, accepted by the verified
    checker: its raise set (and its frame placement) verified with those constructs' worst case,
    or given the compiler's own raise sets (escape summaries) for them, or not verified. A
    function with opaque parts the checker rejects is reported as outside: the worst case may be
    what it cannot type. *)
-and partial = Worst | Trusted | Unverified | Uncovered
+and partial = Worst | Trusted | Unverified
 
 (* The program in the slice: the classes and functions inside it, and the translation. *)
 type sliced = { all : unit_ list; env : env; inside : unit_ list; fp : F.program }
@@ -2057,7 +2131,7 @@ let class_meths (c : cls) =
   | Some (g, _) -> c.methods @ List.concat_map (fun (m : meth) -> if m.mast.type_params = [] then [] else copies m) g.methods
   | None -> List.concat_map (fun (m : meth) -> match if m.mast.type_params = [] then [] else copies m with [] -> [ m ] | ms -> ms) c.methods
 
-let program_units (p : program) =
+let program_units ~opq (p : program) =
   if not !insts_found then begin
     insts_found := true;
     insts := find_insts (List.concat_map (fun (f : func) ->
@@ -2076,8 +2150,8 @@ let program_units (p : program) =
             UFunc g) ms
       | None -> [ UFunc f ]) (program_funcs p)
   @ List.concat_map (fun (c : cls) ->
-      (match inherited_init c with Some m -> [ UInit m ] | None -> [])
-      @ List.map (fun (m : meth) -> if m.mname = "__init__" then UInit m else UMeth m) (class_meths c)) classes
+      (match inherited_init c with Some m -> [ UInit (m, heap_site) ] | None -> [])
+      @ List.map (fun (m : meth) -> if m.mname = "__init__" then UInit (m, heap_site) else UMeth m) (class_meths c)) classes
   (* the methods of the classes outside the slice (an __init__ among them): functions of an
      object of an abstract type *)
   @ List.concat_map (fun (c : cls) ->
@@ -2088,7 +2162,7 @@ let program_units (p : program) =
   List.iter (fun u ->
       let body, binding = match u with
         | UFunc f -> (f.body, Option.value (List.assq_opt f !mono_binding) ~default:[])
-        | UMeth m | UInit m -> (m.mbody, Option.value (List.assq_opt m !meth_binding) ~default:[])
+        | UMeth m | UInit (m, _) -> (m.mbody, Option.value (List.assq_opt m !meth_binding) ~default:[])
         | UVal _ -> ([], []) in
       tsubst := binding;
       let add k t = if not (List.exists (fun (k', _) -> same_fv k k') !fv_list) then fv_list := !fv_list @ [ (k, t) ] in
@@ -2105,9 +2179,29 @@ let program_units (p : program) =
       | UFunc f -> not (List.exists (fun (k, _) -> same_fv k (FClo f)) !fv_list)
       | UMeth _ | UInit _ | UVal _ -> true) units
   @ List.map (fun (k, _) -> UVal k) !fv_list
+  |> fun units ->
+  (* a maker for each site in a frame whose class has an __init__ *)
+  if opq <> 1 && opq <> 2 then units
+  else begin
+    let makers = ref [] in
+    List.iter (fun u ->
+        tsubst := (match u with
+            | UFunc f -> Option.value (List.assq_opt f !mono_binding) ~default:[]
+            | UMeth m | UInit (m, _) -> Option.value (List.assq_opt m !meth_binding) ~default:[]
+            | UVal _ -> []);
+        let body = match u with UFunc f | UVal (FClo f) -> f.body | UMeth m | UInit (m, _) -> m.mbody | UVal (FRef _) -> [] in
+        List.iter (iter_expr (fun (e : expr) -> match[@warning "-4"] e.e with
+            | Call (Ctor (c, site), _, _) when Semantic.Escape.is_frame site ->
+              (match init_of (made_cls e c) with
+               | Some m when not (List.exists (fun x -> same_unit x (UInit (m, site))) !makers) -> makers := UInit (m, site) :: !makers
+               | _ -> ())
+            | _ -> ())) (block_exprs body);
+        tsubst := []) units;
+    units @ List.rev !makers
+  end
 
 let slice ?(run = false) ?(opq = 0) (p : program) : sliced =
-  let all = program_units p in
+  let all = program_units ~opq p in
   (* the classes whose fields' types are inside the slice, given the classes kept *)
   let rec settle_classes cs =
     let env = { classes = cs; funcs = []; run; globals = Hashtbl.create 8; opq } in
@@ -2134,10 +2228,10 @@ let slice ?(run = false) ?(opq = 0) (p : program) : sliced =
              funcs = translated; meta = []; rt = Runtime.runtime } in
   { all; env; inside; fp }
 
-let unit_body = function UFunc f | UVal (FClo f) -> f.body | UMeth m | UInit m -> m.mbody | UVal (FRef _) -> []
+let unit_body = function UFunc f | UVal (FClo f) -> f.body | UMeth m | UInit (m, _) -> m.mbody | UVal (FRef _) -> []
 
 (* The compiler's raise set of a function of the slice: an __init__'s is its C(...)'s. *)
-let unit_raises = function UFunc f | UVal (FRef f) -> (base_func f).raises | UMeth m | UInit m -> m.mraises | UVal (FClo f) -> f.raises
+let unit_raises = function UFunc f | UVal (FRef f) -> (base_func f).raises | UMeth m | UInit (m, _) -> m.mraises | UVal (FClo f) -> f.raises
 
 (* Its parameters the compiler lets borrow (Escape): a method's object is the first. *)
 let unit_borrowed u =
@@ -2152,104 +2246,12 @@ let unit_borrowed u =
   | UFunc f -> List.mapi (fun i p -> b p (not (arg_escapes (Func (base_func f)) i))) f.fsig.params
   | UMeth m -> not (arg_escapes (Method (base_meth m)) 0)
                :: List.mapi (fun i p -> b p (not (arg_escapes (Method (base_meth m)) (i + 1)))) m.msig.params
-  | UInit m -> List.mapi (fun i p -> b p (not (arg_escapes (Ctor (base_cls m.mcls, 0)) i))) m.msig.params
+  | UInit (m, _) -> List.mapi (fun i p -> b p (not (arg_escapes (Ctor (base_cls m.mcls, 0)) i))) m.msig.params
   (* a function value's: its object only lent (its body reads its fields first; the escape check
      verifies it) *)
   | UVal (FClo f | FRef f) -> true :: List.mapi (fun i p -> b p (not (arg_escapes (Func (base_func f)) i))) f.fsig.params
 
-(* Whether its body places in a frame an object an __init__ makes. *)
-let uncovered u =
-  List.exists (Hir.exists_stmt (fun s ->
-      List.exists (Hir.exists_expr (fun x -> match[@warning "-4"] x.e with
-          | Call (Ctor (c, site), _, _) -> own_method (generic_of c) "__init__" <> None && Semantic.Escape.is_frame site
-          | Int _
-          | Float _
-          | Bool _
-          | Str _
-          | None_
-          | Local _
-          | Const _
-          | Self
-          | Field _
-          | Call _
-          | Arith _
-          | Neg _
-          | Not _
-          | Compare _
-          | Chain _
-          | And _
-          | Or _
-          | IfExp _
-          | Index _
-          | ListLit _
-          | TupleLit _
-          | Pack _
-          | Format _
-          | ToFloat _
-          | Widen _
-          | ToUnion _
-          | WidenUnion _
-          | UnionCast _
-          | UnionGet _
-          | IsInstance _
-          | InstanceOf _
-          | NarrowedAs _
-          | TypeOf _
-          | TypeRef _
-          | Closure _
-          | FuncRef _
-          | GenericRef _
-          | BoundMethod _
-          | NotNone _
-          | HasField _
-          | CallValue _
-          | Truth _
-          | IsNone _
-          | Operator _
-          | EnumMember _
-          | Comp _
-          | Bytes _ | BigInt _ -> false)) (Hir.stmt_exprs s))) (unit_body u)
-
 (* The opaque constructs of a translated body. *)
-(* The kind a tag of inference's encodings is of (see [tagged]), "" for another type *)
-let tag_name i = Hashtbl.fold (fun n (j, _) acc -> if j + abstract_from = i && String.starts_with ~prefix:"\000tag " n then String.sub n 5 (String.length n - 5) else acc) tvar_names ""
-
-(* The nodes of a translated body that [here] counts *)
-let rec count_e here (e : F.expr) =
-  let kids = match e with
-    | F.Call (_, args) | F.Format args | F.ListLit (_, args) | F.X (_, args) -> args
-    | F.Arith (_, a, b) | F.Compare (_, a, b) | F.And (a, b) | F.Or (a, b) | F.Concat (a, b) | F.StrCompare (_, a, b)
-    | F.Index (a, b) | F.Append (a, b) -> [ a; b ]
-    | F.Neg a | F.Not a | F.Field (a, _, _) | F.IsNone (a, _) | F.NotNone a | F.Len a -> [ a ]
-    | F.IfExp (c, a, b) -> [ c; a; b ]
-    | F.Int _ | F.Bool _ | F.None_ | F.Local _ | F.Str _ | F.Global _ -> [] in
-  List.fold_left (fun n a -> n + count_e here a) (if here e then 1 else 0) kids
-
-let rec count_s here (s : F.stmt) =
-  let e = count_e here in
-  let block = List.fold_left (fun n s -> n + count_s here s) 0 in
-  match s with
-  | F.Assign (_, a) | F.ExprStmt a | F.Return (Some a) | F.SetGlobal (_, a) -> e a
-  | F.SetField (o, _, _, a) -> e o + e a
-  | F.If (c, a, b) -> e c + block a + block b
-  | F.While (c, b) -> e c + block b
-  | F.ForRange (_, a, b, _, body) -> e a + e b + block body
-  | F.SetIndex (a, b, c) -> e a + e b + e c
-  | F.ListLoop (_, _, _, body) -> block body
-  | F.Print args -> List.fold_left (fun n a -> n + e a) 0 args
-  | F.Try (b, hs, o, f) -> block b + List.fold_left (fun n (_, h) -> n + block h) 0 hs + block o + block f
-  | F.Return None | F.Raise _ | F.Break | F.Continue | F.Pass -> 0
-
-let opaques_s = count_s (fun e -> match[@warning "-4"] e with F.X (F.XOpaque _, _) -> true | _ -> false)
-
-(* The parts of a body whose types the translation takes from the compiler (inference's report:
-   what its types rest on): an opaque part, but for the ones that stand for a choice or a kind's
-   tag, and a virtual call, whose result is of the overridden method's (the Callable's) type *)
-let given_types_s = count_s (fun e -> match[@warning "-4"] e with
-    | F.X (F.XOpaque ((F.TBool | F.TParam _) as t, _, _, _), []) -> (match[@warning "-4"] t with F.TParam i -> tag_name i = "" | _ -> false)
-    | F.X (F.XOpaque _, _) | F.Call (F.Virt _, _) -> true
-    | _ -> false)
-
 (* Each function of the program with its verdict, in the program's order: a construct outside
    the slice is taken as opaque (once with its worst case, once with the compiler's summaries
    of it), so only what the slice cannot express at all leaves a function out. *)
@@ -2270,6 +2272,38 @@ let check (p : program) : (unit_ * verdict) list =
       let beyond = List.filter (fun x -> not (F.handles (List.nth claims i) x)) own in
       Raises_beyond (List.sort_uniq compare (List.map exc_name beyond)) in
   let same = List.length trusted.inside = List.length inside in
+  let makers_of inside = List.concat (List.mapi (fun i u -> match u with
+      | UInit (_, s) when s <> heap_site -> [ (i, s) ]
+      | UInit _ | UFunc _ | UMeth _ | UVal _ -> []) inside) in
+  let makers = makers_of inside in
+  let reuse i =
+    let judge (sl : sliced) s =
+      let mk = List.filter_map (fun (j, s') -> if s' = s then Some j else None) (makers_of sl.inside) in
+      let fn = List.nth sl.fp.funcs i in
+      (* no caller lends the function an object of the site: checked with the rest *)
+      let bs = List.mapi (fun j l -> if j = i then List.map (fun _ -> false) l else l) borrowed in
+      let making = List.filter (fun (_, e) -> F.makes s mk e) (List.concat_map F.assigns fn.fbody) in
+      let x = match making with (x, _) :: _ -> x | [] -> 0 in
+      (* by the verified analysis of raises, with the makers' sets (each checked): making the
+         object raises nothing, so that a try around it does not matter *)
+      let every = List.init (List.length (F.flocals fn)) Fun.id in
+      let calm = List.for_all (fun (_, e) -> snd (F.rss claims every [ F.ExprStmt e ]) = []) making in
+      if F.reuse_ok sl.fp s bs mk calm i x then `Ok
+      else
+        let kept = F.kept [ s ] bs mk i fn in
+        if List.for_all (( = ) x) kept && List.for_all (F.reuse_stmt s mk calm kept x false) fn.fbody then `Elsewhere else `Read in
+    match loop_sites makers (List.nth fp.funcs i) with
+    | [] -> No_loop
+    | ss ->
+      let n = List.length ss in
+      let worst = List.map (judge worst) ss in
+      if List.for_all (( = ) `Ok) worst then Reuse_verified n
+      else
+        let given = if same then List.map (judge trusted) ss else worst in
+        if List.mem `Read worst && List.mem `Read given then Reuse_read
+        else if List.for_all2 (fun a b -> a = `Ok || b = `Ok) worst given then Reuse_trusted n
+        else Reuse_unverified n in
+  let mk = List.map fst makers in
   List.map (fun u ->
       match index_of ( == ) u inside with
       | Some i ->
@@ -2278,56 +2312,65 @@ let check (p : program) : (unit_ * verdict) list =
         if not (F.check_func fp.classes sg fn) then 
           (u, if k = 0 then Rejected else Left_out "rejected by the verified checker with its opaque parts")
         else if k = 0 then
-          let fr = if not (F.func_esc_ok frame borrowed i fn) then Frame_escapes
-            else if uncovered u then Frame_uncovered else Frame_safe in
-          (u, Accepted (raises i fn, fr))
+          let fr = if F.func_esc_ok frame borrowed mk i fn then Frame_safe else Frame_escapes in
+          (u, Accepted (raises i fn, fr, reuse i))
         else
           let tfn = if same then Some (List.nth trusted.fp.funcs i) else None in
           let r = if F.func_raises_ok claims i fn then Worst
             else match tfn with Some t when F.func_raises_ok claims i t -> Trusted | _ -> Unverified in
-          let f = if uncovered u then Uncovered
-            else if F.func_esc_ok frame borrowed i fn then Worst
-            else match tfn with Some t when F.func_esc_ok (frame_of trusted.fp) borrowed i t -> Trusted | _ -> Unverified in
-          (u, Partial (k, r, f))
+          let f = if F.func_esc_ok frame borrowed mk i fn then Worst
+            else match tfn with Some t when F.func_esc_ok (frame_of trusted.fp) borrowed mk i t -> Trusted | _ -> Unverified in
+          (u, Partial (k, r, f, reuse i))
       | None ->
         let why = match unit_fn env u with _ -> "?" | exception Outside why -> why in
         (u, Left_out why)) all
 
 let report (p : program) : string list * bool =
   let vs = check p in
+  (* a maker (an __init__'s function once more for a site in a frame) only where it fails *)
+  let vs = List.filter (fun (u, v) -> match u with
+      | UInit (_, s) when s <> heap_site -> (match v with
+          | Accepted (Raises_verified, Frame_safe, _) | Partial _ | Left_out _ -> false
+          | Accepted ((Raises_verified | Raises_beyond _), (Frame_safe | Frame_escapes), _) | Rejected -> true)
+      | UInit _ | UFunc _ | UMeth _ | UVal _ -> true) vs in
   let part what = function
     | Worst -> ", " ^ what ^ " verified"
     | Trusted -> ", " ^ what ^ " verified given the compiler's for its opaque parts"
-    | Unverified -> ", " ^ what ^ " not verified"
-    | Uncovered -> " (a frame object an __init__ makes: its placement not checked)" in
+    | Unverified -> ", " ^ what ^ " not verified" in
+  let in_loop = function
+    | No_loop -> ""
+    | Reuse_verified n -> Printf.sprintf ", storage reused in a loop verified (%d site%s)" n (if n = 1 then "" else "s")
+    | Reuse_trusted n -> Printf.sprintf ", storage reused in a loop verified given the compiler's for opaque parts (%d site%s)" n (if n = 1 then "" else "s")
+    | Reuse_unverified n -> Printf.sprintf ", storage reused in a loop not verified (%d site%s)" n (if n = 1 then "" else "s")
+    | Reuse_read -> ", and a FRAME OBJECT MAY BE READ AFTER ITS STORAGE IS REUSED (in a loop)" in
   let line (u, v) = match v with
-    | Accepted (r, frame) ->
+    | Accepted (r, frame, reuse) ->
       unit_name u ^ ": accepted"
       ^ (match r with
           | Raises_verified -> ", raise set verified"
           | Raises_beyond xs -> ", but RAISES " ^ String.concat ", " xs ^ " beyond the compiler's raise set")
       ^ (match frame with
           | Frame_safe -> ""
-          | Frame_escapes -> ", and a FRAME OBJECT MAY ESCAPE (the compiler's placement)"
-          | Frame_uncovered -> " (a frame object an __init__ makes: its placement not checked)")
-    | Partial (k, r, f) ->
-      Printf.sprintf "%s: accepted with %d opaque part%s%s%s" (unit_name u) k (if k = 1 then "" else "s")
-        (part "raise set" r) (part "frame placement" f)
+          | Frame_escapes -> ", and a FRAME OBJECT MAY ESCAPE (the compiler's placement)")
+      ^ in_loop reuse
+    | Partial (k, r, f, reuse) ->
+      Printf.sprintf "%s: accepted with %d opaque part%s%s%s%s" (unit_name u) k (if k = 1 then "" else "s")
+        (part "raise set" r) (part "frame placement" f) (in_loop reuse)
     | Rejected -> unit_name u ^ ": REJECTED by the verified checker"
     | Left_out why -> unit_name u ^ ": outside the slice (" ^ why ^ ")" in
   let n k = List.length (List.filter (fun (_, v) -> k v) vs) in
-  let bad = n (function[@warning "-4"] Accepted (Raises_beyond _, _) | Accepted (_, Frame_escapes) | Rejected -> true | (Accepted _ | Left_out _ | Partial _) -> false) in
+  let bad = n (function[@warning "-4"] Accepted (Raises_beyond _, _, _) | Accepted (_, Frame_escapes, _) | Accepted (_, _, Reuse_read) | Partial (_, _, _, Reuse_read) | Rejected -> true | (Accepted _ | Left_out _ | Partial _) -> false) in
   let parts = n (function Partial _ -> true | (Accepted _ | Rejected | Left_out _) -> false) in
   let summary = Printf.sprintf "formal: %d accepted (%d raise sets, %d frame placements verified), %d rejected, %d outside the slice%s"
       (n (function Accepted _ | Partial _ -> true | (Rejected | Left_out _) -> false))
-      (n (function[@warning "-4"] Accepted (Raises_verified, _) | Partial (_, Worst, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
-      (n (function[@warning "-4"] Accepted (_, Frame_safe) | Partial (_, _, Worst) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
+      (n (function[@warning "-4"] Accepted (Raises_verified, _, _) | Partial (_, Worst, _, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
+      (n (function[@warning "-4"] Accepted (_, Frame_safe, _) | Partial (_, _, Worst, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
       (n (( = ) Rejected)) (n (function Left_out _ -> true | (Accepted _ | Rejected | Partial _) -> false))
       (if parts = 0 then ""
        else Printf.sprintf "; %d of the accepted with opaque parts (raise sets: %d verified, %d given the compiler's; frame placements: %d verified, %d given the compiler's)"
            parts
-           (n (function[@warning "-4"] Partial (_, Worst, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, Trusted, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
-           (n (function[@warning "-4"] Partial (_, _, Worst) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, _, Trusted) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))) in
+           (n (function[@warning "-4"] Partial (_, Worst, _, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, Trusted, _, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
+           (n (function[@warning "-4"] Partial (_, _, Worst, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, _, Trusted, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))) in
   (List.map line vs @ [ summary ], bad = 0)
 
 (* -- type inference ------------------------------------------------------------------ *)
@@ -2384,7 +2427,7 @@ let annotated (fd : Syntax.Ast.funcdef) =
   go fd.body;
   !names
 
-let unit_ast = function UFunc f | UVal (FClo f | FRef f) -> f.fast | UMeth m | UInit m -> m.mast
+let unit_ast = function UFunc f | UVal (FClo f | FRef f) -> f.fast | UMeth m | UInit (m, _) -> m.mast
 
 (* The source as inference found it (Infer.last): the function's own definition, before the
    hints it wrote in *)
@@ -2455,7 +2498,7 @@ let rec has_param (t : F.ty) =
    compiler (None where the slice has no such type): what inference cannot see, given *)
 let unit_binding = function
   | UFunc f | UVal (FRef f) -> Option.value (List.assq_opt f !mono_binding) ~default:[]
-  | UMeth m | UInit m -> Option.value (List.assq_opt m !meth_binding) ~default:[]
+  | UMeth m | UInit (m, _) -> Option.value (List.assq_opt m !meth_binding) ~default:[]
   | UVal (FClo _) -> []
 
 let given_calls env all inside : F.event list =
@@ -2489,7 +2532,7 @@ let given_calls env all inside : F.event list =
                 | Call (Ctor (c, _), args, _) when outside_unit ->
                   let c = made_cls e c in
                   (match init_of c with
-                   | Some m when unit_index env (UInit m) <> None -> Some (UInit m, List.map (fun (a : expr) -> a.ty) args)
+                   | Some m when unit_index env (UInit (m, heap_site)) <> None -> Some (UInit (m, heap_site), List.map (fun (a : expr) -> a.ty) args)
                    | _ -> Option.map (fun i -> (List.nth env.funcs i, e.ty :: List.map (fun (a : expr) -> a.ty) args)) (init_unit env c))
                 (* calls no caller shows as one: an operator's method, `==` of a class with __eq__,
                    a function passed as a value (called as its Callable type says) *)
@@ -2508,7 +2551,7 @@ let given_calls env all inside : F.event list =
       @ (let acc = ref [] in
          List.iter (iter_stmt (fun (s : stmt) -> match[@warning "-4"] s.s with
              | BaseInit (bm, args, _) -> (
-               match unit_index env (UInit bm) with
+               match unit_index env (UInit (bm, heap_site)) with
                | Some i -> acc := F.ECall (i, List.map (fun (a : expr) -> arg_ty a.ty) args) :: !acc
                | None -> ())
              (* a field set outside the slice: a store inference sees as the compiler types it *)
@@ -2522,7 +2565,7 @@ let given_calls env all inside : F.event list =
 
 let unit_module = function
   | UFunc f | UVal (FClo f | FRef f) -> f.fmod
-  | UMeth m | UInit m -> m.mcls.cmod
+  | UMeth m | UInit (m, _) -> m.mcls.cmod
 
 let inference (p : program) : (unit_ * inferred) list =
   let { all; env; inside; fp } = slice ~opq:3 p in
