@@ -118,46 +118,48 @@ inline constexpr word from_small(std::int64_t v) { return static_cast<word>(stat
 // the value of a small word (C++20 shifts a negative value arithmetically)
 inline constexpr std::int64_t small_value(word w) { return w >> 1; }
 inline constexpr word from_bool(bool b) { return b ? true_word : false_word; }
-// The library's functions the Int's slow paths call (bigint.hpp says what each does).
-word from_i64(std::int64_t v);
-word from_u64(std::uint64_t v);
-word from_i128(std::int64_t hi, std::uint64_t lo);   // the two's complement halves
+// The library's functions the Int's slow paths call (bigint.hpp says what each does). The library
+// is the C core's (snakehead/core/bigint.h); an operation that cannot raise is its call, and one
+// that can turns the status into the exception (bigint.cpp).
+inline word from_i64(std::int64_t v) { return snk_int_from_i64(v); }
+inline word from_u64(std::uint64_t v) { return snk_int_from_u64(v); }
+inline word from_i128(std::int64_t hi, std::uint64_t lo) { return snk_int_from_i128(hi, lo); }   // the two's complement halves
 SNAKEHEAD_RAISES word from_double(double x);
-bool to_i64(word w, std::int64_t& out);
-bool to_u64(word w, std::uint64_t& out);
-std::uint64_t low_bits(word w);
-int sign(word w);
-std::int64_t bit_length(word w);
-word gcd(word a, word b);   // gcd(|a|, |b|)
-word add(word a, word b);
-word sub(word a, word b);
-word mul(word a, word b);
+inline bool to_i64(word w, std::int64_t& out) { return snk_int_to_i64(w, &out); }
+inline bool to_u64(word w, std::uint64_t& out) { return snk_int_to_u64(w, &out); }
+inline std::uint64_t low_bits(word w) { return snk_int_low_bits(w); }
+inline int sign(word w) { return snk_int_sign(w); }
+inline std::int64_t bit_length(word w) { return snk_int_bit_length(w); }
+inline word gcd(word a, word b) { return snk_int_gcd(a, b); }   // gcd(|a|, |b|)
+inline word add(word a, word b) { return snk_int_add(a, b); }
+inline word sub(word a, word b) { return snk_int_sub(a, b); }
+inline word mul(word a, word b) { return snk_int_mul(a, b); }
 // The same, built in a's cell where a is the caller's to overwrite (eager freeing: an owned
 // operand, docs/design/integers.md section 7), a big int of the current heap with the capacity
 // for the result; otherwise a new one, as add, sub and mul.
-word add_into(word a, word b);
+inline word add_into(word a, word b) { return snk_int_add_into(a, b); }
+inline word sub_into(word a, word b) { return snk_int_sub_into(a, b); }
+inline word mul_into(word a, word b) { return snk_int_mul_into(a, b); }
+inline word or_into(word a, word b) { return snk_int_or_into(a, b); }
 // A new big int of the current heap with a's value (a big int, maybe of another heap or a
 // constant): jobs' send().
-word copy(word a);
-word sub_into(word a, word b);
-word mul_into(word a, word b);
-word or_into(word a, word b);
-word neg(word a);
-word abs(word a);
-word invert(word a);
-word and_(word a, word b);
-word or_(word a, word b);
-word xor_(word a, word b);
+inline word copy(word a) { return snk_int_copy(a); }
+inline word neg(word a) { return snk_int_neg(a); }
+inline word abs(word a) { return snk_int_abs(a); }
+inline word invert(word a) { return snk_int_invert(a); }
+inline word and_(word a, word b) { return snk_int_and(a, b); }
+inline word or_(word a, word b) { return snk_int_or(a, b); }
+inline word xor_(word a, word b) { return snk_int_xor(a, b); }
 SNAKEHEAD_RAISES word floordiv(word a, word b);
 SNAKEHEAD_RAISES word mod(word a, word b);
 SNAKEHEAD_RAISES word divmod(word a, word b, word* rem);
 SNAKEHEAD_RAISES word lshift(word a, word n);
 SNAKEHEAD_RAISES word rshift(word a, word n);
-word pow(word a, word n);
+inline word pow(word a, word n) { return snk_int_pow(a, n); }
 SNAKEHEAD_RAISES word pow_mod(word a, word n, word m);
-int compare(word a, word b);
-int compare_double(word a, double x);
-std::int64_t hash(word a);
+inline int compare(word a, word b) { return snk_int_compare(a, b); }
+inline int compare_double(word a, double x) { return snk_int_compare_double(a, x); }
+inline std::int64_t hash(word a) { return snk_int_hash(a); }
 SNAKEHEAD_RAISES double to_double(word a);
 SNAKEHEAD_RAISES double truediv(word a, word b);
 }  // namespace bigint

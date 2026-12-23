@@ -5,15 +5,11 @@
 // - grouped() (format()'s thousands separators) from Objects/unicodeobject.c's
 //   _PyUnicode_InsertThousandsGrouping: one fixed group size and a one-byte separator, built
 //   into a std::string from the right and reversed, with no separate counting pass;
-// - adjust() from its ADJUST_INDICES macro: a function over 64-bit ints and optional bounds;
-// - final_sigma() and append_lower() from its handle_capital_sigma and lower_ucs4: over UTF-8
-//   bytes instead of code point indexes, with our own tables (unicode_data.cpp);
-// - the full case mappings' packing (`length << 24 | offset` into `special`, the ext_* flags)
-//   from Objects/unicodectype.c (EXTENDED_CASE_MASK and the >> 24 length): our own records;
 // - g_form()'s choice of exponent notation (decpt <= -4 or decpt > precision, one less with
 //   no type) from Python/pystrtod.c's format_float_short: digits from std::to_chars.
+// (what is adapted for the case mappings is in the C core, core/text.c.)
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Copyright (c) Corporation
-// for National Research Initiatives (unicodeobject.c and unicodectype.c say so). Used under the
+// for National Research Initiatives (unicodeobject.c says so). Used under the
 // PSF License Agreement, with the rest of CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON).
 // unicodeobject.c also carries this notice for the original string type, kept here as it
 // keeps it:
@@ -64,8 +60,10 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/str.hpp"
 #include "snakehead/bigint.hpp"
+#include "snakehead/core/bytes.h"
+#include "snakehead/core/text.h"
+#include "snakehead/core/unicode.h"
 #endif
-#include "unicode_data.hpp"
 
 namespace snakehead {
 
@@ -111,103 +109,40 @@ str type_repr(const Descriptor* d)
 
 namespace {
 
-bool continuation(char b) { return (static_cast<unsigned char>(b) & 0xC0) == 0x80; }
-
-std::int64_t code_points(std::string_view t)
-{
-    std::int64_t n = 0;
-    for (const char b : t)
-        n += continuation(b) ? 0 : 1;
-    return n;
-}
-
+// The C core's operations on text (snakehead/core/text.h, bytes.h) over views and strings
+bool continuation(char b) { return snk_utf8_is_continuation(b); }
+std::int64_t code_points(std::string_view t) { return snk_utf8_length(t.data(), t.size()); }
 // The byte offset of code point i, 0 <= i <= length.
 std::size_t offset_of(std::string_view t, std::int64_t length, std::int64_t i)
 {
-    if (length == static_cast<std::int64_t>(t.size()))   // all ASCII
-        return static_cast<std::size_t>(i);
-    std::size_t at = 0;
-    for (std::int64_t k = 0; k < i; ++k) {
-        ++at;
-        while (at < t.size() && continuation(t[at]))
-            ++at;
-    }
-    return at;
+    return snk_utf8_offset(t.data(), t.size(), length, i);
 }
-
 // The code point starting at byte `at`, which moves past it.
-char32_t decode(std::string_view t, std::size_t& at)
-{
-    const auto b = static_cast<unsigned char>(t[at++]);
-    if (b < 0x80)
-        return b;
-    int extra = b >= 0xF0 ? 3 : (b >= 0xE0 ? 2 : 1);
-    char32_t c = b & (0x3F >> extra);
-    for (; extra > 0 && at < t.size(); --extra)
-        c = (c << 6) | (static_cast<unsigned char>(t[at++]) & 0x3F);
-    return c;
-}
-
-// The start of the code point that ends at byte `end`.
-std::size_t back(std::string_view t, std::size_t end)
-{
-    std::size_t at = end - 1;
-    while (at > 0 && continuation(t[at]))
-        --at;
-    return at;
-}
-
-// UTF-8; a lone surrogate (from chr) in the three-byte form.
+char32_t decode(std::string_view t, std::size_t& at) { return snk_utf8_decode(t.data(), t.size(), &at); }
 void encode(char32_t c, std::string& out)
 {
-    if (c < 0x80) {
-        out += static_cast<char>(c);
-    } else if (c < 0x800) {
-        out += static_cast<char>(0xC0 | (c >> 6));
-        out += static_cast<char>(0x80 | (c & 0x3F));
-    } else if (c < 0x10000) {
-        out += static_cast<char>(0xE0 | (c >> 12));
-        out += static_cast<char>(0x80 | ((c >> 6) & 0x3F));
-        out += static_cast<char>(0x80 | (c & 0x3F));
-    } else {
-        out += static_cast<char>(0xF0 | (c >> 18));
-        out += static_cast<char>(0x80 | ((c >> 12) & 0x3F));
-        out += static_cast<char>(0x80 | ((c >> 6) & 0x3F));
-        out += static_cast<char>(0x80 | (c & 0x3F));
-    }
+    char bytes[SNK_UTF8_MAX];
+    const std::size_t n = snk_utf8_encode(c, bytes);
+    if (n == 1)
+        out += bytes[0];
+    else
+        out.append(bytes, n);
 }
+bool is_space(char32_t c) { return snk_is_space(c); }
 
-// str.isspace() for one code point: Python's whitespace.
-bool is_space(char32_t c)
+// The first match of p in t at `from` or after, and the last one: npos without one
+static_assert(std::string_view::npos == SNK_NOT_FOUND);
+std::size_t find_in(std::string_view t, std::string_view p, std::size_t from = 0)
 {
-    return (c >= 0x09 && c <= 0x0D) || (c >= 0x1C && c <= 0x20) || c == 0x85 || c == 0xA0 || c == 0x1680 ||
-           (c >= 0x2000 && c <= 0x200A) || c == 0x2028 || c == 0x2029 || c == 0x202F || c == 0x205F ||
-           c == 0x3000;
+    return snk_bytes_find(t.data(), t.size(), p.data(), p.size(), from);
 }
+std::size_t rfind_in(std::string_view t, std::string_view p) { return snk_bytes_rfind(t.data(), t.size(), p.data(), p.size()); }
+std::int64_t count_in(std::string_view t, std::string_view p) { return snk_bytes_count(t.data(), t.size(), p.data(), p.size()); }
 
-// Code points that repr() escapes (see str.hpp): those str.isprintable() rejects.
-bool escaped_in_repr(char32_t c) { return (unicode::record(c).flags & unicode::printable) == 0; }
-
-template <class Member>
-std::string_view strip_view(std::string_view t, bool left, bool right, Member member)
+std::string_view strip_view(std::string_view t, bool left, bool right)
 {
     std::size_t begin = 0, end = t.size();
-    if (left) {
-        while (begin < end) {
-            std::size_t next = begin;
-            if (!member(decode(t, next)))
-                break;
-            begin = next;
-        }
-    }
-    if (right) {
-        while (end > begin) {
-            std::size_t start = back(t, end), at = start;
-            if (!member(decode(t, at)))
-                break;
-            end = start;
-        }
-    }
+    snk_text_strip(t.data(), &begin, &end, left, right);
     return t.substr(begin, end - begin);
 }
 
@@ -222,12 +157,22 @@ std::vector<char32_t> decode_all(std::string_view t)
 str strip_chars(std::string_view t, std::string_view chars, bool left, bool right)
 {
     const std::vector<char32_t> set = decode_all(chars);
-    return str(strip_view(t, left, right, [&](char32_t c) {
-        for (const char32_t s : set)
-            if (s == c)
-                return true;
-        return false;
-    }));
+    const auto member = [&](char32_t c) { return std::find(set.begin(), set.end(), c) != set.end(); };
+    std::size_t begin = 0, end = t.size();
+    while (left && begin < end) {
+        std::size_t next = begin;
+        if (!member(decode(t, next)))
+            break;
+        begin = next;
+    }
+    while (right && end > begin) {
+        const std::size_t start = snk_utf8_back(t.data(), end);
+        std::size_t at = start;
+        if (!member(decode(t, at)))
+            break;
+        end = start;
+    }
+    return str(t.substr(begin, end - begin));
 }
 
 }  // namespace
@@ -321,13 +266,13 @@ str str::slice_stepped(Bound start, Bound stop, Int step) const
     return str(std::move(out));
 }
 
-bool str::contains(const str& part) const { return view().find(part.view()) != std::string_view::npos; }
+bool str::contains(const str& part) const { return find_in(view(), part.view()) != std::string_view::npos; }
 bool str::startswith(const str& prefix) const { return view().starts_with(prefix.view()); }
 bool str::endswith(const str& suffix) const { return view().ends_with(suffix.view()); }
 
 Int str::find(const str& part) const
 {
-    const std::size_t at = view().find(part.view());
+    const std::size_t at = find_in(view(), part.view());
     return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
 }
 
@@ -336,10 +281,7 @@ Int str::count(const str& part) const
     const std::string_view t = view(), p = part.view();
     if (p.empty())
         return size().value() + 1;
-    std::int64_t n = 0;
-    for (std::size_t at = t.find(p); at != std::string_view::npos; at = t.find(p, at + p.size()))
-        ++n;
-    return n;
+    return count_in(t, p);
 }
 
 str str::replace(const str& old, const str& replacement) const
@@ -357,7 +299,7 @@ str str::replace(const str& old, const str& replacement) const
         return str(std::move(out));
     }
     std::size_t from = 0;
-    for (std::size_t at = t.find(o); at != std::string_view::npos; at = t.find(o, from)) {
+    for (std::size_t at = find_in(t, o); at != std::string_view::npos; at = find_in(t, o, from)) {
         out += t.substr(from, at - from);
         out += r;
         from = at + o.size();
@@ -366,9 +308,9 @@ str str::replace(const str& old, const str& replacement) const
     return str(std::move(out));
 }
 
-str str::strip() const { return str(strip_view(view(), true, true, is_space)); }
-str str::lstrip() const { return str(strip_view(view(), true, false, is_space)); }
-str str::rstrip() const { return str(strip_view(view(), false, true, is_space)); }
+str str::strip() const { return str(strip_view(view(), true, true)); }
+str str::lstrip() const { return str(strip_view(view(), true, false)); }
+str str::rstrip() const { return str(strip_view(view(), false, true)); }
 str str::strip(const str& chars) const { return strip_chars(view(), chars.view(), true, true); }
 str str::lstrip(const str& chars) const { return strip_chars(view(), chars.view(), true, false); }
 str str::rstrip(const str& chars) const { return strip_chars(view(), chars.view(), false, true); }
@@ -406,7 +348,7 @@ list<str> str::split_on(const str& separator) const
     const std::string_view t = view(), s = separator.view();
     list<str> out;
     std::size_t from = 0;
-    for (std::size_t at = t.find(s); at != std::string_view::npos; at = t.find(s, from)) {
+    for (std::size_t at = find_in(t, s); at != std::string_view::npos; at = find_in(t, s, from)) {
         out.append(str(t.substr(from, at - from)));
         from = at + s.size();
     }
@@ -476,35 +418,9 @@ str repr(const str& s)
         t.find('\'') != std::string_view::npos && t.find('"') == std::string_view::npos;
     const char quote = double_quotes ? '"' : '\'';
     std::string out(1, quote);
-    for (std::size_t at = 0; at < t.size();) {
-        const char32_t c = decode(t, at);
-        char buf[16];
-        if (c == static_cast<char32_t>(quote) || c == '\\') {
-            out += '\\';
-            out += static_cast<char>(c);
-        } else if (c == '\t') {
-            out += "\\t";
-        } else if (c == '\n') {
-            out += "\\n";
-        } else if (c == '\r') {
-            out += "\\r";
-        } else if (c < 0x20 || c == 0x7F) {
-            std::snprintf(buf, sizeof buf, "\\x%02x", static_cast<unsigned>(c));
-            out += buf;
-        } else if (c < 0x7F) {
-            out += static_cast<char>(c);
-        } else if (escaped_in_repr(c)) {
-            if (c <= 0xFF)
-                std::snprintf(buf, sizeof buf, "\\x%02x", static_cast<unsigned>(c));
-            else if (c <= 0xFFFF)
-                std::snprintf(buf, sizeof buf, "\\u%04x", static_cast<unsigned>(c));
-            else
-                std::snprintf(buf, sizeof buf, "\\U%08x", static_cast<unsigned>(c));
-            out += buf;
-        } else {
-            encode(c, out);
-        }
-    }
+    char piece[256];
+    for (snk_text_cursor at{}; at.at < t.size();)
+        out.append(piece, snk_text_repr(piece, sizeof piece, t.data(), t.size(), quote, &at));
     out += quote;
     return str(std::move(out));
 }
@@ -535,11 +451,11 @@ std::uint64_t hash_key(const str& s)
 
 namespace {
 
-bool ascii_lower(char c) { return c >= 'a' && c <= 'z'; }
-bool ascii_upper(char c) { return c >= 'A' && c <= 'Z'; }
-bool ascii_digit(char c) { return c >= '0' && c <= '9'; }
-char to_upper(char c) { return ascii_lower(c) ? static_cast<char>(c - 32) : c; }
-char to_lower(char c) { return ascii_upper(c) ? static_cast<char>(c + 32) : c; }
+bool ascii_lower(char c) { return snk_ascii_is_lower(c); }
+bool ascii_upper(char c) { return snk_ascii_is_upper(c); }
+bool ascii_digit(char c) { return snk_ascii_is_digit(c); }
+char to_upper(char c) { return snk_ascii_to_upper(c); }
+char to_lower(char c) { return snk_ascii_to_lower(c); }
 
 std::string repeated(std::string_view unit, std::int64_t n)
 {
@@ -555,90 +471,21 @@ std::string repeated(std::string_view unit, std::int64_t n)
 
 namespace {
 
-using unicode::Record;
-
-constexpr std::uint16_t cased_flags = unicode::lower | unicode::upper | unicode::title;
-
-bool is_cased(char32_t c) { return (unicode::record(c).flags & cased_flags) != 0; }
-bool is_case_ignorable(char32_t c) { return (unicode::record(c).flags & unicode::case_ignorable) != 0; }
-
-// A full case mapping of c: a delta, or (with the record's ext_* flag) a run of `special`.
-void append_mapping(std::string& out, char32_t c, std::int32_t mapping, bool extended)
-{
-    if (!extended) {
-        encode(static_cast<char32_t>(static_cast<std::int32_t>(c) + mapping), out);
-        return;
-    }
-    const auto m = static_cast<std::uint32_t>(mapping);
-    for (std::uint32_t k = 0; k < (m >> 24); ++k)
-        encode(unicode::special[(m & 0xFFFFFF) + k], out);
-}
-
-void append_upper(std::string& out, char32_t c)
-{
-    const Record& r = unicode::record(c);
-    append_mapping(out, c, r.upper, (r.flags & unicode::ext_upper) != 0);
-}
-
-void append_title(std::string& out, char32_t c)
-{
-    const Record& r = unicode::record(c);
-    append_mapping(out, c, r.title, (r.flags & unicode::ext_title) != 0);
-}
-
-void append_fold(std::string& out, char32_t c)
-{
-    const Record& r = unicode::record(c);
-    append_mapping(out, c, r.fold, (r.flags & unicode::ext_fold) != 0);
-}
-
-// Whether the capital sigma between bytes `start` and `next` of t is final (CPython's
-// handle_capital_sigma): the nearest code point before it that is not case-ignorable is cased,
-// and the nearest after it that is not case-ignorable is not cased, or there is none.
-bool final_sigma(std::string_view t, std::size_t start, std::size_t next)
-{
-    bool before = false;
-    for (std::size_t j = start; j > 0;) {
-        j = back(t, j);
-        std::size_t at = j;
-        const char32_t c = decode(t, at);
-        if (!is_case_ignorable(c)) {
-            before = is_cased(c);
-            break;
-        }
-    }
-    if (!before)
-        return false;
-    for (std::size_t at = next; at < t.size();) {
-        const char32_t c = decode(t, at);
-        if (!is_case_ignorable(c))
-            return !is_cased(c);
-    }
-    return true;
-}
-
-// lower() of the code point c between bytes `start` and `next` of t (CPython's lower_ucs4).
-void append_lower(std::string& out, std::string_view t, std::size_t start, std::size_t next, char32_t c)
-{
-    if (c == 0x3A3) {   // capital sigma: final or not
-        encode(final_sigma(t, start, next) ? 0x3C2 : 0x3C3, out);
-        return;
-    }
-    const Record& r = unicode::record(c);
-    append_mapping(out, c, r.lower, (r.flags & unicode::ext_lower) != 0);
-}
-
-// Each code point of t through `each(out, start, next, c)`.
-template <class Each>
-str mapped(std::string_view t, Each each)
+// t in another case, by the core
+str mapped(std::string_view t, snk_case how)
 {
     std::string out;
-    out.reserve(t.size());
-    for (std::size_t at = 0; at < t.size();) {
-        const std::size_t start = at;
-        const char32_t c = decode(t, at);
-        each(out, start, at, c);
-    }
+    char piece[256];
+    for (snk_text_cursor at{}; at.at < t.size();)
+        out.append(piece, snk_text_map_case(piece, sizeof piece, t.data(), t.size(), how, &at));
+    return str(std::move(out));
+}
+
+// An ASCII text through snk_bytes_upper or snk_bytes_lower
+str mapped_ascii(std::string_view t, void (*map)(char*, const char*, std::size_t))
+{
+    std::string out(t);
+    map(out.data(), out.data(), out.size());
     return str(std::move(out));
 }
 
@@ -657,26 +504,24 @@ str str::upper() const
 {
     const std::string_view t = view();
     if (all_ascii())
-        return mapped_ascii(t, [](std::size_t, char c) { return to_upper(c); });
-    return mapped(t, [](std::string& out, std::size_t, std::size_t, char32_t c) { append_upper(out, c); });
+        return mapped_ascii(t, snk_bytes_upper);
+    return mapped(t, SNK_CASE_UPPER);
 }
 
 str str::lower() const
 {
     const std::string_view t = view();
     if (all_ascii())
-        return mapped_ascii(t, [](std::size_t, char c) { return to_lower(c); });
-    return mapped(t, [t](std::string& out, std::size_t start, std::size_t next, char32_t c) {
-        append_lower(out, t, start, next, c);
-    });
+        return mapped_ascii(t, snk_bytes_lower);
+    return mapped(t, SNK_CASE_LOWER);
 }
 
 str str::casefold() const
 {
     const std::string_view t = view();
     if (all_ascii())
-        return mapped_ascii(t, [](std::size_t, char c) { return to_lower(c); });
-    return mapped(t, [](std::string& out, std::size_t, std::size_t, char32_t c) { append_fold(out, c); });
+        return mapped_ascii(t, snk_bytes_lower);
+    return mapped(t, SNK_CASE_FOLD);
 }
 
 // the first code point in title case, the rest lowered (CPython 3.8 and later)
@@ -685,12 +530,7 @@ str str::capitalize() const
     const std::string_view t = view();
     if (all_ascii())
         return mapped_ascii(t, [](std::size_t i, char c) { return i == 0 ? to_upper(c) : to_lower(c); });
-    return mapped(t, [t](std::string& out, std::size_t start, std::size_t next, char32_t c) {
-        if (start == 0)
-            append_title(out, c);
-        else
-            append_lower(out, t, start, next, c);
-    });
+    return mapped(t, SNK_CASE_CAPITALIZE);
 }
 
 // title case after an uncased code point, lowered after a cased one
@@ -705,13 +545,7 @@ str str::title() const
             return was ? to_lower(c) : to_upper(c);
         });
     }
-    return mapped(t, [t, &previous_cased](std::string& out, std::size_t start, std::size_t next, char32_t c) {
-        if (previous_cased)
-            append_lower(out, t, start, next, c);
-        else
-            append_title(out, c);
-        previous_cased = is_cased(c);
-    });
+    return mapped(t, SNK_CASE_TITLE);
 }
 
 // uppercase code points lowered, lowercase ones uppercased, the others (titlecase too) kept
@@ -720,107 +554,30 @@ str str::swapcase() const
     const std::string_view t = view();
     if (all_ascii())
         return mapped_ascii(t, [](std::size_t, char c) { return ascii_lower(c) ? to_upper(c) : to_lower(c); });
-    return mapped(t, [t](std::string& out, std::size_t start, std::size_t next, char32_t c) {
-        const std::uint16_t flags = unicode::record(c).flags;
-        if (flags & unicode::upper)
-            append_lower(out, t, start, next, c);
-        else if (flags & unicode::lower)
-            append_upper(out, c);
-        else
-            encode(c, out);
-    });
+    return mapped(t, SNK_CASE_SWAP);
 }
 
-bool str::all_have(std::uint16_t properties) const
-{
-    const std::string_view t = view();
-    if (t.empty())
-        return false;
-    for (std::size_t at = 0; at < t.size();)
-        if ((unicode::record(decode(t, at)).flags & properties) == 0)
-            return false;
-    return true;
-}
+bool str::all_have(std::uint16_t properties) const { return snk_text_all_have(view().data(), view().size(), properties); }
 
-bool str::isdigit_() const { return all_have(unicode::digit); }
-bool str::isdecimal_() const { return all_have(unicode::decimal); }
-bool str::isnumeric_() const { return all_have(unicode::numeric); }
-bool str::isalpha_() const { return all_have(unicode::alpha); }
-bool str::isalnum_() const { return all_have(unicode::alpha | unicode::decimal | unicode::digit | unicode::numeric); }
-bool str::isprintable_() const { return view().empty() || all_have(unicode::printable); }
+bool str::isdigit_() const { return all_have(SNK_UNICODE_DIGIT); }
+bool str::isdecimal_() const { return all_have(SNK_UNICODE_DECIMAL); }
+bool str::isnumeric_() const { return all_have(SNK_UNICODE_NUMERIC); }
+bool str::isalpha_() const { return all_have(SNK_UNICODE_ALPHA); }
+bool str::isalnum_() const { return all_have(SNK_UNICODE_ALPHA | SNK_UNICODE_DECIMAL | SNK_UNICODE_DIGIT | SNK_UNICODE_NUMERIC); }
+bool str::isprintable_() const { return view().empty() || all_have(SNK_UNICODE_PRINTABLE); }
 
 // at least one code point with the `cased` property, and none with an `other` one
 bool str::cased_as(std::uint16_t cased, std::uint16_t other) const
 {
-    const std::string_view t = view();
-    bool any = false;
-    for (std::size_t at = 0; at < t.size();) {
-        const std::uint16_t flags = unicode::record(decode(t, at)).flags;
-        if (flags & other)
-            return false;
-        any = any || (flags & cased) != 0;
-    }
-    return any;
+    return snk_text_cased_as(view().data(), view().size(), cased, other);
 }
 
-bool str::isupper_() const { return cased_as(unicode::upper, unicode::lower | unicode::title); }
-bool str::islower_() const { return cased_as(unicode::lower, unicode::upper | unicode::title); }
-
-// uppercase and titlecase code points only after uncased ones, lowercase only after cased ones
-bool str::istitle_() const
-{
-    const std::string_view t = view();
-    bool any = false, previous_cased = false;
-    for (std::size_t at = 0; at < t.size();) {
-        const std::uint16_t flags = unicode::record(decode(t, at)).flags;
-        if (flags & (unicode::upper | unicode::title)) {
-            if (previous_cased)
-                return false;
-            previous_cased = any = true;
-        } else if (flags & unicode::lower) {
-            if (!previous_cased)
-                return false;
-            previous_cased = any = true;
-        } else {
-            previous_cased = false;
-        }
-    }
-    return any;
-}
-
-// XID_Start (or '_') first, XID_Continue after; keywords count, as in CPython
-bool str::isidentifier_() const
-{
-    const std::string_view t = view();
-    if (t.empty())
-        return false;
-    for (std::size_t at = 0; at < t.size();) {
-        const bool first = at == 0;
-        const std::uint16_t flags = unicode::record(decode(t, at)).flags;
-        if ((flags & (first ? unicode::xid_start : unicode::xid_continue)) == 0)
-            return false;
-    }
-    return true;
-}
-
-bool str::isspace_() const
-{
-    const std::string_view t = view();
-    if (t.empty())
-        return false;
-    for (std::size_t at = 0; at < t.size();)
-        if (!is_space(decode(t, at)))
-            return false;
-    return true;
-}
-
-bool str::isascii_() const
-{
-    for (const char b : view())
-        if (static_cast<unsigned char>(b) >= 0x80)
-            return false;
-    return true;
-}
+bool str::isupper_() const { return cased_as(SNK_UNICODE_UPPER, SNK_UNICODE_LOWER | SNK_UNICODE_TITLE); }
+bool str::islower_() const { return cased_as(SNK_UNICODE_LOWER, SNK_UNICODE_UPPER | SNK_UNICODE_TITLE); }
+bool str::istitle_() const { return snk_text_is_title(view().data(), view().size()); }
+bool str::isidentifier_() const { return snk_text_is_identifier(view().data(), view().size()); }
+bool str::isspace_() const { return snk_text_is_space(view().data(), view().size()); }
+bool str::isascii_() const { return snk_bytes_is_ascii(view().data(), view().size()); }
 
 // left and right padding to a width in code points; CPython's center puts the odd one on the
 // left when the width is odd
@@ -850,34 +607,15 @@ str str::zfill(Int width) const
 
 Int str::rfind(const str& part) const
 {
-    const auto at = view().rfind(part.view());
+    const std::size_t at = rfind_in(view(), part.view());
     return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
 }
 
 namespace {
-// CPython's ADJUST_INDICES: the bounds of s[start:end] in code points (start may be past the end)
+// The bounds of s[start:end] in code points (start may be past the end)
 void adjust(Bound start, Bound end, std::int64_t n, std::int64_t& a, std::int64_t& b)
 {
-    a = start.given ? start.value : 0;
-    b = end.given ? end.value : n;
-    if (b > n)
-        b = n;
-    else if (b < 0) {
-        b += n;
-        if (b < 0)
-            b = 0;
-    }
-    if (a < 0) {
-        a += n;
-        if (a < 0)
-            a = 0;
-    }
-}
-
-bool line_break(char32_t c)
-{
-    return c == '\n' || c == '\r' || c == 0x0B || c == 0x0C || c == 0x1C || c == 0x1D || c == 0x1E || c == 0x85 ||
-           c == 0x2028 || c == 0x2029;
+    snk_adjust_range(start.given, start.value, end.given, end.value, n, &a, &b);
 }
 }  // namespace
 
@@ -890,7 +628,7 @@ Int str::find(const str& part, Bound start, Bound end) const
         return -1;
     const std::string_view t = view();
     const std::size_t from = offset_of(t, n, a), to = offset_of(t, n, b);
-    const std::size_t at = t.substr(from, to - from).find(part.view());
+    const std::size_t at = find_in(t.substr(from, to - from), part.view());
     return at == std::string_view::npos ? -1 : a + code_points(t.substr(from, at));
 }
 
@@ -903,7 +641,7 @@ Int str::rfind(const str& part, Bound start, Bound end) const
         return -1;
     const std::string_view t = view();
     const std::size_t from = offset_of(t, n, a), to = offset_of(t, n, b);
-    const std::size_t at = t.substr(from, to - from).rfind(part.view());
+    const std::size_t at = rfind_in(t.substr(from, to - from), part.view());
     return at == std::string_view::npos ? -1 : a + code_points(t.substr(from, at));
 }
 
@@ -918,11 +656,7 @@ Int str::count(const str& part, Bound start, Bound end) const
         return b - a + 1;
     const std::string_view t = view();
     const std::size_t from = offset_of(t, n, a), to = offset_of(t, n, b);
-    const std::string_view w = t.substr(from, to - from), p = part.view();
-    std::int64_t k = 0;
-    for (std::size_t at = w.find(p); at != std::string_view::npos; at = w.find(p, at + p.size()))
-        ++k;
-    return k;
+    return count_in(t.substr(from, to - from), part.view());
 }
 
 bool str::startswith(const str& prefix, Bound start, Bound end) const
@@ -1007,7 +741,7 @@ str str::replace(const str& old, const str& replacement, Int count) const
         return str(std::move(out));
     }
     std::size_t from = 0;
-    for (std::size_t at = t.find(o); at != std::string_view::npos && left > 0; at = t.find(o, from), --left) {
+    for (std::size_t at = find_in(t, o); at != std::string_view::npos && left > 0; at = find_in(t, o, from), --left) {
         out += t.substr(from, at - from);
         out += r;
         from = at + o.size();
@@ -1019,7 +753,7 @@ str str::replace(const str& old, const str& replacement, Int count) const
 std::tuple<str, str, str> str::partition_on(const str& separator, bool from_right) const
 {
     const std::string_view t = view(), s = separator.view();
-    const std::size_t at = from_right ? t.rfind(s) : t.find(s);
+    const std::size_t at = from_right ? rfind_in(t, s) : find_in(t, s);
     if (at == std::string_view::npos)
         return from_right ? std::tuple<str, str, str>{str(""), str(""), *this} : std::tuple<str, str, str>{*this, str(""), str("")};
     return {str(t.substr(0, at)), separator, str(t.substr(at + s.size()))};
@@ -1032,7 +766,7 @@ list<str> str::split_at_most(const str& separator, Int maxsplit, bool from_right
     std::vector<std::string_view> parts;
     if (!from_right) {
         std::size_t from = 0;
-        for (std::size_t at = t.find(s); at != std::string_view::npos && left > 0; at = t.find(s, from), --left) {
+        for (std::size_t at = find_in(t, s); at != std::string_view::npos && left > 0; at = find_in(t, s, from), --left) {
             parts.push_back(t.substr(from, at - from));
             from = at + s.size();
         }
@@ -1040,7 +774,7 @@ list<str> str::split_at_most(const str& separator, Int maxsplit, bool from_right
     } else {
         std::size_t to = t.size();
         while (left > 0 && to >= s.size()) {
-            const std::size_t at = t.substr(0, to).rfind(s);
+            const std::size_t at = rfind_in(t.substr(0, to), s);
             if (at == std::string_view::npos)
                 break;
             parts.push_back(t.substr(at + s.size(), to - at - s.size()));
@@ -1125,7 +859,7 @@ list<str> str::splitlines(bool keepends) const
     for (std::size_t at = 0; at < t.size();) {
         const std::size_t here = at;
         const char32_t c = decode(t, at);
-        if (!line_break(c))
+        if (!snk_is_line_break(c))
             continue;
         if (c == '\r' && at < t.size() && t[at] == '\n')
             ++at;   // \r\n is one break
@@ -1646,69 +1380,33 @@ std::int32_t single_code_point(const str& s)
 }
 
 // int() and float() take any Unicode decimal digit as its ASCII digit, as CPython does
-// (_PyUnicode_TransformDecimalAndSpaceToASCII): `int("٣٤")` is 34. Decimal digits come in
-// runs of ten from 0 (a Unicode stability policy), so a digit's value is its place in its run.
+// (_PyUnicode_TransformDecimalAndSpaceToASCII): `int("٣٤")` is 34.
 std::string ascii_digits(std::string_view text)
 {
-    std::string out;
-    out.reserve(text.size());
-    for (std::size_t at = 0; at < text.size();) {
-        const std::size_t from = at;
-        const char32_t c = decode(text, at);
-        if (c >= 0x80 && (unicode::record(c).flags & unicode::decimal) != 0) {
-            char32_t first = c;
-            while ((unicode::record(first - 1).flags & unicode::decimal) != 0)
-                --first;
-            out += static_cast<char>('0' + (c - first) % 10);
-        } else {
-            out.append(text.substr(from, at - from));
-        }
-    }
+    std::string out(text.size(), '\0');
+    out.resize(snk_text_ascii_digits(out.data(), text.data(), text.size()));
     return out;
 }
 
-bool all_ascii(std::string_view text)
+bool all_ascii(std::string_view text) { return snk_bytes_is_ascii(text.data(), text.size()); }
+
+// (str.hpp) what the core's parser says, as parse_int and parse_int_base return it
+int parse_status(snk_status status)
 {
-    return std::all_of(text.begin(), text.end(), [](char c) { return static_cast<unsigned char>(c) < 0x80; });
+    switch (status) {
+    case SNK_OK: return 0;
+    case SNK_ERR_RANGE: return 2;
+    case SNK_ERR_BASE: return 3;
+    default: return 1;
+    }
 }
 
 int parse_int(std::string_view text, std::int64_t& out)
 {
-    if (!all_ascii(text)) {
-        const std::string ascii = ascii_digits(text);
-        if (ascii != text)
-            return parse_int(ascii, out);
-    }
-    const std::string_view t = strip_view(text, true, true, is_space);
-    std::size_t at = 0;
-    bool negative = false;
-    if (at < t.size() && (t[at] == '+' || t[at] == '-'))
-        negative = t[at++] == '-';
-    if (at == t.size())
-        return 1;
-    // the magnitude, up to 2**63 (the most negative value)
-    const std::uint64_t limit = negative ? 9223372036854775808ULL : 9223372036854775807ULL;
-    std::uint64_t magnitude = 0;
-    bool overflow = false;
-    for (std::size_t i = at; i < t.size(); ++i) {
-        const char c = t[i];
-        if (c == '_') {   // only between two digits, as in a literal
-            if (i == at || i + 1 == t.size() || t[i + 1] < '0' || t[i + 1] > '9' || t[i - 1] < '0' || t[i - 1] > '9')
-                return 1;
-            continue;
-        }
-        if (c < '0' || c > '9')
-            return 1;
-        const auto digit = static_cast<std::uint64_t>(c - '0');
-        if (magnitude > (limit - digit) / 10)
-            overflow = true;   // keeps reading: a later bad character is still a ValueError
-        else
-            magnitude = magnitude * 10 + digit;
-    }
-    if (overflow)
-        return 2;
-    out = negative ? static_cast<std::int64_t>(0 - magnitude) : static_cast<std::int64_t>(magnitude);
-    return 0;
+    if (all_ascii(text))
+        return parse_status(snk_text_parse_int(text.data(), text.size(), &out));
+    const std::string ascii = ascii_digits(text);
+    return parse_status(snk_text_parse_int(ascii.data(), ascii.size(), &out));
 }
 
 #if SNAKEHEAD_BIGINT
@@ -1716,7 +1414,7 @@ int parse_int(std::string_view text, std::int64_t& out)
 Int parse_big(std::string_view text, int base)
 {
     const std::string ascii = all_ascii(text) ? std::string(text) : ascii_digits(text);
-    const std::string_view t = strip_view(ascii, true, true, is_space);
+    const std::string_view t = strip_view(ascii, true, true);
     std::size_t at = 0;
     bool negative = false;
     if (at < t.size() && (t[at] == '+' || t[at] == '-'))
@@ -1739,98 +1437,12 @@ Int parse_big(std::string_view text, int base)
 }
 #endif
 
-// The value of a digit c in a base up to 36, or -1 when c is not one.
-int digit_value(char c)
-{
-    if (c >= '0' && c <= '9')
-        return c - '0';
-    if (c >= 'a' && c <= 'z')
-        return c - 'a' + 10;
-    if (c >= 'A' && c <= 'Z')
-        return c - 'A' + 10;
-    return -1;
-}
-
 int parse_int_base(std::string_view text, int base, std::int64_t& out)
 {
-    if (base != 0 && (base < 2 || base > 36))
-        return 3;
-    if (!all_ascii(text)) {
-        const std::string ascii = ascii_digits(text);
-        if (ascii != text)
-            return parse_int_base(ascii, base, out);
-    }
-    const std::string_view t = strip_view(text, true, true, is_space);
-    std::size_t at = 0;
-    bool negative = false;
-    if (at < t.size() && (t[at] == '+' || t[at] == '-'))
-        negative = t[at++] == '-';
-    // base 0: a prefix names the base; without one, an initial 0 allows only zeros (CPython's
-    // "leading zeros in decimal integer literals are not permitted"). A base in 2..36 takes only
-    // the prefix that names it, as CPython does (so int("0b1", 16) is 177).
-    int effective = base == 0 ? 10 : base;
-    bool leading_zero_decimal = false;
-    bool after_prefix = false;
-    if (at + 1 < t.size() && t[at] == '0') {
-        const char p = t[at + 1];
-        if (base == 0 || base == 16) {
-            if (p == 'x' || p == 'X') {
-                effective = 16;
-                at += 2;
-                after_prefix = true;
-            }
-        }
-        if (!after_prefix && (base == 0 || base == 8) && (p == 'o' || p == 'O')) {
-            effective = 8;
-            at += 2;
-            after_prefix = true;
-        }
-        if (!after_prefix && (base == 0 || base == 2) && (p == 'b' || p == 'B')) {
-            effective = 2;
-            at += 2;
-            after_prefix = true;
-        }
-        if (!after_prefix && base == 0)
-            leading_zero_decimal = true;
-    }
-    // the magnitude, up to 2**63 (the most negative value)
-    const std::uint64_t limit = negative ? 9223372036854775808ULL : 9223372036854775807ULL;
-    std::uint64_t magnitude = 0;
-    bool overflow = false;
-    bool any_nonzero = false;
-    bool seen_digit = false;
-    bool last_was_digit = after_prefix;   // an underscore may follow the prefix
-    for (std::size_t i = at; i < t.size(); ++i) {
-        const char c = t[i];
-        if (c == '_') {
-            // only between two digits, or after a prefix, as in a literal
-            if (!last_was_digit || i + 1 == t.size())
-                return 1;
-            const int next = digit_value(t[i + 1]);
-            if (next < 0 || next >= effective)
-                return 1;
-            last_was_digit = false;
-            continue;
-        }
-        const int d = digit_value(c);
-        if (d < 0 || d >= effective)
-            return 1;
-        seen_digit = true;
-        if (d != 0)
-            any_nonzero = true;
-        const auto digit = static_cast<std::uint64_t>(d);
-        if (magnitude > (limit - digit) / static_cast<std::uint64_t>(effective))
-            overflow = true;   // keeps reading: a later bad character is still a ValueError
-        else
-            magnitude = magnitude * static_cast<std::uint64_t>(effective) + digit;
-        last_was_digit = true;
-    }
-    if (!seen_digit || (leading_zero_decimal && any_nonzero))
-        return 1;
-    if (overflow)
-        return 2;
-    out = negative ? static_cast<std::int64_t>(0 - magnitude) : static_cast<std::int64_t>(magnitude);
-    return 0;
+    if (all_ascii(text))
+        return parse_status(snk_text_parse_int_base(text.data(), text.size(), base, &out));
+    const std::string ascii = ascii_digits(text);
+    return parse_status(snk_text_parse_int_base(ascii.data(), ascii.size(), base, &out));
 }
 
 bool parse_float(std::string_view text, double& out)
@@ -1840,7 +1452,7 @@ bool parse_float(std::string_view text, double& out)
         if (ascii != text)
             return parse_float(ascii, out);
     }
-    const std::string_view t = strip_view(text, true, true, is_space);
+    const std::string_view t = strip_view(text, true, true);
     std::size_t at = 0;
     bool negative = false;
     if (at < t.size() && (t[at] == '+' || t[at] == '-'))

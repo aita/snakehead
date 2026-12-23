@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: MIT AND PSF-2.0
+// The runtime's C core: Python's int of any size, as operations on the tagged word
+// (docs/design/integers.md; runtime/src/core/bigint.c). snakehead/bigint.hpp is its C++ face, and
+// says what each operation does.
+//
+// The word, 64 bits on every target:
+//
+//   bit 0 == 0             a small integer: the word is the value * 2      -2**62 ... 2**62 - 1
+//   (word & 3) == 1        a big integer: the word is its snk_big's address + 1
+//   word == 3, word == 7   False, True
+//
+// A result in the small range is always the small word. An operand is only read, but in the
+// ..._into functions. An operation that can fail returns a snk_status and writes its result
+// through its last parameters, the word of 0 (or 0.0) with an error.
+//
+// The digit of 30 bits and the limits are those of CPython 3.14's Objects/longobject.c. Copyright
+// (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement,
+// with the rest of CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON).
+#ifndef SNAKEHEAD_CORE_BIGINT_H
+#define SNAKEHEAD_CORE_BIGINT_H
+
+#include "base.h"
+
+SNK_BEGIN_DECLS
+
+typedef int64_t snk_word;
+typedef uint32_t snk_digit;   // 30 bits used
+
+#define SNK_DIGIT_BITS 30
+#define SNK_INT_MAX_STR_DIGITS 4300   // CPython's limit on a conversion to or from decimal text
+
+// A big integer: a cell of the collector's heap (or a constant of the program with the same
+// layout, snakehead::bigint::Constant). `type` is the collector's, and the core does not read it.
+// The digits, least significant first, start SNK_BIG_HEADER bytes into it on every target.
+typedef struct snk_big {
+    const void* type;
+    uint32_t capacity;   // the digits it has room for
+    int32_t size;        // the digits it has, negated for a negative value; never 0
+} snk_big;
+#define SNK_BIG_HEADER 16
+
+SNK_INLINE snk_digit* snk_big_digits(snk_big* b) { return (snk_digit*)((char*)b + SNK_BIG_HEADER); }
+
+// -- what it asks of the runtime (base.h) ----------------------------------------------------
+
+// A new cell of the current heap with room for `digits` digits, its size 0. It does not return
+// when the heap cannot hold it.
+snk_big* snk_rt_big_new(size_t digits);
+// b, which nothing holds any more, given back.
+void snk_rt_big_release(snk_big* b);
+// Whether b is a cell of the current heap (not of another, nor a constant).
+bool snk_rt_big_owned(const snk_big* b);
+
+// -- making words ----------------------------------------------------------------------------
+
+snk_word snk_int_from_i64(int64_t v);
+snk_word snk_int_from_u64(uint64_t v);
+snk_word snk_int_from_i128(int64_t hi, uint64_t lo);
+// `size` digits at `text`, each checked to be below `base`: SNK_ERR_TOO_MANY_DIGITS.
+snk_status snk_int_from_digits(const char* text, size_t size, int base, bool negative, snk_word* out);
+// SNK_ERR_INFINITY, SNK_ERR_NAN.
+snk_status snk_int_from_double(double x, snk_word* out);
+
+// -- reading words ---------------------------------------------------------------------------
+
+bool snk_int_to_i64(snk_word w, int64_t* out);
+bool snk_int_to_u64(snk_word w, uint64_t* out);
+uint64_t snk_int_low_bits(snk_word w);
+int snk_int_sign(snk_word w);
+int64_t snk_int_bit_length(snk_word w);
+
+// -- arithmetic ------------------------------------------------------------------------------
+
+snk_word snk_int_add(snk_word a, snk_word b);
+snk_word snk_int_sub(snk_word a, snk_word b);
+snk_word snk_int_mul(snk_word a, snk_word b);
+// The same, built in a's cell where it is of the current heap and has the room.
+snk_word snk_int_add_into(snk_word a, snk_word b);
+snk_word snk_int_sub_into(snk_word a, snk_word b);
+snk_word snk_int_mul_into(snk_word a, snk_word b);
+snk_word snk_int_or_into(snk_word a, snk_word b);
+snk_word snk_int_copy(snk_word a);
+snk_word snk_int_neg(snk_word a);
+snk_word snk_int_abs(snk_word a);
+snk_word snk_int_invert(snk_word a);
+snk_word snk_int_and(snk_word a, snk_word b);
+snk_word snk_int_or(snk_word a, snk_word b);
+snk_word snk_int_xor(snk_word a, snk_word b);
+snk_word snk_int_gcd(snk_word a, snk_word b);
+// a // b into *quo and a % b into *rem, either null where it is not wanted (it is then not made):
+// SNK_ERR_ZERO_DIVISION.
+snk_status snk_int_divmod(snk_word a, snk_word b, snk_word* quo, snk_word* rem);
+// SNK_ERR_NEGATIVE_SHIFT, SNK_ERR_SHIFT_TOO_LARGE.
+snk_status snk_int_lshift(snk_word a, snk_word n, snk_word* out);
+// SNK_ERR_NEGATIVE_SHIFT.
+snk_status snk_int_rshift(snk_word a, snk_word n, snk_word* out);
+snk_word snk_int_pow(snk_word a, snk_word n);   // n >= 0
+// SNK_ERR_ZERO_MODULUS, SNK_ERR_NOT_INVERTIBLE.
+snk_status snk_int_pow_mod(snk_word a, snk_word n, snk_word m, snk_word* out);
+
+// -- comparison, hash, float -----------------------------------------------------------------
+
+int snk_int_compare(snk_word a, snk_word b);            // -1, 0 or 1
+int snk_int_compare_double(snk_word a, double x);       // -1, 0 or 1, and 2 when x is a nan
+int64_t snk_int_hash(snk_word a);
+// SNK_ERR_FLOAT_OVERFLOW.
+snk_status snk_int_to_double(snk_word a, double* out);
+// SNK_ERR_ZERO_DIVISION, SNK_ERR_FLOAT_OVERFLOW.
+snk_status snk_int_truediv(snk_word a, snk_word b, double* out);
+
+// -- text ------------------------------------------------------------------------------------
+//
+// The caller's buffer holds the text, of a size asked first.
+
+// str(a) in two steps: ..._begin does the conversion and says how long the text is
+// (SNK_ERR_TOO_MANY_DIGITS: nothing to finish), then ..._finish writes the `length` characters
+// (no NUL) and gives back what the first step holds.
+typedef struct snk_int_decimal {
+    size_t length;
+    uint32_t* parts;   // base 10**9, least significant first: `small`, or memory of its own
+    size_t count;
+    bool negative;
+    uint32_t small[24];
+} snk_int_decimal;
+snk_status snk_int_decimal_begin(snk_int_decimal* d, snk_word a);
+void snk_int_decimal_finish(snk_int_decimal* d, char* out);
+
+// a in base 16, 8 or 2, "0x", "0o" or "0b" before the digits with `prefix`: the length of the
+// text, and the text itself.
+size_t snk_int_base_length(snk_word a, int base, bool prefix);
+void snk_int_base_write(snk_word a, int base, bool prefix, char* out);
+
+SNK_END_DECLS
+
+#endif

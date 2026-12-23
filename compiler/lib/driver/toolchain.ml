@@ -422,6 +422,27 @@ let c_compile_steps t ~includes ~deps src obj =
     [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/utf-8"; "/W3" ] @ opt_flags t @ debug
                                 @ List.map (fun d -> "/I" ^ d) includes @ [ "/sourceDependencies"; deps; "/c"; src; "/Fo" ^ obj ]) ]
 
+(* The steps that compile a unit of the runtime's C core (runtime/src/core/*.c) into [obj], as C11
+   with the toolchain's own driver: the profile's optimisation (link-time optimisation too, across
+   the two languages), the debug information and the defines the runtime's C++ is compiled with, and
+   floating point as strict (docs/design/c-core.md). SNAKEHEAD_CLANG_FLAGS reaches it as every other
+   unit; a flag that is C++'s alone gives no warning. *)
+let core_compile_steps t ~include_dir src obj =
+  let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
+  let gnu exe more =
+    let codeview = match t.kind with Clang _ when Sys.win32 -> [ "-gcodeview" ] | _ -> [] in
+    let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: codeview else [] in
+    [ step exe ([ "-x"; "c"; "-std=c11"; "-ffp-contract=off" ] @ more @ opt_flags t @ extra_clang_flags () @ debug
+                @ [ "-I" ^ include_dir; "-c"; src; "-o"; obj ]) ] in
+  match t.kind with
+  | Clang exe -> gnu exe [ "-Wno-unused-command-line-argument" ]
+  | Emscripten exe -> gnu exe ("-Wno-unused-command-line-argument" :: emscripten_flags)
+  | Gcc exe -> gnu exe []
+  | Msvc { cl; env } ->
+    let debug = if t.debug then [ "/Zi"; "/DSNAKEHEAD_DEBUG"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
+    [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/fp:precise"; "/utf-8"; "/W3" ] @ opt_flags t @ debug
+                                @ [ "/I" ^ include_dir; "/c"; src; "/Fo" ^ obj ]) ]
+
 (* What decides how [compile] compiles a unit, besides the unit and the include paths: an
    object built with other flags (another profile, link-time optimisation or not, debug
    information or not, SNAKEHEAD_CLANG_FLAGS) is not reused. *)

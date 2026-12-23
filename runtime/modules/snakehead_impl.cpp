@@ -78,6 +78,11 @@ module;
 #include "snakehead/gc/gc.hpp"
 #include "../include/snakehead/host.h"   // the C entries core.cpp defines
 #include "snakehead/gc/ref.hpp"
+// the runtime's C core: its units (runtime/src/core/*.c) are not the module's, but C's
+#include "snakehead/core/bigint.h"
+#include "snakehead/core/bytes.h"
+#include "snakehead/core/text.h"
+#include "snakehead/core/unicode.h"
 #include "snakehead/os.hpp"   // the runtime's mutex (text.cpp, report.cpp)
 
 module snakehead;
@@ -103,7 +108,6 @@ extern "C++" {
 #include "../src/report.cpp"
 #include "../src/str.cpp"
 #include "../src/text.cpp"
-#include "../src/unicode_data.cpp"
 #if defined(__clang__) && __clang_major__ >= 19
 }
 #endif

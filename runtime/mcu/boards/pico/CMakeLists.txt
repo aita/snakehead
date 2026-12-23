@@ -19,6 +19,7 @@ endif()
 include(${FREERTOS_KERNEL_PATH}/portable/ThirdParty/GCC/RP2040/FreeRTOS_Kernel_import.cmake)
 
 project(snakehead_pico C CXX ASM)
+set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 20)
 pico_sdk_init()
 
@@ -29,7 +30,7 @@ set(SNAKEHEAD_ARENA "" CACHE STRING "the collector's arena in bytes (empty: the 
 set(SNAKEHEAD_VM_PROFILE "mcu" CACHE STRING "the VM's options by profile (runtime/vm/profiles.py): mcu or mcu-fast")
 set(SNAKEHEAD_VM_OPTIONS "" CACHE STRING "more VM options, as runtime/vm/profiles.py takes them (--caches on ...)")
 
-file(GLOB runtime_sources CONFIGURE_DEPENDS ${RUNTIME}/src/*.cpp)
+file(GLOB runtime_sources CONFIGURE_DEPENDS ${RUNTIME}/src/*.cpp ${RUNTIME}/src/core/*.c)
 set(sources ${runtime_sources} ${RUNTIME}/src/gc/mini.cpp ${MCU}/freertos/snakehead_freertos.cpp board.c)
 if (SNAKEHEAD_GEN)
     file(GLOB gen_sources ${SNAKEHEAD_GEN}/*.cpp)
