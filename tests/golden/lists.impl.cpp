@@ -25,15 +25,14 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{5, 3, 8, 1};
+    xs.append(9);
+    // L10: print(xs.pop(), xs.pop(0), xs)
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::list<snakehead::Int>, snakehead::list<snakehead::str>,
               snakehead::str, snakehead::str, snakehead::Int, snakehead::list<double>,
               snakehead::list<bool>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    xs.append(9);
-    snakehead::shadow::safe_point();
-    // L10: print(xs.pop(), xs.pop(0), xs)
     snakehead::Int tmp_1 = xs.pop();
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(10);
@@ -160,9 +159,7 @@ void main()
     snakehead::list<bool> flags{true, false, true};
     snakehead::shadow::root<10>(snk_roots_, flags);
     flags.set(1, true);
-    snakehead::shadow::safe_point();
     flags.append(false);
-    snakehead::shadow::safe_point();
     snakehead::print(flags, flags[0], flags.count(true), flags.contains(true));
     snakehead::shadow::root<10>(snk_roots_, flags);
     snakehead::shadow::unroot<10>(snk_roots_);
@@ -194,8 +191,6 @@ void main()
         snakehead::shadow::root<14>(snk_roots_, tmp_9);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::lists

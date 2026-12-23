@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::with_field {
 
 // L6: def __init__(self) -> None:
-void Gate::init_()
+SNK_SMALL void Gate::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "with_field.py", 6};
     SNK_FRAME(void);
@@ -25,23 +25,21 @@ void Gate::init_()
 }
 
 // L9: def __enter__(self) -> bool:
-bool Gate::enter_()
+SNK_SMALL bool Gate::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "with_field.py", 9};
     SNK_FRAME(bool);
     SNK_ENTER();
-    snakehead::Unrooted unrooted_;
     n += 1;
     return true;
 }
 
 // L13: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
-bool Gate::exit_(snakehead::BaseException*)
+SNK_SMALL bool Gate::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "with_field.py", 13};
     SNK_FRAME(bool);
     SNK_ENTER();
-    snakehead::Unrooted unrooted_;
     n -= 1;
     return false;
 }
@@ -59,7 +57,7 @@ const snakehead::Descriptor Gate::descriptor{"Gate", nullptr, &Gate::gc_type, "_
                                              snakehead::object_offset_of<Gate>};
 
 // L18: def __init__(self, g: Gate) -> None:
-void Holder::init_(Gate* g)
+SNK_SMALL void Holder::init_(Gate* g)
 {
     static constexpr snakehead::Function fn_{"__init__", "with_field.py", 18};
     SNK_FRAME(void);

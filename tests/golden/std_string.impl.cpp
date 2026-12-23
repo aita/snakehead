@@ -439,7 +439,7 @@ void validity_and_ids()
 }
 
 // L46: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_string.py", 46};
     SNK_FRAME(void);

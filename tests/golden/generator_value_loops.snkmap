@@ -19,52 +19,52 @@ c 47 78 24 count
 145 33 break
 c 124 156 29 doubled
 173 30 for x in src:
-191 34 yield -1
-c 160 205 29 doubled
-265 39 for c in sh.corners():
-270 40 yield c + 1
-279 41 if c == 90:
-280 42 break
-c 259 291 37 all_corners
-307 38 for sh in shapes:
-319 39 for c in sh.corners():
-c 295 346 37 all_corners
-411 10 yield 0
-c 405 423 8 Shape_corners
-430 12 print("shape done")
-c 427 431 8 Shape_corners
-446 9 try:
-c 435 462 8 Shape_corners
-525 18 for i in range(4):
-527 19 yield i * 90
-c 520 540 16 Square_corners
-547 21 print("square done")
-c 544 548 16 Square_corners
-563 17 try:
-c 552 579 16 Square_corners
-636 8 def corners(self) -> Iterator[int]:
-f 637 642 8 corners
-645 16 def corners(self) -> Iterator[int]:
-f 646 651 16 corners
-654 45 def main() -> None:
-659 46 src = count(4)
-661 47 for v in doubled(src):
-677 48 print("doubled", v)
-l 671 683
-l 684 688
-690 47 for v in doubled(src):
-692 49 print("left", next(src))
-701 50 shapes: list[Shape] = [Shape(), Square()]
-705 51 for c in all_corners(shapes):
-715 52 print("all", c)
-l 709 720
-l 721 725
-727 51 for c in all_corners(shapes):
-728 53 for c in all_corners(shapes):
-739 54 print("first", c)
-741 55 break
-l 733 745
-l 746 750
-752 53 for c in all_corners(shapes):
-753 56 print("end")
-f 655 755 45 main
+187 34 yield -1
+c 160 200 29 doubled
+260 39 for c in sh.corners():
+265 40 yield c + 1
+274 41 if c == 90:
+275 42 break
+c 254 286 37 all_corners
+302 38 for sh in shapes:
+314 39 for c in sh.corners():
+c 290 338 37 all_corners
+403 10 yield 0
+c 397 415 8 Shape_corners
+422 12 print("shape done")
+c 419 423 8 Shape_corners
+438 9 try:
+c 427 454 8 Shape_corners
+517 18 for i in range(4):
+519 19 yield i * 90
+c 512 532 16 Square_corners
+539 21 print("square done")
+c 536 540 16 Square_corners
+555 17 try:
+c 544 571 16 Square_corners
+628 8 def corners(self) -> Iterator[int]:
+f 629 634 8 corners
+637 16 def corners(self) -> Iterator[int]:
+f 638 643 16 corners
+646 45 def main() -> None:
+651 46 src = count(4)
+653 47 for v in doubled(src):
+669 48 print("doubled", v)
+l 663 675
+l 676 680
+682 47 for v in doubled(src):
+684 49 print("left", next(src))
+693 50 shapes: list[Shape] = [Shape(), Square()]
+697 51 for c in all_corners(shapes):
+706 52 print("all", c)
+l 700 711
+l 712 716
+718 51 for c in all_corners(shapes):
+719 53 for c in all_corners(shapes):
+729 54 print("first", c)
+731 55 break
+l 723 735
+l 736 740
+742 53 for c in all_corners(shapes):
+743 56 print("end")
+f 647 745 45 main

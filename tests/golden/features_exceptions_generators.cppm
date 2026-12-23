@@ -66,7 +66,7 @@ struct NotFound : AppError {
     snakehead::str key{};
 
     // L17: def __init__(self, key: str) -> None:
-    void init_(snakehead::str key);
+    SNK_SMALL void init_(snakehead::str key);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -79,13 +79,14 @@ struct Session : snakehead::Object {
     bool swallow{};
 
     // L23: def __init__(self, name: str, swallow: bool = False) -> None:
-    void init_(snakehead::str name, bool swallow = false);
+    SNK_SMALL void init_(snakehead::str name, bool swallow = false);
 
     // L27: def __enter__(self) -> "Session":
-    Session* enter_();
+    SNK_SMALL Session* enter_();
 
     // L31: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> bool:
-    bool exit_(const snakehead::Descriptor* t, snakehead::BaseException*, snakehead::Traceback*);
+    SNK_SMALL bool exit_(const snakehead::Descriptor* t, snakehead::BaseException*,
+                         snakehead::Traceback*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -285,7 +286,7 @@ struct throwing final : snakehead::Generator<snakehead::Int, snakehead::NoneType
 };
 
 // L38: def tag(name: str) -> Iterator[str]:
-::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name);
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name);
 
 // L46: def risky(n: int) -> int:
 snakehead::Int risky(snakehead::Int n);

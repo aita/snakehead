@@ -13,13 +13,13 @@ file escaped_backslash.impl.cpp escaped_backslash.py
 51 14 e = """\\u1234
 53 16 print(e, len(e))
 57 17 f = f"\\u{a}\\x{len(b)}\\N"
-63 18 print(f, len(f))
-67 19 g = f"\\{a}"
-72 20 print(g, len(g))
-76 21 h = rb"\\u\x41"
-79 22 print(h, len(h))
-83 23 i = "\\\u00e9\\\\u"
-85 24 print(i, len(i), repr(i))
-f 22 89 5 main
-92 27 main()
-f 93 100 1 <module>
+62 18 print(f, len(f))
+66 19 g = f"\\{a}"
+71 20 print(g, len(g))
+75 21 h = rb"\\u\x41"
+78 22 print(h, len(h))
+82 23 i = "\\\u00e9\\\\u"
+84 24 print(i, len(i), repr(i))
+f 22 88 5 main
+91 27 main()
+f 92 99 1 <module>

@@ -21,35 +21,24 @@ import snakehead;
 namespace snk::super_init_skipped {
 
 // L9: def __init__(self, n: int) -> None:
-void Base::init_(snakehead::Int n)
+SNK_SMALL void Base::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::set_field(this, &Base::n, &Base::fields_set_,
                          0) = snakehead::stored<snakehead::Int>(this, n);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Base::label, &Base::fields_set_,
                          1) = snakehead::stored<snakehead::str>(this, "");
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     // L12: self.label = self.describe()
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str describe_1 = describe();
-    snakehead::shadow::root<2>(snk_roots_, describe_1);
+    snakehead::shadow::root<1>(snk_roots_, describe_1);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     snakehead::set_field(this, &Base::label, &Base::fields_set_,
                          1) = snakehead::stored<snakehead::str>(this, describe_1);
-    snakehead::shadow::root<2>(snk_roots_, describe_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L14: def describe(self) -> str:
@@ -59,11 +48,9 @@ snakehead::str Base::describe()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L15: return "base " + str(self.n)
+    SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 15);
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 15);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     return "base " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_, 0,
                                                             "n"));
 }
@@ -82,7 +69,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
                                              snakehead::object_offset_of<Base>};
 
 // L19: def __init__(self, n: int, ready: bool) -> None:
-void Maybe::init_(snakehead::Int n, bool ready)
+SNK_SMALL void Maybe::init_(snakehead::Int n, bool ready)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 19};
     SNK_FRAME(void);
@@ -99,17 +86,15 @@ void Maybe::init_(snakehead::Int n, bool ready)
 }
 
 // L24: def describe(self) -> str:
-snakehead::str Maybe::describe()
+SNK_SMALL snakehead::str Maybe::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "super_init_skipped.py", 24};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L25: return "maybe " + str(self.n) + " " + str(self.ready)
+    SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 25);
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 25);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     return "maybe " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_, 0,
                                                              "n")) + " " + snakehead::to_str(ready);
 }
@@ -134,38 +119,30 @@ void Retry::init_(snakehead::Int tries)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(tries), snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, tries);
     this->tries = snakehead::stored<snakehead::Int>(this, tries);
-    snakehead::shadow::root<0>(snk_roots_, tries);
-    snakehead::shadow::safe_point();
     // L31: for i in range(tries):
     //          super().__init__(i * 10)
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<1>(snk_roots_, i_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int i_to_1 = tries;
-    snakehead::shadow::root<2>(snk_roots_, i_to_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<1>(snk_roots_, i_from_1);
-    snakehead::shadow::root<2>(snk_roots_, i_to_1);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, i_from_1);
+    snakehead::shadow::root<1>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<3>(snk_roots_, i_range_1);
-        snakehead::shadow::root<1>(snk_roots_, i_from_1);
-        snakehead::shadow::root<2>(snk_roots_, i_to_1);
+        snakehead::shadow::root<2>(snk_roots_, i_range_1);
+        snakehead::shadow::root<0>(snk_roots_, i_from_1);
+        snakehead::shadow::root<1>(snk_roots_, i_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int i_big_1;
-        snakehead::shadow::root<4>(snk_roots_, i_big_1);
+        snakehead::shadow::root<3>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root<3>(snk_roots_, i_big_1);
+            snakehead::shadow::root<2>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
             Base::init_(i_big_1 * 10);
@@ -187,17 +164,15 @@ void Retry::init_(snakehead::Int tries)
 }
 
 // L34: def describe(self) -> str:
-snakehead::str Retry::describe()
+SNK_SMALL snakehead::str Retry::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "super_init_skipped.py", 34};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L35: return "retry " + str(self.n)
+    SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 35);
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 35);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     return "retry " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_, 0,
                                                              "n"));
 }
@@ -217,7 +192,7 @@ const snakehead::Descriptor Retry::descriptor{"Retry", &Base::descriptor, &Retry
                                               snakehead::ancestors<Base>};
 
 // L39: def __init__(self) -> None:
-void Bare::init_()
+SNK_SMALL void Bare::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 39};
     SNK_FRAME(void);
@@ -239,7 +214,7 @@ const snakehead::Descriptor Bare::descriptor{"Bare", &Base::descriptor, &Bare::g
                                              snakehead::ancestors<Base>};
 
 // L44: def __init__(self) -> None:
-void Never::init_()
+SNK_SMALL void Never::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 44};
     SNK_FRAME(void);
@@ -262,25 +237,19 @@ const snakehead::Descriptor Never::descriptor{"Never", &Base::descriptor, &Never
                                               snakehead::ancestors<Base>};
 
 // L48: def show(b: Base) -> str:
-snakehead::str show(Base* b)
+SNK_SMALL snakehead::str show(Base* b)
 {
     static constexpr snakehead::Function fn_{"show", "super_init_skipped.py", 48};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L49: return b.label + " / " + str(b.n)
-    SNK_ROOTS(depth_.context(), decltype(b), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, b);
     SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 1, "label"), 49);
-    snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     snakehead::str tmp_1 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1,
                                                 "label") + " / ";
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, b);
     SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 49);
+    SNK_ROOTS(depth_.context(), decltype(b), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     return tmp_1 + snakehead::to_str(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
 }
 
@@ -349,15 +318,10 @@ void main()
     snakehead::shadow::safe_point();
     // L60: print(b.n)
     SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 60);
-    snakehead::shadow::root<10>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
-    snakehead::shadow::root<10>(snk_roots_, b);
     snakehead::shadow::safe_point();
     snakehead::set_field(b, &Base::label, &Base::fields_set_,
                          1) = snakehead::stored<snakehead::str>(b, "set later");
-    snakehead::shadow::root<10>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     // L62: print(show(b))
     snakehead::str show_4 = ::snk::super_init_skipped::show(b);
     snakehead::shadow::unroot<10>(snk_roots_);
@@ -372,10 +336,7 @@ void main()
     snakehead::shadow::safe_point();
     // L65: print(nv.n)
     SNK_REQUIRE(snakehead::field_set_ok(nv, &Base::fields_set_, 0, "n"), 65);
-    snakehead::shadow::root<11>(snk_roots_, nv);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::get_field(nv, &Base::n, &Base::fields_set_, 0, "n"));
-    snakehead::shadow::root<11>(snk_roots_, nv);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
 }

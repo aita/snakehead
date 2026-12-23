@@ -27,7 +27,7 @@ namespace snk::features_structural {
 Shape::Shape(snakehead::str& name) : name(name) {}
 
 // L15: def __init__(self, side: float) -> None:
-void Square::init_(double side)
+SNK_SMALL void Square::init_(double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_structural.py", 15};
     SNK_FRAME(void);
@@ -37,7 +37,7 @@ void Square::init_(double side)
 }
 
 // L19: def area(self) -> float:
-double Square::area()
+SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "features_structural.py", 19};
     SNK_FRAME(double);
@@ -59,7 +59,7 @@ const snakehead::Descriptor Square::descriptor{"Square", nullptr, &Square::gc_ty
                                                snakehead::object_offset_of<Square>};
 
 // L24: def __init__(self, r: float) -> None:
-void Circle::init_(double r)
+SNK_SMALL void Circle::init_(double r)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_structural.py", 24};
     SNK_FRAME(void);
@@ -69,7 +69,7 @@ void Circle::init_(double r)
 }
 
 // L28: def area(self) -> float:
-double Circle::area()
+SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "features_structural.py", 28};
     SNK_FRAME(double);
@@ -115,7 +115,7 @@ bool Point::lt_(const Point& snk_h_other) const
 }
 
 // L40: def norm1(self) -> int:
-snakehead::Int Point::norm1() const
+SNK_SMALL snakehead::Int Point::norm1() const
 {
     static constexpr snakehead::Function fn_{"norm1", "features_structural.py", 40};
     SNK_FRAME(snakehead::Int);
@@ -221,7 +221,7 @@ const snakehead::Descriptor Options::descriptor{"Options", nullptr, &Options::gc
                                                 snakehead::object_offset_of<Options>};
 
 // L57: def speed(m: Mode) -> int:
-snakehead::Int speed(snakehead::str m)
+SNK_SMALL snakehead::Int speed(snakehead::str m)
 {
     static constexpr snakehead::Function fn_{"speed", "features_structural.py", 57};
     SNK_FRAME(snakehead::Int);
@@ -238,7 +238,8 @@ snakehead::Int speed(snakehead::str m)
 }
 
 // L70: def double(x: int | str) -> int | str:
-std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int, snakehead::str> x)
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int,
+                                                               snakehead::str> x)
 {
     static constexpr snakehead::Function fn_{"double", "features_structural.py", 70};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
@@ -249,13 +250,12 @@ std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int
         return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                                                             *std::get_if<0>(&x) * 2};
     }
-    snakehead::shadow::safe_point();
     return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                                                         *std::get_if<1>(&x) + *std::get_if<1>(&x)};
 }
 
 // L80: def find(k: int, missing_ok: bool = False) -> str | None:
-std::variant<snakehead::str, std::monostate> find(snakehead::Int k, bool missing_ok)
+SNK_SMALL std::variant<snakehead::str, std::monostate> find(snakehead::Int k, bool missing_ok)
 {
     static constexpr snakehead::Function fn_{"find", "features_structural.py", 80};
     SNK_FRAME(std::variant<snakehead::str, std::monostate>);
@@ -282,9 +282,8 @@ void main()
               snakehead::stack<Movie>, snakehead::stack<Options>, snakehead::stack<Movie>, Square*,
               snakehead::str, Circle*, snakehead::list<Shape*>, snakehead::list<snakehead::str>,
               Shape*, Point, snakehead::Int, snakehead::dict<Point, snakehead::str>, Movie*,
-              snakehead::Int, Movie*, Options*, snakehead::Int, snakehead::Int, snakehead::str,
-              snakehead::str, std::variant<snakehead::str, std::monostate>, snakehead::str,
-              snakehead::Int);
+              snakehead::Int, Movie*, Options*, snakehead::Int, snakehead::str, snakehead::str,
+              std::variant<snakehead::str, std::monostate>, snakehead::str, snakehead::Int);
     snakehead::stack<Square> square_obj;
     snakehead::shadow::root<0>(snk_roots_, square_obj);
     snakehead::stack<Circle> circle_obj;
@@ -346,7 +345,6 @@ void main()
     snakehead::Int norm1_1 = p.norm1();
     snakehead::shadow::root<12>(snk_roots_, norm1_1);
     SNK_CHECK(94);
-    snakehead::shadow::safe_point();
     snakehead::print(p, p.x, p.y, norm1_1, p.eq_(Point{1, 2}), Point{1, 0}.lt_(Point{1, 1}));
     snakehead::shadow::root<12>(snk_roots_, norm1_1);
     snakehead::shadow::root<11>(snk_roots_, p);
@@ -407,62 +405,60 @@ void main()
     snakehead::shadow::safe_point();
     // L110: print(speed("fast"), speed("slow"))
     snakehead::Int speed_1 = ::snk::features_structural::speed("fast");
-    snakehead::shadow::root<18>(snk_roots_, speed_1);
     SNK_CHECK(110);
     snakehead::Int speed_2 = ::snk::features_structural::speed("slow");
     SNK_CHECK(110);
     snakehead::print(speed_1, speed_2);
-    snakehead::shadow::root<18>(snk_roots_, speed_1);
     snakehead::shadow::safe_point();
     // L111: print(double(4), double("ab"))
     std::variant<snakehead::Int, snakehead::str> double_1 = ::snk::features_structural::double_(std::variant<snakehead::Int,
                                                                                                 snakehead::str>{std::in_place_index<0>, 4});
     SNK_CHECK(111);
     snakehead::Int tmp_2 = snakehead::overload_member<0>(double_1, "double", "int", "int|str");
-    snakehead::shadow::root<19>(snk_roots_, tmp_2);
+    snakehead::shadow::root<18>(snk_roots_, tmp_2);
     SNK_CHECK(111);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, snakehead::str> double_2 = ::snk::features_structural::double_(std::variant<snakehead::Int,
                                                                                                 snakehead::str>{std::in_place_index<1>, "ab"});
     SNK_CHECK(111);
     snakehead::str tmp_3 = snakehead::overload_member<1>(double_2, "double", "str", "int|str");
-    snakehead::shadow::root<20>(snk_roots_, tmp_3);
+    snakehead::shadow::root<19>(snk_roots_, tmp_3);
     SNK_CHECK(111);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_2, tmp_3);
-    snakehead::shadow::root<19>(snk_roots_, tmp_2);
-    snakehead::shadow::root<20>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::root<18>(snk_roots_, tmp_2);
+    snakehead::shadow::root<19>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::safe_point();
     // L112: print(find(1), find(-1, True), find(-1))
     std::variant<snakehead::str, std::monostate> find_1 = ::snk::features_structural::find(1,
                                                                                            false);
     SNK_CHECK(112);
     snakehead::str tmp_4 = snakehead::overload_member<0>(find_1, "find", "str", "str|NoneType");
-    snakehead::shadow::root<21>(snk_roots_, tmp_4);
+    snakehead::shadow::root<20>(snk_roots_, tmp_4);
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> find_2 = ::snk::features_structural::find(-1,
                                                                                            true);
-    snakehead::shadow::root<22>(snk_roots_, find_2);
+    snakehead::shadow::root<21>(snk_roots_, find_2);
     SNK_CHECK(112);
     std::variant<snakehead::str, std::monostate> find_3 = ::snk::features_structural::find(-1,
                                                                                            false);
     SNK_CHECK(112);
     snakehead::str tmp_5 = snakehead::overload_member<0>(find_3, "find", "str", "str|NoneType");
-    snakehead::shadow::root<23>(snk_roots_, tmp_5);
+    snakehead::shadow::root<22>(snk_roots_, tmp_5);
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_4, union_text_(find_2), tmp_5);
-    snakehead::shadow::root<22>(snk_roots_, find_2);
-    snakehead::shadow::root<21>(snk_roots_, tmp_4);
-    snakehead::shadow::root<23>(snk_roots_, tmp_5);
-    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::root<21>(snk_roots_, find_2);
+    snakehead::shadow::root<20>(snk_roots_, tmp_4);
+    snakehead::shadow::root<22>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int v = 2;
-    snakehead::shadow::root<24>(snk_roots_, v);
+    snakehead::shadow::root<23>(snk_roots_, v);
     if (v == 1) {
         snakehead::print("one");
         snakehead::shadow::safe_point();

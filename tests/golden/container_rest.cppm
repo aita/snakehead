@@ -296,7 +296,7 @@ struct Oops : snakehead::Exception {
 snakehead::Int middle(snakehead::Int n);
 
 // L52: def count(n: int) -> int:
-snakehead::Int count(snakehead::Int n);
+SNK_SMALL snakehead::Int count(snakehead::Int n);
 
 // L57: def equality() -> None:
 void equality();
@@ -308,10 +308,10 @@ void keys();
 void fixed();
 
 // L100: def no_key() -> None:
-void no_key();
+SNK_SMALL void no_key();
 
 // L106: def empty() -> None:
-void empty();
+SNK_SMALL void empty();
 
 // L121: len
 struct lambda_closure_0 {

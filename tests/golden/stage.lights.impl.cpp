@@ -24,9 +24,7 @@ void snk_h_top()
     SNK_CHECK(1);
     snakehead::shadow::safe_point();
     ::snk::stage::OPENED_AT.append("lights");
-    snakehead::shadow::safe_point();
     ::snk::stage::lights::BRIGHT = snakehead::stored_global<snakehead::Int>(snakehead::len(::snk::stage::OPENED_AT));
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (stage/lights.py's top): it runs once, at the first import of the module (again after one that raised).

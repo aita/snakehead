@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::print_reassigned_order {
 
 // L8: def __init__(self, n: int) -> None:
-void P::init_(snakehead::Int n)
+SNK_SMALL void P::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "print_reassigned_order.py", 8};
     SNK_FRAME(void);
@@ -28,7 +28,7 @@ void P::init_(snakehead::Int n)
 }
 
 // L11: def __str__(self) -> str:
-snakehead::str P::str_()
+SNK_SMALL snakehead::str P::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "print_reassigned_order.py", 11};
     SNK_FRAME(snakehead::str);
@@ -51,7 +51,7 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::object_offset_of<P>};
 
 // L19: def bump() -> P:
-P* bump()
+SNK_SMALL P* bump()
 {
     static constexpr snakehead::Function fn_{"bump", "print_reassigned_order.py", 19};
     SNK_FRAME(P*);
@@ -61,9 +61,7 @@ P* bump()
     SNK_CHECK(21);
     ::snk::print_reassigned_order::p = snakehead::stored_global<P*>(p_1);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     ::snk::print_reassigned_order::n = snakehead::stored_global<snakehead::Int>(::snk::print_reassigned_order::n + 1);
-    snakehead::shadow::safe_point();
     return ::snk::print_reassigned_order::p;
 }
 
@@ -157,7 +155,6 @@ void snk_h_top()
     SNK_CHECK(15);
     ::snk::print_reassigned_order::p = snakehead::stored_global<P*>(p_1);
     SNK_CHECK(15);
-    snakehead::shadow::safe_point();
     ::snk::print_reassigned_order::n = 1;
 }
 

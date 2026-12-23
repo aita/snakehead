@@ -4,41 +4,41 @@ file field_aug_stores.cppm field_aug_stores.py
 43 39 def grow() -> None:
 file field_aug_stores.impl.cpp field_aug_stores.py
 23 7 def __init__(self) -> None:
-30 8 self.s = "a"
-33 9 self.b = b"x"
-36 10 self.t: tuple[int, ...] = (1,)
-41 11 self.fs: frozenset[int] = frozenset({1})
-50 12 self.ba = bytearray(b"q")
-54 13 self.l: list[int] = [1]
-f 24 58 7 __init__
-77 39 def grow() -> None:
-82 41 text += "!"
-84 42 data += b"e"
-f 78 86 39 grow
-95 20 def main() -> None:
-110 21 box = Box()
-114 22 ba, l = box.ba, box.l
-118 23 box.s += "b" * 2
-121 24 box.b += b"y"
-125 25 box.t += (2, 3)
-130 26 box.fs |= frozenset({2})
-138 27 box.ba += b"r"
-140 28 box.l += [2]
-141 29 print(box.s, box.b, box.t, sorted(box.fs))
-144 30 print(ba, l)
-146 32 name += "n"
-149 33 parts.append(name)
-151 34 print(name, parts)
-153 35 text = "c"
-156 36 data = bytearray(b"d")
-160 37 alias = data
-162 39 def grow() -> None:
-164 44 grow()
-167 45 grow()
-171 46 print(text, data, alias)
-f 96 177 20 main
-180 16 name = "m"
-187 17 parts: list[str] = []
-189 49 main()
-f 181 191 1 <module>
-194 16 name = "m"
+28 8 self.s = "a"
+31 9 self.b = b"x"
+33 10 self.t: tuple[int, ...] = (1,)
+36 11 self.fs: frozenset[int] = frozenset({1})
+42 12 self.ba = bytearray(b"q")
+45 13 self.l: list[int] = [1]
+f 24 47 7 __init__
+66 39 def grow() -> None:
+71 41 text += "!"
+72 42 data += b"e"
+f 67 74 39 grow
+83 20 def main() -> None:
+98 21 box = Box()
+102 22 ba, l = box.ba, box.l
+106 23 box.s += "b" * 2
+108 24 box.b += b"y"
+111 25 box.t += (2, 3)
+114 26 box.fs |= frozenset({2})
+120 27 box.ba += b"r"
+122 28 box.l += [2]
+123 29 print(box.s, box.b, box.t, sorted(box.fs))
+126 30 print(ba, l)
+128 32 name += "n"
+130 33 parts.append(name)
+131 34 print(name, parts)
+133 35 text = "c"
+134 36 data = bytearray(b"d")
+137 37 alias = data
+139 39 def grow() -> None:
+141 44 grow()
+144 45 grow()
+148 46 print(text, data, alias)
+f 84 154 20 main
+157 16 name = "m"
+163 17 parts: list[str] = []
+165 49 main()
+f 158 167 1 <module>
+170 16 name = "m"

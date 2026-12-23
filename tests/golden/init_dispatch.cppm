@@ -31,7 +31,7 @@ struct Base : snakehead::Object {
     snakehead::str name{};
 
     // L11: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L15: def describe(self) -> str:
     virtual snakehead::str describe();
@@ -45,7 +45,7 @@ struct Derived : Base {
     static const snakehead::Descriptor descriptor;
 
     // L20: def describe(self) -> str:
-    snakehead::str describe() override;
+    SNK_SMALL snakehead::str describe() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -85,10 +85,10 @@ struct BigWidget : Widget {
     static const snakehead::Descriptor descriptor;
 
     // L48: def kind(self) -> str:
-    snakehead::str kind() override;
+    SNK_SMALL snakehead::str kind() override;
 
     // L51: def scale(self) -> int:
-    snakehead::Int scale() override;
+    SNK_SMALL snakehead::Int scale() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -100,7 +100,7 @@ struct Named : snakehead::Object {
     snakehead::str text{};
 
     // L56: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L60: def __str__(self) -> str:
     virtual snakehead::str str_();
@@ -114,7 +114,7 @@ struct Special : Named {
     static const snakehead::Descriptor descriptor;
 
     // L65: def __str__(self) -> str:
-    snakehead::str str_() override;
+    SNK_SMALL snakehead::str str_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -131,7 +131,7 @@ struct Shape : snakehead::Object {
     void init_(snakehead::str name, double area = 0.0);
 
     // L74: def __post_init__(self) -> None:
-    void post_init_();
+    SNK_SMALL void post_init_();
 
     // L77: def compute(self) -> float:
     virtual double compute();
@@ -150,7 +150,7 @@ struct Square : Shape {
     void init_(snakehead::str name, double area = 0.0, double side = 1.0);
 
     // L85: def compute(self) -> float:
-    double compute() override;
+    SNK_SMALL double compute() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -161,7 +161,7 @@ struct Circle : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L90: def compute(self) -> float:
-    double compute() override;
+    SNK_SMALL double compute() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -173,7 +173,7 @@ struct Root : snakehead::Object {
     snakehead::str tag{};
 
     // L95: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L99: def kind(self) -> str:
     virtual snakehead::str kind();
@@ -188,7 +188,7 @@ struct Middle : Root {
     snakehead::str k{};
 
     // L104: def __init__(self, k: str) -> None:
-    void init_(snakehead::str k);
+    SNK_SMALL void init_(snakehead::str k);
 
     // L108: def kind(self) -> str:
     snakehead::str kind() override;
@@ -202,7 +202,7 @@ struct Leaf : Middle {
     static const snakehead::Descriptor descriptor;
 
     // L113: def kind(self) -> str:
-    snakehead::str kind() override;
+    SNK_SMALL snakehead::str kind() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -214,7 +214,7 @@ struct Box : snakehead::Object {
     snakehead::Int n{};
 
     // L123: def __init__(self, xs: list[int]) -> None:
-    void init_(snakehead::list<snakehead::Int> xs);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -226,7 +226,7 @@ struct Counted : snakehead::Object {
     snakehead::Int n{};
 
     // L128: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -237,7 +237,7 @@ struct FromOrder : Counted {
     static const snakehead::Descriptor descriptor;
 
     // L133: def __init__(self, xs: list[int]) -> None:
-    void init_(snakehead::list<snakehead::Int> xs);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -254,10 +254,10 @@ struct FromComprehension : Counted {
 };
 
 // L24: def label_of(w: "Widget") -> str:
-snakehead::str label_of(Widget* w);
+SNK_SMALL snakehead::str label_of(Widget* w);
 
 // L117: def grow_list(xs: list[int]) -> int:
-snakehead::Int grow_list(snakehead::list<snakehead::Int> xs);
+SNK_SMALL snakehead::Int grow_list(snakehead::list<snakehead::Int> xs);
 
 // L142: def main() -> None:
 void main();

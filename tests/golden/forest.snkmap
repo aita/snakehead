@@ -8,158 +8,158 @@ file forest.cppm forest.py
 file forest.impl.cpp forest.py
 31 18 def __init__(self, seed: int) -> None:
 36 19 self.values = [seed * k % 97 for k in range(8)]
-51 20 self.label = f"p{seed}"
-f 32 56 18 __init__
-72 24 def __init__(self, name: str, seed: int) -> None:
-80 26 self.name = name
-83 27 self.tags = [f"t{seed % 5}", f"u{seed % 3}"]
-88 28 self.payload = Payload(seed)
-f 73 94 24 __init__
-97 30 def weight(self) -> float:
-102 31 return float(sum(self.payload.values))
-f 98 103 30 weight
-106 33 def show(self) -> None:
-112 34 print(f"  {self.name}/{self.payload.label} tags {','.join(self.tags)} children {child_count(self)}")
-f 107 134 33 show
-154 40 def __init__(self) -> None:
-f 155 159 40 __init__
-162 43 def weight(self) -> float:
-167 44 return 0.0
-f 163 168 43 weight
-171 46 def show(self) -> None:
-176 47 print("  marker")
-f 172 177 46 show
-195 51 def __init__(self) -> None:
-200 52 self.count = 0
-201 53 self.weight = 0.0
-f 196 202 51 __init__
-218 56 def check_link(p: TreeNode, c: TreeNode) -> None:
-227 57 if times_linked(c) == 0 or child_count(p) == 0:
-240 58 print("bad link event")
-f 219 243 56 check_link
-245 67 def on_linked(p: TreeNode, c: TreeNode) -> None:
-250 68 log.count += 1
-252 69 log.weight += c.weight()
-262 70 if log.count % 60 == 0:
-263 71 print("links", log.count, "weight", log.weight)
-265 72 p.show()
-269 73 c.show()
-f 246 274 67 on_linked
-284 61 def install() -> None:
-289 64 on_link(check_link)
-293 65 log = Log()
-295 67 def on_linked(p: TreeNode, c: TreeNode) -> None:
-296 75 on_link(on_linked)
-f 285 299 61 install
-303 78 def nodes(root: TreeNode) -> list[TreeNode]:
-308 80 out: list[TreeNode] = []
-309 81 stack = [root]
-314 82 while len(stack) > 0:
-318 83 n = stack.pop()
-321 84 out.append(n)
-323 85 kids = children_of(n)
-329 86 for k in range(len(kids) - 1, -1, -1):
-335 87 stack.append(kids[k])
-343 88 return out
-f 304 344 78 nodes
-347 91 def build(count: int) -> TreeNode:
-356 92 root = Item("root", 0)
-360 93 made: list[TreeNode] = [root]
-366 94 for i in range(1, count):
-392 95 it = Item(f"n{i}", i)
-398 96 link(made[(i * 7) % len(made)], it)
-406 97 made.append(it)
-414 94 for i in range(1, count):
-418 95 it = Item(f"n{i}", i)
-423 96 link(made[(i * 7) % len(made)], it)
-432 97 made.append(it)
-438 98 return root
-f 348 439 91 build
-444 101 def pick(root: TreeNode, seed: int) -> TreeNode:
-449 104 n = root
-450 105 s = seed
-457 106 while child_count(n) > 0 and s % 5 != 0:
-466 107 n = child(n, s % child_count(n))
-479 108 s = s // 2
-482 109 return n
-f 445 483 101 pick
-486 112 def step(root: TreeNode, i: int) -> None:
-497 115 for k in range(3):
-503 116 a = pick(root, i * 131 + k * 37 + 11)
-507 117 b = pick(root, i * 71 + k * 53 + 5)
-513 118 if has_parent(a) and not is_within(b, a):
-525 119 link(b, a)
-534 121 if i % 4 == 3:
-535 122 victim = pick(root, i * 17 + 3)
-542 123 if has_parent(victim) and child_count(victim) < 6:
-555 124 unlink(victim)
-562 126 fresh: list[TreeNode] = []
-564 127 for k in range(2 + i % 3):
-571 128 fresh.append(Item(f"s{i}.{k}", i * 3 + k))
-581 129 adopt_all(pick(root, i * 3 + 1), fresh)
-594 131 junk: list[str] = []
-596 132 for k in range(120):
-598 133 junk.append(f"g{i}-{k}")
-602 134 if i % 7 == 6:
-604 135 flush()
-f 487 609 112 step
-612 138 def report(root: TreeNode) -> None:
-617 139 total = 0.0
-618 140 depth_sum = 0
-619 141 linked = 0
-620 142 shown = 0
-627 143 all_nodes = nodes(root)
-631 144 print(f"{len(all_nodes)} nodes")
-636 145 for n in all_nodes:
-640 146 d = 0
-642 147 m = n
-647 148 while has_parent(m):
-655 149 m = parent(m)
-658 150 d += 1
-662 151 depth_sum += d
-664 152 linked += times_linked(n)
-670 153 total += n.weight()
-679 154 if child_count(n) > 0 and shown < 6:
-683 155 shown += 1
-684 156 n.show()
-689 157 child(n, 0).show()
-703 158 print(f"weight {total}, depth {depth_sum}, links {linked}")
-f 613 708 138 report
-713 161 def downcasts(root: TreeNode) -> None:
-718 164 m = Marker()
-724 165 link(root, m)
-729 166 items = 0
-730 167 names = 0
-738 168 for n in nodes(root):
-745 169 if isinstance(n, Item):
-747 170 items += 1
-748 171 names += len(n.name)
-753 172 elif type(n) is Marker:
-756 173 print("marker under", type(parent(n)).__name__, "weight", n.weight())
-777 174 print("items", items, "name length", names, type(root).__name__, hasattr(root, "payload"), isinstance(m, Item))
-784 175 unlink(m)
-f 714 789 161 downcasts
-793 178 def boundary() -> None:
-798 180 kinds = [kind_name(k) for k in range(-1, 4)]
-819 181 print("kinds", kinds)
-822 182 print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
-834 183 print("c length", c_length("plain"), c_length("nul\0inside"), c_length(""))
-846 184 sizes = [1]
-848 186 for s in sizes:
-855 187 if len(sizes) < 6:
-858 188 measure([kind_name(s % 3), "é" * s], sizes)
-873 189 print("sizes", sizes)
-876 190 xs = [5, 6, 7]
-879 191 print("took", take_last(xs), take_last(xs), xs)
-f 794 891 178 boundary
-896 194 def shrinking() -> int:
-901 197 xs = [10, 20, 30, 40, 50, 60]
-902 198 total = 0
-910 199 for i in range(len(xs)):
-937 200 total += xs[i]
-940 201 take_last(xs)
-948 199 for i in range(len(xs)):
-952 200 total += xs[i]
-955 201 take_last(xs)
-961 202 return total
-f 897 962 194 shrinking
+48 20 self.label = f"p{seed}"
+f 32 52 18 __init__
+68 24 def __init__(self, name: str, seed: int) -> None:
+73 26 self.name = name
+77 27 self.tags = [f"t{seed % 5}", f"u{seed % 3}"]
+81 28 self.payload = Payload(seed)
+f 69 87 24 __init__
+90 30 def weight(self) -> float:
+95 31 return float(sum(self.payload.values))
+f 91 96 30 weight
+99 33 def show(self) -> None:
+105 34 print(f"  {self.name}/{self.payload.label} tags {','.join(self.tags)} children {child_count(self)}")
+f 100 126 33 show
+146 40 def __init__(self) -> None:
+f 147 151 40 __init__
+154 43 def weight(self) -> float:
+159 44 return 0.0
+f 155 160 43 weight
+163 46 def show(self) -> None:
+168 47 print("  marker")
+f 164 169 46 show
+187 51 def __init__(self) -> None:
+192 52 self.count = 0
+193 53 self.weight = 0.0
+f 188 194 51 __init__
+210 56 def check_link(p: TreeNode, c: TreeNode) -> None:
+217 57 if times_linked(c) == 0 or child_count(p) == 0:
+226 58 print("bad link event")
+f 211 228 56 check_link
+230 67 def on_linked(p: TreeNode, c: TreeNode) -> None:
+235 68 log.count += 1
+237 69 log.weight += c.weight()
+247 70 if log.count % 60 == 0:
+248 71 print("links", log.count, "weight", log.weight)
+250 72 p.show()
+254 73 c.show()
+f 231 259 67 on_linked
+269 61 def install() -> None:
+274 64 on_link(check_link)
+278 65 log = Log()
+280 67 def on_linked(p: TreeNode, c: TreeNode) -> None:
+281 75 on_link(on_linked)
+f 270 284 61 install
+288 78 def nodes(root: TreeNode) -> list[TreeNode]:
+293 80 out: list[TreeNode] = []
+294 81 stack = [root]
+299 82 while len(stack) > 0:
+302 83 n = stack.pop()
+304 84 out.append(n)
+305 85 kids = children_of(n)
+309 86 for k in range(len(kids) - 1, -1, -1):
+314 87 stack.append(kids[k])
+319 88 return out
+f 289 320 78 nodes
+323 91 def build(count: int) -> TreeNode:
+332 92 root = Item("root", 0)
+336 93 made: list[TreeNode] = [root]
+342 94 for i in range(1, count):
+366 95 it = Item(f"n{i}", i)
+372 96 link(made[(i * 7) % len(made)], it)
+379 97 made.append(it)
+386 94 for i in range(1, count):
+390 95 it = Item(f"n{i}", i)
+395 96 link(made[(i * 7) % len(made)], it)
+403 97 made.append(it)
+408 98 return root
+f 324 409 91 build
+414 101 def pick(root: TreeNode, seed: int) -> TreeNode:
+419 104 n = root
+420 105 s = seed
+427 106 while child_count(n) > 0 and s % 5 != 0:
+436 107 n = child(n, s % child_count(n))
+448 108 s = s // 2
+450 109 return n
+f 415 451 101 pick
+454 112 def step(root: TreeNode, i: int) -> None:
+465 115 for k in range(3):
+471 116 a = pick(root, i * 131 + k * 37 + 11)
+475 117 b = pick(root, i * 71 + k * 53 + 5)
+481 118 if has_parent(a) and not is_within(b, a):
+493 119 link(b, a)
+502 121 if i % 4 == 3:
+503 122 victim = pick(root, i * 17 + 3)
+510 123 if has_parent(victim) and child_count(victim) < 6:
+523 124 unlink(victim)
+530 126 fresh: list[TreeNode] = []
+532 127 for k in range(2 + i % 3):
+539 128 fresh.append(Item(f"s{i}.{k}", i * 3 + k))
+548 129 adopt_all(pick(root, i * 3 + 1), fresh)
+561 131 junk: list[str] = []
+563 132 for k in range(120):
+565 133 junk.append(f"g{i}-{k}")
+569 134 if i % 7 == 6:
+571 135 flush()
+f 455 576 112 step
+579 138 def report(root: TreeNode) -> None:
+584 139 total = 0.0
+585 140 depth_sum = 0
+586 141 linked = 0
+587 142 shown = 0
+594 143 all_nodes = nodes(root)
+598 144 print(f"{len(all_nodes)} nodes")
+602 145 for n in all_nodes:
+606 146 d = 0
+608 147 m = n
+613 148 while has_parent(m):
+621 149 m = parent(m)
+624 150 d += 1
+627 151 depth_sum += d
+629 152 linked += times_linked(n)
+635 153 total += n.weight()
+644 154 if child_count(n) > 0 and shown < 6:
+648 155 shown += 1
+649 156 n.show()
+654 157 child(n, 0).show()
+668 158 print(f"weight {total}, depth {depth_sum}, links {linked}")
+f 580 673 138 report
+678 161 def downcasts(root: TreeNode) -> None:
+683 164 m = Marker()
+689 165 link(root, m)
+694 166 items = 0
+695 167 names = 0
+703 168 for n in nodes(root):
+709 169 if isinstance(n, Item):
+710 170 items += 1
+711 171 names += len(n.name)
+713 172 elif type(n) is Marker:
+716 173 print("marker under", type(parent(n)).__name__, "weight", n.weight())
+727 174 print("items", items, "name length", names, type(root).__name__, hasattr(root, "payload"), isinstance(m, Item))
+733 175 unlink(m)
+f 679 738 161 downcasts
+742 178 def boundary() -> None:
+747 180 kinds = [kind_name(k) for k in range(-1, 4)]
+768 181 print("kinds", kinds)
+771 182 print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
+783 183 print("c length", c_length("plain"), c_length("nul\0inside"), c_length(""))
+795 184 sizes = [1]
+797 186 for s in sizes:
+803 187 if len(sizes) < 6:
+806 188 measure([kind_name(s % 3), "é" * s], sizes)
+819 189 print("sizes", sizes)
+822 190 xs = [5, 6, 7]
+825 191 print("took", take_last(xs), take_last(xs), xs)
+f 743 837 178 boundary
+842 194 def shrinking() -> int:
+847 197 xs = [10, 20, 30, 40, 50, 60]
+848 198 total = 0
+852 199 for i in range(len(xs)):
+877 200 total += xs[i]
+879 201 take_last(xs)
+887 199 for i in range(len(xs)):
+891 200 total += xs[i]
+893 201 take_last(xs)
+899 202 return total
+f 843 900 194 shrinking

@@ -4,19 +4,19 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 44 24 def dedent(text: str) -> str:
 52 39 lines = text.split("\n")
 56 42 non_blank_lines = [ln for ln in lines if ln and not ln.isspace()]
-72 43 l1 = min(non_blank_lines) if non_blank_lines else ""
-88 44 l2 = max(non_blank_lines) if non_blank_lines else ""
-104 45 margin = 0
-106 48 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
-108 49 margin += 1
-114 50 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-134 53 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
-138 63 prefixed_lines: list[str] = []
-145 64 for line in text.splitlines(True):
-149 65 if (not line.isspace()) if predicate is None else predicate(line):
-159 66 prefixed_lines.append(prefix)
-162 67 prefixed_lines.append(line)
-168 68 return "".join(prefixed_lines)
+68 43 l1 = min(non_blank_lines) if non_blank_lines else ""
+82 44 l2 = max(non_blank_lines) if non_blank_lines else ""
+96 45 margin = 0
+98 48 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
+99 49 margin += 1
+104 50 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
+123 53 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+127 63 prefixed_lines: list[str] = []
+134 64 for line in text.splitlines(True):
+138 65 if (not line.isspace()) if predicate is None else predicate(line):
+148 66 prefixed_lines.append(prefix)
+150 67 prefixed_lines.append(line)
+155 68 return "".join(prefixed_lines)
 file std_textwrap.cppm std_textwrap.py
 0 17 main()
 19 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))

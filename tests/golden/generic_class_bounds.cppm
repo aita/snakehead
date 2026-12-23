@@ -23,7 +23,7 @@ struct Shape : snakehead::Object {
     snakehead::str name{};
 
     // L6: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L9: def area(self) -> float:
     virtual double area();
@@ -39,10 +39,10 @@ struct Rect : Shape {
     double h{};
 
     // L14: def __init__(self, w: float, h: float) -> None:
-    void init_(double w, double h);
+    SNK_SMALL void init_(double w, double h);
 
     // L19: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -78,11 +78,7 @@ template <class S> void Gallery<S>::init_(S first)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(first));
-    snakehead::shadow::root<0>(snk_roots_, first);
     items = snakehead::stored<snakehead::list<S>>(this, snakehead::list<S>{first});
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L27: def add(self, s: S) -> None:
@@ -92,7 +88,6 @@ template <class S> void Gallery<S>::add(S s)
     SNK_FRAME(void);
     SNK_ENTER();
     items.append(s);
-    snakehead::shadow::safe_point();
 }
 
 // L30: def total(self) -> float:

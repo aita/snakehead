@@ -28,7 +28,7 @@ const snakehead::Descriptor Calc::descriptor{"Calc", nullptr, &Calc::gc_type, "_
                                              snakehead::object_offset_of<Calc>};
 
 // L28: def __init__(self, n: int) -> None:
-void Counter::init_(snakehead::Int n)
+SNK_SMALL void Counter::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_methods.py", 28};
     SNK_FRAME(void);
@@ -55,7 +55,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Calc>, snakehead::stack<Counter>, Calc*,
-              snakehead::Int, snakehead::str, snakehead::Int, Counter*, snakehead::Int);
+              snakehead::str, Counter*);
     snakehead::stack<Calc> calc_obj;
     snakehead::shadow::root<0>(snk_roots_, calc_obj);
     snakehead::stack<Counter> counter_obj;
@@ -65,12 +65,10 @@ void main()
     snakehead::shadow::safe_point();
     // L38: print(c.twice(21), c.twice(1.25))
     snakehead::Int twice_1 = c->twice<snakehead::Int>(21);
-    snakehead::shadow::root<3>(snk_roots_, twice_1);
     SNK_CHECK(38);
     double twice_2 = c->twice<double>(1.25);
     SNK_CHECK(38);
     snakehead::print(twice_1, twice_2);
-    snakehead::shadow::root<3>(snk_roots_, twice_1);
     snakehead::shadow::safe_point();
     // L39: print(c.scale(2, 3), c.scale(2.5, 2), c.scale(1, 0.5))
     double scale_1 = c->scale<snakehead::Int, snakehead::Int>(2, 3);
@@ -83,22 +81,20 @@ void main()
     snakehead::shadow::safe_point();
     // L40: print(c.label("hi"), c.label(3))
     snakehead::str label_1 = c->label<snakehead::str>("hi");
-    snakehead::shadow::root<4>(snk_roots_, label_1);
+    snakehead::shadow::root<3>(snk_roots_, label_1);
     SNK_CHECK(40);
     snakehead::str label_2 = c->label<snakehead::Int>(3);
     SNK_CHECK(40);
     snakehead::print(label_1, label_2);
-    snakehead::shadow::root<4>(snk_roots_, label_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, label_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     // L41: print(c.total([1, 2, 3]), c.total([0.5, 0.25]))
     snakehead::Int total_1 = c->total<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3});
-    snakehead::shadow::root<5>(snk_roots_, total_1);
     SNK_CHECK(41);
     double total_2 = c->total<double>(snakehead::list<double>{0.5, 0.25});
     SNK_CHECK(41);
     snakehead::print(total_1, total_2);
-    snakehead::shadow::root<5>(snk_roots_, total_1);
     snakehead::shadow::safe_point();
     // L42: print(c.last_of([1.5, 2.5]))
     double last_of_1 = c->last_of<double>(snakehead::list<double>{1.5, 2.5});
@@ -107,18 +103,16 @@ void main()
     snakehead::print(last_of_1);
     snakehead::shadow::safe_point();
     Counter* k = snakehead::init(counter_obj.make(), 0);
-    snakehead::shadow::root<6>(snk_roots_, k);
+    snakehead::shadow::root<4>(snk_roots_, k);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: print(k.add(3), k.add(2.5), k.n)
     snakehead::Int add_1 = k->add<snakehead::Int>(3);
-    snakehead::shadow::root<7>(snk_roots_, add_1);
     SNK_CHECK(44);
     double add_2 = k->add<double>(2.5);
     SNK_CHECK(44);
     snakehead::print(add_1, add_2, k->n);
-    snakehead::shadow::root<7>(snk_roots_, add_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

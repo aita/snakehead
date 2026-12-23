@@ -20,18 +20,18 @@ f 78 86 20 __init__
 128 30 return out
 f 104 129 26 names
 132 33 def main() -> None:
-144 34 p = Pair(3, "c")
-148 35 print(p, p == Pair(3, "c"), names(p))
-159 36 a: Pair = Maybe(True)
-162 37 b: Pair = Maybe(True)
-167 38 print(a, a == b, names(a))
-177 39 c: Pair = Maybe(False)
-181 40 print(hasattr(c, "x"), hasattr(c, "y"), names(c))
-191 41 c.y = "b"
-196 42 c.x = 1
-200 43 print(c, c == a, names(c))
-212 44 d: Pair = Maybe(False)
-215 45 d.y = "z"
-220 46 print(names(d))
-224 47 print(repr(d))
-f 133 228 33 main
+143 34 p = Pair(3, "c")
+147 35 print(p, p == Pair(3, "c"), names(p))
+155 36 a: Pair = Maybe(True)
+158 37 b: Pair = Maybe(True)
+163 38 print(a, a == b, names(a))
+170 39 c: Pair = Maybe(False)
+174 40 print(hasattr(c, "x"), hasattr(c, "y"), names(c))
+180 41 c.y = "b"
+183 42 c.x = 1
+185 43 print(c, c == a, names(c))
+194 44 d: Pair = Maybe(False)
+197 45 d.y = "z"
+200 46 print(names(d))
+204 47 print(repr(d))
+f 133 208 33 main

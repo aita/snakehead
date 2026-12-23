@@ -251,8 +251,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     in
     split pre (main :: (if raises_call x then [ check_stmt fx sx ] else []))
   | SetField (obj, _, f, x) ->
-    let pre, xs = seq fx sx [ (x, "", false); (obj, "", false) ] in
-    let cx, co = (List.nth xs 0, List.nth xs 1) in
+    let pre, xs = seq_k fx sx [ (x, "", false); (obj, "", false) ] in
+    let cx, co = (fst (int_value fx.place x (List.nth xs 0)), fst (List.nth xs 1)) in
     let target = field_cpp ~write:true fx co obj f in
     (* the write barrier for a reference not in a member<T> (which shades by itself), and T7's
        store entry (snakehead::stored): the holder, an object's address or the field's *)
@@ -269,7 +269,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
-    let cv, cl, ci = (List.nth xs 0, List.nth xs 1, List.nth xs 2) in
+    let cv, cl, ci = (fst (int_value fx.place x (List.nth xks 0)), List.nth xs 1, List.nth xs 2) in
     (* a list's set(): CPython's message for a store out of range; a bytearray's checks the byte *)
     let store = match l.ty with
       | TList _ when not (unchecked_index l i) -> set_at cl ci cv
@@ -958,7 +958,7 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
           let pre, ce = lcall fx sx ~top:true x c a o in
           (pre @ [ C.s (C.ExprS ce); check_stmt fx sx ], ce)
         | Call (c, a, o) -> lcall fx sx ~top:true x c a o
-        | _ -> lexpr fx sx x
+        | _ -> lexpr_int fx sx x
       in
       (match x.e with
        | Call (_, _, _) when fx.framed && raises_call x && x.ty = TNone && not (reenters_call x) ->
@@ -968,7 +968,7 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
     (* inside a guard's lambda: keep the value, leave the lambda *)
     let pre, value = match x with
       | None -> ([], None)
-      | Some x -> let p, e = lexpr fx sx x in (p, Some e)
+      | Some x -> let p, e = lexpr_int fx sx x in (p, Some e)
     in
     let set_result = match value with
       | Some v -> fx.need_result <- true; [ C.s (C.ExprS (C.Bin ("=", C.Id fx.result_name, v))) ]

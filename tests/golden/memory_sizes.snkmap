@@ -122,27 +122,27 @@ l 296 300
 302 99 print(ba, b"" * n == b"")
 306 100 try:
 310 101 print(len(bytes(n)))
-l 307 319
-322 103 show("bytes(n)", e)
-l 320 325
-326 100 try:
-327 104 try:
-331 105 print(len(bytes(9223372036854775807)))
-l 328 339
-342 107 show("bytes(2**63 - 1)", e)
-l 340 345
-346 104 try:
-347 108 try:
-351 109 print(len(bytearray(9223372036854775807)))
-l 348 359
-362 111 show("bytearray(2**63 - 1)", e)
-l 360 365
-366 108 try:
-f 243 367 81 byte_seqs
-370 114 def main() -> None:
-377 115 print(small_repeats())
-384 116 n = 10**18   # 8 * 10**18 bytes as list elements (10**18 bytes of a str is below 2**60)
-385 117 lists(n)
-387 118 strs(2**61)
-389 119 byte_seqs(2**61)
-f 371 391 114 main
+l 307 318
+321 103 show("bytes(n)", e)
+l 319 324
+325 100 try:
+326 104 try:
+330 105 print(len(bytes(9223372036854775807)))
+l 327 337
+340 107 show("bytes(2**63 - 1)", e)
+l 338 343
+344 104 try:
+345 108 try:
+349 109 print(len(bytearray(9223372036854775807)))
+l 346 356
+359 111 show("bytearray(2**63 - 1)", e)
+l 357 362
+363 108 try:
+f 243 364 81 byte_seqs
+367 114 def main() -> None:
+374 115 print(small_repeats())
+381 116 n = 10**18   # 8 * 10**18 bytes as list elements (10**18 bytes of a str is below 2**60)
+382 117 lists(n)
+384 118 strs(2**61)
+386 119 byte_seqs(2**61)
+f 368 388 114 main

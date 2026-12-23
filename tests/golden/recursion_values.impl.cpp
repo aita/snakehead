@@ -36,7 +36,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
                                               snakehead::object_offset_of<Shape>};
 
 // L34: def __init__(self, side: int) -> None:
-void Square::init_(snakehead::Int side)
+SNK_SMALL void Square::init_(snakehead::Int side)
 {
     static constexpr snakehead::Function fn_{"__init__", "recursion_values.py", 34};
     SNK_FRAME(void);
@@ -45,7 +45,7 @@ void Square::init_(snakehead::Int side)
 }
 
 // L37: def area(self) -> int:
-snakehead::Int Square::area()
+SNK_SMALL snakehead::Int Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "recursion_values.py", 37};
     SNK_FRAME(snakehead::Int);
@@ -75,7 +75,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
                                                snakehead::ancestors<Shape>};
 
 // L42: def area(self) -> int:
-snakehead::Int Circle::area()
+SNK_SMALL snakehead::Int Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "recursion_values.py", 42};
     SNK_FRAME(snakehead::Int);
@@ -104,7 +104,7 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
                                                snakehead::ancestors<Shape>};
 
 // L7: def inc(n: int) -> int:
-snakehead::Int inc(snakehead::Int n)
+SNK_SMALL snakehead::Int inc(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"inc", "recursion_values.py", 7};
     SNK_FRAME(snakehead::Int);
@@ -113,7 +113,7 @@ snakehead::Int inc(snakehead::Int n)
 }
 
 // L11: def shout(s: str) -> str:
-snakehead::str shout(snakehead::str s)
+SNK_SMALL snakehead::str shout(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"shout", "recursion_values.py", 11};
     SNK_FRAME(snakehead::str);
@@ -122,7 +122,8 @@ snakehead::str shout(snakehead::str s)
 }
 
 // L15: def apply_int(f: Callable[[int], int], x: int) -> int:
-snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
+SNK_SMALL snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f,
+                                   snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"apply_int", "recursion_values.py", 15};
     SNK_FRAME(snakehead::Int);
@@ -139,7 +140,8 @@ snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakeh
 }
 
 // L19: def apply_str(f: Callable[[str], str], x: str) -> str:
-snakehead::str apply_str(snakehead::fn<snakehead::str(snakehead::str)> f, snakehead::str x)
+SNK_SMALL snakehead::str apply_str(snakehead::fn<snakehead::str(snakehead::str)> f,
+                                   snakehead::str x)
 {
     static constexpr snakehead::Function fn_{"apply_str", "recursion_values.py", 19};
     SNK_FRAME(snakehead::str);
@@ -156,7 +158,7 @@ snakehead::str apply_str(snakehead::fn<snakehead::str(snakehead::str)> f, snakeh
 }
 
 // L23: def callback(n: int) -> int:
-snakehead::Int callback(snakehead::Int n)
+SNK_SMALL snakehead::Int callback(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"callback", "recursion_values.py", 23};
     SNK_FRAME(snakehead::Int);
@@ -190,7 +192,6 @@ snakehead::Int total(snakehead::list<Shape*> shapes)
         snakehead::Int area_1 = s->area();
         SNK_CHECK(49);
         snakehead::shadow::root<1>(snk_roots_, n = snakehead::own::add<1>(n, area_1));
-        snakehead::shadow::root<1>(snk_roots_, n);
     }
     return n;
 }

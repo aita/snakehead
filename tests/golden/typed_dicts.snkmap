@@ -27,13 +27,13 @@ f 189 194 31 make
 270 45 print(late, late == {"title": "Late", "year": 2001}, late == m)
 275 46 alias = late
 276 47 alias["title"] = "Later"
-278 48 print(late["title"], late.get("title"))
-281 49 o = Options(name="run", level=2)
-284 50 print(o, "verbose" in o)
-287 51 o["verbose"] = True
-290 52 print(o)
-294 53 shelf: Shelf = {"label": "sci-fi", "movies": [m, {"title": "Dune"}]}
-300 54 shelf["movies"].append(make("Moon"))
-307 55 print(shelf, len(shelf["movies"]))
-312 56 print(n["year"])
-f 198 321 35 main
+277 48 print(late["title"], late.get("title"))
+280 49 o = Options(name="run", level=2)
+283 50 print(o, "verbose" in o)
+286 51 o["verbose"] = True
+289 52 print(o)
+293 53 shelf: Shelf = {"label": "sci-fi", "movies": [m, {"title": "Dune"}]}
+299 54 shelf["movies"].append(make("Moon"))
+305 55 print(shelf, len(shelf["movies"]))
+310 56 print(n["year"])
+f 198 319 35 main

@@ -20,10 +20,10 @@ struct Box : snakehead::Object {
     snakehead::Int n{};
 
     // L2: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L5: def next(self) -> Box:
-    Box* next();
+    SNK_SMALL Box* next();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -336,5 +336,6 @@ let shaded_store ty (c : C.expr) =
       s = "true" || s = "false"
       || (s <> "" && String.length s <= 19 && String.for_all (fun ch -> (ch >= '0' && ch <= '9') || ch = '-') s
           && String.length (if s.[0] = '-' then String.sub s 1 (String.length s - 1) else s) <= 18)
+    | C.Call (C.Id "snakehead::small", _) -> true   (* an int proven small (Lexpr.int_value) *)
     | _ -> false in
   if holds_references ty && not literal then C.Call (C.Id "snakehead::shaded", [ c ]) else c

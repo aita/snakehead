@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::guarded {
 
 // L5: def __init__(self, why: str) -> None:
-void Oops::init_(snakehead::str why)
+SNK_SMALL void Oops::init_(snakehead::str why)
 {
     static constexpr snakehead::Function fn_{"__init__", "guarded.py", 5};
     SNK_FRAME(void);
@@ -39,7 +39,7 @@ const snakehead::Descriptor Oops::descriptor{"guarded.Oops", &snakehead::Excepti
                                              snakehead::Exception>};
 
 // L11: def __init__(self, tag: str) -> None:
-void Box::init_(snakehead::str tag)
+SNK_SMALL void Box::init_(snakehead::str tag)
 {
     static constexpr snakehead::Function fn_{"__init__", "guarded.py", 11};
     SNK_FRAME(void);
@@ -48,7 +48,7 @@ void Box::init_(snakehead::str tag)
 }
 
 // L14: def __enter__(self) -> "Box":
-Box* Box::enter_()
+SNK_SMALL Box* Box::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "guarded.py", 14};
     SNK_FRAME(Box*);
@@ -58,7 +58,7 @@ Box* Box::enter_()
 }
 
 // L18: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-bool Box::exit_(snakehead::BaseException*)
+SNK_SMALL bool Box::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "guarded.py", 18};
     SNK_FRAME(bool);
@@ -95,11 +95,9 @@ void snk_h_top()
     snakehead::with_(snk_fn_, 23, box_1, [&](Box* OPENED_1) {
         snakehead::shadow::root<1>(snk_roots_, OPENED_1);
         ::snk::guarded::OPENED = snakehead::stored_global<Box*>(OPENED_1);
-        snakehead::shadow::safe_point();
         snakehead::print("inside", ::snk::guarded::OPENED->tag);
         snakehead::shadow::safe_point();
         ::snk::guarded::TAG = snakehead::stored_global<snakehead::str>(::snk::guarded::OPENED->tag);
-        snakehead::shadow::safe_point();
     });
     SNK_PASS
     snakehead::try_(
@@ -116,7 +114,6 @@ void snk_h_top()
         }));
     SNK_PASS
     ::snk::guarded::LAST = snakehead::stored_global<snakehead::str>(::snk::guarded::OPENED->tag + "!");
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (guarded.py's top): it runs once, at the first import of the module (again after one that raised).

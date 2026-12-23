@@ -22,20 +22,18 @@ void Seq::init_()
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_special.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
-              snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>{1, 2});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     total = 0;
     n = 0;
     snakehead::Int x;
-    snakehead::shadow::root<1>(snk_roots_, x);
     // L12: for x in self:
     //          self.total += x
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int,
+              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::Iterator<snakehead::Int>* _iter_1 = snk_u_ZuZuiter_Zu();
     snakehead::shadow::root<2>(snk_roots_, _iter_1);
     SNK_CHECK(12);
@@ -62,18 +60,12 @@ void Seq::init_()
     SNK_CHECK(12);
     // L14: self.n = len(self)
     snakehead::Int _len_1 = snk_u_ZuZulen_Zu();
-    snakehead::shadow::root<4>(snk_roots_, _len_1);
     SNK_CHECK(14);
-    snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = snakehead::len_result(_len_1);
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
-    snakehead::shadow::root<4>(snk_roots_, _len_1);
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     n = snakehead::stored<snakehead::Int>(this, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
-    snakehead::shadow::safe_point();
 }
 
 // L16: def __iter__(self) -> Iterator[int]:
@@ -109,7 +101,7 @@ const snakehead::Descriptor Seq::descriptor{"Seq", nullptr, &Seq::gc_type, "__ma
                                             snakehead::object_offset_of<Seq>};
 
 // L24: def __iter__(self) -> Iterator[int]:
-snakehead::Iterator<snakehead::Int>* Other::snk_u_ZuZuiter_Zu()
+SNK_SMALL snakehead::Iterator<snakehead::Int>* Other::snk_u_ZuZuiter_Zu()
 {
     static constexpr snakehead::Function fn_{"__iter__", "init_dispatch_special.py", 24};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
@@ -131,7 +123,7 @@ const snakehead::Descriptor Other::descriptor{"Other", &Seq::descriptor, &Other:
                                               snakehead::ancestors<Seq>};
 
 // L29: def __len__(self) -> int:
-snakehead::Int Longer::snk_u_ZuZulen_Zu()
+SNK_SMALL snakehead::Int Longer::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "init_dispatch_special.py", 29};
     SNK_FRAME(snakehead::Int);
@@ -153,7 +145,7 @@ const snakehead::Descriptor Longer::descriptor{"Longer", &Seq::descriptor, &Long
                                                snakehead::ancestors<Seq>};
 
 // L33: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "init_dispatch_special.py", 33};
     SNK_FRAME(void);

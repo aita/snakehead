@@ -20,7 +20,7 @@ import snakehead;
 export namespace snk::functools_reduce_initial {
 
 // L10: def add(a: int, b: int) -> int:
-snakehead::Int add(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b);
 
 // L14: def main() -> None:
 void main();

@@ -39,7 +39,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
                                               snakehead::object_offset_of<Shape>};
 
 // L15: def __init__(self, side: float) -> None:
-void Square::init_(double side)
+SNK_SMALL void Square::init_(double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "typing_cast.py", 15};
     SNK_FRAME(void);
@@ -48,7 +48,7 @@ void Square::init_(double side)
 }
 
 // L18: def area(self) -> float:
-double Square::area()
+SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "typing_cast.py", 18};
     SNK_FRAME(double);
@@ -71,7 +71,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
                                                snakehead::ancestors<Shape>};
 
 // L23: def __init__(self, r: float) -> None:
-void Circle::init_(double r)
+SNK_SMALL void Circle::init_(double r)
 {
     static constexpr snakehead::Function fn_{"__init__", "typing_cast.py", 23};
     SNK_FRAME(void);
@@ -94,7 +94,7 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
                                                snakehead::ancestors<Shape>};
 
 // L27: def pick(s: Square) -> Shape:
-Shape* pick(Square* s)
+SNK_SMALL Shape* pick(Square* s)
 {
     static constexpr snakehead::Function fn_{"pick", "typing_cast.py", 27};
     SNK_FRAME(Shape*);
@@ -103,7 +103,7 @@ Shape* pick(Square* s)
 }
 
 // L31: def maybe(s: Square) -> Shape | None:
-Shape* maybe(Square* s)
+SNK_SMALL Shape* maybe(Square* s)
 {
     static constexpr snakehead::Function fn_{"maybe", "typing_cast.py", 31};
     SNK_FRAME(Shape*);
@@ -112,7 +112,7 @@ Shape* maybe(Square* s)
 }
 
 // L35: def widen(n: int) -> int | str:
-std::variant<snakehead::Int, snakehead::str> widen(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> widen(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"widen", "typing_cast.py", 35};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
@@ -121,7 +121,7 @@ std::variant<snakehead::Int, snakehead::str> widen(snakehead::Int n)
 }
 
 // L39: def describe(v: int | str | None) -> str:
-snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
+SNK_SMALL snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
 {
     static constexpr snakehead::Function fn_{"describe", "typing_cast.py", 39};
     SNK_FRAME(snakehead::str);
@@ -132,7 +132,7 @@ snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monost
 }
 
 // L43: def as_square(s: Shape) -> Square:
-Square* as_square(Shape* s)
+SNK_SMALL Square* as_square(Shape* s)
 {
     static constexpr snakehead::Function fn_{"as_square", "typing_cast.py", 43};
     SNK_FRAME(Square*);
@@ -144,7 +144,7 @@ Square* as_square(Shape* s)
 }
 
 // L47: def as_int(v: Any) -> int:
-snakehead::Int as_int(snakehead::Any v)
+SNK_SMALL snakehead::Int as_int(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"as_int", "typing_cast.py", 47};
     SNK_FRAME(snakehead::Int);
@@ -177,7 +177,6 @@ void main()
     Shape* pick_1 = ::snk::typing_cast::pick(square_1);
     snakehead::shadow::root<2>(snk_roots_, pick_1);
     SNK_CHECK(52);
-    snakehead::shadow::safe_point();
     double area_1 = pick_1->area();
     SNK_CHECK(52);
     Square* square_2 = snakehead::init(snakehead::make<Square>(), 1.0);
@@ -187,7 +186,6 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, pick_2);
     SNK_CHECK(52);
     snakehead::print(area_1, snakehead::type_attr_name(snakehead::type_of(pick_2)));
-    snakehead::shadow::root<4>(snk_roots_, pick_2);
     snakehead::shadow::safe_point();
     // L53: print(maybe(Square(3.0)) is not None)
     Square* square_3 = snakehead::init(snakehead::make<Square>(), 3.0);
@@ -335,7 +333,6 @@ void main()
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(tmp_6));
-    snakehead::shadow::root<22>(snk_roots_, tmp_6);
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, snakehead::str> u = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,

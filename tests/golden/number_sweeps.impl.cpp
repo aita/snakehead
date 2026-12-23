@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::number_sweeps {
 
 // L17: def quotient(a: int, b: int) -> None:
-void quotient(snakehead::Int a, snakehead::Int b)
+SNK_SMALL void quotient(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"quotient", "number_sweeps.py", 17};
     SNK_FRAME(void);
@@ -37,7 +37,7 @@ void quotient(snakehead::Int a, snakehead::Int b)
 }
 
 // L24: def float_quotient(x: float, y: float) -> None:
-void float_quotient(double x, double y)
+SNK_SMALL void float_quotient(double x, double y)
 {
     static constexpr snakehead::Function fn_{"float_quotient", "number_sweeps.py", 24};
     SNK_FRAME(void);
@@ -53,7 +53,7 @@ void float_quotient(double x, double y)
 }
 
 // L31: def compare(a: int, x: float) -> None:
-void compare(snakehead::Int a, double x)
+SNK_SMALL void compare(snakehead::Int a, double x)
 {
     static constexpr snakehead::Function fn_{"compare", "number_sweeps.py", 31};
     SNK_FRAME(void);
@@ -69,62 +69,37 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int a;
+    for (snakehead::Int a_item_1 : ::snk::number_sweeps::INTS) {
+        a = a_item_1;
+        SNK_SAFEPOINT(36);
+        for (snakehead::Int b : ::snk::number_sweeps::DIVISORS) {
+            SNK_SAFEPOINT(37);
+            ::snk::number_sweeps::quotient(a, b);
+            SNK_CHECK(38);
+        }
+    }
+    double x;
+    for (double x_item_1 : ::snk::number_sweeps::FLOATS) {
+        x = x_item_1;
+        SNK_SAFEPOINT(39);
+        for (double y : ::snk::number_sweeps::FLOATS) {
+            SNK_SAFEPOINT(40);
+            ::snk::number_sweeps::float_quotient(x, y);
+            SNK_CHECK(41);
+        }
+    }
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, a);
     {
         auto&& snk_held_1 = ::snk::number_sweeps::INTS;
         snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        for (snakehead::Int a_item_1 : snk_held_1) {
-            snakehead::shadow::root<2>(snk_roots_, a_item_1);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<0>(snk_roots_, a = a_item_1);
-            SNK_SAFEPOINT(36);
-            {
-                auto&& snk_held_2 = ::snk::number_sweeps::DIVISORS;
-                snakehead::shadow::root<3>(snk_roots_, snk_held_2);
-                for (snakehead::Int b : snk_held_2) {
-                    snakehead::shadow::root<4>(snk_roots_, b);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(37);
-                    ::snk::number_sweeps::quotient(a, b);
-                    SNK_CHECK(38);
-                }
-            }
-        }
-    }
-    double x;
-    {
-        auto&& snk_held_3 = ::snk::number_sweeps::FLOATS;
-        snakehead::shadow::root<5>(snk_roots_, snk_held_3);
-        for (double x_item_1 : snk_held_3) {
-            snakehead::shadow::safe_point();
-            x = x_item_1;
-            SNK_SAFEPOINT(39);
-            {
-                auto&& snk_held_4 = ::snk::number_sweeps::FLOATS;
-                snakehead::shadow::root<6>(snk_roots_, snk_held_4);
-                for (double y : snk_held_4) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(40);
-                    ::snk::number_sweeps::float_quotient(x, y);
-                    SNK_CHECK(41);
-                }
-            }
-        }
-    }
-    {
-        auto&& snk_held_5 = ::snk::number_sweeps::INTS;
-        snakehead::shadow::root<7>(snk_roots_, snk_held_5);
-        for (snakehead::Int a_item_2 : snk_held_5) {
-            snakehead::shadow::root<8>(snk_roots_, a_item_2);
+        for (snakehead::Int a_item_2 : snk_held_1) {
+            snakehead::shadow::root<2>(snk_roots_, a_item_2);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<0>(snk_roots_, a = a_item_2);
             SNK_SAFEPOINT(42);
             double f = snakehead::to_float(a);
-            snakehead::shadow::root<0>(snk_roots_, a);
             // L44: for x in [f, f * (1.0 + 2.0**-52), f * (1.0 - 2.0**-53), f + 0.5,
             //                INF, -INF, NAN, 2.0**63, -(2.0**63), 0.0, -0.0]:
             //          compare(a, x)
@@ -137,15 +112,14 @@ void main()
             double fpow_4{};
             SNK_REQUIRE(snakehead::fpow(2.0, 63.0, fpow_4), 44);
             {
-                auto&& snk_held_6 = snakehead::list<double>{f, f * (1.0 + fpow_1),
+                auto&& snk_held_2 = snakehead::list<double>{f, f * (1.0 + fpow_1),
                                                             f * (1.0 - fpow_2), f + 0.5,
                                                             ::snk::number_sweeps::INF,
                                                             -::snk::number_sweeps::INF,
                                                             ::snk::number_sweeps::NAN_, fpow_3,
                                                             -fpow_4, 0.0, -0.0};
-                snakehead::shadow::root<9>(snk_roots_, snk_held_6);
-                for (double x_item_2 : snk_held_6) {
-                    snakehead::shadow::safe_point();
+                snakehead::shadow::root<3>(snk_roots_, snk_held_2);
+                for (double x_item_2 : snk_held_2) {
                     x = x_item_2;
                     SNK_SAFEPOINT(44);
                     ::snk::number_sweeps::compare(a, x);
@@ -163,10 +137,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::number_sweeps::TOP = snakehead::stored_global<snakehead::Int>(std::int64_t{9223372036854775807});
-    snakehead::shadow::safe_point();
     ::snk::number_sweeps::BOTTOM = snakehead::stored_global<snakehead::Int>(snakehead::own::sub<1>(-::snk::number_sweeps::TOP,
                                                                                                    snakehead::Int(1)));
-    snakehead::shadow::safe_point();
     ::snk::number_sweeps::INTS = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0,
                                                                                                                            1,
                                                                                                                            -1,
@@ -190,7 +162,6 @@ void snk_h_top()
                                                                                                                            -std::int64_t{72057594037927937},
                                                                                                                            std::int64_t{4611686018427387905},
                                                                                                                            std::int64_t{999999999999999999}});
-    snakehead::shadow::safe_point();
     ::snk::number_sweeps::DIVISORS = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
                                                                                                                                -1,
                                                                                                                                2,
@@ -204,7 +175,6 @@ void snk_h_top()
                                                                                                                                std::int64_t{100000000000000003},
                                                                                                                                6700417,
                                                                                                                                -123456789});
-    snakehead::shadow::safe_point();
     // L12: INF = float("inf")
     double tmp_1 = snakehead::parse_float("inf");
     SNK_CHECK(12);
@@ -227,7 +197,6 @@ void snk_h_top()
                                                                                                              -::snk::number_sweeps::INF,
                                                                                                              ::snk::number_sweeps::NAN_,
                                                                                                              3.0});
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (number_sweeps.py's top): it runs once, at the first import of the module (again after one that raised).

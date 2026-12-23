@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::generators {
 
 // L10: def __init__(self, code: int) -> None:
-void Stop::init_(snakehead::Int code)
+SNK_SMALL void Stop::init_(snakehead::Int code)
 {
     static constexpr snakehead::Function fn_{"__init__", "generators.py", 10};
     SNK_FRAME(void);
@@ -46,7 +46,7 @@ const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::desc
                                              snakehead::Exception>};
 
 // L16: def __init__(self, name: str) -> None:
-void Scope::init_(snakehead::str name)
+SNK_SMALL void Scope::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "generators.py", 16};
     SNK_FRAME(void);
@@ -55,7 +55,7 @@ void Scope::init_(snakehead::str name)
 }
 
 // L19: def __enter__(self) -> "Scope":
-Scope* Scope::enter_()
+SNK_SMALL Scope* Scope::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "generators.py", 19};
     SNK_FRAME(Scope*);
@@ -65,7 +65,7 @@ Scope* Scope::enter_()
 }
 
 // L23: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-bool Scope::exit_(snakehead::BaseException* exc)
+SNK_SMALL bool Scope::exit_(snakehead::BaseException* exc)
 {
     static constexpr snakehead::Function fn_{"__exit__", "generators.py", 23};
     SNK_FRAME(bool);
@@ -102,7 +102,6 @@ bool squares::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         i_from_1 = snakehead::Int(0);
-        snakehead::shadow::safe_point();
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::safe_point();
@@ -200,7 +199,7 @@ bool collatz::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            if (n % 2 == 0) {
+            if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0) {
                 n = snakehead::floordiv(n, snakehead::Int(2));
             } else {
                 n = snakehead::own::add<1>(3 * n, snakehead::Int(1));
@@ -217,7 +216,6 @@ bool collatz::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -289,7 +287,7 @@ bool framed::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            if (i % 2 == 1) {
+            if (static_cast<std::int64_t>(i.low_bits() & 1ULL) == 1) {
                 continue;
             }
             // L48: yield i
@@ -403,7 +401,6 @@ bool loud::snk_h_step(snakehead::str& out)
         }
         snakehead::shadow::safe_point();
         words.append("late");
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -603,7 +600,6 @@ bool shifted::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -962,22 +958,17 @@ bool guarded::snk_h_step(snakehead::Int& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -995,7 +986,6 @@ bool guarded::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -1128,31 +1118,22 @@ bool caught::snk_h_step(snakehead::Int& out)
         // L120: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::raised_is<Stop>()) {
             // L124: except Stop:
             snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
             snakehead::print("caught");
             snakehead::shadow::safe_point();
             snakehead::generator_unhandle(this, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
-        } else {
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            snakehead::shadow::safe_point();
+        } else if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L126: yield 2
         snakehead::shadow::root<1>(snk_roots_, out = 2);
         state = 2;
@@ -1164,7 +1145,6 @@ bool caught::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -1237,7 +1217,6 @@ bool scoped::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         i_from_1 = snakehead::Int(0);
-        snakehead::shadow::safe_point();
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::safe_point();
@@ -1344,21 +1323,18 @@ bool indexed::snk_h_step(snakehead::Int& out)
         //           xs.append(i)
         //           yield xs[i]
         i_from_1 = snakehead::Int(0);
-        snakehead::shadow::safe_point();
         i_to_1 = snakehead::len(xs);
-        snakehead::shadow::safe_point();
         i_a_1 = 0;
         i_b_1 = 0;
         i_cut_1 = false;
         snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        snakehead::shadow::safe_point();
         for (i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
             snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            xs.append(i);
+            xs.append(snakehead::small(i));
             // L140: yield xs[i]
             snakehead::shadow::root<1>(snk_roots_, out = xs[i]);
             state = 1;
@@ -1373,7 +1349,6 @@ bool indexed::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         last = 0;
         for (j_i_1 = 0; j_i_1 < 3; j_i_1++) {
-            snakehead::shadow::safe_point();
             j = j_i_1;
             j = j * 10;
             last = j;
@@ -1383,6 +1358,7 @@ bool indexed::snk_h_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::shadow::safe_point();
                 snakehead::tb_here(&fn_, 145);
                 state = -1;
                 return snakehead::raised_out(this);
@@ -1399,7 +1375,6 @@ bool indexed::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -1621,7 +1596,6 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, w);
     ::snk::generators::loud* loud_1 = snakehead::make<::snk::generators::loud>(ws);
     snakehead::shadow::root<9>(snk_roots_, loud_1);
-    snakehead::shadow::root<7>(snk_roots_, ws);
     while (loud_1->snk_h_next(w)) {
         snakehead::shadow::root<8>(snk_roots_, w);
         snakehead::shadow::safe_point();

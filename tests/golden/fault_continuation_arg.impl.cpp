@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::fault_continuation_arg {
 
 // L7: def join(a: str, b: str) -> str:
-snakehead::str join(snakehead::str a, snakehead::str b)
+SNK_SMALL snakehead::str join(snakehead::str a, snakehead::str b)
 {
     static constexpr snakehead::Function fn_{"join", "fault_continuation_arg.py", 7};
     SNK_FRAME(snakehead::str);
@@ -23,7 +23,7 @@ snakehead::str join(snakehead::str a, snakehead::str b)
 }
 
 // L11: def total(a: int, b: int) -> int:
-snakehead::Int total(snakehead::Int a, snakehead::Int b)
+SNK_SMALL snakehead::Int total(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"total", "fault_continuation_arg.py", 11};
     SNK_FRAME(snakehead::Int);
@@ -32,7 +32,7 @@ snakehead::Int total(snakehead::Int a, snakehead::Int b)
 }
 
 // L15: def pick(xs: list[str], i: int) -> str:
-snakehead::str pick(snakehead::list<snakehead::str> xs, snakehead::Int i)
+SNK_SMALL snakehead::str pick(snakehead::list<snakehead::str> xs, snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"pick", "fault_continuation_arg.py", 15};
     SNK_FRAME(snakehead::str);
@@ -58,7 +58,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "fault_continuation_arg.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -66,11 +66,8 @@ void main()
             //                  [1, 2][5]))
             snakehead::Int total_1 = ::snk::fault_continuation_arg::total(1,
                     snakehead::line_arg(snakehead::list<snakehead::Int>{1, 2}[5]));
-            snakehead::shadow::root<0>(snk_roots_, total_1);
             SNK_CHECK(23);
-            snakehead::shadow::safe_point();
             snakehead::print(total_1);
-            snakehead::shadow::root<0>(snk_roots_, total_1);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
@@ -82,12 +79,12 @@ void main()
     //                 1))
     snakehead::str pick_1 = ::snk::fault_continuation_arg::pick(snakehead::list<snakehead::str>{"a", "b"},
                                                                 1);
-    snakehead::shadow::root<1>(snk_roots_, pick_1);
+    snakehead::shadow::root<0>(snk_roots_, pick_1);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::print(pick_1);
-    snakehead::shadow::root<1>(snk_roots_, pick_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<0>(snk_roots_, pick_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     // L28: print(pick(["a", "b"], 7))
     snakehead::str pick_2 = ::snk::fault_continuation_arg::pick(snakehead::list<snakehead::str>{"a", "b"},

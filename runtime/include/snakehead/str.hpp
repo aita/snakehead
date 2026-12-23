@@ -74,7 +74,7 @@ public:
     std::string text() const;   // a copy (the bytes are view())
     std::string_view view() const;
 
-    inline Int size() const { return o_ != nullptr ? o_->length : 0; }   // in code points
+    inline Int size() const { return Int::of_size(o_ != nullptr ? static_cast<std::size_t>(o_->length) : 0); }   // in code points
 
     // s[i]: the code point at i as a str; negative indexes; IndexError past either end
     SNAKEHEAD_INLINE str operator[](Int index) const

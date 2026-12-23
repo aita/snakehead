@@ -191,10 +191,10 @@ struct Shown : snakehead::Object {
     snakehead::str format_(snakehead::str);
 
     // L10: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L14: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -205,7 +205,7 @@ struct Three : Shown {
     static const snakehead::Descriptor descriptor;
 
     // L19: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -230,7 +230,7 @@ struct Tagged : Named {
     static const snakehead::Descriptor descriptor;
 
     // L34: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -241,7 +241,7 @@ struct Labelled : Tagged {
     static const snakehead::Descriptor descriptor;
 
     // L39: def __str__(self) -> str:
-    snakehead::str str_() override;
+    SNK_SMALL snakehead::str str_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -269,7 +269,7 @@ struct Middle : Root {
     static const snakehead::Descriptor descriptor;
 
     // L58: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -280,7 +280,7 @@ struct Leaf : Middle {
     static const snakehead::Descriptor descriptor;
 
     // L63: def __repr__(self) -> str:
-    snakehead::str repr_() override;
+    SNK_SMALL snakehead::str repr_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -298,10 +298,10 @@ struct Money : snakehead::Object {
     virtual snakehead::str format_(snakehead::str);
 
     // L78: def __init__(self, cents: int) -> None:
-    void init_(snakehead::Int cents);
+    SNK_SMALL void init_(snakehead::Int cents);
 
     // L81: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -312,10 +312,10 @@ struct Euros : Money {
     static const snakehead::Descriptor descriptor;
 
     // L86: def __format__(self, spec: str) -> str:
-    snakehead::str format_(snakehead::str spec);
+    SNK_SMALL snakehead::str format_(snakehead::str spec);
 
     // L91: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -349,51 +349,51 @@ struct Pixel : Point {
     static const snakehead::Descriptor descriptor;
 
     // L111: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L23: def as_text(x: Shown) -> str:
-snakehead::str as_text(Shown* x);
+SNK_SMALL snakehead::str as_text(Shown* x);
 
 // L43: def named_text(x: Named) -> str:
-snakehead::str named_text(Named* x);
+SNK_SMALL snakehead::str named_text(Named* x);
 
 // L47: def tagged_text(x: Tagged) -> str:
-snakehead::str tagged_text(Tagged* x);
+SNK_SMALL snakehead::str tagged_text(Tagged* x);
 
 // L67: def root_text(x: Root) -> str:
-snakehead::str root_text(Root* x);
+SNK_SMALL snakehead::str root_text(Root* x);
 
 // L71: def show_root(x: Root) -> None:
-void show_root(Root* x);
+SNK_SMALL void show_root(Root* x);
 
 // L95: def money_text(x: Money) -> str:
-snakehead::str money_text(Money* x);
+SNK_SMALL snakehead::str money_text(Money* x);
 
 // L99: def euros_text(x: Euros, spec: str) -> str:
 snakehead::str euros_text(Euros* x, snakehead::str spec);
 
 // L115: def point_text(p: Point) -> str:
-snakehead::str point_text(Point* p);
+SNK_SMALL snakehead::str point_text(Point* p);
 
 // L135: def maybe(x: Root | None) -> None:
-void maybe(Root* x);
+SNK_SMALL void maybe(Root* x);
 
 // L141: def maybe_named(x: Named | None) -> None:
-void maybe_named(Named* x);
+SNK_SMALL void maybe_named(Named* x);
 
 // L145: def either(x: Root | int) -> None:
-void either(std::variant<Root*, snakehead::Int> x);
+SNK_SMALL void either(std::variant<Root*, snakehead::Int> x);
 
 // L151: def main() -> None:
 void main();
 
 // L124: def __repr__(self) -> str:
-snakehead::str Color_repr_(Color self);
+SNK_SMALL snakehead::str Color_repr_(Color self);
 
 // L131: def __str__(self) -> str:
-snakehead::str Shade_str_(Shade self);
+SNK_SMALL snakehead::str Shade_str_(Shade self);
 
 }  // namespace snk::str_repr_family

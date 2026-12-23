@@ -20,7 +20,16 @@ type expr =
   | Post of string * expr  (** i++ *)
   | Lined of int * expr
       (** an operand on a later Python line of its statement (a continuation line), with the
-          id the source map gives that line: printed from a C++ line of its own *)
+          id the source map gives that line: printed from a C++ line of its own. A negative id is
+          no line but a mark of the lowering's own on the target of a call (below), printed as
+          nothing *)
+
+(* The marks on the target of a call of the program's functions and methods, which the shadow stack's
+   pass reads (Shadow): it allocates nothing; it allocates at most big ints; a collection may run
+   in it. The first two reach no safe point. *)
+let mark_pure = -1
+let mark_quiet = -2
+let mark_steps = -3
 
 type init = NoInit | Eq of expr | Brace of expr list
 

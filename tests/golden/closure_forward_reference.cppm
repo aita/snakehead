@@ -40,7 +40,7 @@ struct Node : snakehead::Object {
     snakehead::Int value{};
 
     // L160: def __init__(self, value: int) -> None:
-    void init_(snakehead::Int value);
+    SNK_SMALL void init_(snakehead::Int value);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

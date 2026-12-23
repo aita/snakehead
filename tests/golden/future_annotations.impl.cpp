@@ -10,6 +10,7 @@
 // the import changes nothing else.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module future_annotations;
@@ -41,7 +42,7 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
                                              snakehead::object_offset_of<Node>};
 
 // L34: def __init__(self, root_value: int) -> None:
-void Tree::init_(snakehead::Int root_value)
+SNK_SMALL void Tree::init_(snakehead::Int root_value)
 {
     static constexpr snakehead::Function fn_{"__init__", "future_annotations.py", 34};
     SNK_FRAME(void);
@@ -58,7 +59,7 @@ void Tree::init_(snakehead::Int root_value)
 }
 
 // L39: def grew(self) -> None:
-void Tree::grew()
+SNK_SMALL void Tree::grew()
 {
     static constexpr snakehead::Function fn_{"grew", "future_annotations.py", 39};
     SNK_FRAME(void);
@@ -149,7 +150,6 @@ bool Node_walk::snk_h_step(Node*& out)
                 return snakehead::raised_out(this);
             }
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -208,15 +208,11 @@ Node* Node::add(snakehead::Int value)
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     children.append(child);
-    snakehead::shadow::root<1>(snk_roots_, child);
-    snakehead::shadow::safe_point();
     if (tree != nullptr) {
         // L22: self.tree.grew()
         SNK_REQUIRE(snakehead::not_none_attr_ok(tree, "grew"), 22);
-        snakehead::shadow::safe_point();
         snakehead::not_none(tree)->grew();
         SNK_CHECK(22);
-        snakehead::shadow::safe_point();
     }
     return child;
 }
@@ -246,18 +242,17 @@ Tree* build(snakehead::list<snakehead::Int> values)
     snakehead::shadow::root<2>(snk_roots_, node);
     for (snakehead::Int v : values) {
         snakehead::shadow::root<3>(snk_roots_, v);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(53);
         // L54: node = node.add(v) if v % 2 == 0 else tree.root.add(v)
         Node* value_1;
-        if (v % 2 == 0) {
+        if (static_cast<std::int64_t>(v.low_bits() & 1ULL) == 0) {
+            snakehead::shadow::safe_point();
             Node* add_1 = node->add(v);
-            snakehead::shadow::root<3>(snk_roots_, v);
             SNK_CHECK(54);
             snakehead::shadow::root<4>(snk_roots_, value_1 = add_1);
         } else {
+            snakehead::shadow::safe_point();
             Node* add_2 = tree->root->add(v);
-            snakehead::shadow::root<3>(snk_roots_, v);
             SNK_CHECK(54);
             snakehead::shadow::root<4>(snk_roots_, value_1 = add_2);
         }
@@ -303,7 +298,7 @@ snakehead::Int depth(Node* node)
     SNK_ENTER_POLL();
     snakehead::Int d = 1;
     SNK_ROOTS(depth_.context(), decltype(node), snakehead::Int, snakehead::shadow::ErasedWide,
-              Node*, snakehead::Int);
+              Node*);
     snakehead::shadow::root<0>(snk_roots_, node);
     snakehead::shadow::root<1>(snk_roots_, d);
     {
@@ -315,11 +310,9 @@ snakehead::Int depth(Node* node)
             SNK_SAFEPOINT(64);
             // L65: d = max(d, 1 + depth(c))
             snakehead::Int depth_1 = ::snk::future_annotations::depth(c);
-            snakehead::shadow::root<4>(snk_roots_, depth_1);
             SNK_CHECK(65);
             snakehead::shadow::root<1>(snk_roots_,
                                        d = snakehead::max_of<snakehead::Int>(d, 1 + depth_1));
-            snakehead::shadow::root<1>(snk_roots_, d);
         }
     }
     return d;

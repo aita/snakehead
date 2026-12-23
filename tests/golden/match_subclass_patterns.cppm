@@ -36,10 +36,10 @@ struct B : A {
     snakehead::Int k{};
 
     // L13: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     // L16: def name(self) -> str:
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -88,19 +88,19 @@ struct K : snakehead::Object {
 snakehead::str n(std::variant<A*, snakehead::Int> v);
 
 // L38: def m(v: A | int) -> str:
-snakehead::str m(std::variant<A*, snakehead::Int> v);
+SNK_SMALL snakehead::str m(std::variant<A*, snakehead::Int> v);
 
 // L50: def q(v: P | str) -> str:
-snakehead::str q(std::variant<P*, snakehead::str> v);
+SNK_SMALL snakehead::str q(std::variant<P*, snakehead::str> v);
 
 // L68: def m4(v: K | int) -> str:
-snakehead::str m4(std::variant<K*, snakehead::Int> v);
+SNK_SMALL snakehead::str m4(std::variant<K*, snakehead::Int> v);
 
 // L77: def m5(x: int | str) -> int:
-snakehead::Int m5(std::variant<snakehead::Int, snakehead::str> x);
+SNK_SMALL snakehead::Int m5(std::variant<snakehead::Int, snakehead::str> x);
 
 // L87: def k(x: int | str | None) -> str:
-snakehead::str k(std::variant<snakehead::Int, snakehead::str, std::monostate> x);
+SNK_SMALL snakehead::str k(std::variant<snakehead::Int, snakehead::str, std::monostate> x);
 
 // match_subclass_patterns.py's top, which the initialisation runs.
 void snk_h_top();

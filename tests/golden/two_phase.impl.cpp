@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::two_phase {
 
 // L9: def __init__(self, size: int) -> None:
-void BadSize::init_(snakehead::Int size)
+SNK_SMALL void BadSize::init_(snakehead::Int size)
 {
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 9};
     SNK_FRAME(void);
@@ -55,28 +55,14 @@ void Grid::init_(snakehead::Int w, snakehead::Int h)
         SNK_CHECK(17);
         SNK_RAISE(badsize_1, 17);
     }
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(w), decltype(h));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, w);
-    snakehead::shadow::root<2>(snk_roots_, h);
     this->w = snakehead::stored<snakehead::Int>(this, w);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, w);
-    snakehead::shadow::safe_point();
     this->h = snakehead::stored<snakehead::Int>(this, h);
-    snakehead::shadow::root<2>(snk_roots_, h);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     cells = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>{0} * (w * h));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L22: def area(self) -> int:
-snakehead::Int Grid::area()
+SNK_SMALL snakehead::Int Grid::area()
 {
     static constexpr snakehead::Function fn_{"area", "two_phase.py", 22};
     SNK_FRAME(snakehead::Int);
@@ -99,7 +85,7 @@ const snakehead::Descriptor Grid::descriptor{"Grid", nullptr, &Grid::gc_type, "_
                                              snakehead::object_offset_of<Grid>};
 
 // L27: def __init__(self, label: str, side: int) -> None:
-void LabelledGrid::init_(snakehead::str label, snakehead::Int side)
+SNK_SMALL void LabelledGrid::init_(snakehead::str label, snakehead::Int side)
 {
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 27};
     SNK_FRAME(void);
@@ -109,7 +95,6 @@ void LabelledGrid::init_(snakehead::str label, snakehead::Int side)
     snakehead::shadow::root<1>(snk_roots_, label);
     snakehead::shadow::root<2>(snk_roots_, side);
     this->label = snakehead::stored<snakehead::str>(this, label.upper());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     Grid::init_(side, side);
@@ -118,7 +103,6 @@ void LabelledGrid::init_(snakehead::str label, snakehead::Int side)
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     title = snakehead::stored<snakehead::str>(this, this->label + " " + snakehead::to_str(w * h));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
@@ -141,7 +125,7 @@ const snakehead::Descriptor LabelledGrid::descriptor{"LabelledGrid", &Grid::desc
                                                      snakehead::ancestors<Grid>};
 
 // L34: def __init__(self, name: str, sides: int) -> None:
-void Shape::init_(snakehead::str name, snakehead::Int sides)
+SNK_SMALL void Shape::init_(snakehead::str name, snakehead::Int sides)
 {
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 34};
     SNK_FRAME(void);
@@ -164,7 +148,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
                                               snakehead::object_offset_of<Shape>};
 
 // L40: def __init__(self, size: float) -> None:
-void Square::init_(double size)
+SNK_SMALL void Square::init_(double size)
 {
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 40};
     SNK_FRAME(void);
@@ -192,19 +176,14 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
                                                snakehead::ancestors<Shape>};
 
 // L46: def __init__(self, sides: int) -> None:
-void Polygon::init_(snakehead::Int sides)
+SNK_SMALL void Polygon::init_(snakehead::Int sides)
 {
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 46};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(sides));
-    snakehead::shadow::root<0>(snk_roots_, sides);
     extra = snakehead::stored<snakehead::Int>(this, sides * 2);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     Shape::init_("polygon", snakehead::floordiv(extra, snakehead::Int(2)));
     SNK_CHECK(48);
-    snakehead::shadow::safe_point();
 }
 
 void Polygon::trace_fields(snakehead::Tracer& t) const
@@ -270,7 +249,7 @@ const snakehead::Descriptor Range::descriptor{"Range", nullptr, &Range::gc_type,
                                               snakehead::object_offset_of<Range>};
 
 // L61: def make_grid(n: int) -> int:
-snakehead::Int make_grid(snakehead::Int n)
+SNK_SMALL snakehead::Int make_grid(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"make_grid", "two_phase.py", 61};
     SNK_FRAME(snakehead::Int);
@@ -384,7 +363,7 @@ void main()
     snakehead::print(sq->name, sq->sides, sq->size);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
-    Polygon* p = snakehead::init_rooted(polygon_obj.make(), 6);
+    Polygon* p = snakehead::init(polygon_obj.make(), 6);
     snakehead::shadow::root<15>(snk_roots_, p);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();

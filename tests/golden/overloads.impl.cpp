@@ -53,7 +53,8 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
                                             snakehead::object_offset_of<Box>};
 
 // L19: def double(x: int | str) -> int | str:
-std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int, snakehead::str> x)
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int,
+                                                               snakehead::str> x)
 {
     static constexpr snakehead::Function fn_{"double", "overloads.py", 19};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
@@ -64,13 +65,12 @@ std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int
         return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                                                             *std::get_if<0>(&x) * 2};
     }
-    snakehead::shadow::safe_point();
     return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                                                         *std::get_if<1>(&x) + *std::get_if<1>(&x)};
 }
 
 // L29: def find(name: str, missing_ok: bool = False) -> Box | None:
-Box* find(snakehead::str name, bool missing_ok)
+SNK_SMALL Box* find(snakehead::str name, bool missing_ok)
 {
     static constexpr snakehead::Function fn_{"find", "overloads.py", 29};
     SNK_FRAME(Box*);
@@ -84,45 +84,36 @@ Box* find(snakehead::str name, bool missing_ok)
 }
 
 // L39: def scale(x: int | float, by: int = 3) -> int | float:
-std::variant<double, snakehead::Int> scale(std::variant<double, snakehead::Int> x,
-                                           snakehead::Int by)
+SNK_SMALL std::variant<double, snakehead::Int> scale(std::variant<double, snakehead::Int> x,
+                                                     snakehead::Int by)
 {
     static constexpr snakehead::Function fn_{"scale", "overloads.py", 39};
     SNK_FRAME(std::variant<double, snakehead::Int>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(by));
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, by);
     if (x.index() == 1) {
         return std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                     *std::get_if<1>(&x) * by};
     }
-    snakehead::shadow::safe_point();
     return std::variant<double, snakehead::Int>{std::in_place_index<0>,
                                                 *std::get_if<0>(&x) * snakehead::to_float(by)};
 }
 
 // L49: def parse(text: str | int, as_int: bool = True) -> int | str | float:
-std::variant<double, snakehead::Int, snakehead::str> parse(std::variant<snakehead::Int,
-                                                           snakehead::str> text, bool as_int)
+SNK_SMALL std::variant<double, snakehead::Int, snakehead::str> parse(std::variant<snakehead::Int,
+                                                                     snakehead::str> text,
+                                                                     bool as_int)
 {
     static constexpr snakehead::Function fn_{"parse", "overloads.py", 49};
     SNK_FRAME(std::variant<double, snakehead::Int, snakehead::str>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(text), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, text);
     if (text.index() == 0) {
         return std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<1>,
                                                                     *std::get_if<0>(&text)};
     }
-    snakehead::shadow::safe_point();
     if (as_int) {
         // L53: return int(text)
         snakehead::Int tmp_1 = snakehead::parse_int(*std::get_if<1>(&text));
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, text);
         SNK_CHECK(53);
-        snakehead::shadow::safe_point();
         return std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<1>, tmp_1};
     }
     return std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<2>,

@@ -18,11 +18,11 @@ f 36 53 15 pick
 62 21 try:
 67 22 print(total(1,
 68 23 [1, 2][5]))
-70 22 print(total(1,
-l 63 75
-77 25 print("caught", e)
-l 76 79
-80 21 try:
-83 26 print(pick(["a", "b"],
-93 28 print(pick(["a", "b"], 7))
-f 57 98 20 main
+69 22 print(total(1,
+l 63 72
+74 25 print("caught", e)
+l 73 76
+77 21 try:
+80 26 print(pick(["a", "b"],
+90 28 print(pick(["a", "b"], 7))
+f 57 95 20 main

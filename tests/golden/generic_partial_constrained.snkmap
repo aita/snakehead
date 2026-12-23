@@ -11,87 +11,87 @@ f 35 40 10 twice
 51 15 t = xs[0] * 2
 55 16 for x in xs:
 59 17 t = t + x
-63 18 return t
-f 47 64 14 total
-66 14 def total[T: (int, float), U](xs: list[T], y: U) -> T:
-71 15 t = xs[0] * 2
-72 16 for x in xs:
-74 17 t = t + x
-76 18 return t
-f 67 77 14 total
-84 21 def countdown[T: (int, float), U](x: T, tag: U) -> int:
-89 22 if x <= 0:
-90 23 return 0
-95 24 return 1 + countdown(x - 1, tag)
-f 85 102 21 countdown
-104 21 def countdown[T: (int, float), U](x: T, tag: U) -> int:
-109 22 if x <= 0:
-110 23 return 0
-114 24 return 1 + countdown(x - 1, tag)
-f 105 120 21 countdown
-127 27 def scaled[T: (int, float), U: (int, float), V](x: T, k: U, y: V) -> tuple[float, V]:
-137 28 return (x * k * 1.0, y)
-f 129 138 27 scaled
-140 27 def scaled[T: (int, float), U: (int, float), V](x: T, k: U, y: V) -> tuple[float, V]:
-148 28 return (x * k * 1.0, y)
-f 141 149 27 scaled
-151 27 def scaled[T: (int, float), U: (int, float), V](x: T, k: U, y: V) -> tuple[float, V]:
-159 28 return (x * k * 1.0, y)
-f 152 160 27 scaled
-162 27 def scaled[T: (int, float), U: (int, float), V](x: T, k: U, y: V) -> tuple[float, V]:
-167 28 return (x * k * 1.0, y)
-f 163 168 27 scaled
-175 31 def bumped[T: (int, float), U](x: T, extra: U, base: int = 10) -> T:
-181 32 return x * 2 + base
-f 177 182 31 bumped
-184 31 def bumped[T: (int, float), U](x: T, extra: U, base: int = 10) -> T:
-189 32 return x * 2 + base
-f 185 190 31 bumped
-197 35 def withargs[T: (int, float)](x: T, *rest: int) -> T:
-203 36 return x * 2 + rest[0]
-f 199 204 35 withargs
-206 35 def withargs[T: (int, float)](x: T, *rest: int) -> T:
-213 36 return x * 2 + rest[0]
-f 207 214 35 withargs
-218 39 def append_twice[T: (int, float), U](x: T, y: U, out: list[T]) -> None:
-227 40 out.append(x * 2)
-f 220 231 39 append_twice
-233 39 def append_twice[T: (int, float), U](x: T, y: U, out: list[T]) -> None:
-240 40 out.append(x * 2)
-f 234 243 39 append_twice
-249 44 f: Callable[[T], T] = lambda v: v * 3
-f 257 262 44 <lambda>
-f 275 280 44 <lambda>
-286 43 def closed[T: (int, float), U](xs: list[T], y: U) -> list[T]:
-292 44 f: Callable[[T], T] = lambda v: v * 3
-293 45 return [f(x) for x in xs]
-f 288 310 43 closed
-312 43 def closed[T: (int, float), U](xs: list[T], y: U) -> list[T]:
-317 44 f: Callable[[T], T] = lambda v: v * 3
-318 45 return [f(x) for x in xs]
-f 313 333 43 closed
-339 48 def keep[T: (int, float), U](x: T, y: U) -> U:
-344 49 return y
-f 340 345 48 keep
+61 18 return t
+f 47 62 14 total
+64 14 def total[T: (int, float), U](xs: list[T], y: U) -> T:
+69 15 t = xs[0] * 2
+70 16 for x in xs:
+72 17 t = t + x
+74 18 return t
+f 65 75 14 total
+82 21 def countdown[T: (int, float), U](x: T, tag: U) -> int:
+87 22 if x <= 0:
+88 23 return 0
+91 24 return 1 + countdown(x - 1, tag)
+f 83 95 21 countdown
+97 21 def countdown[T: (int, float), U](x: T, tag: U) -> int:
+102 22 if x <= 0:
+103 23 return 0
+106 24 return 1 + countdown(x - 1, tag)
+f 98 110 21 countdown
+117 27 def scaled[T: (int, float), U: (int, float), V](x: T, k: U, y: V) -> tuple[float, V]:
+123 28 return (x * k * 1.0, y)
+f 119 124 27 scaled
+126 27 def scaled[T: (int, float), U: (int, float), V](x: T, k: U, y: V) -> tuple[float, V]:
+131 28 return (x * k * 1.0, y)
+f 127 132 27 scaled
+134 27 def scaled[T: (int, float), U: (int, float), V](x: T, k: U, y: V) -> tuple[float, V]:
+139 28 return (x * k * 1.0, y)
+f 135 140 27 scaled
+142 27 def scaled[T: (int, float), U: (int, float), V](x: T, k: U, y: V) -> tuple[float, V]:
+147 28 return (x * k * 1.0, y)
+f 143 148 27 scaled
+155 31 def bumped[T: (int, float), U](x: T, extra: U, base: int = 10) -> T:
+161 32 return x * 2 + base
+f 157 162 31 bumped
+164 31 def bumped[T: (int, float), U](x: T, extra: U, base: int = 10) -> T:
+169 32 return x * 2 + base
+f 165 170 31 bumped
+177 35 def withargs[T: (int, float)](x: T, *rest: int) -> T:
+183 36 return x * 2 + rest[0]
+f 179 184 35 withargs
+186 35 def withargs[T: (int, float)](x: T, *rest: int) -> T:
+191 36 return x * 2 + rest[0]
+f 187 192 35 withargs
+196 39 def append_twice[T: (int, float), U](x: T, y: U, out: list[T]) -> None:
+202 40 out.append(x * 2)
+f 198 203 39 append_twice
+205 39 def append_twice[T: (int, float), U](x: T, y: U, out: list[T]) -> None:
+210 40 out.append(x * 2)
+f 206 211 39 append_twice
+217 44 f: Callable[[T], T] = lambda v: v * 3
+f 225 230 44 <lambda>
+f 243 248 44 <lambda>
+254 43 def closed[T: (int, float), U](xs: list[T], y: U) -> list[T]:
+260 44 f: Callable[[T], T] = lambda v: v * 3
+261 45 return [f(x) for x in xs]
+f 256 278 43 closed
+280 43 def closed[T: (int, float), U](xs: list[T], y: U) -> list[T]:
+285 44 f: Callable[[T], T] = lambda v: v * 3
+286 45 return [f(x) for x in xs]
+f 281 301 43 closed
+307 48 def keep[T: (int, float), U](x: T, y: U) -> U:
+312 49 return y
+f 308 313 48 keep
 file generic_partial_constrained.impl.cpp generic_partial_constrained.py
 0 74 main()
 25 52 def main() -> None:
-37 53 print(twice(3, "a"), twice(1.5, 2))
-48 54 print(total([1, 2, 3], "z"), total([0.5, 1.5], 9))
-59 55 print(countdown(3, "a"), countdown(2.5, 7))
-70 56 print(scaled(2, 3, "q"), scaled(1.5, 2, 5))
-84 57 print(bumped(3, "z"), bumped(1.5, 2, base=4))
-95 58 print(withargs(3, 4), withargs(1.5, 2))
-105 59 out: list[int] = []
-107 60 append_twice(4, "w", out)
-109 61 print(out)
-113 62 out2: list[float] = []
-115 63 append_twice(0.5, 9, out2)
-117 64 print(out2)
-122 65 print(closed([1, 2], "q"), closed([0.5, 1.0], 9))
-134 66 print(keep(1, [2, 3]), keep(2.5, ("q",)))
-145 67 g: Callable[[int, str], int] = countdown
-149 68 print(g(2, "b"))
-157 69 h: Callable[[int, str], int] = twice
-161 70 print(h(5, "c"))
-f 26 169 52 main
+31 53 print(twice(3, "a"), twice(1.5, 2))
+43 54 print(total([1, 2, 3], "z"), total([0.5, 1.5], 9))
+54 55 print(countdown(3, "a"), countdown(2.5, 7))
+63 56 print(scaled(2, 3, "q"), scaled(1.5, 2, 5))
+74 57 print(bumped(3, "z"), bumped(1.5, 2, base=4))
+83 58 print(withargs(3, 4), withargs(1.5, 2))
+91 59 out: list[int] = []
+93 60 append_twice(4, "w", out)
+95 61 print(out)
+99 62 out2: list[float] = []
+101 63 append_twice(0.5, 9, out2)
+103 64 print(out2)
+108 65 print(closed([1, 2], "q"), closed([0.5, 1.0], 9))
+120 66 print(keep(1, [2, 3]), keep(2.5, ("q",)))
+128 67 g: Callable[[int, str], int] = countdown
+132 68 print(g(2, "b"))
+140 69 h: Callable[[int, str], int] = twice
+144 70 print(h(5, "c"))
+f 26 152 52 main

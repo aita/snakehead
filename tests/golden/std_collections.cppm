@@ -60,7 +60,7 @@ struct Node : snakehead::Object {
     snakehead::str str_();
 
     // L10: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L14: def __repr__(self) -> str:
     snakehead::str repr_();
@@ -93,7 +93,7 @@ snakehead::Int total(::snk::collections::deque<snakehead::Int>* q);
 void drain(::snk::collections::deque<std::pair<snakehead::Int, snakehead::str>>* q);
 
 // L45: def remember(s: str) -> None:
-void remember(snakehead::str s);
+SNK_SMALL void remember(snakehead::str s);
 
 // L66: lambda:
 struct lambda_closure_0 {

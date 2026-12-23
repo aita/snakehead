@@ -22,7 +22,7 @@ inline snakehead::Int SCORE{};
 inline snakehead::Int LOCAL{};
 
 // L9: def double() -> None:
-void double_();
+SNK_SMALL void double_();
 
 // L14: def main() -> None:
 void main();

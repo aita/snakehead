@@ -25,7 +25,7 @@ f 59 69 20 describe
 108 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
 118 30 print(repr(s), float(s))
 131 31 b = biggest([Box(3), Box(9), Box(4)])
-148 32 print(describe(b), describe(None), describe(Box(-1)))
-168 33 words = ["12", "x", "34"]
-171 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
-f 73 187 26 main
+140 32 print(describe(b), describe(None), describe(Box(-1)))
+160 33 words = ["12", "x", "34"]
+163 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
+f 73 179 26 main

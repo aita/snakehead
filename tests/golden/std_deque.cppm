@@ -26,7 +26,7 @@ struct E : snakehead::Object {
     snakehead::member<::snk::collections::deque<E*>> d{};
 
     // L9: def __init__(self, d: "deque[E]") -> None:
-    void init_(::snk::collections::deque<E*>* d);
+    SNK_SMALL void init_(::snk::collections::deque<E*>* d);
 
     // L12: def __eq__(self, o: object) -> bool:
     bool eq_(E* o);

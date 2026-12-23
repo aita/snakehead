@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::recursion {
 
 // L6: def __init__(self, depth: int) -> None:
-void Tree::init_(snakehead::Int depth)
+SNK_SMALL void Tree::init_(snakehead::Int depth)
 {
     static constexpr snakehead::Function fn_{"__init__", "recursion.py", 6};
     SNK_FRAME(void);
@@ -35,33 +35,18 @@ snakehead::Int Tree::size()
     SNK_ENTER_POLL();
     snakehead::Int n = 1;
     Tree* left = this->left;
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, Tree*, snakehead::Int, Tree*,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<2>(snk_roots_, left);
     if (left != nullptr) {
         // L15: n += left.size()
         snakehead::Int size_1 = left->size();
-        snakehead::shadow::root<3>(snk_roots_, size_1);
         SNK_CHECK(15);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_, n = snakehead::own::add<1>(n, size_1));
-        snakehead::shadow::root<1>(snk_roots_, n);
-        snakehead::shadow::root<3>(snk_roots_, size_1);
+        n = snakehead::own::add<1>(n, size_1);
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
     Tree* right = this->right;
-    snakehead::shadow::root<4>(snk_roots_, right);
     if (right != nullptr) {
         // L18: n += right.size()
         snakehead::Int size_2 = right->size();
-        snakehead::shadow::root<5>(snk_roots_, size_2);
         SNK_CHECK(18);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_, n = snakehead::own::add<1>(n, size_2));
-        snakehead::shadow::root<1>(snk_roots_, n);
-        snakehead::shadow::root<5>(snk_roots_, size_2);
+        n = snakehead::own::add<1>(n, size_2);
     }
     return n;
 }
@@ -117,12 +102,8 @@ snakehead::Int fib(snakehead::Int n)
         return n;
     }
     // L33: return fib(n - 1) + fib(n - 2)
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int fib_1 = ::snk::recursion::fib(n - 1);
-    snakehead::shadow::root<1>(snk_roots_, fib_1);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     snakehead::Int fib_2 = ::snk::recursion::fib(n - 2);
     SNK_CHECK(33);
     return fib_1 + fib_2;
@@ -138,12 +119,8 @@ bool is_even(snakehead::Int n)
         return true;
     }
     // L39: return is_odd(n - 1)
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     bool is_odd_1 = ::snk::recursion::is_odd(n - 1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(39);
-    snakehead::shadow::safe_point();
     return is_odd_1;
 }
 
@@ -157,17 +134,13 @@ bool is_odd(snakehead::Int n)
         return false;
     }
     // L45: return is_even(n - 1)
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     bool is_even_1 = ::snk::recursion::is_even(n - 1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(45);
-    snakehead::shadow::safe_point();
     return is_even_1;
 }
 
 // L48: def square(n: int) -> int:
-snakehead::Int square(snakehead::Int n)
+SNK_SMALL snakehead::Int square(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"square", "recursion.py", 48};
     SNK_FRAME(snakehead::Int);
@@ -176,17 +149,14 @@ snakehead::Int square(snakehead::Int n)
 }
 
 // L52: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "recursion.py", 52};
     SNK_FRAME(void);
     SNK_ENTER();
     // L53: print(fib(20), is_even(10), is_odd(7), square(9))
-    SNK_ROOTS(depth_.context(), snakehead::Int, Tree*);
     snakehead::Int fib_1 = ::snk::recursion::fib(20);
-    snakehead::shadow::root<0>(snk_roots_, fib_1);
     SNK_CHECK(53);
-    snakehead::shadow::safe_point();
     bool is_even_1 = ::snk::recursion::is_even(10);
     SNK_CHECK(53);
     bool is_odd_1 = ::snk::recursion::is_odd(7);
@@ -194,14 +164,11 @@ void main()
     snakehead::Int square_1 = ::snk::recursion::square(9);
     SNK_CHECK(53);
     snakehead::print(fib_1, is_even_1, is_odd_1, square_1);
-    snakehead::shadow::root<0>(snk_roots_, fib_1);
     snakehead::shadow::safe_point();
     // L54: print(build(6).size())
     Tree* build_1 = ::snk::recursion::build(6);
-    snakehead::shadow::root<1>(snk_roots_, build_1);
     SNK_CHECK(54);
     snakehead::Int size_1 = build_1->size();
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(54);
     snakehead::print(size_1);
     snakehead::shadow::safe_point();

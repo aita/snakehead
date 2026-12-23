@@ -41,7 +41,7 @@ void again()
 }
 
 // L11: def handled() -> str:
-snakehead::str handled()
+SNK_SMALL snakehead::str handled()
 {
     static constexpr snakehead::Function fn_{"handled", "exception_reraise.py", 11};
     SNK_FRAME(snakehead::str);
@@ -77,7 +77,6 @@ void main()
                     SNK_FRAME(void);
                     ::snk::exception_reraise::again();
                     SNK_CHECK(25);
-                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         },
@@ -91,7 +90,6 @@ void main()
             SNK_FRAME(void);
             ::snk::exception_reraise::again();
             SNK_CHECK(29);
-            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             snakehead::print("RuntimeError:", snakehead::exception_str(e));
@@ -295,7 +293,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_3, snakehead::len(tmp_4));
     snakehead::shadow::root<8>(snk_roots_, tmp_3);
-    snakehead::shadow::root<9>(snk_roots_, tmp_4);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -309,8 +306,6 @@ void main()
             SNK_FRAME(void);
             // L75: print(caught is n, caught.__notes__)
             bool snk_u_1 = snakehead::same_object(caught, n);
-            snakehead::shadow::root<6>(snk_roots_, n);
-            snakehead::shadow::safe_point();
             snakehead::list<snakehead::str> tmp_5 = snakehead::exception_notes(caught);
             snakehead::shadow::root<10>(snk_roots_, tmp_5);
             SNK_CHECK(75);

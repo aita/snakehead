@@ -29,7 +29,7 @@ struct Note : snakehead::Exception {
 void again();
 
 // L11: def handled() -> str:
-snakehead::str handled();
+SNK_SMALL snakehead::str handled();
 
 // L20: def main() -> None:
 void main();

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::tuple_of_ops {
 
 // L5: def collect(*args: int) -> tuple[int, ...]:
-snakehead::tuple_of<snakehead::Int> collect(snakehead::tuple_of<snakehead::Int> args)
+SNK_SMALL snakehead::tuple_of<snakehead::Int> collect(snakehead::tuple_of<snakehead::Int> args)
 {
     static constexpr snakehead::Function fn_{"collect", "tuple_of_ops.py", 5};
     SNK_FRAME(snakehead::tuple_of<snakehead::Int>);
@@ -46,7 +46,7 @@ void main()
               snakehead::tuple_of<snakehead::Int>, snakehead::tuple_of<snakehead::Int>,
               snakehead::tuple_of<snakehead::Int>, snakehead::tuple_of<snakehead::Int>,
               snakehead::tuple_of<snakehead::Int>, snakehead::tuple_of<snakehead::Int>,
-              snakehead::tuple_of<snakehead::Int>, snakehead::tuple_of<snakehead::Int>);
+              snakehead::tuple_of<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::shadow::root<1>(snk_roots_, u);
     snakehead::print(t + snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(u)),
@@ -124,61 +124,58 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::tuple_of<snakehead::Int> collect_8 = ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{1});
-    snakehead::shadow::root<12>(snk_roots_, collect_8);
     SNK_CHECK(17);
     snakehead::tuple_of<snakehead::Int> collect_9 = ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{0,
                                                                                                                      9});
     SNK_CHECK(17);
     snakehead::tuple_of<snakehead::Int> snk_u_4 = snakehead::max_of(collect_8, collect_9);
-    snakehead::shadow::root<13>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<12>(snk_roots_, collect_8);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_4);
     snakehead::shadow::safe_point();
     snakehead::tuple_of<snakehead::Int> collect_10 = ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{3});
-    snakehead::shadow::root<14>(snk_roots_, collect_10);
+    snakehead::shadow::root<13>(snk_roots_, collect_10);
     SNK_CHECK(17);
     snakehead::tuple_of<snakehead::Int> collect_11 = ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{2,
                                                                                                                       1});
-    snakehead::shadow::root<15>(snk_roots_, collect_11);
+    snakehead::shadow::root<14>(snk_roots_, collect_11);
     SNK_CHECK(17);
     snakehead::tuple_of<snakehead::Int> tmp_2 = snakehead::list_min(snakehead::list<snakehead::tuple_of<snakehead::Int>>{collect_10,
                                                                                                                          collect_11});
-    snakehead::shadow::root<16>(snk_roots_, tmp_2);
+    snakehead::shadow::root<15>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_3, snk_u_4, tmp_2);
     snakehead::shadow::root<11>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<13>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<16>(snk_roots_, tmp_2);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<15>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
     // L18: print(collect(1) + collect(2, 3) == (1, 2, 3), t <= (1, 2), t >= (1, 2, 0))
     snakehead::tuple_of<snakehead::Int> collect_12 = ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{1});
-    snakehead::shadow::root<17>(snk_roots_, collect_12);
+    snakehead::shadow::root<16>(snk_roots_, collect_12);
     SNK_CHECK(18);
     snakehead::tuple_of<snakehead::Int> collect_13 = ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{2,
                                                                                                                       3});
-    snakehead::shadow::root<18>(snk_roots_, collect_13);
+    snakehead::shadow::root<17>(snk_roots_, collect_13);
     SNK_CHECK(18);
     snakehead::print(snakehead::py_eq(collect_12 + collect_13, snakehead::tuple_of<snakehead::Int>{1, 2, 3}),
                      t <= snakehead::tuple_of<snakehead::Int>{1, 2},
                      t >= snakehead::tuple_of<snakehead::Int>{1, 2, 0});
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::tuple_of<snakehead::Int> r = ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{7});
-    snakehead::shadow::root<19>(snk_roots_, r);
+    snakehead::shadow::root<18>(snk_roots_, r);
     SNK_CHECK(19);
     snakehead::tuple_of<snakehead::Int> r2 = r;
-    snakehead::shadow::root<19>(snk_roots_, r = r * 3);
+    snakehead::shadow::root<18>(snk_roots_, r = r * 3);
     snakehead::print(r, r2);
-    snakehead::shadow::root<19>(snk_roots_, r);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::root<18>(snk_roots_, r);
+    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

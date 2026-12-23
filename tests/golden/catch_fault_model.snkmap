@@ -28,7 +28,7 @@ f 95 109 28 first
 112 35 def double(d: dict[int, int]) -> None:
 119 37 try:
 122 38 for k in d:
-126 39 if k < 10:
+125 39 if k < 10:
 127 40 d[k * 10] = 0
 l 120 130
 132 42 print("caught")
@@ -124,18 +124,18 @@ l 370 373
 377 121 print(v is None)
 f 348 380 116 attribute
 383 124 def main() -> None:
-395 125 empty = [4]
-397 126 empty.clear()
-400 127 print(first(empty), first([4]))
-409 128 double({1: 1})
-412 129 print(third([1, 2]), third([1, 2, 3, 4]))
-422 130 print(ratio(1.0, 0.0), ratio(1.0, 4.0))
-429 131 print(guarded(-1), guarded(5))
-438 132 print(sign(-3), sign(3))
-447 133 print(typed())
-452 134 print(lookup_error())
-457 135 print(not_str(3), two_args(4))
-467 136 print(call_val(A()), call_val(B()))
-486 137 attribute(A(), "n")
-491 138 attribute(A(), "m")
-f 384 495 124 main
+394 125 empty = [4]
+396 126 empty.clear()
+399 127 print(first(empty), first([4]))
+406 128 double({1: 1})
+409 129 print(third([1, 2]), third([1, 2, 3, 4]))
+417 130 print(ratio(1.0, 0.0), ratio(1.0, 4.0))
+424 131 print(guarded(-1), guarded(5))
+431 132 print(sign(-3), sign(3))
+438 133 print(typed())
+443 134 print(lookup_error())
+448 135 print(not_str(3), two_args(4))
+455 136 print(call_val(A()), call_val(B()))
+474 137 attribute(A(), "n")
+479 138 attribute(A(), "m")
+f 384 483 124 main

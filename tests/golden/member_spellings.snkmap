@@ -44,10 +44,10 @@ f 164 169 50 format_
 191 35 return self.n + self_
 f 187 192 34 f
 195 54 def run() -> None:
-212 55 w = W()
-216 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
-219 57 print(repr(w), str(w), w.repr_(), w.str_())
-241 58 print(NoInit().init_(), K().make()())
-262 59 p = P(1, 2)
-266 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
-f 196 281 54 run
+211 55 w = W()
+215 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
+218 57 print(repr(w), str(w), w.repr_(), w.str_())
+234 58 print(NoInit().init_(), K().make()())
+255 59 p = P(1, 2)
+259 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
+f 196 269 54 run

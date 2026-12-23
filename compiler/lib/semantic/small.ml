@@ -1,0 +1,56 @@
+(* SPDX-License-Identifier: MIT *)
+(* The functions of the program the C++ compiler is told to inline (SNK_SMALL, check.hpp, in an
+   optimised build with clang). Its inliner counts what a call would add, the slow paths out of
+   line too (a big int's operation, an index out of range, a RecursionError), which are most of a
+   small function's code and nearly never run: a function that draws a number or reads a tile was
+   over its limit for them alone. So the compiler decides, on the program: a function is small
+   when its body has at most [limit] expressions and statements, those of the small functions it
+   calls counted in it (which bounds what a chain of them adds), and it has no loop, no guard and
+   does not call itself. *)
+open Hir
+
+let limit = 48
+
+let sizes : (string, int option) Hashtbl.t = Hashtbl.create 64
+let reset () = Hashtbl.reset sizes
+
+exception Large
+
+(* a call that stays a call: its arguments, the test after it *)
+let call_size = 4
+
+let rec body_size key recursive body : int option =
+  match Hashtbl.find_opt sizes key with
+  | Some r -> r
+  | None ->
+    Hashtbl.replace sizes key None;   (* (nothing calls itself here; were it to, it would be large) *)
+    let n = ref 0 in
+    let add k = n := !n + k; if !n > limit then raise Large in
+    let callee = function Some k -> add k | None -> add call_size in
+    let rec e (x : expr) =
+      add 1;
+      (match x.e with
+       | Comp _ | Closure _ -> raise Large
+       | Call ((Func f | Generic (f, _)), _, _) -> callee (func_size f)
+       | Call ((Method m | GenericMethod (m, _) | Super m), _, _) | Operator (_, _, m, _, _) -> callee (meth_size m)
+       | Call _ | CallValue _ -> add call_size
+       | _ -> ());
+      List.iter e (children x) in
+    let rec s (x : stmt) =
+      add 1;
+      (match x.s with
+       | While _ | ForRange _ | ForList _ | ForIter _ | Try _ | With _ | Yield _ | YieldFrom _ | Await _ | Raise _ -> raise Large
+       | _ -> ());
+      List.iter e (stmt_exprs x);
+      List.iter (List.iter s) (stmt_blocks x) in
+    let r = match if recursive then raise Large else List.iter s body with () -> Some !n | exception Large -> None in
+    Hashtbl.replace sizes key r;
+    r
+
+and func_size (f : func) =
+  if f.extern <> None || Names.is_hidden f.name (* a module's top: run once *) || f.generator <> None || f.fast.type_params <> [] then None
+  else body_size (func_key f) (Effects.is_recursive_func f) f.body
+
+and meth_size (m : meth) =
+  if m.mhost <> None || m.mvirtual || m.mast.type_params <> [] || m.mcls.tparams <> [] then None
+  else body_size (meth_key m) (Effects.is_recursive_meth m) m.mbody

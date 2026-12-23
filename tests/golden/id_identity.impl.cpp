@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::id_identity {
 
 // L6: def __init__(self, n: int) -> None:
-void Node::init_(snakehead::Int n)
+SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "id_identity.py", 6};
     SNK_FRAME(void);
@@ -47,34 +47,28 @@ void fill(snakehead::list<Node*> into, snakehead::Int n)
     SNK_ENTER();
     // L11: for j in range(n):
     //          into.append(Node(j))
-    SNK_ROOTS(depth_.context(), decltype(into), decltype(n), snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, into);
-    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::Int j_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<2>(snk_roots_, j_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int j_to_1 = n;
-    snakehead::shadow::root<3>(snk_roots_, j_to_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
     std::int64_t j_a_1 = 0;
     std::int64_t j_b_1 = 0;
     bool j_cut_1 = false;
     snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-    snakehead::shadow::root<2>(snk_roots_, j_from_1);
-    snakehead::shadow::root<3>(snk_roots_, j_to_1);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), decltype(into), snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, into);
+    snakehead::shadow::root<1>(snk_roots_, j_from_1);
+    snakehead::shadow::root<2>(snk_roots_, j_to_1);
     if (j_cut_1) {
         snakehead::RangeLoop<true> j_range_1 = snakehead::RangeLoop<true>(j_from_1, j_to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, j_range_1);
-        snakehead::shadow::root<2>(snk_roots_, j_from_1);
-        snakehead::shadow::root<3>(snk_roots_, j_to_1);
+        snakehead::shadow::root<3>(snk_roots_, j_range_1);
+        snakehead::shadow::root<1>(snk_roots_, j_from_1);
+        snakehead::shadow::root<2>(snk_roots_, j_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int j_big_1;
-        snakehead::shadow::root<5>(snk_roots_, j_big_1);
+        snakehead::shadow::root<4>(snk_roots_, j_big_1);
         for (; j_range_1.next(j_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, j_big_1);
-            snakehead::shadow::root<4>(snk_roots_, j_range_1);
+            snakehead::shadow::root<4>(snk_roots_, j_big_1);
+            snakehead::shadow::root<3>(snk_roots_, j_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(11);
             // L12: into.append(Node(j))
@@ -89,7 +83,6 @@ void fill(snakehead::list<Node*> into, snakehead::Int n)
             SNK_SAFEPOINT(11);
             const std::int64_t j_end_1 = snakehead::range_block_end(j, j_b_1, 1);
             for (; j < j_end_1; j++) {
-                snakehead::shadow::safe_point();
                 // L12: into.append(Node(j))
                 Node* node_2 = snakehead::init(snakehead::make<Node>(), j);
                 SNK_CHECK(12);
@@ -178,7 +171,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(seen[snakehead::id_of(b)], snakehead::len(seen));
     snakehead::shadow::root<3>(snk_roots_, b);
-    snakehead::shadow::root<11>(snk_roots_, seen);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -228,7 +220,6 @@ void main()
         SNK_SAFEPOINT(45);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 300, 1);
         for (; i < i_end_1; i++) {
-            snakehead::shadow::safe_point();
             snakehead::list<Node*> snk_h_comp_46_15;
             snakehead::shadow::root<19>(snk_roots_, snk_h_comp_46_15);
             for (std::int64_t snk_h_v_j_46_15 = 0; snk_h_v_j_46_15 < snakehead::mod64(i, 40); ) {
@@ -238,9 +229,9 @@ void main()
                                                                                       snakehead::mod64(i, 40),
                                                                                       1);
                 for (; snk_h_v_j_46_15 < snk_h_v_j_46_15_end_1; snk_h_v_j_46_15++) {
-                    snakehead::shadow::safe_point();
                     // L46: [Node(j) for j in range(i % 40)]
-                    Node* node_1 = snakehead::init(snakehead::make<Node>(), snk_h_v_j_46_15);
+                    Node* node_1 = snakehead::init(snakehead::make<Node>(),
+                                                   snakehead::small(snk_h_v_j_46_15));
                     SNK_CHECK(46);
                     snk_h_comp_46_15.append(node_1);
                 }
@@ -256,18 +247,14 @@ void main()
     //              same = False
     snakehead::Int k_from_1 = snakehead::Int(0);
     snakehead::shadow::root<20>(snk_roots_, k_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int k_to_1 = snakehead::len(keep);
     snakehead::shadow::root<21>(snk_roots_, k_to_1);
-    snakehead::shadow::root<14>(snk_roots_, keep);
-    snakehead::shadow::safe_point();
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
     snakehead::shadow::root<20>(snk_roots_, k_from_1);
     snakehead::shadow::root<21>(snk_roots_, k_to_1);
-    snakehead::shadow::safe_point();
     if (k_cut_1) {
         snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
         snakehead::shadow::root<22>(snk_roots_, k_range_1);
@@ -308,8 +295,6 @@ void main()
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::print(same, total, snakehead::len(tmp_1), snakehead::len(below));
-    snakehead::shadow::root<13>(snk_roots_, below);
-    snakehead::shadow::root<24>(snk_roots_, tmp_1);
     snakehead::shadow::root<18>(snk_roots_, total);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);

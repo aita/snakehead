@@ -154,19 +154,19 @@ template <class T> T xor_(T a, T b)
 
 // L106: def invert(a: int, /) -> int:
 // Same as ~a.
-snakehead::Int invert(snakehead::Int a);
+SNK_SMALL snakehead::Int invert(snakehead::Int a);
 
 // L111: def lshift(a: int, b: int, /) -> int:
 // Same as a << b.
-snakehead::Int lshift(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int lshift(snakehead::Int a, snakehead::Int b);
 
 // L116: def rshift(a: int, b: int, /) -> int:
 // Same as a >> b.
-snakehead::Int rshift(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int rshift(snakehead::Int a, snakehead::Int b);
 
 // L121: def index(a: int, /) -> int:
 // Same as a.__index__()
-snakehead::Int index(snakehead::Int a);
+SNK_SMALL snakehead::Int index(snakehead::Int a);
 
 template <class T> T pos(T a);
 
@@ -209,7 +209,7 @@ template <class T> snakehead::Int countOf(snakehead::list<T> a, T b)
             n += 1;
         }
     }
-    return n;
+    return snakehead::small(n);
 }
 
 // L152: def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
@@ -220,7 +220,7 @@ template <class T> snakehead::Int indexOf(snakehead::list<T> a, T b)
     std::int64_t i = 0;
     for (T x : a) {
         if (x == b) {
-            return i;
+            return snakehead::small(i);
         }
         i += 1;
     }

@@ -5,31 +5,31 @@ file init_dispatch_special.cppm init_dispatch_special.py
 51 28 class Longer(Seq):
 file init_dispatch_special.impl.cpp init_dispatch_special.py
 20 8 def __init__(self) -> None:
-29 9 self.items = [1, 2]
-33 10 self.total = 0
-34 11 self.n = 0
-39 12 for x in self:
-52 13 self.total += x
-l 47 55
-l 56 60
-62 12 for x in self:
-64 14 self.n = len(self)
-f 21 77 8 __init__
-80 16 def __iter__(self) -> Iterator[int]:
-85 17 return iter(self.items)
-f 81 86 16 __iter__
-89 19 def __len__(self) -> int:
-94 20 return len(self.items)
-f 90 95 19 __len__
-112 24 def __iter__(self) -> Iterator[int]:
-117 25 return iter([10, 20])
-f 113 118 24 __iter__
-134 29 def __len__(self) -> int:
-139 30 return 10
-f 135 140 29 __len__
-156 33 def main() -> None:
-178 34 print(Seq().total, Other().total, Longer().total)
-203 35 print(Seq().n, Other().n, Longer().n)
-f 157 227 33 main
-230 38 main()
-f 231 238 1 <module>
+25 9 self.items = [1, 2]
+27 10 self.total = 0
+28 11 self.n = 0
+37 12 for x in self:
+50 13 self.total += x
+l 45 53
+l 54 58
+60 12 for x in self:
+62 14 self.n = len(self)
+f 21 69 8 __init__
+72 16 def __iter__(self) -> Iterator[int]:
+77 17 return iter(self.items)
+f 73 78 16 __iter__
+81 19 def __len__(self) -> int:
+86 20 return len(self.items)
+f 82 87 19 __len__
+104 24 def __iter__(self) -> Iterator[int]:
+109 25 return iter([10, 20])
+f 105 110 24 __iter__
+126 29 def __len__(self) -> int:
+131 30 return 10
+f 127 132 29 __len__
+148 33 def main() -> None:
+170 34 print(Seq().total, Other().total, Longer().total)
+195 35 print(Seq().n, Other().n, Longer().n)
+f 149 219 33 main
+222 38 main()
+f 223 230 1 <module>

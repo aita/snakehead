@@ -17,7 +17,7 @@ import registry;
 namespace snk::lazy {
 
 // L5: def made() -> list[int]:
-snakehead::list<snakehead::Int> made()
+SNK_SMALL snakehead::list<snakehead::Int> made()
 {
     static constexpr snakehead::Function fn_{"made", "lazy.py", 5};
     SNK_FRAME(snakehead::list<snakehead::Int>);
@@ -42,7 +42,6 @@ void snk_h_top()
     SNK_CHECK(10);
     ::snk::lazy::calls = snakehead::stored_global<snakehead::list<snakehead::Int>>(made_1);
     SNK_CHECK(10);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (lazy.py's top): it runs once, at the first import of the module (again after one that raised).

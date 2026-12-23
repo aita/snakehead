@@ -503,6 +503,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/attr_narrowing.py::through_union": NARROWED_UNIONS,
     "tests/cases/attr_narrowing.py::land_name": BY_DESIGN_LITERAL,
     "tests/cases/attr_narrowing.py::Node.__init__": PLACEHOLDER_USE,
+    "tests/cases/shadow_quiet.py::Node.__init__": PLACEHOLDER_USE,
     "tests/cases/union_operations.py::Node.__init__": PLACEHOLDER_USE,
     "tests/cases/union_operations.py::Counter.__init__:self.count": PARTIAL_TYPES,
     "tests/cases/union_operations.py::Counter.__init__:self.head": PARTIAL_TYPES,

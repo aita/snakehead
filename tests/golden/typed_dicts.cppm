@@ -107,10 +107,10 @@ struct Shelf : snakehead::Object {
 };
 
 // L25: def describe(m: Movie) -> str:
-snakehead::str describe(Movie* m);
+SNK_SMALL snakehead::str describe(Movie* m);
 
 // L31: def make(title: str) -> Movie:
-Movie* make(snakehead::str title);
+SNK_SMALL Movie* make(snakehead::str title);
 
 // L35: def main() -> None:
 void main();

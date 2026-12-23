@@ -38,7 +38,7 @@ const snakehead::Descriptor Reg::descriptor{"Reg", nullptr, nullptr, "__main__",
                                             snakehead::Kind::Value};
 
 // L15: def __init__(self) -> None:
-void Move::init_()
+SNK_SMALL void Move::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "trace_pair_value_structs.py", 15};
     SNK_FRAME(void);
@@ -63,42 +63,28 @@ void Move::init_()
 }
 
 // L22: def assign(self, src: Reg, dst: Reg) -> None:
-void Move::assign(const Reg& src, const Reg& dst)
+SNK_SMALL void Move::assign(const Reg& src, const Reg& dst)
 {
     static constexpr snakehead::Function fn_{"assign", "trace_pair_value_structs.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(src), decltype(dst));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, src);
-    snakehead::shadow::root<2>(snk_roots_, dst);
     pair = snakehead::stored<std::variant<std::pair<Reg, Reg>, std::monostate>>(this,
                                                                                 std::variant<std::pair<Reg,
                                                                                 Reg>,
                                                                                 std::monostate>{std::in_place_index<0>, std::pair<Reg, Reg>{src, dst}});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     nested = snakehead::stored<std::pair<std::pair<Reg, Reg>, snakehead::Int>>(this,
                                                                                std::pair<std::pair<Reg,
                                                                                Reg>,
                                                                                snakehead::Int>{std::pair<Reg, Reg>{dst, src}, std::get<1>(nested) + 1});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     triple = snakehead::stored<std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>>(this,
                                                                                         std::variant<std::tuple<Reg,
                                                                                         Reg, Reg>,
                                                                                         std::monostate>{std::in_place_index<0>, std::tuple<Reg, Reg, Reg>{src, dst, src}});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     wide = snakehead::stored<std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>>(this,
                                                                                               std::tuple<std::pair<Reg,
                                                                                               Reg>,
                                                                                               snakehead::Int,
                                                                                               snakehead::Int>{std::pair<Reg, Reg>{src, dst}, std::get<1>(wide) + 1, src.index});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 void Move::trace_fields(snakehead::Tracer& t) const
@@ -133,15 +119,13 @@ void main()
         SNK_SAFEPOINT(31);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 50, 1);
         for (; i < i_end_1; i++) {
-            snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, m = snakehead::init(snakehead::make<Move>()));
             SNK_CHECK(32);
             if (snakehead::mod64(i, 2) == 0) {
-                m->assign(Reg{1, i}, Reg{2, i + 1});
+                m->assign(Reg{1, snakehead::small(i)}, Reg{2, snakehead::small(i + 1)});
                 SNK_CHECK(34);
             }
             moves.append(m);
-            snakehead::shadow::root<1>(snk_roots_, m);
         }
     }
     snakehead::Int total = 0;
@@ -184,8 +168,6 @@ void main()
         snakehead::shadow::root<6>(snk_roots_, first);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::trace_pair_value_structs

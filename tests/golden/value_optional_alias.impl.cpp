@@ -73,7 +73,7 @@ const snakehead::Descriptor Mem::descriptor{"Mem", nullptr, &Mem::gc_type, "__ma
                                             snakehead::object_offset_of<Mem>};
 
 // L22: def describe(r: OptReg = None) -> str:
-snakehead::str describe(std::variant<Reg, std::monostate> r)
+SNK_SMALL snakehead::str describe(std::variant<Reg, std::monostate> r)
 {
     static constexpr snakehead::Function fn_{"describe", "value_optional_alias.py", 22};
     SNK_FRAME(snakehead::str);

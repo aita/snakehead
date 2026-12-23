@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::fault_generic_method_line {
 
 // L6: def __init__(self, a: int) -> None:
-void Box::init_(snakehead::Int a)
+SNK_SMALL void Box::init_(snakehead::Int a)
 {
     static constexpr snakehead::Function fn_{"__init__", "fault_generic_method_line.py", 6};
     SNK_FRAME(void);
@@ -35,7 +35,7 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
                                             snakehead::object_offset_of<Box>};
 
 // L15: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "fault_generic_method_line.py", 15};
     SNK_FRAME(void);

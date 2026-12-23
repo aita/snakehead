@@ -20,44 +20,44 @@ g 64
 75 22 if self.value < 0:
 77 23 raise BadValue(self.name + " is negative")
 81 24 self.history.append(self.value)
-f 71 83 21 __post_init__
-g 110
-g 142
-149 36 def __post_init__(self) -> None:
-154 37 self.history.append(float(self.ticks))
-f 150 156 36 __post_init__
-173 41 def __init__(self, name: str, value: float) -> None:
-181 42 self.label = name.upper()
-184 43 super().__init__(name, value, "A")
-f 174 188 41 __init__
-g 205
-g 211
-g 227
-g 233
-249 61 def make(name: str, value: float) -> None:
-259 62 try:
-262 63 g = Gauge(name, value)
-267 64 print(g, g.history)
-l 260 275
-277 66 print("error:", e.what)
-l 276 279
-280 62 try:
-f 250 281 61 make
-284 69 def main() -> None:
-298 70 make("v", 1.5)
-301 71 make("w", -1.0)
-303 72 d = Dial("d", -5.0, 3)
-308 73 print(d, d.history)
-316 74 try:
-319 75 p = Panel("p", 2.0)
-324 76 print(p, p.label, p.history)
-336 77 Panel("q", -2.0)
-l 317 339
-341 79 print("error:", e.what)
-l 340 343
-344 74 try:
-345 80 b = Box(2, h=3)
-347 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
-351 82 s = Spot(1, 2)
-353 83 print(s, s.z, s == Spot(1, 2))
-f 285 357 69 main
+f 71 82 21 __post_init__
+g 109
+g 141
+148 36 def __post_init__(self) -> None:
+153 37 self.history.append(float(self.ticks))
+f 149 154 36 __post_init__
+171 41 def __init__(self, name: str, value: float) -> None:
+179 42 self.label = name.upper()
+181 43 super().__init__(name, value, "A")
+f 172 185 41 __init__
+g 202
+g 208
+g 224
+g 230
+246 61 def make(name: str, value: float) -> None:
+255 62 try:
+258 63 g = Gauge(name, value)
+263 64 print(g, g.history)
+l 256 268
+270 66 print("error:", e.what)
+l 269 272
+273 62 try:
+f 247 274 61 make
+277 69 def main() -> None:
+290 70 make("v", 1.5)
+293 71 make("w", -1.0)
+295 72 d = Dial("d", -5.0, 3)
+300 73 print(d, d.history)
+305 74 try:
+308 75 p = Panel("p", 2.0)
+313 76 print(p, p.label, p.history)
+319 77 Panel("q", -2.0)
+l 306 322
+324 79 print("error:", e.what)
+l 323 326
+327 74 try:
+328 80 b = Box(2, h=3)
+330 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
+334 82 s = Spot(1, 2)
+336 83 print(s, s.z, s == Spot(1, 2))
+f 278 340 69 main

@@ -104,10 +104,10 @@ struct Circle : Shape {
     double r{};
 
     // L19: def __init__(self, r: float) -> None:
-    void init_(double r);
+    SNK_SMALL void init_(double r);
 
     // L22: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -119,7 +119,7 @@ struct Leaf : snakehead::Object {
     snakehead::Int v{};
 
     // L27: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -132,7 +132,7 @@ struct Mid : snakehead::Object {
     std::variant<snakehead::Int, snakehead::str> tag{};
 
     // L32: def __init__(self, leaf: Leaf | None) -> None:
-    void init_(Leaf* leaf);
+    SNK_SMALL void init_(Leaf* leaf);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -144,7 +144,7 @@ struct Body : snakehead::Object {
     snakehead::member<Shape> shape{};
 
     // L38: def __init__(self, shape: Shape) -> None:
-    void init_(Shape* shape);
+    SNK_SMALL void init_(Shape* shape);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -157,7 +157,7 @@ struct Config : snakehead::Object {
     Gear gear{};
 
     // L43: def __init__(self, mode: Literal["run", "swim", "walk"], gear: Gear) -> None:
-    void init_(snakehead::str mode, Gear gear);
+    SNK_SMALL void init_(snakehead::str mode, Gear gear);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -172,31 +172,31 @@ struct Top : snakehead::Object {
     snakehead::str mode{};
 
     // L49: def __init__(self, leaf: Leaf | None, mode: Literal["run", "swim", "walk"]) -> None:
-    void init_(Leaf* leaf, snakehead::str mode);
+    SNK_SMALL void init_(Leaf* leaf, snakehead::str mode);
 
     // L55: def leaf_value(self) -> int:
-    snakehead::Int leaf_value();
+    SNK_SMALL snakehead::Int leaf_value();
 
     // L60: def leaf_or_zero(self) -> int:
-    snakehead::Int leaf_or_zero();
+    SNK_SMALL snakehead::Int leaf_or_zero();
 
     // L65: def radius(self) -> float:
-    double radius();
+    SNK_SMALL double radius();
 
     // L70: def tag_length(self) -> int:
-    snakehead::Int tag_length();
+    SNK_SMALL snakehead::Int tag_length();
 
     // L75: def speed(self) -> int:
-    snakehead::Int speed();
+    SNK_SMALL snakehead::Int speed();
 
     // L85: def deep_speed(self) -> int:
-    snakehead::Int deep_speed();
+    SNK_SMALL snakehead::Int deep_speed();
 
     // L90: def gear_name(self) -> str:
-    snakehead::str gear_name();
+    SNK_SMALL snakehead::str gear_name();
 
     // L95: def not_swimming(self) -> str:
-    snakehead::str not_swimming();
+    SNK_SMALL snakehead::str not_swimming();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -209,7 +209,7 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next{};
 
     // L140: def __init__(self, v: int, next: "Node | None") -> None:
-    void init_(snakehead::Int v, Node* next);
+    SNK_SMALL void init_(snakehead::Int v, Node* next);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -221,7 +221,7 @@ struct Cursor : snakehead::Object {
     snakehead::member<Node> at{};
 
     // L146: def __init__(self, at: Node) -> None:
-    void init_(Node* at);
+    SNK_SMALL void init_(Node* at);
 
     // L149: def walk_to_end(self) -> int:
     snakehead::Int walk_to_end();
@@ -230,43 +230,43 @@ struct Cursor : snakehead::Object {
 };
 
 // L101: def walk_speed(m: Literal["walk"]) -> int:
-snakehead::Int walk_speed(snakehead::str m);
+SNK_SMALL snakehead::Int walk_speed(snakehead::str m);
 
 // L105: def on_land(m: Literal["run", "walk"]) -> int:
-snakehead::Int on_land(snakehead::str m);
+SNK_SMALL snakehead::Int on_land(snakehead::str m);
 
 // L109: def low_name(g: Literal[Gear.LOW]) -> str:
-snakehead::str low_name(Gear g);
+SNK_SMALL snakehead::str low_name(Gear g);
 
 // L113: def land_name(m: Literal["run", "walk"]) -> str:
-snakehead::str land_name(snakehead::str m);
+SNK_SMALL snakehead::str land_name(snakehead::str m);
 
 // L117: def early(t: Top) -> str:
-snakehead::str early(Top* t);
+SNK_SMALL snakehead::str early(Top* t);
 
 // L123: def through_union(x: Mid | int) -> int:
-snakehead::Int through_union(std::variant<Mid*, snakehead::Int> x);
+SNK_SMALL snakehead::Int through_union(std::variant<Mid*, snakehead::Int> x);
 
 // L132: def chained(t: Top) -> int:
-snakehead::Int chained(Top* t);
+SNK_SMALL snakehead::Int chained(Top* t);
 
 // L156: def leaf_else(t: Top) -> int:
-snakehead::Int leaf_else(Top* t);
+SNK_SMALL snakehead::Int leaf_else(Top* t);
 
 // L163: def assigned_path(t: Top) -> int:
-snakehead::Int assigned_path(Top* t);
+SNK_SMALL snakehead::Int assigned_path(Top* t);
 
 // L169: def survives_plain_code(t: Top, xs: list[int]) -> str:
 snakehead::str survives_plain_code(Top* t, snakehead::list<snakehead::Int> xs);
 
 // L179: def one_constant(t: Top) -> int:
-snakehead::Int one_constant(Top* t);
+SNK_SMALL snakehead::Int one_constant(Top* t);
 
 // L185: def leaving_branch_runs_code(t: Top) -> str:
-snakehead::str leaving_branch_runs_code(Top* t);
+SNK_SMALL snakehead::str leaving_branch_runs_code(Top* t);
 
 // L193: def elif_after_call(t: Top) -> int:
-snakehead::Int elif_after_call(Top* t);
+SNK_SMALL snakehead::Int elif_after_call(Top* t);
 
 // L204: def show(t: Top) -> None:
 void show(Top* t);

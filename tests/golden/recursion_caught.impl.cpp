@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::recursion_caught {
 
 // L29: def __init__(self) -> None:
-void Walker::init_()
+SNK_SMALL void Walker::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "recursion_caught.py", 29};
     SNK_FRAME(void);
@@ -37,13 +37,8 @@ snakehead::Int Walker::walk(snakehead::Int n)
     SNK_ENTER_POLL();
     steps += 1;
     // L34: return self.walk(n + 1) + 1
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int walk_1 = walk(n + 1);
-    snakehead::shadow::root<1>(snk_roots_, walk_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(34);
-    snakehead::shadow::safe_point();
     return walk_1 + 1;
 }
 
@@ -60,7 +55,7 @@ const snakehead::Descriptor Walker::descriptor{"Walker", nullptr, &Walker::gc_ty
                                                snakehead::object_offset_of<Walker>};
 
 // L112: def __init__(self, n: int) -> None:
-void Deep::init_(snakehead::Int n)
+SNK_SMALL void Deep::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "recursion_caught.py", 112};
     SNK_FRAME(void);
@@ -69,7 +64,7 @@ void Deep::init_(snakehead::Int n)
 }
 
 // L115: def __repr__(self) -> str:
-snakehead::str Deep::repr_()
+SNK_SMALL snakehead::str Deep::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "recursion_caught.py", 115};
     SNK_FRAME(snakehead::str);
@@ -78,44 +73,37 @@ snakehead::str Deep::repr_()
     snakehead::Unrooted unrooted_;
     // L116: return "Deep" + str(down(0) if self.n == 2 else self.n)
     snakehead::Int value_1;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
     if (n == 2) {
         snakehead::Int down_1 = ::snk::recursion_caught::down(0);
-        snakehead::shadow::root<1>(snk_roots_, down_1);
         SNK_CHECK(116);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<0>(snk_roots_, value_1 = down_1);
+        value_1 = down_1;
     } else {
-        snakehead::shadow::root<0>(snk_roots_, value_1 = n);
+        value_1 = n;
     }
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
     return "Deep" + snakehead::to_str(value_1);
 }
 
 // L118: def __eq__(self, other: object) -> bool:
-bool Deep::eq_(Deep* other)
+SNK_SMALL bool Deep::eq_(Deep* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "recursion_caught.py", 118};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    snakehead::Unrooted unrooted_;
     // L119: return isinstance(other, Deep) and down(0) == other.n
     bool and_1 = true;
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, other);
     if (and_1) {
         snakehead::Int down_1 = ::snk::recursion_caught::down(0);
-        snakehead::shadow::root<1>(snk_roots_, down_1);
         SNK_CHECK(119);
-        snakehead::shadow::safe_point();
         and_1 = down_1 == other->n;
     }
     return and_1;
 }
 
 // L121: def __hash__(self) -> int:
-snakehead::Int Deep::hash_()
+SNK_SMALL snakehead::Int Deep::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "recursion_caught.py", 121};
     SNK_FRAME(snakehead::Int);
@@ -163,7 +151,6 @@ bool counting::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L87: yield from counting(n + 1)
         inner_1 = snakehead::make<::snk::recursion_caught::counting>(n + 1);
     case 2:;
@@ -181,7 +168,6 @@ bool counting::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -290,22 +276,17 @@ bool closing::snk_h_step(snakehead::Int& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -372,11 +353,7 @@ snakehead::Int down(snakehead::Int n)
     static constexpr snakehead::Function fn_{"down", "recursion_caught.py", 11};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     ::snk::recursion_caught::reached = snakehead::stored_global<snakehead::Int>(n);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::safe_point();
     // L14: return down(n + 1) + 1
     snakehead::Int down_1 = ::snk::recursion_caught::down(n + 1);
     SNK_CHECK(14);
@@ -394,7 +371,6 @@ void plain()
             SNK_FRAME(void);
             ::snk::recursion_caught::down(0);
             SNK_CHECK(19);
-            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("caught at", ::snk::recursion_caught::reached);
@@ -406,7 +382,6 @@ void plain()
             SNK_FRAME(void);
             ::snk::recursion_caught::down(0);
             SNK_CHECK(23);
-            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
             snakehead::print("again at", ::snk::recursion_caught::reached,
@@ -422,13 +397,9 @@ void method()
     static constexpr snakehead::Function fn_{"method", "recursion_caught.py", 37};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Walker>, Walker*);
     snakehead::stack<Walker> walker_obj;
-    snakehead::shadow::root<0>(snk_roots_, walker_obj);
     Walker* w = snakehead::init(walker_obj.make());
-    snakehead::shadow::root<1>(snk_roots_, w);
     SNK_CHECK(38);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -437,7 +408,6 @@ void method()
         },
         snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("method caught", w->steps > 100);
-            snakehead::shadow::safe_point();
         })));
     SNK_PASS
     w->steps = 0;
@@ -449,7 +419,6 @@ void method()
         },
         snakehead::quiet(snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError*) {
             snakehead::print("method caught as RuntimeError", w->steps > 100);
-            snakehead::shadow::safe_point();
         })));
     SNK_PASS
 }
@@ -558,7 +527,6 @@ snakehead::Int deep_closure_1::operator()(snakehead::Int n)
         snakehead::finally([&] {
             if (n == 0) {
                 log.append("finally at 0");
-                snakehead::shadow::safe_point();
             }
         }));
     SNK_PASS
@@ -579,14 +547,12 @@ void cleanup()
     SNK_ENTER();
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* deep = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
     snakehead::list<snakehead::str> log;
+    deep->value = snakehead::stored<snakehead::fn<snakehead::Int(snakehead::Int)>>(deep,
+                                                                                   deep_closure_1{deep, log});
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>*,
               snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, deep);
     snakehead::shadow::root<1>(snk_roots_, log);
-    deep->value = snakehead::stored<snakehead::fn<snakehead::Int(snakehead::Int)>>(deep,
-                                                                                   deep_closure_1{deep, log});
-    snakehead::shadow::root<0>(snk_roots_, deep);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -636,24 +602,19 @@ void generators()
 }
 
 // L99: def key(n: int) -> int:
-snakehead::Int key(snakehead::Int n)
+SNK_SMALL snakehead::Int key(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"key", "recursion_caught.py", 99};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L100: return down(0) if n == 2 else n
     snakehead::Int value_1;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (n == 2) {
         snakehead::Int down_1 = ::snk::recursion_caught::down(0);
-        snakehead::shadow::root<2>(snk_roots_, down_1);
         SNK_CHECK(100);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_, value_1 = down_1);
+        value_1 = down_1;
     } else {
-        snakehead::shadow::root<1>(snk_roots_, value_1 = n);
+        value_1 = n;
     }
     return value_1;
 }
@@ -777,7 +738,7 @@ void dunders()
 }
 
 // L146: def helper(n: int) -> int:
-snakehead::Int helper(snakehead::Int n)
+SNK_SMALL snakehead::Int helper(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"helper", "recursion_caught.py", 146};
     SNK_FRAME(snakehead::Int);
@@ -786,7 +747,7 @@ snakehead::Int helper(snakehead::Int n)
 }
 
 // L150: def close_runs_code() -> None:
-void close_runs_code()
+SNK_SMALL void close_runs_code()
 {
     static constexpr snakehead::Function fn_{"close_runs_code", "recursion_caught.py", 150};
     SNK_FRAME(void);

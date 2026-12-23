@@ -30,7 +30,7 @@ struct Walker : snakehead::Object {
     snakehead::Int steps{};
 
     // L29: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L32: def walk(self, n: int) -> int:
     snakehead::Int walk(snakehead::Int n);
@@ -45,16 +45,16 @@ struct Deep : snakehead::Object {
     snakehead::Int n{};
 
     // L112: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L115: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     // L118: def __eq__(self, other: object) -> bool:
-    bool eq_(Deep* other);
+    SNK_SMALL bool eq_(Deep* other);
 
     // L121: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -164,7 +164,7 @@ void cleanup();
 void generators();
 
 // L99: def key(n: int) -> int:
-snakehead::Int key(snakehead::Int n);
+SNK_SMALL snakehead::Int key(snakehead::Int n);
 
 // L108: lambda n:
 struct lambda_closure_2 {
@@ -180,10 +180,10 @@ void key_function();
 void dunders();
 
 // L146: def helper(n: int) -> int:
-snakehead::Int helper(snakehead::Int n);
+SNK_SMALL snakehead::Int helper(snakehead::Int n);
 
 // L150: def close_runs_code() -> None:
-void close_runs_code();
+SNK_SMALL void close_runs_code();
 
 // L156: def main() -> None:
 void main();

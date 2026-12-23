@@ -22,10 +22,10 @@ export namespace snk::int_base {
 constexpr std::int64_t BASE = 16;
 
 // L10: def base_zero(s: str) -> int:
-snakehead::Int base_zero(snakehead::str s);
+SNK_SMALL snakehead::Int base_zero(snakehead::str s);
 
 // L14: def parse(s: str, base: int) -> int:
-snakehead::Int parse(snakehead::str s, snakehead::Int base);
+SNK_SMALL snakehead::Int parse(snakehead::str s, snakehead::Int base);
 
 // L18: def main() -> None:
 void main();

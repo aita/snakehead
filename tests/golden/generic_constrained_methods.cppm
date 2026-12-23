@@ -55,7 +55,7 @@ struct Counter : snakehead::Object {
     snakehead::Int n{};
 
     // L28: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     template <class T> T add(T x);
 

@@ -384,6 +384,20 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   there: step 4), whose safe points then take steps of the job's heap. Under a host's entry, or
   outside any entry, it does nothing. It closes no dropped generator and calls no low-memory callback, which run
   script or host code: those wait for an idle point or the program's end.
+- **Where no collection can run there is no frame** (`Effects.func_steps`, `Shadow.reach_of`). A function
+  *steps* when a collection may run while it does: it allocates something other than an int, has a loop that
+  allocates anything, resumes a generator, runs a with statement, calls what is not known (a function value, a
+  virtual method of a host's) or calls a function that steps; a fixed point over the program, a
+  method with its overrides. One that does not has no frame and no safe point, and a call of it
+  is, for its caller, no place a collection can run: no safe point after it, and nothing kept across it. So int
+  arithmetic, which may in principle make a big int, no longer gives a method that draws a number a frame, nor each
+  of its callers a slot and a safe point. The lowering marks each call's target with what it knows
+  (`Cpp.mark_pure`, `mark_quiet`, `mark_steps`; the marks print as nothing). The runtime's functions that
+  reach no safe point are listed in `Shadow` by name, none guessed.
+- **A loop's safe point** stands at the head of its body where the body allocates on every path, in
+  the branch of an `if` where only that branch does, and at the head of a block of 4096 steps, not of each
+  step, in a `range()` loop whose steps each allocate a bounded amount (an object, an append; not a list or
+  a string built).
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such
   call its own statement, with its test after it, and binds what the expression evaluated
@@ -636,6 +650,14 @@ The other programs, the same way (minimum of 9 runs; the host form, 5; instructi
 | words | 0.475 s | 0.410 s | 0.392 s | 202.2 → 198.0 M | 430 / 16 / 16 MB |
 | interp | 2.328 s | 1.634 s | 1.536 s | 396.6 → 380.0 M | 1957 / 13 / 13 MB |
 | bintrees, collector (`bench/bintrees_gc`) | 3.185 s | 2.507 s | 2.212 s | | 1981 / 403 / 404 MB |
+
+**Under a host** (`bench/host_frames`: five loads a C++ host drives frame by frame, clang 18, release; a host's
+entry is not rooted, so there every safe point does nothing and every slot is written for nobody): the frames and
+safe points were 3 to 26% of the instructions a frame; with the rules above ("Where no collection can run there is no
+frame", "A loop's safe point") they are 0 to 5%. **Not built: an option of the build
+for a program that runs only under a host**, without frames or safe points: what is left does not pay for
+a second kind of build, which would have to refuse a main entry, jobs and threads, and which a
+later release's steps inside long host calls would take away again.
 
 A vacant page may still wait to be taken when a later sweep starts, whose turn has not come to it:
 its first cell is then marked like any cell taken from such a page (the first version did not, and

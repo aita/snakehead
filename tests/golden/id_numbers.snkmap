@@ -8,17 +8,17 @@ f 23 28 6 __init__
 43 10 def main() -> None:
 57 11 xs: list[Node] = []
 59 12 for i in range(100):
-66 13 xs.append(Node(i))
-71 14 local = Node(-1)
-75 15 ids = [id(x) for x in xs]
-87 16 d: dict[int, int] = {}
-89 17 s: set[int] = set()
-91 18 others = [id(local), id(xs), id(d), id(s), id(ids)]
-104 19 print(len(set(ids)), len(set(others)), len(set(ids + others)))
-135 20 print(all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
-165 21 for _ in range(1000):
-172 22 xs.append(Node(0))
-177 23 print(id(xs[0]) == ids[0], id(xs[99]) == ids[99], id(xs) == others[1])
-f 44 184 10 main
-187 26 main()
-f 188 195 1 <module>
+65 13 xs.append(Node(i))
+70 14 local = Node(-1)
+74 15 ids = [id(x) for x in xs]
+86 16 d: dict[int, int] = {}
+88 17 s: set[int] = set()
+90 18 others = [id(local), id(xs), id(d), id(s), id(ids)]
+103 19 print(len(set(ids)), len(set(others)), len(set(ids + others)))
+129 20 print(all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
+159 21 for _ in range(1000):
+165 22 xs.append(Node(0))
+170 23 print(id(xs[0]) == ids[0], id(xs[99]) == ids[99], id(xs) == others[1])
+f 44 177 10 main
+180 26 main()
+f 181 188 1 <module>

@@ -45,18 +45,15 @@ void main()
                      snakehead::py_eq(snakehead::list<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>>{a}, snakehead::list<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>>{b}),
                      snakehead::py_eq(snakehead::dict<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>, snakehead::Int>{{a, 1}}, snakehead::dict<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>, snakehead::Int>{{b, 1}}),
                      snakehead::len(a));
-    snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<std::int32_t, snakehead::str> keys = snakehead::dict<std::int32_t, snakehead::str>{{static_cast<std::int32_t>(3), "x"},
                                                                                                        {static_cast<std::int32_t>(-1), "y"}};
     snakehead::shadow::root<2>(snk_roots_, keys);
-    snakehead::shadow::safe_point();
     // L11: print(keys, keys[i32(3)], frozenset([i32(1)]) == frozenset([i32(1)]))
     snakehead::str snk_u = keys[static_cast<std::int32_t>(3)];
     snakehead::shadow::root<3>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
     snakehead::frozenset<std::int32_t> tmp_1 = snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)});
     snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(11);
