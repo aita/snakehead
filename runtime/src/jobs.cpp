@@ -165,6 +165,7 @@ RunEnd run_job_here(JobState* s, bool own_thread)
 // fault, not the job's; and nothing of the job's heap may stay in the caller's state.
 RunEnd run_job(JobState* s)
 {
+    const threading::Aside caller;
     const std::uint32_t outer = save_outer(true);
     const RunEnd end = run_job_here(s, false);
     restore_outer(outer);
@@ -349,6 +350,7 @@ namespace {
 // Every job given to the pool ended, then its workers stopped and joined.
 void stop_and_join(Pool& p)
 {
+    const threading::Blocked waiting;
     std::vector<WorkerThread> workers;
     {
         std::unique_lock<std::mutex> hold(p.lock);

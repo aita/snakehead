@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import argparse
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -148,6 +150,52 @@ def object_collisions(snakehead: Path) -> int:
     return failed
 
 
+THREAD_AT_EXIT = """from threading import Thread
+
+
+def spins() -> None:
+    n = 1
+    while n > 0:
+        n = n % 1000 + 1
+
+
+def main() -> None:
+    Thread(target=spins).start()
+    print("started")
+
+
+if __name__ == "__main__":
+    main()
+"""
+
+
+def interrupted_at_exit(snakehead: Path) -> int:
+    """Ctrl+C while the program waits, its main at an end, for its threads: it ends, as CPython's does."""
+    if not shutil.which("clang++") or sys.platform == "win32":
+        return 0
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "spins.py").write_text(THREAD_AT_EXIT, encoding="utf-8")
+        r = subprocess.run([str(snakehead), "build", "spins.py", "--cc", "clang", "-o", str(t / "out")],
+                           capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+        if r.returncode != 0:
+            print(f"FAIL a build of a program whose thread goes on: {r.stderr}")
+            return 1
+        p = subprocess.Popen([str(t / r.stdout.split("\n")[-2])], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            time.sleep(1.0)
+            p.send_signal(signal.SIGINT)
+            out, err = p.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            print("FAIL Ctrl+C while the program waits for its threads: it goes on")
+            return 1
+    if p.returncode != 0 or out != "started\n" or not err.startswith("Exception ignored while joining a thread in _thread._shutdown():"):
+        print(f"FAIL Ctrl+C while the program waits for its threads: exit {p.returncode}, {out!r}, {err!r}")
+        return 1
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -164,6 +212,7 @@ def main() -> int:
     failed += ast_compare_paths(args.snakehead)
     failed += object_collisions(args.snakehead)
     failed += invalid_utf8_source(args.snakehead)
+    failed += interrupted_at_exit(args.snakehead)
     return 1 if failed else 0
 
 

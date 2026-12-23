@@ -27,14 +27,14 @@ class Queue: heap
   field cond: Condition
   field closed: bool
   def __init__(size: int) -> None: may raise RecursionError; may allocate; escapes size
-  def put(s: str) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, KeyError, IndexError, RecursionError; may allocate; escapes s
-  def get() -> str | None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, KeyError, IndexError, RecursionError; may allocate
+  def put(s: str) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, RecursionError; may allocate; escapes s
+  def get() -> str | None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, RecursionError; may allocate
   def close() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate
-def produce(q: Queue, k: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, KeyError, IndexError, RecursionError; may allocate
-def consume(q: Queue, name: str) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, KeyError, IndexError, RecursionError; may allocate; escapes name
+def produce(q: Queue, k: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, RecursionError; may allocate
+def consume(q: Queue, name: str) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, RecursionError; may allocate; escapes name
 def spin() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def fail(n: int) -> None: may raise ValueError, RecursionError; noalloc
-def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
 cpp-interface efa21fd98e7e0303b034175f918bbba1

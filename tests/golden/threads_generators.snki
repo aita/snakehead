@@ -1,0 +1,13 @@
+snakehead-interface 1
+module threads_generators (threads_generators.py)
+imports threading
+def gen(n: int) -> Iterator[int]: generator; may raise RecursionError; may allocate; escapes n
+class Holder: heap
+  field held: Iterator[int] | None
+  def __init__() -> None: may raise RecursionError; noalloc
+def churn(k: int) -> int: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def make(box: list[Iterator[int]], back: list[Iterator[int]], h: Holder, made: Event, taken: Event, out: list[int]) -> None: may raise KeyboardInterrupt, ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, TypeError, RecursionError, StopIteration; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError, ValueError, TypeError, StopIteration, OverflowError, AssertionError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError, ValueError, TypeError, StopIteration, OverflowError, AssertionError; may allocate
+cpp-interface 88086f72ffe685bf83ef7bed1c7e0d14

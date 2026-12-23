@@ -5,9 +5,11 @@ def get_ident() -> int: noalloc
 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _lock_release(lock: Lock) -> None: may raise RuntimeError; noalloc
 def _lock_locked(lock: Lock) -> bool: noalloc
-def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> int: may raise RecursionError, KeyboardInterrupt, MemoryError, OverflowError, KeyError, ValueError, IndexError, RuntimeError; noalloc; escapes thread, name, run
+def _lock_restore(lock: Lock) -> None: noalloc
+def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt, MemoryError, OverflowError, KeyError, ValueError, IndexError, RuntimeError; noalloc; escapes thread, name, run
 def _thread_join(thread: Thread, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _thread_done(thread: Thread) -> bool: noalloc
+def _check_range(timeout: float) -> None: may raise ValueError, OverflowError; noalloc
 def _check_timeout(blocking: bool, timeout: float) -> None: may raise ValueError, OverflowError; noalloc
 class Lock: heap
   field _state: int
@@ -27,7 +29,7 @@ class RLock: heap
   def locked() -> bool: noalloc
   def __enter__() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt; may allocate
   def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: Any) -> None: may raise RuntimeError; may allocate
-  def _acquire_restore(count: int, owner: int) -> None: may raise KeyboardInterrupt; noalloc; escapes count, owner
+  def _acquire_restore(count: int, owner: int) -> None: noalloc; escapes count, owner
   def _release_save() -> int: may raise RuntimeError; noalloc
   def _is_owned() -> bool: noalloc
 class Condition: heap
@@ -41,8 +43,8 @@ class Condition: heap
   def __enter__() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError; may allocate
   def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: Any) -> None: may raise RuntimeError, AssertionError; may allocate
   def _is_owned() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError; noalloc
-  def wait(timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, KeyError; may allocate
-  def wait_for(predicate: Callable[[], bool], timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, KeyError; may allocate
+  def wait(timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, TypeError, KeyError; may allocate
+  def wait_for(predicate: Callable[[], bool], timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, TypeError, KeyError; may allocate
   def notify(n: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, IndexError, KeyError; may allocate
   def notify_all() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, IndexError, KeyError; may allocate
 def _time() -> float: noalloc
@@ -53,18 +55,18 @@ class Event: heap
   def is_set() -> bool: noalloc
   def set() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError; may allocate
   def clear() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError; may allocate
-  def wait(timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, KeyError; may allocate
+  def wait(timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError; may allocate
 def _newname(target: str) -> str: may raise KeyboardInterrupt, RuntimeError; may allocate
 class Thread: heap
   field _target: Callable[[], None] | None
   field _name: str
   field _ident: int
-  field _started: bool
+  field _started: int
   field _done: int
   def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError; may allocate; escapes target, name
-  def start() -> None: may raise RuntimeError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, KeyError, ValueError, IndexError; may allocate; escapes self
+  def start() -> None: may raise RecursionError, KeyboardInterrupt, MemoryError, OverflowError, KeyError, ValueError, IndexError, RuntimeError; may allocate; escapes self
   def run() -> None: may raise RecursionError, KeyboardInterrupt, MemoryError, OverflowError, KeyError, ValueError, IndexError; may allocate
-  def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt; noalloc; escapes timeout
+  def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; noalloc; escapes timeout
   def name() -> str: noalloc
   def ident() -> int | None: noalloc
   def is_alive() -> bool: noalloc
@@ -74,4 +76,4 @@ def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], N
 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]: may allocate; escapes function, a, b, c
 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]: may allocate; escapes function, a, b, c, d
 def $init() -> None: may allocate
-cpp-interface b2a3258f30dfd3169f6aaf980887912e
+cpp-interface 10e34ddf898aa97eb705ea0572a3693c

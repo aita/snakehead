@@ -53,8 +53,13 @@ def _lock_release(lock: Lock) -> None: ...
 def _lock_locked(lock: Lock) -> bool: ...
 
 
+# What Condition.wait() takes its lock back with: a KeyboardInterrupt waits until it has it.
+@cpp("snakehead::threading::lock_restore", raises=False)
+def _lock_restore(lock: Lock) -> None: ...
+
+
 @cpp("snakehead::threading::thread_start", keeps=True)
-def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> int: ...
+def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
 
 
 @cpp("snakehead::threading::thread_join")
@@ -65,13 +70,19 @@ def _thread_join(thread: Thread, timeout: float) -> bool: ...
 def _thread_done(thread: Thread) -> bool: ...
 
 
+def _check_range(timeout: float) -> None:
+    if timeout != timeout:
+        raise ValueError("Invalid value NaN (not a number)")
+    if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+        raise OverflowError("timestamp out of range for platform time_t")
+
+
 def _check_timeout(blocking: bool, timeout: float) -> None:
+    _check_range(timeout)
     if not blocking and timeout != -1.0:
         raise ValueError("can't specify a timeout for a non-blocking call")
     if timeout < 0 and timeout != -1.0:
         raise ValueError("timeout value must be a non-negative number")
-    if timeout > TIMEOUT_MAX:
-        raise OverflowError("timeout value is too large")
 
 
 class Lock:
@@ -157,7 +168,7 @@ class RLock:
     # Internal methods used by condition variables
 
     def _acquire_restore(self, count: int, owner: int) -> None:
-        _lock_acquire(self._block, True, -1.0)
+        _lock_restore(self._block)
         self._count = count
         self._owner = owner
 
@@ -276,8 +287,8 @@ class Condition:
         finally:
             if rlock is not None:
                 rlock._acquire_restore(count, get_ident())
-            else:
-                self.acquire()
+            elif self._lock is not None:
+                _lock_restore(self._lock)
             if not gotit and waiter in self._waiters:
                 self._waiters.remove(waiter)
         return gotit
@@ -413,9 +424,9 @@ class Thread:
         the form "Thread-N" where N is a small decimal number.
         """
         self._target = target
-        self._name = _newname(_target_name) if name is None else name
-        self._ident: int = 0
-        self._started = False
+        self._name = _newname(_target_name) if name is None or name == "" else name
+        self._ident: int = 0  # set before the thread runs
+        self._started: int = 0
         self._done: int = 0
 
     def start(self) -> None:
@@ -424,10 +435,7 @@ class Thread:
         It must be called at most once per thread object. It arranges for the
         object's run() method to be invoked in a separate thread of control.
         """
-        if self._started:
-            raise RuntimeError("threads can only be started once")
-        self._started = True
-        self._ident = _thread_start(self, self._name, self.run)
+        _thread_start(self, self._name, self.run)
 
     def run(self) -> None:
         """Method representing the thread's activity.
@@ -447,13 +455,14 @@ class Thread:
         called terminates -- either normally or through an unhandled exception
         or until the optional timeout occurs.
         """
-        if not self._started:
+        if self._started == 0:
             raise RuntimeError("cannot join thread before it is started")
         if self._ident == get_ident():
             raise RuntimeError("cannot join current thread")
         if timeout is None:
             _thread_join(self, -1.0)
         else:
+            _check_range(timeout)
             _thread_join(self, max(timeout, 0.0))
 
     @property
@@ -464,11 +473,12 @@ class Thread:
     @property
     def ident(self) -> int | None:
         """Thread identifier of this thread or None if it has not been started."""
-        return self._ident if self._started else None
+        ident = self._ident
+        return ident if ident != 0 else None
 
     def is_alive(self) -> bool:
         """Return whether the thread is alive."""
-        return self._started and not _thread_done(self)
+        return self._started != 0 and not _thread_done(self)
 
 
 # A target with its arguments bound (what Thread(target=f, args=(a, b)) is rewritten to). The

@@ -788,20 +788,17 @@ void snk_h_top()
 // The module's initialisation (threads_objects.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static constinit snakehead::threading::Import snk_h_done;
+    if (!snk_h_done.begin()) {
         return;
     }
-    snk_h_done = true;
     static bool snk_h_rooted = false;
     if (!snk_h_rooted) {
         snk_h_rooted = true;
         snakehead::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
-    }
+    snk_h_done.end(!snakehead::raised());
 }
 
 // L112: def main() -> None:

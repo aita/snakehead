@@ -160,8 +160,10 @@ SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
  * unpromoted data object of the region it reaches, each one marked scanned, so
  * that a shared object never refers to an unpromoted one and no load needs a
  * check. A region-bound object it reaches (a generator) is put into the
- * region's inbound set and not entered; a local one, and another region's
- * unshared one, are refused (what was promoted before stays promoted). Null,
+ * region's inbound set and not entered; another region's that came out of a
+ * shared object is in its region's set already, and stays there. A local
+ * object, and another region's unshared one, are refused (what was promoted
+ * before stays promoted). Null,
  * memory outside every heap and shared objects are ok at once. */
 [[nodiscard]] Access promote_graph(const Object *value) noexcept;
 

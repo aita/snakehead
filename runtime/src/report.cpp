@@ -1849,10 +1849,20 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     int status = main_status(faulted);
 #if defined(SNAKEHEAD_THREADS)
     // the program ends when its last thread does (CPython's threading._shutdown)
-    threading::wait_all();
+    const bool all_ended = threading::wait_all();
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     threading::report_pauses();
 #endif
+    if (!all_ended) {
+        // Ctrl+C during that wait: CPython's note, and the program ends under the threads that run
+        // yet (nothing of theirs, or that they may use, is closed or freed)
+        std::fflush(stdout);
+        std::fputs("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n", stderr);
+        std::fflush(stderr);
+        if (interrupted)
+            status = detail::interrupted_exit();
+        std::_Exit(status);
+    }
 #endif
     // then the generators still suspended where a cleanup waits are closed, as CPython closes
     // them at its end (SPEC.md 5.2 A8): the exception that ended the program is done with

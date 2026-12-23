@@ -57,6 +57,16 @@ std::uint64_t ns_between(Clock::time_point a, Clock::time_point b)
 
 enum class State : std::uint8_t { running, blocked, stopped };
 
+// A small int as a field of the program's holds it (a Lock's _state, a Thread's _done).
+constexpr std::int64_t int_word(std::int64_t n)
+{
+#if SNAKEHEAD_BIGINT
+    return Int(n).word();
+#else
+    return n;
+#endif
+}
+
 }  // namespace
 
 struct Record {
@@ -75,6 +85,7 @@ struct Record {
     bool rooted = true;                         // blocked: whether what it holds is in roots
     bool claimed = false;                       // blocked: another thread marks its region
     bool ending = false;                        // its region is being handed over
+    Record* imports_from = nullptr;             // the thread whose import it waits for (the imports' lock)
     Record* prev = nullptr;
     Record* next = nullptr;
 };
@@ -103,10 +114,15 @@ std::atomic<std::int64_t> next_ident{1};
 // No stop is asked for before this much was promoted (after one was withdrawn).
 std::atomic<std::uint64_t> retry_at{0};
 
+// A job runs on the calling thread (Aside) above frames that hold references in no root.
+thread_local bool held_below = false;
+
 // Whether what the calling thread holds is all in roots: at an idle point, or under frames that
 // are all compiled code's.
 bool rooted_here() noexcept
 {
+    if (held_below)
+        return false;
     const std::uint32_t frames = snakehead::gc::unrooted_frames();
     return frames == 0 || frames == ctx().rooted_depth;
 }
@@ -365,7 +381,7 @@ void thread_main(Record* r)
     snakehead::gc::hand_over(r->own);
     {
         std::lock_guard<std::mutex> hold(w.lock);
-        r->done->store(Int(1).word(), std::memory_order_release);
+        r->done->store(int_word(1), std::memory_order_release);
         unpark(r->done, true);
         unlink(w, r);
         w.changed.notify_all();
@@ -428,6 +444,9 @@ bool deadline_after(double timeout, Clock::time_point& deadline)
 
 Record* current() noexcept { return self; }
 
+Aside::Aside() noexcept : was_(held_below) { held_below = self != nullptr && !rooted_here(); }
+Aside::~Aside() { held_below = was_; }
+
 Blocked::Blocked() noexcept : r_(self)
 {
     if (r_ != nullptr)
@@ -459,15 +478,19 @@ void open_main()
     link(w, r);
 }
 
-void wait_all()
+bool wait_all()
 {
     if (self == nullptr)
-        return;
+        return true;
     const Blocked waiting;
     World& w = world();
     std::unique_lock<std::mutex> hold(w.lock);
-    while (w.threads > 1)
-        w.changed.wait(hold);
+    while (w.threads > 1) {
+        if (interrupt_pending())
+            return false;
+        w.changed.wait_for(hold, std::chrono::milliseconds(50));
+    }
+    return true;
 }
 
 void stopping_point(bool rooted) noexcept
@@ -479,7 +502,7 @@ void stopping_point(bool rooted) noexcept
     std::unique_lock<std::mutex> hold(w.lock);
     if (!w.stopping)
         return;
-    if (!rooted) {
+    if (!rooted || held_below) {
         withdraw(w);
         return;
     }
@@ -529,9 +552,55 @@ bool while_stopped(Record& me, Stop why, F&& fn)
 
 }  // namespace
 
+namespace {
+struct Imports {
+    std::mutex lock;
+    std::condition_variable ended;
+};
+Imports& imports()
+{
+    static Imports* i = new Imports;   // (never destroyed, as the World)
+    return *i;
+}
+}  // namespace
+
+bool Import::begin_slow()
+{
+    open_main();
+    Imports& all = imports();
+    // (a wait: this thread's references are in its frames' slots, as at any call)
+    const Blocked waiting;
+    std::unique_lock<std::mutex> hold(all.lock);
+    for (;;) {
+        self->imports_from = nullptr;
+        const std::uint8_t now = state_.load(std::memory_order_relaxed);
+        if (now == run)
+            return false;
+        if (now == fresh) {
+            state_.store(running, std::memory_order_relaxed);
+            owner_ = self;
+            return true;
+        }
+        for (const Record* r = owner_; r != nullptr; r = r->imports_from)
+            if (r == self)
+                return false;
+        self->imports_from = owner_;
+        all.ended.wait(hold);
+    }
+}
+
+void Import::end(bool ran)
+{
+    Imports& all = imports();
+    std::lock_guard<std::mutex> hold(all.lock);
+    owner_ = nullptr;
+    state_.store(ran ? run : fresh, std::memory_order_release);
+    all.ended.notify_all();
+}
+
 bool collect_shared()
 {
-    if (self == nullptr)
+    if (self == nullptr || held_below)
         return false;
     finish_sweep();
     return while_stopped(*self, Stop::full, [](snakehead::gc::Region* regions) {
@@ -552,7 +621,7 @@ bool collect_shared()
 // reference the concurrent marking below is tested against)
 void shared_step()
 {
-    if (self == nullptr)
+    if (self == nullptr || held_below)
         return;
 #if defined(SNAKEHEAD_GC_STRESS)
     (void)collect_shared();
@@ -694,7 +763,7 @@ void mark_step(Record& me)
 
 void shared_step()
 {
-    if (self == nullptr)
+    if (self == nullptr || held_below)
         return;
     if (snakehead::gc::shared_mark_under_way()) {
         mark_step(*self);
@@ -765,8 +834,13 @@ void report_pauses()
 
 Int get_ident() { return self != nullptr ? self->ident : 0; }
 
-Int detail::start(Object* thread, Word& done, const str& name, fn<void()> run)
+void detail::start(Object* thread, Word& started, Word& ident, Word& done, const str& name, fn<void()> run)
 {
+    std::int64_t was = int_word(0);
+    if (!started.compare_exchange_strong(was, int_word(1), std::memory_order_acq_rel)) {
+        raise_kind(FaultKind::RuntimeError, "threads can only be started once");
+        return;
+    }
     open_main();
     // a Thread's arguments are a shared holder (T7): what the thread is given is promoted whole
     snakehead::detail::publish(run);
@@ -776,8 +850,8 @@ Int detail::start(Object* thread, Word& done, const str& name, fn<void()> run)
     r->thread = thread;
     r->done = &done;
     r->name.assign(name.view());
-    const std::int64_t ident = next_ident.fetch_add(1, std::memory_order_relaxed);
-    r->ident = ident;
+    r->ident = next_ident.fetch_add(1, std::memory_order_relaxed);
+    ident.store(int_word(r->ident), std::memory_order_release);
     // (until its thread runs it is blocked, and what it holds is in its region's root tracer)
     r->state = State::blocked;
     {
@@ -791,7 +865,7 @@ Int detail::start(Object* thread, Word& done, const str& name, fn<void()> run)
         link(w, r);
     }
     if (start_native(r))
-        return ident;
+        return;
     {
         std::unique_lock<std::mutex> hold(w.lock);
         while (r->claimed)   // (another thread is marking its region)
@@ -804,14 +878,16 @@ Int detail::start(Object* thread, Word& done, const str& name, fn<void()> run)
     }
     snakehead::gc::hand_over(r->own);
     delete r;
+    // (as if start() had not been called: is_alive() false, and it may be tried again)
+    ident.store(int_word(0), std::memory_order_release);
+    started.store(int_word(0), std::memory_order_release);
     raise_kind(FaultKind::RuntimeError, "can't start new thread");
-    return 0;
 }
 
-bool detail::acquire(Word& w, bool blocking, double timeout)
+bool detail::acquire(Word& w, bool blocking, double timeout, bool interruptible)
 {
-    const std::int64_t held = Int(1).word(), waited = Int(2).word();
-    std::int64_t was = Int(0).word();
+    const std::int64_t held = int_word(1), waited = int_word(2);
+    std::int64_t was = int_word(0);
     if (w.compare_exchange_strong(was, held, std::memory_order_acquire, std::memory_order_relaxed))
         return true;
     if (!blocking)
@@ -824,11 +900,11 @@ bool detail::acquire(Word& w, bool blocking, double timeout)
         const Blocked waiting;
         for (;;) {
             // held and waited for from here on, whoever holds it: its release wakes one waiter
-            if (w.exchange(waited, std::memory_order_acquire) == Int(0).word()) {
+            if (w.exchange(waited, std::memory_order_acquire) == int_word(0)) {
                 taken = true;
                 break;
             }
-            how = park(w, waited, timed ? &deadline : nullptr, takes_interrupts());
+            how = park(w, waited, timed ? &deadline : nullptr, interruptible && takes_interrupts());
             if (how == Woken::timed_out || how == Woken::interrupted)
                 break;
         }
@@ -840,18 +916,18 @@ bool detail::acquire(Word& w, bool blocking, double timeout)
 
 void detail::release(Word& w)
 {
-    const std::int64_t was = w.exchange(Int(0).word(), std::memory_order_release);
-    if (was == Int(0).word()) [[unlikely]] {
+    const std::int64_t was = w.exchange(int_word(0), std::memory_order_release);
+    if (was == int_word(0)) [[unlikely]] {
         raise_kind(FaultKind::RuntimeError, "release unlocked lock");
         return;
     }
-    if (was == Int(2).word())
+    if (was == int_word(2))
         unpark(&w, false);
 }
 
 bool detail::wait_done(Word& done, double timeout)
 {
-    const std::int64_t not_yet = Int(0).word();
+    const std::int64_t not_yet = int_word(0);
     if (done.load(std::memory_order_acquire) != not_yet)
         return true;
     Clock::time_point deadline;

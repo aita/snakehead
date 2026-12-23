@@ -992,7 +992,7 @@ void located_at(const BaseException* e, void*& address, [[maybe_unused]] bool co
     (context ? context_wasm_file : wasm_file) = e->raised_in;
     (context ? context_wasm_offset : wasm_offset) = e->raised_offset;
 #else
-    address = e->raised_at;
+    address = load(e->raised_at);
 #endif
 }
 }  // namespace
@@ -1035,7 +1035,7 @@ bool entry_uncaught()
     wasm_file = e->raised_in;   // where it was first raised, for fault_report
     wasm_offset = e->raised_offset;
 #else
-    c.fault.address = e->raised_at;
+    c.fault.address = load(e->raised_at);
 #endif
     return true;
 }
@@ -1141,20 +1141,21 @@ void locate(BaseException* e, [[maybe_unused]] void* address)
         std::snprintf(e->raised_offset, sizeof e->raised_offset, "%s", wasm_offset.c_str());
     }
 #else
-    if (e->raised_at == nullptr)
-        e->raised_at = address;
+    if (load(e->raised_at) == nullptr)
+        store(e->raised_at, address);
 #endif
 }
 
 // The fault's kind and message kept on its object (BaseException::fault_text_). Making the str
-// may fault (out of memory): that fault then has no object and replaces this one.
+// may fault (out of memory): that fault then has no object and replaces this one. An object that
+// several threads raise again (a Future's) has its record already, and keeps it.
 void record_fault(BaseException* e, FaultKind kind, const char* message, std::size_t size)
 {
-    if (making_fault_object || snakehead::gc::in_finalizer())
+    if (making_fault_object || snakehead::gc::in_finalizer() || (detail::shared_now(e) && load(e->fault_text_) != nullptr))
         return;
     making_fault_object = true;
-    e->fault_kind_ = kind;
-    e->fault_text_ = stored(e, static_cast<Object*>(str(std::string_view(message, size)).object()));
+    store(e->fault_kind_, kind);
+    store(e->fault_text_, stored(e, static_cast<Object*>(str(std::string_view(message, size)).object())));
     making_fault_object = false;
 }
 
@@ -1277,7 +1278,7 @@ void raise(BaseException* e)
     }
     set_context(e, c.handling);
     c.raised = e;
-    if (e->raised_at != nullptr)
+    if (load(e->raised_at) != nullptr)
         return;   // raised again (a bare raise, or after a finally): CPython's frame stays the first
 #if defined(__EMSCRIPTEN__)
     e->raised_at = e;   // marked as located
@@ -1290,7 +1291,7 @@ void raise(BaseException* e)
     wasm_file = std::move(fault_file);
     wasm_offset = std::move(fault_offset);
 #else
-    e->raised_at = SNAKEHEAD_RETURN_ADDRESS();
+    store(e->raised_at, SNAKEHEAD_RETURN_ADDRESS());
 #endif
 }
 
@@ -1374,7 +1375,7 @@ void raise_from_host()
     BaseException* e = detail::take_host_exception();
     // an object raised before (handed on from a host entry) goes on as it is: no new __context__
     // and its first place kept, as CPython's exception passing a frame (a re-raise, RERAISE)
-    if (e->raised_at != nullptr) {
+    if (load(e->raised_at) != nullptr) {
         detail::repend(e);
         return;
     }

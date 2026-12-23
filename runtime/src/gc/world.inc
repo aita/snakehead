@@ -657,6 +657,8 @@ void hand_over(Heap &heap) noexcept
         grey.take_all(w.grey);
         w.queue.clear();
         w.queued.store(0, std::memory_order_relaxed);
+        w.inbound.clear();  /* (what another region added since is promoted) */
+        w.inbound_count.store(0, std::memory_order_relaxed);
         w.added.clear();
         w.reached.clear();
         w.bits_pages.clear();

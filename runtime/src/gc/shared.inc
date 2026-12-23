@@ -451,6 +451,8 @@ void shade(const Object *o, detail::Stack *direct) noexcept
     w.grey.push(const_cast<Object *>(o));
 }
 
+bool inbound_keep(std::uint16_t id, const Object *x) noexcept;
+
 /* Shades x if it is a shared object (W1's two halves, W2). */
 void shade_if_shared(const Object *x, detail::Stack *direct = nullptr) noexcept
 {
@@ -459,6 +461,8 @@ void shade_if_shared(const Object *x, detail::Stack *direct = nullptr) noexcept
         shade(x, direct);
     else if (heap_entry(e) && promoted(x))
         shade(x, direct);
+    else if (heap_entry(e) && region_bound(x->type))  /* (what overwrites it may leave it in a frame alone) */
+        (void)inbound_keep(e & id_mask, x);
 }
 
 /* -- promotion ------------------------------------------------------------------- */
@@ -474,6 +478,20 @@ void inbound_add(Owner &w, const Object *x) noexcept
     }
     if (detail::shared_marking.load(std::memory_order_acquire))
         w.added.insert(const_cast<Object *>(x));
+}
+
+/* x, region-bound and another region's (id), is held here: by a reference that was loaded from a
+ * shared object, so x is in its region's inbound set, and stays there for the cycle under way.
+ * False: it is not in the set (nor promoted since, its region having ended). */
+bool inbound_keep(std::uint16_t id, const Object *x) noexcept
+{
+    Owner &w = owner(id);
+    lock_owner(w);
+    const bool there = w.inbound.count(const_cast<Object *>(x)) != 0;
+    if (there && detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(54))
+        w.added.insert(const_cast<Object *>(x));
+    unlock_owner(w);
+    return there || promoted(x) || detail::entry_of(x) == shared_id;
 }
 
 /* o, a data object in a page of the heap its entry e names, becomes shared, in
@@ -535,6 +553,8 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
     }
     if (!won)
         return;  /* promoted already (and posted by whoever did) */
+    if (Heap &h = *detail::current; h.state.id == id && h.state.marking) [[unlikely]]
+        records(h).promoted_in_mark = true;
     g_counters.promoted_bytes.fetch_add(c.page->kind == detail::PageKind::run
                                             ? std::uint64_t{c.page->run_pages} * page_size
                                             : c.page->cell,
@@ -980,6 +1000,11 @@ bool mark_elsewhere(Heap &h, const Object *o, std::uint16_t entry) noexcept
             if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(9))
                 shade(o, nullptr);
         } else {
+            /* a region-bound object that came out of a shared one: its region keeps it while
+             * something here refers to it */
+            if (region_bound(o->type) && detail::shared_marking.load(std::memory_order_acquire) &&
+                inbound_keep(id, o))
+                return false;
             Records &r = records(h);
             if (r.test_mode)
                 r.cross_heap = true;  /* an unshared object of another heap: a violation */
@@ -1158,8 +1183,12 @@ Access promote_from(const Object *value, bool bound) noexcept
         const Bits *b = bits_of(c.page);
         if (b != nullptr && test_bit(b->shared, c))
             return Access::ok;
-        if (id != h.state.id)
+        if (id != h.state.id) {
+            /* (a generator of another thread's, on its way from one shared holder to another) */
+            if (region_bound(x->type) && inbound_keep(id, x))
+                return Access::ok;
             return refuse(Access::cross_region, x, id);
+        }
         if (!bound && region_bound(x->type)) {
             inbound_add(owner(id), x);
             return Access::ok;

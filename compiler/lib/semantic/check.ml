@@ -1231,6 +1231,9 @@ and attribute_read (b : expr) attr =
   match b.e with
   | NotNone (y, Passed) -> { b with e = NotNone (y, Attr attr) }
   | NarrowedAs (y, d, None, Passed) -> { b with e = NarrowedAs (y, d, None, Attr attr) }
+  (* a module variable that another thread may have set to None since the test *)
+  | Local { vglobal = Some _; vty = TOptional _ as t; _ } when Syntax.Threads.atomic () && (match b.ty with TClass _ -> true | _ -> false) ->
+    { b with e = NotNone ({ b with ty = t }, Attr attr) }
   | _ -> b
 
 (* Whether the function being checked is a generator (its body yields) *)
@@ -5271,13 +5274,15 @@ and box fs loc (v : var) =
 (* A body whose loop, with, except and unpacking targets that closures share (in cells) bind
    a hidden local first, assigned into the cell at the top of the block (or right after the
    unpacking): `for i in r: ...` becomes `for i_value in r: i = i_value; ...`, so each closure
-   reads the one cell, as CPython's closures read the one variable. *)
+   reads the one cell, as CPython's closures read the one variable. In a program with threads a
+   module variable's too: each store into one is then an Assign, published and atomic (T7). *)
 and share_targets (body : stmt list) =
+  let shared (v : var) = v.boxed || (v.vglobal <> None && !Syntax.Threads.on) in
   let taken = Hashtbl.create 16 in
   List.iter (fun (v : var) -> Hashtbl.replace taken v.cname_ ()) (Cpp_shape.collect_vars [] body);
   let hidden = Hashtbl.create 4 in
   let rename (v : var) =
-    if not v.boxed then v
+    if not (shared v) then v
     else match Hashtbl.find_opt hidden v.vid with
       | Some h -> h
       | None ->
@@ -5288,7 +5293,7 @@ and share_targets (body : stmt list) =
         Hashtbl.replace hidden v.vid h;
         h in
   let set (v : var) loc = mk_stmt (Assign (v, mk (Local (rename v)) v.vty loc)) loc in
-  let sets vs loc = List.filter_map (fun (v : var) -> if v.boxed then Some (set v loc) else None) vs in
+  let sets vs loc = List.filter_map (fun (v : var) -> if shared v then Some (set v loc) else None) vs in
   let rec block b = List.concat_map stmt b
   and stmt (s : stmt) =
     let re d = { s with s = d } in
@@ -5300,11 +5305,11 @@ and share_targets (body : stmt list) =
     | ForIter (v, x, body) -> [ re (ForIter (rename v, x, sets [ v ] s.sloc @ block body)) ]
     | With (m, Some v, en, ex, body) -> [ re (With (m, Some (rename v), en, ex, sets [ v ] s.sloc @ block body)) ]
     | With (m, None, en, ex, body) -> [ re (With (m, None, en, ex, block body)) ]
-    | Unpack (vs, x) when List.exists (fun (v : var) -> v.boxed) vs -> re (Unpack (List.map rename vs, x)) :: sets vs s.sloc
+    | Unpack (vs, x) when List.exists shared vs -> re (Unpack (List.map rename vs, x)) :: sets vs s.sloc
     | Try (b, hs, o, f) ->
       let hs = List.map (fun h ->
           match h.hvar with
-          | Some v when v.boxed ->
+          | Some v when shared v ->
             (* a bare raise re-raises what the hidden local holds *)
             let rec reraise b = List.map (fun (s : stmt) ->
                 match s.s with
@@ -5321,9 +5326,13 @@ and share_targets (body : stmt list) =
             { h with hvar = Some (rename v); hbody = sets [ v ] h.hloc @ reraise (block h.hbody) }
           | _ -> { h with hbody = block h.hbody }) hs in
       [ re (Try (block b, hs, block o, block f)) ]
+    | Yield (x, Some v) when v.vglobal <> None && shared v -> re (Yield (x, Some (rename v))) :: sets [ v ] s.sloc
+    | YieldFrom (x, Some v) when v.vglobal <> None && shared v -> re (YieldFrom (x, Some (rename v))) :: sets [ v ] s.sloc
+    | Await (x, Some v) when v.vglobal <> None && shared v -> re (Await (x, Some (rename v))) :: sets [ v ] s.sloc
     | _ -> [ s ]
   in
-  if List.exists (fun (v : var) -> v.boxed) (Cpp_shape.collect_vars [] body) then block body else body
+  (* (collect_vars has the function's own variables alone) *)
+  if !Syntax.Threads.on || List.exists shared (Cpp_shape.collect_vars [] body) then block body else body
 
 and dict_lit fs loc ?first kt vt (keys : A.expr list) (vs : A.expr list) =
   let items = List.concat (List.mapi (fun i ((k : A.expr), (v : A.expr)) ->
@@ -9307,7 +9316,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       (* a function's or a method's body: its own imports run the modules they import *)
       and scoped who (b : stmt list) =
         let saved = !local_inited in
-        local_inited := List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) [] b;
+        local_inited := List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) saved b;
         body who b;
         local_inited := saved
       and stmt_ops who (st : stmt) =

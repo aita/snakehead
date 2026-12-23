@@ -280,6 +280,9 @@ struct Records {
     ClockFn clock = nullptr;  /* null: the steady clock */
     void *clock_data = nullptr;
     bool test_mode = false;
+    /* An object of the heap was promoted since the mark under way started: one that was grey
+     * is not the heap's to read any more (left_to_shared()). */
+    bool promoted_in_mark = false;
     bool cross_heap = false;  /* test mode: the mark under way reached another heap's object */
     std::uint64_t allocated_at_cycle = 0;  /* allocated_bytes when the last mark ended */
     std::uint64_t allocated_at_step = 0;
@@ -1285,6 +1288,22 @@ bool grey_left(const Heap &h, const Records &r) noexcept
     return !r.grey.empty() || !r.log.empty() || h.state.partial != nullptr;
 }
 
+/* Whether o, grey, was promoted with all it refers to since it was marked: other threads may be
+ * changing it, and nothing it refers to is the heap's to mark any more (it is shared, or in the
+ * inbound set). It is the shared cycle's, if one is under way. */
+bool left_to_shared(const Records &r, const Object *o) noexcept
+{
+    if (!r.promoted_in_mark)
+        return false;
+    const Cell c = cell_of(o);
+    const Bits *b = bits_of(c.page);
+    if (b == nullptr || !test_bit(b->shared, c) || !test_bit_ordered(b->scanned, c) || SNAKEHEAD_GC_MUT(53))
+        return false;
+    if (detail::shared_marking.load(std::memory_order_acquire))
+        shade(o, nullptr);
+    return true;
+}
+
 /* The rest of the object partway traced, if any, now. */
 void trace_rest(Heap &h, Records &r, Tracer &t) noexcept
 {
@@ -1292,6 +1311,8 @@ void trace_rest(Heap &h, Records &r, Tracer &t) noexcept
         return;
     auto *o = const_cast<Object *>(h.state.partial);
     h.state.partial = nullptr;
+    if (left_to_shared(r, o))
+        return;
     std::size_t next = r.partial_next;
     while (next != trace_done)
         next = o->type->trace_range(o, t, next, ~std::uint64_t{0});
@@ -1343,7 +1364,8 @@ std::uint64_t drain(Heap &h, Records &r, Tracer &t, std::int64_t budget) noexcep
         budget -= static_cast<std::int64_t>(logged);
     while (!r.grey.empty() && budget != 0) {
         Object *o = r.grey.pop();
-        trace_whole(o, t);
+        if (!left_to_shared(r, o))
+            trace_whole(o, t);
         if (budget > 0)
             budget -= 1;
         n += 1;
@@ -1381,6 +1403,7 @@ void start_mark(Heap &h, Records &r) noexcept
     log_point(h, r);
     h.state.partial = nullptr;
     r.cross_heap = false;
+    r.promoted_in_mark = false;
     /* the keep phase starts with the mark */
     r.keep_snapshot = false;
     r.keep_final_done = false;
@@ -1657,7 +1680,7 @@ void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std:
         } else {
             break;
         }
-        const Type *type = o->type;
+        const Type *type = left_to_shared(r, o) ? nullptr : o->type;
         if (type != nullptr && type->trace_range != nullptr) {
             const std::size_t next = type->trace_range(o, t, from, max_marks - used);
             if (next != trace_done) {

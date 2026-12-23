@@ -5,9 +5,10 @@ def get_ident() -> int: noalloc
 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _lock_release(lock: Lock) -> None: may raise RuntimeError; noalloc
 def _lock_locked(lock: Lock) -> bool: noalloc
-def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> int: may raise RecursionError, KeyboardInterrupt, IndexError, TypeError, AttributeError, RuntimeError; noalloc; escapes thread, name, run
+def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt, IndexError, TypeError, AttributeError, RuntimeError; noalloc; escapes thread, name, run
 def _thread_join(thread: Thread, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _thread_done(thread: Thread) -> bool: noalloc
+def _check_range(timeout: float) -> None: may raise ValueError, OverflowError; noalloc
 def _check_timeout(blocking: bool, timeout: float) -> None: may raise ValueError, OverflowError; noalloc
 class Lock: heap
   field _state: int
@@ -22,15 +23,15 @@ class Thread: heap
   field _target: Callable[[], None] | None
   field _name: str
   field _ident: int
-  field _started: bool
+  field _started: int
   field _done: int
   def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError; may allocate; escapes target, name
-  def start() -> None: may raise RuntimeError, RecursionError, KeyboardInterrupt, IndexError, TypeError, AttributeError; may allocate; escapes self
+  def start() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, TypeError, AttributeError, RuntimeError; may allocate; escapes self
   def run() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, TypeError, AttributeError; may allocate
-  def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt; noalloc; escapes timeout
+  def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; noalloc; escapes timeout
   def name() -> str: noalloc
   def ident() -> int | None: noalloc
   def is_alive() -> bool: noalloc
 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]: may allocate; escapes function, a, b
 def $init() -> None: may allocate
-cpp-interface e429e751b8d95e9128c462ddff057bbe
+cpp-interface 4877f101b35112837fab4fbff996a7a3

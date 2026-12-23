@@ -34,12 +34,16 @@ let atomic () = !on && not !racy
 let hidden_call n = Printf.sprintf "$thread_call%d" n
 let most_args = 6
 
+(* The local names of Thread, those of the module threading, and what the other names that
+   `from m import f as g` binds are called where they are defined. *)
 let bindings (body : A.stmt list) =
-  let direct = ref [] and modules = ref [] in
+  let direct = ref [] and modules = ref [] and renamed = ref [] in
   let rec walk (s : A.stmt) =
     (match s.s with
      | A.ImportFrom (Some "threading", aliases, 0) ->
        List.iter (fun (a : A.alias) -> if a.aname = "Thread" then direct := Option.value a.asname ~default:a.aname :: !direct) aliases
+     | A.ImportFrom (_, aliases, _) ->
+       List.iter (fun (a : A.alias) -> Option.iter (fun n -> renamed := (n, a.aname) :: !renamed) a.asname) aliases
      | A.Import aliases ->
        List.iter (fun (a : A.alias) -> if a.aname = "threading" then modules := Option.value a.asname ~default:"threading" :: !modules) aliases
      | _ -> ());
@@ -49,10 +53,10 @@ let bindings (body : A.stmt list) =
     | A.ClassDef c -> List.iter walk c.cbody
     | _ -> () in
   List.iter walk body;
-  (!direct, !modules)
+  (!direct, !modules, !renamed)
 
 let module_ (m : A.module_) : A.module_ =
-  let direct, modules = bindings m.body in
+  let direct, modules, renamed = bindings m.body in
   if direct = [] && modules = [] then m
   else begin
     let used = Hashtbl.create 4 in
@@ -90,6 +94,17 @@ let module_ (m : A.module_) : A.module_ =
             | Some k when (k.kloc.line, k.kloc.col) < (t.kloc.line, t.kloc.col) ->
               error k.kloc "Thread's target= comes before args= here (they are evaluated in that order)"
             | _ -> ());
+           (* the arguments are evaluated with the target: what is written between them would come
+              after them *)
+           let still (x : A.expr) = match x.desc with A.Constant _ | A.Name _ | A.Lambda _ -> true | _ -> false in
+           (match a with
+            | Some a when not (List.for_all still xs) ->
+              let at (k : A.keyword) = (k.kloc.line, k.kloc.col) in
+              List.iter (fun (k : A.keyword) ->
+                  if at k > at t && at k < at a && not (still k.value) then
+                    error k.kloc "Thread's args= comes right after target= here, and %s= after it (they are evaluated in that order)"
+                      (Option.value k.arg ~default:"")) kws
+            | _ -> ());
            let n = List.length xs in
            if n > most_args then error e.loc "a Thread's target takes at most %d arguments here: pass an object" most_args;
            Hashtbl.replace used n ();
@@ -98,7 +113,8 @@ let module_ (m : A.module_) : A.module_ =
            (* (_call0 takes a value it drops: a generic function, whose target the checker takes
               whatever it returns) *)
            let name = match t.value.desc with
-             | A.Name n | A.Attribute (_, n) -> n
+             | A.Name n -> Option.value (List.assoc_opt n renamed) ~default:n
+             | A.Attribute (_, n) -> n
              | A.Lambda _ -> "<lambda>"
              | _ -> "" in
            let kws = List.filter_map (fun (k : A.keyword) ->

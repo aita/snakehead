@@ -484,7 +484,6 @@ public:
     template <class F>
     void sort_by(F key, bool descending = false) const
     {
-        moving();
         // the elements and their keys are in this frame's blocks only while the keys run
         const Unrooted held;
         if (const char* error = sort_keyed_(key, descending)) [[unlikely]]
@@ -514,12 +513,23 @@ public:
         auto* scratch = make<detail::SortScratch<T, K>>();
         auto& items = scratch->items;
         auto& keys = scratch->keys;
-        // (the scratch is this thread's: the list's lock covers both ends of a swap)
-        const auto exchange = [&] {
+        {
+            // (the scratch is this thread's: the list's lock covers both ends of the swap)
             const LockedWrite hold(o_);
+            snakehead::gc::before_move(o_);
             items.swap(o_->items);
+        }
+        // Back into the list: whether the keys changed it, as CPython tests that its allocated (-1
+        // during the sort) has changed: an element added and taken out again, the list empty at
+        // the end, is a change too. A key may also have made the list shared, without the
+        // elements that were here.
+        const auto put_back = [&] {
+            (void)stored(o_, static_cast<Object*>(scratch));
+            const LockedPairWrite hold(o_, scratch);
+            const bool modified = o_->items.capacity() != 0;
+            o_->items.swap(items);   // (what a key added is dropped)
+            return modified;
         };
-        exchange();
         keys.reserve(items.size());
         bool computed = false;
         try_finally(
@@ -533,7 +543,7 @@ public:
             },
             [&] {
                 if (!computed)
-                    exchange();   // (what a key added is dropped)
+                    (void)put_back();
             });
         if (!computed)
             return nullptr;   // the key's exception pending
@@ -547,16 +557,7 @@ public:
             if (descending)
                 std::reverse(items.begin(), items.end());
         }
-        // changed by a key: what it holds now, or a block it got, as CPython tests that its
-        // allocated (-1 during the sort) has changed: an element added and taken out again, the
-        // list empty at the end, is a change too
-        bool modified;
-        {
-            const LockedWrite hold(o_);
-            modified = o_->items.capacity() != 0;
-            o_->items.swap(items);   // (what a key added is dropped)
-        }
-        return modified ? "list modified during sort" : nullptr;
+        return put_back() ? "list modified during sort" : nullptr;
     }
 
     // xs + ys and xs * n (n < 0 gives an empty list)

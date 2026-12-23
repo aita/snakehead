@@ -30,8 +30,9 @@ Record* current() noexcept;
 
 // The program's main entry begins (run_main): the calling thread is the main one.
 void open_main();
-// Its end: waits for every thread to end, as CPython's threading._shutdown does.
-void wait_all();
+// Its end: waits for every thread to end, as CPython's threading._shutdown does. False: Ctrl+C cut
+// the wait short, and threads are running yet.
+bool wait_all();
 
 // -- the stop --
 
@@ -59,6 +60,19 @@ public:
 
 private:
     Record* r_;
+};
+
+// A job run on the calling thread, from before its heap is current to the end of the scope: whether
+// what the thread held before it is in roots is asked of the thread's own heap, here.
+class Aside {
+public:
+    Aside() noexcept;
+    ~Aside();
+    Aside(const Aside&) = delete;
+    Aside& operator=(const Aside&) = delete;
+
+private:
+    bool was_;
 };
 
 // What the stops took, for the tests and the benchmarks (nanoseconds).
@@ -96,10 +110,14 @@ inline Word& word_of(Int& field) noexcept
 }
 
 namespace detail {
-Int start(Object* thread, Word& done, const str& name, fn<void()> run);
-bool acquire(Word& w, bool blocking, double timeout);
+void start(Object* thread, Word& started, Word& ident, Word& done, const str& name, fn<void()> run);
+bool acquire(Word& w, bool blocking, double timeout, bool interruptible = true);
 void release(Word& w);
 bool wait_done(Word& done, double timeout);
+// A claim that one thread at a time has, on a word of an object: waits for it (false: with
+// KeyboardInterrupt pending), and lets it go.
+inline bool claim(Word& w) { return acquire(w, true, -1.0); }
+inline void unclaim(Word& w) { release(w); }
 }  // namespace detail
 
 // The object of a reference generated code holds in a local or, under --threads=racy, reads in
@@ -117,6 +135,12 @@ SNAKEHEAD_RAISES bool lock_acquire(const L& lock, bool blocking, double timeout)
 {
     return detail::acquire(word_of(object_of(lock)->_state), blocking, timeout);
 }
+// The lock again after a wait that gave it up: nothing cuts it short.
+template <class L>
+void lock_restore(const L& lock)
+{
+    (void)detail::acquire(word_of(object_of(lock)->_state), true, -1.0, false);
+}
 // release: RuntimeError pending when it is not held
 template <class L>
 SNAKEHEAD_RAISES void lock_release(const L& lock)
@@ -129,11 +153,13 @@ bool lock_locked(const L& lock)
     return word_of(object_of(lock)->_state).load(std::memory_order_acquire) != 0;
 }
 
-// threading.Thread's: run() on a new thread, whose end sets the field _done (1); its ident.
+// threading.Thread's: run() on a new thread, whose end sets the field _done (1). One caller has the
+// start (the field _started, 0 to 1), the others RuntimeError; _ident is set before the thread runs.
 template <class T>
-SNAKEHEAD_RAISES Int thread_start(const T& thread, const str& name, fn<void()> run)
+SNAKEHEAD_RAISES void thread_start(const T& thread, const str& name, fn<void()> run)
 {
-    return detail::start(object_of(thread), word_of(object_of(thread)->_done), name, run);
+    auto* const t = object_of(thread);
+    detail::start(t, word_of(t->_started), word_of(t->_ident), word_of(t->_done), name, run);
 }
 // Whether it ended (false: the time ran out, or KeyboardInterrupt is pending).
 template <class T>
@@ -146,6 +172,26 @@ bool thread_done(const T& thread)
 {
     return word_of(object_of(thread)->_done).load(std::memory_order_acquire) != 0;
 }
+// The import of a module (its initialisation's static): the thread whose begin() gives true runs
+// the module's top and calls end(); another one's waits for that, and gives false once it has run.
+// False at once on the thread that is running it, and where waiting would close a circle of threads
+// that wait for each other's modules: those see the module as far as it has come, as in CPython.
+class Import {
+public:
+    bool begin()
+    {
+        return state_.load(std::memory_order_acquire) != run && begin_slow();
+    }
+    // `ran`: false when the top raised; the next import runs it again.
+    void end(bool ran);
+
+private:
+    static constexpr std::uint8_t fresh = 0, running = 1, run = 2;
+    bool begin_slow();
+    std::atomic<std::uint8_t> state_{fresh};
+    Record* owner_ = nullptr;   // (while it runs; under the imports' lock)
+};
+
 // A number of the calling thread's own, never 0 (threading.get_ident()).
 Int get_ident();
 
@@ -153,6 +199,9 @@ Int get_ident();
 
 struct Blocked {
     inline Blocked() noexcept {}
+};
+struct Aside {
+    inline Aside() noexcept {}
 };
 
 #endif

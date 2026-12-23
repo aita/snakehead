@@ -1448,6 +1448,14 @@ let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
                         [ C.s (C.ExprS (C.Bin ("=", C.Id rooted, C.Id "true")));
                           C.s (C.ExprS (C.Call (C.Id (if !Syntax.Threads.on then "snakehead::add_module_roots" else "snakehead::add_root_tracer"), [ C.Id ("&" ^ tracer_name); C.Id "nullptr" ]))) ], [])) ] in
     let body =
+      if !Syntax.Threads.on then
+        (* two threads may import it at once: one runs the top, the other waits until it is done;
+           on the thread that runs it (a cycle of imports) it goes on, as CPython's does *)
+        [ C.s (C.Decl ("static constinit snakehead::threading::Import", done_, C.NoInit));
+          C.s (C.If (C.Un ("!", C.Call (C.Dot (C.Id done_, "begin"), [])), [ C.s (C.Return None) ], [])) ]
+        @ roots
+        @ [ C.s (C.ExprS (C.Call (C.Id top, []))); C.s (C.ExprS (C.Call (C.Dot (C.Id done_, "end"), [ C.Un ("!", raised) ]))) ]
+      else
       [ C.s (C.Decl ("static bool", done_, C.Eq (C.Id "false")));
         C.s (C.If (C.Id done_, [ C.s (C.Return None) ], []));
         C.s (C.ExprS (C.Bin ("=", C.Id done_, C.Id "true"))) ]

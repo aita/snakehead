@@ -10,7 +10,7 @@ class Box: heap
 def whole(v: Any) -> bool: may raise TypeError, AttributeError, IndexError, RecursionError; noalloc
 def write(b: Box, who: int) -> None: may raise IndexError, RecursionError; may allocate; escapes who
 def read(b: Box, bad: list[str]) -> None: may raise TypeError, AttributeError, IndexError, RecursionError, KeyboardInterrupt; may allocate
-def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, TypeError, AttributeError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, TypeError, AttributeError, ValueError, OverflowError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, TypeError, AttributeError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, TypeError, AttributeError, ValueError, OverflowError; may allocate
 cpp-interface 88e6febc805ef9c5ce1733f3f73c535d

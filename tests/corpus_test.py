@@ -180,6 +180,8 @@ PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
     # a module beside the program shadows the standard one of that name, but not for the
     # standard modules' own imports, and a sys.py beside it is ignored
+    # imports by several threads at once
+    ("threads_lazy", "tests/modules/threads_lazy/threads_lazy.py", "tests/modules/threads_lazy/threads_lazy.py", []),
     ("shadow", "tests/modules/shadow/shadow.py", "tests/modules/shadow/shadow.py", []),
     # CPython's built-in/frozen modules (sys, math, time, itertools, abc) are not shadowed by a file
     # beside the program; the standard modules keep their own math too
