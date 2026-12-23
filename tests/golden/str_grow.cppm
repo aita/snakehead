@@ -8,7 +8,6 @@
 // or after, keeps its text; and indexing a long str that is not all ASCII.
 module;
 
-#include <cstdint>
 #include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"

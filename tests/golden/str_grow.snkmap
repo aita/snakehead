@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file str_grow.cppm str_grow.py
-23 5 class Box:
-61 129 early = lambda: s
-69 134 later = lambda: fixed
+22 5 class Box:
+60 129 early = lambda: s
+68 134 later = lambda: fixed
 file str_grow.impl.cpp str_grow.py
 23 6 def __init__(self, text: str) -> None:
 28 7 self.text = text
