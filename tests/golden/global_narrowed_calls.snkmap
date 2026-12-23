@@ -58,31 +58,31 @@ f 172 189 60 a4
 f 193 212 68 a5
 215 78 def a6() -> int:
 221 80 cur = N(7)
-225 81 while cur is not None:
+226 81 while cur is not None:
 228 82 t = cur.n
-229 83 clear()
-232 84 t += cur.n
-234 85 return t
-236 86 return 0
-f 216 237 78 a6
-240 89 def a7() -> int:
-246 91 cur = N(8)
-250 92 if cur is not None:
-251 93 try:
-254 94 clear()
-l 252 256
-260 96 print(cur.n)
-l 257 264
-265 93 try:
-267 97 return 0
-f 241 268 89 a7
-271 15 cur: N | None = None
-278 100 for f in [a1, a2, a3, a4, a5, a6, a7]:
-293 101 try:
-297 102 print(f())
-l 294 300
-302 104 print("AE", e)
-l 301 303
-304 101 try:
-f 272 307 1 <module>
-310 15 cur: N | None = None
+230 83 clear()
+233 84 t += cur.n
+238 85 return t
+240 86 return 0
+f 216 241 78 a6
+244 89 def a7() -> int:
+250 91 cur = N(8)
+254 92 if cur is not None:
+255 93 try:
+258 94 clear()
+l 256 260
+264 96 print(cur.n)
+l 261 268
+269 93 try:
+271 97 return 0
+f 245 272 89 a7
+275 15 cur: N | None = None
+282 100 for f in [a1, a2, a3, a4, a5, a6, a7]:
+297 101 try:
+301 102 print(f())
+l 298 304
+306 104 print("AE", e)
+l 305 307
+308 101 try:
+f 276 311 1 <module>
+314 15 cur: N | None = None

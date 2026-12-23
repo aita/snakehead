@@ -611,6 +611,7 @@ void generators()
             snakehead::shadow::root<2>(snk_roots_, counting_1);
             while (counting_1->snk_h_next(v)) {
                 snakehead::shadow::root<1>(snk_roots_, v);
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(93);
                 snakehead::shadow::root<0>(snk_roots_, last = v);
             }

@@ -60,7 +60,7 @@ program runs a whole shared cycle at its end, a fatal error if a store passed th
 (docs/memory.md). Its builds go to their own directories too.
 
 With --stress (clang or GCC) the programs keep their references in the shadow stack and collect at
-every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=live, unless the environment
+every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=check, unless the environment
 names another mode, and SNAKEHEAD_GC_STRESS, a whole collection at each), with freed cells poisoned
 (SNAKEHEAD_GC_POISON=1, in the release profile too), so that a reference no slot keeps reads poison. Built without the cache,
 in their own directories.
@@ -622,7 +622,7 @@ def main() -> int:
                     help="build with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
     ap.add_argument("--stress", action="store_true",
-                    help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=live; clang and GCC)")
+                    help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=check; clang and GCC)")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
                          f"{MINI_ARENA}), so that it collects often; clang and GCC")
@@ -646,7 +646,7 @@ def main() -> int:
     if args.stress:
         # the shadow stack's frames and safe points in the generated code, each safe point a
         # whole collection, freed cells poisoned
-        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "live")
+        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "check")
         os.environ["SNAKEHEAD_NO_CACHE"] = "1"
     if defines:
         if any(cc.split("=")[0] not in ("clang", "gcc", "wasm") for cc in toolchains):

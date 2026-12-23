@@ -81,6 +81,7 @@ Node* Tree::deepest()
     snakehead::shadow::root<2>(snk_roots_, Node_walk_1);
     while (Node_walk_1->snk_h_next(n)) {
         snakehead::shadow::root<1>(snk_roots_, n);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(44);
         if (n->value > best->value) {
             snakehead::shadow::root<0>(snk_roots_, best = n);

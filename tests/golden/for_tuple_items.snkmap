@@ -29,6 +29,6 @@ f 58 80 14 total
 165 33 print(f)
 168 34 n = 0
 169 35 for _ in (n, n + 1):
-174 36 n += 1
-177 37 print(n)
-f 84 179 21 main
+175 36 n += 1
+178 37 print(n)
+f 84 180 21 main

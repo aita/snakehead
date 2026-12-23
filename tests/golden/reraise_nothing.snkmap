@@ -11,7 +11,7 @@ f 20 28 4 rethrow
 l 37 42
 l 43 44
 45 10 try:
-46 14 rethrow()
-f 32 48 9 main
-51 17 main()
-f 52 58 1 <module>
+47 14 rethrow()
+f 32 49 9 main
+52 17 main()
+f 53 60 1 <module>

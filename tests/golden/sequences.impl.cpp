@@ -651,8 +651,8 @@ void main()
     snakehead::shadow::root<50>(snk_roots_, ipow_5);
     snakehead::shadow::safe_point();
     for (std::int64_t i = -1; i < 2; i++) {
-        snakehead::shadow::safe_point();
         if (i >= 0) {
+            snakehead::shadow::safe_point();
             // L72: print(2 ** i)
             snakehead::Int ipow_6{};
             snakehead::shadow::root<51>(snk_roots_, ipow_6);
