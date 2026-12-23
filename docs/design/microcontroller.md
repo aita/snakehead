@@ -1153,7 +1153,8 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
 - **`with` on a manager known when it runs** (PEP 343). `__exit__`'s traceback argument is None.
 - **`f"{x=}"`**, in typed code too.
 - **Every method of str**, with CPython's checks and its keyword arguments, in one place for both
-  engines (`runtime/src/dynamic_str.cpp`), and `list.index` with bounds, `dict.update(k=v)`,
+  engines (`dyn::str_call` in `runtime/src/dynamic.cpp`; `maketrans` and `translate` in
+  `dynamic_str.cpp`), and `list.index` with bounds, `dict.update(k=v)`,
   `dict.fromkeys`, `reversed()` of a dict, `d | e`, `id()`.
 - **An Any where a union is expected** (`str | None`): checked to be one of its members.
 - **Typed classes reached from dynamic code on the C++ path**: a program with dynamic code gives
@@ -1172,6 +1173,10 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   list it is of, by which `is` and `id()` compare and a change is refused; two more built-ins keep
   two fields that hold one list so: `__alias__(y, f, z, g)` gives y's field f the list of z's g,
   and `__fill__(y, f, items)` appends to the list y's f holds (made first: its items may refer to it).
+  A view that shares the field's list instead is a proposal. Reading through one is close: the VM's
+  operations already read lists of every storage. Writing needs the type of the element, which a
+  list of references does not carry (a `list[str]` and a `list[Node]` are stored alike), so the view
+  would have to hold the field's type, and typed code that narrows it to a `list[T]` compare the two.
 - **A module's function as a value** is one object, made where it is first read
   (`snakehead::dyn::module_function`; the VM's `function_value`), so that `h is h`.
 - **`__eq__`, `__hash__` and `__repr__` that raise** exceptions of the program's, in dynamic code.
