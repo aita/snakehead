@@ -49,7 +49,7 @@ SPECS_STR = ["", "5", "<5", ">5", "^6", "*^7", ".2", "6.1", "s", "é>4"]
 
 def show_ty(t: Ty) -> str:
     k = t[0]
-    if k in ("int", "float", "str", "bool", "bytes", "None", "bytearray"):
+    if k in ("int", "float", "str", "bool", "bytes", "None", "bytearray", "Any", "i32", "i8", "u64", "i64"):
         return str(k)
     if k in ("list", "set", "frozenset"):
         return f"{k}[{show_ty(t[1])}]"
@@ -69,6 +69,8 @@ def show_ty(t: Ty) -> str:
         return f"Callable[[{', '.join(show_ty(x) for x in t[1])}], {show_ty(t[2])}]"
     if k == "iter":
         return f"Iterator[{show_ty(t[1])}]"
+    if k == "gen":
+        return f"Generator[{show_ty(t[1])}, {show_ty(t[2])}, {show_ty(t[3])}]"
     raise AssertionError(t)
 
 
@@ -134,6 +136,9 @@ class Func:
     kw: list[str]
     defaults: int = 0
     gen: bool = False
+    cleans: bool = False       # a generator that may be suspended in a cleanup: not one to drop
+    star: Ty | None = None     # *args
+    only: list[tuple[str, Ty]] = field(default_factory=list)     # keyword-only
 
 
 class Gen:
@@ -155,6 +160,10 @@ class Gen:
         self.budget = 0
         self.yields: Ty | None = None
         self.no_calls = 0
+        self.consts: list[tuple[str, Ty]] = []
+        self.globals: list[tuple[str, Ty]] = []
+        self.coros: list[Func] = []         # generators that are sent to: result ("gen", Y, S, R)
+        self.records: list[tuple[str, list[tuple[str, Ty]]]] = []      # NamedTuples
 
     # -- output ------------------------------------------------------------------------------
 
@@ -216,6 +225,8 @@ class Gen:
             return self.union_ty(depth)
         if x < 0.92:
             return BYTES
+        if x < 0.93 and self.records:
+            return ("cls", self.r.choice(self.records)[0])
         if x < 0.94 and self.enums:
             return ("cls", self.r.choice(self.enums)[0])
         if self.classes:
@@ -246,6 +257,9 @@ class Gen:
     def cls(self, name: str) -> Cls | None:
         return next((c for c in self.classes if c.name == name), None)
 
+    def record(self, name: str) -> list[tuple[str, Ty]] | None:
+        return next((f for n, f in self.records if n == name), None)
+
     def comparable(self, t: Ty) -> bool:
         """== of two of this type is CPython's: no float in a container, no object of identity."""
         if t[0] in ("int", "str", "bool", "float", "bytes"):
@@ -255,7 +269,7 @@ class Gen:
         if t[0] == "cls":
             c = self.cls(t[1])
             if c is None:
-                return True
+                return self.record(t[1]) is None
             return c.data and not c.subs and c.base is None and all(self.comparable(ft) and ft[0] != "float" and ft[0] != "cls"
                                                                     for _, ft in c.all_fields())
         return False
@@ -281,9 +295,13 @@ class Gen:
 
     def readable(self, t: Ty) -> list[str]:
         """What names something of the type: variables, their fields and items."""
-        found = []
+        found = [n for n, ct in self.consts + self.globals if self.sub(ct, t)]
         for v in self.scope:
             now = v.now
+            rec = self.record(now[1]) if now[0] == "cls" else None
+            if rec is not None:
+                found += [f"{v.name}.{f}" for f, ft in rec if self.sub(ft, t)]
+                found += [f"{v.name}[{i}]" for i, (_, ft) in enumerate(rec) if self.sub(ft, t)]
             if self.sub(now, t):
                 found += [v.name] * 3
             if now[0] == "cls":
@@ -368,6 +386,9 @@ class Gen:
         if k == "union":
             m = self.r.choice(t[1:])
             return self.expr(m, d - 1)
+        if k in ("i32", "i8", "u64", "i64"):
+            if self.p(0.5):
+                return f"({self.expr(t, d - 1)} {self.r.choice(['+', '-', '*', '&', '|', '^', '<<', '>>', '//', '%'])} {self.r.choice([k + '(3)', k + '(200)', '5', '1'])})"
         return self.literal(t, d - 1)
 
     def literal(self, t: Ty, d: int = 0) -> str:
@@ -396,6 +417,10 @@ class Gen:
             return "{" + ", ".join(f"{self.expr(t[1], d)}: {self.expr(t[2], d)}" for _ in range(r.randint(1, 3))) + "}"
         if k == "tuple":
             return "(" + ", ".join(self.some(x, d) for x in t[1:]) + ")"
+        if k in ("i32", "i8", "u64", "i64"):
+            return f"{k}({self.expr(INT, max(d, 0))})"
+        if k == "vtuple":
+            return "(" + ", ".join(self.expr(t[1], d) for _ in range(r.randint(2, 3))) + ")"
         if k == "union":
             return self.expr(r.choice(t[1:]), d)
         if k == "fn":
@@ -406,6 +431,9 @@ class Gen:
             for name, members, _ in self.enums:
                 if name == t[1]:
                     return f"{name}.{r.choice(members)}"
+            rec = self.record(t[1])
+            if rec is not None:
+                return f"{t[1]}({', '.join(self.some(x, min(d - 1, 1)) for _, x in rec)})"
             c = self.cls(t[1])
             assert c is not None
             if c.subs and self.p(0.4):
@@ -414,7 +442,8 @@ class Gen:
         raise AssertionError(t)
 
     def fn_expr(self, t: Ty, d: int) -> str:
-        found = [f.name for f in self.funcs if tuple(f.params) == t[1] and f.result == t[2] and not f.gen and self.calls_ok]
+        found = [f.name for f in self.funcs if tuple(f.params) == t[1] and f.result == t[2] and not f.gen and self.calls_ok
+                 and f.star is None]
         found += [v.name for v in self.scope if v.now == t]
         if found and self.p(0.5):
             return self.r.choice(found)
@@ -443,7 +472,13 @@ class Gen:
                 named = [f"{n}={g}" for n, g in zip(f.kw[at:], given[at:])]
                 self.r.shuffle(named)
                 given = given[:at] + named
-            return f"{f.name}({', '.join(given)})"
+            if f.star is not None and not any("=" in g.split("(")[0] for g in given) and len(given) == len(f.params):
+                given += [self.expr(f.star, d - 1) for _ in range(self.r.randint(0, 3))]
+                if self.p(0.3):
+                    given.append("*" + self.atom(("list", f.star), d - 1))
+            only = [f"{n}={self.expr(x, d - 1)}" for n, x in f.only]
+            self.r.shuffle(only)
+            return f"{f.name}({', '.join(given + only)})"
 
         if self.calls_ok:
             for f in self.funcs:
@@ -471,9 +506,10 @@ class Gen:
                 if t == ("list", now[2]):
                     found.append(lambda v=v: f"{v.name}.twice()")               # type: ignore[misc]
         if t[0] == "cls" and self.enums and self.p(0.3):
-            for name, _, kind in self.enums:
+            for name, members, kind in self.enums:
                 if name == t[1] and kind == "Enum":
                     found.append(lambda name=name: f"{name}({self.r.randint(0, 4)})")    # type: ignore[misc]
+                    found.append(lambda name=name, members=members: f"{name}[{self.r.choice([*members, 'PINK'])!r}]")    # type: ignore[misc]
         return self.r.choice(found)() if found else None
 
     def element(self, t: Ty, d: int) -> str | None:
@@ -497,6 +533,16 @@ class Gen:
             if now[0] == "iter" and t == now[1]:
                 found.append(lambda n=v.name, now=now: f"next({n}, {self.expr(now[1], d - 1)})")  # type: ignore[misc]
                 found.append(lambda n=v.name: f"next({n})")                      # type: ignore[misc]
+            if now[0] == "cls" and t in (INT, STR) and any(n == now[1] for n, _, _ in self.enums):
+                found.append(lambda n=v.name: f"{n}.{'value' if t == INT else 'name'}")   # type: ignore[misc]
+            if now[0] == "gen" and t == now[1]:
+                found += [lambda n=v.name, now=now: f"{n}.send({self.some(now[2], d - 1)})"] * 2     # type: ignore[misc]
+                found += [lambda n=v.name: f"next({n})", lambda n=v.name: f"{n}.throw({self.exception()})"]    # type: ignore[misc]
+            if now[0] == "exc" and t == STR:
+                found += [lambda n=v.name: f"repr({n})", lambda n=v.name: f"str({n})", lambda n=v.name: f"repr({n}.__context__)",    # type: ignore[misc]
+                          lambda n=v.name: f"repr({n}.__cause__)", lambda n=v.name: f"type({n}).__name__"]     # type: ignore[misc]
+            if now[0] == "exc" and t == INT:
+                found.append(lambda n=v.name: f"len({n}.args)")                  # type: ignore[misc]
             if now[0] == "iter" and t == opt(now[1]):
                 found.append(lambda n=v.name: f"next({n}, None)")                # type: ignore[misc]
         return self.r.choice(found)() if found else None
@@ -645,7 +691,7 @@ class Gen:
 
     def shown(self, t: Ty) -> bool:
         """print() of it is CPython's text and the subset's."""
-        if has(t, ("set", "fn", "iter", "box")):
+        if has(t, ("set", "fn", "iter", "box", "gen", "exc")):
             return False
         return True
 
@@ -749,6 +795,17 @@ class Gen:
                 return f"{a}, {b}", [(a, w.now[1]), (b, w.now[2])], f"{w.name}.items()"
             del k, v
             return a, [(a, INT)], "range(3)"
+        if x < 0.87 and self.enums:
+            name = self.r.choice(self.enums)[0]
+            return a, [(a, ("cls", name))], name
+        if x < 0.89:
+            dvs = [w for w in self.scope if w.now[0] == "dict"]
+            if dvs:
+                w = self.r.choice(dvs)
+                keys = self.p(0.5)
+                return a, [(a, w.now[1 if keys else 2])], f"{w.name}.{'keys' if keys else 'values'}()"
+        if x < 0.90:
+            return a, [(a, INT)], f"range({self.expr(INT, 1)} % 4, {self.expr(INT, 1)} % 6, {self.r.choice('12')})"
         if x < 0.92:
             t, u = self.scalar(), self.scalar()
             return f"{a}, {b}", [(a, t), (b, u)], f"zip({self.atom(('list', t), d)}, {self.atom(('list', u), d)})"
@@ -862,7 +919,8 @@ class Gen:
         """One statement; whether it leaves the block."""
         simple: list[tuple[int, Callable[[], bool | None]]] = [
             (9, self.s_new), (6, self.s_assign), (5, self.s_aug), (6, self.s_mutate), (4, self.s_show), (2, self.s_field),
-            (1, self.s_unpack), (1, self.s_assert), (1, self.s_swap), (1, self.s_expr), (1, self.s_del),
+            (1, self.s_unpack), (1, self.s_assert), (1, self.s_swap), (1, self.s_expr), (1, self.s_global), (1, self.s_coro),
+            (1, self.s_fixed), (1, self.s_bytearray), (1, self.s_any), (1, self.s_kind),
         ]
         if self.yields is not None:
             simple.append((9, self.s_yield))
@@ -912,7 +970,7 @@ class Gen:
         elif self.p(0.06):
             t = ("box", "Box", self.r.choice([INT, STR, ("list", INT)]))
         elif self.p(0.06):
-            gens = [f for f in self.funcs if f.gen]
+            gens = [f for f in self.funcs if f.gen and not f.cleans]
             if gens and self.calls_ok:
                 f = self.r.choice(gens)
                 n = self.name("g")
@@ -1009,8 +1067,85 @@ class Gen:
         self.put(self.r.choice(opts))
         return None
 
-    def s_del(self) -> None:
-        self.s_mutate()
+    def s_global(self) -> None:
+        """A module variable read and written through a function (`global` needs a name of its own)."""
+        if not self.globals:
+            return self.s_assign()
+        n, t = self.r.choice(self.globals)
+        self.put(f"set_{n}({self.expr(t, 2)})")
+        return None
+
+    def s_coro(self) -> None:
+        if not self.coros or not self.calls_ok or self.loops:
+            return self.s_new()
+        held = [v for v in self.scope if v.now[0] == "gen"]
+        if held and self.p(0.4):
+            self.put(f"{self.r.choice(held).name}.close()")
+            return None
+        f = self.r.choice(self.coros)
+        n = self.name("g")
+        self.put(f"{n}: {show_ty(f.result)} = {f.name}({', '.join(self.expr(x, 1) for x in f.params)})")
+        self.scope.append(Var(n, f.result, store=False))
+        self.put(f"KEEP.append(lambda: {n}.close())")
+        if self.p(0.9):
+            self.put(f"print(next({n}))")
+        return None
+
+    def s_fixed(self) -> None:
+        k = self.r.choice(["i32", "i8", "u64", "i64"])
+        held = [v for v in self.scope if v.now[0] == k and v.store]
+        if held and self.p(0.7):
+            v = self.r.choice(held)
+            self.put(f"{v.name} {self.r.choice(['+=', '-=', '*=', '^=', '<<='])} {self.r.choice(['1', '7', k + '(3)'])}")
+            self.put(f"print({v.name}, {v.name} + 1, -{v.name}, {v.name} == {self.expr(INT, 1)})")
+            return
+        n = self.name("z")
+        self.put(f"{n}: {k} = {self.expr((k,), 2)}")
+        self.scope.append(Var(n, (k,)))
+
+    def s_bytearray(self) -> None:
+        held = [v for v in self.scope if v.now[0] == "bytearray"]
+        if not held:
+            n = self.name("y")
+            self.put(f"{n} = bytearray({self.expr(BYTES, 1)})")
+            self.scope.append(Var(n, ("bytearray",), store=False))
+            return
+        n = self.r.choice(held).name
+        e = self.expr(INT, 1)
+        self.put(self.r.choice([f"{n}.append({e} % 256)", f"{n}.append({e})", f"{n}.extend({self.expr(BYTES, 1)})", f"{n}[{self.index(n)}] = {e} % 256",
+                                f"{n}[{self.slice()}] = {self.expr(BYTES, 1)}", f"del {n}[{self.slice()}]", f"{n}.insert({self.r.choice(SMALL_INTS)}, 65)",
+                                f"{n}.reverse()", f"{n} += {self.expr(BYTES, 1)}", f"print({n}.pop())"]))
+        self.put(f"print({n}, len({n}), {n} == {self.expr(BYTES, 1)}, bytes({n}))")
+
+    def s_any(self) -> None:
+        n = self.name("o")
+        self.put(f"{n}: Any = {self.expr(self.r.choice([INT, FLOAT, STR, NONE] + [('cls', c.name) for c in self.classes[:2]]), 2)}")
+        kinds = [INT, FLOAT, STR, BOOL] + [("cls", c.name) for c in self.classes[:3]]
+        word = "if"
+        for t in self.r.sample(kinds, min(3, len(kinds))):
+            self.put(f"{word} isinstance({n}, {show_ty(t)}):")
+            with self.block():
+                self.scope.append(Var(n, t, store=False))
+                self.body(1, 0)
+            word = "elif"
+        self.put("else:")
+        self.put(f"    print('other', {n} is None)")
+
+    def s_kind(self) -> None:
+        """isinstance() of an object of a class with subclasses."""
+        found = [(v, c) for v in self.scope if v.now[0] == "cls" and (c := self.cls(v.now[1])) is not None and c.subs]
+        if not found:
+            return self.s_new()
+        v, c = self.r.choice(found)
+        d = self.r.choice(c.subs)
+        self.put(f"if isinstance({v.name}, {d.name}):")
+        with self.block():
+            v.narrowed = ("cls", d.name)
+            self.body(2, 0)
+        self.put("else:")
+        with self.block():
+            self.body(1, 0)
+        return None
 
     def s_field(self) -> None:
         found = []
@@ -1144,6 +1279,7 @@ class Gen:
             e = self.name("e")
             self.put(f"except {k} as {e}:")
             with self.block():
+                self.scope.append(Var(e, ("exc",), store=False))
                 if self.p(0.7):
                     self.put(f"print(type({e}).__name__, {e})" if "(" not in k else f"print({e})")
                 self.body(self.r.randint(1, 2), d)
@@ -1317,11 +1453,13 @@ class Gen:
             hints[i] += f" = {self.literal(params[i])}"
             defaults += 1
         shown = f"Iterator[{show_ty(result)}]" if gen else show_ty(result)
+        start = len(self.lines)
         self.function(f"def {n}({', '.join(hints)}) -> {shown}:", list(zip(names, params)), None if gen else result, self.r.randint(1, 5),
                       yields=result if gen else None)
         self.put("")
         self.put("")
-        self.funcs.append(Func(n, params, result, names, defaults, gen))
+        cleans = gen and any(x.strip() == "finally:" or x.strip().startswith("with ") for x in self.lines[start:])
+        self.funcs.append(Func(n, params, result, names, defaults, gen, cleans))
 
     def make_recursive(self) -> None:
         n = self.name("f")
@@ -1341,6 +1479,99 @@ class Gen:
         self.put("")
         self.put("")
         self.funcs.append(Func(n, [INT, t], t, ["k", "x"]))
+
+    def make_star(self) -> None:
+        n = self.name("f")
+        t, u, star = self.scalar(), self.scalar(), self.scalar()
+        only = [(self.name("k"), self.scalar()) for _ in range(self.r.randint(0, 2))]
+        tail = ", ".join(f"{x}: {show_ty(k)}" for x, k in only)
+        self.function(f"def {n}(p: {show_ty(t)}, *rest: {show_ty(star)}{', ' + tail if tail else ''}) -> {show_ty(u)}:",
+                      [("p", t), *only, ("rest", ("vtuple", star))], u, self.r.randint(1, 3))
+        self.put("")
+        self.put("")
+        self.funcs.append(Func(n, [t], u, ["p"], star=star, only=only))
+
+    def make_coro(self) -> None:
+        """A generator that is sent to, with a try around its yields."""
+        n = self.name("co")
+        y, s, r = self.scalar(), self.r.choice([opt(INT), opt(STR)]), self.scalar()
+        inner = [f for f in self.coros if f.result[1:3] == (y, s)]
+        self.put(f"def {n}(p: {show_ty(y)}) -> {show_ty(('gen', y, s, r))}:")
+        keep, self.scope = self.scope, [Var("p", y), Var("got", s, store=False), Var("n", INT, store=False)]
+        saved, self.calls_ok, self.result = (self.loops, self.budget, self.result), True, None
+        self.loops = 0
+        with self.block():
+            self.put("n = 0")
+            self.put("try:")
+            with self.block():
+                self.put("while n < 4:")
+                with self.block():
+                    self.put("n += 1")
+                    self.put(f"got = yield {self.no_got(y)}")
+                    self.budget = 3
+                    self.put("print('got', got)")
+                    self.put(f"if got {self.r.choice(['is None', 'is not None'])} and {self.cond(1)}:")
+                    self.put(f"    {self.r.choice(['break', 'continue', 'raise ' + self.exception(), 'p = ' + self.expr(y, 1)])}")
+                if inner and self.p(0.5):
+                    f = self.r.choice(inner)
+                    self.put(f"x = yield from {f.name}({self.no_got(f.params[0])})")
+                    self.put("print('inner', x)")
+            self.put(f"except {self.r.choice(['ValueError', 'Oops', 'KeyError', 'GeneratorExit'])} as e:")
+            with self.block():
+                self.put("print('handles', repr(e))")
+                if self.p(0.4):
+                    self.put(self.r.choice(["raise", f"raise {self.exception()}"]))
+            if self.p(0.6):
+                self.put("finally:")
+                with self.block():
+                    self.put(f"print('closing', n, {self.no_got(y)})")
+            self.put(f"return {self.no_got(r)}")
+        self.scope = keep
+        self.loops, self.budget, self.result = saved
+        self.put("")
+        self.put("")
+        self.coros.append(Func(n, [y], ("gen", y, s, r), ["p"]))
+
+    def no_got(self, t: Ty) -> str:
+        """An expression that does not read what was sent (not bound before the first yield)."""
+        keep = self.scope
+        self.scope = [v for v in keep if v.name != "got"]
+        e = self.expr(t, 2)
+        self.scope = keep
+        return e
+
+    def make_const(self) -> None:
+        t = self.scalar()
+        n = f"K{len(self.consts)}"
+        e = self.literal(t)
+        if "float(" in e:
+            e = "2.5"
+        self.put(f"{n}: Final = {e}")
+        self.put("")
+        self.consts.append((n, t))
+
+    def make_global(self) -> None:
+        t = self.r.choice([INT, STR, FLOAT, ("list", INT), opt(INT), ("dict", STR, INT)])
+        n = f"G{len(self.globals)}"
+        self.put(f"{n}: {show_ty(t)} = {self.literal(t) if t != opt(INT) else 'None'}")
+        self.put("")
+        self.put("")
+        self.put(f"def set_{n}(value: {show_ty(t)}) -> None:")
+        self.put(f"    global {n}")
+        self.put(f"    {n} = value")
+        self.put("")
+        self.put("")
+        self.globals.append((n, t))
+
+    def make_record(self) -> None:
+        n = self.name("R")
+        fields = [(self.name("x"), self.r.choice([INT, STR, FLOAT, BOOL, ("list", INT)])) for _ in range(self.r.randint(2, 3))]
+        self.put(f"class {n}(NamedTuple):")
+        for f, t in fields:
+            self.put(f"    {f}: {show_ty(t)}")
+        self.put("")
+        self.put("")
+        self.records.append((n, fields))
 
     def make_enum(self) -> None:
         n = self.name("E")
@@ -1447,9 +1678,19 @@ class Gen:
         self.lines = PRELUDE.splitlines()
         for _ in range(self.r.randint(0, 2)):
             self.make_enum()
-        for _ in range(self.r.randint(6, 12)):
+        for _ in range(self.r.randint(0, 2)):
+            self.make_const()
+        for _ in range(self.r.randint(0, 2)):
+            self.make_global()
+        if self.p(0.4):
+            self.make_record()
+        for _ in range(self.r.randint(7, 13)):
             x = self.r.random()
-            if x < 0.4:
+            if x < 0.06:
+                self.make_star()
+            elif x < 0.14:
+                self.make_coro()
+            elif x < 0.4:
                 self.make_class()
             elif x < 0.5:
                 self.make_recursive()
@@ -1460,7 +1701,7 @@ class Gen:
         self.lines += MAIN.splitlines()
         for i in range(self.units):
             self.put(f"run({i}, u{i})")
-        if self.p(0.4):
+        if not self.coros and self.p(0.5):
             self.put(f"u{self.r.randrange(self.units)}()")
         return "\n".join(self.lines) + "\n"
 
@@ -1468,12 +1709,16 @@ class Gen:
 PRELUDE = '''\
 import functools
 import math
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from dataclasses import dataclass
 from enum import Enum, IntEnum
 from types import TracebackType
+from typing import Any, Final, NamedTuple
+
+from snakehead import i8, i32, i64, u64
 
 LOG: list[int] = []
+KEEP: list[Callable[[], None]] = []        # closes the generators a unit leaves suspended
 
 
 def tr[T](n: int, x: T) -> T:
@@ -1526,6 +1771,12 @@ def run(n: int, f: Callable[[], None]) -> None:
         f()
     except Exception as e:
         print("escaped", type(e).__name__, e)
+    for close in KEEP:
+        try:
+            close()
+        except Exception as e:
+            print("closed", type(e).__name__, e)
+    KEEP.clear()
     print(n, LOG)
     LOG.clear()
 
