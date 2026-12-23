@@ -451,7 +451,7 @@ snakehead::Any Bag::add(snakehead::Any x, snakehead::Any times)
         snakehead::dyn::eval(snakehead::dyn::Op(36), "append", {items, x});
         SNK_CHECK(55);
         snakehead::shadow::root<2>(snk_roots_,
-                                   times = snakehead::dyn::eval(snakehead::dyn::Op(1), "", {times, snakehead::box(snakehead::Int(1))}));
+                                   times = snakehead::dyn::eval(snakehead::dyn::Op(51), "", {times, snakehead::box(snakehead::Int(1))}));
         SNK_CHECK(56);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -833,7 +833,7 @@ void money()
     snakehead::shadow::root<13>(snk_roots_, tmp_9);
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_10 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+    snakehead::str tmp_10 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                         {a}));
     snakehead::shadow::root<14>(snk_roots_, tmp_10);
     SNK_CHECK(112);

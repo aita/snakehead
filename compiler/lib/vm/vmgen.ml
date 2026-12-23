@@ -127,7 +127,8 @@ let dyn_ops = Semantic.Dynamic.ops
    operands' window: a call) *)
 let dyn2_ops =
   [ "add"; "sub"; "mul"; "matmul"; "truediv"; "floordiv"; "mod"; "pow"; "lshift"; "rshift"; "and"; "or"; "xor";
-    "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot"; "getitem"; "setattr"; "iadd" ]
+    "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot"; "getitem"; "setattr";
+    "iadd"; "isub"; "imul"; "imatmul"; "itruediv"; "ifloordiv"; "imod"; "ipow"; "ilshift"; "irshift"; "iand"; "ior"; "ixor" ]
 
 (* The natives runtime/vm/vm.cpp has (its native_table; tests/vm_test.py checks the two lists
    are the same): a call of another is refused here, not when the image is loaded. *)
@@ -2109,6 +2110,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     go 0 args;
     abc fc "MOV" d r 0
   | DictLit when is_adict ty -> dyn "builtin:dict_of" ty (List.map any_box args)
+  | DictSet when is_adict (arg 0).ty && List.nth_opt order 0 = Some 0 -> dyn "setitem" TNone [ arg 0; any_box (arg 1); any_box (arg 2) ]
   | DictSet when is_adict (arg 0).ty ->
     (* the value first, as CPython evaluates d[k] = v *)
     let rv = expr fc (arg 2) in
@@ -2297,7 +2299,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | FloatToInt -> one "F2I"
   | Abs -> one (if kind_of (arg 0).ty = KF then "ABSF" else "ABSI")
   | Round -> native_call "round"
-  | WrapFixed I64 when fixed_width loc (arg 0).ty = None -> into fc (arg 0) d   (* an int is an i64 *)
+  | WrapFixed I64 when (match (arg 0).e with Int _ -> true | _ -> false) -> into fc (arg 0) d   (* a literal of 64 bits: itself *)
   | WrapFixed k -> fixed_call fc loc (Option.get (fixed_width loc (TFixed k))) 11 (arg 0) None d
   | StoreFixed F32 -> native_call "fixed.f32"
   | StoreFixed _ -> into fc (arg 0) d
@@ -2323,11 +2325,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | _ -> () in
     go args;
     abc fc "MOV" d t 0
-  | DictSet ->
-    (* d[k] = v has the value first, a dict comprehension's item its key *)
-    let r = Array.make 3 0 in
-    List.iter (fun i -> r.(i) <- expr fc (arg i)) (full_order 3 (if order = [] then [ 2; 0; 1 ] else order));
-    abc fc "DSET" r.(0) r.(1) r.(2)
+  | DictSet when List.nth_opt order 0 = Some 0 ->   (* a comprehension's: the key first *)
+    let rd = expr fc (arg 0) in
+    let k = reg_local fc (expr fc (arg 1)) (arg 1).ty loc in
+    let rk = expr fc k in
+    let rv = expr fc (arg 2) in
+    abc fc "DSET" rd rk rv
+  | DictSet -> let rv = expr fc (arg 2) in let rd = expr fc (arg 0) in let rk = expr fc (arg 1) in abc fc "DSET" rd rk rv
   | DelItem when base_ty (arg 0).ty = TByteArray -> bytes_native fc loc "b.erase" [ arg 0; arg 1 ] [ 0; 1 ] d
   | DelItem -> (
     let rd = expr fc (arg 0) in
@@ -4147,9 +4151,10 @@ let emit_class (c : cls) =
                       lor (if slots c then 8 else 0) lor (if order <> None then 16 else 0) lor (if hash_gen then 32 else 0)
                       lor (if List.exists (fun (k : cls) -> k.dataclass && k.frozen) (Semantic.Unset.chain c) then 64 else 0)
                       lor (if facts_needed then 128 else 0));
-  let write_fields dc keep = Option.iter (fun dc -> let l = gen_fields dc keep in u32 b (List.length l); List.iter (u32 b) l) dc in
-  write_fields repr_gen (fun f -> f.fopts.frepr);
-  write_fields eq_gen (fun f -> f.fopts.fcompare);
+  let write_fields dc bits keep = Option.iter (fun dc -> let l = gen_fields dc keep in u32 b (List.length l lor bits dc); List.iter (u32 b) l) dc in
+  write_fields repr_gen (fun _ -> 0) (fun f -> f.fopts.frepr);
+  (* (the count's bit 30: @dataclass(order=True), for a comparison of dynamic code; image version 23) *)
+  write_fields eq_gen (fun x -> if (generic_of x).dorder then 1 lsl 30 else 0) (fun f -> f.fopts.fcompare);
   (match order with Some l -> u32 b (List.length l); List.iter (u32 b) l | None -> ());
   (* reflect.set()'s facts of each field: its fixed width (0 i8 ... 7 u64, 8 f32, 9 f64; 255
      none) and whether its class body annotates it (a dataclass's field) *)
@@ -4239,7 +4244,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 22;
+  u16 b 23;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

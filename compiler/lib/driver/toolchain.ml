@@ -7,7 +7,11 @@
 (* -Wno-reserved-module-identifier: a module named std and digits (std2.py) keeps its name, which
    clang reserves for the standard library's modules; the escaped module names (Front.escaped:
    main.py is snk_u_main) are not reserved *)
-let clang_flags = [ "-std=c++20"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti"; "-Wno-reserved-module-identifier" ]
+let gcc_flags = [ "-std=c++20"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti"; "-Wno-reserved-module-identifier" ]
+
+(* -fbracket-depth: a fold over the slots of a wide frame (a module with more than 256 globals),
+   which GCC has no limit on, and no such option *)
+let clang_flags = gcc_flags @ [ "-fbracket-depth=65536" ]
 
 let msvc_flags =
   [ "/nologo"; "/std:c++20"; "/fp:precise"; "/EHs-c-"; "/GR-"; "/D_HAS_EXCEPTIONS=0"; "/utf-8"; "/W3" ]
@@ -410,7 +414,7 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
   | Gcc exe ->
     if modules then failwith "GCC builds only the header form (--no-modules)";
     let debug = (if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: gcc_no_tail_merge else []) @ int_mode_defines "-D" in
-    [ step exe (clang_flags @ opt_flags t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    [ step exe (gcc_flags @ opt_flags t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn an error's wasm offset into a line *)
     let debug = (if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: no_tail_merge else []) @ int_mode_defines "-D" in

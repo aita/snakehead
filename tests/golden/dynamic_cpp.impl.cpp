@@ -408,7 +408,7 @@ void main()
     snakehead::shadow::root<32>(snk_roots_, tmp_19);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_20 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+    snakehead::str tmp_20 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                         {x}));
     snakehead::shadow::root<33>(snk_roots_, tmp_20);
     SNK_CHECK(43);
