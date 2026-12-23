@@ -1,0 +1,17 @@
+Base.name: noraise; noalloc
+Sub.name: noraise; noalloc
+Sub.only: noraise; noalloc
+Box.__init__: noraise; noalloc
+Box.swap: noraise; may allocate: line 43 allocates a list
+Box.total: noraise; may allocate: line 48 makes an int that has no range (`n` has no rule that gives it a range), which may be a big int, which allocates
+ident: noraise; may allocate: line 53 allocates a list
+make: noraise; may allocate: line 57 allocates a Sub object (it escapes: returned at line 57)
+lit: noraise; noalloc
+chunks: noraise; may allocate: line 64 is a generator, whose call allocates its frame
+matcher: noraise; may allocate: line 74 allocates a str
+early: may raise AssertionError; may allocate: line 86 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+loop_else: may raise IndexError; may allocate: line 100 makes an int that has no range (`it` has no range), which may be a big int, which allocates
+fwd: noraise; may allocate: line 111 makes a function value, which allocates
+main: may raise AssertionError, IndexError, KeyError, ValueError, MemoryError, OverflowError; may allocate: line 119 calls Box.swap, which allocates a list (line 43)
+show (line 111): noraise; noalloc
+lambda (line 146): noraise; may allocate: line 146 makes an int that has no range (`s` is a parameter of plain int), which may be a big int, which allocates

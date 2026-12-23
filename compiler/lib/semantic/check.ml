@@ -227,6 +227,19 @@ let no_object_values loc what (c : cls) =
   | Some k -> error loc "%s of a %s is not supported yet: %s has an attribute that objects are given over the class's" what c.cname k.cname
   | None -> ()
 
+(* What was narrowed where each `:=` of the unit being checked was first met: some forms check an
+   operand more than once, and binding x ends what the value of `x := x.next` is read under. *)
+let first_met : (A.loc, (int * ty) list) Hashtbl.t = Hashtbl.create 8
+
+let forget_met (es : A.expr list) =
+  let rec go (e : A.expr) =
+    (match e.desc with A.NamedExpr _ -> Hashtbl.remove first_met e.loc | _ -> ());
+    List.iter go (W.children e) in
+  if !W.any_walrus then List.iter go es
+
+(* the names whose first `:=` is being typed (bound_in_unit) *)
+let typing : string list ref = ref []
+
 (* Whether an instance of [fkey] for [tys], about to be checked, is one of a chain with no end:
    the function is being checked ten times already, each inside the one before for a deeper type
    (def f(x): f([x])). *)
@@ -341,10 +354,11 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
        `x is not None and x.v > 0` as a value too *)
     let saved = fs.narrowed in
     let vs = List.map (fun v ->
+        drop_rebound fs [ v ];
         let c = check_expr fs v in
         if c.ty = TBool then fs.narrowed <- (if op = A.And then fst else snd) (narrowings fs c) @ fs.narrowed;
         c) vs in
-    fs.narrowed <- saved;
+    restore fs saved;
     List.iter (fun (v : expr) -> if v.ty <> TBool then error v.loc "`and`/`or` on a %s is not supported outside a condition" (ty_name v.ty)) vs;
     mk (if op = A.And then And vs else Or vs) TBool loc)
   (* type(x).__name__ and type(x) is T of an Any of dynamic code *)
@@ -424,16 +438,8 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     error loc "yield is supported only as a statement or as the whole value of an assignment to a name"
   | A.Await _ ->
     error loc "await is supported only as a statement, or as the whole value of an assignment to a name or of a return"
-  (* (n := v) of dynamic code: v kept, n assigned, v the value *)
-  | A.NamedExpr ({ desc = A.Name n; _ }, v) when dynamic_now () ->
-    let x = to_any v.loc (as_bound (check_expr fs ~expected:TAny v)) in
-    let res = new_var Hidden.walrus TAny in
-    res.cname_ <- Hidden.walrus_cpp loc;
-    let var, r = assign_var fs loc n (mk (Local res) TAny loc) in
-    let set = mk_stmt (Assign (res, x)) loc in   (* (ids in order: Cpp_shape.place) *)
-    let kept = mk_stmt (Assign (var, r)) loc in
-    mk (Comp ([ set; kept ], res)) TAny loc
-  | A.NamedExpr _ -> error loc "assignment expressions (:=) are not supported"
+  | A.NamedExpr ({ desc = A.Name n; _ }, value) -> check_walrus fs loc n value
+  | A.NamedExpr _ -> error loc "cannot use assignment expressions with this target"
   | A.Starred _ -> error loc "* unpacking is not supported"
   | A.Slice _ -> error loc "slices are not supported yet"
   | A.FormattedValue _ -> error loc "unexpected f-string part"
@@ -562,7 +568,7 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
      `x.n if x is not None else 0` *)
   let then_n, else_n = narrowings fs t in
   let saved = fs.narrowed in
-  let branch narrowed ?expected x = fs.narrowed <- narrowed @ saved; check_expr fs ?expected x in
+  let branch narrowed ?expected x = fs.narrowed <- narrowed @ saved; drop_rebound fs [ x ]; check_expr fs ?expected x in
   (* `[n] if n else []`: an empty literal takes the other branch's type, as mypy gives it *)
   let empty (x : A.expr) = match x.desc with
     | A.List [] | A.Dict ([], []) -> true
@@ -579,7 +585,7 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
     | _ ->
       let b = branch then_n ?expected b in
       (b, branch else_n ?expected o) in
-  fs.narrowed <- saved;
+  restore fs saved;
   (match expected with
   | Some TAny when not (equal_ty b.ty o.ty) ->
     (* `x if c else None` where an Any is expected: each branch boxed *)
@@ -983,7 +989,12 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
         | TList t | TSet t | TOptional t | TIter t -> [ t ] | TDict (a, b) -> [ a; b ]
         | TTuple ts | TUnion ts -> ts | TFunc (ps, r) -> r :: ps | _ -> []) in
     List.iter (fun t -> if open_ t then error loc "the parameter types of this lambda are not known yet: pass the arguments that fix them first") pts;
-    let inner = closure_scope fs ~ret:r params [] in
+    (* the names its own `:=`s bind are its locals *)
+    let own = W.walrus_in body <> [] in
+    let inner = closure_scope fs ~ret:r params (if own then [ { A.s = A.Return (Some body); sloc = body.loc } ] else []) in
+    let unit = !current_unit and before = !overtaken in
+    if own then (current_unit := [ body ]; forget_met [ body ]; overtaken := W.overtaken [ body ] @ before);
+    Fun.protect ~finally:(fun () -> current_unit := unit; overtaken := before) @@ fun () ->
     (* a result type a generic call has yet to infer: the body's type *)
     let x = if open_ r then check_expr inner body else expect_ty body.loc ~target:r (check_expr inner ~expected:r body) in
     let r = if open_ r then x.ty else r in
@@ -1010,14 +1021,14 @@ and check_cond fs (e : A.expr) : expr =
   | A.BoolOp (A.And, vs) ->
     (* a later operand sees what the earlier ones narrow: isinstance(x, int) and x > 0 *)
     let saved = fs.narrowed in
-    let vs = List.map (fun v -> let c = check_cond fs v in fs.narrowed <- fst (narrowings fs c) @ fs.narrowed; c) vs in
-    fs.narrowed <- saved;
+    let vs = List.map (fun v -> drop_rebound fs [ v ]; let c = check_cond fs v in fs.narrowed <- fst (narrowings fs c) @ fs.narrowed; c) vs in
+    restore fs saved;
     mk (And vs) TBool e.loc
   | A.BoolOp (_, vs) ->
     (* a later operand runs where the earlier ones were false: x is None or x.n > 0 *)
     let saved = fs.narrowed in
-    let vs = List.map (fun v -> let c = check_cond fs v in fs.narrowed <- snd (narrowings fs c) @ fs.narrowed; c) vs in
-    fs.narrowed <- saved;
+    let vs = List.map (fun v -> drop_rebound fs [ v ]; let c = check_cond fs v in fs.narrowed <- snd (narrowings fs c) @ fs.narrowed; c) vs in
+    restore fs saved;
     mk (Or vs) TBool e.loc
   | A.UnaryOp (A.Not, a) -> mk (Not (check_cond fs a)) TBool e.loc
   | _ -> (
@@ -1030,22 +1041,27 @@ and check_cond fs (e : A.expr) : expr =
     | TClass c when Dunders.truth x.ty <> None -> dunder_truth fs e.loc x c
     | TOptional (TClass _ as t) when Dunders.truth t <> None ->
       (* `if d:` of a T | None: not None, and then the object's own truth *)
-      let both e = check_cond fs (A.mk (A.BoolOp (A.And, [ a_cmp e A.IsNot (A.mk (A.Constant A.None_) e.loc) e.loc; e ])) e.loc) in
+      (* `if x := f():`: f() once, then x *)
+      let name = match e.desc with A.NamedExpr (t, _) -> t | _ -> e in
+      let both e name = check_cond fs (A.mk (A.BoolOp (A.And, [ a_cmp e A.IsNot (A.mk (A.Constant A.None_) e.loc) e.loc; name ])) e.loc) in
       let narrows =
-        let saved = fs.narrowed in
-        let is_some = check_cond fs (a_cmp e A.IsNot (A.mk (A.Constant A.None_) e.loc) e.loc) in
-        fs.narrowed <- fst (narrowings fs is_some) @ saved;
-        let again = check_expr fs e in
-        fs.narrowed <- saved;
-        match again.ty with TOptional _ -> false | _ -> true in
-      if narrows then both e
+        (name != e || W.walrus_in e = [])
+        && begin
+          let saved = fs.narrowed in
+          let is_some = check_cond fs (a_cmp e A.IsNot (A.mk (A.Constant A.None_) e.loc) e.loc) in
+          fs.narrowed <- fst (narrowings fs is_some) @ saved;
+          let again = check_expr fs name in
+          restore fs saved;
+          match again.ty with TOptional _ -> false | _ -> true
+        end in
+      if narrows then both e name
       else begin
         (* what no test narrows (a global a function assigns, a property, a call): read once, into
            a local *)
         let v = new_var (Hidden.tested e.loc) x.ty in
         Hashtbl.replace fs.vars v.vname v;
         let first = mk_stmt (Assign (v, x)) e.loc in
-        let c = both (a_name v.vname e.loc) in
+        let c = let n = a_name v.vname e.loc in both n n in
         let r = new_var (Hidden.test_answer e.loc) TBool in
         Hashtbl.replace fs.vars r.vname r;
         mk (Comp ([ first; mk_stmt (Assign (r, c)) e.loc ], r)) TBool e.loc
@@ -1085,6 +1101,62 @@ and plain_params loc what (ps : param list) =
   if List.exists (fun p -> p.pkind = VarArgs || p.pkind = KwOnly || p.pkind = KwArgs) ps && not (dynamic_now ()) then
     error loc "%s has *args or keyword-only parameters: as a value it is not supported yet (call it, or wrap it in a lambda)" what
 
+(* x := value: a Comp that assigns x and gives what x holds then. Where the value is of a narrower
+   type than x (an int given to an int | None), a temporary holds it, and the expression is of
+   the value's type, as mypy types it. *)
+and check_walrus fs loc n (value : A.expr) =
+  if List.mem n fs.unbound then
+    error loc "Assignment to variable \"%s\" outside except: block (the except clause deleted it at its end, as CPython does; use another name in the clause)" n;
+  let expected = Option.map (fun (v : var) -> v.vty) (lookup_local fs n) in
+  let x = match Hashtbl.find_opt first_met loc with
+    | None -> Hashtbl.replace first_met loc fs.narrowed; check_expr fs ?expected value
+    | Some narrowed ->
+      let now = fs.narrowed in
+      fs.narrowed <- narrowed;
+      let x = check_expr fs ?expected value in
+      fs.narrowed <- now;
+      x in
+  let x = if lookup_local fs n = None then unwiden x else x in
+  let hold v pre ty result =
+    let last = List.nth pre (List.length pre - 1) in
+    Hashtbl.replace walrus_ends last.id (last, v);
+    rebound := v.vid :: !rebound;
+    mk (Comp (pre, result)) ty loc in
+  (* where a closure made before it reads x (forward_ref): x is bound now *)
+  let flag = match lookup_local fs n with
+    | Some { vforward = Some f; _ } when f <> "" -> Hashtbl.find_opt fs.vars f
+    | _ -> None in
+  let bind x =
+    let v, x = assign_var fs loc n x in
+    fs.narrowed <- List.filter (fun (id, _) -> id <> assigned_id v.vid) fs.narrowed;
+    (v, x) in
+  match lookup_local fs n with
+  | known when (match known with Some v -> x.ty <> TNone && (flag <> None || not (equal_ty x.ty v.vty)) | None -> false)
+               || (is_overtaken loc n && (known <> None || x.ty <> TNone)) ->
+    let x = match known with Some v when x.ty = TNone -> expect_ty loc ~target:v.vty x | _ -> x in
+    let t = new_var (Hidden.walrus loc) x.ty in
+    Hashtbl.replace fs.vars t.vname t;
+    let first = mk_stmt (Assign (t, x)) loc in
+    let set = match flag with Some f -> [ mk_stmt (Assign (f, mk (Bool true) TBool loc)) loc ] | None -> [] in
+    let v, x = bind (mk (Local t) t.vty loc) in
+    hold v ((first :: set) @ [ mk_stmt (Assign (v, x)) loc ]) t.vty t
+  | _ ->
+    let v, x = bind x in
+    hold v [ mk_stmt (Assign (v, x)) loc ] v.vty v
+
+(* A name that has no type yet and that a `:=` of the statement being checked binds: its type is
+   that value's (the operands are not checked in the order they run; Defassign finds a read
+   before the binding). *)
+and bound_in_unit fs loc n =
+  match W.walrus_value n !current_unit with
+  | Some value when Hashtbl.mem fs.local_names n && not (List.mem n !typing) ->
+    let saved = !typing in
+    typing := n :: saved;
+    let x = Fun.protect ~finally:(fun () -> typing := saved) (fun () -> unwiden (check_expr fs value)) in
+    if lookup_local fs n = None && x.ty <> TNone then ignore (declare_var { fs with comp_state = None } loc n x.ty);
+    lookup_local fs n <> None
+  | _ -> false
+
 (* In an inference run, a function without hints that the module's top calls is checked at that
    call, in the middle of the initialisation: the variable [n] of the top, where the statements
    before the call gave it a type (it is the module's once the initialisation is checked). *)
@@ -1095,6 +1167,7 @@ and typed_by_top fs n =
 
 and check_name fs loc n =
   match lookup_local fs n with
+  | None when bound_in_unit fs loc n -> check_name fs loc n
   | Some v ->
     Option.iter (plain_params loc n) (local_func fs v);
     let x = local_expr fs v loc in
@@ -2115,6 +2188,14 @@ and check_compare_ fs loc (a : A.expr) ops cs =
       | NarrowedAs (({ e = Field _ | Local _; _ } as y), _, None, _) -> y
       | Local v when (match v.vty with TOptional _ -> true | TUnion ts -> List.mem TNone ts | _ -> false) ->
         { x with ty = v.vty }
+      (* (x := e) of an e narrowed already (`(node := node.next) is not None` after such a test of
+         node.next): x itself *)
+      | Comp (({ s = Assign (_, given); _ } :: _) as b, _)
+        when (let none = function TOptional _ -> true | TUnion ts -> List.mem TNone ts | _ -> false in
+              (match walrus_var x with Some v -> none v.vty | None -> false)
+              && (match given.e with NotNone _ | UnionGet _ | NarrowedAs _ -> true | Local v -> none v.vty | _ -> false)) ->
+        let v = Option.get (walrus_var x) in
+        { x with e = Comp (b, v); ty = v.vty }
       | _ -> x in
     (match x.ty with
      | TOptional _ | TNone | TAny -> ()
@@ -2245,18 +2326,21 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   (* x is evaluated first *)
   call_builtin_ (Contains (op = A.NotIn)) TBool loc [ c'; x ] [ 1; 0 ]
 
+(* x of `x := e`, for what reads its operand again; any other operand itself *)
+and walrus_name (e : A.expr) = match e.desc with A.NamedExpr (t, _) -> t | _ -> e
+
 (* `x in (a, b)` of constants: `x == a or x == b`, which narrows a Literal (`not in`: `x != a
    and x != b`); x read again for each, so it must be a name or a field path from one
    (`self.cfg.mode`). *)
 and in_tuple fs loc op (a : A.expr) (elts : A.expr list) =
   let rec path (e : A.expr) = match e.desc with A.Name _ -> true | A.Attribute (b, _) -> path b | _ -> false in
-  if not (path a) then error a.loc "`in` on a tuple is supported with a name or a field (x in (1, 2)) yet";
+  if not (path (walrus_name a)) then error a.loc "`in` on a tuple is supported with a name or a field (x in (1, 2)) yet";
   List.iter (fun (x : A.expr) ->
       match x.desc with
       | A.Constant (A.Int _ | A.Str _ | A.Bool _) | A.UnaryOp (A.USub, { desc = A.Constant (A.Int _); _ }) | A.Attribute ({ desc = A.Name _; _ }, _) -> ()
       | _ -> error x.loc "`in` on a tuple is supported with constants (x in (1, 2), x in (Color.RED,)) yet") elts;
   let cmp = if op = A.In then A.Eq else A.NotEq in
-  let tests = List.map (fun (x : A.expr) -> A.mk (A.Compare (a, [ cmp ], [ x ])) x.loc) elts in
+  let tests = List.mapi (fun i (x : A.expr) -> A.mk (A.Compare ((if i = 0 then a else walrus_name a), [ cmp ], [ x ])) x.loc) elts in
   check_expr fs (A.mk (A.BoolOp ((if op = A.In then A.Or else A.And), tests)) loc)
 
 (* The class of a value `is` compares by identity: an object of a script or host class, maybe
@@ -4065,10 +4149,12 @@ and builtin_isinstance fs loc args kws =
     let x = check_expr fs a in
     (match x.e with
      | Local _ | Field ({ e = Local _ | Self; _ }, _, _) -> ()
+     | Comp _ when walrus_name a != a -> ()   (* the name, after the first test *)
      | _ when dynamic_now () -> ()   (* read again for each type *)
      | _ -> error a.loc "isinstance() with a tuple of types is supported on a local or a field yet");
     if types = [] then error tloc "isinstance() with an empty tuple is not supported";
-    let tests = List.map (fun t -> check_expr fs (A.mk (A.Call (A.mk (A.Name "isinstance") loc, [ a; t ], [])) loc)) types in
+    let tests = List.mapi (fun i t ->
+        check_expr fs (A.mk (A.Call (A.mk (A.Name "isinstance") loc, [ (if i = 0 then a else walrus_name a); t ], [])) loc)) types in
     mk (Or tests) TBool loc
   | [ a; t ], [] when dynamic_now () && (match t.desc with
       | A.Name n -> not (builtin_name fs n || (lookup_local fs n = None && match global_of fs n with Some (GClass _ | GEnum _ | GTyping _) -> true | _ -> false))
@@ -7537,6 +7623,7 @@ and check_stmt fs (st : A.stmt) : stmt list =
   (* a unit for Literal fields' narrowings (Narrow.code_ran): a simple statement, or a compound
      one's head (its blocks are units of their own, counted as they are checked) *)
   let head = match st.s with
+    | A.Pass when (match fs.comp_state with Some cs -> st == cs.cs_append | None -> false) -> Some (Option.get fs.comp_state).cs_elts
     | A.If (c, _, _) | A.While (c, _, _) -> Some [ c ]
     | A.For (_, it, _, _) -> Some [ it ]
     | A.With (items, _) -> Some (List.map (fun (it : A.withitem) -> it.context_expr) items)
@@ -7551,7 +7638,19 @@ and check_stmt fs (st : A.stmt) : stmt list =
    | _ -> incr loud);
   let saved = !current_unit in
   current_unit := (match head with Some h -> h | None -> W.stmt_exprs st);
-  let ss = Fun.protect ~finally:(fun () -> current_unit := saved) (fun () -> check_stmt_counted fs st) in
+  ended := [];
+  drop_rebound fs !current_unit;
+  forget_met !current_unit;
+  let overtaken_before = !overtaken in
+  overtaken := W.overtaken !current_unit @ overtaken_before;
+  let unit = !current_unit and bound_before = !rebound in
+  rebound := [];
+  let ss = Fun.protect ~finally:(fun () -> current_unit := saved; overtaken := overtaken_before; rebound := !rebound @ bound_before) (fun () ->
+      try check_stmt_counted fs st with
+      | Syntax.Diag.Error (l, msg) when !ended <> [] && String.starts_with ~prefix:"this value may be None" msg && not (String.ends_with ~suffix:")" msg) ->
+        error l "%s (the assignment expression of %s in this statement ends what a test before it told of %s)" msg (List.hd !ended) (List.hd !ended)) in
+  if saved = [] then rebound := [];
+  if !W.any_walrus && not !Implicit.active then all_bound unit ss;
   if head = None then count_stmts ss;
   if not (List.for_all silent_stmt ss) then incr loud;
   (* an exit: the count goes to its targets (Narrow.frames) *)
@@ -7563,6 +7662,20 @@ and check_stmt fs (st : A.stmt) : stmt list =
    | A.Continue -> exit_loop false
    | _ -> ());
   ss
+
+(* Each `:=` of the unit [es] is in what it became, [ss]: a form the checker decided when compiling
+   may have left its operand out. *)
+and all_bound (es : A.expr list) (ss : stmt list) =
+  let rec find (e : A.expr) =
+    match e.desc with
+    | A.Lambda _ -> []
+    | A.NamedExpr (_, v) -> e.loc :: find v
+    | _ -> List.concat_map find (W.children e) in
+  List.iter (fun (loc : A.loc) ->
+      let there = exists_stmt (fun (s : stmt) -> s.sloc = loc && match s.s with Assign _ -> true | _ -> false) in
+      if not (List.exists there ss) then
+        error loc "an assignment expression (:=) is not supported here yet: what is around it is decided when compiling; assign the name in a statement before it")
+    (List.concat_map find es)
 
 and check_stmt_counted fs (st : A.stmt) : stmt list =
   if not !Implicit.active then check_stmt_ fs st
@@ -7623,6 +7736,10 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
     when global_of fs m = Some (GModule MSys) ->
     one (Raise (Some (sys_exit fs loc args kws), None))
   | A.Expr e -> one (ExprStmt (check_expr fs e))
+  | A.Assign ([ ({ desc = A.Attribute _ | A.Subscript _; _ } as target) ], value) when mentions (bound_by [ target; value ]) target && not (match value.desc with A.Name n -> n = Hidden.stored value.loc | _ -> false) ->
+    (* `o.x = v` where a := of the statement binds a name the target reads: v first, on its own *)
+    let v = Hidden.stored value.loc in
+    List.concat_map (check_stmt fs) [ a_assign v value loc; { st with s = A.Assign ([ target ], a_name v value.loc) } ]
   | A.Assign ([ target ], value) -> check_assign fs loc target value
   | A.Assign (targets, value) -> assign_chained fs loc targets value   (* a = b = v *)
   | A.AnnAssign (target, ann, value, _) -> check_ann_assign fs loc target ann value
@@ -7977,7 +8094,42 @@ and class_attr_target fs (t : A.expr) =
     | _ -> None)
   | _ -> None
 
+(* The names the `:=`s of [es] bind *)
+and bound_by (es : A.expr list) = List.concat_map W.walrus_in es
+
+and mentions names (e : A.expr) = names <> [] && W.exists_expr (fun (x : A.expr) -> match x.desc with A.Name n -> List.mem n names | _ -> false) e
+
+(* `o.x op= v` or `x op= v` where a := of the statement binds a name the target reads: the
+   target's operands first, into hidden names, as CPython evaluates them, whatever the forms below
+   make of the statement. *)
 and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
+  let names = bound_by [ target; value ] in
+  if not (mentions names target) then check_aug_assign_ fs loc target op value
+  else begin
+    let st d = { A.s = d; sloc = loc } in
+    let pre = ref [] in
+    let hold name (e : A.expr) =
+      match e.desc with
+      | A.Constant _ -> e
+      | _ -> pre := a_assign name e loc :: !pre; a_name name e.loc in
+    match target.desc with
+    | A.Name n ->
+      let h = Hidden.aug_object target.loc in
+      List.concat_map (check_stmt fs)
+        [ a_assign h (a_name n target.loc) loc; st (A.AugAssign (a_name h target.loc, op, value)); a_assign n (a_name h target.loc) loc ]
+    | A.Attribute (b, f) ->
+      let b = hold (Hidden.aug_object b.loc) b in
+      List.concat_map (check_stmt fs) (List.rev !pre @ [ st (A.AugAssign ({ target with desc = A.Attribute (b, f) }, op, value)) ])
+    | A.Subscript (_, { desc = A.Slice _; loc = l }) ->
+      error l "an augmented assignment to a slice whose bounds an assignment expression (:=) of the statement binds is not supported yet"
+    | A.Subscript (b, i) ->
+      let b = hold (Hidden.aug_object b.loc) b in
+      let i = hold (Hidden.aug_index i.loc) i in
+      List.concat_map (check_stmt fs) (List.rev !pre @ [ st (A.AugAssign ({ target with desc = A.Subscript (b, i) }, op, value)) ])
+    | _ -> check_aug_assign_ fs loc target op value
+  end
+
+and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
   let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
   match dyn_class_target fs target with
@@ -8263,7 +8415,20 @@ and check_while fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt lis
   counted ();
   let brk = ref !code_ran and cont = ref !code_ran in
   let c, b = within (FLoop { brk; cont }) (fun () ->
+      (* (what was told of its fields is of the first test's alone) *)
+      List.iter (fun n -> match lookup_local fs n with
+          | Some v -> fs.narrowed <- List.filter (fun (id, _) -> id >= 0 || key_root id <> v.vid) fs.narrowed
+          | None -> ()) (W.walrus_in test);
+      let before = fs.narrowed in
       let c = check_cond fs test in
+      (* `while (node := node.next) is not None`: what narrowed node before the loop holds before
+         the next test too only where this one gives it (the body does not assign node, or
+         [start] would not have it) *)
+      let holds = fst (narrowings fs c) in
+      let lost = List.filter (fun vid -> match List.assoc_opt vid before with
+          | Some t -> (match List.assoc_opt vid holds with Some u -> not (equal_ty t u) | None -> true)
+          | None -> false) (walrus_ids c) in
+      let c = if lost = [] then c else (fs.narrowed <- drop_vars lost before; forget_met [ test ]; check_cond fs test) in
       let saved = fs.narrowed in
       fs.narrowed <- fst (narrowings fs c) @ saved;
       fs.loops <- fs.loops + 1;
@@ -8869,7 +9034,9 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
   let none (l : A.loc) = A.mk (A.Constant A.None_) l in
   let isinstance path t (l : A.loc) = a_call "isinstance" [ path; t ] l in
   (* -- the subject *)
-  let simple n = lookup_local fs n <> None && not (List.mem n captured) in
+  (* a name that a := of the subject or of a guard binds is another value by then *)
+  let rebound = bound_by (subject :: List.filter_map (fun (c : A.match_case) -> c.guard) cases) in
+  let simple n = lookup_local fs n <> None && not (List.mem n captured) && not (List.mem n rebound) in
   let tuple_elems : (string, string list) Hashtbl.t = Hashtbl.create 4 in
   let rec top_sequence (p : A.pattern) =
     match p.p with
@@ -9725,7 +9892,7 @@ and dyn_genexp fs loc (x : A.expr) (gens : A.comprehension list) =
   let made = check_stmt fs { A.s = A.FunctionDef f; sloc = loc } in
   let first = A.mk (A.Call (name "iter", [ (List.hd gens).iter ], [])) loc in
   let call = to_any loc (check_expr fs (A.mk (A.Call (name fname, first :: List.map name captured, [])) loc)) in
-  let res = new_var Hidden.walrus TAny in
+  let res = new_var Hidden.genexpr TAny in
   res.cname_ <- Names.cpp (Printf.sprintf "genexpr_%d_%d" loc.line loc.col);
   let last = mk_stmt (Assign (res, call)) loc in
   mk (Comp (made @ [ last ], res)) TAny loc
@@ -10046,7 +10213,7 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
       let setter = Option.get (property_setter m) in
       let pty = member_ty (match obj.ty with TClass c -> c | _ -> m.mcls) m.msig.ret in
       let x = expect_ty value.loc ~target:pty (check_expr fs ~expected:pty value) in
-      one (ExprStmt (mk (Call (Method setter, [ obj; x ], [ 0; 1 ])) TNone loc))
+      one (ExprStmt (mk (Call (Method setter, [ obj; x ], [ 1; 0 ])) TNone loc))   (* v, then obj *)
     | _ -> assert false in
   match t.e with
   | Field (obj, c, fld) ->
@@ -10331,13 +10498,22 @@ and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
   | TTuple ts when List.length ts = List.length names ->
     let ns = List.filter_map (fun (n : A.expr) -> match n.desc with A.Name n' -> Some n' | _ -> None) names in
     if List.length (List.sort_uniq compare ns) <> List.length ns then error loc "a name assigned twice in one unpacking is not supported";
+    (* a value of another type than its name's (a, b = b, a where a is int | None and b an int): in
+       a hidden name first, then assigned as a statement of its own is *)
+    let differs (n : A.expr) t = match n.desc with
+      | A.Name n' when fs.comp_state = None -> (
+        match lookup_local fs n' with Some v -> not (equal_ty v.vty t) | None -> false)
+      | _ -> false in
+    let held = List.mapi (fun k ((n : A.expr), t) -> if differs n t then Some (Hidden.unpacked n.loc k) else None) (List.combine names ts) in
     let vars =
-      List.map2 (fun (n : A.expr) t ->
-          match n.desc with
-          | A.Name n' -> declare_var fs n.loc n' t
-          | _ -> error n.loc "only names are supported when unpacking") names ts
+      List.map2 (fun ((n : A.expr), t) held ->
+          match (n.desc, held) with
+          | _, Some h -> Hashtbl.replace fs.local_names h (); declare_var fs n.loc h t
+          | A.Name n', None -> declare_var fs n.loc n' t
+          | _ -> error n.loc "only names are supported when unpacking") (List.combine names ts) held
     in
-    one (Unpack (vars, x))
+    let unpack = one (Unpack (vars, x)) in   (* (made first: ids go up in the order statements run) *)
+    unpack @ List.concat (List.map2 (fun (n : A.expr) -> Option.fold ~none:[] ~some:(fun h -> assign_part fs loc n (a_name h n.loc))) names held)
   | TTupleOf _ -> error loc "unpacking a %s is not supported: its length is known only when the program runs (index it)" (ty_name x.ty)
   | TClass c when is_frame_summary c -> traceback_not_yet ~hint:"read its attributes" loc "unpacking a FrameSummary"
   | _ -> error loc "unpacking needs a tuple of %d values" (List.length names)
@@ -11364,8 +11540,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
          | Format ps -> List.iter (function FValue y | FFixed (y, _) -> dunders text_dunders ~deep:true y.ty | FLit _ -> ()) ps
          | Truth y -> dunders [ "__len__"; "__bool__" ] ~deep:false y.ty
          | Operator (_, _, m, _, _) -> meth m
-         | Comp (b, _) -> body who b
-         | _ -> ());
+         | _ -> ());   (* (a Comp's statements: [body]) *)
         List.iter (expr ~direct who) (children x)
       and func (f : func) =
         if (match init with Some i -> f != i | None -> true) && not (Hashtbl.mem seen (func_key f)) then begin

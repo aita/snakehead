@@ -1,0 +1,5 @@
+f: noraise; noalloc
+g: noraise; may allocate: line 25 allocates a A object (it escapes: stored in a literal at line 25)
+h: may raise IndexError; may allocate: line 45 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+$init: may raise IndexError; may allocate: line 33 allocates a A object (it escapes: passed to g, which keeps it at line 33)
+$start: may raise IndexError; may allocate: line 30 calls $init, which allocates a A object (it escapes: passed to g, which keeps it at line 33) (line 33)

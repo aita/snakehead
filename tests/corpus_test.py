@@ -246,6 +246,8 @@ PROGRAMS += [
     ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
+    # names bound by := at a module's top, read and rebound across modules
+    ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),
     # __name__ in each module and m.__name__ (python -m names), a package's __init__.py
     # importing its own submodule (from . import inner), and names.kin's submodule importing
     # its sibling while the package is still loading (from . import b, import names.kin.b)

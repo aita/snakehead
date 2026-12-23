@@ -349,7 +349,7 @@ place needs.
 | `closure`, `func_ref` | `function` | a nested function or lambda; a module's function as a value |
 | `generic_ref` | `function`; `type_args` | |
 | `bound_method` | `object`; `method` | |
-| `comp` | `body`: block; `result`: variable | a comprehension: statements, then the variable's value |
+| `comp` | `body`: block; `result`: variable | a comprehension or an assignment expression (`x := e`): statements, then the variable's value |
 
 - `order` lists positions in `args`: the first is evaluated first (Python's order in the source).
 - `use` says which error a failed test is: `passed` (TypeError), `attr` or `attr_store` (`name`: str;

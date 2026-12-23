@@ -26,115 +26,115 @@ file graphlib.impl.cpp ../../stdlib/graphlib.py
 322 66 self.add(node, *predecessors)
 338 65 for node, predecessors in graph.items():
 343 68 def _get_nodeinfo(self, node):
-350 69 if (result := self._node2info.get(node)) is None:
-361 70 self._node2info[node] = result = _NodeInfo(node)
-373 71 return result
-380 73 def add(self, node: Any, *predecessors: Any) -> None:
-389 74 """Add a new node and its predecessors to the graph.
-398 88 if self._ready_nodes is not None:
-400 89 raise ValueError("Nodes cannot be added after a call to prepare()")
-403 92 nodeinfo = self._get_nodeinfo(node)
-405 93 nodeinfo.npredecessors += len(predecessors)
-414 96 for pred in predecessors:
-417 97 pred_info = self._get_nodeinfo(pred)
-420 98 pred_info.successors.append(node)
-431 100 def prepare(self) -> None:
-438 101 """Mark the graph as finished and check for cycles in the graph.
-443 111 if self._npassedout > 0:
-448 112 raise ValueError("cannot prepare() after starting sort")
-451 114 if self._ready_nodes is None:
-452 115 self._ready_nodes = [
-459 116 i.node for i in self._node2info.values() if i.npredecessors == 0
-467 115 self._ready_nodes = [
-468 116 i.node for i in self._node2info.values() if i.npredecessors == 0
-470 115 self._ready_nodes = [
+349 69 if (result := self._node2info.get(node)) is None:
+358 70 self._node2info[node] = result = _NodeInfo(node)
+368 71 return result
+372 73 def add(self, node: Any, *predecessors: Any) -> None:
+381 74 """Add a new node and its predecessors to the graph.
+390 88 if self._ready_nodes is not None:
+392 89 raise ValueError("Nodes cannot be added after a call to prepare()")
+395 92 nodeinfo = self._get_nodeinfo(node)
+397 93 nodeinfo.npredecessors += len(predecessors)
+406 96 for pred in predecessors:
+409 97 pred_info = self._get_nodeinfo(pred)
+412 98 pred_info.successors.append(node)
+423 100 def prepare(self) -> None:
+430 101 """Mark the graph as finished and check for cycles in the graph.
+435 111 if self._npassedout > 0:
+440 112 raise ValueError("cannot prepare() after starting sort")
+443 114 if self._ready_nodes is None:
+444 115 self._ready_nodes = [
+451 116 i.node for i in self._node2info.values() if i.npredecessors == 0
+459 115 self._ready_nodes = [
+460 116 i.node for i in self._node2info.values() if i.npredecessors == 0
+462 115 self._ready_nodes = [
+467 116 i.node for i in self._node2info.values() if i.npredecessors == 0
+474 115 self._ready_nodes = [
 475 116 i.node for i in self._node2info.values() if i.npredecessors == 0
 482 115 self._ready_nodes = [
 483 116 i.node for i in self._node2info.values() if i.npredecessors == 0
-490 115 self._ready_nodes = [
-491 116 i.node for i in self._node2info.values() if i.npredecessors == 0
-496 115 self._ready_nodes = [
-511 122 cycle = self._find_cycle()
-515 123 if cycle:
-519 124 raise CycleError("nodes are in a cycle", cycle)
-525 126 def get_ready(self) -> tuple[Any, ...]:
-532 127 """Return a tuple of all the nodes that are ready.
-541 136 if self._ready_nodes is None:
-543 137 raise ValueError("prepare() must be called first")
-546 140 result = tuple(self._ready_nodes)
-549 141 n2i = self._node2info
-554 142 for node in result:
-565 143 n2i[node].npredecessors = _NODE_OUT
-574 142 for node in result:
-575 147 self._ready_nodes.clear()
-577 148 self._npassedout += len(result)
-596 150 return result
-611 152 def is_active(self) -> bool:
-616 162 if self._ready_nodes is None:
-618 163 raise ValueError("prepare() must be called first")
-622 164 return self._nfinished < self._npassedout or bool(self._ready_nodes)
-636 166 def __bool__(self) -> bool:
-640 167 return self.is_active()
-646 169 def done(self, *nodes: Any) -> None:
-657 170 """Marks a set of nodes returned by "get_ready" as processed.
-675 181 if self._ready_nodes is None:
-677 182 raise ValueError("prepare() must be called first")
-680 184 n2i = self._node2info
-681 186 for node in nodes:
-686 189 if (nodeinfo := n2i.get(node)) is None:
-693 190 raise ValueError(f"node {node!r} was not added using add()")
-701 193 stat = nodeinfo.npredecessors
-717 194 if stat != _NODE_OUT:
-729 195 if stat >= 0:
-736 197 f"node {node!r} was not passed out (still not ready)"
-740 196 raise ValueError(
-741 197 f"node {node!r} was not passed out (still not ready)"
-747 199 elif stat == _NODE_DONE:
-753 200 raise ValueError(f"node {node!r} was already marked done")
-759 202 assert False, f"node {node!r}: unknown status {stat}"
-781 205 nodeinfo.npredecessors = _NODE_DONE
-795 209 for successor in nodeinfo.successors:
-813 210 successor_info = n2i[successor]
-816 211 successor_info.npredecessors -= 1
-829 212 if successor_info.npredecessors == 0:
-837 213 self._ready_nodes.append(successor)
-844 209 for successor in nodeinfo.successors:
-845 214 self._nfinished += 1
-864 216 def _find_cycle(self):
-873 217 n2i = self._node2info
-892 218 stack = []
-895 219 itstack = []
-898 220 seen = set()
-901 221 node2stacki = {}
-934 223 for node in n2i:
-946 224 if node in seen:
-950 225 continue
-952 227 while True:
-964 228 if node in seen:
-970 231 if node in node2stacki:
-975 232 return stack[node2stacki[node] :] + [node]
-996 235 seen.add(node)
-999 236 itstack.append(iter(n2i[node].successors).__next__)
-1018 237 node2stacki[node] = len(stack)
-1026 238 stack.append(node)
-1033 242 while stack:
-1050 243 try:
-1054 244 node = itstack[-1]()
-1063 245 break
-l 1051 1065
-1070 247 del node2stacki[stack.pop()]
-1076 248 itstack.pop()
-l 1066 1079
-1080 243 try:
-1084 242 while stack:
-1085 250 break
-1099 223 for node in n2i:
-1100 251 return None
-1104 253 def static_order(self) -> Iterator[Any]:
-1110 0 
-1115 21 _NODE_OUT = -1
-1116 22 _NODE_DONE = -2
-1120 0 
+488 115 self._ready_nodes = [
+503 122 cycle = self._find_cycle()
+507 123 if cycle:
+511 124 raise CycleError("nodes are in a cycle", cycle)
+517 126 def get_ready(self) -> tuple[Any, ...]:
+524 127 """Return a tuple of all the nodes that are ready.
+533 136 if self._ready_nodes is None:
+535 137 raise ValueError("prepare() must be called first")
+538 140 result = tuple(self._ready_nodes)
+541 141 n2i = self._node2info
+546 142 for node in result:
+557 143 n2i[node].npredecessors = _NODE_OUT
+566 142 for node in result:
+567 147 self._ready_nodes.clear()
+569 148 self._npassedout += len(result)
+588 150 return result
+603 152 def is_active(self) -> bool:
+608 162 if self._ready_nodes is None:
+610 163 raise ValueError("prepare() must be called first")
+614 164 return self._nfinished < self._npassedout or bool(self._ready_nodes)
+628 166 def __bool__(self) -> bool:
+632 167 return self.is_active()
+638 169 def done(self, *nodes: Any) -> None:
+648 170 """Marks a set of nodes returned by "get_ready" as processed.
+666 181 if self._ready_nodes is None:
+668 182 raise ValueError("prepare() must be called first")
+671 184 n2i = self._node2info
+672 186 for node in nodes:
+677 189 if (nodeinfo := n2i.get(node)) is None:
+682 190 raise ValueError(f"node {node!r} was not added using add()")
+689 193 stat = nodeinfo.npredecessors
+701 194 if stat != _NODE_OUT:
+713 195 if stat >= 0:
+720 197 f"node {node!r} was not passed out (still not ready)"
+724 196 raise ValueError(
+725 197 f"node {node!r} was not passed out (still not ready)"
+731 199 elif stat == _NODE_DONE:
+737 200 raise ValueError(f"node {node!r} was already marked done")
+743 202 assert False, f"node {node!r}: unknown status {stat}"
+764 205 nodeinfo.npredecessors = _NODE_DONE
+774 209 for successor in nodeinfo.successors:
+788 210 successor_info = n2i[successor]
+791 211 successor_info.npredecessors -= 1
+804 212 if successor_info.npredecessors == 0:
+812 213 self._ready_nodes.append(successor)
+819 209 for successor in nodeinfo.successors:
+820 214 self._nfinished += 1
+835 216 def _find_cycle(self):
+844 217 n2i = self._node2info
+863 218 stack = []
+866 219 itstack = []
+869 220 seen = set()
+872 221 node2stacki = {}
+905 223 for node in n2i:
+917 224 if node in seen:
+921 225 continue
+923 227 while True:
+935 228 if node in seen:
+941 231 if node in node2stacki:
+946 232 return stack[node2stacki[node] :] + [node]
+967 235 seen.add(node)
+970 236 itstack.append(iter(n2i[node].successors).__next__)
+989 237 node2stacki[node] = len(stack)
+997 238 stack.append(node)
+1004 242 while stack:
+1021 243 try:
+1025 244 node = itstack[-1]()
+1034 245 break
+l 1022 1036
+1041 247 del node2stacki[stack.pop()]
+1047 248 itstack.pop()
+l 1037 1050
+1051 243 try:
+1055 242 while stack:
+1056 250 break
+1070 223 for node in n2i:
+1071 251 return None
+1075 253 def static_order(self) -> Iterator[Any]:
+1081 0 
+1086 21 _NODE_OUT = -1
+1087 22 _NODE_DONE = -2
+1091 0 
 file std_graphlib.cppm std_graphlib.py
 0 39 main()
 file std_graphlib.impl.cpp std_graphlib.py

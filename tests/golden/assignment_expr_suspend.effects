@@ -1,0 +1,3 @@
+g: may raise TypeError, IndexError; may allocate: line 8 is a generator, whose call allocates its frame
+$init: may raise TypeError, IndexError, StopIteration, ValueError; may allocate: line 29 creates a generator, which allocates its frame
+$start: may raise TypeError, IndexError, StopIteration, ValueError; may allocate: line 29 calls $init, which creates a generator, which allocates its frame (line 29)

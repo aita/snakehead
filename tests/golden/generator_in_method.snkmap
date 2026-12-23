@@ -29,13 +29,13 @@ f 81 155 15 below
 f 171 176 11 g
 179 16 def g(start: int) -> Iterator[int]:
 f 180 185 16 g
-205 12 yield 1
-c 195 217 11 g_gen
-270 17 for i in range(start, self.n, 2):
-281 18 yield i
-292 19 self.n += 1
-c 258 296 16 g_gen2
-344 23 def main() -> None:
-349 24 b = Box(5)
-354 25 print(b.items(), b.below(), b.n)
-f 345 365 23 main
+208 12 yield 1
+c 195 221 11 g_gen
+274 17 for i in range(start, self.n, 2):
+285 18 yield i
+296 19 self.n += 1
+c 262 300 16 g_gen2
+348 23 def main() -> None:
+353 24 b = Box(5)
+358 25 print(b.items(), b.below(), b.n)
+f 349 369 23 main

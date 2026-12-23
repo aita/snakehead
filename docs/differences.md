@@ -181,6 +181,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   CPython sends); `StopIteration.value`
   (typeshed types it `Any`: it waits on `Any` narrowed where written); a generator nested in
   a method or a generic function, or sharing a variable assigned again or `nonlocal`.
+- Assignment expressions (`x := e`) in a class body, a default value, a decorator or a class's
+  bases, and in a form the checker decides when compiling.
 - Coroutines beyond the supported part (each waits on a decision): async generators and `async
   for`, `async with`, script classes with `__await__` (only host awaitables and coroutines are
   awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (a

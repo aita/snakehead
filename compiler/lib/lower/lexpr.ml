@@ -887,7 +887,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Comp (b, v) ->
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
-    (!lblock_ref fx sx b, C.Id v.cname_, KNone)
+    let pre = !lblock_ref fx sx b in
+    if not (Semantic.Hold.reads_as_local v) then (pre, C.Id v.cname_, KNone)
+    else
+      (* (x := e), or what Hold took into a temporary: read as any other local *)
+      let more, c, k = lexpr_k fx sx ~text { e with e = Local v } in
+      (pre @ more, c, k)
   | BigInt b -> ([], C.Id (big_literal b), KInt)
   | (Arith _ | Neg _) when !Syntax.Int_mode.bigint && e.ty = TInt && Semantic.Types.const_value e = None
                            && Semantic.Types.const_big e <> None -> (
