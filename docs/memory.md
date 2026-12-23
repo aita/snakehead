@@ -641,6 +641,10 @@ The peak of a program that replaces small objects is up to 30% above what it was
 mark or a sweep is under way waits for the next one, and both now take longer. A variant of the
 node list measured elsewhere gave 38%, with 10% more time.
 
+The price in time (`bench/bench.py`, large sizes, two passes of three runs before and after): bintrees at
+depth 18 takes about 5% longer (1.90 and 1.94 s, then 1.99 and 2.03 s); aobench, nbody and bintrees under a
+host that calls `collect_step()` are the same within the noise.
+
 A host that has a part of a frame to give calls `snakehead::collect_within(ns)` between frames: the same
 slices, and never longer than its time but by a slice, whatever was allocated. So it has no bound on
 the heap: a host that gives less than its scripts need sees the heap grow, and calls
