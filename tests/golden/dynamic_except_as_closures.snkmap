@@ -1,0 +1,78 @@
+snakehead-sourcemap 1
+file dynamic_except_as_closures.cppm dynamic_except_as_closures.py
+17 5 def rd():
+28 21 def up():
+39 43 def rd():
+file dynamic_except_as_closures.impl.cpp dynamic_except_as_closures.py
+17 5 def rd():
+23 6 return s
+f 18 27 5 rd
+35 2 def f():
+46 3 s = 5
+58 5 def rd():
+60 8 try:
+64 9 raise ValueError("s")
+l 61 66
+69 10 except ValueError as s:
+77 11 print(s, rd())
+l 70 93
+98 10 except ValueError as s:
+l 94 109
+l 67 111
+114 8 try:
+115 12 try:
+119 13 print(rd())
+l 116 127
+129 15 print(e)
+l 128 131
+132 12 try:
+f 36 133 2 f
+135 21 def up():
+140 23 s = 7
+f 136 141 21 up
+149 18 def k():
+159 19 s = 1
+171 21 def up():
+173 25 try:
+177 26 raise ValueError("s")
+l 174 179
+182 27 except ValueError as s:
+188 28 up()
+191 29 print(s)
+l 183 193
+199 27 except ValueError as s:
+l 194 210
+l 180 212
+213 25 try:
+214 30 try:
+218 31 print(s)
+l 215 227
+229 33 print(x)
+l 228 231
+235 30 try:
+f 150 237 18 k
+239 43 def rd():
+246 44 return repr(s)
+f 240 258 43 rd
+266 40 def m():
+276 41 s = 0
+292 43 def rd():
+294 46 for i in range(2):
+302 47 s = 10 + i
+311 48 print(rd())
+316 49 try:
+320 50 raise ValueError(i)
+l 317 321
+324 51 except ValueError as s:
+331 52 print(rd())
+l 325 334
+339 51 except ValueError as s:
+l 335 345
+l 322 347
+350 49 try:
+f 267 353 40 m
+356 36 f()
+364 37 k()
+366 55 m()
+f 357 368 1 <module>
+371 36 f()

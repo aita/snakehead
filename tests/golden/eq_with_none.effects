@@ -1,0 +1,4 @@
+get: noraise; may allocate: line 14 allocates a A object (it escapes: returned at line 14)
+getp: noraise; may allocate: line 20 allocates a P object (it escapes: returned at line 20)
+$init: may raise ValueError; may allocate: line 23 allocates a A object (it escapes: stored in a module variable at line 23)
+$start: may raise ValueError; may allocate: line 23 calls $init, which allocates a A object (it escapes: stored in a module variable at line 23) (line 23)
