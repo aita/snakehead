@@ -700,7 +700,8 @@ same tree as CPython's `ast`).
 - Alternatives that take parts out, captures in them or not (`case TList(TInt()) | TFun(_, TInt())`),
   are tried in turn: a flag (`_matched_alt_37_13`) is set by the first that matches, each later one
   is inside `if (!_matched_alt)`, and what a name binds is held in a hidden local
-  (`_part_capture_x_...`) until the whole pattern has matched, as CPython binds it only then.
+  (`_part_capture_x_...`) until the whole pattern has matched, as CPython binds it only then. So is
+  an alternative that binds a name and has several tests, `A(x) | B("k", x)` (`tests/cases/match_or_tested.py`).
   A subject of a union type is narrowed to the members the alternatives name.
 - A case whose tests need a part of the subject as a local (a nested class pattern, an element
   tested further) takes it into a hidden one first, named after it (`_start_92_18`).

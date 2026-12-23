@@ -1046,6 +1046,10 @@ struct Frame {
 #endif
 };
 Frame frames[SNAKEHEAD_VM_FRAME_ROOM];
+// The frames there may be: all of them, or fewer after sys.setrecursionlimit() (frames of a limit:
+// the program's start is one more, as above); and the last one, which compiled code compares with
+int frame_limit = SNAKEHEAD_VM_FRAMES;
+Frame* frame_last = &frames[SNAKEHEAD_VM_FRAMES - 1];
 int nframes = 0;
 bool too_deep(const Func* f);
 
@@ -1731,6 +1735,7 @@ const NativeEntry native_table[] = {
                 list_append(out, m);
         });
         *r = wp(out); NE},
+    {"int.to_bytes", NV(x) *r = wbytes(snakehead::int_to_bytes(iv(a[0]), iv(a[1]), as_str(a[2]), a[3].i != 0)); NE},
     {"int.bit_length", NV(x) *r = wI(snakehead::int_bit_length(iv(a[0]))); NE},
     {"bit_count", NV(x) *r = wi(__builtin_popcountll(static_cast<std::uint64_t>(iv(a[0]).value()))); NE},
     {"tuple.at", NV(x)   // (t, i, its length): negative from the end
@@ -2442,6 +2447,15 @@ const NativeEntry native_table[] = {
     {"gen.check_sent", NV(x) check_sent(a); *r = wi(0); NE},
     {"exc.enter", NV(x) *r = handling_enter(a[0]); NE},
     {"exc.leave", NV(x) handling_leave(a[0]); *r = wi(0); NE},
+    {"sys.getrecursionlimit", NV(x) *r = wI(snakehead::sys::getrecursionlimit()); NE},
+    {"sys.setrecursionlimit", NV(x)
+        snakehead::sys::set_limit_at(iv(a[0]), static_cast<std::uint32_t>(nframes - 1));
+        if (!raised()) {
+            const std::uint32_t limit = snakehead::depth_limit.load(std::memory_order_relaxed);
+            frame_limit = static_cast<int>((std::min)(limit, std::uint32_t{SNAKEHEAD_VM_FRAMES - 1})) + 1;
+            frame_last = &frames[frame_limit - 1];
+        }
+        *r = wp(nullptr); NE},
     {"exc.handling", NV(x) *r = wp(ctx().handling); NE},
     // a bare raise outside an except clause: the exception being handled (RERAISE raises it on,
     // adding no traceback entry), or RuntimeError raised here where none is
@@ -2514,6 +2528,26 @@ const snakehead::gc::Type& fn_class_gctype();
 Word from_any(const snakehead::Any& a);
 bool is_tuple_object(const Object* o);
 bool is_set_or_view(const Object* o);
+
+#ifndef SNAKEHEAD_VM_C_STACK_MARGIN
+#define SNAKEHEAD_VM_C_STACK_MARGIN 3072
+#endif
+// Whether the native stack is nearly used up, RecursionError pending: on a microcontroller by
+// snakehead_stack_left(), elsewhere by the thread's bounds (snakehead::stack_short).
+bool c_stack_low()
+{
+    if ((&snakehead_stack_left == nullptr || snakehead_stack_left() >= SNAKEHEAD_VM_C_STACK_MARGIN)
+        && !snakehead::stack_short(ctx())) [[likely]]
+        return false;
+    raise_recursion();
+    return true;
+}
+// The same in a walk of nested values (text, ==, hash, order): it leaves by a jump
+inline void nested_check()
+{
+    if (c_stack_low()) [[unlikely]]
+        snakehead::raise_onward();
+}
 
 // A list of Anys, a dict, a set, an object of a class of the program's: what the runtime does not print
 bool is_own_object(const Object* o)
@@ -2650,6 +2684,7 @@ snakehead::str vm_object_repr(Object* o) { return vm_object_text(o, false); }
 
 std::string object_text(Object* o, bool as_str)
 {
+    nested_check();
     // (a built-in exception's object too, which dynamic code holds: its type is no VClass's)
     if (is_instance(o, &BaseException::descriptor)) {
         return exc_own_text(static_cast<BaseException*>(o), as_str);
@@ -2934,6 +2969,7 @@ bool object_equal(Object* a, Object* b, bool direct = false)
 
 bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
 {
+    nested_check();
     const TypeDesc& d = im->types[t];
     switch (d.tag) {
     case T_INT: return iv(a) == iv(b);   // (two Bigs of one value: one form per value is the library's)
@@ -3576,6 +3612,7 @@ bool own_object_text(std::string& out, const snakehead::Any& a)
 
 std::string any_text(Word w, bool as_str_)
 {
+    nested_check();
     switch (any_kind(w)) {
     case A_NONE: return "None";
     case A_BOOL: return w.u == anyw::true_ ? "True" : "False";
@@ -3683,6 +3720,7 @@ std::string any_text(Word w, bool as_str_)
 // their text, lists element by element, objects by identity (a dataclass by its fields).
 bool any_equal(Word a, Word b)
 {
+    nested_check();
     // an enum's member: one of its type at its position; an IntEnum's or a StrEnum's as its value
     const EnumBox* ea = enum_box(a);
     const EnumBox* eb = enum_box(b);
@@ -5602,9 +5640,9 @@ void reflect_native(int op, Word* a, Word* r)
     int counted = 0;
     for (int i = 0; i < nframes; i++)
         counted += frames[i].fn->uncounted ? 0 : 1;
-    return counted >= SNAKEHEAD_VM_FRAMES;
+    return counted >= frame_limit;
 }
-bool too_deep(const Func* f) { return nframes >= SNAKEHEAD_VM_FRAMES && past_limit(f); }
+bool too_deep(const Func* f) { return nframes >= frame_limit && past_limit(f); }
 
 // Pushes a frame for f with its arguments already at base. False (RecursionError pending,
 // as raised) when there is no room.
@@ -6712,14 +6750,6 @@ namespace {
 // where a call in the loop takes none. On a microcontroller the task's stack (12 KiB on the
 // Pico) runs out before the VM's frames (64): RecursionError, as CPython's C recursion limit,
 // once less than SNAKEHEAD_VM_C_STACK_MARGIN bytes are left (open point 13).
-bool c_stack_low()
-{
-    if (&snakehead_stack_left == nullptr || snakehead_stack_left() >= SNAKEHEAD_VM_C_STACK_MARGIN) [[likely]]
-        return false;
-    raise_recursion();
-    return true;
-}
-
 Word call_function(const Func* f, Word* args, std::uint32_t n)
 {
     // the arguments above the top frame's registers

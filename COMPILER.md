@@ -84,7 +84,8 @@ note and the sections above disagree about what is built, the sections above are
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
 | Threads: collecting the shared heap while they run | [docs/design/threads-gc.md](docs/design/threads-gc.md) |
 | Self-hosting: a pilot with the C++ printer (built, `selfhost/`) | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
-| The recursion limit: a proposal (nothing built) | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
+| Self-hosting: porting the VM's generator (planned) | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
+| The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | Decorators | [docs/design/decorators.md](docs/design/decorators.md) |
 | A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |

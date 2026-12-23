@@ -114,9 +114,9 @@ void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every = 1
 {
     Context& c = ctx();
     expect_clear("at a function's entry");
-    const std::uint32_t depth = ++c.depth;
-    if ((depth > c.depth_limit) | (detail::interrupt_state.load(std::memory_order_relaxed) != 0)) [[unlikely]] {
-        if (depth > c.depth_limit) {
+    ++c.depth;
+    if (too_deep(c) | (detail::interrupt_state.load(std::memory_order_relaxed) != 0)) [[unlikely]] {
+        if (too_deep(c)) {
             --c.depth;
             raise_recursion();
             return false;

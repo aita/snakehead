@@ -1369,9 +1369,28 @@ Any tuple_any(const list<Any>& l) { return Any::of_object(&tuple_type, l.object(
 }
 
 
+// a == b. False with an exception pending where a class's __eq__ raised or the values nest too
+// deeply: a caller that goes on after a false tests raised() first.
 bool equal(const Any& a, const Any& b);
 bool item_equal(const Any& a, const Any& b);
 std::uint64_t range_len(const RangeObj* r);
+
+// Whether a walk of nested values (==, <, hash, repr) must end here, RecursionError pending: the
+// native stack is nearly used up. The depth counts nothing in it, as in CPython's.
+bool nested_too_deep()
+{
+    if (!stack_short(ctx())) [[likely]]
+        return false;
+    if (!raised())
+        raise_recursion();
+    return true;
+}
+// Where the stack cannot be read, each level counts as a call
+#if defined(__EMSCRIPTEN__)
+using nested_count = recursion_guard;
+#else
+struct nested_count {};
+#endif
 
 // -- the classes of dynamic code (dynamic.hpp's ClassTable) --
 
@@ -1607,6 +1626,7 @@ Any call_function(FuncObj* f, const Any* args, std::size_t npos, const std::stri
 }
 
 std::int64_t py_hash(const Any& a, const char* as);
+bool seq_compare(Op op, const Any& a, const Any& b);
 
 // The table of the class whose generated method (DataMethod) is v's `name`: the nearest class up
 // that has one, written (null) or generated.
@@ -1667,12 +1687,19 @@ bool generated_dunder(const Any& v, std::string_view name, const Any* rest, Any&
             out = Any::of_int(py_hash(data_tuple(v, t, data_hash), "dict key"));
         return t != nullptr;
     }
-    if (name != "__eq__")
+    const bool eq = name == "__eq__";
+    if (!eq && name != "__lt__" && name != "__le__" && name != "__gt__" && name != "__ge__")
         return false;
-    const ClassTable* t = generated_by(v, name, data_eq);
+    const ClassTable* t = generated_by(v, name, eq ? data_eq : data_order);
     if (t == nullptr || rest->type() != v.type())
         return false;
-    out = Any::of_bool(rest->object() == v.object() || equal(data_tuple(v, t, data_eq), data_tuple(*rest, t, data_eq)));
+    if (eq && rest->object() == v.object()) {
+        out = Any::of_bool(true);
+        return true;
+    }
+    const Any a = data_tuple(v, t, data_eq), b = data_tuple(*rest, t, data_eq);
+    out = Any::of_bool(eq ? equal(a, b)
+                          : seq_compare(name == "__lt__" ? Op::Lt : name == "__le__" ? Op::Le : name == "__gt__" ? Op::Gt : Op::Ge, a, b));
     return true;
 }
 
@@ -1873,6 +1900,10 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     default: break;
     }
     if (is_tuple(a)) {
+        if (nested_too_deep()) {
+            *out = 0;
+            return true;
+        }
         constexpr std::uint64_t P1 = 11400714785074694791ull, P2 = 14029467366897019727ull, P5 = 2870177450012600261ull;
         std::uint64_t acc = P5;
         const list<Any> items = list_of(a);
@@ -1941,10 +1972,13 @@ bool has_nan(const Any& a)
 {
     if (a.kind() == Kind::Float)
         return std::isnan(a.float_value());
-    if (is_tuple(a))
+    if (is_tuple(a)) {
+        if (nested_too_deep())
+            return false;
         for (const Any& x : list_of(a))
             if (has_nan(x))
                 return true;
+    }
     return false;
 }
 
@@ -2077,7 +2111,7 @@ std::uint64_t set_lookkey(SetObj* s, const Any& key, std::int64_t h)
             const SetSlot& e = s->table[j];
             if (e.state == 0)
                 return j;
-            if (e.state == 1 && e.hash == h && item_equal(e.key, key))
+            if (e.state == 1 && e.hash == h && (item_equal(e.key, key) || raised()))
                 return j;
             if (probes-- == 0)
                 break;
@@ -2146,7 +2180,7 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
                 break;
             }
             if (e.state == 1 && e.hash == h) {
-                if (item_equal(e.key, key))
+                if (item_equal(e.key, key) || raised())
                     return;   // there already
             } else if (e.state == 2) {
                 freeslot = static_cast<std::int64_t>(j);
@@ -2665,19 +2699,21 @@ bool item_equal(const Any& a, const Any& b)
     return (a.object() != nullptr && a.type() == b.type() && identity(a) == identity(b)) || equal(a, b);
 }
 
-// (a list, a tuple or a dict counts as a call: one that holds itself is a RecursionError)
+// (a list that holds itself is a RecursionError)
 bool equal(const Any& a, const Any& b)
 {
     bool r = false;
     if (compare(Op::Eq, a, b, r))
         return r;
+    if (nested_too_deep())
+        return false;
+    [[maybe_unused]] const nested_count depth;
     if (views(a, b))
         return view_compare(Op::Eq, a, b);
     if ((is_list(a) && is_list(b)) || (is_tuple(a) && is_tuple(b))) {
         const list<Any> x = list_of(a), y = list_of(b);
         if (x.size() != y.size())
             return false;
-        const recursion_guard depth;
         // (an element's __eq__ may change the lengths: read again, as CPython)
         for (std::int64_t i = 0; i < x.size().value() && i < y.size().value(); i++)
             if (!item_equal(x[Int(i)], y[Int(i)]))
@@ -2687,7 +2723,6 @@ bool equal(const Any& a, const Any& b)
     if (is_dict(a) && is_dict(b)) {
         if (dict_len(a) != dict_len(b))
             return false;
-        const recursion_guard depth;
         const list<Any> keys = dict_list(a, 0);
         for (const Any& k : keys) {
             const Any* v = dict_find(a, k);
@@ -2744,12 +2779,14 @@ bool order(Op op, const Any& a, const Any& b)
 
 bool seq_compare(Op op, const Any& a, const Any& b)
 {
-    const recursion_guard depth;
+    if (nested_too_deep())
+        return false;
+    [[maybe_unused]] const nested_count depth;
     const list<Any> x = list_of(a), y = list_of(b);
     const std::int64_t n = x.size().value(), m = y.size().value();
     for (std::int64_t i = 0; i < n && i < m; i++)
         if (!item_equal(x[Int(i)], y[Int(i)]))
-            return order(op, x[Int(i)], y[Int(i)]);
+            return !raised() && order(op, x[Int(i)], y[Int(i)]);
     switch (op) {
     case Op::Lt: return n < m;
     case Op::Le: return n <= m;
@@ -2796,6 +2833,8 @@ void container_into(std::string& out, const Any& a)
             repr_into(out, p[Int(0)]);
             out += ": ";
             repr_into(out, p[Int(1)]);
+            if (raised())
+                return;
         }
         out += '}';
     }
@@ -2803,6 +2842,8 @@ void container_into(std::string& out, const Any& a)
 
 void repr_into(std::string& out, const Any& a)
 {
+    if (nested_too_deep())
+        return;
     if (a.kind() == Kind::Type) {
         out += snakehead::type_repr(a.type_value()).view();
         return;
@@ -2929,8 +2970,8 @@ bool contains_any(const Any& c, const Any& x)
         return in;
     if (is_seq(c)) {
         for (const Any& v : list_of(c))
-            if (item_equal(v, x))
-                return true;
+            if (item_equal(v, x) || raised())
+                return !raised();
         return false;
     }
     if (is_dict(c))
@@ -2956,8 +2997,8 @@ bool contains_any(const Any& c, const Any& x)
     }
     if (is_iter(c)) {   // consumed up to the value
         for (Any v; next_of(c, v);)
-            if (item_equal(v, x))
-                return true;
+            if (item_equal(v, x) || raised())
+                return !raised();
         return false;
     }
     if (Any r; dunder(c, "__contains__", &x, 1, r))
@@ -3404,7 +3445,9 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
     if (name == "count" || name == "remove") {
         std::int64_t count = 0;
         for (std::int64_t i = 0; i < l.size().value(); i++)
-            if (item_equal(l[Int(i)], args[0])) {
+            if (const bool found = item_equal(l[Int(i)], args[0]); raised()) {
+                return Any();
+            } else if (found) {
                 if (name == "remove") {
                     l.erase(Int(i));
                     return Any();
@@ -3782,7 +3825,9 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n)
         std::int64_t count = 0;
         const list<Any> items = list_of(self);
         for (std::int64_t i = 0; i < items.size().value(); i++)
-            if (item_equal(items[Int(i)], args[0]))
+            if (const bool found = item_equal(items[Int(i)], args[0]); raised())
+                return Any();
+            else if (found)
                 count++;
         return Any::of_int(count);
     }

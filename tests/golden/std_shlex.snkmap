@@ -264,19 +264,21 @@ file shlex.impl.cpp ../../stdlib/shlex.py
 2273 350 return list(lex)
 2285 353 def join(split_command: Any) -> str:
 2289 355 return ' '.join(quote(arg) for arg in split_command)
-2322 358 def quote(s: str) -> str:
-2328 359 """Return a shell-escaped version of the string *s*."""
-2334 360 if not s:
-2335 361 return "''"
-2337 363 safe = True
-2343 364 for c in s.encode("utf-8", "surrogatepass"):
-2354 366 if not (97 <= c <= 122 or 65 <= c <= 90 or 43 <= c <= 58 or c == 95 or c == 61 or c == 64 or c == 37):
-2389 367 safe = False
-2390 368 break
-2395 370 if safe:
-2401 371 return s
-2403 375 return "'" + s.replace("'", "'\"'\"'") + "'"
-2407 0 
+l 2296 2322
+l 2323 2333
+2340 358 def quote(s: str) -> str:
+2346 359 """Return a shell-escaped version of the string *s*."""
+2352 360 if not s:
+2353 361 return "''"
+2355 363 safe = True
+2361 364 for c in s.encode("utf-8", "surrogatepass"):
+2372 366 if not (97 <= c <= 122 or 65 <= c <= 90 or 43 <= c <= 58 or c == 95 or c == 61 or c == 64 or c == 37):
+2407 367 safe = False
+2408 368 break
+2413 370 if safe:
+2419 371 return s
+2421 375 return "'" + s.replace("'", "'\"'\"'") + "'"
+2425 0 
 file std_shlex.cppm std_shlex.py
 0 41 main()
 file std_shlex.impl.cpp std_shlex.py

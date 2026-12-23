@@ -2330,47 +2330,64 @@ bool context_diff::body_1(snakehead::str& out)
             //                    for line in a[i1:i2]:
             //                        yield prefix[tag] + line
             snk_h_comp_1282_11 = false;
-            // L1282: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
-            tmp_27 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43), "",
-                                                                  {group}));
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            generator_1 = tmp_27;
-            while (generator_1->next(snk_h_item1282_48_1282_11)) {
-                // L1282: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
-                values_2 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
-                                                        snakehead::Any, snakehead::Any,
-                                                        snakehead::Any,
-                                                        snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3), snakehead::dyn::item(t, 4)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "5", {snk_h_item1282_48_1282_11}));
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                snk_h_v_tag_1282_11 = std::get<0>(values_2);
-                snk_h_unpacked1282_53_1_1282_11 = std::get<1>(values_2);
-                snk_h_unpacked1282_56_2_1282_11 = std::get<2>(values_2);
-                snk_h_unpacked1282_59_3_1282_11 = std::get<3>(values_2);
-                snk_h_v_ZuZu1282_11 = std::get<4>(values_2);
-                // L1282: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
-                tmp_28 = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_of",
-                                              {snakehead::box(snakehead::str("replace")), snakehead::box(snakehead::str("delete"))});
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                tmp_29 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",
-                                                                      {snk_h_v_tag_1282_11, tmp_28}));
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                if (tmp_29) {
-                    snk_h_comp_1282_11 = true;
-                    break;
-                }
-            }
+            snk_h_part_running_1282_11 = false;
+            snakehead::try_(
+                [&] {
+                    // L1282: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
+                    snakehead::Iterator<snakehead::Any>* tmp_27 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                                               "",
+                                                                                                               {group}));
+                    if (snakehead::raised())
+                        return;
+                    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_27;
+                    while (generator_1->next(snk_h_item1282_48_1282_11)) {
+                        snk_h_part_running_1282_11 = true;
+                        {
+                            // L1282: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
+                            std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any> values_2 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
+                                                                                                                                                               snakehead::Any,
+                                                                                                                                                               snakehead::Any,
+                                                                                                                                                               snakehead::Any,
+                                                                                                                                                               snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3), snakehead::dyn::item(t, 4)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "5", {snk_h_item1282_48_1282_11}));
+                            if (snakehead::raised())
+                                return;
+                            snk_h_v_tag_1282_11 = std::get<0>(values_2);
+                            snk_h_unpacked1282_53_1_1282_11 = std::get<1>(values_2);
+                            snk_h_unpacked1282_56_2_1282_11 = std::get<2>(values_2);
+                            snk_h_unpacked1282_59_3_1282_11 = std::get<3>(values_2);
+                            snk_h_v_ZuZu1282_11 = std::get<4>(values_2);
+                        }
+                        {
+                            // L1282: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
+                            snakehead::Any tmp_28 = snakehead::dyn::eval(snakehead::dyn::Op(49),
+                                                                         "set_of",
+                                                                         {snakehead::box(snakehead::str("replace")), snakehead::box(snakehead::str("delete"))});
+                            if (snakehead::raised())
+                                return;
+                            bool tmp_29 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19),
+                                                                                       "",
+                                                                                       {snk_h_v_tag_1282_11, tmp_28}));
+                            if (snakehead::raised())
+                                return;
+                            if (tmp_29) {
+                                snk_h_comp_1282_11 = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (snakehead::raised())
+                        return;
+                },
+                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_1282_11) {
+                    if (!snk_h_part_running_1282_11) {
+                        // L1282: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
+                        snakehead::raise(snk_h_part_stop_1282_11);
+                        return;
+                    }
+                    // L1282: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
+                    snakehead::raise(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))),
+                                                           snk_h_part_stop_1282_11));
+                }));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -2435,47 +2452,64 @@ bool context_diff::body_1(snakehead::str& out)
             //                    for line in b[j1:j2]:
             //                        yield prefix[tag] + line
             snk_h_comp_1291_11 = false;
-            // L1291: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
-            tmp_40 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43), "",
-                                                                  {group}));
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            generator_4 = tmp_40;
-            while (generator_4->next(snk_h_item1291_48_1291_11)) {
-                // L1291: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
-                values_4 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
-                                                        snakehead::Any, snakehead::Any,
-                                                        snakehead::Any,
-                                                        snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3), snakehead::dyn::item(t, 4)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "5", {snk_h_item1291_48_1291_11}));
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                snk_h_v_tag_1291_11 = std::get<0>(values_4);
-                snk_h_unpacked1291_53_1_1291_11 = std::get<1>(values_4);
-                snk_h_unpacked1291_56_2_1291_11 = std::get<2>(values_4);
-                snk_h_unpacked1291_59_3_1291_11 = std::get<3>(values_4);
-                snk_h_v_ZuZu1291_11 = std::get<4>(values_4);
-                // L1291: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
-                tmp_41 = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_of",
-                                              {snakehead::box(snakehead::str("replace")), snakehead::box(snakehead::str("insert"))});
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                tmp_42 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",
-                                                                      {snk_h_v_tag_1291_11, tmp_41}));
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                if (tmp_42) {
-                    snk_h_comp_1291_11 = true;
-                    break;
-                }
-            }
+            snk_h_part_running_1291_11 = false;
+            snakehead::try_(
+                [&] {
+                    // L1291: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
+                    snakehead::Iterator<snakehead::Any>* tmp_40 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                                               "",
+                                                                                                               {group}));
+                    if (snakehead::raised())
+                        return;
+                    snakehead::Iterator<snakehead::Any>* generator_4 = tmp_40;
+                    while (generator_4->next(snk_h_item1291_48_1291_11)) {
+                        snk_h_part_running_1291_11 = true;
+                        {
+                            // L1291: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
+                            std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any> values_4 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
+                                                                                                                                                               snakehead::Any,
+                                                                                                                                                               snakehead::Any,
+                                                                                                                                                               snakehead::Any,
+                                                                                                                                                               snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3), snakehead::dyn::item(t, 4)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "5", {snk_h_item1291_48_1291_11}));
+                            if (snakehead::raised())
+                                return;
+                            snk_h_v_tag_1291_11 = std::get<0>(values_4);
+                            snk_h_unpacked1291_53_1_1291_11 = std::get<1>(values_4);
+                            snk_h_unpacked1291_56_2_1291_11 = std::get<2>(values_4);
+                            snk_h_unpacked1291_59_3_1291_11 = std::get<3>(values_4);
+                            snk_h_v_ZuZu1291_11 = std::get<4>(values_4);
+                        }
+                        {
+                            // L1291: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
+                            snakehead::Any tmp_41 = snakehead::dyn::eval(snakehead::dyn::Op(49),
+                                                                         "set_of",
+                                                                         {snakehead::box(snakehead::str("replace")), snakehead::box(snakehead::str("insert"))});
+                            if (snakehead::raised())
+                                return;
+                            bool tmp_42 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19),
+                                                                                       "",
+                                                                                       {snk_h_v_tag_1291_11, tmp_41}));
+                            if (snakehead::raised())
+                                return;
+                            if (tmp_42) {
+                                snk_h_comp_1291_11 = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (snakehead::raised())
+                        return;
+                },
+                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_1291_11) {
+                    if (!snk_h_part_running_1291_11) {
+                        // L1291: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
+                        snakehead::raise(snk_h_part_stop_1291_11);
+                        return;
+                    }
+                    // L1291: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
+                    snakehead::raise(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))),
+                                                           snk_h_part_stop_1291_11));
+                }));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -3645,6 +3679,8 @@ void context_diff::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->snk_h_unpacked1282_59_3_1282_11);
     snakehead::trace(t, this->snk_h_v_ZuZu1282_11);
     snakehead::trace(t, this->snk_h_comp_1282_11);
+    snakehead::trace(t, this->snk_h_part_stop_1282_11);
+    snakehead::trace(t, this->snk_h_part_running_1282_11);
     snakehead::trace(t, this->snk_h_item1283_16);
     snakehead::trace(t, this->_dyn_tag_1283_12);
     snakehead::trace(t, this->_dyn_i1_1283_12);
@@ -3659,6 +3695,8 @@ void context_diff::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->snk_h_unpacked1291_59_3_1291_11);
     snakehead::trace(t, this->snk_h_v_ZuZu1291_11);
     snakehead::trace(t, this->snk_h_comp_1291_11);
+    snakehead::trace(t, this->snk_h_part_stop_1291_11);
+    snakehead::trace(t, this->snk_h_part_running_1291_11);
     snakehead::trace(t, this->snk_h_item1292_16);
     snakehead::trace(t, this->_dyn_tag_1292_12);
     snakehead::trace(t, this->snk_h_unpacked1292_21_1);
@@ -3695,21 +3733,11 @@ void context_diff::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->tmp_25);
     snakehead::trace(t, this->_format_range_context_1);
     snakehead::trace(t, this->tmp_26);
-    snakehead::trace(t, this->tmp_27);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->values_2);
-    snakehead::trace(t, this->tmp_28);
-    snakehead::trace(t, this->tmp_29);
     snakehead::trace(t, this->tmp_30);
     snakehead::trace(t, this->tmp_37);
     snakehead::trace(t, this->tmp_38);
     snakehead::trace(t, this->_format_range_context_2);
     snakehead::trace(t, this->tmp_39);
-    snakehead::trace(t, this->tmp_40);
-    snakehead::trace(t, this->generator_4);
-    snakehead::trace(t, this->values_4);
-    snakehead::trace(t, this->tmp_41);
-    snakehead::trace(t, this->tmp_42);
     snakehead::trace(t, this->tmp_43);
     snakehead::trace(t, this->values_3);
     snakehead::trace(t, this->tmp_31);
@@ -11058,17 +11086,36 @@ double SequenceMatcher::ratio()
     // L661: matches = sum(triple[-1] for triple in self.get_matching_blocks())
     snakehead::list<snakehead::Any> snk_h_comp_661_21;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_661_21);
-    // L661: (triple[-1] for triple in self.get_matching_blocks())
-    snakehead::list<Match*> get_matching_blocks_1 = get_matching_blocks();
-    snakehead::shadow::root<3>(snk_roots_, get_matching_blocks_1);
-    SNK_CHECK(661);
-    for (Match* snk_h_v_triple_661_21 : get_matching_blocks_1) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_triple_661_21);
-        // L661: (triple[-1] for triple in self.get_matching_blocks())
-        snakehead::Any _getitem_1 = snk_h_v_triple_661_21->snk_u_ZuZugetitem_Zu(snakehead::box(snakehead::Int(-1)));
-        SNK_CHECK(661);
-        snk_h_comp_661_21.append(_getitem_1);
-    }
+    bool snk_h_part_running_661_21 = false;
+    snakehead::try_(
+        [&] {
+            SNK_LIB_FRAME(void);
+            // L661: (triple[-1] for triple in self.get_matching_blocks())
+            snakehead::list<Match*> get_matching_blocks_1 = get_matching_blocks();
+            snakehead::shadow::root<3>(snk_roots_, get_matching_blocks_1);
+            SNK_CHECK(661);
+            for (Match* snk_h_v_triple_661_21 : get_matching_blocks_1) {
+                snakehead::shadow::root<4>(snk_roots_, snk_h_v_triple_661_21);
+                snk_h_part_running_661_21 = true;
+                // L661: (triple[-1] for triple in self.get_matching_blocks())
+                snakehead::Any _getitem_1 = snk_h_v_triple_661_21->snk_u_ZuZugetitem_Zu(snakehead::box(snakehead::Int(-1)));
+                SNK_CHECK(661);
+                snk_h_comp_661_21.append(_getitem_1);
+            }
+            snakehead::shadow::unroot<3>(snk_roots_);
+        },
+        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_661_21) {
+            SNK_LIB_FRAME(void);
+            if (!snk_h_part_running_661_21) {
+                // L661: (triple[-1] for triple in self.get_matching_blocks())
+                snakehead::raise(snk_h_part_stop_661_21);
+                SNK_PASS
+            }
+            // L661: (triple[-1] for triple in self.get_matching_blocks())
+            SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))), snk_h_part_stop_661_21),
+                      661);
+        }));
+    SNK_PASS
     snakehead::shadow::root<1>(snk_roots_,
                                matches = snakehead::dyn::eval(snakehead::dyn::Op(49), "sum", {snakehead::box(snk_h_comp_661_21)}));
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_661_21);
@@ -11081,7 +11128,6 @@ double SequenceMatcher::ratio()
     snakehead::Int tmp_2 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28), "",
                                                                        {b}));
     snakehead::shadow::root<6>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(662);
     snakehead::Any _calculate_ratio_1 = ::snk::difflib::_calculate_ratio(matches,
@@ -13061,68 +13107,94 @@ snakehead::Any _keep_original_ws(snakehead::Any s, snakehead::Any tag_s)
     //           for c, tag_c in zip(s, tag_s)
     //       )
     snakehead::list<snakehead::str> snk_h_comp_757_18;
-    snakehead::Any snk_h_item759_12_757_18;
-    // L757: (
-    //       c if tag_c == " " and c.isspace() else tag_c
-    //       for c, tag_c in zip(s, tag_s)
-    //       )
+    bool snk_h_part_running_757_18 = false;
     SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(tag_s), snakehead::list<snakehead::str>,
               snakehead::Any, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*, snakehead::shadow::ErasedWide, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, tag_s);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_757_18);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_item759_12_757_18);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "zip", {s, tag_s});
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    SNK_CHECK(759);
-    snakehead::Iterator<snakehead::Any>* tmp_2 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
-                                                                                              "",
-                                                                                              {tmp_1}));
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    SNK_CHECK(759);
-    snakehead::Iterator<snakehead::Any>* generator_1 =
-            tmp_2;
-    snakehead::shadow::root<6>(snk_roots_, generator_1);
-    while (generator_1->next(snk_h_item759_12_757_18)) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_item759_12_757_18);
-        auto snk_held_16 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48), "2",
-                                                                        {snk_h_item759_12_757_18}));
-        snakehead::shadow::root<7>(snk_roots_, snk_held_16);
-        auto& [snk_h_v_c_757_18, snk_h_v_tag_c_757_18] = snk_held_16;
-        SNK_CHECK(757);
-        // L757: (
-        //       c if tag_c == " " and c.isspace() else tag_c
-        //       for c, tag_c in zip(s, tag_s)
-        //       )
-        bool tmp_3 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                  {snk_h_v_tag_c_757_18, snakehead::box(snakehead::str(" "))}));
-        SNK_CHECK(758);
-        bool and_1 = tmp_3;
-        if (and_1) {
-            snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(36), "isspace",
-                                                        {snk_h_v_c_757_18});
-            snakehead::shadow::root<8>(snk_roots_, tmp_4);
-            SNK_CHECK(758);
-            bool tmp_5 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                                      {tmp_4}));
-            snakehead::shadow::unroot<8>(snk_roots_);
-            SNK_CHECK(758);
-            and_1 = tmp_5;
-        }
-        snakehead::str tmp_6 = snakehead::dyn::to_str(and_1 ? snk_h_v_c_757_18 : snk_h_v_tag_c_757_18);
-        SNK_CHECK(758);
-        snk_h_comp_757_18.append(
-                snakehead::line_arg(tmp_6));
-    }
-    snakehead::shadow::root<3>(snk_roots_, snk_h_item759_12_757_18);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::try_(
+        [&] {
+            SNK_LIB_FRAME(void);
+            snakehead::Any snk_h_item759_12_757_18;
+            snakehead::shadow::root<3>(snk_roots_, snk_h_item759_12_757_18);
+            // L757: (
+            //       c if tag_c == " " and c.isspace() else tag_c
+            //       for c, tag_c in zip(s, tag_s)
+            //       )
+            snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "zip", {s, tag_s});
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(759);
+            snakehead::Iterator<snakehead::Any>* tmp_2 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                                      "",
+                                                                                                      {tmp_1}));
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            SNK_CHECK(759);
+            snakehead::Iterator<snakehead::Any>* generator_1 =
+                    tmp_2;
+            snakehead::shadow::root<6>(snk_roots_, generator_1);
+            while (generator_1->next(snk_h_item759_12_757_18)) {
+                snakehead::shadow::root<3>(snk_roots_, snk_h_item759_12_757_18);
+                snk_h_part_running_757_18 = true;
+                auto snk_held_16 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                                                                                "2",
+                                                                                {snk_h_item759_12_757_18}));
+                snakehead::shadow::root<7>(snk_roots_, snk_held_16);
+                auto& [snk_h_v_c_757_18, snk_h_v_tag_c_757_18] = snk_held_16;
+                SNK_CHECK(757);
+                // L757: (
+                //       c if tag_c == " " and c.isspace() else tag_c
+                //       for c, tag_c in zip(s, tag_s)
+                //       )
+                bool tmp_3 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
+                                                                          "",
+                                                                          {snk_h_v_tag_c_757_18, snakehead::box(snakehead::str(" "))}));
+                SNK_CHECK(758);
+                bool and_1 = tmp_3;
+                if (and_1) {
+                    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(36), "isspace",
+                                                                {snk_h_v_c_757_18});
+                    snakehead::shadow::root<8>(snk_roots_, tmp_4);
+                    SNK_CHECK(758);
+                    bool tmp_5 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                                                              "", {tmp_4}));
+                    snakehead::shadow::unroot<8>(snk_roots_);
+                    SNK_CHECK(758);
+                    and_1 = tmp_5;
+                }
+                snakehead::str tmp_6 = snakehead::dyn::to_str(and_1 ? snk_h_v_c_757_18 : snk_h_v_tag_c_757_18);
+                SNK_CHECK(758);
+                snk_h_comp_757_18.append(
+                        snakehead::line_arg(tmp_6));
+            }
+            snakehead::shadow::root<3>(snk_roots_, snk_h_item759_12_757_18);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(759);
+        },
+        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_757_18) {
+            SNK_LIB_FRAME(void);
+            if (!snk_h_part_running_757_18) {
+                // L757: (
+                //       c if tag_c == " " and c.isspace() else tag_c
+                //       for c, tag_c in zip(s, tag_s)
+                //       )
+                snakehead::raise(snk_h_part_stop_757_18);
+                SNK_PASS
+            }
+            // L757: (
+            //       c if tag_c == " " and c.isspace() else tag_c
+            //       for c, tag_c in zip(s, tag_s)
+            //       )
+            SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))), snk_h_part_stop_757_18),
+                      757);
+        }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(759);
+    SNK_PASS
     return snakehead::box(snakehead::str("").join(snk_h_comp_757_18));
 }
 
