@@ -126,7 +126,12 @@ with the hint that settles it (the type the compiler's inference found):
     tests/infer/closures.py:31:11: error: parameter x of twice: no call the verified inference
     sees gives it a type (...); write its hint (x: int, the compiler's inference's)
 
-The functions outside the slice keep the compiler's inference; a note says how many each has.
+For inference an exception object (of a built-in class), a traceback, or one of them or `None`,
+is a value of one abstract type, so that a function that binds or raises one is inside: what is
+inferred of its other names is verified, a name of such a type only that it is one.
+
+The functions outside the slice keep the compiler's inference; `--formal-infer` lists each
+definition with types it left to it (`left to the compiler's inference: f (2 types)`).
 `tests/formal_test.py` holds it on `tests/infer` (`tests/formal/verified_infer.txt`), and with
 `--corpus` on every program: none of the corpus may stop.
 
@@ -260,7 +265,7 @@ exit 1), none different and none not run.
 The interpreter is the reference semantics, not a fast one: its frames and heap are lists, so a
 program building a million-element list is not run (out of time).
 
-Classes: a plain class (not generic) is inside the slice when it is a dataclass with no base or
+Classes: a plain class is inside the slice when it is a dataclass with no base or
 subclass whose generated `__init__` sets its fields, or has its own `__init__` that first sets
 every field, in field order (the compiler's Unset finds no field read before it is set); a
 subclass's `__init__` first calls its base's (`super().__init__(args)`), whose `__init__` only
@@ -283,6 +288,29 @@ then the rest of the `__init__` run on it, returning the object. So the frame pl
 an object is the `__init__` function's, not its caller's: a function that places one in its
 frame is reported (`its placement not checked`) and not counted as verified.
 
+An instance of a generic class (`Box[int]`) is a class of its own, as C++ instantiates the
+template: the bridge copies the class with the instance's types for its type parameters, for
+each instance the program makes, and a generic method (`pair_with[U]`) per type arguments its
+calls give it. A generic class with a base or a subclass stays outside.
+
+Class fields are inferred too (`infer_classes`): a field the compiler's inference writes a hint
+for (`self.items = []` filled by `self.items.append(name)`) takes the join of every store into it
+(an object made, a field set, an append to it or an item set on it), iterated with the
+signatures until nothing changes. The classes found are a guess as the signatures are: the
+program is inferred and checked under them, so soundness is `infer_program_sound` at those
+classes (`infer_classes_sound`), and `infer_classes_refines` says they are the source's with
+the holes filled. Objects of different classes join to the type of their nearest common base
+(`pjoin_h`): the union of the classes below it, from the class hierarchy the bridge gives
+(`hier`; any list is sound, the checker judging the result).
+
+A local shared with a closure (`nonlocal`) is a cell: an object of a class of one field (after
+the function values' classes), made where its function starts and read and set through; the
+closure's object holds the cell. Its field is a hole, inferred as the class fields are.
+
+`a == b` of a class with its own `__eq__` and no subclass is `a.__eq__(b)` (`!=` its negation,
+where the class has no `__ne__`), and a class with no fields and no `__init__` in its chain is
+made with no arguments.
+
 Function values are defunctionalised by the bridge, so the proofs need nothing new: each kind
 of function value (a nested def or a lambda with the outer locals it captures, a module
 function or a generic function's instantiation as a value) is a class after the program's,
@@ -291,10 +319,12 @@ capture them). A `Callable` type is the union of the kinds of that type in the w
 (closed world: a type with a kind outside the slice is outside too), and a call of a value is a
 virtual call (`Virt`) over them, each to the kind's function: its object first, which sets the
 captured locals from its fields, then the closure's body (or a call of the module function).
-The object's parameter is only lent, which the escape check verifies. A closure sharing a local
-with its function (`nonlocal`), reading `self` or capturing a function value stays outside; a
-local, parameter or return of a function value's type is not a hole for inference (it would
-find the kind made, not the type every kind shares), the compiler's type is checked instead.
+The object's parameter is only lent, which the escape check verifies. A closure reading
+`self` or capturing a function value stays outside. For inference an object is of its nominal
+type (`nominal`): a class with the classes below it, a kind with the kinds of its `Callable`
+type, so a hole a function value fills gets that type. A nested function's and a lambda's
+parameters are typed by the calls of the values; where inference sees none (a key given to
+`sorted()`), as the `Callable` type it is made at says.
 
 A comprehension (the HIR's `Comp`: the statements that build its hidden local, then the local)
 is run before its statement when nothing the statement evaluates before it can tell: only
@@ -329,8 +359,8 @@ cp formal/_build/default/extraction/formal_hir.ml* compiler/lib/formal/
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`), unset fields,
    side-effect levels, realtime / `@noalloc`.
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
-   (started, `Inference.v`: unannotated locals, list literals, parameters from their calls,
-   return types).
+   (`Inference.v`: unannotated locals, list literals, parameters from their calls, return
+   types, class fields, nested functions).
 6. The checker itself written in Rocq.
 7. The parser through Menhir's Rocq backend.
 

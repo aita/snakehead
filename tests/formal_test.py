@@ -224,7 +224,7 @@ def main() -> int:
                 print(f"FAIL {f.relative_to(ROOT)}: the verified inference finds no type (--verified-infer stops)\n{n.stdout}")
                 failed += 1
             # what the compiler's (unverified) inference still fills, outside the verified slice
-            left += len(re.findall(r"holes? left to the compiler's inference", n.stdout))
+            left += len(re.findall(r"^left to the compiler's inference", n.stdout, re.M))
             a, b = inferred_counts(n)
             same += a
             holes += b
@@ -241,7 +241,7 @@ def main() -> int:
               f"{verified} raise sets verified (and {trusted_r} given the compiler's for opaque parts), "
               f"{frames} frame placements verified (and {trusted_f} given the compiler's), {runs} programs run by the verified interpreter "
               f"({by_expect} of them held to their `# expect:` line), {same} functions typed the same by the verified "
-              f"inference ({holes} with something to infer), {left} functions with holes left to the compiler's inference")
+              f"inference ({holes} with something to infer), {left} definitions with types left to the compiler's inference")
     return 1 if failed else 0
 
 

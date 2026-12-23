@@ -39318,6 +39318,68 @@ let pjoin a b =
         | _ -> punify a b)
      | _ -> punify a b)
 
+(** val classes_in : pty -> (int list * bool) option **)
+
+let classes_in = function
+| PNone -> Some ([], true)
+| PClass c -> Some ((c :: []), false)
+| POpt c -> Some ((c :: []), true)
+| PFixed t0 ->
+  (match t0 with
+   | TUnion ts ->
+     fold_right (fun t1 acc ->
+       match t1 with
+       | TNone ->
+         (match acc with
+          | Some y -> let (cs, _) = y in Some (cs, true)
+          | None -> None)
+       | TClass c ->
+         (match acc with
+          | Some p0 -> let (cs, n0) = p0 in Some ((c :: cs), n0)
+          | None -> None)
+       | _ -> None) (Some ([], false)) ts
+   | _ -> None)
+| _ -> None
+
+type hierarchy = (int option * int list) list
+
+(** val nominal : hierarchy -> int -> pty **)
+
+let nominal hier c =
+  match find (fun h -> match fst h with
+                       | Some d -> (=) c d
+                       | None -> false)
+          hier with
+  | Some h -> PFixed (TUnion (map (fun x -> TClass x) (snd h)))
+  | None -> PClass c
+
+(** val pjoin_h : hierarchy -> pty -> pty -> pty option **)
+
+let pjoin_h hier a b =
+  match pjoin a b with
+  | Some p -> Some p
+  | None ->
+    (match classes_in a with
+     | Some p ->
+       let (xs, m) = p in
+       (match classes_in b with
+        | Some p0 ->
+          let (ys, n0) = p0 in
+          let cs = app xs ys in
+          (match cs with
+           | [] -> None
+           | n1 :: l ->
+             (match find (fun h ->
+                      forallb (fun c -> existsb ((=) c) (snd h)) (n1 :: l))
+                      hier with
+              | Some h ->
+                Some (PFixed (TUnion
+                  (app (map (fun x -> TClass x) (snd h))
+                    (if (||) m n0 then TNone :: [] else []))))
+              | None -> None))
+        | None -> None)
+     | None -> None)
+
 (** val set_nth0 : 'a1 list -> int -> 'a1 -> 'a1 list **)
 
 let set_nth0 l x v =
@@ -39330,13 +39392,14 @@ let set_nth0 l x v =
 let is_free free x =
   nth x free false
 
-(** val constrain : bool list -> pty list -> int -> pty -> pty list **)
+(** val constrain :
+    bool list -> hierarchy -> pty list -> int -> pty -> pty list **)
 
-let constrain free g x t0 =
+let constrain free hier g x t0 =
   if is_free free x
   then (match nth_error g x with
         | Some p ->
-          (match pjoin p t0 with
+          (match pjoin_h hier p t0 with
            | Some p' -> set_nth0 g x p'
            | None -> g)
         | None -> g)
@@ -39359,17 +39422,19 @@ let constrain_elem free g x t0 =
   else g
 
 (** val iexpr :
-    cls list -> pty list -> pty list -> fact list -> expr -> pty option **)
+    cls list -> pty list -> hierarchy -> pty list -> fact list -> expr -> pty
+    option **)
 
-let rec iexpr cl rets g n0 e =
+let rec iexpr cl rets hier g n0 e =
   let elems =
     let rec elems = function
     | [] -> Some PAny0
     | e' :: es' ->
-      (match iexpr cl rets g n0 e' with
-       | Some a -> (match elems es' with
-                    | Some b -> pjoin a b
-                    | None -> None)
+      (match iexpr cl rets hier g n0 e' with
+       | Some a ->
+         (match elems es' with
+          | Some b -> pjoin_h hier a b
+          | None -> None)
        | None -> None)
     in elems
   in
@@ -39399,10 +39464,10 @@ let rec iexpr cl rets g n0 e =
    | Arith (_, _, _) -> Some PInt
    | Neg _ -> Some PInt
    | IfExp (c, a, b) ->
-     (match iexpr cl rets g (app (narrow true c) n0) a with
+     (match iexpr cl rets hier g (app (narrow true c) n0) a with
       | Some ta ->
-        (match iexpr cl rets g (app (narrow false c) n0) b with
-         | Some tb -> pjoin ta tb
+        (match iexpr cl rets hier g (app (narrow false c) n0) b with
+         | Some tb -> pjoin_h hier ta tb
          | None -> None)
       | None -> None)
    | Call (f0, _) ->
@@ -39413,11 +39478,11 @@ let rec iexpr cl rets g n0 e =
                       | PAny0 -> None
                       | x -> Some x)
          | None -> None)
-      | Ctor (c, _) -> Some (PClass c)
+      | Ctor (c, _) -> Some (nominal hier c)
       | Virt (_, r) -> Some (of_ty r))
    | Field (_, c, i) -> option_map of_ty (field_ty cl c i)
    | NotNone a ->
-     (match iexpr cl rets g n0 a with
+     (match iexpr cl rets hier g n0 a with
       | Some p ->
         (match p with
          | PClass c -> Some (PClass c)
@@ -39430,7 +39495,7 @@ let rec iexpr cl rets g n0 e =
    | Format _ -> Some PStr
    | ListLit (_, es) -> option_map (fun x -> PList0 x) (elems es)
    | Index (a, _) ->
-     (match iexpr cl rets g n0 a with
+     (match iexpr cl rets hier g n0 a with
       | Some p -> (match p with
                    | PList0 t0 -> Some t0
                    | _ -> None)
@@ -39447,7 +39512,7 @@ let rec iexpr cl rets g n0 e =
           (let rec items = function
            | [] -> Some []
            | e' :: es' ->
-             (match iexpr cl rets g n0 e' with
+             (match iexpr cl rets hier g n0 e' with
               | Some a ->
                 (match items es' with
                  | Some b -> Some (a :: b)
@@ -39460,7 +39525,7 @@ let rec iexpr cl rets g n0 e =
          | a :: l ->
            (match l with
             | [] ->
-              (match iexpr cl rets g n0 a with
+              (match iexpr cl rets hier g n0 a with
                | Some p ->
                  (match p with
                   | PTuple0 ps -> nth_error ps i
@@ -39473,7 +39538,7 @@ let rec iexpr cl rets g n0 e =
          | a :: l ->
            (match l with
             | [] ->
-              (match iexpr cl rets g n0 a with
+              (match iexpr cl rets hier g n0 a with
                | Some _ -> Some PBool
                | None -> None)
             | _ :: _ -> None))
@@ -39483,7 +39548,7 @@ let rec iexpr cl rets g n0 e =
          | a :: l ->
            (match l with
             | [] ->
-              (match iexpr cl rets g n0 a with
+              (match iexpr cl rets hier g n0 a with
                | Some p ->
                  (match p with
                   | PFixed t0 ->
@@ -39503,7 +39568,7 @@ let rec iexpr cl rets g n0 e =
             | _ :: l0 ->
               (match l0 with
                | [] ->
-                 (match iexpr cl rets g n0 d with
+                 (match iexpr cl rets hier g n0 d with
                   | Some p ->
                     (match p with
                      | PFixed t0 ->
@@ -39538,15 +39603,15 @@ let pelem g x =
   | None -> PAny0
 
 (** val istmt :
-    cls list -> pty list -> bool list -> pty list -> fact list -> stmt -> pty
-    list * (fact list * bool) **)
+    cls list -> pty list -> bool list -> hierarchy -> pty list -> fact list ->
+    stmt -> pty list * (fact list * bool) **)
 
-let rec istmt cl rets free g n0 s =
+let rec istmt cl rets free hier g n0 s =
   let go =
     let rec go g0 n1 = function
     | [] -> (g0, (n1, false))
     | x :: l' ->
-      let (g1, p) = istmt cl rets free g0 n1 x in
+      let (g1, p) = istmt cl rets free hier g0 n1 x in
       let (n2, a1) = p in
       let (g2, p0) = go g1 n2 l' in
       let (n3, a2) = p0 in (g2, (n3, ((||) a1 a2)))
@@ -39563,9 +39628,9 @@ let rec istmt cl rets free g n0 s =
   in
   (match s with
    | Assign (x, e) ->
-     (match iexpr cl rets g n0 e with
+     (match iexpr cl rets hier g n0 e with
       | Some t0 ->
-        ((constrain free g x t0), ((passign_narrow x t0 n0), false))
+        ((constrain free hier g x t0), ((passign_narrow x t0 n0), false))
       | None -> (g, ((forget x n0), false)))
    | SetField (_, _, _, _) -> (g, (n0, false))
    | ExprStmt e0 ->
@@ -39573,7 +39638,7 @@ let rec istmt cl rets free g n0 s =
       | Append (l, e) ->
         (match l with
          | Local x ->
-           (match iexpr cl rets g n0 e with
+           (match iexpr cl rets hier g n0 e with
             | Some t0 -> ((constrain_elem free g x t0), (n0, false))
             | None -> (g, (n0, false)))
          | _ -> (g, (n0, false)))
@@ -39588,18 +39653,20 @@ let rec istmt cl rets free g n0 s =
      let (g1, _) = go g (app (narrow true c) inv) body in (g1, (inv, false))
    | ForRange (x, _, _, _, body) ->
      let inv = range_inv n0 x body in
-     let (g1, _) = go (constrain free g x PInt) inv body in (g1, (inv, false))
+     let (g1, _) = go (constrain free hier g x PInt) inv body in
+     (g1, (inv, false))
    | SetIndex (l, _, e) ->
      (match l with
       | Local x ->
-        (match iexpr cl rets g n0 e with
+        (match iexpr cl rets hier g n0 e with
          | Some t0 -> ((constrain_elem free g x t0), (n0, false))
          | None -> (g, (n0, false)))
       | _ -> (g, (n0, false)))
    | ListLoop (x, tmp, k, body) ->
      let inv = list_inv n0 x k body in
      let (g1, _) =
-       go (constrain free (constrain free g k PInt) x (pelem g tmp)) inv body
+       go (constrain free hier (constrain free hier g k PInt) x (pelem g tmp))
+         inv body
      in
      (g1, (inv, false))
    | SetGlobal (_, _) -> (g, (n0, false))
@@ -39618,27 +39685,27 @@ let rec istmt cl rets free g n0 s =
    | _ -> (g, (n0, true)))
 
 (** val istmts :
-    cls list -> pty list -> bool list -> pty list -> fact list -> stmt list ->
-    pty list * (fact list * bool) **)
+    cls list -> pty list -> bool list -> hierarchy -> pty list -> fact list ->
+    stmt list -> pty list * (fact list * bool) **)
 
-let rec istmts cl rets free g n0 = function
+let rec istmts cl rets free hier g n0 = function
 | [] -> (g, (n0, false))
 | x :: l' ->
-  let (g1, p) = istmt cl rets free g n0 x in
+  let (g1, p) = istmt cl rets free hier g n0 x in
   let (n1, a1) = p in
-  let (g2, p0) = istmts cl rets free g1 n1 l' in
+  let (g2, p0) = istmts cl rets free hier g1 n1 l' in
   let (n2, a2) = p0 in (g2, (n2, ((||) a1 a2)))
 
 (** val iterate :
-    cls list -> pty list -> bool list -> int -> stmt list -> pty list -> pty
-    list option **)
+    cls list -> pty list -> bool list -> hierarchy -> int -> stmt list -> pty
+    list -> pty list option **)
 
-let rec iterate cl rets free fuel body g =
+let rec iterate cl rets free hier fuel body g =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun k ->
-    let g' = fst (istmts cl rets free g [] body) in
-    if ptys_eqb g g' then Some g else iterate cl rets free k body g')
+    let g' = fst (istmts cl rets free hier g [] body) in
+    if ptys_eqb g g' then Some g else iterate cl rets free hier k body g')
     fuel
 
 (** val elabs :
@@ -39656,10 +39723,11 @@ let elem_of = function
               | _ -> None)
 | None -> None
 
-(** val lit_default : cls list -> sig0 list -> ty list -> expr list -> ty **)
+(** val lit_default :
+    cls list -> hierarchy -> sig0 list -> ty list -> expr list -> ty **)
 
-let lit_default cl sg locals es =
-  match iexpr cl (map (fun s -> of_ty (snd s)) sg) (map of_ty locals) []
+let lit_default cl hier sg locals es =
+  match iexpr cl (map (fun s -> of_ty (snd s)) sg) hier (map of_ty locals) []
           (ListLit (TNone, es)) with
   | Some p -> (match p with
                | PList0 a -> default_ty a
@@ -39667,20 +39735,23 @@ let lit_default cl sg locals es =
   | None -> TInt
 
 (** val elab :
-    cls list -> sig0 list -> ty list -> ty option -> expr -> expr **)
+    cls list -> hierarchy -> sig0 list -> ty list -> ty option -> expr -> expr **)
 
-let rec elab cl sg locals ex e = match e with
+let rec elab cl hier sg locals ex e = match e with
 | Arith (op, a, b) ->
-  Arith (op, (elab cl sg locals None a), (elab cl sg locals None b))
-| Neg a -> Neg (elab cl sg locals None a)
-| Not a -> Not (elab cl sg locals None a)
+  Arith (op, (elab cl hier sg locals None a), (elab cl hier sg locals None b))
+| Neg a -> Neg (elab cl hier sg locals None a)
+| Not a -> Not (elab cl hier sg locals None a)
 | Compare (op, a, b) ->
-  Compare (op, (elab cl sg locals None a), (elab cl sg locals None b))
-| And (a, b) -> And ((elab cl sg locals None a), (elab cl sg locals None b))
-| Or (a, b) -> Or ((elab cl sg locals None a), (elab cl sg locals None b))
+  Compare (op, (elab cl hier sg locals None a),
+    (elab cl hier sg locals None b))
+| And (a, b) ->
+  And ((elab cl hier sg locals None a), (elab cl hier sg locals None b))
+| Or (a, b) ->
+  Or ((elab cl hier sg locals None a), (elab cl hier sg locals None b))
 | IfExp (c, a, b) ->
-  IfExp ((elab cl sg locals None c), (elab cl sg locals ex a),
-    (elab cl sg locals ex b))
+  IfExp ((elab cl hier sg locals None c), (elab cl hier sg locals ex a),
+    (elab cl hier sg locals ex b))
 | Call (f0, args) ->
   (match f0 with
    | Func f ->
@@ -39689,14 +39760,14 @@ let rec elab cl sg locals ex e = match e with
        | Some s -> let (ps, _) = s in map (fun x -> Some x) ps
        | None -> []
      in
-     Call ((Func f), (elabs (elab cl sg locals) ps args))
+     Call ((Func f), (elabs (elab cl hier sg locals) ps args))
    | Ctor (c, s) ->
      let fs =
        match nth_error cl c with
        | Some k -> map (fun x -> Some x) k
        | None -> []
      in
-     Call ((Ctor (c, s)), (elabs (elab cl sg locals) fs args))
+     Call ((Ctor (c, s)), (elabs (elab cl hier sg locals) fs args))
    | Virt (tbl, r) ->
      let ps =
        match tbl with
@@ -39711,16 +39782,17 @@ let rec elab cl sg locals ex e = match e with
              | _ :: ps -> None :: (map (fun x -> Some x) ps))
           | None -> [])
      in
-     Call ((Virt (tbl, r)), (elabs (elab cl sg locals) ps args)))
-| Field (o, c, i) -> Field ((elab cl sg locals None o), c, i)
-| IsNone (a, is_) -> IsNone ((elab cl sg locals None a), is_)
-| NotNone a -> NotNone (elab cl sg locals None a)
+     Call ((Virt (tbl, r)), (elabs (elab cl hier sg locals) ps args)))
+| Field (o, c, i) -> Field ((elab cl hier sg locals None o), c, i)
+| IsNone (a, is_) -> IsNone ((elab cl hier sg locals None a), is_)
+| NotNone a -> NotNone (elab cl hier sg locals None a)
 | Concat (a, b) ->
-  Concat ((elab cl sg locals None a), (elab cl sg locals None b))
+  Concat ((elab cl hier sg locals None a), (elab cl hier sg locals None b))
 | StrCompare (op, a, b) ->
-  StrCompare (op, (elab cl sg locals None a), (elab cl sg locals None b))
-| Len a -> Len (elab cl sg locals None a)
-| Format parts -> Format (elabs (elab cl sg locals) [] parts)
+  StrCompare (op, (elab cl hier sg locals None a),
+    (elab cl hier sg locals None b))
+| Len a -> Len (elab cl hier sg locals None a)
+| Format parts -> Format (elabs (elab cl hier sg locals) [] parts)
 | ListLit (_, es) ->
   let t0 =
     match ex with
@@ -39730,23 +39802,25 @@ let rec elab cl sg locals ex e = match e with
        | _ ->
          (match elem_of ex with
           | Some t1 -> t1
-          | None -> lit_default cl sg locals es))
+          | None -> lit_default cl hier sg locals es))
     | None ->
       (match elem_of ex with
        | Some t0 -> t0
-       | None -> lit_default cl sg locals es)
+       | None -> lit_default cl hier sg locals es)
   in
-  ListLit (t0, (elabs (elab cl sg locals) (repeat (Some t0) (length es)) es))
+  ListLit (t0,
+  (elabs (elab cl hier sg locals) (repeat (Some t0) (length es)) es))
 | Index (a, b) ->
-  Index ((elab cl sg locals None a), (elab cl sg locals None b))
+  Index ((elab cl hier sg locals None a), (elab cl hier sg locals None b))
 | Append (a, b) ->
-  let a' = elab cl sg locals None a in
-  Append (a', (elab cl sg locals (elem_of (check_expr cl sg locals [] a')) b))
+  let a' = elab cl hier sg locals None a in
+  Append (a',
+  (elab cl hier sg locals (elem_of (check_expr cl sg locals [] a')) b))
 | X (op, args) ->
   (match op with
    | XTuple ->
      X (XTuple,
-       (elabs (elab cl sg locals)
+       (elabs (elab cl hier sg locals)
          (match ex with
           | Some t0 ->
             (match t0 with
@@ -39754,50 +39828,55 @@ let rec elab cl sg locals ex e = match e with
              | _ -> [])
           | None -> [])
          args))
-   | XTupleGet i -> X ((XTupleGet i), (elabs (elab cl sg locals) [] args))
+   | XTupleGet i ->
+     X ((XTupleGet i), (elabs (elab cl hier sg locals) [] args))
    | XDictNew (kt, vt) ->
      X ((XDictNew (kt, vt)),
-       (elabs (elab cl sg locals)
+       (elabs (elab cl hier sg locals)
          (map (fun x -> Some x) (alt kt vt (length args))) args))
-   | XDictGet -> X (XDictGet, (elabs (elab cl sg locals) [] args))
-   | XDictSet -> X (XDictSet, (elabs (elab cl sg locals) [] args))
+   | XDictGet -> X (XDictGet, (elabs (elab cl hier sg locals) [] args))
+   | XDictSet -> X (XDictSet, (elabs (elab cl hier sg locals) [] args))
    | XOpaque (t0, ts, rs0, bs) ->
      X ((XOpaque (t0, ts, rs0, bs)),
-       (elabs (elab cl sg locals) (map (fun x -> Some x) ts) args))
+       (elabs (elab cl hier sg locals) (map (fun x -> Some x) ts) args))
    | _ -> e)
 | _ -> e
 
-(** val elab_stmt : cls list -> sig0 list -> ty list -> ty -> stmt -> stmt **)
+(** val elab_stmt :
+    cls list -> hierarchy -> sig0 list -> ty list -> ty -> stmt -> stmt **)
 
-let rec elab_stmt cl sg locals ret = function
-| Assign (x, e) -> Assign (x, (elab cl sg locals (nth_error locals x) e))
+let rec elab_stmt cl hier sg locals ret = function
+| Assign (x, e) -> Assign (x, (elab cl hier sg locals (nth_error locals x) e))
 | SetField (o, c, i, e) ->
-  SetField ((elab cl sg locals None o), c, i,
-    (elab cl sg locals (field_ty cl c i) e))
-| ExprStmt e -> ExprStmt (elab cl sg locals None e)
+  SetField ((elab cl hier sg locals None o), c, i,
+    (elab cl hier sg locals (field_ty cl c i) e))
+| ExprStmt e -> ExprStmt (elab cl hier sg locals None e)
 | If (c, s1, s2) ->
-  If ((elab cl sg locals None c), (map (elab_stmt cl sg locals ret) s1),
-    (map (elab_stmt cl sg locals ret) s2))
+  If ((elab cl hier sg locals None c),
+    (map (elab_stmt cl hier sg locals ret) s1),
+    (map (elab_stmt cl hier sg locals ret) s2))
 | While (c, body) ->
-  While ((elab cl sg locals None c), (map (elab_stmt cl sg locals ret) body))
+  While ((elab cl hier sg locals None c),
+    (map (elab_stmt cl hier sg locals ret) body))
 | ForRange (x, a, b, step0, body) ->
-  ForRange (x, (elab cl sg locals None a), (elab cl sg locals None b), step0,
-    (map (elab_stmt cl sg locals ret) body))
+  ForRange (x, (elab cl hier sg locals None a),
+    (elab cl hier sg locals None b), step0,
+    (map (elab_stmt cl hier sg locals ret) body))
 | SetIndex (l, i, e) ->
-  let l' = elab cl sg locals None l in
-  SetIndex (l', (elab cl sg locals None i),
-  (elab cl sg locals (elem_of (check_expr cl sg locals [] l')) e))
+  let l' = elab cl hier sg locals None l in
+  SetIndex (l', (elab cl hier sg locals None i),
+  (elab cl hier sg locals (elem_of (check_expr cl sg locals [] l')) e))
 | ListLoop (x, tmp, k, body) ->
-  ListLoop (x, tmp, k, (map (elab_stmt cl sg locals ret) body))
-| SetGlobal (g, e) -> SetGlobal (g, (elab cl sg locals None e))
-| Print args -> Print (elabs (elab cl sg locals) [] args)
-| Return e -> Return (option_map (elab cl sg locals (Some ret)) e)
+  ListLoop (x, tmp, k, (map (elab_stmt cl hier sg locals ret) body))
+| SetGlobal (g, e) -> SetGlobal (g, (elab cl hier sg locals None e))
+| Print args -> Print (elabs (elab cl hier sg locals) [] args)
+| Return e -> Return (option_map (elab cl hier sg locals (Some ret)) e)
 | Try (body, hs, orelse, fin) ->
-  Try ((map (elab_stmt cl sg locals ret) body),
+  Try ((map (elab_stmt cl hier sg locals ret) body),
     (map (fun h ->
-      let (cs, b) = h in (cs, (map (elab_stmt cl sg locals ret) b))) hs),
-    (map (elab_stmt cl sg locals ret) orelse),
-    (map (elab_stmt cl sg locals ret) fin))
+      let (cs, b) = h in (cs, (map (elab_stmt cl hier sg locals ret) b))) hs),
+    (map (elab_stmt cl hier sg locals ret) orelse),
+    (map (elab_stmt cl hier sg locals ret) fin))
 | x -> x
 
 (** val complete : ty option list -> pty list -> ty list option **)
@@ -39820,9 +39899,10 @@ let rec complete ex g =
         | None -> None)
      | None -> None)
 
-(** val infer_func : cls list -> sig0 list -> efunc -> func option **)
+(** val infer_func :
+    hierarchy -> cls list -> sig0 list -> efunc -> func option **)
 
-let infer_func cl sg ef =
+let infer_func hier cl sg ef =
   let free =
     app (map (fun _ -> false) ef.eparams)
       (map (fun o -> match o with
@@ -39842,20 +39922,22 @@ let infer_func cl sg ef =
         (length ef.eextra))
       (Stdlib.Int.succ (Stdlib.Int.succ 0))
   in
-  (match iterate cl (map (fun s -> of_ty (snd s)) sg) free fuel ef.ebody g0 with
+  (match iterate cl (map (fun s -> of_ty (snd s)) sg) free hier fuel ef.ebody
+           g0 with
    | Some g ->
      (match complete ef.eextra (skipn (length ef.eparams) g) with
       | Some extra ->
         let locals = app ef.eparams extra in
         Some { fparams = ef.eparams; fextra = extra; fret = ef.eret; fbody =
-        (map (elab_stmt cl sg locals ef.eret) ef.ebody) }
+        (map (elab_stmt cl hier sg locals ef.eret) ef.ebody) }
       | None -> None)
    | None -> None)
 
-(** val infer_check_func : cls list -> sig0 list -> efunc -> func option **)
+(** val infer_check_func :
+    hierarchy -> cls list -> sig0 list -> efunc -> func option **)
 
-let infer_check_func cl sg ef =
-  match infer_func cl sg ef with
+let infer_check_func hier cl sg ef =
+  match infer_func hier cl sg ef with
   | Some f -> if check_func cl sg f then Some f else None
   | None -> None
 
@@ -39865,61 +39947,85 @@ type pfunc = { pparams : ty option list; pextra : ty option list;
 type event =
 | ECall of int * pty option list
 | ERet of pty option
+| EField of int * int * pty option
 
 (** val ecalls :
-    cls list -> pty list -> pty list -> fact list -> expr -> event list **)
+    cls list -> pty list -> hierarchy -> pty list -> fact list -> expr ->
+    event list **)
 
-let rec ecalls cl rets g n0 e =
+let rec ecalls cl rets hier g n0 e =
   let all =
     let rec all = function
     | [] -> []
-    | e' :: es' -> app (ecalls cl rets g n0 e') (all es')
+    | e' :: es' -> app (ecalls cl rets hier g n0 e') (all es')
     in all
   in
   (match e with
-   | Arith (_, a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
-   | Neg a -> ecalls cl rets g n0 a
-   | Not a -> ecalls cl rets g n0 a
-   | Compare (_, a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
-   | And (a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
-   | Or (a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
+   | Arith (_, a, b) ->
+     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
+   | Neg a -> ecalls cl rets hier g n0 a
+   | Not a -> ecalls cl rets hier g n0 a
+   | Compare (_, a, b) ->
+     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
+   | And (a, b) ->
+     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
+   | Or (a, b) ->
+     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
    | IfExp (c, a, b) ->
-     app (ecalls cl rets g n0 c)
-       (app (ecalls cl rets g (app (narrow true c) n0) a)
-         (ecalls cl rets g (app (narrow false c) n0) b))
+     app (ecalls cl rets hier g n0 c)
+       (app (ecalls cl rets hier g (app (narrow true c) n0) a)
+         (ecalls cl rets hier g (app (narrow false c) n0) b))
    | Call (f0, args) ->
      (match f0 with
-      | Func f -> (ECall (f, (map (iexpr cl rets g n0) args))) :: (all args)
-      | Ctor (_, _) -> all args
+      | Func f ->
+        (ECall (f, (map (iexpr cl rets hier g n0) args))) :: (all args)
+      | Ctor (c, _) ->
+        app
+          (let rec fields i = function
+           | [] -> []
+           | e' :: es' ->
+             (EField (c, i,
+               (iexpr cl rets hier g n0 e'))) :: (fields (Stdlib.Int.succ i)
+                                                   es')
+           in fields 0 args)
+          (all args)
       | Virt (tbl, _) ->
         app
-          (map (fun p -> ECall ((snd p), (map (iexpr cl rets g n0) args)))
-            tbl)
+          (map (fun p -> ECall ((snd p),
+            (map (iexpr cl rets hier g n0) args))) tbl)
           (all args))
-   | Field (a, _, _) -> ecalls cl rets g n0 a
-   | IsNone (a, _) -> ecalls cl rets g n0 a
-   | NotNone a -> ecalls cl rets g n0 a
-   | Concat (a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
+   | Field (a, _, _) -> ecalls cl rets hier g n0 a
+   | IsNone (a, _) -> ecalls cl rets hier g n0 a
+   | NotNone a -> ecalls cl rets hier g n0 a
+   | Concat (a, b) ->
+     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
    | StrCompare (_, a, b) ->
-     app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
-   | Len a -> ecalls cl rets g n0 a
+     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
+   | Len a -> ecalls cl rets hier g n0 a
    | Format args -> all args
    | ListLit (_, args) -> all args
-   | Index (a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
-   | Append (a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
+   | Index (a, b) ->
+     app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b)
+   | Append (a, b) ->
+     (match a with
+      | Field (_, c, i) ->
+        (EField (c, i,
+          (option_map (fun x -> PList0 x) (iexpr cl rets hier g n0 b)))) :: 
+          (app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b))
+      | _ -> app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b))
    | X (_, args) -> all args
    | _ -> [])
 
 (** val cstmt :
-    cls list -> pty list -> pty list -> fact list -> stmt -> event
-    list * (fact list * bool) **)
+    cls list -> pty list -> hierarchy -> pty list -> fact list -> stmt ->
+    event list * (fact list * bool) **)
 
-let rec cstmt cl rets g n0 s =
+let rec cstmt cl rets hier g n0 s =
   let go =
     let rec go n1 = function
     | [] -> ([], (n1, false))
     | x :: l' ->
-      let (e1, p) = cstmt cl rets g n1 x in
+      let (e1, p) = cstmt cl rets hier g n1 x in
       let (n2, a1) = p in
       let (e2, p0) = go n2 l' in
       let (n3, a2) = p0 in ((app e1 e2), (n3, ((||) a1 a2)))
@@ -39936,42 +40042,55 @@ let rec cstmt cl rets g n0 s =
   in
   (match s with
    | Assign (x, e) ->
-     ((ecalls cl rets g n0 e),
-       ((match iexpr cl rets g n0 e with
+     ((ecalls cl rets hier g n0 e),
+       ((match iexpr cl rets hier g n0 e with
          | Some t0 -> passign_narrow x t0 n0
          | None -> forget x n0),
        false))
-   | SetField (o, _, _, e) ->
-     ((app (ecalls cl rets g n0 o) (ecalls cl rets g n0 e)), (n0, false))
-   | ExprStmt e -> ((ecalls cl rets g n0 e), (n0, false))
+   | SetField (o, c, i, e) ->
+     (((EField (c, i,
+       (iexpr cl rets hier g n0 e))) :: (app (ecalls cl rets hier g n0 o)
+                                          (ecalls cl rets hier g n0 e))),
+       (n0, false))
+   | ExprStmt e -> ((ecalls cl rets hier g n0 e), (n0, false))
    | If (c, s1, s2) ->
      let (e1, p) = go (app (narrow true c) n0) s1 in
      let (n1, a1) = p in
      let (e2, p0) = go (app (narrow false c) n0) s2 in
      let (n2, a2) = p0 in
-     ((app (ecalls cl rets g n0 c) (app e1 e2)), ((join_narrow n1 a1 n2 a2),
-     ((&&) a1 a2)))
+     ((app (ecalls cl rets hier g n0 c) (app e1 e2)),
+     ((join_narrow n1 a1 n2 a2), ((&&) a1 a2)))
    | While (c, body) ->
      let inv = loop_inv n0 body in
-     ((app (ecalls cl rets g inv c) (fst (go (app (narrow true c) inv) body))),
+     ((app (ecalls cl rets hier g inv c)
+        (fst (go (app (narrow true c) inv) body))),
      (inv, false))
    | ForRange (x, a, b, _, body) ->
      let inv = range_inv n0 x body in
-     ((app (ecalls cl rets g n0 a)
-        (app (ecalls cl rets g n0 b) (fst (go inv body)))),
+     ((app (ecalls cl rets hier g n0 a)
+        (app (ecalls cl rets hier g n0 b) (fst (go inv body)))),
      (inv, false))
    | SetIndex (l, i, e) ->
-     ((app (ecalls cl rets g n0 e)
-        (app (ecalls cl rets g n0 l) (ecalls cl rets g n0 i))),
-       (n0, false))
+     (match l with
+      | Field (_, c, j) ->
+        (((EField (c, j,
+          (option_map (fun x -> PList0 x) (iexpr cl rets hier g n0 e)))) :: 
+          (app (ecalls cl rets hier g n0 e)
+            (app (ecalls cl rets hier g n0 l) (ecalls cl rets hier g n0 i)))),
+          (n0, false))
+      | _ ->
+        ((app (ecalls cl rets hier g n0 e)
+           (app (ecalls cl rets hier g n0 l) (ecalls cl rets hier g n0 i))),
+          (n0, false)))
    | ListLoop (x, _, k, body) ->
      let inv = list_inv n0 x k body in ((fst (go inv body)), (inv, false))
-   | SetGlobal (_, e) -> ((ecalls cl rets g n0 e), (n0, false))
-   | Print args -> ((flat_map (ecalls cl rets g n0) args), (n0, false))
+   | SetGlobal (_, e) -> ((ecalls cl rets hier g n0 e), (n0, false))
+   | Print args -> ((flat_map (ecalls cl rets hier g n0) args), (n0, false))
    | Return e0 ->
      (match e0 with
       | Some e ->
-        ((app (ecalls cl rets g n0 e) ((ERet (iexpr cl rets g n0 e)) :: [])),
+        ((app (ecalls cl rets hier g n0 e) ((ERet
+           (iexpr cl rets hier g n0 e)) :: [])),
           (n0, true))
       | None -> (((ERet (Some PNone)) :: []), (n0, true)))
    | Try (body, hs, orelse, fin) ->
@@ -39989,28 +40108,28 @@ let rec cstmt cl rets g n0 s =
    | _ -> ([], (n0, true)))
 
 (** val cstmts :
-    cls list -> pty list -> pty list -> fact list -> stmt list -> event
-    list * (fact list * bool) **)
+    cls list -> pty list -> hierarchy -> pty list -> fact list -> stmt list ->
+    event list * (fact list * bool) **)
 
-let rec cstmts cl rets g n0 = function
+let rec cstmts cl rets hier g n0 = function
 | [] -> ([], (n0, false))
 | x :: l' ->
-  let (e1, p) = cstmt cl rets g n0 x in
+  let (e1, p) = cstmt cl rets hier g n0 x in
   let (n1, a1) = p in
-  let (e2, p0) = cstmts cl rets g n1 l' in
+  let (e2, p0) = cstmts cl rets hier g n1 l' in
   let (n2, a2) = p0 in ((app e1 e2), (n2, ((||) a1 a2)))
 
 (** val is_ret : event -> bool **)
 
 let is_ret = function
-| ECall (_, _) -> false
 | ERet _ -> true
+| _ -> false
 
 (** val cbody :
-    cls list -> pty list -> pty list -> stmt list -> event list **)
+    cls list -> pty list -> hierarchy -> pty list -> stmt list -> event list **)
 
-let cbody cl rets g body =
-  let (es, p) = cstmts cl rets g [] body in
+let cbody cl rets hier g body =
+  let (es, p) = cstmts cl rets hier g [] body in
   let (_, a) = p in
   if (||) a (existsb is_ret es)
   then es
@@ -40028,29 +40147,29 @@ let is_hole = function
 | Some _ -> false
 | None -> true
 
-(** val pconstrain : bool -> pty -> pty option -> pty **)
+(** val pconstrain : hierarchy -> bool -> pty -> pty option -> pty **)
 
-let pconstrain free p o =
+let pconstrain hier free p o =
   if free
   then (match o with
-        | Some t0 -> (match pjoin p t0 with
+        | Some t0 -> (match pjoin_h hier p t0 with
                       | Some p' -> p'
                       | None -> p)
         | None -> p)
   else p
 
 (** val add_args :
-    ty option list -> pty list -> pty option list -> pty list **)
+    hierarchy -> ty option list -> pty list -> pty option list -> pty list **)
 
-let rec add_args os ps args =
+let rec add_args hier os ps args =
   match os with
   | [] -> ps
   | o :: os' ->
     (match ps with
      | [] -> ps
      | p :: ps' ->
-       (pconstrain (is_hole o) p (hd None args)) :: (add_args os' ps'
-                                                      (tl args)))
+       (pconstrain hier (is_hole o) p (hd None args)) :: (add_args hier os'
+                                                           ps' (tl args)))
 
 (** val map2 : ('a1 -> 'a2 -> 'a3) -> 'a1 list -> 'a2 list -> 'a3 list **)
 
@@ -40065,40 +40184,41 @@ let rec map2 f l1 l2 =
 type sig_state = (pty list * pty) list
 
 (** val fn_events :
-    cls list -> sig_state -> pfunc -> pty list -> event list **)
+    hierarchy -> cls list -> sig_state -> pfunc -> pty list -> event list **)
 
-let fn_events cl st pf ps =
+let fn_events hier cl st pf ps =
   let rets = map snd st in
   let free = app (map (fun _ -> false) pf.pparams) (map is_hole pf.pextra) in
   let g0 = app ps (map opt_pty pf.pextra) in
-  (match iterate cl rets free
+  (match iterate cl rets free hier
            (add
              (mul (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0)))
                (length pf.pextra))
              (Stdlib.Int.succ (Stdlib.Int.succ 0)))
            pf.pbody g0 with
-   | Some g -> cbody cl rets g pf.pbody
+   | Some g -> cbody cl rets hier g pf.pbody
    | None -> [])
 
 (** val fold_calls :
-    int -> ty option list -> pty list -> event list -> pty list **)
+    hierarchy -> int -> ty option list -> pty list -> event list -> pty list **)
 
-let rec fold_calls i os ps = function
+let rec fold_calls hier i os ps = function
 | [] -> ps
 | e :: evs' ->
   (match e with
    | ECall (f, args) ->
-     fold_calls i os (if (=) f i then add_args os ps args else ps) evs'
-   | ERet _ -> fold_calls i os ps evs')
+     fold_calls hier i os (if (=) f i then add_args hier os ps args else ps)
+       evs'
+   | _ -> fold_calls hier i os ps evs')
 
-(** val fold_rets : bool -> pty -> event list -> pty **)
+(** val fold_rets : hierarchy -> bool -> pty -> event list -> pty **)
 
-let rec fold_rets free r = function
+let rec fold_rets hier free r = function
 | [] -> r
 | e :: evs' ->
   (match e with
-   | ECall (_, _) -> fold_rets free r evs'
-   | ERet t0 -> fold_rets free (pconstrain free r t0) evs')
+   | ERet t0 -> fold_rets hier free (pconstrain hier free r t0) evs'
+   | _ -> fold_rets hier free r evs')
 
 (** val index_from : int -> 'a1 list -> (int * 'a1) list **)
 
@@ -40107,16 +40227,17 @@ let rec index_from i = function
 | x :: l' -> (i, x) :: (index_from (Stdlib.Int.succ i) l')
 
 (** val round :
-    cls list -> event list -> pfunc list -> sig_state -> sig_state **)
+    hierarchy -> cls list -> event list -> pfunc list -> sig_state ->
+    sig_state **)
 
-let round cl given pfs st =
-  let evss = map2 (fun pf s -> fn_events cl st pf (fst s)) pfs st in
+let round hier cl given pfs st =
+  let evss = map2 (fun pf s -> fn_events hier cl st pf (fst s)) pfs st in
   let calls = app given (concat evss) in
   map2 (fun ipf es ->
     let (i, pf) = ipf in
     let (s, evs) = es in
-    ((fold_calls i pf.pparams (fst s) calls),
-    (fold_rets (is_hole pf.pret) (snd s) evs))) (index_from 0 pfs)
+    ((fold_calls hier i pf.pparams (fst s) calls),
+    (fold_rets hier (is_hole pf.pret) (snd s) evs))) (index_from 0 pfs)
     (combine st evss)
 
 (** val state_eqb : sig_state -> sig_state -> bool **)
@@ -40129,14 +40250,15 @@ let state_eqb a b =
       (combine a b))
 
 (** val sig_iterate :
-    cls list -> event list -> pfunc list -> int -> sig_state -> sig_state **)
+    hierarchy -> cls list -> event list -> pfunc list -> int -> sig_state ->
+    sig_state **)
 
-let rec sig_iterate cl given pfs fuel st =
+let rec sig_iterate hier cl given pfs fuel st =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> st)
     (fun k ->
-    let st' = round cl given pfs st in
-    if state_eqb st st' then st else sig_iterate cl given pfs k st')
+    let st' = round hier cl given pfs st in
+    if state_eqb st st' then st else sig_iterate hier cl given pfs k st')
     fuel
 
 (** val fill_params : int -> ty option list -> pty list -> ty list **)
@@ -40171,13 +40293,14 @@ let holes_count pfs =
       k)
     0 pfs
 
-(** val call_sigs : cls list -> event list -> pfunc list -> sig0 list **)
+(** val call_sigs :
+    hierarchy -> cls list -> event list -> pfunc list -> sig0 list **)
 
-let call_sigs cl given pfs =
+let call_sigs hier cl given pfs =
   let st0 = map (fun pf -> ((map opt_pty pf.pparams), (opt_pty pf.pret))) pfs
   in
   let st =
-    sig_iterate cl given pfs
+    sig_iterate hier cl given pfs
       (add
         (mul (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0)))
           (holes_count pfs))
@@ -40193,8 +40316,99 @@ let ef_of pf s =
   { eparams = (fst s); eextra = pf.pextra; eret = (snd s); ebody = pf.pbody }
 
 (** val infer_program :
-    cls list -> event list -> pfunc list -> func option list **)
+    hierarchy -> cls list -> event list -> pfunc list -> func option list **)
 
-let infer_program cl given pfs =
-  let sg = call_sigs cl given pfs in
-  map2 (fun pf s -> infer_check_func cl sg (ef_of pf s)) pfs sg
+let infer_program hier cl given pfs =
+  let sg = call_sigs hier cl given pfs in
+  map2 (fun pf s -> infer_check_func hier cl sg (ef_of pf s)) pfs sg
+
+type fields_state = pty list list
+
+(** val fold_fields :
+    hierarchy -> int -> ty option list -> pty list -> event list -> pty list **)
+
+let rec fold_fields hier c os ps = function
+| [] -> ps
+| e :: evs' ->
+  (match e with
+   | EField (c', i, t0) ->
+     fold_fields hier c os
+       (if (=) c c'
+        then set_nth0 ps i
+               (pconstrain hier (is_hole (nth i os (Some TAny)))
+                 (nth i ps PAny0) t0)
+        else ps)
+       evs'
+   | _ -> fold_fields hier c os ps evs')
+
+(** val fill_fields : ty option list -> pty list -> ty list **)
+
+let rec fill_fields os ps =
+  match os with
+  | [] -> []
+  | o :: os' -> (fill_ret o (hd PAny0 ps)) :: (fill_fields os' (tl ps))
+
+(** val cl_of : ty option list list -> fields_state -> cls list **)
+
+let cl_of pcl fs =
+  map (fun ic -> fill_fields (snd ic) (nth (fst ic) fs [])) (index_from 0 pcl)
+
+(** val round_cl :
+    hierarchy -> ty option list list -> event list -> pfunc list ->
+    (sig_state * fields_state) -> sig_state * fields_state **)
+
+let round_cl hier pcl given pfs = function
+| (st, fs) ->
+  let cl = cl_of pcl fs in
+  let evss = map2 (fun pf s -> fn_events hier cl st pf (fst s)) pfs st in
+  let calls = app given (concat evss) in
+  ((map2 (fun ipf es ->
+     let (i, pf) = ipf in
+     let (s, evs) = es in
+     ((fold_calls hier i pf.pparams (fst s) calls),
+     (fold_rets hier (is_hole pf.pret) (snd s) evs))) (index_from 0 pfs)
+     (combine st evss)),
+  (map2 (fun ic ps -> let (c, os) = ic in fold_fields hier c os ps calls)
+    (index_from 0 pcl) fs))
+
+(** val fields_eqb : fields_state -> fields_state -> bool **)
+
+let fields_eqb a b =
+  (&&) ((=) (length a) (length b))
+    (forallb (fun xy -> ptys_eqb (fst xy) (snd xy)) (combine a b))
+
+(** val cl_iterate :
+    hierarchy -> ty option list list -> event list -> pfunc list -> int ->
+    (sig_state * fields_state) -> sig_state * fields_state **)
+
+let rec cl_iterate hier pcl given pfs fuel stf =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> stf)
+    (fun k ->
+    let stf' = round_cl hier pcl given pfs stf in
+    if (&&) (state_eqb (fst stf) (fst stf')) (fields_eqb (snd stf) (snd stf'))
+    then stf
+    else cl_iterate hier pcl given pfs k stf')
+    fuel
+
+(** val field_holes : ty option list list -> int **)
+
+let field_holes pcl =
+  fold_right (fun os k -> add (length (filter is_hole os)) k) 0 pcl
+
+(** val infer_classes :
+    hierarchy -> ty option list list -> event list -> pfunc list -> cls list **)
+
+let infer_classes hier pcl given pfs =
+  let st0 = map (fun pf -> ((map opt_pty pf.pparams), (opt_pty pf.pret))) pfs
+  in
+  let fs0 = map (map opt_pty) pcl in
+  let stf =
+    cl_iterate hier pcl given pfs
+      (add
+        (mul (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0)))
+          (add (holes_count pfs) (field_holes pcl)))
+        (Stdlib.Int.succ (Stdlib.Int.succ 0)))
+      (st0, fs0)
+  in
+  cl_of pcl (snd stf)
