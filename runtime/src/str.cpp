@@ -221,6 +221,13 @@ std::string_view strip_word(std::string_view t, bool last)
     return t.substr(r.begin, r.end - r.begin);
 }
 
+// The text of a number without the whitespace int() and float() take around it.
+std::string_view strip_number(std::string_view t)
+{
+    const snk_range r = snk_text_strip_number(t.data(), t.size());
+    return t.substr(r.begin, r.end - r.begin);
+}
+
 std::vector<char32_t> decode_all(std::string_view t)
 {
     std::vector<char32_t> out;
@@ -1667,7 +1674,7 @@ int parse_int(std::string_view text, std::int64_t& out)
 Int parse_big(std::string_view text, int base)
 {
     const std::string ascii = all_ascii(text) ? std::string(text) : ascii_digits(text);
-    const std::string_view t = strip_view(ascii, true, true);
+    const std::string_view t = strip_number(ascii);
     std::size_t at = 0;
     bool negative = false;
     if (at < t.size() && (t[at] == '+' || t[at] == '-'))
@@ -1705,7 +1712,7 @@ bool parse_float(std::string_view text, double& out)
         if (ascii != text)
             return parse_float(ascii, out);
     }
-    const std::string_view t = strip_view(text, true, true);
+    const std::string_view t = strip_number(text);
     std::size_t at = 0;
     bool negative = false;
     if (at < t.size() && (t[at] == '+' || t[at] == '-'))

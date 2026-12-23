@@ -75,8 +75,7 @@ in Reston, Virginia where he released several versions of the
 software.
 
 In May 2000, Guido and the Python core development team moved to
-)notice",
-R"notice(BeOpen.com to form the BeOpen PythonLabs team.  In October of the same
+BeOpen.com to form the BeOpen PythonLabs team.  In October of the same
 year, the PythonLabs team moved to Digital Creations, which became
 Zope Corporation.  In 2001, the Python Software Foundation (PSF, see
 https://www.python.org/psf/) was formed, a non-profit organization
@@ -218,7 +217,8 @@ breach of its terms and conditions.
 
 6. This License Agreement shall be governed by and interpreted in all
 respects by the law of the State of California, excluding conflict of
-law provisions.  Nothing in this License Agreement shall be deemed to
+)notice",
+R"notice(law provisions.  Nothing in this License Agreement shall be deemed to
 create any relationship of agency, partnership, or joint venture
 between BeOpen and Licensee.  This License Agreement does not grant
 permission to use BeOpen trademarks or trade names in a trademark
@@ -242,8 +242,7 @@ Reston, VA 20191 ("CNRI"), and the Individual or Organization
 source or binary form and its associated documentation.
 
 2. Subject to the terms and conditions of this License Agreement, CNRI
-)notice",
-R"notice(hereby grants Licensee a nonexclusive, royalty-free, world-wide
+hereby grants Licensee a nonexclusive, royalty-free, world-wide
 license to reproduce, analyze, test, perform and/or display publicly,
 prepare derivative works, distribute, and otherwise use Python 1.6.1
 alone or in any derivative version, provided, however, that CNRI's
@@ -376,7 +375,8 @@ are met:
  permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+)notice",
+R"notice("AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
 LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
 A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
 CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
@@ -398,8 +398,7 @@ https://github.com/majek/csiphash/
 ==============================================================================
 
 hash() of a str uses SipHash-1-3 as CPython's Python/pyhash.c has it, which is based on
-)notice",
-R"notice(csiphash. Its notice, as CPython keeps it:
+csiphash. Its notice, as CPython keeps it:
 
 What is used, from where, and what was changed:
 - snakehead/runtime/src/builtins.cpp: siphash13, through CPython's pyhash.c. Changes: C++, the rounds as lambdas.

@@ -126,6 +126,10 @@ inline bool snk_is_space(uint32_t c)
         || (c >= 0x2000 && c <= 0x200A) || c == 0x2028 || c == 0x2029 || c == 0x202F || c == 0x205F || c == 0x3000;
 }
 
+// The whitespace int() and float() take around a number: the same but for U+001C to U+001F, which
+// CPython's conversion leaves in the text (Py_ISSPACE is asked of what is ASCII).
+inline bool snk_is_number_space(uint32_t c) { return snk_is_space(c) && !(c >= 0x1C && c <= 0x1F); }
+
 // Where str.splitlines() ends a line.
 inline bool snk_is_line_break(uint32_t c)
 {
@@ -194,7 +198,10 @@ snk_piece snk_text_repr(char* out, size_t room, const char* t, size_t n, char qu
 // strip(): what is left of t, whitespace taken off.
 snk_range snk_text_strip(const char* t, size_t n, bool left, bool right);
 
-// The same less a word, the code points up to whitespace: the first one, or with `last` the last.
+// What is left of the text of a number, snk_is_number_space taken off both ends.
+snk_range snk_text_strip_number(const char* t, size_t n);
+
+// A text less a word, the code points up to whitespace: the first one, or with `last` the last.
 snk_range snk_text_strip_word(const char* t, size_t n, bool last);
 
 // -- numbers ---------------------------------------------------------------------------------

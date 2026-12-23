@@ -106,21 +106,22 @@ SNK_FORCE_INLINE snk_case case_of(snk_case how, bool first, bool cased, uint16_t
     return how;
 }
 
-SNK_FORCE_INLINE snk_range strip(const char* t, size_t n, bool left, bool right)
+// number: the whitespace is a number's
+SNK_FORCE_INLINE snk_range strip(const char* t, size_t n, bool left, bool right, bool number)
 {
     snk_range r;
     r.begin = 0;
     r.end = n;
     while (left && r.begin < r.end) {
         const snk_utf8_point p = snk_utf8_decode(t, r.end, r.begin);
-        if (!snk_is_space(p.code))
+        if (!(number ? snk_is_number_space(p.code) : snk_is_space(p.code)))
             break;
         r.begin = p.next;
     }
     while (right && r.end > r.begin) {
         const size_t start = snk_utf8_back(t, r.end);
         const snk_utf8_point p = snk_utf8_decode(t, r.end, start);
-        if (!snk_is_space(p.code))
+        if (!(number ? snk_is_number_space(p.code) : snk_is_space(p.code)))
             break;
         r.end = start;
     }
@@ -413,7 +414,8 @@ snk_piece snk_text_repr(char* out, size_t room, const char* t, size_t n, char qu
     return r;
 }
 
-snk_range snk_text_strip(const char* t, size_t n, bool left, bool right) { return strip(t, n, left, right); }
+snk_range snk_text_strip(const char* t, size_t n, bool left, bool right) { return strip(t, n, left, right, false); }
+snk_range snk_text_strip_number(const char* t, size_t n) { return strip(t, n, true, true, true); }
 
 snk_range snk_text_strip_word(const char* t, size_t n, bool last)
 {
@@ -462,7 +464,7 @@ size_t snk_text_ascii_digits(char* out, const char* t, size_t n)
 
 snk_parsed snk_text_parse_int(const char* t, size_t n)
 {
-    const snk_range r = strip(t, n, true, true);
+    const snk_range r = strip(t, n, true, true, true);
     size_t at = r.begin;
     bool negative = false;
     if (at < r.end && (get(t, at) == '+' || get(t, at) == '-')) {
@@ -496,7 +498,7 @@ snk_parsed snk_text_parse_int_base(const char* t, size_t n, int base)
 {
     if (base != 0 && (base < 2 || base > 36))
         return refused(SNK_ERR_BASE);
-    const snk_range r = strip(t, n, true, true);
+    const snk_range r = strip(t, n, true, true, true);
     size_t at = r.begin;
     bool negative = false;
     if (at < r.end && (get(t, at) == '+' || get(t, at) == '-')) {
