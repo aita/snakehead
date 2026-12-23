@@ -9,7 +9,12 @@
    no job listed after it starts, the ones listed before it still run (as a serial build would
    have run them), and the build fails with the first failure in the list's order, printed
    last. A job's [on_success] that raises is that job's failure: no later job starts, the jobs
-   running are waited for, and the exception is raised when they are done. *)
+   running are waited for, and the exception is raised when they are done.
+
+   A signal that ends this process (Toolchain.stoppable) ends the jobs running: each is sent
+   SIGTERM and waited for, its output file is removed, no [on_success] runs (so no key is written
+   for what it was making), and then the process ends by the signal. A compiler's own children
+   are its own to end: GCC's cc1plus may run on for a moment. *)
 
 type t = {
   provides : string list;  (** the names other jobs wait for *)
@@ -30,8 +35,6 @@ let default_count () =
   | _ -> max 1 (Domain.recommended_domain_count ())
 
 type state = Pending | Running | Done of int * string  (** exit status, output *)
-
-let rec waitpid pid = try Unix.waitpid [] pid with Unix.Unix_error (Unix.EINTR, _, _) -> waitpid pid
 
 let read_and_remove f =
   let text = try In_channel.with_open_bin f In_channel.input_all with Sys_error _ -> "" in
@@ -55,9 +58,20 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
     List.iter (fun d -> height.(d) <- max height.(d) (height.(i) + 1)) waits.(i)
   done;
   let state = Array.make n Pending in
-  let m = Mutex.create () and c = Condition.create () in
+  let m = Mutex.create () in
   let finished = Queue.create () in
-  let running = ref 0 and first_failed = ref n and printed = ref 0 in
+  let running = ref 0 in
+  (* what the scheduling thread sleeps on: a byte per job finished and per signal. A pipe and not
+     a condition: a signal's handler may write to it. The handler's write never blocks (POSIX): a
+     full pipe wakes the reader already. It is closed once no job runs, as a thread that waits
+     for one writes to it. *)
+  let wake_r, wake_w = Unix.pipe ~cloexec:true () in
+  if not Sys.win32 then Unix.set_nonblock wake_w;
+  let wake () = try ignore (Unix.write wake_w (Bytes.make 1 '.') 0 1) with Unix.Unix_error _ -> () in
+  Fun.protect ~finally:(fun () -> if !running = 0 then (Unix.close wake_r; Unix.close wake_w)) @@ fun () ->
+  Toolchain.stoppable ~wake @@ fun got ->
+  let pids = Array.make n None in
+  let first_failed = ref n and printed = ref 0 in
   (* the exception an [on_success] raised, and the job it was of *)
   let raised : (int * exn * Printexc.raw_backtrace) option ref = ref None in
   (* the jobs waiting for each job, and how many of its waits each job still has *)
@@ -77,19 +91,22 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
     match Unix.create_process_env s.prog (Array.of_list (s.prog :: s.args)) env Unix.stdin fd fd with
     | pid ->
       Unix.close fd;
+      pids.(i) <- Some pid;
       ignore (Thread.create (fun () ->
-          let code = match snd (waitpid pid) with Unix.WEXITED c -> c | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255 in
+          let code = match snd (Toolchain.waitpid pid) with Unix.WEXITED c -> c | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255 in
           let ended = Unix.gettimeofday () in
           Mutex.lock m;
           seconds.(i) <- ended -. started.(i);
           Queue.push (i, code, log) finished;
-          Condition.signal c;
+          (* (with the lock: the job is taken from the queue, and the pipe closed, after this) *)
+          wake ();
           Mutex.unlock m) ())
     | exception Unix.Unix_error (e, _, _) ->
       Unix.close fd;
       Out_channel.with_open_bin log (fun oc -> output_string oc (s.prog ^ ": " ^ Unix.error_message e ^ "\n"));
       Mutex.lock m;
       Queue.push (i, 127, log) finished;
+      wake ();
       Mutex.unlock m in
   (* print the jobs done, in the list's order, up to the first one not done (or the failure) *)
   let print_done () =
@@ -103,19 +120,42 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
         incr printed
       | Pending | Running -> continue := false
     done in
+  (* the jobs finished, waiting for one at least; [] when a signal came. The pipe is read first,
+     so that it never holds more than a few bytes; one of a job already taken only goes round
+     again. *)
+  let buf = Bytes.create 64 in
+  let rec take ~stopping =
+    (try ignore (Unix.read wake_r buf 0 64) with Unix.Unix_error (Unix.EINTR, _, _) -> ());
+    Mutex.lock m;
+    let items = List.of_seq (Queue.to_seq finished) in
+    Queue.clear finished;
+    Mutex.unlock m;
+    if items <> [] || (got () <> None && not stopping) then items else take ~stopping in
+  let forget (i, _, log) =
+    decr running;
+    pids.(i) <- None;
+    try Sys.remove log with Sys_error _ -> () in
+  let rec stop () =
+    if !running > 0 then begin
+      List.iter forget (take ~stopping:true);
+      stop ()
+    end in
   let rec loop () =
     let ready = List.filter (fun i -> state.(i) = Pending && i < !first_failed && remaining.(i) = 0) (List.init n Fun.id) in
     let ready = List.stable_sort (fun a b -> compare height.(b) height.(a)) ready in
     let slots = count - !running in
     List.iteri (fun k i -> if k < slots then launch i) ready;
     if !running > 0 then begin
-      Mutex.lock m;
-      while Queue.is_empty finished do Condition.wait c m done;
-      let items = List.of_seq (Queue.to_seq finished) in
-      Queue.clear finished;
-      Mutex.unlock m;
+      let items = take ~stopping:false in
+      if got () <> None then begin
+        List.iter forget items;
+        Array.iter (Option.iter Toolchain.stop_child) pids;
+        stop ();
+        failwith "interrupted"   (* (not seen: the signal ends the process first) *)
+      end;
       List.iter (fun (i, code, log) ->
           decr running;
+          pids.(i) <- None;
           Syntax.Timing.job
             ~label:(match js.(i).name, js.(i).label with Some l, _ | None, Some l -> l | None, None -> Filename.basename js.(i).step.prog)
             ~started:started.(i) ~seconds:seconds.(i) ~status:code;
