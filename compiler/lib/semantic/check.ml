@@ -7672,12 +7672,13 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
             | Some v, _ -> Some v
             | None, _ -> (match Hashtbl.find_opt fs.vars n with Some v when v.vglobal = None || at_top -> Some v | _ -> None))
           | None -> None in
-        (* dynamic code: a clause inside this one with the same name rebinds and unbinds it. The
-           local of that name holds the exception from this clause's start, and what follows the
-           clause inside reads it (all of this clause does where that one is in a loop) *)
+        (* dynamic code: the local of that name holds the exception from this clause's start, for the
+           closures that read it. A clause inside this one with the same name rebinds and unbinds
+           it: what follows that clause reads the local (all of this clause does where that one is
+           in a loop, or where a nested function assigns the name) *)
         let rebinds body = match h.hname with Some n -> Hashtbl.mem (W.handler_names body) n | None -> false in
         let renamed = match unbind with
-          | Some v when dynamic_now () && v.vty = TAny && rebinds h.hbody -> Some v
+          | Some v when dynamic_now () && v.vty = TAny -> Some v
           | _ -> None in
         let rec in_loop (s : A.stmt) = match s.s with
           | A.For _ | A.While _ -> rebinds [ s ]
@@ -7692,7 +7693,7 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
             (* the local of that name is assigned in the clause (below): the clause's own needs another C++ name *)
             if dynamic_now () && unbind <> None then v.cname_ <- Hidden.scoped_cpp n h.hloc;
             let saved = fs.scoped in
-            if renamed = None || not (List.exists in_loop h.hbody) then fs.scoped <- (n, v) :: fs.scoped;
+            if renamed = None || not (List.exists in_loop h.hbody || List.mem n (W.nested_nonlocals fs.body_ast)) then fs.scoped <- (n, v) :: fs.scoped;
             (Some v, saved)
           | None -> (None, fs.scoped)) in
         fs.handler <- var :: fs.handler;
