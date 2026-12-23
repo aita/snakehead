@@ -487,6 +487,8 @@ let ops =
 (* an Any where an int or a float is expected (Check.overload_by_kind) *)
 let to_int_name = "<int>"
 let to_float_name = "<float>"
+(* an Any's items, as a list of Anys, of floats, ... (Decl.dynamic_instances) *)
+let items_names = [ (Hir.TAny, "<items>"); (TFloat, "<items float>"); (TInt, "<items int>"); (TStr, "<items str>") ]
 
 let inplace_name op = "<i" ^ op ^ ">"
 let inplace_op n =

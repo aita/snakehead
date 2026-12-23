@@ -1583,6 +1583,7 @@ let default_as ty (p : param) =
   match p.pdefault with
   | Some { e = Call (Builtin { bk = AnyBox; _ }, [ d ], _); _ } when equal_ty ty d.ty -> Some d
   | Some ({ e = None_; _ } as d) when (match ty with TOptional _ -> true | _ -> false) -> Some { d with ty }
+  | Some ({ e = None_; _ } as d) when ty = TAny && d.ty <> TAny -> Some (to_any d.loc { d with ty = TNone })
   | d -> d
 
 let moved_facts ~from ~into =
@@ -1754,6 +1755,54 @@ let overrides classes =
                 | _ -> ())
               | _ -> ()) cls.methods
       | _ -> ()) classes
+
+(* The generic methods of a standard module's classes for dynamic code, which looks a method up by name
+   when it runs (r.sample(xs, 2)): each with Any for its type parameters, under the hidden name whose
+   shown one the engines' tables have (Hir.shown_own), calling the generic one. Of a method that takes
+   or gives what dynamic code does not pass yet, none. *)
+let dynamic_instances classes =
+  if Hashtbl.length dynamic_mods > 0 then
+    List.iter (fun ((cls : cls), _, _) ->
+        if Stdmods.is_std_module cls.cmod && cls.tparams = [] then
+          cls.methods <- List.concat_map (fun (m : meth) ->
+              let tparams = m.mast.type_params in
+              let rec any (t : ty) = match t with
+                | TVar n when List.exists (fun (p : A.type_param) -> p.tname = n) tparams -> TAny
+                | t -> map_ty any t in
+              let kind (p : param) = match any p.pty with
+                | TIter t when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items t)
+                | TOptional (TIter t) when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items_or_none t)
+                | t when dyn_reads_as t -> Some (t, `Same)
+                | _ -> None in
+              let kinds = List.map kind m.msig.params in
+              if tparams = [] || List.exists (fun (p : A.type_param) -> p.tbound <> None) tparams || is_class_level m || is_user_property m
+                 || List.exists (fun (p : param) -> p.pkind = VarArgs || p.pkind = KwArgs) m.msig.params
+                 || List.mem None kinds || not (any m.msig.ret = TNone || dyn_reads_as (any m.msig.ret)) then [ m ]
+              else begin
+                let loc = m.mloc in
+                let e d = A.mk d loc in
+                let params = List.map2 (fun (p : param) k -> (p, Option.get k)) m.msig.params kinds in
+                let given ((p : param), (_, how)) =
+                  let x = e (A.Name p.pname) in
+                  let call n = e (A.Call (e (A.Name n), [ x ], [])) in
+                  match how with
+                  | `Same -> x
+                  | `Items t -> call (List.assoc t Dynamic.items_names)
+                  | `Items_or_none t ->
+                    let items = e (A.Call (e (A.Name (Hidden.builtin "iter")), [ call (List.assoc t Dynamic.items_names) ], [])) in
+                    e (A.IfExp (e (A.Compare (x, [ A.Is ], [ e (A.Constant A.None_) ])), e (A.Constant A.None_), items)) in
+                let by_name, positional = List.partition (fun ((p : param), _) -> p.pkind = KwOnly) params in
+                let call = e (A.Call (e (A.Attribute (e (A.Name "self"), m.mname)), List.map given positional,
+                                      List.map (fun ((p : param), k) -> { A.arg = Some p.pname; value = given (p, k); kloc = loc }) by_name)) in
+                let name = Printf.sprintf "%s%d_%s_%s" own_prefix (String.length m.mname) m.mname cls.cname in
+                Hashtbl.replace Syntax.Diag.shown_names name m.mname;
+                [ m;
+                  { m with mname = name;
+                           mast = { m.mast with fname = name; type_params = []; returns = None;
+                                                body = [ { A.s = (if m.msig.ret = TNone then A.Expr call else A.Return (Some call)); sloc = loc } ] };
+                           msig = { params = List.map (fun ((p : param), (t, _)) -> { p with pty = t; pdefault = default_as t p; pvar = new_var p.pname t }) params; ret = any m.msig.ret };
+                           mbody = []; moverrides = []; mdoc = None } ]
+              end) cls.methods) classes
 
 (* What a maker that always raises says, by its Hir.meth_key: its class's __init__ takes an
    argument of the shape in another type. Lifetime: the process. *)

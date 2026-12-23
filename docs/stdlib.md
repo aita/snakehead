@@ -195,7 +195,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     keeps its state in the module. `seed(n)` takes an int of any size; without a seed the runtime
     seeds from the clocks, so two runs differ. `choice`, `shuffle`, `sample`, `choices` are
     generic over a list's items; a `range(...)` or a tuple given to `sample` is a list first
-    (CPython takes a range as it is, so a huge one costs memory here). Tests:
+    (CPython takes a range as it is, so a huge one costs memory here).
+    Dynamic code finds a `Random`'s generic methods by name too: a generic method of a standard
+    module's class has an instance for Anys in a program with dynamic code
+    (`Decl.dynamic_instances`, `tests/vm/cases/dynamic_generic_methods.py`). Tests:
     `tests/cases/std_random.py`; 18 of the 74 tests of `test_random.py`
     (`tests/cpython_lib_test.py random`, the others named with their reasons).
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,

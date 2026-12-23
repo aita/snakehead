@@ -323,6 +323,9 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name n; _ }, [ a; b ], []) when Dynamic.inplace_op n <> None ->
     let x = as_bound (check_expr fs a) in
     dyn (Option.get (Dynamic.inplace_op n)) TAny loc [ x; as_bound (check_expr fs b) ]
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when List.exists (fun (_, i) -> i = n) Dynamic.items_names ->
+    let t = fst (List.find (fun (_, i) -> i = n) Dynamic.items_names) in
+    dyn_to loc ~target:(TList t) (dyn "builtin:list*1" TAny loc [ check_expr fs a ])
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.to_float_name || n = Dynamic.to_int_name ->
     dyn_to loc ~target:(if n = Dynamic.to_int_name then TInt else TFloat) (check_expr fs a)
   | A.Attribute ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, ("__name__" | "__qualname__"))
@@ -6060,6 +6063,17 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     let params = List.map (fun p -> { p with pty = member_ty c p.pty }) m.msig.params in
     List.iter (fun p -> no_inner_self loc c m.mcls p.pty) m.msig.params;
     let mret = member_ty c m.msig.ret in
+    (* (in dynamic code, an Any given to a generic method: its instance for Anys, Decl.dynamic_instances) *)
+    let for_anys =
+      if m.mast.type_params = [] || not (dynamic_now ()) then None
+      else
+        match List.find_opt (fun (o : meth) -> o != m && shown_own o.mname = m.mname) m.mcls.methods with
+        | Some o when List.exists (fun (a : A.expr) -> match a.desc with
+            | A.Starred _ | A.GeneratorExp _ | A.Lambda _ -> false
+            | _ -> (try (check_expr_ fs a).ty = TAny with Syntax.Diag.Error _ -> false)) (args @ List.map (fun (k : A.keyword) -> k.value) kws) -> Some o
+        | _ -> None in
+    if for_anys <> None then object_method_call fs loc f b c (Option.get for_anys).mname args kws
+    else
     if m.mast.type_params <> [] then begin
       if mentions_self m.msig.ret then no_inner_self loc c m.mcls (TList m.msig.ret);
       (* a generic method: its type arguments inferred as a generic function's *)
@@ -12946,6 +12960,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let menv = menv () in
     check_bases !classes;
     overrides !classes;
+    dynamic_instances !classes;
     add_default_trampolines !classes;
     value_structs !classes;
     add_makers menv !classes;
