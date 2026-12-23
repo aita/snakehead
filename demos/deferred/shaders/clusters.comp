@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: MIT
+#version 450
+// Cuts the view into blocks (16 x 9 over the screen, 24 by distance) and lists the lights that
+// reach each one, so a pixel is lit by its block's lights and not by all of them.
+#extension GL_GOOGLE_include_directive : require
+#define FRAME_SET 2
+#include "frame.glsl"
+
+layout(local_size_x = 16, local_size_y = 9, local_size_z = 1) in;
+
+struct Light { vec4 position_reach; vec4 color; };
+layout(std430, set = 0, binding = 0) readonly buffer Lights { Light lights[]; };
+layout(std430, set = 1, binding = 0) writeonly buffer Clusters { uint clusters[]; };
+
+float slice_start(uint k) {
+    return k == 0u ? eye.w : CLUSTER_NEAR * pow(CLUSTER_FAR / CLUSTER_NEAR, float(k) / float(CLUSTERS.z));
+}
+
+void main() {
+    uvec3 c = gl_GlobalInvocationID;
+    float near = slice_start(c.z);
+    float far = slice_start(c.z + 1u);
+    vec2 above_left = vec2(c.xy) / vec2(CLUSTERS.xy);
+    vec2 below_right = vec2(c.xy + 1u) / vec2(CLUSTERS.xy);
+    vec3 a = view_point(above_left, near), b = view_point(above_left, far);
+    vec3 d = view_point(below_right, near), e = view_point(below_right, far);
+    vec3 low = min(min(a, b), min(d, e));
+    vec3 high = max(max(a, b), max(d, e));
+
+    uint first = (c.x + CLUSTERS.x * (c.y + CLUSTERS.y * c.z)) * CLUSTER_WORDS;
+    uint found = 0u;
+    uint total = uint(counts.x);
+    for (uint i = 0u; i < total && found < CLUSTER_WORDS - 1u; i++) {
+        vec4 light = lights[i].position_reach;
+        vec3 p = (view * vec4(light.xyz, 1.0)).xyz;
+        vec3 off = p - clamp(p, low, high);
+        if (dot(off, off) < light.w * light.w) {
+            found++;
+            clusters[first + found] = i;
+        }
+    }
+    clusters[first] = found;
+}
