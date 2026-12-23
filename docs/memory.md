@@ -362,12 +362,15 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   of the collecting thread's list. A job's heap traces only the frames above the job's start
   (`JobState::shadow_base`): below it, on the caller's thread, they are the caller's heap's.
 - **Safe points** (`compiler/lib/lower/shadow.ml`, `with_safe_points`), in a function that may
-  allocate and counts its depth (below): `snakehead::shadow::safe_point()` outside a loop after
-  each statement whose own expressions call something (after the tests that follow the call: an
-  exception the call left pending is tested first; none after a return or a raise), and inside
-  a loop one at the head of each body that calls anything, before its statements, instead of
-  one after each (step 4). Outside loops they run once per call, which also covers a recursion
-  with no loop. They are put in before the liveness,
+  allocate and counts its depth (below): `snakehead::shadow::safe_point()` at the head of each
+  loop's body that calls anything, before its statements (step 4), and outside loops after the
+  first statement on each path that makes a call which may come back to the function (a call of
+  the program's code), which covers a recursion with no loop. A later one follows only a statement
+  that calls something of the runtime which may allocate any amount (a list built, a string
+  formatted). None follows a statement that only makes an object of a fixed size or does int
+  arithmetic, so a leaf that makes one node has none: what calls it does. It goes after the
+  tests that follow the call (an exception the call left pending is tested first), and none
+  after a return or a raise. They are put in before the liveness,
   which counts each as a call, so a reference live across one is in a slot. A safe point is two
   loads and a compare: `snakehead::gc::step_wanted()`, the bytes allocated against the mark
   `collect_step()` set (`State::step_at`: 64 KiB on while a mark, a sweep or the walk is under
@@ -387,6 +390,20 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   call that may raise, its own statement in its body). An audit of the generated C++ of every
   case and corpus program found no call of the program's code inside a larger expression but
   those.
+- **The frame is pushed where a collection may first run**: before the first statement of the
+  body that makes a call which may reach a safe point. The parameters and the locals declared by
+  then are stored as it is pushed, and a path that returns before (a recursion's leaf) pushes
+  none. A collection runs only at a safe point, never at an allocation, so making an object
+  whose `__init__` allocates nothing and int arithmetic (`bounded`) count as no call here and in
+  the liveness: a local used after them alone needs no slot.
+- **A slot is emptied once its local is not used again** (`unroot<k>(frame)`, after the statement
+  that last uses it, in the block that declares it), where a collection may still run after it: in
+  the rest of the function, or in the loop's next iteration. A slot is a root for as long as its
+  frame lives, so what a long-running function made, used and left would be marked by every
+  collection until it returns ("The cost of 0.2's collection", below). Not for an `int`'s slot (a
+  `Big` is small, and eager freeing has its own rule), an object's storage, a value the pass bound, a
+  local that another is a reference to, nor in a generator's machine, whose labels enter its
+  blocks anywhere.
 - **A mark ends.** A step traces about one object per 16 bytes allocated since the last; a
   program that allocates at every statement (bintrees) makes new grey objects and barrier
   entries faster than that, and the first mark never ended (one collection in 540 MB). The
@@ -524,7 +541,80 @@ ran. Code that does not allocate (aobench, nbody) pays about 2%. A program that 
 now runs in a heap the size of what it keeps, 12 to 150 times smaller, and is faster where it
 reuses that heap's cells rather than taking new pages (interp, words, pixels). bintrees, whose
 long-lived tree each mark traces again, is 22% slower for 16 times less memory; the host form of
-bench/bintrees_gc already paid that under 0.1.
+bench/bintrees_gc already paid that under 0.1. (That table is step 4's; what came of it is next.)
+
+#### The cost of 0.2's collection
+
+Where bintrees' time went, and what was taken out of it. Another machine than the table above
+(4 virtual CPUs of a shared Xeon at 2.1 GHz, Linux, clang 18.1, release): times are the minimum
+of 9 interleaved runs at depth 18, whose noise is several per cent from one series to the next;
+instructions are callgrind's at depth 14, which repeat from run to run.
+
+| build | time | against 0.1 | instructions | peak |
+|---|---|---|---|---|
+| 0.1 | 1.832 s | | 444.0 M | 2142 MB |
+| 0.2 before, `off` (no frames, no safe points) | 1.840 s | +0.4% | 497.1 M | 2142 MB |
+| 0.2 before, safe points that never take a step | 2.188 s | +19.4% | 658.1 M | 2141 MB |
+| 0.2 before | 2.315 s | +26.3% | 994.2 M | 157 MB |
+| now, safe points that never take a step | 1.945 s | +6.2% | 561.3 M | 2142 MB |
+| **now** | 1.872 s | **+2.2%** | 845.6 M | 80 MB |
+
+(another series the same day: 0.1 1.875 s, before 2.375 s, +26.7%, now 1.985 s, +5.9%.)
+
+- **Frames and safe points were the larger part of the time**: 161 M instructions, of them
+  now 64 M. `make` pushed a frame in its leaf calls too, had five slots in it, stored two
+  of them again after the call that takes them, and had three safe points a call; `check`,
+  whose `int` result may be a big one and so "may allocate", had a frame in its leaves and two
+  safe points. Now each has two slots, one safe point, and no frame in a leaf (the rules are
+  above: "Safe points", "The frame is pushed where a collection may first run"). An argument of
+  a program's function or of an object's construction is no longer stored again after the call:
+  the callee takes it by value.
+- **Collection was 336 M instructions, now 284 M.** Timed inside the steps at depth 18: before,
+  0.56 s of marks and 0.31 s of sweeps, 33 collections with up to 57 MB live; now about 0.52 s
+  and 0.03 s, 90 collections with up to 28 MB live.
+  - *A dead local's slot.* `check(make(stretch))` in `main` left the stretch tree, a million nodes, in
+    `main`'s slot, and every mark of the run traced it. The temporary has no slot now (only the
+    call that takes it uses it, and the callee keeps it), and a slot whose local is not
+    used again is emptied (`unroot`). The peak halves. Marks do not get cheaper in total, as the
+    pacing starts one for each live size allocated: less live, more of them.
+  - *Sweeping.* A page the mark reached nothing in was freed cell by cell, a write to each. Now
+    it is set aside whole (`Records::vacant`), and the allocator bumps a pointer through it before
+    it takes a new page: 48 M instructions of sweep to 13 M, 0.21 s to 0.03 s (some of that time
+    is not saved but moves to the allocation, which now touches the cells first: over the whole
+    program the times moved within the noise, -4% to +1%; instructions -3% on bintrees, -2.5% on
+    interp, -1.3% on words).
+  - *Marking.* The cell's index in its page is a multiplication by the inverse kept in the page's
+    header, not a division: 4% of the marks' time (0.522 s to 0.499 s).
+- **The allocation path costs what it did under 0.1** (about 56 instructions an object, a few more while a
+  sweep is under way).
+- **Rejected: prefetching the grey objects.** A queue of 8 objects between the grey stack and their
+  tracing, each prefetched as it enters: marks 0.542 s to 0.693 s on bintrees (+28%), and no gain
+  on words or interp. The stack visits a tree in the order it was allocated, which the
+  caches and the hardware's prefetcher already follow; the queue only breaks that order.
+- **Not taken: a later mark.** What is left is mostly the marks of what lives. Starting one at 1.5
+  times what is live instead of once gave 1.902 s against 1.985 s in one series (1.4% over 0.1;
+  2.4% under it in another) with a peak of 102 MB instead of 80; at 2 times, 1.805 s (3.7% under 0.1) and
+  121 MB, still less than the 157 MB of before. It is a trade of every program's and every host's
+  memory for time (at 2 times the heap reaches `Settings::heap_limit`'s default of 3 times before
+  a mark has begun), so the pacing stays as it was.
+- **0.1's time has a cost of its own**: it never frees, and 0.8 to 0.9 s of its 1.95 s is the system
+  giving it 2.1 GB of new pages (0.04 s now). In its own code it is still well ahead: 1.1 s
+  against 1.9 s.
+
+The other programs, the same way (minimum of 9 runs; the host form, 5; instructions at the small size):
+
+| program | 0.1 | 0.2 before | now | instructions, before → now | peak, 0.1 / before / now |
+|---|---|---|---|---|---|
+| aobench | 0.190 s | 0.189 s | 0.190 s | 29.14 → 29.13 M | 13 / 13 / 13 MB |
+| nbody | 0.389 s | 0.402 s | 0.399 s | 89.93 → 89.83 M | 13 / 13 / 13 MB |
+| pixels | 1.438 s | 1.383 s | 1.227 s | 141.2 → 138.2 M | 1472 / 222 / 222 MB |
+| words | 0.475 s | 0.410 s | 0.392 s | 202.2 → 198.0 M | 430 / 16 / 16 MB |
+| interp | 2.328 s | 1.634 s | 1.536 s | 396.6 → 380.0 M | 1957 / 13 / 13 MB |
+| bintrees, collector (`bench/bintrees_gc`) | 3.185 s | 2.507 s | 2.212 s | | 1981 / 403 / 404 MB |
+
+A vacant page may still wait to be taken when a later sweep starts, whose turn has not come to it:
+its first cell is then marked like any cell taken from such a page (the first version did not, and
+the sweep freed a live node; `gc_a_vacant_page_taken_before_the_next_sweep_reaches_it`).
 
 ## Objects in their function's frame (escape analysis)
 
