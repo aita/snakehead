@@ -7531,7 +7531,14 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
             | Some { loc; _ } -> error loc "only a name is supported after `as`"
           in
           let exc = ref !code_ran and fin = ref !code_ran in
+          let start = fs.narrowed in
           let inner = within (FTry { exc; fin }) (fun () -> nest rest) in
+          (* an __exit__ that can return True may swallow an exception anywhere in the body: after
+             the statement only what held before it, and the body cannot have undone, holds too *)
+          if exit.msig.ret = TBool then begin
+            let ran = if rest = [] then body else [ { A.s = A.With (rest, body); sloc = loc } ] in
+            fs.narrowed <- meet [ fs.narrowed; kill_assigned fs start ran ]
+          end;
           join [ !exc; !fin ];
           bump ();
           [ mk_stmt (With (m, var, enter, exit, inner)) loc ]
