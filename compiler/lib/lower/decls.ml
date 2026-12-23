@@ -313,7 +313,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let body = finish_body fx (lblock fx top_sx f.body) in
   let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
-  let hidden = !Lctx.init_of = None && Semantic.Names.is_hidden f.name in
+  let hidden = !Lctx.init_of = None && Semantic.Names.is_made f.name in
   let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
   let body = trace_entry (m.mod_name ^ ":" ^ f.name) None f.fsig.params @ body in
   C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;

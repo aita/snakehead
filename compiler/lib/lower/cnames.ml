@@ -288,7 +288,7 @@ let type_desc (t : ty) =
   | t -> internal "type() of a %s (the checker rejects it)" (ty_name t)
 
 let param_ty ?(q = "") (t : ty) =
-  match t with TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
+  match t with TNone -> "snakehead::NoneType" | TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
 
 (* A field type held in a snakehead::member<T>: a reference to an object, which the member shades
    when it is stored. *)

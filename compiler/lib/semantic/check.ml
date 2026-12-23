@@ -5601,6 +5601,12 @@ and call_global fs ?expected loc n args kws =
     match simple_args fs loc n args kws 1 with
     | [ x ] -> call_builtin (EnumOf en) (TEnum en) loc [ expect_ty x.loc ~target:(enum_value_ty en) (enum_as_value x) ]
     | _ -> assert false)
+  | Some (GFunc fn) when func_variants fs fn <> [] ->
+    variant_call loc fn.name (fn :: func_variants fs fn) (fun (g : func) ->
+        if g.fast.type_params <> [] then generic_call fs loc g args kws
+        else
+          let xs, order = bind_args ~floats:(Stdmods.is_std_module g.fmod) fs loc g.fsig.params args kws in
+          mk (Call (Func g, xs, order)) g.fsig.ret loc)
   | Some (GFunc fn) when implicit_func fn -> implicit_call fs loc fn args kws
   | Some (GFunc fn) when fn.fast.type_params <> [] -> generic_call fs loc fn args kws
   | Some (GFunc { fmod = "math"; name = ("floor" | "ceil" | "trunc") as name; _ })
@@ -6048,6 +6054,14 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   | None when is_namedtuple c && List.mem attr [ "_asdict"; "_make"; "_fields"; "count"; "index" ] ->
     error loc "a NamedTuple's %s is not supported yet" attr
   | Some m when is_property m -> error loc "%s is a property: read it without calling it" attr
+  | Some m when meth_variants c m <> [] ->
+    variant_call loc attr (m :: meth_variants c m) (fun (o : meth) ->
+        if o == m then own_method_call fs loc f b c (Some m) attr args kws else object_method_call fs loc f b c o.mname args kws)
+  | found -> own_method_call fs loc f b c found attr args kws
+
+(* The call of the method itself, [found] by the name [attr], where no overload of it is a def of its own *)
+and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth option) attr args kws =
+  match found with
   | Some m when implicit_meth m ->
     if String.length attr > 4 && String.sub attr 0 2 = "__" then
       error loc "calling %s directly is not supported" attr;
@@ -6467,6 +6481,30 @@ and overload_call fs loc (fn : func) (args : A.expr list) kws =
   let pos, named = overload_args fs args kws in
   overload_pick fs loc fn.name ~std:(Stdmods.is_std_module fn.fmod) (List.map fst (Hashtbl.find overloads (func_key fn))) fn.fsig pos named
     (fun slots order -> mk (Call (Func fn, slots, order)) fn.fsig.ret loc)
+
+(* The defs of the other overloads of [fn], where one is generic (Syntax.Overloads.variants) *)
+and func_variants fs (fn : func) =
+  if fn.name = "" || fn.name.[0] = '$' then []
+  else
+    let globals = (module_menv fs fn.fmod).globals in
+    let rec from k = match Hashtbl.find_opt globals (Syntax.Overloads.variant k fn.name) with
+      | Some (GFunc g) when g.fmod = fn.fmod -> g :: from (k + 1)
+      | _ -> [] in
+    from 1
+
+and meth_variants (c : cls) (m : meth) =
+  if m.mname = "" || m.mname.[0] = '$' then []
+  else
+    let rec from k = match List.find_opt (fun (o : meth) -> o.mname = Syntax.Overloads.variant k m.mname) m.mcls.methods with
+      | Some o -> o :: from (k + 1)
+      | None -> [] in
+    ignore c; from 1
+
+(* The call of the first of the overloads' defs that takes the arguments, as mypy does *)
+and variant_call : 'a. A.loc -> string -> 'a list -> ('a -> expr) -> expr = fun loc name defs call ->
+  match List.find_opt (fun d -> try Syntax.Diag.quietly (fun () -> ignore (call d)); true with Syntax.Diag.Error _ -> false) defs with
+  | Some d -> call d
+  | None -> error loc "no overload of %s takes these arguments" name
 
 (* The arguments of a call of overloads, checked without a type expected *)
 and overload_args fs (args : A.expr list) kws =

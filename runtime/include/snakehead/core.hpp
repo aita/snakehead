@@ -491,6 +491,8 @@ inline void trace(Tracer&, const std::monostate&) {}
 
 // None where C++ needs a type: a generator's send or return type when it is None.
 struct NoneType {
+    constexpr NoneType() = default;
+    constexpr NoneType(std::nullptr_t) {}   // (None given to a parameter that takes nothing else)
     friend constexpr bool operator==(NoneType, NoneType) { return true; }
 };
 inline void trace(Tracer&, const NoneType&) {}

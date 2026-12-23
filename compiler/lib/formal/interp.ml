@@ -5847,7 +5847,7 @@ and translate_plain env (k : key) : F.func =
     ignore (fresh ctx); ignore (fresh ctx); ignore (fresh ctx);
     if f.captures_self <> None then ignore (fresh ctx);
     ctx.varargs <- varargs_of f.fsig;
-    ctx.frame <- frame_of f.fmod f.name (Semantic.Names.is_hidden f.name);
+    ctx.frame <- frame_of f.fmod f.name (Semantic.Names.is_made f.name);
     let r = gen_func env ctx ~caps:f.captures (param_vars f.fsig) f.body in
     Hashtbl.replace gen_try_table (fidx env k) !gen_try_states;
     r
@@ -5884,7 +5884,7 @@ and translate_plain env (k : key) : F.func =
     if f.captures_self <> None then ignore (fresh ctx);
     ctx.varargs <- varargs_of f.fsig;
     ctx.frame <- frame_of f.fmod (if f.name = "$init" then "<module>" else if f.name = "lambda" then "<lambda>" else f.name)
-                   (Semantic.Names.is_hidden f.name && f.name <> "$init");
+                   (Semantic.Names.is_made f.name && f.name <> "$init");
     func_body env ctx ~caps:f.captures (param_vars f.fsig) f.body
   | KMeth m when generated m -> generated_body env m
   | KMeth m when List.mem_assq m !inst_binds && !cur_binds == [] ->

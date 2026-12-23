@@ -44,7 +44,7 @@ let is_recursive_meth (m : meth) =
 let counts_func (f : func) =
   let r =
     f.extern = None
-    && (Hashtbl.fold (fun _ (g : func) acc -> acc || g == f) Context.mod_inits false || not (Names.is_hidden f.name))
+    && (Hashtbl.fold (fun _ (g : func) acc -> acc || g == f) Context.mod_inits false || not (Names.is_made f.name))
     && ((not (Stdmods.is_std_module f.fmod)) || is_recursive_func f) in
   Facts.note "counts" (fact_func_key f) (fun () -> fact_bool r); r
 

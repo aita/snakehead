@@ -615,7 +615,7 @@ class Effects:
         return self.library.get(module, False)
 
     def counts_func(self, f: Func) -> bool:
-        if f.host or (f.name.startswith("$") and f.index not in self.inits):
+        if f.host or (f.name.startswith("$") and not f.name.startswith("$ov") and f.index not in self.inits):
             return False
         return not self.is_library(f.module) or func_key(f) in self.recursive
 
