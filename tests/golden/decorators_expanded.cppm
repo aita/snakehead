@@ -20,6 +20,10 @@ export namespace snk::decorators_expanded {
 
 snakehead::Int down(snakehead::Int x);
 
+inline snakehead::Int _decorated_dec_n{};
+inline snakehead::Int _decorated_dec_m{};
+inline snakehead::str _decorated_greet_mark{};
+
 // L14: def wrapper(x: int) -> int:
 struct wrapper_closure_0 {
     snakehead::fn<snakehead::Int(snakehead::Int)> f;
@@ -150,6 +154,14 @@ snakehead::Int down(snakehead::Int x);
 
 // L86: def main() -> None:
 void main();
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, _decorated_dec_n);
+    snakehead::trace(snk_h_tracer, _decorated_dec_m);
+    snakehead::trace(snk_h_tracer, _decorated_greet_mark);
+}
 
 // decorators_expanded.py's top, which the initialisation runs.
 void snk_h_top();

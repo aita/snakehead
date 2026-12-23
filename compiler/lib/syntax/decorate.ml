@@ -130,6 +130,37 @@ let rebinds own (b : A.stmt list) =
   List.iter walk b;
   !found
 
+(* Whether [b] or a scope inside it (a def, a lambda, a comprehension, a clause, a pattern) binds
+   [n]: a name the expansion replaces must mean the decorator's everywhere *)
+let binds n (b : A.stmt list) =
+  let found = ref false in
+  let is (x : A.arg) = if x.name = n then found := true in
+  let args (a : A.arguments) =
+    List.iter is (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+  let expr (e : A.expr) =
+    (match e.desc with
+     | A.Lambda (a, _) -> args a
+     | A.ListComp (_, gs) | A.SetComp (_, gs) | A.DictComp (_, _, gs) | A.GeneratorExp (_, gs) ->
+       List.iter (fun (g : A.comprehension) -> if List.mem n (W.target_names g.target) then found := true) gs
+     | A.NamedExpr (t, _) -> if List.mem n (W.target_names t) then found := true
+     | _ -> ());
+    e in
+  let rec body b =
+    if Hashtbl.mem (W.assigned_names b) n then found := true;
+    List.iter stmt b
+  and stmt (s : A.stmt) =
+    (match s.s with
+     | A.FunctionDef f -> args f.fargs; body f.body
+     | A.ClassDef c -> if c.cname = n then found := true; body c.cbody
+     | A.Try (_, hs, _, _) -> if List.exists (fun (h : A.handler) -> h.hname = Some n) hs then found := true
+     | A.Import als | A.ImportFrom (_, als, _) ->
+       if List.exists (fun (a : A.alias) -> Option.value a.asname ~default:(List.hd (String.split_on_char '.' a.aname)) = n) als then found := true
+     | _ -> ());
+    List.iter (List.iter stmt) (W.blocks s) in
+  body b;
+  List.iter (fun s -> ignore (Ctxmgr.map_stmt expr s)) b;
+  !found
+
 (* [body] (a decorator's, its parameter [fparam] and result annotated) as a wrapper and its
    return, or why it is not *)
 let wrapping wraps ~(params : A.arguments) ~returns ~(type_params : A.type_param list) (body : A.stmt list) : (wrapping, string) result =
@@ -139,7 +170,6 @@ let wrapping wraps ~(params : A.arguments) ~returns ~(type_params : A.type_param
     let wrapped, others = List.partition (is_wraps wraps) w.decorators in
     let a = w.fargs in
     let own = List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
-    let locals = W.assigned_names w.body in
     let wrapped_it = List.for_all (fun (d : A.expr) -> match d.desc with
         | A.Call (_, [ { desc = A.Name x; _ } ], _) -> x = fp.name | _ -> false) wrapped in
     if others <> [] || not wrapped_it then Error "its wrapper is decorated"
@@ -147,7 +177,7 @@ let wrapping wraps ~(params : A.arguments) ~returns ~(type_params : A.type_param
     else if w.type_params <> [] then Error "its wrapper is generic"
     else if rebinds own w.body then Error "its wrapper assigns a variable of the decorator (nonlocal)"
     else if uses w.fname w.body then Error (Printf.sprintf "its wrapper names itself (%s)" w.fname)
-    else if List.mem fp.name own || Hashtbl.mem locals fp.name then Error (Printf.sprintf "its wrapper binds %s again" fp.name)
+    else if List.mem fp.name own || binds fp.name w.body then Error (Printf.sprintf "its wrapper binds %s again" fp.name)
     else
       let specs, tvars = List.partition (fun (t : A.type_param) -> String.starts_with ~prefix:"**" t.tname) type_params in
       match (specs, callable fp.annotation, callable returns) with
@@ -172,6 +202,8 @@ let wrapping wraps ~(params : A.arguments) ~returns ~(type_params : A.type_param
         else if result = None then Error "it has type parameters besides its ParamSpec and its function's result"
         else if a.posonlyargs @ a.args @ a.kwonlyargs <> [] || not (part a.vararg "args" && part a.kwarg "kwargs") then
           Error (Printf.sprintf "its wrapper's parameters are not *args: %s.args, **kwargs: %s.kwargs" name name)
+        else if List.exists (fun (x : A.arg) -> binds x.name w.body) (Option.to_list a.vararg @ Option.to_list a.kwarg) then
+          Error "its wrapper binds the name of its *args or **kwargs again"
         else if not (match w.returns with Some u -> same u out | None -> false) then Error "its wrapper is not annotated as the Callable it gives"
         else Ok { fparam = fp.name; wrapper = w; wloc; wrapped = wrapped <> []; pspec = Some (name, Option.get result) }
       | _ :: _, _, _ -> Error "its annotations are not Callable[P, R]"
@@ -196,10 +228,11 @@ let rec constant (e : A.expr) =
   | A.UnaryOp ((A.USub | A.UAdd | A.Invert | A.Not), x) -> constant x
   | _ -> false
 
-(* What decorator [d] is: a wrapping and the constants its factory's parameters hold; or why not.
+(* What decorator [d] is: a wrapping and what its factory's parameters hold (the parameter's name
+   and annotation, a constant); or why not.
    One defined below its use ([later]) is no such: CPython raises NameError there, as the value
    form's check of the initialisation's order says. *)
-let transparent wraps funcs ~later (d : A.expr) : (wrapping * (string * A.expr) list, string) result =
+let transparent wraps funcs ~later (d : A.expr) : (wrapping * (string * A.expr * A.expr) list, string) result =
   let find n : A.funcdef option = Option.join (Hashtbl.find_opt funcs n) in
   if (match root d with Some n -> later n d.loc | None -> false) then Error "it is defined only later in the module (CPython raises NameError here)"
   else
@@ -237,11 +270,13 @@ let transparent wraps funcs ~later (d : A.expr) : (wrapping * (string * A.expr) 
             match wrapping wraps ~params:g.fargs ~returns:g.returns ~type_params:(f.type_params @ g.type_params) g.body with
             | Error e -> Error e
             | Ok w ->
-              let locals = W.assigned_names w.wrapper.body in
               let wa = w.wrapper.fargs in
-              let taken n = Hashtbl.mem locals n || n = w.fparam || List.exists (fun (x : A.arg) -> x.name = n) (wa.posonlyargs @ wa.args) in
-              if List.exists (fun (n, _) -> taken n) given then Error "its wrapper assigns an argument of the decorator"
-              else Ok (w, List.map (fun (n, v) -> (n, Option.get v)) given)
+              let own = wa.posonlyargs @ wa.args @ Option.to_list wa.vararg @ Option.to_list wa.kwarg in
+              let taken n = n = w.fparam || List.exists (fun (x : A.arg) -> x.name = n) own || binds n w.wrapper.body in
+              let anns = List.map (fun (x : A.arg) -> (x.name, x.annotation)) (positional @ a.kwonlyargs) in
+              if List.exists (fun (n, _) -> taken n) given then Error "its wrapper binds the name of an argument of the decorator again"
+              else if List.exists (fun (_, t) -> t = None) anns then Error "its parameters are not annotated"
+              else Ok (w, List.map (fun (n, v) -> (n, Option.get (List.assoc n anns), Option.get v)) given)
         end
       | _ -> Error "it does more than define a decorator and return it")
     | _ -> Error "it is not a function of this module")
@@ -271,20 +306,25 @@ let rec gives_back ~called (f : A.funcdef) =
 let without_result ~target (body : A.stmt list) =
   let is_call (e : A.expr) = match e.desc with A.Call ({ desc = A.Name n; _ }, _, _) -> n = target | _ -> false in
   let held = Hashtbl.create 4 in
+  (* the result, or a variable that holds it (`out: R = r`) *)
+  let is_none (e : A.expr) = is_call e || (match e.desc with A.Name n -> Hashtbl.mem held n | A.Constant A.None_ -> true | _ -> false) in
   let rec find (s : A.stmt) =
     (match s.s with
-     | A.Assign ([ { desc = A.Name r; _ } ], v) | A.AnnAssign ({ desc = A.Name r; _ }, _, Some v, _) when is_call v -> Hashtbl.replace held r ()
+     | A.Assign ([ { desc = A.Name r; _ } ], v) | A.AnnAssign ({ desc = A.Name r; _ }, _, Some v, _)
+       when is_none v && v.desc <> A.Constant A.None_ -> Hashtbl.replace held r ()
      | _ -> ());
     List.iter (List.iter find) (W.blocks s) in
-  List.iter find body;
+  let rec grow () = let k = Hashtbl.length held in List.iter find body; if Hashtbl.length held > k then grow () in
+  grow ();
   let rec other (s : A.stmt) =
     (match s.s with
-     | A.Assign ([ { desc = A.Name _; _ } ], v) | A.AnnAssign ({ desc = A.Name _; _ }, _, Some v, _) when is_call v -> ()
+     | A.Assign ([ { desc = A.Name _; _ } ], v) | A.AnnAssign ({ desc = A.Name _; _ }, _, Some v, _) when is_none v -> ()
      | A.Assign _ | A.AnnAssign _ | A.AugAssign _ | A.For _ | A.With _ ->
        Hashtbl.iter (fun n () -> Hashtbl.remove held n) (W.assigned_names [ { s with s = (match s.s with A.For (t, i, _, _) -> A.For (t, i, [], []) | A.With (i, _) -> A.With (i, []) | d -> d) } ])
      | _ -> ());
     List.iter (List.iter other) (W.blocks s) in
-  List.iter other body;
+  let rec shrink () = let k = Hashtbl.length held in List.iter other body; if Hashtbl.length held < k then shrink () in
+  shrink ();
   let none (e : A.expr) = match e.desc with
     | A.Name n when Hashtbl.mem held n -> { e with desc = A.Constant A.None_ } | _ -> e in
   let rec stmt (s : A.stmt) : A.stmt list =
@@ -292,6 +332,8 @@ let without_result ~target (body : A.stmt list) =
     match s.s with
     | A.Assign ([ { desc = A.Name r; _ } ], v) | A.AnnAssign ({ desc = A.Name r; _ }, _, Some v, _) when is_call v && Hashtbl.mem held r ->
       [ { s with s = A.Expr (Ctxmgr.map_expr none v) } ]
+    | A.Assign ([ { desc = A.Name r; _ } ], v) | A.AnnAssign ({ desc = A.Name r; _ }, _, Some v, _) when is_none v && Hashtbl.mem held r ->
+      [ { s with s = A.Pass } ]
     | A.Return (Some v) when is_call v -> [ { s with s = A.Expr (Ctxmgr.map_expr none v) }; { s with s = A.Return None } ]
     | A.FunctionDef _ | A.ClassDef _ -> [ s ]
     | A.If (c, x, o) -> [ { s with s = A.If (Ctxmgr.map_expr none c, b x, b o) } ]
@@ -337,7 +379,8 @@ let renamed n n' (body : A.stmt list) =
   if !other || not !bound then None else Some (List.map (Ctxmgr.map_stmt expr) body)
 
 (* The wrapper [w] as a function [name] of its own, calling [target] (the decorated function's
-   def [fd], or the wrapper below in a stack), whose __name__ is [shown] *)
+   def [fd], or the wrapper below in a stack), whose __name__ is [shown]; [consts]: the module
+   variables that hold the decorator's arguments, by its parameters *)
 let expand ~fresh (w : wrapping) consts ~(target : string) ~(shown : string) ~(fd : A.funcdef) name (loc : A.loc) : A.funcdef =
   let map f (b : A.stmt list) = List.map (Ctxmgr.map_stmt f) b in
   let wd = w.wrapper in
@@ -345,7 +388,7 @@ let expand ~fresh (w : wrapping) consts ~(target : string) ~(shown : string) ~(f
     match e.desc with
     | A.Attribute ({ desc = A.Name n; _ }, "__name__") when n = target -> { e with desc = A.Constant (A.Str shown) }
     | A.Name n when n = w.fparam -> { e with desc = A.Name target }
-    | A.Name n when List.mem_assoc n consts -> { (List.assoc n consts) with loc = e.loc }
+    | A.Name n when List.mem_assoc n consts -> { e with desc = A.Name (List.assoc n consts) }
     | _ -> e in
   match w.pspec with
   | None ->
@@ -510,7 +553,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
         error first.loc "a ParamSpec decorator %s is not supported yet (docs/design/decorators.md)" why
       end;
       let impl = fresh f.fname in
-      Hashtbl.replace Ctxmgr.source_names (impl, at.line) f.fname;
+      Ctxmgr.name_source impl at.line f.fname;
       let def = { A.s = A.FunctionDef { f with fname = impl; decorators = kept }; sloc = at } in
       let name n (l : A.loc) = A.mk (A.Name n) l in
       let set n v (l : A.loc) = { A.s = A.Assign ([ name n l ], v); sloc = l } in
@@ -537,12 +580,29 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
           List.fold_left (fun (k, target, (shown, fd), defs) (d, shape) ->
               let w, consts = Result.get_ok shape in
               let name = if k = n then f.fname else fresh f.fname in
-              let g = expand ~fresh w consts ~target ~shown ~fd name d.A.loc in
-              Hashtbl.replace Ctxmgr.source_names (name, d.A.loc.line) w.wrapper.fname;
+              (* its arguments, each a module variable of the parameter's type: written in as
+                 constants, a test of one (`if n == 0`) would be decided when compiling *)
+              let held = List.filter_map (fun (n, t, v) -> if uses n w.wrapper.body then Some (n, fresh (f.fname ^ "_" ^ n), t, v) else None) consts in
+              (* (their place is the decorator's end, its start being the wrapper's; after the
+                 wrapper, whose uses are else taken for theirs: Check.check_init_order) *)
+              let after = { d.A.loc with A.line = d.A.loc.end_line; col = d.A.loc.end_col } in
+              let sets = List.map (fun (_, x, t, v) ->
+                  { A.s = A.AnnAssign (A.mk (A.Name x) after, t, Some v, true); sloc = after }) held in
+              (* (one of another type than a number, a str or a bool, `str | None`: read into a local
+                 of the wrapper first, which its tests narrow, as they do the closure's variable) *)
+              let read = List.map (fun (n, x, (t : A.expr), _) -> match t.desc with
+                  | A.Name ("int" | "float" | "str" | "bool") -> (n, x, None)
+                  | _ -> let l = fresh (f.fname ^ "_" ^ n) in (n, l, Some (l, x, t))) held in
+              let g = expand ~fresh w (List.map (fun (n, x, _) -> (n, x)) read) ~target ~shown ~fd name d.A.loc in
+              Ctxmgr.name_source name d.A.loc.line w.wrapper.fname;
               let check = if w.pspec <> None then []
                 else [ { A.s = A.Expr (A.mk (A.Call (A.mk (A.Name checked_name) d.loc, [ A.mk (A.Call (d, [ A.mk (A.Name target) d.loc ], [])) d.loc ], [])) d.loc); sloc = d.loc } ] in
+              let at_start = match g.body with s :: _ -> { s.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> d.A.loc in
+              let locals = List.filter_map (fun (_, _, l) -> Option.map (fun (l, x, t) ->
+                  { A.s = A.AnnAssign (A.mk (A.Name l) at_start, t, Some (A.mk (A.Name x) at_start), true); sloc = at_start }) l) read in
+              let g = { g with body = locals @ g.body } in
               (k + 1, name, ((if w.wrapped then shown else w.wrapper.fname), { g with fname = f.fname }),
-               defs @ check @ [ { A.s = A.FunctionDef g; sloc = d.A.loc } ]))
+               defs @ check @ ({ A.s = A.FunctionDef g; sloc = d.A.loc } :: sets)))
             (1, impl, (f.fname, f), []) (List.rev (List.combine user_ds shapes)) in
         def :: defs
       end in

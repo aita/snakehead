@@ -201,12 +201,51 @@ snakehead::Int _decorated_dec_2(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = ::snk::decorators_expanded::_decorated_dec(x);
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, total);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
-    for (std::int64_t _ = 0; _ < 2; _++) {
-        snakehead::shadow::root<0>(snk_roots_, total += 10);
+    // L24: for _ in range(m):
+    //          total += n
+    snakehead::Int _from_1 = snakehead::Int(0);
+    snakehead::shadow::root<1>(snk_roots_, _from_1);
+    snakehead::shadow::safe_point();
+    snakehead::Int _to_1 = ::snk::decorators_expanded::_decorated_dec_m;
+    snakehead::shadow::root<2>(snk_roots_, _to_1);
+    std::int64_t _a_1 = 0;
+    std::int64_t _b_1 = 0;
+    bool _cut_1 = false;
+    snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+    snakehead::shadow::root<1>(snk_roots_, _from_1);
+    snakehead::shadow::root<2>(snk_roots_, _to_1);
+    snakehead::shadow::safe_point();
+    if (_cut_1) {
+        snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        snakehead::shadow::root<3>(snk_roots_, _range_1);
+        snakehead::shadow::root<1>(snk_roots_, _from_1);
+        snakehead::shadow::root<2>(snk_roots_, _to_1);
+        snakehead::shadow::safe_point();
+        snakehead::Int _big_1;
+        snakehead::shadow::root<4>(snk_roots_, _big_1);
+        for (; _range_1.next(_big_1); ) {
+            snakehead::shadow::root<4>(snk_roots_, _big_1);
+            snakehead::shadow::root<3>(snk_roots_, _range_1);
+            SNK_SAFEPOINT(24);
+            snakehead::shadow::root<0>(snk_roots_,
+                                       total += ::snk::decorators_expanded::_decorated_dec_n);
+        }
+        snakehead::shadow::safe_point();
+    } else {
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(24);
+            const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
+            for (; _ < _end_1; _++) {
+                snakehead::shadow::root<0>(snk_roots_,
+                                           total += ::snk::decorators_expanded::_decorated_dec_n);
+            }
+        }
     }
     return total;
 }
@@ -311,7 +350,7 @@ snakehead::str _decorated_greet_2(snakehead::str name)
     snakehead::shadow::root<0>(snk_roots_, _decorated_greet_1);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
-    return _decorated_greet_1.upper() + "!";
+    return _decorated_greet_1.upper() + ::snk::decorators_expanded::_decorated_greet_mark;
 }
 
 }  // namespace snk::decorators_expanded
@@ -537,6 +576,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "decorators_expanded.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::decorators_expanded::_decorated_dec_n = 10;
+    ::snk::decorators_expanded::_decorated_dec_m = 2;
+    ::snk::decorators_expanded::_decorated_greet_mark = snakehead::stored_global<snakehead::str>("!");
+    snakehead::shadow::safe_point();
     ::snk::decorators_expanded::main();
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
@@ -550,6 +593,11 @@ void snk_h_init()
         return;
     }
     snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (snakehead::raised()) {
         snk_h_done = false;

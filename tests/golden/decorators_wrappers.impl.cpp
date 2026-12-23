@@ -176,18 +176,44 @@ snakehead::Int parse(snakehead::str s)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::Int, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::Int, snakehead::str, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, result);
     bool returning = false;
     snakehead::str last = "";
     snakehead::shadow::root<2>(snk_roots_, last);
-    for (std::int64_t i = 0; i < 2; ) {
+    // L11: for i in range(times):
+    //          try:
+    //              return f(s)
+    //          except ValueError as e:
+    //              last = str(e)
+    //              print("retry", i, last)
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<3>(snk_roots_, i_from_1);
+    snakehead::shadow::safe_point();
+    snakehead::Int i_to_1 = ::snk::decorators_wrappers::_decorated_parse_times;
+    snakehead::shadow::root<4>(snk_roots_, i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    snakehead::shadow::root<3>(snk_roots_, i_from_1);
+    snakehead::shadow::root<4>(snk_roots_, i_to_1);
+    snakehead::shadow::safe_point();
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::root<5>(snk_roots_, i_range_1);
+        snakehead::shadow::root<3>(snk_roots_, i_from_1);
+        snakehead::shadow::root<4>(snk_roots_, i_to_1);
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(11);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 2, 1);
-        for (; i < i_end_1; i++) {
+        snakehead::Int i_big_1;
+        snakehead::shadow::root<6>(snk_roots_, i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+            snakehead::shadow::root<6>(snk_roots_, i_big_1);
+            snakehead::shadow::root<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(11);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -201,12 +227,42 @@ snakehead::Int parse(snakehead::str s)
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     returning = false;
                     snakehead::shadow::root<2>(snk_roots_, last = snakehead::exception_str(e));
-                    snakehead::print("retry", i, last);
+                    snakehead::print("retry", i_big_1, last);
+                    snakehead::shadow::root<6>(snk_roots_, i_big_1);
                     snakehead::shadow::root<2>(snk_roots_, last);
                 }));
             SNK_PASS
             if (returning)
                 return result;
+        }
+        snakehead::shadow::safe_point();
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(11);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
+                snakehead::try_(
+                    [&] {
+                        SNK_FRAME(void);
+                        // L13: return f(s)
+                        snakehead::Int _decorated_parse_2 = ::snk::decorators_wrappers::_decorated_parse(s);
+                        snakehead::shadow::root<0>(snk_roots_, s);
+                        SNK_CHECK(13);
+                        snakehead::shadow::root<1>(snk_roots_, result = _decorated_parse_2);
+                        returning = true;
+                    },
+                    snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+                        returning = false;
+                        snakehead::shadow::root<2>(snk_roots_, last = snakehead::exception_str(e));
+                        snakehead::print("retry", i, last);
+                        snakehead::shadow::root<2>(snk_roots_, last);
+                    }));
+                SNK_PASS
+                if (returning)
+                    return result;
+            }
         }
     }
     // L17: raise RuntimeError(last)
@@ -614,6 +670,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "decorators_wrappers.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::decorators_wrappers::_decorated_parse_times = 2;
     // L63: print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
     snakehead::Int parse_1 = ::snk::decorators_wrappers::parse("12");
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
@@ -723,6 +780,11 @@ void snk_h_init()
         return;
     }
     snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (snakehead::raised()) {
         snk_h_done = false;

@@ -206,6 +206,8 @@ PROGRAMS += [
     ("finder", "tests/modules/finder/finder.py", "tests/modules/finder/finder.py", []),
     # decorators of another module, and a function another module decorates
     ("decorated", "tests/modules/decorated/decorated.py", "tests/modules/decorated/decorated.py", []),
+    # a function on the line of another module's decorator, in a traceback
+    ("decorplaces", "tests/modules/decorplaces/decorplaces.py", "tests/modules/decorplaces/decorplaces.py", []),
     # super().__init__ of another module's base class skipped (item 6)
     ("skipped", "tests/modules/skipped/skipped.py", "tests/modules/skipped/skipped.py", []),
     # recursion across modules through an override, mutual and self recursion (Callgraph)

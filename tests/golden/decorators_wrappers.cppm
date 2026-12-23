@@ -17,6 +17,8 @@ import snakehead;
 
 export namespace snk::decorators_wrappers {
 
+inline snakehead::Int _decorated_parse_times{};
+
 // L9: def wrapper(s: str) -> int:
 struct wrapper_closure_0 {
     snakehead::Int times;
@@ -143,6 +145,12 @@ struct lambda_closure_5 {
 // L71: timed def clash(args: list[int], names: str, k: int = 1, g: int = 2, f: int = 3) -> str:
 snakehead::str clash(snakehead::list<snakehead::Int> args, snakehead::str names,
                      snakehead::Int k = 1, snakehead::Int g = 2, snakehead::Int f = 3);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, _decorated_parse_times);
+}
 
 // decorators_wrappers.py's top, which the initialisation runs.
 void snk_h_top();

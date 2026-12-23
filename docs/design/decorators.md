@@ -56,11 +56,13 @@ A decorator that only wraps has nothing to run at the module's initialisation. I
 - assigns no name of the decorator's (`nonlocal`) and does not name itself;
 - has the parameters and the result the decorator's own annotation gives
   (`Callable[[A, B], R]`), without defaults;
-- does not assign the decorated function's name or the decorator's arguments.
+- binds the decorated function's name and the decorator's arguments nowhere, nor does code nested
+  in it (a `def`'s or a lambda's parameter, a comprehension's target, `except ... as`).
 
 A decorator with arguments is transparent when its body is such a decorator and its `return`, and
 the arguments are constants. Then `f` is the nested function itself, with the decorated function
-and the arguments written in:
+written in, and each argument a module variable of the parameter's declared type (written in as a
+constant, `if pre is not None` or `if n == 0` would be decided, and warned of, when compiling):
 
 ```python
 def _decorated_f(x: int) -> int: ...
@@ -68,8 +70,8 @@ def f(x: int, /) -> int:          # the wrapper's body, its lines and its name i
     return _decorated_f(_decorated_f(x))
 ```
 
-Two direct calls of plain functions, which the C++ compiler inlines; no function value, no
-module variable, nothing at the initialisation. What a program can see is the same: the
+Two direct calls of plain functions, which the C++ compiler inlines; no function value, and
+nothing at the initialisation but the arguments' variables. What a program can see is the same: the
 decorator would have run nothing visible, and the parameters are positional-only, as the
 `Callable`'s are. The application `d(_decorated_f)` is still type-checked. A stack of decorators is
 expanded when each of them is transparent, and is values otherwise.

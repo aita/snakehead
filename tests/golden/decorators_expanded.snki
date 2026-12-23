@@ -6,8 +6,8 @@ def add(n: int, m: int) -> Callable[[Callable[[int], int]], Callable[[int], int]
 def _decorated_inc(x: int) -> int: may raise RecursionError; may allocate
 def inc(x: int) -> int: may raise RecursionError; may allocate
 def _decorated_dec(x: int) -> int: may raise RecursionError; may allocate
-def _decorated_dec_2(x: int) -> int: may raise RecursionError; may allocate
-def dec(x: int) -> int: may raise RecursionError; may allocate
+def _decorated_dec_2(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+def dec(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 def _decorated_area(w: int, h: int, more: tuple[int, ...], unit: str) -> str: may raise RecursionError; may allocate; escapes more
 def area(w: int, h: int, more: tuple[int, ...], unit: str) -> str: may raise RecursionError; may allocate; escapes more
 def _decorated_greet(name: str) -> str: may raise RecursionError; may allocate
@@ -20,4 +20,4 @@ def down(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may alloca
 def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
-cpp-interface 3a7880eb4cdfa5970f93fbe6a8c77c47
+cpp-interface c21334f2a66e35ec2c311ba717c34072

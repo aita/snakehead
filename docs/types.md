@@ -295,8 +295,11 @@ module is parsed, into one of two forms with the same behaviour:
   value (positional arguments only, as mypy says of a `Callable`).
 - **Expanded**, a function at the module's top whose decorators all only wrap: each is a function
   of the same module that defines one function and returns it (one level more for a decorator
-  with arguments, which must be constants), and the wrapper assigns nothing of the decorator's and
-  has the parameters and the result its annotation gives. Then `f` is the wrapper, a plain function
+  with arguments, which must be constants), and the wrapper assigns nothing of the decorator's,
+  has the parameters and the result its annotation gives, and binds none of the names written in
+  (the function's, the arguments') again in a nested function, a lambda, a comprehension or an
+  `except`. The arguments are module variables of the parameters' own types, so a test of one is
+  neither decided nor warned of when compiling. Then `f` is the wrapper, a plain function
   whose calls of the decorated one are direct calls. The application is still type-checked
   (`Check.check_stmt_`, `Decorate.checked_name`).
 

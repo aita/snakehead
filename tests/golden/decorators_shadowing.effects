@@ -1,0 +1,42 @@
+times: noraise; may allocate: line 6 makes a function value, which allocates
+lam: noraise; may allocate: line 19 makes a function value, which allocates
+comp: noraise; may allocate: line 30 makes a function value, which allocates
+caught: noraise; may allocate: line 40 makes a function value, which allocates
+shadow: noraise; may allocate: line 57 makes a function value, which allocates
+opt: noraise; may allocate: line 67 makes a function value, which allocates
+limit: noraise; may allocate: line 79 makes a function value, which allocates
+_decorated_a: noraise; may allocate: line 103 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+_decorated_b: noraise; may allocate: line 108 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+_decorated_c: noraise; may allocate: line 113 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+_decorated_d: noraise; may allocate: line 118 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+_decorated_caught_one: noraise; may allocate: line 123 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+_decorated_e: noraise; may allocate: line 129 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+_decorated_e_2: noraise; may allocate: line 70 allocates a str
+e: noraise; may allocate: line 70 allocates a str
+_decorated_g: noraise; may allocate: line 134 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+g: may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 82 calls _decorated_g, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 134)
+_decorated_h: noraise; may allocate: line 139 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+h: may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 82 calls _decorated_h, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 139)
+_decorated_say: noraise; noalloc
+say: noraise; noalloc
+_decorated_two: may raise MemoryError, OverflowError; may allocate: line 149 allocates a str
+two: may raise MemoryError, OverflowError; may allocate: line 92 calls _decorated_two, which allocates a str (line 149)
+$init: may raise ZeroDivisionError, ValueError, OverflowError, MemoryError; may allocate: line 101 calls times, which makes a function value, which allocates (line 6)
+$start: may raise ZeroDivisionError, ValueError, OverflowError, MemoryError; may allocate: line 101 calls $init, which calls times, which makes a function value, which allocates (line 6)
+helper (line 8): noraise; may allocate: line 9 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+inner (line 7): may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 8 makes a function value, which allocates
+deco (line 6): noraise; may allocate: line 7 makes a function value, which allocates
+lambda (line 21): noraise; may allocate: line 21 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+inner (line 20): may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 21 makes a function value, which allocates
+deco (line 19): noraise; may allocate: line 20 makes a function value, which allocates
+inner (line 31): may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 32 calls a function value, which may do anything
+deco (line 30): noraise; may allocate: line 31 makes a function value, which allocates
+risky (line 42): noraise; may allocate: line 44 makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+inner (line 41): may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 42 makes a function value, which allocates
+deco (line 40): noraise; may allocate: line 41 makes a function value, which allocates
+helper (line 58): noraise; may allocate: line 59 makes an int that has no range (`f` is a parameter of plain int), which may be a big int, which allocates
+inner (line 57): may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 58 makes a function value, which allocates
+inner (line 68): may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 70 allocates a str
+deco (line 67): noraise; may allocate: line 68 makes a function value, which allocates
+inner (line 80): may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 82 calls a function value, which may do anything
+deco (line 79): noraise; may allocate: line 80 makes a function value, which allocates
