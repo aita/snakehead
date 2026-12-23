@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 """The two kinds of render pass: one triangle over a whole target, and many meshes."""
 
+from typing import Final
+
 from _sdl import ffi, lib
 from gpu import (
     Buffer,
@@ -18,7 +20,7 @@ from gpu import (
     sampler_bindings,
 )
 
-PASS_FLOATS = 8  # a pass's own uniforms: two vectors
+PASS_FLOATS: Final = 8  # a pass's own uniforms: two vectors
 
 
 def screen_pipeline(

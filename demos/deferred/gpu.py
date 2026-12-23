@@ -206,6 +206,35 @@ class Gpu:
             form, side, side, usage, lib.SDL_GPU_TEXTURETYPE_CUBE, layers=6, levels=levels
         )
 
+    def picture(self, form: int, width: int, height: int, data: bytes) -> Texture:
+        """A texture with these bytes, rows from the top."""
+        texture = self.texture(form, width, height, lib.SDL_GPU_TEXTUREUSAGE_SAMPLER)
+        staging = lib.SDL_CreateGPUTransferBuffer(
+            self.device,
+            ffi.new(
+                "SDL_GPUTransferBufferCreateInfo *",
+                {"usage": lib.SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, "size": len(data)},
+            ),
+        )
+        check(staging != ffi.NULL, "SDL_CreateGPUTransferBuffer")
+        ffi.memmove(lib.SDL_MapGPUTransferBuffer(self.device, staging, False), data, len(data))
+        lib.SDL_UnmapGPUTransferBuffer(self.device, staging)
+        commands = self.commands()
+        copy = lib.SDL_BeginGPUCopyPass(commands)
+        lib.SDL_UploadToGPUTexture(
+            copy,
+            ffi.new("SDL_GPUTextureTransferInfo *", {"transfer_buffer": staging}),
+            ffi.new(
+                "SDL_GPUTextureRegion *",
+                {"texture": texture.handle, "w": width, "h": height, "d": 1},
+            ),
+            False,
+        )
+        lib.SDL_EndGPUCopyPass(copy)
+        self.submit(commands)
+        lib.SDL_ReleaseGPUTransferBuffer(self.device, staging)
+        return texture
+
     def sampler(self, linear: bool, repeat: bool = False, compare: bool = False) -> Sampler:
         smooth = lib.SDL_GPU_FILTER_LINEAR if linear else lib.SDL_GPU_FILTER_NEAREST
         mip = (
@@ -425,6 +454,14 @@ class Gpu:
         info.load_op = lib.SDL_GPU_LOADOP_DONT_CARE
         info.filter = lib.SDL_GPU_FILTER_LINEAR
         lib.SDL_BlitGPUTexture(commands, info)
+
+    def set_vsync(self, on: bool) -> None:
+        """Whether a frame waits for the screen (it does at first)."""
+        mode = lib.SDL_GPU_PRESENTMODE_VSYNC if on else lib.SDL_GPU_PRESENTMODE_IMMEDIATE
+        if lib.SDL_WindowSupportsGPUPresentMode(self.device, self.window, mode):
+            lib.SDL_SetGPUSwapchainParameters(
+                self.device, self.window, lib.SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode
+            )
 
     def save(self, picture: Texture, path: str) -> None:
         """Reads an RGBA8 texture back and writes it as a PNG."""

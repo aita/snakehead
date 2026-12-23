@@ -55,7 +55,12 @@ ffibuilder.cdef("""
     #define SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ ...
     #define SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ ...
     #define SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_WRITE ...
-    #define SDL_BUTTON_LEFT ...
+    #define SDL_BUTTON_LMASK ...
+    #define SDLK_ESCAPE ...
+    #define SDLK_SPACE ...
+    #define SDLK_LSHIFT ...
+    #define SDLK_F1 ...
+    #define SDLK_F5 ...
     typedef enum {
         SDL_GPU_TEXTUREFORMAT_R8_UNORM = ...,
         SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM = ...,
@@ -103,12 +108,10 @@ ffibuilder.cdef("""
         ...
     } SDL_GPUPrimitiveType;
     typedef enum {
-        SDL_GPU_FILLMODE_FILL = ...,
         ...
     } SDL_GPUFillMode;
     typedef enum {
         SDL_GPU_CULLMODE_NONE = ...,
-        SDL_GPU_CULLMODE_FRONT = ...,
         SDL_GPU_CULLMODE_BACK = ...,
         ...
     } SDL_GPUCullMode;
@@ -118,18 +121,13 @@ ffibuilder.cdef("""
     } SDL_GPUFrontFace;
     typedef enum {
         SDL_GPU_COMPAREOP_LESS_OR_EQUAL = ...,
-        SDL_GPU_COMPAREOP_GREATER = ...,
         SDL_GPU_COMPAREOP_GREATER_OR_EQUAL = ...,
-        SDL_GPU_COMPAREOP_EQUAL = ...,
-        SDL_GPU_COMPAREOP_ALWAYS = ...,
         ...
     } SDL_GPUCompareOp;
     typedef enum {
-        SDL_GPU_STENCILOP_KEEP = ...,
         ...
     } SDL_GPUStencilOp;
     typedef enum {
-        SDL_GPU_BLENDFACTOR_ZERO = ...,
         SDL_GPU_BLENDFACTOR_ONE = ...,
         SDL_GPU_BLENDFACTOR_SRC_ALPHA = ...,
         SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA = ...,
@@ -162,16 +160,13 @@ ffibuilder.cdef("""
     } SDL_GPULoadOp;
     typedef enum {
         SDL_GPU_STOREOP_STORE = ...,
-        SDL_GPU_STOREOP_DONT_CARE = ...,
         ...
     } SDL_GPUStoreOp;
     typedef enum {
-        SDL_GPU_INDEXELEMENTSIZE_16BIT = ...,
         SDL_GPU_INDEXELEMENTSIZE_32BIT = ...,
         ...
     } SDL_GPUIndexElementSize;
     typedef enum {
-        SDL_FLIP_NONE = ...,
         ...
     } SDL_FlipMode;
     typedef enum {
@@ -181,7 +176,6 @@ ffibuilder.cdef("""
     typedef enum {
         SDL_GPU_PRESENTMODE_VSYNC = ...,
         SDL_GPU_PRESENTMODE_IMMEDIATE = ...,
-        SDL_GPU_PRESENTMODE_MAILBOX = ...,
         ...
     } SDL_GPUPresentMode;
     typedef enum {
@@ -191,14 +185,6 @@ ffibuilder.cdef("""
 
     /* what the creation functions and the passes take */
     typedef struct SDL_FColor { float r, g, b, a; } SDL_FColor;
-    typedef struct SDL_GPUViewport {
-        float x;
-        float y;
-        float w;
-        float h;
-        float min_depth;
-        float max_depth;
-    } SDL_GPUViewport;
     typedef struct SDL_GPUTextureTransferInfo {
         SDL_GPUTransferBuffer *transfer_buffer;
         uint32_t offset;
@@ -450,7 +436,7 @@ ffibuilder.cdef("""
         SDL_EVENT_KEY_DOWN = ...,
         SDL_EVENT_KEY_UP = ...,
         SDL_EVENT_MOUSE_MOTION = ...,
-        SDL_EVENT_MOUSE_BUTTON_DOWN = ...,
+        SDL_EVENT_MOUSE_BUTTON_UP = ...,
         ...
     } SDL_EventType;
     typedef struct SDL_KeyboardEvent { SDL_Keycode key; bool down; bool repeat; ...; } SDL_KeyboardEvent;
@@ -469,10 +455,8 @@ ffibuilder.cdef("""
     bool SDL_SetHint(const char *name, const char *value);
     SDL_Window *SDL_CreateWindow(const char *title, int w, int h, SDL_WindowFlags flags);
     void SDL_DestroyWindow(SDL_Window *window);
-    bool SDL_SetWindowTitle(SDL_Window *window, const char *title);
     bool SDL_SetWindowRelativeMouseMode(SDL_Window *window, bool enabled);
     bool SDL_PollEvent(SDL_Event *event);
-    uint64_t SDL_GetTicksNS(void);
     SDL_GPUDevice *SDL_CreateGPUDevice(SDL_GPUShaderFormat format_flags, bool debug_mode, const char *name);
     void SDL_DestroyGPUDevice(SDL_GPUDevice *device);
     const char *SDL_GetGPUDeviceDriver(SDL_GPUDevice *device);
@@ -497,7 +481,6 @@ ffibuilder.cdef("""
     void SDL_PushGPUComputeUniformData(SDL_GPUCommandBuffer *command_buffer, uint32_t slot_index, const void *data, uint32_t length);
     SDL_GPURenderPass *SDL_BeginGPURenderPass(SDL_GPUCommandBuffer *command_buffer, const SDL_GPUColorTargetInfo *color_target_infos, uint32_t num_color_targets, const SDL_GPUDepthStencilTargetInfo *depth_stencil_target_info);
     void SDL_BindGPUGraphicsPipeline(SDL_GPURenderPass *render_pass, SDL_GPUGraphicsPipeline *graphics_pipeline);
-    void SDL_SetGPUViewport(SDL_GPURenderPass *render_pass, const SDL_GPUViewport *viewport);
     void SDL_BindGPUVertexBuffers(SDL_GPURenderPass *render_pass, uint32_t first_slot, const SDL_GPUBufferBinding *bindings, uint32_t num_bindings);
     void SDL_BindGPUIndexBuffer(SDL_GPURenderPass *render_pass, const SDL_GPUBufferBinding *binding, SDL_GPUIndexElementSize index_element_size);
     void SDL_BindGPUVertexStorageBuffers(SDL_GPURenderPass *render_pass, uint32_t first_slot, SDL_GPUBuffer *const *storage_buffers, uint32_t num_bindings);

@@ -6,6 +6,7 @@ shadow maps -> G-buffer -> ambient occlusion -> clusters (compute) -> lighting
 """
 
 import math
+from typing import Final
 
 from _sdl import ffi, lib
 from camera import FIELD_OF_VIEW, NEAR, Camera
@@ -20,18 +21,20 @@ from gpu import (
     Words,
     buffer_list,
 )
+from hud import Hud
 from mesh import FLOATS_PER_VERTEX
 from passes import MeshPass, ScreenPass, screen_pipeline
 from scene import FLOATS_PER_LIGHT, FLOATS_PER_MATERIAL, FLOATS_PER_TRANSFORM, GROUND, Scene
+from times import Times
 from vecmath import Basis, Mat4, Vec3, Vec4, inverse_view, looking, perspective, view_matrix
 
-FRAME_FLOATS = 9 * 16 + 9 * 4  # shaders/frame.glsl
-CLUSTERS_SIZE = 16 * 9 * 24 * 64 * 4
+FRAME_FLOATS: Final = 9 * 16 + 9 * 4  # shaders/frame.glsl
+CLUSTERS_SIZE: Final = 16 * 9 * 24 * 64 * 4
 CASCADE_ENDS = [11.0, 27.0, 62.0, 150.0]
-VIEWS = 1 + len(CASCADE_ENDS)  # the camera's, then each cascade's
-SHADOW_SIZE = 2048
-SHADOW_BACK = 40.0  # how far behind a cascade's sphere its depths begin
-BLOOM_LEVELS = 6
+VIEWS: Final = 1 + len(CASCADE_ENDS)  # the camera's, then each cascade's
+SHADOW_SIZE: Final = 2048
+SHADOW_BACK: Final = 40.0  # how far behind a cascade's sphere its depths begin
+BLOOM_LEVELS: Final = 6
 
 
 class Settings:
@@ -386,7 +389,7 @@ class Renderer:
         )
         self.last_view_proj = steady
 
-    def upload(self, copy: CopyPass, camera: Camera) -> None:
+    def upload(self, copy: CopyPass, camera: Camera, times: Times) -> None:
         """Culls and writes this frame's transforms, lights and lists into mapped memory."""
         scene = self.scene
         transforms = self.buffers.transforms[self.frame % 2]
@@ -398,11 +401,13 @@ class Renderer:
             last.upload(copy, last.size)
         scene.write_lights(self.buffers.lights.floats())
         self.buffers.lights.upload(copy, self.buffers.lights.size)
+        times.lap("write")
         visible = self.buffers.visible.words()
         self.cull(camera, visible)
         self.cull_shadows(visible)
         last_view = self.views[len(self.views) - 1]
         self.buffers.visible.upload(copy, (last_view.base + last_view.total) * 4)
+        times.lap("cull")
 
     def draw_meshes(self, p: RenderPass, view: View) -> None:
         lib.SDL_BindGPUVertexBuffers(
@@ -458,14 +463,17 @@ class Renderer:
         lib.SDL_DispatchGPUCompute(p, 1, 1, 24)
         lib.SDL_EndGPUComputePass(p)
 
-    def render(self, camera: Camera, settings: Settings, t: float) -> Commands:
+    def render(
+        self, camera: Camera, settings: Settings, t: float, hud: Hud, times: Times
+    ) -> Commands:
         """Records the frame; the picture is ready once the commands are submitted."""
         if self.sun_moved:
             self.sun_color = sunlight(self.sun)
         self.write_frame(camera, settings, t)
         commands = self.gpu.commands()
         copy = lib.SDL_BeginGPUCopyPass(commands)
-        self.upload(copy, camera)
+        self.upload(copy, camera, times)
+        hud.upload(copy)
         lib.SDL_EndGPUCopyPass(copy)
         if self.sun_moved:
             self.environment.draw(commands, self.sun)
@@ -492,6 +500,8 @@ class Renderer:
         else:
             self.inspect.values[0] = float(settings.inspect)
             self.inspect.draw(commands)
+        hud.draw(commands)
+        times.lap("record")
         self.frame += 1
         return commands
 

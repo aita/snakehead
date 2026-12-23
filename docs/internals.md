@@ -198,6 +198,7 @@ python tests/selfhost_test.py [--compiled]          # selfhost/: the ports (the 
                                                     # generator) give what the OCaml ones give, byte for byte
 python tests/dynamic_tables_test.py [--shard K/N]   # every program with classes, a dynamic module's import added: its C++ (the class tables) compiles
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
+python tests/demos_test.py                          # demos/: snakehead check and mypy --strict (nothing is run)
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
 ```

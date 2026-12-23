@@ -7,20 +7,27 @@ it, spheres circle, and hundreds of small lamps drift over the columns.
 
 import math
 import random
+from typing import Final
 
 from gpu import Floats
 from mesh import Mesh, box, ground, prism, shard, sphere, torus
 from vecmath import NO_ROTATION, UP, Vec3, rotation
 
 # the meshes, in the order the scene's list keeps its objects
-COLUMN, SHARD, BALL, LAMP, RING, BLOCK, GROUND = 0, 1, 2, 3, 4, 5, 6
+COLUMN: Final = 0
+SHARD: Final = 1
+BALL: Final = 2
+LAMP: Final = 3
+RING: Final = 4
+BLOCK: Final = 5
+GROUND: Final = 6
 
-FLOATS_PER_TRANSFORM = 8
-FLOATS_PER_MATERIAL = 12
-FLOATS_PER_LIGHT = 8
+FLOATS_PER_TRANSFORM: Final = 8
+FLOATS_PER_MATERIAL: Final = 12
+FLOATS_PER_LIGHT: Final = 8
 
-TILES = 1.0  # Material.pattern
-CREST = 2.0
+TILES: Final = 1.0  # Material.pattern
+CREST: Final = 2.0
 
 
 class Material:
@@ -88,7 +95,7 @@ class Crystal(Thing):
         self.position = self.at(turn, wind)
         ahead = self.at(turn + 0.02, wind + 0.02 * 0.5 / self.speed) - self.position
         yaw = math.atan2(-ahead.x, -ahead.z)
-        pitch = math.atan2(ahead.y, math.hypot(ahead.x, ahead.z))
+        pitch = math.atan2(ahead.y, math.sqrt(ahead.x * ahead.x + ahead.z * ahead.z))
         self.rotation = (
             rotation(UP, yaw)
             * rotation(Vec3(1.0, 0.0, 0.0), pitch)

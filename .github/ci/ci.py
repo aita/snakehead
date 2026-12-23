@@ -106,7 +106,7 @@ JOBS = [
     Job("front-end", FAST, FORMAL, [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
-            "spdx_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "header_depth_test")),
+            "spdx_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         py("tools/unicode_tables.py", "--check"),
     ]),

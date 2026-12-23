@@ -2,10 +2,11 @@
 """Meshes made by code: a position and a normal for each vertex, and triangles."""
 
 import math
+from typing import Final
 
 from vecmath import Vec3
 
-FLOATS_PER_VERTEX = 6
+FLOATS_PER_VERTEX: Final = 6
 
 
 class Mesh:

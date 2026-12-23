@@ -2,11 +2,12 @@
 """The camera: flown by hand (mouse and keys) or by itself round the scene."""
 
 import math
+from typing import Final
 
 from vecmath import Basis, Vec3, looking
 
-NEAR = 0.1
-FIELD_OF_VIEW = math.radians(55.0)  # from the bottom of the picture to its top
+NEAR: Final = 0.1
+FIELD_OF_VIEW: Final = math.radians(55.0)  # from the bottom of the picture to its top
 
 
 class Camera:

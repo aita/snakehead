@@ -2,14 +2,15 @@
 """The sky and the light it gives, drawn once for each place of the sun."""
 
 import math
+from typing import Final
 
 from _sdl import lib
 from gpu import Commands, Gpu, Sampler, Texture
 from passes import ScreenPass, screen_pipeline
 from vecmath import Vec3
 
-SUNLIGHT = 20.0  # above the air
-MIRROR_LEVELS = 6
+SUNLIGHT: Final = 20.0  # above the air
+MIRROR_LEVELS: Final = 6
 
 
 def sunlight(sun: Vec3) -> Vec3:
