@@ -362,6 +362,7 @@ type plan = {
   body : A.stmt list;       (* what it runs *)
   redo : cell list;         (* the earlier cells to compile again *)
   loose_here : string list; (* the variables that may not be bound where the chunk's code reads them *)
+  reloads : A.stmt list;    (* imports of modules loaded again, before all: the first import of a module runs its top *)
 }
 
 (* What the chunk [stmts], at the lines [first] to [last], binds and what that changes.
@@ -511,7 +512,7 @@ let plan ~dynamic ~retype (st : state) (stmts : A.stmt list) ~first ~last =
       (* (typed code may leave out a result's type, which then depends on what is called) *)
       closure (if dynamic then generic else List.map (fun c -> c.name) more) (redo @ more) in
   { after; own; body = start @ prelude @ stmts; redo = closure changed [];
-    loose_here = List.filter (fun n -> not (List.mem n looped)) (st.loose @ unbound_first) }
+    loose_here = List.filter (fun n -> not (List.mem n looped)) (st.loose @ unbound_first); reloads = [] }
 
 (* The program to check: what is still defined, then the chunk. *)
 let program ~dynamic (p : plan) =
@@ -529,7 +530,7 @@ let program ~dynamic (p : plan) =
   let first = List.filter always shown in
   let wanted = add first (p.body @ List.map snd first) in
   (* (a statement before them all, so that a str typed first is no docstring) *)
-  { A.body = { A.s = A.Pass; sloc = A.no_loc } :: List.map snd (List.filter (fun x -> List.memq x wanted) shown) @ p.body }
+  { A.body = { A.s = A.Pass; sloc = A.no_loc } :: p.reloads @ List.map snd (List.filter (fun x -> List.memq x wanted) shown) @ p.body }
 
 (* -- the device ----------------------------------------------------------------------- *)
 
@@ -613,10 +614,13 @@ type typed = { from : int;   (* its first line in the session's text *)
                name : string;   (* "<stdin>-3" *)
                text : string }
 
-let run ~project ~device:cmd ~dynamic () =
-  (* a name for the program's file (there is none): in the current directory, whose modules an
-     import finds, as `python` does *)
-  let file = Filename.concat (Sys.getcwd ()) "<stdin>.py" in
+let run ~project ~device:cmd ~dynamic ~program:command () =
+  (* a name for the session's file (there is none): in the current directory, or that of the program
+     run first, whose modules an import finds, as `python` does *)
+  let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f in
+  let dir = match command with f :: _ -> Filename.dirname (absolute f) | [] -> Sys.getcwd () in
+  let file = Filename.concat dir "<stdin>.py" in
+  Complete.program_dir := dir;
   (* dynamic code (docs/design/microcontroller.md, 9.8) unless --typed *)
   if dynamic then Semantic.Dynamic.forced := [ file ];
   Semantic.Dynamic.late_names := dynamic;
@@ -657,6 +661,18 @@ let run ~project ~device:cmd ~dynamic () =
        | _ -> ());
       Printf.eprintf "%s: %s\n" kind msg
     end in
+  (* the modules' files as they were when they were first imported: the device has their code *)
+  let loaded : (string, string * A.module_) Hashtbl.t = Hashtbl.create 16 in
+  let module_as_loaded path =
+    match Hashtbl.find_opt loaded path with
+    | Some m -> Some m
+    | None ->
+      Diag.file := path;
+      let src = Syntax.Parse.read_file path in
+      let m = (src, Syntax.Parse.module_ src) in
+      Hashtbl.replace loaded path m;
+      Some m in
+  let loads = Hashtbl.create 4 in   (* how often each was loaded: a name of the device is not used twice, a failed %reload's neither *)
   let made = Hashtbl.create 64 in   (* the types of the device's variables and fields, by its names *)
   let has_last (st : state) = dynamic && !shown && List.mem "shown" device.features && number st.numbers "_" = 0 in
   let compile (p : plan) ~first ~last =
@@ -669,7 +685,8 @@ let run ~project ~device:cmd ~dynamic () =
     let in_chunk (l : A.loc) = l.line >= first && l.line <= last in
     Vmgen.maybe_undefined := (fun n l -> (n = "_" && last_shown) || List.mem n (if in_chunk l then p.loose_here else p.after.loose));
     Semantic.Dynamic.known := (if last_shown then "_" :: p.after.vars else p.after.vars);
-    Semantic.Front.given := Some (file, (Buffer.contents text, program ~dynamic p));
+    let whole = (Buffer.contents text, program ~dynamic p) in
+    Semantic.Front.given := (fun path -> if path = file then Some whole else module_as_loaded path);
     (* (what differs from CPython is of interest in a program, and what always raises is about to) *)
     Diag.warning_view := (fun _ -> None);
     Diag.file := "";
@@ -729,8 +746,9 @@ let run ~project ~device:cmd ~dynamic () =
     (try Unix.kill (Unix.process_pid (dev_out, dev_in)) Sys.sigterm with Unix.Unix_error _ -> ());
     ignore (Unix.close_process (dev_out, dev_in));
     exit code in
-  (* one chunk; whether it ended without an error *)
-  let chunk_run (stmts : A.stmt list) ~first ~last =
+  (* One chunk; whether it ended without an error. [refused]: what an error of the checker's does
+     (shown); [exits]: whether a SystemExit ends the session. *)
+  let chunk_run ?(refused = fun l msg -> complain l msg; false) ?(exits = true) (stmts : A.stmt list) ~first ~last =
     let before = !state in
     (* (what is compiled again is checked as it was typed) *)
     let make retype =
@@ -744,7 +762,7 @@ let run ~project ~device:cmd ~dynamic () =
       | Error e when typed_vars <> [] -> (match attempt (make typed_vars) ~first ~last with Error _ -> Error e | ok -> ok)
       | r -> r in
     match result with
-    | Error (l, msg) -> complain l msg; false
+    | Error (l, msg) -> refused l msg
     | Ok (p, image) ->
       match fst (deliver image) with
       | Done ->
@@ -762,17 +780,15 @@ let run ~project ~device:cmd ~dynamic () =
         else if p.redo <> [] then begin
           (* what was compiled for the new meaning goes back to the earlier one *)
           let old = List.filter (fun c -> List.exists (fun d -> d.stmt == c.stmt) p.redo) before.cells in
-          match attempt { after = before; own = []; body = []; redo = old; loose_here = [] } ~first ~last with
+          match attempt { after = before; own = []; body = []; redo = old; loose_here = []; reloads = [] } ~first ~last with
           | Ok (p, image) -> ignore (deliver image); state := p.after
           | Error (l, msg) -> complain l msg
         end);
         false
-      | Exit code -> leave (code land 0xff)
+      | Exit code -> if exits then leave (code land 0xff); state := p.after; false
       | Stopped | Refused | Other -> false in
-  let say_hello () =
-    print_endline "Snakehead REPL (the register VM; an empty line ends a block, Ctrl-D quits)";
-    flush stdout in
-  say_hello ();
+  if command = [] then print_endline "Snakehead REPL (the register VM; an empty line ends a block, Ctrl-D quits)";
+  flush stdout;
   ask_features device;
   (* What the prompt itself asks of the device: the lines printed for the str [make] gives of a value,
      the expression [text]; [] where it raises or is no expression. In a chunk of its own that
@@ -863,7 +879,7 @@ let run ~project ~device:cmd ~dynamic () =
     let in_module m path =
       match Complete.module_file m, Complete.module_body m with
       | Some f, Some body ->
-        let src = Help.source ~module_:m (Syntax.Parse.read_file f) in
+        let src = Help.source ~module_:(if m = !Semantic.Front.main_module then "__main__" else m) (Syntax.Parse.read_file f) in
         if path = [] then Some (Help.of_module src body)
         else Option.bind (Help.definition (List.hd path) body) (Help.of_definition src ~path)
       | _ -> None in
@@ -920,21 +936,128 @@ let run ~project ~device:cmd ~dynamic () =
     match found with
     | Some lines -> show lines; true
     | None -> false in
-  let typed_chunk ~all chunk =
+  let bound n = number !state.numbers n > 0 in
+  (* a text put into the session's: its lines there *)
+  let add_text name chunk =
     let first = !lines + 1 in
     let last = first + List.length (String.split_on_char '\n' chunk) - 1 in
-    chunks := { from = first; name = Printf.sprintf "<stdin>-%d" (List.length !chunks); text = chunk } :: !chunks;
+    chunks := { from = first; name; text = chunk } :: !chunks;
     Buffer.add_string text chunk;
     Buffer.add_char text '\n';
     lines := last;
-    let bound n = number !state.numbers n > 0 in
+    (first, last) in
+  let count = ref 0 in   (* the texts typed *)
+  (* %reload m: the module's file read again, its code new on the device under a name of its own
+     (Vmgen.device_modules), so that what was made of the earlier stays as it is, and its top run. So are
+     the program's modules that import it, whose code names its functions. The session's functions
+     that mention it are compiled again. What is laid out by a class of the module (a class derived from
+     one, a variable of its type) cannot follow: it is not defined any more. *)
+  let reload m =
+    let std f = Semantic.Stdmods.in_dir f in
+    match Complete.module_file m with
+    | None -> prerr_endline (Printf.sprintf "%%reload: there is no module %s" m)
+    | Some f when std f -> prerr_endline (Printf.sprintf "%%reload: %s is a standard module" m)
+    | Some f when not (Hashtbl.mem loaded f) -> prerr_endline (Printf.sprintf "%%reload: %s is not imported" m)
+    | Some f ->
+      let before = Hashtbl.copy loaded and names_before = Hashtbl.copy Vmgen.device_modules in
+      (* the modules by their files, with what each imports *)
+      let own = Hashtbl.fold (fun f (_, (tree : A.module_)) acc -> if std f then acc else (f, tree.body) :: acc) loaded [] in
+      let rec imports (s : A.stmt) =
+        (match s.s with
+         | A.Import names -> List.map (fun (a : A.alias) -> a.aname) names
+         | A.ImportFrom (Some m, names, 0) -> m :: List.map (fun (a : A.alias) -> m ^ "." ^ a.aname) names
+         | A.ImportFrom (_, names, _) -> List.map (fun (a : A.alias) -> a.aname) names   (* (relative: by its last name) *)
+         | A.FunctionDef d -> List.concat_map imports d.body
+         | _ -> List.concat_map (List.concat_map imports) (W.blocks s)) in
+      let stem f = Filename.remove_extension (Filename.basename f) in
+      let rec grow again =
+        let more = List.filter_map (fun (g, body) ->
+            if List.mem g again then None
+            else if List.exists (fun n -> List.exists (fun a -> Complete.module_file n = Some a || stem a = n) again) (List.concat_map imports body) then Some g
+            else None) own in
+        if more = [] then again else grow (more @ again) in
+      let again = grow [ f ] in
+      let st = !state in
+      let before_it = st in
+      let of_again (c : cell) = match c.stmt.s with
+        | A.Import names -> List.filter_map (fun (a : A.alias) ->
+            if List.exists (fun f -> Complete.module_file a.aname = Some f) again then Some (import_name a) else None) names
+        | A.ImportFrom (Some m, names, 0) ->
+          List.filter_map (fun (a : A.alias) ->
+              let from n = match Complete.module_file n with Some f -> List.mem f again | None -> false in
+              if from m || from (m ^ "." ^ a.aname) then Some (import_name a) else None) names
+        | _ -> [] in
+      let names = List.concat_map (fun (c : cell) -> List.filter (fun n -> number c.numbers n = number st.numbers n) (of_again c)) st.cells in
+      (* what is laid out by the module's classes, and by those of the session that are *)
+      let types (c : cell) = let acc = Hashtbl.create 8 in ignore (map_types (fun n -> Hashtbl.replace acc n (); n) c.stmt); acc in
+      let rec laid_out names =
+        let more = List.filter (fun (c : cell) -> (c.kind = Class || c.kind = Typed_var) && not (replaced st c) && not (List.mem c.name names)
+                                                  && (let t = types c in List.exists (Hashtbl.mem t) names)) st.cells in
+        if more = [] then [] else more @ laid_out (names @ List.map (fun (c : cell) -> c.name) more) in
+      let gone = laid_out names in
+      let numbers = List.map (fun (n, k) -> if List.exists (fun (c : cell) -> c.name = n) gone then (n, k + 1) else (n, k)) st.numbers in
+      let changed = names @ List.map (fun (c : cell) -> c.name) gone in
+      let cells = List.filter (fun c -> not (List.memq c gone)) st.cells in
+      let redo = List.filter (fun (c : cell) ->
+          (c.kind = Def || c.kind = Class || (c.kind = Code && keeps_code c.stmt)) && (let r = module_names c.stmt in List.exists (Hashtbl.mem r) changed)) cells in
+      let fresh = List.map (fun c -> (c, { c with stubs = [] })) redo in
+      let after = { st with numbers; cells = List.map (fun c -> match List.assq_opt c fresh with Some d -> d | None -> c) cells } in
+      let modules = List.filter_map (fun f ->
+          Hashtbl.remove loaded f;
+          match Hashtbl.fold (fun c d acc -> if d = f then Some c else acc) Hir.mod_files None with
+          | None -> None
+          | Some md ->
+            let k = 1 + Option.value (Hashtbl.find_opt loads md) ~default:1 in
+            Hashtbl.replace loads md k;
+            Hashtbl.replace Vmgen.device_modules md (Printf.sprintf "%s$%d" md k);
+            Some (Option.value (Hashtbl.find_opt Hir.mod_pynames md) ~default:md)) again in
+      let first, last = add_text (Printf.sprintf "<stdin>-%d" !count) ("import " ^ m) in
+      incr count;
+      let l = { A.line = first; col = 0; end_line = last; end_col = 7 + String.length m } in
+      let import n = { A.s = A.Import [ { A.aname = n; asname = Some "$reloaded"; alias_loc = l } ]; sloc = l } in
+      let plan = { after; own = []; body = []; redo = List.map snd fresh; loose_here = []; reloads = import m :: List.map import (List.filter (( <> ) m) modules) } in
+      let back () =
+        Hashtbl.reset loaded; Hashtbl.iter (Hashtbl.replace loaded) before;
+        Hashtbl.reset Vmgen.device_modules; Hashtbl.iter (Hashtbl.replace Vmgen.device_modules) names_before in
+      match attempt plan ~first ~last with
+      | Error (l, msg) -> back (); complain l msg   (* (the loaded one is as it was) *)
+      | Ok (p, image) ->
+        match fst (deliver image) with
+        | Done ->
+          state := p.after;
+          List.iter (fun (c : cell) ->
+              Printf.printf "%s is of a class of %s as it was before: it is not defined any more\n" c.name m) gone
+        | Exit code -> leave (code land 0xff)
+        | Raised | Stopped | Refused | Other ->
+          (* its top raised: the module as it was, for the functions compiled again too *)
+          back ();
+          if redo <> [] then
+            match attempt { after = before_it; own = []; body = []; redo; loose_here = []; reloads = [] } ~first ~last with
+            | Ok (_, image) -> ignore (deliver image)
+            | Error (l, msg) -> complain l msg in
+  let typed_chunk ~all chunk =
+    let first, last = add_text (Printf.sprintf "<stdin>-%d" !count) chunk in
+    incr count;
+    (* `%reload m`; importlib.reload(m) is the same *)
+    let words = String.split_on_char ' ' (String.trim chunk) |> List.filter (( <> ) "") in
+    let reloaded = match words with
+      | [ "%reload"; m ] -> Some m
+      | [ w ] when String.starts_with ~prefix:"importlib.reload(" w && w.[String.length w - 1] = ')' ->
+        let m = String.sub w 17 (String.length w - 18) in
+        if Complete.identifier (String.map (fun c -> if c = '.' then '_' else c) m) then Some (Option.value (module_of m) ~default:m) else None
+      | _ -> None in
+    match reloaded with
+    | Some m -> reload m
+    | None when words = [ "import"; "importlib" ] && Complete.module_file "importlib" = None -> ()
+    | None ->
     (* parsed at its lines of the session's text *)
     Diag.file := "";
     match Syntax.Parse.module_ (String.make (first - 1) '\n' ^ chunk ^ "\n") with
     | exception Diag.Error (l, msg) -> complain ~kind:"SyntaxError" l msg
-    | { A.body = [] } -> ()
     | { A.body } ->
-      match body with
+      match Semantic.Front.strip_future body with
+      | exception Diag.Error (l, msg) -> complain ~kind:"SyntaxError" l msg
+      | []  -> ()
       (* (a device that does not tell a SystemExit from another end of a chunk) *)
       | [ { s = A.Expr { desc = A.Call ({ desc = A.Name ("exit" | "quit" as n); _ }, [], []); _ }; _ } ]
         when not (bound n) && not (List.mem "exit" device.features) -> leave 0
@@ -957,6 +1080,89 @@ let run ~project ~device:cmd ~dynamic () =
               | _ -> chunk_run (hush (List.map (as_typed ~bound) (if dynamic then session_built_ins group else group))) ~first ~last:(if rest = [] then last else stop) in
             if ran then go (stop + 1) rest in
         go first body in
+  (* A program run before the first prompt, its names the session's. One of dynamic code (it says so, or a
+     function of it has no hints) is as if typed: its statements are cells. They go to the device many
+     at a time, up to one that binds again a name of a definition; a part that does not check goes a
+     statement at a time, so that what comes before the error has run, as in CPython. *)
+  let run_statements name src (body : A.stmt list) =
+    let shift = !lines in
+    ignore (add_text name src);
+    (* (parsed again at its lines of the session's text) *)
+    let body = if shift = 0 then body else (Syntax.Parse.module_ (String.make shift '\n' ^ src ^ "\n")).body in
+    let body = Semantic.Front.strip_future body in
+    let span (group : A.stmt list) =
+      let first = List.fold_left (fun m (s : A.stmt) ->
+          let decorators = match s.s with A.FunctionDef f -> f.decorators | A.ClassDef c -> c.cdecorators | _ -> [] in
+          List.fold_left (fun m (d : A.expr) -> min m d.loc.line) (min m s.sloc.line) decorators) max_int group in
+      (first, List.fold_left (fun m (s : A.stmt) -> max m s.sloc.end_line) 0 group) in
+    let ready group = List.map (fun s -> no_values (as_typed ~bound s)) (session_built_ins group) in
+    let run ?refused group =
+      let first, last = span group in
+      chunk_run ?refused ~exits:false (ready group) ~first ~last in
+    let run_part group =
+      let refused = ref false in
+      run ~refused:(fun _ _ -> refused := true; false) group
+      || (!refused && List.for_all (fun s -> run [ s ]) group) in
+    let defines (s : A.stmt) = match s.s with
+      | A.FunctionDef f -> [ f.fname ] | A.ClassDef c -> [ c.cname ] | A.Import _ | A.ImportFrom _ -> W.import_names s | _ -> [] in
+    let rec go defined used group = function
+      | [] -> group = [] || run_part (List.rev group)
+      | (s : A.stmt) :: rest ->
+        let mine = defines s in
+        let assigned = Hashtbl.fold (fun n () acc -> n :: acc) (W.assigned_names [ s ]) [] in
+        let same_line = match group with (g : A.stmt) :: _ -> g.sloc.end_line >= s.sloc.line | [] -> false in
+        let again = List.exists (fun n -> List.mem n defined || List.mem n used) mine || List.exists (fun n -> List.mem n defined) assigned in
+        if again && not same_line && group <> [] then run_part (List.rev group) && go [] [] [] (s :: rest)
+        else
+          let read = names_in s in
+          go (mine @ defined) (assigned @ (match s.s with A.FunctionDef _ | A.ClassDef _ -> [] | _ -> Hashtbl.fold (fun n () acc -> n :: acc) read []) @ used)
+            (s :: group) rest in
+    ignore (go [] [] [] body) in
+  (* One with hints is typed code: a module of its own, checked as its author wrote it, which runs as
+     __main__ and whose public names the session imports. *)
+  let run_module path src (body : A.stmt list) =
+    let m = Filename.remove_extension (Filename.basename path) in
+    let runs (s : A.stmt) = match W.main_block s with
+      | Some block -> { s with s = A.If (mk (A.Constant (A.Bool true)) s.sloc, block, []) }
+      | None -> s in
+    Hashtbl.replace loaded path (src, { A.body = List.map runs body });
+    Semantic.Front.main_module := m;
+    let imports = List.filter (fun (s : A.stmt) -> match s.s with A.Import _ | A.ImportFrom _ -> true | _ -> false) body in
+    let imported = List.concat_map W.import_names imports in
+    let names = List.filter_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> Some f.fname | A.ClassDef c -> Some c.cname | _ -> None) body
+                @ Hashtbl.fold (fun n () acc -> n :: acc) (W.assigned_names body) [] in
+    let names = List.filter (fun n -> not (W.is_private n || List.mem n imported)) (List.sort_uniq compare names) in
+    let line, _ = add_text path ("import " ^ m) in
+    let at col = { A.line; col; end_line = line; end_col = col + 1 } in
+    (* (a name that is no value or type to import, an alias of a type, is left out: the error is at its place) *)
+    let rec import names =
+      let aliases = List.mapi (fun i n -> { A.aname = n; asname = None; alias_loc = at (i + 1) }) names in
+      let s = if names = [] then A.Import [ { A.aname = m; asname = None; alias_loc = at 0 } ] else A.ImportFrom (Some m, aliases, 0) in
+      let bad = ref None in
+      if not (chunk_run ~exits:false ~refused:(fun (l : A.loc) msg ->
+          if own_error () && l.line = line && l.col >= 1 && l.col <= List.length names then bad := Some (l.col - 1) else complain l msg;
+          false) [ { A.s; sloc = at 0 } ] ~first:line ~last:line) then
+        Option.iter (fun i -> import (List.filteri (fun j _ -> j <> i) names)) !bad in
+    import names;
+    List.iter (fun (s : A.stmt) -> 
+        let line, _ = add_text path (Help.text (Help.source ~module_:m src) s.sloc) in
+        let place (l : A.loc) = { l with A.line; end_line = line } in
+        let again = match s.s with
+          | A.Import ns -> A.Import (List.map (fun (a : A.alias) -> { a with alias_loc = place a.alias_loc }) ns)
+          | A.ImportFrom (m, ns, level) -> A.ImportFrom (m, List.map (fun (a : A.alias) -> { a with alias_loc = place a.alias_loc }) ns, level)
+          | d -> d in
+        ignore (chunk_run ~refused:(fun _ _ -> false) [ { A.s = again; sloc = place s.sloc } ] ~first:line ~last:line)) imports in
+  let run_file path =
+    match Syntax.Parse.read_file path with
+    | exception Sys_error msg -> prerr_endline ("repl: " ^ msg)
+    | src ->
+      Diag.file := path;
+      match Syntax.Parse.module_ src with
+      | exception Diag.Error (l, msg) -> prerr_endline (Diag.format ~file:path l msg)
+      | { A.body } ->
+        let name = Filename.remove_extension (Filename.basename path) in
+        let as_cells = not dynamic || Semantic.Dynamic.is_dynamic_source src || Semantic.Dynamic.lacks_hints body || not (Complete.identifier name) in
+        if as_cells then run_statements path src body else run_module (absolute path) src body in
   let rec by_lines () =
     match reading read_chunk with
     | exception Interrupted -> print_endline "\nKeyboardInterrupt"; by_lines ()
@@ -1029,5 +1235,6 @@ let run ~project ~device:cmd ~dynamic () =
         flush stderr;
         by_editor (if again then history else text :: history)
       end in
+  (match command with f :: _ -> run_file f; flush stderr | [] -> ());
   if Tty.usable () then by_editor (match history_file with Some f -> History.load f | None -> []) else by_lines ();
   leave 0

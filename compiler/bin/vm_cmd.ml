@@ -133,10 +133,10 @@ let vm ?program ~project ?runtime ~out ~run ~args file =
       | _ -> exit 1
     end
 
-(* The REPL (Repl) on shvm, or on another device: a command that speaks its protocol. *)
-let repl ~project ?runtime ~device ~dynamic () =
+(* The REPL (Repl), after the program [program] (a file and its arguments, or []), on shvm, or on another device: a command that speaks its protocol. *)
+let repl ~project ?runtime ~device ~dynamic ~program () =
   let device = match device with
     | Some d -> "exec " ^ d
     (* (exec: no shell between, which Ctrl-C would end) *)
-    | None -> (if Sys.win32 then "" else "exec ") ^ Filename.quote_command (shvm ?runtime ~project ()) [ "--repl" ] in
-  Repl.run ~project ~device ~dynamic ()
+    | None -> (if Sys.win32 then "" else "exec ") ^ Filename.quote_command (shvm ?runtime ~project ()) ("--repl" :: program) in
+  Repl.run ~project ~device ~dynamic ~program ()

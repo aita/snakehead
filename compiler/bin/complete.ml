@@ -31,7 +31,9 @@ let own_modules =
 
 (* -- modules ------------------------------------------------------------------------- *)
 
-let search_dirs () = Sys.getcwd () :: Semantic.Stdmods.search_dirs ()
+(* the program's directory: the current one, or that of the file run first *)
+let program_dir = ref ""
+let search_dirs () = !program_dir :: Semantic.Stdmods.search_dirs ()
 let identifier s = s <> "" && String.for_all (fun c -> c = '_' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) s
 
 (* The modules of the package [parent] ("": the top) *)

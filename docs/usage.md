@@ -192,7 +192,8 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   definition in the functions typed before too, as in CPython; what differs from CPython's prompt is
   in [differences.md](differences.md), "The REPL". `_` is the last value shown; Ctrl-C stops what
   runs; `exit()`, `quit()` and Ctrl-D leave, `sys.exit(n)` with the status n. An `import` finds the
-  modules of the current directory.
+  modules of the current directory; `%reload mod` loads one again after its file changed.
+- `snakehead repl FILE ARGS` runs the program and then prompts, with its names, as `python -i` does.
 - In a terminal the REPL's prompt is an editor with the keys of CPython's (Emacs's): a block is edited
   as a whole, Up and Down go through its lines and then through the history, Ctrl-R searches it, a
   pasted block stays as it is, empty lines too, and shows its last statement's value. Tab completes

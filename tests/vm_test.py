@@ -22,6 +22,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
@@ -263,6 +264,84 @@ def repl_sessions(cmd: list[str], env: dict[str, str], out: Path) -> int:
     return failures
 
 
+# what is typed after each program of tests/vm/repl_files has run (`snakehead repl FILE a b`), as after
+# `python -i FILE a b`
+AFTER_FILES = {
+    "dynamic.py": "x, y, z\nf(1)\narea(2)\nA().m()\ndef math(): return 1\n\nx = \"s\"\nx, f(2)\n",
+    "typed.py": "add(P(1), P(5))\nitems\nLIMIT\nitems.append(P(9))\nitems\nP(3) == P(3)\nnorm((3.0, 4.0))\nmath.floor(2.5)\n"
+                "def twice(p): return add(p, p)\n\ntwice(items[0])\n",
+    "raises.py": "x\nf(1)\n",
+    "exits.py": "x\n",
+}
+
+
+def repl_files(cmd: list[str], env: dict[str, str]) -> int:
+    failures = 0
+    where = ROOT / "tests" / "vm" / "repl_files"
+    for name, text in AFTER_FILES.items():
+        vm = subprocess.run([*cmd, name, "a", "b"], input=text, capture_output=True, text=True, cwd=where, env=env, timeout=600)
+        py = subprocess.run([sys.executable, "-q", "-i", name, "a", "b"], input=text, capture_output=True, text=True, cwd=where, timeout=60)
+        got, want = prompt_output(vm), prompt_output(py)
+        # (CPython reports the SystemExit it goes on after)
+        want = (want[0], [l for l in want[1] if not l.startswith("SystemExit")])
+        if vm.returncode != py.returncode or got != want:
+            failures += 1
+            print(f"FAIL repl {name}: exit {vm.returncode}\n  got     {got}\n  CPython {want}\n{vm.stderr[-1000:]}")
+    if failures == 0:
+        print(f"ok   repl after a program ({len(AFTER_FILES)})")
+    return failures
+
+
+def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
+    """%reload: a module of the session's directory changed while the session runs."""
+    first = "k = 1\ndef f(n):\n    return n + k\nclass P:\n    def __init__(self): self.a = 1\n    def get(self): return self.a\n"
+    second = ("k = 100\ndef f(n, extra=5):\n    return n + k + extra\nclass P:\n    def __init__(self):\n        self.z = 'z'\n"
+              "        self.a = 2\n    def get(self): return [self.a, self.z]\n")
+    # (what is typed, and the lines it must print; a dict: files written before it)
+    steps: list[dict[str, str] | tuple[str, list[str]]] = [
+        {"m1.py": first, "m2.py": "import m1\ndef g(n):\n    return m1.f(n) * 10\n"},
+        ("import m1, m2\nfrom m1 import f\np = m1.P()\ndef h(n): return m1.f(n) + f(n)\n\nclass Q(m1.P): pass\n\n"
+         "def mk(): return m1.P().get()\n\nq = Q()\nh(1), m2.g(1), q.get(), mk()\n", ["(4, 20, 1, 1)"]),
+        {"m1.py": second},
+        # (the file is read by %reload alone)
+        ("h(1), m2.g(1), mk()\n%reload m1\nh(1), m2.g(1), p.get(), mk(), q.get(), m1.k\nQ\n",
+         ["(4, 20, 1)", "Q is of a class of m1 as it was before: it is not defined any more",
+          "(212, 1060, 1, [2, 'z'], 1, 100)", "NameError: name 'Q' is not defined"]),
+        {"m1.py": "def f(n:\n"},
+        ("%reload m1\nh(1)\n", ["m1.py:1:9: error: invalid syntax (or syntax outside the subset)", "212"]),
+        {"m1.py": "k = 7\ndef f(n): return k\n1 // 0\n"},
+        ("%reload m1\nh(1), m1.k\n", ["ZeroDivisionError: division by zero", "(212, 100)"]),
+        {"m1.py": "k = 7\ndef f(n): return k\n"},
+        ("import importlib\nimportlib.reload(m1)\nh(1), m1.k, m2.g(0)\n", ["(14, 7, 70)"]),
+        ("%reload json\n", ["%reload: json is a standard module"]),
+    ]
+    with tempfile.TemporaryDirectory() as d:
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=d, env=env)
+        assert p.stdin is not None and p.stdout is not None
+        got, want = [], []
+        for n, step in enumerate(steps):
+            if isinstance(step, dict):
+                for name, text in step.items():
+                    (Path(d) / name).write_text(text)
+                continue
+            want += step[1]
+            p.stdin.write(f"{step[0]}print('step', {n})\n")
+            p.stdin.flush()
+            for line in p.stdout:
+                line = re.sub(r"^(>>> |\.\.\. )+", "", line).rstrip()
+                if line == f"step {n}":
+                    break
+                got.append(line)
+        p.stdin.close()
+        p.wait(timeout=60)
+    got = [l.replace(str(Path(d).resolve()) + os.sep, "").replace(d + os.sep, "") for l in got[1:] if l and not l.startswith((" ", "Traceback "))]
+    if got != want:
+        print(f"FAIL repl %reload:\n  got  {got}\n  want {want}")
+        return 1
+    print("ok   repl %reload")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -367,6 +446,9 @@ def main() -> int:
         print(f"ok   repl ({len(want_lines)} lines)")
 
     failures += repl_sessions(cmd, env, out)
+    if not args.device:   # (a board has no file's arguments, and one session)
+        failures += repl_files(cmd, env)
+        failures += repl_reload(cmd, env)
 
     print("ALL OK" if failures == 0 else f"{failures} FAILED")
     return 0 if failures == 0 else 1

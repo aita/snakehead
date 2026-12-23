@@ -122,6 +122,12 @@ the like, and `vars()` no modules, which are no values here; `vars(x)` is a copy
 signatures and docstrings of the session's definitions and of modules written in Python; for a
 built-in it names CPython's documentation.
 
+`%reload mod` (or `importlib.reload(mod)`) also loads again the program's modules that import `mod`,
+and gives the names imported from it their new values, which CPython leaves; a class derived from one
+of the module's, or a variable of its type, is not defined any more after it.
+After `snakehead repl FILE` of a program with hints, a name bound again at the prompt is not what the
+program's own functions see: they are a module of their own.
+
 A name nothing binds raises `NameError` when it is read, as in CPython, so a function may be typed
 before the ones it calls. The compiler's warnings are not shown at the prompt.
 

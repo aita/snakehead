@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // shvm: the register VM on a desktop. `shvm IMAGE [ARG...]` runs an image `snakehead vm` compiled
 // (its sys.argv the image's path and the arguments);
-// `shvm --repl` is the REPL's device side on stdin and stdout (snakehead repl starts it).
+// `shvm --repl [ARG...]` is the REPL's device side on stdin and stdout (snakehead repl starts it),
+// its sys.argv the arguments.
 #include <csignal>
 #include <cstdio>
 #include <cstring>
@@ -79,12 +80,19 @@ void body()
 {
     const int argc = g_argc;
     char** argv = g_argv;
-    if (argc == 2 && std::strcmp(argv[1], "--repl") == 0) {
+    if (argc >= 2 && std::strcmp(argv[1], "--repl") == 0) {
+        // (sys.argv: what comes after, the file the host runs first and its arguments; else [''], as CPython's)
+        snakehead::list<snakehead::str> args;
+        for (int i = 2; i < argc; i++)
+            args.append(snakehead::str(argv[i]));
+        if (argc == 2)
+            args.append(snakehead::str(""));
+        snakehead::sys::argv = args;
         snakehead::vm::repl(read_stdin, nullptr, " signal lines");
         return;
     }
     if (argc < 2) {
-        std::fputs("usage: shvm IMAGE [ARG...] | shvm --repl\n", stderr);
+        std::fputs("usage: shvm IMAGE [ARG...] | shvm --repl [ARG...]\n", stderr);
         status = 2;
         return;
     }

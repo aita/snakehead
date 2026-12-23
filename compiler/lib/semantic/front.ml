@@ -429,10 +429,12 @@ let submodules_of_loading st (u : unit_) absolute (names : A.alias list) =
    location, (the local name, the name bound for the checker) *)
 let fn_copies : (string * A.loc, (string * string) list) Hashtbl.t = Hashtbl.create 8
 
-(* The program's first module as a tool made it, instead of a file's text parsed: its source and
-   its tree (the REPL's, whose tree is what is still defined of all that was typed) *)
-let given : (string * (string * A.module_)) option ref = ref None
-let given_for path = match !given with Some (p, m) when p = path -> Some m | _ -> None
+(* A module as a tool gives it, by the path of its file, instead of the file read and parsed: its
+   source and its tree. The REPL's: the first module's tree is what is still defined of all that was
+   typed, and another module is what its file was when it was first imported, as in CPython. *)
+let given : (string -> (string * A.module_) option) ref = ref (fun _ -> None)
+(* A module beside the first that runs as __main__ too: a file the REPL runs before it prompts *)
+let main_module = ref ""
 
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
@@ -544,7 +546,7 @@ and load_unit ?(again = false) st (u : unit_) =
       st.stack <- u.pyname :: st.stack;
       u.stack_at <- st.stack;
       Hashtbl.replace st.provisional u.pyname ();
-      let src, parsed = match given_for u.path with
+      let src, parsed = match !given u.path with
         | Some m -> m
         | None -> let src = Syntax.Parse.read_file u.path in (src, Syntax.Parse.module_ src) in
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
@@ -1029,7 +1031,7 @@ and module_path st (u : unit_) (env : env) (parts : string list) loc =
 
 (* A module's __name__: "__main__" in the program's first module (as CPython runs it, also a
    package's __main__.py), its dotted name in the others. A constant, as each module's is. *)
-and dunder_name st pyname = if pyname = st.root_py then "__main__" else pyname
+and dunder_name st pyname = if pyname = st.root_py || pyname = !main_module then "__main__" else pyname
 
 and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
   let r = rewrite_expr st u env in
@@ -2348,7 +2350,7 @@ and load_program_once ~again ~project source : program =
   let reached = reach st root in
   List.iter (fun (u : unit_) ->
       Hashtbl.replace mod_files u.cname u.display;
-      if u != root then Hashtbl.replace mod_pynames u.cname u.pyname) st.order;
+      if u != root && u.pyname <> !main_module then Hashtbl.replace mod_pynames u.cname u.pyname) st.order;
   let cname_of py = (Hashtbl.find st.units py).cname in
   (* type inference fills the hints the program leaves out (Infer); the checker then checks the
      filled trees as if the hints were written *)
@@ -2374,7 +2376,7 @@ and load_program_once ~again ~project source : program =
     match Hashtbl.find_opt sources u.path with
     | Some s -> s
     | None ->
-      let s = match given_for u.path with Some (s, _) -> s | None -> Syntax.Parse.read_file u.path in
+      let s = match !given u.path with Some (s, _) -> s | None -> Syntax.Parse.read_file u.path in
       Hashtbl.replace sources u.path s; s in
   let check_all ~(dropped : string list) (asts : A.module_ list) =
     reset_check ();

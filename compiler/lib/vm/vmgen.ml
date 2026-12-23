@@ -103,6 +103,9 @@ let const_index k =
    of each that differs from the tree's; [chunk_mod]: that module ("": no chunk). *)
 let device_names : (string, string) Hashtbl.t = Hashtbl.create 8
 let chunk_mod = ref ""
+(* The same of a whole module loaded again: `m$2` *)
+let device_modules : (string, string) Hashtbl.t = Hashtbl.create 8
+let device_module md = if Hashtbl.length device_modules = 0 then md else Option.value (Hashtbl.find_opt device_modules md) ~default:md
 
 let device_name md n =
   if md <> !chunk_mod || Hashtbl.length device_names = 0 then n
@@ -160,8 +163,8 @@ let written_name s =
     Buffer.contents b
   end
 
-let func_link (f : func) = f.fmod ^ "." ^ device_name f.fmod f.name
-let meth_link (m : meth) = m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ m.mname
+let func_link (f : func) = device_module f.fmod ^ "." ^ device_name f.fmod f.name
+let meth_link (m : meth) = device_module m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ m.mname
 (* a class's; a generic class's instance (Box[int]) is a class of its own, its name with its type
    arguments *)
 (* a host's exception class (its stub's): made and known by the glue's table *)
@@ -173,10 +176,10 @@ let class_link (c : cls) =
   if c.cbuiltin then c.cname
   else if c.chost <> None && not (Semantic.Reflect_types.is_runtime_class c) then "host:" ^ Option.get c.chost
   else match c.origin with
-    | Some g when c.targs = [] -> g.cmod ^ "." ^ device_name g.cmod g.cname   (* a class's Self *)
-    | Some g -> g.cmod ^ "." ^ device_name g.cmod g.cname ^ "[" ^ String.concat ", " (List.map link_ty c.targs) ^ "]"
-    | None -> c.cmod ^ "." ^ device_name c.cmod c.cname
-let global_link (v : var) = match v.vglobal with Some m -> m ^ "." ^ device_name m v.vname | None -> "." ^ v.vname
+    | Some g when c.targs = [] -> device_module g.cmod ^ "." ^ device_name g.cmod g.cname   (* a class's Self *)
+    | Some g -> device_module g.cmod ^ "." ^ device_name g.cmod g.cname ^ "[" ^ String.concat ", " (List.map link_ty c.targs) ^ "]"
+    | None -> device_module c.cmod ^ "." ^ device_name c.cmod c.cname
+let global_link (v : var) = match v.vglobal with Some m -> device_module m ^ "." ^ device_name m v.vname | None -> "." ^ v.vname
 let dc_init_link (c : cls) = class_link c ^ ".__init__"
 
 (* Closures may share a name (two functions may each have a helper): theirs has their place. *)

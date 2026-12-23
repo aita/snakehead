@@ -7,7 +7,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 the board's use as it was. CPython 3.14's prompt is the model: where this note says nothing, what it
 does is meant.
 
-Status: sections 1 to 6 are built, but for `interrupt` and holding a value of any type (the Windows
+Status: sections 1 to 7 are built, but for `interrupt` and holding a value of any type (the Windows
 console's part of section 4 is written and not run yet); the others are in the order they are built in.
 
 ## 1. What a session is
@@ -138,16 +138,26 @@ address of CPython's documentation, whose texts are not copied.
 
 ## 7. Files and modules
 
-- `snakehead repl FILE` (and `-i FILE`, CPython's spelling) runs the file as the session's first
-  chunk, then prompts. Its definitions are cells like typed ones: they can be typed again. A file
-  without `# snakehead: dynamic` is checked as its author wrote it, as typed code, and the prompt
-  after it is dynamic: the two are two modules, and the prompt imports the file's names. This is the one place
-  where a name bound at the prompt does not change what the file's functions call, and it is said when
-  the session starts.
-- `import mod` finds the program's modules in the current directory, as `python` does.
-- `%reload mod` loads a changed module again: its definitions are bound anew in the module, by
-  section 1's rules, and its top runs again. `importlib.reload(mod)` is the same, for who types it. A
-  module that does not check any more leaves the loaded one as it is.
+- `snakehead repl FILE ARGS` (and `-i FILE`, CPython's spelling) runs the file, then prompts. Its
+  directory is where imports look, and `sys.argv` is its name and arguments. One that raises or exits
+  leaves the names it had bound.
+  - A file of dynamic code (it says `# snakehead: dynamic`, or a function of it has a parameter without a
+    hint) becomes cells, as if typed, so its definitions can be typed again. The statements go to the
+    device many at a time, up to one that binds a definition's name again.
+  - A file with hints is typed code, which its author wrote to be checked as such: a module of its own,
+    named `__main__`, whose public names the prompt imports. There a name bound again at the prompt
+    does not change what the file's functions call.
+- `import mod` finds the program's modules beside the file, or in the current directory, as `python`
+  does. Each is what its file was at its first import, whatever is written to the file since: the
+  device has that code. One without hints is dynamic code, since inference would take the types from
+  the calls typed so far, others at each line.
+- `%reload mod`, or `importlib.reload(mod)`, reads the file again. All the module defines gets a new
+  name on the device (`mod$2.f`), its top runs, and the session's functions that mention it are compiled
+  again. The program's modules that import it are loaded again too, since their code names its
+  functions; CPython leaves them. `from mod import f` means the new `f` without being typed again. What
+  is laid out by a class of the module (a class derived from one, a variable of its type) cannot
+  follow: its name is dropped, and the prompt says so. A module that does not check, or whose top
+  raises, leaves the loaded one as it is.
 
 ## 8. Speed
 
