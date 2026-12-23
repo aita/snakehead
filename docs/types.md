@@ -976,7 +976,10 @@ Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder 
 methods with defaults, properties; a value struct (a frozen dataclass or NamedTuple of
 values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
 Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
-object `isinstance(x, C)` of the union would not see). `isinstance(x,
+object `isinstance(x, C)` of the union would not see). `isinstance(s, C)` of a value held as a
+Protocol asks the object the wrapper holds (`snk_object_()`, `snakehead::proto_object`) and narrows
+to C, as a class pattern does; a parameter the body asks so keeps the Protocol type, a wrapper
+(`Decl.protocol_params`; `tests/cases/protocol_isinstance.py`). `isinstance(x,
 P)` and `@runtime_checkable` are rejected: conformance is static. A closed-world runtime check
 (the classes that conform to P, which `conform_error` decides, as a membership on
 `snakehead::Descriptor`) is the hook the RTTI work can fill.

@@ -2160,16 +2160,23 @@ let two_phase_classes classes =
 (* A module function's parameters of a Protocol type, each a type parameter of its own bounded by
    the Protocol: the function is a template, which a call instantiates with the argument's class
    (static dispatch, no wrapper). Not for a generator or coroutine, nor a parameter with a
-   default; those keep the Protocol type (a wrapper, Types.erase). *)
+   default, nor one whose class the body asks (isinstance(x, C), a class pattern: the instances would
+   be of different types there); those keep the Protocol type (a wrapper, Types.erase). *)
 let protocol_params menv (f : A.funcdef) =
   if f.is_async || W.contains_yield f.body then f
   else begin
     let a = f.fargs in
     let nd = List.length a.defaults and n = List.length a.args in
     let extra = ref [] in
+    let rec asks n (s : A.stmt) =
+      List.exists (W.exists_expr (fun (e : A.expr) -> match e.desc with
+          | A.Call ({ desc = A.Name "isinstance"; _ }, { desc = A.Name m; _ } :: _, _) -> m = n
+          | _ -> false)) (W.stmt_exprs s)
+      || (match s.s with A.Match ({ desc = A.Name m; _ }, _) -> m = n | A.FunctionDef f -> List.exists (asks n) f.body | _ -> false)
+      || List.exists (List.exists (asks n)) (W.blocks s) in
     let args = List.mapi (fun i (x : A.arg) ->
         match x.annotation with
-        | Some ({ desc = A.Name pn; _ } as ann) when i < n - nd -> (
+        | Some ({ desc = A.Name pn; _ } as ann) when i < n - nd && not (List.exists (asks x.name) f.body) -> (
           match Hashtbl.find_opt menv.globals pn with
           | Some (GClass p) when is_protocol p ->
             let tname = pn ^ "_" ^ x.name in

@@ -249,6 +249,13 @@ let desc_owner (c : cls) =
   | None when c.cbuiltin -> "snakehead::" ^ c.cname
   | None -> cls_cpp c
 
+(* [c], a value of type [ty], as the object isinstance() asks and a narrowing casts: of a Protocol's
+   value, the object it wraps *)
+let object_of ty c =
+  match ty with
+  | TClass p | TOptional (TClass p) when is_protocol p -> C.Call (C.Id "snakehead::proto_object", [ c ])
+  | _ -> c
+
 (* A local of type [vty] read as [ty]: the subclass an isinstance() or `type(x) is C` narrowed
    it to, which its C++ reads through a static_cast. *)
 let narrowed_class vty ty =

@@ -934,7 +934,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
     let d = Option.get (narrowed_class v.vty e.ty) in
     let c = if v.boxed then C.Arrow (C.Id v.cname_, "value") else C.Id (var_id v) in
-    ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ c ]), KNone)
+    ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ object_of v.vty c ]), KNone)
   | Local v when v.boxed -> ([], C.Arrow (C.Id v.cname_, "value"), int_k e)   (* in its cell *)
   | Local ({ vmaybe = true; vglobal = Some md; _ } as v) when !init_of <> Some md ->
     (* a module variable the top may leave unassigned: its flag tested (Check.flag_var) *)
@@ -958,6 +958,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     | t -> (pre, C.Id (type_desc t), KNone))   (* known when compiling (the checker reads no effect away) *)
   | InstanceOf (x, k) ->
     let pre, c = lexpr fx sx x in
+    let c = object_of x.ty c in
     if k.tparams <> [] then
       (* a generic class: an object of any instance of it, which share its type id *)
       let id = Printf.sprintf "snakehead::type_id(\"%s\", \"%s\")" (Hir.py_module_of k) k.cname in
@@ -1673,7 +1674,8 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     (test pre ok, C.Call (C.Id "snakehead::not_none", [ c ]), KNone)
   | NarrowedAs (x, k, attr, use) ->
     let pre, c = operand x in
-    let from = match x.ty with TClass b | TOptional (TClass b) -> desc_owner b | _ -> "snakehead::Object" in
+    let from = match x.ty with (TClass b | TOptional (TClass b)) when not (is_protocol b) -> desc_owner b | _ -> "snakehead::Object" in
+    let object_ = object_of x.ty c in
     let targs = Printf.sprintf "<%s, %s>" (desc_owner k) from in
     let ok = match attr with
       | None ->
@@ -1682,9 +1684,9 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
           | Attr a -> [ C.Id (c_string a); C.Id "false" ]
           | AttrStore a -> [ C.Id (c_string a); C.Id "true" ]
           | Passed -> [] in
-        C.Call (C.Id ("snakehead::narrowed_ok" ^ targs), [ c; field_where x ] @ none_attr)
-      | Some a -> C.Call (C.Id ("snakehead::attr_ok" ^ targs), [ c; C.Id (c_string a) ]) in
-    (test pre ok, C.Call (C.Id ("snakehead::narrowed_cast" ^ targs), [ c ]), KNone)
+        C.Call (C.Id ("snakehead::narrowed_ok" ^ targs), [ object_; field_where x ] @ none_attr)
+      | Some a -> C.Call (C.Id ("snakehead::attr_ok" ^ targs), [ object_; C.Id (c_string a) ]) in
+    (test pre ok, C.Call (C.Id ("snakehead::narrowed_cast" ^ targs), [ object_ ]), KNone)
   | Field (obj, _, f) ->
     (* a field that may be unset: CPython's AttributeError *)
     let pre, o = operand obj in

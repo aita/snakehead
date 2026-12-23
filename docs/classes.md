@@ -598,8 +598,8 @@ pointers first (CPython compares classes), and its `__repr__` names the object's
 name carries). A TypedDict is a dict at run time: `type()` of one is `&snakehead::dict_type`;
 `isinstance` of one or with one, and `hasattr`/`getattr`/`setattr` of one (its keys are no
 attributes), are errors. A Protocol value is stored behind its erased wrapper (`P_of<T>`),
-whose descriptor is the wrapper's, not the object's: `type()` and `isinstance` of a Protocol
-value are errors until the wrapper forwards the object's descriptor, and `hasattr`/`getattr`/
+whose descriptor is the wrapper's, not the object's: `isinstance(x, C)` of a Protocol value asks the object it holds
+(`snakehead::proto_object`), `type()` of one is an error yet, and `hasattr`/`getattr`/
 `setattr` answer only the Protocol's own members.
 
 **Type ids.** Stable across builds and processes (they depend only on the name). Once every
