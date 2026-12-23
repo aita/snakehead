@@ -322,6 +322,13 @@ SNAKEHEAD_INLINE str operator*(Int times, const str& s) { return s * times; }
 // a bounded number of times, where a new str for each would copy the whole text every time.
 // The local's `room` is the bytes its object may hold (0: the object may be held elsewhere, or
 // came from elsewhere, and is left as it is); an assignment of another value sets it to 0.
+//
+// A method may return the str it was given where nothing changes: removeprefix(), removesuffix(),
+// zfill(), ljust(), rjust(), center(), partition() and rpartition() do. That is safe because the
+// compiler reads their receiver through share(), below, which sets the room to 0: the next append
+// copies. Only a read that lends the object leaves the room (eager.ml, lends_children): the operands
+// of + and *, an index, a slice, a built-in that gives no str. What those give must be an object of
+// its own, or one of static storage. replace() is one too, though its receiver is shared.
 namespace own {
 
 struct Piece {
