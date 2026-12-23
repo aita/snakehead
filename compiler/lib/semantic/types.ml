@@ -143,7 +143,7 @@ let rec union_ty loc (members : (A.loc * ty) list) =
   | _ ->
   List.iter (fun (l, t) ->
       match t with
-      | TInt | TFloat | TBool | TStr | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ -> ()
+      | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ -> ()
       | _ -> Syntax.Diag.error l "a %s in a union is not supported yet" (ty_name t)) flat;
   let kind = function
     | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TFrozenSet _ -> Some "frozenset" | TTuple _ -> Some "tuple" | _ -> None in
@@ -526,8 +526,8 @@ and type_param_bounds menv (tps : A.type_param list) =
     let t = ann_ty menv b in
     if has_type_var t then error b.loc "a bound that names a type parameter is not supported yet";
     (match t with
-     | TInt | TFloat | TStr | TBool | TClass _ -> ()
-     | t -> error b.loc "a bound of type %s is not supported yet (a class, int, float, str or bool is)" (ty_name t));
+     | TInt | TFloat | TStr | TBool | TBytes | TByteArray | TClass _ -> ()
+     | t -> error b.loc "a bound of type %s is not supported yet (a class, int, float, str, bool, bytes or bytearray is)" (ty_name t));
     t in
   List.filter_map (fun (t : A.type_param) ->
       match t.tbound with

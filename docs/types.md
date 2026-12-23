@@ -353,7 +353,7 @@ are rejected.
   one may default to None.
 - Every type parameter must appear in a parameter's type, so that a call can infer it.
 - A type parameter used as a dict key or set element must be hashable where it is called.
-- Bounds and constraints: with `T: Shape` (a class, or `int`, `float`, `str`, `bool`) a value of
+- Bounds and constraints: with `T: Shape` (a class, or `int`, `float`, `str`, `bool`, `bytes`) a value of
   `T` is used as the bound (its methods and fields, an int's operators), and a call must bind
   `T` to a subclass of the bound (to exactly `int` for `T: int`: a bool would be a C++ bool where
   the body computes with ints). With `T: (int, str)` a call must bind one of them, and two values

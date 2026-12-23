@@ -3615,6 +3615,7 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
     let matches (m : ty) =
       match (t.A.desc, m) with
       | A.Name "int", TInt | A.Name "float", TFloat | A.Name "bool", TBool | A.Name "str", TStr
+      | A.Name "bytes", TBytes | A.Name "bytearray", TByteArray
       | A.Name "list", TList _ | A.Name "dict", TDict _ | A.Name "set", TSet _ | A.Name "frozenset", TFrozenSet _ | A.Name "tuple", TTuple _ -> true
       | A.Name n, TClass c ->
         (match global_of fs n with Some (GClass d) -> d == generic_of c | _ -> false)
@@ -3625,7 +3626,7 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
       | TUnion ts -> ts
       (* a value already of that type (a union narrowed to it: a match statement's literal
          pattern after `case int():`): true, as mypy reads it *)
-      | ty when matches ty && plain_read x && (match ty with TInt | TFloat | TBool | TStr -> true | _ -> false) -> []
+      | ty when matches ty && plain_read x && (match ty with TInt | TFloat | TBool | TStr | TBytes | TByteArray -> true | _ -> false) -> []
       | ty -> error a.loc "isinstance() is supported only on an object or a union yet (this is %s)" (ty_name ty) in
     if ts = [] then mk (Bool true) TBool loc else
     (match List.filter_map (fun (i, m) -> if matches m then Some i else None) (List.mapi (fun i m -> (i, m)) ts) with
@@ -7989,10 +7990,11 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
     | _ -> error l "this literal pattern is not supported"
   and class_pattern path ty (ce : A.expr) ps kws kps l =
     let n = match ce.desc with A.Name n -> n | _ -> error ce.loc "a class pattern names a class" in
-    let builtin_types = [ "int"; "float"; "str"; "bool"; "list"; "dict"; "tuple"; "set"; "frozenset" ] in
+    let builtin_types = [ "int"; "float"; "str"; "bool"; "bytes"; "bytearray"; "list"; "dict"; "tuple"; "set"; "frozenset" ] in
     let matches_builtin m =
       match (n, m) with
       | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr | "list", TList _ | "dict", TDict _
+      | "bytes", TBytes | "bytearray", TByteArray
       | "tuple", (TTuple _ | TTupleOf _) | "set", TSet _ | "frozenset", TFrozenSet _ -> true
       | _ -> false in
     let self_sub ty' =
@@ -8244,6 +8246,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
             | Some (GEnum en), TEnum e -> en == e
             | None, _ -> (match (n, m) with
                 | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr | "list", TList _ | "dict", TDict _
+                | "bytes", TBytes | "bytearray", TByteArray
                 | "tuple", (TTuple _ | TTupleOf _) | "set", TSet _ | "frozenset", TFrozenSet _ -> builtin_name fs n
                 | _ -> false)
             | _ -> false in

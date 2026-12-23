@@ -1,0 +1,20 @@
+Box.__init__: noraise; noalloc
+Box.size: may raise TypeError; may allocate: line 13 may make an int outside the small range ([0, 2**63 + 2**61]), a big int, which allocates
+kind: may raise ValueError; may allocate: line 20 allocates a str
+either: noraise; noalloc
+flip: may raise UnicodeEncodeError, UnicodeDecodeError; may allocate: line 35 allocates a bytes
+matched: noraise; may allocate: line 42 allocates a str
+default: noraise; noalloc
+optional: may raise ValueError; may allocate: line 56 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+join: noraise; may allocate: line 60 allocates a str where T is str
+first: noraise; may allocate: line 64 allocates a str
+same: noraise; noalloc
+shown: noraise; may allocate: line 72 allocates a str
+Text.__init__: noraise; noalloc
+Text.cut: noraise; may allocate: line 80 allocates a str
+Text.twice: noraise; may allocate: line 83 allocates a str where S is str
+Text.starts: noraise; noalloc
+Text.__len__: noraise; noalloc
+main: may raise ValueError, TypeError, UnicodeEncodeError, UnicodeDecodeError, IndexError, KeyError; may allocate: line 93 allocates a bytearray
+$init: may raise ValueError, TypeError, UnicodeEncodeError, UnicodeDecodeError, IndexError, KeyError; may allocate: line 117 calls main, which allocates a bytearray (line 93)
+$start: may raise ValueError, TypeError, UnicodeEncodeError, UnicodeDecodeError, IndexError, KeyError; may allocate: line 117 calls $init, which calls main, which allocates a bytearray (line 93)

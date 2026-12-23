@@ -452,7 +452,7 @@ let rec union_member_ok (t : ty) =
     union_member_ok (List.assoc n !tsubst)   (* a generic instance's type argument *)
   | TUnion ts -> List.for_all union_member_ok ts   (* (a type argument that is a union: one flat Any) *)
   | TOptional e -> kind_of e = KR && union_member_ok e   (* (a reference or None: an Any as it is) *)
-  | TInt | TFloat | TBool | TNone | TStr | TList _ | TDict _ | TAny -> true
+  | TInt | TFloat | TBool | TNone | TStr | TBytes | TByteArray | TList _ | TDict _ | TAny -> true
   | TSet _ | TFrozenSet _ -> true   (* (a set of Anys, an Any as it is) *)
   | TClass c -> c.chost = None
   | TEnum e -> (match e.ekind with EPlain | EIntEnum | EStrEnum -> true | EFlag | EIntFlag -> false)   (* (its member boxed) *)
@@ -585,6 +585,8 @@ let member_kind loc (m : ty) =
   | TDict _ when is_adict m -> kind 0
   | TSet _ -> kind 1
   | TFrozenSet _ -> kind 2
+  | TBytes -> kind 3
+  | TByteArray -> kind 4
   | _ -> type_index loc m
 
 (* a tuple's type, for the collector (NEWTUP, DITEMS): none (all ones, its fields traced

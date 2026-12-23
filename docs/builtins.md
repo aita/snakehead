@@ -395,15 +395,17 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `UnicodeEncodeError(encoding, object, start, end, reason)` made by the script takes them from
   its five arguments; one made otherwise has none, and reading one raises TypeError
   (`tests/cases/unicode_error_attributes.py`). They are read, not assigned.
-- **Typing**: `bytes` and `bytearray` in annotations, lists, dict values and dict keys (bytes;
-  hashed and compared by content).
+- **Typing**: `bytes` and `bytearray` in annotations, lists, dict values, dict keys (bytes;
+  hashed and compared by content), unions (`str | bytes`, narrowed by `isinstance` and by
+  `case bytes():`) and as bounds and constraints of a type parameter (`def join[T: (str, bytes)]`):
+  `tests/cases/bytes_unions.py`.
 
 **Left out** (each an error that says so):
 - `memoryview` and the buffer protocol (a later step, with snakehead.ffi's `ffi.buffer` and
   `from_buffer`, step 2, so that a bytearray's storage can be lent without a copy);
 - error handlers other than `"strict"`, codecs other than the three (above);
-- `bytes` or `bytearray` in a union, a tuple key, `sorted`/`min`/`max` of bytes values,
-  `isinstance` of them, a job's argument (`submit()`: not sendable yet; a bytes constant may be
+- a union that holds a `bytes` as a dict key or a set element, a tuple key, `sorted`/`min`/`max` of
+  bytes values, a job's argument (`submit()`: not sendable yet; a bytes constant may be
   read by a job, as a str one);
 - `startswith`/`endswith` of a tuple, `hex(sep)`, `int(b)` of a bytes, `%` formatting of bytes,
   and the other methods (`rfind`, `rindex`, `partition`, `rsplit`, `splitlines`, `center`,

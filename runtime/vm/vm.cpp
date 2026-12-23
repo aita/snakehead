@@ -472,7 +472,7 @@ enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_D
                               T_TYPE,   // a type object: its Descriptor's address (static, or of the image's
                                         // classes: no heap object)
                               T_KIND = 19 // only ANYIS's: any dict (a: 0), set (1) or frozenset (2), of
-                                        // whatever types (18: in the image, an Any with its members)
+                                        // whatever types, a bytes (3) or a bytearray (4) (18: in the image, an Any with its members)
 };
 
 struct TypeDesc {
@@ -3628,6 +3628,8 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_ENUM: { const EnumBox* e = enum_box(w); return e != nullptr && e->im == im && e->t == what; }
     case T_TUPLE: case T_TUPOF: { Word x; return dyn_to(w, im, what, &x, true); }
     case T_KIND:
+        if (im->types[what].a >= 3)
+            return k == A_OBJ && w.p->type == (im->types[what].a == 3 ? &BytesObject::gc_type : &ByteArrayObject::gc_type);
         return k == A_OBJ && (im->types[what].a == 0 ? is_dict_object(w.p)
                               : is_set_object(w.p) && is_frozenset_object(w.p) == (im->types[what].a == 2));
     case T_ANY: return true;
