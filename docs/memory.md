@@ -565,8 +565,8 @@ every 16 steps of one mark, so its longest grew with the heap: 143 ms with a mil
 live. It is now a time box of 0.1 ms in finer slices than
 `collect_until()`'s (64 objects, 256 references, one page, eight large objects between two reads
 of the clock). A mark that falls behind the program is stepped more often, not for longer:
-every 16 KiB allocated, and every 8, 4 and 2 KiB as what was allocated since it was due reaches an
-eighth, a quarter and a half of the live heap. The roots (the frames, the globals) are scanned at
+every 16 KiB allocated, and every 8, 4 and 2 KiB as a quarter, a half and all of its room (below) is
+used. The roots (the frames, the globals) are scanned at
 the mark's start and again at its end, and what is stored between is the barrier's.
 
 What had to be cut for it: the trace of a dict and a set (`trace_from`, as a list's was already;
@@ -638,6 +638,9 @@ What is not cut, and how long it is:
   100,000 of them, 0.2 ms for 10,000;
 - the step after a large allocation (above): a few milliseconds for a list of ten million ints
   (80 MB), beside about 100 for making it;
+- memory outside the heap that objects own (`ffi.new`'s) is counted neither in the room nor in what is
+  live: a program that makes such blocks and drops them may have as many outstanding as it makes while
+  a mark and its sweep run;
 - the operating system: these are CPU times, and a step may be interrupted as any code.
 
 #### The cost of 0.2's collection
