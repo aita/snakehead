@@ -8,7 +8,6 @@
 // what does not depend on when it runs.
 module;
 
-#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 

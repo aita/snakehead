@@ -1,0 +1,311 @@
+# SPDX-License-Identifier: MIT
+"""The CI's jobs: what each runs, on what, and in which set (docs/internals.md, "The CI").
+
+    python .github/ci/ci.py list                        # every job, its sets and its commands
+    python .github/ci/ci.py run JOB [--shard K/N] [--repeat R] [-j J]   # what the CI runs, here
+    python .github/ci/ci.py matrix                      # the workflow's matrix, from its event
+
+JOBS is the one list: a new suite, toolchain or option is one more entry of it, and the workflow
+(.github/workflows/ci.yml) does not change. A ThreadSanitizer job, say, is
+
+    Job("runtime-clang-tsan", FULL, LLVM, [py("tests/runtime_test.py", "--tsan")]),
+
+Which jobs run: the full set on a push to a branch of FULL_BRANCHES and on the schedule; on a push
+to another branch none, unless the last commit asks. A run by hand (workflow_dispatch) names a set,
+or jobs by a pattern, and how many times to repeat them; so does a line of the last commit's message,
+on any branch but those (GitHub offers a run by hand only once the default branch has the workflow):
+
+    CI-Jobs: full
+    CI-Jobs: corpus-clang-stress runtime-* x20
+
+A repeated job runs its commands that many times on each of its machines, and fails if one run
+does; its log says how many did.
+"""
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "tests"))
+
+import shard  # noqa: E402
+
+FULL_BRANCHES = ("main", "0.2")
+FAST, FULL = "fast", "full"      # the fast set is part of the full one
+
+LINUX, WINDOWS = "ubuntu-24.04", "windows-2022"
+
+
+@dataclass(frozen=True)
+class Tools:
+    """What a job needs installed: the workflow's steps look at these names."""
+    os: str
+    names: tuple[str, ...]
+
+
+FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
+LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
+DEBUG = Tools(LINUX, ("llvm", "gdb"))
+FFI = Tools(LINUX, ("llvm", "pip"))
+GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld and llvm-symbolizer
+WASM = Tools(LINUX, ("emsdk", "pip"))
+MSVC = Tools(WINDOWS, ("pip",))
+
+
+@dataclass(frozen=True)
+class Command:
+    argv: tuple[str, ...]
+    sharded: bool = False      # takes --shard K/N (tests/shard.py)
+    env: tuple[tuple[str, str], ...] = ()
+
+    def __str__(self) -> str:
+        return " ".join([*(f"{k}={v}" for k, v in self.env), *self.argv])
+
+
+def py(*argv: str, sharded: bool = False, **env: str) -> Command:
+    return Command(("python", *argv), sharded, tuple(env.items()))
+
+
+@dataclass(frozen=True)
+class Job:
+    name: str
+    set: str
+    tools: Tools
+    commands: list[Command]    # run at once: no two may share a build directory (two ffi_tests do)
+    machines: int = 1          # the sharded commands are divided among this many
+
+
+def corpus(name: str, set: str, tools: Tools, *options: str, machines: int = 2) -> Job:
+    return Job(f"corpus-{name}", set, tools, [py("tests/corpus_test.py", *options, sharded=True)], machines)
+
+
+def expect(name: str, set: str, tools: Tools, *options: str) -> Job:
+    return Job(f"expect-{name}", set, tools, [py("tests/expect_test.py", *options, sharded=True)])
+
+
+FRONT_END = [py(f"tests/{t}.py") for t in (
+    "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "cycles_test",
+    "escapes_test", "checks_test", "ranges_test", "golden_test")]
+
+JOBS = [
+    # the front end and the generated C++: no program is run
+    Job("front-end", FAST, FRONT, [
+        *FRONT_END,
+        *(py(f"tests/{t}.py") for t in (
+            "spdx_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "header_depth_test")),
+        py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
+        py("tools/unicode_tables.py", "--check"),
+    ]),
+    Job("front-end-slow", FULL, FRONT, [
+        py("tests/parser/diff_test.py", "--stdlib"),
+        py("tests/hir_json_test.py"),
+        py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
+    ]),
+    # Linux, clang 18
+    Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py"), py("tests/system_profile_test.py")]),
+    Job("runtime-clang-variants", FULL, FFI, [
+        py("tests/runtime_test.py", "--sanitize"),
+        py("tests/runtime_test.py", "--store-entry"),
+        py("tests/runtime_test.py", "--gc-mini"),
+        py("tests/gc_mini_test.py"),
+        # the collector's and the class library's own tests
+        py("runtime/tests/gc/build.py"),
+        py("runtime/tests/class/build.py"),
+    ]),
+    Job("build-clang", FAST, DEBUG, [
+        py("tests/cache_test.py"),
+        py("tests/debug_test.py"),
+        py("tests/notices_test.py"),
+        py("tests/header_depth_test.py", "--layout", "gcc"),
+        py("tests/vm_test.py"),
+    ]),
+    Job("ffi-linux", FAST, FFI, [
+        py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),
+    ]),
+    Job("modules-clang", FULL, FFI, [
+        py("tests/ffi_test.py", "--cc", "clang", "--modules"),
+        py("tests/cache_test.py", "--modules"),
+        py("tests/expect_test.py", "--modules", sharded=True),
+    ]),
+    expect("clang", FAST, LLVM),
+    expect("clang-stress", FULL, LLVM, "--stress"),
+    corpus("clang", FAST, LLVM, "--cc", "clang", machines=3),
+    corpus("clang-modules", FULL, LLVM, "--cc", "clang", "--modules", machines=3),
+    corpus("clang-assert-ranges", FULL, LLVM, "--cc", "clang", "--assert-ranges"),
+    corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
+    corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
+    corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
+    # Linux, GCC (the header form)
+    Job("runtime-gcc", FULL, GCC, [
+        py("tests/runtime_test.py", "--cc", "gcc"),
+        py("tests/runtime_test.py", "--cc", "gcc", "--sanitize"),
+        py("tests/cache_test.py", "--cc", "gcc"),
+    ]),
+    expect("gcc", FULL, GCC, "--cc", "gcc"),
+    corpus("gcc", FULL, GCC, "--cc", "gcc", machines=3),
+    # Windows, MSVC
+    Job("front-end-windows", FULL, MSVC, [*FRONT_END, py("tests/fmt_test.py")]),
+    Job("build-msvc", FULL, MSVC, [
+        py("tests/cache_test.py", "--cc", "msvc"),
+        py("tests/ffi_test.py", "--cc", "msvc"),
+    ]),
+    Job("modules-msvc", FULL, MSVC, [
+        py("tests/cache_test.py", "--cc", "msvc", "--modules"),
+        py("tests/ffi_test.py", "--cc", "msvc", "--modules"),
+        py("tests/expect_test.py", "--cc", "msvc", "--modules", sharded=True),
+    ]),
+    expect("msvc", FULL, MSVC, "--cc", "msvc"),
+    corpus("msvc", FULL, MSVC, "--cc", "msvc", machines=4),
+    corpus("msvc-modules", FULL, MSVC, "--cc", "msvc", "--modules", machines=4),
+    # WebAssembly: Emscripten, run by node
+    Job("build-wasm", FULL, WASM, [
+        py("tests/ffi_test.py", "--cc", "wasm"),
+        py("tests/system_profile_test.py", "--cc", "emscripten"),
+        py("tests/notices_test.py", "--cc", "wasm"),
+    ]),
+    expect("wasm", FULL, WASM, "--cc", "wasm"),
+    corpus("wasm", FULL, WASM, "--cc", "wasm", machines=4),
+]
+assert len({j.name for j in JOBS}) == len(JOBS)
+
+
+# -- the matrix --------------------------------------------------------------------------------
+
+def select(words: str) -> tuple[list[Job], int]:
+    """The jobs [words] name (fast, full, or names and patterns), and the repeat count (xN)."""
+    repeat, chosen = 1, set()
+    for w in words.split():
+        if re.fullmatch(r"x[0-9]{1,3}", w):
+            repeat = max(1, int(w[1:]))
+            continue
+        found = {j.name for j in JOBS
+                 if w == FULL or (w == FAST and j.set == FAST) or fnmatch.fnmatchcase(j.name, w)}
+        if not found:
+            raise SystemExit(f"no CI job is named {w!r}: python .github/ci/ci.py list")
+        chosen |= found
+    if not chosen:
+        raise SystemExit(f"{words!r} names no CI job: python .github/ci/ci.py list")
+    return [j for j in JOBS if j.name in chosen], repeat
+
+
+def requested() -> str:
+    """The words for select(), from the workflow's event (the environment ci.yml sets)."""
+    event = os.environ.get("CI_EVENT", "")
+    if event == "workflow_dispatch":
+        return f"{os.environ['CI_INPUT_JOBS']} x{int(os.environ['CI_INPUT_REPEAT'])}"
+    if event == "schedule":
+        return FULL
+    if os.environ.get("CI_BRANCH", "") in FULL_BRANCHES:
+        return FULL     # (whatever the message says: a branch merged there may end with a CI-Jobs commit)
+    trailer = re.search(r"^CI-Jobs:(.+)$", os.environ.get("CI_MESSAGE", ""), re.MULTILINE)
+    if trailer:
+        return trailer.group(1)
+    return FAST
+
+
+def matrix() -> int:
+    jobs, repeat = select(requested())
+    entries = [{"job": j.name, "os": j.tools.os, "tools": " ".join(j.tools.names),
+                "shard": f"{k}/{j.machines}", "repeat": repeat,
+                "title": j.name + (f" {k}/{j.machines}" if j.machines > 1 else "") + (f" x{repeat}" if repeat > 1 else "")}
+               for j in jobs for k in range(1, j.machines + 1)]
+    outputs = {"systems": json.dumps(sorted({j.tools.os for j in jobs})),
+               "matrix": json.dumps({"include": entries})}
+    with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a", encoding="utf-8") as f:
+        f.writelines(f"{k}={v}\n" for k, v in outputs.items())
+    print("\n".join(e["title"] for e in entries))
+    return 0
+
+
+# -- running a job -----------------------------------------------------------------------------
+
+def run(job: Job, part: shard.Shard, repeat: int, parallel: int) -> int:
+    """The commands of [job], [parallel] at once: a sharded one as that many smaller parts of
+    [part]. Each one's output is printed whole when it ends."""
+    work: list[tuple[str, list[str], dict[str, str]]] = []
+    for c in job.commands:
+        argv = [sys.executable, *c.argv[1:]]
+        # (PYTHONUTF8: what the tests' CPython prints is compared as UTF-8, on Windows too)
+        env = {**os.environ, "PYTHONUTF8": "1", **dict(c.env)}
+        if c.sharded:
+            # part K/N as the parts K/NJ, (K+N)/NJ, (K+2N)/NJ ...
+            for s in (shard.Shard(part.k + part.n * i, part.n * parallel) for i in range(parallel)):
+                work.append((f"{c} --shard {s.k}/{s.n}", [*argv, "--shard", f"{s.k}/{s.n}"], env))
+        elif part.k == 1:
+            work.append((str(c), argv, env))
+    in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
+    out_lock = threading.Lock()
+
+    def one(item: tuple[str, list[str], dict[str, str]]) -> tuple[str, int, float]:
+        title, argv, env = item
+        start = time.monotonic()
+        r = subprocess.run(argv, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        took = time.monotonic() - start
+        with out_lock:
+            verdict = "ok  " if r.returncode == 0 else f"FAIL (exit status {r.returncode})"
+            print(f"{'::group::' if in_actions and r.returncode == 0 else ''}{verdict} {title} ({took:.0f} s)", flush=True)
+            sys.stdout.buffer.write(r.stdout + (b"" if r.stdout.endswith(b"\n") else b"\n"))
+            sys.stdout.buffer.flush()
+            if in_actions and r.returncode == 0:
+                print("::endgroup::", flush=True)
+        return title, r.returncode, took
+
+    results: dict[str, list[tuple[int, float]]] = {title: [] for title, _, _ in work}
+    for n in range(1, repeat + 1):
+        # (one round after another: two runs of one command share its build directory)
+        if repeat > 1:
+            print(f"== run {n} of {repeat}", flush=True)
+        with ThreadPoolExecutor(parallel) as pool:
+            for title, code, took in pool.map(one, work):
+                results[title].append((code, took))
+    failed = sum(any(code != 0 for code, _ in rs) for rs in results.values())
+    rows = [f"### {job.name} {part.k}/{part.n}", "", "| command | failed runs | time (longest) |", "|---|---|---|"]
+    rows += [f"| `{title}` | {sum(code != 0 for code, _ in rs)} of {len(rs)} | {max(t for _, t in rs):.0f} s |" for title, rs in results.items()]
+    table = "\n".join(rows)
+    print(f"\n{table}\n\n{len(results) - failed} of {len(results)} commands passed", flush=True)
+    if "GITHUB_STEP_SUMMARY" in os.environ:
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(table + "\n")
+    return 1 if failed else 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="what", required=True)
+    sub.add_parser("list")
+    sub.add_parser("matrix")
+    r = sub.add_parser("run")
+    r.add_argument("job")
+    shard.add_option(r)
+    r.add_argument("--repeat", type=int, default=1, metavar="R", help="run every command R times")
+    r.add_argument("-j", type=int, default=os.cpu_count() or 1, metavar="J", help="commands at once (default: the processors)")
+    args = ap.parse_args()
+    if args.what == "matrix":
+        return matrix()
+    if args.what == "list":
+        for j in JOBS:
+            print(f"{j.name} ({j.set}, {j.tools.os}, {j.machines} machine{'s' if j.machines > 1 else ''})")
+            print("".join(f"    {c}\n" for c in j.commands), end="")
+        return 0
+    job = next((j for j in JOBS if j.name == args.job), None)
+    if job is None:
+        ap.error(f"no job is named {args.job!r}")
+    if args.repeat < 1 or args.j < 1:
+        ap.error("--repeat and -j take a count from 1")
+    return run(job, args.shard, args.repeat, args.j)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

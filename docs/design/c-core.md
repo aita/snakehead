@@ -66,8 +66,8 @@ its reader passes them (`view_span`); structs are filled field by field.
 
 ## Measured
 
-Instructions per operation (callgrind, x86-64, `-O2`), the runtime before these parts against them.
-Of 71 workloads most are equal or lower; the digits are of 30 bits.
+Instructions per operation (callgrind, x86-64, `-O2`), the runtime before these parts (deaa50b)
+against them. Most of 77 workloads are equal or lower; the digits are of 30 bits.
 
 | | gcc 13 | clang 18 |
 |---|---|---|
@@ -77,23 +77,26 @@ Of 71 workloads most are equal or lower; the digits are of 30 bits.
 | division, 5,000 by 1,000 digits | 35.7M → 32.7M | 30.7M → 26.7M |
 | `^` of 10 digits | 1,285 → 500 | 1,193 → 500 |
 | `a / b` of 10 digits | 2,326 → 1,117 | 2,228 → 1,160 |
-| `upper()` of 48 characters, not ASCII | 6,377 → 3,794 | 4,662 → 3,567 |
-| `repr()` of the same | 6,659 → 3,176 | 4,820 → 2,941 |
-| a new str of 71 bytes | 562 → 395 | 309 → 309 |
-| gcd of 40 digits | 53,691 → 51,065 | 54,964 → 57,119 |
-| `find` in bytes | 140 → 151 | 152 → 159 |
+| `upper()` of 48 characters, not ASCII | 6,417 → 3,835 | 4,698 → 3,605 |
+| `repr()` of the same | 6,712 → 3,220 | 4,857 → 2,978 |
+| a new str of 71 bytes | 600 → 427 | 343 → 343 |
+| `s[i]` in 960 characters, not ASCII | 605 → 462 | 497 → 418 |
+| `s += t`, 50 times in place | 22,991 → 23,032 | 23,490 → 23,495 |
+| `split(" ")` into 13 | 3,700 → 3,691 | 3,982 → 4,091 |
+| `replace`, 7 matches | 1,366 → 1,358 | 1,344 → 1,402 |
+| gcd of 40 digits | 53,691 → 51,065 | 54,964 → 57,120 |
+| `find` in bytes | 140 → 150 | 153 → 160 |
 
-The last two are the largest increases left. Wall-clock times vary by 10 to 30% between runs on the
-machine used; in alternated runs gcd took the same time with both compilers, `find` in bytes 0.7 ns
-more with GCC and the same with clang.
+The last four are the largest increases left (the integers' rows are of the same code, measured
+against 7a1c012). Wall-clock times vary by 10 to 30% between runs on the machine used; in alternated
+runs gcd took the same time or less with both compilers, `find` in bytes 0.5 ns more with GCC and
+the same with clang.
 
 ## Tested
 
 `tests/runtime_test.py` passes with clang and gcc, with `--sanitize` and with `--gc-mini`; so do the
-golden files, `tests/spdx_test.py`, `tests/system_profile_test.py` (clang, gcc) and
-`tests/notices_test.py` with clang. With gcc the notices test fails, as it did before these parts, on
-a warning of `snprintf` in `g_form` and `to_text`. The corpus gives CPython 3.14's results with
-clang and gcc in the header form and with clang 18 in the module form.
-
-Not verified: MSVC, Emscripten, the microcontroller builds and the register VM's; the corpus with the
-mini collector.
+golden files and `tests/system_profile_test.py` (clang, gcc). With gcc `tests/notices_test.py` fails,
+as it did before these parts, on a warning of `snprintf` in `g_form` and `to_text`. The corpus gave
+CPython 3.14's results with clang and gcc in the header form and with clang 18 in the module form
+before the merge of deaa50b; since, it is the CI's to say, with MSVC and Emscripten. The
+microcontroller builds have not been tried.

@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module super_view_methods;
@@ -390,8 +391,10 @@ snakehead::str B::names()
     static constexpr snakehead::Function fn_{"names", "super_view_methods.py", 29};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    std::uint64_t out_room = 0;
+    out_room = 0;
     snakehead::str out_ = "";
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::str>);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::str>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, out_);
     // L31: for k in super().keys():
     //          out += k
@@ -400,10 +403,14 @@ snakehead::str B::names()
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     for (snakehead::str k : keys_1) {
+        snakehead::shadow::root<2>(snk_roots_, k);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(31);
-        snakehead::shadow::root<0>(snk_roots_, out_ += k);
+        snakehead::shadow::root<0>(snk_roots_, out_ = snakehead::own::append(out_, out_room, k));
+        snakehead::shadow::root<2>(snk_roots_, k);
+        snakehead::shadow::root<0>(snk_roots_, out_);
     }
-    return out_;
+    return snakehead::own::share(out_, out_room);
 }
 
 // L35: def halves(self) -> list[float]:

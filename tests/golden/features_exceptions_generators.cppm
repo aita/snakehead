@@ -11,7 +11,6 @@
 // assert, and narrowing by assert. The last statement is a failing assert (AssertionError).
 module;
 
-#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>

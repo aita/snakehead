@@ -36,8 +36,41 @@ inline size_t snk_bytes_find(const char* s, size_t n, const char* p, size_t np, 
     }
     return snk_not_found;
 }
+// The first byte c at `from` (at most n) or after: a look at a few bytes, as the pieces a separator
+// parts are short mostly, before the search is called.
+SNK_LOW size_t snk_bytes_find_near(const char* s, size_t n, char c, size_t from)
+{
+    size_t at = from;
+    const size_t close = n - from < 12 ? n : from + 12;
+    for (; at < close; ++at)
+        if (snakehead::low::load<char>(s, at) == c)
+            return at;
+    const size_t next = snakehead::low::find_byte(snakehead::low::at(s, at), static_cast<uint8_t>(c), n - at);
+    return next == snakehead::low::none ? snk_not_found : at + next;
+}
 size_t snk_bytes_rfind(const char* s, size_t n, const char* p, size_t np);
 int64_t snk_bytes_count(const char* s, size_t n, const char* p, size_t np);
+
+// Copies n bytes, a short run without a call; the two may not overlap.
+SNK_LOW void snk_bytes_copy(char* to, const char* from, size_t n)
+{
+    if (n > 16) {
+        snakehead::low::copy(to, from, n);
+    } else if (n >= 8) {   // (the two halves overlap)
+        const uint64_t a = snakehead::low::load_at<uint64_t>(from, 0), b = snakehead::low::load_at<uint64_t>(from, n - 8);
+        snakehead::low::store_at<uint64_t>(to, 0, a);
+        snakehead::low::store_at<uint64_t>(to, n - 8, b);
+    } else if (n >= 4) {
+        const uint32_t a = snakehead::low::load_at<uint32_t>(from, 0), b = snakehead::low::load_at<uint32_t>(from, n - 4);
+        snakehead::low::store_at<uint32_t>(to, 0, a);
+        snakehead::low::store_at<uint32_t>(to, n - 4, b);
+    } else if (n > 0) {
+        const char a = snakehead::low::load<char>(from, 0), b = snakehead::low::load<char>(from, n / 2), c = snakehead::low::load<char>(from, n - 1);
+        snakehead::low::store<char>(to, 0, a);
+        snakehead::low::store<char>(to, n / 2, b);
+        snakehead::low::store<char>(to, n - 1, c);
+    }
+}
 
 bool snk_bytes_is_ascii(const char* s, size_t n);
 

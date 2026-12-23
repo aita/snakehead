@@ -8,7 +8,6 @@
 // defined out of line, after them.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module init_names_later;

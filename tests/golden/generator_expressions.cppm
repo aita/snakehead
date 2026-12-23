@@ -11,7 +11,6 @@
 // suspension (a field another caller changes while the generator waits) read before it.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generator_expressions;

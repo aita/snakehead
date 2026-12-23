@@ -1,0 +1,192 @@
+# SPDX-License-Identifier: MIT
+# The CI (docs/internals.md, "The CI"). What the jobs run is .github/ci/ci.py's list, not here:
+# this file plans the jobs from it, builds the compiler once per system and runs them.
+name: CI
+
+on:
+  push:
+    branches: ["**"]      # main and 0.2: the full set; any other: what a CI-Jobs line asks for
+  schedule:
+    - cron: "23 18 * * *" # the full set, of the default branch (GitHub schedules no other)
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "fast, full, or job names and patterns (runtime-* corpus-clang)"
+        default: full
+      repeat:
+        description: "Run each job's commands this many times"
+        type: number
+        default: 1
+
+permissions:
+  contents: read
+
+# A new push stops the run of the one before it, except on the branches whose every run counts:
+# those are groups of their own (in one group GitHub drops all but the newest of the waiting runs)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref_name != 'main' && github.ref_name != '0.2' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  EMSDK_VERSION: "7.0.5"
+  UV_VERSION: "0.14.0"
+  CPYTHON_VERSION: "3.14.6"   # (Linux)
+
+jobs:
+  plan:
+    name: Plan
+    if: github.event_name != 'push' || github.ref_name == 'main' || github.ref_name == '0.2' || contains(github.event.head_commit.message, 'CI-Jobs:')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      systems: ${{ steps.matrix.outputs.systems }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: matrix
+        run: python3 .github/ci/ci.py matrix
+        # (as the environment, never pasted into the command: a commit's message is anyone's text)
+        env:
+          CI_EVENT: ${{ github.event_name }}
+          CI_BRANCH: ${{ github.ref_name }}
+          CI_MESSAGE: ${{ github.event.head_commit.message }}
+          CI_INPUT_JOBS: ${{ inputs.jobs }}
+          CI_INPUT_REPEAT: ${{ inputs.repeat }}
+
+  compiler:
+    name: Compiler (${{ matrix.os }})
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.plan.outputs.systems) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # (it caches the opam switch: OCaml and the packages, not what this repository builds)
+      - uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
+        with:
+          ocaml-compiler: "5.3"
+      - run: opam install . --deps-only --yes
+      - run: opam exec -- dune build
+      # before the unit tests: the suites run whether those pass or not
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compiler-${{ matrix.os }}
+          path: _build/default/compiler/bin/main.exe
+          if-no-files-found: error
+          retention-days: 1
+      - run: opam exec -- dune test
+
+  test:
+    name: ${{ matrix.title }}
+    needs: [plan, compiler]
+    # (one system's compiler failing leaves the other's jobs to run)
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.repeat > 1 && 350 || 60 }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: compiler-${{ matrix.os }}
+          path: _build/default/compiler/bin
+      - if: runner.os == 'Linux'
+        run: chmod +x _build/default/compiler/bin/main.exe
+
+      # the tests' oracle (tests/oracle.py). tests/modules/shadow_math needs a CPython with math built
+      # in: on Linux setup-python's has it as an extension module, and so have uv's later 3.14s
+      - name: CPython 3.14 (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          pipx install "uv==$UV_VERSION"
+          uv venv --managed-python --python "$CPYTHON_VERSION" ~/python
+          ~/python/bin/python -c 'import sys; assert "math" in sys.builtin_module_names'
+          echo "VIRTUAL_ENV=$HOME/python" >> "$GITHUB_ENV"
+          echo "$HOME/python/bin" >> "$GITHUB_PATH"
+      - name: CPython 3.14 (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: The tests' Python packages
+        if: contains(matrix.tools, 'pip')
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then uv pip install -r .github/ci/requirements.txt
+          else python -m pip install --disable-pip-version-check -r .github/ci/requirements.txt; fi
+
+      # clang 18 first on the PATH, with its own lld and llvm-symbolizer
+      - name: LLVM 18
+        if: contains(matrix.tools, 'llvm')
+        run: |
+          bin=/usr/lib/llvm-18/bin
+          for tool in clang++ ld.lld llvm-symbolizer lldb; do
+            if [ ! -x "$bin/$tool" ]; then
+              sudo apt-get update
+              sudo apt-get install -y --no-install-recommends clang-18 lld-18 llvm-18 lldb-18
+              break
+            fi
+          done
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/clang++" --version
+          g++ --version
+      - name: gdb
+        if: contains(matrix.tools, 'gdb')
+        run: command -v gdb || { sudo apt-get update; sudo apt-get install -y gdb; }
+
+      # the SDK and the system libraries it builds on first use, both fixed by its version
+      - name: Emscripten's cache
+        if: contains(matrix.tools, 'emsdk')
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/emsdk
+          key: emsdk-${{ env.EMSDK_VERSION }}-${{ matrix.os }}
+      - name: Emscripten
+        if: contains(matrix.tools, 'emsdk')
+        run: |
+          if [ ! -x ~/emsdk/upstream/emscripten/em++ ]; then
+            rm -rf ~/emsdk
+            git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk ~/emsdk
+            ~/emsdk/emsdk install "$EMSDK_VERSION"
+            ~/emsdk/emsdk activate "$EMSDK_VERSION"
+          fi
+          source ~/emsdk/emsdk_env.sh
+          echo "EMSDK=$EMSDK" >> "$GITHUB_ENV"
+          echo "EMSDK_NODE=$EMSDK_NODE" >> "$GITHUB_ENV"
+          echo "$EMSDK/upstream/emscripten" >> "$GITHUB_PATH"
+          dirname "$EMSDK_NODE" >> "$GITHUB_PATH"
+          em++ --version
+          "$EMSDK_NODE" --version
+
+      # (Snakehead's own build cache starts empty in every job: a stale entry must not hide a fault)
+      - name: Run ${{ matrix.title }}
+        run: python .github/ci/ci.py run "$JOB" --shard "$SHARD" --repeat "$REPEAT"
+        env:
+          JOB: ${{ matrix.job }}
+          SHARD: ${{ matrix.shard }}
+          REPEAT: ${{ matrix.repeat }}
+
+  # One status for the whole run
+  result:
+    name: CI result
+    needs: [plan, compiler, test]
+    if: always() && needs.plan.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: '[ "$RESULTS" = "success success success" ]'
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}

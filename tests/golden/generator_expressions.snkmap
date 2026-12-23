@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file generator_expressions.cppm generator_expressions.py
 0 158 main()
-26 10 class Box:
-40 17 class Shout(Exception):
-52 23 class Manager:
-71 40 def summer(box: Box) -> Generator[int, int, int]:
-120 73 def inner(n: int) -> Generator[int, int, int]:
-144 78 def outer() -> Generator[int, int, str]:
-172 86 def with_raise() -> Generator[str, str, None]:
-209 95 def calls(box: Box) -> Generator[int, int, None]:
+25 10 class Box:
+39 17 class Shout(Exception):
+51 23 class Manager:
+70 40 def summer(box: Box) -> Generator[int, int, int]:
+119 73 def inner(n: int) -> Generator[int, int, int]:
+143 78 def outer() -> Generator[int, int, str]:
+171 86 def with_raise() -> Generator[str, str, None]:
+208 95 def calls(box: Box) -> Generator[int, int, None]:
 file generator_expressions.impl.cpp generator_expressions.py
 0 158 main()
 24 11 def __init__(self) -> None:

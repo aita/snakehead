@@ -29,7 +29,7 @@ NOTICES = ROOT / "runtime" / "THIRD-PARTY-NOTICES.txt"
 
 # what is covered: these trees, and the test drivers themselves (tests/ and tests/parser/
 # only, not the directories of inputs below them)
-TREES = ("bench", "compiler", "cpython-compat", "runtime", "stdlib", "tools")
+TREES = ("backend", "bench", "compiler", "cpython-compat", "runtime", "stdlib", "tools")
 DRIVERS = (":(glob)tests/*.py", ":(glob)tests/parser/*.py")
 SKIP = ("tools/bench_drafts/",)
 

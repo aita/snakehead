@@ -6,7 +6,7 @@ file math.impl.cpp ../../stdlib/math.py
 64 47 nan: Final = float("nan")
 71 46 inf: Final = float("inf")
 file string.cppm ../../stdlib/string.py
-47 70 class Template:
+46 70 class Template:
 file string.impl.cpp ../../stdlib/string.py
 38 77 def __init__(self, template: str) -> None:
 40 78 self.template = template

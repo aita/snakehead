@@ -10,7 +10,6 @@
 // the variable only for bounds proven 64-bit).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module int_range_edge;

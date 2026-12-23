@@ -1,0 +1,8 @@
+; wrong: a slot out of the entry block
+fn $f() {
+@entry:
+    br @b
+@b:
+    %p = slot i32
+    ret
+}

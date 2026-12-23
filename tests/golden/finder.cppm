@@ -8,7 +8,6 @@
 // methods read by name with reflect.method; typing.get_type_hints of a class of another module.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module finder;

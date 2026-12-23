@@ -10,7 +10,6 @@
 // step, are copied into the caller's (send()): both come back whole.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module int_eager_jobs;

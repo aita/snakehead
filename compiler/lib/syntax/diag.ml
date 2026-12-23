@@ -3,7 +3,10 @@
 
 exception Error of Ast.loc * string
 
-let error loc fmt = Printf.ksprintf (fun msg -> raise (Error (loc, msg))) fmt
+(* What a message says of the compiler's own names in the user's words (Cdata_check: a cdata's class) *)
+let reword : (string -> string) ref = ref Fun.id
+
+let error loc fmt = Printf.ksprintf (fun msg -> raise (Error (loc, !reword msg))) fmt
 
 (* The file errors are in, when the program has several (set as each module is checked,
    analysed and lowered); empty: the file the command was given. *)

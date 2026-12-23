@@ -18,7 +18,7 @@ struct Greedy : snakehead::Object {
 
 void greedy::Greedy::finalize(snakehead::Object*) noexcept
 {
-    snakehead::str leftover("allocated in a finalizer");   // stops the program (debug builds)
+    const snakehead::str leftover = snakehead::str("allocated ") + snakehead::str("in a finalizer");   // stops the program (debug builds)
     (void)leftover;
 }
 

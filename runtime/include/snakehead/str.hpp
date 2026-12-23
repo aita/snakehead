@@ -23,15 +23,25 @@
 SNAKEHEAD_EXPORT namespace snakehead {
 
 // One heap object, immutable: the header, then the UTF-8 bytes and a NUL (a host may pass
-// them to a C API). No destructor and no finalizer.
+// them to a C API). No destructor and no finalizer. Text that is not all ASCII and at least
+// 2 * index_step code points long is `indexed`: after the NUL, 4-aligned, come length /
+// index_step 32-bit byte offsets, of code points index_step, 2 * index_step ..., each 0 until an
+// index first needs it (str.cpp, offset_of), so that s[i] does not count from the start.
 struct StrObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     // (size first: on a 32-bit target it takes the 4 bytes the 8-aligned header leaves after
     // its type pointer, and the header is 16 bytes where it was 24; docs/design/microcontroller.md,
     // open point 2)
-    std::size_t size = 0;      // in bytes
-    std::int64_t length = 0;   // in code points; size when all ASCII
+    std::size_t size : sizeof(std::size_t) * 8 - 1 = 0;   // in bytes
+    std::size_t indexed : 1 = 0;                          // the offsets follow the text
+    std::int64_t length = 0;                              // in code points; size when all ASCII
+    static constexpr std::int64_t index_step = 64;
+
+    StrObject() = default;
+    // one in static storage (the one-character strs, str.cpp)
+    inline constexpr StrObject(const GcType* type, std::size_t n) noexcept
+        : Object(type), size(n), indexed(0), length(static_cast<std::int64_t>(n)) {}
     inline const char* data() const { return reinterpret_cast<const char*>(this + 1); }
     inline char* data() { return reinterpret_cast<char*>(this + 1); }
 };
@@ -47,11 +57,20 @@ public:
     str& operator=(str&&) & = default;
     str& operator=(const str&) && = delete;
     str& operator=(str&&) && = delete;
-    str(const char* text);
+    // A C string; one written as a literal (an array of const char) makes its object once.
+    template <class P>
+        requires(std::is_same_v<P, const char*> || std::is_same_v<P, char*>)
+    str(P text) : str(std::string_view(text)) {}
+    template <std::size_t N>
+    str(const char (&text)[N]) : str(of_literal(text, N - 1)) {}
     // Explicit, so that std::string arithmetic inside the runtime never turns into
     // str arithmetic; a C string literal converts implicitly, as generated code needs.
     explicit str(std::string text);
     explicit str(std::string_view text);   // the host boundary: UTF-8 with a length
+    // The str of a C string in an array of n + 1 chars. Where it fills the array (a literal does)
+    // and is short, the object is made once for the array's address, outside the heap, and found
+    // again by that address; its bytes are compared, so an array that changes is only slower.
+    static str of_literal(const char* text, std::size_t n);
     std::string text() const;   // a copy (the bytes are view())
     std::string_view view() const;
 
@@ -264,6 +283,12 @@ inline Int len(const str& s) { return s.size(); }
 // Comparison in code point order, which is UTF-8's byte order.
 inline bool operator==(const str& a, const str& b) { return a.view() == b.view(); }
 inline bool operator!=(const str& a, const str& b) { return a.view() != b.view(); }
+// with a C string literal: no str is made of it
+// (!= is written with ==: from a module, MSVC does not find the standard library's rewritten != in a template)
+template <std::size_t N>
+inline bool operator==(const str& a, const char (&b)[N]) { return a.view() == std::string_view(b); }
+template <std::size_t N>
+inline bool operator!=(const str& a, const char (&b)[N]) { return !(a == b); }
 inline bool operator<(const str& a, const str& b) { return a.view() < b.view(); }
 inline bool operator<=(const str& a, const str& b) { return a.view() <= b.view(); }
 inline bool operator>(const str& a, const str& b) { return a.view() > b.view(); }
@@ -291,6 +316,44 @@ SNAKEHEAD_INLINE str operator*(const str& s, Int times)
     return repeat(s, times.value());
 }
 SNAKEHEAD_INLINE str operator*(Int times, const str& s) { return s * times; }
+
+// s += t of a str local whose object only that local holds (compiler/lib/lower/eager.ml): the
+// text goes into the object, which has room to spare, so a loop of appends copies each byte
+// a bounded number of times, where a new str for each would copy the whole text every time.
+// The local's `room` is the bytes its object may hold (0: the object may be held elsewhere, or
+// came from elsewhere, and is left as it is); an assignment of another value sets it to 0.
+namespace own {
+
+struct Piece {
+    std::string_view text;
+    std::int64_t length;   // in code points; -1: not counted
+    inline Piece(const str& s) : text(s.view()), length(s.size().value()) {}
+    inline Piece(const char* s) : text(s), length(-1) {}
+};
+str append_pieces(const str& s, std::uint64_t& room, const Piece* pieces, std::size_t n);
+
+// s + a + b ..., the operands evaluated before s changes; a piece may be s itself
+template <class... T>
+inline str append(const str& s, std::uint64_t& room, const T&... pieces)
+{
+    const Piece all[] = {Piece(pieces)...};
+    return append_pieces(s, room, all, sizeof...(pieces));
+}
+
+// The local's value where it may be kept (stored, returned, passed): its object is then as
+// immutable as any other.
+void settle(const str& s);
+inline const str& share(const str& s, std::uint64_t& room)
+{
+    if (room != 0) {
+        room = 0;
+        if (s.object()->length != static_cast<std::int64_t>(s.object()->size)) [[unlikely]]
+            settle(s);
+    }
+    return s;
+}
+
+}  // namespace own
 
 // s += t and s *= n: a new str in s, as in Python (a str is immutable)
 inline str& operator+=(str& a, const str& b)

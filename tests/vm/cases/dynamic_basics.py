@@ -92,6 +92,8 @@ def main():
         print("truthy list")
     k = int("42") + int(2.9)
     print(k, float("1.5"), abs(-3), bool(0))
+    for i in [-(2**50), -(2**62) - 1, 2**62 + 1, -5, 0]:   # past 48 bits, and each side of a float
+        print(i < -0.5, i > -0.5, i == float(i), 0.5 < i, i <= float("nan"), -4611686018427387904.0 > i)
 
 
 if __name__ == "__main__":

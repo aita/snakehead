@@ -127,6 +127,13 @@ SNK_FORCE_INLINE snk_range strip(const char* t, size_t n, bool left, bool right)
     return r;
 }
 
+// How many of the 8 bytes from byte `at` start a code point
+SNK_FORCE_INLINE int64_t starts_in(const char* t, size_t at)
+{
+    const uint64_t w = low::load_at<uint64_t>(t, at);
+    return 8 - low::count_ones((w >> 7) & (~w >> 6) & 0x0101010101010101u);
+}
+
 static snk_parsed refused(snk_status status)
 {
     snk_parsed p;
@@ -165,15 +172,41 @@ SNK_FORCE_INLINE bool digit_below(char c, int base)
 
 extern "C" {
 
-size_t snk_utf8_offset(const char* t, size_t n, int64_t length, int64_t i)
+size_t snk_utf8_forward(const char* t, size_t n, size_t start, int64_t count)
 {
-    if (static_cast<uint64_t>(length) == n)   // all ASCII
-        return static_cast<size_t>(i);
-    size_t at = 0;
-    for (int64_t k = 0; k < i; ++k) {
-        ++at;
-        while (at < n && snk_utf8_is_continuation(get(t, at)))
-            ++at;
+    size_t at = start;
+    int64_t left = count;
+    while (n - at >= 8) {
+        const int64_t starts = starts_in(t, at);
+        if (starts > left)
+            break;
+        left -= starts;
+        at += 8;
+    }
+    for (; at < n; ++at) {
+        if (snk_utf8_is_continuation(get(t, at)))
+            continue;
+        if (left == 0)
+            break;
+        --left;
+    }
+    return at;
+}
+
+size_t snk_utf8_backward(const char* t, size_t n, int64_t count)
+{
+    size_t at = n;
+    int64_t left = count;
+    while (at >= 8) {
+        const int64_t starts = starts_in(t, at - 8);
+        if (starts >= left)
+            break;
+        left -= starts;
+        at -= 8;
+    }
+    while (left > 0) {
+        --at;
+        left -= snk_utf8_is_continuation(get(t, at)) ? 0 : 1;
     }
     return at;
 }
@@ -381,6 +414,27 @@ snk_piece snk_text_repr(char* out, size_t room, const char* t, size_t n, char qu
 }
 
 snk_range snk_text_strip(const char* t, size_t n, bool left, bool right) { return strip(t, n, left, right); }
+
+snk_range snk_text_strip_word(const char* t, size_t n, bool last)
+{
+    snk_range r;
+    r.begin = 0;
+    r.end = n;
+    while (!last && r.begin < n) {
+        const snk_utf8_point p = snk_utf8_decode(t, n, r.begin);
+        if (snk_is_space(p.code))
+            break;
+        r.begin = p.next;
+    }
+    while (last && r.end > 0) {
+        const size_t start = snk_utf8_back(t, r.end);
+        const snk_utf8_point p = snk_utf8_decode(t, r.end, start);
+        if (snk_is_space(p.code))
+            break;
+        r.end = start;
+    }
+    return r;
+}
 
 // -- numbers -----------------------------------------------------------------------------
 

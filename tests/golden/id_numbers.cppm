@@ -8,7 +8,6 @@
 // for values alive together, the same each time it is asked, as CPython's.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

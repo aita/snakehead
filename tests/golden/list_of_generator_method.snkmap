@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file list_of_generator_method.cppm list_of_generator_method.py
-23 6 class C:
-43 22 def gen() -> Generator[int, None, None]:
-65 10 def gen(self) -> Generator[int, None, None]:
-88 14 def it(self) -> Iterator[str]:
+22 6 class C:
+42 22 def gen() -> Generator[int, None, None]:
+64 10 def gen(self) -> Generator[int, None, None]:
+87 14 def it(self) -> Iterator[str]:
 file list_of_generator_method.impl.cpp list_of_generator_method.py
 46 23 yield 3
 c 36 58 22 gen

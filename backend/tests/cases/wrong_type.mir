@@ -1,0 +1,6 @@
+; wrong: an operand is i64, not i32
+fn $f(i32 %a, i64 %b) -> i32 {
+@entry:
+    %x = add %a, %b
+    ret %x
+}

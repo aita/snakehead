@@ -92,8 +92,10 @@ inline int64_t snk_utf8_length(const char* t, size_t n)
     return static_cast<int64_t>(length);
 }
 
-// The byte where code point i starts, 0 <= i <= length, the text's code points.
-size_t snk_utf8_offset(const char* t, size_t n, int64_t length, int64_t i);
+// The byte `count` code points after byte `at`, where one starts (n when there are no more), and
+// the byte `count` code points before the end (the text has as many).
+size_t snk_utf8_forward(const char* t, size_t n, size_t at, int64_t count);
+size_t snk_utf8_backward(const char* t, size_t n, int64_t count);
 
 // The first ill-formed sequence of any bytes at or after `from`, as CPython's decoder reports it:
 // from byte `start` to byte `end`. SNK_UTF8_OK: there is none, and both are n. (A surrogate is
@@ -191,6 +193,9 @@ snk_piece snk_text_repr(char* out, size_t room, const char* t, size_t n, char qu
 
 // strip(): what is left of t, whitespace taken off.
 snk_range snk_text_strip(const char* t, size_t n, bool left, bool right);
+
+// The same less a word, the code points up to whitespace: the first one, or with `last` the last.
+snk_range snk_text_strip_word(const char* t, size_t n, bool last);
 
 // -- numbers ---------------------------------------------------------------------------------
 

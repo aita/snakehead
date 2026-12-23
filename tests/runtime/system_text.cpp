@@ -13,6 +13,7 @@
 #include <functional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace {
 
@@ -158,6 +159,44 @@ void statuses()
     expect(unhex("zz\xC3\xA9").status == SNK_ERR_SYNTAX && unhex("zz\xC3\xA9").size == 2, "a character that is not ASCII first");
 }
 
+// Places counted in code points, forward and back, against one counted a byte at a time; words;
+// short copies and searches
+void places()
+{
+    std::string t;
+    for (int i = 0; i < 12; ++i)
+        t += i % 3 == 0 ? "abcdefghij" : i % 3 == 1 ? "\xE6\xBC\xA2\xE5\xAD\x97" : "\xC3\xA9x\xF0\x9F\x98\x80";
+    std::vector<std::size_t> starts;
+    for (std::size_t i = 0; i < t.size(); ++i)
+        if (!snk_utf8_is_continuation(t[i]))
+            starts.push_back(i);
+    starts.push_back(t.size());
+    const std::size_t n = starts.size() - 1;
+    bool ok = snk_utf8_length(t.data(), t.size()) == static_cast<std::int64_t>(n);
+    for (std::size_t i = 0; i <= n; ++i) {
+        ok = ok && snk_utf8_backward(t.data(), t.size(), static_cast<std::int64_t>(n - i)) == starts[i];
+        for (std::size_t j = i; j <= n; ++j)
+            ok = ok && snk_utf8_forward(t.data(), t.size(), starts[i], static_cast<std::int64_t>(j - i)) == starts[j];
+    }
+    expect(ok, "places in code points");
+    const auto word = [](std::string_view x, bool last) {
+        const snk_range r = snk_text_strip_word(x.data(), x.size(), last);
+        return x.substr(r.begin, r.end - r.begin);
+    };
+    expect(word("ab\xE3\x80\x80 c", false) == "\xE3\x80\x80 c" && word("a \xC3\xA9z", true) == "a " && word("ab", false).empty() && word("ab", true).empty()
+               && word(" a", false) == " a" && word("", true).empty(), "a text less a word");
+    for (std::size_t size = 0; size < 40; ++size) {
+        std::string from(size, 'a'), to(size + 1, '#');
+        for (std::size_t i = 0; i < size; ++i)
+            from[i] = static_cast<char>('0' + i);
+        snk_bytes_copy(to.data(), from.data(), size);
+        expect(to == from + "#", "a short copy, and no byte more");
+        for (std::size_t at = 0; at <= size; ++at)
+            for (const char c : {'0', '7', 'F', '#'})
+                expect(snk_bytes_find_near(from.data(), size, c, at) == std::string_view(from).find(c, at), "a byte near");
+    }
+}
+
 // snakehead/low.hpp's operations that no part of the core uses yet
 void operations()
 {
@@ -197,6 +236,7 @@ int main()
     searches();
     scans();
     statuses();
+    places();
     operations();
     std::printf("system_text: %d failures\n", failures);
     return failures == 0 ? 0 : 1;

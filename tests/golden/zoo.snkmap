@@ -90,8 +90,8 @@ f 277 282 60 clamp
 f 286 291 16 Kind_label
 file zoo.cppm zoo.py
 0 79 main()
-30 20 class Circle(Shape):
-46 71 def guarded(stocks: list[Stock]) -> Iterator[int]:
+29 20 class Circle(Shape):
+45 71 def guarded(stocks: list[Stock]) -> Iterator[int]:
 file zoo.impl.cpp zoo.py
 0 79 main()
 30 21 def __init__(self, at: Vec, radius: float) -> None:
