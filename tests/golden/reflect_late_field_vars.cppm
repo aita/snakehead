@@ -15,6 +15,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module reflect_late_field_vars;

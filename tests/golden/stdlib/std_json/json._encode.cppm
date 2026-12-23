@@ -15,6 +15,7 @@
 // strings' escapes by hand instead of by regular expressions.
 module;
 
+#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 

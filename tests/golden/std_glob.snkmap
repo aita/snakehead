@@ -1984,22 +1984,22 @@ file snakehead_glob.impl.cpp ../../stdlib/snakehead_glob.py
 563 12 import os
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
-48 24 def fnmatch(name: str, pat: str) -> bool:
-58 39 return Pattern(os.path.normcase(pat), False).matches(os.path.normcase(name))
-72 42 def filter(names: Iterable[str], pat: str) -> list[str]:
-84 44 pattern = Pattern(os.path.normcase(pat), False)
-90 45 return [name for name in names if pattern.matches(os.path.normcase(name))]
-114 48 def filterfalse(names: Iterable[str], pat: str) -> list[str]:
-126 50 pattern = Pattern(os.path.normcase(pat), False)
-132 51 return [name for name in names if not pattern.matches(os.path.normcase(name))]
-159 54 def fnmatchcase(name: str, pat: str) -> bool:
-169 60 return Pattern(pat, False).matches(name)
-183 63 def translate(pat: str) -> str:
-187 69 parts, star_indices = translate_part(pat, "*", ".")
-192 70 return join_translated_parts(parts, star_indices)
-199 16 import os
-204 19 from snakehead_glob import Pattern, join_translated_parts, translate_part
-209 16 import os
+49 24 def fnmatch(name: str, pat: str) -> bool:
+59 39 return Pattern(os.path.normcase(pat), False).matches(os.path.normcase(name))
+73 42 def filter(names: Iterable[str], pat: str) -> list[str]:
+85 44 pattern = Pattern(os.path.normcase(pat), False)
+91 45 return [name for name in names if pattern.matches(os.path.normcase(name))]
+115 48 def filterfalse(names: Iterable[str], pat: str) -> list[str]:
+127 50 pattern = Pattern(os.path.normcase(pat), False)
+133 51 return [name for name in names if not pattern.matches(os.path.normcase(name))]
+160 54 def fnmatchcase(name: str, pat: str) -> bool:
+170 60 return Pattern(pat, False).matches(name)
+184 63 def translate(pat: str) -> str:
+188 69 parts, star_indices = translate_part(pat, "*", ".")
+193 70 return join_translated_parts(parts, star_indices)
+200 16 import os
+205 19 from snakehead_glob import Pattern, join_translated_parts, translate_part
+210 16 import os
 file glob.cppm ../../stdlib/glob.py
 35 82 def _iglob(pathname: str, root_dir: str, recursive: bool, dironly: bool, include_hidden: bool) -> Iterator[str]:
 111 48 def iglob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False,
