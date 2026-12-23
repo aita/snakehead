@@ -9506,7 +9506,8 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       and expr ~direct who (x : expr) =
         (match x.e with
          | Local v when (not direct) && mine v && cyclic && !reader <> mod_name -> ()
-         | Local v when (not direct) && mine v && not (List.memq v !assigned) ->
+         (* (who = "": a comprehension's of the statement itself, whose reads are Defassign's too) *)
+         | Local v when (not direct) && who <> "" && mine v && not (List.memq v !assigned) ->
            note (Printf.sprintf "%s reads module variable %s, which is assigned only later in the module's top: CPython raises NameError here (assign %s before this line)"
                    who v.vname v.vname)
          | Local v when (not direct) && mine v && not (definite v) -> v.vmaybe <- true
