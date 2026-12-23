@@ -37,3 +37,4 @@
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"
 #include "snakehead/core/bigint.hpp"   // the runtime's core, which int.hpp calls
+#include "snakehead/core/hash.hpp"   // (and builtins.hpp)

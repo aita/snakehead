@@ -34,6 +34,7 @@
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"
 #include "snakehead/core/bigint.hpp"   // the core's (int.hpp)
+#include "snakehead/core/hash.hpp"   // (builtins.hpp)
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
 #include "snakehead/gc/shared.hpp"
 #endif

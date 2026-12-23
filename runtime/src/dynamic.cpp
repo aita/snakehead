@@ -579,46 +579,7 @@ void not_container(const Any& a) { type_error("argument of type " + quoted(a) + 
 
 namespace {
 
-// -- CPython's hashes (Python/pyhash.c, Objects/tupleobject.c), as the VM's --
-
-constexpr std::uint64_t HASH_MOD = (1ull << 61) - 1;
-std::int64_t hash_fix(std::int64_t h) { return h == -1 ? -2 : h; }
-
-std::int64_t int_hash(std::int64_t v)
-{
-    const std::uint64_t a = v < 0 ? 0 - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v);
-    const auto x = static_cast<std::int64_t>(a % HASH_MOD);
-    return hash_fix(v < 0 ? -x : x);
-}
-
-std::int64_t float_hash(double v)
-{
-    if (std::isinf(v))
-        return v > 0 ? 314159 : -314159;
-    if (std::isnan(v))
-        return 0;
-    int e;
-    double m = std::frexp(v, &e);
-    std::uint64_t sign = 1;
-    if (m < 0) {
-        sign = ~0ull;
-        m = -m;
-    }
-    std::uint64_t x = 0;
-    while (m != 0.0) {
-        x = ((x << 28) & HASH_MOD) | x >> (61 - 28);
-        m *= 268435456.0;
-        e -= 28;
-        const auto y = static_cast<std::uint64_t>(m);
-        m -= static_cast<double>(y);
-        x += y;
-        if (x >= HASH_MOD)
-            x -= HASH_MOD;
-    }
-    e = e >= 0 ? e % 61 : 61 - 1 - ((-1 - e) % 61);
-    x = ((x << e) & HASH_MOD) | x >> (61 - e);
-    return hash_fix(static_cast<std::int64_t>(x * sign));
-}
+// (CPython's hashes: snakehead/core/hash.hpp)
 
 // -- the objects --
 
@@ -1171,28 +1132,24 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x)
 bool hash_of(const Any& a, std::int64_t* out, const char** bad)
 {
     switch (a.kind()) {
-    case Kind::None: *out = 0xFCA86420; return true;
+    case Kind::None: *out = snk_hash_none; return true;
     case Kind::Bool: *out = a.bool_value() ? 1 : 0; return true;
     case Kind::Int: *out = hash_int(a.int_value()).value(); return true;
-    case Kind::Float: *out = float_hash(a.float_value()); return true;
+    case Kind::Float: *out = snk_hash_double(a.float_value()); return true;
     case Kind::Str: *out = hash_str(str_of(a)).value(); return true;
-    case Kind::Type: *out = hash_fix(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
+    case Kind::Type: *out = snk_hash_fix(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
     default: break;
     }
     if (is_tuple(a)) {
-        constexpr std::uint64_t P1 = 11400714785074694791ull, P2 = 14029467366897019727ull, P5 = 2870177450012600261ull;
-        std::uint64_t acc = P5;
+        std::uint64_t acc = snk_hash_tuple_start;
         const list<Any> items = list_of(a);
         for (const Any& x : items) {
             std::int64_t lane;
             if (!hash_of(x, &lane, bad))
                 return false;
-            acc += static_cast<std::uint64_t>(lane) * P2;
-            acc = (acc << 31) | (acc >> 33);
-            acc *= P1;
+            acc = snk_hash_tuple_add(acc, lane);
         }
-        acc += static_cast<std::uint64_t>(items.size().value()) ^ (P5 ^ 3527539ull);
-        *out = acc == ~0ull ? 1546275796 : static_cast<std::int64_t>(acc);
+        *out = snk_hash_tuple_end(acc, static_cast<std::uint64_t>(items.size().value()));
         return true;
     }
     const Kind k = a.kind();
@@ -1203,7 +1160,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     if (has_table(a)) {   // __hash__; a class with __eq__ and no __hash__ is unhashable
         Any h;
         if (dunder(a, "__hash__", nullptr, 0, h)) {
-            *out = raised() ? 0 : hash_fix(hash_int(int_val(h)).value());
+            *out = raised() ? 0 : snk_hash_fix(hash_int(int_val(h)).value());
             return true;
         }
         if (find_member(a, "__eq__").method != nullptr || generated_by(a, "__eq__", data_eq) != nullptr) {
@@ -1212,7 +1169,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         }
     }
     // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
-    *out = hash_fix(snakehead::identity_hash(a.object()));
+    *out = snk_hash_fix(snakehead::identity_hash(a.object()));
     return true;
 }
 

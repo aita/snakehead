@@ -300,6 +300,17 @@ SNK_LOW uint64_t byte_swap(uint64_t x)
     return static_cast<uint64_t>(byte_swap(static_cast<uint32_t>(x))) << 32 | byte_swap(static_cast<uint32_t>(x >> 32));
 }
 
+// Proposed: the eight bytes n bytes on, of any alignment, the first of them the lowest, on every machine.
+SNK_LOW uint64_t load_little(const void* p, size_t n)
+{
+    const uint64_t w = load_at<uint64_t>(p, n);
+#if defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    return byte_swap(w);
+#else
+    return w;
+#endif
+}
+
 // Proposed: a double as its 64 bits, and back.
 SNK_LOW uint64_t bits_of(double x) { return load_at<uint64_t>(&x, 0); }
 SNK_LOW double double_of(uint64_t bits) { return load_at<double>(&bits, 0); }

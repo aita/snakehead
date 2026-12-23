@@ -840,7 +840,7 @@ std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_re
 std::int64_t detail::hash_binary(const bytes& b)
 {
     const std::string_view v = b.view();
-    return detail::hash_byte_string(reinterpret_cast<const unsigned char*>(v.data()), v.size());
+    return snk_hash_bytes(v.data(), v.size());
 }
 
 Int hash_bytes(const bytes& b) { return detail::hash_binary(b); }

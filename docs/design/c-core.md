@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-Big integers, the Unicode tables, the primitives of str and bytes and the texts of numbers are written in mini-C++'s
+Big integers, the Unicode tables, the primitives of str and bytes, the texts of numbers and `hash()` are written in mini-C++'s
 system profile ([mini-cpp.md](mini-cpp.md)). This note has the conventions the next parts follow,
 what was measured, and where the profile's operations were not enough. A first version of the same
 parts was in C11; it is in the history (3a74480) and not maintained.
@@ -48,11 +48,12 @@ type of the C++ layer stays above it, in `bigint.cpp`, `str.cpp` and `bytes.cpp`
 | digits: every operation on words and cells | which exception a status is, and its text |
 | UTF-8 forward and backward, searches, stripping, case, `repr`, parsing, hexadecimal: of a pointer and a size | allocating a str or a bytes, its cached length and its hash |
 | a float's digits and text, a text's float, `round()`, a format spec read, grouping and padding as numbers | the messages of a wrong spec, and putting fill, sign and body together |
+| the hash of a number, of bytes and of a text, and the steps of a tuple's and a frozenset's | which hash a static type has, and a nan's error |
 | the bounds of `s[start:end]` as numbers (`snk_adjust_range`) | an omitted bound as an argument (`Bound`), and the wrapper str and bytes share (`runtime/src/bounds.hpp`) |
 | | what needs a container or a growing buffer: `split`, `join`, `replace`, `expandtabs`, codecs |
 | | which methods give back the str they were given (`str.hpp`) |
 
-A line moves down when the thing it names does: the right column's fourth and fifth rows with the containers.
+A line moves down when the thing it names does: the right column's fifth and sixth rows with the containers.
 
 ## The texts of numbers
 
@@ -67,6 +68,23 @@ unit changes nothing, and it uses `mul_wide`, never a 128-bit type.
   or a value too close to a middle for that error, are made exactly, nineteen at a time.
 - **One table** serves all three: 10**k to 128 bits for k from -342 to 325, rebuilt from every 27th in
   two more products. It takes 800 bytes instead of 10,688 (`tools/number_tables.py`).
+
+## hash()
+
+`core_hash.cpp` (`snakehead/core/hash.hpp`) has CPython's values, which the C++ path, dynamic code and the VM each had
+a copy of. A float's needs no loop: modulo 2**61 - 1 a power of two only turns the mantissa's 61 bits round. A
+text is hashed as it is read, its code points put into words of eight bytes, with no buffer; one of
+ASCII alone, which is told in the same pass, is hashed as its bytes.
+
+| nanoseconds | gcc 13 | clang 18 |
+|---|---|---|
+| a float | 10.3 → 5.7 | 12.3 → 5.9 |
+| a str of 3 characters | 11.3 → 9.8 | 12.3 → 11.7 |
+| a str of 100 characters | 100 → 33 | 67 → 32 |
+| 13 characters of Japanese | 167 → 118 | 147 → 88 |
+| `(str, int, float)` | 69 → 55 | 46 → 40 |
+
+An int's and a pair of ints' take the same instructions as before.
 
 ## Collection
 
@@ -180,3 +198,6 @@ The texts of numbers agree with `std::to_chars` and `strtod` on millions of rand
 of two and ten (clang, gcc, 32-bit x86, and without a 128-bit type), and with CPython 3.14 on
 250,000 random calls of `format`, `round` and `float`. `tests/runtime/number_text.cpp` and
 `tests/cases/number_text.py` keep a part of both.
+
+The hashes agree with CPython 3.14's on 337,000 random numbers, texts, bytes, tuples and frozensets (clang under
+the sanitizers, and 32-bit x86); `tests/cases/hashes.py` keeps a part.
