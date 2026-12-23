@@ -3276,7 +3276,7 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
   zstr b link;
   zstr b shown;
   zstr b (Option.value qual ~default:shown);   (* as a value's repr and errors name it (CPython's __qualname__) *)
-  zstr b file;
+  zstr b (if Semantic.Names.is_hidden shown then "" else file);   (* (without one: in no traceback) *)
   u32 b (max 0 (defloc.line - !line_base));
   u16 b nparams;
   u16 b (max fc.maxreg (max nparams 1));

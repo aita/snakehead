@@ -214,6 +214,8 @@ PROGRAMS += [
     ("decorplaces", "tests/modules/decorplaces/decorplaces.py", "tests/modules/decorplaces/decorplaces.py", []),
     # a decorated method that overrides one of another module's class of the same name
     ("methmain", "tests/modules/methmain/methmain.py", "tests/modules/methmain/methmain.py", []),
+    # cached functions of another module: called, cache_info(), cache_clear()
+    ("cachemain", "tests/modules/cachemain/cachemain.py", "tests/modules/cachemain/cachemain.py", []),
     # super().__init__ of another module's base class skipped (item 6)
     ("skipped", "tests/modules/skipped/skipped.py", "tests/modules/skipped/skipped.py", []),
     # recursion across modules through an override, mutual and self recursion (Callgraph)

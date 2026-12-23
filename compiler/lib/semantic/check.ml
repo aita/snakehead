@@ -957,6 +957,7 @@ and check_name fs loc n =
           (fun args -> A.mk (A.Call (A.mk (A.Name n) loc, args, [])) loc)
       | Some (GFunc f) when f.generator = None && f.extern = None ->
         plain_params loc n f.fsig.params;
+        let f = Option.value (memo_part fs f Syntax.Memo.value) ~default:f in
         mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
       | Some (GClass c) when c.tparams = [] && subclass c Exceptions.base_exc ->
         (* an exception class as a value, a type[BaseException] (suppress(KeyError)): its type
@@ -1679,7 +1680,8 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   if in_fixed_tuple && u64_as_int x then
     error c.loc "`in` on a tuple with a u64 is not supported yet: compare int(x)";
   let x = expect_read a.loc ~target:elt x in
-  if compared_by_eq elt && not (hashable elt && (match c'.ty with TSet _ | TFrozenSet _ | TDict _ -> true | _ -> false)) then begin
+  let memo_key = match x.e with Local v -> v.vname = Syntax.Memo.key | _ -> false in
+  if compared_by_eq elt && not memo_key && not (hashable elt && (match c'.ty with TSet _ | TFrozenSet _ | TDict _ -> true | _ -> false)) then begin
     (* compared by __eq__, as CPython does *)
     (match c'.ty with
      | TList _ | TTuple _ -> ()
@@ -3945,6 +3947,27 @@ and std_float target (x : expr) =
     | None -> x)
   | _ -> x
 
+(* A function the compiler made beside a cached one [fn] (Syntax.Memo), if that is one *)
+and memo_part fs (fn : func) part =
+  match Hashtbl.find_opt (module_menv fs fn.fmod).globals (part fn.name) with
+  | Some (GFunc g) when g.fmod = fn.fmod -> Some g
+  | _ -> None
+
+(* A call of [fn], its arguments bound: of a function under functools.cache, one of its lookup,
+   told how the call gives them. *)
+and memo_call fs loc (fn : func) (args : A.expr list) (kws : A.keyword list) xs order =
+  match memo_part fs fn Syntax.Memo.cached with
+  | None -> mk (Call (Func fn, xs, order)) fn.fsig.ret loc
+  | Some g ->
+    let np = List.length (spread_literals args) in
+    let place (k : A.keyword) = Option.get (List.find_index (fun p -> Some p.pname = k.arg) fn.fsig.params) in
+    (* (one int given for a float: CPython's key is that int; a bool is no int here) *)
+    let apart = match (kws, xs) with [], { e = ToFloat _; _ } :: _ -> np = 1 | _ -> false in
+    if List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) (spread_literals args) then
+      error loc "* in a call of a cached function (%s) is not supported yet" fn.name;
+    let how = Syntax.Memo.how_given ~n:(List.length xs) ~np ~apart (List.map place kws) in
+    mk (Call (Func g, mk (Int how) TInt loc :: xs, 0 :: List.map (fun i -> i + 1) order)) fn.fsig.ret loc
+
 (* A call of global [n]: an Enum (by value), a function, a class's constructor. *)
 and call_global fs ?expected loc n args kws =
   match global_of fs n with
@@ -3960,7 +3983,7 @@ and call_global fs ?expected loc n args kws =
     let xs, order = bind_args ~floats:(Stdmods.is_std_module fn.fmod) fs loc fn.fsig.params args kws in
     match Stdmods.extern_of fn with
     | Some info -> call_rt_ info fn.fsig.ret loc xs order   (* the runtime's function itself *)
-    | None -> mk (Call (Func fn, xs, order)) fn.fsig.ret loc)
+    | None -> memo_call fs loc fn args kws xs order)
   | Some (GClass c) when c.tparams <> [] -> (
     ensure_fields fs.menv c ~reader:fs;
     match expected with
@@ -4008,6 +4031,14 @@ and builtin_exception fs loc (c : cls) args kws =
    method. *)
 and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   match base.desc with
+  | A.Name n when (match global_of fs n with Some (GFunc fn) -> memo_part fs fn Syntax.Memo.cached <> None | _ -> false) ->
+    let fn = match global_of fs n with Some (GFunc fn) -> fn | _ -> assert false in
+    let part = match attr with
+      | "cache_info" -> Syntax.Memo.info | "cache_clear" -> Syntax.Memo.clear
+      | _ -> error loc "%s.%s of a cached function is not supported (cache_info() and cache_clear() are)" n attr in
+    if args <> [] || kws <> [] then error loc "%s() takes no arguments" attr;
+    let g = Option.get (memo_part fs fn part) in
+    mk (Call (Func g, [], [])) g.fsig.ret loc
   | A.Name m when (match global_of fs m with Some (GModule _) -> true | _ -> false) -> call_module_fn fs loc m attr args kws
   | A.Call ({ desc = A.Name "super"; _ }, [], []) when attr <> "__init__" && builtin_name fs "super" -> super_call fs loc attr args kws
   | A.Call ({ desc = A.Name "super"; _ }, [], []) ->
@@ -9459,6 +9490,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       let note_use ~import msg = if !use = None then use := Some (msg, import) in
       let later_def name = match Hashtbl.find_opt defs_at name with Some l when l > line -> Some l | _ -> None in
       let later_text who verb name l =
+        let name = Syntax.Memo.shown name in
         let what = if who = "" then name ^ " is" else Printf.sprintf "%s %s %s, which is" who verb name in
         Printf.sprintf "%s defined only later in the module's top (line %d): CPython raises NameError here (define it before this line)" what l in
       let later who verb name l = note (later_text who verb name l) in

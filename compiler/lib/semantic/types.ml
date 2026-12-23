@@ -400,6 +400,17 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.BinOp (_, A.BitOr, _) ->
     let rec leaves (x : A.expr) = match x.desc with A.BinOp (a, A.BitOr, b) -> leaves a @ leaves b | _ -> [ x ] in
     union_ty e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (leaves e))
+  | A.Subscript ({ desc = A.Name n; _ }, { desc = A.Tuple [ k; v ]; _ }) when n = Syntax.Memo.table ->
+    (* functools.cache's: a tuple of the arguments, each of a type that can be a key itself *)
+    let kt = ann_ty menv k in
+    (match kt with
+     | TTuple ts ->
+       List.iter (fun t ->
+           if not (hashable t) then
+             error k.loc "a cached function's parameters are its key, and a %s is not hashable or not supported in one yet" (ty_name t);
+           require_hashable `Key k.loc t) ts
+     | _ -> ());
+    TDict (kt, ann_ty menv v)
   | A.Subscript ({ desc = A.Name "dict"; _ }, { desc = A.Tuple [ k; v ]; _ }) ->
     let kt = ann_ty menv k in
     require_hashable ~decl:true `Key k.loc kt;

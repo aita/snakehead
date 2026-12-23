@@ -2546,7 +2546,7 @@ bool gen_next(GenObj* g, Word* out)
         snakehead::raise_onward();
     }
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
-    if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+    if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
         raise_recursion();
         snakehead::raise_onward();
     }

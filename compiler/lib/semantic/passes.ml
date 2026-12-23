@@ -213,7 +213,7 @@ let cpython_diffs (p : program) =
      function (Tree_walk) and the method itself (Tree.walk) are both on a cycle *)
   let recursion_warned = Hashtbl.create 16 in
   let func ~recursive ~loc ~name (fast : Syntax.Ast.funcdef) ~generator b =
-    if recursive && not (Hashtbl.mem recursion_warned loc) then begin
+    if recursive && not (Names.is_hidden name) && not (Hashtbl.mem recursion_warned loc) then begin
       Hashtbl.replace recursion_warned loc ();
       (* 8.1 item 3 *)
       may loc ~hint:"keep the depth well below CPython's limit (1000), or make it a loop"

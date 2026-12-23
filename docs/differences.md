@@ -49,6 +49,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   both in the first's, if an element of one is written as a division, a shift or a `&`, `|` or `^` of an
   int past 64 bits (`+`, `-`, `*` and `**` are computed), a true division of ints past 2**53, an
   operation on complex numbers, or a character or slice of a str that is not ASCII.
+- A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
+  and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
+  `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- A function under `functools.cache` or `lru_cache`: a call with a nan for a `float` parameter is
+  counted as a miss and not kept (CPython keeps it, and finds it by the same float object), and a
+  nan inside a tuple argument is the `ValueError` it is as any dict's key; an argument's own
+  `__hash__` may run twice for one call. Its calls are checked against the function's parameters,
+  which mypy does not do.
 
 ## Warnings
 
@@ -126,7 +134,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` of a function
   of other than two arguments and `zip_longest` of other than two iterables of one type (their
   types depend on the number of iterables), `filterfalse(None, ...)` (truth of a type parameter), `count()` of floats.
-  `functools.partial` (ParamSpec), `cache`, `lru_cache` and `total_ordering`,
+  `functools.partial` (ParamSpec), `cache` and `lru_cache` on methods, `total_ordering`,
   `wraps` other than as `@wraps(f)` on a nested function, `cmp_to_key` (sort keys that are objects).
   `operator.itemgetter`, `attrgetter`, `methodcaller` (their types depend on the arguments'
   values) and operator's functions of other types (`concat`, `is_`, `not_`, `truth`, `pow`, the

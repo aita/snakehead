@@ -1,0 +1,82 @@
+snakehead-sourcemap 1
+file functools.cppm ../../stdlib/functools.py
+65 26 class CacheInfo(NamedTuple):
+file functools.impl.cpp ../../stdlib/functools.py
+g 47
+file functools_cache_calls.cppm functools_cache_calls.py
+file functools_cache_calls.impl.cpp functools_cache_calls.py
+27 13 @cache
+33 15 return 0 if n == 0 else 1 + deep(n - 1)
+f 28 49 13 deep
+56 13 @cache
+f 97 108 13 deep
+134 18 @lru_cache(None)
+142 20 print("pick", c.name, xs, flag)
+145 21 return [xs[0]]
+f 136 146 18 pick
+153 18 @lru_cache(None)
+f 205 219 18 pick
+245 24 @lru_cache(maxsize=1)
+252 26 print("again", n)
+256 27 return n if n == 0 else again(n - 1) + 1
+f 246 269 24 again
+276 24 @lru_cache(maxsize=1)
+f 341 352 24 again
+378 30 @cache
+386 32 print("maybe", s, k)
+387 33 return s
+f 382 388 30 maybe
+395 30 @cache
+f 451 464 30 maybe
+490 36 @cache
+495 38 print("now")
+496 39 return 7
+f 491 497 36 now
+504 36 @cache
+f 541 552 36 now
+574 42 def apply(f: Callable[[int], int], n: int) -> int:
+583 43 return f(n) + f(n)
+f 575 594 42 apply
+597 46 def main() -> None:
+603 47 print(deep(900))
+617 48 a = pick(Color.RED, (1, "x"))
+625 49 a.append(5)
+632 51 pick(Color.RED, (1, "x")),
+640 52 pick(Color.BLUE, (1, "x"), flag=True),
+648 53 pick(Color.RED, (1, "x"), False),
+656 50 print(
+657 51 pick(Color.RED, (1, "x")),
+658 52 pick(Color.BLUE, (1, "x"), flag=True),
+659 53 pick(Color.RED, (1, "x"), False),
+662 55 print(again(3), again(3), again.cache_info())
+676 56 print(maybe(None), maybe(None), maybe("a", 1), maybe("a", k=1), maybe("a", 1))
+726 57 print(now(), now(), now.cache_info())
+740 58 print(apply(again, 2), again.cache_info())
+748 59 again.cache_clear()
+750 60 print(again.cache_info())
+f 598 752 46 main
+759 63 @cache
+766 65 if n == 0:
+768 66 raise KeyError("zero")
+772 67 return fail(n - 1)
+f 760 777 63 fail
+784 63 @cache
+f 825 836 63 fail
+858 1 """Recursion depth, tracebacks and exceptions of cached functions."""
+863 13 @cache
+869 18 @lru_cache(None)
+878 24 @lru_cache(maxsize=1)
+884 30 @cache
+894 36 @cache
+899 63 @cache
+905 70 main()
+908 71 try:
+911 72 deep.cache_clear()
+913 73 deep(5000)
+l 909 916
+918 75 print("RecursionError", e)
+l 917 920
+921 71 try:
+922 76 fail(2)
+f 859 925 1 <module>
+928 1 """Recursion depth, tracebacks and exceptions of cached functions."""

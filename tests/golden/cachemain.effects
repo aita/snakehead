@@ -1,0 +1,19 @@
+[../../../stdlib/functools.py]
+[cachelib.py]
+_decorated_square: noraise; may allocate: line 9 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+$cached_square: may raise KeyError; may allocate: line 6 makes an int that has no range (`$hits_square` is a module variable), which may be a big int, which allocates
+$value_square: may raise KeyError; may allocate: line 6 calls $cached_square, which makes an int that has no range (`$hits_square` is a module variable), which may be a big int, which allocates (line 6)
+square: may raise KeyError; may allocate: line 6 calls $cached_square, which makes an int that has no range (`$hits_square` is a module variable), which may be a big int, which allocates (line 6)
+$info_square: noraise; may allocate: line 6 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_square: noraise; noalloc
+_decorated__private: noraise; noalloc
+$cached__private: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 12 makes an int that has no range (`$hits__private` is a module variable), which may be a big int, which allocates
+$value__private: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 12 calls $cached__private, which makes an int that has no range (`$hits__private` is a module variable), which may be a big int, which allocates (line 12)
+_private: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 12 calls $cached__private, which makes an int that has no range (`$hits__private` is a module variable), which may be a big int, which allocates (line 12)
+$info__private: noraise; may allocate: line 12 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear__private: noraise; noalloc
+through: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 19 calls $cached__private, which makes an int that has no range (`$hits__private` is a module variable), which may be a big int, which allocates (line 12)
+$init: noraise; may allocate: line 6 allocates a dict
+[cachemain.py]
+$init: may raise KeyError, IndexError, ValueError, RuntimeError; may allocate: line 3 calls $init, which allocates a dict (line 6)
+$start: may raise KeyError, IndexError, ValueError, RuntimeError; may allocate: line 3 calls $init, which calls $init, which allocates a dict (line 6)

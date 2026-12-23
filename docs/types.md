@@ -336,9 +336,19 @@ The application is checked after the class, of a lambda that calls the method
 be a class attribute that binds), one of another module, `@staticmethod` and `@classmethod` with a
 decorator, `__init__`, generic, generator and async methods, classes inside functions.
 
+**`functools.cache` and `lru_cache`** (`maxsize`, an int written there or None; `@lru_cache` alone keeps
+128) on a function of the module's top: `Syntax.Memo` writes the lookup into the module, in a dict
+keyed by the arguments and by how the call gives them, as CPython's key is (`f(1)` and `f(x=1)` are
+two entries); the checker makes each call of `f` one of that lookup (`Check.memo_call`), which has
+no frame in a traceback and counts no recursion depth. The parameters are of types a dict's key can
+have. `f.cache_info()` and `f.cache_clear()` work, from another module too. Rejected, each by name:
+`typed=True`, `__wrapped__`, `cache_parameters()`, `*args`, methods, nested, generic, generator and
+async functions, another decorator beside it, `cache(f)` as a call. `tests/cases/functools_cache*.py`,
+`tests/modules/cachemain`.
+
 Not yet: decorators of generator and async functions (which are not function values),
 of generic functions with a `ParamSpec`, on overloaded functions;
-`functools.cache` and the others of the standard library.
+`functools.cache` on methods, and the others of the standard library.
 
 `tests/cases/decorat*.py`, `tests/modules/decorated`, `tests/modules/methmain`, `tests/vm/cases/dynamic_decorators.py`,
 `tests/rejects/decorator_*.py`.

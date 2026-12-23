@@ -1,6 +1,6 @@
 [../../stdlib/functools.py]
-reduce: may raise TypeError, IndexError, ValueError; may allocate: line 44 calls _take, which allocates a list (line 55)
-_take: may raise IndexError, ValueError; may allocate: line 55 allocates a list
+reduce: may raise TypeError, IndexError, ValueError; may allocate: line 53 calls _take, which allocates a list (line 64)
+_take: may raise IndexError, ValueError; may allocate: line 64 allocates a list
 [../../stdlib/itertools.py]
 count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
 islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which makes an int that has no range (`taken` has no range), which may be a big int, which allocates (line 344)

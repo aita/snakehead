@@ -1,0 +1,32 @@
+[../../stdlib/functools.py]
+[functools_cache_objects.py]
+Q.__init__: noraise; noalloc
+Q.__hash__: noraise; noalloc
+Q.__eq__: noraise; noalloc
+Q.twice: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 24 calls $cached_double, which makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates (line 33)
+_decorated_show: may raise MemoryError, OverflowError; may allocate: line 30 allocates a str
+$cached_show: may raise KeyError, MemoryError, OverflowError; may allocate: line 27 makes an int that has no range (`$hits_show` is a module variable), which may be a big int, which allocates
+$value_show: may raise KeyError, MemoryError, OverflowError; may allocate: line 27 calls $cached_show, which makes an int that has no range (`$hits_show` is a module variable), which may be a big int, which allocates (line 27)
+show: may raise KeyError, MemoryError, OverflowError; may allocate: line 27 calls $cached_show, which makes an int that has no range (`$hits_show` is a module variable), which may be a big int, which allocates (line 27)
+$info_show: noraise; may allocate: line 27 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_show: noraise; noalloc
+_decorated_double: noraise; may allocate: line 36 makes an int that has no range (`q.k` is a field of plain int), which may be a big int, which allocates
+$cached_double: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 33 makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates
+$value_double: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 33 calls $cached_double, which makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates (line 33)
+double: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 33 calls $cached_double, which makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates (line 33)
+$info_double: noraise; may allocate: line 33 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_double: noraise; noalloc
+_decorated_edges: noraise; may allocate: line 41 allocates a list
+$cached_edges: may raise KeyError; may allocate: line 39 makes an int that has no range (`$hits_edges` is a module variable), which may be a big int, which allocates
+$value_edges: may raise KeyError; may allocate: line 39 calls $cached_edges, which makes an int that has no range (`$hits_edges` is a module variable), which may be a big int, which allocates (line 39)
+edges: may raise KeyError; may allocate: line 39 calls $cached_edges, which makes an int that has no range (`$hits_edges` is a module variable), which may be a big int, which allocates (line 39)
+$info_edges: noraise; may allocate: line 39 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_edges: noraise; noalloc
+_decorated_words: noraise; may allocate: line 47 makes an int that has no range (`xs[1]` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$cached_words: may raise KeyError; may allocate: line 44 makes an int that has no range (`$hits_words` is a module variable), which may be a big int, which allocates
+$value_words: may raise KeyError; may allocate: line 44 calls $cached_words, which makes an int that has no range (`$hits_words` is a module variable), which may be a big int, which allocates (line 44)
+words: may raise KeyError; may allocate: line 44 calls $cached_words, which makes an int that has no range (`$hits_words` is a module variable), which may be a big int, which allocates (line 44)
+$info_words: noraise; may allocate: line 44 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_words: noraise; noalloc
+$init: may raise KeyError, MemoryError, OverflowError, IndexError, ValueError, RuntimeError; may allocate: line 27 allocates a dict
+$start: may raise KeyError, MemoryError, OverflowError, IndexError, ValueError, RuntimeError; may allocate: line 1 calls $init, which allocates a dict (line 27)

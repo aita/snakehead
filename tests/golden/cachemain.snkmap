@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file functools.cppm ../../../stdlib/functools.py
+65 26 class CacheInfo(NamedTuple):
+file functools.impl.cpp ../../../stdlib/functools.py
+g 47
+g 54
+file cachelib.cppm cachelib.py
+file cachelib.impl.cpp cachelib.py
+23 6 @cache
+30 8 print("square", x, name)
+33 9 return x * x
+f 24 34 6 square
+41 6 @cache
+f 85 96 6 square
+121 12 @lru_cache(maxsize=1)
+126 14 print("private", x)
+127 15 return x
+f 122 128 12 _private
+135 12 @lru_cache(maxsize=1)
+f 204 215 12 _private
+241 18 def through(x: int) -> int:
+249 19 return _private(x) + square(x)
+f 242 260 18 through
+263 1 """Cached functions another module calls."""
+268 6 @cache
+275 12 @lru_cache(maxsize=1)
+f 264 281 1 <module>
+284 1 """Cached functions another module calls."""
+file cachemain.cppm cachemain.py
+file cachemain.impl.cpp cachemain.py
+21 3 import cachelib
+30 7 print(square(2), cachelib.square(2), sq(2), square(x=2), square(2, "n"))
+63 8 print(through(2), through(2), through(3))
+80 9 print(square.cache_info(), cachelib.square.cache_info() == sq.cache_info())
+83 10 cachelib.square.cache_clear()
+86 11 print(square.cache_info(), [f(4) for f in [through, through]])
+109 12 info = square.cache_info()
+111 13 print(info.hits, info.misses, info.maxsize is None, info.currsize)
+f 22 115 1 <module>
+118 3 import cachelib

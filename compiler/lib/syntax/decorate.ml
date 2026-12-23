@@ -545,6 +545,8 @@ let expand_method ~fresh (w : wrapping) consts ~cname ~target ~shown ~(fd : A.fu
 
 let wraps_misused loc = error loc "functools.wraps is supported only as @wraps(f) on a def of a function's body"
 
+let cache_misused loc n = error loc "functools.%s is supported only as a decorator of a function at the module's top" n
+
 let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
   let any = ref false in
   let rec look (s : A.stmt) =
@@ -566,7 +568,20 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
     List.iter (List.iter imports) (W.blocks s);
     match s.s with A.FunctionDef f -> List.iter imports f.body | A.ClassDef c -> List.iter imports c.cbody | _ -> () in
   List.iter imports m.body;
-  if not !any && Hashtbl.length wraps = 0 then m
+  (* functools.cache and lru_cache, the same *)
+  let caches = Hashtbl.create 4 in
+  let known = [ "cache"; "lru_cache" ] in
+  let rec imports (s : A.stmt) =
+    (match s.s with
+     | A.ImportFrom (Some "functools", als, 0) ->
+       List.iter (fun (a : A.alias) -> if List.mem a.aname known then Hashtbl.replace caches (Option.value a.asname ~default:a.aname) a.aname) als
+     | A.Import als ->
+       List.iter (fun (a : A.alias) -> if a.aname = "functools" then
+                     List.iter (fun n -> Hashtbl.replace caches (Option.value a.asname ~default:"functools" ^ "." ^ n) n) known) als
+     | _ -> ());
+    List.iter (List.iter imports) (W.blocks s) in
+  List.iter imports m.body;
+  if not !any && Hashtbl.length wraps = 0 && Hashtbl.length caches = 0 then m
   else begin
     let top = top_names m.body in
     let names = lazy (Ctxmgr.names_of m) in
@@ -790,6 +805,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
       let first = (List.hd user_ds).loc in
       { def with sloc = { def.sloc with A.line = first.line; col = max 0 (first.col - 1) } }
       :: List.filter_map (fun (s, _, _) -> s) held @ List.rev_map apply held in
+    let cached = ref false and cacheinfo = lazy (fresh "CacheInfo") in
     (* what the decorated methods of the class being read leave for after it *)
     let after_class = ref [] in
     let rec block ~at_top ~in_class locals (b : A.stmt list) = List.concat_map (stmt ~at_top ~in_class locals) b
@@ -803,7 +819,23 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
         let f = { f with body = block ~at_top:false ~in_class:None (own :: locals) f.body } in
         let f = if at_top || in_class <> None then f else { f with decorators = List.filter (fun d -> not (is_wraps wraps d)) f.decorators } in
         let user_ds, kept = List.partition (user locals) f.decorators in
+        let memo = List.filter_map (fun (d : A.expr) -> match root d with
+            | Some n when not (List.exists (fun t -> Hashtbl.mem t n) locals) -> Option.map (fun k -> (d, k)) (Memo.kind caches d)
+            | _ -> None) f.decorators in
         (match in_class with
+         | _ when memo <> [] ->
+           let (d : A.expr), kind = List.hd memo in
+           if dynamic then error d.loc "functools.cache is not supported in dynamic code yet";
+           if in_class <> None then error d.loc "functools.cache on a method is not supported yet: cache a function of the module that takes what the result depends on";
+           if not at_top then error d.loc "functools.cache on a nested function is not supported yet: put the function at the module's top";
+           if List.length f.decorators > 1 then error d.loc "functools.cache with another decorator is not supported yet";
+           if W.binding_sites m.body f.fname > 1 then error d.loc "%s is cached and defined more than once: not supported" f.fname;
+           let impl = fresh f.fname in
+           let at = { s.sloc with A.line = d.loc.line; col = max 0 (d.loc.col - 1) } in
+           Ctxmgr.name_source impl at.line f.fname;
+           cached := true;
+           Memo.expand kind f ~def:{ A.s = A.FunctionDef { f with fname = impl; decorators = [] }; sloc = at } ~impl
+             ~cacheinfo:(Lazy.force cacheinfo) d.loc
          | _ when user_ds = [] -> [ { s with s = A.FunctionDef f } ]
          | None -> decorated ~at_top locals s f user_ds kept
          | Some (cname, names) ->
@@ -865,12 +897,25 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
           e in
         List.map (Ctxmgr.map_stmt check) kept
       end in
-    if Hashtbl.length wraps = 0 then { A.body = body }
+    let body =
+      if not !cached then body
+      else begin
+        (* the class of cache_info()'s results, imported before anything else *)
+        let l = (List.hd m.body).sloc in
+        let l = { l with end_line = l.line; end_col = l.col } in
+        let import = { A.s = A.ImportFrom (Some "functools", [ { A.aname = "CacheInfo"; asname = Some (Lazy.force cacheinfo); alias_loc = l } ], 0); sloc = l } in
+        match body with
+        | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> doc :: import :: rest
+        | _ -> import :: body
+      end in
+    if Hashtbl.length wraps = 0 && Hashtbl.length caches = 0 then { A.body = body }
     else begin
       (* what is left of wraps, and its import, which is gone *)
       let check (e : A.expr) =
         (match e.desc with
          | A.Name n when Hashtbl.mem wraps n -> wraps_misused e.loc
+         | A.Name n when Hashtbl.mem caches n -> cache_misused e.loc n
+         | A.Attribute ({ desc = A.Name m; _ }, n) when Hashtbl.mem caches (m ^ "." ^ n) -> cache_misused e.loc n
          | A.Attribute ({ desc = A.Name m; _ }, "wraps") when Hashtbl.mem wraps (m ^ ".wraps") -> wraps_misused e.loc
          | _ -> ());
         e in
@@ -878,7 +923,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
       let rec drop (s : A.stmt) =
         match s.s with
         | A.ImportFrom (Some "functools", aliases, 0) -> (
-          match List.filter (fun (a : A.alias) -> a.aname <> "wraps") aliases with
+          match List.filter (fun (a : A.alias) -> not (List.mem a.aname ("wraps" :: known))) aliases with
           | [] -> { s with s = A.Pass }
           | kept -> { s with s = A.ImportFrom (Some "functools", kept, 0) })
         | A.FunctionDef fd -> { s with s = A.FunctionDef { fd with body = List.map drop fd.body } }

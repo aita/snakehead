@@ -1,0 +1,40 @@
+snakehead-interface 1
+module functools_cache_objects (functools_cache_objects.py)
+imports functools
+class P: heap dataclass frozen
+  field x: int
+  field y: str
+  dataclass eq hash repr; init(x: int, y: str)
+class Q: heap
+  field k: int
+  def __init__(k: int) -> None: may raise RecursionError; noalloc; escapes k
+  def __hash__() -> int: may raise RecursionError; noalloc
+  def __eq__(o: Q) -> bool: may raise RecursionError; noalloc
+  def twice() -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes self
+def _decorated_show(p: P, n: int) -> str: may raise MemoryError, OverflowError, RecursionError; may allocate
+def $cached_show($how: int, p: P, n: int) -> str: may raise KeyError, MemoryError, OverflowError, RecursionError; may allocate; escapes $how, p, n
+def $value_show(p: P, n: int) -> str: may raise KeyError, MemoryError, OverflowError, RecursionError; may allocate; escapes p, n
+def show(p: P, n: int) -> str: may raise KeyError, MemoryError, OverflowError, RecursionError; may allocate; escapes p, n
+def $info_show() -> CacheInfo: may allocate
+def $clear_show() -> None: noalloc
+def _decorated_double(q: Q, k: int) -> int: may raise RecursionError; may allocate
+def $cached_double($how: int, q: Q, k: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes $how, q, k
+def $value_double(q: Q, k: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes q, k
+def double(q: Q, k: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes q, k
+def $info_double() -> CacheInfo: may raise RecursionError; may allocate
+def $clear_double() -> None: may raise RecursionError; noalloc
+def _decorated_edges(n: int) -> list[int]: may raise RecursionError; may allocate; escapes n
+def $cached_edges($how: int, n: int) -> list[int]: may raise KeyError, RecursionError; may allocate; escapes $how, n
+def $value_edges(n: int) -> list[int]: may raise KeyError, RecursionError; may allocate; escapes n
+def edges(n: int) -> list[int]: may raise KeyError, RecursionError; may allocate; escapes n
+def $info_edges() -> CacheInfo: may allocate
+def $clear_edges() -> None: noalloc
+def _decorated_words(xs: tuple[str, int], fs: frozenset[int]) -> int: may raise RecursionError; may allocate
+def $cached_words($how: int, xs: tuple[str, int], fs: frozenset[int]) -> int: may raise KeyError, RecursionError; may allocate; escapes $how, xs, fs
+def $value_words(xs: tuple[str, int], fs: frozenset[int]) -> int: may raise KeyError, RecursionError; may allocate; escapes xs, fs
+def words(xs: tuple[str, int], fs: frozenset[int]) -> int: may raise KeyError, RecursionError; may allocate; escapes xs, fs
+def $info_words() -> CacheInfo: may allocate
+def $clear_words() -> None: noalloc
+def $init() -> None: may raise KeyError, MemoryError, OverflowError, RecursionError, IndexError, ValueError, RuntimeError; may allocate
+def $start() -> None: may raise KeyError, MemoryError, OverflowError, RecursionError, IndexError, ValueError, RuntimeError; may allocate
+cpp-interface 90cc95bc7759b3b3a6ff025baf2b145d

@@ -1,0 +1,68 @@
+snakehead-sourcemap 1
+file functools.cppm ../../stdlib/functools.py
+65 26 class CacheInfo(NamedTuple):
+file functools.impl.cpp ../../stdlib/functools.py
+g 47
+file functools_cache_objects.cppm functools_cache_objects.py
+28 8 class P:
+50 13 class Q:
+file functools_cache_objects.impl.cpp functools_cache_objects.py
+g 31
+g 37
+56 14 def __init__(self, k: int) -> None:
+61 15 self.k = k
+f 57 62 14 __init__
+65 17 def __hash__(self) -> int:
+71 18 return hash(self.k)
+f 66 72 17 __hash__
+75 20 def __eq__(self, o: object) -> bool:
+81 21 return isinstance(o, Q) and o.k == self.k
+f 76 82 20 __eq__
+85 23 def twice(self) -> int:
+91 24 return double(self, self.k)
+f 86 99 23 twice
+118 27 @functools.cache
+126 29 print("show", p, n)
+130 30 return p.y * n
+f 119 131 27 show
+138 27 @functools.cache
+f 182 193 27 show
+219 33 @functools.lru_cache(maxsize=3, typed=False)
+227 35 print("double", q.k)
+229 36 return q.k + k
+f 220 230 33 double
+237 33 @functools.lru_cache(maxsize=3, typed=False)
+f 306 318 33 double
+344 39 @functools.cache
+349 41 return [n]
+f 345 350 39 edges
+357 39 @functools.cache
+f 399 411 39 edges
+437 44 @functools.cache
+446 46 print("words")
+448 47 return len(xs[0]) + xs[1] + len(fs)
+f 439 450 44 words
+457 44 @functools.cache
+f 506 518 44 words
+540 1 """Cached functions whose arguments are objects, or that a method calls."""
+545 27 @functools.cache
+552 33 @functools.lru_cache(maxsize=3, typed=False)
+559 39 @functools.cache
+565 44 @functools.cache
+580 51 show(P(1, "a")),
+593 52 show(P(1, "a")),
+599 53 show(P(1, "a"), 2),
+605 54 show(n=2, p=P(1, "a")),
+611 55 show(p=P(1, "a"), n=2),
+617 50 print(
+618 51 show(P(1, "a")),
+619 52 show(P(1, "a")),
+620 53 show(P(1, "a"), 2),
+621 54 show(n=2, p=P(1, "a")),
+622 55 show(p=P(1, "a"), n=2),
+625 57 print(Q(3).twice(), Q(3).twice(), double(Q(3), 3), double.cache_info())
+663 58 edges(1).append(5)
+671 59 print(edges(1), edges(2))
+686 60 print(words(("a", 1), frozenset([1, 2])), words(("a", 1), frozenset([2, 1])))
+f 541 721 1 <module>
+724 1 """Cached functions whose arguments are objects, or that a method calls."""

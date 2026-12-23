@@ -1,0 +1,18 @@
+snakehead-interface 1
+module cachelib (cachelib.py)
+imports functools
+def _decorated_square(x: int, name: str) -> int: may raise RecursionError; may allocate
+def $cached_square($how: int, x: int, name: str) -> int: may raise KeyError, RecursionError; may allocate; escapes $how, x, name
+def $value_square(x: int, name: str) -> int: may raise KeyError, RecursionError; may allocate; escapes x, name
+def square(x: int, name: str) -> int: may raise KeyError, RecursionError; may allocate; escapes x, name
+def $info_square() -> CacheInfo: may allocate
+def $clear_square() -> None: noalloc
+def _decorated__private(x: int) -> int: may raise RecursionError; noalloc; escapes x
+def $cached__private($how: int, x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes $how, x
+def $value__private(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes x
+def _private(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes x
+def $info__private() -> CacheInfo: may allocate
+def $clear__private() -> None: noalloc
+def through(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate; escapes x
+def $init() -> None: may raise RecursionError; may allocate
+cpp-interface ffafaf2a01c84360aac6a458a8c777c7

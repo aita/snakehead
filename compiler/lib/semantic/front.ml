@@ -1249,6 +1249,7 @@ let reach st (root : unit_) =
   and visit (u : unit_) n =
     if Hashtbl.mem u.defs n && not (Hashtbl.mem seen (u.pyname, n)) then begin
       Hashtbl.replace seen (u.pyname, n) ();
+      List.iter (visit u) (Syntax.Memo.parts n);
       let acc = Hashtbl.create 16 in
       let d = Hashtbl.find u.defs n in
       (* a module variable: every top-level assignment of it *)
