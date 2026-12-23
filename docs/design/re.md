@@ -12,12 +12,14 @@ the rest is proposed, with the question to answer named in section 8.
 - **The engine** is a port of CPython's `Modules/_sre/sre_lib.h` (3.14.6), with one idea of PyPy's
   `rsre` (`rsre_utf8.py`): positions are opaque to the matcher, so it can walk UTF-8. Why not rsre
   as the whole:
-  - rsre keeps its alternatives as result objects and calls `sre_match` again for branches, repeats
-    and assertions, so its use of the C stack grows with the text. `sre_lib.h` keeps its contexts
-    on a stack of its own, in the heap, and never recurses for a text.
   - what a group holds after a failed alternative or a repeat is decided by the order in which
-    marks are saved and restored. A port of the same steps gives CPython's answers there.
-  - `sre_lib.h` has the possessive repeats and the atomic groups of 3.11 as CPython runs them.
+    marks are saved and restored. rsre does this another way (marks are an immutable list, a repeat
+    enumerates its results), so its groups can differ from CPython's in such patterns. A port of
+    the same steps gives CPython's answers, the odd ones included.
+  - rsre makes an object for each repeat, branch and mark it meets, which its JIT removes and a
+    compiled engine would pay for. `sre_lib.h` pushes a context on one stack and pops it.
+  - on the C stack both are safe for a long text: rsre calls itself as deep as the pattern is
+    nested, `sre_lib.h` not at all.
 
   Both sources were read (CPython at v3.14.6, PyPy at ebc4205d51a6). The licence is CPython's, with
   Secret Labs' notice.
