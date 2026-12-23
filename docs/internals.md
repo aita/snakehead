@@ -201,7 +201,8 @@ python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [
                                                     # program that behaves otherwise is written to DIR; tests/fuzz/reduce.py makes it small,
                                                     # tests/fuzz/coverage.py lists the HIR kinds the programs reach. --kind tables: operations of
                                                     # dicts and sets whose keys' __hash__ and __eq__ log their calls and change the tables
-                                                    # (tests/fuzz/tables.py). Not in the CI
+                                                    # (tests/fuzz/tables.py). --kind loops: loops that change the dict or the
+                                                    # set they walk (tests/fuzz/loops.py). Not in the CI
 python tests/dynamic_tables_test.py [--shard K/N]   # every program with classes, a dynamic module's import added: its C++ (the class tables) compiles
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python -m unittest discover -s tests/cpython-compat         # the support package
