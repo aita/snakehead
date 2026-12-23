@@ -57,6 +57,20 @@ SUITES: dict[str, Suite] = {
     "graphlib": Suite(["test_graphlib.py"], {
         "TestTopologicalSort.test_static_order_does_not_change_with_the_hash_seed": "starts CPython as a process",
     }),
+    "fnmatch": Suite(["test_fnmatch.py"], changes=[(r"(?m)^(IGNORECASE|NORMSEP) = .*$", r"\1 = False"),
+                                                    (r"\bfn=fnmatch\b", "fn=None"), (r"(?m)^        if should_match:$", "        fn = fn or fnmatch\n        if should_match:")], not_run={
+        "*.test_mix_bytes_str": BYTES, "FnmatchTestCase.test_bytes": BYTES,
+        "FilterTestCase.test_filter": BYTES, "FilterFalseTestCase.test_filterfalse": BYTES,
+        "FnmatchTestCase.test_warnings": "needs warnings", "TranslateTestCase.test_translate": RE,
+        "TranslateTestCase.test_star_indices_locations": "imports a private name",
+    }),
+    "shlex": Suite(["test_shlex.py"], changes=[(r"\bio\.StringIO\b", "unittest.StringIO"),
+                                                (r"(?ms)^if not getattr\(shlex.*(?=^if __name__)", "")], not_run={
+        "ShlexTest.testSplitNone": "split() takes a str: the error is Snakehead's TypeError",
+        "ShlexTest.test_lazy_imports": "starts CPython as a process",
+        "ShlexTest.testQuote": "quote() takes a str: None and an int are the compiler's errors",
+        "ShlexTest.testJoinRoundtrip": "unpacks into *split_command",
+    }),
     # (each file's tests are a mixin of a case for the Python code and one for the C code: here the
     # mixin is the case. test_speedups tests the C code, test_tool the command line)
     "json": Suite([f"test_json/test_{t}.py" for t in ("decode", "default", "dump", "encode_basestring_ascii", "enum", "fail", "float", "indent",
@@ -315,6 +329,10 @@ def main() -> int:
                     shutil.copy(SHIM / shim, d / shim)
                 (d / "t.py").write_text(program(source, tree, module, [c]), encoding="utf-8")
                 jobs.append((c, d, name))
+
+        if not jobs and not args.k:   # (a change of the text that cut too much)
+            failures += 1
+            print(f"FAIL {module}: no tests found")
 
         def one(job: tuple[Case, Path, str]) -> tuple[str, str]:
             c, d, _ = job

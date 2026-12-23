@@ -117,6 +117,49 @@ bool with_affix(const str& s, const Args& a, bool start)
     return false;
 }
 
+// str.maketrans(x[, y[, z]]): the table's keys and values by turns
+void maketrans(const Args& a, list<Any>& pairs)
+{
+    auto code = [](char32_t c) { return Any::of_int(static_cast<std::int64_t>(c)); };
+    if (a.n == 1) {
+        if (a.pos[0].type() != &ListObject<Any>::descriptor)
+            bad_type("if you give only one argument to maketrans it must be a dict");
+        const list<Any> given = items(a.pos[0]);
+        for (std::int64_t i = 0; i + 1 < given.size().value(); i += 2) {
+            const Any key = given[Int(i)];
+            if (key.kind() == Kind::Str) {
+                const auto chars = detail::code_points_of(str_at(key));
+                if (chars.size() != 1) {
+                    raise_text<ValueError>("string keys in translatetable must be of length 1", 49);
+                    raise_onward();
+                }
+                pairs.append(code(chars[0]));
+            } else if (key.kind() == Kind::Int || key.kind() == Kind::Bool)
+                pairs.append(key);
+            else
+                bad_type("keys in translate table mustbe strings or integers");
+            pairs.append(given[Int(i + 1)]);
+        }
+        return;
+    }
+    if (a.pos[0].kind() != Kind::Str)
+        bad_type("first maketrans argument must be a string if there is a second argument");
+    const auto from = detail::code_points_of(str_at(a.pos[0])), to = detail::code_points_of(a.text(1));
+    if (from.size() != to.size()) {
+        raise_text<ValueError>("the first two maketrans arguments must have equal length", 56);
+        raise_onward();
+    }
+    for (std::size_t i = 0; i < from.size(); i++) {
+        pairs.append(code(from[i]));
+        pairs.append(code(to[i]));
+    }
+    if (a.n == 3)
+        for (const char32_t c : detail::code_points_of(a.text(2))) {
+            pairs.append(code(c));
+            pairs.append(Any());
+        }
+}
+
 }  // namespace
 
 bool str_method(const str& s, std::string_view name, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw,
@@ -224,6 +267,12 @@ bool str_method(const str& s, std::string_view name, const Any* args, std::size_
         const auto [x, y, z] = name == "partition" ? s.partition(a.text(0)) : s.rpartition(a.text(0));
         out.kind = StrResult::Three;
         out.strs = list<str>{x, y, z};
+        return true;
+    }
+    if (name == "maketrans") {
+        a.count(1, 3);
+        out.kind = StrResult::Table;
+        maketrans(a, out.pairs);
         return true;
     }
     return false;

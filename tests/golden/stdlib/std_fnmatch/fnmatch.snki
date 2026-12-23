@@ -1,0 +1,26 @@
+snakehead-interface 1
+module fnmatch (../../stdlib/fnmatch.py)
+imports 
+def fnmatch(name: str, pat: str) -> bool: may raise IndexError, KeyError, ValueError; may allocate; escapes pat
+def filter(names: Iterator[str], pat: str) -> list[str]: may raise IndexError, KeyError, ValueError; may allocate; escapes pat
+def filterfalse(names: Iterator[str], pat: str) -> list[str]: may raise IndexError, KeyError, ValueError; may allocate; escapes pat
+def fnmatchcase(name: str, pat: str) -> bool: may raise IndexError, KeyError, ValueError; may allocate; escapes pat
+class _Piece: heap
+  field kind: str
+  field text: str
+  field negated: bool
+  field ranges: list[tuple[str, str]]
+  def __init__(kind: str, text: str, negated: bool, ranges: list[tuple[str, str]]) -> None: noalloc; escapes kind, text, negated, ranges
+  def takes(c: str) -> bool: noalloc
+class _Pattern: heap
+  field pieces: list[_Piece]
+  def __init__(pat: str) -> None: may raise IndexError, KeyError, ValueError; may allocate; escapes pat
+  def match(name: str) -> bool: may raise IndexError; may allocate
+def _set_piece(chunks: list[str]) -> _Piece: may raise IndexError; may allocate; escapes chunks
+def _set_end(pat: str, i: int) -> int: may raise IndexError; may allocate; escapes i
+def _chunks(pat: str, i: int, j: int) -> list[str]: may raise IndexError, KeyError, ValueError; may allocate; escapes pat, i, j
+def translate(pat: str) -> str: may raise IndexError, KeyError, ValueError; may allocate; escapes pat
+def _translate(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]: may raise IndexError, KeyError, ValueError; may allocate; escapes pat, star, question_mark
+def _join_translated_parts(parts: list[str], star_indices: list[int]) -> str: may raise IndexError; may allocate; escapes parts, star_indices
+def $init() -> None: noalloc
+cpp-interface c0e7363fedea1d89a6f22dec429524e2

@@ -63,11 +63,15 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
 // keywords kw; a tuple among them is a tuple of Anys, join's one argument the list of its
 // iterable's values. False for a method it does not have (translate, format).
 struct StrResult {
-    enum Kind : std::uint8_t { Value, Strs, Three };   // value, a list of strs, or a tuple of three
+    // value, a list of strs, a tuple of three, or a dict's keys and values by turns (pairs)
+    enum Kind : std::uint8_t { Value, Strs, Three, Table };
     Kind kind = Value;
     Any value;
     list<str> strs;
+    list<Any> pairs;
 };
+// (join takes the iterable's values as a list, maketrans a dict as a list of its keys and values
+// by turns: the containers are each engine's own)
 bool str_method(const str& s, std::string_view name, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw,
                 StrResult& out);
 // s.translate(table): lookup gives what a code point maps to, false for one the table lacks

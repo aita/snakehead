@@ -2389,6 +2389,21 @@ snakehead::Any shared_any(Word w)
     return to_any(w);
 }
 
+// A dict's keys and values by turns, for str.maketrans; None for another value
+snakehead::Any flat_dict(Word w)
+{
+    if (any_kind(w) != A_OBJ || (!is_dict_a(w) && !is_dict_s(w.p)))
+        return snakehead::Any();
+    list<snakehead::Any> flat;
+    const Word keys = dyn_aslist(w);
+    for (std::int64_t i = 0; i < list_size(keys.p); i++) {
+        const Word k = any_of_element(keys.p, i);
+        flat.append(to_any(k));
+        flat.append(to_any(dyn_getitem(w, k)));
+    }
+    return snakehead::Any::of_object(&ListObject<snakehead::Any>::descriptor, flat.object());
+}
+
 // args[0].name(args[1]...) of a str: the shared runtime's (dynamic_str.cpp)
 Word str_call(Word self, Word* args, std::uint32_t n, std::string_view name, const std::vector<std::string_view>& kws)
 {
@@ -2409,7 +2424,8 @@ Word str_call(Word self, Word* args, std::uint32_t n, std::string_view name, con
     }
     list<snakehead::Any> given;
     for (std::uint32_t i = 1; i < n; i++)
-        given.append(shared_any(name == "join" && n == 2 ? dyn_aslist(args[1]) : args[i]));
+        given.append(name == "maketrans" && n == 2 && kws.empty() ? flat_dict(args[1])
+                                                                  : shared_any(name == "join" && n == 2 ? dyn_aslist(args[1]) : args[i]));
     snakehead::dyn::StrResult r;
     if (!snakehead::dyn::str_method(s, name, static_cast<ListObject<snakehead::Any>*>(given.object())->items.begin(), n - 1 - kws.size(),
                                     kws.data(), kws.size(), r))
@@ -2418,6 +2434,12 @@ Word str_call(Word self, Word* args, std::uint32_t n, std::string_view name, con
         raise_onward();
     if (r.kind == snakehead::dyn::StrResult::Value)
         return from_any(r.value);
+    if (r.kind == snakehead::dyn::StrResult::Table) {
+        dict<AnyKey, Word> d;
+        for (std::int64_t i = 0; i < r.pairs.size().value(); i += 2)
+            d.set(AnyKey{from_any(r.pairs[Int(i)])}, from_any(r.pairs[Int(i + 1)]));
+        return wp(d.object());
+    }
     list<Word> out;
     for (const str& x : r.strs)
         out.append(of_str(x));
@@ -2446,6 +2468,13 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             no_method(v, name);
         list<Word> call;   // the callee, then the arguments
         call.append(fn);
+        for (std::uint32_t k = 1; k < n; k++)
+            call.append(args[k]);
+        return dyn_call_any(items_of(call.object()), n, kws);
+    }
+    if (is_typebox(v)) {   // dict.fromkeys(xs), str.upper(s)
+        list<Word> call;
+        call.append(dyn_getattr(v, name));
         for (std::uint32_t k = 1; k < n; k++)
             call.append(args[k]);
         return dyn_call_any(items_of(call.object()), n, kws);
@@ -3589,6 +3618,10 @@ Word dyn_call_any(Word* x, std::uint32_t n, const std::vector<std::string_view>&
                 for (std::int64_t i = 0; i < list_size(keys.p); i++)
                     d.set(AnyKey{any_of_element(keys.p, i)}, n == 3 ? x[2] : wp(nullptr));
                 return wp(d.object());
+            }
+            if (name == "maketrans") {   // a static method
+                x[0] = of_str(str(""));
+                return dyn_callmethod_kw(x, n, name, kws);
             }
             if (n - 1 <= kws.size())
                 throw_text<TypeError>("unbound method " + std::string(t->name) + "." + std::string(name) + "() needs an argument");

@@ -136,6 +136,13 @@ inline Any box(const Object* o)
 {
     return o == nullptr ? Any() : Any::of_object(descriptor_of(o), const_cast<Object*>(o));
 }
+// a union's value, by the member it holds (an element of a tuple: zip_longest's)
+template <class... Ts>
+    requires ((requires (const Ts& x) { box(x); }) && ...)
+inline Any box(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) { return box(x); }, v);
+}
 // A tuple key (dict[tuple[...], V] and the like): its elements boxed into a tuple, so that a
 // KeyError keeps the key itself and not its repr text. An element Any cannot box (a
 // frozenset) gives no box, and dict.hpp's key_args falls back to the repr.

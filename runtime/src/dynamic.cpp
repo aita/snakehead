@@ -2343,9 +2343,25 @@ bool str_call(const str& s, const Spec& spec, const Any* args, Any& out)
             return true;
         args = &joined;
     }
+    if (spec.name == "maketrans" && spec.npos == 1 && spec.nkw == 0) {
+        list<Any> flat;
+        if (is_dict(args[0]))
+            for (const Any& kv : dict_list(args[0], 2))
+                for (const Any& x : list_of(kv))
+                    flat.append(x);
+        joined = is_dict(args[0]) ? list_any(flat) : Any();
+        args = &joined;
+    }
     StrResult r;
     if (!str_method(s, spec.name, args, spec.npos, spec.kw.data(), spec.nkw, r))
         return false;
+    if (r.kind == StrResult::Table) {
+        const Any d = box_adict(ADict());
+        for (std::int64_t i = 0; i < r.pairs.size().value(); i += 2)
+            dict_set(d, r.pairs[Int(i)], r.pairs[Int(i + 1)]);
+        out = d;
+        return true;
+    }
     out = r.kind == StrResult::Value ? r.value : r.kind == StrResult::Strs ? list_any(strs_any(r.strs)) : tuple_any(strs_any(r.strs));
     return true;
 }
@@ -2613,6 +2629,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args)
             const Descriptor* t = native_bound(f)->self.type_value();
             if (m.name == "fromkeys")   // a class method
                 return dict_method(box_adict(ADict()), m.name, args, s.npos);
+            if (m.name == "maketrans")   // a static method
+                return call_method(of_str(str("")), m, args, s.npos + s.nkw);
             if (s.npos == 0)
                 type_error("unbound method " + std::string(t->name) + "." + std::string(m.name) + "() needs an argument");
             if (!instance_of(args[0], t))
@@ -2657,6 +2675,8 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n)
             return call_spec(c.attr->get(self.object()), s, args);
         attribute_error(self, name);
     }
+    if (self.kind() == Kind::Type)   // dict.fromkeys(xs), str.upper(s)
+        return call_spec(eval(Op::GetAttr, name, {self}), s, args);
     if (Op op; s.nkw == 0 && dunder_operation(name, n, op) && has_builtin_method(type_name(self), name)) {
         if (n == 0)
             return eval(op, "", {self});

@@ -4093,7 +4093,7 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
     base_method_call fs loc c (Option.get (find_method c attr)) attr (List.tl args) kws
   | A.Constant (A.Str tmpl) when attr = "format" -> str_format fs loc tmpl args kws
   | A.Constant (A.Str tmpl) when attr = "format_map" -> str_format_map fs loc tmpl args kws
-  | A.Name "str" when attr = "maketrans" && builtin_name fs "str" -> str_maketrans fs loc args kws
+  | A.Name "str" when attr = "maketrans" && builtin_name fs "str" && not (dynamic_now ()) -> str_maketrans fs loc args kws
   | A.Name (("bytes" | "bytearray") as n) when attr = "fromhex" && builtin_name fs n ->
     Bytes_check.fromhex (fun ?expected a -> check_expr fs ?expected a) loc (if n = "bytes" then TBytes else TByteArray) args kws
   | A.Name m when is_reflect_module fs.menv m && lookup_local fs m = None -> reflect_fn fs loc attr args kws
@@ -4196,6 +4196,8 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   (* an IntEnum or StrEnum member has its value's methods too *)
   let b = match b.ty with
     | TEnum en when not (List.mem_assoc attr en.emethods) -> enum_as_value b
+    (* dynamic code's tables of str.translate are dicts of Anys *)
+    | TStr when dynamic_now () && (attr = "translate" || attr = "maketrans") -> to_any loc b
     | _ -> b in
   match b.ty with
   | TEnum en when List.mem attr en.estatics ->
@@ -4757,6 +4759,8 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
           if not (open_ p) && not (assignable ~target:p t) then error a.loc "expected %s, got %s" (ty_name p) (ty_name t)
           else if open_ p then error a.loc "expected %s, got %s" (ty_name (subst p)) (ty_name t)) in
   let item_ty = function TTupleOf t -> t | t -> t in
+  (* a value of dynamic code for an Iterable parameter of a standard module: a list of its items *)
+  let any_items loc x = fst (iter_source (dyn_to loc ~target:(TList TAny) (dyn "builtin:list*1" TAny loc [ x ]))) in
   (* a lambda whose parameter types are still open, or a generic function given as a value, is
      checked after the other arguments, which may fix them (takewhile(lambda x: x < 5, xs)); the
      arguments keep their order otherwise *)
@@ -4783,8 +4787,12 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
         | _ -> if open_ pt then check_expr fs a else check_expr fs ~expected:pt a in
       (* an Iterable[T] parameter of a standard module: a list's, a tuple's or a str's iterator *)
       let x = match (pt, x.ty) with
+        | TIter TAny, (TList t | TTupleOf t) when dynamic_now () && how <> `Spread && t <> TAny -> any_items a.loc (to_any a.loc x)
+        | TIter TAny, (TTuple _ | TStr) when dynamic_now () && how <> `Spread -> any_items a.loc (to_any a.loc x)
         | TIter _, (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           fst (iter_source x)
+        | TIter _, TAny when dynamic_now () && how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+          any_items a.loc x
         | _ -> x in
       (match how with
        | `Spread -> (

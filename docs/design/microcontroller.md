@@ -1143,6 +1143,13 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
 - **Typed classes reached from dynamic code on the C++ path**: a program with dynamic code gives
   every plain class a table of its names, not dynamic modules' classes alone.
 - **`Base.m(self, ...)`** in a method, as `super().m(...)`.
+- **Fields set in branches of `__init__`**: one set on every path is a field, declared before the
+  statement; one that some paths leave out is an attribute set when it runs, as those set after
+  `__init__` are, so that reading it where it was not set is CPython's AttributeError. (In a class
+  of exceptions, which has no such attributes, it is a field holding None.)
+- **Methods called on a type** (`dict.fromkeys(xs)`, `str.upper(s)`), and `str.maketrans`.
+- **Dynamic values for the `Iterable` parameters of a typed standard module** (`itertools`): a list
+  of their items made at the call, so an endless iterator does not end there.
 
 **Checks.** `tests/vm/cases/dynamic_basics.py` (arithmetic, strs, lists, dicts, a class,
 isinstance, exceptions caught by class, f-strings), `dynamic_objects.py` (dunder methods,
@@ -1153,7 +1160,7 @@ inside its own loop, strs, dicts, `for ... else`), `dynamic_sequences.py` (slice
 chained comparisons), `dynamic_builtins.py`, `dynamic_classes.py` (`and`/`or`, class attributes),
 `dynamic_dicts.py`, `dynamic_sets.py` (CPython's orders, and a run of 400 random set operations
 as CPython 3.14 runs them), `dynamic_spread.py` and `dynamic_values.py` (what library code asked
-for, above), `dynamic_calls.py` (keywords, defaults, their errors, attributes
+for, above), `dynamic_library.py` (branches of `__init__`, methods of types, `itertools`), `dynamic_calls.py` (keywords, defaults, their errors, attributes
 added later, `UnboundLocalError`), and the REPL's transcript
 (`tests/vm/repl.txt`, now run as dynamic code), all as CPython 3.14 on shvm, a debug build with a
 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus is unchanged (59 programs,

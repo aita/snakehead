@@ -23,10 +23,19 @@ class StringIO:
     def getvalue(self):
         return self.text
 
-    def read(self):
-        rest = self.text[self.pos:]
-        self.pos = len(self.text)
+    def read(self, size=-1):
+        rest = self.text[self.pos:] if size < 0 else self.text[self.pos:self.pos + size]
+        self.pos += len(rest)
         return rest
+
+    def readline(self):
+        end = self.text.find("\n", self.pos)
+        line = self.text[self.pos:] if end < 0 else self.text[self.pos:end + 1]
+        self.pos += len(line)
+        return line
+
+    def close(self):
+        pass
 
     def seek(self, pos):
         self.pos = pos
