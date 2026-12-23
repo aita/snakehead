@@ -187,7 +187,7 @@ void shadow::step()
     const snakehead::gc::Status status = snakehead::gc::collect();
 #else
     snakehead::gc::set_unrooted_frames(0);
-    const snakehead::gc::Status status = snakehead::gc::collect_within(step_ns);
+    const snakehead::gc::Status status = snakehead::gc::collect_paced(step_ns);
 #endif
     snakehead::gc::set_unrooted_frames(depth);
     if (status != snakehead::gc::Status::ok)

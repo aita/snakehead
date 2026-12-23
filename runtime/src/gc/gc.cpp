@@ -262,7 +262,17 @@ struct Records {
     ClockFn clock = nullptr;  /* null: the steady clock */
     void *clock_data = nullptr;
     bool test_mode = false;
-    bool within = false;  /* the time box under way is collect_within()'s */
+    bool in_box = false;  /* a time box is under way (collect_until()) */
+    bool within = false;  /* the time box under way is collect_within()'s or collect_paced()'s */
+    bool paced = false;   /* ... collect_paced()'s: it ends what has no room left */
+    /* The mark or the sweep under way is to end before allocated_bytes reaches room_end: what
+     * it may let the heap grow by (room), and what was in use as the mark began (in_use). */
+    std::uint64_t room_end = 0;
+    std::uint64_t room = 0;
+    std::uint64_t in_use = 0;
+    std::uint64_t mark_began = 0;  /* allocated_bytes as the last mark began */
+    std::uint64_t made_during = 0;  /* what the last mark and its sweep let the program allocate */
+    std::uint32_t root_passes = 0;  /* of the mark under way, that left some of what they reached to the steps */
     bool cross_heap = false;  /* test mode: the mark under way reached another heap's object */
     std::uint64_t allocated_at_cycle = 0;  /* allocated_bytes when the last mark ended */
     std::uint64_t allocated_at_step = 0;
@@ -560,6 +570,7 @@ void fill_freed(void *, std::size_t) noexcept {}
 
 /* The least cap of the spares. */
 constexpr std::uint64_t spare_floor = std::uint64_t{1} << 20;
+constexpr std::uint64_t mark_floor = std::uint64_t{1} << 20;  /* what counts as live when less is, for a mark's due */
 
 /* A spare of `bytes` bytes, zeroed (null: none). */
 void *take_spare(Records &r, std::size_t bytes) noexcept
@@ -1121,10 +1132,22 @@ void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
     pg->swept = r.sweep_number;
 }
 
+/* What the room of a mark and of a sweep is a half of: what was live, less what was allocated during
+ * the last mark and its sweep, which they could not free and counted as live. With it, each
+ * cycle that ran late would give the next one more room than it had. */
+std::uint64_t room_base(const Records &r) noexcept
+{
+    const std::uint64_t live = r.totals.live_bytes;
+    const std::uint64_t sure = live > r.made_during ? live - r.made_during : 0;
+    return std::max({sure, live / 4, mark_floor});
+}
+
 /* After a mark: the cursors set; the large objects, the spares left over from
  * the last cycle and the pages are swept over the next steps. */
 void start_sweep(Heap &h, Records &r) noexcept
 {
+    r.room = room_base(r) / 2;
+    r.room_end = h.state.allocated_bytes + r.room;
     r.sweep_number += 1;
     r.sweep_steps = 0;
     r.sweep_next = 0;
@@ -1154,6 +1177,7 @@ void start_sweep(Heap &h, Records &r) noexcept
     if (!h.state.sweeping) {
         r.totals.live_objects = r.sweep_objects;
         r.totals.live_bytes = r.sweep_bytes;
+        r.made_during = h.state.allocated_bytes - r.mark_began;
     }
 }
 
@@ -1239,6 +1263,7 @@ void end_sweep(Heap &h, Records &r) noexcept
     if (sweep_done(r) && h.state.sweeping) {
         r.totals.live_objects = r.sweep_objects;
         r.totals.live_bytes = r.sweep_bytes;
+        r.made_during = h.state.allocated_bytes - r.mark_began;
         r.totals.pages = r.pages.size();
         /* After a mass death (a level unloaded) the spares are trimmed to what is
          * live now (at least 1 MiB): the rest goes back to the system, a few per
@@ -1393,6 +1418,14 @@ bool is_marked(Records &, const Object *o) noexcept
 void start_mark(Heap &h, Records &r) noexcept
 {
     r.mark_steps = 0;
+    r.root_passes = 0;
+    const std::uint64_t since = h.state.allocated_bytes - r.allocated_at_cycle;
+    r.in_use = r.totals.live_bytes + since;
+    /* (more than was due, when the program made so much at once) */
+    const std::uint64_t burst = since > r.totals.live_bytes ? since - r.totals.live_bytes : 0;
+    r.room = std::max(room_base(r), burst) / 2;
+    r.mark_began = h.state.allocated_bytes;
+    r.room_end = h.state.allocated_bytes + r.room;
     r.grey.clear();
     r.log.clear();  /* (empty: the last mark's end left no entry) */
     r.log_closed = false;
@@ -1447,11 +1480,21 @@ bool verify_mark(Heap &h, Records &r) noexcept
     return !missed;
 }
 
+void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std::uint64_t max_marks,
+                 std::uint64_t *objects, std::uint64_t *marks, bool *cut) noexcept;
+
+/* A pass over the roots of a time box leaves what it reaches beyond a slice to the steps, and
+ * another pass follows them; this many times, and the next drains it: a program that keeps
+ * moving a structure between the heap and its frames would hold the mark open. */
+constexpr std::uint32_t most_root_passes = 8;
+
 /* Trace the roots and the rescanned objects again (what changes without the
  * barrier: the roots, with the promotion queue and the inbound set, and the
  * generator frames), draining what they reach, and list the unreached ones that
- * a keep test may hand over (r.unreached, in the order they were recorded). */
-void retrace_for_keep(Heap &h, Records &r, Tracer &t) noexcept
+ * a keep test may hand over (r.unreached, in the order they were recorded). In a
+ * time box, false when they reach more than `objects` and `marks` (a long list whose
+ * only reference was moved into a local): the steps trace it, and this is done again. */
+bool retrace_for_keep(Heap &h, Records &r, Tracer &t, std::uint64_t objects, std::uint64_t marks) noexcept
 {
     drain(h, r, t, -1);
     mark_roots(h, r, t, true);
@@ -1462,7 +1505,19 @@ void retrace_for_keep(Heap &h, Records &r, Tracer &t) noexcept
         else
             r.unreached.push_back(o);
     }
+    if (r.in_box && r.root_passes < most_root_passes) {
+        std::uint64_t done = 0;
+        std::uint64_t marked = 0;
+        bool cut = false;
+        drain_slice(h, r, t, objects, marks, &done, &marked, &cut);
+        if (grey_left(h, r)) {
+            r.root_passes += 1;
+            return false;
+        }
+        return true;  /* (one listed as unreached and reached since is passed over: hand_over_next()) */
+    }
     drain(h, r, t, -1);
+    return true;
 }
 
 /* Hand over and mark grey the next candidate in r.unreached that no earlier one
@@ -1480,9 +1535,6 @@ bool hand_over_next(Records &r, Tracer &t) noexcept
     }
     return false;
 }
-
-void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std::uint64_t max_marks,
-                 std::uint64_t *objects, std::uint64_t *marks, bool *cut) noexcept;
 
 /* What one finish may trace of the graphs of the objects it hands over: objects
  * traced and references marked, used up as it goes; what is left over is the steps' to trace.
@@ -1539,8 +1591,9 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
     if (!r.keep_snapshot) {
         /* One reachability snapshot for the whole keep phase. No kept object: the
          * mark ends here, as it did before the keep graphs were traced in steps. */
-        retrace_for_keep(h, r, t);
         b.retraced = true;
+        if (!retrace_for_keep(h, r, t, b.objects, b.marks))
+            return Status::ok;
         r.keep_snapshot = true;
         r.keep_final_done = false;
         r.keep_cursor = 0;
@@ -1553,8 +1606,9 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
             /* The keep phase's snapshot is used up: catch what changed while its graphs
              * were traced, and hand over anything newly unreached (another final pass
              * follows the tracing of what it hands over). */
-            retrace_for_keep(h, r, t);
             b.retraced = true;
+            if (!retrace_for_keep(h, r, t, b.objects, b.marks))
+                return Status::ok;
             r.keep_cursor = 0;
             if (hand_over_within(h, r, t, b)) {
                 r.keep_final_done = false;
@@ -1623,7 +1677,6 @@ Status finish_mark(Heap &h, Records &r, KeepBudget &b) noexcept
 }
 
 /* The least heap at which a mark starts, and against which the limit is set. */
-constexpr std::uint64_t mark_floor = std::uint64_t{1} << 20;
 
 std::uint64_t live_floor(const Records &r) noexcept
 {
@@ -1878,19 +1931,11 @@ void plan_within(Heap &h, const Records &r) noexcept
 
 }  // namespace
 
-Status collect_within(std::int64_t ns) noexcept
+namespace {
+
+/* A time box in fine slices. */
+Status fine_box(Heap &h, Records &r, std::int64_t ns) noexcept
 {
-    Heap &h = *detail::current;
-    if (h.state.unrooted_frames != 0)
-        return Status::not_idle;
-    Records &r = records(h);
-    if (r.test_mode)
-        return collect_step();
-    /* What was allocated at once since the last step of a mark or a sweep (a list of a million
-     * copied) was given its own time there, and is that one's to trace: a nanosecond more for each
-     * four bytes. */
-    if (h.state.marking || h.state.sweeping)
-        ns = saturating_add(ns, static_cast<std::int64_t>((h.state.allocated_bytes - r.allocated_at_step) / 4));
     const Settings outer = r.settings;
     r.settings.slice_objects = 64;  /* (a slice is what a step may go past its time by) */
     r.settings.slice_marks = 256;
@@ -1902,6 +1947,50 @@ Status collect_within(std::int64_t ns) noexcept
     r.within = false;
     r.settings = outer;
     plan_within(h, r);
+    return st;
+}
+
+/* What was allocated since the last step uses up a part of the room of the mark or the sweep under
+ * way, and buys the same part of its work, taken as half a nanosecond for each byte in use as the mark
+ * began: a program that makes a large list at each step would else outrun it, as each step
+ * brings as much to trace as it traces. */
+std::int64_t owed_ns(const Heap &h, const Records &r) noexcept
+{
+    if (!h.state.marking && !h.state.sweeping)
+        return 0;
+    const double part = static_cast<double>(h.state.allocated_bytes - r.allocated_at_step) / static_cast<double>(r.room);
+    const double ns = part * static_cast<double>(r.in_use) * 0.5;
+    return ns < 1e15 ? static_cast<std::int64_t>(ns) : std::int64_t{1'000'000'000'000'000};
+}
+
+/* Whether the mark or the sweep under way has used up its room. */
+bool out_of_room(const Heap &h, const Records &r) noexcept
+{
+    return (h.state.marking || h.state.sweeping) && h.state.allocated_bytes >= r.room_end;
+}
+
+}  // namespace
+
+Status collect_within(std::int64_t ns) noexcept
+{
+    Heap &h = *detail::current;
+    if (h.state.unrooted_frames != 0)
+        return Status::not_idle;
+    Records &r = records(h);
+    return r.test_mode ? collect_step() : fine_box(h, r, ns);
+}
+
+Status collect_paced(std::int64_t ns) noexcept
+{
+    Heap &h = *detail::current;
+    if (h.state.unrooted_frames != 0)
+        return Status::not_idle;
+    Records &r = records(h);
+    if (r.test_mode)
+        return collect_step();
+    r.paced = true;
+    const Status st = fine_box(h, r, std::max(ns, owed_ns(h, r)));
+    r.paced = false;
     return st;
 }
 
@@ -2368,7 +2457,10 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     Tracer t = marker(h);
     Status st = Status::ok;
     std::int64_t now = start;
-    while (now < deadline_ns) {
+    r.in_box = true;
+    bool first = r.paced;  /* (a paced step does something, however late the clock says it is) */
+    while (now < deadline_ns || first || (r.paced && out_of_room(h, r))) {
+        first = false;
         std::uint64_t done = 0;
         std::uint64_t marks = 0;
         if (walk_pending(h, r)) [[unlikely]] {
@@ -2465,6 +2557,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
             rep.longest_slice_ns = after - now;
         now = after;
     }
+    r.in_box = false;
     log_lap(h, r, rep.log_marked, rep.objects_traced + rep.pieces);
     rep.log_closed = r.log_closed;
     rep.used_ns = now - start;

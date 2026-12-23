@@ -44,6 +44,8 @@ struct NoValue {
 //   the table anew, takes another's storage) calls snakehead::gc::before_move_inside(this) before it
 //   writes anything: the rest of the table is traced then, as it stands. An entry moved from the part
 //   not traced yet to the part that is would be freed while the table holds it;
+//   A table that takes another's storage also shades that block and what its entries refer to, unless
+//   they were all built under the barrier in the same operation: this one may be traced already;
 // - one that adds an entry or replaces a key or a value, anywhere, stores it through the barrier
 //   (shaded, stored), and one that marks an entry dead or drops the last ones does nothing more.
 // `from` counts places of the array that is traced, never live entries, and may be past the end of an
