@@ -6287,6 +6287,11 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             } else if (op == DOp::GetItem) {
                 if (dyn_item_fast(R + opB(ins), &R[a]))
                     break;
+            } else if (op == DOp::SetItem) {
+                if (dyn_setitem_fast(R + opB(ins))) {
+                    R[a] = wp(nullptr);
+                    break;
+                }
             } else if (op == DOp::CallMethod || op == DOp::Call) {
                 // a call pushed here, as a typed call's frame (no C++ recursion): its arguments
                 // converted in their window, its result boxed by RET (M_BOXRET)

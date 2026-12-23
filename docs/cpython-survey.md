@@ -106,22 +106,27 @@ Each has a regression test: `tests/vm/cases/dynamic_compat_*.py`, which run on b
 | another result | 12 | 12 | `test_dataclasses.TestSlots.test_slots_weakref_base_str` |
 | another text of an error | 9 | 9 | `test_math.MathTests.testCeil` |
 
-The methods left, on both engines unless said:
+The methods left, each with its cause, on both engines unless said. Those of the text alone raise the right
+exception.
 
-- **The text alone**: an `Any` converted for a typed parameter says `expected float, got str`, where
-  CPython's C function says `must be real number, not str` (`test_math`, `test_index`); an iterator is
-  called `iterator`, not `list_reverseiterator` (`test_list`); `sort(42, 42)`; a size past 64 bits given to
-  `bytes`; a method called with a wrong keyword is named without its class (C++, `test_scope`).
-- `test_scope`'s `testUnboundLocal`: a nested function that reads the enclosing function's variable
-  before it is assigned gives None, where CPython raises `NameError` (`cannot access free variable`).
-- `test_exceptions`' `test_unicode_change_attributes`: `str()` of a `UnicodeEncodeError` the program makes
-  is its arguments, not `'baz' codec can't encode characters in position 1-4: foo` (typed code too).
-- `test_augassign`'s `testCustomMethods1`: `__iadd__ = None` in a class does not stop `+=`.
-- `test_range`'s `test_large_range`: `len()` of a range longer than 2**63 - 1 gives that number, where CPython
-  raises `OverflowError`.
-- `test_dataclasses`, six methods, and `test_class`: what `fields()` of a class and of its object, a class's
-  `__slots__` and an object's `__dict__` and `__class__` give, or an assignment through them.
-- `test_float`'s `test_float_containment`: `x in [x]` of a nan, which SPEC.md 8.1 item 13 decided.
+| Method | What is wrong | Cause |
+|---|---|---|
+| `test_math`: `testCeil`, `testFloor`, `test_issue39871` | text | an `Any` given to a typed parameter is converted before the call, by one text for every function (`expected float, got str`); CPython's C function says `must be real number, not str` |
+| `test_index` `BaseTestCase.test_error` | text | the same conversion, to `int`: it does not call `__index__`, whose own error CPython gives |
+| `test_statistics` `TestFMean.test_error_cases` (VM) | text | the same conversion, to an iterable: `expected this type` |
+| `test_bytes` `test_from_ssize` (`bytes`, `bytearray`) | text | the count is made a 64-bit int by the common conversion, before `bytes()` sees it |
+| `test_list` `test_reversed` | text | the runtime has one iterator class for the built-in sequences, named `iterator` |
+| `test_list` `test_sort` | text | `sort()` counts its arguments by its Python signature, not as the C function |
+| `test_scope` `test_multiple_nesting` (C++) | text | a method's table holds its name without its class |
+| `test_scope` `testUnboundLocal` | no `NameError` | a captured variable of dynamic code starts as None; it has no "not assigned yet" value |
+| `test_exceptions` `test_unicode_change_attributes` | `str()` is the arguments | `UnicodeEncodeError` and `UnicodeDecodeError` made by the program keep `args` alone, without the fields their text is made from (typed code too) |
+| `test_augassign` `testCustomMethods1` | `+=` goes on without `__iadd__` | a class constant is not looked up as a method, so `__iadd__ = None` is not seen. Now refused at compile time |
+| `test_range` `test_large_range` | no `OverflowError` | a range's length is a saturated 64-bit number, and a bound past 64 bits is refused where the range is made |
+| `test_class` `test_rematerialize_object_dict` | `f.__class__ = Bar` does nothing | the assignment added an attribute of that name. Now refused at compile time |
+| `test_dataclasses` `test_overwriting_frozen` | the class's `__setattr__` is not called | attributes are set directly; `__setattr__`, `__delattr__`, `__getattr__` and `__getattribute__` were ignored without a word, in typed code too. Now refused at compile time |
+| `test_dataclasses` `test_helper_fields_with_class_instance` | two equal tuples of `Field` differ | `fields()` makes new `Field` objects at each call, and they compare by identity |
+| `test_dataclasses`: `test_generated_slots_value`, `test_slots_weakref_base_str`, `test_slots_weakref_base_tuple`, `test_dataclass_slot_dict` | `C.__slots__` is the base's | `slots=True` makes no `__slots__` of its own, so the read finds the one written in a base |
+| `test_float` `test_float_containment` | `x in [x]` of a nan is False | SPEC.md 8.1 item 13 decided it |
 
 ### (b) Not supported
 
