@@ -108,6 +108,7 @@ def files() -> None:
     print(os.stat(p).st_mtime, os.path.getmtime(p), os.stat(p).st_atime)
     os.utime(p, ns=(5 * 10**17, 1234567890123000000))
     print(os.stat(p).st_mtime_ns, os.stat(p).st_mtime)
+    print(os.stat(p) == os.lstat(p), os.stat(p) == os.stat(ROOT), len({os.stat(p), os.lstat(p)}))
     os.rename(p, Named("moved.txt"))
     print(os.path.exists(p), os.path.isfile(Named("moved.txt")), os.access(Named("moved.txt"), os.R_OK), os.access(p, os.F_OK))
     os.replace(Named("moved.txt"), Named("one.txt"))

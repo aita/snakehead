@@ -57,6 +57,17 @@ class stat_result:
         self.st_mtime = _seconds(self.st_mtime_ns)
         self.st_ctime = _seconds(self.st_ctime_ns)
 
+    def _key(self) -> tuple[int, int, int, int, int, int, int, int, int, int]:
+        """What CPython's tuple holds."""
+        return (self.st_mode, self.st_ino, self.st_dev, self.st_nlink, self.st_uid, self.st_gid, self.st_size,
+                self.st_atime_ns // 1000000000, self.st_mtime_ns // 1000000000, self.st_ctime_ns // 1000000000)
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, stat_result) and self._key() == other._key()
+
+    def __hash__(self) -> int:
+        return hash(self._key())
+
     def __repr__(self) -> str:
         return (f"os.stat_result(st_mode={self.st_mode}, st_ino={self.st_ino}, st_dev={self.st_dev}, st_nlink={self.st_nlink}, "
                 f"st_uid={self.st_uid}, st_gid={self.st_gid}, st_size={self.st_size}, st_atime={self.st_atime_ns // 1000000000}, "
