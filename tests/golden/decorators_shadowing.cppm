@@ -29,14 +29,14 @@ inline double _decorated_g_scale{};
 inline snakehead::Int _decorated_h_n{};
 inline double _decorated_h_scale{};
 
-// L8: def helper(n: int) -> int:
+// L9: def helper(n: int) -> int:
 struct helper_closure_0 {
     snakehead::Int operator()(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L7: def inner(x: int) -> int:
+// L8: def inner(x: int) -> int:
 struct inner_closure_1 {
     snakehead::fn<snakehead::Int(snakehead::Int)> f;
     snakehead::Int operator()(snakehead::Int x);
@@ -44,24 +44,24 @@ struct inner_closure_1 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L6: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+// L7: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_2 {
     snakehead::fn<snakehead::Int(snakehead::Int)> operator()(snakehead::fn<snakehead::Int(snakehead::Int)> f);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L5: def times(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+// L6: def times(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
 snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> times(snakehead::Int n);
 
-// L21: lambda n:
+// L22: lambda n:
 struct lambda_closure_3 {
     snakehead::Int operator()(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L20: def inner(x: int) -> int:
+// L21: def inner(x: int) -> int:
 struct inner_closure_4 {
     snakehead::Int n;
     snakehead::fn<snakehead::Int(snakehead::Int)> f;
@@ -70,7 +70,7 @@ struct inner_closure_4 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L19: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+// L20: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_5 {
     snakehead::Int n;
     snakehead::fn<snakehead::Int(snakehead::Int)> operator()(snakehead::fn<snakehead::Int(snakehead::Int)> f);
@@ -78,10 +78,10 @@ struct deco_closure_5 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L18: def lam(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+// L19: def lam(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
 snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> lam(snakehead::Int n);
 
-// L31: def inner(x: int) -> int:
+// L32: def inner(x: int) -> int:
 struct inner_closure_6 {
     snakehead::Int n;
     snakehead::fn<snakehead::Int(snakehead::Int)> f;
@@ -90,7 +90,7 @@ struct inner_closure_6 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L30: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+// L31: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_7 {
     snakehead::Int n;
     snakehead::fn<snakehead::Int(snakehead::Int)> operator()(snakehead::fn<snakehead::Int(snakehead::Int)> f);
@@ -98,17 +98,17 @@ struct deco_closure_7 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L29: def comp(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+// L30: def comp(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
 snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> comp(snakehead::Int n);
 
-// L42: def risky(s: str) -> str:
+// L43: def risky(s: str) -> str:
 struct risky_closure_8 {
     snakehead::str operator()(snakehead::str s);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L41: def inner(x: int) -> int:
+// L42: def inner(x: int) -> int:
 struct inner_closure_9 {
     snakehead::Int n;
     snakehead::fn<snakehead::Int(snakehead::Int)> f;
@@ -117,7 +117,7 @@ struct inner_closure_9 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L40: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+// L41: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_10 {
     snakehead::Int n;
     snakehead::fn<snakehead::Int(snakehead::Int)> operator()(snakehead::fn<snakehead::Int(snakehead::Int)> f);
@@ -125,17 +125,17 @@ struct deco_closure_10 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L39: def caught(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+// L40: def caught(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
 snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> caught(snakehead::Int n);
 
-// L58: def helper(f: int) -> int:
+// L59: def helper(f: int) -> int:
 struct helper_closure_11 {
     snakehead::Int operator()(snakehead::Int f);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L57: def inner(x: int) -> int:
+// L58: def inner(x: int) -> int:
 struct inner_closure_12 {
     snakehead::fn<snakehead::Int(snakehead::Int)> f;
     snakehead::Int operator()(snakehead::Int x);
@@ -143,10 +143,10 @@ struct inner_closure_12 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L56: def shadow(f: Callable[[int], int]) -> Callable[[int], int]:
+// L57: def shadow(f: Callable[[int], int]) -> Callable[[int], int]:
 snakehead::fn<snakehead::Int(snakehead::Int)> shadow(snakehead::fn<snakehead::Int(snakehead::Int)> f);
 
-// L68: def inner(x: int) -> int:
+// L69: def inner(x: int) -> int:
 struct inner_closure_13 {
     std::variant<snakehead::str, std::monostate> pre;
     snakehead::fn<snakehead::Int(snakehead::Int)> f;
@@ -155,7 +155,7 @@ struct inner_closure_13 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L67: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+// L68: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_14 {
     std::variant<snakehead::str, std::monostate> pre;
     snakehead::fn<snakehead::Int(snakehead::Int)> operator()(snakehead::fn<snakehead::Int(snakehead::Int)> f);
@@ -163,11 +163,11 @@ struct deco_closure_14 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L66: def opt(pre: str | None) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+// L67: def opt(pre: str | None) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
 snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> opt(std::variant<snakehead::str,
                                                                                                                 std::monostate> pre);
 
-// L80: def inner(x: int) -> int:
+// L83: def inner(x: int) -> int:
 struct inner_closure_15 {
     snakehead::Int n;
     snakehead::fn<snakehead::Int(snakehead::Int)> f;
@@ -177,7 +177,7 @@ struct inner_closure_15 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L79: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+// L82: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_16 {
     snakehead::Int n;
     double scale;
@@ -186,7 +186,7 @@ struct deco_closure_16 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L78: def limit(n: int = 0, scale: float = 1.5) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+// L79: def limit(n: int = 0, scale: float = 1.5) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
 snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> limit(snakehead::Int n = 0,
                                                                                                                   double scale = 1.5);
 
@@ -194,89 +194,110 @@ snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakeh
 
 namespace snk::decorators_shadowing {
 
-// L101: @times(5) def a(x: int) -> int:
+// L123: @times(5) def a(x: int) -> int:
 snakehead::Int _decorated_a(snakehead::Int x);
 
-// L106: @lam(7) def b(x: int) -> int:
+// L128: @lam(7) def b(x: int) -> int:
 snakehead::Int _decorated_b(snakehead::Int x);
 
-// L111: @comp(100) def c(x: int) -> int:
+// L133: @comp(100) def c(x: int) -> int:
 snakehead::Int _decorated_c(snakehead::Int x);
 
-// L116: @shadow def d(x: int) -> int:
+// L138: @shadow def d(x: int) -> int:
 snakehead::Int _decorated_d(snakehead::Int x);
 
-// L121: @caught(3) def caught_one(x: int) -> int:
+// L143: @caught(3) def caught_one(x: int) -> int:
 snakehead::Int _decorated_caught_one(snakehead::Int x);
 
-// L126: @opt("a") @opt(None) def e(x: int) -> int:
+// L148: @opt("a") @opt(None) def e(x: int) -> int:
 snakehead::Int _decorated_e(snakehead::Int x);
 
-// L127: opt(None) def e(x: int) -> int:
+// L149: opt(None) def e(x: int) -> int:
 snakehead::Int _decorated_e_2(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
-// L126: opt("a") @opt(None) def e(x: int) -> int:
+// L148: opt("a") @opt(None) def e(x: int) -> int:
 snakehead::Int e(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
-// L132: @limit(0) def g(x: int) -> int:
+// L154: @limit(0) def g(x: int) -> int:
 snakehead::Int _decorated_g(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
-// L132: limit(0) def g(x: int) -> int:
+// L154: limit(0) def g(x: int) -> int:
 snakehead::Int g(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
-// L137: @limit(2, scale=2.5) def h(x: int) -> int:
+// L159: @limit(2, scale=2.5) def h(x: int) -> int:
 snakehead::Int _decorated_h(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
-// L137: limit(2, scale=2.5) def h(x: int) -> int:
+// L159: limit(2, scale=2.5) def h(x: int) -> int:
 snakehead::Int h(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
-// L142: @quiet def say(s: str) -> None:
+// L164: @quiet def say(s: str) -> None:
 void _decorated_say(snakehead::str s);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
-// L142: quiet def say(s: str) -> None:
+// L164: quiet def say(s: str) -> None:
 void say(snakehead::str s);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
-// L147: @quiet def two(s: str) -> str:
+// L169: @quiet def two(s: str) -> str:
 snakehead::str _decorated_two(snakehead::str s);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
-// L147: quiet def two(s: str) -> str:
+// L169: quiet def two(s: str) -> str:
 snakehead::str two(snakehead::str s);
+
+}  // namespace snk::decorators_shadowing
+
+namespace snk::decorators_shadowing {
+
+// L179: @shown def bye(s: str) -> None:
+void _decorated_bye(snakehead::str s);
+
+}  // namespace snk::decorators_shadowing
+
+export namespace snk::decorators_shadowing {
+
+// L108: def show() -> None:
+struct show_closure_17 {
+    void operator()();
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L179: shown def bye(s: str) -> None:
+void bye(snakehead::str s);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
@@ -298,7 +319,7 @@ void snk_h_top();
 // The module's initialisation (decorators_shadowing.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L101: times(5) def a(x: int) -> int:
+// L123: times(5) def a(x: int) -> int:
 void snk_h_start();
 
 }  // namespace snk::decorators_shadowing

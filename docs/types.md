@@ -306,7 +306,9 @@ module is parsed, into one of two forms with the same behaviour:
 A `ParamSpec` decorator (`def d[**P, R](f: Callable[P, R]) -> Callable[P, R]`, `*args: P.args, **kwargs:
 P.kwargs` passed on as `f(*args, **kwargs)`) has the expanded form only: the wrapper takes the
 decorated function's own parameters, names and defaults. One that does more than wrap (a counter,
-a cache), uses `args` alone, or is imported is a compile-time error that says so.
+a cache), uses `args` alone, or is imported is a compile-time error that says so. On a function that returns
+None, so is one whose variable for the result is bound to something else too (an `except ... as`, a
+nested function's parameter).
 
 `@functools.wraps(f)` on the wrapper is accepted and does nothing: a function value's `__name__`
 cannot be read; `f.__name__` in an expanded wrapper is the name CPython gives. A traceback shows the

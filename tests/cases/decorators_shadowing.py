@@ -1,4 +1,5 @@
 """Names of a decorator bound again inside its wrapper, and arguments its tests narrow."""
+
 from collections.abc import Callable
 
 
@@ -75,7 +76,9 @@ def opt(pre: str | None) -> Callable[[Callable[[int], int]], Callable[[int], int
     return deco
 
 
-def limit(n: int = 0, scale: float = 1.5) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+def limit(
+    n: int = 0, scale: float = 1.5
+) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
     def deco(f: Callable[[int], int]) -> Callable[[int], int]:
         def inner(x: int) -> int:
             if n == 0:
@@ -94,6 +97,25 @@ def quiet[**P, R](f: Callable[P, R]) -> Callable[P, R]:
         last = out
         print("done", last)
         return last
+
+    return wrapper
+
+
+def shown[**P, R](f: Callable[P, R]) -> Callable[P, R]:
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+        r = f(*args, **kwargs)
+
+        def show() -> None:
+            print("result", r)
+
+        show()
+        match f.__name__:
+            case "bye":
+                t = f(*args, **kwargs)
+                print(t)
+            case _:
+                pass
+        return r
 
     return wrapper
 
@@ -152,3 +174,11 @@ def two(s: str) -> str:
 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
 print(caught_one(1))
 say("hi")
+
+
+@shown
+def bye(s: str) -> None:
+    print(s)
+
+
+bye("bye")
