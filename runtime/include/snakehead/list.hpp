@@ -13,6 +13,7 @@
 #include <tuple>
 #include <type_traits>
 #include <utility>
+#include <variant>
 #include <vector>
 #endif
 
@@ -136,6 +137,37 @@ const Descriptor SortScratch<T, K>::descriptor = runtime_descriptor<SortScratch<
 }  // namespace detail
 
 template <class T>
+class list;
+template <class K, class V>
+class dict;
+
+namespace detail {
+// A list or a dict, or a tuple or a union that may hold one: == of them is py_eq's (dict.hpp),
+// which compares their items as CPython does.
+template <class T>
+inline constexpr bool holds_items = false;
+template <class T>
+inline constexpr bool holds_items<list<T>> = true;
+template <class K, class V>
+inline constexpr bool holds_items<dict<K, V>> = true;
+template <class A, class B>
+inline constexpr bool holds_items<std::pair<A, B>> = holds_items<A> || holds_items<B>;
+template <class... Ts>
+inline constexpr bool holds_items<std::tuple<Ts...>> = (holds_items<Ts> || ...);
+template <class... Ts>
+inline constexpr bool holds_items<std::variant<Ts...>> = (holds_items<Ts> || ...);
+
+template <class T>
+bool equal_item(const T& a, const T& b)
+{
+    if constexpr (holds_items<T>)
+        return py_eq(a, b);   // (found by the argument's namespace where this is used)
+    else
+        return a == b;
+}
+}  // namespace detail
+
+template <class T>
 class list {
     using Slot = detail::ListSlot<T>;
 
@@ -243,7 +275,7 @@ public:
     {
         std::int64_t n = 0;
         for (auto& s : o_->items)
-            if (Slot::get(s) == value)
+            if (detail::equal_item(Slot::get(s), value))
                 ++n;
         return n;
     }
@@ -549,7 +581,7 @@ private:
     std::int64_t find(const T& value) const
     {
         for (std::size_t i = 0; i < o_->items.size(); ++i)
-            if (Slot::get(o_->items[i]) == value)
+            if (detail::equal_item(Slot::get(o_->items[i]), value))
                 return static_cast<std::int64_t>(i);
         return -1;
     }
