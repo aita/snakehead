@@ -276,6 +276,12 @@ shared" holds until this thread next runs code that may publish the object.
 2. **Objects that never escape.** What the escape analysis keeps in a frame, and a container a function
    makes and hands to nobody, is unshared for its whole life: no test, no second copy. Little code, on
    top of an analysis that is there. Expected: 5 to 10 points on programs that build local lists.
+   (What contention costs is another matter. Every operation on one object that all threads use takes
+   its lock, a read too, and the lock's cache line goes from core to core: 3 writers and 2 readers of
+   one object's list, dict and set take 1.0 to 1.6 s for 23 million operations on 4 cores; CPython, whose one
+   lock changes hands every 5 ms, 0.7 to 0.8 s. Reads without the lock, checked against a version, would
+   take the readers out of it: a freed buffer is the collector's and stays readable until the next
+   stop. Not built.)
 3. **A field read once between two safe points.** Two reads of `p.x` with no stopping point, no lock and
    no store to an `x` between them may give one value: the lowering keeps it in a local. Small by itself
    (nbody has none), more with 1, where it lets a loop's fields stay in registers.

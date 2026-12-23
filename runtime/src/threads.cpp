@@ -45,6 +45,20 @@
 #include "fault_state.hpp"
 #include "pauses.hpp"
 
+namespace snakehead {
+namespace {
+// (the processor told that this is a loop that waits)
+inline void spin_pause() noexcept
+{
+#if defined(__x86_64__) || defined(__i386__)
+    __builtin_ia32_pause();
+#elif defined(__aarch64__) && !defined(_MSC_VER)
+    __asm__ volatile("yield");
+#endif
+}
+}  // namespace
+}  // namespace snakehead
+
 #if defined(SNAKEHEAD_PAUSE_REPORT)
 #define SNK_TIMED(name, cause) snakehead::detail::Timed name(snakehead::detail::Pause::cause)
 #define SNK_TIMED_ENDS(name, how) name.how()
@@ -194,13 +208,8 @@ constexpr std::int64_t look_ns = 50'000;
 
 void pause_a_little() noexcept
 {
-    for (int i = 0; i < 32; ++i) {
-#if defined(__x86_64__) || defined(__i386__)
-        __builtin_ia32_pause();
-#elif defined(__aarch64__) && !defined(_MSC_VER)
-        __asm__ volatile("yield");
-#endif
-    }
+    for (int i = 0; i < 32; ++i)
+        spin_pause();
 }
 
 // The World's lock held, its stop under way: waits until it is over.
@@ -1040,17 +1049,23 @@ void timed_change(const void* p) noexcept
 }
 #endif
 // An operation's lock that another thread holds: its operation is short (no user code, no wait, no
-// stopping point under it), so a few tries first, then the parking lot.
+// stopping point under it), so a few tries first, each after twice the wait of the one before (a lock
+// asked for all the time goes from core to core at every operation, and each trip costs more than
+// the operation: who has it does several meanwhile), then the parking lot.
+// Three threads that write and two that read one object's containers, on 4 cores: 2.9 s before, 1.0 to 1.6 s
+// with these two numbers, the best of those tried.
 void lock_wait(std::atomic<std::uint8_t>& b) noexcept
 {
-    for (int i = 0; i < 100; ++i) {
+    constexpr int most_tries = 10, longest_wait = 128;
+    for (int waits = 1, tries = 0; tries < most_tries; ++tries) {
+        for (int i = 0; i < waits; ++i)
+            spin_pause();
+        if (waits < longest_wait)
+            waits *= 2;
         std::uint8_t was = lock_free;
         if (b.load(std::memory_order_relaxed) == lock_free
-            && b.compare_exchange_weak(was, lock_held, std::memory_order_acquire, std::memory_order_relaxed))
+            && b.compare_exchange_strong(was, lock_held, std::memory_order_acquire, std::memory_order_relaxed))
             return;
-#if defined(__x86_64__) || defined(__i386__)
-        __builtin_ia32_pause();
-#endif
     }
     while (b.exchange(lock_waited, std::memory_order_acquire) != lock_free)
         (void)threading::park(b, lock_waited, nullptr, false);
