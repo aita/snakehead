@@ -88,8 +88,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   is not CPython's, at its outermost operation (`Types.warn_wrapped`, from `Builtins.int_binop`
   and unary minus: SPEC.md 8.1 item 20).
 - `cpython-may-diff`, by the checker: an `errors` of a codec given when the program runs
-  (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace" and
-  "backslashreplace" are applied). By `Passes.cpython_diffs`
+  (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace",
+  "backslashreplace" and "surrogatepass" are applied). By `Passes.cpython_diffs`
   after the analyses: a function or method on a
   cycle of script-to-script calls (`Effects.is_script_recursive_*`: the call graph's cycles
   without those through a host function that re-enters script code, which the depth counting

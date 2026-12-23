@@ -356,7 +356,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
     the codec meets an error, and an unsupported one is then the LookupError of an unknown
     handler (`unknown error handler name 'NAME'`), in place of the codec's error. Each is
     catchable.
-  - The handlers "strict" (the default), "ignore", "replace" and "backslashreplace" are applied,
+  - The handlers "strict" (the default), "ignore", "replace", "backslashreplace" and
+    "surrogatepass" (utf-8's: a lone surrogate is its three bytes) are applied,
     for a literal `errors` too (which is compiled to the named path): "ignore" drops
     the bytes or characters of the error range; "replace" writes one U+FFFD for a decode error,
     and one `?` per character for an encode error; "backslashreplace" writes the `\xNN` of each
