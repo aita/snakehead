@@ -199,11 +199,11 @@ SNAKEHEAD_INLINE T&& root(Held<K, S>& f, T&& v) noexcept
 
 // The store again of a range() loop's snakehead::RangeLoop after its next(): needed only while its
 // counter is past the small range, where it is an int made anew at each step.
-template <std::size_t K, class F, class T>
-SNAKEHEAD_INLINE void root_moved(F& f, const T& r) noexcept
+template <std::size_t K, class S, class T>
+SNAKEHEAD_INLINE void root_moved(Held<K, S>& f, const T& r) noexcept
 {
     if (r.past_small()) [[unlikely]]
-        std::get<K>(f.slots).set(r);
+        f.slot.set(r);
 }
 
 // Slot k emptied: its local is not used again, so what it held is no root (the compiler writes
