@@ -493,8 +493,9 @@ equal elements (`{0.0, -0.0, 1.0}` keeps `0.0`), of the same types, constant exp
 `__hash__` again, where CPython reads the hash the dict keeps. The table costs memory for this
 order: a slot is 16 bytes (the hash and the element's index) beside the elements, so a set of
 1,000,000 ints peaks at 99 MB, against 73 MB for a dict's table over the same elements. A str hashes as under `PYTHONHASHSEED=0`
-(Built-in functions), so a set of strs prints in the order CPython gives it then; CPython's own
-changes from run to run, and printing one warns (`cpython-may-diff`). A set of plain Enum
+(Built-in functions), so a set of strs prints in the order CPython gives it then (but where CPython
+builds a set constant anew because one of its strs is interned already, whose order can be another:
+the same elements collide in another turn); CPython's own changes from run to run, and printing one warns (`cpython-may-diff`). A set of plain Enum
 members, IntEnums, Flags or objects is not printed yet: their hashes here are not CPython's. A
 program still walks a set through `sorted()` only (SPEC.md 3.1). `tests/cases/set_text.py`,
 `set_order.py` (random changes), `set_dunder_calls.py`, `set_constants_shared.py`. A nan key or element (alone

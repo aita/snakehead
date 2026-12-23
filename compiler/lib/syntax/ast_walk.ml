@@ -403,7 +403,7 @@ module Dec = struct
 end
 
 (* A constant element's value, as CPython's folding gives it; [Other]: one it folds and this does
-   not (`2**70 % 7`, a character of a str that is not ASCII), told from the others by how it is written *)
+   not (`2**70 % 7`), told from the others by how it is written *)
 type const =
   | CInt of int64
   | CBig of string  (** an int past 64 bits, in decimal *)
@@ -442,11 +442,22 @@ let rec const_value (e : A.expr) : const option =
   let int_text = function CInt v -> Some (Int64.to_string v) | CBig s -> Some s | _ -> None in
   let of_text s = match Int64.of_string_opt s with Some v -> CInt v | None -> CBig s in
   let rec power v n = if n = 0 then "1" else Dec.mul v (power v (n - 1)) in
-  let ascii s = String.for_all (fun c -> Char.code c < 0x80) s in
-  let points s = String.fold_left (fun n c -> if Char.code c land 0xc0 = 0x80 then n else n + 1) 0 s in
+  (* a str's characters *)
+  let chars s =
+    let n = String.length s in
+    let rec go i = if i >= n then [] else begin
+        let j = ref (i + 1) in
+        while !j < n && Char.code s.[!j] land 0xc0 = 0x80 do incr j done;
+        String.sub s i (!j - i) :: go !j
+      end in
+    go 0 in
+  let points s = List.length (chars s) in
   (* n times something of [size] items, of at most [limit] in all *)
   let times n size limit = if size = 0 then Some 0 else if n < 0L || n > Int64.of_int (limit / size) then None else Some (Int64.to_int n) in
   let repeat s n = String.concat "" (List.init n (fun _ -> s)) in
+  let size t =   (* the bits of an int in decimal *)
+    let rec go k p = if Dec.less (snd (Dec.digits t)) (snd (Dec.digits p)) then k else go (k + 1) (Dec.mul p "2") in
+    go 0 "1" in
   match e.desc with
   | A.Constant (A.Int s) -> Some (match Int64.of_string_opt s with Some v -> CInt v | None -> CBig s)
   | A.Constant (A.Float (f, _)) -> Some (CFloat f)
@@ -459,6 +470,8 @@ let rec const_value (e : A.expr) : const option =
   | A.Constant (A.Bool b) -> Some (CBool b)
   | A.Constant A.None_ -> Some (Other "None")
   | A.Constant A.Ellipsis -> Some (Other "...")
+  | A.UnaryOp (A.Not, a) when (match a.desc with A.Constant _ | A.UnaryOp (A.Not, _) -> false | _ -> true) ->
+    None   (* (`not` of a constant as written alone is folded) *)
   | A.UnaryOp (op, a) ->
     Option.bind (const_value a) (fun v ->
         match (op, v) with
@@ -467,13 +480,13 @@ let rec const_value (e : A.expr) : const option =
         | A.Not, CFloat f -> Some (CBool (f = 0.0))
         | A.Not, CBool b -> Some (CBool (not b))
         | A.Not, (CStr s | CBytes s) -> Some (CBool (s = ""))
-        | A.Not, CTuple xs -> Some (CBool (xs = []))
         | (A.USub | A.UAdd), CBool b ->
           let v = if b then 1L else 0L in
           Some (CInt (if op = A.USub then Int64.neg v else v))
         | A.USub, (CInt _ | CBig _) -> Some (of_text (Dec.neg (Option.get (int_text v))))
         | A.UAdd, CBig _ -> Some v
         | A.Not, CBig _ -> Some (CBool false)
+        | A.Invert, CBig s -> Some (of_text (Dec.add (Dec.neg s) "-1"))
         | A.USub, CFloat f -> Some (CFloat (-.f))
         | A.UAdd, (CInt _ | CFloat _) -> Some v
         | A.Invert, CInt v -> Some (CInt (Int64.lognot v))
@@ -483,8 +496,8 @@ let rec const_value (e : A.expr) : const option =
     | Some x, Some y ->
       let other = Some (Other (Printf.sprintf "(%s %d %s)" (const_text x) (Hashtbl.hash op) (const_text y))) in
       let int = function CBool b -> CInt (if b then 1L else 0L) | c -> c in
-      let float = function CInt v -> Some (Int64.to_float v) | CFloat f -> Some f | _ -> None in
-      let exact = function CInt v -> let f = Int64.to_float v in f < 0x1p63 && Int64.of_float f = v | _ -> true in
+      let float = function CInt v -> Some (Int64.to_float v) | CBig s -> Some (float_of_string s) | CFloat f -> Some f | _ -> None in
+      let exact = function CInt v -> let f = Int64.to_float v in f < 0x1p63 && Int64.of_float f = v | CBig _ -> false | _ -> true in
       let floats x y =
         match (op, float x, float y) with
         | A.Div, Some _, Some w when w <> 0.0 && int_text x <> None && int_text y <> None && not (exact x && exact y) ->
@@ -512,13 +525,10 @@ let rec const_value (e : A.expr) : const option =
        match (int x, op, int y) with
        | (CInt _ | CBig _ as v), (A.Add | A.Sub | A.Mult), (CInt _ | CBig _ as w) ->
          let v = Option.get (int_text v) and w = Option.get (int_text w) in
-         let size t =   (* its bits *)
-           let rec go k p = if Dec.less (snd (Dec.digits t)) (snd (Dec.digits p)) then k else go (k + 1) (Dec.mul p "2") in
-           go 0 "1" in
          if op = A.Mult && v <> "0" && w <> "0" && size v + size w > 128 then None
          else Some (of_text (match op with A.Add -> Dec.add v w | A.Sub -> Dec.add v (Dec.neg w) | _ -> Dec.mul v w))
-       | CInt _, (A.FloorDiv | A.Mod), CInt 0L -> None
-       | CInt v, (A.FloorDiv | A.Mod), CInt w when v <> min ->
+       | (CInt _ | CBig _), (A.FloorDiv | A.Mod), CInt 0L -> None
+       | CInt v, (A.FloorDiv | A.Mod), CInt w when not (v = min && w = -1L) ->
          let q = Int64.div v w and r = Int64.rem v w in
          let down = r <> 0L && (r < 0L) <> (w < 0L) in
          Some (CInt (if op = A.Mod then (if down then Int64.add r w else r) else if down then Int64.pred q else q))
@@ -526,7 +536,10 @@ let rec const_value (e : A.expr) : const option =
        | CInt v, A.BitAnd, CInt w -> Some (CInt (Int64.logand v w))
        | CInt v, A.BitXor, CInt w -> Some (CInt (Int64.logxor v w))
        (* (the limits: safe_multiply, safe_lshift and safe_power of CPython's Python/flowgraph.c) *)
-       | CInt _, (A.LShift | A.RShift), CInt w when w < 0L -> None
+       | (CInt _ | CBig _), (A.LShift | A.RShift), CInt w when w < 0L -> None
+       | CBig v, A.LShift, CInt w ->
+         if w > 128L || size v + Int64.to_int w > 128 then None else Some (of_text (Dec.mul v (power "2" (Int64.to_int w))))
+       | CBig v, A.Pow, CInt w when w >= 0L -> if w > 1L then None else Some (if w = 0L then CInt 1L else CBig v)
        | CInt v, A.RShift, CInt w -> Some (CInt (Int64.shift_right v (if w > 63L then 63 else Int64.to_int w)))
        | CInt v, A.LShift, CInt w ->
          if v <> 0L && w <> 0L && (w > 128L || bits v > 128 - Int64.to_int w) then None
@@ -548,32 +561,31 @@ let rec const_value (e : A.expr) : const option =
          let rec room left = function CTuple xs -> List.fold_left (fun left x -> if left < 0 then left else room left x) (left - List.length xs) xs | _ -> left in
          Option.bind (times n (List.length xs) 256) (fun n ->
              if n > 0 && room (1024 / n) (CTuple xs) < 0 then None else Some (CTuple (List.concat (List.init n (fun _ -> xs)))))
+       | (CInt _ | CBig _), op, (CInt _ | CBig _ as y) when not (op = A.Div || (op = A.Pow && (match y with CInt w -> w < 0L | _ -> false))) ->
+         (* (what is left of the ints: some past 64 bits) *)
+         if op = A.MatMult || op = A.Pow || op = A.LShift then None else other
        | x, _, y -> floats x y)
     | _ -> None)
-  | A.Subscript (a, { desc = A.Slice (lo, hi, None); _ }) -> (
-    (* (a slice with a step is no constant to CPython) *)
+  | A.Subscript (a, { desc = A.Slice (lo, hi, step); _ }) -> (
+    (* (a constant to CPython where its bounds are constants as written: not `-2`, an operation) *)
     let bound (e : A.expr option) = match e with
-      | None -> Some None
-      | Some e -> (match const_value e with Some (CInt i) -> Some (Some i) | Some (CBool b) -> Some (Some (if b then 1L else 0L))
-                                         | Some (Other "None") -> Some None | _ -> None) in
-    let cut n =
-      match (bound lo, bound hi) with
-      | Some lo, Some hi ->
-        let at i default = match i with
-          | None -> default
-          | Some i ->
-            let len = Int64.of_int n in
-            let i = if i < 0L then (if i < Int64.neg len then 0L else Int64.add i len) else i in
-            if i > len then n else Int64.to_int i in
-        let from = at lo 0 in
-        Some (from, max 0 (at hi n - from))
+      | None | Some { desc = A.Constant A.None_; _ } -> Some None
+      | Some { desc = A.Constant (A.Int s); _ } -> Some (Some (Option.value (Int64.of_string_opt s) ~default:Int64.max_int))
+      | Some { desc = A.Constant (A.Bool b); _ } -> Some (Some (if b then 1L else 0L))
       | _ -> None in
-    match const_value a with
-    | Some (CStr s) when ascii s -> Option.map (fun (i, n) -> CStr (String.sub s i n)) (cut (String.length s))
-    | Some (CBytes s) -> Option.map (fun (i, n) -> CBytes (String.sub s i n)) (cut (String.length s))
-    | Some (CTuple xs) -> Option.map (fun (i, n) -> CTuple (List.filteri (fun k _ -> k >= i && k < i + n) xs)) (cut (List.length xs))
-    | Some (CStr s) -> Option.map (fun (i, n) -> Other (Printf.sprintf "%S[%d:%d]" s i (i + n))) (cut (points s))
-    | _ -> None)
+    match (bound lo, bound hi, bound step) with
+    | _, _, (None | Some (Some 0L)) | None, _, _ | _, None, _ -> None
+    | Some lo, Some hi, Some step ->
+      let cut n =   (* the places taken of [n] *)
+        let at i default = match i with None -> default | Some i -> if i > Int64.of_int n then n else Int64.to_int i in
+        let from = at lo 0 and upto = at hi n and step = Stdlib.max 1 (at step 1) in
+        List.filter (fun k -> k >= from && k < upto && (k - from) mod step = 0) (List.init n Fun.id) in
+      let taken xs = let ks = cut (List.length xs) in List.filteri (fun k _ -> List.mem k ks) xs in
+      match const_value a with
+      | Some (CStr s) -> Some (CStr (String.concat "" (taken (chars s))))
+      | Some (CBytes s) -> Some (CBytes (String.of_seq (List.to_seq (taken (List.of_seq (String.to_seq s))))))
+      | Some (CTuple xs) -> Some (CTuple (taken xs))
+      | _ -> None)
   | A.Subscript (a, b) -> (
     let at i n =
       let len = Int64.of_int n in
@@ -581,8 +593,7 @@ let rec const_value (e : A.expr) : const option =
     match (const_value a, Option.map (function CBool b -> CInt (if b then 1L else 0L) | c -> c) (const_value b)) with
     | Some (CTuple xs), Some (CInt i) -> Option.map (List.nth xs) (at i (List.length xs))
     | Some (CBytes s), Some (CInt i) -> Option.map (fun i -> CInt (Int64.of_int (Char.code s.[i]))) (at i (String.length s))
-    | Some (CStr s), Some (CInt i) when ascii s -> Option.map (fun i -> CStr (String.make 1 s.[i])) (at i (String.length s))
-    | Some (CStr s), Some (CInt i) -> Option.map (fun i -> Other (Printf.sprintf "%S[%d]" s i)) (at i (points s))
+    | Some (CStr s), Some (CInt i) -> let cs = chars s in Option.map (fun i -> CStr (List.nth cs i)) (at i (List.length cs))
     | _ -> None)
   | A.Tuple xs ->
     let vs = List.filter_map const_value xs in

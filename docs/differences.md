@@ -52,9 +52,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   when it compiles that module. Loaded again from its cached `.pyc`, whose sets are written sorted,
   CPython may print another (`{17, 9, 1}`, then `{1, 9, 17}`); the main file has no cache.
   And two equal ones written in different orders print each in its own order, where CPython shows
-  both in the first's, if an element of one is written as a division, a shift or a `&`, `|` or `^` of an
-  int past 64 bits (`+`, `-`, `*` and `**` are computed), a true division of ints past 2**53, an
-  operation on complex numbers, or a character or slice of a str that is not ASCII.
+  both in the first's, if an element of one is written as `//`, `%`, `/`, `>>`, `&`, `|` or `^` of an
+  int past 64 bits, a true division of ints past 2**53, or an operation on complex numbers.
 - A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
