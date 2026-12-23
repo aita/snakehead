@@ -58,7 +58,7 @@ snakehead::Int digest(snakehead::set<snakehead::Int> s)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     std::int64_t h = 7;
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     {
         auto&& snk_held_1 = snakehead::str(repr_text(s)).chars();
@@ -66,6 +66,8 @@ snakehead::Int digest(snakehead::set<snakehead::Int> s)
         snakehead::shadow::root<0>(snk_roots_, s);
         snakehead::shadow::safe_point();
         for (snakehead::str c : snk_held_1) {
+            snakehead::shadow::root<2>(snk_roots_, c);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             // L16: h = (h * 31 + ord(c)) % 1000000007
             snakehead::Int tmp_1 = snakehead::ord(c);

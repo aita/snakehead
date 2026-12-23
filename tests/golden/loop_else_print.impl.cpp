@@ -124,6 +124,7 @@ void main()
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         for (snakehead::list<snakehead::Int> row : snk_held_1) {
             snakehead::shadow::root<1>(snk_roots_, row);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
             bool snk_h_broke32_8 = false;
             for (snakehead::Int v : row) {
@@ -134,7 +135,6 @@ void main()
                 }
             }
             if (!snk_h_broke32_8) {
-                snakehead::shadow::safe_point();
                 snakehead::print("row without 2:", row);
                 snakehead::shadow::root<1>(snk_roots_, row);
             }
@@ -152,6 +152,7 @@ void main()
                 auto&& snk_held_3 = snakehead::list<snakehead::Int>{10, 20};
                 snakehead::shadow::root<4>(snk_roots_, snk_held_3);
                 for (snakehead::Int b : snk_held_3) {
+                    snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(38);
                 }
             }

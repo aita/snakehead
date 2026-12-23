@@ -75,52 +75,52 @@ l 265 279
 283 63 return -1
 f 247 284 58 first_big
 287 66 def relay(n: int) -> int:
-293 67 try:
-297 68 return check(n) + check(n + 1)
-l 294 302
-305 70 print("relay caught", e.code)
-307 71 raise
-l 303 309
-310 67 try:
-f 288 312 66 relay
-315 74 def outer(n: int) -> int:
-321 75 try:
-325 76 return relay(n)
-l 322 328
-330 78 return -2
-l 329 331
-333 80 return -1
-l 332 334
-335 75 try:
-f 316 337 74 outer
-340 83 def count_down(n: int) -> int:
-345 84 steps = 0
-349 85 while n > 0:
-352 86 try:
-356 87 n = n - check(n) // 2 - 1
-l 353 360
-362 89 n -= 1
-l 361 363
-364 86 try:
-365 90 steps += 1
-368 91 return steps
-f 341 369 83 count_down
-372 94 def main() -> None:
-380 95 print("total", total(20))
-388 96 print("first_big", first_big([1, 5, 9, 12], 8))
-394 97 print("first_big", first_big([1, 2], 8))
-398 98 for n in [1, 2, 4, 6, 9]:
-406 99 print("outer", n, outer(n))
-413 100 print("count_down", count_down(17))
-417 101 try:
-423 102 with Scope("fails"):
-428 103 check(3)
-430 104 print("not reached")
-l 426 432
+296 67 try:
+300 68 return check(n) + check(n + 1)
+l 297 305
+308 70 print("relay caught", e.code)
+311 71 raise
+l 306 314
+315 67 try:
+f 288 317 66 relay
+320 74 def outer(n: int) -> int:
+329 75 try:
+333 76 return relay(n)
+l 330 338
+340 78 return -2
+l 339 341
+343 80 return -1
+l 342 344
+345 75 try:
+f 321 347 74 outer
+350 83 def count_down(n: int) -> int:
+355 84 steps = 0
+359 85 while n > 0:
+362 86 try:
+366 87 n = n - check(n) // 2 - 1
+l 363 370
+372 89 n -= 1
+l 371 373
+374 86 try:
+375 90 steps += 1
+378 91 return steps
+f 351 379 83 count_down
+382 94 def main() -> None:
+390 95 print("total", total(20))
+398 96 print("first_big", first_big([1, 5, 9, 12], 8))
+404 97 print("first_big", first_big([1, 2], 8))
+408 98 for n in [1, 2, 4, 6, 9]:
+416 99 print("outer", n, outer(n))
+423 100 print("count_down", count_down(17))
+427 101 try:
 433 102 with Scope("fails"):
-l 418 434
-436 106 print("after with", e.code)
-l 435 438
-439 101 try:
-440 107 print("done")
-f 373 442 94 main
+438 103 check(3)
+440 104 print("not reached")
+l 436 442
+443 102 with Scope("fails"):
+l 428 444
+446 106 print("after with", e.code)
+l 445 448
+449 101 try:
+450 107 print("done")
+f 383 452 94 main

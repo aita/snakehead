@@ -120,7 +120,8 @@ let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod";
       "init"; "Int"; "Int::from_u64"; "Int::from_i128"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "abs_int"; "to_int"; "int_bit_length"; "replace" ]
 (* Those of them, and of the methods, that allocate nothing, whatever their arguments; an exception one raises
-   (div, mod64) is no part of a loop's steps *)
+   (div, mod64) ends the loop, or a try in the step has it, which counts as allocating. A dict's [set], which may
+   run a key's __hash__ and makes the table anew, is Effects' to say (stmt_makes) *)
 let no_room = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
     [ "len"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "shaded"; "set_field"; "get_field"; "get_field_d";
@@ -188,8 +189,29 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
 
 (* whether it calls anything *)
 let calls = calls_but (function C.Lined (k, _) -> k = C.mark_int | _ -> false)
-(* whether it may allocate: then a loop's step has a safe point *)
-let allocates_any = calls_but roomless
+(* whether it may allocate: then a loop's step has a safe point. What is not known to allocate nothing
+   does: a display, a closure (Braced), a call of the runtime's not in no_room *)
+let rec allocates_any (e : C.expr) =
+  let go = allocates_any in
+  match e with
+  | C.Id s -> String.contains s '('
+  | C.Line _ -> false
+  | C.Call (C.Id f, _) when is_root_fn f -> false
+  | C.Lined (k, _) when k = C.mark_bulk || k = C.mark_int -> true
+  | C.Call (C.Dot (a, "index"), []) -> go a
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Id "snakehead::text_has", xs) -> List.exists go xs
+  | C.Call (g, xs) -> not (roomless g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
+  | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
+  | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
+  | C.Cond (a, b, c) -> go a || go b || go c
+  | C.Braced (t, xs) -> not (match t with Some t -> starts "std::tuple<" t | None -> false) || List.exists go xs
+
+(* The program's statements whose own operation allocates something other than an int, by id
+   (Effects.stmt_makes): noted as they are lowered, so that a form this pass does not see in the C++ counts *)
+let makes : (int, unit) Hashtbl.t = Hashtbl.create 64
+let note_makes (s : Hir.stmt) =
+  if enabled () then if Semantic.Effects.stmt_makes s then Hashtbl.replace makes s.id () else Hashtbl.remove makes s.id
 (* whether a collection may run in it: any call but those that reach no safe point *)
 let collects = calls_but (fun g -> reach_of g = Quiet)
 (* whether it calls something that may allocate any amount: not the program's functions and
@@ -240,7 +262,14 @@ let sub_stmts (x : C.stmt) =
   | _ -> []
 
 let rec stmt_calls (x : C.stmt) = List.exists calls (own_exprs x) || List.exists stmt_calls (sub_stmts x)
-let rec stmt_allocates (x : C.stmt) = List.exists allocates_any (own_exprs x) || List.exists stmt_allocates (sub_stmts x)
+let own_allocates (x : C.stmt) =
+  (match x.st with
+   | C.TryGuard _ | C.WithGuard _ -> true
+   | C.Comment _ | C.Decl _ | C.ExprS _ | C.Return _ | C.If _ | C.Check _ | C.Test _ | C.While _ | C.For _ | C.ForEach _ | C.Block _
+   | C.Break | C.Continue | C.Switch _ | C.Case _ | C.Blank -> false)
+  || (match x.src with Some id -> Hashtbl.mem makes id | None -> false)
+  || List.exists allocates_any (own_exprs x)
+let rec stmt_allocates (x : C.stmt) = own_allocates x || List.exists stmt_allocates (sub_stmts x)
 let rec stmt_collects (x : C.stmt) = List.exists collects (own_exprs x) || List.exists stmt_collects (sub_stmts x)
 let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.exists (stmt_uses v) (sub_stmts x)
 
@@ -448,9 +477,9 @@ let rec step_safe_points (xs : C.stmt list) : C.stmt list =
   let branches = ref 0 in
   let sunk (x : C.stmt) =
     if not (stmt_allocates x) then Some [ x ]
-    else match one_int x, x.st with
+    else match (match x.src with Some id when Hashtbl.mem makes id -> None | _ -> one_int x), x.st with
       | Some p, _ -> Some [ x; safe_point_big p ]
-      | None, C.If (c, a, d) when not (allocates_any c) && !branches = 0 ->
+      | None, C.If (c, a, d) when not (allocates_any c) && not (match x.src with Some id -> Hashtbl.mem makes id | None -> false) && !branches = 0 ->
         incr branches;
         let branch b = if List.exists stmt_allocates b then step_safe_points b else b in
         Some [ { x with C.st = C.If (c, branch a, branch d) } ]

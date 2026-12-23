@@ -131,35 +131,35 @@ f 581 674 138 report
 695 166 items = 0
 696 167 names = 0
 704 168 for n in nodes(root):
-710 169 if isinstance(n, Item):
-711 170 items += 1
-712 171 names += len(n.name)
-716 172 elif type(n) is Marker:
-719 173 print("marker under", type(parent(n)).__name__, "weight", n.weight())
-730 174 print("items", items, "name length", names, type(root).__name__, hasattr(root, "payload"), isinstance(m, Item))
-736 175 unlink(m)
-f 680 741 161 downcasts
-745 178 def boundary() -> None:
-750 180 kinds = [kind_name(k) for k in range(-1, 4)]
-771 181 print("kinds", kinds)
-774 182 print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
-786 183 print("c length", c_length("plain"), c_length("nul\0inside"), c_length(""))
-798 184 sizes = [1]
-800 186 for s in sizes:
-806 187 if len(sizes) < 6:
-809 188 measure([kind_name(s % 3), "é" * s], sizes)
-822 189 print("sizes", sizes)
-825 190 xs = [5, 6, 7]
-828 191 print("took", take_last(xs), take_last(xs), xs)
-f 746 840 178 boundary
-845 194 def shrinking() -> int:
-850 197 xs = [10, 20, 30, 40, 50, 60]
-851 198 total = 0
-855 199 for i in range(len(xs)):
-880 200 total += xs[i]
-882 201 take_last(xs)
-890 199 for i in range(len(xs)):
-894 200 total += xs[i]
-896 201 take_last(xs)
-902 202 return total
-f 846 903 194 shrinking
+711 169 if isinstance(n, Item):
+712 170 items += 1
+713 171 names += len(n.name)
+715 172 elif type(n) is Marker:
+717 173 print("marker under", type(parent(n)).__name__, "weight", n.weight())
+728 174 print("items", items, "name length", names, type(root).__name__, hasattr(root, "payload"), isinstance(m, Item))
+734 175 unlink(m)
+f 680 739 161 downcasts
+743 178 def boundary() -> None:
+748 180 kinds = [kind_name(k) for k in range(-1, 4)]
+769 181 print("kinds", kinds)
+772 182 print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
+784 183 print("c length", c_length("plain"), c_length("nul\0inside"), c_length(""))
+796 184 sizes = [1]
+798 186 for s in sizes:
+804 187 if len(sizes) < 6:
+807 188 measure([kind_name(s % 3), "é" * s], sizes)
+820 189 print("sizes", sizes)
+823 190 xs = [5, 6, 7]
+826 191 print("took", take_last(xs), take_last(xs), xs)
+f 744 838 178 boundary
+843 194 def shrinking() -> int:
+848 197 xs = [10, 20, 30, 40, 50, 60]
+849 198 total = 0
+853 199 for i in range(len(xs)):
+878 200 total += xs[i]
+880 201 take_last(xs)
+888 199 for i in range(len(xs)):
+892 200 total += xs[i]
+894 201 take_last(xs)
+900 202 return total
+f 844 901 194 shrinking

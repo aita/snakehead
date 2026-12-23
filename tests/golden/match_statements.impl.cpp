@@ -596,6 +596,7 @@ snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d)
             for (auto [snk_h_rest_key_192_13, snk_h_rest_value_192_13] : snk_held_2) {
                 SNK_SAFEPOINT(192);
                 if (snk_h_rest_key_192_13 != "width" && snk_h_rest_key_192_13 != "height") {
+                    snakehead::shadow::safe_point();
                     snk_h_comp_192_13.set(snk_h_rest_key_192_13, snk_h_rest_value_192_13);
                 }
             }

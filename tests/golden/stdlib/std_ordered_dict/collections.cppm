@@ -410,6 +410,9 @@ template <class K, class V> bool _links<K, V>::snk_h_step(K& out)
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -423,7 +426,7 @@ template <class K, class V> bool _links<K, V>::snk_h_step(K& out)
             }
             after = curr->next;
             // L466: yield curr.key
-            out = curr->key;
+            snakehead::shadow::root<1>(snk_roots_, out = curr->key);
             state = 1;
             return true;
         case 1:;
@@ -523,6 +526,9 @@ template <class K, class V> bool _links_reversed<K, V>::snk_h_step(K& out)
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -536,7 +542,7 @@ template <class K, class V> bool _links_reversed<K, V>::snk_h_step(K& out)
             }
             before = curr->prev;
             // L475: yield curr.key
-            out = curr->key;
+            snakehead::shadow::root<1>(snk_roots_, out = curr->key);
             state = 1;
             return true;
         case 1:;

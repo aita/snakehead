@@ -410,18 +410,16 @@ snakehead::str after(snakehead::Int n)
             SNK_SAFEPOINT(90);
             const std::int64_t i_end_2 = snakehead::range_block_end(i, i_b_2, 37);
             for (; i < i_end_2; i += 37) {
+                snakehead::shadow::safe_point();
                 if (s.code_at(i) == U'€') {
-                    snakehead::shadow::safe_point();
                     snakehead::shadow::root<6>(snk_roots_,
                                                out_ = snakehead::own::append(out_, out_room, "e"));
                     snakehead::shadow::root<6>(snk_roots_, out_);
                 } else if (snakehead::text_has("xyz", s.code_at(i))) {
-                    snakehead::shadow::safe_point();
                     snakehead::shadow::root<6>(snk_roots_,
                                                out_ = snakehead::own::append(out_, out_room, s[i]));
                     snakehead::shadow::root<6>(snk_roots_, out_);
                 } else {
-                    snakehead::shadow::safe_point();
                     snakehead::shadow::root<6>(snk_roots_,
                                                out_ = snakehead::own::append(out_, out_room, "?"));
                     snakehead::shadow::root<6>(snk_roots_, out_);

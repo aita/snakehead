@@ -65,19 +65,18 @@ bool gen::snk_h_step(snakehead::Int& out)
     case 0:
         x = ::snk::int_eager::BIG * k;
         for (_ = 0; _ < 3; _++) {
+            snakehead::shadow::safe_point();
             // L231: yield x
             snakehead::shadow::root<1>(snk_roots_, out = x);
             state = 1;
             return true;
         case 1:;
             if (snakehead::raised()) {
-                snakehead::shadow::safe_point();
                 snakehead::tb_here(&fn_, 231);
                 state = -1;
                 return snakehead::raised_out(this);
             }
             x = x + ::snk::int_eager::BIG;
-            snakehead::shadow::safe_point_big(x);
         }
     }
     state = -1;

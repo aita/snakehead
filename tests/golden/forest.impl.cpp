@@ -706,15 +706,13 @@ void downcasts(tree::TreeNode* root)
     SNK_CHECK(168);
     for (tree::TreeNode* n : nodes_1) {
         snakehead::shadow::root<4>(snk_roots_, n);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(168);
         if (snakehead::is<Item>(n)) {
             items += 1;
             snakehead::shadow::root<2>(snk_roots_,
                                        names += snakehead::len(static_cast<Item*>(n)->name));
-            snakehead::shadow::safe_point_big(names);
-            snakehead::shadow::root<2>(snk_roots_, names);
         } else if (snakehead::type_of(n) == &Marker::descriptor) {
-            snakehead::shadow::safe_point();
             // L173: print("marker under", type(parent(n)).__name__, "weight", n.weight())
             tree::TreeNode* parent_1 = snakehead::host_call(tree::parent, static_cast<Marker*>(n));
             snakehead::shadow::root<5>(snk_roots_, parent_1);

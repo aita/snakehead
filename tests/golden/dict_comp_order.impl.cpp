@@ -34,11 +34,15 @@ void main()
     SNK_ENTER();
     // L11: print({f("k", i): f("v", i) for i in range(2)})
     snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_11_10;
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_11_10);
     for (std::int64_t snk_h_v_i_11_10 = 0; snk_h_v_i_11_10 < 2; ) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(11);
         const std::int64_t snk_h_v_i_11_10_end_1 = snakehead::range_block_end(snk_h_v_i_11_10, 2,
                                                                               1);
         for (; snk_h_v_i_11_10 < snk_h_v_i_11_10_end_1; snk_h_v_i_11_10++) {
+            snakehead::shadow::safe_point();
             // L11: {f("k", i): f("v", i) for i in range(2)})
             snakehead::Int f_1 = ::snk::dict_comp_order::f("k", snakehead::small(snk_h_v_i_11_10));
             SNK_CHECK(11);
@@ -48,6 +52,8 @@ void main()
         }
     }
     snakehead::print(snk_h_comp_11_10);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_11_10);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::Int> d;
     // L13: d[f("key", 1)] = f("value", 2)

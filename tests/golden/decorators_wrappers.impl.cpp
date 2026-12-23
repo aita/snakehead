@@ -670,12 +670,12 @@ void snk_h_top()
         snakehead::shadow::root<4>(snk_roots_, snk_held_4);
         for (snakehead::Int snk_h_v_x_64_6 : snk_held_4) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_x_64_6);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(64);
             // L64: [x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
             bool even_1 = ::snk::decorators_wrappers::even(snk_h_v_x_64_6);
             SNK_CHECK(64);
             if (even_1) {
-                snakehead::shadow::safe_point();
                 snk_h_comp_64_6.append(snk_h_v_x_64_6);
             }
         }

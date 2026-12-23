@@ -126,36 +126,40 @@ void queue()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_18_8;
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>,
+              snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_18_8);
     for (std::int64_t snk_h_v_i_18_8 = 0; snk_h_v_i_18_8 < 50000; ) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(18);
         const std::int64_t snk_h_v_i_18_8_end_1 = snakehead::range_block_end(snk_h_v_i_18_8, 50000,
                                                                              1);
         for (; snk_h_v_i_18_8 < snk_h_v_i_18_8_end_1; snk_h_v_i_18_8++) {
+            snakehead::shadow::safe_point();
             snk_h_comp_18_8.set(snk_h_v_i_18_8, snk_h_v_i_18_8);
         }
     }
     snakehead::dict<snakehead::Int, snakehead::Int> d = snk_h_comp_18_8;
+    snakehead::shadow::root<1>(snk_roots_, d);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Int k = -1;
-    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::Int,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, d);
-    snakehead::shadow::root<1>(snk_roots_, k);
+    snakehead::shadow::root<2>(snk_roots_, k);
     while (snakehead::len(d) > 10) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(20);
         for (snakehead::Int k_item_1 : d) {
-            snakehead::shadow::root<1>(snk_roots_, k = k_item_1);
+            snakehead::shadow::root<2>(snk_roots_, k = k_item_1);
             SNK_SAFEPOINT(21);
             break;
         }
         d.erase(k);
-        snakehead::shadow::root<1>(snk_roots_, k);
+        snakehead::shadow::root<2>(snk_roots_, k);
         SNK_CHECK(23);
     }
     d.set(k, -1);
     snakehead::print(k, d);
-    snakehead::shadow::root<0>(snk_roots_, d);
-    snakehead::shadow::root<1>(snk_roots_, k);
+    snakehead::shadow::root<1>(snk_roots_, d);
+    snakehead::shadow::root<2>(snk_roots_, k);
     snakehead::shadow::safe_point();
     d.erase(49995);
     SNK_CHECK(26);
@@ -167,19 +171,19 @@ void queue()
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     for (snakehead::Int k_item_2 : d) {
-        snakehead::shadow::root<2>(snk_roots_, k_item_2);
+        snakehead::shadow::root<3>(snk_roots_, k_item_2);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_, k = k_item_2);
+        snakehead::shadow::root<2>(snk_roots_, k = k_item_2);
         SNK_SAFEPOINT(29);
         snakehead::print_with(" ", " ", k);
-        snakehead::shadow::root<1>(snk_roots_, k);
+        snakehead::shadow::root<2>(snk_roots_, k);
     }
     d.clear();
     snakehead::shadow::safe_point();
     d.set(1, 2);
     snakehead::print(d);
-    snakehead::shadow::root<0>(snk_roots_, d);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, d);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

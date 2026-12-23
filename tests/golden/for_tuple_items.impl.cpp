@@ -170,6 +170,7 @@ void main()
         auto&& snk_held_7 = snakehead::list<snakehead::Int>{n, n + 1};
         snakehead::shadow::root<13>(snk_roots_, snk_held_7);
         for (snakehead::Int _ : snk_held_7) {
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(35);
             n += 1;
         }

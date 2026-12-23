@@ -1672,9 +1672,24 @@ and stmt_calls_step (s : stmt) =
   (match s.s with
    | BaseInit (m, _, _) -> Option.fold ~none:false ~some:virtual_steps (base_init_runs m)
    | ForIter _ | With _ | YieldFrom _ | Yield _ | Await _ -> true
+   (* what a raise makes is garbage once an except clause has it: the sites count none of it *)
+   | Try (_, _ :: _, _, _) -> true
    | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | If _ | While _
    | ForRange _ | ForList _ | Return _ | Break | Continue | Pass | Raise _ | Try _ | SuperInit -> false)
   || List.exists calls_step (stmt_exprs s) || List.exists (List.exists stmt_calls_step) (stmt_blocks s)
+
+(* Whether a statement's own operation, not the statements in it, may allocate something other than an int
+   (which the lowering marks itself): what the shadow stack's pass asks of a loop's step. *)
+let stmt_makes (s : stmt) =
+  let own () = first_of expr_unsafe (stmt_exprs s) <> None in
+  let saved = !for_steps in
+  for_steps := true;
+  Fun.protect ~finally:(fun () -> for_steps := saved) (fun () ->
+      match s.s with
+      | If _ | While _ | ForRange _ | ForList _ | ForIter _ -> own ()
+      | Raise _ | Try _ | With _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ -> true
+      | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | Return _ -> stmt_unsafe s <> None
+      | Break | Continue | Pass -> false)
 
 (* Whether a call may allocate, an int too: what the lowering reads of a callee beside the steps *)
 let func_allocates (f : func) =

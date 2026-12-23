@@ -376,7 +376,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   after a return or a raise. They are put in before the liveness,
   which counts each as a call, so a reference live across one is in a slot. A safe point tests
   one thread-local flag, `snakehead::gc::step_wanted()`. The heap keeps how far the bytes allocated are from
-  the mark the last step set (`State::step_at`: 16 KiB on while a mark, a sweep or the walk is
+  the mark the last step set (`State::due_at`: 16 KiB on while a mark, a sweep or the walk is
   under way, down to 2 KiB when that falls behind, otherwise the allocation that makes a mark due) as one number, negative
   until then, so that the allocator's addition says by its sign that a step is due, and raises the flag: one
   instruction more an allocation, two fewer a safe point, and the steps come at the same byte as with the compare a
@@ -386,7 +386,9 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   up to the program's main entry (`Context::rooted_depth`, which `enter_as` sets for
   `RecoveryRole::main` and puts back after it), or up to a job's entry (`run_job_here` sets it
   there: step 4), whose safe points then take steps of the job's heap. Under a host's entry, or
-  outside any entry, it lowers the flag until 16 KiB more are allocated (`postpone_step()`). It closes no dropped generator and calls no low-memory callback, which run
+  outside any entry, it lowers the flag alone (`decline_step()`): the next
+  allocation raises it again, and so does the end of an unrooted frame, where the step may be taken. Where
+  no frame under way is rooted (a host's entry) no safe point can take it, and it is not due for 16 KiB more. It closes no dropped generator and calls no low-memory callback, which run
   script or host code: those wait for an idle point or the program's end.
 - **Where no collection can run there is no frame** (`Effects.func_steps`, `Shadow.reach_of`). A function
   *steps* when a collection may run while it does: it allocates something other than an int, has a loop that
@@ -400,14 +402,17 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   reach no safe point are listed in `Shadow` by name, none guessed.
   In a function on a cycle of calls a call that may make a big int does count, and such a function steps when it
   allocates anything: a recursion is a loop.
-- **A loop's step has its safe point on the paths that allocate** (`Shadow.step_safe_points`). A step that allocates
-  nothing (a call of `len`, a float's function, a field read or stored) has none. Where only an `if`'s branch
-  allocates, it is at that branch's head. Where a statement is one int operator (`b.n -= 1`), which allocates
-  only when its result is a big int, it follows the statement, for a big one (`safe_point_big(x)`). Otherwise it is at
-  the step's head. So every allocation of a step still has a safe point of that step before it, or right after it,
-  which is what bounds the bytes allocated between two (`tests/memory_test.py`: lists, strs and ints of 1 MB made
-  and dropped, twenty-one ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`): until
-  it did, a loop that only counted a big field (`c.v += 1`) had no safe point, and took 1 MB a step.
+- **A loop's step has its safe point on the paths that allocate** (`Shadow.step_safe_points`). A step has none only where
+  everything in it is known to allocate nothing: a call of `len`, a float's function, a field read or stored
+  (`Shadow.no_room`, `allocates_any`). What is not on that list allocates, a display and a closure as well, and so
+  does a statement of which `Effects` says so (`Effects.stmt_makes`), a dict's store whose `__hash__` does; so
+  does a try with except clauses, whatever is in it, since `Effects` does not count what a raise makes, and a with.
+  Where only an `if`'s branch allocates, the safe point is at that branch's head. Where a statement is one int operator
+  (`b.n -= 1`), which allocates only when its result is a big int, it follows the statement, for a big one
+  (`safe_point_big(x)`). Otherwise it is at the step's head. So every allocation of a step has a safe point of that step
+  before it, or right after it, which is what bounds the bytes allocated between two (`tests/memory_test.py`:
+  garbage made in thirty-two ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`).
+  A function with such a try steps, for its callers too.
   Tried and taken back: a safe point once a block of 4096 steps of a `range()` loop; 4096 values of 1 MB are 4 GB.
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such

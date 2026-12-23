@@ -216,7 +216,8 @@ inline void trace_frames(Tracer& t, void*) noexcept { trace_frames_until(t, null
 // rooted: the host entries under way (unrooted frames) are exactly those up to the entry
 // whose frames are all compiled code (Context::rooted_depth, the program's main entry). Under
 // an entry of a host, or a frame of the runtime that calls script code (an unrooted frame of
-// its own), it only puts the question off until 16 KiB more are allocated. Built with SNAKEHEAD_GC_STRESS, a safe point takes a whole
+// its own), it lowers the flag alone, which the next allocation raises again,
+// and the end of the unrooted frame. Built with SNAKEHEAD_GC_STRESS, a safe point takes a whole
 // collection instead, at every one while the heap is small (the stress mode: with freed cells
 // poisoned, a reference that no slot keeps reads poison; core.cpp).
 void step();

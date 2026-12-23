@@ -22,18 +22,18 @@ f 73 79 22 __hash__
 88 26 return isinstance(o, Hashed) and o.n == self.n
 f 83 89 25 __eq__
 104 29 def main() -> None:
-118 30 n = 50000
-119 31 start = time.perf_counter()
-121 32 items = [Known(i) for i in range(n)]
-140 33 known = {k for k in items}
-152 34 fields = {Fields(i % 40000) for i in range(n)}
-168 35 hashed = {Hashed(i % 30000) for i in range(n)}
-187 36 keys = {k: k.n for k in items}
-195 37 print(len(known), len(fields), len(hashed), len(keys))
-199 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
-220 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
-f 105 237 29 main
-240 4 import time
-245 42 main()
-f 241 248 1 <module>
-251 4 import time
+119 30 n = 50000
+120 31 start = time.perf_counter()
+122 32 items = [Known(i) for i in range(n)]
+141 33 known = {k for k in items}
+153 34 fields = {Fields(i % 40000) for i in range(n)}
+169 35 hashed = {Hashed(i % 30000) for i in range(n)}
+188 36 keys = {k: k.n for k in items}
+200 37 print(len(known), len(fields), len(hashed), len(keys))
+204 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
+225 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
+f 105 242 29 main
+245 4 import time
+250 42 main()
+f 246 253 1 <module>
+256 4 import time

@@ -26,16 +26,16 @@ f 57 63 31 compare
 108 42 for a in INTS:
 116 43 f = float(a)
 120 44 for x in [f, f * (1.0 + 2.0**-52), f * (1.0 - 2.0**-53), f + 0.5,
-139 46 compare(a, x)
-f 67 145 35 main
-148 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
-154 7 BOTTOM = -TOP - 1
-156 8 INTS = [0, 1, -1, 2, 3, -3, 7, 2**53, 2**53 + 1, -(2**53) - 1, 2**53 + 3, 2**62, TOP, BOTTOM,
-179 11 DIVISORS = [1, -1, 2, 3, 7, -10, 0, 2**53 + 1, TOP, BOTTOM, 10**17 + 3, 6700417, -123456789]
-193 12 INF = float("inf")
-199 13 NAN = float("nan")
-204 14 FLOATS = [0.0, -0.0, 1.5, -2.5, 1e300, -1e-300, INF, -INF, NAN, 3.0]
-f 149 214 1 <module>
-217 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
-236 35 def main() -> None:
-241 50 main()
+140 46 compare(a, x)
+f 67 146 35 main
+149 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
+155 7 BOTTOM = -TOP - 1
+157 8 INTS = [0, 1, -1, 2, 3, -3, 7, 2**53, 2**53 + 1, -(2**53) - 1, 2**53 + 3, 2**62, TOP, BOTTOM,
+180 11 DIVISORS = [1, -1, 2, 3, 7, -10, 0, 2**53 + 1, TOP, BOTTOM, 10**17 + 3, 6700417, -123456789]
+194 12 INF = float("inf")
+200 13 NAN = float("nan")
+205 14 FLOATS = [0.0, -0.0, 1.5, -2.5, 1e300, -1e-300, INF, -INF, NAN, 3.0]
+f 150 215 1 <module>
+218 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
+237 35 def main() -> None:
+242 50 main()

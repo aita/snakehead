@@ -480,7 +480,7 @@ snakehead::Int conditional(snakehead::Int k)
     static constexpr snakehead::Function fn_{"conditional", "frame_reuse_shapes.py", 101};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k), snakehead::stack<Acc>, Acc*, Acc*);
+    SNK_ROOTS(depth_.context(), decltype(k), snakehead::stack<Acc>, Acc*);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::stack<Acc> acc_obj;
     snakehead::shadow::root<1>(snk_roots_, acc_obj);
@@ -493,19 +493,18 @@ snakehead::Int conditional(snakehead::Int k)
         SNK_SAFEPOINT(103);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 6, 1);
         for (; i < i_end_1; i++) {
+            snakehead::shadow::safe_point();
             // L104: a = Acc(i, [a.n]) if i % 2 == k else a
             Acc* value_1;
             if (snakehead::small(snakehead::mod64(i, 2)) == k) {
-                snakehead::shadow::safe_point();
                 Acc* acc_1 = snakehead::init(snakehead::make<Acc>(), snakehead::small(i),
                                              snakehead::list<snakehead::Int>{a->n});
                 SNK_CHECK(104);
-                snakehead::shadow::root<3>(snk_roots_, value_1 = acc_1);
+                value_1 = acc_1;
             } else {
-                snakehead::shadow::root<3>(snk_roots_, value_1 = a);
+                value_1 = a;
             }
             snakehead::shadow::root<2>(snk_roots_, a = value_1);
-            snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
     return a->n + a->big[0];
@@ -553,7 +552,7 @@ snakehead::Int values()
     SNK_ENTER();
     V v{1, 2};
     std::int64_t i;
-    SNK_ROOTS(depth_.context(), V);
+    SNK_ROOTS(depth_.context(), V, V);
     snakehead::shadow::root<0>(snk_roots_, v);
     for (std::int64_t i = 0; i < 5; ) {
         snakehead::shadow::safe_point();
@@ -565,11 +564,14 @@ snakehead::Int values()
         }
     }
     V w{3, 4};
+    snakehead::shadow::root<1>(snk_roots_, w);
     for (std::int64_t i = 0; i < 3; ) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(121);
         const std::int64_t i_end_2 = snakehead::range_block_end(i, 3, 1);
         for (; i < i_end_2; i++) {
-            w = {w.y, V{w.x, w.y}.x};
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, w = {w.y, V{w.x, w.y}.x});
         }
     }
     return snakehead::own::add<1>(snakehead::own::add<3>(snakehead::own::add<1>(v.x * 1000, v.y), w.x * 100000),

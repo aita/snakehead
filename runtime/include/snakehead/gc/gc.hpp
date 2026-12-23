@@ -439,11 +439,11 @@ struct SizeClass {
 struct State {
     SizeClass classes[size_classes] = {};
     /* The bytes allocated so far (allocated()) are kept as two words: a step of the
-     * collector is due once they reach step_at (plan_step() sets it), and to_step is
+     * collector is due once they reach due_at (plan_step() sets it), and to_step is
      * how far they are past it, negative until then: the allocator's one addition
      * says by its sign that a step is due. */
     std::int64_t to_step = 0;
-    std::uint64_t step_at = 0;
+    std::uint64_t due_at = 0;
     const Type *constructing = nullptr;
     std::uint32_t unrooted_frames = 0;
     /* The heap's id in the side table (0 until its first use). */
@@ -465,29 +465,36 @@ struct State {
     Object **log_limit = nullptr;
 };
 
-inline std::uint64_t allocated(const State &s) noexcept { return s.step_at + static_cast<std::uint64_t>(s.to_step); }
-inline void set_allocated(State &s, std::uint64_t n) noexcept { s.to_step = static_cast<std::int64_t>(n - s.step_at); }
+inline std::uint64_t allocated(const State &s) noexcept { return s.due_at + static_cast<std::uint64_t>(s.to_step); }
+inline void set_allocated(State &s, std::uint64_t n) noexcept { s.to_step = static_cast<std::int64_t>(n - s.due_at); }
 
 #if !defined(SNAKEHEAD_GC_MINI)
 /* What a safe point tests (step_wanted()): a step of the thread's current heap may
  * be due. Raised by the allocation that makes one due and by set_step_at(), lowered by
- * settle_step(). A hint: raised for a heap whose step is not due it costs a
+ * settle_step() and decline_step(). A hint: raised for a heap whose step is not due it costs a
  * call, and while a step is due every allocation raises it. */
 inline constinit thread_local bool step_due = true;
 #endif
+
+/* The flag raised if a step of s, the state of the heap this thread uses, is due. */
+SNAKEHEAD_GC_INLINE void raise_due([[maybe_unused]] const State &s) noexcept
+{
+#if !defined(SNAKEHEAD_GC_MINI)
+    if (s.to_step >= 0) [[unlikely]]
+        step_due = true;
+#endif
+}
 
 /* The allocation at which the next step is due (step_wanted()): written here alone. For a heap
  * another thread uses, that thread sees one due now at its next allocation. */
 inline void set_step_at(State &s, std::uint64_t at) noexcept
 {
     const std::uint64_t n = allocated(s);
-    s.step_at = at;
+    s.due_at = at;
     s.to_step = static_cast<std::int64_t>(n - at);
-#if !defined(SNAKEHEAD_GC_MINI)
-    if (s.to_step >= 0)
-        step_due = true;
-#endif
+    raise_due(s);
 }
+inline void set_due_later(State &s, std::uint64_t bytes) noexcept { set_step_at(s, allocated(s) + bytes); }
 /* The flag as the current heap's state s has it, once a step of it is planned. */
 inline void settle_step([[maybe_unused]] const State &s) noexcept
 {
@@ -553,10 +560,7 @@ inline constinit thread_local Heap *current = &the_default_heap.heap;
 SNAKEHEAD_GC_INLINE void count_allocated(Heap &h, std::size_t bytes) noexcept
 {
     h.state.to_step += static_cast<std::int64_t>(bytes);
-#if !defined(SNAKEHEAD_GC_MINI)
-    if (h.state.to_step >= 0) [[unlikely]]
-        step_due = true;
-#endif
+    raise_due(h.state);
 }
 
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept;
@@ -1001,7 +1005,13 @@ void remove_root_tracer(RootTracerFn fn, void *data) noexcept;
  * an idle point would need every thread's count at 0, or the world stopped at
  * safe points (T5, open). */
 inline std::uint32_t unrooted_frames() noexcept { return detail::current->state.unrooted_frames; }
-inline void set_unrooted_frames(std::uint32_t n) noexcept { detail::current->state.unrooted_frames = n; }
+inline void set_unrooted_frames(std::uint32_t n) noexcept
+{
+    detail::State &s = detail::current->state;
+    s.unrooted_frames = n;
+    /* a step due that a safe point under an unrooted frame passed over (decline_step()) is asked for again */
+    detail::raise_due(s);
+}
 
 /* Whether a finalizer is running: it may only free what its object owns outside
  * the heap (no allocating, no linking roots, no running script code). */
@@ -1051,8 +1061,23 @@ inline bool step_wanted() noexcept
 }
 
 /* The safe point that found step_wanted() takes no step: none is due, or a frame
- * under way is not rooted. It is asked again once 16 KiB more are allocated. */
-void postpone_step() noexcept;
+ * under way is not rooted. The flag alone is lowered: a step that is due is asked for again by the next
+ * allocation, and where the count of the unrooted frames is next written (set_unrooted_frames()). */
+inline void decline_step() noexcept
+{
+#if !defined(SNAKEHEAD_GC_MINI)
+    detail::step_due = false;
+#endif
+}
+/* The same where no frame under way is rooted, so that no safe point can take the step before the host's
+ * next call of the collector: it is not due for 16 KiB more, rather than asked for at each allocation. */
+inline void postpone_step() noexcept
+{
+    detail::State &s = detail::current->state;
+    if (s.to_step >= 0)
+        detail::set_due_later(s, 16 * 1024);
+    decline_step();
+}
 
 /* Asks for a mark at the next steps, whatever was allocated: for objects that own
  * memory outside the heap, which paces nothing here (their finalizers free it). No

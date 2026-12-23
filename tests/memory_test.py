@@ -44,6 +44,20 @@ WAYS = {
     "field_inverted": ("", "c.v = ~c.v\nt += 1"),
     "compared_only": ("", "if huge + i > c.v:\n    t += 1"),
     "tested_in_a_branch": ("", "c.v -= 1\nif c.v <= 0:\n    t += 1\nelif i % 2 == 0:\n    xs = [i] * 131072\n    t += len(xs)"),
+    # displays and closures, braces in the C++ (MANY times: each is small)
+    "field_list_display": ("class Slots:\n    def __init__(self) -> None:\n        self.xs: list[float] = []\n        self.d: dict[str, float] = {}\n        self.f = 0.5\n        self.cb: Callable[[], float] = lambda: 0.0\n        self.s = \"\"\n", "b.xs = [b.f, b.f, 1.0]"),
+    "field_dict_display": ("", 'b.d = {"a": b.f}'),
+    "field_closure": ("", "f = b.f\nb.cb = lambda: f"),
+    "local_display": ("", "ys = [b.f, 1.0]\nif ys[1] < 0.5:\n    t += 1"),
+    # a dict whose keys' __hash__ allocates (its frame is not rooted)
+    "loud_key": ("class Loud:\n    def __init__(self, n: int) -> None:\n        self.n = n\n\n    def __hash__(self) -> int:\n        return len(str(self.n)) % 7\n\n    def __eq__(self, o: object) -> bool:\n        return isinstance(o, Loud) and self.n == o.n\n", 'b.s = "x" * (1000000 + i % 3)\nloud[Loud(i % 4)] = i'),
+    "heavy_key": ("class Heavy:\n    def __init__(self, n: int) -> None:\n        self.n = n\n\n    def __hash__(self) -> int:\n        return len(TEXT * 65536 + str(self.n)) % 7 + self.n % 16\n\n    def __eq__(self, o: object) -> bool:\n        return isinstance(o, Heavy) and self.n == o.n\n", "heavy[hk] = i"),
+    "heavy_key_read": ("", "t += heavy[hk] % 2"),
+    # what a raise makes
+    "raised_in_a_call": ("def check(n: int) -> int:\n    if n >= 0:\n        raise ValueError(\"x\" * (1000000 + n))\n    return n\n", "try:\n    t += check(i)\nexcept ValueError:\n    t += 1"),
+    "raised_here": ("", 'try:\n    raise ValueError("v" * (1000000 + i))\nexcept ValueError:\n    t += 1'),
+    "raised_and_caught_in_a_call": ("def caught(n: int) -> int:\n    try:\n        raise ValueError(\"v\" * (1000000 + n))\n    except ValueError:\n        return 1\n", "t += caught(i)"),
+    "with_statement": ("class Guard:\n    def __init__(self) -> None:\n        self.n = 0\n\n    def __enter__(self) -> None:\n        self.n += len(\"e\" * (1000000 + self.n % 2))\n\n    def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None) -> None:\n        self.n += len(\"x\" * (1000000 + self.n % 2))\n", "with g:\n    t += 1"),
     "big_int_function": ("def plus(a: int, b: int) -> int:\n    return a + b\n", "t += plus(huge, i) & 7"),
     # (what it makes on the way down is garbage at once)
     "recursion": ("def plus_one(a: int) -> int:\n    return a + 1\n\n\ndef down(n: int, a: int) -> int:\n    if n == 0:\n        return 0\n    c = plus_one(a) & 7\n    return down(n - 1, a) + c\n",
@@ -51,14 +65,19 @@ WAYS = {
 }
 
 
+MANY = {"field_list_display": 2000000, "field_dict_display": 1000000, "field_closure": 3000000, "local_display": 3000000}
+# what a step uses that is made before the loop
+MADE = {"b.": "b = Slots()", "loud[": "loud: dict[Loud, int] = {}", "heavy[": "heavy: dict[Heavy, int] = {Heavy(5): 1}\n    hk = Heavy(5)", "with g:": "g = Guard()"}
+
+
 def program() -> str:
-    out = ["from __future__ import annotations", "", "import sys", "from dataclasses import dataclass", "from typing import Final", "", 'TEXT: Final = "0123456789abcdef"', "", "", "def tiny(n: int) -> int:", "    return n % 7", "", ""]
+    out = ["from __future__ import annotations", "", "import sys", "from collections.abc import Callable", "from dataclasses import dataclass", "from types import TracebackType", "from typing import Final", "", 'TEXT: Final = "0123456789abcdef"', "", "", "def tiny(n: int) -> int:", "    return n % 7", "", ""]
     for name, (defs, step) in WAYS.items():
-        out += [*defs.splitlines(), "", "", f"def way_{name}(n: int, tail: str, huge: int) -> int:", "    t = 0", *(["    v = Vec([1])", "    w = Vec([1])"] if name == "value_operator" else []), *(["    c = Cell(huge)"] if "c.v" in step else []), "    for i in range(n):"]
+        out += [*defs.splitlines(), "", "", f"def way_{name}(n: int, tail: str, huge: int) -> int:", "    t = 0", *(["    v = Vec([1])", "    w = Vec([1])"] if name == "value_operator" else []), *(["    c = Cell(huge)"] if "c.v" in step else []), *("    " + make for word, make in MADE.items() if word in step.replace("(b.", " b.")), "    for i in range(n):"]
         out += ["        " + line for line in step.splitlines()] + ["    return t", "", ""]
     out += ["def main() -> None:", '    tail = "y" * 1000000', "    huge = 1 << 8000000", "    way = sys.argv[1]"]
     for name in WAYS:
-        out += [f'    if way == "{name}":', f"        print(way_{name}(600, tail, huge))"]
+        out += [f'    if way == "{name}":', f"        print(way_{name}({MANY.get(name, 600)}, tail, huge))"]
     return "\n".join([*out, "", "", 'if __name__ == "__main__":', "    main()", ""])
 
 

@@ -180,7 +180,12 @@ void shadow::step()
 {
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
     if (depth != ctx().rooted_depth) {
-        snakehead::gc::postpone_step();
+        // (under a rooted entry the step stays due: a method that allocates and declines at each
+        // call would else put it off for ever)
+        if (ctx().rooted_depth == ~std::uint32_t{0})   // (no rooted entry)
+            snakehead::gc::postpone_step();
+        else
+            snakehead::gc::decline_step();
         return;
     }
 #if defined(SNAKEHEAD_GC_STRESS)
@@ -196,7 +201,7 @@ void shadow::step()
     const snakehead::gc::Status status = snakehead::gc::collect();
 #else
     if (!snakehead::gc::step_due()) {
-        snakehead::gc::postpone_step();
+        snakehead::gc::decline_step();
         return;
     }
     snakehead::gc::set_unrooted_frames(0);

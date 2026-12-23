@@ -101,40 +101,40 @@ f 207 300 69 grow
 397 94 out += s[i]
 401 96 out += "?"
 410 90 for i in range(0, len(s), 37):
-413 91 if s[i] == "€":
+414 91 if s[i] == "€":
 415 92 out += "e"
 418 93 elif s[i] in "xyz":
-420 94 out += s[i]
-425 96 out += "?"
-432 97 try:
-434 98 print(s[n + 5] == "a")
-l 433 436
-438 100 print(e)
-l 437 440
-443 97 try:
-445 101 return out
-f 304 446 85 after
-449 104 def main() -> None:
-461 105 text = "([ )]\t\n\u3000éñ漢😀'\\\"xyzw\x00"
-466 106 print([kind(text, i) for i in range(len(text))])
-522 107 print(kind(text, -1), kind(text, -2), text[-1] == "\x00", text[18] in "w\x00")
-533 108 for unit in [
-542 118 for n in [1, 62, 63, 64, 65, 126, 127, 128, 129, 130, 191, 192, 193, 256, 700]:
-551 119 s = (unit * n)[:n]
-556 120 if not same(s) or not same("a" * (n % 70) + s + "z"):
-566 121 print("differs", len(unit), n)
-578 123 brackets("(é(" * 500 + ")" * 1000),
-586 122 print(
-587 123 brackets("(é(" * 500 + ")" * 1000),
-588 124 ("é" * 200)[199] == "é",
-589 125 ("a" * 127 + "é")[127] == "é",
-591 127 for bad in [200, -201]:
-598 128 try:
-600 129 print(("é" * 200)[bad] == "é")
-l 599 601
-603 131 print("IndexError", e)
-l 602 604
-605 128 try:
-609 133 print(grow("a", 300), grow("aé", 300), grow("€b", 300))
-627 134 print(after(400), after(10))
-f 450 636 104 main
+419 94 out += s[i]
+423 96 out += "?"
+430 97 try:
+432 98 print(s[n + 5] == "a")
+l 431 434
+436 100 print(e)
+l 435 438
+441 97 try:
+443 101 return out
+f 304 444 85 after
+447 104 def main() -> None:
+459 105 text = "([ )]\t\n\u3000éñ漢😀'\\\"xyzw\x00"
+464 106 print([kind(text, i) for i in range(len(text))])
+520 107 print(kind(text, -1), kind(text, -2), text[-1] == "\x00", text[18] in "w\x00")
+531 108 for unit in [
+540 118 for n in [1, 62, 63, 64, 65, 126, 127, 128, 129, 130, 191, 192, 193, 256, 700]:
+549 119 s = (unit * n)[:n]
+554 120 if not same(s) or not same("a" * (n % 70) + s + "z"):
+564 121 print("differs", len(unit), n)
+576 123 brackets("(é(" * 500 + ")" * 1000),
+584 122 print(
+585 123 brackets("(é(" * 500 + ")" * 1000),
+586 124 ("é" * 200)[199] == "é",
+587 125 ("a" * 127 + "é")[127] == "é",
+589 127 for bad in [200, -201]:
+596 128 try:
+598 129 print(("é" * 200)[bad] == "é")
+l 597 599
+601 131 print("IndexError", e)
+l 600 602
+603 128 try:
+607 133 print(grow("a", 300), grow("aé", 300), grow("€b", 300))
+625 134 print(after(400), after(10))
+f 448 634 104 main

@@ -134,6 +134,7 @@ void main()
                                                             -fpow_4, 0.0, -0.0};
                 snakehead::shadow::root<7>(snk_roots_, snk_held_6);
                 for (double x_item_2 : snk_held_6) {
+                    snakehead::shadow::safe_point();
                     x = x_item_2;
                     SNK_SAFEPOINT(44);
                     ::snk::number_sweeps::compare(a, x);

@@ -1937,14 +1937,6 @@ void plan_within(Heap &h, const Records &r) noexcept
 
 }  // namespace
 
-void postpone_step() noexcept
-{
-    Heap &h = *detail::current;
-    if (h.state.to_step >= 0 && !records(h).test_mode)
-        detail::set_step_at(h.state, detail::allocated(h.state) + within_quantum);
-    detail::settle_step(h.state);
-}
-
 namespace {
 
 /* A time box in fine slices. */

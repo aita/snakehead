@@ -41,38 +41,38 @@ f 291 309 79 <lambda>
 503 51 print(any(noisy(x) > 3 for x in xs))
 517 52 print(all(noisy(x) < 4 for x in xs))
 531 53 print(all([1, 2, 0]), any(["", "a"]))
-558 54 print(any(x == y for x in xs for y in [5, 9] if noisy(x) > 0))
-584 55 print("-".join(str(x) for x in xs), list(x + 1 for x in xs), list(xs))
-612 56 d = {k: [v for v in range(k)] for k in range(4)}
-641 57 print(d, {k: len(v) for k, v in d.items()})
-657 58 n = 0
-661 59 while sum(1 for x in xs if x > n) > 3:
-678 60 n += 1
-680 61 print(n)
-684 62 ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
-716 63 print(ys, noisy(1) + len([noisy(x) for x in [7, 8]]))
-740 64 s = set(x * x for x in xs)
-752 65 print(sorted(s), xs[0] > 1 and any(x > 5 for x in xs))
-773 66 total = 0
-777 67 for row in [[c * r for c in range(3)] for r in range(3)]:
-801 68 total += sum(v for v in row if v % 2 == 0)
-816 69 print(total)
-819 70 ws = [3, 1, 4, 1, 5]
-821 71 try:
-825 72 print(len([check(x) for x in ws]))
-l 822 839
-841 74 print("bad")
-l 840 843
-844 71 try:
-845 75 try:
-849 76 print(any(check(x) > 3 for x in ws))
-l 846 862
-864 78 print("bad2")
-l 863 866
-867 75 try:
-868 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
-871 80 print(f(2), [g for g in gen(ws)])
-897 81 b = Box(ws)
-902 82 print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
-936 83 print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
-f 318 982 45 main
+562 54 print(any(x == y for x in xs for y in [5, 9] if noisy(x) > 0))
+592 55 print("-".join(str(x) for x in xs), list(x + 1 for x in xs), list(xs))
+620 56 d = {k: [v for v in range(k)] for k in range(4)}
+649 57 print(d, {k: len(v) for k, v in d.items()})
+666 58 n = 0
+670 59 while sum(1 for x in xs if x > n) > 3:
+687 60 n += 1
+689 61 print(n)
+693 62 ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
+725 63 print(ys, noisy(1) + len([noisy(x) for x in [7, 8]]))
+749 64 s = set(x * x for x in xs)
+761 65 print(sorted(s), xs[0] > 1 and any(x > 5 for x in xs))
+782 66 total = 0
+786 67 for row in [[c * r for c in range(3)] for r in range(3)]:
+810 68 total += sum(v for v in row if v % 2 == 0)
+825 69 print(total)
+828 70 ws = [3, 1, 4, 1, 5]
+830 71 try:
+834 72 print(len([check(x) for x in ws]))
+l 831 848
+850 74 print("bad")
+l 849 852
+853 71 try:
+854 75 try:
+858 76 print(any(check(x) > 3 for x in ws))
+l 855 871
+873 78 print("bad2")
+l 872 875
+876 75 try:
+877 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
+880 80 print(f(2), [g for g in gen(ws)])
+906 81 b = Box(ws)
+911 82 print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
+945 83 print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
+f 318 991 45 main

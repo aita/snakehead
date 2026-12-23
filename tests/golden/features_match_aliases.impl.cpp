@@ -237,6 +237,7 @@ snakehead::str mapping(snakehead::dict<snakehead::str, snakehead::Int> d)
             for (auto [snk_h_rest_key_91_13, snk_h_rest_value_91_13] : snk_held_1) {
                 SNK_SAFEPOINT(91);
                 if (snk_h_rest_key_91_13 != "kind") {
+                    snakehead::shadow::safe_point();
                     snk_h_comp_91_13.set(snk_h_rest_key_91_13, snk_h_rest_value_91_13);
                 }
             }

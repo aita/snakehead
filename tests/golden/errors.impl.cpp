@@ -290,6 +290,9 @@ snakehead::Int relay(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -298,14 +301,16 @@ snakehead::Int relay(snakehead::Int n)
             SNK_CHECK(68);
             snakehead::Int check_2 = ::snk::errors::check(n + 1);
             SNK_CHECK(68);
-            result = check_1 + check_2;
+            snakehead::shadow::root<1>(snk_roots_, result = check_1 + check_2);
         },
         snakehead::except<Oops>([&](Oops* e) {
             SNK_FRAME(void);
             snakehead::print("relay caught", e->code);
+            snakehead::shadow::safe_point();
             // L71: raise
             snakehead::raise(e);
             SNK_PASS
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     return result;
@@ -318,19 +323,24 @@ snakehead::Int outer(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L76: return relay(n)
             snakehead::Int relay_1 = ::snk::errors::relay(n);
+            snakehead::shadow::root<2>(snk_roots_, relay_1);
             SNK_CHECK(76);
-            result = relay_1;
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = relay_1);
         },
         snakehead::quiet(snakehead::except<Worse>([&](Worse*) {
-            result = -2;
+            snakehead::shadow::root<1>(snk_roots_, result = -2);
         })),
         snakehead::quiet(snakehead::except<Oops>([&](Oops*) {
-            result = -1;
+            snakehead::shadow::root<1>(snk_roots_, result = -1);
         })));
     SNK_PASS
     return result;
