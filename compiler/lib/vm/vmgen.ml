@@ -3700,7 +3700,7 @@ let meth_file (m : meth) file = if Semantic.Decl.trampoline_of_name m.mname then
 
 let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>"
-  else Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:f.name
+  else Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files f.fmod) f.name f.floc_.line) ~default:f.name
 
 (* a decorated method and its wrapper go by their own names, as functions do (Syntax.Decorate) *)
 let shown_meth (m : meth) =
