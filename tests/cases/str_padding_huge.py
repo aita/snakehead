@@ -23,6 +23,8 @@ def main() -> None:
         for k in (0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 15, 16, 17):
             if k == 8 and w < -(2**62):
                 continue   # (which of two errors of the spec comes first)
+            if k == 12 and w == -(2**63):
+                continue   # (its negation has no 64 bits: CPython 3.14.6 pads nothing, 3.14.11 raises)
             try:
                 r = run(k, w)
                 print(k, w, len(r), r[:20])

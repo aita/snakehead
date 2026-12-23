@@ -369,6 +369,8 @@ let safe_point_big x = C.s (C.ExprS (C.Call (C.Id safe_point_big_fn, [ x ])))
    variable, a closure's cell: whatever the body calls may store another there). *)
 let hoisted = ref 0
 
+let fresh_held () = incr hoisted; Printf.sprintf "%s%d" held_prefix !hoisted
+
 let hoist (x : C.stmt) : C.stmt list =
   (* (xs + ys, xs * 2, a | b: an operator makes a new container too) *)
   let rec made (e : C.expr) =
@@ -397,18 +399,25 @@ let hoist (x : C.stmt) : C.stmt list =
         | C.Id "this" -> false
         | C.Id n when plain n -> List.exists (stmt_writes n) body
         | _ -> true) in
-  let fresh () = incr hoisted; Printf.sprintf "%s%d" held_prefix !hoisted in
   let bind e k =
-    let v = fresh () in
+    let v = fresh_held () in
     [ { x with st = C.Block [ C.s (C.Decl ("auto&&", v, C.Eq e)); k (C.Id v) ] } ] in
+  (* a loop whose step is unpacked (for (auto [k, v] : d)): the same of each step's value, where a
+     collection may run in the body, which may have let go of it (d[k] = ...) *)
+  let parts (x : C.stmt) = match x.st with
+    | C.ForEach (_, n, r, a) when n <> "" && n.[0] = '[' && List.exists (fun x -> stmt_collects x || stmt_allocates x) a ->
+      let v = fresh_held () in
+      { x with st = C.ForEach ("auto", v, r, C.s (C.Decl ("auto&", n, C.Eq (C.Id v))) :: a) }
+    | _ -> x in
+  let x = parts x in
   match x.st with
   | C.ForEach (t, n, r, a) when made r || let_go r a -> bind r (fun r -> { x with st = C.ForEach (t, n, r, a) })
   | C.WithGuard (m, t, v, a, c, l) when made m || let_go m a -> bind m (fun m -> { x with st = C.WithGuard (m, t, v, a, c, l) })
   (* a structured binding (auto [a, b] = f(), or of a local: C++ copies it into a hidden
      variable): the value it unpacks, kept whole in a local of its own, the names bound to its
      parts *)
-  | C.Decl (_, n, C.Eq e) when n <> "" && n.[0] = '[' ->
-    let v = fresh () in
+  | C.Decl (_, n, C.Eq e) when n <> "" && n.[0] = '[' && not (match e with C.Id v -> is_held v | _ -> false) ->
+    let v = fresh_held () in
     [ { x with st = C.Decl ("auto", v, C.Eq e) }; { x with st = C.Decl ("auto&", n, C.Eq (C.Id v)) } ]
   | _ -> [ x ]
 
@@ -561,7 +570,7 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
     let slots : (string, int * string) Hashtbl.t = Hashtbl.create 16 and n = ref 0 in
     let stacks = Hashtbl.create 4 in
     let slot name t =
-      let t = if is_held name then "snakehead::shadow::ErasedWide" else slot_type t in
+      let t = if is_held name && starts "auto" t then "snakehead::shadow::ErasedWide" else slot_type t in
       match Hashtbl.find_opt slots name with
       | Some (k, t') -> if t' <> t then Hashtbl.replace slots name (k, "snakehead::shadow::Erased")
       | None -> Hashtbl.replace slots name (!n, t); incr n in
@@ -730,6 +739,19 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
          is left (small, and most ints have none), and a name the lowering bound a reference to.
          Not in a program with cdata, whose locals keep what they hold until the function returns
          ([all] above). *)
+      (* the locals a generator's step writes (snk_h_next(x)): it has its `out` in a slot from its
+         start, so a pointer is null until then, not what the stack held (an object swept since) *)
+      let steps = Hashtbl.create 4 in
+      let rec note_steps (e : C.expr) = match e with
+        | C.Call (C.Arrow (g, _), xs) -> note_steps g; List.iter (function C.Id v -> Hashtbl.replace steps v () | a -> note_steps a) xs
+        | C.Call (g, xs) -> note_steps g; List.iter note_steps xs
+        | C.Bin (_, a, b) | C.Index (a, b) -> note_steps a; note_steps b
+        | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> note_steps a
+        | C.Cond (a, b, c) -> note_steps a; note_steps b; note_steps c
+        | C.Braced (_, xs) -> List.iter note_steps xs
+        | C.Id _ | C.Line _ -> () in
+      let rec all_steps (xs : C.stmt list) = List.iter (fun x -> List.iter note_steps (own_exprs x); all_steps (sub_stmts x)) xs in
+      all_steps body;
       let clears = m = Live && context = "" && Semantic.Ffi.used () = [] in
       let referred =
         let acc = Hashtbl.create 4 in
@@ -782,6 +804,8 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
         (* (of two copies of a body, a range loop's two, each binds the names to its own) *)
         binding x;
         match x.st with
+        | C.Decl (t, name, C.NoInit) when pointer t && Hashtbl.mem steps name ->
+          [ { x with st = C.Decl (t, name, C.Eq (C.Id "nullptr")) } ]
         | C.Decl (t, name, i) ->
           let d = { x with st = C.Decl (t, name, init i) } in
           (* an object's storage is a slot from its declaration, made or not *)

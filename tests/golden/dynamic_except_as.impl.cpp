@@ -41,6 +41,8 @@ void after_clause()
             SNK_FRAME(void);
             snakehead::try_(
                 [&] {
+                    snakehead::shadow::root<0>(snk_roots_, e = snakehead::box(snk_h_v_e_10_4));
+                    snakehead::shadow::safe_point();
                     snakehead::print("caught", snakehead::exception_str(snk_h_v_e_10_4));
                     snakehead::shadow::safe_point();
                 },
@@ -145,6 +147,7 @@ snakehead::Any in_loop()
                 snakehead::try_(
                     [&] {
                         SNK_FRAME(void);
+                        snakehead::shadow::root<0>(snk_roots_, e = snakehead::box(snk_h_v_e_29_8));
                         // L30: if i == 2:
                         //          break
                         bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
@@ -215,6 +218,9 @@ void left_by_raise()
                     snakehead::try_(
                         [&] {
                             SNK_FRAME(void);
+                            snakehead::shadow::root<0>(snk_roots_,
+                                                       e = snakehead::box(snk_h_v_e_40_8));
+                            snakehead::shadow::safe_point();
                             // L41: raise KeyError("k")
                             SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))),
                                       41);
@@ -279,6 +285,8 @@ snakehead::Any not_run()
             SNK_FRAME(void);
             snakehead::try_(
                 [&] {
+                    snakehead::shadow::root<0>(snk_roots_, e = snakehead::box(snk_h_v_e_53_4));
+                    snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
                     SNK_FRAME(void);

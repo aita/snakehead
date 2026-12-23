@@ -269,8 +269,8 @@ SNK_SMALL snakehead::str n2(A* a)
     static constexpr snakehead::Function fn_{"n2", "narrowing_after_calls.py", 52};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, std::variant<snakehead::Int,
-              snakehead::str>);
+    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::Int,
+              std::variant<snakehead::Int, snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, a);
     if (a->u.index() == 0) {
         // L54: x = a.u * 2
@@ -281,10 +281,14 @@ SNK_SMALL snakehead::str n2(A* a)
         a->clear();
         SNK_CHECK(55);
         // L56: return f"{x} {uni(a)}"
+        snakehead::Int tmp_1 = snakehead::int_text(x);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
+        snakehead::shadow::root<1>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         std::variant<snakehead::Int, snakehead::str> uni_1 = ::snk::narrowing_after_calls::uni(a);
-        snakehead::shadow::root<2>(snk_roots_, uni_1);
+        snakehead::shadow::root<3>(snk_roots_, uni_1);
         SNK_CHECK(56);
-        return snakehead::format(x, " ", ::snk::narrowing_after_calls::union_text_(uni_1));
+        return snakehead::format(tmp_1, " ", ::snk::narrowing_after_calls::union_text_(uni_1));
     }
     // L57: return "str " + a.u
     SNK_REQUIRE(snakehead::holds_member<1>(a->u, "field 'u' of 'A'", "str", "int|str"), 57);
@@ -337,7 +341,8 @@ SNK_SMALL snakehead::str n4(H* h, snakehead::fn<snakehead::Int()> f)
     static constexpr snakehead::Function fn_{"n4", "narrowing_after_calls.py", 74};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(h), decltype(f), snakehead::Int, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(h), decltype(f), snakehead::Int, snakehead::Int,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<1>(snk_roots_, f);
     if (snakehead::is<B>(h->a)) {
@@ -350,14 +355,18 @@ SNK_SMALL snakehead::str n4(H* h, snakehead::fn<snakehead::Int()> f)
         SNK_CHECK(77);
         snakehead::shadow::safe_point();
         // L78: return f"{x} {nm(h)}"
+        snakehead::Int tmp_1 = snakehead::int_text(x);
+        snakehead::shadow::root<3>(snk_roots_, tmp_1);
+        snakehead::shadow::root<2>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         snakehead::str nm_1 = ::snk::narrowing_after_calls::nm(h);
         SNK_CHECK(78);
-        return snakehead::format(x, " ", nm_1);
+        return snakehead::format(tmp_1, " ", nm_1);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     // L79: return h.a.name()
     snakehead::str name_1 = h->a->name();
-    snakehead::shadow::root<3>(snk_roots_, name_1);
+    snakehead::shadow::root<4>(snk_roots_, name_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
@@ -514,7 +523,7 @@ snakehead::list<snakehead::str> n8(snakehead::dict<snakehead::str, std::variant<
             if (v.index() != 1 && *std::get_if<0>(&v) > 1) {
                 snakehead::shadow::root<4>(snk_roots_, v);
                 d.set(k, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                out_.append(snakehead::format(k, *std::get_if<0>(&v),
+                out_.append(snakehead::format(k, snakehead::int_text(*std::get_if<0>(&v)),
                                               ::snk::narrowing_after_calls::union_text_(d[k])));
                 snakehead::shadow::root<3>(snk_roots_, k);
                 snakehead::shadow::root<4>(snk_roots_, v);

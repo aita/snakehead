@@ -458,6 +458,10 @@ str format_exception(const BaseException* e);
 // each exception class that defines __str__, a function calling it, beside its descriptor.
 using ExceptionStrFn = str (*)(BaseException*);
 bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
+// repr() of a value only dynamic code makes, held in an exception's args: false where the engine
+// (dynamic.cpp, the VM) does not know it either
+using DynamicReprFn = bool (*)(std::string& out, const Any& a);
+DynamicReprFn set_dynamic_repr(DynamicReprFn f);
 bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
 // The same of another class whose objects an exception's args may hold
 using ObjectTextFn = str (*)(Object*);
@@ -685,6 +689,14 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool reraise()
     BaseException* e = handling();
     raise(e != nullptr ? e : no_active_exception());
     return e != nullptr;
+}
+
+// The __exit__ of dynamic code on the class of the exception leaving the block, the exception and
+// its traceback, each None where it is null (errors.hpp's run_exit).
+template <class Manager>
+decltype(auto) detail::run_exit_boxed(Manager* manager, const Descriptor* type, BaseException* e, Traceback* tb)
+{
+    return manager->exit_(box(type), box(static_cast<const Object*>(e)), box(static_cast<const Object*>(tb)));
 }
 
 }  // namespace snakehead

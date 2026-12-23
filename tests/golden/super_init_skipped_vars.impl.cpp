@@ -138,7 +138,8 @@ void show(Base* o)
     // L36: for k, v in vars(o).items():
     //          names.append(k)
     SNK_ROOTS(depth_.context(), decltype(o), snakehead::list<snakehead::str>,
-              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::shadow::ErasedWide);
+              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, o);
     snakehead::shadow::root<1>(snk_roots_, names);
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(o);
@@ -147,11 +148,13 @@ void show(Base* o)
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = tmp_1.items();
-        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        auto&& snk_held_2 = tmp_1.items();
+        snakehead::shadow::root<3>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_1) {
+        for (auto snk_held_1 : snk_held_2) {
+            snakehead::shadow::root<4>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(36);
             names.append(k);
         }

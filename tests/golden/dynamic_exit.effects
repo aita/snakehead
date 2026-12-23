@@ -1,0 +1,22 @@
+T.__bool__: may raise KeyError; noalloc
+W.__init__: noraise; noalloc
+W.__enter__: noraise; noalloc
+W.__exit__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 18 runs a dynamic operation, which may do anything
+V.__exit__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 calls W.__exit__, which runs a dynamic operation, which may do anything (line 18)
+go: may raise TypeError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 32 calls W.__exit__, which runs a dynamic operation, which may do anything (line 18)
+noexc: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 runs a dynamic operation, which may do anything
+fin: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 51 calls W.__exit__, which runs a dynamic operation, which may do anything (line 18)
+gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 59 is a generator, whose call allocates its frame
+callit: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 82 allocates a list
+Mixed.__enter__: noraise; noalloc
+Mixed.__exit__: noraise; noalloc
+Bools.__enter__: noraise; noalloc
+Bools.__exit__: noraise; noalloc
+Nones.__enter__: noraise; noalloc
+Nones.__exit__: noraise; noalloc
+Keep.__init__: noraise; may allocate: line 130 allocates a list
+Keep.__enter__: noraise; noalloc
+Keep.__exit__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 136 runs a dynamic operation, which may do anything
+keep: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 143 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, OSError; may allocate: line 66 allocates a T object (it escapes: stored in a literal at line 66)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, OSError; may allocate: line 0 calls $init, which allocates a T object (it escapes: stored in a literal at line 66) (line 66)

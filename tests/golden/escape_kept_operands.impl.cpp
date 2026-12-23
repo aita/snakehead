@@ -468,9 +468,10 @@ snakehead::str key_of(snakehead::Int i)
                 snakehead::shadow::root<3>(snk_roots_, k);
                 SNK_CHECK(129);
                 snakehead::shadow::safe_point();
-                snakehead::Int tmp_2 = tmp_1->n;
+                snakehead::Int tmp_2 = snakehead::int_text(tmp_1->n);
                 snakehead::shadow::root<5>(snk_roots_, tmp_2);
                 snakehead::shadow::unroot<4>(snk_roots_);
+                snakehead::shadow::safe_point();
                 Base* tmp_3 = snakehead::unbox_object<Base>(k, nullptr);
                 snakehead::shadow::root<6>(snk_roots_, tmp_3);
                 snakehead::shadow::root<3>(snk_roots_, k);

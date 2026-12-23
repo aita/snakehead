@@ -25,7 +25,7 @@ void snk_h_top();
 // The module's initialisation (str_padding_huge.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L33: main()
+// L35: main()
 void snk_h_start();
 
 }  // namespace snk::str_padding_huge

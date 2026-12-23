@@ -638,67 +638,67 @@ l 282 287
 422 187 if self.sort_keys:
 423 188 items = {k: items[k] for k in sorted(items)}
 439 189 for k, v in items.items():
-446 190 if first:
-447 191 first = False
-449 193 out.append(separator)
-451 194 self.string(k)
-453 195 out.append(self.key_separator)
-454 196 self.value(v, level + 1)
-459 197 if indent is not None:
-460 198 out.append("\n" + indent * level)
-464 199 out.append("}")
-472 27 def _escape(c: int) -> str:
-474 28 if c == 34:
-475 29 return '\\"'
-477 30 if c == 92:
-478 31 return "\\\\"
-480 32 if c == 10:
-481 33 return "\\n"
-483 34 if c == 13:
-484 35 return "\\r"
-486 36 if c == 9:
-487 37 return "\\t"
-489 38 if c == 12:
-490 39 return "\\f"
-492 40 if c == 8:
-493 41 return "\\b"
-497 42 return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
-504 45 def _plain(s: str) -> bool:
-506 48 return s.isprintable() and '"' not in s and "\\" not in s
-510 51 def _plain_ascii(s: str) -> bool:
-512 52 return s.isascii() and _plain(s)
-521 55 def encode_basestring(s: str) -> str:
-527 57 if _plain(s):
-528 58 return '"' + s + '"'
-531 59 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
-559 62 def encode_basestring_ascii(s: str) -> str:
-565 64 if _plain_ascii(s):
-566 65 return '"' + s + '"'
-568 66 out: list[str] = []
-570 67 for ch in s:
-576 68 n = ord(ch)
-579 69 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
-581 70 out.append(_escape(n))
-584 71 elif n < 127:
-585 72 out.append(ch)
-587 74 n -= 0x10000
-589 75 out.append(_escape(0xD800 | n >> 10))
-594 76 out.append(_escape(0xDC00 | n & 0x3FF))
-600 77 return '"' + "".join(out) + '"'
-604 80 def float_text(o: float, allow_nan: bool) -> str:
-610 81 if o != o:
-611 82 text = "NaN"
-619 83 elif o == float("inf"):
-622 84 text = "Infinity"
-628 85 elif o == float("-inf"):
-631 86 text = "-Infinity"
-633 88 return repr(o)
-637 89 if not allow_nan:
-639 90 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
-642 91 return text
-646 17 _HEX = "0123456789abcdef"
-649 20 _DEPTH = 50
-653 17 _HEX = "0123456789abcdef"
+448 190 if first:
+449 191 first = False
+451 193 out.append(separator)
+453 194 self.string(k)
+455 195 out.append(self.key_separator)
+456 196 self.value(v, level + 1)
+461 197 if indent is not None:
+462 198 out.append("\n" + indent * level)
+466 199 out.append("}")
+474 27 def _escape(c: int) -> str:
+476 28 if c == 34:
+477 29 return '\\"'
+479 30 if c == 92:
+480 31 return "\\\\"
+482 32 if c == 10:
+483 33 return "\\n"
+485 34 if c == 13:
+486 35 return "\\r"
+488 36 if c == 9:
+489 37 return "\\t"
+491 38 if c == 12:
+492 39 return "\\f"
+494 40 if c == 8:
+495 41 return "\\b"
+499 42 return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
+506 45 def _plain(s: str) -> bool:
+508 48 return s.isprintable() and '"' not in s and "\\" not in s
+512 51 def _plain_ascii(s: str) -> bool:
+514 52 return s.isascii() and _plain(s)
+523 55 def encode_basestring(s: str) -> str:
+529 57 if _plain(s):
+530 58 return '"' + s + '"'
+533 59 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
+561 62 def encode_basestring_ascii(s: str) -> str:
+567 64 if _plain_ascii(s):
+568 65 return '"' + s + '"'
+570 66 out: list[str] = []
+572 67 for ch in s:
+578 68 n = ord(ch)
+581 69 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
+583 70 out.append(_escape(n))
+586 71 elif n < 127:
+587 72 out.append(ch)
+589 74 n -= 0x10000
+591 75 out.append(_escape(0xD800 | n >> 10))
+596 76 out.append(_escape(0xDC00 | n & 0x3FF))
+602 77 return '"' + "".join(out) + '"'
+606 80 def float_text(o: float, allow_nan: bool) -> str:
+612 81 if o != o:
+613 82 text = "NaN"
+621 83 elif o == float("inf"):
+624 84 text = "Infinity"
+630 85 elif o == float("-inf"):
+633 86 text = "-Infinity"
+635 88 return repr(o)
+639 89 if not allow_nan:
+641 90 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
+644 91 return text
+648 17 _HEX = "0123456789abcdef"
+651 20 _DEPTH = 50
+655 17 _HEX = "0123456789abcdef"
 file json.encoder.cppm ../../stdlib/json/encoder.py
 59 25 class JSONEncoder:
 101 187 class _Writer:

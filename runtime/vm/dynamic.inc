@@ -35,7 +35,8 @@ snakehead::Any key_any(Word key)
 [[noreturn]] void throw_key(Word key)
 {
     {   // the report's message and str(e)'s, as dict.hpp's fault_key: destroyed before the jump
-        const std::string text = any_text(key, false);
+        std::string text;
+        snakehead::report_text([](const void* k, std::string& out) { out = any_text(*static_cast<const Word*>(k), false); }, &key, text);
         snakehead::fault_stage(text.data(), text.size());
     }
     snakehead::tuple_of<snakehead::Any> args;
@@ -3005,10 +3006,8 @@ struct FormatArgs {
         throw_key(of_str(str(name)));
     }
     Word attr(Word v, std::string_view name) { return dyn_getattr(v, name); }
-    Word item(Word v, std::string_view key, bool index)
-    {
-        return dyn_getitem(v, index ? box_int(std::stoll(std::string(key))) : of_str(str(key)));
-    }
+    Word item(Word v, std::string_view key) { return dyn_getitem(v, of_str(str(key))); }
+    Word item(Word v, std::int64_t index) { return dyn_getitem(v, box_int(index)); }
     std::string text(Word v, char conversion, const std::string& spec)
     {
         if (conversion == 'a')

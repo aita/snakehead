@@ -33,39 +33,39 @@ f 185 193 63 __init__
 212 26 def names(p: Pair) -> list[str]:
 217 27 out: list[str] = []
 223 28 for k, v in vars(p).items():
-234 29 out.append(k)
-237 30 return out
-f 213 238 26 names
-241 33 def what(p: Pair) -> str:
-248 35 case Pair(1, yy):
-264 36 return "one, y=" + yy
-265 37 case Pair(y=yy):
-270 38 return "y=" + yy
-272 40 return "none"
-f 242 274 33 what
-277 70 def pnames(p: Point) -> list[str]:
-282 71 out: list[str] = []
-288 72 for k, v in vars(p).items():
-299 73 out.append(k)
-302 74 return out
-f 278 303 70 pnames
-306 77 def main() -> None:
-326 78 c: Pair = Maybe(False)
-329 79 d: Pair = Maybe(False)
-334 80 print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
-353 81 c.x = 1
-354 82 d.x = 1
-356 83 print(repr(c), c == d, names(c), what(c))
-376 84 c.y += "e"
-382 85 print(c.y, names(c), what(c), c == d)
-403 86 print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
-430 87 a: Point = Some(True, 7)
-433 88 b: Point = Some(True, 3)
-436 89 e: Point = Some(False, 0)
-440 90 print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
-472 91 b.w = 4
-473 92 setattr(e, ["w"][0], 1)
-479 93 print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
-496 94 late: Point = Late()
-500 95 print(pnames(late), late.w)
-f 307 510 77 main
+236 29 out.append(k)
+239 30 return out
+f 213 240 26 names
+243 33 def what(p: Pair) -> str:
+250 35 case Pair(1, yy):
+266 36 return "one, y=" + yy
+267 37 case Pair(y=yy):
+272 38 return "y=" + yy
+274 40 return "none"
+f 244 276 33 what
+279 70 def pnames(p: Point) -> list[str]:
+284 71 out: list[str] = []
+290 72 for k, v in vars(p).items():
+303 73 out.append(k)
+306 74 return out
+f 280 307 70 pnames
+310 77 def main() -> None:
+330 78 c: Pair = Maybe(False)
+333 79 d: Pair = Maybe(False)
+338 80 print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
+357 81 c.x = 1
+358 82 d.x = 1
+360 83 print(repr(c), c == d, names(c), what(c))
+380 84 c.y += "e"
+386 85 print(c.y, names(c), what(c), c == d)
+407 86 print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
+434 87 a: Point = Some(True, 7)
+437 88 b: Point = Some(True, 3)
+440 89 e: Point = Some(False, 0)
+444 90 print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
+476 91 b.w = 4
+477 92 setattr(e, ["w"][0], 1)
+483 93 print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
+500 94 late: Point = Late()
+504 95 print(pnames(late), late.w)
+f 311 514 77 main

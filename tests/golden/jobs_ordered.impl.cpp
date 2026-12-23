@@ -189,7 +189,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::print("all submitted");
     snakehead::shadow::safe_point();
-    snakehead::Future<snakehead::Int>* c;
+    snakehead::Future<snakehead::Int>* c = nullptr;
     // L39: for c in reversed(cs):
     //          try:
     //              print("half", c.result())

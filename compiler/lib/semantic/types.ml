@@ -215,11 +215,22 @@ let param_may_be_object n =
   | Some (TConstraints cs) -> List.exists (function TClass _ -> true | _ -> false) cs
   | Some _ -> false
 
+(* The class whose generated method [name] an object of [c] has: [c], or the nearest class above it
+   that generates one ([flag]) with none written on the way (a dataclass made with eq=False, a
+   plain subclass: it inherits it). *)
+let rec generated_by flag name (c : cls) =
+  let g = generic_of c in
+  if List.exists (fun m -> m.mname = name) g.methods then None
+  else if g.dataclass && flag g then Some g
+  else match c.base with Some b when (not b.cbuiltin) && b.chost = None -> generated_by flag name b | _ -> None
+
+let has_gen_eq (c : cls) = generated_by (fun g -> g.deq) "__eq__" c <> None
+
 (* A type whose == CPython takes from an __eq__ (a dataclass's or a class's own), where the
    generated code would compare objects by identity: `in`, index(), count() and remove() on a
    list of it call each element's __eq__ in order (snakehead::py_contains). *)
 let rec compared_by_eq = function
-  | TClass k -> k.dataclass || find_method k "__eq__" <> None
+  | TClass k -> k.dataclass || has_gen_eq k || find_method k "__eq__" <> None
   | TVar n -> param_may_be_object n
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t -> compared_by_eq t
@@ -908,7 +919,10 @@ let rec dyn_reads_as (t : ty) =
   | TAny | TInt | TFloat | TBool | TStr | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
   | TOptional t -> dyn_reads_as t
   | TList e -> dyn_reads_as e && (match e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
-  | TFunc _ | TGen _ | TIter _ -> true   (* its type arguments not checked *)
+  (* a function or an iterator of dynamic code takes and gives Anys, which typed code would read as
+     its own types' values *)
+  | TFunc (ps, r) -> List.for_all (fun p -> p = TAny) ps && (r = TAny || r = TNone)
+  | TIter t | TGen (t, _, _) -> t = TAny
   | TClass _ -> unboxable t = None
   | TTuple ts -> List.for_all dyn_reads_as ts   (* a copy *)
   | TUnion ts -> List.for_all dyn_union_member ts
@@ -949,6 +963,8 @@ let dyn_to loc ~target (e : expr) =
       dyn "builtin:union" TAny loc (e :: mk (Str (ty_name target)) TStr loc :: List.map type_of ts)
     | _ -> e in
   if dyn_reads_as target then Builtin_facts.call (DynTo target) target loc [ e ]
+  else if (match target with TFunc _ | TOptional (TFunc _) -> true | _ -> false) then
+    error loc "a function held in an untyped name of dynamic code where %s is expected is not supported yet: it takes and gives Anys (write it there, as a lambda or as the name of a def with hints)" (ty_name target)
   else error loc "an Any value of dynamic code where %s is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)" (ty_name target)
 
 (* The Literal value a constant expression is: an int, str or bool literal, -n, an Enum member,
