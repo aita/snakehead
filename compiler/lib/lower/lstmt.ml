@@ -382,6 +382,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         else C.s (C.ExprS (C.Call (C.Id "snakehead::replace", [ C.Id (var_id v); C.Id t ])))) vs items in
     split (List.concat_map snd items) stores
   | Unpack (vs, x) ->
+    need_parts x.ty;
     let all_init = List.for_all (fun v -> Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) vs && fx.gen = None in
     let pre, cx = match x.e with Call (c, a, o) -> lcall fx sx ~top:true x c a o | _ -> lexpr fx sx x in
     let check = if raises_call x then [ check_stmt fx sx ] else [] in
@@ -478,6 +479,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     in
     match unpacked with
     | Some (vs, rest) ->
+      need_parts v.vty;
       let body = loop_flags lp (polled fx sx' s (lblock fx sx' rest)) in
       split pre [ C.s (C.ForEach ("auto", "[" ^ String.concat ", " (List.map (fun (x : var) -> x.cname_) vs) ^ "]", cl, body)) ]
     | None ->

@@ -605,7 +605,8 @@ MINI_ARENA_NEEDS = {
     "int_divide_big": 2 << 20,
 }
 
-RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"
+# (-Wno-reserved-module-identifier: a module of the program may be named _scan)
+RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare -Wno-reserved-module-identifier"
 
 
 def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:

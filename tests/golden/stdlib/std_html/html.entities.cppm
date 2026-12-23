@@ -12,6 +12,7 @@
 // this repository). Changes: type annotations; the reverse tables as comprehensions.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module html.entities;
