@@ -38,6 +38,8 @@ and printable_now ~try_ (loc : A.loc) (t : ty) =
   let seen = ref [] in
   (* the dataclasses whose repr_ the text needs *)
   let shown = ref [] in
+  (* the first field of a dataclass on the way that has no text, for the message *)
+  let blamed = ref None in
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ -> true
     | TLiteral (b, _) -> ok b
@@ -62,7 +64,12 @@ and printable_now ~try_ (loc : A.loc) (t : ty) =
          known where the class's or the function's arguments are) *)
       List.for_all (fun (k : cls) ->
           (not k.dataclass) || (not k.drepr) || find_method k "__repr__" <> None
-          || List.for_all (fun f -> match member_ty c f.fty with TFixed _ -> true | t -> mentions_any t || has_type_var t || ok t)
+          || List.for_all (fun f -> match member_ty c f.fty with
+              | TFixed _ -> true
+              | t ->
+                let fine = mentions_any t || has_type_var t || ok t in
+                if not fine && !blamed = None then blamed := Some (k, f, t);
+                fine)
                (List.filter (fun f -> f.fopts.frepr) (dc_fields k))) !below
     | TType _ | TExcType -> true   (* <class 'mod.C'> *)
     | TTuple ts -> List.for_all ok ts
@@ -102,7 +109,14 @@ and printable_now ~try_ (loc : A.loc) (t : ty) =
   else if fine then ()
   else if mentions_any t then
     error loc "printing a %s is not supported: its Any values must be narrowed before they are printed" (ty_name t)
-  else error loc "printing a %s is not supported yet" (ty_name t)
+  else match !blamed with
+    | Some (k, f, ((TClass c | TOptional (TClass c)) as ft)) when find_method c "__repr__" = None ->
+      error loc "printing a %s is not supported yet: %s's field %s is a %s, and %s has no __repr__ (write one, or leave the field out with field(repr=False))"
+        (ty_name t) k.cname f.fname (ty_name ft) c.cname
+    | Some (k, f, ft) ->
+      error loc "printing a %s is not supported yet: %s's field %s is a %s, which has no text yet (field(repr=False) leaves it out)"
+        (ty_name t) k.cname f.fname (ty_name ft)
+    | None -> error loc "printing a %s is not supported yet" (ty_name t)
 
 (* Each built-in's facts (info_of), and the calls of built-ins that carry them *)
 include Builtin_facts

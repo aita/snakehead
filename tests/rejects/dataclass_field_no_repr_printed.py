@@ -1,4 +1,4 @@
-# error: 19:11: printing a F is not supported yet
+# error: 19:11: printing a F is not supported yet: F's field k is a K, and K has no __repr__ (write one, or leave the field out with field(repr=False))
 """A dataclass whose field's class has no __repr__: CPython's text has the object's address."""
 from dataclasses import dataclass
 
