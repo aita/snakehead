@@ -74,20 +74,19 @@ snakehead::Int Holder::use()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int first;
-    SNK_ROOTS(depth_.context(), snakehead::Int, Gate*, Gate*);
-    snakehead::shadow::root<0>(snk_roots_, first);
     Gate* old;
-    snakehead::with_(snk_fn_, 22, g, [&](bool) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<0>(snk_roots_, first = g->n);
-        snakehead::shadow::root<1>(snk_roots_, old = g);
-        // L25: self.g = Gate()
-        Gate* gate_1 = snakehead::init(snakehead::make<Gate>());
-        snakehead::shadow::root<2>(snk_roots_, gate_1);
-        SNK_CHECK(25);
-        snakehead::shadow::safe_point();
-        g = gate_1;
-    });
+    {
+        auto&& snk_held_1 = g;
+        snakehead::with_(snk_fn_, 22, snk_held_1, [&](bool) {
+            SNK_FRAME(void);
+            first = g->n;
+            old = g;
+            // L25: self.g = Gate()
+            Gate* gate_1 = snakehead::init(snakehead::make<Gate>());
+            SNK_CHECK(25);
+            g = gate_1;
+        });
+    }
     SNK_PASS
     return snakehead::own::add<1>(snakehead::own::add<1>(first * 10, old->n), g->n);
 }
@@ -110,30 +109,31 @@ void main()
     static constexpr snakehead::Function fn_{"main", "with_field.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, Gate*, Holder*,
+              snakehead::shadow::ErasedWide);
     snakehead::stack<Holder> holder_obj;
-    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, Gate*, Holder*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, holder_obj);
     Gate* g = snakehead::init(snakehead::make<Gate>());
     snakehead::shadow::root<1>(snk_roots_, g);
     SNK_CHECK(30);
-    snakehead::shadow::safe_point();
     Holder* h = snakehead::init(holder_obj.make(), g);
     snakehead::shadow::root<2>(snk_roots_, h);
-    snakehead::shadow::root<1>(snk_roots_, g);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     // L32: print(h.use(), g.n)
     snakehead::Int use_1 = h->use();
-    snakehead::shadow::root<3>(snk_roots_, use_1);
     SNK_CHECK(32);
-    snakehead::shadow::safe_point();
     snakehead::print(use_1, g->n);
-    snakehead::shadow::root<3>(snk_roots_, use_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 33, h->g, [&](bool entered) {
-        snakehead::print(entered, h->g->n);
-        snakehead::shadow::safe_point();
-    });
+    {
+        auto&& snk_held_2 = h->g;
+        snakehead::shadow::root<3>(snk_roots_, snk_held_2);
+        snakehead::with_(snk_fn_, 33, snk_held_2, [&](bool entered) {
+            snakehead::print(entered, h->g->n);
+            snakehead::shadow::safe_point();
+        });
+    }
     SNK_PASS
     snakehead::print(h->g->n);
     snakehead::shadow::safe_point();

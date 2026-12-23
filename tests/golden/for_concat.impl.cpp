@@ -30,10 +30,7 @@ Box* Box::next()
     SNK_ENTER();
     // L6: return Box(self.n + 1)
     Box* box_1 = snakehead::init(snakehead::make<Box>(), n + 1);
-    SNK_ROOTS(depth_.context(), Box*);
-    snakehead::shadow::root<0>(snk_roots_, box_1);
     SNK_CHECK(6);
-    snakehead::shadow::safe_point();
     return box_1;
 }
 
@@ -57,40 +54,34 @@ void main()
     SNK_ENTER();
     // L10: a = [Box(1), Box(2)]
     Box* box_1 = snakehead::init(snakehead::make<Box>(), 1);
-    SNK_ROOTS(depth_.context(), Box*, Box*, snakehead::list<Box*>, Box*, snakehead::list<Box*>,
-              snakehead::Int, snakehead::shadow::ErasedWide, Box*);
-    snakehead::shadow::root<0>(snk_roots_, box_1);
     SNK_CHECK(10);
-    snakehead::shadow::safe_point();
     Box* box_2 = snakehead::init(snakehead::make<Box>(), 2);
-    snakehead::shadow::root<1>(snk_roots_, box_2);
     SNK_CHECK(10);
-    snakehead::shadow::safe_point();
     snakehead::list<Box*> a{box_1, box_2};
-    snakehead::shadow::root<2>(snk_roots_, a);
     // L11: b = [Box(3)]
     Box* box_3 = snakehead::init(snakehead::make<Box>(), 3);
-    snakehead::shadow::root<3>(snk_roots_, box_3);
     SNK_CHECK(11);
-    snakehead::shadow::safe_point();
     snakehead::list<Box*> b{box_3};
-    snakehead::shadow::root<4>(snk_roots_, b);
     snakehead::Int total = 0;
-    snakehead::shadow::root<5>(snk_roots_, total);
+    SNK_ROOTS(depth_.context(), snakehead::list<Box*>, snakehead::list<Box*>, snakehead::Int,
+              snakehead::shadow::ErasedWide, Box*);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::root<2>(snk_roots_, total);
     {
         auto&& snk_held_1 = a + b;
-        snakehead::shadow::root<6>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
         for (Box* x : snk_held_1) {
-            snakehead::shadow::root<7>(snk_roots_, x);
+            snakehead::shadow::root<4>(snk_roots_, x);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(13);
             Box* y = x->next();
             SNK_CHECK(14);
-            snakehead::shadow::root<5>(snk_roots_, total += y->n + x->n);
+            snakehead::shadow::root<2>(snk_roots_, total += y->n + x->n);
         }
     }
     snakehead::print(total);
-    snakehead::shadow::root<5>(snk_roots_, total);
+    snakehead::shadow::root<2>(snk_roots_, total);
     snakehead::shadow::safe_point();
 }
 

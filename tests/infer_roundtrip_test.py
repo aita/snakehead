@@ -552,6 +552,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/super_init_skipped_pattern.py::of_any": BY_DESIGN_ANY,
     "tests/cases/super_init_skipped_protocol.py::rename": BY_DESIGN_PROTOCOL,
     "tests/cases/super_init_skipped_protocol.py::keep": BY_DESIGN_PROTOCOL,
+    "tests/cases/with_field.py::Gate.__enter__": WITH_UNHINTED,
+    "tests/cases/with_field.py::Gate.__exit__": WITH_UNHINTED,
     "tests/cases/shadow_roots.py::Quiet.__exit__": WITH_UNHINTED,
     "tests/cases/shadow_roots.py::Mgr.__enter__": WITH_UNHINTED,
     "tests/cases/shadow_roots.py::Mgr.__exit__": WITH_UNHINTED,

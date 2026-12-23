@@ -19,21 +19,21 @@ f 40 47 13 __exit__
 67 19 self.g = g
 f 63 68 18 __init__
 71 21 def use(self) -> int:
-80 22 with self.g:
+78 22 with self.g:
 82 23 first = self.g.n
 83 24 old = self.g
 85 25 self.g = Gate()
-l 80 90
-91 22 with self.g:
-92 26 return first * 10 + old.n + self.g.n
-f 72 93 21 use
-108 29 def main() -> None:
+l 80 88
+90 22 with self.g:
+91 26 return first * 10 + old.n + self.g.n
+f 72 92 21 use
+107 29 def main() -> None:
 116 30 g = Gate()
-120 31 h = Holder(g)
-126 32 print(h.use(), g.n)
-133 33 with h.g as entered:
-134 34 print(entered, h.g.n)
-l 133 136
+119 31 h = Holder(g)
+124 32 print(h.use(), g.n)
+129 33 with h.g as entered:
+133 34 print(entered, h.g.n)
+l 132 135
 137 33 with h.g as entered:
 138 35 print(h.g.n)
-f 109 140 29 main
+f 108 140 29 main
