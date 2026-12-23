@@ -438,6 +438,204 @@ snk_range snk_text_strip_word(const char* t, size_t n, bool last)
     return r;
 }
 
+// The length of the code point whose first byte is at `at`
+SNK_FORCE_INLINE size_t point_size(const char* t, size_t n, size_t at)
+{
+    size_t end = at + 1;
+    while (end < n && snk_utf8_is_continuation(low::load<char>(t, end)))
+        end += 1;
+    return end - at;
+}
+
+snk_range snk_text_strip_set(const char* t, size_t n, const char* set, size_t nset, bool left, bool right)
+{
+    // (a code point's bytes are found in a text only where it is)
+    snk_range r;
+    r.begin = 0;
+    r.end = n;
+    while (left && r.begin < r.end) {
+        const size_t size = point_size(t, r.end, r.begin);
+        if (snk_bytes_find(set, nset, low::at(t, r.begin), size, 0) == snk_not_found)
+            break;
+        r.begin += size;
+    }
+    while (right && r.end > r.begin) {
+        const size_t start = snk_utf8_back(t, r.end);
+        if (snk_bytes_find(set, nset, low::at(t, start), r.end - start, 0) == snk_not_found)
+            break;
+        r.end = start;
+    }
+    return r;
+}
+
+// Whether the code point at `at` is whitespace, and how many bytes it has
+struct spaced {
+    size_t size;
+    bool space;
+};
+SNK_FORCE_INLINE spaced space_at(const char* t, size_t n, size_t at)
+{
+    spaced r;
+    const char c = low::load<char>(t, at);
+    if (static_cast<uint8_t>(c) < 0x80) {
+        r.size = 1;
+        r.space = snk_is_space(static_cast<uint8_t>(c));
+        return r;
+    }
+    const snk_utf8_point p = snk_utf8_decode(t, n, at);
+    r.size = p.next - at;
+    r.space = snk_is_space(p.code);
+    return r;
+}
+
+snk_range snk_text_word(const char* t, size_t n, size_t at)
+{
+    snk_range r;
+    r.begin = at;
+    while (r.begin < n) {
+        const spaced s = space_at(t, n, r.begin);
+        if (!s.space)
+            break;
+        r.begin += s.size;
+    }
+    r.end = r.begin;
+    while (r.end < n) {
+        const spaced s = space_at(t, n, r.end);
+        if (s.space)
+            break;
+        r.end += s.size;
+    }
+    return r;
+}
+
+snk_line snk_text_line(const char* t, size_t n, size_t at)
+{
+    snk_line r;
+    for (size_t i = at; i < n; ++i) {
+        const uint8_t b = low::load<uint8_t>(t, i);
+        // of the breaks past ASCII, U+0085 starts with C2, U+2028 and U+2029 with E2
+        if (b >= 0x20 && b != 0xC2 && b != 0xE2)
+            continue;
+        const snk_utf8_point p = snk_utf8_decode(t, n, i);
+        if (!snk_is_line_break(p.code))
+            continue;
+        r.end = i;
+        r.next = p.next;
+        if (b == '\r' && p.next < n && low::load<char>(t, p.next) == '\n')
+            r.next += 1;   // \r\n is one break
+        return r;
+    }
+    r.end = n;
+    r.next = n;
+    return r;
+}
+
+void snk_text_map_ascii(char* out, const char* t, size_t n, snk_case how)
+{
+    if (how == SNK_CASE_UPPER) {
+        snk_bytes_upper(out, t, n);
+        return;
+    }
+    if (how == SNK_CASE_LOWER || how == SNK_CASE_FOLD || (how == SNK_CASE_CAPITALIZE && n > 0)) {
+        snk_bytes_lower(out, t, n);
+        if (how == SNK_CASE_CAPITALIZE)
+            low::store<char>(out, 0, snk_ascii_to_upper(low::load<char>(t, 0)));
+        return;
+    }
+    if (how == SNK_CASE_SWAP) {
+        for (size_t i = 0; i < n; ++i) {   // (a letter's two cases differ in one bit)
+            const char c = low::load<char>(t, i);
+            low::store<char>(out, i, static_cast<char>(c ^ (snk_ascii_is_letter(c) ? 0x20 : 0)));
+        }
+        return;
+    }
+    bool cased = false;
+    for (size_t i = 0; i < n; ++i) {
+        const char c = low::load<char>(t, i);
+        low::store<char>(out, i, cased ? snk_ascii_to_lower(c) : snk_ascii_to_upper(c));
+        cased = snk_ascii_is_letter(c);
+    }
+}
+
+// The byte `step` code points after the one at `at`, or before it
+SNK_FORCE_INLINE size_t stepped(const char* t, size_t n, size_t at, int64_t step)
+{
+    if (step > 8)
+        return snk_utf8_forward(t, n, at, step);
+    if (step < -8)
+        return snk_utf8_backward(t, at, -step);
+    size_t to = at;
+    for (int64_t k = step; k > 0; --k)
+        to += point_size(t, n, to);
+    for (int64_t k = step; k < 0; ++k)
+        to = snk_utf8_back(t, to);
+    return to;
+}
+
+size_t snk_text_step(char* out, const char* t, size_t n, size_t at, int64_t step, int64_t count)
+{
+    if (out == nullptr && step == -1)   // all from the last one to the end of the first
+        return at + point_size(t, n, at) - snk_utf8_backward(t, at, count - 1);
+    size_t size = 0;
+    size_t from = at;
+    for (int64_t left = count; left > 0; --left) {
+        const size_t bytes = point_size(t, n, from);
+        for (size_t i = 0; out != nullptr && i < bytes; ++i)
+            low::store<char>(out, size + i, low::load<char>(t, from + i));
+        size += bytes;
+        if (left > 1)
+            from = stepped(t, n, from, step);
+    }
+    return size;
+}
+
+snk_expanded snk_text_expand_tabs(char* out, const char* t, size_t n, int32_t tab)
+{
+    snk_expanded r;
+    r.size = 0;
+    r.length = 0;
+    int64_t column = 0;
+    size_t from = 0;   // what is not written yet
+    for (size_t i = 0; i < n; ++i) {
+        const char c = low::load<char>(t, i);
+        if (c != '\t') {
+            const int64_t one = snk_utf8_is_continuation(c) ? 0 : 1;
+            r.length += one;
+            column = c == '\n' || c == '\r' ? 0 : column + one;
+            continue;
+        }
+        const int64_t spaces = tab > 0 ? tab - column % tab : 0;
+        if (out != nullptr) {
+            snk_bytes_copy(low::at(out, static_cast<size_t>(r.size)), low::at(t, from), i - from);
+            low::fill(low::at(out, static_cast<size_t>(r.size) + (i - from)), ' ', static_cast<size_t>(spaces));
+        }
+        r.size += i - from + static_cast<uint64_t>(spaces);
+        r.length += spaces;
+        column += spaces;
+        from = i + 1;
+    }
+    if (out != nullptr)
+        snk_bytes_copy(low::at(out, static_cast<size_t>(r.size)), low::at(t, from), n - from);
+    r.size += n - from;
+    return r;
+}
+
+void snk_text_interleave(char* out, const char* t, size_t n, const char* r, size_t nr, int64_t count)
+{
+    size_t to = 0, from = 0;
+    for (int64_t left = count; left > 0; --left) {
+        snk_bytes_copy(low::at(out, to), r, nr);
+        to += nr;
+        if (from < n) {
+            const size_t size = point_size(t, n, from);
+            snk_bytes_copy(low::at(out, to), low::at(t, from), size);
+            to += size;
+            from += size;
+        }
+    }
+    snk_bytes_copy(low::at(out, to), low::at(t, from), n - from);
+}
+
 // -- numbers -----------------------------------------------------------------------------
 
 // Decimal digits come in runs of ten from 0 (a Unicode stability policy), so a digit's value is

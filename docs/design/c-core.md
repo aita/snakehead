@@ -46,11 +46,11 @@ type of the C++ layer stays above it, in `bigint.cpp`, `str.cpp` and `bytes.cpp`
 | In the core | In the C++ layer |
 |---|---|
 | digits: every operation on words and cells | which exception a status is, and its text |
-| UTF-8 forward and backward, searches, stripping, case, `repr`, parsing, hexadecimal: of a pointer and a size | allocating a str or a bytes, its cached length and its hash |
+| UTF-8 forward and backward, searches, stripping, words and lines, case, stepped slices, tabs, repeating, `repr`, parsing, hexadecimal: of a pointer and a size | allocating a str or a bytes, its cached length and its hash |
 | a float's digits and text, a text's float, `round()`, a format spec read, grouping and padding as numbers | the messages of a wrong spec, and putting fill, sign and body together |
 | the hash of a number, of bytes and of a text, and the steps of a tuple's and a frozenset's | which hash a static type has, and a nan's error |
 | the bounds of `s[start:end]` as numbers (`snk_adjust_range`) | an omitted bound as an argument (`Bound`), and the wrapper str and bytes share (`runtime/src/bounds.hpp`) |
-| | what needs a container or a growing buffer: `split`, `join`, `replace`, `expandtabs`, codecs |
+| | what makes a container or needs a growing buffer: the lists of `split`, `join`, `replace`, codecs |
 | | which methods give back the str they were given (`str.hpp`) |
 
 A line moves down when the thing it names does: the right column's fifth and sixth rows with the containers.
@@ -68,6 +68,26 @@ unit changes nothing, and it uses `mul_wide`, never a 128-bit type.
   or a value too close to a middle for that error, are made exactly, nineteen at a time.
 - **One table** serves all three: 10**k to 128 bits for k from -342 to 325, rebuilt from every 27th in
   two more products. It takes 800 bytes instead of 10,688 (`tools/number_tables.py`).
+
+## Text of a size worked out first
+
+`upper`, `title`, `center`, `zfill`, `s * n`, `expandtabs`, `s[::-1]` and `replace("", r)` made a
+`std::string` and then a str of it. Now the size and the length are worked out first and the core writes into the new
+str itself. The lists of `split`, `splitlines` and `rsplit` are filled as the core finds each part.
+Instructions, before and after (the strs made are given back at once):
+
+| | gcc 13 | clang 18 |
+|---|---|---|
+| `split()` into 12 words | 6,130 → 5,215 | 5,787 → 5,129 |
+| `split(",", 3)` | 2,412 → 1,533 | 2,401 → 1,578 |
+| `splitlines()` of 5 short lines | 2,828 → 2,267 | 2,464 → 2,339 |
+| `upper()` of 55 characters | 1,201 → 826 | 1,109 → 393 |
+| `center(30)` | 1,530 → 497 | 1,433 → 441 |
+| `"-" * 60` | 2,757 → 469 | 2,725 → 446 |
+| `s[::-1]` of 55 characters | 1,823 → 728 | 1,720 → 710 |
+| `s[::-1]`, not ASCII | 2,887 → 2,165 | 2,876 → 2,724 |
+
+Of 24 workloads the largest increase is `split()` of Japanese text with clang (3,615 → 3,753).
 
 ## hash()
 

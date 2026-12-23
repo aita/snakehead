@@ -184,6 +184,24 @@ snk_unhexed snk_bytes_from_hex(char* out, const char* text, size_t n)
     }
 }
 
+void snk_bytes_repeat(char* out, const char* unit, size_t nu, size_t count)
+{
+    const size_t size = nu * count;
+    if (size == 0)
+        return;
+    if (nu == 1) {
+        low::fill(out, low::load<uint8_t>(unit, 0), count);
+        return;
+    }
+    low::copy(out, unit, nu);
+    size_t done = nu;
+    while (done < size) {   // what is there already, again
+        const size_t more = size - done < done ? size - done : done;
+        low::copy(low::at(out, done), out, more);
+        done += more;
+    }
+}
+
 }  // extern "C"
 
 }  // namespace snakehead::core::bytes

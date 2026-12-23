@@ -72,12 +72,16 @@ SNK_LOW void snk_bytes_copy(char* to, const char* from, size_t n)
     }
 }
 
+// `count` times the nu bytes at `unit`, into count * nu bytes.
+void snk_bytes_repeat(char* out, const char* unit, size_t nu, size_t count);
+
 bool snk_bytes_is_ascii(const char* s, size_t n);
 
 // -- ASCII -----------------------------------------------------------------------------------
 
 inline bool snk_ascii_is_lower(char c) { return c >= 'a' && c <= 'z'; }
 inline bool snk_ascii_is_upper(char c) { return c >= 'A' && c <= 'Z'; }
+inline bool snk_ascii_is_letter(char c) { return static_cast<uint8_t>((c | 0x20) - 'a') < 26; }
 inline bool snk_ascii_is_digit(char c) { return c >= '0' && c <= '9'; }
 inline char snk_ascii_to_upper(char c) { return snk_ascii_is_lower(c) ? static_cast<char>(c - 32) : c; }
 inline char snk_ascii_to_lower(char c) { return snk_ascii_is_upper(c) ? static_cast<char>(c + 32) : c; }

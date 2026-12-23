@@ -204,6 +204,40 @@ snk_range snk_text_strip_number(const char* t, size_t n);
 // A text less a word, the code points up to whitespace: the first one, or with `last` the last.
 snk_range snk_text_strip_word(const char* t, size_t n, bool last);
 
+// What is left of t less the code points of the text `set` at its ends.
+snk_range snk_text_strip_set(const char* t, size_t n, const char* set, size_t nset, bool left, bool right);
+
+// split(): the next word at or after byte `at`; begin is n where there is none.
+snk_range snk_text_word(const char* t, size_t n, size_t at);
+
+// splitlines(): the line that starts at byte `at`: where its text ends, and where the next one starts, past
+// the line's break. At the text's end without a break both are n.
+struct snk_line {
+    size_t end;
+    size_t next;
+};
+snk_line snk_text_line(const char* t, size_t n, size_t at);
+
+// -- text of a size worked out first ---------------------------------------------------------
+
+// An ASCII text in another case, into n bytes.
+void snk_text_map_ascii(char* out, const char* t, size_t n, snk_case how);
+
+// s[a:b:step] of a text, `count` (one or more) code points of it from the one at byte `at` on: their bytes, into
+// `out` where it is not null.
+size_t snk_text_step(char* out, const char* t, size_t n, size_t at, int64_t step, int64_t count);
+
+// expandtabs(): its size and its length, and the text into `out` where that is not null.
+struct snk_expanded {
+    uint64_t size;
+    int64_t length;
+};
+snk_expanded snk_text_expand_tabs(char* out, const char* t, size_t n, int32_t tab);
+
+// t with r before each of its first `count` code points, and at its end where there are fewer:
+// what replace("", r) makes; n + count * nr bytes, of a count that is at most the length and one.
+void snk_text_interleave(char* out, const char* t, size_t n, const char* r, size_t nr, int64_t count);
+
 // -- numbers ---------------------------------------------------------------------------------
 
 // t with each Unicode decimal digit as its ASCII digit, as int() and float() read it, into out (n

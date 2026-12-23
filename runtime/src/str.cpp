@@ -158,7 +158,6 @@ void encode(char32_t c, std::string& out)
     else
         out.append(bytes, n);
 }
-bool is_space(char32_t c) { return snk_is_space(c); }
 
 // The first match of p in t at `from` or after, and the last one: npos without one
 static_assert(std::string_view::npos == snk_not_found);
@@ -197,25 +196,10 @@ std::vector<char32_t> decode_all(std::string_view t)
     return out;
 }
 
-str strip_chars(std::string_view t, std::string_view chars, bool left, bool right)
+std::string_view strip_chars(std::string_view t, std::string_view chars, bool left, bool right)
 {
-    const std::vector<char32_t> set = decode_all(chars);
-    const auto member = [&](char32_t c) { return std::find(set.begin(), set.end(), c) != set.end(); };
-    std::size_t begin = 0, end = t.size();
-    while (left && begin < end) {
-        std::size_t next = begin;
-        if (!member(decode(t, next)))
-            break;
-        begin = next;
-    }
-    while (right && end > begin) {
-        const std::size_t start = snk_utf8_back(t.data(), end);
-        std::size_t at = start;
-        if (!member(decode(t, at)))
-            break;
-        end = start;
-    }
-    return str(t.substr(begin, end - begin));
+    const snk_range r = snk_text_strip_set(t.data(), t.size(), chars.data(), chars.size(), left, right);
+    return t.substr(r.begin, r.end - r.begin);
 }
 
 }  // namespace
@@ -330,6 +314,37 @@ str part_of(const str& whole, std::string_view text)
     const StrObject* const o = whole.object();
     const bool ascii_only = o == nullptr || o->length == static_cast<std::int64_t>(o->size);
     return str::of_object(new_str(text, ascii_only ? static_cast<std::int64_t>(text.size()) : code_points(text)));
+}
+
+// A str of `size` bytes and `length` code points, which write(char*) writes in its place.
+template <class Write>
+str written(std::size_t size, std::int64_t length, Write write)
+{
+    if (size <= 1) {   // (an object of static storage, if it is ASCII)
+        char one[1];
+        write(one);
+        return str::of_object(new_str(std::string_view(one, size), length));
+    }
+    StrObject* const o = blank(cell_bytes(size, length), size, length);
+    o->indexed = wants_index(size, length) ? 1 : 0;
+    write(o->data());
+    return str::of_object(o);
+}
+// `size` and `count` times `each` bytes more, or the fatal error where that is more than a heap can hold
+std::size_t size_with(std::size_t size, std::uint64_t count, std::size_t each)
+{
+    constexpr auto most = static_cast<std::size_t>(PTRDIFF_MAX);
+    if (each != 0 && count > (most - size) / each) [[unlikely]]
+        detail::request_refused(UINT64_MAX);
+    return size + static_cast<std::size_t>(count) * each;
+}
+// t with `count` times r between its code points (snk_text_interleave)
+str interleaved(const str& s, std::string_view r, std::int64_t count)
+{
+    const std::string_view t = s.view();
+    const std::int64_t length = s.size().value(), times = (std::min)(count, length + 1);
+    return written(size_with(t.size(), static_cast<std::uint64_t>(times), r.size()), length + times * code_points(r),
+                   [&](char* out) { snk_text_interleave(out, t.data(), t.size(), r.data(), r.size(), times); });
 }
 
 // Copies n bytes; a short text (most pieces of a join or a split) without a call.
@@ -503,25 +518,14 @@ str str::slice_stepped(Bound start, Bound stop, Int step) const
         const std::size_t from = offset_of(*this, r.start);
         return of_object(new_str(t.substr(from, offset_of(*this, r.start + r.count) - from), r.count));
     }
-    std::string out;
-    if (all_ascii()) {
-        out.reserve(static_cast<std::size_t>(r.count));
-        for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
-            out += t[static_cast<std::size_t>(i)];
-        return str(std::move(out));
-    }
-    // where each code point starts, and the end
-    std::vector<std::size_t> at;
-    at.reserve(static_cast<std::size_t>(n) + 1);
-    for (std::size_t b = 0; b < t.size(); ++b)
-        if (!continuation(t[b]))
-            at.push_back(b);
-    at.push_back(t.size());
-    for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step) {
-        const auto c = static_cast<std::size_t>(i);
-        out.append(t.substr(at[c], at[c + 1] - at[c]));
-    }
-    return str(std::move(out));
+    if (all_ascii())
+        return written(static_cast<std::size_t>(r.count), r.count, [&](char* out) {
+            for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
+                out[k] = t[static_cast<std::size_t>(i)];
+        });
+    const std::size_t from = offset_of(*this, r.start);
+    return written(snk_text_step(nullptr, t.data(), t.size(), from, r.step, r.count), r.count,
+                   [&](char* out) { snk_text_step(out, t.data(), t.size(), from, r.step, r.count); });
 }
 
 bool str::contains(const str& part) const { return find_in(view(), part.view()) != std::string_view::npos; }
@@ -544,53 +548,24 @@ Int str::count(const str& part) const
 
 str str::replace(const str& old, const str& replacement) const
 {
-    const std::string_view t = view(), o = old.view(), r = replacement.view();
-    std::string out;
-    if (o.empty()) {   // "ab".replace("", "-") is "-a-b-"
-        out += r;
-        for (std::size_t at = 0; at < t.size();) {
-            const std::size_t start = at;
-            decode(t, at);
-            out += t.substr(start, at - start);
-            out += r;
-        }
-        return str(std::move(out));
-    }
+    if (old.view().empty())   // "ab".replace("", "-") is "-a-b-"
+        return interleaved(*this, replacement.view(), INT64_MAX);
     return replaced(*this, old, replacement, INT64_MAX);
 }
 
-str str::strip() const { return str(strip_view(view(), true, true)); }
-str str::lstrip() const { return str(strip_view(view(), true, false)); }
-str str::rstrip() const { return str(strip_view(view(), false, true)); }
-str str::strip(const str& chars) const { return strip_chars(view(), chars.view(), true, true); }
-str str::lstrip(const str& chars) const { return strip_chars(view(), chars.view(), true, false); }
-str str::rstrip(const str& chars) const { return strip_chars(view(), chars.view(), false, true); }
+str str::strip() const { return part_of(*this, strip_view(view(), true, true)); }
+str str::lstrip() const { return part_of(*this, strip_view(view(), true, false)); }
+str str::rstrip() const { return part_of(*this, strip_view(view(), false, true)); }
+str str::strip(const str& chars) const { return part_of(*this, strip_chars(view(), chars.view(), true, true)); }
+str str::lstrip(const str& chars) const { return part_of(*this, strip_chars(view(), chars.view(), true, false)); }
+str str::rstrip(const str& chars) const { return part_of(*this, strip_chars(view(), chars.view(), false, true)); }
 
 list<str> str::split() const
 {
     const std::string_view t = view();
     list<str> out;
-    std::size_t at = 0;
-    while (at < t.size()) {
-        std::size_t start = at;
-        while (start < t.size()) {   // skip whitespace
-            std::size_t next = start;
-            if (!is_space(decode(t, next)))
-                break;
-            start = next;
-        }
-        if (start == t.size())
-            break;
-        std::size_t end = start;
-        while (end < t.size()) {
-            std::size_t next = end;
-            if (is_space(decode(t, next)))
-                break;
-            end = next;
-        }
-        out.append(part_of(*this, t.substr(start, end - start)));
-        at = end;
-    }
+    for (snk_range r = snk_text_word(t.data(), t.size(), 0); r.begin < t.size(); r = snk_text_word(t.data(), t.size(), r.end))
+        out.append(part_of(*this, t.substr(r.begin, r.end - r.begin)));
     return out;
 }
 
@@ -671,13 +646,12 @@ bool detail::repeat_overflows(const str& s, std::int64_t times)
 
 str repeat(const str& s, std::int64_t times)
 {
-    std::string out;
-    if (times > 0 && !s.view().empty()) {   // ("" * 10**18: no loop)
-        out.reserve(s.view().size() * static_cast<std::size_t>(times));
-        for (std::int64_t i = 0; i < times; ++i)
-            out += s.view();
-    }
-    return str(std::move(out));
+    const std::string_view t = s.view();
+    if (times <= 0 || t.empty())
+        return str(std::string_view());
+    const auto count = static_cast<std::uint64_t>(times);
+    return written(size_with(0, count, t.size()), s.size().value() * times,
+                   [&](char* out) { snk_bytes_repeat(out, t.data(), t.size(), static_cast<std::size_t>(count)); });
 }
 
 str repr(const str& s)
@@ -723,19 +697,8 @@ std::uint64_t hash_key(const str& s)
 
 namespace {
 
-bool ascii_lower(char c) { return snk_ascii_is_lower(c); }
-bool ascii_upper(char c) { return snk_ascii_is_upper(c); }
 bool ascii_digit(char c) { return snk_ascii_is_digit(c); }
-char to_upper(char c) { return snk_ascii_to_upper(c); }
 char to_lower(char c) { return snk_ascii_to_lower(c); }
-
-std::string repeated(std::string_view unit, std::int64_t n)
-{
-    std::string out;
-    for (std::int64_t k = 0; k < n; ++k)
-        out += unit;
-    return out;
-}
 
 }  // namespace
 
@@ -743,9 +706,12 @@ std::string repeated(std::string_view unit, std::int64_t n)
 
 namespace {
 
-// t in another case, by the core
-str mapped(std::string_view t, snk_case how)
+// s in another case, by the core
+str mapped(const str& s, bool all_ascii, snk_case how)
 {
+    const std::string_view t = s.view();
+    if (all_ascii)
+        return written(t.size(), static_cast<std::int64_t>(t.size()), [&](char* out) { snk_text_map_ascii(out, t.data(), t.size(), how); });
     std::string out;
     char piece[256];
     bool cased = false;
@@ -758,81 +724,17 @@ str mapped(std::string_view t, snk_case how)
     return str(std::move(out));
 }
 
-// An ASCII text through snk_bytes_upper or snk_bytes_lower
-str mapped_ascii(std::string_view t, void (*map)(char*, const char*, std::size_t))
-{
-    std::string out(t);
-    map(out.data(), out.data(), out.size());
-    return str(std::move(out));
-}
-
-template <class Byte>
-str mapped_ascii(std::string_view t, Byte byte)
-{
-    std::string out(t);
-    for (std::size_t i = 0; i < out.size(); ++i)
-        out[i] = byte(i, out[i]);
-    return str(std::move(out));
-}
-
 }  // namespace
 
-str str::upper() const
-{
-    const std::string_view t = view();
-    if (all_ascii())
-        return mapped_ascii(t, snk_bytes_upper);
-    return mapped(t, SNK_CASE_UPPER);
-}
-
-str str::lower() const
-{
-    const std::string_view t = view();
-    if (all_ascii())
-        return mapped_ascii(t, snk_bytes_lower);
-    return mapped(t, SNK_CASE_LOWER);
-}
-
-str str::casefold() const
-{
-    const std::string_view t = view();
-    if (all_ascii())
-        return mapped_ascii(t, snk_bytes_lower);
-    return mapped(t, SNK_CASE_FOLD);
-}
-
+str str::upper() const { return mapped(*this, all_ascii(), SNK_CASE_UPPER); }
+str str::lower() const { return mapped(*this, all_ascii(), SNK_CASE_LOWER); }
+str str::casefold() const { return mapped(*this, all_ascii(), SNK_CASE_FOLD); }
 // the first code point in title case, the rest lowered (CPython 3.8 and later)
-str str::capitalize() const
-{
-    const std::string_view t = view();
-    if (all_ascii())
-        return mapped_ascii(t, [](std::size_t i, char c) { return i == 0 ? to_upper(c) : to_lower(c); });
-    return mapped(t, SNK_CASE_CAPITALIZE);
-}
-
+str str::capitalize() const { return mapped(*this, all_ascii(), SNK_CASE_CAPITALIZE); }
 // title case after an uncased code point, lowered after a cased one
-str str::title() const
-{
-    const std::string_view t = view();
-    bool previous_cased = false;
-    if (all_ascii()) {
-        return mapped_ascii(t, [&previous_cased](std::size_t, char c) {
-            const bool was = previous_cased;
-            previous_cased = ascii_lower(c) || ascii_upper(c);
-            return was ? to_lower(c) : to_upper(c);
-        });
-    }
-    return mapped(t, SNK_CASE_TITLE);
-}
-
+str str::title() const { return mapped(*this, all_ascii(), SNK_CASE_TITLE); }
 // uppercase code points lowered, lowercase ones uppercased, the others (titlecase too) kept
-str str::swapcase() const
-{
-    const std::string_view t = view();
-    if (all_ascii())
-        return mapped_ascii(t, [](std::size_t, char c) { return ascii_lower(c) ? to_upper(c) : to_lower(c); });
-    return mapped(t, SNK_CASE_SWAP);
-}
+str str::swapcase() const { return mapped(*this, all_ascii(), SNK_CASE_SWAP); }
 
 bool str::all_have(std::uint16_t properties) const { return snk_text_all_have(view().data(), view().size(), properties); }
 
@@ -868,18 +770,28 @@ str str::padded(Int width, std::string_view fill, char how) const
         left = total;
     else if (how == '^')
         left = total / 2 + (total & width.value() & 1);
-    return str(repeated(fill, left) + text() + repeated(fill, total - left));
+    const std::string_view t = view();
+    const std::size_t before = size_with(0, static_cast<std::uint64_t>(left), fill.size());
+    return written(size_with(t.size(), static_cast<std::uint64_t>(total), fill.size()), width.value(), [&](char* out) {
+        snk_bytes_repeat(out, fill.data(), fill.size(), static_cast<std::size_t>(left));
+        snk_bytes_copy(out + before, t.data(), t.size());
+        snk_bytes_repeat(out + before + t.size(), fill.data(), fill.size(), static_cast<std::size_t>(total - left));
+    });
 }
 
 // zeros after a leading sign
 str str::zfill(Int width) const
 {
-    const std::string& t = text();
+    const std::string_view t = view();
     const std::int64_t total = width.value() - size().value();
     if (total <= 0)
         return *this;
-    const bool sign = !t.empty() && (t[0] == '+' || t[0] == '-');
-    return str((sign ? t.substr(0, 1) : std::string()) + std::string(static_cast<std::size_t>(total), '0') + t.substr(sign ? 1 : 0));
+    const std::size_t sign = !t.empty() && (t[0] == '+' || t[0] == '-') ? 1 : 0;
+    return written(size_with(t.size(), static_cast<std::uint64_t>(total), 1), width.value(), [&](char* out) {
+        snk_bytes_copy(out, t.data(), sign);
+        snk_bytes_repeat(out + sign, "0", 1, static_cast<std::size_t>(total));
+        snk_bytes_copy(out + sign + total, t.data() + sign, t.size() - sign);
+    });
 }
 
 Int str::rfind(const str& part) const
@@ -958,23 +870,9 @@ str str::expandtabs(Int tabsize) const
     if (tabsize.value() > INT32_MAX || tabsize.value() < INT32_MIN) [[unlikely]]
         fault(FaultKind::OverflowError, "Python int too large to convert to C int");
     const std::string_view t = view();
-    std::string out;
-    std::int64_t column = 0;
-    for (std::size_t at = 0; at < t.size();) {
-        const std::size_t start = at;
-        const char32_t c = decode(t, at);
-        if (c == '\t') {
-            if (tabsize.value() > 0) {
-                const std::int64_t pad = tabsize.value() - column % tabsize.value();
-                out.append(static_cast<std::size_t>(pad), ' ');
-                column += pad;
-            }
-        } else {
-            out += t.substr(start, at - start);
-            column = (c == '\n' || c == '\r') ? 0 : column + 1;
-        }
-    }
-    return str(std::move(out));
+    const auto tab = static_cast<std::int32_t>(tabsize.value());
+    const snk_expanded e = snk_text_expand_tabs(nullptr, t.data(), t.size(), tab);
+    return written(size_with(0, e.size, 1), e.length, [&](char* out) { snk_text_expand_tabs(out, t.data(), t.size(), tab); });
 }
 
 str str::removeprefix(const str& prefix) const
@@ -992,24 +890,9 @@ str str::replace(const str& old, const str& replacement, Int count) const
 {
     if (count.value() < 0)
         return replace(old, replacement);
-    const std::string_view t = view(), o = old.view(), r = replacement.view();
-    std::string out;
-    std::int64_t left = count.value();
-    if (o.empty()) {   // "ab".replace("", "-", 2) is "-a-b"
-        std::size_t at = 0;
-        while (at < t.size() && left > 0) {
-            out += r;
-            --left;
-            const std::size_t start = at;
-            decode(t, at);
-            out += t.substr(start, at - start);
-        }
-        if (at == t.size() && left > 0)
-            out += r;
-        out += t.substr(at);
-        return str(std::move(out));
-    }
-    return replaced(*this, old, replacement, left);
+    if (old.view().empty())   // "ab".replace("", "-", 2) is "-a-b"
+        return interleaved(*this, replacement.view(), count.value());
+    return replaced(*this, old, replacement, count.value());
 }
 
 std::tuple<str, str, str> str::partition_on(const str& separator, bool from_right) const
@@ -1025,30 +908,29 @@ list<str> str::split_at_most(const str& separator, Int maxsplit, bool from_right
 {
     const std::string_view t = view(), s = separator.view();
     std::int64_t left = maxsplit.value() < 0 ? INT64_MAX : maxsplit.value();
-    std::vector<std::string_view> parts;
+    list<str> out;
     if (!from_right) {
         std::size_t from = 0;
-        for (std::size_t at = find_in(t, s); at != std::string_view::npos && left > 0; at = find_in(t, s, from), --left) {
-            parts.push_back(t.substr(from, at - from));
-            from = at + s.size();
-        }
-        parts.push_back(t.substr(from));
-    } else {
-        std::size_t to = t.size();
-        while (left > 0 && to >= s.size()) {
-            const std::size_t at = rfind_in(t.substr(0, to), s);
+        for (; left > 0; --left) {
+            const std::size_t at = find_next(t, s, from);
             if (at == std::string_view::npos)
                 break;
-            parts.push_back(t.substr(at + s.size(), to - at - s.size()));
-            to = at;
-            --left;
+            out.append(part_of(*this, t.substr(from, at - from)));
+            from = at + s.size();
         }
-        parts.push_back(t.substr(0, to));
-        std::reverse(parts.begin(), parts.end());
+        out.append(part_of(*this, t.substr(from)));
+        return out;
     }
-    list<str> out;
-    for (const auto& p : parts)
-        out.append(part_of(*this, p));
+    std::size_t to = t.size();
+    for (; left > 0; --left) {
+        const std::size_t at = rfind_in(t.substr(0, to), s);
+        if (at == std::string_view::npos)
+            break;
+        out.append(part_of(*this, t.substr(at + s.size(), to - at - s.size())));
+        to = at;
+    }
+    out.append(part_of(*this, t.substr(0, to)));
+    out.reverse();
     return out;
 }
 
@@ -1081,19 +963,11 @@ list<str> str::splitlines(bool keepends) const
 {
     const std::string_view t = view();
     list<str> out;
-    std::size_t start = 0;
     for (std::size_t at = 0; at < t.size();) {
-        const std::size_t here = at;
-        const char32_t c = decode(t, at);
-        if (!snk_is_line_break(c))
-            continue;
-        if (c == '\r' && at < t.size() && t[at] == '\n')
-            ++at;   // \r\n is one break
-        out.append(str(t.substr(start, (keepends ? at : here) - start)));
-        start = at;
+        const snk_line line = snk_text_line(t.data(), t.size(), at);
+        out.append(part_of(*this, t.substr(at, (keepends ? line.next : line.end) - at)));
+        at = line.next;
     }
-    if (start < t.size())
-        out.append(str(t.substr(start)));
     return out;
 }
 
