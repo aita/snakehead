@@ -2,12 +2,12 @@ snakehead-sourcemap 1
 file union_classes.cppm union_classes.py
 0 117 main()
 125 14 class Num:
-143 19 class Name:
-167 25 class Bin:
-194 32 class Call:
-222 42 class Cell:
-238 47 class Row:
-253 51 class Token:
+144 19 class Name:
+170 25 class Bin:
+200 32 class Call:
+231 42 class Cell:
+247 47 class Row:
+262 51 class Token:
 file union_classes.impl.cpp union_classes.py
 0 117 main()
 g 26

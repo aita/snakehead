@@ -37,4 +37,4 @@ def $info_words() -> CacheInfo: may allocate
 def $clear_words() -> None: noalloc
 def $init() -> None: may raise KeyError, MemoryError, OverflowError, RecursionError, IndexError, ValueError; may allocate
 def $start() -> None: may raise KeyError, MemoryError, OverflowError, RecursionError, IndexError, ValueError; may allocate
-cpp-interface e688a379df8249c0da6a28e40fcb1986
+cpp-interface c0226a88c8628143fc1de99b84b2b614

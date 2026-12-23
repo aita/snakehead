@@ -1,0 +1,9 @@
+Guard.__init__: noraise; noalloc
+Guard.__enter__: noraise; noalloc
+Guard.__exit__: noraise; noalloc
+Node.__init__: noraise; noalloc
+raised: may raise ValueError; may allocate: line 23 allocates a Guard object (it escapes: kept by its __enter__ or __exit__ at line 23)
+asserted: may raise AssertionError; may allocate: line 34 allocates a Guard object (it escapes: kept by its __enter__ or __exit__ at line 34)
+field: may raise ValueError, TypeError; may allocate: line 40 allocates a Guard object (it escapes: kept by its __enter__ or __exit__ at line 40)
+$init: may raise ValueError, AssertionError, TypeError; may allocate: line 46 calls raised, which allocates a Guard object (it escapes: kept by its __enter__ or __exit__ at line 23) (line 23)
+$start: may raise ValueError, AssertionError, TypeError; may allocate: line 46 calls $init, which calls raised, which allocates a Guard object (it escapes: kept by its __enter__ or __exit__ at line 23) (line 23)

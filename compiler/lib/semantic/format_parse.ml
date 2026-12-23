@@ -242,6 +242,7 @@ let spec_error t (s : string) =
   let in_ c set = String.contains set c in
   if !too_many then Some "Too many decimal digits in format string"
   else if !i < n then Some "invalid format specifier"
+  else if ty = Some 'n' && fraction <> None then Some "cannot specify ',' or '_' with 'n'"
   else if had_dot && not precision && fraction = None then Some "format specifier missing precision"
   else match t with
     | TStr ->

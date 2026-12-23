@@ -590,6 +590,7 @@ void attempt(snakehead::Int k, snakehead::Int n)
     } else if (k == 46) {
         ba *= n;
         snakehead::shadow::root<4>(snk_roots_, snk_held_4);
+        snakehead::shadow::safe_point();
         snakehead::print(ba);
         snakehead::shadow::safe_point();
     } else if (k == 47) {

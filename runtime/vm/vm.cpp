@@ -223,6 +223,8 @@ namespace {
 struct AnyKey {
     Word w;
     void trace_fields(Tracer& t) const { w.trace_fields(t); }
+    bool same_as(const AnyKey& k) const { return w.u == k.w.u; }   // (dict.hpp: the same object)
+    bool replaced_by(const AnyKey& k) const { return w.u != k.w.u; }
 };
 std::uint64_t hash_key(const AnyKey& k);
 bool key_equal(const AnyKey& a, const AnyKey& b);
@@ -2318,11 +2320,13 @@ const NativeEntry native_table[] = {
             }
             return i;
         };
-        *r = wI(is_dict_s(a[0].p) ? next(static_cast<VDictS*>(a[0].p)) : next(static_cast<VDictI*>(a[0].p))); NE},
+        *r = wI(is_dict_s(a[0].p) ? next(static_cast<VDictS*>(a[0].p))
+                : a[0].p->type == &VDictA::gc_type ? next(static_cast<VDictA*>(a[0].p)) : next(static_cast<VDictI*>(a[0].p))); NE},
     // reversed() of a dict: its entries' end, then the live entry before position a[1] (-1 none),
     // its size still a[2] (CPython's dictreviter)
     {"dict.end_pos", NV(x)
         *r = wI(static_cast<std::int64_t>(is_dict_s(a[0].p) ? static_cast<VDictS*>(a[0].p)->table.entries.size()
+                                          : a[0].p->type == &VDictA::gc_type ? static_cast<VDictA*>(a[0].p)->table.entries.size()
                                                             : static_cast<VDictI*>(a[0].p)->table.entries.size())); NE},
     {"dict.prev_pos", NV(x)
         auto prev = [&](auto* o) -> std::int64_t {
@@ -2336,10 +2340,22 @@ const NativeEntry native_table[] = {
                 --i;
             return i;
         };
-        *r = wI(is_dict_s(a[0].p) ? prev(static_cast<VDictS*>(a[0].p)) : prev(static_cast<VDictI*>(a[0].p))); NE},
+        *r = wI(is_dict_s(a[0].p) ? prev(static_cast<VDictS*>(a[0].p))
+                : a[0].p->type == &VDictA::gc_type ? prev(static_cast<VDictA*>(a[0].p)) : prev(static_cast<VDictI*>(a[0].p))); NE},
     // the entry at a[1]: its key (a[2] 0), value (1) or (key, value) tuple (2, of type a[3])
     {"dict.item_at", NV(x)
         const auto i = static_cast<std::size_t>(iv(a[1]).value());
+        if (a[0].p->type == &VDictA::gc_type) {   // (its keys and values Anys)
+            const auto e = static_cast<VDictA*>(a[0].p)->table.entries[i];
+            if (iv(a[2]).value() == 2) {
+                Object* t = new_tuple(2, TREF_ANY);
+                fields_of(t)[0] = e.key.w;
+                fields_of(t)[1] = e.value;
+                *r = wp(t);
+            } else
+                *r = iv(a[2]).value() == 0 ? e.key.w : e.value;
+            return;
+        }
         const bool ks = is_dict_s(a[0].p);
         const Word k = ks ? of_str(static_cast<VDictS*>(a[0].p)->table.entries[i].key) : wI(static_cast<VDictI*>(a[0].p)->table.entries[i].key);
         const Word v = ks ? static_cast<VDictS*>(a[0].p)->table.entries[i].value : static_cast<VDictI*>(a[0].p)->table.entries[i].value;
@@ -2366,7 +2382,7 @@ const NativeEntry native_table[] = {
     {"reflect.setattr", NV(x) reflect_native(4, a, r); NE},
     {"reflect.set", NV(x) reflect_native(5, a, r); NE},
     {"reflect.fields", NV(x) reflect_native(6, a, r); NE},
-    {"hash_result", NV(x) *r = iv(a[0]) == Int(-1) ? wi(-2) : a[0]; NE},   // a __hash__'s -1 is -2, as CPython's
+    {"hash_result", NV(x) *r = wI(snakehead::hash_result(iv(a[0]))); NE},   // a __hash__'s -1 is -2, as CPython's
     {"len_result", NV(x)   // a __len__'s: not below 0
         if (iv(a[0]) < Int(0))
             return raise_text<ValueError>("__len__() should return >= 0");
@@ -2917,9 +2933,8 @@ bool object_equal(Object* a, Object* b, bool direct = false)
         return r != 0;
     if (a == b)
         return true;
-    if (a->type != b->type || a->type->extension == nullptr)
-        return false;
-    if (is_instance(a, &BaseException::descriptor) && !is_script_object(a))   // (by identity; a built-in one's type is no VClass's)
+    // (any other object by identity: an object(), a built-in exception, whose type is no VClass's)
+    if (a->type != b->type || a->type->extension == nullptr || !is_script_object(a))
         return false;
     const VClass* c = class_of(a);
     if (c->keys_slot >= 0) {
@@ -3005,8 +3020,21 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
             }
             return true;
         };
-        if (a.p->type == &VDictA::gc_type)
-            return same(dict<AnyKey, Word>::of_object(static_cast<VDictA*>(a.p)), dict<AnyKey, Word>::of_object(static_cast<VDictA*>(b.p)));
+        if (a.p->type == &VDictA::gc_type) {   // (looked up by the hashes a keeps)
+            const auto& x = static_cast<VDictA*>(a.p)->table;
+            const auto& y = static_cast<VDictA*>(b.p)->table;
+            if (x.used != y.used)
+                return false;
+            for (std::size_t i = 0; i < x.entries.size(); ++i) {
+                const auto e = x.entries[i];
+                if (!e.live)
+                    continue;
+                const std::int64_t at = y.find(e.key, e.hash);
+                if (at < 0 || !equal(e.value, y.entries[static_cast<std::size_t>(at)].value, im, d.b))
+                    return false;
+            }
+            return true;
+        }
         if (is_dict_s(a.p))
             return same(dict<str, Word>::of_object(static_cast<VDictS*>(a.p)), dict<str, Word>::of_object(static_cast<VDictS*>(b.p)));
         return same(dict<Int, Word>::of_object(static_cast<VDictI*>(a.p)), dict<Int, Word>::of_object(static_cast<VDictI*>(b.p)));
@@ -6431,6 +6459,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         case DLEN: L_DLEN: {
             Object* d = R[opB(ins)].p;
             R[a] = wi(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).size().value()
+                      : d->type == &VDictA::gc_type ? static_cast<VDictA*>(d)->table.used
                                    : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).size().value());
             break;
         }
@@ -7094,7 +7123,7 @@ int run(Image* image, bool program)
             exit_code = code;
         } else {
             const std::string text = format_exception(e).text();
-            std::fputs(text.c_str(), stderr);
+            std::fwrite(text.data(), 1, text.size(), stderr);   // (a message may hold a NUL)
             std::fflush(stderr);
             status = 1;
         }

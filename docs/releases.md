@@ -38,6 +38,9 @@ releases they name the next one with `-dev` (`0.2.1-dev`).
 
 1. `version` in `compiler/bin/main.ml` and `snakehead.opam`: the release's number, without `-dev`.
 2. Push the branch; wait for its CI to pass.
-3. `git tag -a 0.2.1` on that commit, the changes as its message; push the tag; fast-forward `main`.
-4. The next commit on the branch sets the next number with `-dev`. Merge the branch into the next one,
-   which keeps its own number.
+3. Fast-forward `main` to that commit.
+4. The next commit on the branch sets the next number with `-dev` and adds `docs/releases/0.2.1.md`:
+   `Commit: ` and the released commit's 40 digits, an empty line, then the tag's message, the list of
+   what changed. Pushed, it has `.github/workflows/tag.yml` put the tag, once it has checked that the
+   commit is on the release's branch, names that version and passed the CI's full set. Merge the
+   branch into the next one, which keeps its own number.

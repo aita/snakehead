@@ -44,7 +44,12 @@ let make_func ?fdoc ?generator ?(fails = false) ?extern ?noalloc ?noraise ?(capt
     captures_self; fmod; fcname; mono = [] }
 
 (* A function's C++ name (unqualified) *)
-let func_cname (f : func) = match f.fcname with Some n -> n | None -> Names.cpp f.name
+let func_cname (f : func) =
+  match f.fcname with
+  | Some n -> n
+  (* a generator is a struct of its name, which would hide these members of its base in it *)
+  | None when f.generator <> None && List.mem f.name [ "sent"; "returned"; "close_dropped" ] -> Names.escape f.name
+  | None -> Names.cpp f.name
 
 (* -- hidden locals ---------------------------------------------------------------- *)
 
