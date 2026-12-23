@@ -24,6 +24,11 @@
 open Hir
 
 let definite_assignment (p : program) =
+  Hashtbl.reset Defassign.unbound_globals;
+  List.iter (fun (m : module_) ->
+      List.iter (function
+          | IFunc f when f.name = Names.hidden "init" -> Defassign.note_unbound_globals f
+          | _ -> ()) m.items) p.modules;
   List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
       List.iter (function

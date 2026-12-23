@@ -64,11 +64,59 @@ let dynamic_fn = ref false
 let maybe_unbound : (int * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 8
 let is_unbound_value (e : expr) = match e.e with Call (Builtin { bk = Dyn "builtin:unbound"; _ }, [], _) -> true | _ -> false
 
+(* The locals the except clauses of a body unbind at their ends, with the clauses' lines, for the
+   paths that do not run through the body once from its start to its end: a loop's next pass and
+   what follows it, a handler or a finally the body may leave to at any place, what follows a with
+   whose __exit__ swallows an exception. [leaving]: a clause that only returns counts too (a
+   finally still runs after it). *)
+let rec returns_only (body : stmt list) =
+  match List.rev body with
+  | { s = Return _; _ } :: before ->
+    not (List.exists (exists_stmt (fun s -> match s.s with Break | Continue | Return _ -> true | _ -> false)) before)
+  | _ -> false
+
+and unbinds ~leaving (body : stmt list) : (var * Syntax.Ast.loc) list =
+  List.concat_map (fun (s : stmt) ->
+      match s.s with
+      | Try (b, hs, o, f) ->
+        (* a clause that ends in a return may still raise, to a handler or a with around it *)
+        unbinds ~leaving:(leaving || hs <> []) b
+        @ List.concat_map (fun h ->
+            (match h.hunbind with Some v when leaving || not (returns_only h.hbody) -> [ (v, h.hloc) ] | _ -> [])
+            @ unbinds ~leaving h.hbody) hs
+        @ unbinds ~leaving o @ unbinds ~leaving f
+      | With (_, _, _, _, b) -> unbinds ~leaving:true b
+      | _ -> List.concat_map (unbinds ~leaving) (stmt_blocks s)) body
+
+(* [st] without those locals *)
+let forget (vs : (var * Syntax.Ast.loc) list) (st : state) =
+  if vs = [] then st
+  else begin
+    if not !quiet then
+      List.iter (fun ((v : var), loc) -> if not (Hashtbl.mem unbound_by v.vid) then Hashtbl.replace unbound_by v.vid loc) vs;
+    List.map (fun (s, k) -> (List.fold_left (fun s ((v : var), _) -> S.remove v.vid s) s vs, k)) st
+  end
+
+(* The module variables an except clause of their module's top unbinds, by id: the clause's
+   place. Filled from every module's initialisation before the functions are checked. *)
+let unbound_globals : (int, Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 8
+
+let note_unbound_globals (init : func) =
+  List.iter (fun ((v : var), loc) -> if v.vglobal <> None then Hashtbl.replace unbound_globals v.vid loc)
+    (unbinds ~leaving:true init.body)
+
 let rec expr (set : S.t) (e : expr) =
   match e.e with
   | _ when !quiet -> ()
   | Local v when !dynamic_fn && v.vglobal = None && not (S.mem v.vid set) -> Hashtbl.replace maybe_unbound (v.vid, e.loc) ()
-  | Local v when v.vglobal <> None && v.vglobal <> !init_of -> ()
+  | Local v when v.vglobal <> None && v.vglobal <> !init_of ->
+    (match Hashtbl.find_opt unbound_globals v.vid with
+     | Some (loc : Syntax.Ast.loc) when not !dynamic_fn ->
+       (* as mypy --strict (a deleted variable, for every function of the module) *)
+       Syntax.Diag.error e.loc
+         "module variable %s may be unbound here: the except clause at line %d of its module's top deletes its `as` name %s at its end, as CPython does (CPython raises NameError when this read runs after the clause); use another name in the clause"
+         v.vname loc.line v.vname
+     | _ -> ())
   | Local v when not (S.mem v.vid set) && Hashtbl.mem unbound_by v.vid ->
     (* a compile-time difference: CPython raises UnboundLocalError only where the read runs after
        the clause ran *)
@@ -107,19 +155,23 @@ and stmt (st : state) (s : stmt) : state =
       let skips = List.filter (fun (_, k) -> List.assoc_opt v.vid k <> Some false) st in
       join (block runs b) (block skips o)
     | If (c, b, o) -> e c; join (block st b) (block st o)
-    | While ({ e = Bool true; _ }, b) when not (breaks b) -> ignore (block st b); []   (* while True without break *)
-    | While (c, b) -> e c; ignore (block st b); st
-    | ForRange (v, a, b, _, body) -> e a; e b; ignore (block (add v st) body); st
-    | ForList (v, l, body) -> e l; ignore (block (add v st) body); st
-    | ForIter (v, g, body) -> e g; ignore (block (add v st) body); st
+    (* a loop's head (a while's test, each pass) and what follows it: also after a pass, whose
+       except clauses may have unbound their `as` names *)
+    | While ({ e = Bool true; _ }, b) when not (breaks b) -> ignore (block (loop_head st b) b); []   (* while True without break *)
+    | While (c, b) -> let st = loop_head st b in expr (assigned st) c; ignore (block st b); st
+    | ForRange (v, a, b, _, body) -> e a; e b; let st = loop_head st body in ignore (block (add v st) body); st
+    | ForList (v, l, body) -> e l; let st = loop_head st body in ignore (block (add v st) body); st
+    | ForIter (v, g, body) -> e g; let st = loop_head st body in ignore (block (add v st) body); st
     | Return x -> Option.iter e x; []
     | Break | Continue -> []
     | Pass | SuperInit -> st
     | Raise (x, _) -> Option.iter e x; []
     | Try (b, hs, o, f) ->
       let normal = block (block st b) o in
+      (* a handler may start anywhere in the body *)
+      let caught = forget (unbinds ~leaving:true b) st in
       let ends = List.fold_left (fun acc h ->
-          let start = match h.hvar with Some v -> add v st | None -> st in
+          let start = match h.hvar with Some v -> add v caught | None -> caught in
           let after = block start h.hbody in
           (* the clause's end deletes the `as` name: the local of that name is unbound after it *)
           let after = match h.hunbind with
@@ -130,8 +182,7 @@ and stmt (st : state) (s : stmt) : state =
           join acc after) normal hs in
       (* the finally runs on every path; it may assume only what held before the try, less the
          locals a clause's end unbinds *)
-      let unbound = List.filter_map (fun h -> h.hunbind) hs in
-      let fin = block (List.map (fun (s, k) -> (List.fold_left (fun s (v : var) -> S.remove v.vid s) s unbound, k)) st) f in
+      let fin = block (forget (unbinds ~leaving:true [ s ]) st) f in
       (match (ends, fin) with
        | [], _ | _, [] -> []
        | _ -> let extra = assigned fin in List.map (fun (s, k) -> (S.union s extra, k)) ends)
@@ -141,7 +192,9 @@ and stmt (st : state) (s : stmt) : state =
       let after = block start body in
       (* an __exit__ that can return True may swallow an exception anywhere in the body, which
          runs after the `as` name is bound (__exit__ is not called when __enter__ raises) *)
-      if exit.msig.ret = TBool then join after start else after)
+      if exit.msig.ret = TBool then join after (forget (unbinds ~leaving:true body) start) else after)
+
+and loop_head (st : state) (body : stmt list) = forget (unbinds ~leaving:false body) st
 
 (* Whether a path runs on past the end of [body]. *)
 let completes (body : stmt list) =

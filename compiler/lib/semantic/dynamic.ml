@@ -71,7 +71,7 @@ let rec walrus_names (e : A.expr) =
   | A.Constant _ | A.Name _ -> []
 
 (* What a block assigns, what it annotates, and what it declares global or nonlocal or binds
-   otherwise (def, class, import, except ... as): not entering nested functions or classes. *)
+   otherwise (def, class, import): not entering nested functions or classes. *)
 type scan = { mutable assigned : string list; mutable kept : string list }
 
 let rec scan_block (sc : scan) (body : A.stmt list) = List.iter (scan_stmt sc) body
@@ -96,7 +96,9 @@ and scan_stmt sc (s : A.stmt) =
     scan_block sc body
   | A.Try (body, handlers, orelse, final) ->
     scan_block sc body;
-    List.iter (fun (h : A.handler) -> Option.iter (fun n -> keep [ n ]) h.hname; scan_block sc h.hbody) handlers;
+    (* an except clause's `as` name is the clause's own; one the function also assigns elsewhere is
+       declared as any other, and unbound where the clause ends (Check.check_try) *)
+    List.iter (fun (h : A.handler) -> scan_block sc h.hbody) handlers;
     scan_block sc orelse;
     scan_block sc final
   | A.Import aliases ->

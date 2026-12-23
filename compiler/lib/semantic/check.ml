@@ -7442,11 +7442,20 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
         let cls = List.fold_left common_base (List.hd classes) (List.tl classes) in
         (* the function's own local of that name (a parameter, an earlier local, an enclosing
            clause's `as` name): unbound after this clause, as CPython deletes the name *)
+        let at_top = match !top_scope with Some t -> t == fs | None -> false in
+        (* CPython binds and then deletes the module's (the enclosing function's) variable, which every
+           reader of it sees; mypy rejects each such read *)
+        (match h.hname with
+         | Some n when List.mem n fs.nonlocals ->
+           error h.hloc "`as %s` of a name declared nonlocal is not supported (CPython deletes the enclosing function's variable at the clause's end): use another name in the clause" n
+         | Some n when (not at_top) && (match Hashtbl.find_opt fs.vars n with Some v -> v.vglobal <> None | None -> false) ->
+           error h.hloc "`as %s` of a name declared global is not supported (CPython deletes the module variable at the clause's end): use another name in the clause" n
+         | _ -> ());
         let unbind = match h.hname with
           | Some n -> (
             match List.assoc_opt n fs.scoped with
             | Some v -> Some v
-            | None -> (match Hashtbl.find_opt fs.vars n with Some v when v.vglobal = None -> Some v | _ -> None))
+            | None -> (match Hashtbl.find_opt fs.vars n with Some v when v.vglobal = None || at_top -> Some v | _ -> None))
           | None -> None in
         let var, saved = (match h.hname with
           | Some n ->
@@ -7455,6 +7464,8 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
                handler's start, so that a read before that def in source order is checked too
                *)
             if List.mem n (W.nested_nonlocals h.hbody) then v.boxed <- true;
+            (* the local of that name is assigned in the clause (below): the clause's own needs another C++ name *)
+            if dynamic_now () && unbind <> None then v.cname_ <- Hidden.scoped_cpp n h.hloc;
             let saved = fs.scoped in
             fs.scoped <- (n, v) :: fs.scoped;
             (Some v, saved)
@@ -7472,6 +7483,14 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
               let set b = mk_stmt (Assign (flag, mk (Bool b) TBool h.hloc)) h.hloc in
               [ set true; mk_stmt (Try (body, [], [], [ set false ])) h.hloc ]
             | None -> body)
+          | _ -> body in
+        (* dynamic code's local of that name holds "unbound" once the clause ends, as it does before
+           its first assignment (Dynamic.local_declaration): a later read raises UnboundLocalError
+           (typed code's is an error when compiling, Defassign's) *)
+        let body = match unbind with
+          | Some v when dynamic_now () && v.vty = TAny && not at_top ->
+            let unbound = check_expr fs ~expected:TAny (a_name Dynamic.unbound_name h.hloc) in
+            [ mk_stmt (Try (body, [], [], [ mk_stmt (Assign (v, unbound)) h.hloc ])) h.hloc ]
           | _ -> body in
         if not (exits ~is_exit:(is_sys_exit fs) h.hbody) then begin
           handler_ends := fs.narrowed :: !handler_ends;
@@ -9872,6 +9891,12 @@ let rec set_flags ?(want = fun (v : var) -> v.vmaybe) (b : stmt list) =
   List.concat_map (fun (s : stmt) ->
       let set vs = List.filter_map (fun (v : var) ->
           if want v then Some (mk_stmt (Assign (flag_var v, mk (Bool true) TBool s.sloc)) s.sloc) else None) vs in
+      (* the end of an except clause, however it is left, unbinds the variable of its `as` name *)
+      let unset (h : handler) body =
+        match h.hunbind with
+        | Some v when want v ->
+          [ mk_stmt (Try (body, [], [], [ mk_stmt (Assign (flag_var v, mk (Bool false) TBool h.hloc)) h.hloc ])) h.hloc ]
+        | _ -> body in
       let s' = match s.s with
         | If (c, a, o) -> { s with s = If (c, set_flags a, set_flags o) }
         | While (c, body) -> { s with s = While (c, set_flags body) }
@@ -9880,7 +9905,7 @@ let rec set_flags ?(want = fun (v : var) -> v.vmaybe) (b : stmt list) =
         | ForIter (v, g, body) -> { s with s = ForIter (v, g, set [ v ] @ set_flags body) }
         | With (m, v, en, ex, body) -> { s with s = With (m, v, en, ex, set (Option.to_list v) @ set_flags body) }
         | Try (body, hs, o, f) ->
-          { s with s = Try (set_flags body, List.map (fun (h : handler) -> { h with hbody = set (Option.to_list h.hvar) @ set_flags h.hbody }) hs,
+          { s with s = Try (set_flags body, List.map (fun (h : handler) -> { h with hbody = set (Option.to_list h.hvar) @ unset h (set_flags h.hbody) }) hs,
                             set_flags o, set_flags f) }
         | _ -> s in
       s' :: (match s.s with Assign (v, _) -> set [ v ] | Unpack (vs, _) -> set vs | _ -> [])) b
