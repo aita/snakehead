@@ -8,10 +8,12 @@
 #ifndef SNAKEHEAD_FLOAT_TEXT_HPP
 #define SNAKEHEAD_FLOAT_TEXT_HPP
 
+#ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <bit>
 #include <charconv>
 #include <cstdint>
 #include <cstring>
+#endif
 
 namespace snakehead::small_float {
 

@@ -67,7 +67,7 @@ What differs:
 
 - **Memory:** programs that keep hundreds of thousands of objects or fill the arena on purpose.
 - **The GBA's 12 KiB of stack:** recursion ends in a `RecursionError` early (a test that expects a
-  depth differs), and a test whose one function has a frame of 20 KB crashes.
+  depth differs), and a test whose one function has a frame of 20 KB crashes ([displays.md](displays.md)).
 - **The machine:** no jobs; stdout and stderr are one device, so an error's report stands among the
   output; a traceback has no source text, and a runtime fault's only the outermost line; mGBA's log ends a message at a NUL character.
 - **newlib's `pow` and `exp`**: a result may differ from CPython's in the last digit.
