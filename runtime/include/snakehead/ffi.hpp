@@ -590,34 +590,37 @@ SNAKEHEAD_INLINE CData* of_literal()
 {
     return make_cdata(char_pointer_type, literal_bytes<S>.text, -1, nullptr);
 }
-// ffi.gc(c, lib.f): a cdata of its own over the same pointer, whose finalizer calls the C function
-// once the collector finds it unreachable (what c keeps alive lives until then). F is the
-// function's wrapper, which takes a cdata: one on the stack, as a finalizer allocates nothing.
+// ffi.gc(c, lib.f), written Destructor{&f}(c): a cdata of its own over the same pointer, whose
+// finalizer calls the C function once the collector finds it unreachable (what c keeps alive lives
+// until then). f is the function's wrapper, which takes a cdata: one on the stack, as a finalizer
+// allocates nothing. It is a value, not a template argument: MSVC refuses the call of one in the
+// module form (C2102).
+struct Destructor {
+    using Function = void (*)();
+    void (*call)(Function, void*) noexcept = nullptr;   // calls `function`, as its own type, on the pointer
+    Function function = nullptr;
+    inline Destructor() = default;
+    template <class F>
+    inline explicit Destructor(F* f)
+        : call([](Function g, void* p) noexcept {
+              CData d;
+              d.data = static_cast<unsigned char*>(p);
+              static_cast<void>(reinterpret_cast<F*>(g)(&d));
+          }),
+          function(reinterpret_cast<Function>(f))
+    {
+    }
+    CData* operator()(const CData* c) const;
+};
 struct CGuard : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     void* data = nullptr;
-    void (*destroy)(void*) noexcept = nullptr;
+    Destructor destroy;
     Object* owner = nullptr;
     inline void trace_fields(Tracer& t) const { t.edge(owner); }
     static void finalize(Object* o) noexcept;
 };
-CData* guarded(const CData* c, void (*destroy)(void*) noexcept);
-// (the cdata on the stack: a class of its own, as MSVC refuses the address of one in the lambda below in
-// the module form, C2102)
-struct StackCData {
-    CData value;
-    inline explicit StackCData(void* p) { value.data = static_cast<unsigned char*>(p); }
-    inline CData* address() { return &value; }
-};
-template <auto F>
-SNAKEHEAD_INLINE CData* gc(const CData* c)
-{
-    return guarded(c, [](void* p) noexcept {
-        StackCData d(p);
-        static_cast<void>(F(d.address()));
-    });
-}
 // A C function's pointer result
 template <const CType& T>
 SNAKEHEAD_INLINE CData* of_pointer(const void* p)

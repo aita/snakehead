@@ -748,7 +748,7 @@ SNK_SMALL void Doomed_::init_(snakehead::str path, snakehead::Int kind)
                                                                         snakehead::Int(-1),
                                                                         snakehead::Int(0));
     SNK_CHECK(227);
-    _record = snakehead::ffi::gc<&ffi_fn_snakehead_system_file_free_>(file_new_1);
+    _record = snakehead::ffi::Destructor{&ffi_fn_snakehead_system_file_free_}(file_new_1);
     // L228: lib.file_doom(self._record, encode_path(path), kind)
     snakehead::ffi::CData* a0 = _record;
     snakehead::shadow::root<2>(snk_roots_, a0);

@@ -148,7 +148,7 @@ def opening(path: str) -> None:
     try:
         open(987, "rb")
     except OSError as e:
-        fails("descriptor", e)
+        print("descriptor", type(e).__name__, e.filename is None)   # (its text on Windows is CPython's own: WinError 6)
     try:
         open(-1, "rb")
     except ValueError as e:

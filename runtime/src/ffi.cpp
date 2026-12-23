@@ -293,17 +293,17 @@ void CMemory::finalize(Object* o) noexcept
 void CGuard::finalize(Object* o) noexcept
 {
     CGuard* g = static_cast<CGuard*>(o);
-    if (g->destroy != nullptr)
-        g->destroy(g->data);
+    if (g->destroy.call != nullptr)
+        g->destroy.call(g->destroy.function, g->data);
 }
 
-CData* guarded(const CData* c, void (*destroy)(void*) noexcept)
+CData* Destructor::operator()(const CData* c) const
 {
     CGuard* g = make<CGuard>();
     g->owner = snakehead::shaded(c->owner);
     CData* d = make_cdata(*c->type, c->data, c->length, g);
     g->data = c->data;
-    g->destroy = destroy;   // (last: nothing after it can fail and run it twice)
+    g->destroy = *this;   // (last: nothing after it can fail and run it twice)
     return d;
 }
 

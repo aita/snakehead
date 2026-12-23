@@ -1105,12 +1105,33 @@ static int64_t sys_names(DIR *d, char **names, size_t *n_names)
     *n_names = used;
     return r;
 }
+static DIR *sys_opendir(const char *path)
+{
+#if defined(__EMSCRIPTEN__)
+    /* (its opendir does not follow a link to a directory unless the path ends in a slash) */
+    size_t n = strlen(path);
+    if (n > 0 && path[n - 1] != '/') {
+        DIR *d;
+        char *slashed = (char *)malloc(n + 2);
+        if (slashed == NULL) {
+            errno = ENOMEM;
+            return NULL;
+        }
+        memcpy(slashed, path, n);
+        memcpy(slashed + n, "/", 2);
+        d = opendir(slashed);
+        free(slashed);
+        return d;
+    }
+#endif
+    return opendir(path);
+}
 static int64_t sys_listdir(const char *path)
 {
     char *all;
     size_t used;
     int64_t r;
-    DIR *d = opendir(path);
+    DIR *d = sys_opendir(path);
     if (d == NULL)
         return sys_error();
     r = sys_names(d, &all, &used);

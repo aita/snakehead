@@ -1344,9 +1344,8 @@ void opening(snakehead::str path)
             SNK_CHECK(149);
         },
         snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
-            SNK_FRAME(void);
-            ::snk::io_binary::fails("descriptor", e);
-            SNK_CHECK(151);
+            snakehead::print("descriptor", snakehead::type_attr_name(snakehead::type_of(e)),
+                             snakehead::os_error_filename(e).is_none());
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

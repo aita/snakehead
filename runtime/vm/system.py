@@ -71,8 +71,9 @@ extern const vm::host::Entry snakehead_vm_system_natives[] = {
         }
         *r = to_word(static_cast<const Object*>(o)); }},
     {"sys:$gc_file", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
-        *r = to_word(ffi::guarded(pointer_from_word<ffi::CData*>(a[0]), [](void* p) noexcept {
-            snk_vm_file_free(static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(p))); })); }},
+        *r = to_word(ffi::Destructor{+[](const ffi::CData* c) noexcept {
+            snk_vm_file_free(static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(c->data))); }}(
+            pointer_from_word<ffi::CData*>(a[0]))); }},
     {"sys:$check_signals", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { check_signals(); *r = 0; }},
     {"sys:$platform", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { *r = to_word(sys_platform()); }},
     {"sys:$write_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {

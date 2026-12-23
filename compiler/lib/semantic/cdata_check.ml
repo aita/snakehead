@@ -769,7 +769,7 @@ let ffi_call (chk : chk) ~(lib_module : string -> Ffi.cmod option) (m : Ffi.cmod
             error d.loc "%s.%s takes a '%s', not %s" l name (Cdef.show (pointer_to b)) (describe x.ty);
           if Ffi.defines_callbacks lm then
             error d.loc "%s: a destructor of a module with functions that C calls (extern \"Python\") is not supported: the collector cannot run the program's code" what;
-          rt ~allocates "gc" [ "&" ^ Ffi.wrapper_cpp lm (Option.get f) ] x.ty loc [ x ] [ 0 ]
+          rt ~allocates ("Destructor{&" ^ Ffi.wrapper_cpp lm (Option.get f) ^ "}") [] x.ty loc [ x ] [ 0 ]
         | Some _ -> error d.loc "%s: the destructor takes one pointer and returns nothing or a number" what)
       | A.Constant A.None_ -> error d.loc "%s(p, None), which takes the destructor away, is not supported" what
       | _ -> error d.loc "%s takes a C function as its destructor, lib.NAME" what)

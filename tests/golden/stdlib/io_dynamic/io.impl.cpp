@@ -1129,7 +1129,7 @@ void FileIO::init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::In
                                                                         closefd ? snakehead::Int(1) : snakehead::Int(0));
     snakehead::shadow::root<8>(snk_roots_, fd);
     SNK_CHECK(432);
-    _file = snakehead::ffi::gc<&ffi_fn_snakehead_system_file_free_>(file_new_1);
+    _file = snakehead::ffi::Destructor{&ffi_fn_snakehead_system_file_free_}(file_new_1);
     // L433: if lib.file_crowded():
     //           # many are open: those the program let go of are closed by a collection, before the
     //           # system has no descriptor left (CPython closed them at their last reference)
