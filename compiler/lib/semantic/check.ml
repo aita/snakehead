@@ -6290,6 +6290,11 @@ and mk_stmt s (loc : A.loc) =
 
 and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
   match lookup_local fs name with
+  | _ when fs.comp_state <> None && not (List.mem_assoc name fs.scoped) ->
+    (* a comprehension's own variable its loop is written to assign (`t` of `for t in
+       enumerate(xs)`, a count and an element): not the function's of that name *)
+    let value = unwiden value in
+    (declare_var fs loc name value.ty, value)
   | Some v ->
     let given = value.ty in
     let value = expect_ty loc ~target:v.vty value in

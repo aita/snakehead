@@ -695,8 +695,8 @@ void main()
             snakehead::str snk_h_rmeth_name_73_38 = snk_h_v_n_73_37;
             snakehead::shadow::root<37>(snk_roots_, snk_h_rmeth_name_73_38);
             if (snk_h_rmeth_name_73_38 == "area") {
-                snakehead::shadow::root<35>(snk_roots_,
-                                            snk_h_rmeth_value_73_38 = snakehead::bind_method(snk_h_rmeth_obj_73_38, &Shape::area));
+                snakehead::fn<snakehead::Int()> snk_h_rmeth_value_73_38_73_37 = snakehead::bind_method(snk_h_rmeth_obj_73_38,
+                                                                                                       &Shape::area);
                 snakehead::shadow::root<36>(snk_roots_, snk_h_rmeth_obj_73_38);
             } else if (snk_h_rmeth_name_73_38 == "describe") {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
