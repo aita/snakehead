@@ -30,6 +30,7 @@ let rec expr ctx (e : A.expr) =
     W.any_walrus := true;
     if ctx.in_iter then syntax_error e.loc "assignment expression cannot be used in a comprehension iterable expression";
     (match t.desc with
+     | A.Name "__debug__" -> syntax_error t.loc "cannot assign to __debug__"
      | A.Name n ->
        if List.exists (fun c -> List.mem n c.loops) ctx.comps then
          syntax_error e.loc "assignment expression cannot rebind comprehension iteration variable '%s'" n;

@@ -49,12 +49,12 @@ void snk_h_top()
         snakehead::shadow::safe_point();
     }
     // L7: print(n + (n := 7) + n)
-    snakehead::Int snk_h_held7_6_4 = ::snk::assignment_expr_top::n;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_held7_6_4);
+    snakehead::Int snk_h_held_read7_6 = ::snk::assignment_expr_top::n;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_held_read7_6);
     ::snk::assignment_expr_top::n = 7;
     snakehead::Int snk_h_bound_value7_11_3 = ::snk::assignment_expr_top::n;
     snakehead::shadow::root<2>(snk_roots_, snk_h_bound_value7_11_3);
-    snakehead::print(snakehead::own::add<1>(snk_h_held7_6_4 + snk_h_bound_value7_11_3,
+    snakehead::print(snakehead::own::add<1>(snk_h_held_read7_6 + snk_h_bound_value7_11_3,
                                             ::snk::assignment_expr_top::n));
     snakehead::shadow::safe_point();
     // L8: while (item := data.pop()) != 3:
@@ -66,8 +66,8 @@ void snk_h_top()
         SNK_CHECK(8);
         ::snk::assignment_expr_top::item = snakehead::stored_global<snakehead::Int>(tmp_1);
         SNK_CHECK(8);
-        snakehead::Int snk_h_bound_value8_7_5 = ::snk::assignment_expr_top::item;
-        if (!(snk_h_bound_value8_7_5 != 3))
+        snakehead::Int snk_h_bound_value8_7_4 = ::snk::assignment_expr_top::item;
+        if (!(snk_h_bound_value8_7_4 != 3))
             break;
         SNK_SAFEPOINT(8);
         snakehead::print(::snk::assignment_expr_top::item);
@@ -86,8 +86,8 @@ void snk_h_top()
             snakehead::shadow::safe_point();
             // L12: [total := total + v for v in range(4)], total)
             ::snk::assignment_expr_top::total = snakehead::stored_global<snakehead::Int>(::snk::assignment_expr_top::total + snakehead::small(snk_h_v_v_12_6));
-            snakehead::Int snk_h_bound_value12_7_6 = ::snk::assignment_expr_top::total;
-            snk_h_comp_12_6.append(snk_h_bound_value12_7_6);
+            snakehead::Int snk_h_bound_value12_7_5 = ::snk::assignment_expr_top::total;
+            snk_h_comp_12_6.append(snk_h_bound_value12_7_5);
         }
     }
     snakehead::print(snk_h_comp_12_6, ::snk::assignment_expr_top::total);
@@ -100,10 +100,10 @@ void snk_h_top()
     snakehead::print(use_1, ::snk::assignment_expr_top::total);
     snakehead::shadow::safe_point();
     // L21: print(total + (total := 1) + use())
-    snakehead::Int snk_h_held21_6_8 = ::snk::assignment_expr_top::total;
+    snakehead::Int snk_h_held_read21_6 = ::snk::assignment_expr_top::total;
     ::snk::assignment_expr_top::total = 1;
-    snakehead::Int snk_h_bound_value21_15_7 = ::snk::assignment_expr_top::total;
-    snakehead::Int tmp_2 = snk_h_held21_6_8 + snk_h_bound_value21_15_7;
+    snakehead::Int snk_h_bound_value21_15_6 = ::snk::assignment_expr_top::total;
+    snakehead::Int tmp_2 = snk_h_held_read21_6 + snk_h_bound_value21_15_6;
     snakehead::shadow::root<4>(snk_roots_, tmp_2);
     snakehead::Int use_2 = ::snk::assignment_expr_top::use();
     snakehead::shadow::root<5>(snk_roots_, use_2);
@@ -113,12 +113,12 @@ void snk_h_top()
     // L22: if (k := total) > 1 or (k := 0) == 0:
     //          print(k)
     ::snk::assignment_expr_top::k = snakehead::stored_global<snakehead::Int>(::snk::assignment_expr_top::total);
-    snakehead::Int snk_h_bound_value22_4_9 = ::snk::assignment_expr_top::k;
-    bool or_1 = snk_h_bound_value22_4_9 > 1;
+    snakehead::Int snk_h_bound_value22_4_7 = ::snk::assignment_expr_top::k;
+    bool or_1 = snk_h_bound_value22_4_7 > 1;
     if (!or_1) {
         ::snk::assignment_expr_top::k = 0;
-        snakehead::Int snk_h_bound_value22_24_10 = ::snk::assignment_expr_top::k;
-        or_1 = snk_h_bound_value22_24_10 == 0;
+        snakehead::Int snk_h_bound_value22_24_8 = ::snk::assignment_expr_top::k;
+        or_1 = snk_h_bound_value22_24_8 == 0;
     }
     if (or_1) {
         snakehead::print(::snk::assignment_expr_top::k);

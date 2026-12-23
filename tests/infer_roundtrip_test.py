@@ -1140,6 +1140,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/assignment_expr_narrowing.py::val": UNION_RESULTS,
     "tests/cases/assignment_expr_narrowing.py::walk": NARROWED_UNIONS,
     "tests/cases/assignment_expr_narrowing.py::main:w": PARTIAL_BY_WALRUS,
+    "tests/cases/assignment_expr_reread.py::P.v": PROPERTY_SETTER,
     "tests/cases/assignment_expr_shared.py::cells:seen": PARTIAL_BY_WALRUS,
     "tests/cases/assignment_expr_shared.py::chain": NARROWED_UNIONS,
     "tests/cases/assignment_expr_shared.py::deep": NARROWED_UNIONS,

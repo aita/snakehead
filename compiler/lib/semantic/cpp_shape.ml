@@ -46,7 +46,7 @@ let rec has_raising_call (e : expr) =
   match e.e with
   | Call (c, xs, _) -> Effects.callee_raises c <> [] || any xs
   | CallValue (c, xs, _) -> Effects.value_raises c.ty <> [] || any (c :: xs)
-  | Comp (b, _) -> any (Hir.block_exprs b)
+  | Comp (b, _) -> any (Hir.own_block_exprs b)
   | _ -> any (Hir.children e)
 
 (* Operands evaluated in Python's order (the lowering's Lexpr.seq_k): one whose evaluation could
@@ -616,7 +616,7 @@ let rec constant_init (x : expr) =
 let rec reads_self (x : expr) =
   match x.e with
   | Self -> true
-  | Comp (b, _) -> List.exists reads_self (Hir.block_exprs b)
+  | Comp (b, _) -> List.exists reads_self (Hir.own_block_exprs b)
   | _ -> List.exists reads_self (Hir.children x)
 
 (* A check lowered as statements before the value (i32(x), Color(v)): not in a member

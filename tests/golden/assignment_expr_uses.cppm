@@ -190,12 +190,12 @@ template <class T> T Box<T>::swap(T w)
     SNK_ENTER();
     T old = v;
     // L43: print(len([old, (old := w), old]))
-    T snk_h_held43_19_1 = old;
+    T snk_h_held_read43_19 = old;
     old = w;
     SNK_ROOTS(depth_.context(), T, T);
     snakehead::shadow::root<0>(snk_roots_, old);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_held43_19_1);
-    snakehead::print(snakehead::len(snakehead::list<T>{snk_h_held43_19_1, old, old}));
+    snakehead::shadow::root<1>(snk_roots_, snk_h_held_read43_19);
+    snakehead::print(snakehead::len(snakehead::list<T>{snk_h_held_read43_19, old, old}));
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return old;
@@ -209,9 +209,9 @@ template <class T> snakehead::Int Box<T>::total()
     SNK_ENTER();
     std::int64_t n = 1;
     // L48: return n + (n := 5) + n
-    std::int64_t snk_h_held48_15_2 = n;
+    std::int64_t snk_h_held_read48_15 = n;
     n = 5;
-    return snakehead::own::add<1>(snakehead::Int(snk_h_held48_15_2) + n, snakehead::small(n));
+    return snakehead::own::add<1>(snakehead::Int(snk_h_held_read48_15) + n, snakehead::small(n));
 }
 
 template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
@@ -262,9 +262,9 @@ template <class T> snakehead::list<T> ident(T a, T b)
     SNK_ENTER();
     T c = a;
     // L53: return [c, (c := b), c]
-    T snk_h_held53_12_3 = c;
+    T snk_h_held_read53_12 = c;
     c = b;
-    return snakehead::list<T>{snk_h_held53_12_3, c, c};
+    return snakehead::list<T>{snk_h_held_read53_12, c, c};
 }
 
 // L56: def make(k: int) -> Base | None:

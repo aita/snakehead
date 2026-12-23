@@ -28,6 +28,7 @@ struct g final : snakehead::Generator<snakehead::Int, snakehead::Int, snakehead:
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int x;
+    snakehead::Int snk_h_held_read10_8;
     snakehead::Int operand_1;
     snakehead::Int sent_1;
     snakehead::Int sent_2;
@@ -55,7 +56,7 @@ struct g final : snakehead::Generator<snakehead::Int, snakehead::Int, snakehead:
     snakehead::Int current_2;
     snakehead::Int sent_9;
     snakehead::Int sent_10;
-    snakehead::Int snk_h_held10_8_1;
+    snakehead::Int snk_h_held_value25_13;
 
     g();
 

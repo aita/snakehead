@@ -90,6 +90,15 @@ module Hidden = struct
 
   let test_answer (loc : A.loc) = h (Printf.sprintf "test_answer%d_%d" loc.line loc.col)
 
+  (* a local read before a later operand's `:=` binds it again *)
+  let held (loc : A.loc) = h (Printf.sprintf "held_read%d_%d" loc.line loc.col)
+
+  (* the object and the index of `o.x op= v` and `o[k] op= v`, and the local of `x op= v`, whose v
+     binds a name they read; the value of `o.x = v` whose v does *)
+  let aug_object (loc : A.loc) = h (Printf.sprintf "held_object%d_%d" loc.line loc.col)
+  let aug_index (loc : A.loc) = h (Printf.sprintf "held_index%d_%d" loc.line loc.col)
+  let stored (loc : A.loc) = h (Printf.sprintf "held_value%d_%d" loc.line loc.col)
+
   (* what an assignment expression gives where its name holds it as another type *)
   let walrus (loc : A.loc) = h (Printf.sprintf "walrus%d_%d" loc.line loc.col)
 

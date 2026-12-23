@@ -954,9 +954,9 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
     (* the names its own `:=`s bind are its locals *)
     let own = W.walrus_in body <> [] in
     let inner = closure_scope fs ~ret:r params (if own then [ { A.s = A.Return (Some body); sloc = body.loc } ] else []) in
-    let unit = !current_unit in
-    if own then (current_unit := [ body ]; forget_met [ body ]);
-    Fun.protect ~finally:(fun () -> current_unit := unit) @@ fun () ->
+    let unit = !current_unit and before = !overtaken in
+    if own then (current_unit := [ body ]; forget_met [ body ]; overtaken := W.overtaken [ body ] @ before);
+    Fun.protect ~finally:(fun () -> current_unit := unit; overtaken := before) @@ fun () ->
     (* a result type a generic call has yet to infer: the body's type *)
     let x = if open_ r then check_expr inner body else expect_ty body.loc ~target:r (check_expr inner ~expected:r body) in
     let r = if open_ r then x.ty else r in
@@ -1093,7 +1093,9 @@ and check_walrus fs loc n (value : A.expr) =
     fs.narrowed <- List.filter (fun (id, _) -> id <> assigned_id v.vid) fs.narrowed;
     (v, x) in
   match lookup_local fs n with
-  | Some v when x.ty <> TNone && (flag <> None || not (equal_ty x.ty v.vty)) ->
+  | known when (match known with Some v -> x.ty <> TNone && (flag <> None || not (equal_ty x.ty v.vty)) | None -> false)
+               || (is_overtaken loc n && (known <> None || x.ty <> TNone)) ->
+    let x = match known with Some v when x.ty = TNone -> expect_ty loc ~target:v.vty x | _ -> x in
     let t = new_var (Hidden.walrus loc) x.ty in
     Hashtbl.replace fs.vars t.vname t;
     let first = mk_stmt (Assign (t, x)) loc in
@@ -7301,6 +7303,7 @@ and check_stmt fs (st : A.stmt) : stmt list =
   (* a unit for Literal fields' narrowings (Narrow.code_ran): a simple statement, or a compound
      one's head (its blocks are units of their own, counted as they are checked) *)
   let head = match st.s with
+    | A.Pass when (match fs.comp_state with Some cs -> st == cs.cs_append | None -> false) -> Some (Option.get fs.comp_state).cs_elts
     | A.If (c, _, _) | A.While (c, _, _) -> Some [ c ]
     | A.For (_, it, _, _) -> Some [ it ]
     | A.With (items, _) -> Some (List.map (fun (it : A.withitem) -> it.context_expr) items)
@@ -7315,11 +7318,17 @@ and check_stmt fs (st : A.stmt) : stmt list =
    | _ -> incr loud);
   let saved = !current_unit in
   current_unit := (match head with Some h -> h | None -> W.stmt_exprs st);
+  ended := [];
   drop_rebound fs !current_unit;
   forget_met !current_unit;
+  let overtaken_before = !overtaken in
+  overtaken := W.overtaken !current_unit @ overtaken_before;
   let unit = !current_unit and bound_before = !rebound in
   rebound := [];
-  let ss = Fun.protect ~finally:(fun () -> current_unit := saved; rebound := !rebound @ bound_before) (fun () -> check_stmt_counted fs st) in
+  let ss = Fun.protect ~finally:(fun () -> current_unit := saved; overtaken := overtaken_before; rebound := !rebound @ bound_before) (fun () ->
+      try check_stmt_counted fs st with
+      | Syntax.Diag.Error (l, msg) when !ended <> [] && String.starts_with ~prefix:"this value may be None" msg && not (String.ends_with ~suffix:")" msg) ->
+        error l "%s (the assignment expression of %s in this statement ends what a test before it told of %s)" msg (List.hd !ended) (List.hd !ended)) in
   if saved = [] then rebound := [];
   if !W.any_walrus && not !Implicit.active then all_bound unit ss;
   if head = None then count_stmts ss;
@@ -7407,6 +7416,10 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
     when global_of fs m = Some (GModule MSys) ->
     one (Raise (Some (sys_exit fs loc args kws), None))
   | A.Expr e -> one (ExprStmt (check_expr fs e))
+  | A.Assign ([ ({ desc = A.Attribute _ | A.Subscript _; _ } as target) ], value) when mentions (bound_by [ target; value ]) target && not (match value.desc with A.Name n -> n = Hidden.stored value.loc | _ -> false) ->
+    (* `o.x = v` where a := of the statement binds a name the target reads: v first, on its own *)
+    let v = Hidden.stored value.loc in
+    List.concat_map (check_stmt fs) [ a_assign v value loc; { st with s = A.Assign ([ target ], a_name v value.loc) } ]
   | A.Assign ([ target ], value) -> check_assign fs loc target value
   | A.Assign (targets, value) -> assign_chained fs loc targets value   (* a = b = v *)
   | A.AnnAssign (target, ann, value, _) -> check_ann_assign fs loc target ann value
@@ -7738,7 +7751,42 @@ and class_attr_target fs (t : A.expr) =
     | _ -> None)
   | _ -> None
 
+(* The names the `:=`s of [es] bind *)
+and bound_by (es : A.expr list) = List.concat_map W.walrus_in es
+
+and mentions names (e : A.expr) = names <> [] && W.exists_expr (fun (x : A.expr) -> match x.desc with A.Name n -> List.mem n names | _ -> false) e
+
+(* `o.x op= v` or `x op= v` where a := of the statement binds a name the target reads: the
+   target's operands first, into hidden names, as CPython evaluates them, whatever the forms below
+   make of the statement. *)
 and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
+  let names = bound_by [ target; value ] in
+  if not (mentions names target) then check_aug_assign_ fs loc target op value
+  else begin
+    let st d = { A.s = d; sloc = loc } in
+    let pre = ref [] in
+    let hold name (e : A.expr) =
+      match e.desc with
+      | A.Constant _ -> e
+      | _ -> pre := a_assign name e loc :: !pre; a_name name e.loc in
+    match target.desc with
+    | A.Name n ->
+      let h = Hidden.aug_object target.loc in
+      List.concat_map (check_stmt fs)
+        [ a_assign h (a_name n target.loc) loc; st (A.AugAssign (a_name h target.loc, op, value)); a_assign n (a_name h target.loc) loc ]
+    | A.Attribute (b, f) ->
+      let b = hold (Hidden.aug_object b.loc) b in
+      List.concat_map (check_stmt fs) (List.rev !pre @ [ st (A.AugAssign ({ target with desc = A.Attribute (b, f) }, op, value)) ])
+    | A.Subscript (_, { desc = A.Slice _; loc = l }) ->
+      error l "an augmented assignment to a slice whose bounds an assignment expression (:=) of the statement binds is not supported yet"
+    | A.Subscript (b, i) ->
+      let b = hold (Hidden.aug_object b.loc) b in
+      let i = hold (Hidden.aug_index i.loc) i in
+      List.concat_map (check_stmt fs) (List.rev !pre @ [ st (A.AugAssign ({ target with desc = A.Subscript (b, i) }, op, value)) ])
+    | _ -> check_aug_assign_ fs loc target op value
+  end
+
+and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
   let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
   match dyn_class_target fs target with
@@ -8575,7 +8623,9 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
   let none (l : A.loc) = A.mk (A.Constant A.None_) l in
   let isinstance path t (l : A.loc) = a_call "isinstance" [ path; t ] l in
   (* -- the subject *)
-  let simple n = lookup_local fs n <> None && not (List.mem n captured) in
+  (* a name that a := of the subject or of a guard binds is another value by then *)
+  let rebound = bound_by (subject :: List.filter_map (fun (c : A.match_case) -> c.guard) cases) in
+  let simple n = lookup_local fs n <> None && not (List.mem n captured) && not (List.mem n rebound) in
   let tuple_elems : (string, string list) Hashtbl.t = Hashtbl.create 4 in
   let rec top_sequence (p : A.pattern) =
     match p.p with
@@ -9699,7 +9749,7 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
       let setter = Option.get (property_setter m) in
       let pty = member_ty (match obj.ty with TClass c -> c | _ -> m.mcls) m.msig.ret in
       let x = expect_ty value.loc ~target:pty (check_expr fs ~expected:pty value) in
-      one (ExprStmt (mk (Call (Method setter, [ obj; x ], [ 0; 1 ])) TNone loc))
+      one (ExprStmt (mk (Call (Method setter, [ obj; x ], [ 1; 0 ])) TNone loc))   (* v, then obj *)
     | _ -> assert false in
   match t.e with
   | Field (obj, c, fld) ->
@@ -11001,8 +11051,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
          | Format ps -> List.iter (function FValue y | FFixed (y, _) -> dunders text_dunders ~deep:true y.ty | FLit _ -> ()) ps
          | Truth y -> dunders [ "__len__"; "__bool__" ] ~deep:false y.ty
          | Operator (_, _, m, _, _) -> meth m
-         | Comp (b, _) -> body who b
-         | _ -> ());
+         | _ -> ());   (* (a Comp's statements: [body]) *)
         List.iter (expr ~direct who) (children x)
       and func (f : func) =
         if (match init with Some i -> f != i | None -> true) && not (Hashtbl.mem seen (func_key f)) then begin

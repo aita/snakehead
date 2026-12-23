@@ -1364,6 +1364,11 @@ let rec fold_stmt f acc (s : stmt) = List.fold_left (List.fold_left (fold_stmt f
 let rec block_exprs (b : stmt list) =
   List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map block_exprs (sub_blocks s)) b
 
+(* The same without those of the comprehensions in them, for a walker that takes a Comp's block when
+   it meets one (with block_exprs it would walk a nested one twice at each level). *)
+let rec own_block_exprs (b : stmt list) =
+  List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map own_block_exprs (stmt_blocks s)) b
+
 (* The names CPython gives a module's closures as values (their __qualname__): the function, the
    method (Class.m) or the closure whose body holds each, then ".<locals>." and its own name
    (<lambda> for a lambda). *)

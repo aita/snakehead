@@ -84,7 +84,7 @@ let own_exprs (s : A.stmt) : A.expr list =
   | A.Expr e -> [ e ]
   | A.Assign (ts, v) -> v :: ts
   | A.AugAssign (t, _, v) -> [ t; v ]
-  | A.AnnAssign (t, _, v, _) -> t :: Option.to_list v
+  | A.AnnAssign (t, _, v, _) -> Option.to_list v @ [ t ]
   | A.Return v -> Option.to_list v
   | A.Raise (x, y) -> Option.to_list x @ Option.to_list y
   | A.If (c, _, _) | A.While (c, _, _) -> [ c ]
@@ -766,6 +766,38 @@ let reads_before_walrus n (es : A.expr list) =
     | _ -> List.iter (walk repeated in_value) (children e) in
   List.iter (walk false false) es;
   !ok && !bound = 1
+
+(* The reads of names, by their places, that a `:=` evaluated later in the same expressions [es]
+   (in the order CPython evaluates them) overtakes: `x + (x := 2)` has the old x as its left
+   operand, so what reads x there must take it before the right one runs. A `:=` whose own value
+   is still wanted when its name is bound again is one of them. An operand of `and` or `or` and
+   the test of a conditional expression are done with when the next part runs; a comprehension
+   when it ends (its conditions and elements are expressions of their own: Check.check_stmt). *)
+let overtaken (es : A.expr list) : (A.loc * string) list =
+  let found = ref [] in
+  (* what an expression leaves read but not used yet, and the names it binds *)
+  let rec seq parts =
+    List.fold_left (fun (reads, bound) (r, b) ->
+        List.iter (fun (l, n) -> if List.mem n b then found := (l, n) :: !found) reads;
+        (reads @ r, bound @ b)) ([], []) parts
+  and apart parts = (List.concat_map fst parts, List.concat_map snd parts)
+  and go (e : A.expr) =
+    if walrus_in e = [] then (reads [] e, [])
+    else
+      match e.desc with
+      | A.NamedExpr ({ desc = A.Name n; _ }, v) -> let _, b = go v in ([ (e.loc, n) ], b @ [ n ])
+      | A.BoolOp (_, xs) -> apart (List.map go xs)
+      | A.IfExp (t, a, b) -> let _, bound = go t in apart [ ([], bound); go a; go b ]
+      | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> ([], walrus_in e)
+      | A.Dict (ks, vs) -> seq (List.concat (List.map2 (fun k v -> List.map go (Option.to_list k @ [ v ])) ks vs))
+      | _ -> seq (List.map go (children e))
+  and reads acc (e : A.expr) =
+    match e.desc with
+    | A.Name n -> (e.loc, n) :: acc
+    | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> acc
+    | _ -> List.fold_left reads acc (children e) in
+  if !any_walrus && List.exists (fun e -> walrus_in e <> []) es then ignore (seq (List.map go es));
+  !found
 
 (* The names a body assigns (targets, defs, loop and with variables, `:=` targets), its blocks
    included. *)

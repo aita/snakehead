@@ -8,6 +8,7 @@
 // later one binds (the name a local, a module variable, a closure's cell, a generator's local).
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -28,13 +29,15 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     static constexpr bool holds_exc = false;
     snakehead::Int n;
     snakehead::Int x;
+    snakehead::Int snk_h_held_read87_10;
+    snakehead::Int snk_h_held_read88_4;
+    snakehead::Int snk_h_held_object88_4;
+    snakehead::Int snk_h_held_read90_14;
     snakehead::Int v;
-    snakehead::Int snk_h_held87_10_52;
-    snakehead::Int snk_h_held88_4_53;
-    snakehead::Int snk_h_held90_14_54;
-    snakehead::Int snk_h_held92_10_55;
+    std::int64_t snk_h_walrus92_11 = 0;
     snakehead::list<snakehead::Int> v_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> v_it_1;
+    snakehead::Int tmp_1;
 
     explicit gen(snakehead::Int n);
 

@@ -41,11 +41,36 @@ let walrus_var (x : expr) =
     Option.bind (Hashtbl.find_opt walrus_ends last.id) (fun (s, v) -> if s == last then Some v else None)
   | _ -> None
 
+(* The reads of the unit being checked that a later `:=` in it overtakes (Ast_walk.overtaken;
+   Check.check_stmt sets it): each is taken into a temporary where it stands (held_read), whatever
+   the checker makes of the expression around it. The Comp's statement is in [held_reads], by its
+   id, with the variable read. *)
+let overtaken : (A.loc * string) list ref = ref []
+
+let is_overtaken loc (n : string) = !overtaken <> [] && List.mem (loc, n) !overtaken
+
+let held_reads : (int, stmt * var) Hashtbl.t = Hashtbl.create 16
+
+let held_var (x : expr) =
+  match x.e with
+  | Comp ([ s ], _) -> Option.bind (Hashtbl.find_opt held_reads s.id) (fun (s', v) -> if s == s' then Some v else None)
+  | _ -> None
+
+let held_read (v : var) (x : expr) =
+  if not (is_overtaken x.loc v.vname) then x
+  else begin
+    let t = new_var (Hidden.held x.loc) x.ty in
+    let s = Guards.mk_stmt (Assign (t, x)) x.loc in
+    Hashtbl.replace held_reads s.id (s, v);
+    { x with e = Comp ([ s ], t) }
+  end
+
 (* The narrowing key of a local or of a field path from a local or self: `x.f`, `self.a.b`
    (each object on the way a field read, narrowed or not). *)
 let rec narrow_key (x : expr) =
   match x.e with
   | Local v -> Some v.vid
+  | Comp _ when held_var x <> None -> Option.map (fun (v : var) -> v.vid) (held_var x)
   | Comp _ when walrus_var x <> None -> Option.map (fun (v : var) -> v.vid) (walrus_var x)   (* (v := e): v, tested *)
   | Field ({ e = Self; _ }, _, f) -> Some (path_id 0 f.fname)
   | Field (b, _, f) -> Option.map (fun k -> path_id k f.fname) (base_key b)
@@ -435,12 +460,18 @@ let rebound : int list ref = ref []
 
 let drop_vars vids narrowed = List.fold_left (fun acc vid -> drop_var vid acc) narrowed vids
 
+(* the names of the statement being checked it dropped something of, for the message *)
+let ended : string list ref = ref []
+
 let drop_rebound fs (es : A.expr list) =
   if !W.any_walrus then
     List.iter (fun n ->
         if not (W.reads_before_walrus n es) then
           match peek_local fs n with
-          | Some v -> fs.narrowed <- drop_var v.vid fs.narrowed
+          | Some v ->
+            let kept = drop_var v.vid fs.narrowed in
+            if List.compare_lengths kept fs.narrowed <> 0 then ended := n :: !ended;
+            fs.narrowed <- kept
           | None -> ()) (List.concat_map W.walrus_in es)
 
 let restore fs saved = fs.narrowed <- drop_vars !rebound saved
@@ -620,7 +651,9 @@ let read_as_subclass (x : expr) (i, c, d) = mk (NarrowedAs (mk (UnionGet (x, i))
 let any_get (x : expr) t = Builtin_facts.call_ (AnyGet t) t x.loc [ x ] [ 0 ]
 
 (* A read of local [v]: as what a test narrowed it to. *)
-let local_expr fs (v : var) loc =
+let rec local_expr fs (v : var) loc = held_read v (local_read fs v loc)
+
+and local_read fs (v : var) loc =
   let shared = v.boxed || is_rebound v || !top_rebound v in
   if shared then Hashtbl.replace shared_vars v.vid ();
   let sure = shared && List.exists (fun (n, _) ->

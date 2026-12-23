@@ -33,9 +33,9 @@ bool g::snk_h_step(snakehead::Int& out)
     case 0:
         x = 1;
         // L10: x + (x := 2) + (yield x) + x
-        snk_h_held10_8_1 = x;
+        snk_h_held_read10_8 = x;
         x = 2;
-        operand_1 = snk_h_held10_8_1 + x;
+        operand_1 = snk_h_held_read10_8 + x;
         // L10: yield x) + x
         snakehead::shadow::root<1>(snk_roots_, out = x);
         state = 1;
@@ -279,7 +279,8 @@ bool g::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         // L25: xs[i] = (i := (yield i))
         i = sent_10;
-        xs.set(i, i);
+        snk_h_held_value25_13 = i;
+        xs.set(i, snk_h_held_value25_13);
         snakehead::print(xs, i);
         snakehead::shadow::safe_point();
     }
@@ -315,6 +316,7 @@ void g::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->x);
+    snakehead::trace(t, this->snk_h_held_read10_8);
     snakehead::trace(t, this->operand_1);
     snakehead::trace(t, this->sent_1);
     snakehead::trace(t, this->sent_2);
@@ -342,7 +344,7 @@ void g::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->current_2);
     snakehead::trace(t, this->sent_9);
     snakehead::trace(t, this->sent_10);
-    snakehead::trace(t, this->snk_h_held10_8_1);
+    snakehead::trace(t, this->snk_h_held_value25_13);
 }
 
 const snakehead::GcType g::gc_type{sizeof(g), &snakehead::trace_object<g>, nullptr, true, 0,

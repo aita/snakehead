@@ -28,3 +28,25 @@ def h():
 
 
 h()
+
+
+class Box:
+    def __init__(self, n):
+        self.n = n
+
+
+def stores():
+    i = 0
+    xs = [10, 20, 30]
+    xs[i] += (i := 2)
+    xs[i] = (i := 1)
+    a = Box(1)
+    old = a
+    a.n += (a := Box(5)).n
+    old.n = (old := a).n + 1
+    print(xs, i, a.n, old.n)
+    print("{} {}".format(i, (i := 4)), "%s %s" % (i, (i := 5)))
+    print([(n := v) + n for v in xs])
+
+
+stores()

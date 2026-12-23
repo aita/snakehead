@@ -2,19 +2,13 @@
 (* Operands that a later `:=` of the same expression changes: `x + (x := 2)` reads the old x.
 
    The lowerings and the analyses take a local that no function shares as one that an operand can
-   read at any point of its expression, which an assignment expression would make untrue. So this
-   pass, run once after the checker and before the analyses, takes each operand that reads a local
-   which a later operand binds into a temporary where CPython evaluates it:
-
-     x + (x := 2)                Comp ([t = x], t) + Comp ([x = 2], x)
-     (x := 2) * 10 + (x := 3)    the first x held too
-     x += (x := 5)               t = x; t += (x := 5); x = t
-
-   After it no operand's value depends on what a later one binds, and no rule elsewhere needs to
-   know of `:=`. An assignment expression of a variable that something else may write (a module
-   variable, a closure's cell) gives a temporary as well. A temporary is a local like any other
-   (a root of the collector where its type needs one). Other operands stay as they are, and a
-   program without `:=` is not walked at all. *)
+   read at any point of its expression, which an assignment expression would make untrue. The checker
+   takes the reads a later `:=` overtakes into temporaries (Narrow.held_read). This pass, run once
+   after it and before the analyses, does the same on the HIR for operands the source does not show
+   as reads of the name (what the checker made of a form), gives an assignment expression of a
+   variable that something else may write (a module variable, a closure's cell) a temporary, and makes
+   sure that none of them runs twice ([once]). A temporary is a local like any other (a root of the
+   collector where its type needs one). A program without `:=` is not walked at all. *)
 
 open Hir
 
@@ -48,7 +42,7 @@ let rec reads vids (x : expr) =
   match x.e with
   | Local v -> S.mem v.vid vids
   | Closure f -> List.exists (fun (v : var) -> (not v.boxed) && S.mem v.vid vids) f.captures
-  | Comp (b, v) -> S.mem v.vid vids || List.exists (reads vids) (block_exprs b)
+  | Comp (_, v) -> S.mem v.vid vids   (* its statements run where it stands *)
   | _ -> List.exists (reads vids) (children x)
 
 let hold (x : expr) =
@@ -141,16 +135,23 @@ and stmt (s : stmt) : stmt list =
     one (BaseInit (m, List.map (held_in held) xs, order))
   | Break | Continue | Pass | SuperInit -> [ s ]
 
-(* An assignment expression in two places of what it became would run twice: no form of the
-   checker's makes one that this knows of, and none may come unseen. *)
+(* An assignment expression, or a read held for a later one (Narrow.held_read), in two places of
+   what the statement became would run twice, the second time too late: an error, not a wrong
+   value. Two are the same by their place in the source: a form may check an operand twice. *)
 let once (b : stmt list) =
   let seen = Hashtbl.create 8 in
   let rec within in_comp (s : stmt) =
     (match s.s with
-     | Assign (v, _) when in_comp && Hashtbl.mem Narrow.walrus_ends s.id ->
-       if Hashtbl.mem seen s.id then
-         Syntax.Diag.error s.sloc "an assignment expression (:=) is not supported here yet: what is around it reads it more than once; assign %s in a statement before it" v.vname;
-       Hashtbl.replace seen s.id ()
+     | Assign (v, _) when in_comp ->
+       let bound = Hashtbl.mem Narrow.walrus_ends s.id in
+       let read = match Hashtbl.find_opt Narrow.held_reads s.id with Some (_, v) -> Some v.vname | None -> None in
+       if bound || read <> None then begin
+         let key = (s.sloc, bound) in
+         if Hashtbl.mem seen key then
+           Syntax.Diag.error s.sloc "%s is not supported here yet with the assignment expression (:=) of %s in the same statement: what is around it reads it more than once; assign %s in a statement before this one"
+             (if bound then "this" else "this read") (Option.value read ~default:v.vname) (Option.value read ~default:v.vname);
+         Hashtbl.replace seen key ()
+       end
      | _ -> ());
     List.iter (List.iter (within in_comp)) (stmt_blocks s);
     List.iter (List.iter (within true)) (List.concat_map comp_blocks (stmt_exprs s)) in
