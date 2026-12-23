@@ -417,20 +417,20 @@ Linux, 4 cores, clang 18.1.3, CPython 3.14.6; against the compiler before this w
 What stays, in `tests/cases`: a list that came from a call or was changed by one, a list a function
 value may have changed, a generator's after its `yield`, an index that is an element of another list.
 
-**Why the others stay.** Counted at `c22e63cd` over `selfhost/`, `tests/corpus`, `bench/` and the drafts of `tools/`, with the
-parts of `stdlib/` that they and `tests/cases` use, each index once: 230 of 406 keep their check. The reasons were
+**Why the others stay.** Counted with 0.2 at `731d4c82` merged, over `selfhost/`, `tests/corpus`, `bench/` and the drafts of `tools/`, with the
+parts of `stdlib/` that they and `tests/cases` use, each index once: 244 of 422 keep their check. The reasons were
 given by hand from `--checks` and the source, one for each index, the first where several hold:
 
 | Reason | programs | `selfhost/` | `stdlib/` | all |
 |---|---|---|---|---|
-| the index was read from a list or a field, or is a call's result (`values[h[0]]`, a number of a JSON file) | 3 | 65 | 24 | 92 |
+| the index was read from a list or a field, or is a call's result (`values[h[0]]`, a number of a JSON file) | 11 | 65 | 24 | 100 |
 | something between may change the list: a comparison of a type parameter's values, a `yield`, a call | 0 | 3 | 44 | 47 |
-| the length is not known: of a list a call returned, of one of two lists that go together, of a list in a list | 9 | 20 | 5 | 34 |
-| the index is a parameter, also of a closure: only the callers know it is inside | 3 | 11 | 17 | 31 |
+| the length is not known: of a list a call returned, of one of two lists that go together, of a list in a list | 13 | 20 | 5 | 38 |
+| the index is a parameter, also of a closure: only the callers know it is inside | 5 | 11 | 17 | 33 |
 | it is inside, but may count from the end: the check stays and cannot raise | 1 | 17 | 2 | 20 |
 | a product, or a sum of counters the candidates do not have | 4 | 0 | 1 | 5 |
 | the index may be outside, and the program catches the `IndexError` | 1 | 0 | 0 | 1 |
-| **kept, of the indexes** | 21 of 100 | 116 of 171 | 93 of 135 | 230 of 406 |
+| **kept, of the indexes** | 35 of 116 | 116 of 171 | 93 of 135 | 244 of 422 |
 
 39 of `selfhost/`'s are the reader of the HIR's JSON, whose indexes are data; 64 of `stdlib/`'s are `heapq`, where
 each `<` of two elements may run code that holds the list.
