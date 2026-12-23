@@ -832,7 +832,7 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
         c.page->alloc[c.word()] |= c.bit();
         owner(h.state.id).content.store(true, std::memory_order_relaxed);
         r.larges[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, r.sweep_number};
-        h.state.allocated_bytes += bytes;
+        count_allocated(h, bytes);
         *out = p;
         return Status::ok;
     }
@@ -860,7 +860,7 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
     c.limit = p + pg->cells * cell;
     pg->alloc[0] |= 1;  /* the first cell, taken now */
     std::memset(p, 0, bytes);
-    h.state.allocated_bytes += bytes;
+    count_allocated(h, bytes);
     *out = p;
     return Status::ok;
 }
@@ -982,7 +982,8 @@ void release_large(Heap &h, const void *p) noexcept
     r.sealed = false;
     detail::State &s = h.state;
     const std::uint64_t floor = std::max(r.allocated_at_step, r.allocated_at_cycle);
-    s.allocated_bytes = s.allocated_bytes - floor > size ? s.allocated_bytes - size : floor;
+    const std::uint64_t n = detail::allocated(s);
+    detail::set_allocated(s, n - floor > size ? n - size : floor);
 }
 
 }  // namespace
@@ -1021,7 +1022,8 @@ void release(const void *p) noexcept
     r.sealed = false;
     /* the pacing count goes back, never below what the last step or mark's end recorded */
     const std::uint64_t floor = std::max(r.allocated_at_step, r.allocated_at_cycle);
-    s.allocated_bytes = s.allocated_bytes - floor > pg->cell ? s.allocated_bytes - pg->cell : floor;
+    const std::uint64_t n = detail::allocated(s);
+    detail::set_allocated(s, n - floor > pg->cell ? n - pg->cell : floor);
 }
 
 namespace {
@@ -1590,8 +1592,8 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
             it = r.ids.erase(it);
     }
     r.totals.collections += 1;
-    r.cycle_allocated = s.allocated_bytes - r.allocated_at_cycle;
-    r.allocated_at_cycle = s.allocated_bytes;
+    r.cycle_allocated = detail::allocated(s) - r.allocated_at_cycle;
+    r.allocated_at_cycle = detail::allocated(s);
     /* a mark begun after the shared cycle's start has shaded every shared
      * object this heap reaches: the cycle no longer waits for this heap */
     if (r.mark_cycle != 0 && h.state.id != 0)
@@ -1623,7 +1625,7 @@ std::uint64_t live_floor(const Records &r) noexcept
  * while the shared cycle under way waits for one of this heap. */
 bool mark_due(const Heap &h, const Records &r) noexcept
 {
-    return r.test_mode || h.state.mark_asked || h.state.allocated_bytes - r.allocated_at_cycle >= live_floor(r) || owes_mark(h);
+    return r.test_mode || h.state.mark_asked || detail::allocated(h.state) - r.allocated_at_cycle >= live_floor(r) || owes_mark(h);
 }
 
 std::int64_t steady_now(void *) noexcept
@@ -1835,17 +1837,27 @@ constexpr std::uint64_t step_quantum = 64 * 1024;
 void plan_step(Heap &h, const Records &r) noexcept
 {
     detail::State &s = h.state;
+    const std::uint64_t now = detail::allocated(s);
     if (r.test_mode)
-        s.step_at = s.allocated_bytes;
+        detail::set_step_at(s, now);
     else if (s.marking || s.sweeping || walk_pending(h, r) || owes_mark(h))
-        s.step_at = s.allocated_bytes + step_quantum;
+        detail::set_step_at(s, now + step_quantum);
     else
-        s.step_at = r.allocated_at_cycle + live_floor(r);
+        detail::set_step_at(s, r.allocated_at_cycle + live_floor(r));
+    detail::step_due = s.to_step >= 0;
 }
 
 Status step_once() noexcept;
 
 }  // namespace
+
+void postpone_step() noexcept
+{
+    Heap &h = *detail::current;
+    if (h.state.to_step >= 0 && !records(h).test_mode)
+        detail::set_step_at(h.state, detail::allocated(h.state) + step_quantum);
+    detail::step_due = h.state.to_step >= 0;
+}
 
 Status collect_step() noexcept
 {
@@ -1864,8 +1876,8 @@ Status step_once() noexcept
     if (s.unrooted_frames != 0)
         return Status::not_idle;
     Records &r = records(h);
-    const std::uint64_t since_step = s.allocated_bytes - r.allocated_at_step;
-    r.allocated_at_step = s.allocated_bytes;
+    const std::uint64_t since_step = detail::allocated(s) - r.allocated_at_step;
+    r.allocated_at_step = detail::allocated(s);
     /* a part of the promotion walk, if any waits */
     if (walk_pending(h, r)) [[unlikely]]
         walk_some(h, r, r.test_mode ? 1 : 256, 1024);
@@ -2306,7 +2318,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     const std::int64_t start = read_clock(r);
     rep.box_ns = saturating_add(deadline_ns, start == int64_min ? int64_max : -start);
     /* what collect_step() paces by starts from here */
-    r.allocated_at_step = s.allocated_bytes;
+    r.allocated_at_step = detail::allocated(s);
     Tracer t = marker(h);
     Status st = Status::ok;
     std::int64_t now = start;
@@ -2420,7 +2432,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
 
 std::uint64_t allocated_since_mark() noexcept
 {
-    return detail::current->state.allocated_bytes - records(*detail::current).allocated_at_cycle;
+    return detail::allocated(detail::current->state) - records(*detail::current).allocated_at_cycle;
 }
 
 bool over_heap_limit() noexcept
@@ -2429,7 +2441,7 @@ bool over_heap_limit() noexcept
     const Records &r = records(*detail::current);
     const double live = static_cast<double>(live_floor(r));
     /* the spares too: memory the heap holds (a spare taken counts as allocated, no longer as a spare) */
-    const double heap = static_cast<double>(r.totals.live_bytes + (h.state.allocated_bytes - r.allocated_at_cycle) +
+    const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
                                             r.reusable_bytes + r.stale_bytes);
     if (heap > r.settings.heap_limit * live)
         return true;
@@ -2442,7 +2454,7 @@ double heap_pressure() noexcept
     const Heap &h = *detail::current;
     const Records &r = records(*detail::current);
     const double live = static_cast<double>(live_floor(r));
-    const double heap = static_cast<double>(r.totals.live_bytes + (h.state.allocated_bytes - r.allocated_at_cycle) +
+    const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
                                             r.reusable_bytes + r.stale_bytes);
     const double own = heap / (r.settings.heap_limit * live);
     if (owes_mark(h)) {

@@ -374,15 +374,19 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   arithmetic, so a leaf that makes one node has none: what calls it does. It goes after the
   tests that follow the call (an exception the call left pending is tested first), and none
   after a return or a raise. They are put in before the liveness,
-  which counts each as a call, so a reference live across one is in a slot. A safe point is two
-  loads and a compare: `snakehead::gc::step_wanted()`, the bytes allocated against the mark
-  `collect_step()` set (`State::step_at`: 64 KiB on while a mark, a sweep or the walk is under
-  way, otherwise the allocation that makes a mark due). When it answers true, `shadow::step()`
+  which counts each as a call, so a reference live across one is in a slot. A safe point tests
+  one thread-local flag, `snakehead::gc::step_wanted()`. The heap keeps how far the bytes allocated are from
+  the mark `collect_step()` set (`State::step_at`: 64 KiB on while a mark, a sweep or the walk is
+  under way, otherwise the allocation that makes a mark due) as one number, negative until then, so
+  that the allocator's addition says by its sign that a step is due, and raises the flag: one instruction more an
+  allocation, two fewer a safe point, and the steps come at the same byte as with the compare a safe point made
+  before. (Not raised by the allocator's slow path, which a class with a long list of freed cells may not take for
+  megabytes.) When it answers true, `shadow::step()`
   (`core.cpp`) takes the step if every frame under way is rooted: the unrooted frames are those
   up to the program's main entry (`Context::rooted_depth`, which `enter_as` sets for
   `RecoveryRole::main` and puts back after it), or up to a job's entry (`run_job_here` sets it
   there: step 4), whose safe points then take steps of the job's heap. Under a host's entry, or
-  outside any entry, it does nothing. It closes no dropped generator and calls no low-memory callback, which run
+  outside any entry, it lowers the flag until 64 KiB more are allocated (`postpone_step()`). It closes no dropped generator and calls no low-memory callback, which run
   script or host code: those wait for an idle point or the program's end.
 - **Where no collection can run there is no frame** (`Effects.func_steps`, `Shadow.reach_of`). A function
   *steps* when a collection may run while it does: it allocates something other than an int, has a loop that

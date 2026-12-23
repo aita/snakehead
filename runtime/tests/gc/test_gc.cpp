@@ -982,6 +982,53 @@ TEST(gc_step_wanted_paces_safe_points)
     finish_cycle();
 }
 
+/* A safe point that may take no step (a frame under way is not rooted) puts the question off by
+ * 64 KiB (postpone_step()); request_mark() asks at once; the flag follows a switch of heaps; test
+ * mode puts nothing off. */
+TEST(gc_a_step_put_off_is_asked_for_again)
+{
+    snakehead::gc::Heap heap;
+    snakehead::gc::Heap::Scope here(heap);
+    Holder keep;
+    const auto until_wanted = [&] {
+        const std::uint64_t start = snakehead::gc::allocated_bytes();
+        while (!snakehead::gc::step_wanted())
+            keep.node = make<Node>();
+        return snakehead::gc::allocated_bytes() - start;
+    };
+    CHECK(snakehead::gc::step_due());
+    for (int i = 0; i < 3; ++i) {
+        const std::uint64_t before = snakehead::gc::allocated_bytes();
+        snakehead::gc::postpone_step();
+        CHECK_EQ(snakehead::gc::allocated_bytes(), before);
+        CHECK(!snakehead::gc::step_wanted());
+        const std::uint64_t n = until_wanted();
+        CHECK(n >= 64 * 1024 && n <= 64 * 1024 + 64);
+    }
+    CHECK(snakehead::gc::collect_step() == Status::ok);
+    finish_cycle();
+    CHECK(snakehead::gc::collect_step() == Status::ok);
+    CHECK(!snakehead::gc::step_wanted());
+    {
+        /* a new heap's first step is due; back here none is, which the first safe point finds */
+        snakehead::gc::Heap other;
+        snakehead::gc::Heap::Scope there(other);
+        CHECK(snakehead::gc::step_wanted() && snakehead::gc::step_due());
+    }
+    CHECK(!snakehead::gc::step_due());
+    snakehead::gc::postpone_step();
+    CHECK(!snakehead::gc::step_wanted());
+    const std::uint64_t before = snakehead::gc::allocated_bytes();
+    snakehead::gc::request_mark();
+    CHECK(snakehead::gc::step_wanted() && snakehead::gc::step_due());
+    CHECK_EQ(snakehead::gc::allocated_bytes(), before);
+    snakehead::gc::set_test_mode(true);
+    snakehead::gc::postpone_step();
+    CHECK(snakehead::gc::step_wanted());
+    snakehead::gc::set_test_mode(false);
+    finish_cycle();
+}
+
 /* A mark ends while the program allocates, between its steps, more than a step traces: each new
  * object is grey and each link of it logged. Every object here stays reached (a chain a root
  * holds), as in a program that builds a tree; the budget's doubling ends the mark. */

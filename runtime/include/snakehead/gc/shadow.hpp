@@ -192,12 +192,12 @@ inline void trace_frames(Tracer& t, void*) noexcept { trace_frames_until(t, null
 
 // A safe point of compiled code (SPEC.md 10, Snakehead 0.2; the compiler emits one
 // at the head of each loop's body and on each path that makes a call, in a function that may
-// allocate: compiler/lib/lower/shadow.ml, safe_points). When the allocator asked
-// for a step (snakehead::gc::step_wanted()), step() takes it if every frame under way is
+// allocate: compiler/lib/lower/shadow.ml, safe_points). It tests one thread-local flag, which the
+// allocation that makes a step due raises (snakehead::gc::step_wanted()); step() takes the step if every frame under way is
 // rooted: the host entries under way (unrooted frames) are exactly those up to the entry
 // whose frames are all compiled code (Context::rooted_depth, the program's main entry). Under
 // an entry of a host, or a frame of the runtime that calls script code (an unrooted frame of
-// its own), it does nothing. Built with SNAKEHEAD_GC_STRESS, a safe point takes a whole
+// its own), it only puts the question off until 64 KiB more are allocated. Built with SNAKEHEAD_GC_STRESS, a safe point takes a whole
 // collection instead, at every one while the heap is small (the stress mode: with freed cells
 // poisoned, a reference that no slot keeps reads poison; core.cpp).
 void step();

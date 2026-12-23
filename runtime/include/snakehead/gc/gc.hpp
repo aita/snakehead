@@ -438,8 +438,11 @@ struct SizeClass {
 /* What the inline functions below read of a heap. */
 struct State {
     SizeClass classes[size_classes] = {};
-    std::uint64_t allocated_bytes = 0;
-    /* step_wanted() once allocated_bytes reaches it (collect_step() sets it). */
+    /* The bytes allocated so far (allocated()) are kept as two words: a step of the
+     * collector is due once they reach step_at (plan_step() sets it), and to_step is
+     * how far they are past it, negative until then: the allocator's one addition
+     * says by its sign that a step is due. */
+    std::int64_t to_step = 0;
     std::uint64_t step_at = 0;
     const Type *constructing = nullptr;
     std::uint32_t unrooted_frames = 0;
@@ -461,6 +464,15 @@ struct State {
     Object **log_cursor = nullptr;
     Object **log_limit = nullptr;
 };
+
+inline std::uint64_t allocated(const State &s) noexcept { return s.step_at + static_cast<std::uint64_t>(s.to_step); }
+inline void set_allocated(State &s, std::uint64_t n) noexcept { s.to_step = static_cast<std::int64_t>(n - s.step_at); }
+inline void set_step_at(State &s, std::uint64_t at) noexcept
+{
+    const std::uint64_t n = allocated(s);
+    s.step_at = at;
+    s.to_step = static_cast<std::int64_t>(n - at);
+}
 
 /* The rest of a heap: its pages, roots, grey stack and sweep (gc.cpp). */
 struct Records;
@@ -513,7 +525,22 @@ inline constinit Heap *current = &the_default_heap.heap;
 Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept;
 #else
 inline constinit thread_local Heap *current = &the_default_heap.heap;
+/* What a safe point tests (step_wanted()): a step of the thread's current heap may
+ * be due. Raised by the allocation that makes one due, lowered by the step or by
+ * postpone_step(). A hint: raised for a heap whose step is not due it costs a
+ * call, and while a step is due every allocation raises it. */
+inline constinit thread_local bool step_due = true;
 #endif
+
+/* Memory of `bytes` bytes was taken from h's room. */
+SNAKEHEAD_GC_INLINE void count_allocated(Heap &h, std::size_t bytes) noexcept
+{
+    h.state.to_step += static_cast<std::int64_t>(bytes);
+#if !defined(SNAKEHEAD_GC_MINI)
+    if (h.state.to_step >= 0) [[unlikely]]
+        step_due = true;
+#endif
+}
 
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept;
 void taken_while_sweeping(Heap &h, PageHeader *page, std::size_t cell) noexcept;
@@ -542,12 +569,19 @@ inline Heap &current_heap() noexcept { return *detail::current; }
 
 class Heap::Scope {
 public:
-    explicit Scope(Heap &heap) noexcept : outer_(detail::current) { detail::current = &heap; }
-    ~Scope() noexcept { detail::current = outer_; }
+    explicit Scope(Heap &heap) noexcept : outer_(detail::current) { enter(&heap); }
+    ~Scope() noexcept { enter(outer_); }
     Scope(const Scope &) = delete;
     Scope &operator=(const Scope &) = delete;
 
 private:
+    static void enter(Heap *h) noexcept
+    {
+        detail::current = h;
+#if !defined(SNAKEHEAD_GC_MINI)
+        detail::step_due = true;  /* (this heap's may be: the next safe point asks it) */
+#endif
+    }
     Heap *outer_;
 };
 
@@ -778,7 +812,7 @@ void release(const void *p) noexcept;
     if (s.sweeping) [[unlikely]]
         detail::taken_while_sweeping(heap, pg, i);
     std::memset(p, 0, bytes);
-    s.allocated_bytes += bytes;
+    detail::count_allocated(heap, bytes);
     *out = p;
     return Status::ok;
 #endif
@@ -955,16 +989,26 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
 /* A whole collection at once (a mark under way is finished first). */
 [[nodiscard]] Status collect() noexcept;
 
-/* Whether collect_step() has work to do: a mark is due, or one or a sweep is
+/* Whether a step of the current heap is due: a mark is, or one or a sweep is
  * under way and enough was allocated since the last step (64 KiB); always in
- * test mode. Two loads and a compare, for a safe point in compiled code
- * (Snakehead SPEC.md 10, 0.2), which calls collect_step() when it answers true
- * and its frames are rooted. collect_step() sets what it compares against. */
+ * test mode. */
+inline bool step_due() noexcept { return detail::current->state.to_step >= 0; }
+
+/* Whether one may be: what a safe point in compiled code (Snakehead SPEC.md 10,
+ * 0.2) tests, one thread-local flag (detail::step_due), before it asks step_due()
+ * and calls collect_step() where its frames are rooted. */
 inline bool step_wanted() noexcept
 {
-    const detail::State &s = detail::current->state;
-    return s.allocated_bytes >= s.step_at;
+#if defined(SNAKEHEAD_GC_MINI)
+    return step_due();
+#else
+    return detail::step_due;
+#endif
 }
+
+/* The safe point that found step_wanted() takes no step: none is due, or a frame
+ * under way is not rooted. It is asked again once 64 KiB more are allocated. */
+void postpone_step() noexcept;
 
 /* Asks for a mark at the next steps, whatever was allocated: for objects that own
  * memory outside the heap, which paces nothing here (their finalizers free it). No
@@ -973,7 +1017,11 @@ inline void request_mark() noexcept
 {
     detail::State &s = detail::current->state;
     s.mark_asked = !s.marking;
-    s.step_at = 0;
+    if (s.to_step < 0)
+        detail::set_step_at(s, detail::allocated(s));
+#if !defined(SNAKEHEAD_GC_MINI)
+    detail::step_due = true;
+#endif
 }
 
 /* -- objects kept for their user (Type::keep) ----------------------------------
@@ -1053,7 +1101,7 @@ inline bool sweeping() noexcept { return detail::current->state.sweeping; }
 Stats stats() noexcept;
 
 /* Bytes allocated so far (what paces the collector). */
-inline std::uint64_t allocated_bytes() noexcept { return detail::current->state.allocated_bytes; }
+inline std::uint64_t allocated_bytes() noexcept { return detail::allocated(detail::current->state); }
 
 /* Bytes allocated since the last mark ended (what over_heap_limit() adds to
  * what was live then). */

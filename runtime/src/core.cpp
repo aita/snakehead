@@ -167,8 +167,10 @@ void detail::check_store_entry()
 void shadow::step()
 {
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
-    if (depth != ctx().rooted_depth)
+    if (depth != ctx().rooted_depth) {
+        snakehead::gc::postpone_step();
         return;
+    }
 #if defined(SNAKEHEAD_GC_STRESS)
     // The stress mode: a whole collection at every safe point while the heap is small (4 MiB
     // live); past that, once a quarter of what is live was allocated since the last one, so that a
@@ -181,6 +183,10 @@ void shadow::step()
     snakehead::gc::set_unrooted_frames(0);
     const snakehead::gc::Status status = snakehead::gc::collect();
 #else
+    if (!snakehead::gc::step_due()) {
+        snakehead::gc::postpone_step();
+        return;
+    }
     snakehead::gc::set_unrooted_frames(0);
     const snakehead::gc::Status status = snakehead::gc::collect_step();
 #endif
