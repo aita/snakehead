@@ -12,6 +12,8 @@ dune build                                          # _build/default/compiler/bi
 snakehead check app.py                        # parse, check (every restriction; no lowering), compare the tree with CPython's ast
 snakehead cpp app.py -o out                   # app.hpp, app.cpp, app_main.cpp, app.snkmap
 snakehead cpp app.py -o out --modules         # the module form: app.cppm, app.impl.cpp, ...
+snakehead hir app.py -o app.hir.json          # the checked program as JSON, for other tools (docs/design/hir-json.md)
+snakehead cpp --from-hir app.hir.json -o out  # the C++ from that JSON
 snakehead build app.py --cc msvc              # build/msvc-dev/app.exe (clang++ by default)
 snakehead build app.py --release              # build/clang-18-release/app.exe: optimised (below)
 snakehead stubgen tests/hosts/reentry/host.snkstub         # host.pyi from host.cppm

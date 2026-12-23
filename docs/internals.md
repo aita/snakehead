@@ -24,6 +24,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
 | `compiler/lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
 | `compiler/lib/hir/` | the checked program (`Hir.program`: its modules, the first last): resolved calls, explicit conversions, statement ids, allocation sites' ids (the escape analysis's keys), the built-ins with their facts, the runtime's constants (`sys.argv`) as `runtime_const`; `Hir.children` and the statement walkers every HIR pass is written over (special cases, then the default over the children) |
+| `compiler/lib/hirjson/` | the checked program as JSON and back (`snakehead hir`, `--from-hir`): `write.ml`, `read.ml` (strict; it restores the checker's tables the analyses and the lowering read), `format.ml` (the version). [design/hir-json.md](design/hir-json.md) specifies the format; a constructor or a field added to `Hir` fails the build of `write.ml` until the format has it |
 | `compiler/lib/lower/` | HIR to the C++ tree, one module per concern (below) |
 | `compiler/lib/lower/analysis.ml` | the side-effect levels (`Semantic.Levels`, computed by `Passes.analyse`), stable expressions and where locals are declared (`Semantic.Cpp_shape`), the list indexes proven in range (`prove_indices`, `--checks`) |
 | `compiler/lib/lower/cnames.ml` | C++ names of types, classes, functions and other modules' names; literals; the headers a module needs |
@@ -115,6 +116,7 @@ dune test                                           # tests/hir: Hir.children re
                                                     # tests/cdef: snakehead.ffi's cdef grammar and build files;
                                                     # tests/bigint: Syntax.Bigint against CPython's results
                                                     # (cases.txt; python3 gen_cases.py there writes it);
+                                                    # tests/hirjson: each HIR constructor (taken from hir.ml) written as JSON and read back;
                                                     # tests/ranges: Semantic.Ranges' operations against every pair of
                                                     # values of small ranges (exact, or sound where the rule is a formula)
 python tests/parser/diff_test.py                    # every corpus file: same tree as CPython's ast; ast_dump.py --batch
@@ -155,6 +157,9 @@ python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE] [--stress]
 python tests/escapes_test.py [--update]             # tests/escapes: where each object lives (--escapes)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
+python tests/hir_json_test.py [NAME ...]            # the HIR as JSON: every corpus program written, read back in another process and written
+                                                    # again (the same bytes), and its C++ (both forms) and VM image the same from
+                                                    # the JSON as from the source; the names in docs/design/hir-json.md
 python tests/golden_test.py [--update]              # tests/golden: generated C++ of tests/cases, tests/modules and the host tests (headers/: the header form)
 python tests/fmt_test.py                            # snakehead fmt --no-infer writes what ruff format writes (cases, corpus, tests/fmt); idempotent
 python tests/infer_test.py [--update]               # tests/infer (no hints): --show-inferred, mypy over the hints, the same C++, the record, D7
