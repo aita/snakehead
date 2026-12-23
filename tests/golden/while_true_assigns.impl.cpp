@@ -120,6 +120,7 @@ snakehead::str nested(snakehead::Int n)
         snakehead::shadow::root<1>(snk_roots_, text = snakehead::format(n, " rounds"));
         snakehead::shadow::root<0>(snk_roots_, n);
         while (n > 0) {
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(34);
             snakehead::shadow::root<0>(snk_roots_, n -= 2);
             if (n == 4) {
