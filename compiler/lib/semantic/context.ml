@@ -268,6 +268,8 @@ module Hidden = struct
   let genexp_stop loc = part "stop" loc
   let is_genexp_stop name = String.starts_with ~prefix:(h "part_stop_") name
 
+  let is_capture name = String.starts_with ~prefix:(h "part_capture_") name
+
   (* whether a case of the match statement at [loc] has matched (where a later case cannot be
      an `elif`: one with a guard, or one whose pattern takes parts out first) *)
   let matched (loc : A.loc) = h (Printf.sprintf "matched_%d_%d" loc.line loc.col)

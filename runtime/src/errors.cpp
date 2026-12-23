@@ -9,6 +9,9 @@
 #include "snakehead/list.hpp"
 #include "snakehead/modules.hpp"
 #include "snakehead/str.hpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
+#include "snakehead/trace.hpp"
+#endif
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
@@ -285,6 +288,9 @@ void report_fatal(Fatal kind, const char* text, const char* more)
     std::fflush(stdout);
     // the kind, the text, then the program's frames where the debug information names them
     // (SPEC.md 4.8), or the report of the fault that led to it
+#if defined(SNAKEHEAD_HOST_TRACE)
+    host_trace::fatal_event(fatal_kind_name(kind), text);
+#endif
     std::fprintf(stderr, "Fatal error: %s\n%s\n", fatal_kind_name(kind), text);
     if (more != nullptr)
         std::fputs(more, stderr);
