@@ -191,6 +191,8 @@ let rec compared_by_eq = function
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t -> compared_by_eq t
   | TUnion ts -> List.exists compared_by_eq ts
+  (* a container in a list: compared item by item, which only the runtime's py_eq does *)
+  | TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ -> true
   | _ -> false
 
 (* Whether comparing it may call a class's own __eq__, which may do anything (have effects,
@@ -200,6 +202,8 @@ let rec own_eq = function
   | TVar n -> param_may_be_object n
   | TTuple ts | TUnion ts -> List.exists own_eq ts
   | TOptional t -> own_eq t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t -> own_eq t
+  | TDict (k, v) -> own_eq k || own_eq v
   | _ -> false
 
 (* Whether a class has the __eq__ @dataclass generates (its eq_). *)
