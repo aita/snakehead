@@ -1,0 +1,3 @@
+C.__str__: noraise; noalloc
+$init: noraise; may allocate: line 9 allocates a C object (it escapes: stored in a literal at line 9)
+$start: noraise; may allocate: line 9 calls $init, which allocates a C object (it escapes: stored in a literal at line 9) (line 9)

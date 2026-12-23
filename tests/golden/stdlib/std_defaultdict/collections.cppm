@@ -461,9 +461,12 @@ template <class K, class V> bool defaultdict<K, V>::eq_(defaultdict<K, V>* other
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
+    snakehead::Unrooted unrooted_;
     if (!true) {
         return false;
     }
+    SNK_ROOTS(depth_.context(), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, other);
     return snakehead::py_eq(_d, other->_d);
 }
 

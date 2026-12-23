@@ -249,10 +249,9 @@ void main()
                 67);
     snakehead::shadow::root<10>(snk_roots_, parse_3);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(v), tmp_5 + 1,
-                     union_text_(snakehead::union_cast<std::variant<snakehead::Int, snakehead::str>>(parse_3)));
+    snakehead::print(::snk::overloads::union_text_(v), tmp_5 + 1,
+                     ::snk::overloads::union_text_(snakehead::union_cast<std::variant<snakehead::Int, snakehead::str>>(parse_3)));
     snakehead::shadow::root<10>(snk_roots_, parse_3);
-    snakehead::shadow::root<8>(snk_roots_, v);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();

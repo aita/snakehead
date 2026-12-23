@@ -48,6 +48,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
   is left out.)
+- A set display of three constants or more in an imported module prints in the order CPython gives
+  when it compiles that module. Loaded again from its cached `.pyc`, whose sets are written sorted,
+  CPython may print another (`{17, 9, 1}`, then `{1, 9, 17}`); the main file has no cache.
+  And two equal ones written in different orders print each in its own order, where CPython shows
+  both in the first's, if an element of one is written as a division, a shift or a `&`, `|` or `^` of an
+  int past 64 bits (`+`, `-`, `*` and `**` are computed), a true division of ints past 2**53, an
+  operation on complex numbers, or a character or slice of a str that is not ASCII.
 
 ## Warnings
 
@@ -104,7 +111,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `try`/`finally` or `with`. A method warns once, as `Class.method`: a generator method's
   function (`Class_method`) and an Enum method's take the method's name, and a function at the
   place of one already warned is not warned again. The modules of `stdlib/` are not checked
-  (SPEC.md 4.3 lists their differences). Then `hash()` of a str (once per build); `math.sin`/`math.cos` (once
+  (SPEC.md 4.3 lists their differences). Then `hash()` of a str and a set of strs printed (each once per build); `math.sin`/`math.cos` (once
   per module); `float ** float` whose base may be negative and exponent fractional; `hash()` of
   a float that is not a constant; `==`, ordering and `in` on lists and tuples of floats.
   SPEC.md 8.1 says, item by item, what is warned about and what is not visible.
@@ -122,8 +129,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` of a function
   of other than two arguments and `zip_longest` of other than two iterables of one type (their
   types depend on the number of iterables), `filterfalse(None, ...)` (truth of a type parameter), `count()` of floats.
-  `functools.partial` (ParamSpec), `cache`, `lru_cache`, `total_ordering` and `wraps`
-  (function and class decorators), `cmp_to_key` (sort keys that are objects).
+  `functools.partial` (ParamSpec), `cache`, `lru_cache` and `total_ordering`,
+  `wraps` other than as `@wraps(f)` on a nested function, `cmp_to_key` (sort keys that are objects).
   `operator.itemgetter`, `attrgetter`, `methodcaller` (their types depend on the arguments'
   values) and operator's functions of other types (`concat`, `is_`, `not_`, `truth`, `pow`, the
   in-place forms). `abc.ABCMeta`, `register()`, abstract properties and class methods.
@@ -145,8 +152,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (a
   host's generic `Future[T]` is SPEC.md 9.5 S2).
 - dict and set beyond the supported part: dict views' `isdisjoint()` and `.mapping`, and the
-  `typing` names of the views (`KeysView`, `ValuesView`, `ItemsView`) as hints, set iteration other than `sorted(s)` and
-  printing a set (CPython's set order is its hash order),
+  `typing` names of the views (`KeysView`, `ValuesView`, `ItemsView`) as hints, set iteration other than `sorted(s)`,
+  printing a set of Enum members or objects (its order needs their CPython hashes),
   dataclasses hashed by their fields with float or fixed-width fields, or with subclasses, as
   keys.
 - str: `str.format()` and `%` of a template that is not a literal.
@@ -190,8 +197,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   class's own, `field(metadata=...)`, `fields()` (no run-time description of a class), a
   default factory outside `__init__` other than a literal, an InitVar with a factory or in a
   frozen dataclass, `asdict()` of fields of several types (a dict of mixed values) or of
-  fields it would copy deeply, `astuple()` of lists, dicts and other objects, `replace()`,
-  `astuple()` and `asdict()` of an expression other than a variable or of a class with
+  fields it would copy deeply, `astuple()` of lists, dicts and other objects, `astuple()` and
+  `asdict()` of an expression other than a variable, those and `replace()` of a class with
   subclasses, frozen dataclass inheritance (value structs), a dataclass deriving from a class
   with an `__init__` or from a host class, order comparisons of a class with subclasses or of
   a generic dataclass, a generic dataclass or one with subclasses as a dict key, a ClassVar
@@ -208,13 +215,15 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   function; a closure in a generator sharing a parameter the generator changes (its cell, made
   when a function starts, is not one of the generator's fields yet); generic methods and host
   classes' methods as values.
+- Decorators beyond the supported part (types.md, "Decorators"): on methods; a `ParamSpec` decorator
+  that does more than wrap, or of another module; a class decorator that may give another class.
 - match statements beyond the supported part: `__match_args__` written in a class (only
-  dataclasses and NamedTuples have one), value patterns of an `Any`, names bound inside `|` alternatives that take parts out, mapping patterns of
+  dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of
   anything but a dict, and sequence patterns of anything but a list or a tuple (as CPython
   never matches a str).
 - Unions beyond the supported part: `isinstance` on a value that is not a union, operations
   other than `==` and `!=` on a union before narrowing (CPython raises TypeError for most of
-  them across members), `==` on unions with float, list, tuple or class members, narrowing an
+  them across members), `==` on a union with a member whose class has an `__eq__` of its own, narrowing an
   expression other than a local or a field of a local or self (`m.name` of an Enum member),
   fixed-width members.
 - `Any` beyond the supported part: narrowing by `isinstance` with a tuple of types, by

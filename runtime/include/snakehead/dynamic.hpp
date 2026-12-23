@@ -170,16 +170,12 @@ struct Method {
     Any (*call)(Object* self, const Any* args);
 };
 
-// What @dataclass generates for a class: which methods (flags), and the fields that its __repr__
-// shows and its __eq__, __lt__ and the rest, and __hash__ compare, by name.
-struct DataclassInfo {
-    enum : std::uint8_t { Repr = 1, Eq = 2, Order = 4, Hash = 8 };
-    std::uint8_t flags;
-    const char* const* repr_fields;
-    std::uint16_t nrepr;
-    const char* const* eq_fields;
-    std::uint16_t neq;
+// A dataclass's field, and the generated methods it takes part in; which of them the class has.
+struct DataField {
+    const char* name;
+    std::uint8_t in;   // DataMethod's: repr, eq, hash
 };
+enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8 };   // (order: over the fields of eq)
 
 struct ClassTable {
     const Descriptor* type;
@@ -196,7 +192,11 @@ struct ClassTable {
     const Param* init_params = nullptr;
     std::uint16_t ninit = 0;
     Any (*make)(const Any* args) = nullptr;
-    const DataclassInfo* dataclass = nullptr;
+    // the methods @dataclass generates for it (DataMethod's), which the runtime runs over these
+    // fields, its bases' among them
+    std::uint8_t generated = 0;
+    const DataField* data = nullptr;
+    std::uint16_t ndata = 0;
 };
 
 // Files a class's table (the value is for a static initialiser).

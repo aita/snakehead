@@ -196,7 +196,8 @@ void main()
     snakehead::print(::snk::initorder::NEXT, result_1);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::initorder::DOUBLE, ::snk::initorder::TRIPLE,
-                     union_text_(::snk::initorder::NOTHING), ::snk::initorder::KINDS.sorted());
+                     ::snk::initorder::union_text_(::snk::initorder::NOTHING),
+                     ::snk::initorder::KINDS.sorted());
     snakehead::shadow::safe_point();
     // L94: print(FROM_HANDLER, FROM_CALLBACK, BY_NAME["one"] == ONE, [p.v for p in SORTED], NO_LATER)
     bool eq_1 = ::snk::initorder::BY_NAME["one"]->eq_(::snk::initorder::ONE);

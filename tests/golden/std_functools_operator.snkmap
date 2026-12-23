@@ -22,45 +22,45 @@ file operator_.cppm ../../stdlib/operator.py
 100 73 return a / b
 107 76 def floordiv[T: (int, float)](a: T, b: T, /) -> T:
 111 78 return a // b
-118 81 def mod[T: (int, float)](a: T, b: T, /) -> T:
-122 83 return a % b
-129 86 def neg[T: (int, float)](a: T, /) -> T:
-131 88 return -a
-136 91 def and_[T: (bool, int)](a: T, b: T, /) -> T:
-138 93 return a & b
-143 96 def or_[T: (bool, int)](a: T, b: T, /) -> T:
-145 98 return a | b
-150 101 def xor[T: (bool, int)](a: T, b: T, /) -> T:
-152 103 return a ^ b
-173 126 def pos[T: (int, float)](a: T, /) -> T:
-175 128 return +a
-178 126 def pos[T: (int, float)](a: T, /) -> T:
-180 128 return +a
-185 131 def abs[T: (int, float)](a: T, /) -> T:
-187 135 return a if a > 0 else 0 - a
-190 131 def abs[T: (int, float)](a: T, /) -> T:
-192 135 return a if a > 0 else 0 - a
-197 138 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
-199 140 return b in a
-204 143 def countOf[T: Ordered](a: list[T], b: T, /) -> int:
-206 145 n = 0
-207 146 for x in a:
-208 147 if x == b:
-209 148 n += 1
-212 149 return n
-217 152 def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
-220 154 i = 0
-221 155 for x in a:
-222 156 if x == b:
-223 157 return i
-225 158 i += 1
-228 159 raise ValueError("sequence.index(x): x not in sequence")
-234 162 def getitem[T](a: list[T], b: int, /) -> T:
-236 164 return a[b]
-241 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
-243 169 a[b] = c
-248 172 def delitem[T](a: list[T], b: int, /) -> None:
-251 174 del a[b]
+121 81 def mod[T: (int, float)](a: T, b: T, /) -> T:
+125 83 return a % b
+135 86 def neg[T: (int, float)](a: T, /) -> T:
+137 88 return -a
+142 91 def and_[T: (bool, int)](a: T, b: T, /) -> T:
+144 93 return a & b
+149 96 def or_[T: (bool, int)](a: T, b: T, /) -> T:
+151 98 return a | b
+156 101 def xor[T: (bool, int)](a: T, b: T, /) -> T:
+158 103 return a ^ b
+179 126 def pos[T: (int, float)](a: T, /) -> T:
+181 128 return +a
+184 126 def pos[T: (int, float)](a: T, /) -> T:
+186 128 return +a
+191 131 def abs[T: (int, float)](a: T, /) -> T:
+193 135 return a if a > 0 else 0 - a
+196 131 def abs[T: (int, float)](a: T, /) -> T:
+198 135 return a if a > 0 else 0 - a
+203 138 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
+205 140 return b in a
+210 143 def countOf[T: Ordered](a: list[T], b: T, /) -> int:
+212 145 n = 0
+213 146 for x in a:
+214 147 if x == b:
+215 148 n += 1
+218 149 return n
+223 152 def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
+226 154 i = 0
+227 155 for x in a:
+228 156 if x == b:
+229 157 return i
+231 158 i += 1
+234 159 raise ValueError("sequence.index(x): x not in sequence")
+240 162 def getitem[T](a: list[T], b: int, /) -> T:
+242 164 return a[b]
+247 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
+249 169 a[b] = c
+254 172 def delitem[T](a: list[T], b: int, /) -> None:
+257 174 del a[b]
 file operator_.impl.cpp ../../stdlib/operator.py
 33 106 def invert(a: int, /) -> int:
 35 108 return ~a
@@ -77,25 +77,25 @@ file string.impl.cpp ../../stdlib/string.py
 67 47 joiner = " " if sep is None or sep == "" else sep
 73 48 return joiner.join([w.capitalize() for w in words])
 file functools.cppm ../../stdlib/functools.py
-46 23 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
-55 37 if len(args) > 1:
-58 38 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-63 39 it = iter(iterable)
-67 40 if len(args) == 1:
-69 41 value = args[0]
-72 43 first = _take(it)
-75 44 if len(first) == 0:
-78 45 raise TypeError("reduce() of empty iterable with no initial value")
-83 46 value = first[0]
-92 47 for element in it:
-98 48 value = function(value, element)
-105 47 for element in it:
-106 49 return value
-114 52 def _take[T](it: Iterable[T]) -> list[T]:
-120 53 for x in it:
-126 54 return [x]
-131 53 for x in it:
-132 55 return []
+47 24 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+56 38 if len(args) > 1:
+59 39 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+64 40 it = iter(iterable)
+68 41 if len(args) == 1:
+70 42 value = args[0]
+73 44 first = _take(it)
+76 45 if len(first) == 0:
+79 46 raise TypeError("reduce() of empty iterable with no initial value")
+84 47 value = first[0]
+93 48 for element in it:
+99 49 value = function(value, element)
+106 48 for element in it:
+107 50 return value
+115 53 def _take[T](it: Iterable[T]) -> list[T]:
+121 54 for x in it:
+127 55 return [x]
+132 54 for x in it:
+133 56 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
 53 91 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,

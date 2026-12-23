@@ -140,8 +140,7 @@ void main()
             snakehead::shadow::root<8>(snk_roots_, i);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(28);
-            snakehead::print(union_text_(i));
-            snakehead::shadow::root<8>(snk_roots_, i);
+            snakehead::print(::snk::for_tuple_items::union_text_(i));
         }
     }
     // L30: for x in (r, S(5)):

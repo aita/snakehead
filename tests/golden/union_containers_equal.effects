@@ -1,0 +1,9 @@
+dicts: noraise; noalloc
+several: noraise; noalloc
+of_class: noraise; noalloc
+tuples: noraise; noalloc
+nested: noraise; noalloc
+partial: noraise; noalloc
+differ: noraise; noalloc
+one_shared: noraise; noalloc
+main: noraise; may allocate: line 55 allocates a dict

@@ -260,7 +260,17 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* unbox_object(const Any& a, const char* wher
     return static_cast<T*>(a.object());
 }
 
-// dict.hpp's key_args: a KeyError's (key,), boxed.
+// dict.hpp's key_args: a KeyError's (key,), boxed. A union's: the member it holds.
+template <class... Ts>
+Object* key_args(const std::variant<Ts...>& key)
+{
+    return std::visit([](const auto& x) -> Object* {
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return key_args(Any());
+        else
+            return key_args(x);
+    }, key);
+}
 template <class K>
 Object* key_args(const K& key)
 {

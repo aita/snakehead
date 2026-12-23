@@ -1,4 +1,5 @@
-# error: 12:26: isinstance() with the generic class Box is not supported yet
+# error: 14:15: A has no attribute v
+# (isinstance() with a generic class says it is a Box, not of what: a stays an A)
 class A:
     pass
 
@@ -8,5 +9,6 @@ class Box[T](A):
         self.v = v
 
 
-def f(a: A) -> bool:
-    return isinstance(a, Box)
+def f(a: A) -> None:
+    if isinstance(a, Box):
+        print(a.v)

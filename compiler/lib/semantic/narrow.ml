@@ -462,6 +462,7 @@ let rec narrowings fs (c : expr) =
   (* (dynamic code's dict has keys of any type: it stays an Any, which takes them) *)
   | Call (Builtin { bk = AnyIs (TDict _); _ }, _, _) when Types.dynamic_now () -> ([], [])
   | Call (Builtin { bk = AnyIs t; _ }, [ x ], _) when narrow_key x <> None -> ([ (Option.get (narrow_key x), t) ], [])
+  | InstanceOf (_, d) when d.tparams <> [] -> ([], [])   (* a generic class: which instance, nothing says *)
   | InstanceOf (x, d) when narrow_key x <> None -> ([ (Option.get (narrow_key x), TClass d) ], [])
   | Or (({ e = InstanceOf (x, _); _ } :: _) as xs)
     when narrow_key x <> None
@@ -471,6 +472,7 @@ let rec narrowings fs (c : expr) =
     let common a b = match List.find_opt (fun k -> subclass b k) (a :: strict_ancestors a) with Some k -> k | None -> a in
     let j = List.fold_left common (List.hd ds) (List.tl ds) in
     match x.ty with
+    | _ when List.exists (fun (d : cls) -> d.tparams <> []) ds -> ([], [])
     | TClass c | TOptional (TClass c) when j != c && subclass j c -> ([ (Option.get (narrow_key x), TClass j) ], [])
     | _ -> ([], []))
   | Compare (((Syntax.Ast.Eq | NotEq) as op), a, b) when type_test a b <> None ->

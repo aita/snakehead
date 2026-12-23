@@ -1,0 +1,10 @@
+Bag.__init__: noraise; noalloc
+Bag.items: noraise; may allocate: line 11 creates a generator, which allocates its frame
+Bag.me: noraise; noalloc
+pair: noraise; noalloc
+gen: noraise; may allocate: line 24 is a generator, whose call allocates its frame
+main: may raise ValueError, Exception; may allocate: line 36 allocates a list
+Bag_items: noraise; may allocate: line 11 is a generator, whose call allocates its frame
+$init: may raise ValueError, Exception; may allocate: line 73 calls main, which allocates a list (line 36)
+$start: may raise ValueError, Exception; may allocate: line 73 calls $init, which calls main, which allocates a list (line 36)
+lambda (line 60): noraise; may allocate: line 60 allocates a str

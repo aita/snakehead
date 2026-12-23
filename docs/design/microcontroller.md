@@ -1102,9 +1102,9 @@ a typed module instead). Other modules keep today's checks.
   CPython's RuntimeError; a key replaced by another during the loop (the same size) is not seen.
 - A function with `*args` is refused as a value, and `f(*xs)` and `f(**kw)` are refused. A call of a function value that leaves out a parameter whose default is
   not a constant (`def f(x=[])`) is a `TypeError`: the image keeps constant defaults only.
-- A set of strs iterates in another order than CPython's (whose str hashes are random per run,
-  so its order is not fixed either). Sets of None, bools, ints, floats and tuples iterate, print
-  and `pop()` in CPython's order: the VM keeps CPython's table (`Objects/setobject.c`'s probing,
+- A set of strs iterates in the order CPython gives it under `PYTHONHASHSEED=0` (its str hashes
+  are random per run otherwise, so its order is not fixed either). Sets of None, bools, ints,
+  floats and tuples iterate, print and `pop()` in CPython's order: the VM keeps CPython's table (`Objects/setobject.c`'s probing,
   resizing and merging, and CPython's hashes; a display of three or more constants merged as
   CPython's frozenset constant is).
 - An operation on two literals of the wrong types (`1 + "a"`) is still a compile-time error.
@@ -1498,6 +1498,13 @@ the member; unboxing it checks its type. A tuple in a union is boxed as a tuple 
 read out as a typed copy (DYNTO's rules). SystemExit.code, random.seed()/random(),
 third_party_notices(), a NamedTuple's fields as a tuple and its hash come from the shared
 runtime.
+
+A union with a member that holds a typed dict or a tuple of one (`dict[str, int] | None`) names its
+members' types in the image (type tag 18; image version 22): the dict's entries are typed words,
+which `==` and the text of the union read by the type of the member the value is of. A
+member read out of the union checks the dict's storage (its keys strs, or ints), and `isinstance`
+of a member held as an Any whatever its type (a set, a frozenset, a dict of objects) tests its kind
+(type tag 19).
 
 A traceback is a value: `e.__traceback__`, `with_traceback()`, the `tb_*` attributes and the
 traceback module read the shared runtime's entries of the exception (natives over

@@ -174,6 +174,9 @@ type r = {
   variables : var table;
   constants : const table;
   places : (int, loc) Hashtbl.t;  (** the statements' places by id (Hir.module_.stmt_locs), one for the program *)
+  mutable shown : ((unit -> string) * string * int * string) list;
+      (** the functions and methods a traceback names otherwise: module (once the classes are
+          read), name, line, that name *)
 }
 
 let entry (t : 'a table) (make : json -> 'a) i =
@@ -312,14 +315,16 @@ and meth r j = entry r.methods (fun j ->
       mast = definition o mname; mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = get o "noalloc" (opt loc);
       mnoraise = get o "noraise" (opt loc); munsafe = None; mhost = get o "host" (opt host); mmono = [] }) (int j)
 
+(* (a traceback's name is kept by its module's file, which the modules give, read last) *)
 and func r j = entry r.functions (fun j ->
     let o = peek j in
     let name = get o "name" str and floc_ = get o "loc" loc in
-    Option.iter (Hashtbl.replace Syntax.Ctxmgr.source_names (name, floc_.line)) (get o "traceback_name" (opt str));
+    let fmod = get o "module" str in
+    Option.iter (fun shown -> r.shown <- ((fun () -> fmod), name, floc_.line, shown) :: r.shown) (get o "traceback_name" (opt str));
     { name; floc_; fsig = signature r o; body = []; fdoc = get o "doc" (opt str); fast = definition o name;
       generator = get o "yields" (opt (ty r)); raises = []; fails = false; extern = get o "host" (opt (fun j -> obj j extern));
       noalloc = get o "noalloc" (opt loc); noraise = get o "noraise" (opt loc); unsafe = None; captures = []; captures_self = None;
-      fmod = get o "module" str; fcname = get o "cpp_name" (opt str); mono = [] }) (int j)
+      fmod; fcname = get o "cpp_name" (opt str); mono = [] }) (int j)
 
 and var r j = entry r.variables (fun j ->
     let o = peek j in
@@ -647,6 +652,7 @@ let fill_field r (f : field) o =
 
 let fill_method r (m : meth) o =
   made_from o [ "name"; "class"; "loc"; "params"; "result"; "doc"; "async"; "type_params"; "decorators"; "noalloc"; "noraise" ];
+  Option.iter (fun shown -> r.shown <- ((fun () -> m.mcls.cmod), m.mname, m.mloc.line, shown) :: r.shown) (get o "traceback_name" (opt str));
   get o "host" (fun j -> ignore (opt (fun j -> obj j (fun o ->
       let h = extern o in
       made_from o [ "property" ];
@@ -708,6 +714,7 @@ let reset () =
   Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;
   Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names;
+  Semantic.Ffi.reset ();
   all_classes := []; attr_checks := []; ne_defaults := []; program_reflects := false; Semantic.Type_args.reset ();
   Semantic.Front.closing := []; Semantic.Front.cycle_rejected := None
 
@@ -728,7 +735,7 @@ let of_string s : string * program =
         { tname; rows; made = Array.make (Array.length rows) None; busy = Array.make (Array.length rows) false } in
       let r = { types = table "types"; builtins = table "builtins"; classes = table "classes"; enums = table "enums";
                 fields = table "fields"; functions = table "functions"; methods = table "methods"; variables = table "variables";
-                constants = table "constants"; places = Hashtbl.create 256 } in
+                constants = table "constants"; places = Hashtbl.create 256; shown = [] } in
       let fill t get_ f = Array.iteri (fun i row ->
           let x = get_ r (`Int i) in
           within (Printf.sprintf "%s[%d]" t.tname i) (fun () -> obj row (f r x))) t.rows in
@@ -748,11 +755,14 @@ let of_string s : string * program =
       all_classes := List.rev (get o "declared_classes" (list cls));
       get o "protocol_params" (fun j -> ignore (list (fun j -> obj j (fun o ->
           Hashtbl.replace protocol_tvars (get o "name" str) (get o "class" cls))) j));
+      Semantic.Ffi.read_called_by_c := Option.map (List.map (fun (f : Hir.func) -> (f.fmod, f.name))) (get o "called_by_c" (opt (list (func r))));
       ne_defaults := get o "default_ne" (list (fun j -> obj j (fun o -> (get o "class" cls, get o "method" (meth r)))));
       get o "tuple_orders" (fun j -> ignore (list (fun j -> obj j (fun o ->
           Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())) j));
       Semantic.Type_args.classes := get o "type_arguments" (list cls);
       let modules = get o "modules" (list (module_ r)) in
+      List.iter (fun (m, name, line, shown) ->
+          Syntax.Ctxmgr.name_source ?file:(Hashtbl.find_opt mod_files (m ())) name line shown) r.shown;
       let root = get o "root" (fun j -> match List.nth_opt modules (int j) with
           | Some m -> m
           | None | exception Invalid_argument _ -> bad "there is no module %d" (int j)) in
