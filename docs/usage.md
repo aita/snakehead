@@ -68,10 +68,11 @@ results differ from CPython's (`std_math`). The supported GCC target is Linux (t
 link-time optimisation). WebAssembly has no return address: under node the runtime takes the
 frames a jump leaves from V8's JavaScript stack (their wasm offsets) and, when it reports them
 or a script reads `__traceback__`, turns them into C++ lines with `llvm-symbolizer` (emsdk's,
-under `EMSDK`, else the first on the PATH) and those into Python lines and their source text
-with the `.snkmap` beside the `.js`, as the native toolchains do with their debug information
-(SPEC.md 4.4). Where that cannot run (a browser, no symboliser), the runtime reports a fault's
-generated function and wasm offset; `snakehead run` turns the
+under `EMSDK`, else the first on the PATH; what an address counts from differs between its
+versions, so the runtime checks it with a line of its own) and those into Python lines and their
+source text with the `.snkmap` beside the `.js`, as the native toolchains do with their debug
+information (SPEC.md 4.4). Where that cannot run (a browser, no symboliser), the runtime
+reports a fault's generated function and wasm offset; `snakehead run` turns the
 offset into the C++ line with Emscripten's `emsymbolizer` and that into the Python line with
 the source map, so the report reads as on the native toolchains; it rewrites
 the program's stderr line by line as it passes, so a long-running program's report is not held
@@ -96,7 +97,7 @@ the optimised build, the one to ship and to time:
 | clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O2` without link-time optimisation, with a note |
 | MSVC | `/Od /Ob1`; `link.exe /INCREMENTAL` | `/O2 /GL`; `link.exe /LTCG` |
 | GCC | `-O0`; lld when found | `-O2`; lld when found (no link-time optimisation) |
-| Emscripten | `-O0` | `-O2`, and `-O2` in the link (wasm-opt; no link-time optimisation) |
+| Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--no-debug` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
 
 - **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
   (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang; `-Wl,--stack,8388608` with MinGW's GCC),
