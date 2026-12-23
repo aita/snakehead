@@ -287,7 +287,9 @@ let start hyps asked =
     { f; c = t.k; made = no_step; asked = i >= nh; hash = hash f; live = false; next = -1 } in
   let lines = Array.of_list (List.mapi line all) in
   let empty = { f = [||]; c = 0; made = no_step; asked = false; hash = 0; live = false; next = -1 } in
-  let s = { column; lines = Array.append lines (Array.make 32 empty); count = 0; alive = 0; from = 0; buckets = Array.make 128 (-1); pos = Array.make m 0; neg = Array.make m 0;
+  let room = Array.make (Array.length lines + 16) empty in
+  Array.blit lines 0 room 0 (Array.length lines);
+  let s = { column; lines = room; count = 0; alive = 0; from = 0; buckets = Array.make 32 (-1); pos = Array.make m 0; neg = Array.make m 0;
             additions = 0; asking = 0 } in
   (s, lines)
 

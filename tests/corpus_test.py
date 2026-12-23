@@ -79,6 +79,9 @@ tests ThinLTO and not the fallback: the build's record of its options (`<program
 the executable, "lto true") says so, also when the build found nothing to do and linked nothing
 (Snakehead's note "... not found: linking with the platform's linker" is printed only at a link).
 
+With --no-bigint beside it the programs are built with ints of 64 bits that wrap, and only the proven ranges
+are looked at: their output is CPython's only where no number passes 64 bits.
+
 With --shard K/N only every N-th program is run, from the K-th (shard.py), in build directories of
 the part's own, so that the parts can run at once.
 """
@@ -89,6 +92,7 @@ import functools
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -603,6 +607,37 @@ def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:
     return {**base, "SNAKEHEAD_CLANG_FLAGS": (base.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + RESERVED_FLAGS).strip()}
 
 
+def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard) -> int:
+    """Each program with 64-bit ints that wrap, every proven range checked where it runs: a wrong proof stops it with
+    its own message. What the program prints is not CPython's where its numbers pass 64 bits, so it is not looked at."""
+    ran = refused = slow = failed = 0
+    for program, py_file, snakehead_file, pargs in part.of(PROGRAMS):
+        extra_env = program_env(py_file)
+        for cc in toolchains:
+            out = BUILD / (cc.replace("=", "-").replace("/", "-") + "-wrapping" + part.suffix)
+            b = run([str(snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), "--assert-ranges", "--no-bigint"])
+            if b.returncode != 0:
+                # an int literal past 64 bits, a claim only ints of any size can keep, a host that is a module
+                known = program in MODULE_HOSTS or "error: " in b.stderr and "generated C++" not in b.stderr
+                refused += known
+                failed += not known
+                if not known:
+                    print(f"BUILD FAILED {program} ({cc})\n{b.stdout[-2000:]}{b.stderr[-2000:]}")
+                continue
+            try:
+                r = subprocess.run([b.stdout.strip().splitlines()[-1], *pargs], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                   env={**os.environ, **extra_env}, stdin=subprocess.DEVNULL, timeout=60)
+            except subprocess.TimeoutExpired:
+                slow += 1      # a loop that ends only where its numbers do not wrap
+                continue
+            ran += 1
+            if "a range the compiler proved does not hold" in r.stderr or r.returncode < 0 and r.returncode != -signal.SIGINT:   # (keyboard_interrupt ends by it)
+                failed += 1
+                print(f"WRONG {program} ({cc}): exit {r.returncode}\n{r.stderr[-2000:]}")
+    print(f"Ints that wrap (--no-bigint), every proven range checked: {ran} programs run, {refused} refused, {slow} stopped after a minute, {failed} failures")
+    return 1 if failed else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
@@ -627,12 +662,19 @@ def main() -> int:
                     help="with --gc-mini: the arenas grow from malloc when full (not SNAKEHEAD_GC_MINI_NO_GROW)")
     ap.add_argument("--assert-ranges", action="store_true",
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
+    ap.add_argument("--no-bigint", action="store_true",
+                    help="with --assert-ranges: ints of 64 bits that wrap (snakehead build --no-bigint); no output is compared, only that "
+                         "every proven range holds and no program crashes")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     shard.add_option(ap)
     args = ap.parse_args()
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
+    if args.no_bigint:
+        if not args.assert_ranges:
+            ap.error("--no-bigint goes with --assert-ranges: CPython's output is that of ints of any size")
+        return wrapping(args.snakehead, toolchains, args.shard)
     form = (["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])

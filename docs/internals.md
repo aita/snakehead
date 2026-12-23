@@ -152,7 +152,8 @@ python tests/corpus_test.py                         # corpus, tests/cases and te
                                                     # (a file whose first line is `# python: >= 3.14` is skipped under an older CPython)
 python tests/corpus_test.py --no-modules            # the same in the header form (hosts given as C++ modules must be rejected)
 python tests/corpus_test.py --assert-ranges         # the same with every range the compiler proved checked where it runs
-                                                    # (snakehead build --assert-ranges): the range rules' soundness test
+                                                    # (snakehead build --assert-ranges): the range rules' soundness test; with --no-bigint
+                                                    # beside it ints wrap and no output is compared
 python tests/corpus_test.py --shard K/N             # one of N parts of the list, for several machines or several processes at once
                                                     # (expect_test and infer_roundtrip_test take it too: tests/shard.py)
 python tests/corpus_test.py --poison-freed          # the same with every freed cell filled with a pattern (eager
@@ -180,7 +181,8 @@ python tests/checks_test.py [--update]              # tests/checks: the list ind
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
 python tests/relations_test.py [--update] [--fuzz N] [--seed S]  # tests/relations: the proofs about indexes (--checks, --relations); then
                                                     # every answer (indexes, divisors, counts, pop(), ranges) tested as CPython
-                                                    # runs random programs with it, and every certificate checked
+                                                    # runs random programs with it, half as many with 64-bit ints that wrap
+                                                    # (--no-bigint), and every certificate checked
 python tests/certificates.py FILE                   # a checker of what `snakehead check --certificates FILE` wrote (docs/design/relations.md, section 8)
 python tests/hir_json_test.py [NAME ...]            # the HIR as JSON: every corpus program written, read back in another process and written
                                                     # again (the same bytes), and its C++ (both forms) and VM image the same from

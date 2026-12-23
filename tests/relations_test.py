@@ -8,7 +8,8 @@
    proof with its certificate (`snakehead check --checks --relations`); threads.py also as a program
    with threads (`--host-threads`). What
    makes a program one with threads is tested on its own (`with_threads`).
-2. Every answer against CPython. Random programs (`--fuzz N`, 400 without it; --seed) are checked
+2. Every answer against CPython. Random programs (`--fuzz N`, 400 without it; --seed;
+   half as many again, or `--wraps N`, with ints of 64 bits that wrap, `--no-bigint`) are checked
    by the compiler, then run by this Python with each operation the compiler has an answer for
    replaced by one that tests it: an index proven to be inside its container, a divisor proven
    not to be 0, a count not negative, a pop() of a list not empty; and each int expression's and
@@ -23,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import copy
 import io
 import json
 import os
@@ -32,7 +34,7 @@ import signal
 import subprocess
 import sys
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -64,13 +66,13 @@ RANGE = re.compile(r"(.*): (?:\[([^,\]]+), ([^\]]+)\]|none \((at least|at most) 
 
 
 class Answers:
-    def __init__(self, exe: Path, file: Path) -> None:
+    def __init__(self, exe: Path, file: Path, *options: str) -> None:
         self.goals: dict[int, set[str]] = {}
         self.ranges: dict[tuple[int, str], tuple[int | None, int | None]] = {}
         self.locals: dict[tuple[str, str], tuple[int | None, int | None]] = {}
         proofs = file.with_name(file.stem + f".{os.getpid()}.json")   # (beside a test's own file: one name a process)
         r = subprocess.run([str(exe), "check", "--no-ast-compare", "--relations", "--certificates", str(proofs), "--no-cpython-diff-warnings",
-                            "--no-cpython-may-diff-warnings", str(file)], capture_output=True, text=True)
+                            "--no-cpython-may-diff-warnings", *options, str(file)], capture_output=True, text=True)
         self.error = r.stderr if r.returncode != 0 else ""
         self.crashed = r.returncode not in (0, 1) or "exception" in r.stderr.lower() and "Fatal" in r.stderr
         for line in r.stdout.splitlines():
@@ -84,7 +86,7 @@ class Answers:
             self.refused += [f"no certificate of line {line}: {goal}" for line, goals in self.goals.items() for goal in sorted(goals) if (line, goal) not in listed]
             proofs.unlink()
         r = subprocess.run([str(exe), "check", "--no-ast-compare", "--ranges", "--no-cpython-diff-warnings", "--no-cpython-may-diff-warnings",
-                            str(file)], capture_output=True, text=True)
+                            *options, str(file)], capture_output=True, text=True)
         for line in r.stdout.splitlines():
             m = LINE.fullmatch(line)
             g = m and (RANGE.fullmatch(m[3]) or re.fullmatch(r"(.*?): none; .*", m[3]))
@@ -114,8 +116,9 @@ class Answers:
 class Test(ast.NodeTransformer):
     """Each operation replaced by a call that tests the answer about it, then does it."""
 
-    def __init__(self, source: str, answers: Answers) -> None:
+    def __init__(self, source: str, answers: Answers, wraps: bool = False) -> None:
         self.source, self.answers = source, answers
+        self.wraps = wraps      # an int is 64 bits: what an operation gives is wrapped, as --no-bigint does
         self.func = [""]
 
     def text(self, e: ast.AST) -> str:
@@ -187,8 +190,14 @@ class Test(ast.NodeTransformer):
     def visit_AugAssign(self, node: ast.AugAssign) -> list[ast.stmt]:
         value = node.value
         node.target = self.visit(node.target)
+        again = copy.deepcopy(node.target)
         node.value = self.operand(node.op, value, self.visit(value))
-        return self.after(node, self.names(node.target))
+        out = self.after(node, self.names(node.target))
+        if self.wraps:
+            read = copy.deepcopy(again)
+            read.ctx = ast.Load()  # type: ignore[union-attr]
+            out.insert(1, ast.Assign([again], self.call("_wrap", read)))
+        return out
 
     def visit_For(self, node: ast.For) -> ast.stmt:
         head = self.after(ast.Pass(lineno=node.lineno, col_offset=0), self.names(node.target))[1:]
@@ -210,8 +219,19 @@ class Test(ast.NodeTransformer):
         return new
 
     def visit_BinOp(self, node: ast.BinOp) -> ast.expr:
-        new = ast.BinOp(self.visit(node.left), node.op, self.operand(node.op, node.right, self.visit(node.right)))
-        return self.ranged(node, new)
+        new: ast.expr = ast.BinOp(self.visit(node.left), node.op, self.operand(node.op, node.right, self.visit(node.right)))
+        return self.ranged(node, self.call("_wrap", new) if self.wraps else new)
+
+    def visit_UnaryOp(self, node: ast.UnaryOp) -> ast.expr:
+        node.operand = self.visit(node.operand)
+        return self.call("_wrap", node) if self.wraps and isinstance(node.op, ast.USub) else node
+
+    def visit_ListComp(self, node: ast.ListComp) -> ast.expr:
+        self.generic_visit(node)
+        if self.wraps:
+            for g in node.generators:
+                g.iter = self.call("_few", g.iter)
+        return node
 
     def visit_Name(self, node: ast.Name) -> ast.expr:
         # (the report names only the reads a fact cuts: one read of the name on the line)
@@ -230,7 +250,7 @@ class Test(ast.NodeTransformer):
             return ast.Call(ast.Attribute(self.call("_filled", self.visit(f.value), ast.Constant(f"line {node.lineno}: {self.text(node)}")), "pop", ast.Load()), [], [])
         node.args = [self.visit(a) for a in node.args]
         node.func = self.visit(f) if isinstance(f, ast.Attribute) else f
-        return node
+        return self.call("_wrap", node) if self.wraps and isinstance(f, ast.Name) and f.id == "abs" else node
 
     def visit_arg(self, node: ast.arg) -> ast.arg:
         return node
@@ -279,11 +299,20 @@ class Run:
             if self.steps > MAX_STEPS:
                 raise Stop
 
-        return {"_index": index, "_range": range_, "_nonzero": nonzero, "_count": count, "_filled": filled, "_tick": tick}
+        def wrap(v: object) -> object:
+            return (v + 2**63) % 2**64 - 2**63 if type(v) is int else v
+
+        def few(xs: Iterable[object]) -> Iterator[object]:
+            for i, x in enumerate(xs):
+                if i > MAX_STEPS:
+                    raise Stop
+                yield x
+
+        return {"_wrap": wrap, "_few": few, "_index": index, "_range": range_, "_nonzero": nonzero, "_count": count, "_filled": filled, "_tick": tick}
 
 
-def tested(source: str, answers: Answers, name: str) -> dict[str, object]:
-    tree = Test(source, answers).visit(ast.parse(source))
+def tested(source: str, answers: Answers, name: str, wraps: bool = False) -> dict[str, object]:
+    tree = Test(source, answers, wraps).visit(ast.parse(source))
     env: dict[str, object] = {"__name__": name}
     exec(compile(ast.fix_missing_locations(tree), "<program>", "exec"), env)
     return env
@@ -338,8 +367,9 @@ class Maker:
     INTS = ["i", "j", "k", "a", "b", "c"]
     LISTS = ["xs", "ys", "zs", "ws", "box.xs"]
 
-    def __init__(self, rng: random.Random, built: bool = False) -> None:
+    def __init__(self, rng: random.Random, built: bool = False, wraps: bool = False) -> None:
         self.r = rng
+        self.wraps = wraps      # ints of 64 bits: more negations, abs() and numbers beside the ends
         self.built = built      # for a program run as it is: its loops end, its values stay small
         self.out: list[str] = []
         self.budget = rng.randint(8, 26)
@@ -365,6 +395,10 @@ class Maker:
     def expr(self) -> str:
         r, t, u = self.r.random(), self.term(), self.term()
         n = self.r.randint(1, 3)
+        if self.wraps and self.r.random() < 0.25:
+            v, w = self.var(), self.var()
+            return self.r.choice([f"-{v}", f"-{v} + {n}", f"abs({v})", f"abs({v}) + {n}", f"abs({v}) - {w}", f"{v} + {w}", f"{v} - {w}", f"{v} * 2", f"{v} // -1", f"{v} * -1",
+                                  f"{v} + {2**63 - 1 - n}", f"{v} - {2**62}", f"abs(-{v} + {n})", f"-abs({v})", f"-(-{v})"])
         if self.r.random() < 0.05:
             return self.pick("int(w)", "int(s)", "int(w) + 1")
         if self.r.random() < 0.06:
@@ -414,6 +448,9 @@ class Maker:
             return f"not ({self.cond(depth + 1)})"
         if r < 0.45:
             return self.lst()
+        if r < 0.6 and self.wraps and self.r.random() < 0.5:
+            v, n = self.var(), self.r.randint(1, 4)
+            return f"{self.pick('0 <= ', '-1 < ')}{self.pick(f'-{v} + {n}', f'-{v}', f'abs({v})', f'abs({v}) + {n}', f'{v} + {n}', f'{v} - {n}')} < len({self.lst()})"
         if r < 0.6:
             return f"0 <= {self.var()} < len({self.lst()})"
         op = self.r.choices(["<", "<=", ">", ">=", "==", "!="], [6, 4, 3, 3, 1, 2])[0]
@@ -424,6 +461,8 @@ class Maker:
 
     def index(self, xs: str) -> str:
         v = self.var()
+        if self.wraps and self.r.random() < 0.3:
+            return self.r.choice([f"abs({v})", f"-{v}", f"abs({v}) + {self.r.randint(1, 4)}", f"-{v} + {self.r.randint(1, 4)}", f"-(-{v})", f"abs({v}) - 1"])
         return self.r.choice([v, v, v, f"{v} + 1", f"{v} - 1", f"len({xs}) - 1", f"{v} // 2", "0", "-1", f"-{v}", f"len({xs}) - {v}", f"({self.expr()})"])
 
     def use(self, depth: int) -> None:
@@ -522,6 +561,14 @@ class Maker:
     def guarded(self, depth: int) -> None:
         """An index whose test comes first, with something between them that may undo it."""
         v, xs = self.var(), self.lst()
+        if self.wraps and self.r.random() < 0.6:
+            # one form of a value tested, another one, equal to it for some values only, the index
+            n, w = self.r.randint(0, 5), self.var()
+            forms = [f"-{v}", f"abs({v})", v, f"abs(-{v})", f"-(-{v})", f"{v} // -1", f"{v} * -1", f"-abs({v})", f"{v} - {w}", f"abs({v} - {w})", f"{w} - {v}", f"-({v} - {w})"]
+            test, use = (f"{self.r.choice(forms)} {self.pick('+', '+', '-')} {n}" for _ in range(2))
+            self.line(depth, self.r.choice([f"if 0 <= {test} < len({xs}):", f"if {test} >= 0 and {test} < len({xs}):", f"if -1 < {test} and len({xs}) > {test}:"]))
+            self.line(depth + 1, f"t += {xs}[{use}]")
+            return
         self.line(depth, self.r.choice([f"if 0 <= {v} < len({xs}):", f"if 0 <= {v} < len({xs}):", f"if len({xs}) > {v} and {v} >= 0:", f"while 0 <= {v} < len({xs}):"]))
         loop = self.out[-1].lstrip().startswith("while")
         if loop and self.built:
@@ -700,15 +747,21 @@ def built(exe: Path, out: Path, seed: int, count: int) -> int:
 sys.path.insert(0, str(ROOT / "cpython-compat"))      # the support package the programs import
 
 
-def one(job: tuple[int, str, str, bool]) -> tuple[int, str, int, int, int]:
+def edge(rng: random.Random) -> int:
+    """A number beside the ends of 64 bits, or beside a half or an eighth of them."""
+    low, high = rng.choice([(-(2**63), 2**63 - 1), (-(2**63), 2**63 - 1), (-(2**62), 2**62), (-(2**60), 2**60)])
+    return low + rng.randint(0, 5) if rng.random() < 0.5 else high - rng.randint(0, 5)
+
+
+def one(job: tuple[int, str, str, bool, bool]) -> tuple[int, str, int, int, int]:
     """One random program: (its seed, what is wrong with it or "", tests made, operations proven, functions
     whose certificates are not all there)."""
-    seed, exe, out, keep = job
+    seed, exe, out, keep, wraps = job
     rng = random.Random(seed)
-    source = Maker(rng).program() + "\n\nif __name__ == \"__main__\":\n    print(f([1], [2], 1, 2, 3, Box([1], 1), Box([2], 2)))\n"
-    file = Path(out) / f"p{seed}.py"
+    source = Maker(rng, wraps=wraps).program() + "\n\nif __name__ == \"__main__\":\n    print(f([1], [2], 1, 2, 3, Box([1], 1), Box([2], 2)))\n"
+    file = Path(out) / f"{'w' if wraps else 'p'}{seed}.py"
     file.write_text(source, encoding="utf-8", newline="\n")
-    answers = Answers(Path(exe), file)
+    answers = Answers(Path(exe), file, *(["--no-bigint"] if wraps else []))
     if answers.error:
         if not keep:
             file.unlink()
@@ -720,6 +773,12 @@ def one(job: tuple[int, str, str, bool]) -> tuple[int, str, int, int, int]:
     if answers.refused:
         return seed, "a certificate refused: " + answers.refused[0], 0, 0, 0
 
+    def number(lo: int, hi: int) -> int:
+        """An argument: small, or where ints wrap often one beside the ends of 64 bits."""
+        if not wraps or rng.random() < 0.6:
+            return rng.randint(lo, hi)
+        return edge(rng)
+
     def late(*_: object) -> None:
         raise Stop
 
@@ -729,11 +788,11 @@ def one(job: tuple[int, str, str, bool]) -> tuple[int, str, int, int, int]:
         signal.signal(signal.SIGALRM, late)
         signal.setitimer(signal.ITIMER_REAL, 2)
     try:
-        env = tested(source, answers, "program")
+        env = tested(source, answers, "program", wraps)
         env.update(run.names())
         for _ in range(24):
             run.steps = 0
-            lists = [[rng.randint(-1, 5) for _ in range(rng.choice([0, 1, 2, 3, 5, 8]))] for _ in range(4)]
+            lists = [[number(-1, 5) if wraps else rng.randint(-1, 5) for _ in range(rng.choice([0, 1, 2, 3, 5, 8]))] for _ in range(4)]
             if rng.random() < 0.3:
                 lists[1] = lists[0]
             if rng.random() < 0.3:
@@ -742,7 +801,9 @@ def one(job: tuple[int, str, str, bool]) -> tuple[int, str, int, int, int]:
             box = box_type(lists[2], rng.randint(-1, 4))  # type: ignore[operator]
             other = box if rng.random() < 0.3 else box_type(lists[3], 1)  # type: ignore[operator]
             f = env["f"]
-            a, b, c = (rng.randint(-2, 9) for _ in range(3))
+            a, b, c = (number(-2, 9) for _ in range(3))
+            if wraps and rng.random() < 0.3:
+                box.n = number(-1, 4)  # type: ignore[attr-defined]
             try:
                 f(lists[0], lists[1], a, b, c, box, other)  # type: ignore[operator]
             except (Stop, IndexError, ZeroDivisionError, ValueError, AssertionError, OverflowError, MemoryError):
@@ -812,7 +873,7 @@ def tampered(snakehead: Path) -> int:
                            capture_output=True, check=True)
             return path.read_text(encoding="utf-8")
 
-        texts = {"bisect": written("proven.py"), "pearson": written("bits.py")}
+        texts = {"bisect": written("proven.py"), "pearson": written("bits.py"), "met": written("between.py")}
 
         def refused(change: Callable[[dict[str, Any]], None], function: str = "bisect") -> bool:
             j = json.loads(texts[function])
@@ -831,6 +892,23 @@ def tampered(snakehead: Path) -> int:
         def stronger(f: dict[str, Any]) -> None:
             goal(f)["goal"]["k"] = str(int(goal(f)["goal"]["k"]) - 1)
 
+        def circular(f: dict[str, Any]) -> None:
+            kept = next(k for k in loop(f)["facts"] if k["fact"] is not None)
+            goal = kept["edges"][0]["goal"]
+            negated = {"k": str(-int(goal["k"]) - 1), "cs": [[a, str(-int(c))] for a, c in goal["cs"]]}
+            f["facts"][kept["fact"]]["t"] = kept["t"] = goal     # (its atoms have the entry's values: the same fact there)
+            kept["edges"][0] = {"goal": goal, "hyps": [goal, negated], "why": [["fact", kept["fact"]], ["goal"]],
+                                "steps": [{"parts": [[0, "1"], [1, "1"]], "div": "1"}]}
+            kept["edges"][1:] = [kept["edges"][0] for _ in kept["edges"][1:]]
+            loop(f)["facts"][:] = [kept]
+            f["facts"] = [dict(x, meet=x["meet"] if i == kept["fact"] else None) for i, x in enumerate(f["facts"])]
+            f["goals"].clear()
+
+        def loose(f: dict[str, Any]) -> None:
+            join = next(m for m in f["meets"] if m["k"] == "join" and any(f["atoms"][a["atom"]]["lo"] is not None for a in m["atoms"]))
+            atom = next(f["atoms"][a["atom"]] for a in join["atoms"] if f["atoms"][a["atom"]]["lo"] is not None)
+            atom["lo"] = str(int(atom["lo"]) + 1)
+
         cases: dict[str, Callable[[dict[str, Any]], None]] = {
             "a stronger goal": stronger,
             "a step left out": lambda f: goal(f)["steps"].pop(),
@@ -840,6 +918,7 @@ def tampered(snakehead: Path) -> int:
             "a loop's fact another one": lambda f: loop(f)["facts"][0]["t"].update(k="-3"),
             "a loop's value another one": lambda f: [v.update(k=str(int(v["k"]) - 9)) for a in loop(f)["atoms"] for v in a["values"]] and None,
             "a missing proof": lambda f: f.update(complete=False),
+            "a loop's entry proven by the loop": circular,
         }
         def rule(f: dict[str, Any]) -> dict[str, Any]:
             found: dict[str, Any] = next(x["rule"] for x in f["facts"] if x["rule"] is not None)
@@ -853,11 +932,12 @@ def tampered(snakehead: Path) -> int:
         }
         missed = [what for what, change in cases.items() if not refused(change)]
         missed += [what for what, change in rules.items() if not refused(change, "pearson")]
+        missed += [] if refused(loose, "met") else ["a join's atom with another lower bound"]
         missed += [] if not refused(lambda f: None, "pearson") else ["the document of bits.py as it was written"]
         missed += [] if not refused(lambda f: None) else ["the document as it was written"]
     for what in missed:
         print(f"FAIL the checker of certificates: {what}")
-    count = len(cases) + len(rules) + 2
+    count = len(cases) + len(rules) + 3
     print(f"{count - len(missed)} of {count} documents judged right by the checker of certificates")
     return len(missed)
 
@@ -867,6 +947,7 @@ def main() -> int:
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--fuzz", type=int, default=400)
+    ap.add_argument("--wraps", type=int, help="random programs with ints of 64 bits that wrap (--no-bigint); half of --fuzz without it")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("-j", "--jobs", type=int, default=4)
     ap.add_argument("--keep", action="store_true")
@@ -910,10 +991,12 @@ def main() -> int:
             pass
         print(f"{f.parent.name}/{f.name}: {run.made} answers held, {answers.proofs} certificates checked")
 
-    if args.fuzz:
-        out = ROOT / "build" / "relations"
-        out.mkdir(parents=True, exist_ok=True)
-        jobs = [(args.seed * 1_000_000 + i, str(args.snakehead), str(out), args.keep) for i in range(args.fuzz)]
+    out = ROOT / "build" / "relations"
+    out.mkdir(parents=True, exist_ok=True)
+    for count, wraps in ((args.fuzz, False), (args.fuzz // 2 if args.wraps is None else args.wraps, True)):
+        if count == 0:
+            continue
+        jobs = [(args.seed * 1_000_000 + i, str(args.snakehead), str(out), args.keep, wraps) for i in range(count)]
         refused = made = goals = wrong = partial = 0
         with ProcessPoolExecutor(args.jobs) as ex:
             for seed, what, n, g, p in ex.map(one, jobs, chunksize=8):
@@ -924,10 +1007,10 @@ def main() -> int:
                 if what and what != "refused":
                     wrong += 1
                     if wrong <= 10:
-                        print(f"WRONG build/relations/p{seed}.py: {what}")
-        print(f"random programs: {args.fuzz - refused} run ({refused} refused), {goals} goals proven, {made} answers tested, {wrong} programs wrong, "
-              f"{partial} without all their certificates")
-        if partial > 1 + args.fuzz // 500:   # (one past the limits of the analysis, now and then)
+                        print(f"WRONG build/relations/{'w' if wraps else 'p'}{seed}.py: {what}")
+        print(f"random programs{', ints that wrap' if wraps else ''}: {count - refused} run ({refused} refused), {goals} goals proven, {made} answers tested, "
+              f"{wrong} programs wrong, {partial} without all their certificates")
+        if partial > 1 + count // 500:   # (one past the limits of the analysis, now and then)
             print("FAIL too many programs without all their certificates")
             failed += 1
         failed += wrong

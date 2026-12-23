@@ -44,4 +44,16 @@ def same_sum(i: int, xs: list[int]) -> int:
     return -1
 
 
-print(product(2, [7, 8, 9]), no_factor(0, [5]), absolute(-1, [1, 2]), next_one(1, [1, 2, 3]), same_sum(0, [1, 2]))
+def other_form(a: int, xs: list[int]) -> int:
+    if 0 <= -a + 4 < len(xs):
+        return xs[abs(a) + 4]  # kept: abs(a) is not -a for an a above 0
+    return -1
+
+
+def fewer(a: int, xs: list[int]) -> int:
+    if a <= 0 and 0 <= -a < len(xs):
+        return xs[abs(a)]  # proven; kept where an int wraps: -a may be a
+    return -1
+
+
+print(product(2, [7, 8, 9]), no_factor(0, [5]), absolute(-1, [1, 2]), next_one(1, [1, 2, 3]), same_sum(0, [1, 2]), other_form(-1, [1, 2, 3, 4, 5, 6]), fewer(-1, [1, 2]))

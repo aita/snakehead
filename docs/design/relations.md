@@ -376,14 +376,16 @@ is the entry, the others the ends of a pass: the end of the body, each `continue
 - `facts`: `{t, fact, edges}`: what was kept, its number in the function's `facts`, and for each edge the proof of `t`
   with the new atoms replaced by their values there (`null` only on an edge with a proof in `unreached`).
   `fact` is `null` where `t` is a bound of a join's new atom (its `lo` or `hi`, which rest on these proofs), or
-  where it became no fact, others saying as much. The atoms of a loop have the bounds of their types only.
+  where it became no fact, others saying as much. Each bound of a join's new atom is here. The atoms of a loop have the bounds of their types only.
 
-In a loop, the facts that a proof of an edge uses may be the loop's own: that is the induction. The proofs of a
-pass's end are those of the last walk, whose facts are the ones the goals inside use.
+The proofs of a join's edges and of a loop's entry use facts older than those the meet keeps (facts are numbered by
+age): what holds before cannot rest on what is kept. At the end of a pass they may be the loop's own: that is
+the induction. The proofs of a pass's end are those of the last walk, whose facts are the ones the goals inside use.
 
 `tests/certificates.py` is such a checker, in 200 lines of Python that share nothing with the compiler.
 `tests/relations_test.py` runs it on the programs of its tests, and on every random one; of 12,000 of these it
-refused none, and 3 functions were not complete.
+refused none, and 3 functions were not complete. The test also alters documents in thirteen ways that a checker has
+to refuse.
 
 ### What a checker finds from the HIR
 
@@ -392,7 +394,8 @@ to find from the program's HIR, by the walk's rules (point 2 above):
 
 1. **Whether a fact is there to use.** The document names the statement that found a fact (`at`) or the meet that
    kept it, not that a rule of section 2 gives it there, nor that the place of a goal is reached only past
-   it: a fact of one branch does not serve the other.
+   it: a fact of one branch does not serve the other, in a goal or in a
+   proof that an edge is not reached.
 2. **Which term an expression is.** The goal of `xs[i]` is a term; that it speaks of the value `i` has there, and
    of the length `xs` has there, follows from the bindings and from what ends them (section 3).
 
@@ -470,10 +473,12 @@ limits of section 5 bound.
 
 **The tests of the answers.** `tests/relations_test.py --fuzz` on 3,000 random programs (17,000 goals proven,
 3.2 million answers tested as they ran): no wrong answer. On the way it found two, both of a loop's
-variable after its loop. A review found three more, which its programs could not show then: a factor times a
+variable after its loop. Reviews found four more, which its programs could not show then: a factor times a
 constant near `2**60` that wrapped in the compiler's own ints, a module variable rebound as the target of a
-`for` over an iterator, a `with` or a `yield`, and `abs()` with `--no-bigint`; each has its test now
-(`tests/relations/wraps.py`, `rebound.py`), and the random programs have such constants. Of 23 faults put into the analysis on purpose (an alias forgotten, a
+`for` over an iterator, a `with` or a `yield`, and `abs()` with `--no-bigint` twice
+(for `-2**63`, and taken for the same value as `-a`); each has its test now
+(`tests/relations/wraps.py`, `rebound.py`), and the random programs have such
+constants, and a run of their own with ints of 64 bits that wrap. Of 23 faults put into the analysis on purpose (an alias forgotten, a
 `continue` not looked at, a handler that starts from the wrong state) it finds 21; of the other two one
 changes no answer it can show (candidates about atoms that change with a pass), and one needs
 `xs[i] += f(xs)`, which it does not write. `--build`: 140 random functions compiled with

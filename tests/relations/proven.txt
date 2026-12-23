@@ -17,7 +17,7 @@ line 8, in between: 0 <= hi - 1
 line 8, in between: hi - 1 < len(xs)
     h1: hi <= len(xs)
     h2: len(xs) + 1 <= hi
-    s1 = h2 + h1
+    s1 = h1 + h2
 line 15, in guard: 0 <= i
     h1: 0 <= i
     h2: i + 1 <= 0
@@ -209,7 +209,7 @@ line 97, in partition: 0 <= i
 line 97, in partition: i < len(xs)
     h1: lo + the pass of line 95 + 1 <= len(xs)
     h2: len(xs) <= lo + the pass of line 95
-    s1 = h2 + h1
+    s1 = h1 + h2
 line 97, in partition: 0 <= k
     h1: 0 <= k
     h2: k + 1 <= 0
@@ -217,7 +217,7 @@ line 97, in partition: 0 <= k
 line 97, in partition: k < len(xs)
     h1: k + 1 <= len(xs)
     h2: len(xs) <= k
-    s1 = h2 + h1
+    s1 = h1 + h2
 line 97, in partition: 0 <= k
     h1: 0 <= k
     h2: k + 1 <= 0
@@ -225,7 +225,7 @@ line 97, in partition: 0 <= k
 line 97, in partition: k < len(xs)
     h1: k + 1 <= len(xs)
     h2: len(xs) <= k
-    s1 = h2 + h1
+    s1 = h1 + h2
 line 97, in partition: 0 <= i
     h1: 0 <= lo
     h2: 0 <= the pass of line 95
@@ -234,7 +234,7 @@ line 97, in partition: 0 <= i
 line 97, in partition: i < len(xs)
     h1: lo + the pass of line 95 + 1 <= len(xs)
     h2: len(xs) <= lo + the pass of line 95
-    s1 = h2 + h1
+    s1 = h1 + h2
 line 99, in partition: 0 <= k
     h1: 0 <= k
     h2: k + 1 <= 0
@@ -251,7 +251,7 @@ line 99, in partition: 0 <= hi - 1
 line 99, in partition: hi - 1 < len(xs)
     h1: hi <= len(xs)
     h2: len(xs) + 1 <= hi
-    s1 = h2 + h1
+    s1 = h1 + h2
 line 99, in partition: 0 <= hi - 1
     h1: k + 1 <= hi
     h2: 0 <= k
@@ -260,7 +260,7 @@ line 99, in partition: 0 <= hi - 1
 line 99, in partition: hi - 1 < len(xs)
     h1: hi <= len(xs)
     h2: len(xs) + 1 <= hi
-    s1 = h2 + h1
+    s1 = h1 + h2
 line 99, in partition: 0 <= k
     h1: 0 <= k
     h2: k + 1 <= 0
@@ -421,7 +421,7 @@ line 153, in bucket: 0 <= len(w) & 15
 line 153, in bucket: len(w) & 15 < len(counts)
     h1: len(w) <= 16*(len(w) // 16) + 15
     h2: 16*(len(w) // 16) + 16 <= len(w)
-    s1 = h1 + h2
+    s1 = h2 + h1
 line 161, in stack: 0 < len(todo)
     h1: 1 <= len(list(xs))
     h2: len(list(xs)) <= 0

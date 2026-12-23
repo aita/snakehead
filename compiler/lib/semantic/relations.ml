@@ -320,6 +320,12 @@ let hypotheses ?(most = max_hyps) fn (st : state) ~wide (from : L.term list) : L
   done;
   List.rev !out
 
+(* a fact of [st] that says [goal], or more *)
+let said (st : state) (goal : L.term) : L.term option =
+  match goal.cs with
+  | (a, _) :: _ -> List.find_map (fun f -> if f.t.k <= goal.k && L.same_atoms f.t.cs goal.cs then Some f.t else None) (Option.value (IMap.find_opt a st.about) ~default:[])
+  | [] -> None
+
 let prove ?(wide = false) fn st (goal : L.term) : L.cert option =
   if L.is_const goal then L.prove [] goal
   else if !L.spent > !budget then None
@@ -332,6 +338,7 @@ let prove ?(wide = false) fn st (goal : L.term) : L.cert option =
           Option.to_list (Option.map (fun b -> L.plus (L.atom a) (-b)) i.lo)
           @ Option.to_list (Option.map (fun b -> L.plus (L.neg (L.atom a)) b) i.hi)) goal.cs) goal
     | _ -> (
+      match said st goal with Some f when L.is_const goal = false -> L.prove [ f ] goal | _ ->
       (* the nearest few first: most proofs need no more, and more can cost the search its limit *)
       let few = hypotheses ~most:few_hyps fn st ~wide [ L.neg goal ] in
       match L.prove few goal with
@@ -683,7 +690,8 @@ let arith fn (op : A.binop) (a : L.term) (b : L.term) : L.term option =
 let shrinks (op : A.binop) (b : L.term) = match op with A.FloorDiv | Mod | RShift | BitAnd -> L.is_const b && b.k > 0 | _ -> false
 
 (* The value of an operation of type [t] whose mathematical value is [m]: that, where it is
-   proven to be inside the type; else a new one. [smaller]: it is inside whatever the operands are. *)
+   proven to be inside the type; else a new one, which is [m] wrapped: only for an operation that
+   gives this for every value of its operands (not abs(a) for -a). [smaller]: it is inside whatever the operands are. *)
 let result ?(name = "a result") ?(smaller = false) fn (t : ty) (m : unit -> L.term option) : value =
   match m () with
   | exception L.Big -> any_value fn t name
@@ -840,7 +848,13 @@ let join_with fn (a : state) (b : state) (pair : (value * value) option) : state
         match L.sub tb ta with
          | { cs = []; k } -> let l, h = if k > 0 then (ta, tb) else (tb, ta) in terms [ (fun () -> L.sub p l); (fun () -> L.sub h p); (fun () -> p) ]
          | _ | exception L.Big -> terms [ (fun () -> L.sub p ta); (fun () -> L.sub ta p); (fun () -> L.sub p tb); (fun () -> L.sub tb p); (fun () -> p) ]) nums in
-    let sides = List.concat_map (fun (p, ta, tb) -> let p = L.atom p in restated a ta p @ restated b tb p) nums in
+    let from_b = ref TSet.empty in
+    let sides = List.concat_map (fun (p, ta, tb) ->
+        let p = L.atom p in
+        let of_b = restated b tb p in
+        from_b := List.fold_left (fun s t -> TSet.add t s) !from_b of_b;
+        restated a ta p @ of_b) nums in
+    let from_b = !from_b in
     let pairs = if List.length nums > 6 then [] else
         List.concat_map (fun (p, _, _) -> List.concat_map (fun (q, _, _) ->
             if p = q then [] else terms [ (fun () -> L.sub (L.atom p) (L.atom q)) ]) nums) nums in
@@ -849,7 +863,10 @@ let join_with fn (a : state) (b : state) (pair : (value * value) option) : state
     let cands = take max_candidates (List.filter news (dedupe (near @ sides @ pairs @ own))) in
     let kept = ref [] in
     let st = List.fold_left (fun st c ->
-        if (not (seems fn st (fun () -> c))) && seems fn a (fun () -> in_a c) && seems fn b (fun () -> in_b c) then begin
+        (* (the side a candidate is not from is asked first, and last whether it is known already: most fail there) *)
+        let there () = seems fn a (fun () -> in_a c) and here () = seems fn b (fun () -> in_b c) in
+        let both = if TSet.mem c from_b then there () && here () else here () && there () in
+        if both && not (seems fn st (fun () -> c)) then begin
           kept := c :: !kept;
           Option.value (assume fn st (fun () -> c)) ~default:st
         end
@@ -1326,7 +1343,13 @@ and call fn (x : expr) c (xs : expr list) order any : value =
             know fn (fun () -> L.add m a);
             Num m
           end
-        | v -> v
+        | v ->
+          (* [v] is what -a wraps to, and abs(a) is it only where a is below 0: a value of its own, no less than either *)
+          let lo, hi = type_bounds x.ty in
+          let m = L.atom (pure_atom ?lo ?hi fn ("abs in " ^ ty_name x.ty) a (L.const 0) text) in
+          know fn (fun () -> L.sub m a);
+          (match v with Num w -> know fn (fun () -> L.sub m w) | _ -> ());
+          Num m
       end
     | Ord, _ -> Num (L.atom (new_atom ~lo:0 ~hi:0x10FFFF fn text))
     | (DictLit | SetLit | DictView _), _ -> made fn x.ty text None
@@ -1978,9 +2001,23 @@ and loop fn (s : stmt) ~(target : var option) ~(pass : L.term option) ~first ~st
               fn.record <- record;
               if not record then finish r
               else begin
+                let kept_log = Option.map (fun (log : C.func) -> (log.goals, log.meets, log.complete)) fn.log in
                 let number = Option.map number_meet fn.log in
                 Option.iter (fun log -> from_meet log (Option.get number) ~before:entry h cands) fn.log;
                 let (_, _, ends) as r = run h in
+                (* The same walk as the one the facts were tested on, unless a limit was passed since: then what
+                   this one left is tested as well, and where it does not have the facts the loop is walked
+                   again without any (an operation asked twice keeps the weaker answer). *)
+                let same_shape = List.for_all (fun e -> changed h e = []) ends && List.for_all (fun (_, _, _, read) -> List.for_all (fun e -> read e <> None) ends) !nums in
+                if not (same_shape && ((not (given_up ())) || List.for_all (fun e -> List.for_all (fun c -> seems fn e (fun () -> after_pass e c)) cands) ends)) then begin
+                  Option.iter (fun (log : C.func) ->
+                      let goals, meets, complete = Option.get kept_log in
+                      log.goals <- goals;
+                      log.meets <- meets;
+                      log.complete <- complete) fn.log;
+                  once ()
+                end
+                else begin
                 Option.iter (fun log ->
                     fn.at <- s.sloc;
                     let refuted e = Option.bind (aside (fun () -> L.impossible (hypotheses fn e ~wide:false values))) (explained fn log e) in
@@ -1995,6 +2032,7 @@ and loop fn (s : stmt) ~(target : var option) ~(pass : L.term option) ~first ~st
                             :: List.map2 (fun e u -> if u <> None then None else Some (e, fun () -> after_pass e c)) ends unreached)) cands in
                     log_meet fn log "loop" s.sloc ~number:(Option.get number) ~atoms ~unreached:(None :: unreached) h ~own:[] kept) fn.log;
                 finish r
+                end
               end
             end)
       end in

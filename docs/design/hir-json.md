@@ -57,6 +57,8 @@ Whoever changes the format raises `Format.version` and describes the new version
   `final_names`, `object_values`; the built-in `class_object`.
 - Version 8: the document has `host_threads`.
 
+A number is taken when a change is made, on its branch, so one may be missing here until the change that took it is merged.
+
 ## The document
 
 One object. Its text has a line for each entry of a table, so that two documents compare line by

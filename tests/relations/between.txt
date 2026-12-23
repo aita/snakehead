@@ -4,7 +4,7 @@ line 54, in function_value: s.items[i]: `i < len(s.items)` is not proven
 line 64, in alias: s.items[i]: `i < len(s.items)` is not proven (line 62 changes it: pop())
 line 71, in across_yield: s.items[i]: `i < len(s.items)` is not proven
 line 87, in across_await: s.items[i]: `i < len(s.items)` is not proven
-6 of 12 list indexes keep their bounds check
+6 of 13 list indexes keep their bounds check
 line 25, in harmless_call: 0 <= i
     h1: 0 <= i
     h2: i + 1 <= 0
@@ -57,4 +57,12 @@ line 95, in safe_points: 0 <= i
 line 95, in safe_points: i < len(s.items)
     h1: the pass of line 94 + 1 <= len(s.items)
     h2: len(s.items) <= the pass of line 94
+    s1 = h1 + h2
+line 104, in met: 0 <= n - 1
+    h1: 1 <= len(xs)
+    h2: len(xs) <= 0
+    s1 = h1 + h2
+line 104, in met: n - 1 < len(xs)
+    h1: len(xs) <= len(xs)
+    h2: len(xs) + 1 <= len(xs)
     s1 = h1 + h2

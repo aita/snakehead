@@ -96,6 +96,15 @@ def safe_points(s: Shelf) -> int:
     return t
 
 
+def met(xs: list[int], c: bool) -> int:
+    n = 0
+    if c:
+        n = len(xs)
+    if n > 0:
+        return xs[n - 1]  # proven of what n is on either side
+    return -1
+
+
 def main() -> None:
     s = Shelf([1, 2, 3, 4, 5, 6, 7, 8])
     print(harmless_call(s, 2), shrinking_call(s, 2), shrinking_call_unguarded(s, 2), function_value(s, 1, s.count))
@@ -103,7 +112,7 @@ def main() -> None:
     if len(s.items) > 100:  # (never: a coroutine is mentioned to be compiled, and only a host runs one)
         waiting = [across_await(s, 1)]
         print(len(waiting))
-    print(replacing_call(s, 1))
+    print(met(s.items, True), met(s.items, False), replacing_call(s, 1))
 
 
 if __name__ == "__main__":

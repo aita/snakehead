@@ -1,7 +1,9 @@
 line 12, in product: xs[x]: `x < len(xs)` is not proven: it may be len(xs)
 line 29, in absolute: xs[y]: `y >= 0` is not proven
 line 37, in next_one: xs[y]: `y >= 0` is not proven
-3 of 5 list indexes keep their bounds check
+line 49, in other_form: xs[abs(a) + 4]: neither `abs(a) + 4 >= 0` nor `abs(a) + 4 < len(xs)` is proven
+line 55, in fewer: xs[abs(a)]: `abs(a) < len(xs)` is not proven
+5 of 7 list indexes keep their bounds check
 line 21, in no_factor: 0 <= a
     h1: 0 <= (k * 8) * 1152921504606846976
     h2: (k * 8) * 1152921504606846976 + 1 <= 0

@@ -130,6 +130,19 @@ class Function:
                 need(self.proof(u) is None, "an edge that is not reached has no goal")
         values = [(a["atom"], [term(v, self.n) for v in a["values"]]) for a in m["atoms"]]
         need(all(len(vs) == edges for _, vs in values), "a value for each edge")
+        # What holds before the meet cannot rest on what it keeps: the proofs of a join's edges and of a loop's entry are
+        # from facts older than its own (the numbers are by age). A loop's ends may use them: the induction.
+        own = [k["fact"] for k in m["facts"] if k["fact"] is not None]
+        before = range(edges) if m["k"] == "join" else range(1)
+        for p in [m["unreached"][e] for e in before] + [k["edges"][e] for k in m["facts"] if len(k["edges"]) == edges for e in before]:
+            need(p is None or all(at[0] < min(own, default=len(self.facts)) for kind, *at in p["why"] if kind == "fact"), "an edge's proof uses older facts")
+        # the bounds of a join's new atoms are proven here, nowhere else
+        if m["k"] == "join":
+            kept = [term(k["t"], self.n) for k in m["facts"] if k["fact"] is None]
+            for a, _ in values:
+                low, high = self.low[a], self.high[a]
+                need(low is None or (-low, {a: 1}) in kept, "a lower bound of a join's atom without a proof")
+                need(high is None or (high, {a: -1}) in kept, "an upper bound of a join's atom without a proof")
         for kept in m["facts"]:
             t = term(kept["t"], self.n)
             if kept["fact"] is not None:
