@@ -75,13 +75,17 @@ struct lambda_closure_1 {
 // L131: def closures() -> None:
 void closures();
 
-// L143: def matched(s: str) -> None:
+// L143: def multiplied(n: int) -> None:
+// s *= k gives s another object: what it had to spare is not the new one's.
+void multiplied(snakehead::Int n);
+
+// L157: def matched(s: str) -> None:
 void matched(snakehead::str s);
 
-// L154: def wide() -> None:
+// L168: def wide() -> None:
 void wide();
 
-// L178: def small() -> None:
+// L192: def small() -> None:
 void small();
 
 // The module variables that hold references: roots of the collector.

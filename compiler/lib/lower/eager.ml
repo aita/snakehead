@@ -299,6 +299,13 @@ let appended (s : stmt) =
     | _ -> None)
   | _ -> None
 
+(* the room a statement sets to 0: it gives its local another object than an append's (s *= 2
+   too: the room is the old object's) *)
+let resets (s : stmt) =
+  match s.s with
+  | (Assign (v, _) | AugLocal (v, _, _)) when appended s = None -> room v
+  | _ -> None
+
 let grow ~generator ~(name : var -> string) (body : stmt list) =
   if not generator then begin
     let grown = Hashtbl.create 8 and bad = Hashtbl.create 8 in
