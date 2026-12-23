@@ -50,6 +50,9 @@ options:
                      build(runner=...)): no interrupt checks, so the host cannot interrupt a
                      running script (SPEC.md 4.6); the default, the development kind, has them,
                      as a stand-alone program always does
+  --dump-cpp-tree FILE
+                     cpp: also write the C++ trees of the program, before they are printed, to
+                     FILE as JSON (docs/design/self-hosting.md)
   --no-debug         build without debug information (error reports then lack the Python line)
   --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world,
                      scans RAM conservatively; docs/design/microcontroller.md) instead of the
@@ -146,6 +149,7 @@ let parse_opts args =
     | "--cc" :: c :: rest -> o.cc <- c; go rest
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
+    | "--dump-cpp-tree" :: f :: rest -> Driver.Tree_dump.path := Some f; go rest
     | "--run" :: rest -> o.vm_run <- true; go rest
     | "--device" :: d :: rest -> o.device <- Some d; go rest
     | "--from-hir" :: rest -> o.from_hir <- true; go rest
@@ -329,6 +333,10 @@ let () =
   let file = match o.file with Some f -> f | None -> prerr_string usage; exit 2 in
   if !Syntax.Timing.enabled && cmd <> "build" && cmd <> "run" then begin
     prerr_endline ("snakehead " ^ cmd ^ ": --timings times a build: use it with build or run");
+    exit 2
+  end;
+  if !Driver.Tree_dump.path <> None && cmd <> "cpp" then begin
+    prerr_endline ("snakehead " ^ cmd ^ ": --dump-cpp-tree is for snakehead cpp");
     exit 2
   end;
   if o.shipping && cmd <> "build" && cmd <> "run" then begin
