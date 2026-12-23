@@ -112,8 +112,13 @@ bool install(const std::vector<unsigned char>& bytes)
     if (mprotect(cache.base + from, to - from, PROT_READ | PROT_WRITE) != 0)
         return false;
     std::memcpy(cache.base + cache.used, bytes.data(), bytes.size());
-    if (mprotect(cache.base + from, to - from, PROT_READ | PROT_EXEC) != 0)
-        vm_fatal("the JIT could not make its code executable");
+    if (mprotect(cache.base + from, to - from, PROT_READ | PROT_EXEC) != 0) {
+        // a system that refuses executable memory refuses the first install, start()'s: the VM
+        // interprets then. Later, only code already in these pages could not run any more.
+        if (cache.functions != 0 && cache.used != from)
+            vm_fatal("the JIT could not make its code executable again");
+        return false;
+    }
     cache.used += bytes.size();
     return true;
 }

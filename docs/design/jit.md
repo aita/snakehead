@@ -72,7 +72,7 @@ browsers, and jit.inc refuses to compile for them.
 - **Write xor execute.** The cache is 32 MiB of address space reserved near the VM's own code, so
   that its variables and functions are in reach of 32-bit displacements. Installing a function makes
   its pages writable, not executable, copies it, and makes them executable, not writable. Where no
-  such region is free the VM says so and interprets.
+  such region is free, or the system refuses executable memory, the VM says so and interprets.
 
 ## 3. Speed
 
