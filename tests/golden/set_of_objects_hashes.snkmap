@@ -5,7 +5,7 @@ file time.impl.cpp ../../stdlib/time.py
 file set_of_objects_hashes.cppm set_of_objects_hashes.py
 21 8 class Known:
 36 14 class Fields:
-53 18 class Hashed:
+54 18 class Hashed:
 file set_of_objects_hashes.impl.cpp set_of_objects_hashes.py
 22 9 def __init__(self, n: int) -> None:
 27 10 self.n = n

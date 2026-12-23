@@ -52,9 +52,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
   `FileNotFoundError` of it, shown as `[Errno 2] nope`, and leaves a file name out of `args`. Dynamic
   code reads its `errno`, `strerror` and `filename` (from the arguments); typed code does not yet.
-- In typed code a StopIteration raised by the function of a `map()` or a `filter()` ends a loop over it, but
-  for good: a later `next()` of the same iterator gives StopIteration, where CPython's goes on with the
-  source's next element.
 - `case 3:` on a `K | int` that holds an object with an `__eq__` does not call it: the member the union holds
   decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
@@ -83,6 +80,24 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
   is left out.)
+- Where a built-in calls the program's code (SPEC.md 8.1 item 32): `max()` and `min()` of an iterator
+  with `key=` take all its elements before the first call of the key; `list(o)` and `sorted(o)` do
+  not call `o.__len__()` for a length hint; `set(d)` hashes the keys again; `print()` makes the
+  texts of all its arguments before it writes the first. Each saves a step or an iterator that
+  nearly no program can tell from CPython's.
+- `list.sort()` of dynamic code whose key or `__lt__` changes the list may call the program's `__lt__`
+  another number of times than CPython before it raises "list modified during sort".
+- `{**d, ...}` in typed code copies `d` before it is merged in: a key's `__eq__` that changes the size of `d`
+  during the merge is not the "dict mutated during update" it is in CPython.
+- CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
+  object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
+- On the VM, an iterator of `map()` or `filter()` of typed code whose function raised StopIteration is over: a later
+  `next()` gives StopIteration, where CPython's goes on with the source's next element.
+- A generator expression given to `any()` or `all()` has no `<genexpr>` frame in a traceback, being a
+  loop here (item 33), and a `range()` counter past 64 bits raises `OverflowError` where the loop's
+  variable is a machine integer (item 34).
+- The VM shows `d.keys()`, `d.values()` and `d.items()` of a dict whose keys are neither ints nor strs
+  as plain lists.
 - A set display of three constants or more in an imported module prints in the order CPython gives
   when it compiles that module. Loaded again from its cached `.pyc`, whose sets are written sorted,
   CPython may print another (`{17, 9, 1}`, then `{1, 9, 17}`); the main file has no cache.

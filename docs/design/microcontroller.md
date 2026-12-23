@@ -1093,7 +1093,8 @@ a typed module instead). Other modules keep today's checks.
   `DynIter` over a list it reads the element at the index (so items appended during the loop are
   seen, as in CPython); over a generator it resumes the generator in the loop's own dispatch loop,
   with no nested C stack, in a mode (`M_FORANY`) where `YIELD` boxes the value by the function's
-  yield type. A str or a dict is snapshotted into a list first (its chars, its keys). An endless
+  yield type. A str is snapshotted into a list first (its chars); a dict or a set is walked as it stands, by the
+  position of its table, and one that changed size is a RuntimeError. An endless
   generator can be left with `break`; the loop borrows the generator, so `next()` after the loop
   goes on from where it stopped.
 
@@ -1102,8 +1103,8 @@ a typed module instead). Other modules keep today's checks.
 - Ints were 64-bit and wrapped then, as in typed code; both are arbitrary precision now (section 5).
 - A value of dynamic code crossing into an annotated parameter or field is checked there
   (CPython would not check). A list crossing either way is copied.
-- A `for` over a dict, a set or a dict's view walks a snapshot. A change of its size raises
-  CPython's RuntimeError; a key replaced by another during the loop (the same size) is not seen.
+- `d.keys()`, `d.values()` and `d.items()` kept as a value are lists, a snapshot, where the dict's
+  keys are not ints, bools or strs; a `for` over them, and `in`, use the dict itself.
 - `*args` and `**kwargs` parameters, `f(*xs, **kw)` and displays with `*` and `**` work as in
   CPython, but for a call of `super().m(...)`, of a built-in exception class, of an overloaded or
   generic function with spread arguments of unknown length, which is a compile-time error. A call of a function value that leaves out a parameter whose default is

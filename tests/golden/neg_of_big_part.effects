@@ -1,0 +1,4 @@
+two: noraise; noalloc
+main: noraise; may allocate: line 8 may make an int outside the small range ([10000000000000000000, 10000000000000000000]), a big int, which allocates
+$init: noraise; may allocate: line 12 calls main, which may make an int outside the small range ([10000000000000000000, 10000000000000000000]), a big int, which allocates (line 8)
+$start: noraise; may allocate: line 12 calls $init, which calls main, which may make an int outside the small range ([10000000000000000000, 10000000000000000000]), a big int, which allocates (line 8)

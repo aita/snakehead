@@ -1340,6 +1340,11 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
                    (if not c.value then "if (o == nullptr) return snakehead::hash_key(std::monostate{}); " else "")
                    (if Semantic.Effects.is_recursive_generated c "__hash__" then "snakehead::recursion_guard recursion_depth_; " else "")
                    (String.concat ", " args));
+        (* CPython's value: the table of the sets and dicts such an object is kept in probes by it *)
+        C.DText (Printf.sprintf "%sinline std::int64_t tuple_hash(%s o) { %s%sreturn snakehead::detail::hash_of_fields(%s); }" head t
+                   (if not c.value then "if (o == nullptr) return snakehead::detail::hash_of_none; " else "")
+                   (if Semantic.Effects.is_recursive_generated c "__hash__" then "snakehead::recursion_guard recursion_depth_; " else "")
+                   (String.concat ", " args));
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
     | _ -> [] in
   (* an exception class's own __str__, which the report of an uncaught exception and the

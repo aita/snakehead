@@ -1,0 +1,8 @@
+K.__init__: noraise; noalloc
+H.__init__: noraise; may allocate: line 14 allocates a K object (it escapes: passed to a built-in at line 14)
+f: may raise IndexError; may allocate: line 22 allocates a H object (it escapes: captured by a closure at line 25)
+j: may raise IndexError; may allocate: line 34 allocates a H object (it escapes: captured by a closure at line 36)
+$init: may raise IndexError; may allocate: line 4 allocates a list
+$start: may raise IndexError; may allocate: line 4 calls $init, which allocates a list (line 4)
+act (line 25): may raise IndexError; may allocate: line 26 allocates a K object (it escapes: passed to a built-in at line 26)
+act (line 36): noraise; may allocate: line 37 allocates a K object (it escapes: passed to a built-in at line 37)

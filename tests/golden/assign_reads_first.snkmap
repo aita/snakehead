@@ -1,0 +1,89 @@
+snakehead-sourcemap 1
+file assign_reads_first.cppm assign_reads_first.py
+file assign_reads_first.impl.cpp assign_reads_first.py
+21 3 def bad(x: bool) -> bool:
+26 4 if x:
+28 5 raise ValueError("bad")
+31 6 return x
+f 22 32 3 bad
+35 9 def ops(p: bool, q: bool, n: int, s: str) -> None:
+40 10 a = p
+41 11 a = q and a
+46 12 print(a)
+48 13 a = p
+49 14 a = q or a
+50 15 print(a)
+52 16 a = p
+53 17 a = not q and (a or q)
+54 18 print(a)
+56 19 a = p
+57 20 try:
+61 21 a = not a and bad(not a)
+l 58 68
+l 69 70
+71 20 try:
+72 24 print(a)
+74 25 a = p
+75 26 try:
+79 27 a = q or bad(not q)
+l 76 86
+l 87 88
+89 26 try:
+90 30 print(a)
+92 31 a = p
+93 32 a = (q and a) if n > 1 else (q or a)
+94 33 print(a)
+96 34 m = n
+98 35 m = 7 if m < 0 else m * m
+99 36 print(m)
+102 37 c = p
+103 38 try:
+107 39 c = n < 5 < 10 // (n - 1)
+l 104 115
+l 116 117
+118 38 try:
+120 42 print(c)
+122 43 c = p
+123 44 c = n < 5 < (10 if c else 3)
+124 45 print(c)
+126 46 c = p
+127 47 c = n in [1, 2] and n in [2, 3] and c
+131 48 print(c)
+133 49 xs = [1, 2]
+135 50 xs = [len(xs), len(xs)] + xs
+138 51 print(xs)
+142 52 u = (1, n)
+144 53 u = (u[1], u[0])
+148 54 print(u)
+152 55 o: int | None = n
+156 56 o = None if o is None else o + 1
+161 57 print(o)
+164 58 for a in [q and a, a]:
+171 59 print(a)
+f 36 174 9 ops
+177 68 def divided(p: bool, zero: int) -> None:
+182 69 q = p
+185 70 try:
+189 71 p = 0 / p >= 0
+192 72 print(p)
+l 186 194
+196 74 print(e, p)
+l 195 198
+199 70 try:
+201 75 p = q
+202 76 try:
+206 77 p = zero != 1 > 0 % p
+214 78 print(p)
+l 203 216
+218 80 print(e, p)
+l 217 220
+222 76 try:
+f 178 224 68 divided
+227 62 for p in [False, True]:
+242 63 for q in [False, True]:
+250 64 for n in [1, 2]:
+259 65 ops(p, q, n, "s")
+269 83 divided(False, 0)
+272 84 divided(True, 0)
+f 228 274 1 <module>
+277 62 for p in [False, True]:
