@@ -585,6 +585,9 @@ instead, converted at the call ("The host API and the project file").
   `float | None` as the float it becomes. A variable that functions share (a module
   variable one rebinds, a `nonlocal`) is not narrowed so, which mypy accepts and Snakehead rejects:
   a call may have set it to None since, and a checked read would raise where CPython goes on.
+  A program that 0.2 accepted may be refused for it, as mypy refuses it: after `v = 5` of a
+  `v: int | str`, `y = v` makes `y` an int and `xs = [v]` a `list[int]`, so `y = "s"` and
+  `xs.append("b")` are errors. Declare the wider type: `y: int | str = v`, `xs: list[int | str] = [v]`.
 - A module variable that a function rebinds, a class attribute the program assigns and a local a nested
   function assigns are read again with the same check. For an optional reference (`N | None`) the
   check is left out where only forms known to run no code of the program stand between the test and the
@@ -968,7 +971,9 @@ may raise what the Protocol method does not declare (a Protocol declares nothing
 
 Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
 methods with defaults, properties; a value struct (a frozen dataclass or NamedTuple of
-values) or a host class as a conformer; explicit inheritance from a Protocol. `isinstance(x,
+values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
+Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
+object `isinstance(x, C)` of the union would not see). `isinstance(x,
 P)` and `@runtime_checkable` are rejected: conformance is static. A closed-world runtime check
 (the classes that conform to P, which `conform_error` decides, as a membership on
 `snakehead::Descriptor`) is the hook the RTTI work can fill.

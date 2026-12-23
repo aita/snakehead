@@ -434,18 +434,24 @@ struct Calendar_iterweekdays final : snakehead::Generator<snakehead::Int, snakeh
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     Calendar* self = nullptr;
     snakehead::Any i;
-    snakehead::Int _dyn_i_221_8;
+    snakehead::Any _dyn_i_221_8;
     snakehead::Any tmp_1;
-    snakehead::Int _dyn_i_221_8_from_1;
-    snakehead::Int _dyn_i_221_8_to_1;
-    snakehead::RangeLoop<true> _dyn_i_221_8_range_1;
     snakehead::Any tmp_2;
-    snakehead::Int tmp_3;
+    snakehead::Iterator<snakehead::Any>* tmp_3 = nullptr;
+    snakehead::Any tmp_4;
+    snakehead::Int tmp_5;
+    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
 
     explicit Calendar_iterweekdays(Calendar* self);
+
+    // L221: for: the body, to its next yield (false when it ends)
+    bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
@@ -455,6 +461,9 @@ struct Calendar_iterweekdays final : snakehead::Generator<snakehead::Int, snakeh
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -487,19 +496,22 @@ struct Calendar_itermonthdays final : snakehead::Generator<snakehead::Any, snake
     snakehead::Any tmp_6;
     snakehead::Any tmp_7;
     snakehead::Int _dyn_i_231_8_from_1;
-    snakehead::Int tmp_8;
+    snakehead::Any tmp_8;
+    snakehead::Int tmp_9;
     snakehead::Int _dyn_i_231_8_to_1;
     snakehead::RangeLoop<true> _dyn_i_231_8_range_1;
     snakehead::Int _dyn_from_233_8_from_1;
-    snakehead::Any tmp_9;
-    snakehead::Int tmp_10;
+    snakehead::Any tmp_10;
+    snakehead::Any tmp_11;
+    snakehead::Int tmp_12;
     snakehead::Int _dyn_from_233_8_to_1;
     snakehead::RangeLoop<true> _dyn_from_233_8_range_1;
-    snakehead::Any tmp_11;
-    snakehead::Any tmp_12;
     snakehead::Any tmp_13;
+    snakehead::Any tmp_14;
+    snakehead::Any tmp_15;
     snakehead::Int _dyn_i_235_8_from_1;
-    snakehead::Int tmp_14;
+    snakehead::Any tmp_16;
+    snakehead::Int tmp_17;
     snakehead::Int _dyn_i_235_8_to_1;
     snakehead::RangeLoop<true> _dyn_i_235_8_range_1;
 
@@ -605,21 +617,25 @@ struct Calendar_itermonthdays3 final : snakehead::Generator<snakehead::Any, snak
     snakehead::Any _monthlen_1;
     snakehead::Any tmp_14;
     snakehead::Any tmp_15;
-    snakehead::Int tmp_16;
-    snakehead::Int _dyn_d_256_8_from_1;
+    snakehead::Any tmp_16;
     snakehead::Int tmp_17;
+    snakehead::Int _dyn_d_256_8_from_1;
+    snakehead::Any tmp_18;
+    snakehead::Int tmp_19;
     snakehead::Int _dyn_d_256_8_to_1;
     snakehead::RangeLoop<true> _dyn_d_256_8_range_1;
     snakehead::Int _dyn_d_258_8_from_1;
-    snakehead::Any tmp_18;
-    snakehead::Int tmp_19;
+    snakehead::Any tmp_20;
+    snakehead::Any tmp_21;
+    snakehead::Int tmp_22;
     snakehead::Int _dyn_d_258_8_to_1;
     snakehead::RangeLoop<true> _dyn_d_258_8_range_1;
     snakehead::Any _nextmonth_1;
     std::pair<snakehead::Any, snakehead::Any> values_3;
     snakehead::Int _dyn_d_261_8_from_1;
-    snakehead::Any tmp_20;
-    snakehead::Int tmp_21;
+    snakehead::Any tmp_23;
+    snakehead::Any tmp_24;
+    snakehead::Int tmp_25;
     snakehead::Int _dyn_d_261_8_to_1;
     snakehead::RangeLoop<true> _dyn_d_261_8_range_1;
 

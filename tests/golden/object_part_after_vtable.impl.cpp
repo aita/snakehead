@@ -17,6 +17,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module object_part_after_vtable;

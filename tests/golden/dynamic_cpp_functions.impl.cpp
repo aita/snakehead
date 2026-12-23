@@ -560,8 +560,7 @@ void values()
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     p->value = snakehead::stored<snakehead::Any>(p,
-                                                 snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::dynamic_cpp_functions::power),
-                                                 &::snk::dynamic_cpp_functions::power>,
+                                                 snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_cpp_functions::power>,
                                                  snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any)>>(::snk::dynamic_cpp_functions::power, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"base", 0, false}, {"exp", 0, true}, {"scale", 2, true}}; static constexpr snakehead::dyn::FuncInfo info{"power", ps, 3}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(2))) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(1))) : a[2])); }));
     snakehead::shadow::safe_point();
     // L44: print(p(3), p(3, 3), p(2, exp=5), p(base=4), p(2, scale=10), p(2, 3, scale=2))

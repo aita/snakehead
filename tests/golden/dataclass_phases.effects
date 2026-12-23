@@ -1,6 +1,6 @@
 BadValue.__init__: noraise; noalloc
 Meter.__post_init__: may raise BadValue; may allocate: line 24 appends to a list, which can allocate
-Dial.__post_init__: noraise; may allocate: line 37 appends to a list, which can allocate
+Dial.__post_init__: may raise OverflowError; may allocate: line 37 appends to a list, which can allocate
 Panel.__init__: may raise BadValue; may allocate: line 42 allocates a str
 make: noraise; may allocate: line 63 allocates a list (the default_factory of field history)
-main: noraise; may allocate: line 70 calls make, which allocates a list (the default_factory of field history) (line 63)
+main: may raise OverflowError; may allocate: line 70 calls make, which allocates a list (the default_factory of field history) (line 63)

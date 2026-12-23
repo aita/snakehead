@@ -245,6 +245,7 @@ PROGRAMS += [
     # variable m rebinds copies it at import time
     ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
+    ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     # names bound by := at a module's top, read and rebound across modules
     ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),
@@ -567,6 +568,10 @@ MINI_ARENA = 256 << 10
 # threads, SPEC.md 5.3).
 STORE_ENTRY_NOT_RUN: dict[str, str] = {
     "identity_keys": "a cached method's cache, a module's dict, hashes its self by identity",
+    "std_json": "json.encoder finds circular references by id()",
+    "std_pprint": "pprint finds recursion by id()",
+    "vm_dynamic_compat_objects": "the hash of a bound method, by its self's identity",
+    "vm_dynamic_function_identity": "id() of a module's function",
 }
 
 # Programs that --stress does not run, and why
@@ -600,7 +605,8 @@ MINI_ARENA_NEEDS = {
     "int_divide_big": 2 << 20,
 }
 
-RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"
+# (-Wno-reserved-module-identifier: a module of the program may be named _scan)
+RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare -Wno-reserved-module-identifier"
 
 
 def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:

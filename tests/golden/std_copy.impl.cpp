@@ -160,6 +160,8 @@ const snakehead::Descriptor Frozen::descriptor{"Frozen", nullptr, &Frozen::gc_ty
                                                snakehead::type_id("__main__", "Frozen"),
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<Frozen>};
+static const bool Frozen_repr_registered_ = snakehead::register_object_repr(&Frozen::descriptor,
+                                                                            [](snakehead::Object* o) -> snakehead::str { return static_cast<Frozen*>(o)->repr_(); });
 
 // L46: def main() -> None:
 void main()

@@ -2,7 +2,7 @@ bump: noraise; may allocate: line 13 makes an int that has no range (`COUNTER` i
 set_label: noraise; noalloc
 sum_all: noraise; may allocate: line 26 makes an int that has no range (`total` has no range), which may be a big int, which allocates
 tag: noraise; may allocate: line 31 allocates a str
-divide: may raise ZeroDivisionError; may allocate: line 35 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+divide: may raise ZeroDivisionError, OverflowError; may allocate: line 35 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
 make_counter: noraise; may allocate: line 44 makes a function value, which allocates
 make_adder: noraise; may allocate: line 53 makes a function value, which allocates
 compose: noraise; may allocate: line 57 makes a function value, which allocates
@@ -15,9 +15,9 @@ Plain.__init__: noraise; noalloc
 Plain.add: noraise; may allocate: line 99 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 apply: noraise; may allocate: line 103 allocates a list
 order: noraise; noalloc
-main: may raise ZeroDivisionError; may allocate: line 112 calls bump, which makes an int that has no range (`COUNTER` is a module variable), which may be a big int, which allocates (line 13)
-$init: may raise ZeroDivisionError; may allocate: line 143 calls main, which calls bump, which makes an int that has no range (`COUNTER` is a module variable), which may be a big int, which allocates (line 13)
-$start: may raise ZeroDivisionError; may allocate: line 7 calls $init, which calls main, which calls bump, which makes an int that has no range (`COUNTER` is a module variable), which may be a big int, which allocates (line 13)
+main: may raise ZeroDivisionError, OverflowError; may allocate: line 112 calls bump, which makes an int that has no range (`COUNTER` is a module variable), which may be a big int, which allocates (line 13)
+$init: may raise ZeroDivisionError, OverflowError; may allocate: line 143 calls main, which calls bump, which makes an int that has no range (`COUNTER` is a module variable), which may be a big int, which allocates (line 13)
+$start: may raise ZeroDivisionError, OverflowError; may allocate: line 7 calls $init, which calls main, which calls bump, which makes an int that has no range (`COUNTER` is a module variable), which may be a big int, which allocates (line 13)
 step (line 44): noraise; may allocate: line 46 makes an int that has no range (`count` is shared with a closure that assigns it), which may be a big int, which allocates
 lambda (line 53): noraise; may allocate: line 53 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 57): noraise; may allocate: line 57 calls a function value, which may do anything

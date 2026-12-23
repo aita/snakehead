@@ -278,6 +278,12 @@ type decision =
 
 type placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit) Hashtbl.t; ranges : Ranges.result Lazy.t }
 
+(* reversed(range(a, z, k)) whose bounds the ranges prove 64-bit: its values are, and they are
+   counted on 64 unsigned bits. Any other may pass 64 bits when it runs. *)
+let reversed_64 (ranges : Ranges.result Lazy.t) (a : expr) (z : expr) =
+  let fits x = Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) x) in
+  (not !Syntax.Int_mode.bigint) || (fits a && fits z)
+
 (* Where each local is declared; [raw] (the lowering): also mark the range()-proven counters
    (Hir.var.raw) and their loops. *)
 let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var list) : placement =
@@ -350,8 +356,9 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
                 | ForRange (v', _, _, _, _) -> v'.vid = vid | _ -> false) p) > 1) paths
       in
       (* with big integers, a counter is the variable itself only where its values are 64-bit:
-         a start that I2's ranges prove 64-bit, or reversed()'s last value (which faults
-         otherwise), and a stop that keeps the values 64-bit: one I2 proves inside 64 bits
+         a start that I2's ranges prove 64-bit, or reversed()'s last value (outside a generator
+         its loop too runs as a RangeLoop where the range is past 64 bits when it starts), and a
+         stop that keeps the values 64-bit: one I2 proves inside 64 bits
          (past the last value by a step), or one that only a loop of 2**46 steps or more can
          pass (range(n) of a parameter n), outside a generator: where such a stop is past 64
          bits when the loop starts, the loop runs as a snakehead::RangeLoop instead, the body
@@ -374,7 +381,7 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
         || Hashtbl.fold (fun _ (s : stmt) ok -> ok && match s.s with
             | ForRange (v', start, stop, step, _) when v'.vid = vid -> (
               match start.e with
-              | Call (Builtin { bk = RangeLast; _ }, _, _) -> true
+              | Call (Builtin { bk = RangeLast; _ }, a :: z :: _, _) -> (not generator) || reversed_64 ranges a z
               | _ -> Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) start) && values_64 start stop step)
             | _ -> true) stmts true in
       if raw && v.vty = TInt && start_64 && List.for_all in_own_loop paths && not written_elsewhere && not nested_same then begin

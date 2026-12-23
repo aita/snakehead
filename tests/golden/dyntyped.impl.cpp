@@ -176,6 +176,8 @@ const snakehead::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
                                           snakehead::type_id("__main__", "D"),
                                           snakehead::Kind::Class, 0,
                                           snakehead::object_offset_of<D>};
+static const bool D_repr_registered_ = snakehead::register_object_repr(&D::descriptor,
+                                                                       [](snakehead::Object* o) -> snakehead::str { return static_cast<D*>(o)->repr_(); });
 
 // L62: def __init__(self, s: float) -> None:
 SNK_SMALL void Square::init_(double s)

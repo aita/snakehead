@@ -1,0 +1,34 @@
+Node.__init__: noraise; may allocate: line 12 allocates a list
+Node.me: noraise; noalloc
+Node.other: noraise; noalloc
+Node.bump: noraise; may allocate: line 21 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Keeper.__init__: noraise; may allocate: line 28 allocates a list
+Keeper.keep: noraise; noalloc
+ident: noraise; noalloc
+pick: noraise; noalloc
+f1: noraise; may allocate: line 48 allocates a Node object (it escapes: passed to ident, which keeps it at line 48)
+f2: may raise AttributeError; may allocate: line 57 allocates a list
+f3: noraise; may allocate: line 71 allocates a list
+f4: noraise; may allocate: line 82 allocates a list
+f5: noraise; may allocate: line 96 allocates a list
+bumper: noraise; may allocate: line 108 makes a function value, which allocates
+f6: noraise; may allocate: line 112 allocates a list
+f7: may raise AttributeError, AssertionError; may allocate: line 124 calls Keeper.__init__, which allocates a list (line 28)
+f8: noraise; may allocate: line 135 is a generator, whose call allocates its frame
+f9: noraise; may allocate: line 145 calls Node.__init__, which allocates a list (line 12)
+P.add: noraise; may allocate: line 158 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+P.swap: noraise; noalloc
+f10: noraise; may allocate: line 168 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+f11: noraise; may allocate: line 183 allocates a list
+f12: noraise; may allocate: line 197 allocates a list
+f13: may raise AttributeError, AssertionError; may allocate: line 213 calls Node.__init__, which allocates a list (line 12)
+f14: noraise; may allocate: line 222 allocates a list
+f15: noraise; may allocate: line 235 allocates a Node object (it escapes: stored in a literal at line 240)
+Ctx.__init__: noraise; noalloc
+Ctx.__enter__: noraise; noalloc
+Ctx.__exit__: noraise; may allocate: line 253 calls Node.bump, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 21)
+f16: may raise ZeroDivisionError; may allocate: line 258 allocates a list
+main: may raise AttributeError, AssertionError, ZeroDivisionError, StopIteration, ValueError; may allocate: line 270 calls f1, which allocates a Node object (it escapes: passed to ident, which keeps it at line 48) (line 48)
+$init: may raise AttributeError, AssertionError, ZeroDivisionError, StopIteration, ValueError; may allocate: line 277 calls main, which calls f1, which allocates a Node object (it escapes: passed to ident, which keeps it at line 48) (line 48)
+$start: may raise AttributeError, AssertionError, ZeroDivisionError, StopIteration, ValueError; may allocate: line 277 calls $init, which calls main, which calls f1, which allocates a Node object (it escapes: passed to ident, which keeps it at line 48) (line 48)
+lambda (line 108): noraise; may allocate: line 108 calls Node.bump, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 21)

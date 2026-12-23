@@ -1093,8 +1093,7 @@ struct _mdiff final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
 
     _mdiff(snakehead::Any fromlines, snakehead::Any tolines,
            snakehead::Any context = snakehead::Any(), snakehead::Any linejunk = snakehead::Any(),
-           snakehead::Any charjunk = snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::difflib::IS_CHARACTER_JUNK),
-           &::snk::difflib::IS_CHARACTER_JUNK>,
+           snakehead::Any charjunk = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
            snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
 
     // L1572: for: the body, to its next yield (false when it ends)
@@ -1183,9 +1182,11 @@ struct Differ_Zudump final : snakehead::Generator<snakehead::Any, snakehead::Non
     snakehead::Any i;
     snakehead::Int _dyn_i_916_8;
     snakehead::Any tmp_1;
-    snakehead::Int tmp_4;
-    snakehead::Int _dyn_i_916_8_from_1;
+    snakehead::Any tmp_4;
     snakehead::Int tmp_5;
+    snakehead::Int _dyn_i_916_8_from_1;
+    snakehead::Any tmp_6;
+    snakehead::Int tmp_7;
     snakehead::Int _dyn_i_916_8_to_1;
     snakehead::RangeLoop<true> _dyn_i_916_8_range_1;
     snakehead::Any snk_u;
@@ -1443,9 +1444,11 @@ struct Differ_Zufancy_replace final : snakehead::Generator<snakehead::Any, snake
     snakehead::Any tmp_28;
     snakehead::Any tmp_29;
     std::pair<snakehead::Any, snakehead::Any> values_1;
-    snakehead::Int tmp_76;
-    snakehead::Int _dyn_j_968_8_from_1;
+    snakehead::Any tmp_76;
     snakehead::Int tmp_77;
+    snakehead::Int _dyn_j_968_8_from_1;
+    snakehead::Any tmp_78;
+    snakehead::Int tmp_79;
     snakehead::Int _dyn_j_968_8_to_1;
     snakehead::RangeLoop<true> _dyn_j_968_8_range_1;
     snakehead::Any tmp_30;
@@ -1773,8 +1776,7 @@ export namespace snk::difflib {
 // + emu
 SNK_SMALL snakehead::Iterator<snakehead::str>* ndiff(snakehead::Any a, snakehead::Any b,
                                                      snakehead::Any linejunk = snakehead::Any(),
-                                                     snakehead::Any charjunk = snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::difflib::IS_CHARACTER_JUNK),
-                                                     &::snk::difflib::IS_CHARACTER_JUNK>,
+                                                     snakehead::Any charjunk = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
                                                      snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
 
 }  // namespace snk::difflib

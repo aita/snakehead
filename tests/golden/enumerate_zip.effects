@@ -5,5 +5,5 @@ guarded: noraise; may allocate: line 27 is a generator, whose call allocates its
 plus: noraise; may allocate: line 36 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 closing: may raise ValueError; may allocate: line 41 creates a generator, which allocates its frame
 start_cell: may raise ValueError; may allocate: line 54 makes a function value, which allocates
-main: may raise ValueError, StopIteration; may allocate: line 65 allocates a list
+main: may raise ValueError, OverflowError, StopIteration; may allocate: line 65 allocates a list
 bump (line 54): noraise; may allocate: line 57 allocates a list

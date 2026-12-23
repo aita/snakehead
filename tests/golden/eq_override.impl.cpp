@@ -93,13 +93,15 @@ SNK_SMALL bool B::ne_(snakehead::Any other)
         snakehead::Int tmp_1 = m;
         B* tmp_2 = snakehead::unbox_object<B>(other, nullptr);
         SNK_CHECK(25);
-        or_1 = tmp_1 != tmp_2->m;
+        snakehead::Int tmp_3 = tmp_2->m;
+        or_1 = tmp_1 != tmp_3;
     }
     if (!or_1) {
-        snakehead::Int tmp_3 = n;
-        B* tmp_4 = snakehead::unbox_object<B>(other, nullptr);
+        snakehead::Int tmp_4 = n;
+        B* tmp_5 = snakehead::unbox_object<B>(other, nullptr);
         SNK_CHECK(25);
-        or_1 = tmp_3 != tmp_4->n;
+        snakehead::Int tmp_6 = tmp_5->n;
+        or_1 = tmp_4 != tmp_6;
     }
     return or_1;
 }

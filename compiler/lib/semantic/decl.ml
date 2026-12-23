@@ -980,10 +980,11 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   if claims.c_override <> None then Hashtbl.replace override_methods key ();
   (* `other: object` of __eq__ is the class, or, in an override of a base's __eq__ that took it
      so, that base's class: the override keeps its base's signature, so that a == through the
-     base calls it (an `other` of a subclass is then narrowed with isinstance) *)
-  fctx.eq_other <- Some (match Option.bind cls.base (fun b -> find_method b "__eq__") with
-      | Some { mcls; msig = { params = [ { pty = TClass c; _ } ]; _ }; _ } when mcls.chost = None && not mcls.cbuiltin && subclass cls c -> c
-      | _ -> cls);
+     base calls it (an `other` of a subclass is then narrowed with isinstance). In dynamic code it
+     is what `object` is anywhere else, an Any: == there has operands of every type *)
+  fctx.eq_other <- (match Option.bind cls.base (fun b -> find_method b "__eq__") with
+      | Some { mcls; msig = { params = [ { pty = TClass c; _ } ]; _ }; _ } when mcls.chost = None && not mcls.cbuiltin && subclass cls c -> Some c
+      | _ -> if Hashtbl.mem Types.dynamic_mods cls.cmod then None else Some cls);
   let msig = Fun.protect ~finally:(fun () -> fctx.eq_other <- None) (fun () -> signature ~const ~loc:s.sloc menv f ~is_method:true) in
   let whole = f in
   let mdoc = W.docstring f.body in
