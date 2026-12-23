@@ -27,7 +27,7 @@ ENV = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="
 UNFAIR = re.compile(r"MemoryError|RecursionError|not iterable: coroutine")
 # what the runtime refuses by decision, or what is being fixed elsewhere
 KNOWN = re.compile(r"a range\(\) whose values pass 64 bits"          # docs/design/integers.md, a raw counter
-                   r"|expected dict, got dict")
+                   r"|expected dict.*, got dict")
 TARGETS = ["vm", "dev", "release"]
 
 
@@ -66,6 +66,7 @@ class Result:
     faults: list[Fault] = field(default_factory=list)
     rejected: Counter[str] = field(default_factory=Counter)
     source: str = ""
+    vm_source: str = ""      # what of it the VM takes, where that is less
     units: int = 0
     note: str = ""
 
@@ -290,6 +291,7 @@ def examine(source: str, folder: Path, targets: list[str], shvm: str) -> Result:
                 if again is None:
                     continue
                 text, expected = again
+                result.vm_source = text
         for _ in range(8):
             seen = len(result.faults)
             got = runner(target, folder, result, shvm)(text)

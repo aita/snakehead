@@ -69,6 +69,8 @@ def main() -> int:
             if r.faults:
                 failing += 1
                 (opts.out / f"{seed}.py").write_text(r.source)
+                if r.vm_source:
+                    (opts.out / f"{seed}-vm.py").write_text(r.vm_source)
                 (opts.out / f"{seed}.txt").write_text("\n\n".join(f"{f.signature()} [{f.unit}]\n{f.text}" for f in r.faults) + "\n")
                 for f in r.faults:
                     signatures[f.signature()] += 1
