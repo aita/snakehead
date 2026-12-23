@@ -1582,6 +1582,11 @@ by position (a change of its size the RuntimeError). Where a function takes an i
 keys or items view and the set operators compare and combine it as a set, a values view
 equal only to itself.
 
+An `Enum` that dynamic code defines is an ordinary class (`Dynamic.enums`, `stdlib/_enum.py`): its
+members are objects held as class attributes, and its `__members__`, a dict of them by name, is what
+both runtimes read where the class itself is iterated, indexed, called, asked for its length or tested
+with `in` (`enum_members`). What follows is about typed code's Enums, values of the compiler's own.
+
 An enum's member held as an Any (a set of members, a union with an enum, a dict of dynamic
 code's values) is an object of its type and position, made where it is boxed: equal to a
 member of its type at its position (an IntEnum's or a StrEnum's also to its value), hashed as

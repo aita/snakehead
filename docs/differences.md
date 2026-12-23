@@ -138,7 +138,7 @@ is an error when it is typed, and nothing of that chunk runs:
 
 - `class` inside an `if` or another block is not supported.
 - An error of the checker (`error: ...`) has no counterpart in CPython: the construct is outside the
-  language, or what dynamic code can hold (an Enum's member in a variable, "Not yet" below).
+  language, or what dynamic code can hold (an IntEnum's member in a variable, "Not yet" below).
 - With `--typed` a function that uses a name not bound yet is refused: define that first.
 
 `dir()` and `vars()` without an argument give the session's names, without CPython's `__builtins__` and
@@ -231,6 +231,13 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
+- An `Enum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose members are objects:
+  they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in CPython. Not yet:
+  `IntEnum`, `StrEnum`, `Flag` and `IntFlag`, whose members dynamic code still does not hold in an
+  untyped name; `_missing_`, `__new__`, `_generate_next_value_` and `_ignore_`; another base class
+  beside `Enum`; a base `Enum` of another module; a member that is not written as a literal where the
+  Enum has an `__init__`. `C.__members__` is a dict, not a read-only view, and typed code that imports
+  such an Enum reads a member's `value` as an `Any`.
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
@@ -365,7 +372,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   fixed-width members.
 - `Any` beyond the supported part: narrowing by `isinstance` with a tuple of types, by
   `type(x) is T` or by a `match` value pattern; storing a list, dict or set of another element
-  type, a tuple, an Enum member, a function or an instance of a generic class as `Any`; `is`
+  type, a tuple, an Enum member (typed code's), a function or an instance of a generic class as `Any`; `is`
   between two `Any` values; printing or comparing a container of `Any` values; an augmented
   assignment to a narrowed field.
 - Host APIs beyond the supported part: a `frozenset` across the boundary; a host method that

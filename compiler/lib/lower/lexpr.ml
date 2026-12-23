@@ -619,6 +619,8 @@ let box_value (x : expr) ((c : C.expr), k) =
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
     C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
+  | TList (TTuple _) -> (   (* a copy, each tuple boxed *)
+    match Dyn_conv.box_text x.ty (Cppgen.Emit.expr c) with Some b -> C.Id b | None -> C.Call (C.Id "snakehead::box", [ c ]))
   | _ -> C.Call (C.Id "snakehead::box", [ c ])
 
 (* s[i] of a str, lowered to [c], as the code point it is (snakehead::str::code_at): where it is

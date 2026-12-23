@@ -304,6 +304,10 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
       | _ -> A.mk (A.Call (e, List.map (fun (x : A.arg) -> A.mk (A.Name x.name) loc) xs, [])) loc in
     check_lambda fs ?expected loc args body
   | A.Name n when n = Dynamic.stub_name -> dyn "builtin:unbound" (Option.value expected ~default:TAny) loc []
+  | A.Call ({ desc = A.Name n; _ }, { desc = A.Name c; _ } :: args, []) when n = Dynamic.member_call -> (   (* a member made (Dynamic.enums) *)
+    match global_of fs c with
+    | Some (GClass c) -> construct fs loc c args []
+    | _ -> error loc "%s is not a class" c)
   | A.Name n when n = Dynamic.unbound_name -> dyn "builtin:unbound" TAny loc []
   (* a built-in type as a value of dynamic code: its type object, which a call makes a value of *)
   | A.Name (("int" | "float" | "str" | "bool" | "list" | "dict" | "tuple" | "set" | "frozenset" | "object" | "range" | "type" | "bytes" | "bytearray") as n)
@@ -672,7 +676,7 @@ and dyn_slice_bounds fs loc lo hi st =
 
 (* v[i] and slices *)
 and check_subscript fs loc (v : A.expr) (i : A.expr) =
-  let v = check_expr fs v in
+  let v = enum_class_value fs (check_expr fs v) in
   if dyn_any [ v ] then begin
     match i.desc with
     | A.Slice (lo, hi, st) -> dyn "getslice" TAny loc (v :: dyn_slice_bounds fs loc lo hi st)
@@ -1807,6 +1811,9 @@ and field_access fs loc (b : expr) attr =
   | TTraceback -> traceback_attribute loc b attr
   | TAny when dynamic_now () && attr = "__class__" -> dyn "builtin:type" TAny loc [ b ]
   | TAny when dynamic_now () -> dyn ("getattr:" ^ attr) TAny loc [ b ]
+  (* typed code's Color.RED, of an Enum of dynamic code: an object of the class *)
+  | TType (TClass c) when not (dynamic_now ()) && Dynamic.is_enum_class c && String.length attr > 0 && attr.[0] <> '_' ->
+    for_dynamic (fun () -> dyn_to loc ~target:(TClass c) (dyn ("getattr:" ^ attr) TAny loc [ to_any loc b ]))
   | TAny -> any_use loc ("reading its attribute " ^ attr)
   | TExcType -> field_access fs loc { b with ty = TType (TClass Exceptions.base_exc) } attr   (* __exit__'s exc_type *)
   | TType _ -> (
@@ -2306,7 +2313,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     if op = A.NotIn then mk (Not has) TBool loc else has
   | _ ->
   let x = check_expr fs a in
-  let c' = check_expr fs c in
+  let c' = enum_class_value fs (check_expr fs c) in
   (* dynamic code compares the Anys of a list or a tuple *)
   let c' = match c'.ty with
     | TList TAny | TTupleOf TAny when dynamic_now () -> to_any c.loc c'
@@ -3406,7 +3413,7 @@ and call_builtin_fn fs loc n args kws =
                                                  && (match a.desc with A.Starred _ -> false | _ -> of_dynamic_class (check_expr fs a)) ->
       Some (for_dynamic (fun () -> dyn n (match n with "int" -> TInt | "float" -> TFloat | _ -> TAny) loc [ check_expr fs a ]))
     | ("len" | "int" | "float" | "str" | "repr" | "abs" | "bool"), [ a ], [] when dynamic_now () && (match a.desc with A.Starred _ -> false | _ -> true) ->
-      let x = as_bound (check_expr fs a) in
+      let x = as_bound (enum_class_value fs (check_expr fs a)) in
       let x = if n = "str" || n = "repr" then boxed_anys x
         else match x.ty with TClass c when find_method c ("__" ^ n ^ "__") <> None && dyn_boxable [ x ] -> to_any loc x | _ -> x in
       if x.ty <> TAny then None
@@ -5037,9 +5044,20 @@ and memo_call fs loc (fn : func) (args : A.expr list) (kws : A.keyword list) xs 
     let how = Syntax.Memo.how_given ~n:(List.length xs) ~np ~apart (List.map place kws) in
     mk (Call (Func g, mk (Int how) TInt loc :: xs, 0 :: List.map (fun i -> i + 1) order)) fn.fsig.ret loc
 
+(* The class [v], where it is an Enum of dynamic code's (Dynamic.enums), as an Any: what is done with
+   one (for m in C, C["RED"], C(1), m in C) is the runtime's work, which reads its __members__ *)
+and enum_class_value fs (v : expr) =
+  match v.e with
+  | TypeRef (TClass c) when dynamic_now () && Dynamic.is_enum_class c -> to_any v.loc v
+  | _ -> v
+
 (* A call of global [n]: an Enum (by value), a function, a class's constructor. *)
 and call_global fs ?expected loc n args kws =
   match global_of fs n with
+  | Some (GClass c) when Dynamic.is_enum_class c ->
+    if List.length args <> 1 || kws <> [] then error loc "%s(...) of an Enum takes a member's value" n;
+    let member () = dyn "call" TAny loc [ to_any loc (check_expr fs (A.mk (A.Name n) loc)); to_any loc (as_bound (check_expr fs (List.hd args))) ] in
+    if dynamic_now () then member () else for_dynamic (fun () -> dyn_to loc ~target:(TClass c) (member ()))   (* typed code: an object of the class *)
   | Some (GEnum en) -> (
     match simple_args fs loc n args kws 1 with
     | [ x ] -> call_builtin (EnumOf en) (TEnum en) loc [ expect_ty x.loc ~target:(enum_value_ty en) (enum_as_value x) ]
@@ -8776,6 +8794,7 @@ and range_args fs loc (args : A.expr list) =
 (* A loop over a value [it] of another type: a list, a dict's keys, a str's code points, a
    generator ([loop]: check_for's). *)
 and for_iterate fs (iter : A.expr) loop (it : expr) =
+  let it = enum_class_value fs it in
   match it.ty with
   | TList t -> loop t (fun var b -> ForList (var, it, b))
   | TTupleOf t -> loop t (fun var b -> ForList (var, as_seq it, b))

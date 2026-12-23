@@ -84,7 +84,7 @@ itself and whose code catches what it raises.
   program's do.
 - **The checker's errors** at the prompt are `File "<stdin>-N", line L`, the line, carets and one line of
   message. Its warnings are not shown there: they are about programs.
-- **A value of any type in a variable.** Dynamic code refuses to hold an `Enum` member, a `dict` or
+- **A value of any type in a variable.** Dynamic code refuses to hold an `IntEnum`'s member, a `dict` or
   `set` of plain typed words, or a value class. Each is refused with an error now. They are gaps of
   dynamic code, not of the prompt, and are closed there one by one.
 
@@ -124,7 +124,7 @@ candidates have in common is put in, a function's name with its `(`; a Tab that 
 them under the text. Before a dot only names and attributes are evaluated (`a.b.`), which runs code
 where `b` is a property, as CPython's prompt does. The device answers by the value's run-time type,
 in a chunk of its own that changes nothing of the session. For what dynamic code holds no value of
-(an Enum's class) the definition's names are given.
+(an IntEnum's class) the definition's names are given.
 
 ## 6. dir(), help(), vars()
 

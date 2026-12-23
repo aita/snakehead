@@ -1072,6 +1072,9 @@ void attribute_error(const Any& a, std::string_view name)
 
 void no_setter(const Any& a, std::string_view name)
 {
+    for (const Descriptor* d = a.type(); d != nullptr; d = d->base)   // (an Enum's member: stdlib/_enum.py)
+        if (d->module != nullptr && std::strcmp(d->module, "_enum") == 0)
+            fault_built(FaultKind::AttributeError, [&] { return "<enum 'Enum'> cannot set attribute '" + std::string(name) + "'"; });
     fault_built(FaultKind::AttributeError, [&] {
         return "property '" + std::string(name) + "' of " + quoted(a) + " object has no setter";
     });
@@ -2722,6 +2725,34 @@ bool TableIter::next(Any& out)
 // iter(v): an iterator itself; a list's or a tuple's items live; a range's; a dict's, a
 // view's or a set's; the characters of a str taken now; an object's __iter__, or its __getitem__. An object with a
 // __next__ is given as it is (iter(v) is that object), or `stepped` as an iterator over it.
+// An Enum of dynamic code (stdlib/_enum.py) as a value: its __members__, the dict of its members by
+// name, which the class's iteration, len(), `in`, C[name] and C(value) read
+bool enum_members(const Any& v, Any& out)
+{
+    return v.kind() == Kind::Type && object_getattr(v, "__members__", out) && is_dict(out);
+}
+// (each once, under its own name: another name of one is an alias)
+list<Any> enum_list(const Any& members)
+{
+    list<Any> out;
+    for (const Any& name : dict_list(members, 0)) {
+        const Any m = *dict_find(members, name);
+        if (Any own; object_getattr(m, "_name_", own) && equal(own, name))
+            out.append(m);
+    }
+    return out;
+}
+// the member that is x or has the value x
+bool enum_find(const Any& members, const Any& x, Any& out)
+{
+    for (const Any& m : enum_list(members))
+        if (Any value; (x.object() != nullptr && x.object() == m.object()) || (object_getattr(m, "_value_", value) && item_equal(value, x))) {
+            out = m;
+            return true;
+        }
+    return false;
+}
+
 Any next_iter(const Any& v)
 {
     NextIter* it = make<NextIter>();
@@ -2740,6 +2771,8 @@ Any make_iter(const Any& v, bool stepped = true)
     }
     if (is_iter(v))
         return v;
+    if (Any members; enum_members(v, members))
+        return new_iter(enum_list(members));
     if (is_seq(v))
         return seq_iter(Any::of_object(list_desc(), v.object()));
     if (is_range(v)) {
@@ -2786,6 +2819,8 @@ list<Any> values_of(const Any& v)
         const std::int64_t n = s.size().value();
         for (std::int64_t i = 0; i < n; i++)
             out.append(of_str(s[Int(i)]));
+    } else if (Any members; enum_members(v, members)) {
+        out = enum_list(members);
     } else if (is_dict(v)) {
         out = dict_list(v, 0);
     } else if (is_set(v)) {
@@ -3100,6 +3135,8 @@ Int slice_step(const Any& a)
 bool contains_any(const Any& c, const Any& x)
 {
     bool in = false;
+    if (Any members, m; enum_members(c, members))
+        return enum_find(members, x, m);
     if (contains(c, x, in))
         return in;
     if (is_seq(c)) {
@@ -3146,6 +3183,8 @@ bool contains_any(const Any& c, const Any& x)
 
 std::int64_t length(const Any& a)
 {
+    if (Any members; enum_members(a, members))
+        return enum_list(members).size().value();
     if (is_seq(a))
         return list_of(a).size().value();
     if (is_dict(a))
@@ -3176,6 +3215,8 @@ Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
 {
     if (after < 0 && is_tuple(v) && list_of(v).size() == n)
         return v;
+    if (Any members; enum_members(v, members))
+        return unpack(list_any(enum_list(members)), n, after);
     if (has_method(v, "__iter__") || has_method(v, "__getitem__")) {
         const Any it = make_iter(v);
         return raised() ? Any() : unpack(it, n, after);
@@ -3885,6 +3926,13 @@ Any call_spec(const Any& f, const Spec& s, const Any* args)
             return builtin(b, args, s.npos + s.nkw);
         }
         const std::string shown = type_attr_name(f.type_value()).text();
+        if (Any members, m; enum_members(f, members)) {   // an Enum: the member with that value
+            if (s.npos != 1 || s.nkw != 0)
+                type_error(shown + "(...) of an Enum takes a member's value");
+            if (!enum_find(members, args[0], m))
+                fault_built(FaultKind::ValueError, [&] { return text(args[0], false) + " is not a valid " + shown; });
+            return m;
+        }
         if (t == nullptr || t->make == nullptr)
             not_yet("making a '" + shown + "' from its type object");
         Any bound[max_params];
@@ -5077,6 +5125,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return of_str(str(std::string_view(text(x[0], true))));
         type_error(std::string("unsupported format string passed to ") + type_name(x[0]) + ".__format__");
     case Op::GetItem:
+        if (Any members; enum_members(x[0], members))
+            return eval(Op::GetItem, "", {members, x[1]});
         if (getitem(x[0], x[0].kind() == Kind::Str ? indexed(x[1]) : x[1], r))
             return r;
         if (is_seq(x[0])) {

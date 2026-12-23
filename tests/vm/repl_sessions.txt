@@ -697,3 +697,156 @@ class P:
 
 P(1) == P(1)
 len({P(1), P(1)})
+
+=== an Enum's member in a variable
+from enum import Enum
+class C(Enum):
+    RED = 1
+    BLUE = 2
+
+C.RED
+c = C.RED
+c
+c == C.RED
+c is C.RED
+c is C.BLUE
+c != C.BLUE
+c.name
+c.value
+print(c, repr(c), f"{c}")
+
+=== an Enum's class as a value
+from enum import Enum
+class C(Enum):
+    RED = 1
+    BLUE = 2
+
+list(C)
+[x.name for x in C]
+for x in C: print(x)
+
+len(C)
+C["RED"]
+C(2)
+C(7)
+C["X"]
+c = C(1)
+{c: 1}
+{C.RED, C.BLUE} == {C.BLUE, C.RED}
+d = {C.RED: "r"}
+d[C.RED]
+c in d
+c in C
+C.RED in [C.BLUE]
+isinstance(c, C)
+type(c)
+type(c) is C
+C
+
+=== an Enum's methods, its members compared and matched
+from enum import Enum
+class C(Enum):
+    RED = 1
+    BLUE = 2
+    def shout(self): return self.name + "!"
+    @property
+    def low(self): return self.name.lower()
+
+C.RED.shout()
+c = C.BLUE
+c.shout()
+c.low
+def f(x):
+    if x == C.RED: return "r"
+    if x is C.BLUE: return "b"
+    return "?"
+
+f(c), f(C.RED), f(1)
+def g(x):
+    match x:
+        case C.RED: return "r"
+        case C.BLUE: return "b"
+        case _: return "?"
+
+g(c), g(C.RED), g(3)
+c < C.RED
+c.foo
+c.name = 3
+
+=== import enum, values of other types
+import enum
+class C(enum.Enum):
+    A = "a"
+    B = (1, 2)
+    D = 1.5
+
+C.A.value
+c = C.B
+c.value
+C.D
+x = [C.A, C.B]
+x
+x[0].name
+x.index(C.B)
+{"k": C.A}
+str(c)
+hash(c) == hash(C.B)
+max(C, key=lambda m: m.name)
+
+=== an Enum's members in fields, the Enum typed again
+from enum import Enum
+class C(Enum):
+    RED = 1
+    BLUE = 2
+
+class T:
+    def __init__(self, c): self.c = c
+    def go(self): return self.c is C.RED
+
+t = T(C.RED)
+t.c
+t.go()
+t.c = C.BLUE
+t.go()
+from dataclasses import dataclass
+@dataclass
+class U:
+    c: C
+    n: int = 0
+
+U(C.RED)
+u = U(C.RED, 2)
+u.c
+u.c.value
+u == U(C.RED, 2)
+class C(Enum):
+    RED = 5
+
+C.RED
+t.go()
+c = C.RED
+c.value
+
+=== an Enum's aliases, auto() and __init__
+from enum import Enum, auto
+class A(Enum):
+    X = auto()
+    Y = auto()
+    Z = 2
+
+A.Z, list(A), A.__members__["Z"] is A.Y
+class P(Enum):
+    ONE = (1, 2)
+    TWO = (3, 4)
+    def __init__(self, a, b):
+        self.a = a
+        self.b = b
+    def total(self): return self.a + self.b
+
+P.TWO.total(), P((1, 2)), P.ONE.a
+[p.total() for p in P]
+x, y = P
+y
+A = 5
+A
+P.ONE

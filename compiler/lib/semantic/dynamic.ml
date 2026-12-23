@@ -428,11 +428,144 @@ let has_genexp (m : A.module_) =
    (dynamic.inc, class_attr), so that a subclass's own value is read. *)
 let class_attr_global cls n = Printf.sprintf "_dyncls_%s__%s" cls n
 
-(* An Enum's assignments are its members *)
+(* An Enum class whose members are values of the compiler's own (Hir.TEnum), which an Any does not
+   hold: the kinds that are also ints or strs, or whose values combine *)
 let is_enum (c : A.classdef) =
   List.exists (fun (b : A.expr) -> match b.desc with
-      | A.Name n | A.Attribute (_, n) -> List.mem n [ "Enum"; "IntEnum"; "StrEnum"; "Flag"; "IntFlag" ]
+      | A.Name n | A.Attribute (_, n) -> List.mem n [ "IntEnum"; "StrEnum"; "Flag"; "IntFlag" ]
       | _ -> false) c.bases
+
+(* An Enum of dynamic code is a class like any other, derived from stdlib/_enum.py's Enum, and its
+   members are objects of it, held as class attributes, so that a variable, a list or an attribute
+   holds one, `is` finds it the same and its methods are the class's:
+
+       class Color(Enum):          class Color(Enum):
+           RED = 1                     def low(self): ...
+           BLUE = auto()    -->    Color.__members__ = {}
+           def low(self): ...      Color.RED = Color._add_(Color.__members__, <member>(Color, "RED", 1))
+                                   Color.BLUE = Color._add_(Color.__members__, <member>(Color, "BLUE", Color._auto_(Color.__members__)))
+
+   (each Color.x its module variable, as every class attribute's). <member>(C, ...) makes the
+   object, where C(...) looks a member up by its value; so do the runtime's operations on the class
+   as a value (for m in C, C["RED"], m in C, len(C)), which read its __members__. An __init__ of the
+   class's takes the name and the value before its own parameters. *)
+let member_call = "<member>"
+let members = "__members__"
+let enum_module = "_enum"
+
+(* Whether [c] is an Enum of dynamic code *)
+let rec is_enum_class (c : Hir.cls) =
+  match c.base with Some b -> is_enum_base b | None -> false
+and is_enum_base (b : Hir.cls) = (b.cname = "Enum" && b.cmod = enum_module) || is_enum_class b
+
+(* The names Enum has in a module, and the module with its imports of Enum made stdlib/_enum.py's;
+   `import enum` and enum.Enum as well *)
+let enum_imports (body : A.stmt list) =
+  let names = ref [] and modules = ref [] in
+  let body = List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.ImportFrom (Some "enum", aliases, 0) ->
+        let ours, rest = List.partition (fun (a : A.alias) -> a.aname = "Enum") aliases in
+        List.iter (fun (a : A.alias) -> names := Option.value a.asname ~default:a.aname :: !names) ours;
+        (if rest = [] then [] else [ { s with s = A.ImportFrom (Some "enum", rest, 0) } ]) @ (if ours = [] then [] else [ { s with s = A.ImportFrom (Some enum_module, ours, 0) } ])
+      | A.Import aliases when List.exists (fun (a : A.alias) -> a.aname = "enum") aliases ->
+        let ours, rest = List.partition (fun (a : A.alias) -> a.aname = "enum") aliases in
+        List.iter (fun (a : A.alias) -> modules := Option.value a.asname ~default:"enum" :: !modules) ours;
+        (if rest = [] then [] else [ { s with s = A.Import rest } ])
+        @ List.map (fun (a : A.alias) -> { s with s = A.Import [ { a with aname = enum_module; asname = Some (Option.value a.asname ~default:"enum") } ] }) ours
+      | _ -> [ s ]) body in
+  (!names, !modules, body)
+
+(* What a class derived from an Enum may not define, which would change how its members are made *)
+let enum_hooks = [ "__new__"; "_missing_"; "_generate_next_value_"; "__init_subclass__"; "__set_name__" ]
+
+(* the classes [enums] has rewritten, by their file: another whose base is an Enum has it from
+   another module, where [enums] does not see what it is *)
+let own_enums : (string * string, unit) Hashtbl.t = Hashtbl.create 8
+
+let enums (body : A.stmt list) =
+  let names, modules, body = enum_imports body in
+  if names = [] && modules = [] then body
+  else begin
+    let known : (string, bool) Hashtbl.t = Hashtbl.create 4 in   (* the Enum classes so far: whether one has an __init__ *)
+    let has_members = Hashtbl.create 4 in
+    let base (b : A.expr) = match b.desc with
+      | A.Name n when Hashtbl.mem known n -> Some (Hashtbl.find known n)
+      | A.Name n when List.mem n names -> Some false
+      | A.Attribute ({ desc = A.Name m; _ }, "Enum") when List.mem m modules -> Some false
+      | A.Attribute ({ desc = A.Name m; _ }, ("IntEnum" | "StrEnum" | "Flag" | "IntFlag" as k)) when List.mem m modules ->
+        Syntax.Diag.error b.loc "%s.%s: write `from enum import %s`" m k k
+      | _ -> None in
+    List.concat_map (fun (s : A.stmt) ->
+        match s.s with
+        | A.ClassDef c when List.exists (fun b -> base b <> None) c.bases ->
+          let inherited = List.exists (fun b -> base b = Some true) c.bases in
+          List.iter (fun (b : A.expr) -> match b.desc with
+              | A.Name n when Hashtbl.mem has_members n ->
+                Syntax.Diag.error b.loc "<enum '%s'> cannot extend <enum '%s'> (CPython raises TypeError)" c.cname n
+              | _ -> ()) c.bases;
+          if List.length c.bases > 1 then Syntax.Diag.error s.sloc "an Enum with another base class is not supported yet";
+          let mk d l = A.mk d l in
+          let init = ref inherited in
+          let is_member n = n.[0] <> '_' in
+          let made = ref [] in
+          let rest = List.filter_map (fun (b : A.stmt) ->
+              match b.s with
+              | (A.Assign ([ { desc = A.Name n; _ } ], v) | A.AnnAssign ({ desc = A.Name n; _ }, _, Some v, _)) when is_member n -> made := (n, v, b.sloc) :: !made; None
+              | A.Assign ([ { desc = A.Name "_order_"; _ } ], _) -> None
+              | A.Assign ([ { desc = A.Name n; _ } ], _) when String.starts_with ~prefix:"_" n && String.ends_with ~suffix:"_" n && not (String.starts_with ~prefix:"__" n) ->
+                Syntax.Diag.error b.sloc "%s in an Enum is not supported yet" n
+              | A.Assign (ts, _) when List.length ts > 1 || List.exists (fun (t : A.expr) -> match t.desc with A.Name _ -> false | _ -> true) ts ->
+                Syntax.Diag.error b.sloc "an Enum's members are written one to a line, as NAME = value"
+              | A.FunctionDef f when List.mem f.fname enum_hooks -> Syntax.Diag.error b.sloc "%s in an Enum is not supported yet" f.fname
+              | A.FunctionDef ({ fname = "__init__"; fargs; _ } as f) ->
+                init := true;
+                let self, others, posonly = match (fargs.posonlyargs, fargs.args) with
+                  | self :: more, args -> (self, args, Some more)
+                  | [], self :: args -> (self, args, None)
+                  | [], [] -> Syntax.Diag.error b.sloc "__init__ takes self" in
+                let arg n = { self with A.name = n; annotation = None } in
+                let name n = mk (A.Name n) b.sloc in
+                let call f args = mk (A.Call (f, args, [])) b.sloc in
+                let base = { A.s = A.Expr (call (mk (A.Attribute (call (name "super") [], "__init__")) b.sloc) [ name "member_name_"; name "member_value_" ]); sloc = b.sloc } in
+                let first = [ self; arg "member_name_"; arg "member_value_" ] in
+                let fargs = match posonly with
+                  | Some more -> { fargs with posonlyargs = first @ more; args = others }
+                  | None -> { fargs with args = first @ others } in
+                Some { b with s = A.FunctionDef { f with fargs; body = base :: f.body } }
+              | _ -> Some b) c.cbody in
+          Hashtbl.replace known c.cname !init;
+          Hashtbl.replace own_enums (!Syntax.Diag.file, c.cname) ();
+          begin
+            if !made <> [] then Hashtbl.replace has_members c.cname ();
+            let var n l = mk (A.Name (class_attr_global c.cname n)) l in
+            let assign n l v = { A.s = A.Assign ([ var n l ], v); sloc = l } in
+            let hook n l args = mk (A.Call (mk (A.Attribute (mk (A.Name c.cname) l, n)) l, args, [])) l in
+            let seen = ref [] in
+            let one (n, (v : A.expr), l) =
+              let v = Ctxmgr.map_expr (fun (e : A.expr) -> match e.desc with
+                  | A.Name x when List.mem x !seen -> mk (A.Attribute (var x e.loc, "_value_")) e.loc   (* a member named in the body: its value *)
+                  | A.Call ({ desc = A.Name "auto" | A.Attribute ({ desc = A.Name _; _ }, "auto"); _ }, [], []) -> hook "_auto_" e.loc [ var members e.loc ]
+                  | _ -> e) v in
+              if List.mem n !seen then Syntax.Diag.error l "'%s' already defined as a member of %s (CPython raises TypeError)" n c.cname;
+              seen := n :: !seen;
+              let str = mk (A.Constant (A.Str n)) l in
+              let make v args = assign n l (hook "_add_" l [ var members l; mk (A.Call (mk (A.Name member_call) l, mk (A.Name c.cname) l :: str :: v :: args, [])) l ]) in
+              if not !init then [ make v [] ]
+              else
+                (* __init__ takes a tuple's items, or the value *)
+                let held = var n l in
+                let args = match v.desc with
+                  | A.Tuple es -> List.mapi (fun i (e : A.expr) -> mk (A.Subscript (held, mk (A.Constant (A.Int (string_of_int i))) e.loc)) e.loc) es
+                  | A.Constant _ | A.UnaryOp _ | A.BinOp _ | A.List _ | A.Dict _ | A.Set _ | A.JoinedStr _ -> [ held ]
+                  | _ -> Syntax.Diag.error l "a member of an Enum with an __init__ is written as a literal here: whether %s is a tuple, whose items __init__ takes, is not known" n in
+                [ assign n l v; make held args ] in
+            { s with s = A.ClassDef { c with cbody = (if rest = [] then [ { A.s = A.Pass; sloc = s.sloc } ] else rest) } }
+            :: assign members s.sloc (mk (A.Dict ([], [])) s.sloc)
+            :: List.concat_map one (List.rev !made)
+          end
+        | _ -> [ s ]) body
+  end
 
 let class_attrs (body : A.stmt list) =
   List.concat_map (fun (s : A.stmt) ->
@@ -462,7 +595,7 @@ let class_attrs (body : A.stmt list) =
       | _ -> [ s ]) body
 
 let module_ ?(known = []) (m : A.module_) : A.module_ =
-  let m = { A.body = class_attrs m.body } in
+  let m = { A.body = class_attrs (enums m.body) } in
   let declared = to_declare ~params:[] m.body in
   let declared = known @ List.filter (fun n -> not (List.mem n known)) declared in
   let body = loops declared (nested m.body) in

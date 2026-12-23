@@ -2009,6 +2009,8 @@ bool dyn_compare(DOp op, Word a, Word b)
 Word dyn_getitem(Word v, Word key);
 bool is_gen(Word w);
 Word dyn_iter(Word v, bool stepped);
+bool enum_members(Word v, Word* out);
+bool enum_find(Word members, Word x, Word* out);
 bool dyn_step(DynIter* it, Word* out);
 void dyn_setitem(Word v, Word key, Word x);
 
@@ -2018,6 +2020,8 @@ bool dyn_contains(Word c, Word x)
     bool r = false;
     if (snakehead::dyn::contains(cc, xx, r))
         return r;
+    if (Word members, m; enum_members(c, &members))
+        return enum_find(members, x, &m);
     if (is_range(c)) {
         const auto* r = static_cast<const DynIter*>(c.p);
         if (any_kind(x) != A_INT && any_kind(x) != A_BOOL) {
@@ -2079,8 +2083,44 @@ bool dyn_contains(Word c, Word x)
     snakehead::dyn::not_container(cc);
 }
 
+// An Enum of dynamic code (stdlib/_enum.py) as a value: its __members__, the dict of its members by
+// name, which the class's iteration, len(), `in`, C[name] and C(value) read
+bool type_getattr(Word v, std::string_view name, Word* out);
+bool try_getattr(Word v, std::string_view name, Word* out);
+bool enum_members(Word v, Word* out)
+{
+    return any_kind(v) == A_OBJ && is_typebox(v) && type_getattr(v, "__members__", out) && is_dict_w(*out);
+}
+// (each once, under its own name: another name of one is an alias)
+Word enum_list(Word members)
+{
+    Object* names = dyn_aslist(members).p;
+    list<Word> out;
+    for (std::int64_t i = 0; i < list_size(names); i++) {
+        const Word name = any_of_element(names, i), m = dyn_getitem(members, name);
+        if (Word own; try_getattr(m, "_name_", &own) && any_equal(own, name))
+            out.append(m);
+    }
+    return wp(out.object());
+}
+// the member that is x or has the value x
+bool enum_find(Word members, Word x, Word* out)
+{
+    Object* all = enum_list(members).p;
+    for (std::int64_t i = 0; i < list_size(all); i++) {
+        const Word m = any_of_element(all, i);
+        if (Word value; (any_kind(x) == A_OBJ && x.p == m.p) || (try_getattr(m, "_value_", &value) && item_equal(value, x))) {
+            *out = m;
+            return true;
+        }
+    }
+    return false;
+}
+
 Word dyn_getitem(Word v, Word key)
 {
+    if (Word members; enum_members(v, &members))
+        return dyn_getitem(members, key);
     if (script_class(v) == nullptr && !is_dict_w(v))
         key = indexed(key);
     snakehead::Any vv = to_any(v), kk = to_any(key), r;
@@ -2254,6 +2294,8 @@ void dyn_delslice(Word v, Word lo, Word hi, Word st)
 
 std::int64_t dyn_len(Word v)
 {
+    if (Word members; enum_members(v, &members))
+        return list_size(enum_list(members).p);
     snakehead::Any vv = to_any(v), r;
     if (snakehead::dyn::unary(DOp::Len, vv, r))
         return r.int_value().value();
@@ -3630,6 +3672,8 @@ Word dyn_iter(Word v, bool stepped)
 {
     if (is_dyniter(v))
         return v;
+    if (Word members; enum_members(v, &members))
+        return dyn_iter(enum_list(members), stepped);
     if (script_class(v) != nullptr) {
         Word it;
         if (dunder(v, "__iter__", nullptr, 0, &it)) {
@@ -3867,6 +3911,8 @@ Word dyn_aslist(Word v)
         return wp(any_list_of(v.p));
     if (is_tuple_w(v))
         return wp(list_of_tuple(v.p));
+    if (Word members; enum_members(v, &members))
+        return enum_list(members);
     if (k == A_OBJ && v.p->type == &StrObject::gc_type) {
         list<Word> out;
         const str s = as_str(v);
@@ -3909,6 +3955,8 @@ Word dyn_unpack(Word v, std::string_view count)
     const std::int64_t n = starred ? before + std::stoll(std::string(count.substr(star + 1))) : std::stoll(std::string(count));
     if (!starred && is_tuple_w(v) && tuple_size(v.p) == n)
         return v;
+    if (Word members; enum_members(v, &members))
+        return dyn_unpack(enum_list(members), count);
     const AnyKind k = any_kind(v);
     const bool iterable = k == A_OBJ && (is_list_object(v.p) || is_tuple_object(v.p) || is_gen(v) || is_dyniter(v) || is_range(v)
                                          || v.p->type == &StrObject::gc_type || is_dict_s(v.p) || is_dict_a(v) || is_set(v) || is_dview(v)
@@ -4798,6 +4846,13 @@ Word dyn_call_any(Word* x, std::uint32_t n, const std::vector<std::string_view>&
             const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p);
             if (const std::string_view of = snakehead::type_short_name(d); snakehead::dyn::builtin_type(of) == d)
                 return dyn_builtin_kw(of, x + 1, n - 1, kws);
+            if (Word members, m; enum_members(x[0], &members)) {   // an Enum: the member with that value
+                if (n != 2 || !kws.empty())
+                    throw_text<TypeError>(std::string(snakehead::type_short_name(d)) + "(...) of an Enum takes a member's value");
+                if (enum_find(members, x[1], &m))
+                    return m;
+                throw_text<ValueError>(any_text(x[1], false) + " is not a valid " + snakehead::type_short_name(d));
+            }
             VClass* vc = nullptr;
             for (auto& [n_, c] : linker.classes)
                 if (c->descp == d)
