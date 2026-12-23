@@ -205,9 +205,11 @@ inline bool is_dict_type_i(const snakehead::gc::Type* t)
 }
 // A dict for values of list kind `kind` (K_W ... K_R; -1: not known), by NEWDICT's C - 1
 template <class K>
-Object* new_dict_of(int kind)
+Object* new_dict_of(int kind, std::uint32_t size = 0)
 {
-    Object* o = dict<K, Word>().object();
+    const dict<K, Word> d;
+    d.object()->table.presize(size == 0 ? 0 : size == 1 ? 6 : 11);
+    Object* o = d.object();
     if (kind == 1)                       // K_I
         o->type = dict_variant<K, v_ints>();
     else if (kind == 2 || kind == 3)     // K_F, K_B
@@ -6444,8 +6446,9 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }));
             break;
         case NEWDICT: L_NEWDICT:
-            R[a] = wp(opB(ins) == 1 ? new_dict_of<str>(static_cast<int>(opC(ins)) - 1)
-                                    : new_dict_of<Int>(static_cast<int>(opC(ins)) - 1));
+            // (B: 1 for str keys, and 2 or 4 for a display's table of 16 or 32 slots)
+            R[a] = wp((opB(ins) & 1) != 0 ? new_dict_of<str>(static_cast<int>(opC(ins)) - 1, opB(ins) >> 1)
+                                          : new_dict_of<Int>(static_cast<int>(opC(ins)) - 1, opB(ins) >> 1));
             break;
         case DGET: L_DGET: {
             Object* d = R[opB(ins)].p;

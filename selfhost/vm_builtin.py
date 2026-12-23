@@ -662,15 +662,40 @@ def dict_display(g: Gen, code: Code, line: int, ty: Ty, args: list[Expr], d: int
             value_kind = list_kind(v) + 1  # so that the collector traces the values by it
         case _:
             raise Unsupported("a dict whose keys are not ints or strs in the VM", line)
+    # as CPython makes it, where its entries move later depending on it: up to 15 items in a table
+    # sized for them (B: 2 or 4 more for one of 16 or 32 slots); more, in groups of 17, each after
+    # the first a dict of its own merged in
+    items = len(args) // 2
     t = code.temp(line)
-    code.abc(NEWDICT, t, key_kind, value_kind)
+    code.abc(NEWDICT, t, key_kind + table_size(items), value_kind)
+    at = 2 * (items if items <= 15 else min(items, 17))
+    dict_items(g, code, t, args[:at])
+    while at < len(args):
+        saved = code.top
+        base = code.temps(2, line)
+        code.abc(NEWDICT, base + 1, key_kind + table_size(items - at // 2), value_kind)
+        dict_items(g, code, base + 1, args[at : at + 34])
+        code.abc(MOV, base, t, 0)
+        native(g, code, base, 2, "dict.update")
+        code.top = saved
+        at += 34
+    code.abc(MOV, d, t, 0)
+
+
+def table_size(items: int) -> int:
+    """What NEWDICT's B says of the table of a display of so many items."""
+    if items < 6 or items > 15:
+        return 0
+    return 2 if items < 11 else 4
+
+
+def dict_items(g: Gen, code: Code, t: int, args: list[Expr]) -> None:
     for i in range(0, len(args), 2):
         saved = code.top
         rk = expr(g, code, args[i])
         rv = expr(g, code, args[i + 1])
         code.abc(DSET, t, rk, rv)
         code.top = saved
-    code.abc(MOV, d, t, 0)
 
 
 def dict_set(g: Gen, code: Code, line: int, args: list[Expr], order: list[int]) -> None:
