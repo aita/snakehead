@@ -2640,7 +2640,7 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
       (* a change that may give the variable another object (global, nonlocal, :=) *)
       List.exists (fun (k : A.keyword) -> W.exists_expr calls k.value) kws
       || (match x.e with
-          | Local v -> (v.vglobal <> None || v.boxed) && List.exists (fun (k : A.keyword) -> runs k.value) kws
+          | Local v -> (module_var fs v || v.boxed) && List.exists (fun (k : A.keyword) -> runs k.value) kws
           | _ -> false) in
     bind_first ~always fs "replaced" loc x @@ fun x ->
     let params = ctor_params c in
@@ -2969,6 +2969,12 @@ and int_base_call fs loc (args : A.expr list) (kws : A.keyword list) =
     | t, _ -> error b.loc "int(s, base): base must be an int, not a %s" (ty_name t) in
   int_base_of loc base x
 
+(* Whether [v] is a module variable: one the module's top assigns too, while the top is checked
+   (it is the module's, Hir.var.vglobal, only after: module_init) *)
+and module_var fs (v : var) =
+  v.vglobal <> None
+  || (match !top_scope with Some t -> t == fs && Hashtbl.fold (fun _ (w : var) found -> found || w == v) t.vars false | None -> false)
+
 and builtin_print fs loc args (kws : A.keyword list) =
   let stderr = ref false in
   (* sep= and end=: strs (None is the default), evaluated after the values in their own order *)
@@ -3043,7 +3049,7 @@ and builtin_print fs loc args (kws : A.keyword list) =
       List.exists (fun (j, x) -> j > k && not (simple x)) (List.mapi (fun j x -> (j, x)) vals)
       || List.exists (fun (_, x) -> not (simple x)) checked in
     let held = List.mapi (fun k (x : expr) ->
-        let local = match x.e with Local v -> v.vglobal <> None | _ -> false in
+        let local = match x.e with Local v -> module_var fs v | _ -> false in
         if simple x && not (local && later_held k) then x else hold (Hidden.print_arg k) (Hidden.print_arg_cpp k loc) x) vals in
     (* then sep and end, in the order they are written *)
     let checked = List.map (fun (a, x) ->
