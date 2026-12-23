@@ -46,6 +46,16 @@ let rec breaks (body : stmt list) =
       | With (_, _, _, _, a) -> breaks a
       | _ -> false) body
 
+(* The states at the breaks of the loop being followed, joined: where `while True` ends, only a
+   break leaves it, so what every break's path assigned is assigned after it. *)
+let at_breaks : state ref = ref []
+
+(* [f ()], a loop's body, and the states at its breaks *)
+let with_breaks f =
+  let outer = !at_breaks in
+  at_breaks := [];
+  Fun.protect ~finally:(fun () -> at_breaks := outer) (fun () -> f (); !at_breaks)
+
 (* Only following the paths (completes): reads are not checked. *)
 let quiet = ref false
 
@@ -114,19 +124,28 @@ and stmt (st : state) (s : stmt) : state =
       normalise (List.map (fun (s, k) -> (s, List.remove_assoc v.vid k)) after)
     | If (c, b, o) -> e c; join (block st b) (block st o)
     | While ({ e = Bool true; _ }, b) when not (breaks b) -> ignore (block st b); []   (* while True without break *)
-    | While (c, b) -> e c; ignore (block st b); st
-    | ForRange (v, a, b, _, body) -> e a; e b; ignore (block (add v st) body); st
-    | ForList (v, l, body) -> e l; ignore (block (add v st) body); st
-    | ForIter (v, g, body) -> e g; ignore (block (add v st) body); st
+    | While ({ e = Bool true; _ }, b) -> with_breaks (fun () -> ignore (block st b))   (* left by a break only *)
+    | While (c, b) -> e c; loop st b; st
+    | ForRange (v, a, b, _, body) -> e a; e b; loop (add v st) body; st
+    | ForList (v, l, body) -> e l; loop (add v st) body; st
+    | ForIter (v, g, body) -> e g; loop (add v st) body; st
     | Return x -> Option.iter e x; []
-    | Break | Continue -> []
+    | Break -> at_breaks := join !at_breaks st; []
+    | Continue -> []
     | Pass | SuperInit -> st
     | Raise (x, _) -> Option.iter e x; []
     | Try (b, hs, o, f) ->
       let normal = block (block st b) o in
       let ends = List.fold_left (fun acc h ->
           let start = match h.hvar with Some v -> add v st | None -> st in
+          let before = !at_breaks in
+          at_breaks := [];
           let after = block start h.hbody in
+          (* a break out of the clause deletes its `as` name too *)
+          let left = match h.hunbind with
+            | Some v -> List.map (fun (s, k) -> (S.remove v.vid s, k)) !at_breaks
+            | None -> !at_breaks in
+          at_breaks := join before left;
           (* the clause's end deletes the `as` name: the local of that name is unbound after it *)
           let after = match h.hunbind with
             | Some v ->
@@ -148,6 +167,9 @@ and stmt (st : state) (s : stmt) : state =
       (* an __exit__ that can return True may swallow an exception anywhere in the body, which
          runs after the `as` name is bound (__exit__ is not called when __enter__ raises) *)
       if exit.msig.ret = TBool then join after start else after)
+
+(* a loop that may end without a break: what its body assigns may not be assigned after it *)
+and loop st body = ignore (with_breaks (fun () -> ignore (block st body)))
 
 (* Whether a path runs on past the end of [body]. *)
 let completes (body : stmt list) =
