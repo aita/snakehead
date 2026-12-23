@@ -260,8 +260,8 @@ $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may all
 [../../stdlib/os/__init__.py]
 mkdir: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 94 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 makedirs: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate: line 109 calls split, which calls split, which calls splitroot, which allocates a str (line 78)
-unlink: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 365 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-remove: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 372 calls unlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+unlink: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 368 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+remove: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 375 calls unlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 21 calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
 [io_text.py]
 fails: noraise; may allocate: line 12 allocates a str

@@ -1591,76 +1591,77 @@ l 810 828
 841 132 r = lib.sys_rmdir(encode_path(p))
 850 133 if r < 0:
 852 134 raise path_error(r, p)
-864 159 def _entries(p: str) -> list[tuple[str, str]]:
-871 161 encoded = encode_path(p)
-874 162 n = lib.sys_listdir(encoded)
-879 163 while n == EINTR:
-880 164 check_signals()
-882 165 n = lib.sys_listdir(encoded)
-888 166 if n < 0:
-890 167 raise path_error(n, p)
-895 168 return [(decode_name(entry[1:]), chr(entry[0])) for entry in taken(n).split(b"\0") if entry]
-938 171 def listdir(path: StrPath | None = None) -> list[str]:
-942 177 return [entry for entry, _ in _entries("." if path is None else fspath(path))]
-962 362 def unlink(path: StrPath) -> None:
-966 364 p = fspath(path)
-969 365 r = lib.sys_unlink(encode_path(p))
-978 366 if r < 0:
-980 367 raise path_error(r, p)
-988 440 def chmod(path: StrPath, mode: int) -> None:
-994 442 p = fspath(path)
-997 443 r = lib.sys_chmod(encode_path(p), mode)
-1009 444 if r < 0:
-1011 445 raise path_error(r, p)
-1019 494 def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
-1027 496 p = fspath(path)
-1029 497 encoded = encode_path(p)
-1032 498 r = lib.sys_open_as(encoded, flags, mode)
-1040 499 while r == EINTR:
-1041 500 check_signals()
-1043 501 r = lib.sys_open_as(encoded, flags, mode)
-1053 502 if r < 0:
-1055 503 raise path_error(r, p)
-1059 504 return r
-1064 507 def close(fd: int) -> None:
-1069 509 r = lib.sys_close(fd)
-1075 510 if r < 0:
-1077 511 raise os_error(r)
-1085 526 def write(fd: int, data: bytes, /) -> int:
-1091 528 n = lib.sys_write_fd(fd, data, len(data))
-1099 529 while n == EINTR:
-1100 530 check_signals()
-1102 531 n = lib.sys_write_fd(fd, data, len(data))
-1110 532 if n < 0:
-1112 533 raise os_error(n)
-1116 534 return n
-1123 590 def getenv(key: str, default: str | None = None) -> str | None:
-1126 594 return environ.get(key, default)
-1131 622 def urandom(size: int, /) -> bytes:
-1136 624 if size < 0:
-1138 625 raise ValueError("negative argument not allowed")
-1141 626 n = lib.sys_random(size)
-1147 627 if n < 0:
-1149 628 raise os_error(n)
-1154 629 return taken(n)
-1160 19 from io import open as fdopen
-1164 21 from os.path import altsep as altsep
-1166 32 from snakehead_osbase import environ as environ
-1168 53 name = "nt" if on_windows else "posix"
-1169 54 linesep = "\r\n" if on_windows else "\n"
-1171 66 O_RDONLY = lib.sys_open_flag(0)
-1177 67 O_WRONLY = lib.sys_open_flag(1)
-1183 68 O_RDWR = lib.sys_open_flag(2)
-1189 69 O_APPEND = lib.sys_open_flag(3)
-1195 70 O_CREAT = lib.sys_open_flag(4)
-1201 71 O_EXCL = lib.sys_open_flag(5)
-1207 72 O_TRUNC = lib.sys_open_flag(6)
-1213 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-1219 74 O_CLOEXEC = lib.sys_open_flag(8)
-1225 75 O_NOFOLLOW = lib.sys_open_flag(9)
-1231 76 O_DIRECTORY = lib.sys_open_flag(10)
-1237 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-1245 19 from io import open as fdopen
+864 159 def _entries(p: str) -> tuple[str, list[str]]:
+870 161 encoded = encode_path(p)
+873 162 n = lib.sys_listdir(encoded)
+878 163 while n == EINTR:
+879 164 check_signals()
+881 165 n = lib.sys_listdir(encoded)
+887 166 if n < 0:
+889 167 raise path_error(n, p)
+895 168 names = decode_name(taken(n)).split("\0")
+906 169 return names.pop(0), names
+920 172 def listdir(path: StrPath | None = None) -> list[str]:
+927 178 return _entries("." if path is None else fspath(path))[1]
+937 365 def unlink(path: StrPath) -> None:
+941 367 p = fspath(path)
+944 368 r = lib.sys_unlink(encode_path(p))
+953 369 if r < 0:
+955 370 raise path_error(r, p)
+963 443 def chmod(path: StrPath, mode: int) -> None:
+969 445 p = fspath(path)
+972 446 r = lib.sys_chmod(encode_path(p), mode)
+984 447 if r < 0:
+986 448 raise path_error(r, p)
+994 497 def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
+1002 499 p = fspath(path)
+1004 500 encoded = encode_path(p)
+1007 501 r = lib.sys_open_as(encoded, flags, mode)
+1015 502 while r == EINTR:
+1016 503 check_signals()
+1018 504 r = lib.sys_open_as(encoded, flags, mode)
+1028 505 if r < 0:
+1030 506 raise path_error(r, p)
+1034 507 return r
+1039 510 def close(fd: int) -> None:
+1044 512 r = lib.sys_close(fd)
+1050 513 if r < 0:
+1052 514 raise os_error(r)
+1060 529 def write(fd: int, data: bytes, /) -> int:
+1066 531 n = lib.sys_write_fd(fd, data, len(data))
+1074 532 while n == EINTR:
+1075 533 check_signals()
+1077 534 n = lib.sys_write_fd(fd, data, len(data))
+1085 535 if n < 0:
+1087 536 raise os_error(n)
+1091 537 return n
+1098 593 def getenv(key: str, default: str | None = None) -> str | None:
+1101 597 return environ.get(key, default)
+1106 625 def urandom(size: int, /) -> bytes:
+1111 627 if size < 0:
+1113 628 raise ValueError("negative argument not allowed")
+1116 629 n = lib.sys_random(size)
+1122 630 if n < 0:
+1124 631 raise os_error(n)
+1129 632 return taken(n)
+1135 19 from io import open as fdopen
+1139 21 from os.path import altsep as altsep
+1141 32 from snakehead_osbase import environ as environ
+1143 53 name = "nt" if on_windows else "posix"
+1144 54 linesep = "\r\n" if on_windows else "\n"
+1146 66 O_RDONLY = lib.sys_open_flag(0)
+1152 67 O_WRONLY = lib.sys_open_flag(1)
+1158 68 O_RDWR = lib.sys_open_flag(2)
+1164 69 O_APPEND = lib.sys_open_flag(3)
+1170 70 O_CREAT = lib.sys_open_flag(4)
+1176 71 O_EXCL = lib.sys_open_flag(5)
+1182 72 O_TRUNC = lib.sys_open_flag(6)
+1188 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+1194 74 O_CLOEXEC = lib.sys_open_flag(8)
+1200 75 O_NOFOLLOW = lib.sys_open_flag(9)
+1206 76 O_DIRECTORY = lib.sys_open_flag(10)
+1212 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+1220 19 from io import open as fdopen
 file snakehead_glob.cppm ../../stdlib/snakehead_glob.py
 file snakehead_glob.impl.cpp ../../stdlib/snakehead_glob.py
 28 12 import os

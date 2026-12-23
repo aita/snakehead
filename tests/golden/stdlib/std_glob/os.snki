@@ -4,7 +4,7 @@ imports io os.path snakehead_files snakehead_osbase
 def mkdir(path: PathLike | str, mode: int) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path, mode
 def makedirs(name: PathLike | str, mode: int, exist_ok: bool) -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt; may allocate; escapes name, mode
 def rmdir(path: PathLike | str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
-def _entries(p: str) -> list[tuple[str, str]]: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError; may allocate; escapes p
+def _entries(p: str) -> tuple[str, list[str]]: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate; escapes p
 class DirEntry: heap
   field name: str
   field path: str
@@ -28,7 +28,7 @@ class ScandirIterator: heap
   def __enter__() -> ScandirIterator: noalloc; escapes self
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: may allocate
   def _snk_iterate() -> Iterator[DirEntry]: may allocate; escapes self
-def scandir(path: PathLike | str | None) -> ScandirIterator: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError; may allocate; escapes path
+def scandir(path: PathLike | str | None) -> ScandirIterator: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate; escapes path
 class _Place: heap
   field path: str
   field listed: tuple[str, list[str], list[str]] | None
@@ -38,4 +38,4 @@ def unlink(path: PathLike | str) -> None: may raise ValueError, Exception, Unico
 def remove(path: PathLike | str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface eb46dcc43747a0834b0da6df66b36fc1
+cpp-interface eeb45101ddd92c1496d004881e5990d0

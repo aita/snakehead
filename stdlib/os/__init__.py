@@ -156,8 +156,8 @@ def removedirs(name: StrPath) -> None:
         head, tail = path.split(head)
 
 
-def _entries(p: str) -> list[tuple[str, str]]:
-    """The names in a directory, each with a letter for what the system says it is."""
+def _entries(p: str) -> tuple[str, list[str]]:
+    """The names in a directory, and a letter for each: what the system says it is."""
     encoded = encode_path(p)
     n = lib.sys_listdir(encoded)
     while n == EINTR:
@@ -165,7 +165,8 @@ def _entries(p: str) -> list[tuple[str, str]]:
         n = lib.sys_listdir(encoded)
     if n < 0:
         raise path_error(n, p)
-    return [(decode_name(entry[1:]), chr(entry[0])) for entry in taken(n).split(b"\0") if entry]
+    names = decode_name(taken(n)).split("\0")
+    return names.pop(0), names
 
 
 def listdir(path: StrPath | None = None) -> list[str]:
@@ -174,7 +175,7 @@ def listdir(path: StrPath | None = None) -> list[str]:
     The list is in arbitrary order.  It does not include the special
     entries '.' and '..' even if they are present in the directory.
     """
-    return [entry for entry, _ in _entries("." if path is None else fspath(path))]
+    return _entries("." if path is None else fspath(path))[1]
 
 
 class DirEntry:
@@ -260,7 +261,8 @@ def scandir(path: StrPath | None = None) -> ScandirIterator:
     If path is None, uses the path='.'.
     """
     p = "." if path is None else fspath(path)
-    return ScandirIterator([DirEntry(p, entry, kind) for entry, kind in _entries(p)])
+    kinds, names = _entries(p)
+    return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
 
 
 class _Place:
@@ -323,21 +325,22 @@ def walk(top: StrPath, topdown: bool = True, onerror: Callable[[OSError], None] 
         dirs: list[str] = []
         files: list[str] = []
         below: list[str] = []
-        entries: list[tuple[str, str]] = []
+        kinds = ""
+        names: list[str] = []
         failed = False
         try:
-            entries = _entries(here)
+            kinds, names = _entries(here)
         except OSError as e:
             failed = True
             if onerror is not None:
                 onerror(e)
         if failed:
             continue
-        for entry, kind in entries:
-            if kind == "f":   # (most are: no DirEntry for them)
+        for i, entry in enumerate(names):
+            if kinds[i] == "f":   # (most are: no DirEntry for them)
                 files.append(entry)
                 continue
-            found = DirEntry(here, entry, kind)
+            found = DirEntry(here, entry, kinds[i])
             if found.is_dir():
                 dirs.append(found.name)
                 if not topdown and (followlinks or not found.is_symlink()):

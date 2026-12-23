@@ -1701,220 +1701,223 @@ file os.path.impl.cpp ../../stdlib/os/path.py
 176 38 devnull = "nul" if on_windows else "/dev/null"
 180 2 """os.path: posixpath, or on Windows ntpath.
 file os.cppm ../../stdlib/os/__init__.py
-284 180 class DirEntry:
-326 227 class ScandirIterator:
-355 266 class _Place:
-375 645 class terminal_size:
-447 274 def walk(top: StrPath, topdown: bool = True, onerror: Callable[[OSError], None] | None = None,
-507 237 def __next__(self) -> DirEntry:
+284 181 class DirEntry:
+326 228 class ScandirIterator:
+355 268 class _Place:
+375 648 class terminal_size:
+447 276 def walk(top: StrPath, topdown: bool = True, onerror: Callable[[OSError], None] | None = None,
+509 238 def __next__(self) -> DirEntry:
 file os.impl.cpp ../../stdlib/os/__init__.py
-704 183 def __init__(self, directory: str, name: str, kind: str) -> None:
-713 184 self.name = name
-717 185 self.path = path.join(directory, name)
-726 186 self._kind = kind
-732 188 def __repr__(self) -> str:
-735 189 return f"<DirEntry {self.name!r}>"
-740 191 def __fspath__(self) -> str:
-742 193 return self.path
-747 195 def is_dir(self, *, follow_symlinks: bool = True) -> bool:
-750 197 if self._kind == "u" or (follow_symlinks and self._kind == "l"):
-752 198 return path.isdir(self.path) if follow_symlinks else _kind_of(self.path) == 0o040000
-766 199 return self._kind == "d"
-771 201 def is_file(self, *, follow_symlinks: bool = True) -> bool:
-774 203 if self._kind == "u" or (follow_symlinks and self._kind == "l"):
-776 204 return path.isfile(self.path) if follow_symlinks else _kind_of(self.path) == 0o100000
-790 205 return self._kind == "f"
-795 207 def is_symlink(self) -> bool:
-799 209 return path.islink(self.path) if self._kind == "u" else self._kind == "l"
-813 211 def stat(self, *, follow_symlinks: bool = True) -> stat_result:
-817 213 return stat(self.path, follow_symlinks=follow_symlinks)
-827 215 def inode(self) -> int:
-831 217 return lstat(self.path).st_ino
-871 269 def __init__(self, path: str, listed: tuple[str, list[str], list[str]] | None) -> None:
-875 270 self.path = path
-876 271 self.listed = listed
+704 184 def __init__(self, directory: str, name: str, kind: str) -> None:
+713 185 self.name = name
+717 186 self.path = path.join(directory, name)
+726 187 self._kind = kind
+732 189 def __repr__(self) -> str:
+735 190 return f"<DirEntry {self.name!r}>"
+740 192 def __fspath__(self) -> str:
+742 194 return self.path
+747 196 def is_dir(self, *, follow_symlinks: bool = True) -> bool:
+750 198 if self._kind == "u" or (follow_symlinks and self._kind == "l"):
+752 199 return path.isdir(self.path) if follow_symlinks else _kind_of(self.path) == 0o040000
+766 200 return self._kind == "d"
+771 202 def is_file(self, *, follow_symlinks: bool = True) -> bool:
+774 204 if self._kind == "u" or (follow_symlinks and self._kind == "l"):
+776 205 return path.isfile(self.path) if follow_symlinks else _kind_of(self.path) == 0o100000
+790 206 return self._kind == "f"
+795 208 def is_symlink(self) -> bool:
+799 210 return path.islink(self.path) if self._kind == "u" else self._kind == "l"
+813 212 def stat(self, *, follow_symlinks: bool = True) -> stat_result:
+817 214 return stat(self.path, follow_symlinks=follow_symlinks)
+827 216 def inode(self) -> int:
+831 218 return lstat(self.path).st_ino
+871 271 def __init__(self, path: str, listed: tuple[str, list[str], list[str]] | None) -> None:
+875 272 self.path = path
+876 273 self.listed = listed
 g 898
-904 648 def __init__(self, size: tuple[int, int]) -> None:
-906 649 self.columns, self.lines = size
-912 651 def __repr__(self) -> str:
-917 652 return f"os.terminal_size(columns={self.columns}, lines={self.lines})"
-958 315 left: list[_Place] = [_Place(fspath(top), None)]
-964 316 while left:
-966 317 place = left.pop()
-972 318 here = place.path
-973 319 listed = place.listed
-974 320 if listed is not None:
-976 321 yield listed
-984 322 continue
-986 323 dirs: list[str] = []
-987 324 files: list[str] = []
-988 325 below: list[str] = []
-989 326 entries: list[tuple[str, str]] = []
-990 327 failed = False
-991 328 try:
-993 329 entries = _entries(here)
-l 992 1001
-1003 331 failed = True
-1004 332 if onerror is not None:
-1005 333 onerror(e)
-l 1002 1007
-1008 328 try:
-1012 334 if failed:
-1013 335 continue
-1015 336 for entry, kind in entries:
-1024 337 if kind == "f":   # (most are: no DirEntry for them)
-1025 338 files.append(entry)
-1026 339 continue
-1029 340 found = DirEntry(here, entry, kind)
-1041 341 if found.is_dir():
-1047 342 dirs.append(found.name)
-1050 343 if not topdown and (followlinks or not found.is_symlink()):
-1064 344 below.append(found.path)
-1067 346 files.append(found.name)
-1070 347 if topdown:
-1072 348 yield here, dirs, files
-1086 349 for child in reversed(dirs):
-1089 350 p = path.join(here, child)
-1100 351 if followlinks or not path.islink(p):
-1111 352 left.append(_Place(p, None))
-1118 349 for child in reversed(dirs):
-1123 354 left.append(_Place(here, (here, dirs, files)))
-1130 355 for p in reversed(below):
-1132 356 left.append(_Place(p, None))
-1138 355 for p in reversed(below):
-1228 237 def __next__(self) -> DirEntry:
-l 1230 1243
-l 1244 1246
-1312 230 def __init__(self, entries: list[DirEntry]) -> None:
-1314 231 self._entries = entries
-1315 232 self._next = 0
-1319 234 def __iter__(self) -> "ScandirIterator":
-1321 235 return self
-1325 237 def __next__(self) -> DirEntry:
-1328 238 if self._next >= len(self._entries):
-1330 239 raise StopIteration
-1332 240 self._next += 1
-1333 241 return self._entries[self._next - 1]
-1337 243 def close(self) -> None:
-1341 244 self._entries = []
-1346 246 def __enter__(self) -> "ScandirIterator":
-1348 247 return self
-1352 249 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-1355 250 self.close()
-1360 237 def __next__(self) -> DirEntry:
-1367 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
-1373 93 p = fspath(path)
-1376 94 r = lib.sys_mkdir(encode_path(p), mode)
-1388 95 if r < 0:
-1390 96 raise path_error(r, p)
-1404 99 def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
-1411 108 p = fspath(name)
-1414 109 head, tail = path.split(p)
-1419 110 if not tail:
-1421 111 head, tail = path.split(head)
-1438 112 if head and tail and not path.exists(head):
-1452 113 try:
-1455 114 makedirs(head, exist_ok=exist_ok)
-l 1453 1458
-l 1459 1460
-1461 113 try:
-1462 118 if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
-1463 119 return
-1466 120 try:
-1469 121 mkdir(p, mode)
-l 1467 1472
-1477 125 if not exist_ok or not path.isdir(p):
-1487 126 raise
-l 1473 1491
-1492 120 try:
-1497 129 def rmdir(path: StrPath) -> None:
-1501 131 p = fspath(path)
-1504 132 r = lib.sys_rmdir(encode_path(p))
-1513 133 if r < 0:
-1515 134 raise path_error(r, p)
-1527 159 def _entries(p: str) -> list[tuple[str, str]]:
-1534 161 encoded = encode_path(p)
-1537 162 n = lib.sys_listdir(encoded)
-1542 163 while n == EINTR:
-1543 164 check_signals()
-1545 165 n = lib.sys_listdir(encoded)
-1551 166 if n < 0:
-1553 167 raise path_error(n, p)
-1558 168 return [(decode_name(entry[1:]), chr(entry[0])) for entry in taken(n).split(b"\0") if entry]
-1601 171 def listdir(path: StrPath | None = None) -> list[str]:
-1605 177 return [entry for entry, _ in _entries("." if path is None else fspath(path))]
-1628 220 def _kind_of(p: str) -> int:
-1635 221 try:
-1639 222 return lstat(p).st_mode & 0o170000
-l 1636 1643
-1645 224 return 0
-l 1644 1646
-1647 221 try:
-1663 253 def scandir(path: StrPath | None = None) -> ScandirIterator:
-1670 262 p = "." if path is None else fspath(path)
-1676 263 return ScandirIterator([DirEntry(p, entry, kind) for entry, kind in _entries(p)])
-1694 362 def unlink(path: StrPath) -> None:
-1698 364 p = fspath(path)
-1701 365 r = lib.sys_unlink(encode_path(p))
-1710 366 if r < 0:
-1712 367 raise path_error(r, p)
-1720 375 def rename(src: StrPath, dst: StrPath) -> None:
-1727 377 a = fspath(src)
-1729 378 b = fspath(dst)
-1733 379 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
-1749 380 if r < 0:
-1751 381 raise two_path_error(r, a, b)
-1764 424 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
-1772 432 a = fspath(src)
-1774 433 b = fspath(dst)
-1778 434 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
-1804 435 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
-1821 436 if r < 0:
-1823 437 raise two_path_error(r, a, b)
-1831 440 def chmod(path: StrPath, mode: int) -> None:
-1837 442 p = fspath(path)
-1840 443 r = lib.sys_chmod(encode_path(p), mode)
-1852 444 if r < 0:
-1854 445 raise path_error(r, p)
-1862 448 def access(path: StrPath, mode: int) -> bool:
-1870 450 return lib.sys_access(encode_path(fspath(path)), mode) != 0
-1893 453 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
-1902 464 p = fspath(path)
-1904 465 if times is not None and ns is not None:
-1906 466 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
-1911 467 if ns is not None:
-1913 468 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
-1923 469 elif times is not None:
-1925 470 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
-1944 472 r = lib.sys_utime(encode_path(p), 0, 0, 1)
-1954 473 if r < 0:
-1956 474 raise path_error(r, p)
-1967 477 def _nanoseconds(seconds: float) -> int:
-1971 478 whole = int(seconds // 1.0)
-1975 479 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
-1987 655 def get_terminal_size(fd: int = 1, /) -> terminal_size:
-1992 657 r = lib.sys_terminal(fd)
-1998 658 if r < 0:
-2000 659 raise os_error(r)
-2004 660 return terminal_size((r >> 32, r & 0xFFFFFFFF))
-2009 19 from io import open as fdopen
-2013 21 from os.path import altsep as altsep
-2015 32 from snakehead_osbase import environ as environ
-2017 53 name = "nt" if on_windows else "posix"
-2018 54 linesep = "\r\n" if on_windows else "\n"
-2020 66 O_RDONLY = lib.sys_open_flag(0)
-2026 67 O_WRONLY = lib.sys_open_flag(1)
-2032 68 O_RDWR = lib.sys_open_flag(2)
-2038 69 O_APPEND = lib.sys_open_flag(3)
-2044 70 O_CREAT = lib.sys_open_flag(4)
-2050 71 O_EXCL = lib.sys_open_flag(5)
-2056 72 O_TRUNC = lib.sys_open_flag(6)
-2062 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2068 74 O_CLOEXEC = lib.sys_open_flag(8)
-2074 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2080 76 O_DIRECTORY = lib.sys_open_flag(10)
-2086 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2094 19 from io import open as fdopen
+904 651 def __init__(self, size: tuple[int, int]) -> None:
+906 652 self.columns, self.lines = size
+912 654 def __repr__(self) -> str:
+917 655 return f"os.terminal_size(columns={self.columns}, lines={self.lines})"
+958 317 left: list[_Place] = [_Place(fspath(top), None)]
+964 318 while left:
+966 319 place = left.pop()
+972 320 here = place.path
+973 321 listed = place.listed
+974 322 if listed is not None:
+976 323 yield listed
+984 324 continue
+986 325 dirs: list[str] = []
+987 326 files: list[str] = []
+988 327 below: list[str] = []
+989 328 kinds = ""
+990 329 names: list[str] = []
+991 330 failed = False
+992 331 try:
+994 332 kinds, names = _entries(here)
+l 993 1003
+1005 334 failed = True
+1006 335 if onerror is not None:
+1007 336 onerror(e)
+l 1004 1009
+1010 331 try:
+1014 337 if failed:
+1015 338 continue
+1017 339 for i, entry in enumerate(names):
+1029 340 if kinds[i] == "f":   # (most are: no DirEntry for them)
+1030 341 files.append(entry)
+1031 342 continue
+1034 343 found = DirEntry(here, entry, kinds[i])
+1047 344 if found.is_dir():
+1053 345 dirs.append(found.name)
+1056 346 if not topdown and (followlinks or not found.is_symlink()):
+1070 347 below.append(found.path)
+1073 349 files.append(found.name)
+1076 350 if topdown:
+1078 351 yield here, dirs, files
+1092 352 for child in reversed(dirs):
+1095 353 p = path.join(here, child)
+1106 354 if followlinks or not path.islink(p):
+1117 355 left.append(_Place(p, None))
+1124 352 for child in reversed(dirs):
+1129 357 left.append(_Place(here, (here, dirs, files)))
+1136 358 for p in reversed(below):
+1138 359 left.append(_Place(p, None))
+1144 358 for p in reversed(below):
+1236 238 def __next__(self) -> DirEntry:
+l 1238 1251
+l 1252 1254
+1320 231 def __init__(self, entries: list[DirEntry]) -> None:
+1322 232 self._entries = entries
+1323 233 self._next = 0
+1327 235 def __iter__(self) -> "ScandirIterator":
+1329 236 return self
+1333 238 def __next__(self) -> DirEntry:
+1336 239 if self._next >= len(self._entries):
+1338 240 raise StopIteration
+1340 241 self._next += 1
+1341 242 return self._entries[self._next - 1]
+1345 244 def close(self) -> None:
+1349 245 self._entries = []
+1354 247 def __enter__(self) -> "ScandirIterator":
+1356 248 return self
+1360 250 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+1363 251 self.close()
+1368 238 def __next__(self) -> DirEntry:
+1375 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
+1381 93 p = fspath(path)
+1384 94 r = lib.sys_mkdir(encode_path(p), mode)
+1396 95 if r < 0:
+1398 96 raise path_error(r, p)
+1412 99 def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
+1419 108 p = fspath(name)
+1422 109 head, tail = path.split(p)
+1427 110 if not tail:
+1429 111 head, tail = path.split(head)
+1446 112 if head and tail and not path.exists(head):
+1460 113 try:
+1463 114 makedirs(head, exist_ok=exist_ok)
+l 1461 1466
+l 1467 1468
+1469 113 try:
+1470 118 if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
+1471 119 return
+1474 120 try:
+1477 121 mkdir(p, mode)
+l 1475 1480
+1485 125 if not exist_ok or not path.isdir(p):
+1495 126 raise
+l 1481 1499
+1500 120 try:
+1505 129 def rmdir(path: StrPath) -> None:
+1509 131 p = fspath(path)
+1512 132 r = lib.sys_rmdir(encode_path(p))
+1521 133 if r < 0:
+1523 134 raise path_error(r, p)
+1535 159 def _entries(p: str) -> tuple[str, list[str]]:
+1541 161 encoded = encode_path(p)
+1544 162 n = lib.sys_listdir(encoded)
+1549 163 while n == EINTR:
+1550 164 check_signals()
+1552 165 n = lib.sys_listdir(encoded)
+1558 166 if n < 0:
+1560 167 raise path_error(n, p)
+1566 168 names = decode_name(taken(n)).split("\0")
+1577 169 return names.pop(0), names
+1591 172 def listdir(path: StrPath | None = None) -> list[str]:
+1598 178 return _entries("." if path is None else fspath(path))[1]
+1611 221 def _kind_of(p: str) -> int:
+1618 222 try:
+1622 223 return lstat(p).st_mode & 0o170000
+l 1619 1626
+1628 225 return 0
+l 1627 1629
+1630 222 try:
+1646 254 def scandir(path: StrPath | None = None) -> ScandirIterator:
+1653 263 p = "." if path is None else fspath(path)
+1658 264 kinds, names = _entries(p)
+1661 265 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
+1709 365 def unlink(path: StrPath) -> None:
+1713 367 p = fspath(path)
+1716 368 r = lib.sys_unlink(encode_path(p))
+1725 369 if r < 0:
+1727 370 raise path_error(r, p)
+1735 378 def rename(src: StrPath, dst: StrPath) -> None:
+1742 380 a = fspath(src)
+1744 381 b = fspath(dst)
+1748 382 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
+1764 383 if r < 0:
+1766 384 raise two_path_error(r, a, b)
+1779 427 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
+1787 435 a = fspath(src)
+1789 436 b = fspath(dst)
+1793 437 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
+1819 438 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
+1836 439 if r < 0:
+1838 440 raise two_path_error(r, a, b)
+1846 443 def chmod(path: StrPath, mode: int) -> None:
+1852 445 p = fspath(path)
+1855 446 r = lib.sys_chmod(encode_path(p), mode)
+1867 447 if r < 0:
+1869 448 raise path_error(r, p)
+1877 451 def access(path: StrPath, mode: int) -> bool:
+1885 453 return lib.sys_access(encode_path(fspath(path)), mode) != 0
+1908 456 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
+1917 467 p = fspath(path)
+1919 468 if times is not None and ns is not None:
+1921 469 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
+1926 470 if ns is not None:
+1928 471 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
+1938 472 elif times is not None:
+1940 473 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
+1959 475 r = lib.sys_utime(encode_path(p), 0, 0, 1)
+1969 476 if r < 0:
+1971 477 raise path_error(r, p)
+1982 480 def _nanoseconds(seconds: float) -> int:
+1986 481 whole = int(seconds // 1.0)
+1990 482 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
+2002 658 def get_terminal_size(fd: int = 1, /) -> terminal_size:
+2007 660 r = lib.sys_terminal(fd)
+2013 661 if r < 0:
+2015 662 raise os_error(r)
+2019 663 return terminal_size((r >> 32, r & 0xFFFFFFFF))
+2024 19 from io import open as fdopen
+2028 21 from os.path import altsep as altsep
+2030 32 from snakehead_osbase import environ as environ
+2032 53 name = "nt" if on_windows else "posix"
+2033 54 linesep = "\r\n" if on_windows else "\n"
+2035 66 O_RDONLY = lib.sys_open_flag(0)
+2041 67 O_WRONLY = lib.sys_open_flag(1)
+2047 68 O_RDWR = lib.sys_open_flag(2)
+2053 69 O_APPEND = lib.sys_open_flag(3)
+2059 70 O_CREAT = lib.sys_open_flag(4)
+2065 71 O_EXCL = lib.sys_open_flag(5)
+2071 72 O_TRUNC = lib.sys_open_flag(6)
+2077 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2083 74 O_CLOEXEC = lib.sys_open_flag(8)
+2089 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2095 76 O_DIRECTORY = lib.sys_open_flag(10)
+2101 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2109 19 from io import open as fdopen
 file snakehead_glob.cppm ../../stdlib/snakehead_glob.py
 31 25 class Piece:
 52 91 class Pattern:

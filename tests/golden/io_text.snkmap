@@ -1555,13 +1555,13 @@ l 803 808
 823 126 raise
 l 809 827
 828 120 try:
-833 362 def unlink(path: StrPath) -> None:
-837 364 p = fspath(path)
-840 365 r = lib.sys_unlink(encode_path(p))
-849 366 if r < 0:
-851 367 raise path_error(r, p)
-859 370 def remove(path: StrPath) -> None:
-862 372 unlink(path)
+833 365 def unlink(path: StrPath) -> None:
+837 367 p = fspath(path)
+840 368 r = lib.sys_unlink(encode_path(p))
+849 369 if r < 0:
+851 370 raise path_error(r, p)
+859 373 def remove(path: StrPath) -> None:
+862 375 unlink(path)
 867 19 from io import open as fdopen
 871 21 from os.path import altsep as altsep
 873 32 from snakehead_osbase import environ as environ

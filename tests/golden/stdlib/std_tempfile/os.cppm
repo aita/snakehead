@@ -299,15 +299,15 @@ void rmdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
 
 namespace snk::os {
 
-// L159: def _entries(p: str) -> list[tuple[str, str]]:
-// The names in a directory, each with a letter for what the system says it is.
-snakehead::list<std::pair<snakehead::str, snakehead::str>> _entries(snakehead::str p);
+// L159: def _entries(p: str) -> tuple[str, list[str]]:
+// The names in a directory, and a letter for each: what the system says it is.
+std::pair<snakehead::str, snakehead::list<snakehead::str>> _entries(snakehead::str p);
 
 }  // namespace snk::os
 
 export namespace snk::os {
 
-// L171: def listdir(path: StrPath | None = None) -> list[str]:
+// L172: def listdir(path: StrPath | None = None) -> list[str]:
 // Return a list containing the names of the files in the directory.
 //
 // The list is in arbitrary order.  It does not include the special
@@ -317,29 +317,29 @@ snakehead::list<snakehead::str> listdir(std::variant<::snk::snakehead_files::Pat
                                         std::monostate> path = std::variant<::snk::snakehead_files::PathLike*,
                                         snakehead::str, std::monostate>{std::in_place_index<2>});
 
-// L362: def unlink(path: StrPath) -> None:
+// L365: def unlink(path: StrPath) -> None:
 // Remove a file (same as remove()).
 void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L440: def chmod(path: StrPath, mode: int) -> None:
+// L443: def chmod(path: StrPath, mode: int) -> None:
 // Change the access permissions of a file.
 void chmod(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
            snakehead::Int mode);
 
-// L494: def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
+// L497: def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
 // Open a file for low level IO.  Returns a file descriptor (integer).
 snakehead::Int open(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
                     snakehead::Int flags, snakehead::Int mode = 511);
 
-// L507: def close(fd: int) -> None:
+// L510: def close(fd: int) -> None:
 // Close a file descriptor.
 void close(snakehead::Int fd);
 
-// L526: def write(fd: int, data: bytes, /) -> int:
+// L529: def write(fd: int, data: bytes, /) -> int:
 // Write a bytes object to a file descriptor.
 snakehead::Int write(snakehead::Int fd, snakehead::bytes data);
 
-// L590: def getenv(key: str, default: str | None = None) -> str | None:
+// L593: def getenv(key: str, default: str | None = None) -> str | None:
 // Get an environment variable, return None if it doesn't exist.
 // The optional second argument can specify an alternate default.
 // key, default and the result are str.
@@ -347,7 +347,7 @@ std::variant<snakehead::str, std::monostate> getenv(snakehead::str key, std::var
                                                     std::monostate> default_ = std::variant<snakehead::str,
                                                     std::monostate>{std::in_place_index<1>});
 
-// L622: def urandom(size: int, /) -> bytes:
+// L625: def urandom(size: int, /) -> bytes:
 // Return a bytes object containing random bytes suitable for cryptographic use.
 snakehead::bytes urandom(snakehead::Int size);
 

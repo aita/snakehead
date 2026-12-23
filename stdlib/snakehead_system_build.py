@@ -473,6 +473,27 @@ static int64_t sys_give(const char *text, size_t n)
     return (int64_t)n;
 }
 
+/* A directory's names to the thread's buffer: from a letter, the name and a NUL for each to all the
+   letters, then a NUL and the name for each, which Python splits once */
+static int64_t sys_give_names(const char *all, size_t used)
+{
+    size_t i, k = 0;
+    if (used == 0)
+        return 0;
+    if (sys_room(used) == NULL)
+        return -ENOMEM;
+    for (i = 0; i < used; i += strlen(all + i) + 1)
+        sys_bytes[k++] = all[i];
+    for (i = 0; i < used;) {
+        size_t n = strlen(all + i + 1);
+        sys_bytes[k++] = 0;
+        memcpy(sys_bytes + k, all + i + 1, n);
+        k += n;
+        i += n + 2;
+    }
+    return (int64_t)k;
+}
+
 static SYS_THREAD int64_t sys_stats[16];
 static int64_t sys_stat_field(int64_t which) { return which >= 0 && which < 16 ? sys_stats[which] : 0; }
 
@@ -738,7 +759,7 @@ static int64_t sys_fstat(int64_t fd)
 }
 
 /* The names in a directory: for each a letter (d a directory, f a file, l a link), the name, a NUL */
-static int64_t sys_listdir(const char *path)
+static int64_t sys_list_raw(const char *path)
 {
     WIN32_FIND_DATAW d;
     HANDLE h;
@@ -787,6 +808,21 @@ static int64_t sys_listdir(const char *path)
     FindClose(h);
     if (r == 0)
         r = used > 0 ? sys_give(all, used) : 0;
+    free(all);
+    return r;
+}
+
+static int64_t sys_listdir(const char *path)
+{
+    char *all;
+    int64_t r = sys_list_raw(path);
+    if (r <= 0)
+        return r;
+    all = (char *)malloc((size_t)r);
+    if (all == NULL)
+        return -ENOMEM;
+    memcpy(all, sys_bytes, (size_t)r);
+    r = sys_give_names(all, (size_t)r);
     free(all);
     return r;
 }
@@ -1021,7 +1057,7 @@ static int64_t sys_listdir(const char *path)
     r = sys_names(d, &all, &used);
     closedir(d);
     if (r == 0)
-        r = used > 0 ? sys_give(all, used) : 0;
+        r = sys_give_names(all, used);
     free(all);
     return r;
 }
@@ -1181,7 +1217,7 @@ static int64_t sys_clear(sys_removal *m, size_t n)
 {
     char *names;
     size_t used, i;
-    int64_t r = sys_listdir(m->path);
+    int64_t r = sys_list_raw(m->path);
     if (r < 0) {
         sys_note(m, 's', r);
         return 0;

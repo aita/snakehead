@@ -243,29 +243,29 @@ $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may all
 mkdir: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 94 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 makedirs: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate: line 109 calls split, which calls split, which calls splitroot, which allocates a str (line 78)
 rmdir: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 132 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-_entries: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError; may allocate: line 161 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-DirEntry.__init__: may raise IndexError; may allocate: line 185 allocates the tuple of *args
-DirEntry.__repr__: noraise; may allocate: line 189 allocates a str
+_entries: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate: line 161 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+DirEntry.__init__: may raise IndexError; may allocate: line 186 allocates the tuple of *args
+DirEntry.__repr__: noraise; may allocate: line 190 allocates a str
 DirEntry.__fspath__: noraise; noalloc
-DirEntry.is_dir: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 198 calls isdir, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
-DirEntry.is_file: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 204 calls isfile, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
-DirEntry.is_symlink: may raise Exception, LookupError; may allocate: line 209 calls islink, which calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-DirEntry.stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate: line 213 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
-DirEntry.inode: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 217 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-_kind_of: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate: line 222 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+DirEntry.is_dir: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 199 calls isdir, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
+DirEntry.is_file: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 205 calls isfile, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
+DirEntry.is_symlink: may raise Exception, LookupError; may allocate: line 210 calls islink, which calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+DirEntry.stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate: line 214 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
+DirEntry.inode: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 218 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+_kind_of: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate: line 223 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 ScandirIterator.__init__: noraise; noalloc
 ScandirIterator.__iter__: noraise; noalloc
-ScandirIterator.__next__: may raise StopIteration, IndexError; may allocate: line 240 makes an int that has no range (`self._next` is a field of plain int), which may be a big int, which allocates
-ScandirIterator.close: noraise; may allocate: line 244 allocates a list
+ScandirIterator.__next__: may raise StopIteration, IndexError; may allocate: line 241 makes an int that has no range (`self._next` is a field of plain int), which may be a big int, which allocates
+ScandirIterator.close: noraise; may allocate: line 245 allocates a list
 ScandirIterator.__enter__: noraise; noalloc
-ScandirIterator.__exit__: noraise; may allocate: line 250 calls ScandirIterator.close, which allocates a list (line 244)
-ScandirIterator._snk_iterate: noraise; may allocate: line 237 creates a generator, which allocates its frame
-scandir: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError; may allocate: line 263 allocates a list
+ScandirIterator.__exit__: noraise; may allocate: line 251 calls ScandirIterator.close, which allocates a list (line 245)
+ScandirIterator._snk_iterate: noraise; may allocate: line 238 creates a generator, which allocates its frame
+scandir: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate: line 264 calls _entries, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 _Place.__init__: noraise; noalloc
-walk: may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, UnsupportedOperation, OSError, MemoryError, OverflowError; may allocate: line 274 is a generator, whose call allocates its frame
-unlink: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 365 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-remove: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 372 calls unlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-ScandirIterator__snk_iterate: may raise IndexError; may allocate: line 237 is a generator, whose call allocates its frame
+walk: may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, UnsupportedOperation, OSError, MemoryError, OverflowError; may allocate: line 276 is a generator, whose call allocates its frame
+unlink: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 368 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+remove: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 375 calls unlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+ScandirIterator__snk_iterate: may raise IndexError; may allocate: line 238 is a generator, whose call allocates its frame
 $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 21 calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
 [../../stdlib/snakehead_glob.py]
 Piece.__init__: noraise; noalloc

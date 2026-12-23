@@ -290,11 +290,11 @@ void mkdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
 void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> name,
               snakehead::Int mode = 511, bool exist_ok = false);
 
-// L362: def unlink(path: StrPath) -> None:
+// L365: def unlink(path: StrPath) -> None:
 // Remove a file (same as remove()).
 void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L370: def remove(path: StrPath) -> None:
+// L373: def remove(path: StrPath) -> None:
 // Remove a file (same as unlink()).
 void remove(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 

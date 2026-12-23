@@ -127,6 +127,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/iterator_classes.py::Broken.__next__": NEXT_UNHINTED,
     "tests/cases/os_errors.py::name": BY_DESIGN_ANY,
     "tests/cases/os_files.py::Named.__fspath__": PROTOCOL_CONFORMANCE,
+    "tests/cases/os_files.py::name_of": MODULE_SPELLING,
     "tests/cases/os_files.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/os_path.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/os_path.py::main:none": PARTIAL_TYPES,

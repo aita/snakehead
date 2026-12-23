@@ -828,7 +828,7 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
     SNK_PASS
 }
 
-// L362: def unlink(path: StrPath) -> None:
+// L365: def unlink(path: StrPath) -> None:
 // Remove a file (same as remove()).
 void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
 {
@@ -836,31 +836,31 @@ void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::bytes, snakehead::Int);
     snakehead::str p = ::snk::snakehead_files::fspath(path);
     snakehead::shadow::root<0>(snk_roots_, p);
-    // L365: r = lib.sys_unlink(encode_path(p))
+    // L368: r = lib.sys_unlink(encode_path(p))
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(p);
     snakehead::shadow::root<1>(snk_roots_, encode_path_1);
-    SNK_CHECK(365);
+    SNK_CHECK(368);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_unlink_,
                                                                        snakehead::ffi::of_bytes(encode_path_1)));
     snakehead::shadow::root<2>(snk_roots_, r);
     snakehead::shadow::root<1>(snk_roots_, encode_path_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(365);
+    SNK_CHECK(368);
     if (r < 0) {
-        // L367: raise path_error(r, p)
+        // L370: raise path_error(r, p)
         snakehead::OSError* path_error_1 = ::snk::snakehead_files::path_error(r, p);
-        SNK_CHECK(367);
-        SNK_RAISE(path_error_1, 367);
+        SNK_CHECK(370);
+        SNK_RAISE(path_error_1, 370);
     }
 }
 
-// L370: def remove(path: StrPath) -> None:
+// L373: def remove(path: StrPath) -> None:
 // Remove a file (same as unlink()).
 void remove(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
 {
     SNK_LIB_FRAME(void);
     ::snk::os::unlink(path);
-    SNK_CHECK(372);
+    SNK_CHECK(375);
 }
 
 // ../../stdlib/os/__init__.py's top, which the initialisation runs.

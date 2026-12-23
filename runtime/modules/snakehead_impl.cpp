@@ -65,6 +65,8 @@ module;
 #include <windows.h>
 #include <dbghelp.h>
 #include <malloc.h>
+#include <fcntl.h>   // _O_BINARY (text.cpp)
+#include <io.h>      // _setmode
 #endif
 // excpt.h (through <windows.h>) defines exception_code as _exception_code; errors.cpp's own
 // exception_code keeps its name.
