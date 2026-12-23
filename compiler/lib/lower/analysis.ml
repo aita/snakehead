@@ -27,7 +27,7 @@ and stmt_returns (s : stmt) =
   | Return _ | Raise _ -> true
   | If (_, a, b) -> always_returns a && always_returns b
   | Try (b, hs, o, _) -> (always_returns b || always_returns o) && List.for_all (fun h -> always_returns h.hbody) hs
-  | With (_, _, _, exit, b) -> exit.msig.ret <> TBool && always_returns b   (* a True __exit__ may swallow *)
+  | With (_, _, _, exit, b) -> not (exit_returns_truth exit) && always_returns b   (* a True __exit__ may swallow *)
   | _ -> false
 
 (* -- statements: children, variable occurrences, where locals are declared ----------

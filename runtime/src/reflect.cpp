@@ -286,7 +286,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
         if (is_float(v))
             store(*reinterpret_cast<double*>(p), v.float_value());
         else if (convert && is_int(v))
-            store(*reinterpret_cast<double*>(p), to_float(v.int_value()));
+            store(*reinterpret_cast<double*>(p), to_float_pending(v.int_value()));
         else
             return Status::wrong_type;
         return Status::ok;
@@ -301,7 +301,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
             if (is_float(v))
                 x = v.float_value();
             else if (convert && is_int(v))
-                x = to_float(v.int_value());
+                x = to_float_pending(v.int_value());
             else
                 return Status::wrong_type;
             if (t->width == 9) {
@@ -591,7 +591,7 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
         if (is_float(v) && (any || t->kind == snakehead::Kind::Float || t->kind == snakehead::Kind::Fixed))
             *out = v;
         else if (is_int(v) && (any || t->kind == snakehead::Kind::Int || t->kind == snakehead::Kind::Fixed))
-            *out = Any::of_float(to_float(v.int_value()));   // float(x), on both sides
+            *out = Any::of_float(to_float_pending(v.int_value()));   // float(x), on both sides
         else
             return Status::not_wanted;
         return Status::ok;
@@ -616,7 +616,7 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
             if (is_float(v))
                 x = v.float_value();
             else if (is_int(v) && t->kind != snakehead::Kind::Bool)
-                x = to_float(v.int_value());
+                x = to_float_pending(v.int_value());
             else
                 return Status::not_wanted;
             if (want.width == 8) {

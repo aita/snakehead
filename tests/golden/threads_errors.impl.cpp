@@ -151,7 +151,8 @@ void divide(snakehead::list<snakehead::str> out_, snakehead::Int n)
             out_.set(1000, "x");
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
-            out_.append(snakehead::format(total, " ", snakehead::exception_str(e)));
+            out_.append(snakehead::format(snakehead::int_text(total), " ",
+                                          snakehead::exception_str(e)));
             snakehead::shadow::root<2>(snk_roots_, total);
             snakehead::shadow::safe_point();
         }));

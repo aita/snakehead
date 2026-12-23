@@ -1,0 +1,3 @@
+same: noraise; noalloc
+$init: may raise ValueError; may allocate: line 27 allocates a E object (it escapes: stored in a literal at line 27)
+$start: may raise ValueError; may allocate: line 27 calls $init, which allocates a E object (it escapes: stored in a literal at line 27) (line 27)

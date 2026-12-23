@@ -70,6 +70,96 @@ let none_values (m : module_) =
   List.iter (fun ((f : func), _) -> body f.body) m.closures;
   List.iter (fun ((f : func), _) -> body f.body) m.method_closures
 
+(* The types that generic code hashes: a type parameter that is a dict key or a set element in a
+   generic function or class (in its signature, its fields, its bodies) must stand for a hashable type
+   wherever it is given one, whose hash is then generated as for `dict[Key, V]` written out
+   (Types.require_hashable). A generic body is checked once, whatever its parameters stand for, so
+   that is followed here over the whole program, through generic code that gives its own type
+   parameter on, and through the bases of classes (`class Rows(Repo[Key, Row])`). *)
+type generic = GFunc of string * string * int | GClass of string * string
+
+let hashed_type_args (p : program) =
+  let fkey (f : func) = GFunc (f.fmod, f.name, f.floc_.line)
+  and mkey (m : meth) = GFunc (m.mcls.cmod, m.mcls.cname ^ "." ^ m.mname, m.mloc.line)
+  and ckey (c : cls) = let g = generic_of c in GClass (g.cmod, g.cname) in
+  let names tps = List.map (fun (t : Syntax.Ast.type_param) -> t.tname) tps in
+  (* the type parameters hashed, and what each generic is given: at which place, by which one *)
+  let hashed = Hashtbl.create 16 and work = Queue.create () in
+  let given = Hashtbl.create 64 in
+  let hash scope n =
+    match List.find_opt (fun (_, ns) -> List.mem n ns) scope with
+    | Some (k, _) when not (Hashtbl.mem hashed (k, n)) -> Hashtbl.replace hashed (k, n) (); Queue.add (k, n) work
+    | _ -> () in
+  let give target ns tys scope loc =
+    if List.length ns = List.length tys then
+      List.iter2 (fun n t -> Hashtbl.add given (target, n) (t, scope, loc, !cur_mod)) ns tys in
+  let rec has_var = function
+    | TVar _ -> true
+    | TTuple ts | TUnion ts -> List.exists has_var ts
+    | TTupleOf t | TOptional t | TFrozenSet t -> has_var t
+    | _ -> false in
+  (* a key of type [t]: its type parameters are hashed; a part without one, where the generic code
+     is given it (at [loc]), must be hashable *)
+  let rec key ?(check = true) scope loc t =
+    if not (has_var t) then (if check then Types.require_hashable `Either loc t)
+    else match t with
+      | TVar n -> hash scope n
+      | TTuple ts | TUnion ts -> List.iter (key ~check scope loc) ts
+      | TTupleOf t | TOptional t | TFrozenSet t -> key ~check scope loc t
+      | _ -> () in
+  let seen = Hashtbl.create 64 in
+  let rec ty scope loc t =
+    match t with
+    | TInt | TFloat | TBool | TStr | TNone | TVar _ | TAny -> ()
+    | _ ->
+      (* (each type once in a scope) *)
+      let k = List.map fst scope in
+      let met = Option.value (Hashtbl.find_opt seen k) ~default:[] in
+      if not (List.exists (equal_ty t) met) then begin
+        Hashtbl.replace seen k (t :: met);
+        (match t with
+         | TDict (k, _) | TDictView (_, k, _) | TSet k | TFrozenSet k -> key ~check:false scope loc k
+         | TClass ({ origin = Some g; targs; _ } as c) when not c.cself ->
+           give (ckey g) (names g.tparams) targs scope loc;
+           Option.iter (fun b -> ty scope loc (TClass b)) c.base
+         | _ -> ());
+        ignore (Types.map_ty (fun u -> ty scope loc u; u) t)
+      end in
+  let expr scope (x : expr) =
+    ty scope x.loc x.ty;
+    match x.e with
+    | Call (Generic (f, tys), _, _) | GenericRef (f, tys) -> give (fkey f) (names f.fast.type_params) tys scope x.loc
+    | Call (GenericMethod (m, tys), _, _) -> give (mkey m) (names m.mast.type_params) tys scope x.loc
+    | Call (Builtin { bk = Hash _; _ }, [ y ], _) -> key ~check:false scope x.loc y.ty
+    | _ -> () in
+  let body scope (b : stmt list) =
+    List.iter (iter_stmt (fun s -> List.iter (iter_expr (expr scope)) (stmt_exprs s))) b;
+    List.iter (fun (v : var) -> ty scope Syntax.Ast.no_loc v.vty) (Cpp_shape.collect_vars [] b) in
+  let sig_ scope loc (s : signature) = List.iter (fun p -> ty scope loc p.pty) s.params; ty scope loc s.ret in
+  let func scope (f : func) =
+    let scope = if f.fast.type_params = [] then scope else (fkey f, names f.fast.type_params) :: scope in
+    sig_ scope f.floc_ f.fsig; body scope f.body in
+  let of_class (c : cls) = if c.tparams = [] then [] else [ (ckey c, names c.tparams) ] in
+  List.iter (fun (m : module_) ->
+      enter_mod m.mod_name;
+      List.iter (function
+          | IFunc f -> func [] f
+          | IClass c ->
+            let scope = of_class c in
+            Option.iter (fun b -> ty scope c.cloc (TClass b)) c.base;
+            List.iter (fun (f : field) -> ty scope f.floc f.fty) c.fields;
+            List.iter (fun (me : meth) ->
+                let scope = if me.mast.type_params = [] then scope else (mkey me, names me.mast.type_params) :: scope in
+                sig_ scope me.mloc me.msig; body scope me.mbody) c.methods
+          | IConst _ | IEnum _ -> ()) m.items;
+      List.iter (fun ((f : func), (o : func)) -> sig_ [ (fkey o, names o.fast.type_params) ] f.floc_ f.fsig;
+                  body [ (fkey o, names o.fast.type_params) ] f.body) m.closures;
+      List.iter (fun ((f : func), (o : cls)) -> sig_ (of_class o) f.floc_ f.fsig; body (of_class o) f.body) m.method_closures) p.modules;
+  while not (Queue.is_empty work) do
+    let k = Queue.pop work in
+    List.iter (fun (t, scope, loc, md) -> enter_mod md; key scope loc t) (Hashtbl.find_all given k)
+  done
+
 (* A dataclass hashed by its fields (a dict key or set element) hashes them as CPython's tuple
    of them would, which the runtime can do for ints, strs, bools, Enums and objects hashed so
    themselves; a float field is left out yet (CPython finds a nan only as the same object). *)
@@ -308,7 +398,8 @@ let cpython_diffs (p : program) =
       List.iter (fun ((fn : func), _) -> f fn) m.method_closures) (List.filter (fun (m : module_) -> not (Stdmods.is_std_module m.mod_name)) p.modules)
 
 let analyse (p : program) =
-  Instances.check p;
+  Instances.check p;   (* first: what follows the instances ends *)
+  hashed_type_args p;
   check_hashed p;
   check_type_args p;
   definite_assignment p;

@@ -650,6 +650,12 @@ bool truthy(T* p)
 {
     return p != nullptr;
 }
+// what an __exit__ returned, where it is no bool (errors.hpp's call_exit)
+template <class T>
+bool exit_suppresses(BaseException* e, const T& result)
+{
+    return e != nullptr && truthy(result);
+}
 }  // namespace detail
 
 // iter(xs) of a list: CPython's list iterator, which reads the element at its next index
