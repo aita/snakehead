@@ -138,34 +138,37 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
     SNK_LIB_FRAME(snakehead::str);
     snakehead::list<snakehead::str> prefixed_lines;
     SNK_ROOTS(snakehead::ctx(), decltype(text), decltype(prefix), decltype(predicate),
-              snakehead::list<snakehead::str>, snakehead::str);
+              snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::shadow::root<1>(snk_roots_, prefix);
     snakehead::shadow::root<2>(snk_roots_, predicate);
     snakehead::shadow::root<3>(snk_roots_, prefixed_lines);
-    for (snakehead::str line : text.splitlines(true)) {
-        snakehead::shadow::root<4>(snk_roots_, line);
-        // L65: if (not line.isspace()) if predicate is None else predicate(line):
-        //          prefixed_lines.append(prefix)
-        bool value_1;
-        if (predicate == nullptr) {
-            value_1 = !line.isspace_();
-        } else {
-            bool result_1 = predicate(line);
-            snakehead::shadow::root<4>(snk_roots_, line);
-            SNK_CHECK(65);
-            value_1 = result_1;
+    {
+        auto&& snk_held_1 = text.splitlines(true);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
+        for (snakehead::str line : snk_held_1) {
+            snakehead::shadow::root<5>(snk_roots_, line);
+            // L65: if (not line.isspace()) if predicate is None else predicate(line):
+            //          prefixed_lines.append(prefix)
+            bool value_1;
+            if (predicate == nullptr) {
+                value_1 = !line.isspace_();
+            } else {
+                bool result_1 = predicate(line);
+                snakehead::shadow::root<5>(snk_roots_, line);
+                SNK_CHECK(65);
+                value_1 = result_1;
+            }
+            if (value_1) {
+                prefixed_lines.append(prefix);
+                snakehead::shadow::root<1>(snk_roots_, prefix);
+            }
+            prefixed_lines.append(line);
+            snakehead::shadow::root<5>(snk_roots_, line);
         }
-        if (value_1) {
-            prefixed_lines.append(prefix);
-            snakehead::shadow::root<1>(snk_roots_, prefix);
-        }
-        prefixed_lines.append(line);
-        snakehead::shadow::root<4>(snk_roots_, line);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::str("").join(prefixed_lines);
 }
 

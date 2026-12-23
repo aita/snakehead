@@ -41,26 +41,29 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
 {
     snakehead::list<snakehead::str> prefixed_lines;
     SNK_ROOTS(snakehead::ctx(), decltype(text), decltype(prefix), decltype(predicate),
-              snakehead::list<snakehead::str>, snakehead::str);
+              snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::shadow::root<1>(snk_roots_, prefix);
     snakehead::shadow::root<2>(snk_roots_, predicate);
     snakehead::shadow::root<3>(snk_roots_, prefixed_lines);
-    for (snakehead::str line : text.splitlines(true)) {
-        snakehead::shadow::root<4>(snk_roots_, line);
-        if (predicate == nullptr ? !line.isspace_() : predicate(line)) {
-            snakehead::shadow::root<4>(snk_roots_, line);
-            prefixed_lines.append(prefix);
-            snakehead::shadow::root<1>(snk_roots_, prefix);
-        } else {
-            snakehead::shadow::root<4>(snk_roots_, line);
+    {
+        auto&& snk_held_1 = text.splitlines(true);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
+        for (snakehead::str line : snk_held_1) {
+            snakehead::shadow::root<5>(snk_roots_, line);
+            if (predicate == nullptr ? !line.isspace_() : predicate(line)) {
+                snakehead::shadow::root<5>(snk_roots_, line);
+                prefixed_lines.append(prefix);
+                snakehead::shadow::root<1>(snk_roots_, prefix);
+            } else {
+                snakehead::shadow::root<5>(snk_roots_, line);
+            }
+            prefixed_lines.append(line);
+            snakehead::shadow::root<5>(snk_roots_, line);
         }
-        prefixed_lines.append(line);
-        snakehead::shadow::root<4>(snk_roots_, line);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::str("").join(prefixed_lines);
 }
 

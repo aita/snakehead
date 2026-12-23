@@ -4,10 +4,10 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 39 53 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
 42 63 prefixed_lines: list[str] = []
 49 64 for line in text.splitlines(True):
-51 65 if (not line.isspace()) if predicate is None else predicate(line):
-53 66 prefixed_lines.append(prefix)
-58 67 prefixed_lines.append(line)
-64 68 return "".join(prefixed_lines)
+54 65 if (not line.isspace()) if predicate is None else predicate(line):
+56 66 prefixed_lines.append(prefix)
+61 67 prefixed_lines.append(line)
+67 68 return "".join(prefixed_lines)
 file shadow_roots.cppm shadow_roots.py
 28 39 class Resource:
 47 52 class Boom(Exception):
