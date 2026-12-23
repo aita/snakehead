@@ -24,6 +24,14 @@ type kept = { t : L.term; fact : int option; edges : proof option list }
    reached, for one that has it. *)
 type meet = { number : int; kind : string; at : place; atoms : (int * L.term list) list; unreached : proof option list; kept : kept list }
 
+(* A rule whose fact a checker can see from more than the fact: `a | b` and `a ^ b` are below
+   2**[bits] where both operands are, and are not negative. [value]: the result; [proofs]: 0 <= a,
+   a < 2**bits, 0 <= b, b < 2**bits. *)
+type rule = { op : string; bits : int; value : L.term; operands : L.term list; proofs : proof list }
+
+(* a fact, where it was found, and the meet that kept it or the rule that gave it *)
+type found = { t : L.term; place : place; by_meet : int option; by_rule : rule option }
+
 type goal = { gkind : string; gat : place; text : string; used : unit -> bool; proof : proof }
 
 type atom = { name : string; lo : int option; hi : int option; defs : L.term list }
@@ -31,7 +39,7 @@ type atom = { name : string; lo : int option; hi : int option; defs : L.term lis
 type func = {
   fname : string;
   info : int -> atom;
-  born : (int, L.term * place * int option) Hashtbl.t;  (** each fact, where it was found, and the meet that kept it *)
+  born : (int, found) Hashtbl.t;
   mutable meets : meet list;
   mutable goals : goal list;
   mutable count : int;  (** the meets numbered *)
@@ -82,12 +90,13 @@ let func b (f : func) =
       List.iter term (f.info a).defs
     end
   and term (t : L.term) = List.iter atom (L.atoms t) in
-  let fact i = if not (Hashtbl.mem facts i) then begin
+  let rec fact i = if not (Hashtbl.mem facts i) then begin
       Hashtbl.replace facts i ();
-      let t, _, _ = Hashtbl.find f.born i in
-      term t
-    end in
-  let proof (p : proof) =
+      let found = Hashtbl.find f.born i in
+      term found.t;
+      Option.iter (fun (r : rule) -> term r.value; List.iter term r.operands; List.iter proof r.proofs) found.by_rule
+    end
+  and proof (p : proof) =
     Option.iter term p.goal;
     Array.iter term p.cert.hyps;
     List.iter (function Fact i -> fact i | Low a | High a | Def (a, _) -> atom a | Goal -> ()) p.why in
@@ -95,7 +104,7 @@ let func b (f : func) =
   List.iter (fun m ->
       List.iter (fun (a, vs) -> atom a; List.iter term vs) m.atoms;
       List.iter (Option.iter proof) m.unreached;
-      List.iter (fun k -> term k.t; Option.iter fact k.fact; List.iter (Option.iter proof) k.edges) m.kept) f.meets;
+      List.iter (fun (k : kept) -> term k.t; Option.iter fact k.fact; List.iter (Option.iter proof) k.edges) m.kept) f.meets;
   let numbered h =
     let xs = List.sort Int.compare (Hashtbl.fold (fun k () acc -> k :: acc) h []) in
     let place = Hashtbl.create 64 in
@@ -128,13 +137,16 @@ let func b (f : func) =
            let i = f.info a in
            obj b [ ("name", fun b -> string b i.name); ("lo", fun b -> opt number b i.lo); ("hi", fun b -> opt number b i.hi); ("defs", fun b -> list term b i.defs) ]) b atoms);
       ("facts", fun b -> rows (fun b i ->
-           let t, at, found = Hashtbl.find f.born i in
-           obj b [ ("t", fun b -> term b t); ("at", fun b -> place b at); ("meet", fun b -> opt int b (Option.bind found meet)) ]) b facts);
+           let found = Hashtbl.find f.born i in
+           obj b [ ("t", fun b -> term b found.t); ("at", fun b -> place b found.place); ("meet", fun b -> opt int b (Option.bind found.by_meet meet));
+                   ("rule", fun b -> opt (fun b (r : rule) ->
+                        obj b [ ("k", fun b -> string b r.op); ("bits", fun b -> int b r.bits); ("value", fun b -> term b r.value);
+                                ("of", fun b -> list term b r.operands); ("proofs", fun b -> list proof b r.proofs) ]) b found.by_rule) ]) b facts);
       ("meets", fun b -> rows (fun b m ->
            obj b [ ("k", fun b -> string b m.kind); ("at", fun b -> place b m.at);
                    ("atoms", fun b -> list (fun b (a, vs) -> obj b [ ("atom", fun b -> int b (atom a)); ("values", fun b -> list term b vs) ]) b m.atoms);
                    ("unreached", fun b -> list (opt proof) b m.unreached);
-                   ("facts", fun b -> list ~sep:",\n     " (fun b k ->
+                   ("facts", fun b -> list ~sep:",\n     " (fun b (k : kept) ->
                         obj b [ ("t", fun b -> term b k.t); ("fact", fun b -> opt int b (Option.map fact k.fact)); ("edges", fun b -> list (opt proof) b k.edges) ]) b m.kept) ])
            b meets);
       ("goals", fun b -> rows (fun b g ->
@@ -145,7 +157,7 @@ let func b (f : func) =
 let write path (modules : (string * string) list) =
   let b = Buffer.create 65536 in
   let of_module m = List.rev (List.filter_map (fun (k, f) -> if k = m && (f.goals <> [] || f.meets <> []) then Some f else None) !funcs) in
-  Buffer.add_string b "{\"format\": \"snakehead-relations\", \"version\": 1, \"modules\": ";
+  Buffer.add_string b "{\"format\": \"snakehead-relations\", \"version\": 2, \"modules\": ";
   list ~sep:",\n" (fun b (m, source) ->
       Buffer.add_string b "\n {\"module\": ";
       string b m;

@@ -368,6 +368,11 @@ class Maker:
         if self.r.random() < 0.05:
             return self.pick("int(w)", "int(s)", "int(w) + 1")
         if self.r.random() < 0.06:
+            # bits: operands at a power of two, just past it, and below 0
+            edge = lambda: self.r.choice([f"({self.var()} & {self.r.choice([3, 7, 8, 15])})", str(self.r.choice([-8, -1, 0, 1, 3, 4, 7, 8, 9, 255, 256])),
+                                          self.var(), f"bs[{self.pick('0', '1', '2')}]", f"({self.var()} % {self.r.choice([4, 8, 9])})"])
+            return f"{edge()} {self.pick('|', '^', '^')} {edge()}"
+        if self.r.random() < 0.06:
             # a byte, a place, a count: results inside constant bounds
             xs = self.lst()
             return self.pick(f"bs[{self.pick('0', '1', '2', '-1', self.var())}]", "bytearray(bs).pop()", f"{xs}.count({self.var()})", f"{xs}.index({self.var()})",
@@ -425,6 +430,11 @@ class Maker:
         """One operation the compiler has answers for."""
         xs = self.lst()
         i = self.index(xs)
+        if self.r.random() < 0.06:
+            v, w, k = self.var(), self.var(), self.r.choice([3, 4, 7, 8])
+            self.line(depth, f"if {self.pick('0', '0', '-1')} <= {v} <= {k} and 0 <= {w} <= {self.r.choice([3, 4, 7, 8])}:")
+            self.line(depth + 1, f"t += tb[{v} {self.pick('|', '^')} {w}]")
+            return
         self.line(depth, self.r.choice([
             f"t += {xs}[{i}]", f"t += {xs}[{i}]", f"{xs}[{i}] = t", f"{xs}[{i}] += 1", f"k = {xs}[{i}]",
             f"t += {self.term()} // {self.var()}", f"t = t % {self.var()}", f"t += 5 >> {self.var()}", f"t += {xs}.pop()",
@@ -587,6 +597,7 @@ class Maker:
         self.line(1, "w = u8(b)")
         self.line(1, "s = i8(c)")
         self.line(1, "bs = bytes([7, 200, 2])")
+        self.line(1, "tb = [0] * 8")
         self.line(1, f"i = {self.r.choice(['0', '0', 'a', 'b', 'len(xs)'])}")
         self.line(1, f"j = {self.r.choice(['0', 'len(xs)', 'len(xs) - 1', 'c'])}")
         self.line(1, f"k = {self.r.choice(['0', '1', 'b'])}")
@@ -795,13 +806,17 @@ def tampered(snakehead: Path) -> int:
     line left out. (Another proof may still be right, as one with an unneeded hypothesis; these are not.)"""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp, "p.json")
-        subprocess.run([str(snakehead), "check", "--no-ast-compare", "--certificates", str(path), str(ROOT / "tests/relations/proven.py")],
-                       capture_output=True, check=True)
-        text = path.read_text(encoding="utf-8")
 
-        def refused(change: Callable[[dict[str, Any]], None]) -> bool:
-            j = json.loads(text)
-            change(next(f for m in j["modules"] for f in m["functions"] if f["name"] == "bisect"))
+        def written(file: str) -> str:
+            subprocess.run([str(snakehead), "check", "--no-ast-compare", "--certificates", str(path), str(ROOT / "tests/relations" / file)],
+                           capture_output=True, check=True)
+            return path.read_text(encoding="utf-8")
+
+        texts = {"bisect": written("proven.py"), "pearson": written("bits.py")}
+
+        def refused(change: Callable[[dict[str, Any]], None], function: str = "bisect") -> bool:
+            j = json.loads(texts[function])
+            change(next(f for m in j["modules"] for f in m["functions"] if f["name"] == function))
             path.write_text(json.dumps(j), encoding="utf-8")
             return any(certificates.check(path)[1:])
 
@@ -826,11 +841,24 @@ def tampered(snakehead: Path) -> int:
             "a loop's value another one": lambda f: [v.update(k=str(int(v["k"]) - 9)) for a in loop(f)["atoms"] for v in a["values"]] and None,
             "a missing proof": lambda f: f.update(complete=False),
         }
+        def rule(f: dict[str, Any]) -> dict[str, Any]:
+            found: dict[str, Any] = next(x["rule"] for x in f["facts"] if x["rule"] is not None)
+            return found
+
+        rules: dict[str, Callable[[dict[str, Any]], None]] = {
+            "a rule's bits another number": lambda f: rule(f).update(bits=7),
+            "a rule without a proof": lambda f: rule(f)["proofs"].pop(),
+            "a rule of another operation": lambda f: rule(f).update(k="add"),
+            "a rule's operand another one": lambda f: rule(f)["of"][0].update(k="1"),
+        }
         missed = [what for what, change in cases.items() if not refused(change)]
+        missed += [what for what, change in rules.items() if not refused(change, "pearson")]
+        missed += [] if not refused(lambda f: None, "pearson") else ["the document of bits.py as it was written"]
         missed += [] if not refused(lambda f: None) else ["the document as it was written"]
     for what in missed:
         print(f"FAIL the checker of certificates: {what}")
-    print(f"{len(cases) + 1 - len(missed)} of {len(cases) + 1} documents judged right by the checker of certificates")
+    count = len(cases) + len(rules) + 2
+    print(f"{count - len(missed)} of {count} documents judged right by the checker of certificates")
     return len(missed)
 
 

@@ -71,6 +71,11 @@ class Function:
         self.count = 0
         for f in j["facts"]:
             need(f["meet"] is None or 0 <= f["meet"] < len(j["meets"]), "a fact's meet")
+        for i, (f, t) in enumerate(zip(j["facts"], self.facts)):
+            if f["rule"] is not None:
+                need(f["meet"] is None, "a rule's fact is no meet's")
+                self.rule(f["rule"], t)
+                need(all(at[0] < i for p in f["rule"]["proofs"] for kind, *at in p["why"] if kind == "fact"), "a rule's proofs use older facts")
         for m in j["meets"]:
             self.meet(m)
         # a fact a meet kept is one that meet proves
@@ -106,6 +111,16 @@ class Function:
         need(not last[1] and last[0] < 0, "the last line is no contradiction")
         return goal
 
+    def rule(self, r: Any, fact: Term) -> None:
+        """a | b and a ^ b of 0 <= a, b < 2**k are below 2**k."""
+        need(r["k"] in ("or", "xor") and r["bits"] >= 0, "a rule's kind")
+        value = term(r["value"], self.n)
+        top: Term = (2 ** r["bits"] - 1, {})
+        need(fact == plus(top, value, -1), "the fact a rule gives")
+        need(len(r["of"]) == 2, "a rule's operands")
+        want = [g for t in (term(o, self.n) for o in r["of"]) for g in (t, plus(top, t, -1))]
+        need([self.proof(p) for p in r["proofs"]] == want, "a rule's proofs")
+
     def meet(self, m: Any) -> None:
         need(m["k"] in ("join", "loop"), "a meet's kind")
         edges = len(m["unreached"])
@@ -134,8 +149,8 @@ class Function:
 def check(path: Path) -> tuple[int, list[str], list[str]]:
     """How many proofs hold, what is refused, and the functions whose document says it is not complete."""
     j = json.loads(path.read_text(encoding="utf-8"))
-    if j.get("format") != "snakehead-relations" or j.get("version") != 1:
-        return 0, ["not the relations' format, version 1"], []
+    if j.get("format") != "snakehead-relations" or j.get("version") != 2:
+        return 0, ["not the relations' format, version 2"], []
     held, refused, partial = 0, list[str](), list[str]()
     for m in j["modules"]:
         for f in m["functions"]:

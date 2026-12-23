@@ -1,5 +1,4 @@
-line 18, in main: t[data[i] ^ ba[i]]: `data[i] ^ ba[i] < len(t)` is not proven
-1 of 17 list indexes keep their bounds check
+0 of 17 list indexes keep their bounds check
 line 11, in main: 0 <= c
     h1: 0 <= c
     h2: c + 1 <= 0
@@ -40,6 +39,14 @@ line 17, in main: i < len(data)
     h1: the pass of line 16 + 1 <= len(b"abc")
     h2: len(b"abc") <= the pass of line 16
     s1 = h1 + h2
+line 18, in main: 0 <= data[i] ^ ba[i]
+    h1: 0 <= data[i] ^ ba[i]
+    h2: data[i] ^ ba[i] + 1 <= 0
+    s1 = h1 + h2
+line 18, in main: data[i] ^ ba[i] < len(t)
+    h1: data[i] ^ ba[i] <= 255
+    h2: 256 <= data[i] ^ ba[i]
+    s1 = h2 + h1
 line 18, in main: 0 <= i
     h1: 0 <= the pass of line 16
     h2: the pass of line 16 + 1 <= 0

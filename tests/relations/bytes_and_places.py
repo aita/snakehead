@@ -1,5 +1,5 @@
 """Results inside bounds whatever the arguments are: bytes, places, counts (docs/design/relations.md, section 2).
-Every index here is proven but that of an xor, bounded by the sum of its operands only."""
+Every index here is proven."""
 
 
 def main() -> None:

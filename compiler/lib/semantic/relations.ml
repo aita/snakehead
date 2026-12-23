@@ -259,7 +259,7 @@ let add_fact fn (st : state) (t : L.term) =
   else
     let f = { t; stamp = 0 } in
     let id = fresh_id fn in
-    Option.iter (fun (log : C.func) -> Hashtbl.replace log.born id (t, place fn.at, None)) fn.log;
+    Option.iter (fun (log : C.func) -> Hashtbl.replace log.born id { t; place = place fn.at; by_meet = None; by_rule = None }) fn.log;
     { st with facts = IMap.add id f st.facts;
               about = List.fold_left (fun m a -> IMap.update a (fun l -> Some (f :: Option.value l ~default:[])) m) st.about (L.atoms t) }
 
@@ -611,6 +611,27 @@ let quotient fn (t : L.term) k : L.term =
 
 let power_of_two n = n > 0 && n land (n - 1) = 0
 
+(* Both operands of an | or a ^ are not negative (known already): where both are below 2**k, k the
+   least there is by their constant bounds, so is the result [x]. *)
+let below_bits fn op (x : L.term) (a : L.term) (b : L.term) =
+  match (bounds fn fn.cur a, bounds fn fn.cur b) with
+  | (_, Some ha), (_, Some hb) when max ha hb < 1 lsl 60 ->
+    let rec bits k = if max ha hb < 1 lsl k then k else bits (k + 1) in
+    let k = bits 0 in
+    let top = L.const ((1 lsl k) - 1) in
+    let sides = [ (fun () -> a); (fun () -> L.sub top a); (fun () -> b); (fun () -> L.sub top b) ] in
+    if List.for_all (holds ~wide:true fn fn.cur) sides then begin
+      let before = fn.cur in
+      know fn (fun () -> L.sub top x);
+      Option.iter (fun (log : C.func) ->
+          let proofs = List.filter_map (again ~wide:true fn log before) sides in
+          IMap.iter (fun i f -> if not (IMap.mem i before.facts) then
+                        match Hashtbl.find_opt log.born i with
+                        | Some found when L.equal f.t found.t -> Hashtbl.replace log.born i { found with by_rule = Some { op; bits = k; value = x; operands = [ a; b ]; proofs } }
+                        | _ -> ()) fn.cur.facts) (logged fn)
+    end
+  | _ -> ()
+
 (* The mathematical value of an operation of two ints, where a term can say it or an atom with
    what is known of it; None: nothing is. *)
 let arith fn (op : A.binop) (a : L.term) (b : L.term) : L.term option =
@@ -652,8 +673,10 @@ let arith fn (op : A.binop) (a : L.term) (b : L.term) : L.term option =
     let na = nonneg a and nb = nonneg b in
     if na || nb then atom "&" (fun () -> (if na then between0 a else []) @ if nb then between0 b else []) else None
   | (A.BitOr | A.BitXor) when nonneg a && nonneg b ->
-    atom (if op = A.BitOr then "|" else "^") (fun () ->
-        between0 (L.add a b) @ if op = A.BitOr then [ (fun x -> L.sub x a); (fun x -> L.sub x b) ] else [])
+    let x = atom (if op = A.BitOr then "|" else "^") (fun () ->
+        between0 (L.add a b) @ if op = A.BitOr then [ (fun x -> L.sub x a); (fun x -> L.sub x b) ] else []) in
+    Option.iter (fun x -> below_bits fn (if op = A.BitOr then "or" else "xor") x a b) x;
+    x
   | _ -> None
 
 (* a quotient, a remainder or a mask of values of a type, by a constant above 0, is one too *)
@@ -736,7 +759,7 @@ let number_meet (log : C.func) = log.count <- log.count + 1; log.count - 1
 let from_meet (log : C.func) number ~(before : state) (st : state) (kept : L.term list) =
   IMap.iter (fun i f -> if List.memq f.t kept && not (IMap.mem i before.facts) then
                 match Hashtbl.find_opt log.born i with
-                | Some (t, at, _) -> Hashtbl.replace log.born i (t, at, Some number)
+                | Some found -> Hashtbl.replace log.born i { found with by_meet = Some number }
                 | None -> ()) st.facts
 
 (* A meet for the log. [st]: the state after it; [kept]: its facts, each with the state of each edge
@@ -1709,7 +1732,13 @@ and for_range fn (s : stmt) (v : var) start stop k body =
 and written (s : stmt) : (expr * expr) list * (expr * expr) list =
   let cmps = ref [] and idx = ref [] and nc = ref 0 and ni = ref 0 in
   let cmp a b = if !nc < 16 && is_num a.ty && is_num b.ty then begin incr nc; cmps := (a, b) :: !cmps end in
-  let index l i = if !ni < 16 && indexable l.ty then begin incr ni; idx := (l, i) :: !idx end in
+  let rec index l (i : expr) =
+    if !ni < 16 && indexable l.ty then begin
+      incr ni;
+      idx := (l, i) :: !idx;
+      (* table[h ^ b] is inside where h and b are, of a table as long as a power of two *)
+      match i.e with Arith (A.(BitOr | BitXor), a, b) -> index l a; index l b | _ -> ()
+    end in
   let rec e (x : expr) =
     (match x.e with
      | Compare (A.(Lt | LtE | Gt | GtE | NotEq | Eq), a, b) -> cmp a b

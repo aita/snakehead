@@ -59,6 +59,7 @@ same value, wrapped or not. With `--no-bigint` an `int` follows the same rule as
 | `x % k`, `x & (2**c - 1)` | `x - k*q`, with the same `q` |
 | `x // n`, `x % n`, `n` a term proven above 0 | `0 <= x % n < n`; and if `x >= 0`, `x % n <= x`, `0 <= x // n <= x` |
 | `min`, `max`, `abs`, `&` with a non-negative operand | the inequalities each gives |
+| `a \| b`, `a ^ b` of two values not negative | at least 0, at most `a + b`; an `\|` at least each; and below `2**k` where both are, `k` the least there is by their constant bounds, up to 60 |
 | `a * b` of two values | a new atom; only that it is not negative where neither operand is. Products are not reasoned about |
 | `len()` of a new object | a display's number of items, `[x] * n`, `a + b`, `xs[a:b]`, `list(xs)`, `sorted(xs)`: terms of what they are made from; `s.split(sep)`: at least 1 |
 | `for i in range(a, b, k)` | `a <= i <= b - 1` and `i = a + k*t`, `t` the number of the pass; the mirror image for `k < 0`; after a loop without `break`, that the range is used up |
@@ -194,7 +195,8 @@ holds of the new atoms at every pass are
 - each against its value before the loop, both ways; against 0; against each other;
 - the facts from before the loop about the old value;
 - the two sides of each comparison written in the loop, in either order and with one to spare, and
-  each index written in it against its container's length;
+  each index written in it against its container's length (of `h ^ b` and `h | b` also `h` and `b`:
+  `h = table[h ^ b]`);
 - its distance from its value before the loop against the number of passes
   (`k <= i`, `len(ys) == i`), and the distances of two of them against each other, or of one
   against the sum of two others (a merge's `k == i + j`).
@@ -344,7 +346,7 @@ check c = true    -> ~ (forall h, In h (hyps c) -> 0 <= eval v h)
 The second follows from the first; and with the hypotheses facts that hold and `-g - 1`, it gives `0 <= g`.
 ### The document
 
-`snakehead check --certificates FILE` writes `{"format": "snakehead-relations", "version": 1, "modules": [...]}`, a
+`snakehead check --certificates FILE` writes `{"format": "snakehead-relations", "version": 2, "modules": [...]}`, a
 module being `{"module", "file", "functions"}`. A change of what a document may hold is a new version. A function is
 
 | Key | Value |
@@ -352,13 +354,18 @@ module being `{"module", "file", "functions"}`. A change of what a document may 
 | `name` | as `--relations` names it; one for each instance of a function checked once per type |
 | `complete` | whether every proof the walk relied on is here. `false` where the last walk of a loop's body met a limit that the one before did not: then some proof is `null`, and a checker takes nothing of the function as proven |
 | `atoms` | `{name, lo, hi, defs}`, numbered by their place: the bounds every value of it has (`null`: none), and the inequalities that define it (a quotient's two) |
-| `facts` | `{t, at, meet}`, numbered by their place: `t >= 0`, found at the statement `at` (`[line, column]`); `meet`: the join or loop that kept it, or `null` where a rule of section 2 gives it |
+| `facts` | `{t, at, meet, rule}`, numbered by their place, older ones first: `t >= 0`, found at the statement `at` (`[line, column]`); `meet`: the join or loop that kept it, or `null` where a rule of section 2 gives it; `rule`: below, or `null` |
 | `meets` | the joins and loops, below |
 | `goals` | `{k, at, text, used, proof}`: `k` is `index`, `nonzero`, `count`, `nonempty` (an answer of section 6), `low` or `high` (a constant bound), or `side` (what a rule of the walk asked before it used it: that an operand is not negative, say). `used` is `false` where the operation was asked about twice and the other answer is weaker |
 
 **A proof** is a certificate with two keys more: `goal`, the term proven not negative (`null`: that the facts cannot
 all hold), and `why`, one entry for each hypothesis: `["fact", n]`, `["lo", a]` (`a - lo`), `["hi", a]` (`hi - a`),
 `["def", a, i]`, or `["goal"]`, the negated goal.
+
+**A rule** is what a fact needs beside the program's text: `{k, bits, value, of, proofs}`, `k` being `or` or `xor`. The fact
+is `2**bits - 1 - value`; `of` are the operands `a` and `b`, and `proofs` those of `a`, `2**bits - 1 - a`, `b` and
+`2**bits - 1 - b`, from older facts only. The lemma is that of two numbers of `bits` bits. That `value` is the
+operation of these operands is of the kind of the next section's second point. (Version 2 added it.)
 
 **A meet** is `{k, at, atoms, unreached, facts}`, `k` being `join` (its edges are the two sides) or `loop` (the first edge
 is the entry, the others the ends of a pass: the end of the body, each `continue`).
