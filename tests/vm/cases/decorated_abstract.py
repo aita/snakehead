@@ -22,7 +22,7 @@ class Base(ABC):
 
     @abstractmethod
     @log
-    def dots(self) -> None: ...
+    def dots(self) -> "None": ...
 
     @abstractmethod
     @log

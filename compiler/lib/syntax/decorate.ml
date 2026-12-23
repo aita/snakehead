@@ -804,7 +804,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
          one that returns None is a method as another, which super().m() may call *)
       let bodyless = List.for_all (fun (s : A.stmt) -> match s.s with
           | A.Pass | A.Expr { desc = A.Constant (A.Ellipsis | A.Str _); _ } -> true | _ -> false) f.body in
-      let none = match f.returns with Some { desc = A.Constant A.None_; _ } -> true | _ -> false in
+      let none = match f.returns with Some { desc = A.Constant (A.None_ | A.Str "None"); _ } -> true | _ -> false in
       if bodyless && not none && List.exists (named [ "abstractmethod" ]) above then
         ([ { A.s = A.FunctionDef { f with decorators = above @ below_all }; sloc = at } ], [])
       else
