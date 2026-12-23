@@ -1581,8 +1581,13 @@ and seq_k fx sx (items : (expr * string * bool) list) : C.stmt list * (C.expr * 
           if hint <> "" && not (Hashtbl.mem fx.names hint) && not (Hashtbl.mem fx.shadow hint) then fresh_plain fx hint
           else fresh fx (if hint <> "" then hint else match x.e with Call (c, _, _) -> callee_name c | _ -> "tmp") in
         Hashtbl.replace fx.temps t ();
+        (* a borrowed iterator (a snakehead::Borrowed, not a pointer): the iterator is held, borrowed
+           where it is passed *)
+        let c, passed = match c with
+          | C.Call ((C.Id "snakehead::borrow" as f), [ it ]) -> (it, C.Call (f, [ C.Id t ]))
+          | _ -> (c, C.Id t) in
         pre := !pre @ [ C.s (C.Decl (temp_ty x k, t, C.Eq c)) ];
-        out := (C.Id t, k) :: !out
+        out := (passed, k) :: !out
       end else out := (c, k) :: !out) arr;
   (!pre, List.rev !out)
 

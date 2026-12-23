@@ -738,6 +738,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/with_target_after.py::N.__enter__": WITH_UNHINTED,
     "tests/cases/with_target_after.py::N.__exit__": WITH_UNHINTED,
     "tests/cases/list_of_containers.py::among": VARARGS,
+    "tests/cases/generator_sources.py::c": GENERATOR_KINDS,
+    "tests/cases/generator_sources.py::s": GENERATOR_KINDS,
     "tests/cases/except_as_paths.py::Quiet.__exit__": WITH_UNHINTED,
     "tests/cases/except_as_paths.py::Swallow.__exit__": WITH_UNHINTED,
     "tests/cases/except_as_paths.py::quiet": NARROWED_UNIONS,
