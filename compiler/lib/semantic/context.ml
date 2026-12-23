@@ -167,6 +167,11 @@ module Hidden = struct
   (* the value of `a = b = v`, evaluated once and assigned to each target *)
   let chained (loc : A.loc) = h (Printf.sprintf "chained%d_%d" loc.line loc.col)
 
+  (* the iterable list(), tuple() or set() takes every item of, and the list of a tuple's *)
+  let taken (loc : A.loc) = h (Printf.sprintf "taken%d_%d" loc.line loc.col)
+
+  let taken_items (loc : A.loc) = h (Printf.sprintf "taken_items%d_%d" loc.line loc.col)
+
   (* the element of any(it) and all(it) over an iterable *)
   let elt = h "elt"
 

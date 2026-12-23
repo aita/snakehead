@@ -420,11 +420,21 @@ assigned, which is CPython's order. In `__init__` a field assigned so is declare
 `self.x = v`. **Chained assignment** (`a = b = v`) evaluates `v` once into a hidden local
 (`Hidden.chained`; a constant is assigned as itself) and assigns the targets from left to
 right; an empty container there (`a = b = []`) is rejected, since its type would come from
-neither target. Starred targets (`first, *rest = xs`) are not supported yet. At a module's top both are rejected for now: a module variable is assigned one name at a time there (`tests/rejects/module_chained.py`).
+neither target. Starred targets (`first, *rest = xs`) are not supported yet.
 
 `tuple(x)` makes a tuple of a list's items as they are then (`snakehead::to_tuple`, which
-copies them: a later change to the list does not reach it), and of a tuple itself (the same
-value, as CPython gives it); `tuple()` is `()`. `x in t` of a fixed tuple of one item type
+copies them: a later change to the list does not reach it), of another iterable's (below), and of
+a tuple itself (the same value, as CPython gives it); `tuple()` is `()`.
+
+**`list(x)`, `tuple(x)` and `set(x)` take any iterable** but a set (its order: "Dicts and sets"):
+a `range()` and an iterator the checker sees without checking the argument (a generator's call,
+`map()`, a local) by the comprehension that takes their items; an iterator any other expression
+gives, held in a hidden local first (`Check.items_taken`); a str's code points; a fixed tuple's
+items as a list display of them (evaluated once; its items need one type, as the display's).
+`sorted()`, `sum()`, `min()`, `max()` and `frozenset()` take a `range()` the same way.
+`tests/cases/from_iterables.py`.
+
+`x in t` of a fixed tuple of one item type
 compares `x` with each item by `==` (`snakehead::py_contains`); a tuple of several item types
 is rejected, and a u64 is not looked up there yet. The order comparisons `<`, `<=`, `>`, `>=`
 of two tuples of one type compare the items in turn (`std::pair`'s and `std::tuple`'s
@@ -576,7 +586,8 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   `any`, `all`, `str.join`), which take them through the comprehension that collects them. So
   do generators: a generator call, or a generator (any `Iterator[T]`) held in a local or in a
   field of self or of a local (`sorted(g)`, `list(self.items)`); an iterator given by another
-  expression (a method's result) is not taken yet: assign it to a local first.
+  expression (a method's result) is taken by `list()`, `tuple()` and `set()` ("Tuples"); for the
+  other builtins assign it to a local first.
   - `iter()` of a list follows CPython's list iterator (it sees appends, and stays at its end
     once it got there); of a str, its code points; of a generator, the generator. `for x in
     iter(xs)` is `for x in xs`.
