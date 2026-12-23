@@ -13,7 +13,8 @@ def walking() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, 
 def files() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, BaseException, TypeError, ZeroDivisionError, OverflowError; may allocate
 def descriptors() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, RecursionError, IndexError, KeyboardInterrupt, UnicodeEncodeError, io.UnsupportedOperation, MemoryError, BaseException, TypeError; may allocate
 def environment() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyError, RecursionError, KeyboardInterrupt, IndexError, io.UnsupportedOperation; may allocate
+def name_of(entry: DirEntry) -> str: may raise RecursionError; noalloc
 def main() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, KeyError, OSError, io.UnsupportedOperation, TypeError, ZeroDivisionError; may allocate
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, RecursionError, KeyboardInterrupt, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, KeyError, OSError, io.UnsupportedOperation, TypeError, ZeroDivisionError; may allocate
 def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, RecursionError, KeyboardInterrupt, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, KeyError, OSError, io.UnsupportedOperation, TypeError, ZeroDivisionError; may allocate
-cpp-interface 384883e3838606fb8db1c9f5c2c3a91b
+cpp-interface 75c627bc1374bdb4982e9ac472e7c095

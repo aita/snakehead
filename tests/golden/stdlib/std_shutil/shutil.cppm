@@ -502,7 +502,7 @@ void _list(snakehead::str path);
 
 export namespace snk::shutil {
 
-// L303: def rmtree(path: StrPath, ignore_errors: bool = False, *, onexc: Callable[[Callable[[str], None], str, OSError], None] | None = None) -> None:
+// L303: def rmtree(path: StrPath, ignore_errors: bool = False, *, onexc: Callable[[Callable[[str], None], str, BaseException], None] | None = None) -> None:
 // Recursively delete a directory tree.
 //
 // If ignore_errors is set, errors are ignored; otherwise, if onexc
@@ -513,7 +513,7 @@ export namespace snk::shutil {
 // onexc is None, the exception is reraised.
 void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
             bool ignore_errors = false,
-            snakehead::fn<void(snakehead::fn<void(snakehead::str)>, snakehead::str, snakehead::OSError*)> onexc = nullptr);
+            snakehead::fn<void(snakehead::fn<void(snakehead::str)>, snakehead::str, snakehead::BaseException*)> onexc = nullptr);
 
 // L342: def move(src: StrPath, dst: StrPath, copy_function: Callable[[str, str], str] | None = None) -> str:
 // Recursively move a file or directory to another location. This is

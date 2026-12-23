@@ -254,6 +254,7 @@ def main() -> None:
     shout(sys.stdout, "loud")
     print("between")
     sys.stdout.write("no newline;")
+    sys.stdout.flush()   # (without it CPython writes the bytes before the text that waits)
     sys.stdout.buffer.write(b" bytes\n")
     print("flushed", flush=True)
     print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())

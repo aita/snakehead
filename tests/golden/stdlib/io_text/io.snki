@@ -55,7 +55,6 @@ class FileIO(RawIOBase): heap
   def __init__(file: PathLike | int | str, mode: str, closefd: bool) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes file, closefd
   def shown_name() -> str: may allocate
   def name() -> str: may raise TypeError; noalloc
-  def remove_with(path: str, kind: int) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError; may allocate; escapes path, kind
   def _check_closed() -> None: may raise ValueError; noalloc
   def __enter__() -> FileIO: may raise ValueError; noalloc; escapes self
   def mode() -> str: noalloc
@@ -273,4 +272,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 2fec54bc5f46afb9b9bde26a0990b19b
+cpp-interface 84bf4457587a96bdb4610f96d338a287

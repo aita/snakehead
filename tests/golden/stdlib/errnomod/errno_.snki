@@ -1,0 +1,8 @@
+snakehead-interface 1
+module errno_ (errno.py)
+imports 
+def code() -> int: may raise RecursionError; noalloc
+class Err: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+cpp-interface 90bd015d3a0b42e2cc19bd8b71359680

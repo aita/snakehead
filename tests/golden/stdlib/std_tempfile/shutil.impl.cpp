@@ -734,7 +734,7 @@ void _list(snakehead::str path)
 
 namespace snk::shutil {
 
-// L303: def rmtree(path: StrPath, ignore_errors: bool = False, *, onexc: Callable[[Callable[[str], None], str, OSError], None] | None = None) -> None:
+// L303: def rmtree(path: StrPath, ignore_errors: bool = False, *, onexc: Callable[[Callable[[str], None], str, BaseException], None] | None = None) -> None:
 // Recursively delete a directory tree.
 //
 // If ignore_errors is set, errors are ignored; otherwise, if onexc
@@ -745,7 +745,7 @@ namespace snk::shutil {
 // onexc is None, the exception is reraised.
 void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
             bool ignore_errors,
-            snakehead::fn<void(snakehead::fn<void(snakehead::str)>, snakehead::str, snakehead::OSError*)> onexc)
+            snakehead::fn<void(snakehead::fn<void(snakehead::str)>, snakehead::str, snakehead::BaseException*)> onexc)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();

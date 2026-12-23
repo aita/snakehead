@@ -283,75 +283,99 @@ export namespace snk::tempfile {
 
 constexpr std::int64_t TMP_MAX_ = 20;
 
-// L226: class NamedBinaryFile(BufferedRandom):
+}  // namespace snk::tempfile
+
+namespace snk::tempfile {
+
+// L222: class _Doomed:
+// A record whose finalizer, or the program's end, removes the file (1) or the tree (2) at path.
+struct Doomed_ : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<snakehead::ffi::CData> _record{};
+
+    // L225: def __init__(self, path: str, kind: int) -> None:
+    void init_(snakehead::str path, snakehead::Int kind);
+
+    // L229: def spare(self) -> None:
+    void spare();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+}  // namespace snk::tempfile
+
+export namespace snk::tempfile {
+
+// L241: class NamedBinaryFile(BufferedRandom):
 // What NamedTemporaryFile() gives for bytes: a file that is removed when it is closed.
 struct NamedBinaryFile : ::snk::io::BufferedRandom {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::io::FileIO> _raw_file{};
+    snakehead::member<Doomed_> _doomed{};
     snakehead::str _path{};
     bool _delete{};
     bool _delete_on_close{};
 
-    // L229: def __init__(self, fd: int, path: str, buffering: int, delete: bool, delete_on_close: bool) -> None:
+    // L244: def __init__(self, fd: int, path: str, buffering: int, delete: bool, delete_on_close: bool) -> None:
     void init_(snakehead::Int fd, snakehead::str path, snakehead::Int buffering, bool delete_,
                bool delete_on_close);
 
-    // L240: def name(self) -> str:
+    // L253: def name(self) -> str:
     snakehead::str name() override;
 
-    // L244: def file(self) -> "NamedBinaryFile":
+    // L257: def file(self) -> "NamedBinaryFile":
     NamedBinaryFile* file();
 
-    // L247: def close(self) -> None:
+    // L260: def close(self) -> None:
     // Close the temporary file, possibly deleting it.
     void close() override;
 
-    // L257: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    // L270: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*) override;
 
-    // L264: def cleanup(self) -> None:
+    // L277: def cleanup(self) -> None:
     void cleanup();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L270: class NamedTextFile(TextIOWrapper):
+// L283: class NamedTextFile(TextIOWrapper):
 // What NamedTemporaryFile() gives for text.
 struct NamedTextFile : ::snk::io::TextIOWrapper {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::io::FileIO> _raw_file{};
+    snakehead::member<Doomed_> _doomed{};
     snakehead::str _path{};
     bool _delete{};
     bool _delete_on_close{};
 
-    // L273: def __init__(self, fd: int, path: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None, delete: bool, delete_on_close: bool) -> None:
+    // L286: def __init__(self, fd: int, path: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None, delete: bool, delete_on_close: bool) -> None:
     void init_(snakehead::Int fd, snakehead::str path, snakehead::Int buffering,
                std::variant<snakehead::str, std::monostate> encoding, std::variant<snakehead::str,
                std::monostate> errors, std::variant<snakehead::str, std::monostate> newline,
                bool delete_, bool delete_on_close);
 
-    // L285: def name(self) -> str:
+    // L296: def name(self) -> str:
     snakehead::str name() override;
 
-    // L289: def file(self) -> "NamedTextFile":
+    // L300: def file(self) -> "NamedTextFile":
     NamedTextFile* file();
 
-    // L292: def close(self) -> None:
+    // L303: def close(self) -> None:
     // Close the temporary file, possibly deleting it.
     void close() override;
 
-    // L302: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    // L313: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*) override;
 
-    // L309: def cleanup(self) -> None:
+    // L320: def cleanup(self) -> None:
     void cleanup();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L391: class TemporaryDirectory:
+// L402: class TemporaryDirectory:
 // Create and return a temporary directory.  This has the same
 // behavior as mkdtemp but can be used as a context manager.  For
 // example:
@@ -375,9 +399,9 @@ struct TemporaryDirectory : snakehead::Object {
     snakehead::str name{};
     bool _ignore_cleanup_errors{};
     bool _delete{};
-    snakehead::member<snakehead::ffi::CData> _record{};
+    snakehead::member<Doomed_> _doomed{};
 
-    // L411: def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, ignore_cleanup_errors: bool = False, *, delete: bool = True) -> None:
+    // L422: def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, ignore_cleanup_errors: bool = False, *, delete: bool = True) -> None:
     void init_(std::variant<snakehead::str, std::monostate> suffix = std::variant<snakehead::str,
                std::monostate>{std::in_place_index<1>}, std::variant<snakehead::str,
                std::monostate> prefix = std::variant<snakehead::str,
@@ -387,36 +411,37 @@ struct TemporaryDirectory : snakehead::Object {
                std::monostate>{std::in_place_index<2>}, bool ignore_cleanup_errors = false,
                bool delete_ = true);
 
-    // L420: def __repr__(self) -> str:
+    // L429: def __repr__(self) -> str:
     snakehead::str repr_();
 
-    // L423: def __enter__(self) -> str:
+    // L432: def __enter__(self) -> str:
     snakehead::str enter_();
 
-    // L426: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    // L435: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*);
 
-    // L430: def cleanup(self) -> None:
+    // L439: def cleanup(self) -> None:
     void cleanup();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
+inline snakehead::Int BINARY_{};
 inline std::variant<snakehead::str, std::monostate> tempdir = std::variant<snakehead::str, std::monostate>{std::monostate{}};
 
 }  // namespace snk::tempfile
 
 namespace snk::tempfile {
 
-// L43: def _random_name() -> str:
+// L46: def _random_name() -> str:
 snakehead::str _random_name();
 
-// L48: def _candidate_tempdir_list() -> list[str]:
+// L51: def _candidate_tempdir_list() -> list[str]:
 // Generate a list of candidate temporary directories which
 // _get_default_tempdir will try.
 snakehead::list<snakehead::str> _candidate_tempdir_list();
 
-// L71: def _usable(directory: str) -> bool:
+// L74: def _usable(directory: str) -> bool:
 // Whether a file can be made and written in the directory.
 bool _usable(snakehead::str directory);
 
@@ -424,11 +449,11 @@ bool _usable(snakehead::str directory);
 
 export namespace snk::tempfile {
 
-// L92: def gettempdir() -> str:
+// L95: def gettempdir() -> str:
 // Returns tempfile.tempdir as str.
 snakehead::str gettempdir();
 
-// L107: def gettempprefix() -> str:
+// L110: def gettempprefix() -> str:
 // The default prefix for temporary directories as string.
 snakehead::str gettempprefix();
 
@@ -436,7 +461,7 @@ snakehead::str gettempprefix();
 
 namespace snk::tempfile {
 
-// L112: def _place(dir: StrPath | None) -> str:
+// L115: def _place(dir: StrPath | None) -> str:
 snakehead::str _place(std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
                       std::monostate> dir);
 
@@ -444,7 +469,7 @@ snakehead::str _place(std::variant<::snk::snakehead_files::PathLike*, snakehead:
 
 export namespace snk::tempfile {
 
-// L116: def mkstemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, text: bool = False) -> tuple[int, str]:
+// L119: def mkstemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, text: bool = False) -> tuple[int, str]:
 // User-callable function to create and return a unique temporary
 // file.  The return value is a pair (fd, name) where fd is the
 // file descriptor returned by os.open, and name is the filename.
@@ -484,7 +509,7 @@ std::pair<snakehead::Int, snakehead::str> mkstemp(std::variant<snakehead::str,
                                                   std::monostate>{std::in_place_index<2>},
                                                   bool text = false);
 
-// L162: def mkdtemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None) -> str:
+// L165: def mkdtemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None) -> str:
 // User-callable function to create and return a unique temporary
 // directory.  The return value is the pathname of the directory.
 //
@@ -504,7 +529,7 @@ snakehead::str mkdtemp(std::variant<snakehead::str,
                        std::monostate> dir = std::variant<::snk::snakehead_files::PathLike*,
                        snakehead::str, std::monostate>{std::in_place_index<2>});
 
-// L198: def mktemp(suffix: str = "", prefix: str = "tmp", dir: StrPath | None = None) -> str:
+// L201: def mktemp(suffix: str = "", prefix: str = "tmp", dir: StrPath | None = None) -> str:
 // User-callable function to return a unique temporary file name.  The
 // file is not created.
 //
@@ -525,14 +550,14 @@ snakehead::str mktemp(snakehead::str suffix = "", snakehead::str prefix = "tmp",
 
 namespace snk::tempfile {
 
-// L219: def _removed(path: str) -> None:
+// L234: def _removed(path: str) -> None:
 void _removed(snakehead::str path);
 
 }  // namespace snk::tempfile
 
 export namespace snk::tempfile {
 
-// L323: def NamedTemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | None = None, newline: str | None = None, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, delete: bool = True, *, errors: str | None = None, delete_on_close: bool = True) -> NamedBinaryFile | NamedTextFile:
+// L334: def NamedTemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | None = None, newline: str | None = None, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, delete: bool = True, *, errors: str | None = None, delete_on_close: bool = True) -> NamedBinaryFile | NamedTextFile:
 // Create and return a temporary file.
 // Arguments:
 // 'prefix', 'suffix', 'dir' -- as for mkstemp.
@@ -579,7 +604,7 @@ std::variant<NamedBinaryFile*, NamedTextFile*> NamedTemporaryFile(snakehead::str
                                                                   std::monostate>{std::in_place_index<1>},
                                                                   bool delete_on_close = true);
 
-// L362: def TemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | None = None, newline: str | None = None, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, *, errors: str | None = None) -> BufferedRandom | TextIOWrapper:
+// L373: def TemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | None = None, newline: str | None = None, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, *, errors: str | None = None) -> BufferedRandom | TextIOWrapper:
 // Create and return a temporary file.
 // Arguments:
 // 'prefix', 'suffix', 'dir' -- as for mkstemp.
@@ -619,22 +644,22 @@ std::variant<::snk::io::BufferedRandom*, ::snk::io::TextIOWrapper*> TemporaryFil
 
 namespace snk::tempfile {
 
-// L439: def onexc(func: Callable[[str], None], path: str, exc: OSError) -> None:
+// L447: def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
 struct onexc_closure_0 {
     bool repeated;
     bool ignore_errors;
     snakehead::str name;
     void operator()(snakehead::fn<void(snakehead::str)> func, snakehead::str path,
-                    snakehead::OSError* exc);
+                    snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L437: def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
+// L445: def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
 // rmtree, which makes what it may not remove writable and tries again.
 void _clear(snakehead::str name, bool ignore_errors, bool repeated);
 
-// L462: def _resetperms(path: str) -> None:
+// L470: def _resetperms(path: str) -> None:
 void _resetperms(snakehead::str path);
 
 }  // namespace snk::tempfile
@@ -644,6 +669,7 @@ export namespace snk::tempfile {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
+    snakehead::trace(snk_h_tracer, BINARY_);
     snakehead::trace(snk_h_tracer, tempdir);
 }
 

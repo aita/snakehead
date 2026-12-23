@@ -63,8 +63,9 @@ void attempt(snakehead::str what, snakehead::fn<snakehead::str()> f);
 // L38: def copy_there(a: str, b: str) -> str:
 snakehead::str copy_there(snakehead::str a, snakehead::str b);
 
-// L43: def failed(func: Callable[[str], None], path: str, exc: OSError) -> None:
-void failed(snakehead::fn<void(snakehead::str)> func, snakehead::str path, snakehead::OSError* exc);
+// L43: def failed(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+void failed(snakehead::fn<void(snakehead::str)> func, snakehead::str path,
+            snakehead::BaseException* exc);
 
 // L47: def removed(path: str) -> str:
 snakehead::str removed(snakehead::str path);

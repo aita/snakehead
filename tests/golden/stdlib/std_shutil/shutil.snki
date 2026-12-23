@@ -19,7 +19,7 @@ def _copytree(errors: list[tuple[str, str, str]], src: str, dst: str, symlinks: 
 def _unlink(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def _rmdir(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def _list(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError; may allocate; escapes path
-def rmtree(path: PathLike | str, ignore_errors: bool, onexc: Callable[[Callable[[str], None], str, OSError], None] | None) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, RecursionError; may allocate; escapes path
+def rmtree(path: PathLike | str, ignore_errors: bool, onexc: Callable[[Callable[[str], None], str, BaseException], None] | None) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, RecursionError; may allocate; escapes path
 def move(src: PathLike | str, dst: PathLike | str, copy_function: Callable[[str, str], str] | None) -> str: may raise Exception, LookupError, UnicodeDecodeError, ValueError, UnicodeEncodeError, OSError, IndexError, shutil.Error, MemoryError, OverflowError, KeyError, RecursionError, KeyboardInterrupt, BaseException, shutil.SameFileError, shutil.SpecialFileError, io.UnsupportedOperation, TypeError, FileNotFoundError, IsADirectoryError; may allocate; escapes src, dst
 def _destinsrc(src: str, dst: str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, BaseException; may allocate; escapes src, dst
 class usage: heap
@@ -34,4 +34,4 @@ def get_terminal_size(fallback: tuple[int, int]) -> terminal_size: may raise Exc
 def _access_check(fn: str, mode: int) -> bool: may raise Exception, LookupError, ValueError, UnicodeEncodeError; may allocate; escapes fn, mode
 def which(cmd: PathLike | str, mode: int, path: PathLike | str | None) -> str | None: may raise IndexError, MemoryError, OverflowError, KeyError, ValueError, Exception, LookupError, UnicodeEncodeError; may allocate; escapes cmd, mode, path
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface c0ff815ec8de53e0567524d495d753ab
+cpp-interface c723c334672d607f04d7b86783845d3a

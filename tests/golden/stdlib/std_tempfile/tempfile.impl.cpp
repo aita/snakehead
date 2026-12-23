@@ -704,7 +704,68 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const 
 
 namespace snk::tempfile {
 
-// L229: def __init__(self, fd: int, path: str, buffering: int, delete: bool, delete_on_close: bool) -> None:
+// L225: def __init__(self, path: str, kind: int) -> None:
+void Doomed_::init_(snakehead::str path, snakehead::Int kind)
+{
+    SNK_LIB_FRAME(void);
+    // L226: self._record = ffi.gc(lib.file_new(-1, 0), lib.file_free)
+    SNK_ROOTS(snakehead::ctx(), decltype(path), decltype(kind), snakehead::ffi::CData*,
+              snakehead::ffi::CData*);
+    snakehead::shadow::root<0>(snk_roots_, path);
+    snakehead::shadow::root<1>(snk_roots_, kind);
+    snakehead::ffi::CData* file_new_1 = snakehead::host_call_allocating(ffi_fn_snakehead_system_file_new_,
+                                                                        snakehead::Int(-1),
+                                                                        snakehead::Int(0));
+    SNK_CHECK(226);
+    _record = snakehead::ffi::gc<&ffi_fn_snakehead_system_file_free_>(file_new_1);
+    // L227: lib.file_doom(self._record, encode_path(path), kind)
+    snakehead::ffi::CData* a0 = _record;
+    snakehead::shadow::root<2>(snk_roots_, a0);
+    snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(path);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(227);
+    snakehead::ffi::CData* a1 = snakehead::ffi::of_bytes(encode_path_1);
+    snakehead::shadow::root<3>(snk_roots_, a1);
+    snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_file_doom_, a0, a1,
+                                                    kind));
+    snakehead::shadow::root<2>(snk_roots_, a0);
+    snakehead::shadow::root<3>(snk_roots_, a1);
+    snakehead::shadow::root<1>(snk_roots_, kind);
+    SNK_CHECK(227);
+}
+
+// L229: def spare(self) -> None:
+void Doomed_::spare()
+{
+    SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), snakehead::bytes);
+    snakehead::bytes none = snakehead::bytes(std::string_view("", 0));
+    snakehead::shadow::root<0>(snk_roots_, none);
+    snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_file_doom_, _record,
+                                                    snakehead::ffi::of_bytes(none),
+                                                    snakehead::Int(0)));
+    snakehead::shadow::root<0>(snk_roots_, none);
+    SNK_CHECK(231);
+}
+
+void Doomed_::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->_record);
+}
+
+const snakehead::GcType Doomed_::gc_type{sizeof(Doomed_), &snakehead::trace_object<Doomed_>,
+                                         nullptr, false, 0, &Doomed_::descriptor};
+const snakehead::Descriptor Doomed_::descriptor{"tempfile._Doomed", nullptr, &Doomed_::gc_type,
+                                                "tempfile",
+                                                snakehead::type_id("tempfile", "_Doomed"),
+                                                snakehead::Kind::Class, 0,
+                                                snakehead::object_offset_of<Doomed_>};
+
+}  // namespace snk::tempfile
+
+namespace snk::tempfile {
+
+// L244: def __init__(self, fd: int, path: str, buffering: int, delete: bool, delete_on_close: bool) -> None:
 void NamedBinaryFile::init_(snakehead::Int fd, snakehead::str path, snakehead::Int buffering,
                             bool delete_, bool delete_on_close)
 {
@@ -722,36 +783,36 @@ void NamedBinaryFile::init_(snakehead::Int fd, snakehead::str path, snakehead::I
                                                     "rb+", true);
     snakehead::shadow::root<4>(snk_roots_, raw);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(230);
+    SNK_CHECK(245);
     ::snk::io::BufferedRandom::init_(raw, buffering > 1 ? buffering : snakehead::Int(131072));
     snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(231);
-    _raw_file = raw;
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(246);
+    // L247: self._doomed = _Doomed(path, 1 if delete else 0)
+    Doomed_* _doomed_1 = snakehead::init_rooted(snakehead::make<Doomed_>(), path,
+                                                delete_ ? snakehead::Int(1) : snakehead::Int(0));
+    SNK_CHECK(247);
+    _doomed = _doomed_1;
     _path = snakehead::stored<snakehead::str>(this, path);
     snakehead::shadow::root<2>(snk_roots_, path);
     snakehead::shadow::root<0>(snk_roots_, this);
     _delete = delete_;
     _delete_on_close = delete_on_close;
-    if (delete_) {
-        raw->remove_with(path, 1);
-        snakehead::shadow::root<2>(snk_roots_, path);
-        SNK_CHECK(237);
-    }
 }
 
-// L240: def name(self) -> str:
+// L253: def name(self) -> str:
 snakehead::str NamedBinaryFile::name()
 {
     return _path;
 }
 
-// L244: def file(self) -> "NamedBinaryFile":
+// L257: def file(self) -> "NamedBinaryFile":
 NamedBinaryFile* NamedBinaryFile::file()
 {
     return this;
 }
 
-// L247: def close(self) -> None:
+// L260: def close(self) -> None:
 // Close the temporary file, possibly deleting it.
 void NamedBinaryFile::close()
 {
@@ -760,19 +821,19 @@ void NamedBinaryFile::close()
         [&] {
             SNK_LIB_FRAME(void);
             ::snk::io::BufferedFile::close();
-            SNK_CHECK(252);
+            SNK_CHECK(265);
         },
         snakehead::finally([&] {
             SNK_LIB_FRAME(void);
             if (_delete && _delete_on_close) {
                 cleanup();
-                SNK_CHECK(255);
+                SNK_CHECK(268);
             }
         }));
     SNK_PASS
 }
 
-// L257: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+// L270: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 bool NamedBinaryFile::exit_(snakehead::BaseException*)
 {
     SNK_LIB_FRAME(bool);
@@ -781,34 +842,34 @@ bool NamedBinaryFile::exit_(snakehead::BaseException*)
         [&] {
             SNK_LIB_FRAME(void);
             close();
-            SNK_CHECK(259);
+            SNK_CHECK(272);
         },
         snakehead::finally([&] {
             SNK_LIB_FRAME(void);
             if (_delete) {
                 cleanup();
-                SNK_CHECK(262);
+                SNK_CHECK(275);
             }
         }));
     SNK_PASS
     return false;
 }
 
-// L264: def cleanup(self) -> None:
+// L277: def cleanup(self) -> None:
 void NamedBinaryFile::cleanup()
 {
     SNK_LIB_FRAME(void);
     _delete = false;
-    _raw_file->remove_with("", 0);
-    SNK_CHECK(266);
+    _doomed->spare();
+    SNK_CHECK(279);
     ::snk::tempfile::_removed(_path);
-    SNK_CHECK(267);
+    SNK_CHECK(280);
 }
 
 void NamedBinaryFile::trace_fields(snakehead::Tracer& t) const
 {
     ::snk::io::BufferedRandom::trace_fields(t);
-    snakehead::trace(t, this->_raw_file);
+    snakehead::trace(t, this->_doomed);
     snakehead::trace(t, this->_path);
     snakehead::trace(t, this->_delete);
     snakehead::trace(t, this->_delete_on_close);
@@ -830,7 +891,7 @@ const snakehead::Descriptor NamedBinaryFile::descriptor{"tempfile.NamedBinaryFil
                                                         ::snk::io::BufferedFile,
                                                         ::snk::io::BufferedRandom>};
 
-// L273: def __init__(self, fd: int, path: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None, delete: bool, delete_on_close: bool) -> None:
+// L286: def __init__(self, fd: int, path: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None, delete: bool, delete_on_close: bool) -> None:
 void NamedTextFile::init_(snakehead::Int fd, snakehead::str path, snakehead::Int buffering,
                           std::variant<snakehead::str, std::monostate> encoding,
                           std::variant<snakehead::str, std::monostate> errors,
@@ -854,45 +915,45 @@ void NamedTextFile::init_(snakehead::Int fd, snakehead::str path, snakehead::Int
                                                     "rb+", true);
     snakehead::shadow::root<7>(snk_roots_, raw);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(275);
-    // L276: super().__init__(BufferedRandom(raw, buffering if buffering > 1 else 131072), encoding, errors, newline, buffering == 1)
+    SNK_CHECK(288);
+    // L289: super().__init__(BufferedRandom(raw, buffering if buffering > 1 else 131072), encoding, errors, newline, buffering == 1)
     ::snk::io::BufferedRandom* bufferedrandom_1 = snakehead::init_rooted(snakehead::make<::snk::io::BufferedRandom>(),
                                                                          raw,
                                                                          buffering > 1 ? buffering : snakehead::Int(131072));
-    SNK_CHECK(276);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(289);
     ::snk::io::TextIOWrapper::init_(bufferedrandom_1, encoding, errors, newline, buffering == 1,
                                     false);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(276);
-    _raw_file = raw;
+    SNK_CHECK(289);
+    // L290: self._doomed = _Doomed(path, 1 if delete else 0)
+    Doomed_* _doomed_1 = snakehead::init_rooted(snakehead::make<Doomed_>(), path,
+                                                delete_ ? snakehead::Int(1) : snakehead::Int(0));
+    SNK_CHECK(290);
+    _doomed = _doomed_1;
     _path = snakehead::stored<snakehead::str>(this, path);
     snakehead::shadow::root<2>(snk_roots_, path);
     snakehead::shadow::root<0>(snk_roots_, this);
     _delete = delete_;
     _delete_on_close = delete_on_close;
-    if (delete_) {
-        raw->remove_with(path, 1);
-        snakehead::shadow::root<2>(snk_roots_, path);
-        SNK_CHECK(282);
-    }
 }
 
-// L285: def name(self) -> str:
+// L296: def name(self) -> str:
 snakehead::str NamedTextFile::name()
 {
     return _path;
 }
 
-// L289: def file(self) -> "NamedTextFile":
+// L300: def file(self) -> "NamedTextFile":
 NamedTextFile* NamedTextFile::file()
 {
     return this;
 }
 
-// L292: def close(self) -> None:
+// L303: def close(self) -> None:
 // Close the temporary file, possibly deleting it.
 void NamedTextFile::close()
 {
@@ -902,21 +963,21 @@ void NamedTextFile::close()
         [&] {
             SNK_LIB_FRAME(void);
             ::snk::io::TextIOWrapper::close();
-            SNK_CHECK(297);
+            SNK_CHECK(308);
             snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             SNK_LIB_FRAME(void);
             if (_delete && _delete_on_close) {
                 cleanup();
-                SNK_CHECK(300);
+                SNK_CHECK(311);
                 snakehead::shadow::safe_point();
             }
         }));
     SNK_PASS
 }
 
-// L302: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+// L313: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 bool NamedTextFile::exit_(snakehead::BaseException*)
 {
     SNK_LIB_FRAME(bool);
@@ -925,34 +986,34 @@ bool NamedTextFile::exit_(snakehead::BaseException*)
         [&] {
             SNK_LIB_FRAME(void);
             close();
-            SNK_CHECK(304);
+            SNK_CHECK(315);
         },
         snakehead::finally([&] {
             SNK_LIB_FRAME(void);
             if (_delete) {
                 cleanup();
-                SNK_CHECK(307);
+                SNK_CHECK(318);
             }
         }));
     SNK_PASS
     return false;
 }
 
-// L309: def cleanup(self) -> None:
+// L320: def cleanup(self) -> None:
 void NamedTextFile::cleanup()
 {
     SNK_LIB_FRAME(void);
     _delete = false;
-    _raw_file->remove_with("", 0);
-    SNK_CHECK(311);
+    _doomed->spare();
+    SNK_CHECK(322);
     ::snk::tempfile::_removed(_path);
-    SNK_CHECK(312);
+    SNK_CHECK(323);
 }
 
 void NamedTextFile::trace_fields(snakehead::Tracer& t) const
 {
     ::snk::io::TextIOWrapper::trace_fields(t);
-    snakehead::trace(t, this->_raw_file);
+    snakehead::trace(t, this->_doomed);
     snakehead::trace(t, this->_path);
     snakehead::trace(t, this->_delete);
     snakehead::trace(t, this->_delete_on_close);
@@ -972,90 +1033,68 @@ const snakehead::Descriptor NamedTextFile::descriptor{"tempfile.NamedTextFile",
                                                       ::snk::io::TextIOBase,
                                                       ::snk::io::TextIOWrapper>};
 
-// L411: def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, ignore_cleanup_errors: bool = False, *, delete: bool = True) -> None:
+// L422: def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, ignore_cleanup_errors: bool = False, *, delete: bool = True) -> None:
 void TemporaryDirectory::init_(std::variant<snakehead::str, std::monostate> suffix,
                                std::variant<snakehead::str, std::monostate> prefix,
                                std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
                                std::monostate> dir, bool ignore_cleanup_errors, bool delete_)
 {
     SNK_LIB_FRAME(void);
-    // L413: self.name = mkdtemp(suffix, prefix, dir)
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::ffi::CData*, snakehead::ffi::CData*);
+    // L424: self.name = mkdtemp(suffix, prefix, dir)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str mkdtemp_1 = ::snk::tempfile::mkdtemp(suffix, prefix, dir);
-    SNK_CHECK(413);
+    SNK_CHECK(424);
     name = snakehead::stored<snakehead::str>(this, mkdtemp_1);
     snakehead::shadow::root<0>(snk_roots_, this);
     _ignore_cleanup_errors = ignore_cleanup_errors;
     _delete = delete_;
-    // L416: self._record = ffi.gc(lib.file_new(-1, 0), lib.file_free)
-    snakehead::ffi::CData* file_new_1 = snakehead::host_call_allocating(ffi_fn_snakehead_system_file_new_,
-                                                                        snakehead::Int(-1),
-                                                                        snakehead::Int(0));
-    SNK_CHECK(416);
-    _record = snakehead::ffi::gc<&ffi_fn_snakehead_system_file_free_>(file_new_1);
-    if (delete_) {
-        // L418: lib.file_doom(self._record, encode_path(self.name), 2)
-        snakehead::ffi::CData* a0 = _record;
-        snakehead::shadow::root<1>(snk_roots_, a0);
-        snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(name);
-        SNK_CHECK(418);
-        snakehead::ffi::CData* a1 = snakehead::ffi::of_bytes(encode_path_1);
-        snakehead::shadow::root<2>(snk_roots_, a1);
-        snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_file_doom_, a0, a1,
-                                                        snakehead::Int(2)));
-        snakehead::shadow::root<1>(snk_roots_, a0);
-        snakehead::shadow::root<2>(snk_roots_, a1);
-        SNK_CHECK(418);
-    }
+    // L427: self._doomed = _Doomed(self.name, 2 if delete else 0)
+    Doomed_* _doomed_1 = snakehead::init_rooted(snakehead::make<Doomed_>(), name,
+                                                delete_ ? snakehead::Int(2) : snakehead::Int(0));
+    SNK_CHECK(427);
+    _doomed = _doomed_1;
 }
 
-// L420: def __repr__(self) -> str:
+// L429: def __repr__(self) -> str:
 snakehead::str TemporaryDirectory::repr_()
 {
     snakehead::Unrooted unrooted_;
     return snakehead::format("<TemporaryDirectory ", snakehead::repr(name), ">");
 }
 
-// L423: def __enter__(self) -> str:
+// L432: def __enter__(self) -> str:
 snakehead::str TemporaryDirectory::enter_()
 {
     return name;
 }
 
-// L426: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+// L435: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 bool TemporaryDirectory::exit_(snakehead::BaseException*)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Unrooted unrooted_;
     if (_delete) {
         cleanup();
-        SNK_CHECK(428);
+        SNK_CHECK(437);
     }
     return false;
 }
 
-// L430: def cleanup(self) -> None:
+// L439: def cleanup(self) -> None:
 void TemporaryDirectory::cleanup()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::bytes);
-    snakehead::bytes none = snakehead::bytes(std::string_view("", 0));
-    snakehead::shadow::root<0>(snk_roots_, none);
-    snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_file_doom_, _record,
-                                                    snakehead::ffi::of_bytes(none),
-                                                    snakehead::Int(0)));
-    snakehead::shadow::root<0>(snk_roots_, none);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(432);
-    // L433: if os.path.lexists(self.name):
+    _doomed->spare();
+    SNK_CHECK(440);
+    // L441: if os.path.lexists(self.name):
     //           _clear(self.name, self._ignore_cleanup_errors, False)
     bool lexists_1 = ::snk::posixpath::lexists(std::variant<::snk::snakehead_files::PathLike*,
                                                snakehead::str>{std::in_place_index<1>, name});
-    SNK_CHECK(433);
+    SNK_CHECK(441);
     if (lexists_1) {
         ::snk::tempfile::_clear(name, _ignore_cleanup_errors, false);
-        SNK_CHECK(434);
+        SNK_CHECK(442);
     }
 }
 
@@ -1064,7 +1103,7 @@ void TemporaryDirectory::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->name);
     snakehead::trace(t, this->_ignore_cleanup_errors);
     snakehead::trace(t, this->_delete);
-    snakehead::trace(t, this->_record);
+    snakehead::trace(t, this->_doomed);
 }
 
 const snakehead::GcType TemporaryDirectory::gc_type{sizeof(TemporaryDirectory),
@@ -1081,31 +1120,31 @@ const snakehead::Descriptor TemporaryDirectory::descriptor{"tempfile.TemporaryDi
 
 namespace snk::tempfile {
 
-// L43: def _random_name() -> str:
+// L46: def _random_name() -> str:
 snakehead::str _random_name()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::str characters = "abcdefghijklmnopqrstuvwxyz0123456789_";
-    // L45: return "".join([characters[b % 37] for b in os.urandom(8)])
-    snakehead::list<snakehead::str> snk_h_comp_45_19;
-    // L45: [characters[b % 37] for b in os.urandom(8)])
+    // L48: return "".join([characters[b % 37] for b in os.urandom(8)])
+    snakehead::list<snakehead::str> snk_h_comp_48_19;
+    // L48: [characters[b % 37] for b in os.urandom(8)])
     SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::list<snakehead::str>, snakehead::bytes,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, characters);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_45_19);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_48_19);
     snakehead::bytes urandom_1 = ::snk::os::urandom(8);
     snakehead::shadow::root<2>(snk_roots_, urandom_1);
-    SNK_CHECK(45);
-    for (snakehead::Int snk_h_v_b_45_19 : urandom_1) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_b_45_19);
-        snk_h_comp_45_19.append(characters[snk_h_v_b_45_19 % 37]);
+    SNK_CHECK(48);
+    for (snakehead::Int snk_h_v_b_48_19 : urandom_1) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_b_48_19);
+        snk_h_comp_48_19.append(characters[snk_h_v_b_48_19 % 37]);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    return snakehead::str("").join(snk_h_comp_45_19);
+    return snakehead::str("").join(snk_h_comp_48_19);
 }
 
-// L48: def _candidate_tempdir_list() -> list[str]:
+// L51: def _candidate_tempdir_list() -> list[str]:
 // Generate a list of candidate temporary directories which
 // _get_default_tempdir will try.
 snakehead::list<snakehead::str> _candidate_tempdir_list()
@@ -1131,16 +1170,16 @@ snakehead::list<snakehead::str> _candidate_tempdir_list()
         snakehead::shadow::unroot<2>(snk_roots_);
     }
     if (::snk::os::name == "nt") {
-        // L59: dirlist.extend([os.path.expanduser(r"~\AppData\Local\Temp"), os.path.expandvars(r"%SYSTEMROOT%\Temp"),
+        // L62: dirlist.extend([os.path.expanduser(r"~\AppData\Local\Temp"), os.path.expandvars(r"%SYSTEMROOT%\Temp"),
         //                      r"c:\temp", r"c:\tmp", r"\temp", r"\tmp"])
         snakehead::str expanduser_1 = ::snk::os::path::expanduser(std::variant<::snk::snakehead_files::PathLike*,
                                                                   snakehead::str>{std::in_place_index<1>, "~\\AppData\\Local\\Temp"});
         snakehead::shadow::root<3>(snk_roots_, expanduser_1);
-        SNK_CHECK(59);
+        SNK_CHECK(62);
         snakehead::str expandvars_1 = ::snk::os::path::expandvars(std::variant<::snk::snakehead_files::PathLike*,
                                                                   snakehead::str>{std::in_place_index<1>, "%SYSTEMROOT%\\Temp"});
         snakehead::shadow::root<4>(snk_roots_, expandvars_1);
-        SNK_CHECK(59);
+        SNK_CHECK(62);
         dirlist.extend(snakehead::list<snakehead::str>{expanduser_1, expandvars_1, "c:\\temp",
                                                        "c:\\tmp", "\\temp", "\\tmp"});
         snakehead::shadow::unroot<3>(snk_roots_);
@@ -1151,9 +1190,9 @@ snakehead::list<snakehead::str> _candidate_tempdir_list()
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L65: dirlist.append(os.getcwd())
+            // L68: dirlist.append(os.getcwd())
             snakehead::str getcwd_1 = ::snk::snakehead_osbase::getcwd();
-            SNK_CHECK(65);
+            SNK_CHECK(68);
             dirlist.append(getcwd_1);
         },
         snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
@@ -1163,7 +1202,7 @@ snakehead::list<snakehead::str> _candidate_tempdir_list()
     return dirlist;
 }
 
-// L71: def _usable(directory: str) -> bool:
+// L74: def _usable(directory: str) -> bool:
 // Whether a file can be made and written in the directory.
 bool _usable(snakehead::str directory)
 {
@@ -1175,28 +1214,28 @@ bool _usable(snakehead::str directory)
     snakehead::shadow::root<0>(snk_roots_, directory);
     for (std::int64_t _ = 0; _ < TMP_MAX_; _++) {
         bool continuing = false;
-        // L74: filename = os.path.join(directory, _random_name())
+        // L77: filename = os.path.join(directory, _random_name())
         snakehead::str _random_name_1 = ::snk::tempfile::_random_name();
         snakehead::shadow::root<1>(snk_roots_, _random_name_1);
-        SNK_CHECK(74);
+        SNK_CHECK(77);
         snakehead::str filename = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                         snakehead::str>{std::in_place_index<1>, directory},
                                                         snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                         snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, _random_name_1}});
         snakehead::shadow::root<2>(snk_roots_, filename);
         snakehead::shadow::unroot<1>(snk_roots_);
-        SNK_CHECK(74);
+        SNK_CHECK(77);
         snakehead::Int fd;
         snakehead::shadow::root<3>(snk_roots_, fd);
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
-                // L76: fd = os.open(filename, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_BINARY, 0o600)
+                // L79: fd = os.open(filename, os.O_RDWR | os.O_CREAT | os.O_EXCL | _BINARY, 0o600)
                 snakehead::Int open_1 = ::snk::os::open(std::variant<::snk::snakehead_files::PathLike*,
                                                         snakehead::str>{std::in_place_index<1>, filename},
-                                                        snakehead::own::or_<1>(snakehead::own::or_<1>(::snk::os::O_RDWR_ | ::snk::os::O_CREAT_, ::snk::os::O_EXCL_), ::snk::os::O_BINARY),
+                                                        snakehead::own::or_<1>(snakehead::own::or_<1>(::snk::os::O_RDWR_ | ::snk::os::O_CREAT_, ::snk::os::O_EXCL_), ::snk::tempfile::BINARY_),
                                                         384);
-                SNK_CHECK(76);
+                SNK_CHECK(79);
                 snakehead::shadow::root<3>(snk_roots_, fd = open_1);
             },
             snakehead::quiet(snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
@@ -1216,18 +1255,18 @@ bool _usable(snakehead::str directory)
             [&] {
                 SNK_LIB_FRAME(void);
                 ::snk::os::write(fd, snakehead::bytes(std::string_view("blat", 4)));
-                SNK_CHECK(83);
+                SNK_CHECK(86);
             },
             snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
                 written = false;
             })));
         SNK_PASS
         ::snk::os::close(fd);
-        SNK_CHECK(86);
+        SNK_CHECK(89);
         ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*,
                           snakehead::str>{std::in_place_index<1>, filename});
         snakehead::shadow::unroot<2>(snk_roots_);
-        SNK_CHECK(87);
+        SNK_CHECK(90);
         return written;
     }
     return false;
@@ -1237,7 +1276,7 @@ bool _usable(snakehead::str directory)
 
 namespace snk::tempfile {
 
-// L92: def gettempdir() -> str:
+// L95: def gettempdir() -> str:
 // Returns tempfile.tempdir as str.
 snakehead::str gettempdir()
 {
@@ -1252,10 +1291,10 @@ snakehead::str gettempdir()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::list<snakehead::str> dirlist = ::snk::tempfile::_candidate_tempdir_list();
     snakehead::shadow::root<1>(snk_roots_, dirlist);
-    SNK_CHECK(98);
+    SNK_CHECK(101);
     for (snakehead::str name : dirlist) {
         snakehead::shadow::root<2>(snk_roots_, name);
-        // L100: directory = name if name == os.curdir else os.path.abspath(name)
+        // L103: directory = name if name == os.curdir else os.path.abspath(name)
         snakehead::str value_1;
         snakehead::shadow::root<3>(snk_roots_, value_1);
         if (name == ::snk::os::path::curdir) {
@@ -1263,17 +1302,17 @@ snakehead::str gettempdir()
         } else {
             snakehead::str abspath_1 = ::snk::os::path::abspath(std::variant<::snk::snakehead_files::PathLike*,
                                                                 snakehead::str>{std::in_place_index<1>, name});
-            SNK_CHECK(100);
+            SNK_CHECK(103);
             snakehead::shadow::root<3>(snk_roots_, value_1 = abspath_1);
         }
         snakehead::str directory = value_1;
         snakehead::shadow::root<4>(snk_roots_, directory);
         snakehead::shadow::unroot<3>(snk_roots_);
-        // L101: if _usable(directory):
+        // L104: if _usable(directory):
         //           tempdir = directory
         //           return directory
         bool _usable_1 = ::snk::tempfile::_usable(directory);
-        SNK_CHECK(101);
+        SNK_CHECK(104);
         if (_usable_1) {
             ::snk::tempfile::tempdir = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str,
                                                                                                               std::monostate>{std::in_place_index<0>, directory});
@@ -1281,12 +1320,12 @@ snakehead::str gettempdir()
         }
         snakehead::shadow::unroot<4>(snk_roots_);
     }
-    // L104: raise FileNotFoundError(2, f"No usable temporary directory found in {dirlist}")
+    // L107: raise FileNotFoundError(2, f"No usable temporary directory found in {dirlist}")
     SNK_RAISE(snakehead::exception_with<snakehead::FileNotFoundError>(snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::format("No usable temporary directory found in ", dirlist))),
-              104);
+              107);
 }
 
-// L107: def gettempprefix() -> str:
+// L110: def gettempprefix() -> str:
 // The default prefix for temporary directories as string.
 snakehead::str gettempprefix()
 {
@@ -1297,19 +1336,19 @@ snakehead::str gettempprefix()
 
 namespace snk::tempfile {
 
-// L112: def _place(dir: StrPath | None) -> str:
+// L115: def _place(dir: StrPath | None) -> str:
 snakehead::str _place(std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
                       std::monostate> dir)
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L113: return gettempdir() if dir is None else os.fspath(dir)
+    // L116: return gettempdir() if dir is None else os.fspath(dir)
     snakehead::str value_1;
     SNK_ROOTS(snakehead::ctx(), decltype(dir), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, dir);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (dir.index() == 2) {
         snakehead::str gettempdir_1 = ::snk::tempfile::gettempdir();
-        SNK_CHECK(113);
+        SNK_CHECK(116);
         snakehead::shadow::root<1>(snk_roots_, value_1 = gettempdir_1);
     } else {
         snakehead::shadow::root<1>(snk_roots_,
@@ -1323,7 +1362,7 @@ snakehead::str _place(std::variant<::snk::snakehead_files::PathLike*, snakehead:
 
 namespace snk::tempfile {
 
-// L116: def mkstemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, text: bool = False) -> tuple[int, str]:
+// L119: def mkstemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, text: bool = False) -> tuple[int, str]:
 // User-callable function to create and return a unique temporary
 // file.  The return value is a pair (fd, name) where fd is the
 // file descriptor returned by os.open, and name is the filename.
@@ -1375,40 +1414,40 @@ std::pair<snakehead::Int, snakehead::str> mkstemp(std::variant<snakehead::str,
     snakehead::shadow::root<5>(snk_roots_, suf);
     snakehead::shadow::root<0>(snk_roots_, suffix);
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L146: directory = os.path.abspath(_place(dir))
+    // L149: directory = os.path.abspath(_place(dir))
     snakehead::str _place_1 = ::snk::tempfile::_place(dir);
     snakehead::shadow::root<6>(snk_roots_, _place_1);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(146);
+    SNK_CHECK(149);
     snakehead::str directory = ::snk::os::path::abspath(std::variant<::snk::snakehead_files::PathLike*,
                                                         snakehead::str>{std::in_place_index<1>, _place_1});
     snakehead::shadow::root<7>(snk_roots_, directory);
     snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(146);
+    SNK_CHECK(149);
     snakehead::Int flags = snakehead::own::or_<1>(snakehead::own::or_<1>(snakehead::own::or_<1>(::snk::os::O_RDWR_ | ::snk::os::O_CREAT_, ::snk::os::O_EXCL_), ::snk::os::O_NOFOLLOW_),
-                                                  text ? snakehead::Int(0) : ::snk::os::O_BINARY);
+                                                  text ? snakehead::Int(0) : ::snk::tempfile::BINARY_);
     snakehead::shadow::root<8>(snk_roots_, flags);
     for (std::int64_t seq = 0; seq < TMP_MAX_; seq++) {
         bool continuing = false;
-        // L149: file = os.path.join(directory, pre + _random_name() + suf)
+        // L152: file = os.path.join(directory, pre + _random_name() + suf)
         snakehead::str _random_name_1 = ::snk::tempfile::_random_name();
         snakehead::shadow::root<9>(snk_roots_, _random_name_1);
-        SNK_CHECK(149);
+        SNK_CHECK(152);
         snakehead::str file = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                     snakehead::str>{std::in_place_index<1>, directory},
                                                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                     snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, pre + _random_name_1 + suf}});
         snakehead::shadow::root<10>(snk_roots_, file);
         snakehead::shadow::unroot<9>(snk_roots_);
-        SNK_CHECK(149);
+        SNK_CHECK(152);
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
-                // L151: return os.open(file, flags, 0o600), file
+                // L154: return os.open(file, flags, 0o600), file
                 snakehead::Int open_1 = ::snk::os::open(std::variant<::snk::snakehead_files::PathLike*,
                                                         snakehead::str>{std::in_place_index<1>, file},
                                                         flags, 384);
-                SNK_CHECK(151);
+                SNK_CHECK(154);
                 snakehead::shadow::root<3>(snk_roots_, result = std::pair<snakehead::Int,
                                            snakehead::str>{open_1, file});
                 returning = true;
@@ -1420,14 +1459,14 @@ std::pair<snakehead::Int, snakehead::str> mkstemp(std::variant<snakehead::str,
             snakehead::except<snakehead::PermissionError>([&](snakehead::PermissionError*) {
                 SNK_LIB_FRAME(void);
                 returning = false;
-                // L156: if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
+                // L159: if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
                 //           continue
                 bool and_1 = ::snk::os::name == "nt";
                 if (and_1) {
                     bool isdir_1 = ::snk::posixpath::isdir(std::variant<::snk::snakehead_files::PathLike*,
                                                            snakehead::Int,
                                                            snakehead::str>{std::in_place_index<2>, directory});
-                    SNK_CHECK(156);
+                    SNK_CHECK(159);
                     and_1 = isdir_1;
                 }
                 if (and_1) {
@@ -1437,8 +1476,8 @@ std::pair<snakehead::Int, snakehead::str> mkstemp(std::variant<snakehead::str,
                     continuing = true;
                     return;
                 }
-                // L158: raise
-                SNK_REQUIRE(snakehead::reraise(), 158);
+                // L161: raise
+                SNK_REQUIRE(snakehead::reraise(), 161);
                 SNK_PASS
             }));
         snakehead::shadow::unroot<10>(snk_roots_);
@@ -1452,12 +1491,12 @@ std::pair<snakehead::Int, snakehead::str> mkstemp(std::variant<snakehead::str,
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    // L159: raise FileExistsError(17, "No usable temporary file name found")
+    // L162: raise FileExistsError(17, "No usable temporary file name found")
     SNK_RAISE(snakehead::exception_with<snakehead::FileExistsError>(snakehead::box(snakehead::Int(17)), snakehead::box(snakehead::str("No usable temporary file name found"))),
-              159);
+              162);
 }
 
-// L162: def mkdtemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None) -> str:
+// L165: def mkdtemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None) -> str:
 // User-callable function to create and return a unique temporary
 // directory.  The return value is the pathname of the directory.
 //
@@ -1490,40 +1529,40 @@ snakehead::str mkdtemp(std::variant<snakehead::str, std::monostate> suffix,
     snakehead::str directory = ::snk::tempfile::_place(dir);
     snakehead::shadow::root<5>(snk_roots_, directory);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(176);
+    SNK_CHECK(179);
     for (std::int64_t seq = 0; seq < TMP_MAX_; seq++) {
         bool continuing = false;
-        // L178: file = os.path.join(directory, pre + _random_name() + suf)
+        // L181: file = os.path.join(directory, pre + _random_name() + suf)
         snakehead::str _random_name_1 = ::snk::tempfile::_random_name();
         snakehead::shadow::root<6>(snk_roots_, _random_name_1);
-        SNK_CHECK(178);
+        SNK_CHECK(181);
         snakehead::str file = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                     snakehead::str>{std::in_place_index<1>, directory},
                                                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                     snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, pre + _random_name_1 + suf}});
         snakehead::shadow::root<7>(snk_roots_, file);
         snakehead::shadow::unroot<6>(snk_roots_);
-        SNK_CHECK(178);
+        SNK_CHECK(181);
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
                 ::snk::os::mkdir(std::variant<::snk::snakehead_files::PathLike*,
                                  snakehead::str>{std::in_place_index<1>, file}, 448);
-                SNK_CHECK(180);
+                SNK_CHECK(183);
             },
             snakehead::quiet(snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
                 continuing = true;
             })),
             snakehead::except<snakehead::PermissionError>([&](snakehead::PermissionError*) {
                 SNK_LIB_FRAME(void);
-                // L191: if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
+                // L194: if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
                 //           continue
                 bool and_1 = ::snk::os::name == "nt";
                 if (and_1) {
                     bool isdir_1 = ::snk::posixpath::isdir(std::variant<::snk::snakehead_files::PathLike*,
                                                            snakehead::Int,
                                                            snakehead::str>{std::in_place_index<2>, directory});
-                    SNK_CHECK(191);
+                    SNK_CHECK(194);
                     and_1 = isdir_1;
                 }
                 if (and_1) {
@@ -1533,28 +1572,28 @@ snakehead::str mkdtemp(std::variant<snakehead::str, std::monostate> suffix,
                     continuing = true;
                     return;
                 }
-                // L193: raise
-                SNK_REQUIRE(snakehead::reraise(), 193);
+                // L196: raise
+                SNK_REQUIRE(snakehead::reraise(), 196);
                 SNK_PASS
             }));
         SNK_PASS
         if (continuing)
             continue;
-        // L194: return os.path.abspath(file)
+        // L197: return os.path.abspath(file)
         snakehead::str abspath_1 = ::snk::os::path::abspath(std::variant<::snk::snakehead_files::PathLike*,
                                                             snakehead::str>{std::in_place_index<1>, file});
         snakehead::shadow::unroot<7>(snk_roots_);
-        SNK_CHECK(194);
+        SNK_CHECK(197);
         return abspath_1;
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    // L195: raise FileExistsError(17, "No usable temporary directory name found")
+    // L198: raise FileExistsError(17, "No usable temporary directory name found")
     SNK_RAISE(snakehead::exception_with<snakehead::FileExistsError>(snakehead::box(snakehead::Int(17)), snakehead::box(snakehead::str("No usable temporary directory name found"))),
-              195);
+              198);
 }
 
-// L198: def mktemp(suffix: str = "", prefix: str = "tmp", dir: StrPath | None = None) -> str:
+// L201: def mktemp(suffix: str = "", prefix: str = "tmp", dir: StrPath | None = None) -> str:
 // User-callable function to return a unique temporary file name.  The
 // file is not created.
 //
@@ -1577,24 +1616,24 @@ snakehead::str mktemp(snakehead::str suffix, snakehead::str prefix,
     snakehead::shadow::root<1>(snk_roots_, prefix);
     snakehead::str directory = ::snk::tempfile::_place(dir);
     snakehead::shadow::root<2>(snk_roots_, directory);
-    SNK_CHECK(211);
+    SNK_CHECK(214);
     for (std::int64_t _ = 0; _ < TMP_MAX_; _++) {
-        // L213: file = os.path.join(directory, prefix + _random_name() + suffix)
+        // L216: file = os.path.join(directory, prefix + _random_name() + suffix)
         snakehead::str _random_name_1 = ::snk::tempfile::_random_name();
         snakehead::shadow::root<3>(snk_roots_, _random_name_1);
-        SNK_CHECK(213);
+        SNK_CHECK(216);
         snakehead::str file = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                     snakehead::str>{std::in_place_index<1>, directory},
                                                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                     snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, prefix + _random_name_1 + suffix}});
         snakehead::shadow::root<4>(snk_roots_, file);
         snakehead::shadow::unroot<3>(snk_roots_);
-        SNK_CHECK(213);
-        // L214: if not os.path.lexists(file):
+        SNK_CHECK(216);
+        // L217: if not os.path.lexists(file):
         //           return file
         bool lexists_1 = ::snk::posixpath::lexists(std::variant<::snk::snakehead_files::PathLike*,
                                                    snakehead::str>{std::in_place_index<1>, file});
-        SNK_CHECK(214);
+        SNK_CHECK(217);
         if (!lexists_1) {
             return file;
         }
@@ -1603,16 +1642,16 @@ snakehead::str mktemp(snakehead::str suffix, snakehead::str prefix,
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L216: raise FileExistsError(17, "No usable temporary filename found")
+    // L219: raise FileExistsError(17, "No usable temporary filename found")
     SNK_RAISE(snakehead::exception_with<snakehead::FileExistsError>(snakehead::box(snakehead::Int(17)), snakehead::box(snakehead::str("No usable temporary filename found"))),
-              216);
+              219);
 }
 
 }  // namespace snk::tempfile
 
 namespace snk::tempfile {
 
-// L219: def _removed(path: str) -> None:
+// L234: def _removed(path: str) -> None:
 void _removed(snakehead::str path)
 {
     SNK_LIB_FRAME(void);
@@ -1623,7 +1662,7 @@ void _removed(snakehead::str path)
             SNK_LIB_FRAME(void);
             ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*,
                               snakehead::str>{std::in_place_index<1>, path});
-            SNK_CHECK(221);
+            SNK_CHECK(236);
         },
         snakehead::quiet(snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
         })));
@@ -1634,7 +1673,7 @@ void _removed(snakehead::str path)
 
 namespace snk::tempfile {
 
-// L323: def NamedTemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | None = None, newline: str | None = None, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, delete: bool = True, *, errors: str | None = None, delete_on_close: bool = True) -> NamedBinaryFile | NamedTextFile:
+// L334: def NamedTemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | None = None, newline: str | None = None, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, delete: bool = True, *, errors: str | None = None, delete_on_close: bool = True) -> NamedBinaryFile | NamedTextFile:
 // Create and return a temporary file.
 // Arguments:
 // 'prefix', 'suffix', 'dir' -- as for mkstemp.
@@ -1682,26 +1721,26 @@ std::variant<NamedBinaryFile*, NamedTextFile*> NamedTemporaryFile(snakehead::str
     snakehead::shadow::root<3>(snk_roots_, newline);
     snakehead::shadow::root<4>(snk_roots_, errors);
     auto [fd, path] = ::snk::tempfile::mkstemp(suffix, prefix, dir, false);
-    SNK_CHECK(348);
+    SNK_CHECK(359);
     if (mode.contains("b")) {
-        // L350: return NamedBinaryFile(fd, path, buffering, delete, delete_on_close)
+        // L361: return NamedBinaryFile(fd, path, buffering, delete, delete_on_close)
         NamedBinaryFile* namedbinaryfile_1 = snakehead::init_rooted(snakehead::make<NamedBinaryFile>(),
                                                                     fd, path, buffering, delete_,
                                                                     delete_on_close);
-        SNK_CHECK(350);
+        SNK_CHECK(361);
         return std::variant<NamedBinaryFile*, NamedTextFile*>{std::in_place_index<0>,
                                                               namedbinaryfile_1};
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L351: return NamedTextFile(fd, path, buffering, encoding, errors, newline, delete, delete_on_close)
+    // L362: return NamedTextFile(fd, path, buffering, encoding, errors, newline, delete, delete_on_close)
     NamedTextFile* namedtextfile_1 = snakehead::init_rooted(snakehead::make<NamedTextFile>(), fd,
                                                             path, buffering, encoding, errors,
                                                             newline, delete_, delete_on_close);
-    SNK_CHECK(351);
+    SNK_CHECK(362);
     return std::variant<NamedBinaryFile*, NamedTextFile*>{std::in_place_index<1>, namedtextfile_1};
 }
 
-// L362: def TemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | None = None, newline: str | None = None, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, *, errors: str | None = None) -> BufferedRandom | TextIOWrapper:
+// L373: def TemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | None = None, newline: str | None = None, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, *, errors: str | None = None) -> BufferedRandom | TextIOWrapper:
 // Create and return a temporary file.
 // Arguments:
 // 'prefix', 'suffix', 'dir' -- as for mkstemp.
@@ -1739,53 +1778,53 @@ std::variant<::snk::io::BufferedRandom*, ::snk::io::TextIOWrapper*> TemporaryFil
     snakehead::shadow::root<3>(snk_roots_, newline);
     snakehead::shadow::root<4>(snk_roots_, errors);
     auto [fd, path] = ::snk::tempfile::mkstemp(suffix, prefix, dir, false);
-    SNK_CHECK(378);
+    SNK_CHECK(389);
     if (::snk::os::name == "nt") {
         if (mode.contains("b")) {
-            // L382: return NamedBinaryFile(fd, path, buffering, True, True)
+            // L393: return NamedBinaryFile(fd, path, buffering, True, True)
             NamedBinaryFile* namedbinaryfile_1 = snakehead::init_rooted(snakehead::make<NamedBinaryFile>(),
                                                                         fd, path, buffering, true,
                                                                         true);
-            SNK_CHECK(382);
+            SNK_CHECK(393);
             return std::variant<::snk::io::BufferedRandom*, ::snk::io::TextIOWrapper*>{std::in_place_index<0>,
                                                                                        namedbinaryfile_1};
         }
-        // L383: return NamedTextFile(fd, path, buffering, encoding, errors, newline, True, True)
+        // L394: return NamedTextFile(fd, path, buffering, encoding, errors, newline, True, True)
         NamedTextFile* namedtextfile_1 = snakehead::init_rooted(snakehead::make<NamedTextFile>(),
                                                                 fd, path, buffering, encoding,
                                                                 errors, newline, true, true);
-        SNK_CHECK(383);
+        SNK_CHECK(394);
         return std::variant<::snk::io::BufferedRandom*, ::snk::io::TextIOWrapper*>{std::in_place_index<1>,
                                                                                    namedtextfile_1};
     }
     ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*,
                       snakehead::str>{std::in_place_index<1>, path});
-    SNK_CHECK(384);
-    // L385: file = BufferedRandom(FileIO(fd, "rb+"), buffering if buffering > 1 else 131072)
+    SNK_CHECK(395);
+    // L396: file = BufferedRandom(FileIO(fd, "rb+"), buffering if buffering > 1 else 131072)
     ::snk::io::FileIO* fileio_1 = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
                                                          std::variant<::snk::snakehead_files::PathLike*,
                                                          snakehead::Int,
                                                          snakehead::str>{std::in_place_index<1>, fd},
                                                          "rb+", true);
     snakehead::shadow::root<5>(snk_roots_, fileio_1);
-    SNK_CHECK(385);
+    SNK_CHECK(396);
     ::snk::io::BufferedRandom* file = snakehead::init_rooted(snakehead::make<::snk::io::BufferedRandom>(),
                                                              fileio_1,
                                                              buffering > 1 ? buffering : snakehead::Int(131072));
     snakehead::shadow::root<6>(snk_roots_, file);
     snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(385);
+    SNK_CHECK(396);
     if (mode.contains("b")) {
         return std::variant<::snk::io::BufferedRandom*, ::snk::io::TextIOWrapper*>{std::in_place_index<0>,
                                                                                    file};
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L388: return TextIOWrapper(file, encoding, errors, newline, buffering == 1)
+    // L399: return TextIOWrapper(file, encoding, errors, newline, buffering == 1)
     ::snk::io::TextIOWrapper* textiowrapper_1 = snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(),
                                                                        file, encoding, errors,
                                                                        newline, buffering == 1,
                                                                        false);
-    SNK_CHECK(388);
+    SNK_CHECK(399);
     return std::variant<::snk::io::BufferedRandom*, ::snk::io::TextIOWrapper*>{std::in_place_index<1>,
                                                                                textiowrapper_1};
 }
@@ -1795,7 +1834,7 @@ std::variant<::snk::io::BufferedRandom*, ::snk::io::TextIOWrapper*> TemporaryFil
 namespace snk::tempfile {
 
 void onexc_closure_0::operator()(snakehead::fn<void(snakehead::str)> func, snakehead::str path,
-                                 snakehead::OSError* exc)
+                                 snakehead::BaseException* exc)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
@@ -1814,8 +1853,8 @@ void onexc_closure_0::operator()(snakehead::fn<void(snakehead::str)> func, snake
         if (ignore_errors) {
             return;
         }
-        // L445: raise exc
-        SNK_RAISE(exc, 445);
+        // L453: raise exc
+        SNK_RAISE(exc, 453);
     } else {
         snakehead::shadow::root<1>(snk_roots_, exc);
     }
@@ -1825,37 +1864,37 @@ void onexc_closure_0::operator()(snakehead::fn<void(snakehead::str)> func, snake
         [&] {
             SNK_LIB_FRAME(void);
             if (path != name) {
-                // L448: _resetperms(os.path.dirname(path))
+                // L456: _resetperms(os.path.dirname(path))
                 snakehead::str dirname_1 = ::snk::os::path::dirname(std::variant<::snk::snakehead_files::PathLike*,
                                                                     snakehead::str>{std::in_place_index<1>, path});
-                SNK_CHECK(448);
+                SNK_CHECK(456);
                 ::snk::tempfile::_resetperms(dirname_1);
-                SNK_CHECK(448);
+                SNK_CHECK(456);
             }
             ::snk::tempfile::_resetperms(path);
-            SNK_CHECK(449);
-            // L450: if os.path.isdir(path) and not os.path.islink(path):
+            SNK_CHECK(457);
+            // L458: if os.path.isdir(path) and not os.path.islink(path):
             //           _clear(path, ignore_errors, True)
             //       else:
             //           os.unlink(path)
             bool isdir_1 = ::snk::posixpath::isdir(std::variant<::snk::snakehead_files::PathLike*,
                                                    snakehead::Int,
                                                    snakehead::str>{std::in_place_index<2>, path});
-            SNK_CHECK(450);
+            SNK_CHECK(458);
             bool and_1 = isdir_1;
             if (and_1) {
                 bool islink_1 = ::snk::posixpath::islink(std::variant<::snk::snakehead_files::PathLike*,
                                                          snakehead::str>{std::in_place_index<1>, path});
-                SNK_CHECK(450);
+                SNK_CHECK(458);
                 and_1 = !islink_1;
             }
             if (and_1) {
                 ::snk::tempfile::_clear(path, ignore_errors, true);
-                SNK_CHECK(451);
+                SNK_CHECK(459);
             } else {
                 ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*,
                                   snakehead::str>{std::in_place_index<1>, path});
-                SNK_CHECK(453);
+                SNK_CHECK(461);
             }
         },
         snakehead::quiet(snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
@@ -1863,8 +1902,8 @@ void onexc_closure_0::operator()(snakehead::fn<void(snakehead::str)> func, snake
         snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             SNK_LIB_FRAME(void);
             if (!ignore_errors) {
-                // L458: raise
-                SNK_REQUIRE(snakehead::reraise(), 458);
+                // L466: raise
+                SNK_REQUIRE(snakehead::reraise(), 466);
                 SNK_PASS
                 snakehead::shadow::safe_point();
             }
@@ -1879,38 +1918,38 @@ void onexc_closure_0::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->name);
 }
 
-// L437: def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
+// L445: def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
 // rmtree, which makes what it may not remove writable and tries again.
 void _clear(snakehead::str name, bool ignore_errors, bool repeated)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
     snakehead::fn<void(snakehead::fn<void(snakehead::str)>, snakehead::str,
-                       snakehead::OSError*)> onexc = onexc_closure_0{repeated, ignore_errors, name};
+                       snakehead::BaseException*)> onexc = onexc_closure_0{repeated, ignore_errors, name};
     SNK_ROOTS(depth_.context(), decltype(name));
     snakehead::shadow::root<0>(snk_roots_, name);
     ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*,
                           snakehead::str>{std::in_place_index<1>, name}, false, onexc);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(459);
+    SNK_CHECK(467);
     snakehead::shadow::safe_point();
 }
 
-// L462: def _resetperms(path: str) -> None:
+// L470: def _resetperms(path: str) -> None:
 void _resetperms(snakehead::str path)
 {
     SNK_LIB_FRAME(void);
-    // L463: if not os.path.islink(path):
+    // L471: if not os.path.islink(path):
     //           os.chmod(path, 0o700)
     SNK_ROOTS(snakehead::ctx(), decltype(path));
     snakehead::shadow::root<0>(snk_roots_, path);
     bool islink_1 = ::snk::posixpath::islink(std::variant<::snk::snakehead_files::PathLike*,
                                              snakehead::str>{std::in_place_index<1>, path});
-    SNK_CHECK(463);
+    SNK_CHECK(471);
     if (!islink_1) {
         ::snk::os::chmod(std::variant<::snk::snakehead_files::PathLike*,
                          snakehead::str>{std::in_place_index<1>, path}, 448);
-        SNK_CHECK(464);
+        SNK_CHECK(472);
     }
 }
 
@@ -1927,6 +1966,12 @@ void snk_h_top()
     ::snk::io::snk_h_init();
     ::snk::shutil::snk_h_init();
     SNK_CHECK(24);
+    // L38: _BINARY = lib.sys_open_flag(11)
+    snakehead::Int sys_open_flag_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                     snakehead::Int(11)));
+    SNK_CHECK(38);
+    ::snk::tempfile::BINARY_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_1);
+    SNK_CHECK(38);
     ::snk::tempfile::tempdir = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str,
                                                                                                       std::monostate>{std::in_place_index<1>});
 }

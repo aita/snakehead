@@ -2475,8 +2475,8 @@ void main()
     SNK_ROOTS(depth_.context(), ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*,
               snakehead::Int, ::snk::io::StringIO*, ::snk::io::TextIOWrapper*,
               ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*,
-              snakehead::str, snakehead::str, ::snk::io::TextIOWrapper*, snakehead::str,
-              ::snk::io::TextIOWrapper*, snakehead::Int, ::snk::io::TextIOWrapper*,
+              ::snk::io::TextIOWrapper*, snakehead::str, snakehead::str, ::snk::io::TextIOWrapper*,
+              snakehead::str, ::snk::io::TextIOWrapper*, snakehead::Int, ::snk::io::TextIOWrapper*,
               ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*);
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
                         snakehead::str>{std::in_place_index<1>, "build"}, 511, true);
@@ -2552,79 +2552,86 @@ void main()
     _sys_stdout_2->write("no newline;");
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(256);
-    // L257: sys.stdout.buffer.write(b" bytes\n")
+    // L257: sys.stdout.flush()   # (without it CPython writes the bytes before the text that waits)
     ::snk::io::TextIOWrapper* _sys_stdout_3 = ::snk::io::_sys_stdout();
     snakehead::shadow::root<5>(snk_roots_, _sys_stdout_3);
     SNK_CHECK(257);
-    _sys_stdout_3->buffer->write(snakehead::bytes(std::string_view(" bytes\012", 7)));
+    _sys_stdout_3->flush();
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(257);
-    snakehead::shadow::safe_point();
-    snakehead::print("flushed");
-    snakehead::shadow::safe_point();
-    // L258: print("flushed", flush=True)
+    // L258: sys.stdout.buffer.write(b" bytes\n")
     ::snk::io::TextIOWrapper* _sys_stdout_4 = ::snk::io::_sys_stdout();
     snakehead::shadow::root<6>(snk_roots_, _sys_stdout_4);
     SNK_CHECK(258);
-    _sys_stdout_4->flush();
+    _sys_stdout_4->buffer->write(snakehead::bytes(std::string_view(" bytes\012", 7)));
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(258);
-    // L259: print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())
+    snakehead::shadow::safe_point();
+    snakehead::print("flushed");
+    snakehead::shadow::safe_point();
+    // L259: print("flushed", flush=True)
     ::snk::io::TextIOWrapper* _sys_stdout_5 = ::snk::io::_sys_stdout();
     snakehead::shadow::root<7>(snk_roots_, _sys_stdout_5);
     SNK_CHECK(259);
-    snakehead::str name_1 = _sys_stdout_5->name();
-    snakehead::shadow::root<8>(snk_roots_, name_1);
+    _sys_stdout_5->flush();
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(259);
+    // L260: print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())
     ::snk::io::TextIOWrapper* _sys_stdout_6 = ::snk::io::_sys_stdout();
-    SNK_CHECK(259);
-    snakehead::str snk_u = _sys_stdout_6->mode;
-    snakehead::shadow::root<9>(snk_roots_, snk_u);
+    snakehead::shadow::root<8>(snk_roots_, _sys_stdout_6);
+    SNK_CHECK(260);
+    snakehead::str name_1 = _sys_stdout_6->name();
+    snakehead::shadow::root<9>(snk_roots_, name_1);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(260);
     ::snk::io::TextIOWrapper* _sys_stdout_7 = ::snk::io::_sys_stdout();
-    snakehead::shadow::root<10>(snk_roots_, _sys_stdout_7);
-    SNK_CHECK(259);
-    snakehead::str snk_u_1 = _sys_stdout_7->encoding();
-    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(260);
+    snakehead::str snk_u = _sys_stdout_7->mode;
+    snakehead::shadow::root<10>(snk_roots_, snk_u);
     ::snk::io::TextIOWrapper* _sys_stdout_8 = ::snk::io::_sys_stdout();
-    snakehead::shadow::root<12>(snk_roots_, _sys_stdout_8);
-    SNK_CHECK(259);
-    snakehead::Int fileno_1 = _sys_stdout_8->fileno();
-    snakehead::shadow::root<13>(snk_roots_, fileno_1);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(259);
+    snakehead::shadow::root<11>(snk_roots_, _sys_stdout_8);
+    SNK_CHECK(260);
+    snakehead::str snk_u_1 = _sys_stdout_8->encoding();
+    snakehead::shadow::root<12>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<11>(snk_roots_);
     ::snk::io::TextIOWrapper* _sys_stdout_9 = ::snk::io::_sys_stdout();
-    snakehead::shadow::root<14>(snk_roots_, _sys_stdout_9);
-    SNK_CHECK(259);
-    bool writable_1 = _sys_stdout_9->writable();
-    snakehead::shadow::unroot<14>(snk_roots_);
-    SNK_CHECK(259);
+    snakehead::shadow::root<13>(snk_roots_, _sys_stdout_9);
+    SNK_CHECK(260);
+    snakehead::Int fileno_1 = _sys_stdout_9->fileno();
+    snakehead::shadow::root<14>(snk_roots_, fileno_1);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(260);
     ::snk::io::TextIOWrapper* _sys_stdout_10 = ::snk::io::_sys_stdout();
     snakehead::shadow::root<15>(snk_roots_, _sys_stdout_10);
-    SNK_CHECK(259);
-    bool readable_1 = _sys_stdout_10->readable();
+    SNK_CHECK(260);
+    bool writable_1 = _sys_stdout_10->writable();
     snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(259);
+    SNK_CHECK(260);
+    ::snk::io::TextIOWrapper* _sys_stdout_11 = ::snk::io::_sys_stdout();
+    snakehead::shadow::root<16>(snk_roots_, _sys_stdout_11);
+    SNK_CHECK(260);
+    bool readable_1 = _sys_stdout_11->readable();
+    snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(260);
     snakehead::print(name_1, snk_u, snk_u_1, fileno_1, writable_1, readable_1);
-    snakehead::shadow::root<13>(snk_roots_, fileno_1);
-    snakehead::shadow::root<8>(snk_roots_, name_1);
-    snakehead::shadow::root<9>(snk_roots_, snk_u);
-    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::root<14>(snk_roots_, fileno_1);
+    snakehead::shadow::root<9>(snk_roots_, name_1);
+    snakehead::shadow::root<10>(snk_roots_, snk_u);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::io::TextIOWrapper* out_ = ::snk::io::_sys_stdout();
-    snakehead::shadow::root<16>(snk_roots_, out_);
-    SNK_CHECK(260);
-    out_->write(snakehead::format("to a name", "\n"));
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::root<17>(snk_roots_, out_);
     SNK_CHECK(261);
+    out_->write(snakehead::format("to a name", "\n"));
+    snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(262);
     snakehead::shadow::safe_point();
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*,
                       snakehead::str>{std::in_place_index<1>, ::snk::io_text::PATH});
-    SNK_CHECK(262);
+    SNK_CHECK(263);
 }
 
 // io_text.py's top, which the initialisation runs.
@@ -2640,7 +2647,7 @@ void snk_h_top()
     ::snk::io_text::PATH = snakehead::stored_global<snakehead::str>("build/io_text.tmp");
     snakehead::shadow::safe_point();
     ::snk::io_text::main();
-    SNK_CHECK(265);
+    SNK_CHECK(266);
 }
 
 // The module's initialisation (io_text.py's top): it runs once, at the first import of the module (again after one that raised).

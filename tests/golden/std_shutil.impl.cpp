@@ -238,8 +238,9 @@ snakehead::str copy_there(snakehead::str a, snakehead::str b)
     return copyfile_1;
 }
 
-// L43: def failed(func: Callable[[str], None], path: str, exc: OSError) -> None:
-void failed(snakehead::fn<void(snakehead::str)> func, snakehead::str path, snakehead::OSError* exc)
+// L43: def failed(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+void failed(snakehead::fn<void(snakehead::str)> func, snakehead::str path,
+            snakehead::BaseException* exc)
 {
     static constexpr snakehead::Function fn_{"failed", "std_shutil.py", 43};
     SNK_FRAME(void);

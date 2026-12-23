@@ -50,6 +50,12 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::os_files {
 
+snakehead::str name_of(::snk::os::DirEntry* entry);
+
+}  // namespace snk::os_files
+
+export namespace snk::os_files {
+
 // L10: class Named:
 struct Named : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -110,7 +116,10 @@ void descriptors();
 // L150: def environment() -> None:
 void environment();
 
-// L163: def main() -> None:
+// L163: def name_of(entry: os.DirEntry[str]) -> str:
+snakehead::str name_of(::snk::os::DirEntry* entry);
+
+// L167: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.

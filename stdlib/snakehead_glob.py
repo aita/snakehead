@@ -211,11 +211,11 @@ class Globber:
                 at += 1
             joined = "**"
             if self.follow_symlinks:
-                while at < n and parts[at] not in ("", ".", ".."):
+                while at < n and not _special(parts[at]):
                     joined += self.sep + parts[at]
                     at += 1
             yield from self._recursive(path, joined, parts, at, exists)
-        elif part in ("", ".", ".."):
+        elif _special(part):
             yield from self.select(path + part + (self.sep if at < n else ""), parts, at, exists)
         elif not self.pedantic and not has_magic(part):
             while at < n and not has_magic(parts[at]):
@@ -257,6 +257,10 @@ class Globber:
                         yield below
                 if is_dir:
                     stack.append(below)
+
+
+def _special(part: str) -> bool:
+    return part in ("", ".", "..")
 
 
 def _entries(path: str) -> list[os.DirEntry[str]]:
