@@ -1,0 +1,201 @@
+; globals, structs, arrays, strings, padding, unions by offsets, pointers in memory
+; run $point_sum(3) = 63.5
+; run $table_at(2) = -7
+; run $letter(1) = 101
+; run $pun(0x3f800000) = 1.0
+; run $list(10) = 45
+; run $swap_first() = 20, 10
+; run $through(5) = 25
+; undefined $table_at(4): index 4 into [4 x i32]
+; undefined $table_at(-1): index -1 into [4 x i32]
+; undefined $uninitialised(): never written
+; undefined $dangling(): after its end
+; undefined $stray(16): a load of i32 of 4 at offset 16 of slot %a, whose size is 16
+; undefined $stray(32): a load of i32 of 4 at offset 32 of slot %a, whose size is 16
+; undefined $stray(2): is not aligned to 4
+; undefined $write_const(): which is constant
+; undefined $null(): a load of i32 through null
+; undefined $twice(): freed twice
+struct Point { f64 x, f32 y, i8 tag }
+struct Node { ptr next, i64 value }
+struct Word { i32 bits at 0, f32 value at 0 }
+
+global $points : [2 x Point] = { { 1.5, 2.0, 1 }, zero }
+const $table : [4 x i32] = { 5, 6, -7, 8 }
+const $text : [5 x i8] = "hel\6co"
+global $where : ptr = $table
+export global $zeros : [100 x i64] = zero
+
+import fn $alloc(i32) -> ptr c
+import fn $free(ptr) c
+
+export fn $point_sum(i32 %n) -> f64 {
+@entry:
+    %p = addr [Point], $points[i32 1].x
+    store f64 20.0, %p
+    %q = addr [2 x Point], $points[1].y
+    store f32 0.5, %q
+    %nf = stof f64 %n
+    br @loop(0, 0.0)
+@loop(i32 %i, f64 %sum):
+    %x = addr [Point], $points[1].x
+    %v = load f64 %x
+    %sum2 = fadd %sum, %v
+    %i2 = add %i, 1
+    %more = icmp slt %i2, %n
+    brif %more, @loop(%i2, %sum2), @out
+@out:
+    %y0p = addr [2 x Point], $points[0].y
+    %y0 = load f32 %y0p
+    %y1p = addr [2 x Point], $points[1].y
+    %y1 = load f32 %y1p
+    %y = fadd %y0, %y1
+    %yy = fext f64 %y
+    %tagp = addr [2 x Point], $points[0].tag
+    %tag = load i8 %tagp
+    %tagf = stof f64 %tag
+    %s = fadd %sum2, %yy
+    %s2 = fadd %s, %tagf
+    ret %s2
+}
+
+export fn $table_at(i64 %i) -> i32 {
+@entry:
+    %base = load ptr $where
+    %p = addr [4 x i32], %base[%i]
+    %v = load i32 %p
+    ret %v
+}
+
+export fn $letter(i32 %i) -> i8 {
+@entry:
+    %p = ptradd $text, %i
+    %v = load i8 %p
+    ret %v
+}
+
+export fn $pun(i32 %n) -> f32 {
+@entry:
+    %w = slot Word
+    %b = addr Word, %w.bits
+    store %n, %b
+    %v = addr Word, %w.value
+    %x = load f32 %v
+    ret %x
+}
+
+export fn $list(i64 %n) -> i64 {
+@entry:
+    %head = slot ptr
+    store ptr null, %head
+    br @make(0)
+@make(i64 %i):
+    %node = call $alloc(16)
+    %old = load ptr %head
+    %nextp = addr Node, %node.next
+    store %old, %nextp
+    %valuep = addr Node, %node.value
+    store %i, %valuep
+    store %node, %head
+    %i2 = add %i, 1
+    %more = icmp slt %i2, %n
+    brif %more, @make(%i2), @walk(0)
+@walk(i64 %sum):
+    %at = load ptr %head
+    %end = icmp eq %at, null
+    brif %end, @out, @step
+@step:
+    %vp = addr Node, %at.value
+    %v = load i64 %vp
+    %sum2 = add %sum, %v
+    %np = addr Node, %at.next
+    %next = load ptr %np
+    store %next, %head
+    call $free(%at)
+    br @walk(%sum2)
+@out:
+    ret %sum
+}
+
+export fn $swap_first() -> (i32, i32) {
+@entry:
+    %a = slot [3 x i32]
+    %b = slot [3 x i32]
+    %a0 = addr [3 x i32], %a[0]
+    store i32 10, %a0
+    %a1 = addr [3 x i32], %a[1]
+    store i32 20, %a1
+    memcpy %b, %a, 12
+    %b0 = addr [3 x i32], %b[1]
+    %x = load i32 %b0
+    memmove %a1, %a0, 8
+    %y = load i32 %a1
+    ret %x, %y
+}
+
+export fn $through(i32 %n) -> i32 {
+@entry:
+    %cell = slot ptr<code>
+    store $square, %cell
+    %f = load ptr<code> %cell
+    %r = call_indirect (i32) -> i32 %f(%n)
+    ret %r
+}
+
+fn $square(i32 %n) -> i32 {
+@entry:
+    %r = mul %n, %n
+    ret %r
+}
+
+export fn $uninitialised() -> i32 {
+@entry:
+    %a = slot i32
+    %v = load i32 %a
+    ret %v
+}
+
+fn $local_address() -> ptr {
+@entry:
+    %a = slot i32
+    store i32 1, %a
+    ret %a
+}
+
+export fn $dangling() -> i32 {
+@entry:
+    %p = call $local_address()
+    %v = load i32 %p
+    ret %v
+}
+
+export fn $stray(i32 %by) -> i32 {
+@entry:
+    %a = slot [4 x i32]
+    %b = slot [4 x i32]
+    memset %a, i8 0, 16
+    memset %b, i8 0, 16
+    %p = ptradd %a, %by
+    %v = load i32 %p
+    ret %v
+}
+
+export fn $write_const() {
+@entry:
+    store i32 1, $table
+    ret
+}
+
+export fn $null() -> i32 {
+@entry:
+    %v = load i32 null
+    ret %v
+}
+
+export fn $twice() {
+@entry:
+    %p = call $alloc(8)
+    call $free(%p)
+    call $free(%p)
+    ret
+}
