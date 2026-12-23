@@ -133,7 +133,7 @@ let dyn2_ops =
 
 let natives_known =
   [
-    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.pop"; "dict.popitem"; "list.clear"; "list.copy"; "list.extend";
+    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.pop"; "dict.pop_t"; "dict.pop_none"; "dict.popitem"; "list.clear"; "list.copy"; "list.extend";
     "list.insert"; "list.pop"; "list.repeat"; "list.reverse"; "list.sort_by_f"; "list.sort_by_i";
     "list.sort_by_s"; "list.sort_f"; "list.sort_i"; "list.sort_s"; "max2_f"; "max2_i"; "max_by_f";
     "max_by_i"; "max_by_s"; "max_f"; "max_i"; "min2_f"; "min2_i"; "min_by_f"; "min_by_i"; "min_by_s";
@@ -2059,6 +2059,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | Runtime when (match b.info.bcall with CMethod _ -> is_set (arg 0).ty || is_adict (arg 0).ty | _ -> false) -> (
     let name = match b.info.bcall with CMethod n -> n | _ -> assert false in
     let name = match name with "get_or_none" -> "get" | n -> n in
+    let name, args = if name = "pop_or_none" then ("pop", args @ [ { (arg 0) with e = None_; ty = TNone } ]) else (name, args) in
     let call = Semantic.Builtin_facts.call (Dyn ("callmethod:" ^ name)) TAny loc (arg 0 :: List.map any_box (List.tl args)) in
     match base_ty ty with
     | TNone | TAny -> into fc call d
@@ -2327,6 +2328,10 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         ord_elt := Some v;
         native_call "dict.get_t"
       | TDict _, ("get_or_none" | "get") -> native_call "dict.get"
+      | TDict (_, v), "pop_or_none" when kind_of v <> KR && not (Hir.equal_ty (base_ty ty) (base_ty v)) ->
+        ord_elt := Some v;
+        native_call "dict.pop_t"
+      | TDict _, "pop_or_none" -> native_call "dict.pop_none"
       | TDict _, ("keys" | "keys_view") -> let r = expr fc (arg 0) in abc fc "DKEYS" d r (dict_kind loc `Key (arg 0).ty)
       | TDict _, ("values" | "values_view") -> let r = expr fc (arg 0) in abc fc "DVALUES" d r (dict_kind loc `Value (arg 0).ty)
       | TDict _, ("items" | "items_view") -> let r = expr fc (arg 0) in abc fc "DITEMS" d r 0; word fc (items_type loc (arg 0).ty)

@@ -40,14 +40,15 @@ OrderedDict.items: noraise; may allocate: line 645 allocates a odict_items objec
 OrderedDict.update: may raise RuntimeError, ValueError, KeyError; may allocate: line 650 resumes a generator, which may do anything
 OrderedDict.clear: noraise; may allocate: line 662 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates
 OrderedDict.pop: may raise ValueError, IndexError, KeyError; may allocate: line 673 calls OrderedDict._unlink, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 596)
-OrderedDict.popitem: may raise KeyError, ValueError, IndexError; may allocate: line 684 calls OrderedDict._unlink, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 596)
-OrderedDict.move_to_end: may raise KeyError, ValueError; may allocate: line 696 calls OrderedDict._unlink, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 596)
-OrderedDict.setdefault: may raise ValueError, KeyError; may allocate: line 716 calls OrderedDict.__setitem__, which allocates a _Link object (its field key is a K) (line 615)
-OrderedDict.copy: may raise RuntimeError, ValueError, KeyError; may allocate: line 721 calls OrderedDict._as_dict, which allocates a dict (line 572)
-OrderedDict.__copy__: may raise RuntimeError, ValueError, KeyError; may allocate: line 725 calls OrderedDict.copy, which calls OrderedDict._as_dict, which allocates a dict (line 572)
-OrderedDict.__eq__: may raise RuntimeError, ValueError, KeyError; may allocate: line 730 allocates a list
-OrderedDict.__or__: may raise RuntimeError, ValueError, KeyError; may allocate: line 733 calls OrderedDict.copy, which calls OrderedDict._as_dict, which allocates a dict (line 572)
-OrderedDict.__ior__: may raise RuntimeError, ValueError, KeyError; may allocate: line 738 calls OrderedDict.update, which resumes a generator, which may do anything (line 650)
+OrderedDict._taken: may raise ValueError, IndexError, KeyError; may allocate: line 680 allocates a dict
+OrderedDict.popitem: may raise KeyError, ValueError, IndexError; may allocate: line 693 calls OrderedDict._unlink, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 596)
+OrderedDict.move_to_end: may raise KeyError, ValueError; may allocate: line 705 calls OrderedDict._unlink, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 596)
+OrderedDict.setdefault: may raise ValueError, KeyError; may allocate: line 725 calls OrderedDict.__setitem__, which allocates a _Link object (its field key is a K) (line 615)
+OrderedDict.copy: may raise RuntimeError, ValueError, KeyError; may allocate: line 730 calls OrderedDict._as_dict, which allocates a dict (line 572)
+OrderedDict.__copy__: may raise RuntimeError, ValueError, KeyError; may allocate: line 734 calls OrderedDict.copy, which calls OrderedDict._as_dict, which allocates a dict (line 572)
+OrderedDict.__eq__: may raise RuntimeError, ValueError, KeyError; may allocate: line 739 allocates a list
+OrderedDict.__or__: may raise RuntimeError, ValueError, KeyError; may allocate: line 742 calls OrderedDict.copy, which calls OrderedDict._as_dict, which allocates a dict (line 572)
+OrderedDict.__ior__: may raise RuntimeError, ValueError, KeyError; may allocate: line 747 calls OrderedDict.update, which resumes a generator, which may do anything (line 650)
 [std_ordered_dict.py]
 show: may raise RuntimeError, ValueError, KeyError; may allocate: line 7 allocates a list
 attempt: may raise ValueError, RuntimeError, KeyError, IndexError; may allocate: line 12 allocates a list

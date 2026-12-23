@@ -2195,6 +2195,21 @@ const NativeEntry native_table[] = {
         else
             *r = n > 2 ? dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1]), a[2])
                        : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1])); NE},
+    // d.pop(k, None): the value taken out, or None; of ints, floats or bools it is boxed, as dict.get_t
+    {"dict.pop_t", NV(x)
+        const bool strs = is_dict_s(a[0].p);
+        auto s = dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p));
+        auto i = dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p));
+        Word* v = strs ? s.find(as_str(a[1])) : i.find(iv(a[1]));
+        if (v == nullptr) {
+            *r = wp(nullptr);
+            return;
+        }
+        const Word found = strs ? s.pop(as_str(a[1])) : i.pop(iv(a[1]));
+        *r = box_as(found, native_image, static_cast<std::uint32_t>(iv(a[2]).value())); NE},
+    {"dict.pop_none", NV(x)
+        *r = is_dict_s(a[0].p) ? dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).pop(as_str(a[1]), wp(nullptr))
+                               : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1]), wp(nullptr)); NE},
     {"dict.popitem", NV(x)   // (d, the tuple's type): the last item, removed
         Object* t = new_tuple(2, tref_of(native_image, static_cast<std::uint32_t>(iv(a[1]).value())));
         if (is_dict_s(a[0].p)) {

@@ -59,6 +59,7 @@ class OrderedDict: heap
   def update(iterable: Iterator[tuple[K, V]] | None, _mapping: dict[K, V] | None) -> None: may raise RuntimeError, ValueError, KeyError; may allocate
   def clear() -> None: may allocate
   def pop(key: K, default: tuple[V, ...]) -> V: may raise ValueError, IndexError, KeyError; may allocate; escapes key
+  def _taken(key: K) -> dict[int, V]: may raise ValueError, IndexError, KeyError; may allocate; escapes key
   def popitem(last: bool) -> tuple[K, V]: may raise KeyError, ValueError, IndexError; may allocate
   def move_to_end(key: K, last: bool) -> None: may raise KeyError, ValueError; may allocate
   def setdefault(key: K, default: V) -> V: may raise ValueError, KeyError; may allocate; escapes key, default
@@ -67,4 +68,4 @@ class OrderedDict: heap
   def __eq__(other: OrderedDict[K, V]) -> bool: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self, other
   def __or__(value: dict[K, V]) -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
   def __ior__(value: dict[K, V]) -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
-cpp-interface 3dbc9412046257d24757d208b17af6e2
+cpp-interface 596917db88f7f8e90fdae84fc2737395

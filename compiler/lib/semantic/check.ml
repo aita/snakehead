@@ -2615,6 +2615,17 @@ and match_group (b : expr) attr (args : A.expr list) (kws : A.keyword list) =
     | _ -> None)
   | _ -> None
 
+(* od.pop(key, None) of an OrderedDict whose values may not be None: its key. The value or None is
+   what _taken(key) holds (its own pop() takes a V; a dict's pop is container_method_call's) *)
+and ordered_pop (b : expr) attr (args : A.expr list) (kws : A.keyword list) =
+  match b.ty, attr, args with
+  | TClass c, "pop", [ k; { desc = A.Constant A.None_; _ } ]
+    when kws = [] && (generic_of c).cname = "OrderedDict" && (generic_of c).cmod = "collections" && Stdmods.is_std_module c.cmod -> (
+    match find_method c "_dict" with
+    | Some m -> (match member_ty c m.msig.ret with TDict (_, v) when not (takes_none v) -> Some k | _ -> None)
+    | None -> None)
+  | _ -> None
+
 (* The one value a name is bound to where the program reads it: a local's of this function, or a
    module variable's *)
 and name_value fs n =
@@ -4761,6 +4772,11 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   let b = settle (Attr attr) b in
   let b = attribute_read (as_bound b) attr in
   let attr, args = Option.value (match_group b attr args kws) ~default:(attr, args) in
+  match ordered_pop b attr args kws with
+  | Some k ->
+    let zero = A.mk (A.Constant (A.Int "0")) loc in
+    method_call fs loc f (method_call fs loc f b "_taken" [ k ] []) "get" [ zero ] []
+  | None ->
   let kws = match b.ty with TList _ when attr = "sort" -> no_none_key kws | _ -> kws in
   (* an IntEnum or StrEnum member has its value's methods too *)
   let b = match b.ty with
@@ -5105,10 +5121,13 @@ and nt_replace fs loc (b : expr) (c : cls) args (kws : A.keyword list) =
 and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword list) =
   let args = if t = TStr && kws <> [] then str_kw_args loc attr args kws else args in
   let kws = if t = TStr then [] else kws in
-  (* d.get(k) of a dict whose values may be None: d.get(k, None) *)
-  let args = match t, attr, args with
-    | TDict (_, v), "get", [ k ] when kws = [] && takes_none v && v <> TAny -> [ k; A.mk (A.Constant A.None_) loc ]
-    | _ -> args in
+  (* d.get(k) of a dict whose values may be None: d.get(k, None). And d.get(k, None), d.pop(k, None)
+     of one whose values may not: the value or None, as d.get(k) *)
+  let attr, args = match t, attr, args with
+    | TDict (_, v), "get", [ k; { desc = A.Constant A.None_; _ } ] when kws = [] && not (takes_none v) -> ("get", [ k ])
+    | TDict (_, v), "pop", [ k; { desc = A.Constant A.None_; _ } ] when kws = [] && not (takes_none v) -> ("pop_or_none", [ k ])
+    | TDict (_, v), "get", [ k ] when kws = [] && takes_none v && v <> TAny -> (attr, [ k; A.mk (A.Constant A.None_) loc ])
+    | _ -> (attr, args) in
   let xs = if t = TStr && attr = "join" then List.map (as_list_arg fs) args else args in
   if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
   match container_method ~loc t attr (List.length xs) with
@@ -5146,7 +5165,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
       | TList _, ("remove" | "index" | "count") | TDict _, ("get" | "pop") | TSet _, ("remove" | "discard") -> true
       | _ -> false in
     (match xs' with
-     | x :: rest when compared && u64_as_int x ->
+     | x :: rest when compared && u64_as_int x && not (attr = "get" && rest = []) ->
        (* xs.count(m), d.get(m, v)...: a u64 compared by its value, as `in` does *)
        call_rt (runtime ~fails ~writes ~level:(if writes then Heap else Pure) (CFunc ("snakehead::" ^ attr ^ "_u64"))) ret loc
          (b :: unwiden x :: rest)
