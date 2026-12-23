@@ -2444,7 +2444,8 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
                  && (match global_of fs n with Some (GVar { vty = TFunc _; _ }) -> true | _ -> false) ->
     (* a module variable holding a function *)
     call_value fs loc (check_expr fs f) args kws
-  | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) -> call_global fs ?expected loc n args kws
+  | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n)
+                 && (match global_of fs n with Some (GVar { vty = TAny; _ }) -> false | _ -> true) -> call_global fs ?expected loc n args kws
   | A.Attribute (base, attr) -> call_attribute fs loc f base attr args kws
   | _ -> (
     let c = check_expr fs f in

@@ -309,7 +309,8 @@ P.kwargs` passed on as `f(*args, **kwargs)`) has the expanded form only: the wra
 decorated function's own parameters, names and defaults. One that does more than wrap (a counter,
 a cache), uses `args` alone, or is imported is a compile-time error that says so. On a function that returns
 None, so is one whose variable for the result is bound to something else too (an `except ... as`, a
-nested function's parameter).
+nested function's parameter), or read by a
+nested function whose def comes before the call.
 
 A wrapper written into several functions is as many copies of its code, whose places in the file are
 told apart (`Ast.copied`): the compiler knows a closure, or a local whose type its first use gives,

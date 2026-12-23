@@ -25,6 +25,9 @@ let error = Diag.error
 (* The name of the statement `$decorated(d(f))`: an application checked and not run *)
 let checked_name = "$decorated"
 
+(* The annotation of a variable of dynamic code, Any whatever the module imports (Types.ann_ty) *)
+let any_name = "$any"
+
 (* The name of the statement `$decorated_class(d(C), d)`: d called with the class, which it must
    give back (Check: [gives_back]) *)
 let class_name = "$decorated_class"
@@ -725,19 +728,23 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
       let def = { A.s = A.FunctionDef { f with fname = impl; decorators = kept }; sloc = at } in
       let name n (l : A.loc) = A.mk (A.Name n) l in
       let set n v (l : A.loc) = { A.s = A.Assign ([ name n l ], v); sloc = l } in
+      (* f's own name, in dynamic code an Any from the start: its body may call it, and is read before
+         what the decorators give *)
+      let bind v (l : A.loc) =
+        if dynamic && at_top then { A.s = A.AnnAssign (name f.fname l, name any_name l, Some v, true); sloc = l } else set f.fname v l in
       if not expanded then begin
         if at_top then Hashtbl.replace values f.fname ();
         (* the decorators evaluated from the top down, then applied from the bottom up, each at
            its own line; one alone in one statement *)
         match user_ds with
-        | [ d ] -> [ def; set f.fname (A.mk (A.Call (d, [ name impl d.loc ], [])) d.loc) d.loc ]
+        | [ d ] -> [ def; bind (A.mk (A.Call (d, [ name impl d.loc ], [])) d.loc) d.loc ]
         | _ ->
           let held = List.map (fun (d : A.expr) -> match d.desc with
               | A.Name _ | A.Attribute _ -> (None, d)
               | _ -> let n = fresh f.fname in (Some (set n d d.loc), { d with desc = A.Name n })) user_ds in
           let rec apply target = function
             | [] -> []
-            | [ (d : A.expr) ] -> [ set f.fname (A.mk (A.Call (d, [ name target d.loc ], [])) d.loc) d.loc ]
+            | [ (d : A.expr) ] -> [ bind (A.mk (A.Call (d, [ name target d.loc ], [])) d.loc) d.loc ]
             | d :: above -> let n = fresh f.fname in set n (A.mk (A.Call (d, [ name target d.loc ], [])) d.loc) d.loc :: apply n above in
           def :: List.filter_map fst held @ apply impl (List.rev_map snd held)
       end

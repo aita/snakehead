@@ -342,6 +342,7 @@ let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
   | A.Name n when String.length n > 0 && n.[0] = '?' -> TVar n   (* an inference run's placeholder (Implicit) *)
   | A.Name "int" -> TInt
+  | A.Name n when n = Syntax.Decorate.any_name -> TAny
   | A.Name "float" -> TFloat
   | A.Name "bool" -> TBool
   | A.Name "str" -> TStr
