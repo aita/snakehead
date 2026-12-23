@@ -1038,9 +1038,9 @@ snakehead::str Environ::repr_()
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_157_25);
     {
-        auto&& snk_held_7 = _data.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_7);
-        for (auto [snk_h_v_key_157_25, snk_h_v_value_157_25] : snk_held_7) {
+        auto&& snk_held_10 = _data.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_10);
+        for (auto [snk_h_v_key_157_25, snk_h_v_value_157_25] : snk_held_10) {
             snk_h_comp_157_25.append(snakehead::format(snakehead::repr(snk_h_v_key_157_25), ": ",
                                                        snakehead::repr(snk_h_v_value_157_25)));
         }
@@ -1154,9 +1154,9 @@ void Environ::update(snakehead::dict<snakehead::str, snakehead::str> other)
     SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, other);
     {
-        auto&& snk_held_8 = other.items();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_8);
-        for (auto [key, value] : snk_held_8) {
+        auto&& snk_held_11 = other.items();
+        snakehead::shadow::root<1>(snk_roots_, snk_held_11);
+        for (auto [key, value] : snk_held_11) {
             snk_u_ZuZusetitem_Zu(key, value);
             SNK_CHECK(193);
         }

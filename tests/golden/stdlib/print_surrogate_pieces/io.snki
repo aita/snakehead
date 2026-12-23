@@ -30,9 +30,16 @@ class _BinaryBase(IOBase): heap
   def write(data: bytes) -> int: virtual; may raise io.UnsupportedOperation; noalloc; overridden in io.FileIO, io._Standard
   def readline(size: int | None) -> bytes: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate
   def readlines(hint: int | None) -> list[bytes]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate
-  def writelines(lines: Iterator[bytes]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, UnicodeDecodeError, LookupError, OSError; may allocate
+  def writelines(lines: Iterator[bytes]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate
   def __iter__() -> Iterator[bytes]: virtual; may allocate; escapes self; overridden in io.BufferedFile
   def __next__() -> bytes: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, StopIteration; may allocate
+  def _snk_then_close___next__() -> bytes: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, StopIteration; may allocate
+  def _snk_then_close_iterate() -> Iterator[bytes]: may allocate; escapes self
+  def _snk_then_close_read(size: int | None) -> bytes: may raise io.UnsupportedOperation, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt; may allocate; escapes size
+  def _snk_then_close_readline(size: int | None) -> bytes: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate
+  def _snk_then_close_readlines(hint: int | None) -> list[bytes]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate
+  def _snk_then_close_write(data: bytes) -> int: may raise io.UnsupportedOperation, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt; may allocate
+  def _snk_then_close_writelines(lines: Iterator[bytes]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate
   def _snk_iterate() -> Iterator[bytes]: may allocate; escapes self
 class RawIOBase(_BinaryBase): heap
   def readall() -> bytes: virtual; may raise io.UnsupportedOperation; noalloc; overridden in io.FileIO
@@ -113,9 +120,16 @@ class TextIOBase(IOBase): heap
   def write(s: str) -> int: virtual; may raise io.UnsupportedOperation; noalloc; overridden in io.TextIOWrapper
   def readline(size: int) -> str: virtual; may raise io.UnsupportedOperation; noalloc; overridden in io.TextIOWrapper
   def readlines(hint: int | None) -> list[str]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, UnicodeDecodeError, LookupError; may allocate
-  def writelines(lines: Iterator[str]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, UnicodeDecodeError, LookupError, UnicodeEncodeError, OSError; may allocate
+  def writelines(lines: Iterator[str]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, UnicodeEncodeError; may allocate
   def __iter__() -> Iterator[str]: virtual; may allocate; escapes self; overridden in io.TextIOWrapper
   def __next__() -> str: virtual; may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, UnicodeDecodeError, LookupError, StopIteration; may allocate; overridden in io.TextIOWrapper
+  def _snk_then_close___next__() -> str: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, UnicodeDecodeError, LookupError, StopIteration, OSError; may allocate
+  def _snk_then_close_iterate() -> Iterator[str]: may allocate; escapes self
+  def _snk_then_close_read(size: int | None) -> str: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate
+  def _snk_then_close_readline(size: int) -> str: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, UnicodeDecodeError, LookupError, OSError; may allocate
+  def _snk_then_close_readlines(hint: int | None) -> list[str]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, UnicodeDecodeError, LookupError, OSError; may allocate
+  def _snk_then_close_write(data: str) -> int: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, LookupError, Exception, UnicodeDecodeError, OSError; may allocate; escapes data
+  def _snk_then_close_writelines(lines: Iterator[str]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, UnicodeEncodeError; may allocate
   def _snk_iterate() -> Iterator[str]: virtual; may allocate; escapes self; overridden in io.TextIOWrapper
 const _LF: int = 1
 const _CR: int = 2
@@ -189,11 +203,13 @@ class _Standard(BufferedIOBase): heap
   def write(data: bytes) -> int: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc
   def flush() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc
 def _BinaryBase___iter__(self: _BinaryBase) -> Iterator[bytes]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes self
+def _BinaryBase__snk_then_close_iterate(self: _BinaryBase) -> Iterator[bytes]: generator; may raise ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt; may allocate; escapes self
 def _BinaryBase__snk_iterate(self: _BinaryBase) -> Iterator[bytes]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes self
 def BufferedFile___iter__(self: BufferedFile) -> Iterator[bytes]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes self
 def TextIOBase___iter__(self: TextIOBase) -> Iterator[str]: generator; may raise ValueError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, Exception, IndexError, UnicodeDecodeError, LookupError; may allocate; escapes self
+def TextIOBase__snk_then_close_iterate(self: TextIOBase) -> Iterator[str]: generator; may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes self
 def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, UnicodeDecodeError, LookupError; may allocate; escapes self
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, IndexError, UnicodeDecodeError, LookupError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, IndexError, UnicodeDecodeError, LookupError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 16269892c014dcb593021588a24cee5b
+cpp-interface 537cb80076128c556f2ec6f359316ba6

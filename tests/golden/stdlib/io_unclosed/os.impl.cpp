@@ -747,10 +747,10 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
     snakehead::str p = ::snk::snakehead_files::fspath(name);
     snakehead::shadow::root<1>(snk_roots_, p);
     snakehead::shadow::safe_point();
-    auto snk_held_10 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_13 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
                                               snakehead::str>{std::in_place_index<1>, p});
-    snakehead::shadow::root<2>(snk_roots_, snk_held_10);
-    auto& [head, tail] = snk_held_10;
+    snakehead::shadow::root<2>(snk_roots_, snk_held_13);
+    auto& [head, tail] = snk_held_13;
     SNK_CHECK(109);
     if (snakehead::len(tail) == 0) {
         // L111: head, tail = path.split(head)
@@ -758,9 +758,9 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
                                                                                     snakehead::str>{std::in_place_index<1>, head});
         SNK_CHECK(111);
         head = values_1.first;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_10);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_13);
         tail = values_1.second;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_10);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_13);
     }
     snakehead::shadow::safe_point();
     // L112: if head and tail and not path.exists(head):

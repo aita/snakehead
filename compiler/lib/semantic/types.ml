@@ -1009,8 +1009,23 @@ let bool_as_int_hint (target : ty) (t : ty) =
 
 (* An object of a class with a __next__ as the iterator compiled code walks: a call of the
    generator method Syntax.Iterclass gave the class *)
+(* A file open() has just made that the program gives no name: what the expression does with it is
+   all that is ever done, so it is closed then, where CPython's last reference goes
+   (docs/design/files.md, 4). A method that uses it up has a twin in stdlib/io.py that closes the
+   file after, by any way out *)
+let rec unnamed_file (e : expr) =
+  match e.e with
+  | Call (Func f, _, _) -> Stdmods.is_std_module f.fmod && List.mem f.name [ "open"; "_snk_method_open" ]
+  | Call (Builtin _, [ x ], _) -> (match e.ty with TClass _ -> unnamed_file x | _ -> false)   (* (open()'s union read as its member) *)
+  | _ -> false
+
+let then_close name = "_snk_then_close_" ^ name
+
 let iterate_object (e : expr) : expr option =
   match e.ty with
+  | TClass c when unnamed_file e && find_method c (then_close "iterate") <> None ->
+    let m = Option.get (find_method c (then_close "iterate")) in
+    Some (mk (Call (Method m, [ e ], [ 0 ])) (member_ty c m.msig.ret) e.loc)
   | TClass c when not (is_protocol c) -> (
     match find_method c Syntax.Iterclass.iterate_name with
     | Some m -> Some (mk (Call (Method m, [ e ], [ 0 ])) (member_ty c m.msig.ret) e.loc)
@@ -1031,6 +1046,10 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* CPython would keep the object, an int whose arithmetic wraps, where Snakehead keeps an int *)
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
+  (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str *)
+  | TUnion ts, _ when e.ty = TAny && dynamic_now () && List.mem TStr ts
+                      && List.exists (function TClass c -> c.cname = "PathLike" && Stdmods.is_std_module c.cmod | _ -> false) ts ->
+    expect_ty loc ~target (dyn_to loc ~target:TStr e)
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   | _ when e.ty = TAny ->
     error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"

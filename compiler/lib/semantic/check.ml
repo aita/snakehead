@@ -3414,7 +3414,9 @@ and builtin_next fs loc args kws =
     | _ -> error loc "next() takes a generator and maybe a default" in
   let g' = check_expr fs g in
   match (g'.ty, d) with
-  | TClass c, None when Dunders.find g'.ty "__next__" <> None -> dunder_of fs loc g' c "__next__" [] ~order:[ 0 ]
+  | TClass c, None when Dunders.find g'.ty "__next__" <> None ->
+    let twin = then_close "__next__" in
+    dunder_of fs loc g' c (if unnamed_file g' && Dunders.find g'.ty twin <> None then twin else "__next__") [] ~order:[ 0 ]
   | _ ->
   let g' = Option.value (iterate_object g') ~default:g' in
   if dyn_any [ g' ] then dyn "next" TAny loc (g' :: List.map (fun d -> as_bound (check_expr fs d)) (Option.to_list d)) else
@@ -5042,6 +5044,7 @@ and super_call ?(read = false) fs loc attr args kws =
 and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   (* an overloaded method of a class of stdlib/ (pathlib's Path.open): the module's overloaded
      function _snk_method_NAME, whose first parameter is the object *)
+  let attr = if unnamed_file b && find_method c (then_close attr) <> None then then_close attr else attr in
   let rec overloaded (k : cls) =
     match Hashtbl.find_opt pctx.module_globals k.cmod with
     | Some g when Stdmods.is_std_module k.cmod && (match Hashtbl.find_opt g ("_snk_method_" ^ attr) with Some (GFunc _) -> true | _ -> false) ->
@@ -5172,6 +5175,7 @@ and dunder_truth fs loc (b : expr) (c : cls) =
 
 (* iter(o) and reversed(o): the iterator __iter__ (__reversed__) gives *)
 and dunder_iter fs ?(name = "__iter__") loc (b : expr) (c : cls) =
+  if name = "__iter__" && unnamed_file b && iterate_object b <> None then Option.get (iterate_object b) else
   let it = dunder_of fs loc b c name [] ~order:[ 0 ] in
   match (it.ty, iterate_object it) with
   | (TIter _ | TGen _), _ -> it
@@ -5366,6 +5370,11 @@ and generator_method_call fs loc (b : expr) (y : ty) (t : ty) attr (args : A.exp
 and overload_call ?self ?name fs loc (fn : func) (args : A.expr list) kws =
   let sigs = Hashtbl.find overloads (func_key fn) in
   let pos = Option.to_list self @ List.map (fun a -> check_expr fs a) args in
+  (* dynamic code's open(p): the path, an Any, is a str, so that a literal mode chooses the class *)
+  let pos = match pos with
+    | x :: rest when x.ty = TAny && dynamic_now () && fn.name = "open" && Stdmods.is_std_module fn.fmod ->
+      expect_ty x.loc ~target:TStr x :: rest
+    | _ -> pos in
   let named = List.map (fun (k : A.keyword) ->
       match k.arg with
       | Some n -> (n, check_expr fs k.value)
@@ -5394,6 +5403,23 @@ and overload_call ?self ?name fs loc (fn : func) (args : A.expr list) kws =
         (if List.exists (fun (x : expr) -> x.ty = TAny) (pos @ List.map snd named)
          then ": an Any argument must be narrowed first (isinstance(x, T)), as for object" else "")
     | (sg, _) :: rest -> (match try_sig sg with Some g -> (sg, g) | None -> pick rest) in
+  (* dynamic code's open(): the mode, any str, chooses the class when the program runs, and the file is
+     an Any *)
+  let dynamic = if self = None && dynamic_now () && fn.name = "open" && Stdmods.is_std_module fn.fmod
+                   && not (List.exists (fun (sg, _) -> try_sig sg <> None) sigs)
+    then Option.bind (Hashtbl.find_opt pctx.module_globals fn.fmod) (fun g -> Hashtbl.find_opt g "open_dynamic") else None in
+  match dynamic with
+  | Some (GFunc any) ->
+    let params = any.fsig.params in
+    if List.length pos > List.length params then error loc "open() takes at most %d arguments here" (List.length params);
+    List.iter (fun (n, _) -> if not (List.exists (fun p -> p.pname = n) params) then error loc "open() has no parameter %s" n) named;
+    let slots = List.mapi (fun i p ->
+        match (List.nth_opt pos i, List.assoc_opt p.pname named, p.pdefault) with
+        | Some x, _, _ | None, Some x, _ -> expect_ty x.loc ~target:p.pty x
+        | None, None, Some d -> d
+        | None, None, None -> error loc "missing argument %s" p.pname) params in
+    to_any loc (mk (Call (Func any, slots, List.init (List.length params) Fun.id)) any.fsig.ret loc)
+  | _ ->
   let sg, given = pick sigs in
   let params = fn.fsig.params in
   let index nm = Option.get (List.find_index (fun (p : param) -> p.pname = nm) params) in
@@ -7337,7 +7363,23 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name m; _ }, "exit"); _ }, args, kws); _ }
     when global_of fs m = Some (GModule MSys) ->
     one (Raise (Some (sys_exit fs loc args kws), None))
-  | A.Expr e -> one (ExprStmt (check_expr fs e))
+  (* open(p, "w").write(f(x)) of a file without a name: an argument that raises closes it too *)
+  | A.Expr ({ desc = A.Call (({ desc = A.Attribute (({ desc = A.Call ({ desc = A.Name o; _ }, _, _); _ } as file), m); _ } as f), args, kws); _ } as e)
+    when (match Hashtbl.find_opt fs.menv.globals o with
+        | Some (GFunc g) -> g.name = "open" && Stdmods.is_std_module g.fmod | _ -> false)
+      && not (dynamic_now ())
+      && List.exists (W.exists_expr (fun (x : A.expr) -> match x.desc with A.Call _ | A.Subscript _ | A.BinOp _ | A.Await _ -> true | _ -> false))
+        (args @ List.map (fun (k : A.keyword) -> k.value) kws) ->
+    let name = A.mk (A.Name (Hidden.file file.loc)) file.loc in
+    let call = { e with desc = A.Call ({ f with desc = A.Attribute (name, m) }, args, kws) } in
+    check_stmt fs { st with s = A.With ([ { A.context_expr = file; optional_vars = Some name } ], [ { st with s = A.Expr call } ]) }
+  | A.Expr e ->
+    let x = check_expr fs e in
+    (match x.ty with
+     | TClass c when unnamed_file x && find_method c "close" <> None ->
+       let m = Option.get (find_method c "close") in
+       one (ExprStmt (mk (Call (Method m, [ x ], [ 0 ])) TNone x.loc))   (* open(p, "w") alone *)
+     | _ -> one (ExprStmt x))
   | A.Assign ([ target ], value) -> check_assign fs loc target value
   | A.Assign (targets, value) -> assign_chained fs loc targets value   (* a = b = v *)
   | A.AnnAssign (target, ann, value, _) -> check_ann_assign fs loc target ann value

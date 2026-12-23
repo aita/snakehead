@@ -900,9 +900,9 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
                   79);
     }
     {
-        auto&& snk_held_16 = snakehead::list<snakehead::str>{a, b};
-        snakehead::shadow::root<3>(snk_roots_, snk_held_16);
-        for (snakehead::str fn : snk_held_16) {
+        auto&& snk_held_19 = snakehead::list<snakehead::str>{a, b};
+        snakehead::shadow::root<3>(snk_roots_, snk_held_19);
+        for (snakehead::str fn : snk_held_19) {
             snakehead::shadow::root<4>(snk_roots_, fn);
             bool continuing = false;
             snakehead::Int mode;
@@ -2036,8 +2036,8 @@ namespace snk::shutil {
 bool _destinsrc(snakehead::str src, snakehead::str dst)
 {
     SNK_LIB_FRAME(bool);
-    std::uint64_t b_room = 0;
     std::uint64_t a_room = 0;
+    std::uint64_t b_room = 0;
     a_room = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(dst), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, src);
@@ -2270,11 +2270,11 @@ std::variant<snakehead::str, std::monostate> which(std::variant<::snk::snakehead
     snakehead::shadow::root<0>(snk_roots_, cmd);
     snakehead::shadow::root<1>(snk_roots_, mode);
     snakehead::shadow::root<2>(snk_roots_, path);
-    auto snk_held_17 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_20 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
                                               snakehead::str>{std::in_place_index<1>, ::snk::snakehead_files::fspath(cmd)});
-    snakehead::shadow::root<3>(snk_roots_, snk_held_17);
+    snakehead::shadow::root<3>(snk_roots_, snk_held_20);
     snakehead::shadow::unroot<0>(snk_roots_);
-    auto& [dirname, name] = snk_held_17;
+    auto& [dirname, name] = snk_held_20;
     SNK_CHECK(510);
     snakehead::list<snakehead::str> places;
     snakehead::shadow::root<4>(snk_roots_, places);

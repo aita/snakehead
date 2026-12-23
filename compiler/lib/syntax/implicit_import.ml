@@ -69,12 +69,57 @@ let module_names m (body : A.stmt list) =
   List.iter walk body;
   !found
 
+(* `f = open(p)` whose f is only read, written or iterated, with no `with` and no f.close(): CPython
+   closes it at its last reference, Snakehead at a collection or when the program ends *)
+let unclosed : (string * A.loc * string) list ref = ref []
+
+let warn_unclosed () =
+  let file = !Diag.file in
+  List.iter (fun (path, loc, n) ->
+      Diag.file := path;
+      Diag.warn Diag.May_diff loc
+        ~hint:(Printf.sprintf "write `with open(...) as %s:`, or call %s.close()" n n)
+        "the file %s is never closed: it is when a collection finds it or the program ends, where CPython closes it at its last reference" n)
+    (List.rev !unclosed);
+  Diag.file := file
+
+let find_unclosed (m : A.module_) =
+  let is_open (e : A.expr) = match e.desc with A.Call ({ desc = A.Name "open"; _ }, _, _) -> true | _ -> false in
+  let rec opened (s : A.stmt) = match s.s with
+    | A.Assign ([ { desc = A.Name n; _ } ], v) | A.AnnAssign ({ desc = A.Name n; _ }, _, Some v, _) when is_open v -> [ (n, v) ]
+    | A.FunctionDef _ | A.ClassDef _ -> []
+    | _ -> List.concat_map (List.concat_map opened) (W.blocks s) in
+  let scope (body : A.stmt list) =
+    List.iter (fun (n, (v : A.expr)) ->
+        (* a use that is not a method called on it, but close(): it is closed, or something else has it *)
+        let all = ref 0 and plain = ref 0 in
+        List.iter (fun s -> ignore (Ctxmgr.map_stmt (fun (e : A.expr) ->
+            (match e.desc with
+             | A.Name x when x = n -> incr all
+             | A.Attribute ({ desc = A.Name x; _ }, a) when x = n && a <> "close" -> incr plain
+             | _ -> ()); e) s)) body;
+        let rec loops (s : A.stmt) =
+          (match s.s with A.For (_, { desc = A.Name x; _ }, _, _) when x = n -> incr plain | _ -> ());
+          (match s.s with A.Assign ([ { desc = A.Name x; _ } ], _) | A.AnnAssign ({ desc = A.Name x; _ }, _, _, _) when x = n -> decr all | _ -> ());
+          List.iter (List.iter loops) (W.blocks s) in
+        List.iter loops body;
+        if !all = !plain then unclosed := (!Diag.file, v.loc, n) :: !unclosed)
+      (List.concat_map opened body) in
+  scope m.body;
+  let rec defs (s : A.stmt) =
+    (match s.s with
+     | A.FunctionDef f -> scope f.body; List.iter defs f.body
+     | A.ClassDef c -> List.iter defs c.cbody
+     | _ -> List.iter (List.iter defs) (W.blocks s)) in
+  List.iter defs m.body
+
 (* The files of stdlib/io.py that a module uses by names of other modules, or by none: open() and
    input(); sys.stdin, sys.stdout and sys.stderr, calls of io's functions that give them (but for
    print()'s file=sys.stdout and file=sys.stderr, which print() writes to itself); typing's TextIO,
    BinaryIO and IO[str | bytes], io's classes. And print(..., flush=True) becomes two statements. *)
 let files ~allowed (m : A.module_) : A.module_ =
   let used = ref [] and values = ref [] in
+  if allowed && not (binds "open" m.body) then find_unclosed m;
   let sys_files = if allowed then sys_files else [] and typing_files = if allowed then typing_files else [] in
   let use n = if not (List.mem n !used) then used := !used @ [ n ] in
   let sys = module_names "sys" m.body and typing = module_names "typing" m.body in

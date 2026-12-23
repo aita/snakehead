@@ -120,6 +120,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/io_binary.py::total": BY_DESIGN_BASE,
     "tests/cases/io_text.py::shout": BY_DESIGN_BASE,
     "tests/cases/io_text.py::main": MODULE_VAR_UNTYPED,
+    "tests/cases/io_unnamed.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/io_unclosed.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/iterator_classes.py::Count.__next__": SUPER_UNHINTED,
     "tests/cases/iterator_classes.py::Doubled.__next__": NEXT_UNHINTED,

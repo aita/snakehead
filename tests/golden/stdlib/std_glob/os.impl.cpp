@@ -1381,10 +1381,10 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
     snakehead::str p = ::snk::snakehead_files::fspath(name);
     snakehead::shadow::root<1>(snk_roots_, p);
     snakehead::shadow::safe_point();
-    auto snk_held_13 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_16 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
                                               snakehead::str>{std::in_place_index<1>, p});
-    snakehead::shadow::root<2>(snk_roots_, snk_held_13);
-    auto& [head, tail] = snk_held_13;
+    snakehead::shadow::root<2>(snk_roots_, snk_held_16);
+    auto& [head, tail] = snk_held_16;
     SNK_CHECK(109);
     if (snakehead::len(tail) == 0) {
         // L111: head, tail = path.split(head)
@@ -1392,9 +1392,9 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
                                                                                     snakehead::str>{std::in_place_index<1>, head});
         SNK_CHECK(111);
         head = values_1.first;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_13);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_16);
         tail = values_1.second;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_13);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_16);
     }
     snakehead::shadow::safe_point();
     // L112: if head and tail and not path.exists(head):
@@ -1590,9 +1590,9 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, snakehe
     snakehead::shadow::root<1>(snk_roots_, p);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::unroot<0>(snk_roots_);
-    auto snk_held_14 = ::snk::os::_entries(p);
-    snakehead::shadow::root<2>(snk_roots_, snk_held_14);
-    auto& [kinds, names] = snk_held_14;
+    auto snk_held_17 = ::snk::os::_entries(p);
+    snakehead::shadow::root<2>(snk_roots_, snk_held_17);
+    auto& [kinds, names] = snk_held_17;
     SNK_CHECK(264);
     // L265: return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
     snakehead::list<DirEntry*> snk_h_comp_265_27;

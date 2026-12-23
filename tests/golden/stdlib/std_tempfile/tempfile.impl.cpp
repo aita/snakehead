@@ -1158,9 +1158,9 @@ snakehead::list<snakehead::str> _candidate_tempdir_list()
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, dirlist);
     {
-        auto&& snk_held_14 = snakehead::list<snakehead::str>{"TMPDIR", "TEMP", "TMP"};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_14);
-        for (snakehead::str envname : snk_held_14) {
+        auto&& snk_held_17 = snakehead::list<snakehead::str>{"TMPDIR", "TEMP", "TMP"};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_17);
+        for (snakehead::str envname : snk_held_17) {
             snakehead::shadow::root<2>(snk_roots_, envname);
             std::variant<snakehead::str, std::monostate> dirname = ::snk::os::getenv(envname,
                                                                                      std::variant<snakehead::str,
@@ -1727,9 +1727,9 @@ std::variant<NamedBinaryFile*, NamedTextFile*> NamedTemporaryFile(snakehead::str
     snakehead::shadow::root<2>(snk_roots_, encoding);
     snakehead::shadow::root<3>(snk_roots_, newline);
     snakehead::shadow::root<4>(snk_roots_, errors);
-    auto snk_held_15 = ::snk::tempfile::mkstemp(suffix, prefix, dir, false);
-    snakehead::shadow::root<5>(snk_roots_, snk_held_15);
-    auto& [fd, path] = snk_held_15;
+    auto snk_held_18 = ::snk::tempfile::mkstemp(suffix, prefix, dir, false);
+    snakehead::shadow::root<5>(snk_roots_, snk_held_18);
+    auto& [fd, path] = snk_held_18;
     SNK_CHECK(359);
     if (mode.contains("b")) {
         // L361: return NamedBinaryFile(fd, path, buffering, delete, delete_on_close)
@@ -1787,9 +1787,9 @@ std::variant<::snk::io::BufferedRandom*, ::snk::io::TextIOWrapper*> TemporaryFil
     snakehead::shadow::root<2>(snk_roots_, encoding);
     snakehead::shadow::root<3>(snk_roots_, newline);
     snakehead::shadow::root<4>(snk_roots_, errors);
-    auto snk_held_16 = ::snk::tempfile::mkstemp(suffix, prefix, dir, false);
-    snakehead::shadow::root<5>(snk_roots_, snk_held_16);
-    auto& [fd, path] = snk_held_16;
+    auto snk_held_19 = ::snk::tempfile::mkstemp(suffix, prefix, dir, false);
+    snakehead::shadow::root<5>(snk_roots_, snk_held_19);
+    auto& [fd, path] = snk_held_19;
     SNK_CHECK(389);
     if (::snk::os::name == "nt") {
         if (mode.contains("b")) {

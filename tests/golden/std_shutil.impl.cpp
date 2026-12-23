@@ -105,9 +105,9 @@ snakehead::list<snakehead::str> tree(snakehead::str path)
         snakehead::shadow::root<2>(snk_roots_, snk_h_item20_8);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(20);
-        auto snk_held_18 = snk_h_item20_8;
-        snakehead::shadow::root<4>(snk_roots_, snk_held_18);
-        auto& [top, dirs, files] = snk_held_18;
+        auto snk_held_21 = snk_h_item20_8;
+        snakehead::shadow::root<4>(snk_roots_, snk_held_21);
+        auto& [top, dirs, files] = snk_held_21;
         dirs.sort(false);
         snakehead::str name;
         snakehead::shadow::root<5>(snk_roots_, name);
@@ -686,11 +686,11 @@ void main()
     snakehead::str src = ::snk::std_shutil::ROOT + "/src";
     snakehead::shadow::root<20>(snk_roots_, src);
     {
-        auto&& snk_held_19 = snakehead::list<snakehead::str>{"one.py", "two.txt", "sub/three.py",
+        auto&& snk_held_22 = snakehead::list<snakehead::str>{"one.py", "two.txt", "sub/three.py",
                                                              "sub/deep/four.txt", "skip/five.py",
                                                              "n.pyc"};
-        snakehead::shadow::root<21>(snk_roots_, snk_held_19);
-        for (snakehead::str name : snk_held_19) {
+        snakehead::shadow::root<21>(snk_roots_, snk_held_22);
+        for (snakehead::str name : snk_held_22) {
             snakehead::shadow::root<22>(snk_roots_, name);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(82);

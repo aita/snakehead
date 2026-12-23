@@ -1,8 +1,8 @@
 # Files and the operating system
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). The design for
-Snakehead 0.3, written before the work; section 12 says what is built. "Owner" marks a decision that
-is the owner's, with a recommendation.
+Snakehead 0.3, written before the work; section 12 says what is built. **[Decided]** marks a decision of
+the owner's.
 
 Goal: an ordinary command-line tool, written for CPython 3.14, compiles and behaves the same on
 Linux, macOS and Windows: `open()`, `input()`, `io`, `os`, `os.path`, `pathlib`, `glob`, the basic
@@ -88,12 +88,20 @@ What differs in case 3 goes into differences.md: another reader may see the file
 Windows refuses to delete it, and an error of that last write is lost (CPython prints it as
 ignored). An `open()` that finds many descriptors in use asks for a collection at the program's next
 safe point, so that a loop that drops its files does not run out of them. Where `open()` is used outside `with` and case 2 does not apply, the compiler gives a
-`cpython-may-diff` warning, unless the function calls `close()` on that local. That is a test on the
-syntax tree, so it is cheap.
+`cpython-may-diff` warning, unless the function calls `close()` on that local or gives it to something
+else. That is a test on the syntax tree, so it is cheap (`Syntax.Implicit_import.find_unclosed`).
 
-**Owner: is case 2 wanted?** Recommended: yes. `open(p).read()` is the commonest form in short
+**[Decided] case 2**, as written: `open(p).read()` is the commonest form in short
 scripts, and without it a script that writes a file and reads it back in the next line goes wrong.
-The other choice is the warning alone.
+
+How it is judged: by the expression alone, with no escape analysis. A file is unnamed where the call of
+`open()` (or `Path.open()`) is itself what a method is called on, what a loop, a comprehension or a
+built-in iterates, `next()`'s argument, or a statement of its own. The checker then calls the method's
+twin in `io` (`_snk_then_close_read`...), which closes the file by any way out; a loop left early closes
+its generator, which does the same. Everything else (assigned, returned, stored, captured, an argument
+of a function) is case 3. `open(p, "w").write(f(x))` as a statement closes the file when `f(x)` raises
+too; inside a larger expression, or on a `Path.open()`, such a file is case 3's
+(`tests/cases/io_unnamed.py`).
 
 ## 5. Text
 
@@ -104,8 +112,8 @@ in two are kept (three at most), so no codec needs a state of its own. `newline=
 its five values. `tell()` gives the byte position of the next character, CPython's number for these
 codecs, and an opaque one where CPython's is.
 
-**Owner: the default encoding.** CPython 3.14 takes the locale's: UTF-8 nearly everywhere but on
-Windows, where it is the ANSI code page; 3.15 takes UTF-8 (PEP 686). Recommended: UTF-8 on every
+**[Decided] The default encoding is UTF-8.** CPython 3.14 takes the locale's: UTF-8 nearly everywhere but on
+Windows, where it is the ANSI code page; 3.15 takes UTF-8 (PEP 686). Here UTF-8 on every
 system, which is CPython 3.14 under `-X utf8`, with a line in differences.md. The other choice, the
 code page, needs codecs (cp1252, cp932...) that the runtime does not have.
 
@@ -146,7 +154,9 @@ modules written in Snakehead.
 
 - A mode that is not a literal has typeshed's type `IO[Any]`. In typed code it is an error that says
   so and what to write (an `if` with two literal modes, or a parameter of a `Literal` type); in
-  dynamic code any str goes, and the result is an Any.
+  dynamic code any str goes, and the result is an Any (`io.open_dynamic`). What dynamic code can do with
+  such a file is what it can do with any object of a class: on the C++ path its methods do not run on an
+  Any yet, nor does `with` take one. With a literal mode the file has its class there too.
 - `typing.TextIO` and `IO[str]` are `TextIOBase`; `BinaryIO` and `IO[bytes]` are `IOBase` with the
   methods of bytes. A function so annotated takes a file, a `StringIO` or `BytesIO`, or `sys.stdin`.
 - A path is a `str` or an `os.PathLike[str]`; `open()` also takes a descriptor. Paths of `bytes` are
@@ -159,7 +169,7 @@ need class methods, which are being built elsewhere.
 
 ## 9. Which builds have files
 
-**Owner.** Recommended: one key of `snakehead.build`, `build(files=True | False)`.
+**[Decided]** One key of `snakehead.build`, `build(files=True | False)`.
 
 - Not given, it is True for a program with a generated `main`, and False for one that runs under a
   host (`build(main=...)` or `build(runner=...)`).
@@ -172,7 +182,7 @@ need class methods, which are being built elsewhere.
 The other choices: a command-line option (easy to forget, and not kept with the project), or taking
 it from whether a host API is imported (a tool with one C++ helper would lose its files).
 
-**WebAssembly.** The build is for node. Recommended: a program that reaches `snakehead_system` is linked with
+**WebAssembly.** **[Decided]** The build is for node. A program that reaches `snakehead_system` is linked with
 Emscripten's `NODERAWFS`, which gives node's own file system to the C library; one that does not is
 linked as today. In a browser such a program stops at its start with Emscripten's message, not at a
 later `open()`. `os` functions that node lacks raise OSError (ENOSYS).
@@ -183,8 +193,8 @@ stay errors there. The VM for microcontrollers has none of it: the compile error
 
 ## 10. Dynamic code
 
-Dynamic code gets the same functions and classes through the member tables, so `open(p, mode)`,
-`with`, loops and attributes work on Anys. The dynamic modules of `stdlib/` (json, shlex, pprint)
+Dynamic code gets the same functions and classes through the member tables, so `open(p, mode)`
+gives an Any (section 8 says what works on it today). The dynamic modules of `stdlib/` (json, shlex, pprint)
 that take a file only call `read()` or `write()`, which these classes have.
 
 ## 11. What stays out
@@ -201,7 +211,7 @@ raw layer. Each is a compile error that names it.
 | Step | What | State |
 |---|---|---|
 | 1 | `snakehead_system`, `OSError`'s fields, `FileIO`, the buffered classes, `BytesIO`, `open()` in binary | in |
-| 2 | `TextIOWrapper`, `StringIO`, `input()`, `sys.stdin`, `stdout` and `stderr`, `print(file=)` | in; case 2 of section 4 waits for the owner |
+| 2 | `TextIOWrapper`, `StringIO`, `input()`, `sys.stdin`, `stdout` and `stderr`, `print(file=)` | in |
 | 3 | `os`, `os.path`, `errno`, the rest of `sys` | in |
 | 4 | `pathlib` | in |
 | 5 | `fnmatch`, `glob`, `shutil`, `tempfile` | in |

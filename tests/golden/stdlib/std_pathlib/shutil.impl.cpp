@@ -812,9 +812,9 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
                   79);
     }
     {
-        auto&& snk_held_17 = snakehead::list<snakehead::str>{a, b};
-        snakehead::shadow::root<3>(snk_roots_, snk_held_17);
-        for (snakehead::str fn : snk_held_17) {
+        auto&& snk_held_20 = snakehead::list<snakehead::str>{a, b};
+        snakehead::shadow::root<3>(snk_roots_, snk_held_20);
+        for (snakehead::str fn : snk_held_20) {
             snakehead::shadow::root<4>(snk_roots_, fn);
             bool continuing = false;
             snakehead::Int mode;

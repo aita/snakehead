@@ -709,18 +709,18 @@ snakehead::str escape(snakehead::str pathname)
     SNK_ROOTS(snakehead::ctx(), decltype(pathname), snakehead::shadow::ErasedWide,
               snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, pathname);
-    auto snk_held_15 = ::snk::os::path::splitdrive(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_18 = ::snk::os::path::splitdrive(std::variant<::snk::snakehead_files::PathLike*,
                                                    snakehead::str>{std::in_place_index<1>, pathname});
-    snakehead::shadow::root<1>(snk_roots_, snk_held_15);
+    snakehead::shadow::root<1>(snk_roots_, snk_held_18);
     snakehead::shadow::unroot<0>(snk_roots_);
-    auto& [drive, rest] = snk_held_15;
+    auto& [drive, rest] = snk_held_18;
     // L158: return drive + "".join([f"[{c}]" if c in "*?[" else c for c in rest])
     snakehead::list<snakehead::str> snk_h_comp_158_27;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_158_27);
     {
-        auto&& snk_held_16 = rest.chars();
-        snakehead::shadow::root<3>(snk_roots_, snk_held_16);
-        for (snakehead::str snk_h_v_c_158_27 : snk_held_16) {
+        auto&& snk_held_19 = rest.chars();
+        snakehead::shadow::root<3>(snk_roots_, snk_held_19);
+        for (snakehead::str snk_h_v_c_158_27 : snk_held_19) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_c_158_27);
             snk_h_comp_158_27.append(snakehead::text_has("*?[",
                                                          snk_h_v_c_158_27) ? snakehead::format("[", snk_h_v_c_158_27, "]") : snk_h_v_c_158_27);

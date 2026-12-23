@@ -294,10 +294,10 @@ PurePath* PurePath::with_segments(snakehead::tuple_of<std::variant<::snk::snakeh
     for (std::variant<::snk::snakehead_files::PathLike*,
          snakehead::str> snk_h_counted129_26 : pathsegments) {
         snakehead::shadow::root<2>(snk_roots_, snk_h_counted129_26);
-        auto snk_held_18 = std::pair<snakehead::Int, std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{snk_h_count129_26,
+        auto snk_held_21 = std::pair<snakehead::Int, std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{snk_h_count129_26,
                                                                                                                       snk_h_counted129_26};
-        snakehead::shadow::root<3>(snk_roots_, snk_held_18);
-        auto& [i, segment] = snk_held_18;
+        snakehead::shadow::root<3>(snk_roots_, snk_held_21);
+        auto& [i, segment] = snk_held_21;
         snk_h_count129_26 += 1;
         snakehead::str piece = segment.index() == 1 ? *std::get_if<1>(&segment) : (*std::get_if<0>(&segment))->snk_u_ZuZufspath_Zu();
         snakehead::shadow::root<4>(snk_roots_, piece);
@@ -793,9 +793,9 @@ snakehead::list<snakehead::str> PurePath::suffixes()
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(310);
     {
-        auto&& snk_held_19 = tmp_1.slice(1, std::int64_t{9223372036854775807});
-        snakehead::shadow::root<3>(snk_roots_, snk_held_19);
-        for (snakehead::str snk_h_v_ext_310_15 : snk_held_19) {
+        auto&& snk_held_22 = tmp_1.slice(1, std::int64_t{9223372036854775807});
+        snakehead::shadow::root<3>(snk_roots_, snk_held_22);
+        for (snakehead::str snk_h_v_ext_310_15 : snk_held_22) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_ext_310_15);
             snk_h_comp_310_15.append("." + snk_h_v_ext_310_15);
         }
@@ -2159,10 +2159,10 @@ snakehead::list<snakehead::str> Path::_pattern_parts(snakehead::str pattern)
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
               snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, pattern);
-    auto snk_held_21 = ::snk::os::path::splitroot(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_24 = ::snk::os::path::splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::str>{std::in_place_index<1>, pattern});
-    snakehead::shadow::root<1>(snk_roots_, snk_held_21);
-    auto& [drv, root, rel] = snk_held_21;
+    snakehead::shadow::root<1>(snk_roots_, snk_held_24);
+    auto& [drv, root, rel] = snk_held_24;
     if (snakehead::len(root) != 0 || snakehead::len(drv) != 0) {
         // L553: raise NotImplementedError("Non-relative patterns are unsupported")
         SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(snakehead::box(snakehead::str("Non-relative patterns are unsupported"))),
@@ -2173,7 +2173,7 @@ snakehead::list<snakehead::str> Path::_pattern_parts(snakehead::str pattern)
     if (_windows) {
         rel = rel.replace("/", sep);
         snakehead::shadow::root<2>(snk_roots_, sep);
-        snakehead::shadow::root<1>(snk_roots_, snk_held_21);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_24);
     }
     snakehead::list<snakehead::str> snk_h_comp_557_16;
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_557_16);

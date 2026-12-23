@@ -495,12 +495,12 @@ void pure()
     snakehead::str text;
     snakehead::shadow::root<10>(snk_roots_, text);
     {
-        auto&& snk_held_22 = snakehead::list<snakehead::str>{"", ".", "a", "a/b", "/", "//", "///a",
+        auto&& snk_held_25 = snakehead::list<snakehead::str>{"", ".", "a", "a/b", "/", "//", "///a",
                                                              "//a/b", "a//b/./c/", "../x", "a/..",
                                                              ".x", "x.", "a.tar.gz", "..a",
                                                              "a/.b.c", "/a/b.txt"};
-        snakehead::shadow::root<11>(snk_roots_, snk_held_22);
-        for (snakehead::str text_item_1 : snk_held_22) {
+        snakehead::shadow::root<11>(snk_roots_, snk_held_25);
+        for (snakehead::str text_item_1 : snk_held_25) {
             snakehead::shadow::root<12>(snk_roots_, text_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<10>(snk_roots_, text = text_item_1);
@@ -515,12 +515,12 @@ void pure()
         }
     }
     {
-        auto&& snk_held_23 = snakehead::list<snakehead::str>{"", "c:", "c:a", "c:/", "C:\\a\\b.txt",
+        auto&& snk_held_26 = snakehead::list<snakehead::str>{"", "c:", "c:a", "c:/", "C:\\a\\b.txt",
                                                              "\\a", "//server/share",
                                                              "//server/share/x/y", "a/b\\c",
                                                              "\\\\?\\C:\\x", "x:y:z"};
-        snakehead::shadow::root<13>(snk_roots_, snk_held_23);
-        for (snakehead::str text_item_2 : snk_held_23) {
+        snakehead::shadow::root<13>(snk_roots_, snk_held_26);
+        for (snakehead::str text_item_2 : snk_held_26) {
             snakehead::shadow::root<14>(snk_roots_, text_item_2);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<10>(snk_roots_, text = text_item_2);
@@ -879,9 +879,9 @@ void pure()
     ::snk::std_pathlib::attempt("relative_to", lambda_closure_3{q});
     SNK_CHECK(51);
     {
-        auto&& snk_held_24 = snakehead::list<snakehead::str>{"", ".", "a/b"};
-        snakehead::shadow::root<59>(snk_roots_, snk_held_24);
-        for (snakehead::str name_value : snk_held_24) {
+        auto&& snk_held_27 = snakehead::list<snakehead::str>{"", ".", "a/b"};
+        snakehead::shadow::root<59>(snk_roots_, snk_held_27);
+        for (snakehead::str name_value : snk_held_27) {
             snakehead::shadow::root<60>(snk_roots_, name_value);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(52);
@@ -900,11 +900,11 @@ void pure()
     ::snk::std_pathlib::attempt("with_stem", lambda_closure_7{p});
     SNK_CHECK(56);
     {
-        auto&& snk_held_25 = snakehead::list<snakehead::str>{"*.txt", "a/*", "b.*", "/a/*",
+        auto&& snk_held_28 = snakehead::list<snakehead::str>{"*.txt", "a/*", "b.*", "/a/*",
                                                              "x/*.txt", "**", "**/*.txt", "a/**",
                                                              "*/*", "*", "A/B.TXT"};
-        snakehead::shadow::root<61>(snk_roots_, snk_held_25);
-        for (snakehead::str pattern : snk_held_25) {
+        snakehead::shadow::root<61>(snk_roots_, snk_held_28);
+        for (snakehead::str pattern : snk_held_28) {
             snakehead::shadow::root<62>(snk_roots_, pattern);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(57);
@@ -1769,12 +1769,12 @@ void files()
     snakehead::shadow::root<55>(snk_roots_, names_1);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_26 = snakehead::list<snakehead::str>{"*", "*.txt", "**/*.py", "**", "*/",
+        auto&& snk_held_29 = snakehead::list<snakehead::str>{"*", "*.txt", "**/*.py", "**", "*/",
                                                              "sub/*", "sub/deep/y.py", "none",
                                                              "**/deep", "sub/../a.txt", "*/*/*",
                                                              "**/", "[ab].*"};
-        snakehead::shadow::root<60>(snk_roots_, snk_held_26);
-        for (snakehead::str pattern : snk_held_26) {
+        snakehead::shadow::root<60>(snk_roots_, snk_held_29);
+        for (snakehead::str pattern : snk_held_29) {
             snakehead::shadow::root<61>(snk_roots_, pattern);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(83);
@@ -1852,9 +1852,9 @@ void files()
     ::snk::std_pathlib::attempt("glob", lambda_closure_11{});
     SNK_CHECK(88);
     {
-        auto&& snk_held_27 = snakehead::list<bool>{true, false};
-        snakehead::shadow::root<72>(snk_roots_, snk_held_27);
-        for (bool top_down : snk_held_27) {
+        auto&& snk_held_30 = snakehead::list<bool>{true, false};
+        snakehead::shadow::root<72>(snk_roots_, snk_held_30);
+        for (bool top_down : snk_held_30) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(89);
             std::tuple<::snk::pathlib::Path*, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item90_12;
@@ -1868,9 +1868,9 @@ void files()
                 snakehead::shadow::root<73>(snk_roots_, snk_h_item90_12);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(90);
-                auto snk_held_28 = snk_h_item90_12;
-                snakehead::shadow::root<75>(snk_roots_, snk_held_28);
-                auto& [here, dirs, found] = snk_held_28;
+                auto snk_held_31 = snk_h_item90_12;
+                snakehead::shadow::root<75>(snk_roots_, snk_held_31);
+                auto& [here, dirs, found] = snk_held_31;
                 snakehead::print(here->as_posix(), snakehead::sorted(dirs, false),
                                  snakehead::sorted(found, false));
             }

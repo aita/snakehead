@@ -532,6 +532,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
       if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
+      let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
       (* open(), input() and sys.stdin, which every module sees, are io's *)
       let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
       let ast = Syntax.Suspend.module_ parsed in
@@ -540,7 +541,6 @@ and load_unit ?(again = false) st (u : unit_) =
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
       (* the program's own decorators (Syntax.Decorate) *)
-      let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* the classes with a __next__ (Syntax.Iterclass); dynamic code walks its objects itself *)
       let ast = if dynamic then ast else Syntax.Iterclass.module_ ast in
@@ -2248,6 +2248,7 @@ and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
   Class_consts.reset ~again;
   closing := [];
+  Syntax.Implicit_import.unclosed := [];
   cycle_rejected := None;
   Guards.reset ();
   Hashtbl.reset fn_copies;
@@ -2352,6 +2353,7 @@ and load_program_once ~again ~project source : program =
     reset_check ();
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
+    Syntax.Implicit_import.warn_unclosed ();
     List.iter2 (fun (u : unit_) ast -> u.ast <- ast) st.order asts;
     let reachable (u : unit_) = List.filter (fun n -> not (List.mem (u.pyname ^ "." ^ n) dropped)) (reached u) in
     let imported (u : unit_) = Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases [] in

@@ -1200,9 +1200,9 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, snakehe
     snakehead::shadow::root<1>(snk_roots_, p);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::unroot<0>(snk_roots_);
-    auto snk_held_16 = ::snk::os::_entries(p);
-    snakehead::shadow::root<2>(snk_roots_, snk_held_16);
-    auto& [kinds, names] = snk_held_16;
+    auto snk_held_19 = ::snk::os::_entries(p);
+    snakehead::shadow::root<2>(snk_roots_, snk_held_19);
+    auto& [kinds, names] = snk_held_19;
     SNK_CHECK(264);
     // L265: return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
     snakehead::list<DirEntry*> snk_h_comp_265_27;

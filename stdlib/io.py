@@ -31,7 +31,7 @@ from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath,
 
 __all__ = ["BufferedFile", "DEFAULT_BUFFER_SIZE", "SEEK_CUR", "SEEK_END", "SEEK_SET", "BufferedIOBase", "BufferedRandom",
            "BufferedReader", "BufferedWriter", "BytesIO", "FileIO", "IOBase", "RawIOBase", "StringIO",
-           "TextIOBase", "TextIOWrapper", "UnsupportedOperation", "open", "open_as",
+           "TextIOBase", "TextIOWrapper", "UnsupportedOperation", "open", "open_as", "open_dynamic",
            # what the compiler reads for typing.BinaryIO, input() and sys's files (a C++ module exports
            # the names of __all__ alone)
            "_BinaryBase", "_sys_stderr", "_sys_stdin", "_sys_stdout", "input"]
@@ -255,6 +255,54 @@ class _BinaryBase(IOBase):
         if not line:
             raise StopIteration
         return line
+
+    # The methods the compiler calls on a file without a name (Types.unnamed_file)
+
+    def _snk_then_close___next__(self) -> bytes:
+        try:
+            return self.__next__()
+        finally:
+            self.close()
+
+    def _snk_then_close_iterate(self) -> Iterator[bytes]:
+        try:
+            while True:
+                line = self.readline()
+                if not line:
+                    return
+                yield line
+        finally:
+            self.close()
+
+    def _snk_then_close_read(self, size: int | None = -1, /) -> bytes:
+        try:
+            return self.read(size)
+        finally:
+            self.close()
+
+    def _snk_then_close_readline(self, size: int | None = -1, /) -> bytes:
+        try:
+            return self.readline(size)
+        finally:
+            self.close()
+
+    def _snk_then_close_readlines(self, hint: int | None = -1, /) -> list[bytes]:
+        try:
+            return self.readlines(hint)
+        finally:
+            self.close()
+
+    def _snk_then_close_write(self, data: bytes, /) -> int:
+        try:
+            return self.write(data)
+        finally:
+            self.close()
+
+    def _snk_then_close_writelines(self, lines: Iterator[bytes], /) -> None:
+        try:
+            self.writelines(lines)
+        finally:
+            self.close()
 
 
 class RawIOBase(_BinaryBase):
@@ -1215,6 +1263,54 @@ class TextIOBase(IOBase):
             raise StopIteration
         return line
 
+    # The methods the compiler calls on a file without a name (Types.unnamed_file)
+
+    def _snk_then_close___next__(self) -> str:
+        try:
+            return self.__next__()
+        finally:
+            self.close()
+
+    def _snk_then_close_iterate(self) -> Iterator[str]:
+        try:
+            while True:
+                line = self.readline()
+                if not line:
+                    return
+                yield line
+        finally:
+            self.close()
+
+    def _snk_then_close_read(self, size: int | None = -1, /) -> str:
+        try:
+            return self.read(size)
+        finally:
+            self.close()
+
+    def _snk_then_close_readline(self, size: int = -1, /) -> str:
+        try:
+            return self.readline(size)
+        finally:
+            self.close()
+
+    def _snk_then_close_readlines(self, hint: int | None = -1, /) -> list[str]:
+        try:
+            return self.readlines(hint)
+        finally:
+            self.close()
+
+    def _snk_then_close_write(self, data: str, /) -> int:
+        try:
+            return self.write(data)
+        finally:
+            self.close()
+
+    def _snk_then_close_writelines(self, lines: Iterator[str], /) -> None:
+        try:
+            self.writelines(lines)
+        finally:
+            self.close()
+
 
 # The line ends a text was seen to have (TextIOWrapper.newlines)
 _LF: Final = 1
@@ -1978,7 +2074,20 @@ _Text: TypeAlias = Literal["r", "rt", "tr", "r+", "+r", "rt+", "r+t", "+rt", "tr
 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
             newline: str | None, closefd: bool) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
     """open() with a mode that is not known here (pathlib's)."""
+    for i, c in enumerate(mode):
+        if c not in "rwxabt+" or c in mode[:i]:
+            raise ValueError(f"invalid mode: {mode!r}")
     binary = "b" in mode
+    if binary and "t" in mode:
+        raise ValueError("can't have text and binary mode at once")
+    if len([c for c in mode if c in "rwxa"]) > 1:
+        raise ValueError("must have exactly one of create/read/write/append mode")
+    if binary and encoding is not None:
+        raise ValueError("binary mode doesn't take an encoding argument")
+    if binary and errors is not None:
+        raise ValueError("binary mode doesn't take an errors argument")
+    if binary and newline is not None:
+        raise ValueError("binary mode doesn't take a newline argument")
     if buffering == 0 and not binary:
         raise ValueError("can't have unbuffered text I/O")
     raw = FileIO(file, mode.replace("t", ""), closefd)
@@ -1999,6 +2108,12 @@ def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str
     if "r" in mode:
         return BufferedReader(raw, size)
     return BufferedWriter(raw, size)
+
+
+def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+                 newline: str | None = None) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+    """open() of dynamic code, whose path and mode are Anys (Check.overload_call)."""
+    return open_as(file, mode, buffering, encoding, errors, newline, True)
 
 
 @overload
@@ -2045,4 +2160,6 @@ def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encod
     Snakehead: the mode is a literal, which chooses the class of the result, and
     buffering=0 is written as a literal.
     """
+    if closefd and isinstance(file, str):
+        return open_dynamic(file, mode, buffering, encoding, errors, newline)
     return open_as(file, mode, buffering, encoding, errors, newline, closefd)
