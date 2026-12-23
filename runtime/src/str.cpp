@@ -48,6 +48,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 */
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
+#include <bit>
 #include <charconv>
 #include <cmath>
 #include <cstdint>
@@ -121,18 +122,55 @@ std::int64_t code_points(std::string_view t)
     return n;
 }
 
-// The byte offset of code point i, 0 <= i <= length.
-std::size_t offset_of(std::string_view t, std::int64_t length, std::int64_t i)
+// The index of a long str that is not all ASCII: after its bytes and their NUL (at the next
+// multiple of 4), the byte offsets of the code points 64, 128, 192..., so that s[i] and s[a:b]
+// walk 63 code points at most and a loop over s[i] is not quadratic. It follows from the size and
+// the length alone, so that no field says whether a str has one.
+constexpr std::int64_t index_step = 64;
+constexpr std::int64_t index_min = 2 * index_step;
+
+std::size_t index_entries(std::size_t size, std::int64_t length)
 {
-    if (length == static_cast<std::int64_t>(t.size()))   // all ASCII
-        return static_cast<std::size_t>(i);
-    std::size_t at = 0;
-    for (std::int64_t k = 0; k < i; ++k) {
+    if (length == static_cast<std::int64_t>(size) || length < index_min || size > UINT32_MAX)
+        return 0;
+    return static_cast<std::size_t>((length - 1) / index_step);
+}
+
+std::size_t index_at(std::size_t size) { return (size + 1 + 3) & ~std::size_t{3}; }
+
+// Moves `at`, the start of a code point, past `n` code points: eight bytes at a time where they
+// start no more than that.
+std::size_t skip(std::string_view t, std::size_t at, std::int64_t n)
+{
+    while (n >= 8 && at + 8 <= t.size()) {
+        std::uint64_t w;
+        std::memcpy(&w, t.data() + at, sizeof w);
+        n -= 8 - std::popcount((w >> 7) & ~(w >> 6) & 0x0101010101010101ULL);
+        at += 8;
+        while (at < t.size() && continuation(t[at]))
+            ++at;
+    }
+    for (; n > 0; --n) {
         ++at;
         while (at < t.size() && continuation(t[at]))
             ++at;
     }
     return at;
+}
+
+// The byte offset of code point i, 0 <= i <= length, of a whole str: t is its view(), after which
+// its index is.
+std::size_t offset_of(std::string_view t, std::int64_t length, std::int64_t i)
+{
+    if (length == static_cast<std::int64_t>(t.size()))   // all ASCII
+        return static_cast<std::size_t>(i);
+    if (i == length)
+        return t.size();
+    const std::int64_t k = i / index_step;
+    std::uint32_t from = 0;
+    if (k > 0 && index_entries(t.size(), length) > 0)
+        std::memcpy(&from, t.data() + index_at(t.size()) + static_cast<std::size_t>(k - 1) * sizeof from, sizeof from);
+    return skip(t, from, from == 0 ? i : i - k * index_step);
 }
 
 // The code point starting at byte `at`, which moves past it.
@@ -239,14 +277,22 @@ namespace {
 // A new str object: one allocation, the bytes and a NUL after the header.
 StrObject* new_str(std::string_view text)
 {
-    void* p = allocate(sizeof(StrObject) + text.size() + 1);
+    const std::int64_t length = code_points(text);
+    const std::size_t entries = index_entries(text.size(), length);
+    void* p = allocate(sizeof(StrObject) + (entries == 0 ? text.size() + 1 : index_at(text.size()) + entries * sizeof(std::uint32_t)));
     Object* typed = detail::typed_cell<StrObject>(p);   // the cell is zeroed: the NUL is there
     detail::adopt(p, typed);
     auto* o = detail::construct_typed<StrObject>(p);
     o->size = text.size();
     if (!text.empty())   // an empty view may have a null data(), which memcpy may not take
         std::memcpy(o->data(), text.data(), text.size());
-    o->length = code_points(text);
+    o->length = length;
+    std::size_t at = 0;
+    for (std::size_t k = 0; k < entries; ++k) {
+        at = skip(text, at, index_step);
+        const auto entry = static_cast<std::uint32_t>(at);
+        std::memcpy(o->data() + index_at(text.size()) + k * sizeof entry, &entry, sizeof entry);
+    }
     return o;
 }
 
@@ -255,6 +301,14 @@ StrObject* new_str(std::string_view text)
 str::str(std::string text) : o_(new_str(text)) {}
 
 str::str(std::string_view text) : o_(new_str(text)) {}
+
+bool text_has_code(std::string_view text, char32_t c)
+{
+    for (std::size_t at = 0; at < text.size();)
+        if (decode(text, at) == c)
+            return true;
+    return false;
+}
 
 std::string str::text() const { return std::string(view()); }
 
@@ -271,6 +325,13 @@ str str::unchecked(std::int64_t i) const
     while (end < t.size() && continuation(t[end]))
         ++end;
     return str(t.substr(start, end - start));
+}
+
+char32_t str::code_past_ascii(std::int64_t i) const
+{
+    const std::string_view t = view();
+    std::size_t at = offset_of(t, o_->length, i);
+    return decode(t, at);
 }
 
 str str::slice(Int start, Int stop) const

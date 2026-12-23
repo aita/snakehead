@@ -91,6 +91,9 @@ let rec calls (e : C.expr) =
   | C.Id s -> String.contains s '('
   | C.Line _ -> false
   | C.Call (C.Id f, _) when is_root_fn f -> false
+  (* a character of a str compared: nothing allocated, as for s[i] of a list *)
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked")), xs) -> calls s || List.exists calls xs
+  | C.Call (C.Id "snakehead::text_has", xs) -> List.exists calls xs
   | C.Call _ -> true
   | C.Bin (_, a, b) | C.Index (a, b) -> calls a || calls b
   | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> calls a
@@ -392,6 +395,7 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
         let add v = if slotted v && not (List.mem v !acc) then acc := v :: !acc in
         let rec go (e : C.expr) = match e with
           | C.Call (C.Id f, xs) when is_root_fn f -> List.iter go xs
+          | C.Call (C.Dot (s, ("code_at" | "code_unchecked")), xs) | C.Call (C.Id "snakehead::text_has", s :: xs) -> go s; List.iter go xs   (* by value *)
           | C.Call (C.Dot (C.Id v, _), xs) when in_place v ->
             add v;
             List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs

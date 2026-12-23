@@ -8,6 +8,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -58,17 +59,16 @@ public:
     inline Int size() const { return o_ != nullptr ? o_->length : 0; }   // in code points
 
     // s[i]: the code point at i as a str; negative indexes; IndexError past either end
-    SNAKEHEAD_INLINE str operator[](Int index) const
-    {
-        const std::int64_t n = size().value();
-        std::int64_t i = index.value();
-        if (i < 0)
-            i += n;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault(FaultKind::IndexError, "string index out of range");
-        return unchecked(i);
-    }
+    SNAKEHEAD_INLINE str operator[](Int index) const { return unchecked(place(index)); }
     str unchecked(std::int64_t i) const;
+    // The code point itself, where s[i] is only compared: s[i] == "(" makes no str
+    SNAKEHEAD_INLINE char32_t code_at(Int index) const { return code_unchecked(place(index)); }
+    SNAKEHEAD_INLINE char32_t code_unchecked(std::int64_t i) const
+    {
+        if (all_ascii())
+            return static_cast<unsigned char>(o_->data()[i]);
+        return code_past_ascii(i);
+    }
 
     // s[start:stop], clamped as Python does (the compiler passes 0 and len(s) for
     // omitted bounds)
@@ -247,6 +247,18 @@ private:
             fault(FaultKind::TypeError, "The fill character must be exactly one character long");
         return fill.view();
     }
+    // the position an index names; IndexError past either end
+    SNAKEHEAD_INLINE std::int64_t place(Int index) const
+    {
+        const std::int64_t n = size().value();
+        std::int64_t i = index.value();
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            fault(FaultKind::IndexError, "string index out of range");
+        return i;
+    }
+    char32_t code_past_ascii(std::int64_t i) const;   // (of a str that is not all ASCII)
     inline bool all_ascii() const { return o_ == nullptr || o_->length == static_cast<std::int64_t>(o_->size); }
     bool all_have(std::uint16_t properties) const;   // non-empty, each code point one of them
     bool cased_as(std::uint16_t cased, std::uint16_t other) const;
@@ -261,6 +273,38 @@ inline Int len(const str& s) { return s.size(); }
 // Comparison in code point order, which is UTF-8's byte order.
 inline bool operator==(const str& a, const str& b) { return a.view() == b.view(); }
 inline bool operator!=(const str& a, const str& b) { return a.view() != b.view(); }
+// With a literal (the compiler writes none with a NUL inside so): no str is made of it, and its
+// size, known when compiling, is compared first.
+template <std::size_t N>
+SNAKEHEAD_INLINE bool operator==(const str& a, const char (&text)[N])
+{
+    const std::string_view v = a.view();
+    return v.size() == N - 1 && std::memcmp(v.data(), text, N - 1) == 0;
+}
+template <std::size_t N>
+SNAKEHEAD_INLINE bool operator!=(const str& a, const char (&text)[N]) { return !(a == text); }
+template <std::size_t N>
+SNAKEHEAD_INLINE bool operator==(const char (&text)[N], const str& a) { return a == text; }
+template <std::size_t N>
+SNAKEHEAD_INLINE bool operator!=(const char (&text)[N], const str& a) { return !(a == text); }
+// c in "abc", of a literal: no str is made of it; one ASCII character, the usual case, is looked
+// for by its byte. The second form takes a code point (s[i] in "abc").
+template <std::size_t N>
+SNAKEHEAD_INLINE bool text_has(const char (&text)[N], const str& c)
+{
+    const std::string_view v = c.view();
+    if (v.size() == 1)
+        return N > 1 && std::memchr(text, v[0], N - 1) != nullptr;
+    return std::string_view(text, N - 1).find(v) != std::string_view::npos;
+}
+bool text_has_code(std::string_view text, char32_t c);
+template <std::size_t N>
+SNAKEHEAD_INLINE bool text_has(const char (&text)[N], char32_t c)
+{
+    if (c < 0x80)
+        return N > 1 && std::memchr(text, static_cast<int>(c), N - 1) != nullptr;
+    return text_has_code(std::string_view(text, N - 1), c);
+}
 inline bool operator<(const str& a, const str& b) { return a.view() < b.view(); }
 inline bool operator<=(const str& a, const str& b) { return a.view() <= b.view(); }
 inline bool operator>(const str& a, const str& b) { return a.view() > b.view(); }

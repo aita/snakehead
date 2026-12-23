@@ -1,0 +1,5 @@
+kind: may raise IndexError; may allocate: line 7 allocates a str
+same: may raise IndexError, ZeroDivisionError, ValueError; may allocate: line 26 allocates a list
+index_from: may raise IndexError; noalloc
+brackets: may raise IndexError; may allocate: line 57 allocates a str
+main: may raise IndexError, MemoryError, OverflowError, ZeroDivisionError, ValueError; may allocate: line 69 allocates a list

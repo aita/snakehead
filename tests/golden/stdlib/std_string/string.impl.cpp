@@ -109,7 +109,7 @@ std::tuple<snakehead::str, snakehead::str, snakehead::Int> Template::_match(snak
             while (m < n && ::snk::string::_is_id_cont(t[m])) {
                 snakehead::shadow::root<4>(snk_roots_, m += 1);
             }
-            if (m < n && t[m] == "}") {
+            if (m < n && t.code_at(m) == U'}') {
                 return {"braced", t.slice(k, m), m + 1};
             }
         }
