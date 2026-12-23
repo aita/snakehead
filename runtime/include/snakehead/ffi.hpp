@@ -162,7 +162,7 @@ struct CType {
     std::int64_t length;         // T[n]: n; -1 otherwise
     const std::size_t* layout;   // a record: its size, then its fields' offsets, which the C
                                  // compiler computed (Ffi.c_unit); null for an opaque one
-    std::size_t size() const
+    inline std::size_t size() const
     {
         if (kind == CKind::record)
             return layout != nullptr ? layout[0] : 0;
@@ -198,18 +198,18 @@ struct CData : Object {
     bool owns = false;               // ffi.new's own result (cffi: "owning"), indexed by 0 alone
     std::uint64_t number = 0;        // a number's bits (a double's, a signed or unsigned integer's)
 
-    void trace_fields(Tracer& t) const { t.edge(owner); }
+    inline void trace_fields(Tracer& t) const { t.edge(owner); }
     str repr_() const;
-    bool eq_(const CData* other) const { return data == other->data && number == other->number; }
+    inline bool eq_(const CData* other) const { return data == other->data && number == other->number; }
     // CPython's hash of a pointer: the address, its low bits (zeros of the alignment) rotated away
-    Int hash_() const
+    inline Int hash_() const
     {
         const auto a = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(data));
         return Int(static_cast<std::int64_t>((a >> 4) | (a << 60)));
     }
     // the bytes of the memory it is (an array's, a struct's) or points to
-    std::size_t size() const { return type->kind == CKind::array ? static_cast<std::size_t>(length) * type->item->size() : type->size(); }
-    std::size_t target_size() const { return type->kind == CKind::pointer ? type->item->size() : size(); }
+    inline std::size_t size() const { return type->kind == CKind::array ? static_cast<std::size_t>(length) * type->item->size() : type->size(); }
+    inline std::size_t target_size() const { return type->kind == CKind::pointer ? type->item->size() : size(); }
 };
 inline std::uint64_t hash_key(const CData* c) { return snakehead::hash_key(c->hash_()); }
 inline bool key_equal(const CData* a, const CData* b) { return a->eq_(b); }
@@ -221,7 +221,7 @@ struct Buffer : Object {
     unsigned char* data = nullptr;
     std::int64_t size = 0;
     Object* owner = nullptr;
-    void trace_fields(Tracer& t) const { t.edge(owner); }
+    inline void trace_fields(Tracer& t) const { t.edge(owner); }
     str repr_() const;
 };
 
@@ -352,6 +352,39 @@ template <const CType& T>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* item_cdata(const CData* c, Int i)
 {
     unsigned char* p = at(c, i, T.size());
+    if (p == nullptr) [[unlikely]]
+        return nullptr;
+    CData* r = read_cdata(T, p, c->owner);
+    // ffi.new("struct s *")[0] is the struct it owns (cffi's repr)
+    r->owns = c->owns && c->length < 0 && T.kind == CKind::record;
+    return r;
+}
+
+// A struct's member: the address of the one at offset L[K] of the struct p points to or is, null
+// with cffi's RuntimeError pending where p is a null pointer (CPython's cffi does not test it
+// there: the program crashes).
+template <const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE unsigned char* member(const CData* c)
+{
+    if (c->data == nullptr) [[unlikely]]
+        return detail::raise_null(c), nullptr;
+    return c->data + L[K];
+}
+// p.name, a number or a char; a pointer, an array or a struct of the type T
+template <class T, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE python_t<T> field(const CData* c)
+{
+    const unsigned char* p = member<L, K>(c);
+    if (p == nullptr) [[unlikely]]
+        return python_t<T>{};
+    T v;
+    std::memcpy(&v, p, sizeof v);
+    return to_python(v);
+}
+template <const CType& T, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* field_cdata(const CData* c)
+{
+    unsigned char* p = member<L, K>(c);
     return p != nullptr ? read_cdata(T, p, c->owner) : nullptr;
 }
 
@@ -372,8 +405,46 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_item_pointer(CData* c, Int i, const
     return c;
 }
 
+// p.name = v (F: the member's type)
+template <class T, const CType& F, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_field(CData* c, const python_t<T>& v)
+{
+    unsigned char* p = member<L, K>(c);
+    if (p != nullptr) [[likely]]
+        store<T>(p, v, &F);
+    return c;
+}
+template <const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_field_pointer(CData* c, const CData* v)
+{
+    unsigned char* p = member<L, K>(c);
+    if (p != nullptr) [[likely]]
+        std::memcpy(p, &v->data, sizeof(void*));
+    return c;
+}
+// A whole struct or array stored over another of its type
+SNAKEHEAD_INLINE CData* copy(CData* to, const CData* from)
+{
+    std::memmove(to->data, from->data, to->size());
+    return to;
+}
+// ffi.addressof(p, "name"): a pointer of type T to the member
+template <const CType& T, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* field_address(const CData* c)
+{
+    unsigned char* p = member<L, K>(c);
+    return p != nullptr ? make_cdata(T, p, -1, c->owner) : nullptr;
+}
+template <const std::size_t* L, int K>
+SNAKEHEAD_INLINE Int offset()
+{
+    return Int(static_cast<std::int64_t>(L[K]));
+}
+
 // ffi.new("T *") and ffi.new("T[n]"): zeroed memory the cdata owns
 SNAKEHEAD_RAISES CData* new_cdata(const CType& type, Int length);
+// the struct a C function returns by value: memory for it, which the cdata owns
+SNAKEHEAD_RAISES CData* new_record(const CType& type);
 template <const CType& T>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* new_item()
 {
@@ -562,6 +633,17 @@ SNAKEHEAD_INLINE double number_float(const CData* c)
     double d;
     std::memcpy(&d, &c->number, sizeof d);
     return d;
+}
+
+// ffi.memmove(to, from, n), of cdata and bytes
+SNAKEHEAD_RAISES void move_bytes(void* to, const void* from, Int n);
+SNAKEHEAD_INLINE const void* bytes_of(const CData* c) { return c->data; }
+SNAKEHEAD_INLINE const void* bytes_of(const Buffer* b) { return b->data; }
+SNAKEHEAD_INLINE const void* bytes_of(const ByteView& b) { return b.data; }
+template <class A, class B>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void memmove(const A& to, const B& from, Int n)
+{
+    move_bytes(const_cast<void*>(bytes_of(to)), bytes_of(from), n);
 }
 
 // ffi.buffer(c, size) (size < 0: the whole of what c points to or is), its bytes and items

@@ -92,6 +92,26 @@ let () =
   bad "unknown" "nope *" "unknown type nope";
   bad "unfinished" "int[" "not finished"
 
+(* structs and unions *)
+let () =
+  let env = Cdef.new_env () in
+  let d = Cdef.parse ~env { Cdef.text = {|
+    struct node;
+    struct node { int a, *b; char name[4]; struct node *next; int (*call)(struct node *); };
+    typedef struct { struct node first; unsigned char tail; } list_t;
+    union word { int i; float f; };
+    struct part { int id; ...; };
+    list_t make(union word w);
+  |}; at; skip = 3 } in
+  let show (r : Cdef.record) = (r.rname, r.partial, r.union, List.map (fun (f : Cdef.member) -> (f.mname, Cdef.show f.mty)) (Option.get r.members)) in
+  check "structs, in order" (List.map show (List.rev env.defined)
+      = [ ("struct node", false, false, [ ("a", "int"); ("b", "int *"); ("name", "char[4]"); ("next", "struct node *"); ("call", "int(*)(struct node *)") ]);
+          ("list_t", false, false, [ ("first", "struct node"); ("tail", "unsigned char") ]);
+          ("union word", false, true, [ ("i", "int"); ("f", "float") ]); ("struct part", true, false, [ ("id", "int") ]) ]);
+  let f = List.hd d.fns in
+  check "by value" (Cdef.show f.ret = "list_t" && List.map Cdef.show f.args = [ "union word" ] && not (Cdef.unsized f.ret));
+  check "sizes known" (Cdef.unsized (Cdef.parse_type env ~at "FILE") && not (Cdef.unsized (Cdef.parse_type env ~at "struct part")))
+
 (* constants and enums *)
 let () =
   let env = Cdef.new_env () in
@@ -128,8 +148,16 @@ let () =
   rejects "an enumerator twice" "enum a { X }; enum b { X };" "X is declared twice";
   rejects "an enum not declared" "void f(enum color c);" "enum color is not declared";
   rejects "an unknown constant" "enum a { X = Y };" "Y is not a constant";
-  rejects "union" "union u { int x; };" "union types come later";
-  rejects "struct" "struct s { int x; };" "a struct's fields come later in step 2";
+  rejects "a bit field" "struct s { int x : 3; };" "bit fields are not supported";
+  rejects "a flexible array" "struct s { int n; int data[]; };" "a flexible array member";
+  rejects "an anonymous member" "struct s { struct { int a; } in; };" "an anonymous struct or union inside a struct";
+  rejects "a member twice" "struct s { int a; char a; };" "two members a";
+  rejects "no members" "struct s { };" "without members";
+  rejects "a member of an opaque struct" "struct s { struct t a; };" "whose members the cdef does not declare";
+  rejects "a struct twice" "struct s { int a; };\nstruct s { int a; };" ~line:11 "struct s is declared twice";
+  rejects "more after ..." "struct s { ...; int a; };" "the last line";
+  rejects "a struct that declares nothing" "struct { int a; };" "declares nothing";
+  rejects "a pointer to an anonymous struct" "typedef struct { int a; } *p;" "name the struct first";
   rejects "struct by value" "struct s; int f(void); typedef void nothing;" "a typedef of void";
   rejects "function typedef" "typedef int cb(int);" "a typedef of a function type";
   rejects "array of functions" "int (*f[2])(int); int g[2](int);" "global variables";

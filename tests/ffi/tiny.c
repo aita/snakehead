@@ -91,3 +91,48 @@ tiny_box *tiny_box_new(int value)
 }
 int tiny_box_get(const tiny_box *b) { return b->value; }
 void tiny_box_free(tiny_box *b) { free(b); }
+
+tiny_point tiny_point_make(int x, int y)
+{
+    tiny_point p;
+    memset(&p, 0, sizeof p);
+    p.x = x;
+    p.y = y;
+    p.weight = x * 0.5;
+    p.label = "made";
+    return p;
+}
+int tiny_point_sum(tiny_point p) { p.x += p.y; return p.x; }
+void tiny_point_move(tiny_point *p, int dx, int dy)
+{
+    p->history[2] = p->history[1];
+    p->history[1] = p->history[0];
+    p->history[0] = p->x;
+    p->x += dx;
+    p->y += dy;
+}
+int tiny_point_chain(const tiny_point *p)
+{
+    int n = 0;
+    for (; p != NULL; p = p->next)
+        n = n * 10 + p->x;
+    return n;
+}
+void tiny_rect_init(tiny_rect *r)
+{
+    memset(r, 0, sizeof *r);
+    r->lo = tiny_point_make(1, 2);
+    r->hi = tiny_point_make(3, 4);
+    r->cells[1][2] = 12;
+    r->corners[1] = &r->hi;
+}
+tiny_rect *tiny_rect_shared(void)
+{
+    static tiny_rect r;
+    return &r;
+}
+int tiny_stat_get(const char *path, struct tiny_stat *out)
+{
+    out->size = (long long)strlen(path) * 1000;
+    return path[0] == '/' ? 0 : -1;
+}

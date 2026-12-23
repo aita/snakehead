@@ -63,4 +63,32 @@ TINY_API tiny_box *tiny_box_new(int value);
 TINY_API int tiny_box_get(const tiny_box *b);
 TINY_API void tiny_box_free(tiny_box *b);
 
+/* structs and unions (structs_build.py) */
+enum tiny_shape { TINY_DOT, TINY_LINE };
+typedef struct tiny_point {
+    int x, y;
+    double weight;
+    char tag, name[8];
+    int32_t history[3];
+    struct tiny_point *next;
+    signed char small;
+    bool on;
+    float ratio;
+    uint64_t big;
+    enum tiny_shape shape;
+    const char *label;
+} tiny_point;
+typedef struct { tiny_point lo, hi; int cells[2][3]; tiny_point *corners[2]; } tiny_rect;
+union tiny_word { uint32_t whole; float real; unsigned char bytes[4]; };
+struct tiny_stat { char hidden; long long size; double also_hidden; };
+typedef struct { unsigned char r, g, b; } tiny_rgb;
+
+TINY_API tiny_point tiny_point_make(int x, int y);
+TINY_API int tiny_point_sum(tiny_point p);
+TINY_API void tiny_point_move(tiny_point *p, int dx, int dy);
+TINY_API int tiny_point_chain(const tiny_point *p);
+TINY_API void tiny_rect_init(tiny_rect *r);
+TINY_API tiny_rect *tiny_rect_shared(void);
+TINY_API int tiny_stat_get(const char *path, struct tiny_stat *out);
+
 #endif

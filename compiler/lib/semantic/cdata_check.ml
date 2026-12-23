@@ -46,12 +46,6 @@ let data_of (t : ty) =
 
 let is_cdata t = data_of t <> None
 
-let rec has_record (t : Cdef.ctype) = match t.d with
-  | Cdef.Rec _ -> true
-  | Cdef.Ptr b | Cdef.Arr (b, _) -> has_record b
-  | Cdef.Fn (r, xs) -> List.exists has_record (r :: xs)
-  | Cdef.Void | Cdef.Scalar _ -> false
-
 let make_class key name cpp data =
   let c = { (builtin_class name None) with cbuiltin = false; chost = Some cpp; frozen = true; drepr = false; deq = false } in
   (* the members the runtime's class has under CPython's names: its text, ==, and its hash *)
@@ -73,7 +67,7 @@ let class_for key name cpp data =
 
 let class_of (m : Ffi.cmod) (t : Cdef.ctype) =
   let n = Cdef.show t in
-  class_for ((if has_record t then m.mname ^ ":" else "") ^ n) ("cdata_" ^ Ffi.mangle_type n) "snakehead::ffi::CData" (Data (m, t))
+  class_for (Option.value (Ffi.record_module t) ~default:"" ^ ":" ^ n) ("cdata_" ^ Ffi.mangle_type n) "snakehead::ffi::CData" (Data (m, t))
 
 let number_class (t : Cdef.ctype) =
   let n = Cdef.show t in
@@ -115,7 +109,9 @@ let int_lit loc n = mk (Int (Int64.of_int n)) TInt loc
 (* -- pointers' types ------------------------------------------------------------------- *)
 
 let pointer_to (t : Cdef.ctype) = Cdef.plain (Cdef.Ptr t)
-let is_void (t : Cdef.ctype) = t.d = Cdef.Void
+let is_void (t : Cdef.ctype) = match t.d with Cdef.Void -> true | _ -> false
+(* the same C type: by its name, and a struct's module *)
+let same_type (a : Cdef.ctype) (b : Cdef.ctype) = Cdef.show a = Cdef.show b && Ffi.record_module a = Ffi.record_module b
 (* a char, a signed char or an unsigned char: what a bytes initializes *)
 let is_byte (t : Cdef.ctype) = match t.d with Cdef.Scalar (("char" | "signed char" | "unsigned char" | "int8_t" | "uint8_t"), _, _) -> true | _ -> false
 
@@ -137,7 +133,7 @@ let to_pointer ?(bytes = false) (m : Ffi.cmod) (target : Cdef.ctype) (x : expr) 
   | TBytes, _ when bytes && (is_byte item || is_void item) ->
     rt ~allocates "of_bytes" [] (ty_of m (pointer_to Cdef.char_)) x.loc [ x ] [ 0 ]
   | _, Some (Data (_, { d = Cdef.Ptr b | Cdef.Arr (b, _); _ })) ->
-    if is_void item || is_void b || Cdef.show b = Cdef.show item then x
+    if is_void item || is_void b || same_type b item then x
     else error x.loc "initializer for ctype '%s' must be a pointer to same type, not %s (write ffi.cast(\"%s\", x) if it is meant)" name (describe x.ty) name
   | TList _, _ -> error x.loc "a list for a '%s' argument is not supported: pass ffi.new(\"%s[]\", xs)" name (Cdef.show item)
   | t, _ -> error x.loc "initializer for ctype '%s' must be a cdata pointer, not %s" name (describe t)
@@ -160,13 +156,15 @@ let result_allocates (f : Cdef.fn) = match f.ret.d with
 
 (* The arguments of a call of [fn] ([n] of them, by position), each checked against its C type:
    the numbers by the checker ([scalars]), as any function's, the pointers here. *)
-let arguments (chk : chk) (m : Ffi.cmod) (f : Cdef.fn) (fn : func) (args : A.expr list) (scalars : param list -> A.expr list -> expr list) : expr list =
+let arguments ~by_value (chk : chk) (m : Ffi.cmod) (f : Cdef.fn) (fn : func) (args : A.expr list) (scalars : param list -> A.expr list -> expr list) : expr list =
   let all = List.combine (List.combine fn.fsig.params f.args) args in
   let plain, _ = List.partition (fun ((_, t), _) -> is_plain t) all in
   let plain = ref (scalars (List.map (fun ((p, _), _) -> p) plain) (List.map snd plain)) in
   List.map (fun ((_, (t : Cdef.ctype)), a) ->
       if is_plain t then (let x = List.hd !plain in plain := List.tl !plain; x)
-      else to_pointer ~bytes:true m t (chk a)) all
+      else match t.d with
+        | Cdef.Rec _ -> by_value chk m t a
+        | _ -> to_pointer ~bytes:true m t (chk a)) all
 
 (* -- reading and writing C memory ------------------------------------------------------- *)
 
@@ -182,7 +180,68 @@ let reader (t : Cdef.ctype) =
   | Cdef.Scalar (_, cpp, k) -> ("item", [ cpp ], k = Cdef.KChar)
   | _ -> ("item_cdata", [ type_arg t ], true)
 
-let opaque (t : Cdef.ctype) = match t.d with Cdef.Rec _ | Cdef.Void | Cdef.Fn _ -> true | _ -> false
+let opaque = Cdef.unsized
+
+(* Where a value is in C memory: an item of a pointer or an array, a member of a struct (its
+   position), or of a pointer to one. *)
+type place =
+  | Item of Ffi.cmod * Cdef.ctype * expr * expr
+  | Member of Ffi.cmod * Cdef.record * int * expr
+
+let member_of (r : Cdef.record) k = List.nth (Option.get r.members) k
+let layout_args (r : Cdef.record) k = [ Ffi.layout_c r; string_of_int (k + 1) ]
+
+let place_type = function
+  | Item (m, t, _, _) -> (m, t)
+  | Member (m, r, k, _) -> (m, (member_of r k).mty)
+
+(* The member each read of one ([load]) reads, by the runtime function it calls: its template
+   arguments name the struct and the position. Lifetime: one program (Ffi.reset). *)
+let members_read : (string * (Ffi.cmod * Cdef.record * int)) list ref = Ffi.on_reset (ref [])
+
+let runtime_name (x : expr) = match x.e with
+  | Call (Builtin { bk = Runtime; info = { bcall = CFunc n; _ } }, _, _) when any () -> n
+  | _ -> ""
+
+(* The value at a place, as cffi reads it *)
+let load loc (p : place) : expr =
+  let m, t = place_type p in
+  let targs, alloc = match t.d with
+    | Cdef.Scalar (_, cpp, k) -> ([ cpp ], k = Cdef.KChar)
+    | _ -> ([ type_arg t ], true) in
+  let suffix = match t.d with Cdef.Scalar _ -> "" | _ -> "_cdata" in
+  let allocates = if alloc then Some allocates else None in
+  match p with
+  | Item (_, _, b, i) -> rt ~fails:true ?allocates ("item" ^ suffix) targs (ty_of m t) loc [ b; i ] (seq 2)
+  | Member (m, r, k, b) ->
+    let x = rt ~fails:true ?allocates ("field" ^ suffix) (targs @ layout_args r k) (ty_of m t) loc [ b ] [ 0 ] in
+    let n = runtime_name x in
+    if not (List.mem_assoc n !members_read) then members_read := (n, (m, r, k)) :: !members_read;
+    x
+
+(* The place [read], an assignment's target checked as a value, reads: what [load] made *)
+let place_of (read : expr) : place option =
+  match (runtime_name read, read.e) with
+  | n, Call (_, [ b; i ], _) when String.starts_with ~prefix:"snakehead::ffi::item" n -> (
+    match data_of b.ty with
+    | Some (Data (m, { d = Cdef.Ptr t | Cdef.Arr (t, _); _ })) -> Some (Item (m, t, b, i))
+    | _ -> None)
+  | n, Call (_, [ b ], _) -> Option.map (fun (m, r, k) -> Member (m, r, k, b)) (List.assoc_opt n !members_read)
+  | _ -> None
+
+(* The struct whose members a cdata of type [t] has: the struct itself, or a pointer to it *)
+let record_of (t : ty) = match data_of t with
+  | Some (Data (m, ({ d = Cdef.Rec r; _ } | { d = Cdef.Ptr { d = Cdef.Rec r; _ }; _ }))) -> Some (m, r)
+  | _ -> None
+
+let find_member loc what (r : Cdef.record) name =
+  match r.members with
+  | None -> error loc "%s has no field '%s': the cdef does not declare the members of %s" what name r.rname
+  | Some ms -> (
+    match List.find_index (fun (f : Cdef.member) -> f.mname = name) ms with
+    | Some k -> k
+    | None when r.partial -> error loc "%s has no field '%s' that the cdef declares (its members end with ...;)" what name
+    | None -> error loc "%s has no field '%s'" what name)
 
 (* v[i] and v[a:b] *)
 let index (chk : chk) loc (v : expr) (i : A.expr) : expr =
@@ -199,28 +258,92 @@ let index (chk : chk) loc (v : expr) (i : A.expr) : expr =
      | A.Slice _ -> error loc "a slice of a cdata is not supported yet: ffi.buffer(p, n)[a:b] reads bytes, a loop the items"
      | _ -> ());
     if opaque b then error loc "%s cannot be indexed: its items' C type, '%s', has no size here" (describe v.ty) (Cdef.show b);
-    let name, targs, alloc = reader b in
-    rt ~fails:true ?allocates:(if alloc then Some allocates else None) name targs (ty_of m b) loc [ v; subscript_int chk i ] (seq 2)
+    load loc (Item (m, b, v, subscript_int chk i))
   | _ -> error loc "cdata of type '%s' cannot be indexed" (match data_of v.ty with Some (Data (_, t) | Number t) -> Cdef.show t | _ -> "?")
 
-(* v.name *)
-let attribute loc (v : expr) name : expr = error loc "%s has no attribute '%s'" (describe v.ty) name
+(* v.name: a struct's member, through a pointer to it too *)
+let attribute loc (v : expr) name : expr =
+  match record_of v.ty with
+  | Some (m, r) -> load loc (Member (m, r, find_member loc (describe v.ty) r name, v))
+  | None -> error loc "%s has no attribute '%s'" (describe v.ty) name
 
-(* Whether [read], an assignment's target checked as a value, reads C memory (what [index]
-   made of p[i]): [store] writes there. *)
-let is_place (read : expr) =
-  match read.e with
-  | Call (Builtin { bk = Runtime; info = { bcall = CFunc n; _ } }, v :: _, _) when any () ->
-    String.starts_with ~prefix:"snakehead::ffi::" n && is_cdata v.ty
-  | _ -> false
+(* Whether an assignment to [read] writes C memory ([store]) *)
+let is_place (read : expr) = place_of read <> None || String.starts_with ~prefix:"snakehead::ffi::buffer_item" (runtime_name read)
 
-(* A value stored into C memory of type [t], checked as cffi's initializers are: the runtime
-   function's name, its template arguments and the value. *)
-let stored (chk : chk) (m : Ffi.cmod) (t : Cdef.ctype) (value : A.expr) =
+(* -- initializers ------------------------------------------------------------------------- *)
+
+(* What fills the array of items [t] from [x], a bytes or a list: the runtime function and its
+   template arguments, after "set_" (an array there already) or "new_of_" (one as long as x) *)
+let array_fill (m : Ffi.cmod) (t : Cdef.ctype) ~whole (x : expr) =
+  match (x.ty, t.d) with
+  | TBytes, _ when is_byte t -> ("bytes", [], x)
+  | TBytes, _ -> error x.loc "initializer for ctype '%s' must be a list, not bytes" whole
+  | TList e, Cdef.Scalar (_, cpp, k) ->
+    let want = match k with Cdef.KInt -> TInt | Cdef.KFloat -> TFloat | Cdef.KBool -> TBool | Cdef.KChar -> TBytes in
+    if not (equal_ty e want) then error x.loc "initializer for ctype '%s' must be a list of %s, not %s" whole (ty_name want) (ty_name x.ty);
+    ("list", [ cpp ], x)
+  | TList e, Cdef.Ptr _ ->
+    ignore (to_pointer m t { x with ty = e });
+    ("pointers", [], x)
+  | TList _, _ -> error x.loc "initializing '%s' from a list made elsewhere is not supported yet: write the list here, or assign its items" whole
+  | ty, _ -> error x.loc "initializer for ctype '%s' must be a list or a bytes, not %s" whole (describe ty)
+
+let array_value (chk : chk) (t : Cdef.ctype) (a : A.expr) =
+  let expected = match t.d with
+    | Cdef.Scalar (_, _, Cdef.KInt) -> Some (TList TInt) | Cdef.Scalar (_, _, Cdef.KFloat) -> Some (TList TFloat)
+    | Cdef.Scalar (_, _, Cdef.KBool) -> Some (TList TBool) | _ -> None in
+  (* cffi takes a tuple as a list *)
+  let a = match a.desc with A.Tuple xs -> { a with desc = A.List xs } | _ -> a in
+  match a.desc with A.List _ -> chk ?expected a | _ -> chk a
+
+(* What an initializer of C memory writes, in order, and the values it writes, evaluated before
+   any of it (as CPython evaluates the whole initializer first): a struct's display ({"x": 1},
+   [1, 2]) and an array's of structs or of arrays are taken apart here. *)
+type writes = { mutable values : stmt list; mutable stores : stmt list }
+
+(* A hidden local of an operation at [loc]: [k] tells several apart *)
+let hidden loc k ty =
+  let v = new_var (Hidden.cdata k loc) ty in
+  v.cname_ <- Hidden.cdata_cpp k loc;
+  v
+
+(* the locals made at each place so far. Lifetime: one program (Ffi.reset). *)
+let made_at : (string * int * int, int) Hashtbl.t = Hashtbl.create 16
+let () = Ffi.resets := (fun () -> Hashtbl.reset made_at) :: !Ffi.resets
+let hold (out : stmt list -> unit) (loc : A.loc) (x : expr) : expr =
+  let at = (!cur_mod, loc.line, loc.col) in
+  let k = 1 + Option.value (Hashtbl.find_opt made_at at) ~default:0 in
+  Hashtbl.replace made_at at k;
+  let v = hidden loc k x.ty in
+  out [ Guards.mk_stmt (Assign (v, x)) loc ];
+  mk (Local v) x.ty x.loc
+
+let is_display (a : A.expr) = match a.desc with A.Dict _ | A.List _ | A.Tuple _ -> true | _ -> false
+
+let rec initialize (chk : chk) (w : writes) loc (p : place) (value : A.expr) =
+  let m, t = place_type p in
+  let whole = Cdef.show t in
+  let value_first x = match x.e with
+    | Int _ | Float _ | Bool _ | Bytes _ -> x
+    | _ -> hold (fun s -> w.values <- w.values @ s) x.loc x in
+  let store s = w.stores <- w.stores @ [ Guards.mk_stmt (ExprStmt s) loc ] in
+  (* the struct or the array at the place, as a cdata of its own *)
+  let sub () = hold (fun s -> w.stores <- w.stores @ s) loc (load loc p) in
+  let put name targs (x : expr) =
+    let x = value_first x in
+    store (match p with
+        | Item (_, _, b, i) -> rt ~fails:true ~writes:true ("set_item" ^ name) targs b.ty loc [ b; i; x ] (seq 3)
+        | Member (_, r, k, b) ->
+          let targs = targs @ (if name = "" then [ type_arg t ] else []) in
+          rt ~fails:true ~writes:true ("set_field" ^ name) (targs @ layout_args r k) b.ty loc [ b; x ] (seq 2)) in
+  let whole_cdata name targs (x : expr) =
+    let x = value_first x in
+    let c = load loc p in
+    store (rt ~fails:true ~writes:true name targs c.ty loc [ c; x ] (seq 2)) in
   let number cpp ty =
     let x = chk ~expected:ty value in
     no_any x "storing it into C memory";
-    ("set_item", [ cpp ], expect_ty value.loc ~target:ty x) in
+    put "" [ cpp ] (expect_ty value.loc ~target:ty x) in
   match t.d with
   | Cdef.Scalar (_, cpp, Cdef.KInt) -> number cpp TInt
   | Cdef.Scalar (_, cpp, Cdef.KFloat) -> number cpp TFloat
@@ -228,24 +351,83 @@ let stored (chk : chk) (m : Ffi.cmod) (t : Cdef.ctype) (value : A.expr) =
   | Cdef.Scalar (_, cpp, Cdef.KChar) ->
     let x = chk value in
     if x.ty <> TBytes then error value.loc "initializer for ctype 'char' must be a bytes of length 1, not %s" (describe x.ty);
-    ("set_item", [ cpp ], x)
-  | Cdef.Ptr _ -> ("set_item_pointer", [], to_pointer m t (chk value))
-  | _ -> error value.loc "assigning a whole '%s' is not supported yet: assign its items" (Cdef.show t)
+    put "" [ cpp ] x
+  | Cdef.Ptr _ -> put "_pointer" [] (to_pointer m t (chk value))
+  | Cdef.Rec r when is_display value -> initialize_members chk w loc m r (sub ()) value
+  | Cdef.Arr (b, n) when is_display value && (match b.d with Cdef.Rec _ | Cdef.Arr _ -> true | _ -> false) ->
+    initialize_items chk w loc m b n ~whole (sub ()) value
+  | Cdef.Arr _ | Cdef.Rec _ -> (
+    let arr = match t.d with Cdef.Arr (b, _) -> Some b | _ -> None in
+    let x = match arr with Some b -> array_value chk b value | None -> chk value in
+    match (data_of x.ty, arr) with
+    | Some (Data (_, u)), _ when same_type t u -> whole_cdata "copy" [] x
+    | _, Some b -> let what, targs, x = array_fill m b ~whole x in whole_cdata ("set_" ^ what) targs x
+    | _, None -> error value.loc "initializer for ctype '%s' must be a list or tuple or dict or struct-cdata, not %s" whole (describe x.ty))
+  | Cdef.Void | Cdef.Fn _ -> error value.loc "ctype '%s' cannot be assigned" whole
 
-(* p[i] = value, [read] being p[i] checked as a value: the value first, as CPython evaluates it *)
-let store (chk : chk) loc (read : expr) (value : A.expr) : expr =
-  match read.e with
-  | Call (_, [ b; i ], _) -> (
-    match data_of b.ty with
-    | Some Buffer ->
+(* The members of the struct [c] from {"name": v, ...} or [v, ...] *)
+and initialize_members chk w loc m (r : Cdef.record) (c : expr) (value : A.expr) =
+  let one k v = initialize chk w loc (Member (m, r, k, c)) v in
+  if r.members = None then error loc "cannot instantiate ctype '%s' of unknown size" r.rname;
+  let ms = Option.get r.members in
+  match value.desc with
+  | A.Dict (keys, values) ->
+    List.iter2 (fun (key : A.expr option) v ->
+        match key with
+        | Some { desc = A.Constant (A.Str name); loc } -> one (find_member loc ("ctype '" ^ r.rname ^ "'") r name) v
+        | Some k -> error k.loc "an initializer of '%s' names its members in literal strings" r.rname
+        | None -> error value.loc "** in an initializer of '%s' is not supported" r.rname) keys values
+  | A.List xs | A.Tuple xs ->
+    let most = if r.union then 1 else List.length ms in
+    if List.length xs > most then error value.loc "too many initializers for '%s' (got %d)" r.rname (List.length xs);
+    List.iteri one xs
+  | _ -> assert false
+
+(* The items of the array [c] ([n] of them, if its type says) from a display *)
+and initialize_items chk w loc m (t : Cdef.ctype) n ~whole (c : expr) (value : A.expr) =
+  match value.desc with
+  | A.List xs | A.Tuple xs ->
+    (match n with
+     | Some n when List.length xs > n -> error value.loc "too many initializers for '%s' (got %d)" whole (List.length xs)
+     | _ -> ());
+    List.iteri (fun k x -> initialize chk w loc (Item (m, t, c, int_lit loc k)) x) xs
+  | _ -> error value.loc "list or tuple expected for '%s'" whole
+
+(* A cdata [c] made here, after [fill] wrote what initializes it: the statements, then [c] *)
+let made loc (c : expr) (fill : writes -> expr -> unit) : expr =
+  let w = { values = []; stores = [] } in
+  let first = ref [] in
+  let v = hold (fun s -> first := s) loc c in
+  fill w v;
+  match v.e with
+  | Local var -> mk (Comp (w.values @ !first @ w.stores, var)) c.ty loc
+  | _ -> assert false
+
+(* The operands of the place [read] reads that run code, held in locals first: an assignment
+   whose statements read them more than once, or after the values *)
+let hold_place out (p : place) : place =
+  let h (x : expr) = match x.e with Local _ | Self | Int _ | Const _ -> x | _ -> hold out x.loc x in
+  match p with
+  | Item (m, t, b, i) -> let b = h b in Item (m, t, b, h i)
+  | Member (m, r, k, b) -> Member (m, r, k, h b)
+
+(* [read] = value, [read] being p[i] or p.name checked as a value: the value first, as CPython
+   evaluates it, then the place *)
+let store (chk : chk) loc (read : expr) (value : A.expr) : stmt list =
+  match place_of read with
+  | Some p ->
+    let w = { values = []; stores = [] } in
+    let places = ref [] in
+    let p = hold_place (fun s -> places := !places @ s) p in
+    initialize chk w loc p value;
+    w.values @ !places @ w.stores
+  | None -> (
+    match read.e with
+    | Call (_, [ b; i ], _) ->   (* an ffi.buffer's *)
       let x = chk value in
       if x.ty <> TBytes then error value.loc "must assign a bytes of length 1, not %s" (describe x.ty);
-      rt ~fails:true ~writes:true "set_buffer_item" [] TNone loc [ b; i; x ] [ 2; 0; 1 ]
-    | Some (Data (m, { d = Cdef.Ptr t | Cdef.Arr (t, _); _ })) ->
-      let name, targs, x = stored chk m t value in
-      rt ~fails:true ~writes:true name targs b.ty loc [ b; i; x ] [ 2; 0; 1 ]
-    | _ -> error loc "%s cannot be assigned to" (describe b.ty))
-  | _ -> error loc "this cannot be assigned to"
+      [ Guards.mk_stmt (ExprStmt (rt ~fails:true ~writes:true "set_buffer_item" [] TNone loc [ b; i; x ] [ 2; 0; 1 ])) loc ]
+    | _ -> error loc "this cannot be assigned to")
 
 (* b[lo:hi] = value, of an ffi.buffer *)
 let store_slice (chk : chk) loc (b : expr) lo hi st (value : A.expr) : expr =
@@ -282,13 +464,13 @@ let later_names = [
 let unknown loc ffi attr =
   match List.assoc_opt attr later_names with
   | Some why -> error loc "%s.%s is not supported yet: %s" ffi attr why
-  | None -> error loc "%s has no attribute %s that Snakehead reads (new, NULL, cast, string, buffer, sizeof)" ffi attr
+  | None -> error loc "%s has no attribute %s that Snakehead reads (new, NULL, cast, string, buffer, sizeof, addressof, offsetof, memmove)" ffi attr
 
 (* ffi.name as a value *)
 let ffi_attribute (m : Ffi.cmod) loc ffi attr =
   match attr with
   | "NULL" -> null m loc
-  | "new" | "cast" | "string" | "buffer" | "sizeof" -> error loc "%s.%s can only be called here" ffi attr
+  | "new" | "cast" | "string" | "buffer" | "sizeof" | "addressof" | "offsetof" | "memmove" -> error loc "%s.%s can only be called here" ffi attr
   | _ -> unknown loc ffi attr
 
 (* The C type a call names in its first argument *)
@@ -299,53 +481,31 @@ let c_type (m : Ffi.cmod) what (a : A.expr) : Cdef.ctype =
 
 let unknown_size loc (t : Cdef.ctype) = error loc "cannot instantiate ctype '%s' of unknown size" (Cdef.show t)
 
-(* What fills the array [c] of items [t] from [x], a bytes or a list: the runtime function and its
-   template arguments, of "set_" (an array made already) or "new_of_" (one as long as x) *)
-let array_fill (m : Ffi.cmod) (t : Cdef.ctype) ~whole (x : expr) =
-  match (x.ty, t.d) with
-  | TBytes, _ when is_byte t -> ("bytes", [], x)
-  | TBytes, _ -> error x.loc "initializer for ctype '%s' must be a list, not bytes" whole
-  | TList e, Cdef.Scalar (_, cpp, k) ->
-    let want = match k with Cdef.KInt -> TInt | Cdef.KFloat -> TFloat | Cdef.KBool -> TBool | Cdef.KChar -> TBytes in
-    if not (equal_ty e want) then error x.loc "initializer for ctype '%s' must be a list of %s, not %s" whole (ty_name want) (ty_name x.ty);
-    ("list", [ cpp ], x)
-  | TList e, Cdef.Ptr _ ->
-    ignore (to_pointer m t { x with ty = e });
-    ("pointers", [], x)
-  | TList _, _ -> error x.loc "initializing '%s' from a list is not supported yet: assign its items" whole
-  | ty, _ -> error x.loc "initializer for ctype '%s' must be a list or a bytes, not %s" whole (describe ty)
-
-let array_value (chk : chk) (t : Cdef.ctype) (a : A.expr) =
-  let expected = match t.d with
-    | Cdef.Scalar (_, _, Cdef.KInt) -> Some (TList TInt) | Cdef.Scalar (_, _, Cdef.KFloat) -> Some (TList TFloat)
-    | Cdef.Scalar (_, _, Cdef.KBool) -> Some (TList TBool) | _ -> None in
-  (* cffi takes a tuple as a list *)
-  let a = match a.desc with A.Tuple xs -> { a with desc = A.List xs } | _ -> a in
-  match a.desc with A.List _ -> chk ?expected a | _ -> chk a
-
 (* ffi.new("T *", init), ffi.new("T[n]", init), ffi.new("T[]", n or init) *)
 let new_ (chk : chk) (m : Ffi.cmod) loc (a : A.expr) (init : A.expr option) : expr =
   let t = c_type m "ffi.new()" a in
   let ty = ty_of m t in
   let whole = Cdef.show t in
   let init = match init with Some { desc = A.Constant A.None_; _ } -> None | i -> i in
+  let nested (b : Cdef.ctype) = match b.d with Cdef.Rec _ | Cdef.Arr _ -> true | _ -> false in
   match t.d with
   | Cdef.Ptr b ->
     if opaque b then unknown_size a.loc b;
+    (match b.d with Cdef.Arr (_, None) -> unknown_size a.loc b | _ -> ());
     let c = rt ~fails:true ~allocates "new_item" [ type_arg t ] ty loc [] [] in
     (match init with
      | None -> c
-     | Some v ->
-       let name, targs, x = stored chk m b v in
-       rt ~fails:true ~writes:true name targs ty loc [ c; int_lit loc 0; x ] [ 2; 0; 1 ])
+     | Some v -> made loc c (fun w c -> initialize chk w loc (Item (m, b, c, int_lit loc 0)) v))
   | Cdef.Arr (b, n) -> (
     if opaque b then unknown_size a.loc b;
+    let sized n = rt ~fails:true ~allocates "new_array" [ type_arg t ] ty loc [ int_lit loc n ] [ 0 ] in
     match (n, init) with
-    | Some n, None -> rt ~fails:true ~allocates "new_array" [ type_arg t ] ty loc [ int_lit loc n ] [ 0 ]
+    | Some n, None -> sized n
+    | _, Some ({ desc = A.List xs | A.Tuple xs; _ } as v) when nested b ->
+      made loc (sized (Option.value n ~default:(List.length xs))) (fun w c -> initialize_items chk w loc m b n ~whole c v)
     | Some n, Some v ->
-      let c = rt ~fails:true ~allocates "new_array" [ type_arg t ] ty loc [ int_lit loc n ] [ 0 ] in
       let what, targs, x = array_fill m b ~whole (array_value chk b v) in
-      rt ~fails:true ~writes:true ("set_" ^ what) targs ty loc [ c; x ] [ 1; 0 ]
+      rt ~fails:true ~writes:true ("set_" ^ what) targs ty loc [ sized n; x ] [ 1; 0 ]
     | None, None -> error loc "ffi.new(\"%s\") needs a length or an initializer (expected new array length or list/tuple/str, not NoneType)" whole
     | None, Some v -> (
       let x = widen (array_value chk b v) in
@@ -381,6 +541,36 @@ let cast (chk : chk) (m : Ffi.cmod) loc (a : A.expr) (v : A.expr) : expr =
     | _, Some (Data (_, { d = Cdef.Ptr _ | Cdef.Arr _; _ })) when k = Cdef.KInt -> rt ~allocates "cast_from_pointer" targs ty loc [ x ] [ 0 ]
     | ty, _ -> error v.loc "cannot cast to ctype '%s' from %s" (Cdef.show t) (describe ty))
   | _ -> error a.loc "cannot cast to ctype '%s'" (Cdef.show t)
+
+(* ffi.addressof(x), ffi.addressof(x, "member", i, ...): a pointer to a struct, or to what is
+   inside it or an array *)
+let rec addressof (chk : chk) loc (x : expr) (steps : A.expr list) : expr =
+  let pointer m t name targs args =
+    let p = pointer_to t in
+    rt ~fails:true ~allocates name (type_arg p :: targs) (ty_of m p) loc args (seq (List.length args)) in
+  match (data_of x.ty, steps) with
+  | Some (Data (m, ({ d = Cdef.Rec _ | Cdef.Arr _; _ } as t))), [] -> pointer m t "cast_pointer" [] [ x ]
+  | Some (Data _), [] -> error loc "expected a cdata struct/union/array object, not %s" (describe x.ty)
+  | Some (Data (m, { d = Cdef.Ptr t | Cdef.Arr (t, _); _ })), i :: rest when (match i.desc with A.Constant (A.Str _) -> false | _ -> true) ->
+    if opaque t then error loc "ctype '%s' points to items of unknown size" (Cdef.show (pointer_to t));
+    let at = subscript_int chk i in
+    (match (t.d, rest) with
+     | _, [] -> pointer m t "add" [] [ x; at ]
+     | Cdef.Arr _, _ -> addressof chk loc (load loc (Item (m, t, x, at))) rest
+     | Cdef.Rec _, { desc = A.Constant (A.Str _); _ } :: _ -> addressof chk loc (pointer m t "add" [] [ x; at ]) rest
+     | _, next :: _ -> error next.loc "ffi.addressof(): '%s' has no such part" (Cdef.show t))
+  | Some (Data _), ({ desc = A.Constant (A.Str n); loc = l } as f) :: rest -> (
+    match record_of x.ty with
+    | None -> error f.loc "with a field name argument, expected a struct or union cdata, not %s" (describe x.ty)
+    | Some (m, r) ->
+      let k = find_member l (describe x.ty) r n in
+      let t = (member_of r k).mty in
+      (match (t.d, rest) with
+       | Cdef.Arr _, _ :: _ -> addressof chk loc (load loc (Member (m, r, k, x))) rest
+       | _ ->
+         let p = pointer m t "field_address" (layout_args r k) [ x ] in
+         if rest = [] then p else addressof chk loc p rest))
+  | _ -> error loc "ffi.addressof() takes a struct, a union or an array cdata, not %s" (describe x.ty)
 
 (* A call ffi.attr(args) *)
 let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws : A.keyword list) : expr =
@@ -423,7 +613,8 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
     | [ Some ({ desc = A.Constant (A.Str _); _ } as a) ] ->
       let t = c_type m what a in
       (match t.d with
-       | Cdef.Arr (_, None) | Cdef.Void | Cdef.Fn _ | Cdef.Rec _ -> error a.loc "ctype '%s' is of unknown size" (Cdef.show t)
+       | Cdef.Arr (_, None) -> error a.loc "ctype '%s' is of unknown size" (Cdef.show t)
+       | _ when opaque t -> error a.loc "ctype '%s' is of unknown size" (Cdef.show t)
        | _ -> ());
       rt "size_of_type" [ type_arg t ] TInt loc [] []
     | [ Some a ] -> (
@@ -432,6 +623,43 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
       | Some (Data _) -> rt "size_of" [] TInt loc [ x ] [ 0 ]
       | _ -> error a.loc "%s takes a C type as a literal string, or a cdata, not %s" what (describe x.ty))
     | _ -> error loc "%s takes a C type or a cdata" what)
+  | "addressof" -> (
+    if kws <> [] then error loc "%s takes no keyword arguments" what;
+    match args with
+    | a :: steps -> addressof chk loc (chk a) steps
+    | [] -> error loc "%s takes a cdata" what)
+  | "offsetof" -> (
+    if kws <> [] then error loc "%s takes no keyword arguments" what;
+    match args with
+    | a :: (_ :: _ as names) ->
+      let rec go (t : Cdef.ctype) = function
+        | [] -> []
+        | ({ A.desc = A.Constant (A.Str n); loc = l }) :: rest -> (
+          match t.d with
+          | Cdef.Rec r ->
+            let k = find_member l ("ctype '" ^ Cdef.show t ^ "'") r n in
+            rt "offset" (layout_args r k) TInt loc [] [] :: go (member_of r k).mty rest
+          | _ -> error l "with a field name argument, expected a struct or array ctype, not '%s'" (Cdef.show t))
+        | (x : A.expr) :: _ -> error x.loc "%s takes members' names, as literal strings" what in
+      (match go (c_type m what a) names with
+       | x :: xs -> List.fold_left (fun a b -> mk (Arith (A.Add, a, b)) TInt loc) x xs
+       | [] -> assert false)
+    | _ -> error loc "%s takes a struct's C type and a member's name" what)
+  | "memmove" -> (
+    match bind [ "dest"; "src"; "n" ] with
+    | [ Some d; Some s; Some n ] ->
+      let side ~to_ (a : A.expr) =
+        let x = chk a in
+        (match (x.ty, data_of x.ty) with
+         | _, Some (Data (_, { d = Cdef.Ptr _ | Cdef.Arr _; _ }) | Buffer) -> ()
+         | TByteArray, _ -> ()
+         | TBytes, _ when not to_ -> ()
+         | _ -> error a.loc "%s takes a pointer or array cdata, an ffi.buffer or a bytearray%s, not %s" what (if to_ then "" else " (or a bytes to read)") (describe x.ty));
+        x in
+      let d = side ~to_:true d in
+      let s = side ~to_:false s in
+      rt ~fails:true ~writes:true "memmove" [] TNone loc [ d; s; maxlen (Some n) ] (seq 3)
+    | _ -> error loc "%s takes a destination, a source and a size" what)
   | _ -> unknown loc ffi attr
 
 (* -- operators and built-ins --------------------------------------------------------------- *)
@@ -445,7 +673,8 @@ let binop loc op (a : expr) (b : expr) : expr =
   let bad () = error loc "unsupported operand types %s and %s" (describe a.ty) (describe b.ty) in
   let sized (t : Cdef.ctype) =
     match t.d with
-    | Cdef.Rec _ | Cdef.Fn _ -> error loc "ctype '%s' points to items of unknown size" (Cdef.show (pointer_to t))
+    | Cdef.Void -> ()   (* cffi counts a void as one byte *)
+    | _ when opaque t -> error loc "ctype '%s' points to items of unknown size" (Cdef.show (pointer_to t))
     | _ -> () in
   match (op, pointer_item a.ty, pointer_item b.ty) with
   | (A.Add | A.Sub), Some (m, t), None when b.ty = TInt ->
@@ -457,10 +686,22 @@ let binop loc op (a : expr) (b : expr) : expr =
     let p = pointer_to t in
     rt ~allocates "add" [ type_arg p ] (ty_of m p) loc [ b; a ] [ 1; 0 ]
   | A.Sub, Some (_, t), Some (_, u) ->
-    if is_array a.ty || Cdef.show t <> Cdef.show u then error loc "cannot subtract %s and %s" (describe a.ty) (describe b.ty);
+    if is_array a.ty || not (same_type t u) then error loc "cannot subtract %s and %s" (describe a.ty) (describe b.ty);
     sized t;
     rt ~fails:true "distance" [] TInt loc [ a; b ] (seq 2)
   | _ -> bad ()
+
+(* A struct a C function takes by value: a struct cdata, or a display that makes one *)
+let by_value (chk : chk) (m : Ffi.cmod) (t : Cdef.ctype) (a : A.expr) : expr =
+  if is_display a then
+    let p = pointer_to t in
+    made a.loc (rt ~fails:true ~allocates "new_item" [ type_arg p ] (ty_of m p) a.loc [] [])
+      (fun w c -> initialize chk w a.loc (Item (m, t, c, int_lit a.loc 0)) a)
+  else
+    let x = chk a in
+    match data_of x.ty with
+    | Some (Data (_, u)) when same_type t u -> x
+    | _ -> error a.loc "initializer for ctype '%s' must be a list or tuple or dict or struct-cdata, not %s" (Cdef.show t) (describe x.ty)
 
 (* p == q, p < q ...: the addresses, of pointers of any types *)
 let compare loc (op : A.cmpop) (a : expr) (b : expr) : expr =

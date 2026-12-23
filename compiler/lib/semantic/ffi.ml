@@ -46,6 +46,7 @@ type cmod = {
   build_file : string;  (** absolute *)
   fns : Cdef.fn list;
   tdefs : Cdef.tdef list;  (** the cdef's typedefs, which the C translation unit checks *)
+  records : Cdef.record list;  (** the structs and unions whose members the cdef gives, a member's before its holder's *)
   consts : Cdef.const list;  (** its integer constants: #define's, enumerators *)
   enums : Cdef.enum_ list;
   env : Cdef.env;  (** the cdef's names, which the C types the program writes are read with *)
@@ -170,10 +171,13 @@ let read_build_file path : cmod =
   let enums = List.concat_map (fun (d : Cdef.decls) -> d.enums) !cdefs in
   List.iter (fun (f : Cdef.fn) ->
       List.iter (fun (t : Cdef.ctype) -> match t.d with
-          | Cdef.Rec _ -> error f.floc "cdef: %s: structs passed and returned by value %s" f.name Cdef.later
+          | Cdef.Rec r when Cdef.unsized t -> error f.floc "cdef: %s passes or returns %s by value, whose members the cdef does not declare" f.name r.rname
           | _ -> ()) (f.ret :: f.args)) fns;
+  let owned (r : Cdef.record) = r.rmod <- mname in
+  Hashtbl.iter (fun _ r -> owned r) env.records;
+  Hashtbl.iter (fun _ (t : Cdef.ctype) -> match t.d with Cdef.Rec r -> owned r | _ -> ()) env.typedefs;
   Syntax.Diag.file := saved;
-  { mname; build_file = path; fns; tdefs; consts; enums; env; csource; keys; include_dirs; sloc }
+  { mname; build_file = path; fns; tdefs; records = List.rev env.defined; consts; enums; env; csource; keys; include_dirs; sloc }
 
 (* -- the program's modules ------------------------------------------------------------ *)
 
@@ -303,14 +307,41 @@ let const_c (m : cmod) (c : Cdef.const) = Printf.sprintf "snakehead_ffi_const_%s
 
 (* A function pointer's type, spelled for C or C++: ret ( *name)(args). *)
 let fn_ptr (f : Cdef.fn) : Cdef.ctype = Cdef.plain (Cdef.Ptr (Cdef.plain (Cdef.Fn (f.ret, f.args))))
-let fn_type ~cpp (f : Cdef.fn) name = Cdef.declare_as ~cpp (fn_ptr f) name
+let fn_type ~cpp (f : Cdef.fn) name =
+  if cpp && List.exists (fun (t : Cdef.ctype) -> match t.d with Cdef.Rec _ -> true | _ -> false) (f.ret :: f.args) then "void (*" ^ name ^ ")()"
+  else Cdef.declare_as ~cpp (fn_ptr f) name
 
 (* A name for a C type in C++ names: `int *` is int_P. *)
 let mangle_type name =
   String.concat "" (List.map (function
       | ' ' -> "_" | '*' -> "P" | '[' -> "A" | ']' -> "" | '(' -> "L" | ')' -> "R" | ',' -> "C"
       | c -> String.make 1 c) (List.of_seq (String.to_seq name)))
-let type_cpp t = "ffi_type_" ^ mangle_type (Cdef.show t) ^ "_"
+(* the generated module whose struct is in [t], if one is *)
+let rec record_module (t : Cdef.ctype) = match t.d with
+  | Cdef.Rec r -> Some r.rmod
+  | Cdef.Ptr b | Cdef.Arr (b, _) -> record_module b
+  | Cdef.Fn (r, xs) -> List.find_map record_module (r :: xs)
+  | Cdef.Void | Cdef.Scalar _ -> None
+let mangle_name = String.map (fun c -> if c = '.' then '_' else c)
+let type_cpp t =
+  "ffi_type_" ^ mangle_type (Cdef.show t) ^ "_" ^ (match record_module t with Some m -> mangle_name m ^ "_" | None -> "")
+
+(* The C array of a struct's size and its members' offsets, in the cdef's order *)
+let layout_c (r : Cdef.record) = Printf.sprintf "snakehead_ffi_layout_%s_%s" (mangle_name r.rmod) (mangle_type r.rname)
+
+(* Whether [f] passes or returns a struct by value: its call goes through a C function of the
+   module's unit ([by_value_c]), since the generated C++ does not know the struct. That function
+   takes the function to call, where to write a struct result, and the arguments, each struct by
+   its address. *)
+let by_value (f : Cdef.fn) = List.exists (fun (t : Cdef.ctype) -> match t.d with Cdef.Rec _ -> true | _ -> false) (f.ret :: f.args)
+let by_value_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_by_value_%s_%s" (mangle m) f.name
+let by_value_decl ~cpp (m : cmod) (f : Cdef.fn) =
+  let is_record (t : Cdef.ctype) = match t.d with Cdef.Rec _ -> true | _ -> false in
+  Printf.sprintf "%s(void (*fn)(void)%s%s)"
+    (Cdef.declare_as ~cpp (if is_record f.ret then Cdef.void else f.ret) (by_value_c m f))
+    (if is_record f.ret then ", void* result" else "")
+    (String.concat "" (List.mapi (fun i t ->
+         ", " ^ if is_record t then Printf.sprintf "const void* a%d" i else Cdef.declare_as ~cpp t (Printf.sprintf "a%d" i)) f.args))
 
 (* The C type [t], noted in types_made for the module [cname]. *)
 let rec note_type cname (t : Cdef.ctype) =
@@ -337,17 +368,18 @@ let absent_owner (m : cmod) (f : Cdef.fn) =
    cdef that writes `char *` where the header has `const char *` (or the other way round) builds
    with cffi, whose own C calls the function, so it does here. Only the cdef's own spelling for
    one with many pointers. *)
+let rec type_variants (t : Cdef.ctype) : Cdef.ctype list =
+  match (t.alias, t.d) with
+  | None, Cdef.Ptr b ->
+    let bs = type_variants b in
+    let bs = match b.d with
+      | (Cdef.Void | Cdef.Scalar _ | Cdef.Rec _ | Cdef.Ptr _) when not (b.const && b.alias <> None) ->
+        List.concat_map (fun (b : Cdef.ctype) -> [ b; { b with const = not b.const } ]) bs
+      | _ -> bs in
+    List.map (fun b -> { t with d = Cdef.Ptr b }) bs
+  | _ -> [ t ]
 let const_variants (f : Cdef.fn) : Cdef.fn list =
-  let rec variants (t : Cdef.ctype) : Cdef.ctype list =
-    match (t.alias, t.d) with
-    | None, Cdef.Ptr b ->
-      let bs = variants b in
-      let bs = match b.d with
-        | (Cdef.Void | Cdef.Scalar _ | Cdef.Rec _ | Cdef.Ptr _) when not (b.const && b.alias <> None) ->
-          List.concat_map (fun (b : Cdef.ctype) -> [ b; { b with const = not b.const } ]) bs
-        | _ -> bs in
-      List.map (fun b -> { t with d = Cdef.Ptr b }) bs
-    | _ -> [ t ] in
+  let variants = type_variants in
   let all = List.fold_right (fun t acc -> List.concat_map (fun v -> List.map (fun r -> v :: r) acc) (variants t)) (f.ret :: f.args) [ [] ] in
   if List.length all > 64 then [ f ]
   else List.map (function ret :: args -> { f with ret; args } | [] -> f) all
@@ -392,6 +424,32 @@ let c_unit (m : cmod) =
       p "_Static_assert(_Generic(%s, %s: 1, default: 0), \"%s:%d: the cdef declares typedef %s, which the header declares otherwise\");
 "
         one other file t.tloc.line declared) m.tdefs;
+  (* each struct's size and offsets, for the generated C++; its members' types against the
+     header's; and unless the cdef leaves some out, its size and offsets against those of the
+     same struct made of the cdef's members alone, so that one it forgot is found *)
+  List.iter (fun (r : Cdef.record) ->
+      let ms = Option.value r.members ~default:[] in
+      p "const size_t %s[] = { sizeof(%s)%s };
+" (layout_c r) r.rname
+        (String.concat "" (List.map (fun (f : Cdef.member) -> Printf.sprintf ", offsetof(%s, %s)" r.rname f.mname) ms));
+      List.iter (fun (f : Cdef.member) ->
+          let one (t : Cdef.ctype) =
+            let pointer t = spell (Cdef.plain (Cdef.Ptr t)) in
+            pointer t :: (match t.d with Cdef.Arr _ -> [] | _ when t.const && t.alias <> None -> [] | _ -> [ pointer { t with const = not t.const } ]) in
+          let types = List.concat_map one (type_variants f.mty) in
+          p "_Static_assert(_Generic(&((%s*)0)->%s, %s, default: 0), \"%s:%d: the cdef declares %s in %s, which the header declares otherwise\");
+"
+            r.rname f.mname (String.concat ", " (List.map (fun t -> t ^ ": 1") types)) file f.mloc.line
+            (Cdef.declare_as ~cpp:false f.mty f.mname) r.rname) ms;
+      if not r.partial then begin
+        let same = Printf.sprintf "%s snakehead_ffi_same_%s" (if r.union then "union" else "struct") (mangle_type r.rname) in
+        p "%s { %s };
+" same (String.concat " " (List.map (fun (f : Cdef.member) -> Cdef.declare_as ~cpp:false f.mty f.mname ^ ";") ms));
+        p "_Static_assert(sizeof(%s) == sizeof(%s)%s, \"%s:%d: %s has other members in the header: declare them all, or end the cdef's with ...;\");
+" same r.rname
+          (String.concat "" (List.map (fun (f : Cdef.member) -> Printf.sprintf " && offsetof(%s, %s) == offsetof(%s, %s)" same f.mname r.rname f.mname) ms))
+          file r.rloc.line r.rname
+      end) m.records;
   (* an enum's type: its size, and its sign where the compiler gives it one by its values *)
   List.iter (fun (e : Cdef.enum_) ->
       p "_Static_assert(sizeof(%s) == sizeof(int), \"%s:%d: %s is not the size of an int\");
@@ -420,6 +478,15 @@ _Static_assert(((%s)-1 < 0) == %d, \"%s:%d: %s\");
 "
         f.name (String.concat ", " (List.map (fun v -> fn_type ~cpp:false v "" ^ ": 1") (const_variants f)))
         file f.floc.line (fn_type ~cpp:false f f.name)) m.fns;
+  List.iter (fun (f : Cdef.fn) ->
+      if by_value f then begin
+        let is_record (t : Cdef.ctype) = match t.d with Cdef.Rec _ -> true | _ -> false in
+        let call = Printf.sprintf "((%s)fn)(%s)" (fn_type ~cpp:false f "")
+            (String.concat ", " (List.mapi (fun i t -> if is_record t then Printf.sprintf "*(const %s*)a%d" (spell t) i else Printf.sprintf "a%d" i) f.args)) in
+        p "%s { %s%s; }
+" (by_value_decl ~cpp:false m f)
+          (match f.ret.d with Cdef.Rec _ -> Printf.sprintf "*(%s*)result = " (spell f.ret) | Cdef.Void -> "" | _ -> "return ") call
+      end) m.fns;
   if not (looked_up m) then begin
     p "
 /* the functions, linked */
@@ -447,8 +514,13 @@ _Static_assert(((%s)-1 < 0) == %d, \"%s:%d: %s\");
 " i) f.args;
           p "    snakehead_host_fault(\"AttributeError\", \"%s\", %d);
 " text (String.length text);
-          if f.ret.d <> Cdef.Void then p "    return (%s)0;
-" (spell f.ret);
+          (match f.ret.d with
+           | Cdef.Void -> ()
+           | Cdef.Rec _ -> p "    static %s r;
+    return r;
+" (spell f.ret)
+           | _ -> p "    return (%s)0;
+" (spell f.ret));
           p "}
 %s = &%s;
 " (fn_type ~cpp:false f ("const " ^ absent_ptr_c f)) (absent_c f);

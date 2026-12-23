@@ -11,5 +11,8 @@ ffibuilder.cdef("""
     int sum(const int *xs, int n);
     typedef struct box box;
     box *open_box(void);
+    typedef struct point { int x, y; char name[8]; } point;
+    struct part { int id; ...; };
+    int norm(point p);
 """)
 ffibuilder.set_source("_mod", '#include "mod.h"', libraries=["mod"])

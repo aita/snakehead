@@ -2,7 +2,7 @@
 (* The C declarations of a cffi build file's `ffibuilder.cdef("""...""")` (
    tier 1; docs/hosts.md, "snakehead.ffi"): cffi's cdef grammar, read without a C compiler
    and without a preprocessor. It reads functions and typedefs of scalar types, char, pointers
-   and arrays, enums and integer constants; everything else of cffi's grammar is an error that says what brings it. The C
+   and arrays, structs, unions, enums and integer constants; everything else of cffi's grammar is an error that says what brings it. The C
    types a program names in a string (ffi.new("int *")) are read by the same parser
    ([parse_type]).
 
@@ -28,11 +28,19 @@ and desc =
   | Scalar of string * string * kind  (** its name in cffi (and in C), its C++ spelling, what Python value it is *)
   | Ptr of ctype
   | Arr of ctype * int option  (** T[n]; T[] *)
-  | Rec of record  (** a struct *)
+  | Rec of record  (** a struct or a union *)
   | Fn of ctype * ctype list  (** a function's result and parameters: behind a pointer *)
 
-(* A struct: its name in C (`struct point`, or the typedef's of an anonymous or an opaque one). *)
-and record = { rname : string }
+(* A struct or a union: its name in C (`struct point`, or the typedef's of an anonymous or an
+   opaque one), the generated module it is of (Ffi.read_build_file sets it), and its members, None
+   where the cdef does not give them (an opaque struct). [partial]: the cdef leaves some out
+   (`...;`). A record may hold a pointer to itself: compare types by their names ([show]). *)
+and record = { mutable rname : string; mutable rmod : string; union : bool; mutable members : member list option; mutable partial : bool;
+               mutable rloc : A.loc }
+
+and member = { mname : string; mty : ctype; mloc : A.loc }
+
+let new_record ?(union = false) rname = { rname; rmod = ""; union; members = None; partial = false; rloc = A.no_loc }
 
 let plain d = { d; const = false; alias = None }
 let scalar c cpp kind = plain (Scalar (c, cpp, kind))
@@ -199,6 +207,9 @@ type enum_ = { ename : string; signed : bool; eloc : A.loc }
 
 type decls = { fns : fn list; tdefs : tdef list; consts : const list; enums : enum_ list }
 
+(* Whether the C compiler, and so a program, cannot make a value of [t]: its size is not known. *)
+let unsized t = match t.d with Void | Fn _ -> true | Rec r -> r.members = None | Scalar _ | Ptr _ | Arr _ -> false
+
 (* What the cdef() calls of one build file declare, which each of them and the C types the
    program names (ffi.new("point_t *")) see. *)
 type env = {
@@ -209,6 +220,7 @@ type env = {
   enumerations : (string, ctype) Hashtbl.t;  (** the enums, by their names in C *)
   mutable found_consts : const list;  (** what base_type met inside declarations, last first *)
   mutable found_enums : enum_ list;
+  mutable defined : record list;  (** the records with members, last first: a member's before its holder's *)
 }
 
 let declare env n l =
@@ -223,9 +235,9 @@ let add_const env cname value cloc =
 let new_env () =
   let typedefs = Hashtbl.create 8 in
   (* cffi knows FILE: an opaque struct *)
-  Hashtbl.replace typedefs "FILE" { (plain (Rec { rname = "FILE" })) with alias = Some "FILE" };
+  Hashtbl.replace typedefs "FILE" { (plain (Rec (new_record "FILE"))) with alias = Some "FILE" };
   { typedefs; records = Hashtbl.create 8; declared = Hashtbl.create 16; values = Hashtbl.create 16;
-    enumerations = Hashtbl.create 4; found_consts = []; found_enums = [] }
+    enumerations = Hashtbl.create 4; found_consts = []; found_enums = []; defined = [] }
 
 let show_tok = function
   | Id s | Num s -> s
@@ -256,10 +268,14 @@ let rec quals st =
   | Some (Id ("volatile" | "restrict" | "__restrict")) -> ignore (next st); quals st
   | _ -> false
 
-let record_of env rname =
+let record_of ?(union = false) env rname =
   match Hashtbl.find_opt env.records rname with
   | Some r -> r
-  | None -> let r = { rname } in Hashtbl.replace env.records rname r; r
+  | None -> let r = new_record ~union rname in Hashtbl.replace env.records rname r; r
+
+(* The names an anonymous enum, struct or union has until its typedef names it *)
+let anonymous = "enum $anonymous"
+let anonymous_record = "$anonymous"
 
 (* An integer literal, a character's too ('A': its token is the punctuation and the word) *)
 let int_literal n =
@@ -348,9 +364,6 @@ let enumerators st =
   go (Some 0L);
   !negative
 
-(* The name an anonymous enum has until its typedef names it *)
-let anonymous = "enum $anonymous"
-
 (* `enum tag`, `enum tag { ... }`, `enum { ... }`, after the word enum *)
 let enum_type st =
   let tag = match st.toks with (Id n, l) :: rest -> st.toks <- rest; Some (n, l) | _ -> None in
@@ -371,9 +384,9 @@ let enum_type st =
     | Some t -> t
     | None -> error start "%s: %s is not declared: enum tag { A, B = 2, ... }" st.what (if tag = None then "this enum" else name)
 
-(* A type's words: qualifiers and the words of a scalar type, a struct by its tag, or a
-   typedef's name. *)
-let base_type st =
+(* A type's words: qualifiers and the words of a scalar type, a struct, a union or an enum by its
+   tag or with its body, or a typedef's name. *)
+let rec base_type st =
   let start = loc st in
   let words = ref [] and named = ref None and const = ref false in
   let rec go () =
@@ -381,20 +394,29 @@ let base_type st =
     match peek st with
     | Some (Id ("signed" | "unsigned" | "short" | "long" | "int" | "float" | "double" | "void" | "_Bool" | "bool" | "char" as w)) ->
       ignore (next st); words := w :: !words; go ()
-    | Some (Id "struct") when !words = [] && !named = None ->
-      ignore (next st);
-      (match next st with
-       | Id tag, l ->
-         if peek st = Some (Punct "{") then error l "%s: a struct's fields %s" st.what later;
-         named := Some (`Type (plain (Rec (record_of st.env ("struct " ^ tag)))), l)
-       | Punct "{", l -> error l "%s: a struct's fields %s" st.what later
-       | t, l -> error l "%s: expected a struct's tag, not %s" st.what (show_tok t));
+    | Some (Id ("struct" | "union" as w)) when !words = [] && !named = None ->
+      let _, l = next st in
+      let union = w = "union" in
+      let r = match st.toks with
+        | (Id tag, _) :: rest -> st.toks <- rest; record_of ~union st.env (w ^ " " ^ tag)
+        | (Punct "{", _) :: _ -> new_record ~union anonymous_record
+        | (t, l) :: _ -> error l "%s: expected a %s's tag, not %s" st.what w (show_tok t)
+        | [] -> ignore (next st); assert false in
+      if peek st = Some (Punct "{") then begin
+        ignore (next st);
+        if st.what <> "cdef" then error l "%s: a %s is declared in the cdef" st.what w;
+        if r.members <> None then error l "cdef: %s is declared twice" r.rname;
+        r.rloc <- l;
+        let ms = members st r in
+        r.members <- Some ms;
+        st.env.defined <- r :: st.env.defined
+      end;
+      named := Some (`Type (plain (Rec r)), l);
       go ()
     | Some (Id "enum") when !words = [] && !named = None ->
       let _, l = next st in
       named := Some (`Type (enum_type st), l);
       go ()
-    | Some (Id "union") -> error (loc st) "%s: union types %s" st.what later
     | Some (Id n) when !words = [] && !named = None ->
       let _, l = next st in
       named := Some (`Name n, l);
@@ -438,8 +460,48 @@ let base_type st =
       | _ -> error start "%s: %s is not a C type" st.what (String.concat " " words) in
   if !const then { t with const = true } else t
 
+(* A struct's or a union's members, after its {. *)
+and members st (r : record) : member list =
+  let what = if r.union then "a union" else "a struct" in
+  let add ms name mty mloc =
+    if List.exists (fun m -> m.mname = name) ms then error mloc "cdef: %s has two members %s" r.rname name;
+    (match mty.d with
+     | Void | Fn _ -> error mloc "cdef: %s's member %s cannot be %s" what name (show mty)
+     | Arr (_, None) -> error mloc "cdef: a flexible array member (%s[]) is not supported yet" name
+     | Rec { members = None; rname; _ } -> error mloc "cdef: %s's member %s is of %s, whose members the cdef does not declare before it" what name rname
+     | _ -> ());
+    { mname = name; mty; mloc } :: ms in
+  let rec go ms =
+    match st.toks with
+    | (Punct "}", l) :: rest ->
+      st.toks <- rest;
+      if ms = [] && not r.partial then error l "cdef: %s without members: write %s; for an opaque one, or ...; for the header's" what r.rname;
+      List.rev ms
+    | (Punct "...", _) :: rest ->
+      st.toks <- rest;
+      r.partial <- true;
+      expect st ";" "; after ...";
+      if peek st <> Some (Punct "}") then error (loc st) "cdef: ...; is the last line of %s" what;
+      go ms
+    | _ ->
+      let base = base_type st in
+      (match base.d with
+       | Rec b when b.rname = anonymous_record -> error (loc st) "cdef: an anonymous struct or union inside %s is not supported yet: declare it with a tag first" what
+       | Scalar (n, _, _) when n = anonymous -> error (loc st) "cdef: an anonymous enum inside %s is not supported yet: declare it with a tag first" what
+       | _ -> ());
+      let rec names ms =
+        let name, f = declarator st in
+        let n, l = match name with Some x -> x | None -> error (loc st) "cdef: expected a member's name" in
+        if peek st = Some (Punct ":") then error (loc st) "cdef: bit fields are not supported yet (%s)" n;
+        let ms = add ms n (f base) l in
+        if accept st "," then names ms else ms in
+      let ms = names ms in
+      expect st ";" "; after a member";
+      go ms in
+  go []
+
 (* An array's length: a constant the cdef gives the value of *)
-let array_length st =
+and array_length st =
   let l = loc st in
   match const_expr st with
   | Some k when Int64.compare k 0L >= 0 && Int64.compare k 0x7fffffffL <= 0 -> Int64.to_int k
@@ -448,7 +510,7 @@ let array_length st =
 
 (* The declarator after a type's words: the pointers, the name if there is one, the arrays and
    the parameters. Gives the name and the type it declares, made from the words' type. *)
-let rec declarator st : (string * A.loc) option * (ctype -> ctype) =
+and declarator st : (string * A.loc) option * (ctype -> ctype) =
   if accept st "*" then begin
     let const = quals st in
     let name, f = declarator st in
@@ -552,7 +614,7 @@ let parse ?env (src : source) : decls =
       st.toks <- rest;
       expect st ";" "; after the typedef";
       declare n nl;
-      Hashtbl.replace env.typedefs n { (plain (Rec { rname = n })) with alias = Some n };
+      Hashtbl.replace env.typedefs n { (plain (Rec (record_of env n))) with alias = Some n };
       decls ()
     | (Id "typedef", l) :: rest ->
       st.toks <- rest;
@@ -560,7 +622,15 @@ let parse ?env (src : source) : decls =
       let rec names () =
         let name, f = declarator st in
         let n, nl = match name with Some x -> x | None -> error (loc st) "cdef: expected the typedef's name" in
-        (* the first name of an anonymous enum is its name *)
+        (* the first name of an anonymous struct is its name, and an anonymous enum's *)
+        let unnamed_record = match !base.d with Rec r -> r.rname = anonymous_record | _ -> false in
+        (match !base.d with
+         | Rec r when unnamed_record ->
+           (match (f !base).d with Rec _ -> () | _ -> error nl "cdef: name the struct first: struct %s { ... };" n);
+           r.rname <- n;
+           Hashtbl.replace env.records n r;
+           base := { !base with alias = Some n }
+         | _ -> ());
         let unnamed = match !base.d with Scalar (a, _, _) -> a = anonymous | _ -> false in
         if unnamed then begin
           let signed = match !base.d with Scalar (_, cpp, _) -> cpp = "int" | _ -> false in
@@ -576,7 +646,7 @@ let parse ?env (src : source) : decls =
         declare n nl;
         if List.mem_assoc n standard_names || n = "FILE" then error nl "cdef: %s is a standard type cffi knows: it is not declared again" n;
         Hashtbl.replace env.typedefs n { t with alias = Some n };
-        if not unnamed then tdefs := { tname = n; base = t; tloc = nl } :: !tdefs;
+        if not (unnamed || unnamed_record) then tdefs := { tname = n; base = t; tloc = nl } :: !tdefs;
         if accept st "," then names () in
       names ();
       expect st ";" "; after the typedef";
@@ -589,6 +659,9 @@ let parse ?env (src : source) : decls =
     | _ ->
       let dl = loc st in
       let base = base_type st in
+      (match base.d with
+       | Rec { rname; rloc; _ } when rname = anonymous_record -> error rloc "cdef: a struct without a name declares nothing: struct tag { ... }; or typedef struct { ... } name;"
+       | _ -> ());
       (* `struct point;`, `enum color { ... };` *)
       if not (peek st = Some (Punct ";") && (match base.d with Rec _ -> true | _ -> is_enum base)) then begin
         let rec names () =

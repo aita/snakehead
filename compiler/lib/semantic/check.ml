@@ -4055,7 +4055,7 @@ and call_module_fn fs loc m attr args kws =
       let n = List.length fn.fsig.params and k = List.length args in
       if n <> k then error loc "the C function %s.%s() takes %d argument%s (%d given)" m attr n (if n = 1 then "" else "s") k;
       let cmod = Ffi.find cm in
-      let xs = Cdata_check.arguments (fun ?expected a -> check_expr fs ?expected a) cmod
+      let xs = Cdata_check.arguments ~by_value:Cdata_check.by_value (fun ?expected a -> check_expr fs ?expected a) cmod
           (List.find (fun (f : Cdef.fn) -> f.name = attr) cmod.fns) fn args (fun ps xs -> fst (bind_args fs loc ps xs [])) in
       mk (Call (Func fn, xs, List.init n Fun.id)) fn.fsig.ret loc
     | None -> cffi_unknown loc cm m attr)
@@ -6656,6 +6656,7 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
          held @ assign_field fs loc target' f (A.mk (A.BinOp (target', op, value)) loc))
     | Call (Method m, [ obj ], _) when is_property m ->
       error loc "%s is a read-only property of %s: it cannot be assigned (CPython: AttributeError: %s)" m.mname (property_owner m) (no_setter_text m obj)
+    | _ when Cdata_check.is_place t -> cdata_aug_assign fs loc target op value
     | _ -> error loc "unsupported target")
   | A.Subscript _ -> (
     let t = check_expr_ fs target in
@@ -8275,6 +8276,7 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
     | _ -> error loc "assign __traceback__ of a name here (e.__traceback__ = tb), or call with_traceback()")
   | Call (Builtin { info = { bcall = CFunc "snakehead::traceback_next"; _ }; _ }, _, _) ->
     error loc "a traceback's tb_next cannot be assigned (it is read-only here, SPEC.md 4.2)"
+  | _ when Cdata_check.is_place t -> Cdata_check.store (fun ?expected a -> check_expr fs ?expected a) loc t value   (* a C struct's member *)
   | _ -> fs.narrowed <- drop_field f fs.narrowed; error loc "unsupported assignment target"
 
 (* xs[a:b] = ys, xs[a:b:c] = ys *)
@@ -8334,7 +8336,7 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
     let x = expect_ty value.loc ~target:t.ty x in
     (* d[k] = v: v first, then d, then k *)
     one (ExprStmt (call_builtin_ DictSet TNone loc [ l; i; x ] [ 2; 0; 1 ]))
-  | _ when Cdata_check.is_place t -> one (ExprStmt (Cdata_check.store (fun ?expected a -> check_expr fs ?expected a) loc t value))
+  | _ when Cdata_check.is_place t -> Cdata_check.store (fun ?expected a -> check_expr fs ?expected a) loc t value
   | Index ({ ty = TStr; _ }, _) -> error loc "str is immutable"
   | Index ({ ty = TBytes; _ }, _) -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
   | Index ({ ty = TTupleOf _; _ }, _) -> error loc "a tuple cannot be changed"

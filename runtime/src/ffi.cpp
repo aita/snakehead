@@ -304,6 +304,24 @@ CData* make_number(const CType& type, std::uint64_t bits)
     return c;
 }
 
+namespace {
+
+// A zeroed block of C's heap and the object that owns it, made first: when the block is there,
+// nothing between can fail and leave it unowned. One byte more than asked for: a NUL after a
+// `char *`'s one char, as cffi gives it.
+CMemory* new_memory(std::size_t bytes)
+{
+    CMemory* memory = make<CMemory>();
+    memory->block = std::calloc(bytes + 1, 1);
+    if (memory->block == nullptr)
+        return raise_kind(FaultKind::MemoryError, ""), nullptr;
+    memory->bytes = bytes;
+    count_outside(bytes);
+    return memory;
+}
+
+}  // namespace
+
 CData* read_cdata(const CType& type, unsigned char* p, Object* owner)
 {
     if (type.kind != CKind::pointer)   // an array or a struct where it is: part of the owner's memory
@@ -311,6 +329,16 @@ CData* read_cdata(const CType& type, unsigned char* p, Object* owner)
     void* v;
     std::memcpy(&v, p, sizeof v);
     return make_cdata(type, v, -1, nullptr);
+}
+
+CData* new_record(const CType& type)
+{
+    CMemory* memory = new_memory(type.size());
+    if (memory == nullptr)
+        return nullptr;
+    CData* c = make_cdata(type, memory->block, -1, memory);
+    c->owns = true;
+    return c;
 }
 
 CData* new_cdata(const CType& type, Int length)
@@ -327,16 +355,10 @@ CData* new_cdata(const CType& type, Int length)
             return raise_kind(FaultKind::OverflowError, "array size would overflow a Py_ssize_t"), nullptr;
         n = length.value();
     }
-    // the owner first: when the block is there, nothing between can fail and leave it unowned.
-    // One byte more than asked for, a NUL after a `char *`'s one char, as cffi gives it
-    CMemory* memory = make<CMemory>();
-    void* block = std::calloc(static_cast<std::size_t>(n) * each + 1, 1);
-    if (block == nullptr)
-        return raise_kind(FaultKind::MemoryError, ""), nullptr;
-    memory->block = block;
-    memory->bytes = static_cast<std::size_t>(n) * each;
-    count_outside(memory->bytes);
-    CData* c = make_cdata(type, block, type.kind == CKind::array ? n : -1, memory);
+    CMemory* memory = new_memory(static_cast<std::size_t>(n) * each);
+    if (memory == nullptr)
+        return nullptr;
+    CData* c = make_cdata(type, memory->block, type.kind == CKind::array ? n : -1, memory);
     c->owns = true;
     return c;
 }
@@ -505,6 +527,14 @@ bytes string(const CData* c, Int maxlen)
         while (n < static_cast<std::size_t>(limit) && p[n] != 0)
             ++n;
     return bytes(std::string_view(p, n));
+}
+
+void move_bytes(void* to, const void* from, Int n)
+{
+    if (n.sign() < 0)
+        return raise_kind(FaultKind::ValueError, "negative size");
+    if (n.sign() > 0)
+        std::memmove(to, from, static_cast<std::size_t>(n.value()));
 }
 
 Buffer* buffer(const CData* c, Int size)

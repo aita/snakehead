@@ -43,6 +43,7 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
     | D.Scalar (_, "float", _) -> Printf.sprintf "static_cast<float>(a%d)" i
     | D.Scalar (_, _, (D.KFloat | D.KBool)) -> Printf.sprintf "a%d" i
     | D.Scalar (_, _, D.KChar) -> Printf.sprintf "a%d.view()[0]" i
+    | D.Rec _ -> Printf.sprintf "a%d->data" i   (* by its address: F.by_value_c *)
     | _ -> Printf.sprintf "reinterpret_cast<%s>(a%d->data)" (D.cpp_name t) i in
   (* what host_call gives back, as a host function returns it: a number, or the object cffi
      makes of a char or a pointer *)
@@ -61,7 +62,13 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
   (* looked up: the library's function, or else the slot (Ffi.c_unit), which is null when
      nothing in the program defines the function *)
   let target = if looked_up then "fn" else F.slot_c m f in
-  let call = Printf.sprintf "%s(%s)" target (String.concat ", " (List.mapi conv f.args)) in
+  let args = List.mapi conv f.args in
+  (* a struct passed or returned by value: through the C translation unit, which knows it; a
+     result is written into the memory of a new cdata *)
+  let result_record = match f.ret.d with D.Rec _ -> true | _ -> false in
+  let call =
+    if not (F.by_value f) then Printf.sprintf "%s(%s)" target (String.concat ", " args)
+    else Printf.sprintf "%s(%s)" (F.by_value_c m f) (String.concat ", " (target :: (if result_record then [ "result->data" ] else []) @ args)) in
   (* each int argument that does not fit its C type: cffi's OverflowError; a char that is not
      one byte: its TypeError *)
   let checks = List.concat (List.mapi (fun i (t : D.ctype) ->
@@ -82,10 +89,16 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
   C.DFunc {
     comment = [ Printf.sprintf "%s.lib.%s (%s): %s" m.mname f.name (if looked_up then "looked up" else "linked") sig_text ];
     ret; name = F.wrapper_cpp m f; params = List.mapi param f.args; qual = " noexcept"; inits = []; fsrc = None; prefix = "";
-    body = missing @ checks @ [
-        (match convert with
-         | None -> C.s (C.ExprS (id call))
-         | Some convert -> C.s (C.Return (Some (C.Call (id convert, [ id call ]))))) ] }
+    body = missing @ checks
+           @ (if not result_record then []
+              else [ C.s (C.Decl ("snakehead::ffi::CData* const", "result", C.Eq (id (Printf.sprintf "snakehead::ffi::new_record(%s)" (F.type_cpp f.ret)))));
+                     C.s (C.If (id "result == nullptr", [ fail ], []));
+                     C.s (C.ExprS (id call)) ])
+           @ [
+        C.s (match convert with
+            | _ when result_record -> C.Return (Some (id "result"))
+            | None -> C.ExprS (id call)
+            | Some convert -> C.Return (Some (C.Call (id convert, [ id call ])))) ] }
 
 (* The constants of the C types whose cdata the module [cname] makes (Ffi.types_made). *)
 let types cname : C.decl list =
@@ -97,14 +110,17 @@ let types cname : C.decl list =
         | D.Arr (b, n) -> ("array", "0", Some b, Option.value n ~default:(-1))
         | D.Rec _ -> ("record", "0", None, -1)
         | D.Fn _ -> ("function", "0", None, -1) in
-      C.DText (Printf.sprintf "constexpr snakehead::ffi::CType %s{%s, snakehead::ffi::CKind::%s, %s, %s, %d, nullptr};" (F.type_cpp t)
+      let layout = match t.d with D.Rec ({ members = Some _; _ } as r) -> F.layout_c r | _ -> "nullptr" in
+      C.DText (Printf.sprintf "constexpr snakehead::ffi::CType %s{%s, snakehead::ffi::CKind::%s, %s, %s, %d, %s};" (F.type_cpp t)
                  (Cnames.c_string (D.show t)) kind bytes
-                 (match item with Some b -> "&" ^ F.type_cpp b | None -> "nullptr") length))
+                 (match item with Some b -> "&" ^ F.type_cpp b | None -> "nullptr") length layout))
     (Option.value (Hashtbl.find_opt F.types_made cname) ~default:[])
 
 (* The pieces of one generated module [m]. *)
 let module_decls cname (m : F.cmod) : C.decl list =
-  let slots = List.map (fun (f : D.fn) ->
+  let slots = List.concat_map (fun (f : D.fn) ->
+      if F.by_value f then [ C.DText (Printf.sprintf "extern \"C\" %s;" (F.by_value_decl ~cpp:true m f)) ] else []) m.fns
+    @ List.map (fun (f : D.fn) ->
       C.DText (Printf.sprintf "extern \"C\" %s;" (F.fn_type ~cpp:true f ("const " ^ F.slot_c m f)))) m.fns in
   let consts = List.filter_map (fun (c : D.const) ->
       if c.value <> None then None
@@ -139,6 +155,8 @@ let decls (cname : string) : C.decl list =
   | names ->
     Cnames.need "cstddef"; Cnames.need "cstdint";
     let ds = List.concat_map (fun n -> module_decls cname (F.find n)) names in
-    match types cname with
+    let layouts = List.concat_map (fun n -> List.map (fun (r : D.record) ->
+        C.DText (Printf.sprintf "extern \"C\" const std::size_t %s[%d];" (F.layout_c r) (1 + List.length (Option.value r.members ~default:[])))) (F.find n).records) names in
+    match layouts @ types cname with
     | [] -> ds
     | ts -> C.DComment [ "snakehead.ffi: the C types of the module's cdata" ] :: ts @ [ C.DBlank ] @ ds

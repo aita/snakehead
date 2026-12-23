@@ -32,8 +32,10 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
 - archive/archive.py, a looked-up function that set_source's library lacks and a static archive
   of the project (build(libraries=)) defines: linked from the archive, as cffi links it
   (desktop);
+- structs.py, structs and unions: their members, arrays of them, by value: the same as
+  CPython, and with a collection at every safe point too;
 - drift.py, a cdef that the header declares otherwise (a typedef, a function's result, a
-  constant's value): the
+  constant's value, a struct's members): the
   build fails, naming each line of the build file.
 
 Without cffi, the CPython side is tests/ffi/expected.json, which --update-expected writes from a
@@ -62,12 +64,12 @@ CPYTHON = ROOT / "build" / "ffi-cpython"
 EXPECTED = FFI / "expected.json"
 
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
-CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants")
+CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
-STRESSED = ("pointers",)
+STRESSED = ("pointers", "structs")
 STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1"
 
 # args.py's cases: (what, n)
@@ -307,9 +309,11 @@ def main() -> int:
                 text = b.stdout + b.stderr
                 good = (b.returncode != 0
                         and "drift_build.py:10: the cdef says TINY_LIMIT is 5" in text
+                        and "drift_build.py:11: struct tiny_stat has other members in the header" in text
+                        and "drift_build.py:12: the cdef declares signed char r in tiny_rgb" in text
                         and "drift_build.py:7: the cdef declares typedef uint64_t tiny_flags" in text
                         and "drift_build.py:9: the cdef declares long (*tiny_load)(void)" in text)
-                row(program, cc, good, "does not build: the lines of the typedef, the function and the constant" if good else "BUILT", text)
+                row(program, cc, good, "does not build: the lines of the typedef, the function, the constant and the structs" if good else "BUILT", text)
                 continue
             if b.returncode != 0:
                 row(program, cc, False, "BUILD FAILED", b.stdout + b.stderr)

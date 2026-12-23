@@ -113,6 +113,12 @@ module Hidden = struct
   let is_reflect_value name =
     List.exists (fun p -> String.starts_with ~prefix:(h p) name) [ "rmeth_value_"; "ftype_value_"; "tcall_value_" ]
 
+  (* local [k] of an operation on a cdata (Cdata_check): the values of an initializer, what they
+     are stored into *)
+  let cdata k (loc : A.loc) = h (Printf.sprintf "cdata%d_%d_%d" k loc.line loc.col)
+
+  let cdata_cpp k (loc : A.loc) = Names.cpp (cdata k loc)
+
   (* argument [k] of "...".format(...), evaluated once before the formatting *)
   let arg k = h (Printf.sprintf "arg%d" k)
 

@@ -423,9 +423,10 @@ print(lib.tiny_add(1, 2))
   box;`, and `FILE`, which cffi knows); comments are dropped. An array parameter is a pointer,
   as in C. Integer constants are `#define NAME value` (a number, as cffi reads it), `#define NAME
   ...`, `static const int NAME;` and the enumerators of an `enum` (named, anonymous, or a
-  typedef's; `NAME = ...` and a last `...` leave values to the header). Everything else is an
-  error that says what brings it: struct fields, unions and `extern "Python"` (later in step 2),
-  global variables,
+  typedef's; `NAME = ...` and a last `...` leave values to the header). A `struct` or a `union`
+  gives its members, of any type read here but a flexible array, a bit field or an anonymous
+  struct; `...;` as its last line leaves the others to the header. Everything else is an error
+  that says what brings it: `extern "Python"` (later in step 2), global variables,
   variadic functions (open point 7), `wchar_t`, `long double`, `ssize_t` (not standard C:
   Windows has none; use `ptrdiff_t`), storage classes, and `f()` (write `f(void)`). Errors are
   reported at their line in the build file.
@@ -440,6 +441,7 @@ print(lib.tiny_add(1, 2))
   | an `enum` | `int`, checked against the type C gives it (an unsigned int, or an int when a value is negative), its name in the message | `int` |
   | `char` | `bytes` of length 1; another length is cffi's TypeError | `bytes` of length 1 |
   | `char *`, `signed char *`, `unsigned char *`, `void *` | a `bytes` (C sees its own bytes and the NUL after them, for the call), or a cdata | a cdata |
+  | a `struct` or a `union` by value | a struct cdata, or a `{"name": v}` or `[v, ...]` written there | a cdata that owns its copy |
   | other pointers | a cdata of the same type, an array of its items, or a `void *` | a cdata |
 
 - **Typing** (SPEC.md 3.1): the compiler types each call from the cdef, so a
@@ -461,7 +463,9 @@ print(lib.tiny_add(1, 2))
   typedef of the cdef that the header gives it the same type (`_Generic((tiny_flags)0,
   uint32_t: 1, default: 0)`) and per function that the header declares it as the cdef does
   (`_Generic` on its address, which is not evaluated: no reference to the symbol; `const` on
-  what a pointer points to may be left out or added, as cffi's own C lets it), so a cdef
+  what a pointer points to may be left out or added, as cffi's own C lets it), per struct member
+  that its type is the header's, and per struct without `...;` that its size and offsets are
+  those of a struct of the cdef's members alone, so a cdef
   that drifts from the library does not build, and the error names the line of the build file
   (`tiny_build.py:7: the cdef declares typedef uint64_t tiny_flags, which the header declares
   otherwise`); and a pointer per function, the slot, `int (*const
@@ -542,11 +546,22 @@ print(lib.tiny_add(1, 2))
   - *What a program writes*, with cffi's meaning, messages and `repr()`: `ffi.new("T *", init)`,
     `ffi.new("T[n]", init)`, `ffi.new("T[]", n or init)` (an initializer is a value, a list or a
     tuple, a `bytes` for the char types), `ffi.NULL`, `ffi.string(p[, maxlen])`,
-    `ffi.cast("T", x)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
+    `ffi.cast("T", x)`, `ffi.addressof(x, "member", i...)`, `ffi.offsetof("T", "member")`,
+    `ffi.memmove(to, from, n)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
     `[a:b]` (both also assigned), `len()` and `bytes()`; `p[i]`, `p[i] = v` and `p[i] op= v`;
+    `p.name` of a struct or a pointer to one, read and written the same way;
     `p + n`, `p - n`, `p - q`; `==`, `!=` and the order comparisons, of the addresses; a pointer
     as a condition (not null); `len(a)`, `for x in a` and `list(a)` of an array; `int()` and
     `float()` of a cast number.
+  - *Initializers*: a struct takes a dict of its members or a list of them in order, an array a
+    list, nested as deep as the type is, in `ffi.new`, in an assignment (`r.lo = {"x": 1}`,
+    `ps[0] = q[0]` copies) and as an argument. A dict, and a list of structs or of arrays, is
+    written where it is used: its keys are the members' names, checked when compiling. The
+    values are evaluated first, then stored in order.
+  - *Structs' layout* is the C compiler's: the C translation unit gives an array of the size and
+    the members' offsets (`snakehead_ffi_layout_...`), which the generated C++, knowing no
+    struct, reads members with. A struct passed or returned by value goes through a function of
+    that unit (`snakehead_ffi_by_value_...`).
   - *Typing*: cffi decides from a cdata's C type when the program runs; the compiler knows the C
     type when compiling, so the C types are literal strings, and what cffi's TypeErrors say (a
     pointer of another type, `None` for a pointer, an opaque struct made) are compile errors,
@@ -556,7 +571,8 @@ print(lib.tiny_add(1, 2))
     function of the program does not take or return one; type inference says so.
   - *When it runs*, cffi's exceptions, which `except` catches: an index out of an array or
     other than 0 of what `ffi.new("T *")` gave (IndexError), a null pointer read, written or
-    given to `ffi.string` (RuntimeError), an initializer that does not fit (OverflowError,
+    given to `ffi.string` (RuntimeError; also a member read or written through one, where
+    CPython's cffi crashes), an initializer that does not fit (OverflowError,
     TypeError, IndexError). Any other pointer is C's: unchecked, as under cffi.
   - *Lifetimes*. A cdata is a heap object of the collector's (`snakehead::ffi::CData`); the memory
     `ffi.new` makes is C's, owned by an object of its own (`CMemory`) whose finalizer frees it.
@@ -587,8 +603,8 @@ print(lib.tiny_add(1, 2))
   function called with keywords or `*args` or the wrong number of arguments, used as a value,
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
-- **Planned** (order): the rest of step 2 (structs
-  with field access and arrays of them; `extern "Python"` callbacks); how a library opened by
+- **Planned** (order): the rest of step 2
+  (`extern "Python"` callbacks); how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs
   (step 4); the sandboxed VM rejecting `snakehead.ffi` (open point 4).
@@ -601,10 +617,10 @@ print(lib.tiny_add(1, 2))
   library; `args.py` (ten arguments that do and do not fit) gives CPython's error line at
   CPython's line; `helper.py` (a looked-up module's `static` function of `set_source` and the
   C runtime's `abs`) prints the same as CPython; `pointers.py` and `pointer_errors.py` (cdata,
-  and what it raises) and `constants.py` too, the first again with a collection at every safe point and freed
+  and what it raises), `constants.py` and `structs.py` too, the first and the last again with a collection at every safe point and freed
   memory poisoned; `missing.py` (a weak symbol; on the web, a link
-  error) and `overflow.py`; `drift.py` (a typedef, a function's result and a constant that the
-  header declares otherwise) does not build, and the errors name the lines; `archive/archive.py` (a
+  error) and `overflow.py`; `drift.py` (a typedef, a function's result, a constant and structs
+  that the header declares otherwise) does not build, and the errors name the lines; `archive/archive.py` (a
   looked-up function only a static archive of the project defines) is linked from it.
   `tests/cdef` (dune test) the cdef grammar and the build files, `tests/rejects/ffi/` the
   programs' errors, `tests/mypy_test.py` the programs under mypy --strict against
