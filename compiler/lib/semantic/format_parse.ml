@@ -233,14 +233,16 @@ let spec_error t (s : string) =
   ignore (take (fun c -> c = '0'));   (* zero padding: allowed for every type (a str's stays left-aligned) *)
   ignore (digits ());
   let group = take (fun c -> c = ',' || c = '_') in
-  let precision = if take (fun c -> c = '.') <> None then (if digits () then true else false) else false in
-  let had_dot = String.contains s '.' in
+  let had_dot = take (fun c -> c = '.') <> None in
+  let precision = had_dot && digits () in
+  let frac_group = if had_dot then take (fun c -> c = ',' || c = '_') else None in   (* a fraction's separator (3.14) *)
   let ty = take (fun _ -> true) in
   let int_types = "bcdoxXn" and float_types = "eEfFgGn%" in
   let in_ c set = String.contains set c in
   if !too_many then Some "Too many decimal digits in format string"
   else if !i < n then Some "invalid format specifier"
-  else if had_dot && not precision then Some "format specifier missing precision"
+  else if ty = Some 'n' && frac_group <> None then Some "cannot specify ',' or '_' with 'n'"
+  else if had_dot && not precision && frac_group = None then Some "format specifier missing precision"
   else match t with
     | TStr ->
       if sign <> None then Some "sign not allowed in string format specifier"

@@ -473,7 +473,7 @@ SNAKEHEAD_INLINE str format_str(const str& s, const str& spec)
 }
 SNAKEHEAD_INLINE str format_bool(bool v, const str& spec)
 {
-    check_spec('i', spec);
+    check_spec('b', spec);
     return spec.view().empty() ? str(v ? "True" : "False") : format_bool(v, spec.view());
 }
 // chr(i)
