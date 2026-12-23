@@ -394,6 +394,7 @@ type exc =
 | XUser of int
 | XObj of int list * exc * int
 | XMsg of exc * int list
+| XClass of int list * exc
 
 val builtin_bases : int list list
 
@@ -402,6 +403,8 @@ val nats_beq : int list -> int list -> bool
 val exc_beq : exc -> exc -> bool
 
 val builtin_mro : int -> exc list
+
+val user_mro : int list -> exc -> exc list -> exc list
 
 val exc_mro : exc -> exc list
 

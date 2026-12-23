@@ -36,13 +36,14 @@ Proof. induction a; simpl; auto. rewrite Nat.eqb_refl. auto. Qed.
 
 Lemma exc_beq_true x y : exc_beq x y = true -> x = y.
 Proof.
-  revert y; induction x as [a | a | ms b IH l | b IH m]; destruct y; simpl; try discriminate;
+  revert y; induction x as [a | a | ms b IH l | b IH m | ms b IH]; destruct y; simpl; try discriminate;
     intro E; repeat rewrite andb_true_iff in E.
   - apply Nat.eqb_eq in E. congruence.
   - apply Nat.eqb_eq in E. congruence.
   - destruct E as [[E1 E2] E3]. apply list_nat_beq_true in E1. apply IH in E2.
     apply Nat.eqb_eq in E3. congruence.
   - destruct E as [E1 E2]. apply IH in E1. apply list_nat_beq_true in E2. congruence.
+  - destruct E as [E1 E2]. apply list_nat_beq_true in E1. apply IH in E2. congruence.
 Qed.
 
 Lemma exc_beq_refl x : exc_beq x x = true.
@@ -97,9 +98,26 @@ Proof.
     + vm_compute in H2. destruct H2 as [<- | []]. simpl. auto.
 Qed.
 
+Lemma user_mro_in ms b l y :
+  In y (user_mro ms b l) ->
+  (exists a ms', ms = a ++ ms' /\ ms' <> [] /\ y = XClass ms' b) \/ (exists c, y = XUser c) \/ In y l.
+Proof.
+  induction ms as [| c ms IH]; simpl; auto. intros [<- | [<- | H]]; eauto.
+  - left. exists [], (c :: ms). repeat split. discriminate.
+  - destruct (IH H) as [(a & ms' & -> & Hn & ->) | H']; auto.
+    left. exists (c :: a), ms'. auto.
+Qed.
+
+Lemma user_mro_rest ms b l : incl l (user_mro ms b l).
+Proof. induction ms as [| c ms IH]; simpl; intros y Hy; auto. right. right. auto. Qed.
+
+(** What is below in the hierarchy holds all that is above. *)
+Lemma user_mro_suffix a ms b l : incl (user_mro ms b l) (user_mro (a ++ ms) b l).
+Proof. induction a as [| c a IH]; simpl; intros y Hy; auto. right. right. auto. Qed.
+
 Lemma base_in_mro x : In BaseException (exc_mro x).
 Proof.
-  induction x as [n | c | ms b IH l | b IH m]; simpl; auto.
+  induction x as [n | c | ms b IH l | b IH m | ms b IH]; simpl; auto.
   - unfold builtin_mro. destruct (nth_error builtin_bases n) eqn:E.
     + destruct (Nat.eq_dec n 0) as [-> | Hn]; [simpl; auto |].
       pose proof builtin_closed_ok as Hc. unfold builtin_closed in Hc.
@@ -110,7 +128,8 @@ Proof.
       do 66 (destruct n as [| n]; [vm_compute in E; inversion E; subst; simpl; tauto |]).
       simpl in Hl. lia.
     + simpl. auto.
-  - right. apply in_or_app. auto.
+  - right. apply user_mro_rest. exact IH.
+  - right. apply user_mro_rest. exact IH.
 Qed.
 
 Lemma self_in_mro x : In x (exc_mro x).
@@ -118,15 +137,21 @@ Proof. destruct x; simpl; auto. unfold builtin_mro. destruct (nth_error _ _); si
 
 Lemma mro_trans x c d : In c (exc_mro x) -> In d (exc_mro c) -> In d (exc_mro x).
 Proof.
-  induction x as [n | k | ms b IH l | b IH m]; simpl; intros H1 H2.
+  assert (User : forall ms b, (In c (exc_mro b) -> In d (exc_mro c) -> In d (exc_mro b)) ->
+            In c (user_mro ms b (exc_mro b)) -> In d (exc_mro c) -> In d (user_mro ms b (exc_mro b))).
+  { intros ms b IH H1 H2. pose proof H1 as H1'. apply user_mro_in in H1 as [(a & ms' & -> & Hn & ->) | [(k & ->) | H1]].
+    - simpl in H2. apply user_mro_suffix. destruct H2 as [<- | H2]; auto.
+      destruct ms'; [contradiction Hn; reflexivity | simpl; auto].
+    - simpl in H2. destruct H2 as [<- | [<- | []]]; [exact H1' |].
+      apply user_mro_rest, base_in_mro.
+    - apply user_mro_rest. auto. }
+  induction x as [n | k | ms b IH l | b IH m | ms b IH]; simpl; intros H1 H2.
   - eapply builtin_mro_trans; eauto.
   - destruct H1 as [<- | [<- | []]]; simpl in H2; [exact H2 |].
     destruct H2 as [<- | []]; auto.
-  - destruct H1 as [<- | H1]; [exact H2 |]. right. apply in_app_or in H1 as [H1 | H1].
-    + apply in_map_iff in H1 as (k & <- & Hk). simpl in H2.
-      destruct H2 as [<- | [<- | []]]; apply in_or_app; [left; apply in_map; auto | right; apply base_in_mro].
-    + apply in_or_app. right. eauto.
+  - destruct H1 as [<- | H1]; [exact H2 |]. right. exact (User ms b IH H1 H2).
   - destruct H1 as [<- | H1]; [exact H2 |]. right. eauto.
+  - destruct H1 as [<- | H1]; [exact H2 |]. right. exact (User ms b IH H1 H2).
 Qed.
 
 Lemma covers_incl a b x : incl a b -> covers a x -> covers b x.
