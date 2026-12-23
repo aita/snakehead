@@ -2467,9 +2467,15 @@ snakehead::str vm_exception_str(BaseException* e)
 
 std::string object_text(Object* o, bool as_str)
 {
-    const VClass* c = class_of(o);
-    if (c->exception)
+    // (a built-in exception's object too, which dynamic code holds: its type is no VClass's)
+    if (is_instance(o, &BaseException::descriptor)) {
+        if (as_str && o->type->trace == trace_vobj && class_of(o)->str_ != nullptr) {   // its class's __str__
+            Word arg = wp(o);
+            return as_str_text(call_function(class_of(o)->str_, &arg, 1));
+        }
         return as_str ? exc_text(static_cast<BaseException*>(o)) : exc_repr(static_cast<BaseException*>(o));
+    }
+    const VClass* c = class_of(o);
     const Func* f = as_str && c->str_ != nullptr ? c->str_ : c->repr;
     if (f != nullptr) {
         Word arg = wp(o);
@@ -2690,6 +2696,8 @@ bool object_equal(Object* a, Object* b, bool direct = false)
         return true;
     if (a->type != b->type || a->type->extension == nullptr)
         return false;
+    if (is_instance(a, &BaseException::descriptor))   // (by identity; a built-in one's type is no VClass's)
+        return false;
     const VClass* c = class_of(a);
     if (c->keys_slot >= 0) {
         // dicts': the same keys, each with an equal value
@@ -2708,7 +2716,7 @@ bool object_equal(Object* a, Object* b, bool direct = false)
         }
         return true;
     }
-    if (!c->dataclass_eq || c->exception)
+    if (!c->dataclass_eq)
         return false;
     // field by field, as CPython 3.13's (self.x == other.x and ...): a field not set raises
     // AttributeError where the comparison reaches it

@@ -246,6 +246,19 @@ def main() -> int:
                         break
             else:
                 print(f"ok   {name}, {how} ({len(py.stdout)} bytes)")
+    # where the system refuses executable memory (prctl(PR_SET_MDWE), Linux 6.3), the VM interprets
+    refuse = ("import ctypes, os, sys\nif ctypes.CDLL(None).prctl(65, 1, 0, 0, 0) != 0:\n    sys.exit(77)\n"
+              "os.execv(sys.argv[1], sys.argv[1:])")
+    vm = subprocess.run([sys.executable, "-c", refuse, str(a.shvm), str(out / "control.shbc")], capture_output=True, text=True,
+                        env={**os.environ, "SNAKEHEAD_VM_JIT": "1"}, timeout=300)
+    want = subprocess.run([sys.executable, str(out / "control.py")], capture_output=True, text=True).stdout
+    if vm.returncode == 77 and not vm.stdout:
+        print("skip refused (this kernel has no PR_SET_MDWE)")
+    elif vm.returncode != 0 or vm.stdout != want or "interpreting" not in vm.stderr:
+        failures += 1
+        print(f"FAIL refused: exit {vm.returncode} {vm.stderr[-300:]}")
+    else:
+        print("ok   refused (no executable memory: interpreted)")
     print("ALL OK" if failures == 0 else f"{failures} FAILED")
     return 0 if failures == 0 else 1
 
