@@ -396,6 +396,9 @@ The bytecode leaves room for a JIT later:
 - **Frames are plain register windows,** so a side exit can rebuild an interpreter frame.
 - **Type feedback** for dynamic opcodes is collected in their cache slots.
 
+A baseline JIT by copy-and-patch, for desktops, was tried on this bytecode: [jit.md](jit.md) has how it
+works and what it measured.
+
 ### One bytecode for the interpreter and a JIT
 
 - **A JIT, if one is built, reads the interpreter's bytecode** together with its side tables

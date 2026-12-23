@@ -1,0 +1,5 @@
+# What the tests need beside CPython 3.14 (tests/mypy_test.py, fmt_test.py, ffi_test.py)
+mypy==2.5.0
+ruff==0.17.8
+cffi==2.1.1
+setuptools==84.2.1

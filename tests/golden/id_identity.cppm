@@ -8,7 +8,6 @@
 // same for one object, different for two that are alive together, as CPython's.
 module;
 
-#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 

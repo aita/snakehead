@@ -9,10 +9,10 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 58 67 prefixed_lines.append(line)
 61 68 return "".join(prefixed_lines)
 file shadow_roots.cppm shadow_roots.py
-29 39 class Resource:
-48 52 class Boom(Exception):
-61 21 def chunks(n: int) -> Iterator[list[str]]:
-89 33 def pairs(n: int) -> Iterator[tuple[str, list[int]]]:
+28 39 class Resource:
+47 52 class Boom(Exception):
+60 21 def chunks(n: int) -> Iterator[list[str]]:
+88 33 def pairs(n: int) -> Iterator[tuple[str, list[int]]]:
 file shadow_roots.impl.cpp shadow_roots.py
 28 40 def __init__(self, name: str) -> None:
 33 41 self.name = name

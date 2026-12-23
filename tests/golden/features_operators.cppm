@@ -10,7 +10,6 @@
 // min/max/sorted, percent and str.format); and fixed-width ints, which wrap (u8, u64, i8).
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "str_index_compare.
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::str_index_compare::main, argc, argv, &snk_module_, 85);
+    return snakehead::run_main(snk::str_index_compare::main, argc, argv, &snk_module_, 138);
 }

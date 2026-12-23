@@ -9,7 +9,6 @@
 // (tests/modules/toplevel).
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

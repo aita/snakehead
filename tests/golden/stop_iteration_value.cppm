@@ -8,7 +8,6 @@
 // that returns a value raises StopIteration(value), and None or a later next() one with no value.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module stop_iteration_value;

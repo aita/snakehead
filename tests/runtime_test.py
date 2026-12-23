@@ -95,7 +95,7 @@ def main() -> int:
     if args.store_entry:
         flags.append("-DSNAKEHEAD_GC_STORE_ENTRY")
     if args.sanitize:
-        flags += ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
+        flags += ["-fsanitize=address,undefined", "-fno-sanitize-recover=undefined", "-fno-omit-frame-pointer"]
         link += ["-fsanitize=address,undefined"]
     if args.gc_mini is not None:
         flags += ["-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={args.gc_mini}u"]

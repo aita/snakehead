@@ -7,7 +7,6 @@
 // itertools from snakehead's standard modules (stdlib/itertools.py), against CPython's.
 module;
 
-#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"

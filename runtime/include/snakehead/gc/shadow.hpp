@@ -11,7 +11,7 @@
 #pragma once
 
 // Included at the end of core.hpp, which has included what it uses (<cstdint>, <cstring>,
-// <tuple>, <type_traits>, <utility>).
+// <tuple>, <type_traits>, <utility>, <variant>).
 
 SNAKEHEAD_EXPORT namespace snakehead::shadow {
 
@@ -28,6 +28,16 @@ template <class T>
 struct is_stack : std::false_type {};
 template <class T>
 struct is_stack<snakehead::stack<T>> : std::true_type {};
+
+// Whether a copy of a T's bytes is a copy of the T: its copy constructor and its destructor are
+// trivial. MSVC's std::tuple<> has a copy constructor written out (it does nothing), so that no
+// std::tuple there says so, nor a union of one (an Optional too): these are asked of their parts.
+template <class T>
+struct copied_as_bytes : std::bool_constant<std::is_trivially_copy_constructible_v<T> && std::is_trivially_destructible_v<T>> {};
+template <class... Ts>
+struct copied_as_bytes<std::tuple<Ts...>> : std::conjunction<copied_as_bytes<Ts>...> {};
+template <class... Ts>
+struct copied_as_bytes<std::variant<Ts...>> : std::conjunction<copied_as_bytes<Ts>...> {};
 
 // A slot of a C++ type: what the collector needs of a local of that type.
 template <class T>
@@ -48,8 +58,7 @@ template <class T>
 struct Slot<T> {
     // (std::pair and std::tuple have assignments of their own, so they are not trivially
     // copyable; their copies are trivial, which the bytes need)
-    static_assert(std::is_trivially_copy_constructible_v<T> && std::is_trivially_destructible_v<T>,
-                  "a local the shadow stack keeps is copied as its bytes");
+    static_assert(copied_as_bytes<T>::value, "a local the shadow stack keeps is copied as its bytes");
     alignas(T) unsigned char bytes[sizeof(T)] = {};
     template <class U>
     SNAKEHEAD_INLINE void set(const U& v) noexcept
@@ -98,8 +107,7 @@ struct Slot<ErasedN<N>> {
     {
         using V = std::remove_cvref_t<U>;
         if constexpr (rooted<V> && !is_stack<V>::value) {
-            static_assert(sizeof(V) <= sizeof e.bytes && alignof(V) <= 8 && std::is_trivially_copy_constructible_v<V> &&
-                              std::is_trivially_destructible_v<V>,
+            static_assert(sizeof(V) <= sizeof e.bytes && alignof(V) <= 8 && copied_as_bytes<V>::value,
                           "a local the shadow stack keeps as bytes is one of up to 24 bytes (64 for one the compiler bound), trivially copyable");
             std::memcpy(e.bytes, &v, sizeof(V));
             e.trace = [](const void* p, Tracer& t) noexcept { trace(t, *std::launder(static_cast<const V*>(p))); };

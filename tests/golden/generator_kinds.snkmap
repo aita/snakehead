@@ -1,18 +1,18 @@
 snakehead-sourcemap 1
 file generator_kinds.cppm generator_kinds.py
 0 105 main()
-54 17 class Animal:
-69 25 class Dog(Animal):
-81 8 def count(n: int) -> Iterator[int]:
-108 13 def words() -> Iterator[str]:
-130 30 def dogs() -> Generator[Dog, None, int]:
-154 36 def animals() -> Iterator[Animal]:
-179 42 def mixed() -> Iterator[int | str]:
-203 48 def maybe() -> Iterator[int | str | None]:
-227 53 def stubborn() -> Iterator[Dog]:
-265 61 def wrapper() -> Generator[Animal, None, None]:
-289 65 def greeter() -> Generator[str, Animal, None]:
-314 71 def dog_greeter() -> Generator[str, Dog, None]:
+53 17 class Animal:
+68 25 class Dog(Animal):
+80 8 def count(n: int) -> Iterator[int]:
+107 13 def words() -> Iterator[str]:
+129 30 def dogs() -> Generator[Dog, None, int]:
+153 36 def animals() -> Iterator[Animal]:
+178 42 def mixed() -> Iterator[int | str]:
+202 48 def maybe() -> Iterator[int | str | None]:
+226 53 def stubborn() -> Iterator[Dog]:
+264 61 def wrapper() -> Generator[Animal, None, None]:
+288 65 def greeter() -> Generator[str, Animal, None]:
+313 71 def dog_greeter() -> Generator[str, Dog, None]:
 file generator_kinds.impl.cpp generator_kinds.py
 0 105 main()
 26 18 def __init__(self, name: str) -> None:

@@ -1,0 +1,207 @@
+snakehead-sourcemap 1
+file str_grow.cppm str_grow.py
+22 8 class Box:
+60 134 early: Callable[[], str] = lambda: s
+68 139 later: Callable[[], str] = lambda: fixed
+file str_grow.impl.cpp str_grow.py
+23 9 def __init__(self, text: str) -> None:
+28 10 self.text = text
+f 24 29 9 __init__
+44 16 def keep(s: str) -> str:
+51 17 kept.append(s)
+54 18 return s
+f 45 55 16 keep
+58 21 def fail(s: str) -> str:
+65 22 kept.append(s)
+68 23 if len(s) > 0:
+71 24 raise ValueError("no")
+77 25 return s
+f 59 78 21 fail
+81 28 def aliases() -> None:
+94 29 s = ""
+98 30 for i in range(6):
+100 31 s += str(i)
+103 32 t = s
+106 33 s += "-"
+108 34 print(t, s)
+112 35 held: list[str] = []
+114 36 a = "a"
+117 37 for i in range(5):
+119 38 a += "b" * i
+122 39 held.append(a)
+124 40 a += "!"
+127 41 print(held, a)
+131 42 d: dict[str, int] = {}
+133 43 k = "k"
+136 44 for i in range(5):
+138 45 k += "x"
+140 46 d[k] = i
+142 47 k += "y"
+145 48 print(d, k)
+149 49 box = Box(k)
+154 50 k += "z"
+157 51 print(box.text, k)
+160 52 pair = (k, len(k))
+165 53 k += "w"
+168 54 print(pair, k)
+f 82 172 28 aliases
+175 57 def itself() -> None:
+181 58 s = "ab"
+185 59 for _ in range(4):
+187 60 s += s
+189 61 s = s + "|" + s + s[0]
+192 62 print(len(s), s[:40], s[-5:], s.count("|"))
+196 63 s += s[1:3] + s
+199 64 print(len(s), s.count("ba"))
+f 176 202 57 itself
+205 67 def calls() -> None:
+211 68 s = "x"
+215 69 for i in range(3):
+222 70 s += keep(s)
+227 71 s = keep(s) + s
+235 72 print(s, kept)
+238 73 kept.clear()
+240 74 s += "1"
+243 75 try:
+246 76 s += "2"
+250 77 s += fail(s)
+l 244 259
+261 79 s += "3"
+l 260 264
+265 75 try:
+266 80 print(s, kept)
+269 81 s += "4"
+272 82 try:
+275 83 s = fail(s)
+l 273 283
+285 85 s += "5"
+l 284 288
+289 82 try:
+290 86 print(s, kept)
+f 206 293 67 calls
+296 89 def final(n: int) -> str:
+308 90 s = "f"
+311 91 try:
+318 92 for i in range(n):
+344 93 s += str(i)
+348 94 if i == 3:
+349 95 return s
+360 92 for i in range(n):
+364 93 s += str(i)
+367 94 if i == 3:
+368 95 return s
+l 312 377
+379 97 s += " and more"
+383 98 print("finally", s)
+l 378 386
+387 91 try:
+390 99 return s
+f 297 391 89 final
+394 102 def grow_param(s: str, n: int) -> str:
+406 103 for i in range(n):
+432 104 s += chr(65 + i)
+441 103 for i in range(n):
+446 104 s += chr(65 + i)
+454 105 return s
+f 395 455 102 grow_param
+458 108 def loops() -> None:
+465 109 s = "ab"
+470 110 for c in s:
+479 111 s += c * 2
+483 112 print(s)
+486 113 while len(s) < 40 and s != "":
+490 114 s += s[len(s) // 2]
+496 115 print(s)
+499 116 for i in range(3):
+505 117 r = ""
+508 118 for j in range(i + 2):
+514 119 r += str(j)
+519 120 kept.append(r)
+521 121 r = "again"
+523 122 r += "."
+525 123 kept.append(r)
+529 124 print(kept)
+531 125 original = "param"
+534 126 print(grow_param(original, 4), original)
+543 127 grow = [grow_param(original, n) for n in range(3)]
+560 128 print(grow, original)
+f 459 563 108 loops
+565 134 early: Callable[[], str] = lambda: s
+f 566 571 134 <lambda>
+578 139 later: Callable[[], str] = lambda: fixed
+f 579 584 139 <lambda>
+592 131 def closures() -> None:
+606 132 s = "c"
+609 133 s += "d"
+612 134 early: Callable[[], str] = lambda: s
+614 135 s += "e"
+618 136 print(early(), s)
+625 137 fixed = "g"
+628 138 fixed += "h"
+631 139 later: Callable[[], str] = lambda: fixed
+634 140 print(later() + "i", fixed)
+f 593 640 131 closures
+644 143 def multiplied(n: int) -> None:
+650 145 s = "a" * n
+656 146 for i in range(3):
+658 147 s += "b" * 100
+661 148 s *= 0
+663 149 s += "c" * 50
+666 150 t = "d" * 30
+668 151 s += "f" * 60
+671 152 s *= 2
+673 153 s += "g"
+675 154 print(len(s), s, t)
+f 645 679 143 multiplied
+682 157 def matched(s: str) -> None:
+690 158 s += "b"
+693 160 case "ab":
+694 161 s += "c"
+697 162 print("ab", s)
+701 163 case other:
+705 164 s += "d"
+708 165 print(other, s)
+f 683 713 157 matched
+716 168 def wide() -> None:
+722 169 s = ""
+733 170 for i in range(700):
+735 171 s += "aé日😀"[i % 4]
+738 172 if i % 100 == 99:
+739 173 print(len(s), s[i], s[i // 2], s[-1], s[-(i // 3) - 1], s[3:9])
+744 174 t = s
+748 175 s += "end"
+751 176 print(len(t), len(s), t[-1], s[-1])
+755 177 n = len(t)
+758 178 total = 0
+760 179 for i in range(0, n, 7):
+767 180 total += ord(t[i]) + ord(t[n - 1 - i])
+775 181 assert t[i] == t[i : i + 1] == "aé日😀"[i % 4]
+786 182 print(total, t[64], t[63], t[128], t[n - 1], t[640:643], t[127:129])
+790 183 print(t.find("😀", 500), t.rfind("日", 0, 400), t.count("é", 60, 200), t[600:20:-99])
+809 184 u = t + t
+811 185 print(len(u), u[n], u[n - 1], u[n + 65], (t * 3)[2 * n + 1])
+814 186 j = "・".join([t, "x", t])
+817 187 print(len(j), j[n], j[n + 1], j[n + 3], j[-2])
+821 188 print(len([c for c in t]), "".join([c for c in t]) == t, [c for c in "añb日"])
+874 189 print(("é" * 128)[127], ("é" * 127 + "b")[127], len("é" * 128))
+f 717 877 168 wide
+880 192 def small() -> None:
+885 193 print("".join([]) == "", ",".join(["a"]), "".join(["", "b", ""]), "--".join(["", ""]))
+891 194 print("a,b,,c".split(","), ",".split(","), " x  y ".split(), "é,日,a".split(","))
+917 195 print([c for c in "hello"], "a\0b".split("\0"), "a\0b"[1] == "\0", len("a\0b" + "\0"))
+942 196 print("abc"[1] == "b", "abc"[1] != "b", "b" == "abc"[1], "abc" == "ab" + "", "" == "abc"[3:])
+f 881 948 192 small
+951 13 kept: list[str] = []
+958 199 aliases()
+961 200 itself()
+964 201 calls()
+968 202 print(final(2), final(9))
+981 203 loops()
+984 204 closures()
+987 205 multiplied(20)
+990 206 matched("a")
+993 207 matched("z")
+996 208 wide()
+999 209 small()
+f 952 1002 1 <module>
+1005 13 kept: list[str] = []

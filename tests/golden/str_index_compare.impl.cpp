@@ -10,6 +10,7 @@ module;
 
 #include <cstdint>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -124,7 +125,9 @@ bool same(snakehead::str s)
         if (s.slice(a, b) != snakehead::str("").join(chars.slice(a, b)) || s[j] != chars[j]) {
             return false;
         }
-        // L39: if s[a:b:3] != "".join(chars[a:b:3]) or s.find(chars[j], a) != index_from(chars, chars[j], a):
+        // L39: if s[a:b:3] != "".join(chars[a:b:3]) or s.find(chars[j], a) != index_from(
+        //          chars, chars[j], a
+        //      ):
         //          return False
         snakehead::str tmp_1 = s.slice(a, b, 3);
         snakehead::shadow::root<8>(snk_roots_, tmp_1);
@@ -137,9 +140,10 @@ bool same(snakehead::str s)
         if (!or_1) {
             snakehead::Int tmp_3 = s.find(chars[j], a);
             snakehead::shadow::root<10>(snk_roots_, tmp_3);
-            snakehead::Int index_from_1 = ::snk::str_index_compare::index_from(chars, chars[j], a);
+            snakehead::Int index_from_1 = ::snk::str_index_compare::index_from(chars,
+                    snakehead::line_arg(chars[j]), a);
             snakehead::shadow::root<4>(snk_roots_, chars);
-            SNK_CHECK(39);
+            SNK_CHECK(40);
             or_1 = tmp_3 != index_from_1;
         }
         if (or_1) {
@@ -150,11 +154,11 @@ bool same(snakehead::str s)
     return true;
 }
 
-// L45: def index_from(chars: list[str], c: str, start: int) -> int:
+// L47: def index_from(chars: list[str], c: str, start: int) -> int:
 snakehead::Int index_from(snakehead::list<snakehead::str> chars, snakehead::str c,
                           snakehead::Int start)
 {
-    static constexpr snakehead::Function fn_{"index_from", "str_index_compare.py", 45};
+    static constexpr snakehead::Function fn_{"index_from", "str_index_compare.py", 47};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int i_from_1 = start;
@@ -163,7 +167,7 @@ snakehead::Int index_from(snakehead::list<snakehead::str> chars, snakehead::str 
     {
         snakehead::Int i;
         for (; i_range_1.next(i); ) {
-            SNK_SAFEPOINT(46);
+            SNK_SAFEPOINT(48);
             if (chars[i] == c) {
                 return i;
             }
@@ -172,10 +176,10 @@ snakehead::Int index_from(snakehead::list<snakehead::str> chars, snakehead::str 
     return -1;
 }
 
-// L52: def brackets(s: str) -> int:
+// L54: def brackets(s: str) -> int:
 snakehead::Int brackets(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"brackets", "str_index_compare.py", 52};
+    static constexpr snakehead::Function fn_{"brackets", "str_index_compare.py", 54};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int depth = 0;
@@ -190,7 +194,7 @@ snakehead::Int brackets(snakehead::str s)
     while (i < snakehead::len(s)) {
         snakehead::shadow::root<0>(snk_roots_, s);
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(56);
+        SNK_SAFEPOINT(58);
         snakehead::str c = s[i];
         snakehead::shadow::root<4>(snk_roots_, c);
         if (c == "(") {
@@ -209,10 +213,272 @@ snakehead::Int brackets(snakehead::str s)
     return deepest;
 }
 
-// L67: def main() -> None:
+// L69: def grow(piece: str, n: int) -> tuple[int, int, int]:
+std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow(snakehead::str piece,
+                                                                snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"grow", "str_index_compare.py", 69};
+    SNK_FRAME(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>);
+    SNK_ENTER();
+    std::uint64_t s_room = 0;
+    s_room = 0;
+    snakehead::str s = "";
+    SNK_ROOTS(depth_.context(), decltype(piece), decltype(n), snakehead::str, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, piece);
+    snakehead::shadow::root<1>(snk_roots_, n);
+    snakehead::shadow::root<2>(snk_roots_, s);
+    snakehead::Int quotes = 0;
+    snakehead::shadow::root<3>(snk_roots_, quotes);
+    snakehead::Int same = 0;
+    snakehead::shadow::root<4>(snk_roots_, same);
+    snakehead::Int word = 0;
+    snakehead::shadow::root<5>(snk_roots_, word);
+    // L72: for i in range(n):
+    //          s += piece
+    //          if s[-1] == "é":
+    //              quotes += 1
+    //          if s[i // 2] != "a":
+    //              same += 1
+    //          if s[i] in "ab€":
+    //              word += 1
+    //          if "é" == s[len(s) - 1] and s[0] == s[1]:
+    //              same += 100
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<6>(snk_roots_, i_from_1);
+    snakehead::shadow::safe_point();
+    snakehead::Int i_to_1 = n;
+    snakehead::shadow::root<7>(snk_roots_, i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    snakehead::shadow::root<6>(snk_roots_, i_from_1);
+    snakehead::shadow::root<7>(snk_roots_, i_to_1);
+    snakehead::shadow::safe_point();
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::root<8>(snk_roots_, i_range_1);
+        snakehead::shadow::root<6>(snk_roots_, i_from_1);
+        snakehead::shadow::root<7>(snk_roots_, i_to_1);
+        snakehead::shadow::safe_point();
+        snakehead::Int i_big_1;
+        snakehead::shadow::root<9>(snk_roots_, i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+            snakehead::shadow::root<9>(snk_roots_, i_big_1);
+            snakehead::shadow::root<8>(snk_roots_, i_range_1);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(72);
+            snakehead::shadow::root<2>(snk_roots_, s = snakehead::own::append(s, s_room, piece));
+            snakehead::shadow::root<0>(snk_roots_, piece);
+            snakehead::shadow::root<2>(snk_roots_, s);
+            if (s.code_at(-1) == U'é') {
+                snakehead::shadow::root<3>(snk_roots_, quotes += 1);
+            }
+            if (s.code_at(snakehead::floordiv(i_big_1, snakehead::Int(2))) != U'a') {
+                snakehead::shadow::root<9>(snk_roots_, i_big_1);
+                snakehead::shadow::root<4>(snk_roots_, same += 1);
+            } else {
+                snakehead::shadow::root<9>(snk_roots_, i_big_1);
+            }
+            if (snakehead::text_has("ab€", s.code_at(i_big_1))) {
+                snakehead::shadow::root<5>(snk_roots_, word += 1);
+            }
+            if (U'é' == s.code_at(snakehead::len(s).value() - 1) && s[0] == s[1]) {
+                snakehead::shadow::root<2>(snk_roots_, s);
+                snakehead::shadow::root<4>(snk_roots_, same += 100);
+            } else {
+                snakehead::shadow::root<2>(snk_roots_, s);
+            }
+        }
+        snakehead::shadow::safe_point();
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(72);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
+                snakehead::shadow::root<2>(snk_roots_,
+                                           s = snakehead::own::append(s, s_room, piece));
+                snakehead::shadow::root<0>(snk_roots_, piece);
+                snakehead::shadow::root<2>(snk_roots_, s);
+                if (s.code_at(-1) == U'é') {
+                    snakehead::shadow::root<3>(snk_roots_, quotes += 1);
+                }
+                if (s.code_at(snakehead::floordiv(snakehead::Int(i), snakehead::Int(2))) != U'a') {
+                    snakehead::shadow::root<4>(snk_roots_, same += 1);
+                }
+                if (snakehead::text_has("ab€", s.code_at(i))) {
+                    snakehead::shadow::root<5>(snk_roots_, word += 1);
+                }
+                if (U'é' == s.code_at(snakehead::len(s).value() - 1) && s[0] == s[1]) {
+                    snakehead::shadow::root<2>(snk_roots_, s);
+                    snakehead::shadow::root<4>(snk_roots_, same += 100);
+                } else {
+                    snakehead::shadow::root<2>(snk_roots_, s);
+                }
+            }
+        }
+    }
+    return {quotes, same, word};
+}
+
+// L85: def after(n: int) -> str:
+snakehead::str after(snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"after", "str_index_compare.py", 85};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    std::uint64_t s_room = 0;
+    std::uint64_t out_room = 0;
+    s_room = 0;
+    snakehead::str s = "é";
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::str, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, s);
+    std::int64_t i;
+    // L87: for i in range(n):
+    //          s += "x€"[i % 2]
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<2>(snk_roots_, i_from_1);
+    snakehead::shadow::safe_point();
+    snakehead::Int i_to_1 = n;
+    snakehead::shadow::root<3>(snk_roots_, i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    snakehead::shadow::root<2>(snk_roots_, i_from_1);
+    snakehead::shadow::root<3>(snk_roots_, i_to_1);
+    snakehead::shadow::safe_point();
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::root<4>(snk_roots_, i_range_1);
+        snakehead::shadow::root<2>(snk_roots_, i_from_1);
+        snakehead::shadow::root<3>(snk_roots_, i_to_1);
+        snakehead::shadow::safe_point();
+        snakehead::Int i_big_1;
+        snakehead::shadow::root<5>(snk_roots_, i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+            snakehead::shadow::root<5>(snk_roots_, i_big_1);
+            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(87);
+            snakehead::shadow::root<1>(snk_roots_,
+                                       s = snakehead::own::append(s, s_room, snakehead::str("x€")[i_big_1 % 2]));
+            snakehead::shadow::root<1>(snk_roots_, s);
+        }
+        snakehead::shadow::safe_point();
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(87);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
+                snakehead::shadow::root<1>(snk_roots_,
+                                           s = snakehead::own::append(s, s_room, snakehead::str("x€")[snakehead::Int(i) % 2]));
+                snakehead::shadow::root<1>(snk_roots_, s);
+            }
+        }
+    }
+    out_room = 0;
+    snakehead::str out_ = "";
+    snakehead::shadow::root<6>(snk_roots_, out_);
+    // L90: for i in range(0, len(s), 37):
+    //          if s[i] == "€":
+    //              out += "e"
+    //          elif s[i] in "xyz":
+    //              out += s[i]
+    //          else:
+    //              out += "?"
+    snakehead::Int i_from_2 = snakehead::Int(0);
+    snakehead::shadow::root<7>(snk_roots_, i_from_2);
+    snakehead::shadow::safe_point();
+    snakehead::Int i_to_2 = snakehead::len(s);
+    snakehead::shadow::root<8>(snk_roots_, i_to_2);
+    snakehead::shadow::root<1>(snk_roots_, s);
+    snakehead::shadow::safe_point();
+    std::int64_t i_a_2 = 0;
+    std::int64_t i_b_2 = 0;
+    bool i_cut_2 = false;
+    snakehead::range_bounds(i_from_2, i_to_2, 37, i_a_2, i_b_2, nullptr, &i_cut_2);
+    snakehead::shadow::root<7>(snk_roots_, i_from_2);
+    snakehead::shadow::root<8>(snk_roots_, i_to_2);
+    snakehead::shadow::safe_point();
+    if (i_cut_2) {
+        snakehead::RangeLoop<true> i_range_2 = snakehead::RangeLoop<true>(i_from_2, i_to_2, 37);
+        snakehead::shadow::root<9>(snk_roots_, i_range_2);
+        snakehead::shadow::root<7>(snk_roots_, i_from_2);
+        snakehead::shadow::root<8>(snk_roots_, i_to_2);
+        snakehead::shadow::safe_point();
+        snakehead::Int i_big_2;
+        snakehead::shadow::root<10>(snk_roots_, i_big_2);
+        for (; i_range_2.next(i_big_2); ) {
+            snakehead::shadow::root<10>(snk_roots_, i_big_2);
+            snakehead::shadow::root<9>(snk_roots_, i_range_2);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(90);
+            if (s.code_at(i_big_2) == U'€') {
+                snakehead::shadow::root<6>(snk_roots_,
+                                           out_ = snakehead::own::append(out_, out_room, "e"));
+                snakehead::shadow::root<6>(snk_roots_, out_);
+            } else if (snakehead::text_has("xyz", s.code_at(i_big_2))) {
+                snakehead::shadow::root<6>(snk_roots_,
+                                           out_ = snakehead::own::append(out_, out_room, s[i_big_2]));
+                snakehead::shadow::root<6>(snk_roots_, out_);
+            } else {
+                snakehead::shadow::root<6>(snk_roots_,
+                                           out_ = snakehead::own::append(out_, out_room, "?"));
+                snakehead::shadow::root<6>(snk_roots_, out_);
+            }
+        }
+        snakehead::shadow::safe_point();
+    } else {
+        for (std::int64_t i = i_a_2; i < i_b_2; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(90);
+            const std::int64_t i_end_2 = snakehead::range_block_end(i, i_b_2, 37);
+            for (; i < i_end_2; i += 37) {
+                snakehead::shadow::safe_point();
+                if (s.code_at(i) == U'€') {
+                    snakehead::shadow::root<6>(snk_roots_,
+                                               out_ = snakehead::own::append(out_, out_room, "e"));
+                    snakehead::shadow::root<6>(snk_roots_, out_);
+                } else if (snakehead::text_has("xyz", s.code_at(i))) {
+                    snakehead::shadow::root<6>(snk_roots_,
+                                               out_ = snakehead::own::append(out_, out_room, s[i]));
+                    snakehead::shadow::root<6>(snk_roots_, out_);
+                } else {
+                    snakehead::shadow::root<6>(snk_roots_,
+                                               out_ = snakehead::own::append(out_, out_room, "?"));
+                    snakehead::shadow::root<6>(snk_roots_, out_);
+                }
+            }
+        }
+    }
+    snakehead::try_(
+        [&] {
+            snakehead::print(s.code_at(n + 5) == U'a');
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
+            snakehead::print(snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
+        }));
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
+    return snakehead::own::share(out_, out_room);
+}
+
+// L104: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "str_index_compare.py", 67};
+    static constexpr snakehead::Function fn_{"main", "str_index_compare.py", 104};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::str text = snakehead::str(std::string_view("([ )]\t\n　éñ漢😀'\\\"xyzw\000",
@@ -221,81 +487,84 @@ void main()
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::str,
               snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int);
+              snakehead::shadow::ErasedWide, snakehead::Int, std::tuple<snakehead::Int,
+              snakehead::Int, snakehead::Int>, std::tuple<snakehead::Int, snakehead::Int,
+              snakehead::Int>, std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>,
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::shadow::safe_point();
-    // L69: print([kind(text, i) for i in range(len(text))])
-    snakehead::list<snakehead::str> snk_h_comp_69_10;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_69_10);
-    // L69: [kind(text, i) for i in range(len(text))])
-    snakehead::Int snk_h_v_i_69_10_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_69_10_from_1);
+    // L106: print([kind(text, i) for i in range(len(text))])
+    snakehead::list<snakehead::str> snk_h_comp_106_10;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_106_10);
+    // L106: [kind(text, i) for i in range(len(text))])
+    snakehead::Int snk_h_v_i_106_10_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_106_10_from_1);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_h_v_i_69_10_to_1 = snakehead::len(text);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_69_10_to_1);
+    snakehead::Int snk_h_v_i_106_10_to_1 = snakehead::len(text);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_106_10_to_1);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::shadow::safe_point();
-    std::int64_t snk_h_v_i_69_10_a_1 = 0;
-    std::int64_t snk_h_v_i_69_10_b_1 = 0;
-    bool snk_h_v_i_69_10_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_69_10_from_1, snk_h_v_i_69_10_to_1, 1, snk_h_v_i_69_10_a_1,
-                            snk_h_v_i_69_10_b_1, nullptr, &snk_h_v_i_69_10_cut_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_69_10_from_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_69_10_to_1);
+    std::int64_t snk_h_v_i_106_10_a_1 = 0;
+    std::int64_t snk_h_v_i_106_10_b_1 = 0;
+    bool snk_h_v_i_106_10_cut_1 = false;
+    snakehead::range_bounds(snk_h_v_i_106_10_from_1, snk_h_v_i_106_10_to_1, 1, snk_h_v_i_106_10_a_1,
+                            snk_h_v_i_106_10_b_1, nullptr, &snk_h_v_i_106_10_cut_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_106_10_from_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_106_10_to_1);
     snakehead::shadow::safe_point();
-    if (snk_h_v_i_69_10_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_69_10_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_69_10_from_1,
-                                                                                        snk_h_v_i_69_10_to_1,
-                                                                                        1);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_69_10_range_1);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_69_10_from_1);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_69_10_to_1);
+    if (snk_h_v_i_106_10_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_i_106_10_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_106_10_from_1,
+                                                                                         snk_h_v_i_106_10_to_1,
+                                                                                         1);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_106_10_range_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_106_10_from_1);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_106_10_to_1);
         snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_i_69_10_big_1;
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_69_10_big_1);
-        for (; snk_h_v_i_69_10_range_1.next(snk_h_v_i_69_10_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_69_10_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_69_10_range_1);
+        snakehead::Int snk_h_v_i_106_10_big_1;
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_106_10_big_1);
+        for (; snk_h_v_i_106_10_range_1.next(snk_h_v_i_106_10_big_1); ) {
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_106_10_big_1);
+            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_106_10_range_1);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(69);
-            // L69: [kind(text, i) for i in range(len(text))])
-            snakehead::str kind_1 = ::snk::str_index_compare::kind(text, snk_h_v_i_69_10_big_1);
+            SNK_SAFEPOINT(106);
+            // L106: [kind(text, i) for i in range(len(text))])
+            snakehead::str kind_1 = ::snk::str_index_compare::kind(text, snk_h_v_i_106_10_big_1);
             snakehead::shadow::root<0>(snk_roots_, text);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_69_10_big_1);
-            SNK_CHECK(69);
-            snk_h_comp_69_10.append(kind_1);
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_106_10_big_1);
+            SNK_CHECK(106);
+            snk_h_comp_106_10.append(kind_1);
         }
         snakehead::shadow::safe_point();
     } else {
-        for (std::int64_t snk_h_v_i_69_10 = snk_h_v_i_69_10_a_1; snk_h_v_i_69_10 < snk_h_v_i_69_10_b_1; ) {
+        for (std::int64_t snk_h_v_i_106_10 = snk_h_v_i_106_10_a_1; snk_h_v_i_106_10 < snk_h_v_i_106_10_b_1; ) {
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(69);
-            const std::int64_t snk_h_v_i_69_10_end_1 = snakehead::range_block_end(snk_h_v_i_69_10,
-                                                                                  snk_h_v_i_69_10_b_1,
-                                                                                  1);
-            for (; snk_h_v_i_69_10 < snk_h_v_i_69_10_end_1; snk_h_v_i_69_10++) {
+            SNK_SAFEPOINT(106);
+            const std::int64_t snk_h_v_i_106_10_end_1 = snakehead::range_block_end(snk_h_v_i_106_10,
+                                                                                   snk_h_v_i_106_10_b_1,
+                                                                                   1);
+            for (; snk_h_v_i_106_10 < snk_h_v_i_106_10_end_1; snk_h_v_i_106_10++) {
                 snakehead::shadow::safe_point();
-                // L69: [kind(text, i) for i in range(len(text))])
-                snakehead::str kind_2 = ::snk::str_index_compare::kind(text, snk_h_v_i_69_10);
+                // L106: [kind(text, i) for i in range(len(text))])
+                snakehead::str kind_2 = ::snk::str_index_compare::kind(text, snk_h_v_i_106_10);
                 snakehead::shadow::root<0>(snk_roots_, text);
-                SNK_CHECK(69);
-                snk_h_comp_69_10.append(kind_2);
+                SNK_CHECK(106);
+                snk_h_comp_106_10.append(kind_2);
             }
         }
     }
-    snakehead::print(snk_h_comp_69_10);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_69_10);
+    snakehead::print(snk_h_comp_106_10);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_106_10);
     snakehead::shadow::safe_point();
-    // L70: print(kind(text, -1), kind(text, -2), text[-1] == "\x00", text[18] in "w\x00")
+    // L107: print(kind(text, -1), kind(text, -2), text[-1] == "\x00", text[18] in "w\x00")
     snakehead::str kind_3 = ::snk::str_index_compare::kind(text, -1);
     snakehead::shadow::root<6>(snk_roots_, kind_3);
     snakehead::shadow::root<0>(snk_roots_, text);
-    SNK_CHECK(70);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     snakehead::str kind_4 = ::snk::str_index_compare::kind(text, -2);
     snakehead::shadow::root<7>(snk_roots_, kind_4);
     snakehead::shadow::root<0>(snk_roots_, text);
-    SNK_CHECK(70);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     snakehead::print(kind_3, kind_4, text.code_at(-1) == char32_t{0x0},
                      snakehead::str(std::string_view("w\000", 2)).contains(text[18]));
@@ -310,7 +579,7 @@ void main()
         for (snakehead::str unit : snk_held_3) {
             snakehead::shadow::root<9>(snk_roots_, unit);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(71);
+            SNK_SAFEPOINT(108);
             {
                 auto&& snk_held_4 = snakehead::list<snakehead::Int>{1, 62, 63, 64, 65, 126, 127,
                                                                     128, 129, 130, 191, 192, 193,
@@ -319,19 +588,19 @@ void main()
                 for (snakehead::Int n : snk_held_4) {
                     snakehead::shadow::root<11>(snk_roots_, n);
                     snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(72);
+                    SNK_SAFEPOINT(118);
                     snakehead::str s = (unit * n).slice(0, n);
                     snakehead::shadow::root<12>(snk_roots_, s);
                     snakehead::shadow::root<11>(snk_roots_, n);
-                    // L74: if not same(s) or not same("a" * (n % 70) + s + "z"):
-                    //          print("differs", len(unit), n)
+                    // L120: if not same(s) or not same("a" * (n % 70) + s + "z"):
+                    //           print("differs", len(unit), n)
                     bool same_1 = ::snk::str_index_compare::same(s);
                     snakehead::shadow::root<12>(snk_roots_, s);
-                    SNK_CHECK(74);
+                    SNK_CHECK(120);
                     bool or_1 = !same_1;
                     if (!or_1) {
                         bool same_2 = ::snk::str_index_compare::same(snakehead::str("a") * (n % 70) + s + "z");
-                        SNK_CHECK(74);
+                        SNK_CHECK(120);
                         or_1 = !same_2;
                     }
                     if (or_1) {
@@ -343,14 +612,19 @@ void main()
             }
         }
     }
-    // L76: print(brackets("(é(" * 500 + ")" * 1000), ("é" * 200)[199] == "é", ("a" * 127 + "é")[127] == "é")
+    // L122: print(
+    //           brackets("(é(" * 500 + ")" * 1000),
+    //           ("é" * 200)[199] == "é",
+    //           ("a" * 127 + "é")[127] == "é",
+    //       )
     snakehead::Int brackets_1 = ::snk::str_index_compare::brackets(snakehead::str("(é(") * 500 + snakehead::str(")") * 1000);
     snakehead::shadow::root<13>(snk_roots_, brackets_1);
-    SNK_CHECK(76);
+    SNK_CHECK(123);
     snakehead::shadow::safe_point();
-    snakehead::print(brackets_1, (snakehead::str("é") * 200).code_at(199) == U'é',
-                     (snakehead::str("a") * 127 + "é").code_at(127) == U'é');
-    snakehead::shadow::root<13>(snk_roots_, brackets_1);
+    snakehead::print(
+            snakehead::line_arg(brackets_1),
+            (snakehead::str("é") * 200)[199] == "é",
+            (snakehead::str("a") * 127 + "é")[127] == "é");
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_5 = snakehead::list<snakehead::Int>{200, -201};
@@ -358,7 +632,7 @@ void main()
         for (snakehead::Int bad : snk_held_5) {
             snakehead::shadow::root<15>(snk_roots_, bad);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(77);
+            SNK_SAFEPOINT(127);
             snakehead::try_(
                 [&] {
                     snakehead::print((snakehead::str("é") * 200).code_at(bad) == U'é');
@@ -369,6 +643,40 @@ void main()
             snakehead::onward_if_raised();
         }
     }
+    // L133: print(grow("a", 300), grow("aé", 300), grow("€b", 300))
+    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow_1 = ::snk::str_index_compare::grow("a",
+                                                                                                       300);
+    snakehead::shadow::root<16>(snk_roots_, grow_1);
+    SNK_CHECK(133);
+    snakehead::shadow::safe_point();
+    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow_2 = ::snk::str_index_compare::grow("aé",
+                                                                                                       300);
+    snakehead::shadow::root<17>(snk_roots_, grow_2);
+    SNK_CHECK(133);
+    snakehead::shadow::safe_point();
+    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow_3 = ::snk::str_index_compare::grow("€b",
+                                                                                                       300);
+    snakehead::shadow::root<18>(snk_roots_, grow_3);
+    SNK_CHECK(133);
+    snakehead::shadow::safe_point();
+    snakehead::print(grow_1, grow_2, grow_3);
+    snakehead::shadow::root<16>(snk_roots_, grow_1);
+    snakehead::shadow::root<17>(snk_roots_, grow_2);
+    snakehead::shadow::root<18>(snk_roots_, grow_3);
+    snakehead::shadow::safe_point();
+    // L134: print(after(400), after(10))
+    snakehead::str after_1 = ::snk::str_index_compare::after(400);
+    snakehead::shadow::root<19>(snk_roots_, after_1);
+    SNK_CHECK(134);
+    snakehead::shadow::safe_point();
+    snakehead::str after_2 = ::snk::str_index_compare::after(10);
+    snakehead::shadow::root<20>(snk_roots_, after_2);
+    SNK_CHECK(134);
+    snakehead::shadow::safe_point();
+    snakehead::print(after_1, after_2);
+    snakehead::shadow::root<19>(snk_roots_, after_1);
+    snakehead::shadow::root<20>(snk_roots_, after_2);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::str_index_compare

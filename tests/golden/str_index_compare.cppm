@@ -8,8 +8,8 @@
 // not all ASCII, long ones (which keep an index) at the edges of its steps.
 module;
 
-#include <cstdint>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -28,14 +28,21 @@ snakehead::str kind(snakehead::str s, snakehead::Int i);
 // L25: def same(s: str) -> bool:
 bool same(snakehead::str s);
 
-// L45: def index_from(chars: list[str], c: str, start: int) -> int:
+// L47: def index_from(chars: list[str], c: str, start: int) -> int:
 snakehead::Int index_from(snakehead::list<snakehead::str> chars, snakehead::str c,
                           snakehead::Int start);
 
-// L52: def brackets(s: str) -> int:
+// L54: def brackets(s: str) -> int:
 snakehead::Int brackets(snakehead::str s);
 
-// L67: def main() -> None:
+// L69: def grow(piece: str, n: int) -> tuple[int, int, int]:
+std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow(snakehead::str piece,
+                                                                snakehead::Int n);
+
+// L85: def after(n: int) -> str:
+snakehead::str after(snakehead::Int n);
+
+// L104: def main() -> None:
 void main();
 
 }  // namespace snk::str_index_compare

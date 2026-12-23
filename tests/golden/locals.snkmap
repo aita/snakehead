@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file locals.cppm locals.py
 0 78 main()
-27 11 class Node:
+26 11 class Node:
 file locals.impl.cpp locals.py
 0 78 main()
 27 12 def __init__(self, value: int) -> None:

@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file features_data_containers.cppm features_data_containers.py
-57 8 def numbers(n: int) -> Iterator[int]:
-101 102 print(list(map(lambda x: x + 1, [1, 2, 3])))
-108 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
+56 8 def numbers(n: int) -> Iterator[int]:
+100 102 print(list(map(lambda x: x + 1, [1, 2, 3])))
+107 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
 file features_data_containers.impl.cpp features_data_containers.py
 40 9 for i in range(n):
 49 10 yield i

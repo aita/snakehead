@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file zero_products.cppm zero_products.py
 0 26 main()
-21 5 class Counter:
+20 5 class Counter:
 file zero_products.impl.cpp zero_products.py
 0 26 main()
 21 6 def __init__(self, n: int) -> None:

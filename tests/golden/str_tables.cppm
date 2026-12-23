@@ -8,7 +8,6 @@
 // * widths and tuple values, and tuple indexing: each as CPython gives it.
 module;
 
-#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>

@@ -8,7 +8,6 @@
 // clause, however it is left, so a call of the closure after it raises NameError.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module except_name_closure;

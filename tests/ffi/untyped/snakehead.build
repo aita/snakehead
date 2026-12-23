@@ -1,0 +1,11 @@
+"""snakehead.ffi's test of cdata in type inference (tests/ffi_test.py): untyped.py, whose
+functions have no hints."""
+
+cffi_modules("../pointers_build.py")
+ffi_library(
+    "tiny",
+    windows="../../../build/ffi/tiny.dll",
+    linux="../../../build/ffi/libtiny.so",
+    macos="../../../build/ffi/libtiny.dylib",
+    web="../../../build/ffi/wasm/libtiny.a",
+)

@@ -7,7 +7,6 @@
 // heapq from snakehead's standard modules (stdlib/heapq.py), against CPython's.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

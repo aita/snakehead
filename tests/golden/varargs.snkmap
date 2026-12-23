@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file varargs.cppm varargs.py
 0 167 main()
-30 63 class Part:
-42 68 class Logger:
-58 106 class Base:
-69 111 class Child(Base):
-81 81 def squares(*ns: int) -> Iterator[int]:
-107 76 def numbers(self, *ns: int) -> Iterator[str]:
-167 86 def biggest[T: (int, str)](first: T, *more: T) -> T:
-172 87 best = first
-173 88 for m in more:
-175 89 if m > best:
-176 90 best = m
-179 91 return best
-f 168 180 86 biggest
-183 94 def count_all[T](*items: T) -> int:
-188 95 return len(items)
-f 184 189 94 count_all
-201 124 def add(*xs: int, extra: int = 0) -> int:
+29 63 class Part:
+41 68 class Logger:
+57 106 class Base:
+68 111 class Child(Base):
+80 81 def squares(*ns: int) -> Iterator[int]:
+106 76 def numbers(self, *ns: int) -> Iterator[str]:
+166 86 def biggest[T: (int, str)](first: T, *more: T) -> T:
+171 87 best = first
+172 88 for m in more:
+174 89 if m > best:
+175 90 best = m
+178 91 return best
+f 167 179 86 biggest
+182 94 def count_all[T](*items: T) -> int:
+187 95 return len(items)
+f 183 188 94 count_all
+200 124 def add(*xs: int, extra: int = 0) -> int:
 file varargs.impl.cpp varargs.py
 0 167 main()
 28 64 def __init__(self, text: str) -> None:

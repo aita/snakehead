@@ -1,0 +1,18 @@
+Box.__init__: noraise; noalloc
+keep: noraise; may allocate: line 17 appends to a list, which can allocate
+fail: may raise ValueError; may allocate: line 22 appends to a list, which can allocate
+aliases: may raise MemoryError, OverflowError; may allocate: line 31 allocates a str
+itself: may raise IndexError; may allocate: line 60 allocates a str
+calls: noraise; may allocate: line 70 calls keep, which appends to a list, which can allocate (line 17)
+final: noraise; may allocate: line 93 allocates a str
+grow_param: may raise ValueError; may allocate: line 104 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+loops: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 110 allocates a list
+closures: noraise; may allocate: line 133 allocates a str
+multiplied: may raise MemoryError, OverflowError; may allocate: line 145 allocates a str
+matched: noraise; may allocate: line 158 allocates a str
+wide: may raise IndexError, TypeError, AssertionError, ValueError, MemoryError, OverflowError; may allocate: line 171 allocates a str
+small: may raise ValueError, IndexError; may allocate: line 193 allocates a list
+$init: may raise MemoryError, OverflowError, IndexError, ValueError, TypeError, AssertionError; may allocate: line 13 allocates a list
+$start: may raise MemoryError, OverflowError, IndexError, ValueError, TypeError, AssertionError; may allocate: line 13 calls $init, which allocates a list (line 13)
+lambda (line 134): noraise; noalloc
+lambda (line 139): noraise; noalloc

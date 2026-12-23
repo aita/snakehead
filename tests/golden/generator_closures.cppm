@@ -9,7 +9,6 @@
 // CPython reads the variable when they run), and a closure kept after the generator finished.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generator_closures;

@@ -232,7 +232,9 @@ def main() -> int:
     flags_env = {**env, "SNAKEHEAD_CLANG_FLAGS": (env.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_CACHE_TEST_FLAG").strip()}
     step("other compiler flags (SNAKEHEAD_CLANG_FLAGS): the runtime and the program", everything | {"(runtime)"}, flags_env, py_env)
     step("no change (those flags)", set(), flags_env, py_env)
-    step("the flags as before: the program again, the runtime from the cache", everything, env, py_env)
+    # (MSVC's runtime is not in the shared cache: Driver.Build.runtime_cache_dir)
+    from_cache = {"(runtime)"} if args.cc.split("=")[0] == "msvc" else set()
+    step("the flags as before: the program again, the runtime from the cache", everything | from_cache, env, py_env)
     # a module found through SNAKEHEADPATH (PYTHONPATH for CPython): moved out of the program's
     # directory, it is found there, and its new place is in its summary and its C++ (the comment
     # at the top: no importer's object depends on it)
@@ -522,7 +524,7 @@ def main() -> int:
     # it through their closure; an importer's interface names only what it declares
     chain_downstream = {f"mod_{k}.cppm"} | {f"mod_{i}.impl.cpp" for i in range(k, nchain)} | {"app.impl.cpp", "app_main.cpp"}
     chain_steps: list[tuple[str, list[tuple[str, str, str]], set[str]]] = [
-        (f"a chain of {nchain} modules: the first build (the runtime from the cache)", [], chain_all),
+        (f"a chain of {nchain} modules: the first build (the runtime from the cache)", [], chain_all | from_cache),
         ("the chain: no change", [], set()),
         (f"a body in the middle of the chain (mod_{k}.step_{k})",
          [(f"mod_{k}.py", f"+ {k}\n", f"+ {k + 1}\n")], {f"mod_{k}.impl.cpp"}),

@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dict_views.cppm dict_views.py
-19 36 print(list(reversed(ks)), list(map(len, ks)))
-26 40 print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
+18 36 print(list(reversed(ks)), list(map(len, ks)))
+25 40 print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
 file dict_views.impl.cpp dict_views.py
 18 36 print(list(reversed(ks)), list(map(len, ks)))
 f 19 24 36 <lambda>

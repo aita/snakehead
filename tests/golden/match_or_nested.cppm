@@ -8,7 +8,6 @@
 // mapping patterns with captures, a | in a |, over a union, a tuple, a list and a dict.
 module;
 
-#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>

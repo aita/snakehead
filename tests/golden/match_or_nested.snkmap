@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file match_or_nested.cppm match_or_nested.py
 0 190 main()
-61 8 class TInt:
-75 13 class TStr:
-89 18 class TList:
-108 23 class TFun:
-129 29 class TPair:
-150 96 class Shape:
-165 103 class Dot(Shape):
+60 8 class TInt:
+74 13 class TStr:
+88 18 class TList:
+107 23 class TFun:
+128 29 class TPair:
+149 96 class Shape:
+164 103 class Dot(Shape):
 file match_or_nested.impl.cpp match_or_nested.py
 0 190 main()
 g 25

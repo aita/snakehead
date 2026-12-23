@@ -10,7 +10,6 @@
 // same as CPython's with the same setting. A line the caller began goes on with what the job prints.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module jobs_ordered;
