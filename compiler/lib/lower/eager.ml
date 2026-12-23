@@ -13,6 +13,11 @@
      comparison, a truth test or `int.bit_length()`, or `return v` in a function with no finally and no with
      (whose clean-up would run after the return took the value).
 
+   Lemma (a comprehension's value is a read). Comp (b, v) gives the value v holds after b: where it
+   stands, it is a read of v like Local v. So v is exclusive only where every such place is one of
+   the reads above; else the value given is held elsewhere (`n = sum(...)`, whose sum Opt's fuse
+   keeps in v) while v's next assignment would give it back. check_given asserts it.
+
    Never at a return and never at a declaration (a fresh C++ variable, which holds nothing); an
    exclusive local a loop's body would declare is declared before the loop (hoist). *)
 open Hir
@@ -149,6 +154,24 @@ let liveness ~(all : IS.t) (body : stmt list) =
    source holding the integer too). *)
 let plain (v : var) = (not v.boxed) && v.vglobal = None && v.vforward = None
 
+(* The lemma on comprehensions, seen again on the result, apart from the scan that decides it: an
+   exclusive local a comprehension gives is given only to an operation that keeps nothing of it. *)
+let check_given (body : stmt list) =
+  let rec given ~lent (x : expr) =
+    (match x.e with
+     | Comp (_, v) when exclusive v && not lent ->
+       Cnames.internal "line %d: eager freeing of %s, whose value the comprehension gives away" x.loc.line v.vname
+     | _ -> ());
+    let lends = match x.e with
+      | Arith _ | Neg _ -> x.ty = TInt || x.ty = TFloat
+      | Compare _ | Truth _ -> true
+      | Call (Builtin { info = { bcall = CFunc "snakehead::int_bit_length"; _ }; _ }, _, _) -> true
+      | _ -> false in
+    List.iter (given ~lent:lends) (children x) in
+  List.iter (iter_stmt (fun (s : stmt) ->
+      let lent = match s.s with If _ | While _ | AugLocal _ -> true | _ -> false in
+      List.iter (given ~lent) (stmt_exprs s))) body
+
 let compute ~(params : var list) ~generator (body : stmt list) =
   if enabled () && not generator then begin
     let cands = Hashtbl.create 16 and bad = Hashtbl.create 16 in
@@ -226,7 +249,8 @@ let compute ~(params : var list) ~generator (body : stmt list) =
       if changed || changed_group then settle () in
     settle ();
     List.iter (fun ((s : stmt), _, (w : var)) -> if exclusive w then Hashtbl.replace moves s.id ()) !found;
-    List.iter (fun ((s : stmt), vs) -> if List.for_all exclusive vs then Hashtbl.replace parallels s.id ()) !groups
+    List.iter (fun ((s : stmt), vs) -> if List.for_all exclusive vs then Hashtbl.replace parallels s.id ()) !groups;
+    check_given body
   end
 
 (* An exclusive local declared by an assignment inside a loop is declared before the innermost
