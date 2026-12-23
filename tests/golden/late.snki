@@ -1,0 +1,7 @@
+snakehead-interface 1
+module late (late.py)
+imports sizes
+def longest() -> int: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
+def count() -> int: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+cpp-interface 555d9b976a11b105f4f0e4a711f69f02
