@@ -2671,8 +2671,18 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
 and stmts fc ss = List.iter (stmt fc) ss
 
 and assign fc loc (v : var) (e : expr) =
+  (* `and`, `or` and a chained comparison write their register once per operand: into one of
+     their own where a later operand reads v, or may raise (v then keeps its value) *)
+  let rec early (x : expr) = match x.e with
+    | And (_ :: xs) | Or (_ :: xs) | Chain (_ :: xs, _) ->
+      List.exists (fun x -> not (Semantic.Cpp_shape.stable x)
+                            || List.exists (fun (w : var) -> w.vid = v.vid) (Semantic.Cpp_shape.vars_in_expr [] x)) xs
+    | IfExp (_, a, b) -> early a || early b
+    | _ -> List.exists early (match x.e with Widen a | WidenUnion a | UnionCast a | ToUnion (_, a) -> [ a ] | _ -> []) in
   match v.vglobal with
-  | None when v.boxed -> let r = expr fc e in abc fc "SETF" (reg_of loc fc v) 0 r
+  | None when v.boxed || early e ->
+    let r = expr fc e in
+    if v.boxed then abc fc "SETF" (reg_of loc fc v) 0 r else abc fc "MOV" (reg_of loc fc v) r 0
   | None -> into fc e (reg_of loc fc v)
   | Some _ -> let r = expr fc e in abx fc "SETG" r (global_index loc v)
 

@@ -1,0 +1,65 @@
+snakehead-sourcemap 1
+file assign_reads_itself.cppm assign_reads_itself.py
+file assign_reads_itself.impl.cpp assign_reads_itself.py
+25 5 def no() -> bool:
+30 6 return False
+f 26 31 5 no
+34 9 def bad(text: str) -> bool:
+40 10 raise ValueError(text)
+f 35 41 9 bad
+44 13 def reads(r: bool, n: int, x: int | None) -> None:
+53 14 r = no() or r
+57 15 print(r)
+60 16 r = not no() and r
+63 17 print(r)
+66 18 r = no() or no() or r
+78 19 print(r)
+81 20 r = (no() or r) if n > 3 else (no() and r)
+92 21 print(r)
+95 22 r = not (no() or r)
+98 23 print(r)
+101 24 r = not (no() or r)
+104 25 print(r)
+107 26 n = (n if no() else n + 1) if r else n
+117 27 print(n)
+120 28 r = 0 < n < 5 or r
+121 29 print(r)
+123 30 r = 9 < n < 5 or r
+124 31 print(r)
+126 32 r = 1 < n < (99 if r else 0)
+128 33 print(r)
+131 34 x = x if x is not None and no() else n
+143 35 print(x)
+147 36 t = (no() or r, r)
+150 37 print(t)
+f 45 152 13 reads
+155 40 def raises() -> None:
+160 41 r = True
+161 42 try:
+165 43 r = no() or bad("or")
+l 162 175
+177 45 print(r, e)
+l 176 179
+180 42 try:
+181 46 s = False
+182 47 try:
+186 48 s = not no() and bad("and")
+l 183 196
+198 50 print(s, e)
+l 197 200
+201 47 try:
+202 51 i = 3
+203 52 try:
+207 53 s = 1 < i < (int(bad("chain")))
+l 204 217
+219 55 print(s, e)
+l 218 221
+222 52 try:
+f 156 223 40 raises
+226 58 reads(True, 7, None)
+235 59 raises()
+237 60 g = True
+239 61 g = no() or g
+242 62 print(g)
+f 227 244 1 <module>
+247 58 reads(True, 7, None)

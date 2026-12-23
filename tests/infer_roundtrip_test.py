@@ -829,6 +829,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/decorators_wrappers.py::positive.check": DECORATORS,
     "tests/cases/decorators_wrappers.py::even": DECORATORS,
     "tests/cases/decorators_wrappers.py::clash": DECORATORS,
+    "tests/cases/assign_reads_itself.py::bad": BY_DESIGN_RAISE_ONLY,
+    "tests/cases/assign_reads_itself.py::reads": NARROWED_UNIONS,
     "tests/cases/decorators_methods_overrides.py::A.m": DECORATORS,
     "tests/cases/decorators_methods_overrides.py::Base.m": DECORATORS,
     "tests/cases/decorators_methods_overrides.py::Base.n": DECORATORS,
