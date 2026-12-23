@@ -60,6 +60,23 @@ SNAKEHEAD_INLINE void* either(void* a, void* b)
     return a != nullptr ? a : b;
 }
 
+// The type C gives an enum without a negative value: unsigned int, but int in MSVC's ABI (cl, and
+// clang for its target). SNAKEHEAD_FFI_SIGNED_ENUMS=1 takes MSVC's anywhere, for the tests.
+#ifndef SNAKEHEAD_FFI_SIGNED_ENUMS
+#ifdef _MSC_VER
+#define SNAKEHEAD_FFI_SIGNED_ENUMS 1
+#else
+#define SNAKEHEAD_FFI_SIGNED_ENUMS 0
+#endif
+#endif
+#if SNAKEHEAD_FFI_SIGNED_ENUMS
+using enum_int = int;
+inline constexpr bool enums_unsigned = false;
+#else
+using enum_int = unsigned int;
+inline constexpr bool enums_unsigned = true;
+#endif
+
 // Whether a Python int fits the C integer type T, as cffi checks an argument; an OverflowError
 // with cffi's message when it does not ("integer 300 does not fit '8-bit unsigned int'"; an enum's
 // has its name).
