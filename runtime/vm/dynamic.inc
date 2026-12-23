@@ -3385,6 +3385,21 @@ Word dyn_iter(Word v, bool stepped)
     return it;
 }
 
+// The function of a map() or a filter() called for a step: false where it raised StopIteration, the
+// end of a loop over the iterator (which may go on after it, as CPython's)
+bool step_call(Word* x, std::uint32_t n, Word* out)
+{
+    auto call = [&] { *out = dyn_call_any(x, n, {}); };
+    snakehead::detail::catching_faults(call, nullptr);
+    if (!raised())
+        return true;
+    if (!snakehead::raised_is<StopIteration>())
+        snakehead::raise_onward();
+    snakehead::take_raised();
+    return false;
+}
+
+// the next value of an iterator: false at its end
 bool dyn_step(DynIter* it, Word* out)
 {
     switch (it->kind) {
@@ -3493,14 +3508,15 @@ bool dyn_step(DynIter* it, Word* out)
                 return false;
             call.append(v);
         }
-        *out = dyn_call_any(items_of(call.object()), static_cast<std::uint32_t>(n), {});
-        return true;
+        return step_call(items_of(call.object()), static_cast<std::uint32_t>(n), out);
     }
     case DI_FILTER: {
         const Word f = fields_of(it->src.p)[0];
         while (dyn_step(static_cast<DynIter*>(fields_of(it->src.p)[1].p), out)) {
-            Word call[2] = {f, *out};
-            if (any_truth(any_kind(f) == A_NONE ? *out : dyn_call_any(call, 2, {})))
+            Word call[2] = {f, *out}, kept = *out;
+            if (any_kind(f) != A_NONE && !step_call(call, 2, &kept))
+                return false;
+            if (any_truth(kept))
                 return true;
         }
         return false;

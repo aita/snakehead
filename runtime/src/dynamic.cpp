@@ -2484,6 +2484,8 @@ bool MapIter::next(Any& out)
     }
     const std::size_t n = static_cast<std::size_t>(args.size().value());
     out = call_value(f, "", static_cast<ListObject<Any>*>(args.object())->items.begin(), n);
+    if (raised_is<StopIteration>())   // the end of a loop over it (which may go on after it, as CPython's)
+        return take_raised(), false;
     return !raised();
 }
 
@@ -2491,6 +2493,8 @@ bool FilterIter::next(Any& out)
 {
     while (next_of(it, out)) {
         const Any kept = f.is_none() ? out : call_value(f, "", &out, 1);
+        if (raised_is<StopIteration>())
+            return take_raised(), false;
         if (raised())
             return false;
         if (truth(kept))
