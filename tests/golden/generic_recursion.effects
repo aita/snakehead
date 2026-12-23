@@ -1,0 +1,17 @@
+swap: noraise; may allocate: line 9 allocates a list
+fixed: noraise; may allocate: line 15 allocates a str
+larger: noraise; may allocate: line 21 allocates a list
+size: noraise; may allocate: line 28 allocates a list
+even: noraise; may allocate: line 34 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+odd: noraise; may allocate: line 40 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+never: noraise; may allocate: line 46 allocates a list
+apply: noraise; may allocate: line 50 makes a function value, which allocates
+Node.__init__: noraise; noalloc
+Node.count: may raise AttributeError; may allocate: line 66 calls Node.count, which makes an int that has no range (`self.next.count()` is a call's result of plain int), which may be a big int, which allocates (line 66)
+Node.wrap: noraise; may allocate: line 69 allocates a list
+Node.of: noraise; may allocate: line 72 allocates a Node object (its field x is a tuple[T, U])
+main: may raise AttributeError; may allocate: line 76 calls swap, which allocates a list (line 9)
+$init: may raise AttributeError; may allocate: line 82 calls main, which calls swap, which allocates a list (line 9)
+$start: may raise AttributeError; may allocate: line 82 calls $init, which calls main, which calls swap, which allocates a list (line 9)
+again (line 50): noraise; may allocate: line 53 calls a function value, which may do anything
+lambda (line 77): noraise; may allocate: line 77 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates

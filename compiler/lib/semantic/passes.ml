@@ -15,8 +15,8 @@
       which read all of the above;
    7. a call returning None used as a value (none_values).
 
-   Before them, the dataclasses hashed by their fields (check_hashed), wherever the program
-   uses them as keys.
+   Before them, the generic functions whose instances would have no end (Instances), and the
+   dataclasses hashed by their fields (check_hashed), wherever the program uses them as keys.
 
    They run over all modules at once: a subclass in an importing module can override a method
    of an imported one, which changes what a call of it in the imported module may do. *)
@@ -308,6 +308,7 @@ let cpython_diffs (p : program) =
       List.iter (fun ((fn : func), _) -> f fn) m.method_closures) (List.filter (fun (m : module_) -> not (Stdmods.is_std_module m.mod_name)) p.modules)
 
 let analyse (p : program) =
+  Instances.check p;
   check_hashed p;
   check_type_args p;
   definite_assignment p;

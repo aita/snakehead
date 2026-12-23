@@ -227,6 +227,21 @@ let no_object_values loc what (c : cls) =
   | Some k -> error loc "%s of a %s is not supported yet: %s has an attribute that objects are given over the class's" what c.cname k.cname
   | None -> ()
 
+(* Whether an instance of [fkey] for [tys], about to be checked, is one of a chain with no end:
+   the function is being checked ten times already, each inside the one before for a deeper type
+   (def f(x): f([x])). *)
+let endless fkey (tys : ty list) =
+  let rec depth (t : ty) =
+    let d = ref 0 in
+    ignore (Types.map_ty (fun u -> d := max !d (1 + depth u); u) t);
+    !d in
+  let deepest tys = List.fold_left (fun d t -> max d (depth t)) 0 tys in
+  let rec chain n d = function
+    | [] -> false
+    | i :: rest when i.Implicit.fkey <> fkey -> chain n d rest
+    | i :: rest -> let e = deepest (List.map snd i.Implicit.args) in e < d && (n = 1 || chain (n - 1) e rest) in
+  chain 10 (deepest tys) !Implicit.stack
+
 let rec check_expr fs ?expected (e : A.expr) : expr = widen (check_expr_ fs ?expected e)
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
@@ -6908,8 +6923,12 @@ and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~
       record_instance key fr ~mark ~order0 r;
       r)
 
+and no_end : 'a. A.loc -> string -> 'a = fun loc name ->
+  error loc "this call, on a cycle of calls, passes %s an ever larger type: each type is a function of its own when compiled, and there is no end of them" name
+
 (* The instance's body checked (template_instance). *)
 and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen (tys : ty list) : ty =
+    if endless fkey tys then no_end loc name;
     let i = { Implicit.key; fkey; args = List.map2 (fun p t -> (p.pname, t)) params tys; call_line = loc.A.line; binding = None;
               ret = None; done_ = false; skipped = false; yields = None; partials = Hashtbl.create 2 } in
     Hashtbl.replace Implicit.instances key i;
@@ -7107,6 +7126,7 @@ and closure_instance loc key (tys : ty list) (names : string list) (check : Impl
   | Some { ret = Some r; _ } -> r
   | Some _ -> raise (Implicit.Pending ikey)
   | None ->
+    if endless key tys then no_end loc (match Hashtbl.find_opt Implicit.fvalues key with Some v -> v.fv_name | None -> Implicit.short key);
     let names = List.filteri (fun k _ -> k < List.length tys) names in
     let i = { Implicit.key = ikey; fkey = key; args = List.combine names (List.filteri (fun k _ -> k < List.length names) tys);
               call_line = loc.A.line; binding = None; ret = None;
