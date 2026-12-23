@@ -20,4 +20,4 @@ def log(what: str) -> int: may raise RecursionError; noalloc
 def main() -> None: may raise KeyError, KeyboardInterrupt, RecursionError, state.Flaky, ValueError; may allocate
 def $init() -> None: may raise RecursionError, ValueError, KeyError, IndexError, KeyboardInterrupt, state.Flaky; may allocate
 def $start() -> None: may raise RecursionError, ValueError, KeyError, IndexError, KeyboardInterrupt, state.Flaky; may allocate
-cpp-interface bae447a142d184087bb1ed5cbb038faa
+cpp-interface fea3c077a196c7afad22277ae8212e3e

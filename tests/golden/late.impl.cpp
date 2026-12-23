@@ -36,7 +36,6 @@ snakehead::Int longest()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(9);
             snk_h_comp_9_14.append(snakehead::len(snk_h_v_w_9_14));
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_w_9_14);
         }
     }
     snakehead::Int tmp_1 = snakehead::list_max(snk_h_comp_9_14);
@@ -49,18 +48,19 @@ snakehead::Int longest()
 }
 
 // L12: def count() -> int:
-snakehead::Int count()
+SNK_SMALL snakehead::Int count()
 {
     static constexpr snakehead::Function fn_{"count", "late.py", 12};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L13: return len(WORDS) + longest()
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int tmp_1 = snakehead::len(::snk::late::WORDS);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::safe_point();
     snakehead::Int longest_1 = ::snk::late::longest();
+    snakehead::shadow::root<1>(snk_roots_, longest_1);
     SNK_CHECK(13);
+    snakehead::shadow::safe_point();
     return tmp_1 + longest_1;
 }
 
@@ -72,10 +72,8 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::sizes::snk_h_init();
     SNK_CHECK(3);
-    snakehead::shadow::safe_point();
     ::snk::late::WORDS = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"one",
                                                                                                                    "two"});
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (late.py's top): it runs once, at the first import of the module (again after one that raised).
