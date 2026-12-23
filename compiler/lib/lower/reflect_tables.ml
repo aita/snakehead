@@ -257,9 +257,12 @@ let members (c : cls) =
          one; one past 64 bits is a snakehead::Int *)
       let mtype = match (k.kty, k.kvalue.e) with TInt, BigInt _ -> TInt | TInt, _ -> TFixed I64 | t, _ -> t in
       { mname_ = k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some mtype; moffset = "0"; mtags = []; mmeta = [];
-        mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None; morder = None; mdef = 0; mdefault = None }) c.classvars in
+        mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None; morder = None; mdef = 0; mdefault = None }) c.classvars
+    (* the constants kept in module variables: not read by name yet *)
+    @ List.map (fun (n, _) -> { mname_ = n; mkind = "ClassVar"; mflags = 0; mtype = Some (TFunc ([], TNone)); moffset = "0"; mtags = []; mmeta = [];
+                                mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = None }) c.moved in
   let methods = List.filter_map (fun m ->
-      if is_dunder m.mname || Semantic.Names.is_hidden m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars then None
+      if is_dunder m.mname || Semantic.Names.is_hidden m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars || List.mem_assoc m.mname c.moved then None
       else if is_user_property m then
         (* a property: its getter (property_access) *)
         Some { mname_ = m.mname; mkind = "Property"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = [];

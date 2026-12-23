@@ -1,0 +1,200 @@
+(* SPDX-License-Identifier: MIT *)
+(* The constants of a class body (`NAMES = ["a", "b"]`, `LIMIT: Final = 3`, `T: ClassVar[...] = v`),
+   rewritten where a module is loaded.
+
+   A number or a bool written as one (`sides = 3`, `mask = 1 << sides`) stays in the class: a static
+   constexpr member (Hir.cls.classvars). Any other value is a module variable (or, where it
+   folds, a module constant) under a hidden name, assigned by a statement after the class: CPython
+   evaluates it once, when the class statement runs, which is there. The class body keeps the
+   name and which variable holds it (Hir.cls.moved). In both, a name the class body bound before
+   is read through the class.
+
+   ClassVar[T] of an int, float, bool, Enum or fixed-width type with a constant value is read by
+   Decl.class_members as written, and a dataclass's annotated names without ClassVar are its fields. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+module Diag = Syntax.Diag
+
+(* What the class body's annotation of a constant becomes: one a subclass may give another value, or
+   a Final. *)
+let const_mark = Names.hidden "class_const"
+let final_mark = Names.hidden "class_final"
+(* a constant's annotation, as (whether it is Final, the type written beside a number) *)
+let mark_of (ann : A.expr) =
+  let final n = if n = final_mark then Some true else if n = const_mark then Some false else None in
+  match ann.desc with
+  | A.Name n -> Option.map (fun f -> (f, None)) (final n)
+  | A.Subscript ({ desc = A.Name n; _ }, t) -> Option.map (fun f -> (f, Some t)) (final n)
+  | _ -> None
+
+let prefix = Names.hidden "class_"
+
+(* Which classes of the program's modules bind each name as a constant, and whether one of them has
+   a base: a constant read through an object may be a subclass's only then. By the module's
+   C++ name and the class. Lifetime: one program (Front.load_program resets it). *)
+let binders : (string, (string * string * bool) list) Hashtbl.t = Hashtbl.create 16
+
+let note_binder md (c : A.classdef) n =
+  let l = Option.value (Hashtbl.find_opt binders n) ~default:[] in
+  let k = (md, c.cname, c.bases <> []) in
+  if not (List.mem k l) then Hashtbl.replace binders n (k :: l)
+
+(* The class and the constant a hidden name holds. Lifetime: the process. *)
+let constant_of : (string, string * string) Hashtbl.t = Hashtbl.create 16
+
+(* The hidden class method that gives a constant's value for the class of the object it is called
+   on (Check.const_getter), [depth] that of the class it is made for *)
+let getter n depth = Names.hidden (Printf.sprintf "get%d_%s" depth n)
+
+let is_getter n = String.starts_with ~prefix:(Names.hidden "get") n
+
+(* Whether two classes of the program bind [n], one of them below some class. *)
+let open_ended = ref false   (* the REPL: a later chunk may add a class *)
+
+let maybe_overridden n =
+  !open_ended
+  || match Hashtbl.find_opt binders n with
+  | Some (_ :: _ :: _ as l) -> List.exists (fun (_, _, based) -> based) l
+  | _ -> false
+
+(* [e] with the names the class body bound before ([bound]) read through class [c]. The body of a
+   lambda or a comprehension (but its first iterable) does not see them, as in CPython. *)
+let rec through_class c bound (e : A.expr) : A.expr =
+  let go = through_class c bound in
+  let gens = function
+    | [] -> []
+    | (g : A.comprehension) :: rest -> { g with iter = go g.iter } :: rest in
+  let kws = List.map (fun (k : A.keyword) -> { k with value = go k.value }) in
+  let mk d = { e with desc = d } in
+  match e.desc with
+  | A.Name n when List.mem n bound -> mk (A.Attribute (A.mk (A.Name c) e.loc, n))
+  | A.Name _ | A.Constant _ | A.Lambda _ -> e
+  | A.BoolOp (o, xs) -> mk (A.BoolOp (o, List.map go xs))
+  | A.List xs -> mk (A.List (List.map go xs))
+  | A.Tuple xs -> mk (A.Tuple (List.map go xs))
+  | A.Set xs -> mk (A.Set (List.map go xs))
+  | A.JoinedStr xs -> mk (A.JoinedStr (List.map go xs))
+  | A.BinOp (a, o, b) -> mk (A.BinOp (go a, o, go b))
+  | A.Subscript (a, b) -> mk (A.Subscript (go a, go b))
+  | A.UnaryOp (o, a) -> mk (A.UnaryOp (o, go a))
+  | A.Attribute (a, n) -> mk (A.Attribute (go a, n))
+  | A.Starred a -> mk (A.Starred (go a))
+  | A.IfExp (a, b, d) -> mk (A.IfExp (go a, go b, go d))
+  | A.Compare (a, ops, cs) -> mk (A.Compare (go a, ops, List.map go cs))
+  | A.Call (f, args, ks) -> mk (A.Call (go f, List.map go args, kws ks))
+  | A.FormattedValue (v, conv, spec) -> mk (A.FormattedValue (go v, conv, Option.map go spec))
+  | A.Slice (a, b, d) -> mk (A.Slice (Option.map go a, Option.map go b, Option.map go d))
+  | A.Dict (ks, vs) -> mk (A.Dict (List.map (Option.map go) ks, List.map go vs))
+  | A.ListComp (x, gs) -> mk (A.ListComp (x, gens gs))
+  | A.SetComp (x, gs) -> mk (A.SetComp (x, gens gs))
+  | A.GeneratorExp (x, gs) -> mk (A.GeneratorExp (x, gens gs))
+  | A.DictComp (k, v, gs) -> mk (A.DictComp (k, v, gens gs))
+  | A.NamedExpr _ | A.Yield _ | A.YieldFrom _ | A.Await _ -> e
+
+let class_ ~const_shape ~md ~taken (c : A.classdef) (s : A.stmt) : A.stmt list =
+  let dataclass = List.exists (fun (d : A.expr) -> match d.desc with
+      | A.Name "dataclass" | A.Call ({ desc = A.Name "dataclass"; _ }, _, _) -> true | _ -> false) c.cdecorators in
+  let bound = ref [] and numbers = ref [] and after = ref [] in
+  (* a number or a bool written as one, of such constants of the class *)
+  let rec number (e : A.expr) =
+    match e.desc with
+    | A.Constant (A.Int _ | A.Float _ | A.Bool _) -> true
+    | A.Name n -> List.mem_assoc n !numbers
+    | A.UnaryOp ((A.USub | A.UAdd | A.Invert), x) -> number x
+    | A.BinOp (a, (A.Add | A.Sub | A.Mult | A.Div | A.FloorDiv | A.Mod | A.LShift | A.RShift | A.BitOr | A.BitAnd | A.BitXor), b) -> number a && number b
+    | _ -> false in
+  (* such an expression, with the constants it names written out: the class statement cannot read
+     the class *)
+  let rec written (e : A.expr) =
+    match e.desc with
+    | A.Name n when List.mem_assoc n !numbers -> { (List.assoc n !numbers : A.expr) with loc = e.loc }
+    | A.UnaryOp (o, x) -> { e with desc = A.UnaryOp (o, written x) }
+    | A.BinOp (a, o, b) -> { e with desc = A.BinOp (written a, o, written b) }
+    | _ -> e in
+  let scalar_ann (a : A.expr) = match a.desc with A.Name ("int" | "float" | "bool") -> true | _ -> false in
+  (* [ann]: its type as annotated, if one is *)
+  let constant (st : A.stmt) n nloc ~final ann (v : A.expr) =
+    if List.mem n !bound then Diag.error st.sloc "%s is assigned twice in the body of class %s: not supported yet" n c.cname;
+    let value = through_class c.cname !bound v in
+    let mark = A.mk (A.Name (if final then final_mark else const_mark)) nloc in
+    bound := n :: !bound;
+    note_binder md c n;
+    let target = A.mk (A.Name n) nloc in
+    if c.ctype_params = [] && number v && (match ann with None -> true | Some a -> scalar_ann a) && not (W.always_raises v) then begin
+      let value = written v in
+      numbers := (n, value) :: !numbers;
+      let mark = match ann with Some t -> A.mk (A.Subscript (mark, t)) nloc | None -> mark in
+      { st with s = A.AnnAssign (target, mark, Some value, true) }
+    end
+    else begin
+      let rec fresh k =
+        let h = prefix ^ c.cname ^ "_" ^ n ^ (if k = 0 then "" else "_" ^ string_of_int k) in
+        if Hashtbl.mem taken h then fresh (k + 1) else h in
+      let h = fresh 0 in
+      Hashtbl.replace taken h ();
+      Hashtbl.replace Diag.shown_names h (c.cname ^ "." ^ n);
+      Hashtbl.replace constant_of h (c.cname, n);
+      let ann' = match ann with
+        | Some a -> a
+        | None -> A.mk (A.Name "Final") nloc in
+      after := { st with s = A.AnnAssign (A.mk (A.Name h) nloc, ann', Some value, true) } :: !after;
+      { st with s = A.AnnAssign (target, mark, Some (A.mk (A.Name h) nloc), true) }
+    end in
+  let name (a : A.expr) = match a.desc with
+    | A.Name n -> Some n
+    | A.Attribute ({ desc = A.Name "typing"; _ }, n) -> Some n
+    | _ -> None in
+  let wrapped (a : A.expr) = match a.desc with
+    | A.Subscript (w, t) -> Option.map (fun n -> (n, Some t)) (name w)
+    | _ -> Option.map (fun n -> (n, None)) (name a) in
+  let kept_classvar (t : A.expr) (v : A.expr) =
+    (* a scalar or an Enum's member: Decl.class_members' own *)
+    (match t.desc with A.Name ("str" | "bytes") -> false | A.Name _ | A.Attribute _ -> true | _ -> false)
+    && (match v.desc with A.Constant (A.Str _ | A.Bytes _ | A.None_) -> false | _ -> true)
+    && const_shape v && c.ctype_params = []
+    && not (List.exists (fun n -> W.exists_expr (fun (x : A.expr) -> x.desc = A.Name n) v && not (List.mem_assoc n !numbers)) !bound) in
+  let cbody = List.map (fun (st : A.stmt) ->
+      match st.s with
+      | A.Assign ([ { desc = A.Name n; loc } ], v) when not (String.length n > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n) -> constant st n loc ~final:false None v
+      | A.AnnAssign ({ desc = A.Name n; loc }, ann, Some v, _) -> (
+        match wrapped ann with
+        | Some ("ClassVar", None) -> constant st n loc ~final:false None v
+        | Some ("ClassVar", Some t) -> (
+          match wrapped t with
+          | Some ("Final", t) -> constant st n loc ~final:true t v
+          | _ when kept_classvar t v ->
+            bound := n :: !bound;
+            note_binder md c n;
+            { st with s = A.AnnAssign (A.mk (A.Name n) loc, ann, Some (written v), true) }
+          | _ -> constant st n loc ~final:false (Some t) v)
+        | Some ("Final", _) when dataclass ->
+          Diag.error st.sloc "%s: Final of a dataclass is a field to dataclasses: not supported yet; write ClassVar[Final[...]] for a constant of the class" n
+        | Some ("Final", t) -> constant st n loc ~final:true t v
+        | _ when not dataclass -> constant st n loc ~final:false (Some ann) v
+        | _ -> st)
+      | _ -> st) c.cbody in
+  { s with s = A.ClassDef { c with cbody } } :: List.rev !after
+
+(* The module [m] ([md] its C++ name) with its classes' constants rewritten; not those of the
+   classes whose bodies are read otherwise (an Enum's members, a NamedTuple's, a TypedDict's and a
+   Protocol's names). *)
+let module_ ~const_shape ~md (m : A.module_) : A.module_ =
+  let taken = Hashtbl.create 8 in
+  let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some (c.cname, c) | _ -> None) m.body in
+  (* what a name the module imports is in its module (`from enum import Enum as E`) *)
+  let imported n =
+    List.find_map (fun (s : A.stmt) -> match s.s with
+        | A.ImportFrom (Some ("enum" | "typing"), aliases, 0) ->
+          List.find_map (fun (a : A.alias) -> if a.asname = Some n then Some a.aname else None) aliases
+        | _ -> None) m.body in
+  let rec structural depth (c : A.classdef) =
+    depth > 0
+    && List.exists (fun (b : A.expr) ->
+        let n = match b.desc with A.Name n -> Option.value (imported n) ~default:n | A.Attribute (_, n) -> n | _ -> "" in
+        List.mem n [ "Enum"; "IntEnum"; "StrEnum"; "Flag"; "IntFlag"; "NamedTuple"; "TypedDict"; "Protocol" ]
+        || (match List.assoc_opt n classes with Some k -> structural (depth - 1) k | None -> false)) c.bases in
+  { A.body = List.concat_map (fun (s : A.stmt) ->
+        match s.s with
+        | A.ClassDef c when not (structural (List.length m.body) c) -> class_ ~const_shape ~md ~taken c s
+        | _ -> [ s ]) m.body }

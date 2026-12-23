@@ -186,7 +186,10 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   generic class, a static or class method called on a class deriving from a host class, one
   overriding another kind of method or in a Protocol, `C.m(obj)` of an object's method, a
   property's deleter, a setter of another type than the getter's, a property in a Protocol, and
-  `setattr()` with a computed name of a property with a setter.
+  `setattr()` with a computed name of a property with a setter. A class's
+  constants are not assigned (`C.count += 1`, a class attribute as an instance's default), bound
+  twice in one body, unpacked there (`A, B = 1, 2`), annotated without a value, or a method in a base or
+  a subclass.
 - Dataclasses beyond the supported part: `@dataclass(init=False)` without an `__init__` of the
   class's own, `field(metadata=...)`, `fields()` (no run-time description of a class), a
   default factory outside `__init__` other than a literal, an InitVar with a factory or in a
@@ -195,9 +198,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `astuple()` and `asdict()` of an expression other than a variable or of a class with
   subclasses, frozen dataclass inheritance (value structs), a dataclass deriving from a class
   with an `__init__` or from a host class, order comparisons of a class with subclasses or of
-  a generic dataclass, a generic dataclass or one with subclasses as a dict key, a ClassVar
-  of a type other than a constant's or in a generic class, a ClassVar read through an
-  expression other than a variable, `__eq__` written in a class below a dataclass compared
+  a generic dataclass, a generic dataclass or one with subclasses as a dict key, `Final`
+  without `ClassVar` (dataclasses takes it as a field), `__eq__` written in a class below a dataclass compared
   through the dataclass's type, and a generated `__repr__` or `__eq__` replacing one written
   in a base class.
 - Generics beyond the supported part: type parameter defaults (PEP 696), operators other than

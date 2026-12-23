@@ -3,7 +3,30 @@
 
 exception Error of Ast.loc * string
 
-let error loc fmt = Printf.ksprintf (fun msg -> raise (Error (loc, msg))) fmt
+(* How a message shows a name the compiler made for a thing of the program (a class's constant kept
+   in a module variable: `C.NAMES`), by that name. Lifetime: the process. *)
+let shown_names : (string, string) Hashtbl.t = Hashtbl.create 8
+
+let show_names msg =
+  if Hashtbl.length shown_names = 0 || not (String.contains msg '$') then msg
+  else begin
+    let b = Buffer.create (String.length msg) and n = String.length msg in
+    let ident c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' || Char.code c >= 128 in
+    let rec go i =
+      if i < n then
+        if msg.[i] <> '$' then (Buffer.add_char b msg.[i]; go (i + 1))
+        else begin
+          let j = ref (i + 1) in
+          while !j < n && ident msg.[!j] do incr j done;
+          let name = String.sub msg i (!j - i) in
+          Buffer.add_string b (Option.value (Hashtbl.find_opt shown_names name) ~default:name);
+          go !j
+        end in
+    go 0;
+    Buffer.contents b
+  end
+
+let error loc fmt = Printf.ksprintf (fun msg -> raise (Error (loc, show_names msg))) fmt
 
 (* The file errors are in, when the program has several (set as each module is checked,
    analysed and lowered); empty: the file the command was given. *)

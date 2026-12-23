@@ -3904,7 +3904,7 @@ let emit_class (c : cls) =
       let own = List.filter_map (fun (m : meth) -> if m.mname.[0] = '_' && String.length m.mname > 1 && m.mname.[1] = '_' || Semantic.Names.is_hidden m.mname then None
                                     else Some (m.mname, if is_user_property m then 5 else 1)) g.methods
                 @ List.filter_map (fun (f : field) -> if f.fopts.finitvar then Some (f.fname, if f.fdefault <> None then 3 else 4) else None) g.dfields
-                @ List.map (fun (k : Hir.const) -> (k.Hir.kname, 2)) g.classvars in
+                @ List.map (fun (k : Hir.const) -> (k.Hir.kname, 2)) g.classvars @ List.map (fun (n, _) -> (n, 2)) g.moved in
       let own = List.map (fun (n, k) ->
           (* a ClassVar's or an InitVar's class default: a constant and its type, as getattr reads it *)
           let value = match k with

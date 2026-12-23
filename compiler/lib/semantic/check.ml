@@ -1102,12 +1102,12 @@ and class_level_receiver fs (base : A.expr) attr =
     | _ -> None)
   | A.Subscript ({ desc = A.Name n; _ }, _) -> (
     match global_of fs n with
-    | Some (GClass c) when c.tparams <> [] && has c -> (
+    | Some (GClass c) when c.tparams <> [] && (has c || const_owner c attr <> None) -> (
       match ann_ty fs.menv base with TClass i -> Some (class_object base.loc i) | _ -> None)
     | _ -> None)
   | A.Call ({ desc = A.Name "type"; _ }, [ x ], []) when builtin_name fs "type" -> (
     match (check_expr fs x).ty with
-    | TClass c when has c -> Some (check_expr fs x)
+    | TClass c when has c || const_owner c attr <> None -> Some (check_expr fs x)
     | _ -> None)
   | _ -> None
 
@@ -1147,6 +1147,124 @@ and cls_call fs loc args (kws : A.keyword list) =
       else if c.tparams <> [] then error loc "cls(...) in a generic class is not supported yet: write %s(...)" c.cname
       else error x.loc "cls(...) of a class whose __init__ has no type hints is not supported yet: annotate the __init__ of %s" c.cname
 
+(* -- the constants of classes (Class_consts) -- *)
+
+(* The value of class [k]'s own constant [attr] *)
+and constant_value fs loc (k : cls) attr =
+  match List.find_opt (fun (x : const) -> x.kname = attr) k.classvars with
+  | Some x -> mk (Const x) x.kty loc
+  | None ->
+    let h = List.assoc attr k.moved in
+    (* (typed by the module's initialisation, which may be under way: its variable then) *)
+    let started = match !top_scope with
+      | Some t when k.cmod = !cur_mod && not (Hashtbl.mem fs.menv.globals h) -> Hashtbl.find_opt t.vars h
+      | _ -> None in
+    if started <> None then let v = Option.get started in mk (Local v) v.vty loc
+    else if k.cmod = !cur_mod then check_expr fs (A.mk (A.Name h) loc)
+    else
+      match Option.bind (Hashtbl.find_opt pctx.module_globals k.cmod) (fun g -> Hashtbl.find_opt g h) with
+      | Some (GConst { kty = TStr; kvalue = { e = Str _; _ } as v; _ }) -> { v with loc }
+      | Some (GConst x) -> mk (Const x) x.kty loc
+      | Some (GVar v) -> mk (Local v) v.vty loc
+      | _ -> error loc "%s.%s is not known yet here: annotate it (%s: ClassVar[T] = ...)" k.cname attr attr
+
+(* [attr], a constant of [c]'s chain, read on the class ([recv] None) or through an object: the
+   object's class may be one below [c] that gives it another value, so there the class of the
+   object gives it (const_getter), where the program has such a class *)
+and class_constant fs loc (c : cls) attr (recv : expr option) =
+  let o = Option.get (const_owner c attr) in
+  match recv with
+  | None -> constant_value fs loc o attr
+  | Some r ->
+    let simple = match r.e with Local _ | Self | Call (Builtin { bk = ClassObject _; _ }, _, _) -> true | _ -> false in
+    let fixed = List.mem attr o.finals || Decl.makes_itself (generic_of c) || not (Class_consts.maybe_overridden attr) in
+    if simple && fixed then constant_value fs loc o attr
+    else begin
+      let m = const_getter fs loc o attr in
+      mk (Call (Method m, [ r ], [ 0 ])) m.msig.ret loc
+    end
+
+(* The hidden class method that gives [attr], of the type it has in [o], for the class of its
+   object: a method of the topmost class of [o]'s chain that gives it that type, overridden by each
+   class below that binds it (those the program has declared; a module checked later adds its own,
+   constant_getters). *)
+and const_getter fs loc (o : cls) attr =
+  let ret = (constant_value fs loc o attr).ty in
+  let rec root (k : cls) =
+    match Option.bind k.base (fun b -> const_owner b attr) with
+    | Some b when equal_ty (constant_value fs loc b attr).ty ret -> root b
+    | _ -> k in
+  let root = root o in
+  let name = Class_consts.getter attr (Decl.depth root) in
+  let has (k : cls) = List.find_opt (fun (m : meth) -> m.mname = name) k.methods in
+  let own = List.filter (fun (k : cls) -> subclass k root && Hir.own_attribute k attr && k.origin = None) !all_classes in
+  let own = List.stable_sort (fun a b -> compare (Decl.depth a) (Decl.depth b)) own in
+  List.iter (fun (k : cls) ->
+      if has k = None && constant_known k attr then begin
+        if not (List.exists (fun (x : const) -> x.kname = attr) k.classvars || List.mem_assoc attr k.moved) then
+          error k.cloc "%s.%s, a constant of the class %s, is something else in %s: not supported" root.cname attr root.cname k.cname;
+        let l = k.cloc in
+        let args = { A.posonlyargs = []; args = [ { A.name = "cls"; annotation = None; aloc = l } ]; vararg = None; kwonlyargs = [];
+                     kw_defaults = []; kwarg = None; defaults = [] } in
+        let mast = { A.fname = name; fargs = args; body = []; decorators = [ A.mk (A.Name "classmethod") l ]; returns = None; type_params = []; is_async = false } in
+        let value = expect_ty l ~target:ret (constant_value fs l k attr) in
+        let m = { mname = name; mcls = k; msig = { params = []; ret }; mbody = [ mk_stmt (Return (Some value)) l ]; mloc = l; mdoc = None; mast;
+                  mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None; mmono = [] } in
+        (match Option.bind k.base (fun b -> find_method b name) with
+         | Some bm -> bm.mvirtual <- true; bm.moverrides <- bm.moverrides @ [ m ]
+         | None -> ());
+        (* the getters last, by name: the VM's slots are the same in each chunk of the REPL,
+           whichever constant is read first *)
+        let getters, others = List.partition (fun (m : meth) -> Class_consts.is_getter m.mname) k.methods in
+        k.methods <- others @ List.sort (fun (a : meth) (b : meth) -> compare a.mname b.mname) (m :: getters)
+      end) own;
+  match find_method o name with
+  | Some m -> m
+  | None -> error loc "%s.%s is read here before the module's top gave it its value" o.cname attr
+
+(* Whether class [k]'s constant [attr] has its type yet: a variable of the module being checked
+   gets it from the module's initialisation *)
+and constant_known (k : cls) attr =
+  match List.assoc_opt attr k.moved with
+  | None -> true
+  | Some h -> (match Option.bind (Hashtbl.find_opt pctx.module_globals k.cmod) (fun g -> Hashtbl.find_opt g h) with
+      | Some (GConst _ | GVar _) -> true
+      | _ -> k.cmod = !cur_mod && (match !top_scope with Some t -> Hashtbl.mem t.vars h | None -> false))
+
+(* The constant a base of [n]'s class has of the same name, with its type *)
+and inherited_constant fs n =
+  match Hashtbl.find_opt Class_consts.constant_of n with
+  | None -> None
+  | Some (cname, attr) -> (
+    match Hashtbl.find_opt fs.menv.globals cname with
+    | Some (GClass c) ->
+      Option.map (fun (o : cls) -> (o, (constant_value fs A.no_loc o attr).ty)) (Option.bind c.base (fun b -> const_owner b attr))
+    | _ -> None)
+
+(* mypy's rule for a constant a base class has too *)
+and check_constant_type loc t (base : cls) bt =
+  let fits =
+    equal_ty t bt || assignable ~target:bt t || (bt = TFloat && t = TInt)
+    || (try ignore (expect_ty loc ~target:bt (mk (Local (new_var "_" t)) t loc)); true with Syntax.Diag.Error _ -> false) in
+  if not fits then
+    error loc "Incompatible types in assignment (expression has type \"%s\", base class \"%s\" defined the type as \"%s\")" (ty_name t) base.cname (ty_name bt)
+
+(* Each constant of the module's classes that a base has too, once the module's initialisation gave every
+   one its type: of a type the base's takes, and the base's getter, if one was made, overridden *)
+and constant_getters fs classes =
+  List.iter (fun ((c : cls), _, _) ->
+      List.iter (fun attr ->
+          (* (in the REPL a class's getters are there from its own chunk on) *)
+          if !Class_consts.open_ended && c.tparams = [] then ignore (const_getter fs c.cloc c attr);
+          match Option.bind c.base (fun b -> const_owner b attr) with
+          | None -> ()
+          | Some o ->
+            check_constant_type c.cloc (constant_value fs c.cloc c attr).ty o (constant_value fs c.cloc o attr).ty;
+            List.iter (fun (k : cls) ->
+                if List.exists (fun (m : meth) -> m.mname = Class_consts.getter attr (Decl.depth k)) k.methods then ignore (const_getter fs c.cloc k attr))
+              (strict_ancestors c))
+        (List.map (fun (k : const) -> k.kname) c.classvars @ List.map fst c.moved)) classes
+
 and check_attribute fs loc (base : A.expr) attr =
   match class_level_receiver fs base attr with
   | Some recv when (match recv.ty with TClass c -> find_method c attr <> None | _ -> false) ->
@@ -1154,7 +1272,7 @@ and check_attribute fs loc (base : A.expr) attr =
     if not (is_class_level (Option.get (find_method c attr))) then
       error loc "%s.%s is a method of an object: reading it from the class is not supported" c.cname attr;
     field_access fs loc recv attr
-  | Some { ty = TClass c; _ } when find_classvar c attr <> None -> check_attribute fs loc (A.mk (A.Name (generic_of c).cname) loc) attr
+  | Some ({ ty = TClass c; _ } as recv) when const_owner c attr <> None -> class_constant fs loc c attr (Some recv)
   | Some { ty = TClass c; _ } when attr <> "__name__" && attr <> "__qualname__" && attr <> "__module__" ->
     error loc "%s has no class attribute %s" c.cname attr
   | _ ->
@@ -1176,9 +1294,7 @@ and check_attribute fs loc (base : A.expr) attr =
     | Some (GClass c) when lookup_local fs m = None && List.mem attr [ "__name__"; "__qualname__"; "__module__" ] ->
       (* a class's names, known when compiling *)
       mk (Str (if attr = "__module__" then py_module_of c else c.cname)) TStr loc
-    | Some (GClass c) when find_classvar c attr <> None ->
-      let k = Option.get (find_classvar c attr) in
-      mk (Const k) k.kty loc
+    | Some (GClass c) when const_owner c attr <> None -> class_constant fs loc c attr None
     (* C.x of a class attribute of dynamic code: its module variable, of C or the nearest base *)
     | Some (GClass c) when dynamic_now () && lookup_local fs m = None && class_attr_owner fs c attr <> None ->
       check_expr fs (A.mk (A.Name (Option.get (class_attr_owner fs c attr))) loc)
@@ -1233,13 +1349,7 @@ and field_access fs loc (b : expr) attr =
     ensure_fields fs.menv c ~reader:fs;
     match find_field c attr with
     | Some f -> narrowed_field fs (mk (Field (b, c, f)) (member_ty c f.fty) loc)
-    | None when find_classvar c attr <> None ->
-      (* a ClassVar read through an object: the object is a variable, nothing to evaluate *)
-      (match b.e with
-       | Local _ | Self -> ()
-       | _ -> error loc "read the ClassVar %s as %s.%s here" attr c.cname attr);
-      let k = Option.get (find_classvar c attr) in
-      mk (Const k) k.kty loc
+    | None when const_owner c attr <> None -> class_constant fs loc c attr (Some b)
     | None -> (
       match find_method c attr with
       | Some m when is_property m && implicit_meth m ->
@@ -3866,7 +3976,7 @@ and class_attr_owner fs (c : cls) attr =
   go c
 
 (* Whether class [c] has attribute [a] (a field, a method or a ClassVar, its own or inherited). *)
-and has_attribute (c : cls) a = find_field c a <> None || find_method c a <> None || find_classvar c a <> None
+and has_attribute (c : cls) a = find_field c a <> None || find_method c a <> None || const_owner c a <> None
 
 (* The subclasses of [c] that have attribute [a] and derive from no other that has it, among
    the classes declared so far: an error when there are none (CPython's AttributeError, always). *)
@@ -6658,7 +6768,7 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
       one (SetField (mk Self (TClass c) b.loc, c, fld, x))
     | Some _ -> error loc "field %s is already declared" f
     | None ->
-    if find_classvar c f <> None then error loc "%s is a ClassVar: assigning it is not supported (it is a constant of the class)" f;
+    if const_owner c f <> None then error loc "%s is a constant of the class %s: assigning it is not supported" f (Option.get (const_owner c f)).cname;
     let fld = { fname = f; fty = ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
     let g = generic_of c in
     g.fields <- g.fields @ [ fld ];
@@ -6680,7 +6790,25 @@ and dyn_class_target fs (t : A.expr) =
     | _ -> None)
   | _ -> None
 
+(* A target that names a constant of a class (C.X, self.X) *)
+and no_const_target fs loc (target : A.expr) =
+  match target.desc with
+  | A.Attribute ({ desc = A.Name n; _ } as b, f) -> (
+    let owner = match global_of fs n with
+      | Some (GClass c) -> const_owner c f
+      | _ when class_name fs n -> (match (class_receiver fs loc).ty with TClass c -> const_owner c f | _ -> None)
+      | _ when (match lookup_local fs n with Some _ -> true | None -> n = "self" && fs.self_cls <> None) -> (
+        match (check_expr_ fs b).ty with
+        | TClass c when find_field c f = None && find_method c f = None -> const_owner c f
+        | _ -> None)
+      | _ -> None in
+    match owner with
+    | Some o -> error loc "%s is a constant of the class %s: assigning it is not supported" f o.cname
+    | None -> ())
+  | _ -> ()
+
 and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
+  no_const_target fs loc target;
   match dyn_class_target fs target with
   | Some var ->
     let v = as_bound (check_expr fs value) in
@@ -8216,13 +8344,21 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
   | Some (n, x) -> let v = declare_var fs loc n x.ty in one (Assign (v, x))
   | None ->
   match target.desc with
+  | A.Name n when Hashtbl.mem Class_consts.constant_of n && lookup_local fs n = None && inherited_constant fs n <> None ->
+    (* a class's constant that a base has too: of the base's type, or part of it *)
+    let base, t = Option.get (inherited_constant fs n) in
+    let x = check_expr fs ~expected:t value in
+    let x = if x.ty = TNone then expect_ty value.loc ~target:t x else x in
+    check_constant_type value.loc x.ty base t;
+    let var, x = assign_var fs loc n x in
+    one (Assign (var, x))
   | A.Name n ->
     let expected = Option.map (fun (v : var) -> v.vty) (lookup_local fs n) in
     let x = check_expr fs ?expected value in
     let var, x = assign_var fs loc n x in
     one (Assign (var, x))
   | A.Attribute (b, f) when is_self fs b && fs.in_init && find_field (Option.get fs.self_cls) f = None
-                            && find_classvar (Option.get fs.self_cls) f = None
+                            && const_owner (Option.get fs.self_cls) f = None
                             && not (settable_host_property (Option.get fs.self_cls) f) ->
     let c = Option.get fs.self_cls in
     no_host_shadow loc c f;
@@ -8293,6 +8429,7 @@ and a_runs_nothing (v : A.expr) =
 
 (* obj.f = v of a field declared already *)
 and assign_field fs loc (target : A.expr) f (value : A.expr) =
+  no_const_target fs loc target;
   let one s = [ mk_stmt s loc ] in
   let t = check_expr_ fs target in
   (* the field itself, not what a narrowing reads it as *)
@@ -8332,7 +8469,6 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
       | _ -> obj in
     one (SetField (obj, c, fld, x))
   | Call (Builtin { bk = Dyn _; _ }, [ _ ], _) -> prop_set ()   (* o.f = v of an Any o *)
-  | Const { kcls = Some _; kname; _ } -> error loc "%s is a ClassVar: assigning it is not supported (it is a constant of the class)" kname
   | Call (Method m, [ obj ], _) when is_property m && property_setter m <> None ->
     (* a property with a setter: a call of the setter on the object (a host's: a host method call).
        CPython evaluates v before obj; a method's receiver comes first here, so a value that
@@ -8546,6 +8682,7 @@ and with_body_context menv (tps : A.type_param list) k =
       fctx.type_vars <- tv; fctx.type_bounds <- tb; fctx.type_params <- tp; fctx.narrowed_reads <- nr)
 
 and check_method menv (c : cls) (m : meth) : stmt list =
+  if Class_consts.is_getter m.mname then m.mbody else   (* (const_getter gave it its body) *)
   let fs = make_scope ~function_scope:true menv ~self_cls:(Some c) ~ret:m.msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None
       m.msig.params m.mast.body in
   if m.mname = "__init__" then init_shape c m.mast.body;
@@ -9077,6 +9214,7 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
   (* the module's initialisation first: it types the variables the bodies read (an __init__
      too); a class it makes has its fields found then (ensure_fields) *)
   init ();
+  constant_getters dummy classes;
   List.iter (fun (cls, _, _) -> ensure_fields menv cls ~reader:dummy) classes;
   dc_factories classes;
   List.iter (fun (cls, _, _) ->
@@ -9583,7 +9721,10 @@ let check_def_time ~mod_name (body : A.stmt list) =
       (* a class's own name in its body: bound only when the class statement ends *)
       let own = match s.s with A.ClassDef c -> Some c.cname | _ -> None in
       Option.iter (fun (loc, what) ->
-          let late = List.filter (fun (u : W.top_use) -> u.tu_line > s.sloc.line || (Some u.tu_name = own && u.tu_line = s.sloc.line))
+          let late = List.filter (fun (u : W.top_use) -> 
+              (* (a constant of a class names its variable, assigned after the class: Class_consts) *)
+              not (Hashtbl.mem Class_consts.constant_of u.tu_name && own <> None && u.tu_line <= s.sloc.end_line)
+              && (u.tu_line > s.sloc.line || (Some u.tu_name = own && u.tu_line = s.sloc.line)))
               (W.uses_in_scope mod_name loc) in
           match List.sort (fun (a : W.top_use) b -> compare a.tu_line b.tu_line) late with
           | [] -> ()

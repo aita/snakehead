@@ -181,7 +181,9 @@ let init_shape (c : cls) (body : A.stmt list) =
     match e.desc with
     | A.Attribute ({ desc = A.Name "self"; _ }, f) when Hashtbl.mem assigned f -> ()
     (* its static and class methods read no field *)
-    | A.Attribute ({ desc = A.Name "self"; _ }, f) when (match find_method c f with Some m -> is_class_level m | None -> false) -> ()
+    | A.Attribute ({ desc = A.Name "self"; _ }, f)
+      when (match find_method c f with Some m -> is_class_level m | None -> false)
+        || (const_owner c f <> None && not (List.mem f top_fields)) -> ()
     | A.Name "self" | A.Attribute ({ desc = A.Name "self"; _ }, _) ->
       error e.loc "self is used before every field is assigned: assign the fields first in __init__"
     | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, m); _ }, _, _) when m <> "__init__" ->
@@ -464,6 +466,7 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
                     List.iter (fun (x : A.expr) -> if not (pure x) then error x.loc "a metadata value must be a constant")
                       (List.filter_map Fun.id ks @ vs)
                   | _ -> if not (pure k.value) then error k.value.loc "a field default must be a constant") kws
+            | A.AnnAssign (_, ann, Some _, _) when Class_consts.mark_of ann <> None -> ()
             | A.AnnAssign (_, _, Some v, _) -> if not (pure v) then error v.loc "a field default must be a constant"
             | A.FunctionDef f ->
               (* an Enum's static and class methods and properties: their decorators are known *)
@@ -1121,6 +1124,7 @@ let dc_fields_of (cls : cls) (own : field list) =
   cls.fields <- List.filter (fun (f : field) -> not f.fopts.finitvar && not (redefined f)) own;
   List.iter (fun (k : const) ->
       if List.exists (fun (f : field) -> f.fname = k.kname) dfields then error k.kvalue.loc "%s is both a ClassVar and a field" k.kname) cls.classvars;
+  List.iter (fun (n, _) -> if List.exists (fun (f : field) -> f.fname = n) dfields then error cls.cloc "%s is both a constant of the class %s and a field" n cls.cname) cls.moved;
   (* CPython's rule for the positional parameters of the generated __init__ *)
   let seen = ref None in
   List.iter (fun (f : field) ->
@@ -1215,6 +1219,28 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
            let required = match req with Some r -> r | None -> total in
            if not required then cls.ckind <- CKTypedDict (nr @ [ f ])
          | _ -> ());
+        []
+      | A.AnnAssign ({ desc = A.Name f; loc }, ann, Some v, _) when Class_consts.mark_of ann <> None ->
+        (* a constant of the class (Class_consts): a number, or the module's variable holding it *)
+        let final, t = Option.get (Class_consts.mark_of ann) in
+        (match Option.bind cls.base (fun b -> Option.map (fun o -> (b, o)) (const_owner b f)) with
+         | Some (_, o) when List.mem f o.finals ->
+           error s.sloc "Cannot assign to final name \"%s\" (declared in base class \"%s\")" f o.cname
+         | _ -> ());
+        if final then cls.finals <- cls.finals @ [ f ];
+        (match v.desc with
+         | A.Name h when Hashtbl.mem Class_consts.constant_of h -> cls.moved <- cls.moved @ [ (f, h) ]
+         | _ ->
+           let x = at_def_time (fun () -> unwiden (const menv v)) in
+           let ty = match t with Some t -> ann_ty menv t | None -> x.ty in
+           let x = expect_ty v.loc ~target:ty x in
+           let x =
+             if x.ty = TInt && !Syntax.Int_mode.bigint && const_value x = None then
+               Option.value (exact_int_const x) ~default:x
+             else x in
+           cls.classvars <- cls.classvars @ [ { kname = f; kty = ty; kvalue = x; kint = (if ty = TInt then const_value x else None);
+                                                 kmod = cls.cmod; kruntime = None; kcls = Some cls } ]);
+        ignore loc;
         []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when wrapped_ann menv "ClassVar" ann <> None ->
         (* a class-level constant: a static member *)
@@ -1317,6 +1343,17 @@ let check_bases classes =
 (* A method a subclass overrides is virtual: same signature (the "may raise" part is checked
    with the effects). *)
 let overrides classes =
+  (* a method over a base's constant, or the reverse *)
+  List.iter (fun ((cls : cls), _, (s : A.stmt)) ->
+      match cls.base with
+      | None -> ()
+      | Some b ->
+        List.iter (fun (m : meth) -> match const_owner b m.mname with
+            | Some o when m.mname <> "__init__" -> error m.mloc "%s overrides %s.%s, a constant of the class, with a method: not supported" m.mname o.cname m.mname
+            | _ -> ()) cls.methods;
+        List.iter (fun n -> match find_method b n with
+            | Some m -> error s.sloc "%s.%s, a constant of the class, overrides the method %s.%s: not supported" cls.cname n m.mcls.cname n
+            | None -> ()) (List.map (fun (k : const) -> k.kname) cls.classvars @ List.map fst cls.moved)) classes;
   (* typing's @final and @override, with mypy's messages: no class derives from a final class,
      no method overrides a final method, and an @override method overrides one (object's
      methods count) *)

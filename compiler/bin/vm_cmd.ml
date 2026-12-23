@@ -189,6 +189,7 @@ let repl ~project ?runtime ~device ~dynamic () =
   let file = Filename.concat dir "repl.py" in
   (* dynamic code (docs/design/microcontroller.md, 9.8) unless --typed *)
   if dynamic then Semantic.Dynamic.forced := [ file ];
+  Semantic.Class_consts.open_ended := true;
   let cmd = match device with Some d -> "exec " ^ d | None -> Filename.quote_command (shvm ?runtime ~project ()) [ "--repl" ] in
   let dev_out, dev_in = Unix.open_process cmd in
   set_binary_mode_out dev_in true;

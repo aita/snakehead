@@ -131,6 +131,10 @@ and cls = {
       (** a dataclass's fields in CPython's order: its dataclass base's first (a field redefined
           keeps its place, with the new options), then its own; InitVars among them *)
   mutable classvars : const list;  (** ClassVar[T] = constant: static constexpr members *)
+  mutable moved : (string * string) list;
+      (** its other constants (NAMES = ["a", "b"]): each a variable or a constant of its module,
+          by that one's hidden name (Class_consts) *)
+  mutable finals : string list;  (** those of its constants that are Final *)
   mutable subclasses : cls list;  (** the user classes deriving from it directly *)
   mutable dinit : meth option;
       (** the __init__ @dataclass generates, as the method a subclass's super().__init__(...)
@@ -775,6 +779,7 @@ let own_attribute (k : cls) a =
   List.exists (fun (f : field) -> f.fname = a) k.fields
   || List.exists (fun (m : meth) -> m.mname = a) k.methods
   || List.exists (fun (x : const) -> x.kname = a) k.classvars
+  || List.mem_assoc a k.moved
 
 (* The classes declared so far that derive from [c] and have attribute [a] themselves ([own]),
    and derive from no other class below [c] that has it: what hasattr(x, a) of a [c] tests. *)
@@ -993,6 +998,12 @@ let rec find_classvar c name =
   match List.find_opt (fun (k : const) -> k.kname = name) c.classvars with
   | Some k -> Some k
   | None -> ( match c.base with Some b -> find_classvar b name | None -> None)
+
+(* The class of [c]'s chain, the nearest first, whose body binds [name] as a constant. *)
+let rec const_owner c name =
+  let c = generic_of c in
+  if List.exists (fun (k : const) -> k.kname = name) c.classvars || List.mem_assoc name c.moved then Some c
+  else match c.base with Some b -> const_owner b name | None -> None
 
 (* The options of a field nothing configures: an ordinary class's, a plain dataclass field's. *)
 let plain_fopts () =

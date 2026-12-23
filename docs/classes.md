@@ -218,9 +218,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     without a default may not follow one with a default holds for the others, inherited
     fields included.
   - `InitVar[T]` fields are parameters of `__init__` passed to
-    `__post_init__(self, x: T) -> None` in order, and are not stored; `ClassVar[T] = constant`
-    (int, float, bool, Enum, fixed-width; in ordinary classes too) is a `static constexpr`
-    member, read as `C.X`, `self.X` or `obj.X`, never assigned.
+    `__post_init__(self, x: T) -> None` in order, and are not stored; `ClassVar[T] = v` is a
+    constant of the class ("Constants of a class" below), read as `C.X`, `self.X` or `obj.X`,
+    never assigned.
   - Inheritance: a dataclass deriving from a dataclass has its base's fields first; a field
     redefined (of the same type) keeps its place with its new default and options. Between
     them, or above them, may be ordinary classes without an `__init__` (the generated
@@ -261,6 +261,29 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `def __format__(self, spec: str) -> str`), in frozen value dataclasses too: `print`, `str()`
   and `%s` call `__str__`, f-string `{x}` and `format(x)` call `__format__` (with the spec,
   `""` for none), `repr()`, `!r` and containers `__repr__`.
+- **Constants of a class** (`tests/cases/class_constants.py`, `tests/modules/classconsts`): a
+  name bound in the class body (`NAMES = ["a", "b"]`, `sides = 3`, `limit: int | None = None`),
+  a class-level `Final` and a `ClassVar` of any type, in ordinary classes, exception classes, generic
+  classes and dataclasses (where an annotated name without `ClassVar` is a field).
+  - A number or a bool written as one is a `static constexpr` member (`Shape::sides`), as a
+    `ClassVar` of an int, float, bool, Enum or fixed-width constant is. Any other value is a
+    variable of the module under a hidden name (`$class_Shape_names`, or a module constant where it
+    folds), assigned by a statement after the class (`Class_consts`): evaluated once, where CPython
+    evaluates it, and one object that every reader shares. A name the class body bound before is
+    read there through the class; a comprehension's body does not see it, as in CPython.
+  - `C.X` reads the value of the nearest class that binds X. Read through an object, `cls` or
+    `type(x)`, it is the value of the object's class: where some class of the program gives the name
+    another value below a class (`Class_consts.maybe_overridden`, known once every module is
+    parsed), the read is a call of a hidden class method that each such class overrides
+    (`Check.const_getter`), so a base class reads what a subclass of another module binds. A `Final`,
+    and a name bound by one class, is read directly.
+  - A subclass's value has the type of the base's, or part of it (mypy's rule); a `Final` is not
+    given another. They are constants: assigning one (`C.X = v`, `self.X = v`, `C.X += 1`) is
+    rejected, so a class attribute used as a counter or as an instance's default is not supported
+    yet. Nor are a name bound twice in one body, `A, B = 1, 2` there, an annotation without a
+    value, and one that is a method in the base or the subclass.
+  - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
+    the fatal error of row 18 for another value.
 - **Static and class methods, properties** (`tests/cases/class_level_methods.py`,
   `property_setters.py`, `fault_class_method.py`, `tests/modules/classlevel`):
   - A `@staticmethod` or `@classmethod` is a method as any other (`Hir.is_class_level`), so

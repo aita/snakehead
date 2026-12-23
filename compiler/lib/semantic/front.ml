@@ -544,7 +544,7 @@ and load_unit ?(again = false) st (u : unit_) =
           Hashtbl.replace Types.dynamic_mods u.cname ();
           Dynamic.module_ ast
         end
-        else ast in
+        else Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;
@@ -2224,6 +2224,7 @@ let search_dirs ~(project : Project.t) source =
 
 let load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset mod_files;
+  Hashtbl.reset Class_consts.binders;
   closing := [];
   cycle_rejected := None;
   Guards.reset ();
