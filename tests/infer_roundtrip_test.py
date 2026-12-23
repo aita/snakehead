@@ -1153,6 +1153,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/assignment_expr_uses.py::early": PARTIAL_TYPES,
     "tests/cases/assignment_expr_uses.py::main:h": PARTIAL_BY_WALRUS,
     "tests/cases/assignment_expr_uses.py::main:z": BY_DESIGN_ANY,
+    "tests/cases/unpack_other_types.py::f": NARROWED_UNIONS,
+    "tests/cases/unpack_other_types.py::g": SUBCLASS_PARAMETER,
+    "tests/cases/unpack_other_types.py::h": NARROWED_UNIONS,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

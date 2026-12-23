@@ -10019,13 +10019,22 @@ and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
   | TTuple ts when List.length ts = List.length names ->
     let ns = List.filter_map (fun (n : A.expr) -> match n.desc with A.Name n' -> Some n' | _ -> None) names in
     if List.length (List.sort_uniq compare ns) <> List.length ns then error loc "a name assigned twice in one unpacking is not supported";
+    (* a value of another type than its name's (a, b = b, a where a is int | None and b an int): in
+       a hidden name first, then assigned as a statement of its own is *)
+    let differs (n : A.expr) t = match n.desc with
+      | A.Name n' when fs.comp_state = None -> (
+        match lookup_local fs n' with Some v -> not (equal_ty v.vty t) | None -> false)
+      | _ -> false in
+    let held = List.mapi (fun k ((n : A.expr), t) -> if differs n t then Some (Hidden.unpacked n.loc k) else None) (List.combine names ts) in
     let vars =
-      List.map2 (fun (n : A.expr) t ->
-          match n.desc with
-          | A.Name n' -> declare_var fs n.loc n' t
-          | _ -> error n.loc "only names are supported when unpacking") names ts
+      List.map2 (fun ((n : A.expr), t) held ->
+          match (n.desc, held) with
+          | _, Some h -> Hashtbl.replace fs.local_names h (); declare_var fs n.loc h t
+          | A.Name n', None -> declare_var fs n.loc n' t
+          | _ -> error n.loc "only names are supported when unpacking") (List.combine names ts) held
     in
-    one (Unpack (vars, x))
+    let unpack = one (Unpack (vars, x)) in   (* (made first: ids go up in the order statements run) *)
+    unpack @ List.concat (List.map2 (fun (n : A.expr) -> Option.fold ~none:[] ~some:(fun h -> assign_part fs loc n (a_name h n.loc))) names held)
   | TTupleOf _ -> error loc "unpacking a %s is not supported: its length is known only when the program runs (index it)" (ty_name x.ty)
   | TClass c when is_frame_summary c -> traceback_not_yet ~hint:"read its attributes" loc "unpacking a FrameSummary"
   | _ -> error loc "unpacking needs a tuple of %d values" (List.length names)
