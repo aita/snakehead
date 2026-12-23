@@ -15,6 +15,7 @@ has no Emscripten).
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -40,6 +41,16 @@ def _built(snakehead: Path, cc: str, src: Path, out: Path) -> tuple[Path | None,
     found = sorted(out.rglob(f"{src.stem}.js" if cc == "wasm" else f"{src.stem}.exe")) or \
         sorted(p for p in out.rglob(src.stem) if p.is_file())
     return (found[0] if found else None), r.stderr
+
+
+def too_long() -> list[str]:
+    """The pieces notices.cpp has the text in that MSVC does not take: it cuts a string literal at
+    16,380 bytes (C2026)."""
+    parts = re.findall(r'R"notice\((.*?)\)notice"', _text(ROOT / "runtime" / "src" / "notices.cpp"), re.S)
+    if not parts:
+        return ["notices.cpp: no text found"]
+    return [f"notices.cpp: its literal {k} has {n} bytes, and MSVC takes 16380"
+            for k, part in enumerate(parts, 1) if (n := len(part.encode())) > 16380]
 
 
 def check(snakehead: Path, cc: str) -> list[str]:
@@ -76,7 +87,7 @@ def main() -> int:
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--cc", action="append", help="a toolchain to build with (default: clang)")
     args = ap.parse_args()
-    fails: list[str] = []
+    fails = too_long()
     checked = 0
     for cc in args.cc or ["clang"]:
         if cc == "wasm" and shutil.which("emcc") is None:

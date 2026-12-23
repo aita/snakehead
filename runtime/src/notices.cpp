@@ -116,7 +116,8 @@ Footnotes:
     CNRI, however, Stallman's lawyer has told CNRI's lawyer that 1.6.1
     is "not incompatible" with the GPL.
 
-Thanks to the many outside volunteers who have worked under Guido's
+)notice",
+R"notice(Thanks to the many outside volunteers who have worked under Guido's
 direction to make these releases possible.
 
 
@@ -218,8 +219,7 @@ breach of its terms and conditions.
 
 6. This License Agreement shall be governed by and interpreted in all
 respects by the law of the State of California, excluding conflict of
-)notice",
-R"notice(law provisions.  Nothing in this License Agreement shall be deemed to
+law provisions.  Nothing in this License Agreement shall be deemed to
 create any relationship of agency, partnership, or joint venture
 between BeOpen and Licensee.  This License Agreement does not grant
 permission to use BeOpen trademarks or trade names in a trademark
@@ -357,7 +357,8 @@ Coded by Takuji Nishimura and Makoto Matsumoto.
 Before using, initialize the state by using init_genrand(seed)
 or init_by_array(init_key, key_length).
 
-Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji Nishimura,
+)notice",
+R"notice(Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji Nishimura,
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -376,8 +377,7 @@ are met:
  permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-)notice",
-R"notice("AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
 LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
 A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
 CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
