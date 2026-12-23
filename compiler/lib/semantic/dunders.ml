@@ -220,6 +220,9 @@ let aug (t : ty) (op : A.binop) =
 let order (op : A.cmpop) =
   match op with A.Lt -> "__lt__" | A.LtE -> "__le__" | A.Gt -> "__gt__" | _ -> "__ge__"
 
+(* The order whose method CPython asks the right operand for *)
+let mirrored (op : A.cmpop) = match op with A.Lt -> A.Gt | A.Gt -> A.Lt | A.LtE -> A.GtE | A.GtE -> A.LtE | op -> op
+
 (* A name, or a field path from one: read twice, it runs nothing and gives the same object. *)
 let rec is_path (e : A.expr) = match e.desc with A.Name _ -> true | A.Attribute (b, _) -> is_path b | _ -> false
 

@@ -249,6 +249,8 @@ module Hidden = struct
 
   (* the parameter of the lambda key=len (key=str.lower...) stands for *)
   let key = h "key"
+  let left = h "left"
+  let right = h "right"
 
   (* the key and the value of each item a mapping pattern's **rest takes *)
   let rest_key = h "rest_key"

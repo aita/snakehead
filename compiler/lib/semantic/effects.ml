@@ -276,6 +276,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::str_maketrans" | "snakehead::str_translate" | "index" | "py_index" | "snakehead::py_index"
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
+  | "snakehead::list_min_less" | "snakehead::list_max_less"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
   | "snakehead::time::sleep" -> [ value_error; overflow ]   (* a negative time; one past the clock's range *)
   | "ljust" | "rjust" | "center" -> [ type_error ]
@@ -301,7 +302,7 @@ let runtime_raises (call : bcpp) =
   | "contains" | "extend" -> [ value_error; type_error ]
   | "snakehead::list_fsum" -> []
   | "snakehead::sorted" | "sort" -> []
-  | "snakehead::sorted_by" | "sort_by" -> [ value_error ]   (* list modified during sort *)
+  | "snakehead::sorted_by" | "sort_by" | "snakehead::sorted_less" | "sort_less" -> [ value_error ]   (* list modified during sort *)
   | "snakehead::frozenset_of" | "snakehead::hash_float" | "snakehead::hash_tuple" | "snakehead::hash_frozenset" -> [ value_error ]   (* a nan *)
   | "snakehead::py_contains" | "snakehead::py_count" -> []
   | _ when prefix "snakehead::overload_member" -> [ type_error ]

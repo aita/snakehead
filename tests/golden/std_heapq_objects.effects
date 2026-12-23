@@ -1,0 +1,51 @@
+[../../stdlib/heapq.py]
+heappush: may raise IndexError; may allocate: line 34 appends to a list, which can allocate
+heappop: may raise IndexError, KeyError, ValueError; may allocate: line 46 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 306)
+heapreplace: may raise IndexError; may allocate: line 66 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 306)
+heappushpop: may raise IndexError; may allocate: line 79 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 306)
+heapify: may raise IndexError; may allocate: line 88 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 306)
+_siftdown: may raise IndexError; may allocate: line 292 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_siftup: may raise IndexError; may allocate: line 306 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_heappush_objects: may raise IndexError, ValueError; may allocate: line 397 appends to a list, which can allocate
+_heappop_objects: may raise IndexError, KeyError, ValueError; may allocate: line 408 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 454)
+_heapreplace_objects: may raise IndexError, ValueError; may allocate: line 418 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 454)
+_heappushpop_objects: may raise IndexError, ValueError; may allocate: line 423 calls a function value, which may do anything
+_heapify_objects: may raise IndexError, ValueError; may allocate: line 434 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 454)
+_siftdown_objects: may raise IndexError, ValueError; may allocate: line 440 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_siftup_objects: may raise IndexError, ValueError; may allocate: line 454 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+[../../stdlib/bisect.py]
+bisect_right: may raise ValueError, IndexError; may allocate: line 42 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+bisect_left: may raise ValueError, IndexError; may allocate: line 68 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+insort_right: may raise ValueError, IndexError; may allocate: line 88 calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
+insort_left: may raise ValueError, IndexError; may allocate: line 103 calls bisect_left, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 68)
+bisect: may raise ValueError, IndexError; may allocate: line 120 calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
+insort: may raise ValueError, IndexError; may allocate: line 135 calls insort_right, which calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
+_bisect_right_objects: may raise ValueError, IndexError; may allocate: line 143 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+_bisect_left_objects: may raise ValueError, IndexError; may allocate: line 156 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+_insort_right_objects: may raise ValueError, IndexError; may allocate: line 165 calls _bisect_right_objects, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 143)
+_insort_left_objects: may raise ValueError, IndexError; may allocate: line 169 calls _bisect_left_objects, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 156)
+[std_heapq_objects.py]
+Job.__init__: noraise; noalloc
+Job.__repr__: noraise; may allocate: line 16 allocates a str
+Job.__lt__: may raise ValueError; noalloc
+Queue.__init__: noraise; may allocate: line 32 allocates a list
+Queue.push: may raise IndexError, ValueError; may allocate: line 35 makes a function value, which allocates
+Queue.pop: may raise IndexError, KeyError, ValueError; may allocate: line 38 makes a function value, which allocates
+$init: may raise ValueError, IndexError, KeyError; may allocate: line 41 allocates a Queue object (it escapes: stored in a module variable at line 41)
+$start: may raise ValueError, IndexError, KeyError; may allocate: line 5 calls $init, which allocates a Queue object (it escapes: stored in a module variable at line 41) (line 41)
+lambda (line 47): may raise ValueError; noalloc
+lambda (line 50): may raise ValueError; noalloc
+lambda (line 51): may raise ValueError; noalloc
+lambda (line 52): may raise ValueError; noalloc
+lambda (line 56): may raise ValueError; noalloc
+lambda (line 59): may raise ValueError; noalloc
+lambda (line 62): may raise ValueError; noalloc
+lambda (line 63): may raise ValueError; noalloc
+lambda (line 64): may raise ValueError; noalloc
+lambda (line 65): may raise ValueError; noalloc
+lambda (line 67): may raise ValueError; noalloc
+lambda (line 68): may raise ValueError; noalloc
+lambda (line 72): noraise; noalloc
+lambda (line 74): noraise; noalloc
+lambda (line 35): may raise ValueError; noalloc
+lambda (line 38): may raise ValueError; noalloc

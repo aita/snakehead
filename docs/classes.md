@@ -280,6 +280,15 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     class has it and is `x = x op v` otherwise; where only a class below has it, a compile-time error, as is the
     truth of an object that only a class below decides (its `__bool__`), in whichever module that
     class is (below). `-o`, `+o`, `~o`: `__neg__`, `__pos__`, `__invert__`.
+  - `sorted()`, `list.sort()`, `min()` and `max()` of objects (a list of them, or the arguments of
+    `min(a, b)`) without `key=`: `<` (`>` in `max()`) of two of them, `__lt__` or the order of
+    `@dataclass(order=True)`, made as `lambda a, b: a < b` where the call is (`Check.order_fn`) and
+    called by the runtime's own sort (`snakehead::list::sort_less`, `list_first`; the VM's
+    `sort_less`), in CPython's order. `heapq`'s min-heap and `bisect` have functions of their own for
+    objects, which take that lambda (`Check.objects_function`). A class with `__gt__` alone is
+    ordered through it: `a < b` is `b.__gt__(a)` (`Dunders.mirrored`). Not yet: a set of objects,
+    `heapq.nsmallest`, `nlargest`, `merge` and the max-heap. Tests: `tests/cases/sorting_objects.py`,
+    `std_heapq_objects.py`.
   - The reflected ones (`__radd__`...): `a op b` calls a's `__op__` where its class has one that takes
     b, else b's `__rop__` of a, as mypy chooses; a is evaluated first in both, and two objects of one
     class have `__op__` alone (`Check.reflected_binop`, `Dunders.reflected`). `return NotImplemented` in

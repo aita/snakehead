@@ -1253,6 +1253,10 @@ let cycles (order : unit_ list) : unit_ list list =
 let is_private_in (u : unit_) n =
   match all_names u.ast.body with Some names -> not (List.mem n names) | None -> W.is_private n
 
+(* The function of bisect or heapq that the function [n] is for objects ordered by a method of their
+   class (stdlib/heapq.py) *)
+let objects_variant = Check.objects_variant
+
 (* For each module, the names of it the program reaches: from the first module's main guard,
    or (a module a host drives) its public names. Only these are checked and compiled. *)
 let reach st (root : unit_) =
@@ -1318,6 +1322,17 @@ let reach st (root : unit_) =
               else if (W.is_module_statement ~first:(i = 0) s && W.is_main_guard s = None)
                    && (W.main_block s = None || u == root) then
                 visit_stmt u s) u.ast.body)) st.order;
+  (* bisect's and heapq's functions for objects (Check.objects_function), where the program has a class
+     whose objects are ordered *)
+  let ordered (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef { fname = "__lt__" | "__gt__"; _ } -> true | _ -> false) c.cbody
+      || List.exists (fun (d : A.expr) -> match d.desc with A.Call (_, _, kws) -> List.exists (fun (k : A.keyword) -> k.arg = Some "order") kws | _ -> false) c.cdecorators
+    | _ -> false in
+  if List.exists (fun (u : unit_) -> List.exists ordered u.ast.body) st.order then
+    List.iter (fun (u : unit_) ->
+        if List.mem u.pyname [ "bisect"; "heapq" ] then
+          List.iter (fun n -> if Hashtbl.mem seen (u.pyname, n) then visit u (objects_variant n)) (List.of_seq (Hashtbl.to_seq_keys u.defs))) st.order;
   fun (u : unit_) -> List.sort compare (Hashtbl.fold (fun (m, n) () acc -> if m = u.pyname then n :: acc else acc) seen [])
 
 (* -- reads of a module still initialising (PR 4b, 4c) ------------------------- *)

@@ -229,6 +229,10 @@ let no_object_values loc what (c : cls) =
 
 (* What was narrowed where each `:=` of the unit being checked was first met: some forms check an
    operand more than once, and binding x ends what the value of `x := x.next` is read under. *)
+let objects_variant n =
+  let n = match n with "bisect" -> "bisect_right" | "insort" -> "insort_right" | n -> n in
+  "_" ^ n ^ "_objects"
+
 let first_met : (A.loc, (int * ty) list) Hashtbl.t = Hashtbl.create 8
 
 let forget_met (es : A.expr list) =
@@ -2651,6 +2655,14 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     let r = dunder_of fs loc x c (Dunders.order op) [ (loc, y) ] ~order:[ 0; 1 ] in
     if r.ty <> TBool then error loc "%s of %s must be annotated -> bool" (Dunders.order op) c.cname;
     r
+  (* no method of x's for it: y's mirrored one, x > y as y.__lt__(x) *)
+  | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; ({ ty = TClass c; _ } as y) ]
+    when Dunders.find y.ty (Dunders.order (Dunders.mirrored op)) <> None
+         && (match x.ty with TClass k -> not (k.dorder || is_namedtuple k) | TInt | TFloat | TStr | TBool | TList _ | TTuple _ -> true | _ -> false) ->
+    let name = Dunders.order (Dunders.mirrored op) in
+    let r = dunder_of fs loc y c name [ (loc, x) ] ~order:[ 1; 0 ] in
+    if r.ty <> TBool then error loc "%s of %s must be annotated -> bool" name c.cname;
+    r
   | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass ->
     let sym = match op with A.Lt -> "<" | A.LtE -> "<=" | A.Gt -> ">" | _ -> ">=" in
     if not c.dorder then
@@ -4222,6 +4234,23 @@ and frozenset_method fs loc (b : expr) t attr (args : A.expr list) kws =
   | "copy" when args = [] -> b
   | _ -> error loc "frozenset.%s() is not supported" attr
 
+(* Whether objects of a [t] are ordered by a method of their class (or by the order @dataclass
+   makes), and the function value `lambda a, b: a < b` (or >) that a sort of them calls *)
+and object_order (t : ty) =
+  match t with
+  | TClass c when not (c.cbuiltin || c.chost <> None || is_protocol c || is_typeddict c || is_namedtuple c) ->
+    c.dorder || List.exists (fun n -> Dunders.find t n <> None) [ "__lt__"; "__gt__" ]
+  | _ -> false
+
+and order_lambda (loc : A.loc) op =
+  (* (one column on: a closure is named by its place) *)
+  let at = { loc with col = loc.col + 1 } in
+  let arg n = { A.name = n; annotation = None; aloc = at } in
+  let args = { A.posonlyargs = []; args = [ arg Hidden.left; arg Hidden.right ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+  A.mk (A.Lambda (args, a_cmp (a_name Hidden.left at) op (a_name Hidden.right at) at)) at
+
+and order_fn fs (loc : A.loc) (t : ty) op = check_expr fs ~expected:(TFunc ([ t; t ], TBool)) (order_lambda loc op)
+
 and builtin_sorted fs loc args kws =
   match List.map as_seq_keys (simple_args fs loc "sorted" (List.map (as_list_arg fs) args) [] 1) with
   | [ { ty = TSet (TEnum en) | TFrozenSet (TEnum en); _ } ] -> error loc "sorting %s members is not supported: an Enum has no order" en.ename
@@ -4232,10 +4261,17 @@ and builtin_sorted fs loc args kws =
   | [ ({ ty = TList t; _ } as x) ] when List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
     let key, reverse, order = sort_kws fs loc t kws in
     call_rt_ (runtime ~fails:true ~allocates:"allocates a list" (CFunc "snakehead::sorted_by")) (TList t) loc [ x; Option.get key; reverse ] (0 :: order)
+  | [ ({ ty = TList t; _ } as x) ] when object_order t ->
+    let less = order_fn fs loc t A.Lt in
+    call_rt (key_runtime "snakehead::sorted_less") (TList t) loc [ x; less; sort_reverse fs loc kws ]
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
     call_rt (runtime ~allocates:"allocates a list" (CFunc "snakehead::sorted")) (TList t) loc [ x; sort_reverse fs loc kws ]
   | [ x ] -> error loc "sorted() of a %s is not supported yet" (ty_name x.ty)
   | _ -> assert false
+
+and objects_min_max fs loc which t (xs : expr) default =
+  let first = order_fn fs loc t (if which = "min" then A.Lt else A.Gt) in
+  call_rt (key_runtime ("snakehead::list_" ^ which ^ "_less")) t loc (xs :: first :: default)
 
 (* min() and max() without keywords: of one list, or of several values *)
 and builtin_min_max fs loc which args =
@@ -4244,6 +4280,10 @@ and builtin_min_max fs loc which args =
     | _ -> List.map (fun a -> check_expr fs a) args in   (* each argument kept as it is: max(t, u) gives t or u *)
   List.iter (fun x -> no_any x (Printf.sprintf "passing it to %s()" which)) xs;
   match xs with
+  | [ ({ ty = TList t; _ } as x) ] when object_order t -> objects_min_max fs loc which t x []
+  | first :: _ :: _ when object_order first.ty && List.for_all (fun (x : expr) -> equal_ty x.ty first.ty) xs ->
+    (* min(a, b) as min([a, b]) *)
+    objects_min_max fs loc which first.ty (mk (ListLit xs) (TList first.ty) loc) []
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
     call_rt (runtime ~fails:true (CFunc ("snakehead::list_" ^ which))) t loc [ x ]
   | [ x ] -> error loc "%s() of a %s is not supported yet" which (ty_name x.ty)
@@ -5386,10 +5426,16 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
       [ b; Option.get key; reverse ] (0 :: order)
   | TList t when attr = "sort" ->
     if args <> [] then error loc "sort() takes no positional arguments";
+    if object_order t then
+      let less = order_fn fs loc t A.Lt in
+      call_rt (method_fact ~allocates:"calls the __lt__ of its elements" ~writes:true ~fails:true "sort_less") TNone loc
+        [ b; less; sort_reverse fs loc kws ]
+    else begin
     if not (sortable t) then error loc "sorting a list[%s] is not supported" (ty_name t);
     let reverse = sort_reverse fs loc kws in
     call_rt (method_fact ~allocates:"sorts a list, which can allocate (the merge area)" ~writes:true ~fails:false "sort") TNone loc
       [ b; reverse ]
+    end
   | TStr when (attr = "startswith" || attr = "endswith") && kws = []
               && (match args with [ { desc = A.Tuple _; _ } ] -> true | _ -> false) ->
     (* s.startswith((a, b)): any of them *)
@@ -5957,9 +6003,26 @@ and home_env fs home =
   | Some globals -> { globals }
   | None -> fs.menv
 
+(* The function of bisect or heapq that takes `less`, where [fn] is called on a list of objects
+   ordered by a method of their class, which its T: Ordered does not admit: _heappush_objects *)
+and objects_function fs (fn : func) (args : A.expr list) =
+  let rec path (e : A.expr) = match e.desc with
+    | A.Name _ -> true | A.Attribute (b, _) -> path b | A.Subscript (b, i) -> path b && (path i || Dunders.is_constant i) | _ -> false in
+  match args with
+  | a :: _ when (fn.fmod = "bisect" || fn.fmod = "heapq") && !cur_mod <> fn.fmod && path a -> (
+    match (Option.bind (Hashtbl.find_opt pctx.module_globals fn.fmod) (fun g -> Hashtbl.find_opt g (objects_variant fn.name)), (check_expr fs a).ty) with
+    | Some (GFunc by), TList t when object_order t -> Some by
+    | _ -> None)
+  | _ -> None
+
 (* A call of a generic function: its type parameters are inferred from the arguments, in
    order, so that a lambda argument knows its parameter types from earlier arguments. *)
 and generic_call fs loc (fn : func) (args : A.expr list) kws =
+  match objects_function fs fn args with
+  | Some by ->
+    let less = { A.arg = Some "less"; value = order_lambda loc A.Lt; kloc = loc } in
+    generic_call fs loc by args (kws @ [ less ])
+  | None ->
   let args, kws = std_counted_args loc fn args kws in
   let tys, xs, order, ret = infer_generic fs ~home:fn.fmod loc fn.name fn.fast.type_params fn.fsig.params fn.fsig.ret args kws in
   mk (Call (Generic (fn, tys), xs, order)) ret loc
@@ -6658,6 +6721,7 @@ and min_max_kws fs loc which (args : A.expr list) (kws : A.keyword list) =
     let pos name = match List.find_index (( = ) name) kw_order with Some i -> i | None -> 0 in
     match (key_x, default_x) with
     | None, None -> assert false
+    | None, Some d when object_order t && equal_ty ty t -> objects_min_max fs loc which t xs [ d ]
     | None, Some d ->
       if not (sortable t) then error a.loc "%s() of a list[%s] is not supported yet" which (ty_name t);
       call_rt (runtime (CFunc ("snakehead::list_" ^ which ^ "_or"))) ty loc [ xs; d ]
@@ -12161,7 +12225,10 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
   let finish () =
     let menv = menv () in
     let host_imports, all, main, _ = Option.get !top in
-    let public n = match all with Some names -> List.mem n names | None -> not (W.is_private n) in
+    (* (the compiler calls the variants for objects from other modules) *)
+    let public n =
+      (List.mem mod_name [ "bisect"; "heapq" ] && String.ends_with ~suffix:"_objects" n)
+      || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
     let doc = W.docstring m.body in
     let closures, method_closures = !bodies in
     let init_fn, init_vars, init_closures = !init_result in

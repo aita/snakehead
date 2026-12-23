@@ -149,7 +149,7 @@ let natives_known =
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
     "str.expandtabs"; "str.rsplit"; "math.floor"; "math.gcd2"; "math.ceil"; "math.trunc";
-    "list.sort_t"; "sorted_t"; "min_t"; "max_t"; "min2_t"; "max2_t"; "sorted_by_t"; "list.sort_by_t"; "min_by_t"; "max_by_t";
+    "list.sort_less"; "sorted_less"; "min_less"; "max_less"; "list.sort_t"; "sorted_t"; "min_t"; "max_t"; "min2_t"; "max2_t"; "sorted_by_t"; "list.sort_by_t"; "min_by_t"; "max_by_t";
     "enum.name_t"; "enum.value_t"; "enum.of_t"; "enum.named_t"; "enum.all_t"; "narrowed"; "object.format";
     "math.exp"; "math.exp2"; "math.expm1"; "math.log"; "math.log2"; "math.log10"; "math.log1p"; "math.sin"; "math.cos"; "math.tan"; "math.asin"; "math.acos"; "math.atan"; "math.sinh"; "math.cosh"; "math.tanh"; "math.asinh"; "math.acosh"; "math.atanh"; "math.cbrt"; "math.gamma"; "math.lgamma"; "math.fmod"; "math.remainder"; "math.pow"; "str.isdecimal"; "str.isnumeric"; "str.isalnum"; "str.istitle"; "str.isprintable"; "str.isidentifier"; "str.isascii"; "str.casefold"
   ]
@@ -2390,6 +2390,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         | CFunc "snakehead::list_min_by" -> "min_by"
         | CFunc "snakehead::list_max_by" -> "max_by"
         | _ -> "list.sort_by") ^ key_suffix)
+  | Runtime when (match b.info.bcall with CFunc ("snakehead::sorted_less" | "snakehead::list_min_less" | "snakehead::list_max_less") | CMethod "sort_less" -> true | _ -> false) ->
+    native_call (match b.info.bcall with
+        | CFunc "snakehead::sorted_less" -> "sorted_less"
+        | CFunc "snakehead::list_min_less" -> "min_less"
+        | CFunc "snakehead::list_max_less" -> "max_less"
+        | _ -> "list.sort_less")
   | Runtime when b.info.bcall <> CFunc "snakehead::free_var" && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
     unsupported loc "a built-in taking a function (key=...) in the VM"
   | Runtime -> (

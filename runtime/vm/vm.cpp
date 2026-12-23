@@ -1371,6 +1371,64 @@ void sort_by(Object* o, Word key, Less less, bool reverse)
         raise_text<ValueError>("list modified during sort");
 }
 
+// sort() of objects ordered by a method of their class, less(a, b) a function value: as
+// snakehead::list's sort_less
+void sort_less(Object* o, Word less, bool reverse)
+{
+    list<Word> elems;
+    hold_raw(elems);
+    list_each(o, [&](Word w) { elems.append(w); });
+    visit_list(o, [&](auto l) { decltype(l.object()->items)().swap(l.object()->items); });
+    bool modified = false;
+    {
+        const std::size_t n = static_cast<std::size_t>(elems.size().value());
+        std::vector<std::uint32_t> idx(n);
+        for (std::size_t i = 0; i < n; i++)
+            idx[i] = static_cast<std::uint32_t>(reverse ? n - 1 - i : i);
+        if (n > 1)
+            snakehead::detail::listsort(idx.data(), static_cast<std::ptrdiff_t>(n), [&](std::uint32_t x, std::uint32_t y) {
+                if (raised())
+                    return false;   // (one before raised: nothing is compared after it)
+                const Word two[2] = {elems.unchecked(x), elems.unchecked(y)};
+                const Word r = call_value_pending(less, two, 2);
+                return !raised() && r.i != 0;
+            });
+        const bool failed = raised();
+        if (reverse && !failed)
+            std::reverse(idx.begin(), idx.end());
+        modified = !failed && visit_list(o, [&](auto l) { return l.object()->items.capacity() != 0; });
+        visit_list(o, [&](auto l) {
+            using T = std::remove_cvref_t<decltype(l.pop())>;
+            decltype(l.object()->items)().swap(l.object()->items);
+            for (std::size_t i = 0; i < n; i++)
+                l.append(from_w<T>(elems.unchecked(failed ? static_cast<std::int64_t>(i) : idx[i])));
+        });
+    }
+    if (raised())
+        raise_onward();
+    if (modified)
+        raise_text<ValueError>("list modified during sort");
+}
+
+// min(xs) or max(xs) of such objects: a later element replaces the best where first(it, best)
+Word extreme_less(Object* o, Word first, bool max, const Word* dflt)
+{
+    if (list_size(o) == 0) {
+        if (dflt != nullptr)
+            return *dflt;
+        return raise_text<ValueError>(max ? "max() iterable argument is empty" : "min() iterable argument is empty"), wi(0);
+    }
+    list<Word> best;   // (rooted: first() may change the list)
+    hold_raw(best);
+    best.append(list_get(o, 0));
+    for (std::int64_t i = 1; i < list_size(o); i++) {
+        const Word two[2] = {list_get(o, i), best.unchecked(0)};
+        if (call_value(first, two, 2).i != 0)
+            best.set_unchecked(0, two[0]);
+    }
+    return best.unchecked(0);
+}
+
 // min(xs, key=...) or max: the first element whose key is least (greatest); with no element,
 // the default when there is one
 template <class Less>
@@ -1862,6 +1920,10 @@ const NativeEntry native_table[] = {
     {"max_by_f", NV(x) *r = extreme_by(a[0].p, a[1], less_f, true, n > 2 ? &a[2] : nullptr); NE},
     {"sorted_by_s", NV(x) Object* c = list_copy(a[0].p); sort_by(c, a[1], less_s, n > 2 && a[2].i != 0); *r = wp(c); NE},
     {"list.sort_by_s", NV(x) sort_by(a[0].p, a[1], less_s, n > 2 && a[2].i != 0); *r = wi(0); NE},
+    {"list.sort_less", NV(x) sort_less(a[0].p, a[1], n > 2 && a[2].i != 0); *r = wi(0); NE},
+    {"sorted_less", NV(x) Object* c = list_copy(a[0].p); sort_less(c, a[1], n > 2 && a[2].i != 0); *r = wp(c); NE},
+    {"min_less", NV(x) *r = extreme_less(a[0].p, a[1], false, n > 2 ? &a[2] : nullptr); NE},
+    {"max_less", NV(x) *r = extreme_less(a[0].p, a[1], true, n > 2 ? &a[2] : nullptr); NE},
     // (a key of a tuple's or a list's type: ORD's order, the type the last argument)
     {"sorted_by_t", NV(x)
         const std::uint32_t t = static_cast<std::uint32_t>(iv(a[n - 1]).value());

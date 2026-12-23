@@ -7,7 +7,9 @@
 // heapq: heap queue functions on lists, CPython 3.14's algorithm.
 //
 // The values are compared with < only, as CPython's heapq compares them: the types snakehead.Ordered
-// admits (those sorted() orders). Not yet (COMPILER.md, Not yet): key= of merge(), nsmallest()
+// admits (those sorted() orders), and, in the five functions of a min-heap, objects whose class defines
+// __lt__, for which the compiler calls the functions at the end, `less` being `lambda a, b: a < b`
+// (Check.objects_function). Not yet (COMPILER.md, Not yet): key= of merge(), nsmallest()
 // and nlargest() (a key of another type than the elements needs generic overloads).
 //
 // Adapted from CPython 3.14's Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim
@@ -48,7 +50,7 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
 export namespace snk::heapq {
 
-// L174: def merge[T: Ordered](*iterables: Iterable[T], reverse: bool = False) -> Iterator[T]:
+// L176: def merge[T: Ordered](*iterables: Iterable[T], reverse: bool = False) -> Iterator[T]:
 // Merge multiple sorted inputs into a single sorted output.
 //
 // Similar to sorted(itertools.chain(*iterables)) but returns a generator,
@@ -107,7 +109,7 @@ struct merge final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
 
     merge(snakehead::tuple_of<snakehead::Iterator<T>*> iterables, bool reverse = false);
 
-    // L227: for: the body, to its next yield (false when it ends)
+    // L229: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -132,13 +134,13 @@ template <class T> merge<T>::merge(snakehead::tuple_of<snakehead::Iterator<T>*> 
 {
 }
 
-// L227: for: the body, to its next yield (false when it ends)
+// L229: for: the body, to its next yield (false when it ends)
 template <class T> bool merge<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            // L228: yield x
+            // L230: yield x
             out = x;
             tstate_1 = 1;
             return true;
@@ -181,7 +183,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
             iterable = *iterable_it_1;
             ++iterable_it_1;
             it = iterable;
-            // L203: first = _take(it)
+            // L205: first = _take(it)
             _take_1 = ::snk::heapq::_take<T>(it);
             if (snakehead::raised()) {
                 state = -1;
@@ -196,7 +198,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
             }
             order += 1;
         }
-        // L210: for i in reversed(range(len(h) // 2)):
+        // L212: for i in reversed(range(len(h) // 2)):
         //           _merge_siftup(h, i, values, orders, reverse)
         i_from_1 = snakehead::Int(0);
         i_to_1 = snakehead::Int(snakehead::floordiv64(snakehead::len(h).value(), 2));
@@ -212,7 +214,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
         }
         while (snakehead::len(h) > 1) {
             s = h[0];
-            // L214: yield values[s]
+            // L216: yield values[s]
             snakehead::shadow::root<1>(snk_roots_, out = values[s]);
             state = 1;
             return true;
@@ -221,7 +223,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            // L215: got = _take(sources[s])
+            // L217: got = _take(sources[s])
             _take_2 = ::snk::heapq::_take<T>(sources[s]);
             if (snakehead::raised()) {
                 state = -1;
@@ -236,7 +238,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
                     return snakehead::raised_out(this);
                 }
             } else {
-                // L220: last = h.pop()
+                // L222: last = h.pop()
                 tmp_1 = h.pop();
                 if (snakehead::raised()) {
                     state = -1;
@@ -255,7 +257,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
         }
         if (snakehead::len(h) != 0) {
             s = h[0];
-            // L226: yield values[s]
+            // L228: yield values[s]
             snakehead::shadow::root<1>(snk_roots_, out = values[s]);
             state = 2;
             return true;
@@ -264,7 +266,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            // L227: for x in sources[s]:
+            // L229: for x in sources[s]:
             generator_1 = sources[s];
         case 3:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
@@ -352,7 +354,7 @@ template <class T> const snakehead::Descriptor merge<T>::descriptor{"merge", nul
                                                                     snakehead::Kind::Class, 0,
                                                                     snakehead::object_offset_of<merge<T>>};
 
-// L30: def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
+// L32: def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
 // Push item onto heap, maintaining the heap invariant.
 template <class T> void heappush(snakehead::list<T> heap, T item)
 {
@@ -361,10 +363,10 @@ template <class T> void heappush(snakehead::list<T> heap, T item)
     SNK_ROOTS(snakehead::ctx(), decltype(heap));
     snakehead::shadow::root<0>(snk_roots_, heap);
     ::snk::heapq::_siftdown<T>(heap, 0, snakehead::small(snakehead::len(heap).value() - 1));
-    SNK_CHECK(33);
+    SNK_CHECK(35);
 }
 
-// L36: def heappop[T: Ordered](heap: list[T], /) -> T:
+// L38: def heappop[T: Ordered](heap: list[T], /) -> T:
 // Pop the smallest item off the heap, maintaining the heap invariant.
 template <class T> T heappop(snakehead::list<T> heap)
 {
@@ -372,25 +374,25 @@ template <class T> T heappop(snakehead::list<T> heap)
     SNK_ROOTS(snakehead::ctx(), decltype(heap), T, T);
     snakehead::shadow::root<0>(snk_roots_, heap);
     if (snakehead::len(heap) == 0) {
-        // L39: raise IndexError("index out of range")  # CPython's _heapq message
+        // L41: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
-                  39);
+                  41);
     }
     T lastelt = heap.pop();
     snakehead::shadow::root<1>(snk_roots_, lastelt);
-    SNK_CHECK(40);
+    SNK_CHECK(42);
     if (snakehead::len(heap) != 0) {
         T returnitem = heap[0];
         snakehead::shadow::root<2>(snk_roots_, returnitem);
         heap.set(0, lastelt);
         ::snk::heapq::_siftup<T>(heap, 0);
-        SNK_CHECK(44);
+        SNK_CHECK(46);
         return returnitem;
     }
     return lastelt;
 }
 
-// L49: def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
+// L51: def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
 // Pop and return the current smallest value, and add the new item.
 //
 // This is more efficient than heappop() followed by heappush(), and can be
@@ -407,20 +409,20 @@ template <class T> T heapreplace(snakehead::list<T> heap, T item)
     snakehead::shadow::root<0>(snk_roots_, heap);
     snakehead::shadow::root<1>(snk_roots_, item);
     if (snakehead::len(heap) == 0) {
-        // L61: raise IndexError("index out of range")  # CPython's _heapq message
+        // L63: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
-                  61);
+                  63);
     }
     T returnitem = heap[0];
     snakehead::shadow::root<2>(snk_roots_, returnitem);
     heap.set(0, item);
     snakehead::shadow::unroot<1>(snk_roots_);
     ::snk::heapq::_siftup<T>(heap, 0);
-    SNK_CHECK(64);
+    SNK_CHECK(66);
     return returnitem;
 }
 
-// L68: def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
+// L70: def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
 // Push item on the heap, then pop and return the smallest item from the heap.
 //
 // The combined action runs more efficiently than heappush() followed by
@@ -436,19 +438,19 @@ template <class T> T heappushpop(snakehead::list<T> heap, T item)
         snakehead::shadow::root<2>(snk_roots_, returnitem);
         heap.set(0, item);
         ::snk::heapq::_siftup<T>(heap, 0);
-        SNK_CHECK(77);
+        SNK_CHECK(79);
         return returnitem;
     }
     return item;
 }
 
-// L82: def heapify[T: Ordered](heap: list[T], /) -> None:
+// L84: def heapify[T: Ordered](heap: list[T], /) -> None:
 // Transform list into a heap, in-place, in O(len(heap)) time.
 template <class T> void heapify(snakehead::list<T> heap)
 {
     SNK_LIB_FRAME(void);
     std::int64_t n = snakehead::len(heap).value();
-    // L85: for i in reversed(range(n // 2)):
+    // L87: for i in reversed(range(n // 2)):
     //          _siftup(heap, i)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::Int i_to_1 = snakehead::Int(snakehead::floordiv64(n, 2));
@@ -465,11 +467,11 @@ template <class T> void heapify(snakehead::list<T> heap)
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
                                                 i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
         ::snk::heapq::_siftup<T>(heap, i);
-        SNK_CHECK(86);
+        SNK_CHECK(88);
     }
 }
 
-// L89: def nsmallest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
+// L91: def nsmallest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
 // Find the n smallest elements in a dataset.
 //
 // Equivalent to:  sorted(iterable, key=key)[:n]
@@ -491,33 +493,33 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     if (n <= 0) {
         return snakehead::list<T>();
     }
-    snakehead::list<T> snk_h_comp_102_12;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_102_12);
-    T snk_h_v_x_102_12;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_102_12);
-    // L102: [x for x in iterable]
+    snakehead::list<T> snk_h_comp_104_12;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_104_12);
+    T snk_h_v_x_104_12;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_104_12);
+    // L104: [x for x in iterable]
     snakehead::Iterator<T>* generator_1 = iterable;
     snakehead::shadow::root<4>(snk_roots_, generator_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    while (generator_1->next(snk_h_v_x_102_12)) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_102_12);
-        snk_h_comp_102_12.append(snk_h_v_x_102_12);
+    while (generator_1->next(snk_h_v_x_104_12)) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_104_12);
+        snk_h_comp_104_12.append(snk_h_v_x_104_12);
     }
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_102_12);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_104_12);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(102);
-    snakehead::list<T> items = snk_h_comp_102_12;
+    SNK_CHECK(104);
+    snakehead::list<T> items = snk_h_comp_104_12;
     snakehead::shadow::root<5>(snk_roots_, items);
     snakehead::shadow::unroot<2>(snk_roots_);
     if (n == 1) {
-        // L104: return [min(items)] if items else []
+        // L106: return [min(items)] if items else []
         snakehead::list<T> value_1;
         snakehead::shadow::root<6>(snk_roots_, value_1);
         if (snakehead::len(items) != 0) {
             T tmp_1 = snakehead::list_min(items);
             snakehead::shadow::root<5>(snk_roots_, items);
-            SNK_CHECK(104);
+            SNK_CHECK(106);
             snakehead::shadow::root<6>(snk_roots_, value_1 = snakehead::list<T>{tmp_1});
         } else {
             snakehead::shadow::root<6>(snk_roots_, value_1 = snakehead::list<T>());
@@ -530,79 +532,79 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     snakehead::list<T> values = items.slice(0, n);
     snakehead::shadow::root<7>(snk_roots_, values);
     snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::list<snakehead::Int> snk_h_comp_108_13;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_108_13);
-    // L108: [i for i in range(n)]
-    snakehead::Int snk_h_v_i_108_13_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_108_13_from_1);
-    snakehead::Int snk_h_v_i_108_13_to_1 = n;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_108_13_to_1);
-    std::int64_t snk_h_v_i_108_13_a_1 = 0;
-    std::int64_t snk_h_v_i_108_13_b_1 = 0;
-    bool snk_h_v_i_108_13_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_108_13_from_1, snk_h_v_i_108_13_to_1, 1, snk_h_v_i_108_13_a_1,
-                            snk_h_v_i_108_13_b_1, nullptr, &snk_h_v_i_108_13_cut_1);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_108_13_from_1);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_108_13_to_1);
-    if (snk_h_v_i_108_13_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_108_13_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_108_13_from_1,
-                                                                                         snk_h_v_i_108_13_to_1,
+    snakehead::list<snakehead::Int> snk_h_comp_110_13;
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_110_13);
+    // L110: [i for i in range(n)]
+    snakehead::Int snk_h_v_i_110_13_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_110_13_from_1);
+    snakehead::Int snk_h_v_i_110_13_to_1 = n;
+    snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_110_13_to_1);
+    std::int64_t snk_h_v_i_110_13_a_1 = 0;
+    std::int64_t snk_h_v_i_110_13_b_1 = 0;
+    bool snk_h_v_i_110_13_cut_1 = false;
+    snakehead::range_bounds(snk_h_v_i_110_13_from_1, snk_h_v_i_110_13_to_1, 1, snk_h_v_i_110_13_a_1,
+                            snk_h_v_i_110_13_b_1, nullptr, &snk_h_v_i_110_13_cut_1);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_110_13_from_1);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_110_13_to_1);
+    if (snk_h_v_i_110_13_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_i_110_13_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_110_13_from_1,
+                                                                                         snk_h_v_i_110_13_to_1,
                                                                                          1);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_v_i_108_13_range_1);
-        snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_108_13_from_1);
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_108_13_to_1);
-        snakehead::Int snk_h_v_i_108_13_big_1;
-        snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_108_13_big_1);
-        for (; snk_h_v_i_108_13_range_1.next(snk_h_v_i_108_13_big_1); ) {
-            snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_108_13_big_1);
-            snakehead::shadow::root<11>(snk_roots_, snk_h_v_i_108_13_range_1);
-            snk_h_comp_108_13.append(snk_h_v_i_108_13_big_1);
+        snakehead::shadow::root<11>(snk_roots_, snk_h_v_i_110_13_range_1);
+        snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_110_13_from_1);
+        snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_110_13_to_1);
+        snakehead::Int snk_h_v_i_110_13_big_1;
+        snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_110_13_big_1);
+        for (; snk_h_v_i_110_13_range_1.next(snk_h_v_i_110_13_big_1); ) {
+            snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_110_13_big_1);
+            snakehead::shadow::root<11>(snk_roots_, snk_h_v_i_110_13_range_1);
+            snk_h_comp_110_13.append(snk_h_v_i_110_13_big_1);
         }
     } else {
-        for (std::int64_t snk_h_v_i_108_13 = snk_h_v_i_108_13_a_1; snk_h_v_i_108_13 < snk_h_v_i_108_13_b_1; snk_h_v_i_108_13++) {
-            snk_h_comp_108_13.append(snakehead::small(snk_h_v_i_108_13));
+        for (std::int64_t snk_h_v_i_110_13 = snk_h_v_i_110_13_a_1; snk_h_v_i_110_13 < snk_h_v_i_110_13_b_1; snk_h_v_i_110_13++) {
+            snk_h_comp_110_13.append(snakehead::small(snk_h_v_i_110_13));
         }
     }
-    snakehead::list<snakehead::Int> orders = snk_h_comp_108_13;
+    snakehead::list<snakehead::Int> orders = snk_h_comp_110_13;
     snakehead::shadow::root<13>(snk_roots_, orders);
     snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::list<snakehead::Int> snk_h_comp_109_8;
-    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_109_8);
-    // L109: [i for i in range(n)]
-    snakehead::Int snk_h_v_i_109_8_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_109_8_from_1);
-    snakehead::Int snk_h_v_i_109_8_to_1 = n;
-    snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_109_8_to_1);
-    std::int64_t snk_h_v_i_109_8_a_1 = 0;
-    std::int64_t snk_h_v_i_109_8_b_1 = 0;
-    bool snk_h_v_i_109_8_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_109_8_from_1, snk_h_v_i_109_8_to_1, 1, snk_h_v_i_109_8_a_1,
-                            snk_h_v_i_109_8_b_1, nullptr, &snk_h_v_i_109_8_cut_1);
-    snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_109_8_from_1);
-    snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_109_8_to_1);
-    if (snk_h_v_i_109_8_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_109_8_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_109_8_from_1,
-                                                                                        snk_h_v_i_109_8_to_1,
+    snakehead::list<snakehead::Int> snk_h_comp_111_8;
+    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_111_8);
+    // L111: [i for i in range(n)]
+    snakehead::Int snk_h_v_i_111_8_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_111_8_from_1);
+    snakehead::Int snk_h_v_i_111_8_to_1 = n;
+    snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_111_8_to_1);
+    std::int64_t snk_h_v_i_111_8_a_1 = 0;
+    std::int64_t snk_h_v_i_111_8_b_1 = 0;
+    bool snk_h_v_i_111_8_cut_1 = false;
+    snakehead::range_bounds(snk_h_v_i_111_8_from_1, snk_h_v_i_111_8_to_1, 1, snk_h_v_i_111_8_a_1,
+                            snk_h_v_i_111_8_b_1, nullptr, &snk_h_v_i_111_8_cut_1);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_111_8_from_1);
+    snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_111_8_to_1);
+    if (snk_h_v_i_111_8_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_i_111_8_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_111_8_from_1,
+                                                                                        snk_h_v_i_111_8_to_1,
                                                                                         1);
-        snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_109_8_range_1);
-        snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_109_8_from_1);
-        snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_109_8_to_1);
-        snakehead::Int snk_h_v_i_109_8_big_1;
-        snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_109_8_big_1);
-        for (; snk_h_v_i_109_8_range_1.next(snk_h_v_i_109_8_big_1); ) {
-            snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_109_8_big_1);
-            snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_109_8_range_1);
-            snk_h_comp_109_8.append(snk_h_v_i_109_8_big_1);
+        snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_111_8_range_1);
+        snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_111_8_from_1);
+        snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_111_8_to_1);
+        snakehead::Int snk_h_v_i_111_8_big_1;
+        snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_111_8_big_1);
+        for (; snk_h_v_i_111_8_range_1.next(snk_h_v_i_111_8_big_1); ) {
+            snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_111_8_big_1);
+            snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_111_8_range_1);
+            snk_h_comp_111_8.append(snk_h_v_i_111_8_big_1);
         }
     } else {
-        for (std::int64_t snk_h_v_i_109_8 = snk_h_v_i_109_8_a_1; snk_h_v_i_109_8 < snk_h_v_i_109_8_b_1; snk_h_v_i_109_8++) {
-            snk_h_comp_109_8.append(snakehead::small(snk_h_v_i_109_8));
+        for (std::int64_t snk_h_v_i_111_8 = snk_h_v_i_111_8_a_1; snk_h_v_i_111_8 < snk_h_v_i_111_8_b_1; snk_h_v_i_111_8++) {
+            snk_h_comp_111_8.append(snakehead::small(snk_h_v_i_111_8));
         }
     }
-    snakehead::list<snakehead::Int> h = snk_h_comp_109_8;
+    snakehead::list<snakehead::Int> h = snk_h_comp_111_8;
     snakehead::shadow::root<19>(snk_roots_, h);
     snakehead::shadow::unroot<14>(snk_roots_);
-    // L110: for i in reversed(range(n // 2)):
+    // L112: for i in reversed(range(n // 2)):
     //           _merge_siftup(h, i, values, orders, True)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<20>(snk_roots_, i_from_1);
@@ -617,7 +619,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
                                                 i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
         ::snk::heapq::_merge_siftup<T>(h, i, values, orders, true);
-        SNK_CHECK(111);
+        SNK_CHECK(113);
     }
     T top = values[h[0]];
     snakehead::shadow::root<23>(snk_roots_, top);
@@ -633,21 +635,21 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
                 values.set(h[0], elem);
                 orders.set(h[0], order);
                 ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, true);
-                SNK_CHECK(118);
+                SNK_CHECK(120);
                 snakehead::shadow::root<23>(snk_roots_, top = values[h[0]]);
                 snakehead::shadow::root<24>(snk_roots_, order += 1);
             }
         }
     }
     snakehead::shadow::unroot<23>(snk_roots_);
-    // L121: return _sorted_entries(h, values, orders, False)
+    // L123: return _sorted_entries(h, values, orders, False)
     snakehead::list<T> _sorted_entries_1 = ::snk::heapq::_sorted_entries<T>(h, values, orders,
                                                                             false);
-    SNK_CHECK(121);
+    SNK_CHECK(123);
     return _sorted_entries_1;
 }
 
-// L124: def nlargest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
+// L126: def nlargest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
 // Find the n largest elements in a dataset.
 //
 // Equivalent to:  sorted(iterable, key=key, reverse=True)[:n]
@@ -668,33 +670,33 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     if (n <= 0) {
         return snakehead::list<T>();
     }
-    snakehead::list<T> snk_h_comp_137_12;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_137_12);
-    T snk_h_v_x_137_12;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_137_12);
-    // L137: [x for x in iterable]
+    snakehead::list<T> snk_h_comp_139_12;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_139_12);
+    T snk_h_v_x_139_12;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_139_12);
+    // L139: [x for x in iterable]
     snakehead::Iterator<T>* generator_1 = iterable;
     snakehead::shadow::root<4>(snk_roots_, generator_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    while (generator_1->next(snk_h_v_x_137_12)) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_137_12);
-        snk_h_comp_137_12.append(snk_h_v_x_137_12);
+    while (generator_1->next(snk_h_v_x_139_12)) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_139_12);
+        snk_h_comp_139_12.append(snk_h_v_x_139_12);
     }
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_137_12);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_139_12);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(137);
-    snakehead::list<T> items = snk_h_comp_137_12;
+    SNK_CHECK(139);
+    snakehead::list<T> items = snk_h_comp_139_12;
     snakehead::shadow::root<5>(snk_roots_, items);
     snakehead::shadow::unroot<2>(snk_roots_);
     if (n == 1) {
-        // L139: return [max(items)] if items else []
+        // L141: return [max(items)] if items else []
         snakehead::list<T> value_1;
         snakehead::shadow::root<6>(snk_roots_, value_1);
         if (snakehead::len(items) != 0) {
             T tmp_1 = snakehead::list_max(items);
             snakehead::shadow::root<5>(snk_roots_, items);
-            SNK_CHECK(139);
+            SNK_CHECK(141);
             snakehead::shadow::root<6>(snk_roots_, value_1 = snakehead::list<T>{tmp_1});
         } else {
             snakehead::shadow::root<6>(snk_roots_, value_1 = snakehead::list<T>());
@@ -707,79 +709,79 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     snakehead::list<T> values = items.slice(0, n);
     snakehead::shadow::root<7>(snk_roots_, values);
     snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::list<snakehead::Int> snk_h_comp_143_13;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_143_13);
-    // L143: [-i for i in range(n)]
-    snakehead::Int snk_h_v_i_143_13_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_143_13_from_1);
-    snakehead::Int snk_h_v_i_143_13_to_1 = n;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_143_13_to_1);
-    std::int64_t snk_h_v_i_143_13_a_1 = 0;
-    std::int64_t snk_h_v_i_143_13_b_1 = 0;
-    bool snk_h_v_i_143_13_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_143_13_from_1, snk_h_v_i_143_13_to_1, 1, snk_h_v_i_143_13_a_1,
-                            snk_h_v_i_143_13_b_1, nullptr, &snk_h_v_i_143_13_cut_1);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_143_13_from_1);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_143_13_to_1);
-    if (snk_h_v_i_143_13_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_143_13_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_143_13_from_1,
-                                                                                         snk_h_v_i_143_13_to_1,
+    snakehead::list<snakehead::Int> snk_h_comp_145_13;
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_145_13);
+    // L145: [-i for i in range(n)]
+    snakehead::Int snk_h_v_i_145_13_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_145_13_from_1);
+    snakehead::Int snk_h_v_i_145_13_to_1 = n;
+    snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_145_13_to_1);
+    std::int64_t snk_h_v_i_145_13_a_1 = 0;
+    std::int64_t snk_h_v_i_145_13_b_1 = 0;
+    bool snk_h_v_i_145_13_cut_1 = false;
+    snakehead::range_bounds(snk_h_v_i_145_13_from_1, snk_h_v_i_145_13_to_1, 1, snk_h_v_i_145_13_a_1,
+                            snk_h_v_i_145_13_b_1, nullptr, &snk_h_v_i_145_13_cut_1);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_145_13_from_1);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_145_13_to_1);
+    if (snk_h_v_i_145_13_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_i_145_13_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_145_13_from_1,
+                                                                                         snk_h_v_i_145_13_to_1,
                                                                                          1);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_v_i_143_13_range_1);
-        snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_143_13_from_1);
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_143_13_to_1);
-        snakehead::Int snk_h_v_i_143_13_big_1;
-        snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_143_13_big_1);
-        for (; snk_h_v_i_143_13_range_1.next(snk_h_v_i_143_13_big_1); ) {
-            snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_143_13_big_1);
-            snakehead::shadow::root<11>(snk_roots_, snk_h_v_i_143_13_range_1);
-            snk_h_comp_143_13.append(snakehead::small(-snk_h_v_i_143_13_big_1.value()));
+        snakehead::shadow::root<11>(snk_roots_, snk_h_v_i_145_13_range_1);
+        snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_145_13_from_1);
+        snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_145_13_to_1);
+        snakehead::Int snk_h_v_i_145_13_big_1;
+        snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_145_13_big_1);
+        for (; snk_h_v_i_145_13_range_1.next(snk_h_v_i_145_13_big_1); ) {
+            snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_145_13_big_1);
+            snakehead::shadow::root<11>(snk_roots_, snk_h_v_i_145_13_range_1);
+            snk_h_comp_145_13.append(snakehead::small(-snk_h_v_i_145_13_big_1.value()));
         }
     } else {
-        for (std::int64_t snk_h_v_i_143_13 = snk_h_v_i_143_13_a_1; snk_h_v_i_143_13 < snk_h_v_i_143_13_b_1; snk_h_v_i_143_13++) {
-            snk_h_comp_143_13.append(snakehead::small(-snk_h_v_i_143_13));
+        for (std::int64_t snk_h_v_i_145_13 = snk_h_v_i_145_13_a_1; snk_h_v_i_145_13 < snk_h_v_i_145_13_b_1; snk_h_v_i_145_13++) {
+            snk_h_comp_145_13.append(snakehead::small(-snk_h_v_i_145_13));
         }
     }
-    snakehead::list<snakehead::Int> orders = snk_h_comp_143_13;
+    snakehead::list<snakehead::Int> orders = snk_h_comp_145_13;
     snakehead::shadow::root<13>(snk_roots_, orders);
     snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::list<snakehead::Int> snk_h_comp_144_8;
-    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_144_8);
-    // L144: [i for i in range(n)]
-    snakehead::Int snk_h_v_i_144_8_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_144_8_from_1);
-    snakehead::Int snk_h_v_i_144_8_to_1 = n;
-    snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_144_8_to_1);
-    std::int64_t snk_h_v_i_144_8_a_1 = 0;
-    std::int64_t snk_h_v_i_144_8_b_1 = 0;
-    bool snk_h_v_i_144_8_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_144_8_from_1, snk_h_v_i_144_8_to_1, 1, snk_h_v_i_144_8_a_1,
-                            snk_h_v_i_144_8_b_1, nullptr, &snk_h_v_i_144_8_cut_1);
-    snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_144_8_from_1);
-    snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_144_8_to_1);
-    if (snk_h_v_i_144_8_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_144_8_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_144_8_from_1,
-                                                                                        snk_h_v_i_144_8_to_1,
+    snakehead::list<snakehead::Int> snk_h_comp_146_8;
+    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_146_8);
+    // L146: [i for i in range(n)]
+    snakehead::Int snk_h_v_i_146_8_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_146_8_from_1);
+    snakehead::Int snk_h_v_i_146_8_to_1 = n;
+    snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_146_8_to_1);
+    std::int64_t snk_h_v_i_146_8_a_1 = 0;
+    std::int64_t snk_h_v_i_146_8_b_1 = 0;
+    bool snk_h_v_i_146_8_cut_1 = false;
+    snakehead::range_bounds(snk_h_v_i_146_8_from_1, snk_h_v_i_146_8_to_1, 1, snk_h_v_i_146_8_a_1,
+                            snk_h_v_i_146_8_b_1, nullptr, &snk_h_v_i_146_8_cut_1);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_146_8_from_1);
+    snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_146_8_to_1);
+    if (snk_h_v_i_146_8_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_i_146_8_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_146_8_from_1,
+                                                                                        snk_h_v_i_146_8_to_1,
                                                                                         1);
-        snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_144_8_range_1);
-        snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_144_8_from_1);
-        snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_144_8_to_1);
-        snakehead::Int snk_h_v_i_144_8_big_1;
-        snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_144_8_big_1);
-        for (; snk_h_v_i_144_8_range_1.next(snk_h_v_i_144_8_big_1); ) {
-            snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_144_8_big_1);
-            snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_144_8_range_1);
-            snk_h_comp_144_8.append(snk_h_v_i_144_8_big_1);
+        snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_146_8_range_1);
+        snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_146_8_from_1);
+        snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_146_8_to_1);
+        snakehead::Int snk_h_v_i_146_8_big_1;
+        snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_146_8_big_1);
+        for (; snk_h_v_i_146_8_range_1.next(snk_h_v_i_146_8_big_1); ) {
+            snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_146_8_big_1);
+            snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_146_8_range_1);
+            snk_h_comp_146_8.append(snk_h_v_i_146_8_big_1);
         }
     } else {
-        for (std::int64_t snk_h_v_i_144_8 = snk_h_v_i_144_8_a_1; snk_h_v_i_144_8 < snk_h_v_i_144_8_b_1; snk_h_v_i_144_8++) {
-            snk_h_comp_144_8.append(snakehead::small(snk_h_v_i_144_8));
+        for (std::int64_t snk_h_v_i_146_8 = snk_h_v_i_146_8_a_1; snk_h_v_i_146_8 < snk_h_v_i_146_8_b_1; snk_h_v_i_146_8++) {
+            snk_h_comp_146_8.append(snakehead::small(snk_h_v_i_146_8));
         }
     }
-    snakehead::list<snakehead::Int> h = snk_h_comp_144_8;
+    snakehead::list<snakehead::Int> h = snk_h_comp_146_8;
     snakehead::shadow::root<19>(snk_roots_, h);
     snakehead::shadow::unroot<14>(snk_roots_);
-    // L145: for i in reversed(range(n // 2)):
+    // L147: for i in reversed(range(n // 2)):
     //           _merge_siftup(h, i, values, orders, False)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<20>(snk_roots_, i_from_1);
@@ -794,7 +796,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
                                                 i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
         ::snk::heapq::_merge_siftup<T>(h, i, values, orders, false);
-        SNK_CHECK(146);
+        SNK_CHECK(148);
     }
     T top = values[h[0]];
     snakehead::shadow::root<23>(snk_roots_, top);
@@ -809,17 +811,17 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
                 values.set(h[0], elem);
                 orders.set(h[0], snakehead::small(order));
                 ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, false);
-                SNK_CHECK(153);
+                SNK_CHECK(155);
                 snakehead::shadow::root<23>(snk_roots_, top = values[h[0]]);
                 order -= 1;
             }
         }
     }
     snakehead::shadow::unroot<23>(snk_roots_);
-    // L156: return _sorted_entries(h, values, orders, True)
+    // L158: return _sorted_entries(h, values, orders, True)
     snakehead::list<T> _sorted_entries_1 = ::snk::heapq::_sorted_entries<T>(h, values, orders,
                                                                             true);
-    SNK_CHECK(156);
+    SNK_CHECK(158);
     return _sorted_entries_1;
 }
 
@@ -827,7 +829,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
 
 namespace snk::heapq {
 
-// L165: lambda e:
+// L167: lambda e:
 template <class T>
 struct lambda_closure_0 {
     snakehead::list<T> values;
@@ -848,7 +850,7 @@ template <class T> void lambda_closure_0<T>::trace_fields(snakehead::Tracer& t) 
     snakehead::trace(t, this->orders);
 }
 
-// L170: lambda e:
+// L172: lambda e:
 template <class T>
 struct lambda_closure_1 {
     snakehead::list<double> rank;
@@ -867,7 +869,7 @@ template <class T> void lambda_closure_1<T>::trace_fields(snakehead::Tracer& t) 
     snakehead::trace(t, this->rank);
 }
 
-// L159: def _sorted_entries[T: Ordered](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]:
+// L161: def _sorted_entries[T: Ordered](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]:
 // CPython's result.sort() of the heap's entries, h in heap order. An entry holding a nan
 // (an element not equal to itself) is neither before nor after any entry; the others are in
 // one order, (element, order). So each entry is keyed by its rank in that order, as a float,
@@ -879,11 +881,11 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
                                                       bool reverse)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    // L165: ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
-    snakehead::list<snakehead::Int> snk_h_comp_165_20;
-    for (snakehead::Int snk_h_v_e_165_20 : h) {
-        if (values[snk_h_v_e_165_20] == values[snk_h_v_e_165_20]) {
-            snk_h_comp_165_20.append(snk_h_v_e_165_20);
+    // L167: ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
+    snakehead::list<snakehead::Int> snk_h_comp_167_20;
+    for (snakehead::Int snk_h_v_e_167_20 : h) {
+        if (values[snk_h_v_e_167_20] == values[snk_h_v_e_167_20]) {
+            snk_h_comp_167_20.append(snk_h_v_e_167_20);
         }
     }
     SNK_ROOTS(snakehead::ctx(), decltype(h), decltype(values), decltype(orders),
@@ -893,24 +895,24 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<1>(snk_roots_, values);
     snakehead::shadow::root<2>(snk_roots_, orders);
-    snakehead::list<snakehead::Int> ranked = snakehead::sorted_by(snk_h_comp_165_20,
+    snakehead::list<snakehead::Int> ranked = snakehead::sorted_by(snk_h_comp_167_20,
                                                                   lambda_closure_0<T>{values, orders},
                                                                   false);
     snakehead::shadow::root<3>(snk_roots_, ranked);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(165);
-    snakehead::list<double> snk_h_comp_166_11;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_166_11);
-    for (T snk_h_v_ZuZu166_11 : values) {
-        // L166: [float("nan") for _ in values]
+    SNK_CHECK(167);
+    snakehead::list<double> snk_h_comp_168_11;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_168_11);
+    for (T snk_h_v_ZuZu168_11 : values) {
+        // L168: [float("nan") for _ in values]
         double tmp_1 = snakehead::parse_float("nan");
-        SNK_CHECK(166);
-        snk_h_comp_166_11.append(tmp_1);
+        SNK_CHECK(168);
+        snk_h_comp_168_11.append(tmp_1);
     }
-    snakehead::list<double> rank = snk_h_comp_166_11;
+    snakehead::list<double> rank = snk_h_comp_168_11;
     snakehead::shadow::root<5>(snk_roots_, rank);
     snakehead::shadow::unroot<4>(snk_roots_);
-    // L167: for r in range(len(ranked)):
+    // L169: for r in range(len(ranked)):
     //           rank[ranked[r]] = float(r)
     snakehead::Int r_from_1 = snakehead::Int(0);
     snakehead::shadow::root<6>(snk_roots_, r_from_1);
@@ -940,23 +942,23 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
         }
     }
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::list<snakehead::Int> snk_h_comp_169_14;
-    for (snakehead::Int snk_h_v_e_169_14 : h) {
-        snk_h_comp_169_14.append(snk_h_v_e_169_14);
+    snakehead::list<snakehead::Int> snk_h_comp_171_14;
+    for (snakehead::Int snk_h_v_e_171_14 : h) {
+        snk_h_comp_171_14.append(snk_h_v_e_171_14);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::list<snakehead::Int> entries = snk_h_comp_169_14;
+    snakehead::list<snakehead::Int> entries = snk_h_comp_171_14;
     snakehead::shadow::root<10>(snk_roots_, entries);
     entries.sort_by(lambda_closure_1<T>{rank}, reverse);
-    SNK_CHECK(170);
-    snakehead::list<T> snk_h_comp_171_11;
-    for (snakehead::Int snk_h_v_e_171_11 : entries) {
-        snk_h_comp_171_11.append(values[snk_h_v_e_171_11]);
+    SNK_CHECK(172);
+    snakehead::list<T> snk_h_comp_173_11;
+    for (snakehead::Int snk_h_v_e_173_11 : entries) {
+        snk_h_comp_173_11.append(values[snk_h_v_e_173_11]);
     }
-    return snk_h_comp_171_11;
+    return snk_h_comp_173_11;
 }
 
-// L287: def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+// L289: def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
 template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startpos,
                                   snakehead::Int pos)
 {
@@ -974,7 +976,7 @@ template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startp
     heap.set(pos, newitem);
 }
 
-// L300: def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+// L302: def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
 template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
 {
     SNK_LIB_FRAME(void);
@@ -996,10 +998,10 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
     snakehead::shadow::root<0>(snk_roots_, pos);
     snakehead::shadow::root<1>(snk_roots_, childpos);
     ::snk::heapq::_siftdown<T>(heap, startpos, pos);
-    SNK_CHECK(313);
+    SNK_CHECK(315);
 }
 
-// L350: def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool:
+// L352: def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool:
 template <class T> bool _merge_before(snakehead::list<T> values,
                                       snakehead::list<snakehead::Int> orders, snakehead::Int a,
                                       snakehead::Int b, bool reverse)
@@ -1012,7 +1014,7 @@ template <class T> bool _merge_before(snakehead::list<T> values,
     return values[x] < values[y];
 }
 
-// L358: def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
+// L360: def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
 template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snakehead::Int startpos,
                                         snakehead::Int pos, snakehead::list<T> values,
                                         snakehead::list<snakehead::Int> orders, bool reverse)
@@ -1022,13 +1024,13 @@ template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snake
     while (pos > startpos) {
         snakehead::Int parentpos = snakehead::rshift(pos - 1, snakehead::Int(1));
         snakehead::Int parent = h[parentpos];
-        // L364: if _merge_before(values, orders, newitem, parent, reverse):
+        // L366: if _merge_before(values, orders, newitem, parent, reverse):
         //           h[pos] = parent
         //           pos = parentpos
         //           continue
         bool _merge_before_1 = ::snk::heapq::_merge_before<T>(values, orders, newitem, parent,
                                                               reverse);
-        SNK_CHECK(364);
+        SNK_CHECK(366);
         if (_merge_before_1) {
             h.set(pos, parent);
             pos = parentpos;
@@ -1039,7 +1041,7 @@ template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snake
     h.set(pos, newitem);
 }
 
-// L372: def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
+// L374: def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
 template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehead::Int pos,
                                       snakehead::list<T> values,
                                       snakehead::list<snakehead::Int> orders, bool reverse)
@@ -1051,13 +1053,13 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
     snakehead::Int childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
     while (childpos < snakehead::small(endpos)) {
         snakehead::Int rightpos = childpos + 1;
-        // L379: if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
+        // L381: if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
         //           childpos = rightpos
         bool and_1 = rightpos < snakehead::small(endpos);
         if (and_1) {
             bool _merge_before_1 = ::snk::heapq::_merge_before<T>(values, orders, h[childpos],
                                                                   h[rightpos], reverse);
-            SNK_CHECK(379);
+            SNK_CHECK(381);
             and_1 = !_merge_before_1;
         }
         if (and_1) {
@@ -1072,15 +1074,15 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
     snakehead::shadow::root<0>(snk_roots_, pos);
     snakehead::shadow::root<1>(snk_roots_, childpos);
     ::snk::heapq::_merge_siftdown<T>(h, startpos, pos, values, orders, reverse);
-    SNK_CHECK(385);
+    SNK_CHECK(387);
 }
 
-// L388: def _take[T](it: Iterator[T]) -> list[T]:
+// L390: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
-    // L389: for x in it:
+    // L391: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
     SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
@@ -1093,7 +1095,7 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(389);
+    SNK_CHECK(391);
     return snakehead::list<T>();
 }
 
