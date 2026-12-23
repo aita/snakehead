@@ -1290,136 +1290,143 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1157 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
 1181 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
-285 22 class AllowMissing:
-297 40 class stat_result:
-327 123 class Environ:
-381 167 def __iter__(self) -> Iterator[str]:
+286 22 class AllowMissing:
+298 40 class stat_result:
+340 134 class Environ:
+394 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
-733 25 def __repr__(self) -> str:
-735 26 return "os.path.ALLOW_MISSING"
-750 43 def __init__(self) -> None:
-754 44 self.st_mode = lib.sys_stat_field(0)
-759 45 self.st_ino = lib.sys_stat_field(1)
-764 46 self.st_dev = lib.sys_stat_field(2)
-769 47 self.st_nlink = lib.sys_stat_field(3)
-774 48 self.st_uid = lib.sys_stat_field(4)
-779 49 self.st_gid = lib.sys_stat_field(5)
-784 50 self.st_size = lib.sys_stat_field(6)
-789 51 self.st_atime_ns = lib.sys_stat_field(7)
-794 52 self.st_mtime_ns = lib.sys_stat_field(8)
-799 53 self.st_ctime_ns = lib.sys_stat_field(9)
-804 54 self.st_blksize = lib.sys_stat_field(10)
-809 55 self.st_blocks = lib.sys_stat_field(11)
-813 56 self.st_atime = _seconds(self.st_atime_ns)
-814 57 self.st_mtime = _seconds(self.st_mtime_ns)
-815 58 self.st_ctime = _seconds(self.st_ctime_ns)
-819 60 def __repr__(self) -> str:
-824 61 return (f"os.stat_result(st_mode={self.st_mode}, st_ino={self.st_ino}, st_dev={self.st_dev}, st_nlink={self.st_nlink}, "
-825 62 f"st_uid={self.st_uid}, st_gid={self.st_gid}, st_size={self.st_size}, st_atime={self.st_atime_ns // 1000000000}, "
-827 63 f"st_mtime={self.st_mtime_ns // 1000000000}, st_ctime={self.st_ctime_ns // 1000000000})")
-886 168 for key in list(self._data):
-892 169 yield key
-943 126 def __init__(self) -> None:
-949 127 self._data: dict[str, str] = {}
-952 128 i = 0
-954 129 n = lib.sys_environ(i)
-959 130 while n >= 0:
-961 131 entry = decode_name(taken(n))
-966 133 at = entry.find("=")
-968 134 if at > 0:
-969 135 name = entry[:at]
-972 136 self._data[name.upper() if on_windows else name] = entry[at + 1 :]
-977 137 i += 1
-978 138 n = lib.sys_environ(i)
-986 140 def _key(self, key: str) -> str:
-990 141 return key.upper() if on_windows else key
-994 143 def __getitem__(self, key: str) -> str:
-999 144 value = self._data.get(self._key(key))
-1001 145 if value is None:
-1003 146 raise KeyError(key)
-1006 147 return value
-1010 149 def __setitem__(self, key: str, value: str) -> None:
-1015 150 name = self._key(key)
-1017 151 put(name, value)
-1019 152 self._data[name] = value
-1023 154 def __delitem__(self, key: str) -> None:
-1028 155 name = self._key(key)
-1030 156 remove(name)
-1032 157 if name not in self._data:
-1035 158 raise KeyError(key)
-1040 159 del self._data[name]
-1046 161 def __contains__(self, key: str) -> bool:
-1050 162 return self._key(key) in self._data
-1054 164 def __len__(self) -> int:
-1056 165 return len(self._data)
-1060 167 def __iter__(self) -> Iterator[str]:
-1066 171 def __repr__(self) -> str:
-1070 172 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
-1086 173 return f"environ({{{shown}}})"
-1091 175 def get(self, key: str, default: str | None = None) -> str | None:
-1099 177 value = self._data.get(self._key(key))
-1102 178 return default if value is None else value
-1107 180 def keys(self) -> list[str]:
-1109 181 return list(self._data)
-1113 183 def values(self) -> list[str]:
-1115 184 return list(self._data.values())
-1119 186 def items(self) -> list[tuple[str, str]]:
-1121 187 return list(self._data.items())
-1125 189 def copy(self) -> dict[str, str]:
-1127 190 return dict(self._data)
-1131 192 def setdefault(self, key: str, value: str) -> str:
-1137 193 if key not in self:
-1138 194 self[key] = value
-1143 195 return self[key]
-1149 197 def pop(self, key: str, default: str | None = None) -> str | None:
-1158 198 value = self._data.get(self._key(key))
-1160 199 if value is None:
-1161 200 if default is None:
-1163 201 raise KeyError(key)
-1165 202 return default
-1169 203 del self[key]
-1172 204 return value
-1177 206 def update(self, other: dict[str, str]) -> None:
-1182 207 for key, value in other.items():
-1186 208 self[key] = value
-1197 66 def _seconds(ns: int) -> float:
-1199 67 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
-1204 70 def _stat(path: str, follow: int) -> stat_result:
-1210 71 name = encode_path(path)
-1213 72 r = lib.sys_stat(name, follow)
-1220 73 while r == EINTR:
-1221 74 check_signals()
-1223 75 r = lib.sys_stat(name, follow)
-1231 76 if r < 0:
-1233 77 raise path_error(r, path)
-1238 78 return stat_result()
-1257 81 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
-1263 92 if isinstance(path, int):
-1264 93 r = lib.sys_fstat(path)
-1269 94 if r < 0:
-1271 95 raise os_error(r)
-1276 96 return stat_result()
-1281 97 return _stat(fspath(path), 1 if follow_symlinks else 0)
-1290 100 def isjunction(path: StrPath) -> bool:
-1296 102 return lib.sys_is_junction(encode_path(fspath(path))) > 0
-1311 105 def lstat(path: StrPath) -> stat_result:
-1317 111 return _stat(fspath(path), 0)
-1328 211 def put(name: str, value: str) -> None:
-1335 212 if not name or "=" in name:
-1337 213 raise ValueError("illegal environment variable name")
-1341 214 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-1359 215 if r < 0:
-1361 216 raise os_error(r)
-1368 219 def remove(name: str) -> None:
-1374 220 none = b""
-1377 221 r = lib.sys_setenv(encode_path(name), none, 1)
-1392 222 if r < 0:
-1394 223 raise os_error(r)
-1405 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-1409 19 on_windows: bool = lib.sys_is_windows() != 0
-1412 29 ALLOW_MISSING = AllowMissing()
-1414 226 environ = Environ()
-1421 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+734 25 def __repr__(self) -> str:
+736 26 return "os.path.ALLOW_MISSING"
+751 43 def __init__(self) -> None:
+755 44 self.st_mode = lib.sys_stat_field(0)
+760 45 self.st_ino = lib.sys_stat_field(1)
+765 46 self.st_dev = lib.sys_stat_field(2)
+770 47 self.st_nlink = lib.sys_stat_field(3)
+775 48 self.st_uid = lib.sys_stat_field(4)
+780 49 self.st_gid = lib.sys_stat_field(5)
+785 50 self.st_size = lib.sys_stat_field(6)
+790 51 self.st_atime_ns = lib.sys_stat_field(7)
+795 52 self.st_mtime_ns = lib.sys_stat_field(8)
+800 53 self.st_ctime_ns = lib.sys_stat_field(9)
+805 54 self.st_blksize = lib.sys_stat_field(10)
+810 55 self.st_blocks = lib.sys_stat_field(11)
+814 56 self.st_atime = _seconds(self.st_atime_ns)
+815 57 self.st_mtime = _seconds(self.st_mtime_ns)
+816 58 self.st_ctime = _seconds(self.st_ctime_ns)
+821 60 def _key(self) -> tuple[int, int, int, int, int, int, int, int, int, int]:
+823 62 return (self.st_mode, self.st_ino, self.st_dev, self.st_nlink, self.st_uid, self.st_gid, self.st_size,
+824 63 self.st_atime_ns // 1000000000, self.st_mtime_ns // 1000000000, self.st_ctime_ns // 1000000000)
+829 65 def __eq__(self, other: object) -> bool:
+831 66 return isinstance(other, stat_result) and self._key() == other._key()
+835 68 def __hash__(self) -> int:
+837 69 return hash(self._key())
+841 71 def __repr__(self) -> str:
+846 72 return (f"os.stat_result(st_mode={self.st_mode}, st_ino={self.st_ino}, st_dev={self.st_dev}, st_nlink={self.st_nlink}, "
+847 73 f"st_uid={self.st_uid}, st_gid={self.st_gid}, st_size={self.st_size}, st_atime={self.st_atime_ns // 1000000000}, "
+849 74 f"st_mtime={self.st_mtime_ns // 1000000000}, st_ctime={self.st_ctime_ns // 1000000000})")
+908 179 for key in list(self._data):
+914 180 yield key
+965 137 def __init__(self) -> None:
+971 138 self._data: dict[str, str] = {}
+974 139 i = 0
+976 140 n = lib.sys_environ(i)
+981 141 while n >= 0:
+983 142 entry = decode_name(taken(n))
+988 144 at = entry.find("=")
+990 145 if at > 0:
+991 146 name = entry[:at]
+994 147 self._data[name.upper() if on_windows else name] = entry[at + 1 :]
+999 148 i += 1
+1000 149 n = lib.sys_environ(i)
+1008 151 def _key(self, key: str) -> str:
+1012 152 return key.upper() if on_windows else key
+1016 154 def __getitem__(self, key: str) -> str:
+1021 155 value = self._data.get(self._key(key))
+1023 156 if value is None:
+1025 157 raise KeyError(key)
+1028 158 return value
+1032 160 def __setitem__(self, key: str, value: str) -> None:
+1037 161 name = self._key(key)
+1039 162 put(name, value)
+1041 163 self._data[name] = value
+1045 165 def __delitem__(self, key: str) -> None:
+1050 166 name = self._key(key)
+1052 167 remove(name)
+1054 168 if name not in self._data:
+1057 169 raise KeyError(key)
+1062 170 del self._data[name]
+1068 172 def __contains__(self, key: str) -> bool:
+1072 173 return self._key(key) in self._data
+1076 175 def __len__(self) -> int:
+1078 176 return len(self._data)
+1082 178 def __iter__(self) -> Iterator[str]:
+1088 182 def __repr__(self) -> str:
+1092 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
+1108 184 return f"environ({{{shown}}})"
+1113 186 def get(self, key: str, default: str | None = None) -> str | None:
+1121 188 value = self._data.get(self._key(key))
+1124 189 return default if value is None else value
+1129 191 def keys(self) -> list[str]:
+1131 192 return list(self._data)
+1135 194 def values(self) -> list[str]:
+1137 195 return list(self._data.values())
+1141 197 def items(self) -> list[tuple[str, str]]:
+1143 198 return list(self._data.items())
+1147 200 def copy(self) -> dict[str, str]:
+1149 201 return dict(self._data)
+1153 203 def setdefault(self, key: str, value: str) -> str:
+1159 204 if key not in self:
+1160 205 self[key] = value
+1165 206 return self[key]
+1171 208 def pop(self, key: str, default: str | None = None) -> str | None:
+1180 209 value = self._data.get(self._key(key))
+1182 210 if value is None:
+1183 211 if default is None:
+1185 212 raise KeyError(key)
+1187 213 return default
+1191 214 del self[key]
+1194 215 return value
+1199 217 def update(self, other: dict[str, str]) -> None:
+1204 218 for key, value in other.items():
+1208 219 self[key] = value
+1219 77 def _seconds(ns: int) -> float:
+1221 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
+1226 81 def _stat(path: str, follow: int) -> stat_result:
+1232 82 name = encode_path(path)
+1235 83 r = lib.sys_stat(name, follow)
+1242 84 while r == EINTR:
+1243 85 check_signals()
+1245 86 r = lib.sys_stat(name, follow)
+1253 87 if r < 0:
+1255 88 raise path_error(r, path)
+1260 89 return stat_result()
+1279 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+1285 103 if isinstance(path, int):
+1286 104 r = lib.sys_fstat(path)
+1291 105 if r < 0:
+1293 106 raise os_error(r)
+1298 107 return stat_result()
+1303 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
+1312 111 def isjunction(path: StrPath) -> bool:
+1318 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
+1333 116 def lstat(path: StrPath) -> stat_result:
+1339 122 return _stat(fspath(path), 0)
+1350 222 def put(name: str, value: str) -> None:
+1357 223 if not name or "=" in name:
+1359 224 raise ValueError("illegal environment variable name")
+1363 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+1381 226 if r < 0:
+1383 227 raise os_error(r)
+1390 230 def remove(name: str) -> None:
+1396 231 none = b""
+1399 232 r = lib.sys_setenv(encode_path(name), none, 1)
+1414 233 if r < 0:
+1416 234 raise os_error(r)
+1427 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1431 19 on_windows: bool = lib.sys_is_windows() != 0
+1434 29 ALLOW_MISSING = AllowMissing()
+1436 237 environ = Environ()
+1443 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 738 37 def normcase(s: StrPath) -> str:

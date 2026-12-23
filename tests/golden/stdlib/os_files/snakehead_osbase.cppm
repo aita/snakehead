@@ -16,6 +16,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -316,13 +317,25 @@ struct stat_result : snakehead::Object {
     // L43: def __init__(self) -> None:
     void init_();
 
-    // L60: def __repr__(self) -> str:
+    // L60: def _key(self) -> tuple[int, int, int, int, int, int, int, int, int, int]:
+    // What CPython's tuple holds.
+    SNK_SMALL std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> _key();
+
+    // L65: def __eq__(self, other: object) -> bool:
+    bool eq_(stat_result* other);
+
+    // L68: def __hash__(self) -> int:
+    SNK_SMALL snakehead::Int hash_();
+
+    // L71: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
+inline std::uint64_t hash_key(stat_result* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(stat_result* a, stat_result* b) { return snakehead::py_eq(a, b); }
 
-// L123: class Environ:
+// L134: class Environ:
 // os.environ: the environment as the program found it, and what it sets there since.
 struct Environ : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -376,7 +389,7 @@ inline bool on_windows{};
 inline AllowMissing* ALLOW_MISSING{};
 inline Environ* environ_{};
 
-// L167: def __iter__(self) -> Iterator[str]:
+// L178: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Environ_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -410,17 +423,17 @@ snakehead::str getcwd();
 
 namespace snk::snakehead_osbase {
 
-// L66: def _seconds(ns: int) -> float:
+// L77: def _seconds(ns: int) -> float:
 SNK_SMALL double _seconds(snakehead::Int ns);
 
-// L70: def _stat(path: str, follow: int) -> stat_result:
+// L81: def _stat(path: str, follow: int) -> stat_result:
 stat_result* snk_u_Zustat(snakehead::str path, snakehead::Int follow);
 
 }  // namespace snk::snakehead_osbase
 
 export namespace snk::snakehead_osbase {
 
-// L81: def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+// L92: def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
 // Perform a stat system call on the given path.
 //
 // path
@@ -433,11 +446,11 @@ export namespace snk::snakehead_osbase {
 stat_result* stat(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int,
                   snakehead::str> path, bool follow_symlinks = true);
 
-// L100: def isjunction(path: StrPath) -> bool:
+// L111: def isjunction(path: StrPath) -> bool:
 // Test whether a path is a junction
 SNK_SMALL bool isjunction(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L105: def lstat(path: StrPath) -> stat_result:
+// L116: def lstat(path: StrPath) -> stat_result:
 // Perform a stat system call on the given path, without following symbolic links.
 //
 // Like stat(), but do not follow symbolic links.
@@ -448,10 +461,10 @@ SNK_SMALL stat_result* lstat(std::variant<::snk::snakehead_files::PathLike*, sna
 
 namespace snk::snakehead_osbase {
 
-// L211: def put(name: str, value: str) -> None:
+// L222: def put(name: str, value: str) -> None:
 void put(snakehead::str name, snakehead::str value);
 
-// L219: def remove(name: str) -> None:
+// L230: def remove(name: str) -> None:
 void remove(snakehead::str name);
 
 }  // namespace snk::snakehead_osbase

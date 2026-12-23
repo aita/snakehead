@@ -21,6 +21,9 @@ class stat_result: heap
   field st_mtime: float
   field st_ctime: float
   def __init__() -> None: may raise Exception; may allocate
+  def _key() -> tuple[int, int, int, int, int, int, int, int, int, int]: may allocate
+  def __eq__(other: stat_result) -> bool: may allocate
+  def __hash__() -> int: may allocate
   def __repr__() -> str: may allocate
 def _seconds(ns: int) -> float: may allocate
 def _stat(path: str, follow: int) -> stat_result: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path, follow
@@ -51,4 +54,4 @@ def put(name: str, value: str) -> None: may raise ValueError, Exception, Unicode
 def remove(name: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes name
 def Environ___iter__(self: Environ) -> Iterator[str]: generator; may allocate; escapes self
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface ad2964dccbd78e2454e6254b8ba0cee8
+cpp-interface 84f2a7f139eb3edfa2e2b1e819016564

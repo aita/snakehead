@@ -47,8 +47,8 @@ snakehead::str PurePath::format_(snakehead::str)
     return str_();
 }
 
-// L66: def __init__(self, *args: StrPath) -> None:
-void PurePath::init_(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+// L76: def __init__(self, *args: "str | PurePath | os.PathLike[str]") -> None:
+void PurePath::init_(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*,
                      snakehead::str>> args)
 {
     SNK_LIB_FRAME(void);
@@ -59,27 +59,27 @@ void PurePath::init_(snakehead::tuple_of<std::variant<::snk::snakehead_files::Pa
     snakehead::list<snakehead::str> empty;
     _tail = snakehead::stored<snakehead::list<snakehead::str>>(this, empty);
     bool windows = _is_windows();
-    SNK_CHECK(73);
+    SNK_CHECK(83);
     snakehead::str path = "";
     bool first = true;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(args), snakehead::str,
-              std::variant<::snk::snakehead_files::PathLike*, snakehead::str>, snakehead::str,
+              std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str>,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              std::tuple<snakehead::str, snakehead::str, snakehead::str>, std::tuple<snakehead::str,
-              snakehead::str, snakehead::str>, snakehead::list<snakehead::str>);
+              snakehead::str, std::tuple<snakehead::str, snakehead::str, snakehead::str>,
+              std::tuple<snakehead::str, snakehead::str, snakehead::str>,
+              snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, args);
     snakehead::shadow::root<2>(snk_roots_, path);
-    for (std::variant<::snk::snakehead_files::PathLike*, snakehead::str> arg : args) {
+    for (std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str> arg : args) {
         snakehead::shadow::root<3>(snk_roots_, arg);
-        snakehead::str piece = arg.index() == 1 ? *std::get_if<1>(&arg) : (*std::get_if<0>(&arg))->snk_u_ZuZufspath_Zu();
+        snakehead::str piece = ::snk::pathlib::_text_of(arg, windows);
         snakehead::shadow::root<4>(snk_roots_, piece);
-        snakehead::shadow::root<3>(snk_roots_, arg);
         if (first) {
             snakehead::shadow::root<2>(snk_roots_, path = piece);
             first = false;
         } else {
-            // L82: path = ntpath.join(path, piece) if windows else posixpath.join(path, piece)
+            // L92: path = ntpath.join(path, piece) if windows else posixpath.join(path, piece)
             snakehead::str value_1;
             snakehead::shadow::root<5>(snk_roots_, value_1);
             if (windows) {
@@ -87,7 +87,7 @@ void PurePath::init_(snakehead::tuple_of<std::variant<::snk::snakehead_files::Pa
                                                             snakehead::str>{std::in_place_index<1>, path},
                                                             snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                             snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, piece}});
-                SNK_CHECK(82);
+                SNK_CHECK(92);
                 snakehead::shadow::root<5>(snk_roots_, value_1 = join_1);
             } else {
                 snakehead::shadow::root<5>(snk_roots_,
@@ -111,7 +111,7 @@ void PurePath::init_(snakehead::tuple_of<std::variant<::snk::snakehead_files::Pa
         snakehead::shadow::root<9>(snk_roots_, sep = "\\");
         snakehead::shadow::root<2>(snk_roots_, path = path.replace("/", sep));
         snakehead::shadow::root<9>(snk_roots_, sep);
-        // L91: drv, root, rel = ntpath.splitroot(path)
+        // L101: drv, root, rel = ntpath.splitroot(path)
         std::tuple<snakehead::str, snakehead::str, snakehead::str> values_1 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                        snakehead::str>{std::in_place_index<1>, path});
         snakehead::shadow::root<10>(snk_roots_, values_1);
@@ -126,7 +126,7 @@ void PurePath::init_(snakehead::tuple_of<std::variant<::snk::snakehead_files::Pa
             snakehead::shadow::root<9>(snk_roots_, sep);
             snakehead::list<snakehead::str> drv_parts = drv.split(sep);
             snakehead::shadow::root<9>(snk_roots_, sep);
-            SNK_CHECK(93);
+            SNK_CHECK(103);
             if (snakehead::len(drv_parts) == 4 && drv_parts[2] != "?" && drv_parts[2] != ".") {
                 snakehead::shadow::root<7>(snk_roots_, root = sep);
             } else if (snakehead::len(drv_parts) == 6) {
@@ -136,7 +136,7 @@ void PurePath::init_(snakehead::tuple_of<std::variant<::snk::snakehead_files::Pa
             snakehead::shadow::root<9>(snk_roots_, sep);
         }
     } else if (path.slice(0, 1) == "/") {
-        // L101: drv, root, rel = posixpath.splitroot(path)
+        // L111: drv, root, rel = posixpath.splitroot(path)
         std::tuple<snakehead::str, snakehead::str, snakehead::str> values_2 = ::snk::posixpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                           snakehead::str>{std::in_place_index<1>, path});
         snakehead::shadow::root<11>(snk_roots_, values_2);
@@ -151,75 +151,76 @@ void PurePath::init_(snakehead::tuple_of<std::variant<::snk::snakehead_files::Pa
     snakehead::shadow::unroot<2>(snk_roots_);
     _drv = snakehead::stored<snakehead::str>(this, drv);
     _root = snakehead::stored<snakehead::str>(this, root);
-    snakehead::list<snakehead::str> snk_h_comp_104_21;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_104_21);
-    // L104: [x for x in rel.split(sep) if x and x != "."]
+    snakehead::list<snakehead::str> snk_h_comp_114_21;
+    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_114_21);
+    // L114: [x for x in rel.split(sep) if x and x != "."]
     snakehead::list<snakehead::str> tmp_1 = rel.split(sep);
     snakehead::shadow::root<9>(snk_roots_, sep);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(104);
-    for (snakehead::str snk_h_v_x_104_21 : tmp_1) {
-        if (snakehead::len(snk_h_v_x_104_21) != 0 && snk_h_v_x_104_21 != ".") {
-            snk_h_comp_104_21.append(snk_h_v_x_104_21);
+    SNK_CHECK(114);
+    for (snakehead::str snk_h_v_x_114_21 : tmp_1) {
+        if (snakehead::len(snk_h_v_x_114_21) != 0 && snk_h_v_x_114_21 != ".") {
+            snk_h_comp_114_21.append(snk_h_v_x_114_21);
         }
     }
-    _tail = snakehead::stored<snakehead::list<snakehead::str>>(this, snk_h_comp_104_21);
+    _tail = snakehead::stored<snakehead::list<snakehead::str>>(this, snk_h_comp_114_21);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::str shown = ::snk::pathlib::_format(windows, drv, root, _tail);
-    SNK_CHECK(105);
+    SNK_CHECK(115);
     _str = snakehead::stored<snakehead::str>(this, snakehead::len(shown) != 0 ? shown : ".");
 }
 
-// L108: def _is_windows(self) -> bool:
+// L118: def _is_windows(self) -> bool:
 bool PurePath::_is_windows()
 {
     return ::snk::os::name == "nt";
 }
 
-// L111: def _made(self, path: str) -> Self:
+// L121: def _made(self, path: str) -> Self:
 SNK_SMALL PurePath* PurePath::_made(snakehead::str path)
 {
     SNK_LIB_FRAME(PurePath*);
-    // L112: return type(self)(path)
+    // L122: return type(self)(path)
     SNK_ROOTS(snakehead::ctx(), decltype(path));
     snakehead::shadow::root<0>(snk_roots_, path);
     PurePath* snk_h_new_0_PurePath_1_1 = snk_h_new_0_PurePath_1(std::variant<::snk::snakehead_files::PathLike*,
-                                                                snakehead::str>{std::in_place_index<1>, path});
-    SNK_CHECK(112);
+                                                                PurePath*,
+                                                                snakehead::str>{std::in_place_index<2>, path});
+    SNK_CHECK(122);
     return snk_h_new_0_PurePath_1_1;
 }
 
-// L114: def _of_parts(self, drv: str, root: str, tail: list[str]) -> Self:
+// L124: def _of_parts(self, drv: str, root: str, tail: list[str]) -> Self:
 SNK_SMALL PurePath* PurePath::_of_parts(snakehead::str drv, snakehead::str root,
                                         snakehead::list<snakehead::str> tail)
 {
     SNK_LIB_FRAME(PurePath*);
-    // L115: return self._made(_format(self._windows, drv, root, tail))
+    // L125: return self._made(_format(self._windows, drv, root, tail))
     snakehead::str _format_1 = ::snk::pathlib::_format(_windows, drv, root, tail);
-    SNK_CHECK(115);
+    SNK_CHECK(125);
     PurePath* _made_1 = _made(_format_1);
-    SNK_CHECK(115);
+    SNK_CHECK(125);
     return _made_1;
 }
 
-// L117: def _joined(self, others: list[StrPath]) -> str:
+// L127: def _joined(self, others: "list[str | PurePath | os.PathLike[str]]") -> str:
 snakehead::str PurePath::_joined(snakehead::list<std::variant<::snk::snakehead_files::PathLike*,
-                                 snakehead::str>> others)
+                                 PurePath*, snakehead::str>> others)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::str path = _str;
     SNK_ROOTS(snakehead::ctx(), decltype(others), snakehead::str,
-              std::variant<::snk::snakehead_files::PathLike*, snakehead::str>, snakehead::str,
-              snakehead::str);
+              std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str>,
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, others);
     snakehead::shadow::root<1>(snk_roots_, path);
-    for (std::variant<::snk::snakehead_files::PathLike*, snakehead::str> other : others) {
+    for (std::variant<::snk::snakehead_files::PathLike*, PurePath*,
+         snakehead::str> other : others) {
         snakehead::shadow::root<2>(snk_roots_, other);
-        snakehead::str piece = other.index() == 1 ? *std::get_if<1>(&other) : (*std::get_if<0>(&other))->snk_u_ZuZufspath_Zu();
+        snakehead::str piece = ::snk::pathlib::_text_of(other, _windows);
         snakehead::shadow::root<3>(snk_roots_, piece);
-        snakehead::shadow::root<2>(snk_roots_, other);
-        // L121: path = ntpath.join(path, piece) if self._windows else posixpath.join(path, piece)
+        // L131: path = ntpath.join(path, piece) if self._windows else posixpath.join(path, piece)
         snakehead::str value_1;
         snakehead::shadow::root<4>(snk_roots_, value_1);
         if (_windows) {
@@ -227,7 +228,7 @@ snakehead::str PurePath::_joined(snakehead::list<std::variant<::snk::snakehead_f
                                                         snakehead::str>{std::in_place_index<1>, path},
                                                         snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                         snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, piece}});
-            SNK_CHECK(121);
+            SNK_CHECK(131);
             snakehead::shadow::root<4>(snk_roots_, value_1 = join_1);
         } else {
             snakehead::shadow::root<4>(snk_roots_,
@@ -240,32 +241,32 @@ snakehead::str PurePath::_joined(snakehead::list<std::variant<::snk::snakehead_f
     return path;
 }
 
-// L124: def with_segments(self, *pathsegments: StrPath) -> Self:
+// L134: def with_segments(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
 // Construct a new path object from any number of path-like objects.
 // Subclasses may override this method to customize how new path objects
 // are created from methods like `iterdir()`.
 PurePath* PurePath::with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                  snakehead::str>> pathsegments)
+                                  PurePath*, snakehead::str>> pathsegments)
 {
     SNK_LIB_FRAME(PurePath*);
     snakehead::str path = "";
-    std::int64_t snk_h_count129_26 = 0;
+    std::int64_t snk_h_count139_26 = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(pathsegments), snakehead::str,
-              std::variant<::snk::snakehead_files::PathLike*, snakehead::str>,
+              std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str>,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, pathsegments);
     snakehead::shadow::root<1>(snk_roots_, path);
-    for (std::variant<::snk::snakehead_files::PathLike*,
-         snakehead::str> snk_h_counted129_26 : pathsegments) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_counted129_26);
-        auto snk_held_23 = std::pair<snakehead::Int, std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{snk_h_count129_26,
-                                                                                                                      snk_h_counted129_26};
+    for (std::variant<::snk::snakehead_files::PathLike*, PurePath*,
+         snakehead::str> snk_h_counted139_26 : pathsegments) {
+        snakehead::shadow::root<2>(snk_roots_, snk_h_counted139_26);
+        auto snk_held_23 = std::pair<snakehead::Int, std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str>>{snk_h_count139_26,
+                                                                                                                                 snk_h_counted139_26};
         snakehead::shadow::root<3>(snk_roots_, snk_held_23);
         auto& [i, segment] = snk_held_23;
-        snk_h_count129_26 += 1;
-        snakehead::str piece = segment.index() == 1 ? *std::get_if<1>(&segment) : (*std::get_if<0>(&segment))->snk_u_ZuZufspath_Zu();
+        snk_h_count139_26 += 1;
+        snakehead::str piece = ::snk::pathlib::_text_of(segment, _windows);
         snakehead::shadow::root<4>(snk_roots_, piece);
-        // L131: path = piece if i == 0 else ntpath.join(path, piece) if self._windows else posixpath.join(path, piece)
+        // L141: path = piece if i == 0 else ntpath.join(path, piece) if self._windows else posixpath.join(path, piece)
         snakehead::str value_1;
         snakehead::shadow::root<5>(snk_roots_, value_1);
         if (i == 0) {
@@ -278,7 +279,7 @@ PurePath* PurePath::with_segments(snakehead::tuple_of<std::variant<::snk::snakeh
                                                             snakehead::str>{std::in_place_index<1>, path},
                                                             snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                             snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, piece}});
-                SNK_CHECK(131);
+                SNK_CHECK(141);
                 snakehead::shadow::root<6>(snk_roots_, value_2 = join_1);
             } else {
                 snakehead::shadow::root<6>(snk_roots_,
@@ -291,60 +292,59 @@ PurePath* PurePath::with_segments(snakehead::tuple_of<std::variant<::snk::snakeh
         snakehead::shadow::root<1>(snk_roots_, path = value_1);
         snakehead::shadow::unroot<5>(snk_roots_);
     }
-    // L132: return self._made(path)
+    // L142: return self._made(path)
     PurePath* _made_1 = _made(path);
-    SNK_CHECK(132);
+    SNK_CHECK(142);
     return _made_1;
 }
 
-// L134: def joinpath(self, *pathsegments: StrPath) -> Self:
+// L144: def joinpath(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
 // Combine this path with one or several arguments, and return a
 // new path representing either a subpath (if all arguments are relative
 // paths) or a totally different path (if one of the arguments is
 // anchored).
 SNK_SMALL PurePath* PurePath::joinpath(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                       snakehead::str>> pathsegments)
+                                       PurePath*, snakehead::str>> pathsegments)
 {
     SNK_LIB_FRAME(PurePath*);
-    // L139: return self._made(self._joined(list(pathsegments)))
+    // L149: return self._made(self._joined(list(pathsegments)))
     SNK_ROOTS(snakehead::ctx(), decltype(pathsegments));
     snakehead::shadow::root<0>(snk_roots_, pathsegments);
     snakehead::str _joined_1 = _joined(pathsegments.copy());
-    SNK_CHECK(139);
+    SNK_CHECK(149);
     PurePath* _made_1 = _made(_joined_1);
-    SNK_CHECK(139);
+    SNK_CHECK(149);
     return _made_1;
 }
 
-// L141: def __truediv__(self, key: StrPath) -> Self:
-SNK_SMALL PurePath* PurePath::operator/(std::variant<::snk::snakehead_files::PathLike*,
+// L151: def __truediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
+SNK_SMALL PurePath* PurePath::operator/(std::variant<::snk::snakehead_files::PathLike*, PurePath*,
                                         snakehead::str> key)
 {
     SNK_LIB_FRAME(PurePath*);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L142: return self._made(self._joined([key]))
+    // L152: return self._made(self._joined([key]))
     SNK_ROOTS(snakehead::ctx(), decltype(key));
     snakehead::shadow::root<0>(snk_roots_, key);
     snakehead::str _joined_1 = _joined(snakehead::list<std::variant<::snk::snakehead_files::PathLike*,
-                                       snakehead::str>>{key});
-    SNK_CHECK(142);
+                                       PurePath*, snakehead::str>>{key});
+    SNK_CHECK(152);
     PurePath* _made_1 = _made(_joined_1);
-    SNK_CHECK(142);
+    SNK_CHECK(152);
     return _made_1;
 }
 
-// L144: def __rtruediv__(self, key: StrPath) -> Self:
-PurePath* PurePath::snk_u_ZuZurtruediv_Zu(std::variant<::snk::snakehead_files::PathLike*,
+// L154: def __rtruediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
+PurePath* PurePath::snk_u_ZuZurtruediv_Zu(std::variant<::snk::snakehead_files::PathLike*, PurePath*,
                                           snakehead::str> key)
 {
     SNK_LIB_FRAME(PurePath*);
     SNK_ROOTS(snakehead::ctx(), decltype(key), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, key);
-    snakehead::str piece = key.index() == 1 ? *std::get_if<1>(&key) : (*std::get_if<0>(&key))->snk_u_ZuZufspath_Zu();
+    snakehead::str piece = ::snk::pathlib::_text_of(key, _windows);
     snakehead::shadow::root<1>(snk_roots_, piece);
-    snakehead::shadow::root<0>(snk_roots_, key);
-    // L146: return self._made(ntpath.join(piece, self._str) if self._windows else posixpath.join(piece, self._str))
+    // L156: return self._made(ntpath.join(piece, self._str) if self._windows else posixpath.join(piece, self._str))
     snakehead::str value_1;
     snakehead::shadow::root<2>(snk_roots_, value_1);
     if (_windows) {
@@ -352,7 +352,7 @@ PurePath* PurePath::snk_u_ZuZurtruediv_Zu(std::variant<::snk::snakehead_files::P
                                                     snakehead::str>{std::in_place_index<1>, piece},
                                                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                     snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, _str}});
-        SNK_CHECK(146);
+        SNK_CHECK(156);
         snakehead::shadow::root<2>(snk_roots_, value_1 = join_1);
     } else {
         snakehead::shadow::root<2>(snk_roots_,
@@ -360,11 +360,11 @@ PurePath* PurePath::snk_u_ZuZurtruediv_Zu(std::variant<::snk::snakehead_files::P
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     PurePath* _made_1 = _made(value_1);
-    SNK_CHECK(146);
+    SNK_CHECK(156);
     return _made_1;
 }
 
-// L148: def _kind(self) -> str:
+// L158: def _kind(self) -> str:
 // The class's name in CPython.
 SNK_SMALL snakehead::str PurePath::_kind()
 {
@@ -381,7 +381,7 @@ SNK_SMALL snakehead::str PurePath::_kind()
     return name;
 }
 
-// L157: def __repr__(self) -> str:
+// L167: def __repr__(self) -> str:
 snakehead::str PurePath::repr_()
 {
     snakehead::Unrooted unrooted_;
@@ -390,13 +390,13 @@ snakehead::str PurePath::repr_()
     return snakehead::format(_kind(), "(", snakehead::repr(as_posix()), ")");
 }
 
-// L160: def __fspath__(self) -> str:
+// L170: def __fspath__(self) -> str:
 SNK_SMALL snakehead::str PurePath::snk_u_ZuZufspath_Zu()
 {
     return _str;
 }
 
-// L163: def __str__(self) -> str:
+// L173: def __str__(self) -> str:
 // Return the string representation of the path, suitable for
 // passing to system calls.
 SNK_SMALL snakehead::str PurePath::str_()
@@ -404,20 +404,20 @@ SNK_SMALL snakehead::str PurePath::str_()
     return _str;
 }
 
-// L168: def _normcase(self) -> str:
+// L178: def _normcase(self) -> str:
 SNK_SMALL snakehead::str PurePath::_normcase()
 {
     return _windows ? _str.lower() : _str;
 }
 
-// L171: def __hash__(self) -> int:
+// L181: def __hash__(self) -> int:
 SNK_SMALL snakehead::Int PurePath::hash_()
 {
     snakehead::Unrooted unrooted_;
     return snakehead::hash_str(_normcase());
 }
 
-// L174: def __eq__(self, other: object) -> bool:
+// L184: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool PurePath::eq_(PurePath* other)
 {
     snakehead::Unrooted unrooted_;
@@ -429,83 +429,83 @@ SNK_SMALL bool PurePath::eq_(PurePath* other)
     return _windows == other->_windows && _normcase() == other->_normcase();
 }
 
-// L179: def _compared(self, other: "PurePath") -> int:
+// L189: def _compared(self, other: "PurePath") -> int:
 snakehead::Int PurePath::_compared(PurePath* other)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::str, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, other);
     if (_windows != other->_windows) {
-        // L181: raise TypeError(f"'<' not supported between instances of '{self._kind()}' and '{other._kind()}'")
+        // L191: raise TypeError(f"'<' not supported between instances of '{self._kind()}' and '{other._kind()}'")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'<' not supported between instances of '", _kind(), "' and '", other->_kind(), "'"))),
-                  181);
+                  191);
     }
     snakehead::str sep = _windows ? snakehead::str("\\") : snakehead::str("/");
     snakehead::shadow::root<1>(snk_roots_, sep);
     snakehead::list<snakehead::str> a = _normcase().split(sep);
     snakehead::shadow::root<2>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, sep);
-    SNK_CHECK(183);
+    SNK_CHECK(193);
     snakehead::list<snakehead::str> b = other->_normcase().split(sep);
     snakehead::shadow::root<1>(snk_roots_, sep);
-    SNK_CHECK(184);
+    SNK_CHECK(194);
     return a < b ? snakehead::Int(-1) : b < a ? snakehead::Int(1) : snakehead::Int(0);
 }
 
-// L187: def _snk_sort_key(self) -> list[str]:
+// L197: def _snk_sort_key(self) -> list[str]:
 // What sorted() compares (Check.own_sort_key).
 SNK_SMALL snakehead::list<snakehead::str> PurePath::_snk_sort_key()
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    // L189: return self._normcase().split("\\" if self._windows else "/")
+    // L199: return self._normcase().split("\\" if self._windows else "/")
     snakehead::list<snakehead::str> tmp_1 = _normcase().split(_windows ? snakehead::str("\\") : snakehead::str("/"));
-    SNK_CHECK(189);
+    SNK_CHECK(199);
     return tmp_1;
 }
 
-// L191: def __lt__(self, other: "PurePath") -> bool:
+// L201: def __lt__(self, other: "PurePath") -> bool:
 SNK_SMALL bool PurePath::snk_u_ZuZult_Zu(PurePath* other)
 {
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
-    // L192: return self._compared(other) < 0
+    // L202: return self._compared(other) < 0
     snakehead::Int _compared_1 = _compared(other);
-    SNK_CHECK(192);
+    SNK_CHECK(202);
     return _compared_1 < 0;
 }
 
-// L194: def __le__(self, other: "PurePath") -> bool:
+// L204: def __le__(self, other: "PurePath") -> bool:
 SNK_SMALL bool PurePath::snk_u_ZuZule_Zu(PurePath* other)
 {
     SNK_LIB_FRAME(bool);
-    // L195: return self._compared(other) <= 0
+    // L205: return self._compared(other) <= 0
     snakehead::Int _compared_1 = _compared(other);
-    SNK_CHECK(195);
+    SNK_CHECK(205);
     return _compared_1 <= 0;
 }
 
-// L197: def __gt__(self, other: "PurePath") -> bool:
+// L207: def __gt__(self, other: "PurePath") -> bool:
 SNK_SMALL bool PurePath::snk_u_ZuZugt_Zu(PurePath* other)
 {
     SNK_LIB_FRAME(bool);
-    // L198: return self._compared(other) > 0
+    // L208: return self._compared(other) > 0
     snakehead::Int _compared_1 = _compared(other);
-    SNK_CHECK(198);
+    SNK_CHECK(208);
     return _compared_1 > 0;
 }
 
-// L200: def __ge__(self, other: "PurePath") -> bool:
+// L210: def __ge__(self, other: "PurePath") -> bool:
 SNK_SMALL bool PurePath::snk_u_ZuZuge_Zu(PurePath* other)
 {
     SNK_LIB_FRAME(bool);
-    // L201: return self._compared(other) >= 0
+    // L211: return self._compared(other) >= 0
     snakehead::Int _compared_1 = _compared(other);
-    SNK_CHECK(201);
+    SNK_CHECK(211);
     return _compared_1 >= 0;
 }
 
-// L203: def as_posix(self) -> str:
+// L213: def as_posix(self) -> str:
 // Return the string representation of the path with forward (/)
 // slashes.
 SNK_SMALL snakehead::str PurePath::as_posix()
@@ -513,28 +513,28 @@ SNK_SMALL snakehead::str PurePath::as_posix()
     return _windows ? _str.replace("\\", "/") : _str;
 }
 
-// L209: def drive(self) -> str:
+// L219: def drive(self) -> str:
 // The drive prefix (letter or UNC path), if any.
 SNK_SMALL snakehead::str PurePath::drive()
 {
     return _drv;
 }
 
-// L214: def root(self) -> str:
+// L224: def root(self) -> str:
 // The root of the path, if any.
 SNK_SMALL snakehead::str PurePath::root()
 {
     return _root;
 }
 
-// L219: def anchor(self) -> str:
+// L229: def anchor(self) -> str:
 // The concatenation of the drive and root, or ''.
 SNK_SMALL snakehead::str PurePath::anchor()
 {
     return _drv + _root;
 }
 
-// L224: def parts(self) -> tuple[str, ...]:
+// L234: def parts(self) -> tuple[str, ...]:
 // An object providing sequence-like access to the
 // components in the filesystem path.
 SNK_SMALL snakehead::tuple_of<snakehead::str> PurePath::parts()
@@ -545,7 +545,7 @@ SNK_SMALL snakehead::tuple_of<snakehead::str> PurePath::parts()
     return snakehead::len(anchor) != 0 ? snakehead::to_tuple(snakehead::list<snakehead::str>{anchor} + _tail) : snakehead::to_tuple(_tail);
 }
 
-// L231: def parent(self) -> Self:
+// L241: def parent(self) -> Self:
 // The logical parent of the path.
 SNK_SMALL PurePath* PurePath::parent()
 {
@@ -553,13 +553,13 @@ SNK_SMALL PurePath* PurePath::parent()
     if (snakehead::len(_tail) == 0) {
         return this;
     }
-    // L235: return self._of_parts(self._drv, self._root, self._tail[:-1])
+    // L245: return self._of_parts(self._drv, self._root, self._tail[:-1])
     PurePath* _of_parts_1 = _of_parts(_drv, _root, _tail.slice(0, -1));
-    SNK_CHECK(235);
+    SNK_CHECK(245);
     return _of_parts_1;
 }
 
-// L238: def parents(self) -> tuple["PurePath", ...]:
+// L248: def parents(self) -> tuple["PurePath", ...]:
 // A sequence of this path's logical parents.
 snakehead::tuple_of<PurePath*> PurePath::parents()
 {
@@ -568,22 +568,22 @@ snakehead::tuple_of<PurePath*> PurePath::parents()
     SNK_ROOTS(snakehead::ctx(), snakehead::list<PurePath*>);
     snakehead::shadow::root<0>(snk_roots_, found);
     for (std::int64_t n = snakehead::len(_tail).value() - 1; n > -1; n--) {
-        // L242: found.append(self._of_parts(self._drv, self._root, self._tail[:n]))
+        // L252: found.append(self._of_parts(self._drv, self._root, self._tail[:n]))
         PurePath* _of_parts_1 = _of_parts(_drv, _root, _tail.slice(0, n));
-        SNK_CHECK(242);
+        SNK_CHECK(252);
         found.append(_of_parts_1);
     }
     return snakehead::to_tuple(found);
 }
 
-// L246: def name(self) -> str:
+// L256: def name(self) -> str:
 // The final path component, if any.
 SNK_SMALL snakehead::str PurePath::name()
 {
     return snakehead::len(_tail) != 0 ? _tail[-1] : "";
 }
 
-// L250: def with_name(self, name: str) -> Self:
+// L260: def with_name(self, name: str) -> Self:
 // Return a new path with the file name changed.
 PurePath* PurePath::with_name(snakehead::str name)
 {
@@ -592,23 +592,23 @@ PurePath* PurePath::with_name(snakehead::str name)
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, name);
     if (snakehead::len(name) == 0 || name == "." || name.contains("/") || _windows && name.contains("\\")) {
-        // L253: raise ValueError(f"Invalid name {name!r}")
+        // L263: raise ValueError(f"Invalid name {name!r}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid name ", snakehead::repr(name)))),
-                  253);
+                  263);
     }
     if (snakehead::len(_tail) == 0) {
-        // L255: raise ValueError(f"{self!r} has an empty name")
+        // L265: raise ValueError(f"{self!r} has an empty name")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format(snakehead::str(repr_text(this)), " has an empty name"))),
-                  255);
+                  265);
     }
-    // L256: return self._of_parts(self._drv, self._root, self._tail[:-1] + [name])
+    // L266: return self._of_parts(self._drv, self._root, self._tail[:-1] + [name])
     PurePath* _of_parts_1 = _of_parts(_drv, _root,
                                       _tail.slice(0, -1) + snakehead::list<snakehead::str>{name});
-    SNK_CHECK(256);
+    SNK_CHECK(266);
     return _of_parts_1;
 }
 
-// L258: def with_stem(self, stem: str) -> Self:
+// L268: def with_stem(self, stem: str) -> Self:
 // Return a new path with the stem changed.
 PurePath* PurePath::with_stem(snakehead::str stem)
 {
@@ -618,25 +618,25 @@ PurePath* PurePath::with_stem(snakehead::str stem)
     snakehead::shadow::root<1>(snk_roots_, stem);
     snakehead::str suffix = this->suffix();
     snakehead::shadow::root<2>(snk_roots_, suffix);
-    SNK_CHECK(260);
+    SNK_CHECK(270);
     if (snakehead::len(suffix) == 0) {
-        // L262: return self.with_name(stem)
+        // L272: return self.with_name(stem)
         PurePath* with_name_1 = with_name(stem);
-        SNK_CHECK(262);
+        SNK_CHECK(272);
         return with_name_1;
     }
     if (snakehead::len(stem) == 0) {
-        // L265: raise ValueError(f"{self!r} has a non-empty suffix")
+        // L275: raise ValueError(f"{self!r} has a non-empty suffix")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format(snakehead::str(repr_text(this)), " has a non-empty suffix"))),
-                  265);
+                  275);
     }
-    // L266: return self.with_name(stem + suffix)
+    // L276: return self.with_name(stem + suffix)
     PurePath* with_name_2 = with_name(stem + suffix);
-    SNK_CHECK(266);
+    SNK_CHECK(276);
     return with_name_2;
 }
 
-// L268: def with_suffix(self, suffix: str) -> Self:
+// L278: def with_suffix(self, suffix: str) -> Self:
 // Return a new path with the file suffix changed.  If the path
 // has no suffix, add given suffix.  If the given suffix is an empty
 // string, remove the suffix from the path.
@@ -648,30 +648,30 @@ PurePath* PurePath::with_suffix(snakehead::str suffix)
     snakehead::shadow::root<1>(snk_roots_, suffix);
     snakehead::str stem = this->stem();
     snakehead::shadow::root<2>(snk_roots_, stem);
-    SNK_CHECK(272);
+    SNK_CHECK(282);
     if (snakehead::len(stem) == 0) {
-        // L275: raise ValueError(f"{self!r} has an empty name")
+        // L285: raise ValueError(f"{self!r} has an empty name")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format(snakehead::str(repr_text(this)), " has an empty name"))),
-                  275);
+                  285);
     }
     if (snakehead::len(suffix) != 0 && !suffix.startswith(".")) {
-        // L277: raise ValueError(f"Invalid suffix {suffix!r}")
+        // L287: raise ValueError(f"Invalid suffix {suffix!r}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid suffix ", snakehead::repr(suffix)))),
-                  277);
+                  287);
     }
-    // L278: return self.with_name(stem + suffix)
+    // L288: return self.with_name(stem + suffix)
     PurePath* with_name_1 = with_name(stem + suffix);
-    SNK_CHECK(278);
+    SNK_CHECK(288);
     return with_name_1;
 }
 
-// L281: def stem(self) -> str:
+// L291: def stem(self) -> str:
 // The final path component, minus its last suffix.
 snakehead::str PurePath::stem()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::str name = this->name();
-    SNK_CHECK(283);
+    SNK_CHECK(293);
     SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::Int i = name.rfind(".");
@@ -687,16 +687,16 @@ snakehead::str PurePath::stem()
     return name;
 }
 
-// L293: def suffix(self) -> str:
+// L303: def suffix(self) -> str:
 // The final component's last suffix, if any.
 //
 // This includes the leading period. For example: '.txt'
 SNK_SMALL snakehead::str PurePath::suffix()
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L299: name = self.name.lstrip(".")
+    // L309: name = self.name.lstrip(".")
     snakehead::str name_1 = this->name();
-    SNK_CHECK(299);
+    SNK_CHECK(309);
     SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, name_1);
     snakehead::str name = name_1.lstrip(".");
@@ -707,37 +707,37 @@ SNK_SMALL snakehead::str PurePath::suffix()
     return i != -1 ? name.slice(i, snakehead::len(name)) : "";
 }
 
-// L304: def suffixes(self) -> list[str]:
+// L314: def suffixes(self) -> list[str]:
 // A list of the final component's suffixes, if any.
 //
 // These include the leading periods. For example: ['.tar', '.gz']
 snakehead::list<snakehead::str> PurePath::suffixes()
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    snakehead::list<snakehead::str> snk_h_comp_310_15;
-    // L310: ["." + ext for ext in self.name.lstrip(".").split(".")[1:]]
+    snakehead::list<snakehead::str> snk_h_comp_320_15;
+    // L320: ["." + ext for ext in self.name.lstrip(".").split(".")[1:]]
     snakehead::str name_1 = name();
-    SNK_CHECK(310);
+    SNK_CHECK(320);
     SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::str>, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_310_15);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_320_15);
     snakehead::shadow::root<1>(snk_roots_, name_1);
     snakehead::list<snakehead::str> tmp_1 = name_1.lstrip(".").split(".");
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(310);
+    SNK_CHECK(320);
     {
         auto&& snk_held_24 = tmp_1.slice(1, std::int64_t{9223372036854775807});
         snakehead::shadow::root<3>(snk_roots_, snk_held_24);
-        for (snakehead::str snk_h_v_ext_310_15 : snk_held_24) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_ext_310_15);
-            snk_h_comp_310_15.append("." + snk_h_v_ext_310_15);
+        for (snakehead::str snk_h_v_ext_320_15 : snk_held_24) {
+            snakehead::shadow::root<4>(snk_roots_, snk_h_v_ext_320_15);
+            snk_h_comp_320_15.append("." + snk_h_v_ext_320_15);
         }
     }
-    return snk_h_comp_310_15;
+    return snk_h_comp_320_15;
 }
 
-// L312: def _starts_with(self, other: "PurePath") -> bool:
+// L322: def _starts_with(self, other: "PurePath") -> bool:
 // Whether other is this path or one of its parents.
 bool PurePath::_starts_with(PurePath* other)
 {
@@ -746,40 +746,50 @@ bool PurePath::_starts_with(PurePath* other)
     if (snakehead::small(n) > snakehead::len(_tail) || _windows != other->_windows) {
         return false;
     }
-    // L317: return self._of_parts(self._drv, self._root, self._tail[:n]) == other
+    // L327: return self._of_parts(self._drv, self._root, self._tail[:n]) == other
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), PurePath*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, other);
     PurePath* _of_parts_1 = _of_parts(_drv, _root, _tail.slice(0, n));
     snakehead::shadow::root<2>(snk_roots_, _of_parts_1);
-    SNK_CHECK(317);
+    SNK_CHECK(327);
     return snakehead::reflected(_of_parts_1, other,
                                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
 }
 
-// L319: def relative_to(self, other: StrPath, *, walk_up: bool = False) -> Self:
+// L329: def relative_to(self, other: "str | PurePath | os.PathLike[str]", *, walk_up: bool = False) -> Self:
 // Return the relative path to another path identified by the passed
 // arguments.  If the operation is not possible (because this is not
 // related to the other path), raise ValueError.
 //
 // The *walk_up* parameter controls whether `..` may be used to resolve
 // the path.
-PurePath* PurePath::relative_to(std::variant<::snk::snakehead_files::PathLike*,
+PurePath* PurePath::relative_to(std::variant<::snk::snakehead_files::PathLike*, PurePath*,
                                 snakehead::str> other, bool walk_up)
 {
     SNK_LIB_FRAME(PurePath*);
-    SNK_ROOTS(snakehead::ctx(), decltype(other), PurePath*, PurePath*, snakehead::Int,
+    // L336: top: PurePath = other if isinstance(other, PurePath) else self.with_segments(other)
+    SNK_ROOTS(snakehead::ctx(), decltype(other), PurePath*, PurePath*, PurePath*, snakehead::Int,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, other);
-    PurePath* top = with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                  snakehead::str>>{other});
-    snakehead::shadow::root<1>(snk_roots_, top);
-    SNK_CHECK(326);
+    PurePath* value_1;
+    if (other.index() == 1) {
+        snakehead::shadow::root<1>(snk_roots_, value_1 = *std::get_if<1>(&other));
+        snakehead::shadow::root<0>(snk_roots_, other);
+    } else {
+        PurePath* with_segments_1 = with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                                                  PurePath*, snakehead::str>>{other});
+        SNK_CHECK(336);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = static_cast<PurePath*>(with_segments_1));
+    }
+    PurePath* top = value_1;
+    snakehead::shadow::root<2>(snk_roots_, top);
+    snakehead::shadow::unroot<1>(snk_roots_);
     PurePath* above = top;
-    snakehead::shadow::root<2>(snk_roots_, above);
+    snakehead::shadow::root<3>(snk_roots_, above);
     snakehead::Int step = 0;
-    snakehead::shadow::root<3>(snk_roots_, step);
-    // L329: while not self._starts_with(above):
+    snakehead::shadow::root<4>(snk_roots_, step);
+    // L339: while not self._starts_with(above):
     //           if not walk_up:
     //               raise ValueError(f"{str(self)!r} is not in the subpath of {str(top)!r}")
     //           if above.name == "..":
@@ -790,60 +800,67 @@ PurePath* PurePath::relative_to(std::variant<::snk::snakehead_files::PathLike*,
     //           step += 1
     while (true) {
         bool _starts_with_1 = _starts_with(above);
-        SNK_CHECK(329);
+        SNK_CHECK(339);
         if (!(!_starts_with_1))
             break;
         if (!walk_up) {
-            // L331: raise ValueError(f"{str(self)!r} is not in the subpath of {str(top)!r}")
+            // L341: raise ValueError(f"{str(self)!r} is not in the subpath of {str(top)!r}")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format(snakehead::repr(str_()), " is not in the subpath of ", snakehead::repr(top->str_())))),
-                      331);
+                      341);
         }
-        // L332: if above.name == "..":
+        // L342: if above.name == "..":
         //           raise ValueError(f"'..' segment in {str(top)!r} cannot be walked")
         snakehead::str name_1 = above->name();
-        snakehead::shadow::root<4>(snk_roots_, name_1);
-        SNK_CHECK(332);
+        snakehead::shadow::root<5>(snk_roots_, name_1);
+        SNK_CHECK(342);
         if (name_1 == "..") {
-            // L333: raise ValueError(f"'..' segment in {str(top)!r} cannot be walked")
+            // L343: raise ValueError(f"'..' segment in {str(top)!r} cannot be walked")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("'..' segment in ", snakehead::repr(top->str_()), " cannot be walked"))),
-                      333);
+                      343);
         }
-        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::unroot<5>(snk_roots_);
         if (snakehead::len(above->_tail) == 0) {
-            // L335: raise ValueError(f"{str(self)!r} and {str(top)!r} have different anchors")
+            // L345: raise ValueError(f"{str(self)!r} and {str(top)!r} have different anchors")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format(snakehead::repr(str_()), " and ", snakehead::repr(top->str_()), " have different anchors"))),
-                      335);
+                      345);
         }
-        snakehead::shadow::root<2>(snk_roots_, above = above->parent());
-        SNK_CHECK(336);
-        snakehead::shadow::root<3>(snk_roots_, step += 1);
+        snakehead::shadow::root<3>(snk_roots_, above = above->parent());
+        SNK_CHECK(346);
+        snakehead::shadow::root<4>(snk_roots_, step += 1);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    // L338: return self._of_parts("", "", [".."] * step + self._tail[len(above._tail):])
+    snakehead::shadow::unroot<2>(snk_roots_);
+    // L348: return self._of_parts("", "", [".."] * step + self._tail[len(above._tail):])
     PurePath* _of_parts_1 = _of_parts("", "",
                                       snakehead::list<snakehead::str>{".."} * step + _tail.slice(snakehead::len(above->_tail), std::int64_t{9223372036854775807}));
-    SNK_CHECK(338);
+    SNK_CHECK(348);
     return _of_parts_1;
 }
 
-// L340: def is_relative_to(self, other: StrPath) -> bool:
+// L350: def is_relative_to(self, other: "str | PurePath | os.PathLike[str]") -> bool:
 // Return True if the path is relative to another path or False.
-SNK_SMALL bool PurePath::is_relative_to(std::variant<::snk::snakehead_files::PathLike*,
+SNK_SMALL bool PurePath::is_relative_to(std::variant<::snk::snakehead_files::PathLike*, PurePath*,
                                         snakehead::str> other)
 {
     SNK_LIB_FRAME(bool);
-    // L342: return self._starts_with(self.with_segments(other))
-    SNK_ROOTS(snakehead::ctx(), decltype(other));
+    // L352: return self._starts_with(other if isinstance(other, PurePath) else self.with_segments(other))
+    SNK_ROOTS(snakehead::ctx(), decltype(other), PurePath*);
     snakehead::shadow::root<0>(snk_roots_, other);
-    PurePath* with_segments_1 = with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                              snakehead::str>>{other});
-    SNK_CHECK(342);
-    bool _starts_with_1 = _starts_with(with_segments_1);
-    SNK_CHECK(342);
+    PurePath* value_1;
+    if (other.index() == 1) {
+        snakehead::shadow::root<1>(snk_roots_, value_1 = *std::get_if<1>(&other));
+        snakehead::shadow::root<0>(snk_roots_, other);
+    } else {
+        PurePath* with_segments_1 = with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                                                  PurePath*, snakehead::str>>{other});
+        SNK_CHECK(352);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = with_segments_1);
+    }
+    bool _starts_with_1 = _starts_with(value_1);
+    SNK_CHECK(352);
     return _starts_with_1;
 }
 
-// L344: def is_absolute(self) -> bool:
+// L354: def is_absolute(self) -> bool:
 // True if the path is absolute (has both a root and, if applicable,
 // a drive).
 SNK_SMALL bool PurePath::is_absolute()
@@ -852,7 +869,7 @@ SNK_SMALL bool PurePath::is_absolute()
                                            snakehead::str>{std::in_place_index<1>, _str}) : _root != "";
 }
 
-// L349: def as_uri(self) -> str:
+// L359: def as_uri(self) -> str:
 // Return the path as a URI.
 snakehead::str PurePath::as_uri()
 {
@@ -860,153 +877,175 @@ snakehead::str PurePath::as_uri()
     SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str);
     if (!is_absolute()) {
-        // L352: raise ValueError("relative paths can't be expressed as file URIs")
+        // L362: raise ValueError("relative paths can't be expressed as file URIs")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("relative paths can't be expressed as file URIs"))),
-                  352);
+                  362);
     }
     snakehead::str path = as_posix();
     snakehead::shadow::root<0>(snk_roots_, path);
     if (snakehead::len(_drv) == 2 && _drv.code_at(1) == U':') {
-        // L356: return "file:///" + self._drv + _quoted(path[2:])
+        // L366: return "file:///" + self._drv + _quoted(path[2:])
         snakehead::str tmp_1 = "file:///" + _drv;
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
         snakehead::str _quoted_1 = ::snk::pathlib::_quoted(path.slice(2, snakehead::len(path)));
         snakehead::shadow::root<2>(snk_roots_, _quoted_1);
-        SNK_CHECK(356);
+        SNK_CHECK(366);
         return tmp_1 + _quoted_1;
     }
     if (snakehead::len(_drv) != 0) {
-        // L359: return "file:" + _quoted(path)
+        // L369: return "file:" + _quoted(path)
         snakehead::str _quoted_2 = ::snk::pathlib::_quoted(path);
         snakehead::shadow::root<3>(snk_roots_, _quoted_2);
-        SNK_CHECK(359);
+        SNK_CHECK(369);
         return "file:" + _quoted_2;
     }
-    // L361: return "file://" + _quoted(path)
+    // L371: return "file://" + _quoted(path)
     snakehead::str _quoted_3 = ::snk::pathlib::_quoted(path);
     snakehead::shadow::root<4>(snk_roots_, _quoted_3);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(361);
+    SNK_CHECK(371);
     return "file://" + _quoted_3;
 }
 
-// L363: def _folds(self, case_sensitive: bool | None) -> bool:
+// L373: def _folds(self, case_sensitive: bool | None) -> bool:
 SNK_SMALL bool PurePath::_folds(std::variant<bool, std::monostate> case_sensitive)
 {
     return case_sensitive.index() == 1 ? _windows : !*std::get_if<0>(&case_sensitive);
 }
 
-// L366: def full_match(self, pattern: StrPath, *, case_sensitive: bool | None = None) -> bool:
+// L376: def full_match(self, pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive: bool | None = None) -> bool:
 // Return True if this path matches the given glob-style pattern. The
 // pattern is matched against the entire path.
-bool PurePath::full_match(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> pattern,
-                          std::variant<bool, std::monostate> case_sensitive)
+bool PurePath::full_match(std::variant<::snk::snakehead_files::PathLike*, PurePath*,
+                          snakehead::str> pattern, std::variant<bool,
+                          std::monostate> case_sensitive)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS(snakehead::ctx(), decltype(pattern), snakehead::str, snakehead::str);
+    // L379: given: PurePath = pattern if isinstance(pattern, PurePath) else self.with_segments(pattern)
+    SNK_ROOTS(snakehead::ctx(), decltype(pattern), PurePath*, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, pattern);
-    PurePath* given = with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                    snakehead::str>>{pattern});
-    SNK_CHECK(369);
+    PurePath* value_1;
+    if (pattern.index() == 1) {
+        snakehead::shadow::root<1>(snk_roots_, value_1 = *std::get_if<1>(&pattern));
+        snakehead::shadow::root<0>(snk_roots_, pattern);
+    } else {
+        PurePath* with_segments_1 = with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                                                  PurePath*, snakehead::str>>{pattern});
+        SNK_CHECK(379);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = with_segments_1);
+    }
+    PurePath* given = value_1;
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::str path = _str == "." ? "" : _str;
-    snakehead::shadow::root<1>(snk_roots_, path);
+    snakehead::shadow::root<2>(snk_roots_, path);
     snakehead::str whole = given->_str == "." ? "" : given->_str;
-    snakehead::shadow::root<2>(snk_roots_, whole);
-    // L374: return match_parts(path, whole, "\\" if self._windows else "/", self._folds(case_sensitive), True)
+    snakehead::shadow::root<3>(snk_roots_, whole);
+    // L384: return match_parts(path, whole, "\\" if self._windows else "/", self._folds(case_sensitive), True)
     bool match_parts_1 = ::snk::snakehead_glob::match_parts(path, whole,
                                                             _windows ? snakehead::str("\\") : snakehead::str("/"),
                                                             _folds(case_sensitive), true);
-    SNK_CHECK(374);
+    SNK_CHECK(384);
     return match_parts_1;
 }
 
-// L376: def match(self, path_pattern: StrPath, *, case_sensitive: bool | None = None) -> bool:
+// L386: def match(self, path_pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive: bool | None = None) -> bool:
 // Return True if this path matches the given pattern. If the pattern is
 // relative, matching is done from the right; otherwise, the entire path
 // is matched. The recursive wildcard '**' is *not* supported by this
 // method.
-bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path_pattern,
-                     std::variant<bool, std::monostate> case_sensitive)
+bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*,
+                     snakehead::str> path_pattern, std::variant<bool,
+                     std::monostate> case_sensitive)
 {
     SNK_LIB_FRAME(bool);
     SNK_ROOTS(snakehead::ctx(), decltype(path_pattern),
-              snakehead::stack<::snk::snakehead_glob::Pattern>, PurePath*,
+              snakehead::stack<::snk::snakehead_glob::Pattern>, PurePath*, PurePath*,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               ::snk::snakehead_glob::Pattern*, ::snk::snakehead_glob::Pattern*);
     snakehead::shadow::root<0>(snk_roots_, path_pattern);
     snakehead::stack<::snk::snakehead_glob::Pattern> pattern_obj;
     snakehead::shadow::root<1>(snk_roots_, pattern_obj);
-    PurePath* given = with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                    snakehead::str>>{path_pattern});
-    snakehead::shadow::root<2>(snk_roots_, given);
-    SNK_CHECK(381);
+    // L391: given: PurePath = path_pattern if isinstance(path_pattern, PurePath) else self.with_segments(path_pattern)
+    PurePath* value_1;
+    if (path_pattern.index() == 1) {
+        snakehead::shadow::root<2>(snk_roots_, value_1 = *std::get_if<1>(&path_pattern));
+        snakehead::shadow::root<0>(snk_roots_, path_pattern);
+    } else {
+        PurePath* with_segments_1 = with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                                                  PurePath*, snakehead::str>>{path_pattern});
+        SNK_CHECK(391);
+        snakehead::shadow::root<2>(snk_roots_, value_1 = with_segments_1);
+    }
+    PurePath* given = value_1;
+    snakehead::shadow::root<3>(snk_roots_, given);
+    snakehead::shadow::unroot<2>(snk_roots_);
     bool fold = _folds(case_sensitive);
     snakehead::list<snakehead::str> path_parts = parts().copy();
-    snakehead::shadow::root<3>(snk_roots_, path_parts);
+    snakehead::shadow::root<4>(snk_roots_, path_parts);
     snakehead::list<snakehead::str> pattern_parts = given->parts().copy();
-    snakehead::shadow::root<4>(snk_roots_, pattern_parts);
+    snakehead::shadow::root<5>(snk_roots_, pattern_parts);
     if (snakehead::len(pattern_parts) == 0) {
-        // L386: raise ValueError("empty pattern")
+        // L396: raise ValueError("empty pattern")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("empty pattern"))),
-                  386);
+                  396);
     }
     std::int64_t extra = snakehead::len(path_parts).value() - snakehead::len(pattern_parts).value();
     if (extra < 0 || extra > 0 && snakehead::len(given->anchor()) != 0) {
         return false;
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
-    // L390: for i in range(len(pattern_parts)):
+    snakehead::shadow::unroot<3>(snk_roots_);
+    // L400: for i in range(len(pattern_parts)):
     //           if not Pattern(pattern_parts[i], fold, "\\" if self._windows else "/").matches(path_parts[extra + i]):
     //               return False
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<5>(snk_roots_, i_from_1);
+    snakehead::shadow::root<6>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = snakehead::len(pattern_parts);
-    snakehead::shadow::root<6>(snk_roots_, i_to_1);
+    snakehead::shadow::root<7>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<5>(snk_roots_, i_from_1);
-    snakehead::shadow::root<6>(snk_roots_, i_to_1);
+    snakehead::shadow::root<6>(snk_roots_, i_from_1);
+    snakehead::shadow::root<7>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<7>(snk_roots_, i_range_1);
-        snakehead::shadow::root<5>(snk_roots_, i_from_1);
-        snakehead::shadow::root<6>(snk_roots_, i_to_1);
+        snakehead::shadow::root<8>(snk_roots_, i_range_1);
+        snakehead::shadow::root<6>(snk_roots_, i_from_1);
+        snakehead::shadow::root<7>(snk_roots_, i_to_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<8>(snk_roots_, i_big_1);
+        snakehead::shadow::root<9>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<8>(snk_roots_, i_big_1);
-            snakehead::shadow::root<7>(snk_roots_, i_range_1);
-            // L391: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else "/").matches(path_parts[extra + i]):
+            snakehead::shadow::root<9>(snk_roots_, i_big_1);
+            snakehead::shadow::root<8>(snk_roots_, i_range_1);
+            // L401: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else "/").matches(path_parts[extra + i]):
             //           return False
             ::snk::snakehead_glob::Pattern* pattern_1 = snakehead::init_rooted(pattern_obj.make(),
                                                                                pattern_parts[i_big_1],
                                                                                fold,
                                                                                _windows ? snakehead::str("\\") : snakehead::str("/"));
-            snakehead::shadow::root<9>(snk_roots_, pattern_1);
-            SNK_CHECK(391);
+            snakehead::shadow::root<10>(snk_roots_, pattern_1);
+            SNK_CHECK(401);
             bool matches_1 = pattern_1->matches(path_parts[extra + i_big_1.value()]);
-            snakehead::shadow::unroot<9>(snk_roots_);
-            SNK_CHECK(391);
+            snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(401);
             if (!matches_1) {
                 return false;
             }
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L391: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else "/").matches(path_parts[extra + i]):
+            // L401: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else "/").matches(path_parts[extra + i]):
             //           return False
             ::snk::snakehead_glob::Pattern* pattern_2 = snakehead::init_rooted(pattern_obj.make(),
                                                                                pattern_parts[i],
                                                                                fold,
                                                                                _windows ? snakehead::str("\\") : snakehead::str("/"));
-            snakehead::shadow::root<10>(snk_roots_, pattern_2);
-            SNK_CHECK(391);
+            snakehead::shadow::root<11>(snk_roots_, pattern_2);
+            SNK_CHECK(401);
             bool matches_2 = pattern_2->matches(path_parts[extra + i]);
-            snakehead::shadow::unroot<10>(snk_roots_);
-            SNK_CHECK(391);
+            snakehead::shadow::unroot<11>(snk_roots_);
+            SNK_CHECK(401);
             if (!matches_2) {
                 return false;
             }
@@ -1015,19 +1054,19 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, snakehead::
     return true;
 }
 
-// L111: def _made(self, path: str) -> Self:
+// L121: def _made(self, path: str) -> Self:
 PurePath* PurePath::snk_h_new_0_PurePath_1(std::variant<::snk::snakehead_files::PathLike*,
-                                           snakehead::str> snk_h_maker_arg0)
+                                           PurePath*, snakehead::str> snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(PurePath*);
-    // L111: def _made(self, path: str) -> Self:
+    // L121: def _made(self, path: str) -> Self:
     //           return type(self)(path)
     SNK_ROOTS(snakehead::ctx(), decltype(snk_h_maker_arg0));
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
     PurePath* purepath_1 = snakehead::init_rooted(snakehead::make<PurePath>(),
                                                   snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                  snakehead::str>>{snk_h_maker_arg0});
-    SNK_CHECK(111);
+                                                  PurePath*, snakehead::str>>{snk_h_maker_arg0});
+    SNK_CHECK(121);
     return purepath_1;
 }
 
@@ -1048,18 +1087,19 @@ const snakehead::Descriptor PurePath::descriptor{"pathlib.PurePath", nullptr, &P
                                                  snakehead::Kind::Class, 0,
                                                  snakehead::object_offset_of<PurePath>};
 
-// L412: def _is_windows(self) -> bool:
+// L422: def _is_windows(self) -> bool:
 SNK_SMALL bool PurePosixPath::_is_windows()
 {
     return false;
 }
 
-// L405: class PurePosixPath(PurePath):
+// L415: class PurePosixPath(PurePath):
 SNK_SMALL PurePath* PurePosixPath::snk_h_new_0_PurePath_1(std::variant<::snk::snakehead_files::PathLike*,
+                                                          PurePath*,
                                                           snakehead::str> snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(PurePath*);
-    // L405: class PurePosixPath(PurePath):
+    // L415: class PurePosixPath(PurePath):
     //           """PurePath subclass for non-Windows systems.
     //
     //           On a POSIX system, instantiating a PurePath should return this object.
@@ -1072,8 +1112,9 @@ SNK_SMALL PurePath* PurePosixPath::snk_h_new_0_PurePath_1(std::variant<::snk::sn
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
     PurePosixPath* pureposixpath_1 = snakehead::init_rooted(snakehead::make<PurePosixPath>(),
                                                             snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                                                            PurePath*,
                                                             snakehead::str>>{snk_h_maker_arg0});
-    SNK_CHECK(405);
+    SNK_CHECK(415);
     return pureposixpath_1;
 }
 
@@ -1094,18 +1135,19 @@ const snakehead::Descriptor PurePosixPath::descriptor{"pathlib.PurePosixPath",
                                                       snakehead::object_offset_of<PurePosixPath>, 1,
                                                       snakehead::ancestors<PurePath>};
 
-// L423: def _is_windows(self) -> bool:
+// L433: def _is_windows(self) -> bool:
 SNK_SMALL bool PureWindowsPath::_is_windows()
 {
     return true;
 }
 
-// L416: class PureWindowsPath(PurePath):
+// L426: class PureWindowsPath(PurePath):
 SNK_SMALL PurePath* PureWindowsPath::snk_h_new_0_PurePath_1(std::variant<::snk::snakehead_files::PathLike*,
+                                                            PurePath*,
                                                             snakehead::str> snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(PurePath*);
-    // L416: class PureWindowsPath(PurePath):
+    // L426: class PureWindowsPath(PurePath):
     //           """PurePath subclass for Windows systems.
     //
     //           On a Windows system, instantiating a PurePath should return this object.
@@ -1118,8 +1160,9 @@ SNK_SMALL PurePath* PureWindowsPath::snk_h_new_0_PurePath_1(std::variant<::snk::
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
     PureWindowsPath* purewindowspath_1 = snakehead::init_rooted(snakehead::make<PureWindowsPath>(),
                                                                 snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                                                                PurePath*,
                                                                 snakehead::str>>{snk_h_maker_arg0});
-    SNK_CHECK(416);
+    SNK_CHECK(426);
     return purewindowspath_1;
 }
 
@@ -1153,24 +1196,24 @@ const snakehead::Descriptor Path::descriptor{"pathlib.Path", &PurePath::descript
                                              snakehead::object_offset_of<Path>, 1,
                                              snakehead::ancestors<PurePath>};
 
-// L834: def _is_windows(self) -> bool:
+// L844: def _is_windows(self) -> bool:
 bool PosixPath::_is_windows()
 {
     SNK_LIB_FRAME(bool);
     if (::snk::os::name == "nt") {
-        // L836: raise NotImplementedError("cannot instantiate 'PosixPath' on your system")
+        // L846: raise NotImplementedError("cannot instantiate 'PosixPath' on your system")
         SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(snakehead::box(snakehead::str("cannot instantiate 'PosixPath' on your system"))),
-                  836);
+                  846);
     }
     return false;
 }
 
-// L828: class PosixPath(Path):
+// L838: class PosixPath(Path):
 SNK_SMALL PurePath* PosixPath::snk_h_new_0_PurePath_1(std::variant<::snk::snakehead_files::PathLike*,
-                                                      snakehead::str> snk_h_maker_arg0)
+                                                      PurePath*, snakehead::str> snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(PurePath*);
-    // L828: class PosixPath(Path):
+    // L838: class PosixPath(Path):
     //           """Path subclass for non-Windows systems.
     //
     //           On a POSIX system, instantiating a Path should return this object.
@@ -1184,17 +1227,17 @@ SNK_SMALL PurePath* PosixPath::snk_h_new_0_PurePath_1(std::variant<::snk::snakeh
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
     PosixPath* posixpath_1 = snakehead::init_rooted(snakehead::make<PosixPath>(),
                                                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str>>{snk_h_maker_arg0});
-    SNK_CHECK(828);
+                                                    PurePath*, snakehead::str>>{snk_h_maker_arg0});
+    SNK_CHECK(838);
     return posixpath_1;
 }
 
-// L828: class PosixPath(Path):
+// L838: class PosixPath(Path):
 SNK_SMALL Path* PosixPath::snk_h_new_1_Path_1(std::variant<::snk::snakehead_files::PathLike*,
-                                              snakehead::str> snk_h_maker_arg0)
+                                              PurePath*, snakehead::str> snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(Path*);
-    // L828: class PosixPath(Path):
+    // L838: class PosixPath(Path):
     //           """Path subclass for non-Windows systems.
     //
     //           On a POSIX system, instantiating a Path should return this object.
@@ -1208,8 +1251,8 @@ SNK_SMALL Path* PosixPath::snk_h_new_1_Path_1(std::variant<::snk::snakehead_file
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
     PosixPath* posixpath_1 = snakehead::init_rooted(snakehead::make<PosixPath>(),
                                                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str>>{snk_h_maker_arg0});
-    SNK_CHECK(828);
+                                                    PurePath*, snakehead::str>>{snk_h_maker_arg0});
+    SNK_CHECK(838);
     return posixpath_1;
 }
 
@@ -1228,24 +1271,24 @@ const snakehead::Descriptor PosixPath::descriptor{"pathlib.PosixPath", &Path::de
                                                   snakehead::object_offset_of<PosixPath>, 2,
                                                   snakehead::ancestors<PurePath, Path>};
 
-// L846: def _is_windows(self) -> bool:
+// L856: def _is_windows(self) -> bool:
 bool WindowsPath::_is_windows()
 {
     SNK_LIB_FRAME(bool);
     if (::snk::os::name != "nt") {
-        // L848: raise NotImplementedError("cannot instantiate 'WindowsPath' on your system")
+        // L858: raise NotImplementedError("cannot instantiate 'WindowsPath' on your system")
         SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(snakehead::box(snakehead::str("cannot instantiate 'WindowsPath' on your system"))),
-                  848);
+                  858);
     }
     return true;
 }
 
-// L840: class WindowsPath(Path):
+// L850: class WindowsPath(Path):
 SNK_SMALL PurePath* WindowsPath::snk_h_new_0_PurePath_1(std::variant<::snk::snakehead_files::PathLike*,
-                                                        snakehead::str> snk_h_maker_arg0)
+                                                        PurePath*, snakehead::str> snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(PurePath*);
-    // L840: class WindowsPath(Path):
+    // L850: class WindowsPath(Path):
     //           """Path subclass for Windows systems.
     //
     //           On a Windows system, instantiating a Path should return this object.
@@ -1259,17 +1302,18 @@ SNK_SMALL PurePath* WindowsPath::snk_h_new_0_PurePath_1(std::variant<::snk::snak
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
     WindowsPath* windowspath_1 = snakehead::init_rooted(snakehead::make<WindowsPath>(),
                                                         snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                                                        PurePath*,
                                                         snakehead::str>>{snk_h_maker_arg0});
-    SNK_CHECK(840);
+    SNK_CHECK(850);
     return windowspath_1;
 }
 
-// L840: class WindowsPath(Path):
+// L850: class WindowsPath(Path):
 SNK_SMALL Path* WindowsPath::snk_h_new_1_Path_1(std::variant<::snk::snakehead_files::PathLike*,
-                                                snakehead::str> snk_h_maker_arg0)
+                                                PurePath*, snakehead::str> snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(Path*);
-    // L840: class WindowsPath(Path):
+    // L850: class WindowsPath(Path):
     //           """Path subclass for Windows systems.
     //
     //           On a Windows system, instantiating a Path should return this object.
@@ -1283,8 +1327,9 @@ SNK_SMALL Path* WindowsPath::snk_h_new_1_Path_1(std::variant<::snk::snakehead_fi
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
     WindowsPath* windowspath_1 = snakehead::init_rooted(snakehead::make<WindowsPath>(),
                                                         snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                                                        PurePath*,
                                                         snakehead::str>>{snk_h_maker_arg0});
-    SNK_CHECK(840);
+    SNK_CHECK(850);
     return windowspath_1;
 }
 
@@ -1329,7 +1374,7 @@ bool Path_Zuselected::snk_h_step(Path*& out)
         globber = snakehead::init(snakehead::make<::snk::snakehead_glob::Globber>(),
                                   ::snk::os::path::sep, self->_folds(case_sensitive),
                                   case_sensitive.index() != 1, recurse_symlinks);
-        // L574: start = os.path.join(self._str, "")
+        // L584: start = os.path.join(self._str, "")
         join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                        snakehead::str>{std::in_place_index<1>, self->_str},
                                        snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
@@ -1342,7 +1387,7 @@ bool Path_Zuselected::snk_h_step(Path*& out)
         Globber_select_1 = snakehead::make<::snk::snakehead_glob::Globber_select>(globber, start,
                                                                                   parts, 0, false);
         while (Globber_select_1->snk_h_next(path)) {
-            // L576: yield self._made(path[2:] if self._str == "." else path)
+            // L586: yield self._made(path[2:] if self._str == "." else path)
             _made_1 = self->_made(self->_str == "." ? path.slice(2, snakehead::len(path)) : path);
             if (snakehead::raised()) {
                 state = -1;
@@ -1442,7 +1487,7 @@ bool Path_walk::snk_h_step(std::tuple<Path*, snakehead::list<snakehead::str>,
                                                                                                                                                                      std::monostate>>{self->_str, std::variant<std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>, std::monostate>{std::in_place_index<1>}}};
         while (snakehead::len(left) != 0) {
             continuing = false;
-            // L595: here, listed = left.pop()
+            // L605: here, listed = left.pop()
             values_1 = left.pop();
             if (snakehead::raised()) {
                 state = -1;
@@ -1451,7 +1496,7 @@ bool Path_walk::snk_h_step(std::tuple<Path*, snakehead::list<snakehead::str>,
             here = values_1.first;
             listed = values_1.second;
             if (listed.index() != 1) {
-                // L597: yield self._made(here), listed[0], listed[1]
+                // L607: yield self._made(here), listed[0], listed[1]
                 _made_1 = self->_made(here);
                 if (snakehead::raised()) {
                     state = -1;
@@ -1479,7 +1524,7 @@ bool Path_walk::snk_h_step(std::tuple<Path*, snakehead::list<snakehead::str>,
             snakehead::try_(
                 [&] {
                     {
-                        // L602: for entry in os.scandir(here):
+                        // L612: for entry in os.scandir(here):
                         //           if entry.is_dir(follow_symlinks=follow_symlinks):
                         //               dirs.append(entry.name)
                         //           else:
@@ -1493,7 +1538,7 @@ bool Path_walk::snk_h_step(std::tuple<Path*, snakehead::list<snakehead::str>,
                         snakehead::shadow::root<2>(snk_roots_, ScandirIterator_snk_iterate_1);
                         while (ScandirIterator_snk_iterate_1->snk_h_next(entry)) {
                             {
-                                // L603: if entry.is_dir(follow_symlinks=follow_symlinks):
+                                // L613: if entry.is_dir(follow_symlinks=follow_symlinks):
                                 //           dirs.append(entry.name)
                                 //       else:
                                 //           files.append(entry.name)
@@ -1524,7 +1569,7 @@ bool Path_walk::snk_h_step(std::tuple<Path*, snakehead::list<snakehead::str>,
             if (continuing)
                 continue;
             if (top_down) {
-                // L612: yield self._made(here), dirs, files
+                // L622: yield self._made(here), dirs, files
                 _made_2 = self->_made(here);
                 if (snakehead::raised()) {
                     state = -1;
@@ -1551,11 +1596,11 @@ bool Path_walk::snk_h_step(std::tuple<Path*, snakehead::list<snakehead::str>,
                             snakehead::list<snakehead::str>>,
                             std::monostate>>{here, std::variant<std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>, std::monostate>{std::in_place_index<0>, std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>{dirs, files}}});
             }
-            // L615: for name in reversed(dirs):
+            // L625: for name in reversed(dirs):
             //           left.append((name if here == "." else os.path.join(here, name), None))
             generator_1 = snakehead::reversed_list(dirs);
             while (generator_1->next(name)) {
-                // L616: left.append((name if here == "." else os.path.join(here, name), None))
+                // L626: left.append((name if here == "." else os.path.join(here, name), None))
                 if (here == ".") {
                     value_1 = name;
                 } else {
@@ -1636,7 +1681,7 @@ const snakehead::Descriptor Path_walk::descriptor{"Path_walk", nullptr, &Path_wa
                                                   nullptr, 0, snakehead::Kind::Class, 0,
                                                   snakehead::object_offset_of<Path_walk>};
 
-// L438: def _snk_narrow_parents(self) -> tuple["Path", ...]:
+// L448: def _snk_narrow_parents(self) -> tuple["Path", ...]:
 // A sequence of this path's logical parents, as Paths (Types.member_ty).
 snakehead::tuple_of<Path*> Path::_snk_narrow_parents()
 {
@@ -1645,33 +1690,34 @@ snakehead::tuple_of<Path*> Path::_snk_narrow_parents()
     SNK_ROOTS(snakehead::ctx(), snakehead::list<Path*>);
     snakehead::shadow::root<0>(snk_roots_, found);
     for (std::int64_t n = snakehead::len(_tail).value() - 1; n > -1; n--) {
-        // L442: found.append(self._of_parts(self._drv, self._root, self._tail[:n]))
+        // L452: found.append(self._of_parts(self._drv, self._root, self._tail[:n]))
         PurePath* _of_parts_1 = _of_parts(_drv, _root, _tail.slice(0, n));
-        SNK_CHECK(442);
+        SNK_CHECK(452);
         Path* tmp_1 = snakehead::narrow_object<Path, PurePath>(_of_parts_1);
-        SNK_CHECK(442);
+        SNK_CHECK(452);
         found.append(tmp_1);
     }
     return snakehead::to_tuple(found);
 }
 
-// L446: def cwd(cls) -> Self:
+// L456: def cwd(cls) -> Self:
 // Return a new path pointing to the current working directory.
 Path* Path::cwd()
 {
     SNK_LIB_FRAME(Path*);
-    // L448: return cls(os.getcwd())
+    // L458: return cls(os.getcwd())
     SNK_ROOTS(snakehead::ctx(), snakehead::str);
     snakehead::str getcwd_1 = ::snk::snakehead_osbase::getcwd();
     snakehead::shadow::root<0>(snk_roots_, getcwd_1);
-    SNK_CHECK(448);
+    SNK_CHECK(458);
     Path* snk_h_new_1_Path_1_1 = snk_h_new_1_Path_1(std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str>{std::in_place_index<1>, getcwd_1});
-    SNK_CHECK(448);
+                                                    PurePath*,
+                                                    snakehead::str>{std::in_place_index<2>, getcwd_1});
+    SNK_CHECK(458);
     return snk_h_new_1_Path_1_1;
 }
 
-// L451: def home(cls) -> Self:
+// L461: def home(cls) -> Self:
 // Return a new path pointing to expanduser('~').
 Path* Path::home()
 {
@@ -1680,48 +1726,49 @@ Path* Path::home()
     snakehead::str homedir = ::snk::os::path::expanduser(std::variant<::snk::snakehead_files::PathLike*,
                                                          snakehead::str>{std::in_place_index<1>, "~"});
     snakehead::shadow::root<0>(snk_roots_, homedir);
-    SNK_CHECK(454);
+    SNK_CHECK(464);
     if (homedir == "~") {
-        // L456: raise RuntimeError("Could not determine home directory.")
+        // L466: raise RuntimeError("Could not determine home directory.")
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("Could not determine home directory."))),
-                  456);
+                  466);
     }
-    // L457: return cls(homedir)
+    // L467: return cls(homedir)
     Path* snk_h_new_1_Path_1_1 = snk_h_new_1_Path_1(std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str>{std::in_place_index<1>, homedir});
-    SNK_CHECK(457);
+                                                    PurePath*,
+                                                    snakehead::str>{std::in_place_index<2>, homedir});
+    SNK_CHECK(467);
     return snk_h_new_1_Path_1_1;
 }
 
-// L459: def stat(self, *, follow_symlinks: bool = True) -> os.stat_result:
+// L469: def stat(self, *, follow_symlinks: bool = True) -> os.stat_result:
 // Return the result of the stat() system call on this path, like
 // os.stat() does.
 ::snk::snakehead_osbase::stat_result* Path::stat(bool follow_symlinks)
 {
     SNK_LIB_FRAME(::snk::snakehead_osbase::stat_result*);
-    // L462: return os.stat(self._str, follow_symlinks=follow_symlinks)
+    // L472: return os.stat(self._str, follow_symlinks=follow_symlinks)
     ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(std::variant<::snk::snakehead_files::PathLike*,
                                                                                  snakehead::Int,
                                                                                  snakehead::str>{std::in_place_index<2>, _str},
                                                                                  follow_symlinks);
-    SNK_CHECK(462);
+    SNK_CHECK(472);
     return stat_1;
 }
 
-// L464: def lstat(self) -> os.stat_result:
+// L474: def lstat(self) -> os.stat_result:
 // Like stat(), except if the path points to a symlink, the symlink's
 // status information is returned, rather than its target's.
 ::snk::snakehead_osbase::stat_result* Path::lstat()
 {
     SNK_LIB_FRAME(::snk::snakehead_osbase::stat_result*);
-    // L467: return os.lstat(self._str)
+    // L477: return os.lstat(self._str)
     ::snk::snakehead_osbase::stat_result* lstat_1 = ::snk::snakehead_osbase::lstat(std::variant<::snk::snakehead_files::PathLike*,
                                                                                    snakehead::str>{std::in_place_index<1>, _str});
-    SNK_CHECK(467);
+    SNK_CHECK(477);
     return lstat_1;
 }
 
-// L469: def _mode(self, follow_symlinks: bool) -> int:
+// L479: def _mode(self, follow_symlinks: bool) -> int:
 snakehead::Int Path::_mode(bool follow_symlinks)
 {
     SNK_LIB_FRAME(snakehead::Int);
@@ -1731,12 +1778,12 @@ snakehead::Int Path::_mode(bool follow_symlinks)
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L471: return os.stat(self._str, follow_symlinks=follow_symlinks).st_mode
+            // L481: return os.stat(self._str, follow_symlinks=follow_symlinks).st_mode
             ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(std::variant<::snk::snakehead_files::PathLike*,
                                                                                          snakehead::Int,
                                                                                          snakehead::str>{std::in_place_index<2>, _str},
                                                                                          follow_symlinks);
-            SNK_CHECK(471);
+            SNK_CHECK(481);
             snakehead::shadow::root<0>(snk_roots_, result = stat_1->st_mode);
         },
         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
@@ -1746,7 +1793,7 @@ snakehead::Int Path::_mode(bool follow_symlinks)
     return result;
 }
 
-// L475: def exists(self, *, follow_symlinks: bool = True) -> bool:
+// L485: def exists(self, *, follow_symlinks: bool = True) -> bool:
 // Whether this path exists.
 //
 // This method normally follows symlinks; to check whether a symlink exists,
@@ -1754,133 +1801,133 @@ snakehead::Int Path::_mode(bool follow_symlinks)
 bool Path::exists(bool follow_symlinks)
 {
     SNK_LIB_FRAME(bool);
-    // L480: return os.path.exists(self._str) if follow_symlinks else os.path.lexists(self._str)
+    // L490: return os.path.exists(self._str) if follow_symlinks else os.path.lexists(self._str)
     bool value_1;
     if (follow_symlinks) {
         bool exists_1 = ::snk::posixpath::exists(std::variant<::snk::snakehead_files::PathLike*,
                                                  snakehead::Int,
                                                  snakehead::str>{std::in_place_index<2>, _str});
-        SNK_CHECK(480);
+        SNK_CHECK(490);
         value_1 = exists_1;
     } else {
         bool lexists_1 = ::snk::posixpath::lexists(std::variant<::snk::snakehead_files::PathLike*,
                                                    snakehead::str>{std::in_place_index<1>, _str});
-        SNK_CHECK(480);
+        SNK_CHECK(490);
         value_1 = lexists_1;
     }
     return value_1;
 }
 
-// L482: def is_dir(self, *, follow_symlinks: bool = True) -> bool:
+// L492: def is_dir(self, *, follow_symlinks: bool = True) -> bool:
 // Whether this path is a directory.
 bool Path::is_dir(bool follow_symlinks)
 {
     SNK_LIB_FRAME(bool);
-    // L484: return stat.S_ISDIR(self._mode(follow_symlinks))
+    // L494: return stat.S_ISDIR(self._mode(follow_symlinks))
     snakehead::Int _mode_1 = _mode(follow_symlinks);
-    SNK_CHECK(484);
+    SNK_CHECK(494);
     return ::snk::stat::S_ISDIR_(_mode_1);
 }
 
-// L486: def is_file(self, *, follow_symlinks: bool = True) -> bool:
+// L496: def is_file(self, *, follow_symlinks: bool = True) -> bool:
 // Whether this path is a regular file (also True for symlinks pointing
 // to regular files).
 bool Path::is_file(bool follow_symlinks)
 {
     SNK_LIB_FRAME(bool);
-    // L489: return stat.S_ISREG(self._mode(follow_symlinks))
+    // L499: return stat.S_ISREG(self._mode(follow_symlinks))
     snakehead::Int _mode_1 = _mode(follow_symlinks);
-    SNK_CHECK(489);
+    SNK_CHECK(499);
     return ::snk::stat::S_ISREG_(_mode_1);
 }
 
-// L491: def is_mount(self) -> bool:
+// L501: def is_mount(self) -> bool:
 // Check if this path is a mount point
 bool Path::is_mount()
 {
     SNK_LIB_FRAME(bool);
-    // L493: return os.path.ismount(self._str)
+    // L503: return os.path.ismount(self._str)
     bool ismount_1 = ::snk::os::path::ismount(std::variant<::snk::snakehead_files::PathLike*,
                                               snakehead::str>{std::in_place_index<1>, _str});
-    SNK_CHECK(493);
+    SNK_CHECK(503);
     return ismount_1;
 }
 
-// L495: def is_junction(self) -> bool:
+// L505: def is_junction(self) -> bool:
 // Whether this path is a junction.
 bool Path::is_junction()
 {
     SNK_LIB_FRAME(bool);
-    // L499: return os.path.isjunction(self._str)
+    // L509: return os.path.isjunction(self._str)
     bool isjunction_1 = ::snk::snakehead_osbase::isjunction(std::variant<::snk::snakehead_files::PathLike*,
                                                             snakehead::str>{std::in_place_index<1>, _str});
-    SNK_CHECK(499);
+    SNK_CHECK(509);
     return isjunction_1;
 }
 
-// L501: def is_symlink(self) -> bool:
+// L511: def is_symlink(self) -> bool:
 // Whether this path is a symbolic link.
 bool Path::is_symlink()
 {
     SNK_LIB_FRAME(bool);
-    // L503: return os.path.islink(self._str)
+    // L513: return os.path.islink(self._str)
     bool islink_1 = ::snk::posixpath::islink(std::variant<::snk::snakehead_files::PathLike*,
                                              snakehead::str>{std::in_place_index<1>, _str});
-    SNK_CHECK(503);
+    SNK_CHECK(513);
     return islink_1;
 }
 
-// L505: def is_block_device(self) -> bool:
+// L515: def is_block_device(self) -> bool:
 // Whether this path is a block device.
 bool Path::is_block_device()
 {
     SNK_LIB_FRAME(bool);
-    // L507: return stat.S_ISBLK(self._mode(True))
+    // L517: return stat.S_ISBLK(self._mode(True))
     snakehead::Int _mode_1 = _mode(true);
-    SNK_CHECK(507);
+    SNK_CHECK(517);
     return ::snk::stat::S_ISBLK_(_mode_1);
 }
 
-// L509: def is_char_device(self) -> bool:
+// L519: def is_char_device(self) -> bool:
 // Whether this path is a character device.
 bool Path::is_char_device()
 {
     SNK_LIB_FRAME(bool);
-    // L511: return stat.S_ISCHR(self._mode(True))
+    // L521: return stat.S_ISCHR(self._mode(True))
     snakehead::Int _mode_1 = _mode(true);
-    SNK_CHECK(511);
+    SNK_CHECK(521);
     return ::snk::stat::S_ISCHR_(_mode_1);
 }
 
-// L513: def is_fifo(self) -> bool:
+// L523: def is_fifo(self) -> bool:
 // Whether this path is a FIFO.
 bool Path::is_fifo()
 {
     SNK_LIB_FRAME(bool);
-    // L515: return stat.S_ISFIFO(self._mode(True))
+    // L525: return stat.S_ISFIFO(self._mode(True))
     snakehead::Int _mode_1 = _mode(true);
-    SNK_CHECK(515);
+    SNK_CHECK(525);
     return ::snk::stat::S_ISFIFO_(_mode_1);
 }
 
-// L517: def is_socket(self) -> bool:
+// L527: def is_socket(self) -> bool:
 // Whether this path is a socket.
 bool Path::is_socket()
 {
     SNK_LIB_FRAME(bool);
-    // L519: return stat.S_ISSOCK(self._mode(True))
+    // L529: return stat.S_ISSOCK(self._mode(True))
     snakehead::Int _mode_1 = _mode(true);
-    SNK_CHECK(519);
+    SNK_CHECK(529);
     return ::snk::stat::S_ISSOCK_(_mode_1);
 }
 
-// L521: def samefile(self, other_path: StrPath) -> bool:
+// L531: def samefile(self, other_path: StrPath) -> bool:
 // Return whether other_path is the same or not as this file
 // (as returned by os.path.samefile()).
 bool Path::samefile(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> other_path)
 {
     SNK_LIB_FRAME(bool);
-    // L524: return os.path.samestat(os.stat(self._str), os.stat(other_path))
+    // L534: return os.path.samestat(os.stat(self._str), os.stat(other_path))
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other_path),
               ::snk::snakehead_osbase::stat_result*);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -1890,21 +1937,21 @@ bool Path::samefile(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
                                                                                  snakehead::str>{std::in_place_index<2>, _str},
                                                                                  true);
     snakehead::shadow::root<2>(snk_roots_, stat_1);
-    SNK_CHECK(524);
+    SNK_CHECK(534);
     ::snk::snakehead_osbase::stat_result* stat_2 = ::snk::snakehead_osbase::stat(std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, other_path),
                                                                                  true);
     snakehead::shadow::root<1>(snk_roots_, other_path);
-    SNK_CHECK(524);
+    SNK_CHECK(534);
     return ::snk::posixpath::samestat(stat_1, stat_2);
 }
 
-// L526: def read_bytes(self) -> bytes:
+// L536: def read_bytes(self) -> bytes:
 // Open the file in bytes mode, read it, and close the file.
 snakehead::bytes Path::read_bytes()
 {
     SNK_LIB_FRAME(snakehead::bytes);
     snakehead::bytes result = {};
-    // L528: with FileIO(self._str, "rb") as f:
+    // L538: with FileIO(self._str, "rb") as f:
     //           return f.read()
     SNK_ROOTS(snakehead::ctx(), snakehead::bytes, ::snk::io::FileIO*, ::snk::io::FileIO*);
     snakehead::shadow::root<0>(snk_roots_, result);
@@ -1914,21 +1961,21 @@ snakehead::bytes Path::read_bytes()
                                                          snakehead::str>{std::in_place_index<2>, _str},
                                                          "rb", true);
     snakehead::shadow::root<1>(snk_roots_, fileio_1);
-    SNK_CHECK(528);
-    snakehead::with_(snk_fn_, 528, fileio_1, [&](::snk::io::FileIO* f) {
+    SNK_CHECK(538);
+    snakehead::with_(snk_fn_, 538, fileio_1, [&](::snk::io::FileIO* f) {
         SNK_LIB_FRAME(void);
         snakehead::shadow::root<2>(snk_roots_, f);
-        // L529: return f.read()
+        // L539: return f.read()
         snakehead::bytes read_1 = f->read(std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<0>, -1});
-        SNK_CHECK(529);
+        SNK_CHECK(539);
         snakehead::shadow::root<0>(snk_roots_, result = read_1);
     });
     SNK_PASS
     return result;
 }
 
-// L531: def read_text(self, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> str:
+// L541: def read_text(self, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> str:
 // Open the file in text mode, read it, and close the file.
 snakehead::str Path::read_text(std::variant<snakehead::str, std::monostate> encoding,
                                std::variant<snakehead::str, std::monostate> errors,
@@ -1936,7 +1983,7 @@ snakehead::str Path::read_text(std::variant<snakehead::str, std::monostate> enco
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::str result = {};
-    // L533: with _snk_method_open(self, "r", -1, encoding, errors, newline) as f:
+    // L543: with _snk_method_open(self, "r", -1, encoding, errors, newline) as f:
     //           return f.read()
     SNK_ROOTS(snakehead::ctx(), snakehead::str, ::snk::io::TextIOWrapper*,
               ::snk::io::TextIOWrapper*);
@@ -1947,33 +1994,33 @@ snakehead::str Path::read_text(std::variant<snakehead::str, std::monostate> enco
                                                                                                                                                                                                           encoding,
                                                                                                                                                                                                           errors,
                                                                                                                                                                                                           newline);
-    SNK_CHECK(533);
+    SNK_CHECK(543);
     ::snk::io::TextIOWrapper* tmp_1 = snakehead::overload_member<4>(_snk_method_open_1,
                                                                     "_snk_method_open",
                                                                     "TextIOWrapper",
                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    SNK_CHECK(533);
-    snakehead::with_(snk_fn_, 533, tmp_1, [&](::snk::io::TextIOWrapper* f) {
+    SNK_CHECK(543);
+    snakehead::with_(snk_fn_, 543, tmp_1, [&](::snk::io::TextIOWrapper* f) {
         SNK_LIB_FRAME(void);
         snakehead::shadow::root<2>(snk_roots_, f);
-        // L534: return f.read()
+        // L544: return f.read()
         snakehead::str read_1 = f->read(std::variant<snakehead::Int,
                                         std::monostate>{std::in_place_index<0>, -1});
-        SNK_CHECK(534);
+        SNK_CHECK(544);
         snakehead::shadow::root<0>(snk_roots_, result = read_1);
     });
     SNK_PASS
     return result;
 }
 
-// L536: def write_bytes(self, data: bytes) -> int:
+// L546: def write_bytes(self, data: bytes) -> int:
 // Open the file in bytes mode, write to it, and close the file.
 snakehead::Int Path::write_bytes(snakehead::bytes data)
 {
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int result = 0;
-    // L538: with BufferedWriter(FileIO(self._str, "wb")) as f:
+    // L548: with BufferedWriter(FileIO(self._str, "wb")) as f:
     //           return f.write(data)
     SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::Int, ::snk::io::BufferedWriter*,
               ::snk::io::BufferedWriter*);
@@ -1984,24 +2031,24 @@ snakehead::Int Path::write_bytes(snakehead::bytes data)
                                                          snakehead::Int,
                                                          snakehead::str>{std::in_place_index<2>, _str},
                                                          "wb", true);
-    SNK_CHECK(538);
+    SNK_CHECK(548);
     ::snk::io::BufferedWriter* bufferedwriter_1 = snakehead::init(snakehead::make<::snk::io::BufferedWriter>(),
                                                                   fileio_1, 131072);
     snakehead::shadow::root<2>(snk_roots_, bufferedwriter_1);
-    SNK_CHECK(538);
-    snakehead::with_(snk_fn_, 538, bufferedwriter_1, [&](::snk::io::BufferedWriter* f) {
+    SNK_CHECK(548);
+    snakehead::with_(snk_fn_, 548, bufferedwriter_1, [&](::snk::io::BufferedWriter* f) {
         SNK_LIB_FRAME(void);
         snakehead::shadow::root<3>(snk_roots_, f);
-        // L539: return f.write(data)
+        // L549: return f.write(data)
         snakehead::Int write_1 = f->write(data);
-        SNK_CHECK(539);
+        SNK_CHECK(549);
         snakehead::shadow::root<1>(snk_roots_, result = write_1);
     });
     SNK_PASS
     return result;
 }
 
-// L541: def write_text(self, data: str, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> int:
+// L551: def write_text(self, data: str, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> int:
 // Open the file in text mode, write to it, and close the file.
 snakehead::Int Path::write_text(snakehead::str data, std::variant<snakehead::str,
                                 std::monostate> encoding, std::variant<snakehead::str,
@@ -2010,7 +2057,7 @@ snakehead::Int Path::write_text(snakehead::str data, std::variant<snakehead::str
 {
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int result = 0;
-    // L543: with _snk_method_open(self, "w", -1, encoding, errors, newline) as f:
+    // L553: with _snk_method_open(self, "w", -1, encoding, errors, newline) as f:
     //           return f.write(data)
     SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::Int, ::snk::io::TextIOWrapper*,
               ::snk::io::TextIOWrapper*);
@@ -2022,26 +2069,26 @@ snakehead::Int Path::write_text(snakehead::str data, std::variant<snakehead::str
                                                                                                                                                                                                           encoding,
                                                                                                                                                                                                           errors,
                                                                                                                                                                                                           newline);
-    SNK_CHECK(543);
+    SNK_CHECK(553);
     ::snk::io::TextIOWrapper* tmp_1 = snakehead::overload_member<4>(_snk_method_open_1,
                                                                     "_snk_method_open",
                                                                     "TextIOWrapper",
                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    SNK_CHECK(543);
-    snakehead::with_(snk_fn_, 543, tmp_1, [&](::snk::io::TextIOWrapper* f) {
+    SNK_CHECK(553);
+    snakehead::with_(snk_fn_, 553, tmp_1, [&](::snk::io::TextIOWrapper* f) {
         SNK_LIB_FRAME(void);
         snakehead::shadow::root<3>(snk_roots_, f);
-        // L544: return f.write(data)
+        // L554: return f.write(data)
         snakehead::Int write_1 = f->write(data);
-        SNK_CHECK(544);
+        SNK_CHECK(554);
         snakehead::shadow::root<1>(snk_roots_, result = write_1);
     });
     SNK_PASS
     return result;
 }
 
-// L546: def iterdir(self) -> Iterator["Path"]:
+// L556: def iterdir(self) -> Iterator["Path"]:
 // Yield path objects of the directory contents.
 //
 // The children are yielded in arbitrary order, and the
@@ -2050,7 +2097,7 @@ snakehead::Iterator<Path*>* Path::iterdir()
 {
     SNK_LIB_FRAME(snakehead::Iterator<Path*>*);
     snakehead::list<Path*> found;
-    // L552: for name in os.listdir(self._str):
+    // L562: for name in os.listdir(self._str):
     //           found.append(self._made(name if self._str == "." else os.path.join(self._str, name)))
     SNK_ROOTS(snakehead::ctx(), snakehead::list<Path*>, snakehead::list<snakehead::str>,
               snakehead::str, snakehead::str);
@@ -2059,10 +2106,10 @@ snakehead::Iterator<Path*>* Path::iterdir()
                                                                    snakehead::str,
                                                                    std::monostate>{std::in_place_index<1>, _str});
     snakehead::shadow::root<1>(snk_roots_, listdir_1);
-    SNK_CHECK(552);
+    SNK_CHECK(562);
     for (snakehead::str name : listdir_1) {
         snakehead::shadow::root<2>(snk_roots_, name);
-        // L553: found.append(self._made(name if self._str == "." else os.path.join(self._str, name)))
+        // L563: found.append(self._made(name if self._str == "." else os.path.join(self._str, name)))
         snakehead::str value_1;
         snakehead::shadow::root<3>(snk_roots_, value_1);
         if (_str == ".") {
@@ -2072,21 +2119,21 @@ snakehead::Iterator<Path*>* Path::iterdir()
                                                           snakehead::str>{std::in_place_index<1>, _str},
                                                           snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                           snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, name}});
-            SNK_CHECK(553);
+            SNK_CHECK(563);
             snakehead::shadow::root<3>(snk_roots_, value_1 = join_1);
         }
         PurePath* _made_1 = _made(value_1);
         snakehead::shadow::unroot<3>(snk_roots_);
-        SNK_CHECK(553);
+        SNK_CHECK(563);
         Path* tmp_1 = snakehead::narrow_object<Path, PurePath>(_made_1);
-        SNK_CHECK(553);
+        SNK_CHECK(563);
         found.append(tmp_1);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     return snakehead::iter_list(found);
 }
 
-// L556: def _pattern_parts(self, pattern: str) -> list[str]:
+// L566: def _pattern_parts(self, pattern: str) -> list[str]:
 snakehead::list<snakehead::str> Path::_pattern_parts(snakehead::str pattern)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
@@ -2098,9 +2145,9 @@ snakehead::list<snakehead::str> Path::_pattern_parts(snakehead::str pattern)
     snakehead::shadow::root<1>(snk_roots_, snk_held_26);
     auto& [drv, root, rel] = snk_held_26;
     if (snakehead::len(root) != 0 || snakehead::len(drv) != 0) {
-        // L559: raise NotImplementedError("Non-relative patterns are unsupported")
+        // L569: raise NotImplementedError("Non-relative patterns are unsupported")
         SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(snakehead::box(snakehead::str("Non-relative patterns are unsupported"))),
-                  559);
+                  569);
     }
     snakehead::str sep = ::snk::os::path::sep;
     snakehead::shadow::root<2>(snk_roots_, sep);
@@ -2109,24 +2156,24 @@ snakehead::list<snakehead::str> Path::_pattern_parts(snakehead::str pattern)
         snakehead::shadow::root<2>(snk_roots_, sep);
         snakehead::shadow::root<1>(snk_roots_, snk_held_26);
     }
-    snakehead::list<snakehead::str> snk_h_comp_563_16;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_563_16);
-    // L563: [x for x in rel.split(sep) if x and x != "."]
+    snakehead::list<snakehead::str> snk_h_comp_573_16;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_573_16);
+    // L573: [x for x in rel.split(sep) if x and x != "."]
     snakehead::list<snakehead::str> tmp_1 = rel.split(sep);
     snakehead::shadow::root<2>(snk_roots_, sep);
-    SNK_CHECK(563);
-    for (snakehead::str snk_h_v_x_563_16 : tmp_1) {
-        if (snakehead::len(snk_h_v_x_563_16) != 0 && snk_h_v_x_563_16 != ".") {
-            snk_h_comp_563_16.append(snk_h_v_x_563_16);
+    SNK_CHECK(573);
+    for (snakehead::str snk_h_v_x_573_16 : tmp_1) {
+        if (snakehead::len(snk_h_v_x_573_16) != 0 && snk_h_v_x_573_16 != ".") {
+            snk_h_comp_573_16.append(snk_h_v_x_573_16);
         }
     }
-    snakehead::list<snakehead::str> parts = snk_h_comp_563_16;
+    snakehead::list<snakehead::str> parts = snk_h_comp_573_16;
     snakehead::shadow::root<4>(snk_roots_, parts);
     snakehead::shadow::unroot<3>(snk_roots_);
     if (snakehead::len(parts) == 0) {
-        // L565: raise ValueError(f"Unacceptable pattern: {pattern!r}")
+        // L575: raise ValueError(f"Unacceptable pattern: {pattern!r}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Unacceptable pattern: ", snakehead::repr(pattern)))),
-                  565);
+                  575);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     if (rel.endswith(sep)) {
@@ -2138,7 +2185,7 @@ snakehead::list<snakehead::str> Path::_pattern_parts(snakehead::str pattern)
     return parts;
 }
 
-// L571: def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
+// L581: def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
 snakehead::Iterator<Path*>* Path::_selected(snakehead::list<snakehead::str> parts,
                                             std::variant<bool, std::monostate> case_sensitive,
                                             bool recurse_symlinks)
@@ -2147,20 +2194,20 @@ snakehead::Iterator<Path*>* Path::_selected(snakehead::list<snakehead::str> part
                                                             recurse_symlinks);
 }
 
-// L578: def glob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool = False) -> Iterator["Path"]:
+// L588: def glob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool = False) -> Iterator["Path"]:
 // Iterate over this subtree and yield all existing files (of any
 // kind, including directories) matching the given relative pattern.
 snakehead::Iterator<Path*>* Path::glob(snakehead::str pattern, std::variant<bool,
                                        std::monostate> case_sensitive, bool recurse_symlinks)
 {
     SNK_LIB_FRAME(snakehead::Iterator<Path*>*);
-    // L581: return self._selected(self._pattern_parts(pattern), case_sensitive, recurse_symlinks)
+    // L591: return self._selected(self._pattern_parts(pattern), case_sensitive, recurse_symlinks)
     snakehead::list<snakehead::str> _pattern_parts_1 = _pattern_parts(pattern);
-    SNK_CHECK(581);
+    SNK_CHECK(591);
     return _selected(_pattern_parts_1, case_sensitive, recurse_symlinks);
 }
 
-// L583: def rglob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool = False) -> Iterator["Path"]:
+// L593: def rglob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool = False) -> Iterator["Path"]:
 // Recursively yield all existing files (of any kind, including
 // directories) matching the given relative pattern, anywhere in
 // this subtree.
@@ -2168,7 +2215,7 @@ snakehead::Iterator<Path*>* Path::rglob(snakehead::str pattern, std::variant<boo
                                         std::monostate> case_sensitive, bool recurse_symlinks)
 {
     SNK_LIB_FRAME(snakehead::Iterator<Path*>*);
-    // L587: return self._selected(self._pattern_parts(os.path.join("**", pattern)), case_sensitive, recurse_symlinks)
+    // L597: return self._selected(self._pattern_parts(os.path.join("**", pattern)), case_sensitive, recurse_symlinks)
     SNK_ROOTS(snakehead::ctx(), decltype(pattern));
     snakehead::shadow::root<0>(snk_roots_, pattern);
     snakehead::str join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
@@ -2176,13 +2223,13 @@ snakehead::Iterator<Path*>* Path::rglob(snakehead::str pattern, std::variant<boo
                                                   snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, pattern}});
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(587);
+    SNK_CHECK(597);
     snakehead::list<snakehead::str> _pattern_parts_1 = _pattern_parts(join_1);
-    SNK_CHECK(587);
+    SNK_CHECK(597);
     return _selected(_pattern_parts_1, case_sensitive, recurse_symlinks);
 }
 
-// L589: def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None, follow_symlinks: bool = False) -> Iterator[tuple["Path", list[str], list[str]]]:
+// L599: def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None, follow_symlinks: bool = False) -> Iterator[tuple["Path", list[str], list[str]]]:
 // Walk the directory tree from this directory, similar to os.walk().
 snakehead::Iterator<std::tuple<Path*, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>>* Path::walk(bool top_down,
                                                                                                                      snakehead::fn<void(snakehead::OSError*)> on_error,
@@ -2191,7 +2238,7 @@ snakehead::Iterator<std::tuple<Path*, snakehead::list<snakehead::str>, snakehead
     return snakehead::make<::snk::pathlib::Path_walk>(this, top_down, on_error, follow_symlinks);
 }
 
-// L618: def absolute(self) -> Self:
+// L628: def absolute(self) -> Self:
 // Return an absolute version of this path
 // No normalization or symlink resolution is performed.
 //
@@ -2205,85 +2252,85 @@ Path* Path::absolute()
         return this;
     }
     if (snakehead::len(_root) != 0) {
-        // L626: return self._of_parts(os.path.splitdrive(os.getcwd())[0], self._root, self._tail)
+        // L636: return self._of_parts(os.path.splitdrive(os.getcwd())[0], self._root, self._tail)
         snakehead::str getcwd_1 = ::snk::snakehead_osbase::getcwd();
         snakehead::shadow::root<1>(snk_roots_, getcwd_1);
-        SNK_CHECK(626);
+        SNK_CHECK(636);
         snakehead::str drv = std::get<0>(::snk::os::path::splitdrive(std::variant<::snk::snakehead_files::PathLike*,
                                                                      snakehead::str>{std::in_place_index<1>, getcwd_1}));
         snakehead::shadow::unroot<1>(snk_roots_);
         PurePath* _of_parts_1 = _of_parts(drv, _root, _tail);
-        SNK_CHECK(626);
+        SNK_CHECK(636);
         Path* tmp_1 = snakehead::narrow_object<Path, PurePath>(_of_parts_1);
-        SNK_CHECK(626);
+        SNK_CHECK(636);
         return tmp_1;
     }
-    // L628: cwd = os.path.abspath(self._drv) if self._drv else os.getcwd()
+    // L638: cwd = os.path.abspath(self._drv) if self._drv else os.getcwd()
     snakehead::str value_1;
     snakehead::shadow::root<2>(snk_roots_, value_1);
     if (snakehead::len(_drv) != 0) {
         snakehead::str abspath_1 = ::snk::os::path::abspath(std::variant<::snk::snakehead_files::PathLike*,
                                                             snakehead::str>{std::in_place_index<1>, _drv});
-        SNK_CHECK(628);
+        SNK_CHECK(638);
         snakehead::shadow::root<2>(snk_roots_, value_1 = abspath_1);
     } else {
         snakehead::str getcwd_2 = ::snk::snakehead_osbase::getcwd();
-        SNK_CHECK(628);
+        SNK_CHECK(638);
         snakehead::shadow::root<2>(snk_roots_, value_1 = getcwd_2);
     }
     snakehead::str cwd = value_1;
     snakehead::shadow::root<3>(snk_roots_, cwd);
     snakehead::shadow::unroot<2>(snk_roots_);
-    // L629: return self._made(os.path.join(cwd, os.path.sep.join(self._tail)))
+    // L639: return self._made(os.path.join(cwd, os.path.sep.join(self._tail)))
     snakehead::str join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::str>{std::in_place_index<1>, cwd},
                                                   snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, ::snk::os::path::sep.join(_tail)}});
     snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(629);
+    SNK_CHECK(639);
     PurePath* _made_1 = _made(join_1);
-    SNK_CHECK(629);
+    SNK_CHECK(639);
     Path* tmp_2 = snakehead::narrow_object<Path, PurePath>(_made_1);
-    SNK_CHECK(629);
+    SNK_CHECK(639);
     return tmp_2;
 }
 
-// L631: def resolve(self, strict: bool = False) -> Self:
+// L641: def resolve(self, strict: bool = False) -> Self:
 // Make the path absolute, resolving all symlinks on the way and also
 // normalizing it.
 Path* Path::resolve(bool strict)
 {
     SNK_LIB_FRAME(Path*);
-    // L636: return self._made(os.path.realpath(self._str, strict=strict))
+    // L646: return self._made(os.path.realpath(self._str, strict=strict))
     snakehead::str realpath_1 = ::snk::os::path::realpath(std::variant<::snk::snakehead_files::PathLike*,
                                                           snakehead::str>{std::in_place_index<1>, _str},
                                                           std::variant<::snk::snakehead_osbase::AllowMissing*,
                                                           bool>{std::in_place_index<1>, strict});
-    SNK_CHECK(636);
+    SNK_CHECK(646);
     PurePath* _made_1 = _made(realpath_1);
-    SNK_CHECK(636);
+    SNK_CHECK(646);
     Path* tmp_1 = snakehead::narrow_object<Path, PurePath>(_made_1);
-    SNK_CHECK(636);
+    SNK_CHECK(646);
     return tmp_1;
 }
 
-// L638: def readlink(self) -> Self:
+// L648: def readlink(self) -> Self:
 // Return the path to which the symbolic link points.
 Path* Path::readlink()
 {
     SNK_LIB_FRAME(Path*);
-    // L642: return self._made(os.readlink(self._str))
+    // L652: return self._made(os.readlink(self._str))
     snakehead::str readlink_1 = ::snk::snakehead_osbase::readlink(std::variant<::snk::snakehead_files::PathLike*,
                                                                   snakehead::str>{std::in_place_index<1>, _str});
-    SNK_CHECK(642);
+    SNK_CHECK(652);
     PurePath* _made_1 = _made(readlink_1);
-    SNK_CHECK(642);
+    SNK_CHECK(652);
     Path* tmp_1 = snakehead::narrow_object<Path, PurePath>(_made_1);
-    SNK_CHECK(642);
+    SNK_CHECK(652);
     return tmp_1;
 }
 
-// L644: def touch(self, mode: int = 0o666, exist_ok: bool = True) -> None:
+// L654: def touch(self, mode: int = 0o666, exist_ok: bool = True) -> None:
 // Create this file with the given access mode, if it doesn't exist.
 void Path::touch(snakehead::Int mode, bool exist_ok)
 {
@@ -2301,7 +2348,7 @@ void Path::touch(snakehead::Int mode, bool exist_ok)
                                  std::monostate>{std::in_place_index<1>},
                                  std::variant<std::pair<snakehead::Int, snakehead::Int>,
                                  std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(651);
+                SNK_CHECK(661);
                 returning = true;
             },
             snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
@@ -2311,18 +2358,18 @@ void Path::touch(snakehead::Int mode, bool exist_ok)
         if (returning)
             return;
     }
-    // L655: os.close(os.open(self._str, os.O_CREAT | os.O_WRONLY | (0 if exist_ok else os.O_EXCL), mode))
+    // L665: os.close(os.open(self._str, os.O_CREAT | os.O_WRONLY | (0 if exist_ok else os.O_EXCL), mode))
     snakehead::Int open_1 = ::snk::os::open(std::variant<::snk::snakehead_files::PathLike*,
                                             snakehead::str>{std::in_place_index<1>, _str},
                                             snakehead::own::or_<1>(::snk::os::O_CREAT_ | ::snk::os::O_WRONLY_, exist_ok ? snakehead::Int(0) : ::snk::os::O_EXCL_),
                                             mode);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(655);
+    SNK_CHECK(665);
     ::snk::os::close(open_1);
-    SNK_CHECK(655);
+    SNK_CHECK(665);
 }
 
-// L657: def mkdir(self, mode: int = 0o777, parents: bool = False, exist_ok: bool = False) -> None:
+// L667: def mkdir(self, mode: int = 0o777, parents: bool = False, exist_ok: bool = False) -> None:
 // Create a new directory at this given path.
 void Path::mkdir(snakehead::Int mode, bool parents, bool exist_ok)
 {
@@ -2335,48 +2382,48 @@ void Path::mkdir(snakehead::Int mode, bool parents, bool exist_ok)
             SNK_LIB_FRAME(void);
             ::snk::os::mkdir(std::variant<::snk::snakehead_files::PathLike*,
                              snakehead::str>{std::in_place_index<1>, _str}, mode);
-            SNK_CHECK(660);
+            SNK_CHECK(670);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
             SNK_LIB_FRAME(void);
             if (!parents || snakehead::len(_tail) == 0) {
-                // L663: raise
-                SNK_REQUIRE(snakehead::reraise(), 663);
+                // L673: raise
+                SNK_REQUIRE(snakehead::reraise(), 673);
                 SNK_PASS
                 snakehead::shadow::safe_point();
             }
-            // L664: self.parent.mkdir(parents=True, exist_ok=True)
+            // L674: self.parent.mkdir(parents=True, exist_ok=True)
             PurePath* parent_1 = parent();
             snakehead::shadow::root<1>(snk_roots_, parent_1);
-            SNK_CHECK(664);
+            SNK_CHECK(674);
             snakehead::shadow::safe_point();
             Path* tmp_1 = snakehead::narrow_object<Path, PurePath>(parent_1);
             snakehead::shadow::root<2>(snk_roots_, tmp_1);
             snakehead::shadow::root<1>(snk_roots_, parent_1);
             snakehead::shadow::unroot<1>(snk_roots_);
-            SNK_CHECK(664);
+            SNK_CHECK(674);
             snakehead::shadow::safe_point();
             tmp_1->mkdir(511, true, true);
             snakehead::shadow::unroot<2>(snk_roots_);
-            SNK_CHECK(664);
+            SNK_CHECK(674);
             mkdir(mode, false, exist_ok);
-            SNK_CHECK(665);
+            SNK_CHECK(675);
         }),
         snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             SNK_LIB_FRAME(void);
-            // L669: if not exist_ok or not self.is_dir():
+            // L679: if not exist_ok or not self.is_dir():
             //           raise
             bool or_1 = !exist_ok;
             if (!or_1) {
                 bool is_dir_1 = is_dir(true);
-                SNK_CHECK(669);
+                SNK_CHECK(679);
                 snakehead::shadow::safe_point();
                 or_1 = !is_dir_1;
             }
             if (or_1) {
-                // L670: raise
-                SNK_REQUIRE(snakehead::reraise(), 670);
+                // L680: raise
+                SNK_REQUIRE(snakehead::reraise(), 680);
                 SNK_PASS
                 snakehead::shadow::safe_point();
             }
@@ -2384,17 +2431,17 @@ void Path::mkdir(snakehead::Int mode, bool parents, bool exist_ok)
     SNK_PASS
 }
 
-// L672: def chmod(self, mode: int) -> None:
+// L682: def chmod(self, mode: int) -> None:
 // Change the permissions of the path, like os.chmod().
 void Path::chmod(snakehead::Int mode)
 {
     SNK_LIB_FRAME(void);
     ::snk::os::chmod(std::variant<::snk::snakehead_files::PathLike*,
                      snakehead::str>{std::in_place_index<1>, _str}, mode);
-    SNK_CHECK(674);
+    SNK_CHECK(684);
 }
 
-// L676: def unlink(self, missing_ok: bool = False) -> None:
+// L686: def unlink(self, missing_ok: bool = False) -> None:
 // Remove this file or link.
 // If the path is a directory, use rmdir() instead.
 void Path::unlink(bool missing_ok)
@@ -2405,30 +2452,30 @@ void Path::unlink(bool missing_ok)
             SNK_LIB_FRAME(void);
             ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*,
                               snakehead::str>{std::in_place_index<1>, _str});
-            SNK_CHECK(680);
+            SNK_CHECK(690);
         },
         snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
             SNK_LIB_FRAME(void);
             if (!missing_ok) {
-                // L683: raise
-                SNK_REQUIRE(snakehead::reraise(), 683);
+                // L693: raise
+                SNK_REQUIRE(snakehead::reraise(), 693);
                 SNK_PASS
             }
         }));
     SNK_PASS
 }
 
-// L685: def rmdir(self) -> None:
+// L695: def rmdir(self) -> None:
 // Remove this directory.  The directory must be empty.
 void Path::rmdir()
 {
     SNK_LIB_FRAME(void);
     ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*,
                      snakehead::str>{std::in_place_index<1>, _str});
-    SNK_CHECK(687);
+    SNK_CHECK(697);
 }
 
-// L689: def rename(self, target: StrPath) -> Self:
+// L699: def rename(self, target: StrPath) -> Self:
 // Rename this path to the target path.
 //
 // The target path may be absolute or relative. Relative paths are
@@ -2439,21 +2486,24 @@ void Path::rmdir()
 Path* Path::rename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target)
 {
     SNK_LIB_FRAME(Path*);
-    SNK_ROOTS(snakehead::ctx(), decltype(target));
-    snakehead::shadow::root<0>(snk_roots_, target);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(target));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, target);
     ::snk::os::rename(std::variant<::snk::snakehead_files::PathLike*,
                       snakehead::str>{std::in_place_index<1>, _str}, target);
-    SNK_CHECK(697);
-    // L698: return self.with_segments(target)
+    SNK_CHECK(707);
+    // L708: return self.with_segments(target)
     PurePath* with_segments_1 = with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                              snakehead::str>>{target});
-    SNK_CHECK(698);
+                                              PurePath*,
+                                              snakehead::str>>{std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, target)});
+    snakehead::shadow::root<1>(snk_roots_, target);
+    SNK_CHECK(708);
     Path* tmp_1 = snakehead::narrow_object<Path, PurePath>(with_segments_1);
-    SNK_CHECK(698);
+    SNK_CHECK(708);
     return tmp_1;
 }
 
-// L700: def replace(self, target: StrPath) -> Self:
+// L710: def replace(self, target: StrPath) -> Self:
 // Rename this path to the target path, overwriting if that path exists.
 //
 // The target path may be absolute or relative. Relative paths are
@@ -2464,21 +2514,24 @@ Path* Path::rename(std::variant<::snk::snakehead_files::PathLike*, snakehead::st
 Path* Path::replace(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target)
 {
     SNK_LIB_FRAME(Path*);
-    SNK_ROOTS(snakehead::ctx(), decltype(target));
-    snakehead::shadow::root<0>(snk_roots_, target);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(target));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, target);
     ::snk::os::replace(std::variant<::snk::snakehead_files::PathLike*,
                        snakehead::str>{std::in_place_index<1>, _str}, target);
-    SNK_CHECK(708);
-    // L709: return self.with_segments(target)
+    SNK_CHECK(718);
+    // L719: return self.with_segments(target)
     PurePath* with_segments_1 = with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                              snakehead::str>>{target});
-    SNK_CHECK(709);
+                                              PurePath*,
+                                              snakehead::str>>{std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, target)});
+    snakehead::shadow::root<1>(snk_roots_, target);
+    SNK_CHECK(719);
     Path* tmp_1 = snakehead::narrow_object<Path, PurePath>(with_segments_1);
-    SNK_CHECK(709);
+    SNK_CHECK(719);
     return tmp_1;
 }
 
-// L711: def _refuse(self, why: str, target: PurePath) -> OSError:
+// L721: def _refuse(self, why: str, target: PurePath) -> OSError:
 snakehead::OSError* Path::_refuse(snakehead::str why, PurePath* target)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(why), decltype(target));
@@ -2490,7 +2543,7 @@ snakehead::OSError* Path::_refuse(snakehead::str why, PurePath* target)
                                                          snakehead::box(target->str_()));
 }
 
-// L714: def _distinct(self, target: PurePath) -> None:
+// L724: def _distinct(self, target: PurePath) -> None:
 // An error where the target is this path, or is in it.
 void Path::_distinct(PurePath* target)
 {
@@ -2501,23 +2554,24 @@ void Path::_distinct(PurePath* target)
     if (snakehead::reflected(this, target,
                              [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); })) {
         snakehead::shadow::root<1>(snk_roots_, target);
-        // L717: raise self._refuse("Source and target are the same path", target)
-        SNK_RAISE(_refuse("Source and target are the same path", target), 717);
+        // L727: raise self._refuse("Source and target are the same path", target)
+        SNK_RAISE(_refuse("Source and target are the same path", target), 727);
     } else {
         snakehead::shadow::root<1>(snk_roots_, target);
     }
-    // L718: if target.is_relative_to(self):
+    // L728: if target.is_relative_to(self):
     //           raise self._refuse("Source path is a parent of target path", target)
     bool is_relative_to_1 = target->is_relative_to(std::variant<::snk::snakehead_files::PathLike*,
-                                                   snakehead::str>{std::in_place_index<0>, snakehead::make<::snk::snakehead_files::PathLike_of<Path*>>(this)});
-    SNK_CHECK(718);
+                                                   PurePath*,
+                                                   snakehead::str>{std::in_place_index<1>, this});
+    SNK_CHECK(728);
     if (is_relative_to_1) {
-        // L719: raise self._refuse("Source path is a parent of target path", target)
-        SNK_RAISE(_refuse("Source path is a parent of target path", target), 719);
+        // L729: raise self._refuse("Source path is a parent of target path", target)
+        SNK_RAISE(_refuse("Source path is a parent of target path", target), 729);
     }
 }
 
-// L721: def _different(self, target: "Path") -> None:
+// L731: def _different(self, target: "Path") -> None:
 // An error where the two are one file.
 void Path::_different(Path* target)
 {
@@ -2528,10 +2582,10 @@ void Path::_different(Path* target)
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L724: same = self.samefile(target)
+            // L734: same = self.samefile(target)
             bool samefile_1 = samefile(std::variant<::snk::snakehead_files::PathLike*,
                                        snakehead::str>{std::in_place_index<0>, snakehead::make<::snk::snakehead_files::PathLike_of<Path*>>(target)});
-            SNK_CHECK(724);
+            SNK_CHECK(734);
             same = samefile_1;
         },
         snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
@@ -2539,17 +2593,17 @@ void Path::_different(Path* target)
         })));
     SNK_PASS
     if (same) {
-        // L728: raise self._refuse("Source and target are the same file", target)
-        SNK_RAISE(_refuse("Source and target are the same file", target), 728);
+        // L738: raise self._refuse("Source and target are the same file", target)
+        SNK_RAISE(_refuse("Source and target are the same file", target), 738);
     }
 }
 
-// L730: def _copy(self, target: str, follow_symlinks: bool, preserve_metadata: bool) -> None:
+// L740: def _copy(self, target: str, follow_symlinks: bool, preserve_metadata: bool) -> None:
 void Path::_copy(snakehead::str target, bool follow_symlinks, bool preserve_metadata)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
-    // L731: if not follow_symlinks and self.is_symlink():
+    // L741: if not follow_symlinks and self.is_symlink():
     //           os.symlink(os.readlink(self._str), target, self.is_dir())
     //           return
     bool and_1 = !follow_symlinks;
@@ -2559,30 +2613,30 @@ void Path::_copy(snakehead::str target, bool follow_symlinks, bool preserve_meta
     snakehead::shadow::root<0>(snk_roots_, target);
     if (and_1) {
         bool is_symlink_1 = is_symlink();
-        SNK_CHECK(731);
+        SNK_CHECK(741);
         snakehead::shadow::safe_point();
         and_1 = is_symlink_1;
     }
     if (and_1) {
-        // L732: os.symlink(os.readlink(self._str), target, self.is_dir())
+        // L742: os.symlink(os.readlink(self._str), target, self.is_dir())
         snakehead::str readlink_1 = ::snk::snakehead_osbase::readlink(std::variant<::snk::snakehead_files::PathLike*,
                                                                       snakehead::str>{std::in_place_index<1>, _str});
         snakehead::shadow::root<1>(snk_roots_, readlink_1);
-        SNK_CHECK(732);
+        SNK_CHECK(742);
         snakehead::shadow::safe_point();
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src = std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
                                                                                                                                               readlink_1};
         snakehead::shadow::root<2>(snk_roots_, src);
         snakehead::shadow::unroot<1>(snk_roots_);
         bool is_dir_1 = is_dir(true);
-        SNK_CHECK(732);
+        SNK_CHECK(742);
         ::snk::os::symlink(src, std::variant<::snk::snakehead_files::PathLike*,
                            snakehead::str>{std::in_place_index<1>, target}, is_dir_1);
         snakehead::shadow::unroot<2>(snk_roots_);
-        SNK_CHECK(732);
+        SNK_CHECK(742);
         return;
     }
-    // L734: if self.is_dir():
+    // L744: if self.is_dir():
     //           os.mkdir(target)
     //           for child in self.iterdir():
     //               child._copy(os.path.join(target, child.name), follow_symlinks, preserve_metadata)
@@ -2590,17 +2644,17 @@ void Path::_copy(snakehead::str target, bool follow_symlinks, bool preserve_meta
     //           self._different(Path(target))
     //           shutil.copyfile(self._str, target)
     bool is_dir_2 = is_dir(true);
-    SNK_CHECK(734);
+    SNK_CHECK(744);
     snakehead::shadow::safe_point();
     if (is_dir_2) {
         ::snk::os::mkdir(std::variant<::snk::snakehead_files::PathLike*,
                          snakehead::str>{std::in_place_index<1>, target}, 511);
-        SNK_CHECK(735);
+        SNK_CHECK(745);
         Path* child;
-        // L736: for child in self.iterdir():
+        // L746: for child in self.iterdir():
         //           child._copy(os.path.join(target, child.name), follow_symlinks, preserve_metadata)
         snakehead::Iterator<Path*>* iterdir_1 = iterdir();
-        SNK_CHECK(736);
+        SNK_CHECK(746);
         snakehead::Iterator<Path*>* generator_1 = iterdir_1;
         snakehead::shadow::root<4>(snk_roots_, generator_1);
         snakehead::try_(
@@ -2609,19 +2663,19 @@ void Path::_copy(snakehead::str target, bool follow_symlinks, bool preserve_meta
                 while (generator_1->next(child)) {
                     snakehead::shadow::root<3>(snk_roots_, child);
                     snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(736);
-                    // L737: child._copy(os.path.join(target, child.name), follow_symlinks, preserve_metadata)
+                    SNK_SAFEPOINT(746);
+                    // L747: child._copy(os.path.join(target, child.name), follow_symlinks, preserve_metadata)
                     snakehead::str name_1 = child->name();
                     snakehead::shadow::root<5>(snk_roots_, name_1);
-                    SNK_CHECK(737);
+                    SNK_CHECK(747);
                     snakehead::str join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                                   snakehead::str>{std::in_place_index<1>, target},
                                                                   snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                                   snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, name_1}});
                     snakehead::shadow::unroot<5>(snk_roots_);
-                    SNK_CHECK(737);
+                    SNK_CHECK(747);
                     child->_copy(join_1, follow_symlinks, preserve_metadata);
-                    SNK_CHECK(737);
+                    SNK_CHECK(747);
                 }
                 snakehead::shadow::root<3>(snk_roots_, child);
             },
@@ -2632,125 +2686,132 @@ void Path::_copy(snakehead::str target, bool follow_symlinks, bool preserve_meta
             }));
         snakehead::shadow::unroot<3>(snk_roots_);
         snakehead::shadow::unroot<4>(snk_roots_);
-        SNK_CHECK(736);
+        SNK_CHECK(746);
     } else {
-        // L739: self._different(Path(target))
+        // L749: self._different(Path(target))
         Path* path_1 = snakehead::init_rooted(snakehead::make<Path>(),
                                               snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                              snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, target}});
+                                              PurePath*,
+                                              snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str>{std::in_place_index<2>, target}});
         snakehead::shadow::root<6>(snk_roots_, path_1);
-        SNK_CHECK(739);
+        SNK_CHECK(749);
         snakehead::shadow::safe_point();
         _different(path_1);
         snakehead::shadow::unroot<6>(snk_roots_);
-        SNK_CHECK(739);
+        SNK_CHECK(749);
         ::snk::shutil::copyfile(std::variant<::snk::snakehead_files::PathLike*,
                                 snakehead::str>{std::in_place_index<1>, _str},
                                 std::variant<::snk::snakehead_files::PathLike*,
                                 snakehead::str>{std::in_place_index<1>, target}, true);
-        SNK_CHECK(740);
+        SNK_CHECK(750);
     }
     if (preserve_metadata) {
         ::snk::shutil::copystat(std::variant<::snk::snakehead_files::PathLike*,
                                 snakehead::str>{std::in_place_index<1>, _str},
                                 std::variant<::snk::snakehead_files::PathLike*,
                                 snakehead::str>{std::in_place_index<1>, target}, true);
-        SNK_CHECK(742);
+        SNK_CHECK(752);
     }
 }
 
-// L744: def _into(self, target_dir: StrPath) -> str:
+// L754: def _into(self, target_dir: StrPath) -> str:
 snakehead::str Path::_into(std::variant<::snk::snakehead_files::PathLike*,
                            snakehead::str> target_dir)
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L745: if not self.name:
+    // L755: if not self.name:
     //           raise ValueError(f"{self!r} has an empty name")
     snakehead::str name_1 = name();
-    SNK_CHECK(745);
+    SNK_CHECK(755);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(target_dir), snakehead::str,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, target_dir);
     snakehead::shadow::root<2>(snk_roots_, name_1);
     if (snakehead::len(name_1) == 0) {
-        // L746: raise ValueError(f"{self!r} has an empty name")
+        // L756: raise ValueError(f"{self!r} has an empty name")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format(snakehead::str(repr_text(this)), " has an empty name"))),
-                  746);
+                  756);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
-    // L747: return os.path.join(target_dir, self.name)
+    // L757: return os.path.join(target_dir, self.name)
     snakehead::str name_2 = name();
     snakehead::shadow::root<3>(snk_roots_, name_2);
-    SNK_CHECK(747);
+    SNK_CHECK(757);
     snakehead::str join_1 = ::snk::os::path::join(target_dir,
                                                   snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, name_2}});
-    SNK_CHECK(747);
+    SNK_CHECK(757);
     return join_1;
 }
 
-// L749: def copy(self, target: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool = False) -> Self:
+// L759: def copy(self, target: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool = False) -> Self:
 // Recursively copy this file or directory tree to the given destination.
 Path* Path::copy(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target,
                  bool follow_symlinks, bool preserve_metadata)
 {
     SNK_LIB_FRAME(Path*);
-    // L751: to = self.with_segments(target)
-    SNK_ROOTS(snakehead::ctx(), decltype(target), Path*);
-    snakehead::shadow::root<0>(snk_roots_, target);
+    // L761: to = self.with_segments(target)
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(target), Path*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, target);
     PurePath* with_segments_1 = with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                              snakehead::str>>{target});
-    SNK_CHECK(751);
+                                              PurePath*,
+                                              snakehead::str>>{std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, target)});
+    snakehead::shadow::root<1>(snk_roots_, target);
+    SNK_CHECK(761);
     Path* to = snakehead::narrow_object<Path, PurePath>(with_segments_1);
-    snakehead::shadow::root<1>(snk_roots_, to);
-    SNK_CHECK(751);
+    snakehead::shadow::root<2>(snk_roots_, to);
+    SNK_CHECK(761);
     _distinct(to);
-    SNK_CHECK(752);
+    SNK_CHECK(762);
     _copy(to->_str, follow_symlinks, preserve_metadata);
-    SNK_CHECK(753);
+    SNK_CHECK(763);
     return to;
 }
 
-// L756: def copy_into(self, target_dir: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool = False) -> Self:
+// L766: def copy_into(self, target_dir: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool = False) -> Self:
 // Copy this file or directory tree into the given existing directory.
 Path* Path::copy_into(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target_dir,
                       bool follow_symlinks, bool preserve_metadata)
 {
     SNK_LIB_FRAME(Path*);
-    // L758: return self.copy(self._into(target_dir), follow_symlinks=follow_symlinks, preserve_metadata=preserve_metadata)
+    // L768: return self.copy(self._into(target_dir), follow_symlinks=follow_symlinks, preserve_metadata=preserve_metadata)
     SNK_ROOTS(snakehead::ctx(), decltype(target_dir), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, target_dir);
     snakehead::str _into_1 = _into(target_dir);
     snakehead::shadow::root<1>(snk_roots_, _into_1);
-    SNK_CHECK(758);
+    SNK_CHECK(768);
     Path* copy_1 = copy(std::variant<::snk::snakehead_files::PathLike*,
                         snakehead::str>{std::in_place_index<1>, _into_1}, follow_symlinks,
                         preserve_metadata);
-    SNK_CHECK(758);
+    SNK_CHECK(768);
     return copy_1;
 }
 
-// L760: def move(self, target: StrPath) -> Self:
+// L770: def move(self, target: StrPath) -> Self:
 // Recursively move this file or directory tree to the given destination.
 Path* Path::move(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target)
 {
     SNK_LIB_FRAME(Path*);
     Path* result = nullptr;
     bool returning = false;
-    // L762: to = self.with_segments(target)
-    SNK_ROOTS(snakehead::ctx(), decltype(target), Path*, Path*, std::variant<snakehead::Int,
-              std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, target);
-    snakehead::shadow::root<1>(snk_roots_, result);
+    // L772: to = self.with_segments(target)
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(target), Path*, Path*,
+              std::variant<snakehead::Int, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, target);
+    snakehead::shadow::root<2>(snk_roots_, result);
     PurePath* with_segments_1 = with_segments(snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                              snakehead::str>>{target});
-    SNK_CHECK(762);
+                                              PurePath*,
+                                              snakehead::str>>{std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, target)});
+    snakehead::shadow::root<1>(snk_roots_, target);
+    SNK_CHECK(772);
     Path* to = snakehead::narrow_object<Path, PurePath>(with_segments_1);
-    snakehead::shadow::root<2>(snk_roots_, to);
-    SNK_CHECK(762);
+    snakehead::shadow::root<3>(snk_roots_, to);
+    SNK_CHECK(772);
     _different(to);
-    SNK_CHECK(763);
+    SNK_CHECK(773);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
@@ -2758,74 +2819,74 @@ Path* Path::move(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>
                                snakehead::str>{std::in_place_index<1>, _str},
                                std::variant<::snk::snakehead_files::PathLike*,
                                snakehead::str>{std::in_place_index<1>, to->_str});
-            SNK_CHECK(765);
-            snakehead::shadow::root<1>(snk_roots_, result = to);
+            SNK_CHECK(775);
+            snakehead::shadow::root<2>(snk_roots_, result = to);
             returning = true;
         },
         snakehead::except<snakehead::OSError>([&](snakehead::OSError* err) {
             SNK_LIB_FRAME(void);
             returning = false;
-            // L768: if err.errno != 18:   # EXDEV, another file system
+            // L778: if err.errno != 18:   # EXDEV, another file system
             //           raise
             std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::os_error_errno(err);
-            snakehead::shadow::root<3>(snk_roots_, tmp_1);
-            SNK_CHECK(768);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(778);
             if (tmp_1 != std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 18}) {
-                // L769: raise
+                // L779: raise
                 snakehead::raise(err);
                 SNK_PASS
             }
-            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
         }));
     SNK_PASS
     if (returning)
         return result;
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     _distinct(to);
-    SNK_CHECK(770);
+    SNK_CHECK(780);
     _copy(to->_str, false, true);
-    SNK_CHECK(771);
-    // L772: if self.is_dir() and not self.is_symlink():
+    SNK_CHECK(781);
+    // L782: if self.is_dir() and not self.is_symlink():
     //           shutil.rmtree(self._str)
     //       else:
     //           self.unlink()
     bool is_dir_1 = is_dir(true);
-    SNK_CHECK(772);
+    SNK_CHECK(782);
     bool and_1 = is_dir_1;
     if (and_1) {
         bool is_symlink_1 = is_symlink();
-        SNK_CHECK(772);
+        SNK_CHECK(782);
         and_1 = !is_symlink_1;
     }
     if (and_1) {
         ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*,
                               snakehead::str>{std::in_place_index<1>, _str}, false, nullptr);
-        SNK_CHECK(773);
+        SNK_CHECK(783);
     } else {
         unlink(false);
-        SNK_CHECK(775);
+        SNK_CHECK(785);
     }
     return to;
 }
 
-// L778: def move_into(self, target_dir: StrPath) -> Self:
+// L788: def move_into(self, target_dir: StrPath) -> Self:
 // Move this file or directory tree into the given existing directory.
 Path* Path::move_into(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target_dir)
 {
     SNK_LIB_FRAME(Path*);
-    // L780: return self.move(self._into(target_dir))
+    // L790: return self.move(self._into(target_dir))
     SNK_ROOTS(snakehead::ctx(), decltype(target_dir), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, target_dir);
     snakehead::str _into_1 = _into(target_dir);
     snakehead::shadow::root<1>(snk_roots_, _into_1);
-    SNK_CHECK(780);
+    SNK_CHECK(790);
     Path* move_1 = move(std::variant<::snk::snakehead_files::PathLike*,
                         snakehead::str>{std::in_place_index<1>, _into_1});
-    SNK_CHECK(780);
+    SNK_CHECK(790);
     return move_1;
 }
 
-// L782: def symlink_to(self, target: StrPath, target_is_directory: bool = False) -> None:
+// L792: def symlink_to(self, target: StrPath, target_is_directory: bool = False) -> None:
 // Make this path a symlink pointing to the target path.
 // Note the order of arguments (link, target) is the reverse of os.symlink.
 void Path::symlink_to(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target,
@@ -2836,10 +2897,10 @@ void Path::symlink_to(std::variant<::snk::snakehead_files::PathLike*, snakehead:
     snakehead::shadow::root<0>(snk_roots_, target);
     ::snk::os::symlink(target, std::variant<::snk::snakehead_files::PathLike*,
                        snakehead::str>{std::in_place_index<1>, _str}, target_is_directory);
-    SNK_CHECK(785);
+    SNK_CHECK(795);
 }
 
-// L787: def hardlink_to(self, target: StrPath) -> None:
+// L797: def hardlink_to(self, target: StrPath) -> None:
 // Make this path a hard link pointing to the same file as *target*.
 //
 // Note the order of arguments (self, target) is the reverse of os.link's.
@@ -2850,10 +2911,10 @@ void Path::hardlink_to(std::variant<::snk::snakehead_files::PathLike*, snakehead
     snakehead::shadow::root<0>(snk_roots_, target);
     ::snk::os::link(target, std::variant<::snk::snakehead_files::PathLike*,
                     snakehead::str>{std::in_place_index<1>, _str});
-    SNK_CHECK(791);
+    SNK_CHECK(801);
 }
 
-// L793: def expanduser(self) -> Self:
+// L803: def expanduser(self) -> Self:
 // Return a new path with expanded ~ and ~user constructs
 // (as returned by os.path.expanduser)
 Path* Path::expanduser()
@@ -2866,34 +2927,34 @@ Path* Path::expanduser()
         snakehead::str homedir = ::snk::os::path::expanduser(std::variant<::snk::snakehead_files::PathLike*,
                                                              snakehead::str>{std::in_place_index<1>, _tail[0]});
         snakehead::shadow::root<1>(snk_roots_, homedir);
-        SNK_CHECK(798);
+        SNK_CHECK(808);
         if (homedir.slice(0, 1) == "~") {
-            // L800: raise RuntimeError("Could not determine home directory.")
+            // L810: raise RuntimeError("Could not determine home directory.")
             SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("Could not determine home directory."))),
-                      800);
+                      810);
         }
-        // L801: return self._made(os.path.join(homedir, os.path.sep.join(self._tail[1:])))
+        // L811: return self._made(os.path.join(homedir, os.path.sep.join(self._tail[1:])))
         snakehead::str join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                       snakehead::str>{std::in_place_index<1>, homedir},
                                                       snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                       snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, ::snk::os::path::sep.join(_tail.slice(1, std::int64_t{9223372036854775807}))}});
         snakehead::shadow::unroot<1>(snk_roots_);
-        SNK_CHECK(801);
+        SNK_CHECK(811);
         PurePath* _made_1 = _made(join_1);
-        SNK_CHECK(801);
+        SNK_CHECK(811);
         Path* tmp_1 = snakehead::narrow_object<Path, PurePath>(_made_1);
-        SNK_CHECK(801);
+        SNK_CHECK(811);
         return tmp_1;
     }
     return this;
 }
 
-// L427: class Path(PurePath):
-PurePath* Path::snk_h_new_0_PurePath_1(std::variant<::snk::snakehead_files::PathLike*,
+// L437: class Path(PurePath):
+PurePath* Path::snk_h_new_0_PurePath_1(std::variant<::snk::snakehead_files::PathLike*, PurePath*,
                                        snakehead::str> snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(PurePath*);
-    // L427: class Path(PurePath):
+    // L437: class Path(PurePath):
     //           """PurePath subclass that can make system calls.
     //
     //           Path represents a filesystem path but unlike PurePath, also offers
@@ -3273,25 +3334,25 @@ PurePath* Path::snk_h_new_0_PurePath_1(std::variant<::snk::snakehead_files::Path
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
     Path* path_1 = snakehead::init_rooted(snakehead::make<Path>(),
                                           snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                          snakehead::str>>{snk_h_maker_arg0});
-    SNK_CHECK(427);
+                                          PurePath*, snakehead::str>>{snk_h_maker_arg0});
+    SNK_CHECK(437);
     return path_1;
 }
 
-// L446: def cwd(cls) -> Self:
-Path* Path::snk_h_new_1_Path_1(std::variant<::snk::snakehead_files::PathLike*,
+// L456: def cwd(cls) -> Self:
+Path* Path::snk_h_new_1_Path_1(std::variant<::snk::snakehead_files::PathLike*, PurePath*,
                                snakehead::str> snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(Path*);
-    // L446: def cwd(cls) -> Self:
+    // L456: def cwd(cls) -> Self:
     //           """Return a new path pointing to the current working directory."""
     //           return cls(os.getcwd())
     SNK_ROOTS(snakehead::ctx(), decltype(snk_h_maker_arg0));
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
     Path* path_1 = snakehead::init_rooted(snakehead::make<Path>(),
                                           snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                          snakehead::str>>{snk_h_maker_arg0});
-    SNK_CHECK(446);
+                                          PurePath*, snakehead::str>>{snk_h_maker_arg0});
+    SNK_CHECK(456);
     return path_1;
 }
 
@@ -3299,7 +3360,24 @@ Path* Path::snk_h_new_1_Path_1(std::variant<::snk::snakehead_files::PathLike*,
 
 namespace snk::pathlib {
 
-// L46: def _format(windows: bool, drv: str, root: str, tail: list[str]) -> str:
+// L46: def _text_of(arg: "str | PurePath | os.PathLike[str]", windows: bool) -> str:
+// An argument's text, for a path of Windows' or of POSIX's.
+SNK_SMALL snakehead::str _text_of(std::variant<::snk::snakehead_files::PathLike*, PurePath*,
+                                  snakehead::str> arg, bool windows)
+{
+    SNK_ROOTS(snakehead::ctx(), decltype(arg));
+    snakehead::shadow::root<0>(snk_roots_, arg);
+    if (arg.index() == 2) {
+        return *std::get_if<2>(&arg);
+    }
+    if (arg.index() == 1) {
+        return (*std::get_if<1>(&arg))->_windows &&
+               !windows ? (*std::get_if<1>(&arg))->as_posix() : (*std::get_if<1>(&arg))->_str;
+    }
+    return (*std::get_if<0>(&arg))->snk_u_ZuZufspath_Zu();
+}
+
+// L56: def _format(windows: bool, drv: str, root: str, tail: list[str]) -> str:
 snakehead::str _format(bool windows, snakehead::str drv, snakehead::str root,
                        snakehead::list<snakehead::str> tail)
 {
@@ -3325,13 +3403,13 @@ snakehead::str _format(bool windows, snakehead::str drv, snakehead::str root,
     return joined;
 }
 
-// L396: def _quoted(path: str) -> str:
+// L406: def _quoted(path: str) -> str:
 snakehead::str _quoted(snakehead::str path)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::str safe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~/";
     snakehead::list<snakehead::str> found;
-    // L399: for b in os.fsencode(path):
+    // L409: for b in os.fsencode(path):
     //           c = chr(b)
     //           found.append(c if c in safe else f"%{b:02X}")
     SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::str, snakehead::list<snakehead::str>,
@@ -3343,13 +3421,13 @@ snakehead::str _quoted(snakehead::str path)
                                                       snakehead::str>{std::in_place_index<1>, path});
     snakehead::shadow::root<3>(snk_roots_, fsencode_1);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(399);
+    SNK_CHECK(409);
     for (snakehead::Int b : fsencode_1) {
         snakehead::shadow::root<4>(snk_roots_, b);
         snakehead::str c = snakehead::chr(b);
         snakehead::shadow::root<5>(snk_roots_, c);
         snakehead::shadow::root<4>(snk_roots_, b);
-        SNK_CHECK(400);
+        SNK_CHECK(410);
         found.append(safe.contains(c) ? c : snakehead::format("%",
                                                               snakehead::format_int(b, "02X")));
         snakehead::shadow::root<4>(snk_roots_, b);
@@ -3365,7 +3443,7 @@ snakehead::str _quoted(snakehead::str path)
 
 namespace snk::pathlib {
 
-// L821: def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+// L831: def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
 // Open the file pointed to by this path and return a file object, as
 // the built-in open() function does.
 SNK_SMALL std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> _snk_method_open(Path* self,
@@ -3380,7 +3458,7 @@ SNK_SMALL std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, :
 {
     SNK_LIB_FRAME(std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                   ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>);
-    // L825: return open_as(self._str, mode, buffering, encoding, errors, newline, True)
+    // L835: return open_as(self._str, mode, buffering, encoding, errors, newline, True)
     SNK_ROOTS(snakehead::ctx(), decltype(self));
     snakehead::shadow::root<0>(snk_roots_, self);
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_as_1 = ::snk::io::open_as(std::variant<::snk::snakehead_files::PathLike*,
@@ -3392,7 +3470,7 @@ SNK_SMALL std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, :
                                                                                                                                                                                    errors,
                                                                                                                                                                                    newline,
                                                                                                                                                                                    true);
-    SNK_CHECK(825);
+    SNK_CHECK(835);
     return open_as_1;
 }
 

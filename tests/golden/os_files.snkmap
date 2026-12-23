@@ -1294,141 +1294,148 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 96 55 _sys_float_info = float_info()
 100 24 _sys_platform: str = _platform()
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
-285 22 class AllowMissing:
-297 40 class stat_result:
-327 123 class Environ:
-381 167 def __iter__(self) -> Iterator[str]:
+286 22 class AllowMissing:
+298 40 class stat_result:
+340 134 class Environ:
+394 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
-733 25 def __repr__(self) -> str:
-735 26 return "os.path.ALLOW_MISSING"
-750 43 def __init__(self) -> None:
-754 44 self.st_mode = lib.sys_stat_field(0)
-759 45 self.st_ino = lib.sys_stat_field(1)
-764 46 self.st_dev = lib.sys_stat_field(2)
-769 47 self.st_nlink = lib.sys_stat_field(3)
-774 48 self.st_uid = lib.sys_stat_field(4)
-779 49 self.st_gid = lib.sys_stat_field(5)
-784 50 self.st_size = lib.sys_stat_field(6)
-789 51 self.st_atime_ns = lib.sys_stat_field(7)
-794 52 self.st_mtime_ns = lib.sys_stat_field(8)
-799 53 self.st_ctime_ns = lib.sys_stat_field(9)
-804 54 self.st_blksize = lib.sys_stat_field(10)
-809 55 self.st_blocks = lib.sys_stat_field(11)
-813 56 self.st_atime = _seconds(self.st_atime_ns)
-814 57 self.st_mtime = _seconds(self.st_mtime_ns)
-815 58 self.st_ctime = _seconds(self.st_ctime_ns)
-819 60 def __repr__(self) -> str:
-824 61 return (f"os.stat_result(st_mode={self.st_mode}, st_ino={self.st_ino}, st_dev={self.st_dev}, st_nlink={self.st_nlink}, "
-825 62 f"st_uid={self.st_uid}, st_gid={self.st_gid}, st_size={self.st_size}, st_atime={self.st_atime_ns // 1000000000}, "
-827 63 f"st_mtime={self.st_mtime_ns // 1000000000}, st_ctime={self.st_ctime_ns // 1000000000})")
-886 168 for key in list(self._data):
-892 169 yield key
-943 126 def __init__(self) -> None:
-949 127 self._data: dict[str, str] = {}
-952 128 i = 0
-954 129 n = lib.sys_environ(i)
-959 130 while n >= 0:
-961 131 entry = decode_name(taken(n))
-966 133 at = entry.find("=")
-968 134 if at > 0:
-969 135 name = entry[:at]
-972 136 self._data[name.upper() if on_windows else name] = entry[at + 1 :]
-977 137 i += 1
-978 138 n = lib.sys_environ(i)
-986 140 def _key(self, key: str) -> str:
-990 141 return key.upper() if on_windows else key
-994 143 def __getitem__(self, key: str) -> str:
-999 144 value = self._data.get(self._key(key))
-1001 145 if value is None:
-1003 146 raise KeyError(key)
-1006 147 return value
-1010 149 def __setitem__(self, key: str, value: str) -> None:
-1015 150 name = self._key(key)
-1017 151 put(name, value)
-1019 152 self._data[name] = value
-1023 154 def __delitem__(self, key: str) -> None:
-1028 155 name = self._key(key)
-1030 156 remove(name)
-1032 157 if name not in self._data:
-1035 158 raise KeyError(key)
-1040 159 del self._data[name]
-1046 161 def __contains__(self, key: str) -> bool:
-1050 162 return self._key(key) in self._data
-1054 164 def __len__(self) -> int:
-1056 165 return len(self._data)
-1060 167 def __iter__(self) -> Iterator[str]:
-1066 171 def __repr__(self) -> str:
-1070 172 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
-1086 173 return f"environ({{{shown}}})"
-1091 175 def get(self, key: str, default: str | None = None) -> str | None:
-1099 177 value = self._data.get(self._key(key))
-1102 178 return default if value is None else value
-1107 180 def keys(self) -> list[str]:
-1109 181 return list(self._data)
-1113 183 def values(self) -> list[str]:
-1115 184 return list(self._data.values())
-1119 186 def items(self) -> list[tuple[str, str]]:
-1121 187 return list(self._data.items())
-1125 189 def copy(self) -> dict[str, str]:
-1127 190 return dict(self._data)
-1131 192 def setdefault(self, key: str, value: str) -> str:
-1137 193 if key not in self:
-1138 194 self[key] = value
-1143 195 return self[key]
-1149 197 def pop(self, key: str, default: str | None = None) -> str | None:
-1158 198 value = self._data.get(self._key(key))
-1160 199 if value is None:
-1161 200 if default is None:
-1163 201 raise KeyError(key)
-1165 202 return default
-1169 203 del self[key]
-1172 204 return value
-1177 206 def update(self, other: dict[str, str]) -> None:
-1182 207 for key, value in other.items():
-1186 208 self[key] = value
-1194 32 def getcwd() -> str:
-1198 34 n = lib.sys_getcwd()
-1201 35 if n < 0:
-1203 36 raise os_error(n)
-1208 37 return decode_name(taken(n))
-1220 66 def _seconds(ns: int) -> float:
-1222 67 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
-1227 70 def _stat(path: str, follow: int) -> stat_result:
-1233 71 name = encode_path(path)
-1236 72 r = lib.sys_stat(name, follow)
-1243 73 while r == EINTR:
-1244 74 check_signals()
-1246 75 r = lib.sys_stat(name, follow)
-1254 76 if r < 0:
-1256 77 raise path_error(r, path)
-1261 78 return stat_result()
-1280 81 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
-1286 92 if isinstance(path, int):
-1287 93 r = lib.sys_fstat(path)
-1292 94 if r < 0:
-1294 95 raise os_error(r)
-1299 96 return stat_result()
-1304 97 return _stat(fspath(path), 1 if follow_symlinks else 0)
-1317 100 def isjunction(path: StrPath) -> bool:
-1323 102 return lib.sys_is_junction(encode_path(fspath(path))) > 0
-1340 105 def lstat(path: StrPath) -> stat_result:
-1346 111 return _stat(fspath(path), 0)
-1358 211 def put(name: str, value: str) -> None:
-1365 212 if not name or "=" in name:
-1367 213 raise ValueError("illegal environment variable name")
-1371 214 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-1389 215 if r < 0:
-1391 216 raise os_error(r)
-1398 219 def remove(name: str) -> None:
-1404 220 none = b""
-1407 221 r = lib.sys_setenv(encode_path(name), none, 1)
-1422 222 if r < 0:
-1424 223 raise os_error(r)
-1435 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-1439 19 on_windows: bool = lib.sys_is_windows() != 0
-1442 29 ALLOW_MISSING = AllowMissing()
-1444 226 environ = Environ()
-1451 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+734 25 def __repr__(self) -> str:
+736 26 return "os.path.ALLOW_MISSING"
+751 43 def __init__(self) -> None:
+755 44 self.st_mode = lib.sys_stat_field(0)
+760 45 self.st_ino = lib.sys_stat_field(1)
+765 46 self.st_dev = lib.sys_stat_field(2)
+770 47 self.st_nlink = lib.sys_stat_field(3)
+775 48 self.st_uid = lib.sys_stat_field(4)
+780 49 self.st_gid = lib.sys_stat_field(5)
+785 50 self.st_size = lib.sys_stat_field(6)
+790 51 self.st_atime_ns = lib.sys_stat_field(7)
+795 52 self.st_mtime_ns = lib.sys_stat_field(8)
+800 53 self.st_ctime_ns = lib.sys_stat_field(9)
+805 54 self.st_blksize = lib.sys_stat_field(10)
+810 55 self.st_blocks = lib.sys_stat_field(11)
+814 56 self.st_atime = _seconds(self.st_atime_ns)
+815 57 self.st_mtime = _seconds(self.st_mtime_ns)
+816 58 self.st_ctime = _seconds(self.st_ctime_ns)
+821 60 def _key(self) -> tuple[int, int, int, int, int, int, int, int, int, int]:
+823 62 return (self.st_mode, self.st_ino, self.st_dev, self.st_nlink, self.st_uid, self.st_gid, self.st_size,
+824 63 self.st_atime_ns // 1000000000, self.st_mtime_ns // 1000000000, self.st_ctime_ns // 1000000000)
+829 65 def __eq__(self, other: object) -> bool:
+831 66 return isinstance(other, stat_result) and self._key() == other._key()
+835 68 def __hash__(self) -> int:
+837 69 return hash(self._key())
+841 71 def __repr__(self) -> str:
+846 72 return (f"os.stat_result(st_mode={self.st_mode}, st_ino={self.st_ino}, st_dev={self.st_dev}, st_nlink={self.st_nlink}, "
+847 73 f"st_uid={self.st_uid}, st_gid={self.st_gid}, st_size={self.st_size}, st_atime={self.st_atime_ns // 1000000000}, "
+849 74 f"st_mtime={self.st_mtime_ns // 1000000000}, st_ctime={self.st_ctime_ns // 1000000000})")
+908 179 for key in list(self._data):
+914 180 yield key
+965 137 def __init__(self) -> None:
+971 138 self._data: dict[str, str] = {}
+974 139 i = 0
+976 140 n = lib.sys_environ(i)
+981 141 while n >= 0:
+983 142 entry = decode_name(taken(n))
+988 144 at = entry.find("=")
+990 145 if at > 0:
+991 146 name = entry[:at]
+994 147 self._data[name.upper() if on_windows else name] = entry[at + 1 :]
+999 148 i += 1
+1000 149 n = lib.sys_environ(i)
+1008 151 def _key(self, key: str) -> str:
+1012 152 return key.upper() if on_windows else key
+1016 154 def __getitem__(self, key: str) -> str:
+1021 155 value = self._data.get(self._key(key))
+1023 156 if value is None:
+1025 157 raise KeyError(key)
+1028 158 return value
+1032 160 def __setitem__(self, key: str, value: str) -> None:
+1037 161 name = self._key(key)
+1039 162 put(name, value)
+1041 163 self._data[name] = value
+1045 165 def __delitem__(self, key: str) -> None:
+1050 166 name = self._key(key)
+1052 167 remove(name)
+1054 168 if name not in self._data:
+1057 169 raise KeyError(key)
+1062 170 del self._data[name]
+1068 172 def __contains__(self, key: str) -> bool:
+1072 173 return self._key(key) in self._data
+1076 175 def __len__(self) -> int:
+1078 176 return len(self._data)
+1082 178 def __iter__(self) -> Iterator[str]:
+1088 182 def __repr__(self) -> str:
+1092 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
+1108 184 return f"environ({{{shown}}})"
+1113 186 def get(self, key: str, default: str | None = None) -> str | None:
+1121 188 value = self._data.get(self._key(key))
+1124 189 return default if value is None else value
+1129 191 def keys(self) -> list[str]:
+1131 192 return list(self._data)
+1135 194 def values(self) -> list[str]:
+1137 195 return list(self._data.values())
+1141 197 def items(self) -> list[tuple[str, str]]:
+1143 198 return list(self._data.items())
+1147 200 def copy(self) -> dict[str, str]:
+1149 201 return dict(self._data)
+1153 203 def setdefault(self, key: str, value: str) -> str:
+1159 204 if key not in self:
+1160 205 self[key] = value
+1165 206 return self[key]
+1171 208 def pop(self, key: str, default: str | None = None) -> str | None:
+1180 209 value = self._data.get(self._key(key))
+1182 210 if value is None:
+1183 211 if default is None:
+1185 212 raise KeyError(key)
+1187 213 return default
+1191 214 del self[key]
+1194 215 return value
+1199 217 def update(self, other: dict[str, str]) -> None:
+1204 218 for key, value in other.items():
+1208 219 self[key] = value
+1216 32 def getcwd() -> str:
+1220 34 n = lib.sys_getcwd()
+1223 35 if n < 0:
+1225 36 raise os_error(n)
+1230 37 return decode_name(taken(n))
+1242 77 def _seconds(ns: int) -> float:
+1244 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
+1249 81 def _stat(path: str, follow: int) -> stat_result:
+1255 82 name = encode_path(path)
+1258 83 r = lib.sys_stat(name, follow)
+1265 84 while r == EINTR:
+1266 85 check_signals()
+1268 86 r = lib.sys_stat(name, follow)
+1276 87 if r < 0:
+1278 88 raise path_error(r, path)
+1283 89 return stat_result()
+1302 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+1308 103 if isinstance(path, int):
+1309 104 r = lib.sys_fstat(path)
+1314 105 if r < 0:
+1316 106 raise os_error(r)
+1321 107 return stat_result()
+1326 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
+1339 111 def isjunction(path: StrPath) -> bool:
+1345 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
+1362 116 def lstat(path: StrPath) -> stat_result:
+1368 122 return _stat(fspath(path), 0)
+1380 222 def put(name: str, value: str) -> None:
+1387 223 if not name or "=" in name:
+1389 224 raise ValueError("illegal environment variable name")
+1393 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+1411 226 if r < 0:
+1413 227 raise os_error(r)
+1420 230 def remove(name: str) -> None:
+1426 231 none = b""
+1429 232 r = lib.sys_setenv(encode_path(name), none, 1)
+1444 233 if r < 0:
+1446 234 raise os_error(r)
+1457 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1461 19 on_windows: bool = lib.sys_is_windows() != 0
+1464 29 ALLOW_MISSING = AllowMissing()
+1466 237 environ = Environ()
+1473 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 738 37 def normcase(s: StrPath) -> str:
@@ -2182,101 +2189,102 @@ f 573 580 98 <lambda>
 749 98 for place in os.walk(os.path.join(ROOT, "none"), onerror=lambda e: fails("walk", e)):
 f 586 750 88 walking
 753 102 def files() -> None:
-768 103 p = put("size.txt", "12345")
-772 104 st = os.stat(p)
-779 105 print(st.st_size, stat.S_ISREG(st.st_mode), stat.S_ISDIR(os.stat(ROOT).st_mode), stat.filemode(st.st_mode)[:4], st.st_nlink)
-801 106 print(st.st_mtime == st.st_mtime_ns // 10**9 + 1e-9 * (st.st_mtime_ns % 10**9), os.path.getsize(p), os.path.getmtime(p) == st.st_mtime)
-817 107 os.utime(p, (1000000000.0, 1234567890.5))
-825 108 print(os.stat(p).st_mtime, os.path.getmtime(p), os.stat(p).st_atime)
-843 109 os.utime(p, ns=(5 * 10**17, 1234567890123000000))
-850 110 print(os.stat(p).st_mtime_ns, os.stat(p).st_mtime)
-867 111 os.rename(p, Named("moved.txt"))
-877 112 print(os.path.exists(p), os.path.isfile(Named("moved.txt")), os.access(Named("moved.txt"), os.R_OK), os.access(p, os.F_OK))
-904 113 os.replace(Named("moved.txt"), Named("one.txt"))
-919 114 with open(Named("one.txt")) as f:
-945 115 print(f.read(), f.fileno() == os.fstat(f.fileno()).st_size)
-l 941 962
-963 114 with open(Named("one.txt")) as f:
-965 116 os.link(Named("one.txt"), Named("hard.txt"))
-979 117 print(os.path.samefile(Named("one.txt"), Named("hard.txt")), os.stat(Named("hard.txt")).st_nlink)
-1006 118 try:
-1010 119 os.link(Named("none"), Named("x"))
-l 1007 1023
-1026 121 fails("link", e)
-l 1024 1028
-1029 118 try:
-1031 122 os.chmod(Named("hard.txt"), stat.S_IREAD)
-1040 123 print(stat.S_IMODE(os.stat(Named("hard.txt")).st_mode) & 0o222)
-1054 124 os.chmod(Named("hard.txt"), 0o644)
-1063 125 os.unlink(Named("hard.txt"))
-f 754 1069 102 files
-1072 128 def descriptors() -> None:
-1082 129 r, w = os.pipe()
-1088 130 print(os.write(w, b"through"), os.read(r, 4), os.read(r, 100), os.isatty(r))
-1104 131 os.close(w)
-1107 132 print(os.read(r, 10))
-1111 133 os.close(r)
-1113 134 try:
-1116 135 os.close(r)
-l 1114 1118
-1122 137 print(e.errno == errno.EBADF, e)
-l 1119 1131
-1132 134 try:
-1141 138 with open(Named("fd.bin"), "wb") as f:
-1167 139 fd = f.fileno()
-1170 140 os.write(fd, b"0123456789")
-1174 141 print(os.lseek(fd, 0, os.SEEK_CUR), os.lseek(fd, 2, os.SEEK_SET))
-1182 142 os.ftruncate(fd, 5)
-1184 143 os.fsync(fd)
-1188 144 with open(os.dup(fd), "wb") as g:
-1214 145 print(g.fileno() != fd, g.write(b"AB"))
-l 1210 1224
-1225 144 with open(os.dup(fd), "wb") as g:
-l 1164 1226
-1227 138 with open(Named("fd.bin"), "wb") as f:
-1230 146 with open(Named("fd.bin"), "rb") as h:
-1257 147 print(h.read())
-l 1253 1262
-1263 146 with open(Named("fd.bin"), "rb") as h:
-f 1073 1264 128 descriptors
-1267 150 def environment() -> None:
-1276 151 os.environ["SNAKEHEAD_TEST"] = "valué"
-1280 152 print(os.environ["SNAKEHEAD_TEST"], os.getenv("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ, os.environ.get("SNAKEHEAD_NONE"))
-1291 153 print(os.getenv("SNAKEHEAD_NONE", "default"), os.path.expandvars("$SNAKEHEAD_TEST/${SNAKEHEAD_TEST}x/$SNAKEHEAD_NONE/$"))
-1305 154 print(os.environ.pop("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ, os.environ.setdefault("SNAKEHEAD_TWO", "2"))
-1320 155 del os.environ["SNAKEHEAD_TWO"]
-1322 156 try:
-1326 157 print(os.environ["SNAKEHEAD_TWO"])
-l 1323 1330
-1332 159 print("KeyError", e)
-l 1331 1334
-1335 156 try:
-1338 160 print(len(os.environ) > 0, all(isinstance(k, str) for k in os.environ), os.getpid() > 0, os.getppid() > 0)
-f 1268 1365 150 environment
-1368 163 def name_of(entry: os.DirEntry[str]) -> str:
-1373 164 return entry.name
-f 1369 1374 163 name_of
-1377 167 def main() -> None:
-1384 168 os.makedirs("build", exist_ok=True)
-1388 169 clear(ROOT)
-1390 170 directories()
-1392 171 walking()
-1394 172 files()
-1396 173 descriptors()
-1398 174 environment()
-1400 175 here = os.getcwd()
-1403 176 os.chdir(ROOT)
-1407 177 print(os.path.basename(os.getcwd()), os.path.exists("one.txt"))
-1423 178 os.chdir(here)
-1428 179 print(len(os.urandom(300)), os.strerror(errno.ENOENT), os.cpu_count() is not None, os.name in ("posix", "nt"), len(os.linesep))
-1446 180 print(repr(os.fspath(Named("x")).replace(os.sep, "/")), os.curdir, os.pardir, os.extsep)
-1458 181 clear(ROOT)
-1461 182 print(os.path.exists(ROOT))
-f 1378 1467 167 main
-1470 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
-1476 3 import errno
-1479 4 import os
-1481 7 ROOT = "build/os_files.tmp"
-1482 185 main()
-f 1471 1484 1 <module>
-1487 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
+770 103 p = put("size.txt", "12345")
+774 104 st = os.stat(p)
+781 105 print(st.st_size, stat.S_ISREG(st.st_mode), stat.S_ISDIR(os.stat(ROOT).st_mode), stat.filemode(st.st_mode)[:4], st.st_nlink)
+803 106 print(st.st_mtime == st.st_mtime_ns // 10**9 + 1e-9 * (st.st_mtime_ns % 10**9), os.path.getsize(p), os.path.getmtime(p) == st.st_mtime)
+819 107 os.utime(p, (1000000000.0, 1234567890.5))
+827 108 print(os.stat(p).st_mtime, os.path.getmtime(p), os.stat(p).st_atime)
+845 109 os.utime(p, ns=(5 * 10**17, 1234567890123000000))
+852 110 print(os.stat(p).st_mtime_ns, os.stat(p).st_mtime)
+869 111 print(os.stat(p) == os.lstat(p), os.stat(p) == os.stat(ROOT), len({os.stat(p), os.lstat(p)}))
+908 112 os.rename(p, Named("moved.txt"))
+918 113 print(os.path.exists(p), os.path.isfile(Named("moved.txt")), os.access(Named("moved.txt"), os.R_OK), os.access(p, os.F_OK))
+945 114 os.replace(Named("moved.txt"), Named("one.txt"))
+960 115 with open(Named("one.txt")) as f:
+986 116 print(f.read(), f.fileno() == os.fstat(f.fileno()).st_size)
+l 982 1003
+1004 115 with open(Named("one.txt")) as f:
+1006 117 os.link(Named("one.txt"), Named("hard.txt"))
+1020 118 print(os.path.samefile(Named("one.txt"), Named("hard.txt")), os.stat(Named("hard.txt")).st_nlink)
+1047 119 try:
+1051 120 os.link(Named("none"), Named("x"))
+l 1048 1064
+1067 122 fails("link", e)
+l 1065 1069
+1070 119 try:
+1072 123 os.chmod(Named("hard.txt"), stat.S_IREAD)
+1081 124 print(stat.S_IMODE(os.stat(Named("hard.txt")).st_mode) & 0o222)
+1095 125 os.chmod(Named("hard.txt"), 0o644)
+1104 126 os.unlink(Named("hard.txt"))
+f 754 1110 102 files
+1113 129 def descriptors() -> None:
+1123 130 r, w = os.pipe()
+1129 131 print(os.write(w, b"through"), os.read(r, 4), os.read(r, 100), os.isatty(r))
+1145 132 os.close(w)
+1148 133 print(os.read(r, 10))
+1152 134 os.close(r)
+1154 135 try:
+1157 136 os.close(r)
+l 1155 1159
+1163 138 print(e.errno == errno.EBADF, e)
+l 1160 1172
+1173 135 try:
+1182 139 with open(Named("fd.bin"), "wb") as f:
+1208 140 fd = f.fileno()
+1211 141 os.write(fd, b"0123456789")
+1215 142 print(os.lseek(fd, 0, os.SEEK_CUR), os.lseek(fd, 2, os.SEEK_SET))
+1223 143 os.ftruncate(fd, 5)
+1225 144 os.fsync(fd)
+1229 145 with open(os.dup(fd), "wb") as g:
+1255 146 print(g.fileno() != fd, g.write(b"AB"))
+l 1251 1265
+1266 145 with open(os.dup(fd), "wb") as g:
+l 1205 1267
+1268 139 with open(Named("fd.bin"), "wb") as f:
+1271 147 with open(Named("fd.bin"), "rb") as h:
+1298 148 print(h.read())
+l 1294 1303
+1304 147 with open(Named("fd.bin"), "rb") as h:
+f 1114 1305 129 descriptors
+1308 151 def environment() -> None:
+1317 152 os.environ["SNAKEHEAD_TEST"] = "valué"
+1321 153 print(os.environ["SNAKEHEAD_TEST"], os.getenv("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ, os.environ.get("SNAKEHEAD_NONE"))
+1332 154 print(os.getenv("SNAKEHEAD_NONE", "default"), os.path.expandvars("$SNAKEHEAD_TEST/${SNAKEHEAD_TEST}x/$SNAKEHEAD_NONE/$"))
+1346 155 print(os.environ.pop("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ, os.environ.setdefault("SNAKEHEAD_TWO", "2"))
+1361 156 del os.environ["SNAKEHEAD_TWO"]
+1363 157 try:
+1367 158 print(os.environ["SNAKEHEAD_TWO"])
+l 1364 1371
+1373 160 print("KeyError", e)
+l 1372 1375
+1376 157 try:
+1379 161 print(len(os.environ) > 0, all(isinstance(k, str) for k in os.environ), os.getpid() > 0, os.getppid() > 0)
+f 1309 1406 151 environment
+1409 164 def name_of(entry: os.DirEntry[str]) -> str:
+1414 165 return entry.name
+f 1410 1415 164 name_of
+1418 168 def main() -> None:
+1425 169 os.makedirs("build", exist_ok=True)
+1429 170 clear(ROOT)
+1431 171 directories()
+1433 172 walking()
+1435 173 files()
+1437 174 descriptors()
+1439 175 environment()
+1441 176 here = os.getcwd()
+1444 177 os.chdir(ROOT)
+1448 178 print(os.path.basename(os.getcwd()), os.path.exists("one.txt"))
+1464 179 os.chdir(here)
+1469 180 print(len(os.urandom(300)), os.strerror(errno.ENOENT), os.cpu_count() is not None, os.name in ("posix", "nt"), len(os.linesep))
+1487 181 print(repr(os.fspath(Named("x")).replace(os.sep, "/")), os.curdir, os.pardir, os.extsep)
+1499 182 clear(ROOT)
+1502 183 print(os.path.exists(ROOT))
+f 1419 1508 168 main
+1511 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
+1517 3 import errno
+1520 4 import os
+1522 7 ROOT = "build/os_files.tmp"
+1523 186 main()
+f 1512 1525 1 <module>
+1528 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""

@@ -1365,7 +1365,8 @@ void statements(snakehead::str path)
     // L78: print(Path(path).open().readline(), free() - before)
     ::snk::pathlib::Path* path_1 = snakehead::init_rooted(path_obj.make(),
                                                           snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                          snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, path}});
+                                                          ::snk::pathlib::PurePath*,
+                                                          snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, snakehead::str>{std::in_place_index<2>, path}});
     snakehead::shadow::root<38>(snk_roots_, path_1);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
@@ -1404,7 +1405,8 @@ void statements(snakehead::str path)
     //          print(line.strip())
     ::snk::pathlib::Path* path_2 = snakehead::init_rooted(path_obj_1.make(),
                                                           snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                          snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, path}});
+                                                          ::snk::pathlib::PurePath*,
+                                                          snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, snakehead::str>{std::in_place_index<2>, path}});
     snakehead::shadow::root<43>(snk_roots_, path_2);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();

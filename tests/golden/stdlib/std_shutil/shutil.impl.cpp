@@ -2093,8 +2093,8 @@ namespace snk::shutil {
 bool _destinsrc(snakehead::str src, snakehead::str dst)
 {
     SNK_LIB_FRAME(bool);
-    std::uint64_t a_room = 0;
     std::uint64_t b_room = 0;
+    std::uint64_t a_room = 0;
     a_room = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(dst), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, src);

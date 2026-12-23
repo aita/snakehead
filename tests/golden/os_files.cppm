@@ -110,16 +110,16 @@ void walking();
 // L102: def files() -> None:
 void files();
 
-// L128: def descriptors() -> None:
+// L129: def descriptors() -> None:
 void descriptors();
 
-// L150: def environment() -> None:
+// L151: def environment() -> None:
 void environment();
 
-// L163: def name_of(entry: os.DirEntry[str]) -> str:
+// L164: def name_of(entry: os.DirEntry[str]) -> str:
 SNK_SMALL snakehead::str name_of(::snk::os::DirEntry* entry);
 
-// L167: def main() -> None:
+// L168: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.

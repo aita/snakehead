@@ -1,6 +1,7 @@
 snakehead-interface 1
 module pathlib (../../stdlib/pathlib.py)
 imports ntpath os posixpath shutil stat io snakehead_files snakehead_glob os.path
+def _text_of(arg: PathLike | PurePath | str, windows: bool) -> str: may allocate; escapes arg
 def _format(windows: bool, drv: str, root: str, tail: list[str]) -> str: may raise IndexError; may allocate; escapes tail
 class PurePath: heap
   field _windows: bool
@@ -8,15 +9,15 @@ class PurePath: heap
   field _root: str
   field _str: str
   field _tail: list[str]
-  def __init__(args: tuple[PathLike | str, ...]) -> None: may raise NotImplementedError, IndexError, ValueError; may allocate
+  def __init__(args: tuple[PathLike | PurePath | str, ...]) -> None: may raise NotImplementedError, IndexError, ValueError; may allocate
   def _is_windows() -> bool: virtual; noalloc; overridden in pathlib.PurePosixPath, pathlib.PureWindowsPath, pathlib.PosixPath, pathlib.WindowsPath
   def _made(path: str) -> Self: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes path
   def _of_parts(drv: str, root: str, tail: list[str]) -> Self: may raise IndexError, NotImplementedError, ValueError; may allocate; escapes tail
-  def _joined(others: list[PathLike | str]) -> str: may raise IndexError; may allocate
-  def with_segments(pathsegments: tuple[PathLike | str, ...]) -> Self: may raise IndexError, NotImplementedError, ValueError; may allocate
-  def joinpath(pathsegments: tuple[PathLike | str, ...]) -> Self: may raise IndexError, NotImplementedError, ValueError; may allocate
-  def __truediv__(key: PathLike | str) -> Self: may raise IndexError, NotImplementedError, ValueError; may allocate; escapes key
-  def __rtruediv__(key: PathLike | str) -> Self: may raise IndexError, NotImplementedError, ValueError; may allocate; escapes key
+  def _joined(others: list[PathLike | PurePath | str]) -> str: may raise IndexError; may allocate
+  def with_segments(pathsegments: tuple[PathLike | PurePath | str, ...]) -> Self: may raise IndexError, NotImplementedError, ValueError; may allocate
+  def joinpath(pathsegments: tuple[PathLike | PurePath | str, ...]) -> Self: may raise IndexError, NotImplementedError, ValueError; may allocate
+  def __truediv__(key: PathLike | PurePath | str) -> Self: may raise IndexError, NotImplementedError, ValueError; may allocate; escapes key
+  def __rtruediv__(key: PathLike | PurePath | str) -> Self: may raise IndexError, NotImplementedError, ValueError; may allocate; escapes key
   def _kind() -> str: may allocate
   def __repr__() -> str: may allocate
   def __fspath__() -> str: noalloc
@@ -45,21 +46,21 @@ class PurePath: heap
   def suffix() -> str: may raise IndexError; may allocate
   def suffixes() -> list[str]: may raise IndexError, ValueError; may allocate
   def _starts_with(other: PurePath) -> bool: may raise IndexError, NotImplementedError, ValueError; may allocate
-  def relative_to(other: PathLike | str, walk_up: bool) -> Self: may raise IndexError, NotImplementedError, ValueError, MemoryError; may allocate; escapes other
-  def is_relative_to(other: PathLike | str) -> bool: may raise IndexError, NotImplementedError, ValueError; may allocate; escapes other
+  def relative_to(other: PathLike | PurePath | str, walk_up: bool) -> Self: may raise IndexError, NotImplementedError, ValueError, MemoryError; may allocate; escapes other
+  def is_relative_to(other: PathLike | PurePath | str) -> bool: may raise IndexError, NotImplementedError, ValueError; may allocate; escapes other
   def is_absolute() -> bool: may allocate
   def as_uri() -> str: may raise ValueError, IndexError, UnicodeEncodeError, LookupError; may allocate
   def _folds(case_sensitive: bool | None) -> bool: noalloc
-  def full_match(pattern: PathLike | str, case_sensitive: bool | None) -> bool: may raise IndexError, NotImplementedError, ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes pattern
-  def match(path_pattern: PathLike | str, case_sensitive: bool | None) -> bool: may raise IndexError, NotImplementedError, ValueError, KeyError; may allocate; escapes path_pattern
-  def $new_0_PurePath_1($maker_arg0: PathLike | str) -> PurePath: virtual; may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0; overridden in pathlib.PurePosixPath, pathlib.PureWindowsPath, pathlib.Path
+  def full_match(pattern: PathLike | PurePath | str, case_sensitive: bool | None) -> bool: may raise IndexError, NotImplementedError, ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes pattern
+  def match(path_pattern: PathLike | PurePath | str, case_sensitive: bool | None) -> bool: may raise IndexError, NotImplementedError, ValueError, KeyError; may allocate; escapes path_pattern
+  def $new_0_PurePath_1($maker_arg0: PathLike | PurePath | str) -> PurePath: virtual; may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0; overridden in pathlib.PurePosixPath, pathlib.PureWindowsPath, pathlib.Path
 def _quoted(path: str) -> str: may raise UnicodeEncodeError, LookupError, ValueError; may allocate; escapes path
 class PurePosixPath(PurePath): heap
   def _is_windows() -> bool: noalloc
-  def $new_0_PurePath_1($maker_arg0: PathLike | str) -> PurePath: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0
+  def $new_0_PurePath_1($maker_arg0: PathLike | PurePath | str) -> PurePath: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0
 class PureWindowsPath(PurePath): heap
   def _is_windows() -> bool: noalloc
-  def $new_0_PurePath_1($maker_arg0: PathLike | str) -> PurePath: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0
+  def $new_0_PurePath_1($maker_arg0: PathLike | PurePath | str) -> PurePath: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0
 class Path(PurePath): heap
   def _snk_narrow_parents() -> tuple[Path, ...]: may raise IndexError, NotImplementedError, ValueError, TypeError; may allocate
   def cwd() -> Self: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, NotImplementedError, IndexError; may allocate
@@ -110,18 +111,18 @@ class Path(PurePath): heap
   def symlink_to(target: PathLike | str, target_is_directory: bool) -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate; escapes target
   def hardlink_to(target: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes target
   def expanduser() -> Self: may raise IndexError, RuntimeError, NotImplementedError, ValueError, TypeError; may allocate; escapes self
-  def $new_0_PurePath_1($maker_arg0: PathLike | str) -> PurePath: virtual; may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0; overridden in pathlib.PosixPath, pathlib.WindowsPath
-  def $new_1_Path_1($maker_arg0: PathLike | str) -> Path: virtual; may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0; overridden in pathlib.PosixPath, pathlib.WindowsPath
+  def $new_0_PurePath_1($maker_arg0: PathLike | PurePath | str) -> PurePath: virtual; may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0; overridden in pathlib.PosixPath, pathlib.WindowsPath
+  def $new_1_Path_1($maker_arg0: PathLike | PurePath | str) -> Path: virtual; may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0; overridden in pathlib.PosixPath, pathlib.WindowsPath
 def _snk_method_open(self: Path, mode: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None) -> BufferedRandom | BufferedReader | BufferedWriter | FileIO | TextIOWrapper: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt; may allocate; escapes mode, buffering, encoding, errors, newline
 class PosixPath(Path): heap
   def _is_windows() -> bool: may raise NotImplementedError; noalloc
-  def $new_0_PurePath_1($maker_arg0: PathLike | str) -> PurePath: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0
-  def $new_1_Path_1($maker_arg0: PathLike | str) -> Path: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0
+  def $new_0_PurePath_1($maker_arg0: PathLike | PurePath | str) -> PurePath: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0
+  def $new_1_Path_1($maker_arg0: PathLike | PurePath | str) -> Path: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0
 class WindowsPath(Path): heap
   def _is_windows() -> bool: may raise NotImplementedError; noalloc
-  def $new_0_PurePath_1($maker_arg0: PathLike | str) -> PurePath: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0
-  def $new_1_Path_1($maker_arg0: PathLike | str) -> Path: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0
+  def $new_0_PurePath_1($maker_arg0: PathLike | PurePath | str) -> PurePath: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0
+  def $new_1_Path_1($maker_arg0: PathLike | PurePath | str) -> Path: may raise NotImplementedError, IndexError, ValueError; may allocate; escapes $maker_arg0
 def Path__selected(self: Path, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator[Path]: generator; may raise IndexError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, UnicodeEncodeError, KeyError, TypeError, NotImplementedError; may allocate; escapes self, parts, case_sensitive, recurse_symlinks
 def Path_walk(self: Path, top_down: bool, on_error: Callable[[OSError], None] | None, follow_symlinks: bool) -> Iterator[tuple[Path, list[str], list[str]]]: generator; may raise IndexError, KeyError, ValueError, NotImplementedError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, io.UnsupportedOperation, OSError; may allocate; escapes self, top_down, on_error, follow_symlinks
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 8f67ad63ca868dff83fe5c0f70dbb652
+cpp-interface 555a5a9ae17c8a9f51af2d711d38b0e6
