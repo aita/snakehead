@@ -1966,23 +1966,19 @@ bool py_eq(const dict<K, V>& a, const dict<K, V>& b)
 {
     if (a.size() != b.size())
         return false;
-    if constexpr (!detail::plain_key<K>) {   // looked up by the hashes a keeps
-        const auto& of_a = a.object()->table;
-        for (std::size_t i = 0; i < of_a.entries.size(); ++i) {
-            if (!of_a.entries[i].live)
-                continue;
-            const K key = of_a.entries[i].key;
-            const V value = of_a.entries[i].value;
-            const std::int64_t at = b.object()->table.find(key, of_a.entries[i].hash);
-            if (at < 0 || !py_eq(value, V(b.object()->table.entries[static_cast<std::size_t>(at)].value)))
-                return false;
-        }
-        return true;
-    }
-    for (auto [key, value] : a.items()) {
-        if (!b.contains(key))
-            return false;
-        if (!py_eq(value, b[key]))
+    // by position, and by the hashes a keeps, as CPython's dict_equal: an __eq__ may change either
+    const auto& of_a = a.object()->table;
+    for (std::size_t i = 0; i < of_a.entries.size(); ++i) {
+        if (!of_a.entries[i].live)
+            continue;
+        const K key = of_a.entries[i].key;
+        const V value = of_a.entries[i].value;
+        std::int64_t at;
+        if constexpr (detail::plain_key<K>)
+            at = b.object()->table.find(key);
+        else
+            at = b.object()->table.find(key, of_a.entries[i].hash);
+        if (at < 0 || !py_eq(value, V(b.object()->table.entries[static_cast<std::size_t>(at)].value)))
             return false;
     }
     return true;

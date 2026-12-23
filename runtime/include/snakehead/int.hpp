@@ -847,8 +847,6 @@ public:
         requires((std::is_same_v<L, long> || std::is_same_v<L, unsigned long>) && !std::is_same_v<long, std::int64_t>)
     inline constexpr Int(L v) : v_(static_cast<std::int64_t>(v)) {}
     inline constexpr std::int64_t value() const { return v_; }
-    inline constexpr std::int64_t index() const { return v_; }
-    inline constexpr std::int64_t count() const { return v_; }
     // (the word's interface, for code written once for both: every value is small here)
     static inline Int from_u64(std::uint64_t v) { return static_cast<std::int64_t>(v); }
     static inline constexpr Int of_size(std::size_t n) { return static_cast<std::int64_t>(n); }
