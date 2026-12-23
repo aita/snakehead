@@ -210,7 +210,9 @@ let const (k : const) =
    class it makes, derives from or catches, a method it takes as a value, a constant or an
    Enum member it reads. *)
 let private_names (m : module_) =
-  let at = ref Syntax.Ast.no_loc in   (* the expression whose names are looked at *)
+  (* the statement or definition looked at (an expression in it may be another module's: a
+     parameter's default value) *)
+  let at = ref Syntax.Ast.no_loc in
   let shown md = match Hashtbl.find_opt mod_pynames md with
     | Some n -> n
     | None -> if md = m.mod_name then Filename.remove_extension (Filename.basename m.file) else md in
@@ -235,12 +237,12 @@ let private_names (m : module_) =
   in
   let func_ (f : func) = if f.extern = None then name f.fmod f.name in
   let expr_ (x : expr) =
-    at := x.loc;
     ty x.ty;
     match x.e with
     | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) -> func_ f
     | Call (Ctor (c, _), _, _) | InstanceOf (_, c) | NarrowedAs (_, c, _, _) -> cls_ c
     | BoundMethod (_, me) -> cls_ me.mcls
+    | Const k when Cpp_shape.constant_by_value k -> ()
     | Const { kruntime = None; kmod; kname; _ } -> name kmod kname
     | EnumMember (en, _) -> name en.emod en.ename
     | Local { vglobal = Some md; vname; _ } -> name md vname
@@ -258,8 +260,7 @@ let private_names (m : module_) =
     at := loc;
     List.iter (fun p -> ty p.pty; Option.iter (iter_expr expr_) p.pdefault) s.params; ty s.ret in
   let body_ (b : stmt list) =
-    List.iter (iter_stmt stmt_) b;
-    List.iter (iter_expr expr_) (block_exprs b);
+    List.iter (iter_stmt (fun s -> stmt_ s; List.iter (iter_expr expr_) (stmt_exprs s))) b;
     List.iter (fun (v : var) -> ty v.vty) (Cpp_shape.collect_vars [] b)
   in
   let fn (f : func) = sig_ f.floc_ f.fsig; body_ f.body; List.iter (fun (v : var) -> ty v.vty) f.captures in

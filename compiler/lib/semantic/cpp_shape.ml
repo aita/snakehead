@@ -590,3 +590,9 @@ let private_in md name =
   match Hashtbl.find_opt mod_private md with
   | Some ps -> List.exists (fun p -> Names.cpp p = name) ps
   | None -> false
+
+(* A constant another module keeps private (`_K: Final = 10`), which that module's own code may
+   put into this one's (a default argument): written as its value. *)
+let constant_by_value (k : const) =
+  k.kruntime = None && k.kcls = None && k.kmod <> "" && k.kmod <> !cur_mod && private_in k.kmod (Names.cpp k.kname)
+  && (match k.kty with TInt | TFloat | TBool | TStr -> true | _ -> false)
