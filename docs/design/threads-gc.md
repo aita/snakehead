@@ -249,7 +249,7 @@ turns no proof back on.
 thread (T6). Threads under a host. A thread in a long call into
 C is neither running compiled code nor blocked, and holds a stop up until it returns.
 
-## 9. What T7 costs, and what would lower it (proposed)
+## 9. What T7 costs, and what lowers it
 
 What importing `threading` costs one thread is in docs/memory.md ("The pauses of threads"): 3% to 42%, and 160%
 for nbody. `--threads=racy` is the bound of what can be won: 9% there, 8% for the containers.
@@ -261,13 +261,17 @@ The fact to use is T7's own: **an object that is not promoted is its thread's al
 thread promotes it**, at a store into a shared holder or by starting a thread. So the answer "not
 shared" holds until this thread next runs code that may publish the object.
 
-1. **One test a loop.** Where a loop's body publishes nothing (no store of a reference into anything but
-   a local or an object known to be unshared, no call that may), the containers it reads are tested
-   once, before it; the loop is written twice, the first copy with plain reads. The analysis is
-   `body_keeps_lengths`'s with "may publish" for "may change the length". Measured by hand: nbody
-   0.37 s to 0.21 s, about its racy time. Expected: nbody +160% to +10–20%, containers +42% to +15–25%.
-   Cost: the C++ of such loops doubles (innermost loops only: a few per cent of a program), and an
-   effect more in the effects pass.
+1. **One test a loop. Built, for lists** (`Analysis.find_asks`). Where a loop publishes nothing
+   (`first_publish`: no store of anything a list can be reached from into a field, a container, a
+   module variable or a closure's cell, and no call that may, the program's functions looked into),
+   each local list it does not assign is asked of once, before the outermost such loop
+   (`xs.unshared()`), and `xs[i]`, `xs[i] = v`, `len(xs)` and `for x in xs` take the answer
+   (`at_asked`, `set_asked`, `size_asked`, `each_asked`). The proposal wrote the loop twice; one local
+   is as good, as the test of it costs next to nothing, and no code is doubled. An index proven in
+   range needs no bounds check behind a yes: the length the proof read was the same unshared list's.
+   Instructions of nbody (20,000 steps): 52.2 M to 30.9 M; racy 23.8 M. Of the containers' loop: 62.8 M to
+   57.3 M; racy 45.7 M, the rest being its dicts, `append` and `pop`, which still ask each time.
+   `tests/cases/threads_asked.py` has the loops that share the list on the way.
 2. **Objects that never escape.** What the escape analysis keeps in a frame, and a container a function
    makes and hands to nobody, is unshared for its whole life: no test, no second copy. Little code, on
    top of an analysis that is there. Expected: 5 to 10 points on programs that build local lists.
@@ -277,5 +281,4 @@ shared" holds until this thread next runs code that may publish the object.
 4. **Not proposed: plain loads everywhere.** Without the atomics a race is undefined behaviour in C++; and
    it won nothing when measured.
 
-In that order: 1 gives most of what there is, 2 is cheap after it. Both leave the guarantee of T7 as it
-is.
+2 comes next, and 1 for dicts, `append` and `pop`. Both leave the guarantee of T7 as it is.

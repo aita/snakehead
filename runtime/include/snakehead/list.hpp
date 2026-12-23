@@ -193,6 +193,48 @@ public:
             fault_index(index.value(), n);
         return Slot::get(o_->items[static_cast<std::size_t>(i)]);
     }
+    // Whether no other thread reaches it. A loop that shares nothing asks once, before it, and gives the
+    // operations below the answer (Analysis.find_asks): where it is yes they are a list's of a
+    // program without threads, and unchecked_asked's index is proven in range.
+    bool unshared() const { return !detail::shared_now(o_); }
+    SNAKEHEAD_INLINE T at_asked(bool unshared, Int index) const
+    {
+        if (!unshared) [[unlikely]]
+            return at_shared(index);
+        const std::int64_t n = static_cast<std::int64_t>(o_->items.size());
+        std::int64_t i = index.value();
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            fault_index(index.value(), n);
+        return Slot::get(o_->items[static_cast<std::size_t>(i)]);
+    }
+    SNAKEHEAD_INLINE T unchecked_asked(bool unshared, std::int64_t i) const
+    {
+        if (!unshared) [[unlikely]]
+            return at_shared(i);
+        return Slot::get(o_->items[static_cast<std::size_t>(i)]);
+    }
+    SNAKEHEAD_INLINE Int size_asked(bool unshared) const
+    {
+        if (!unshared) [[unlikely]]
+            return size_shared();
+        return static_cast<std::int64_t>(o_->items.size());
+    }
+    SNAKEHEAD_INLINE void set_asked(bool unshared, Int index, T value) const
+    {
+        if (!unshared) [[unlikely]] {
+            set(index, std::move(value));
+            return;
+        }
+        const std::int64_t n = static_cast<std::int64_t>(o_->items.size());
+        std::int64_t i = index.value();
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            fault_store_index(index.value(), n);
+        Slot::get(o_->items[static_cast<std::size_t>(i)]) = shaded(std::move(value));
+    }
     // The same of a list that another thread may change. (Apart: inline, the calls on the way to a lock
     // made what the loop around it computes be kept in memory.)
     SNAKEHEAD_NOINLINE T at_shared(Int index) const
@@ -667,7 +709,12 @@ public:
     class iterator {
     public:
         iterator() = default;  // a generator's field, set before it is used
-        iterator(ListObject<T>* o, std::size_t i) : o_(o), i_(i) {}
+        iterator(ListObject<T>* o, std::size_t i, [[maybe_unused]] bool unshared = false) : o_(o), i_(i)
+        {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+            unshared_ = unshared;
+#endif
+        }
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         // The test and the read are one operation (T7): the element the test found is what *it gives.
         T operator*() const { return Slot::get(*std::launder(reinterpret_cast<const typename Slot::type*>(at_))); }
@@ -678,7 +725,7 @@ public:
         }
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
-            if (detail::shared_now(o_)) [[unlikely]]
+            if (!unshared_ && detail::shared_now(o_)) [[unlikely]]
                 return next_shared();
             return next();
         }
@@ -699,6 +746,7 @@ public:
         }
         ListObject<T>* o_ = nullptr;
         std::size_t i_ = 0;
+        bool unshared_ = false;   // (asked before the loop: each_asked)
         alignas(typename Slot::type) unsigned char at_[sizeof(typename Slot::type)] = {};
 #else
         T operator*() const { return Slot::get(o_->items[i_]); }
@@ -715,6 +763,14 @@ public:
         std::size_t i_ = 0;
 #endif
     };
+    // The same loop over a list asked of before it (unshared()).
+    struct Each {
+        ListObject<T>* o;
+        bool unshared;
+        iterator begin() const { return {o, 0, unshared}; }
+        iterator end() const { return {o, 0}; }
+    };
+    Each each_asked(bool unshared) const { return {o_, unshared}; }
     iterator begin() const { return {o_, 0}; }
     iterator end() const { return {o_, 0}; }
 

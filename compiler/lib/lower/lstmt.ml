@@ -92,7 +92,16 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   let decls_before = match Eager.resets s with
     | Some room -> decls_before @ mark [ C.s (C.ExprS (C.Bin ("=", C.Id room, C.Id "0"))) ]
     | None -> decls_before in
+  (* whether another thread reaches the lists the loop reads, asked once (Analysis.find_asks) *)
+  let asks = match Hashtbl.find_opt An.asked s.id with
+    | Some vs when fx.gen = None ->
+      List.map (fun (v : var) ->
+          let own = fresh fx (v.cname_ ^ "_own") in
+          Hashtbl.replace fx.asked (s.id, v.vid) own;
+          C.s (C.Decl ("const bool", own, C.Eq (C.Call (C.Dot (C.Id (var_id v), "unshared"), []))))) vs
+    | _ -> [] in
   decls_before
+  @ mark asks
   @
   match s.s with
   | BaseInit (bm, xs, order) ->
@@ -272,6 +281,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let cv, cl, ci = (List.nth xs 0, List.nth xs 1, List.nth xs 2) in
     (* a list's set(): CPython's message for a store out of range; a bytearray's checks the byte *)
     let store = match l.ty with
+      | TList _ when asked fx l <> None -> set_asked_at (Option.get (asked fx l)) cl ci cv
       | TList _ when not (unchecked_index l i) -> set_at cl ci cv
       | TList _ -> set_unchecked_at cl ci ki cv
       | TByteArray -> set_at cl ci cv
@@ -356,7 +366,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       if key = None && simple && x.ty = elem then name else None in
     let unchecked = (match l.ty with TList _ -> unchecked_index l i | _ -> false) in
     let read = if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
-      else if unchecked then unchecked_at cl ci ki else C.Index (cl, ci) in
+      else if unchecked then unchecked_at cl ci ki
+      else match asked fx l with Some own -> asked_at l own cl ci ki | None -> C.Index (cl, ci) in
     begin match one_lookup with
     | Some f ->
       let pre_v, cx = lexpr fx sx x in
@@ -367,7 +378,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       let write v =
         if key <> None then C.ExprS (C.Call (C.Id "snakehead::setitem_u64", [ cl; ci; v ]))
         else if unchecked then set_unchecked_at cl ci ki v
-        else set_at cl ci v in
+        else match asked fx l with Some own -> set_asked_at own cl ci v | None -> set_at cl ci v in
       aug fx sx s ~read ~write read target_h op x (pre @ pre') split
     end else aug fx sx s read target_h op x (pre @ pre') split
     end
@@ -452,6 +463,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let lp = { break_flag = None; cont_flag = None } in
     let sx' = { sx with loop = Some lp; crossed = false } in
     let pre, cl = lexpr fx sx l in
+    let cl = match asked fx l with Some own -> C.Call (C.Dot (cl, "each_asked"), [ C.Id own ]) | None -> cl in
     let header = Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) in
     if fx.gen <> None then begin
       (* the container and its iterator are fields: next() resumes inside the loop *)

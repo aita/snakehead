@@ -277,6 +277,19 @@ let unchecked_index (l : expr) (_ : expr) = An.unchecked l
 let unchecked_arg (ci : C.expr) k = if k = KInt then C.Call (C.Dot (ci, "value"), []) else ci
 let unchecked_at (cl : C.expr) (ci : C.expr) k = C.Call (C.Dot (cl, "unchecked"), [ unchecked_arg ci k ])
 
+(* The local that says whether no other thread reaches the list l here, asked once before the
+   loop around (Analysis.find_asks: a program with threads). *)
+let asked fx (l : expr) =
+  match (An.asks_for l, l.e) with
+  | Some loop, Local v -> Hashtbl.find_opt fx.asked (loop, v.vid)
+  | _ -> None
+
+(* xs[i] of such a list: list<T>::at_asked, or unchecked_asked for an index proven in range of a
+   list that no other thread changes. *)
+let asked_at (l : expr) own (cl : C.expr) (ci : C.expr) k =
+  if An.unchecked_unshared l then C.Call (C.Dot (cl, "unchecked_asked"), [ C.Id own; unchecked_arg ci k ])
+  else C.Call (C.Dot (cl, "at_asked"), [ C.Id own; ci ])
+
 (* xs[i] = v as a call: containers take values, never give references into their storage
    (SPEC.md 5.3 T7). set() and set_unchecked() run the write barrier themselves. *)
 (* T7's store entry (SPEC.md 5.3; snakehead::stored): the value cv stored into a holder, given
@@ -312,6 +325,8 @@ let field_holder (objh : expr) (co : C.expr) (target : C.expr) =
   | _ -> C.Un ("&", target)
 
 let set_at (cl : C.expr) (ci : C.expr) (cv : C.expr) = C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; cv ]))
+let set_asked_at own (cl : C.expr) (ci : C.expr) (cv : C.expr) =
+  C.ExprS (C.Call (C.Dot (cl, "set_asked"), [ C.Id own; ci; cv ]))
 let set_unchecked_at (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
   C.ExprS (C.Call (C.Dot (cl, "set_unchecked"), [ unchecked_arg ci k; cv ]))
 
@@ -986,6 +1001,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     | TFixed U64 when !Syntax.Int_mode.bigint -> (pre, C.Call (C.Id "snakehead::Int::from_u64", [ c ]), KInt)   (* above 2**63 - 1 too *)
     | TFixed U64 -> internal "line %d: a u64 read as an int is tested (tested_read)" e.loc.line
     | _ -> need "cstdint"; (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw))
+  | Call (Builtin { bk = Len; _ }, [ l ], _) when asked fx l <> None ->
+    let pre, c = lexpr fx sx l in
+    (pre, C.Call (C.Dot (c, "size_asked"), [ C.Id (Option.get (asked fx l)) ]), KInt)
   | Call (callee, args, order) -> lcall_k fx sx ~top:false e callee args order
   | Arith (op, a, b) when fixed_int_ty e.ty ->
     (* wraps modulo the width (Check.fixed_binop) *)
@@ -1340,7 +1358,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
     let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
     let cl = as_str_object l cl in
-    (pre, (if unchecked_index l i then unchecked_at cl ci ki else C.Index (cl, ci)), int_k e)
+    (pre, (if unchecked_index l i then unchecked_at cl ci ki
+           else match asked fx l with Some own -> asked_at l own cl ci ki | None -> C.Index (cl, ci)), int_k e)
   | ListLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
     (pre, (if cs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), cs)), KNone)

@@ -256,12 +256,12 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 44 24 def dedent(text: str) -> str:
 52 39 lines = text.split("\n")
 56 42 non_blank_lines = [ln for ln in lines if ln and not ln.isspace()]
-72 43 l1 = min(non_blank_lines) if non_blank_lines else ""
-88 44 l2 = max(non_blank_lines) if non_blank_lines else ""
-104 45 margin = 0
-106 48 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
-109 49 margin += 1
-115 50 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
+73 43 l1 = min(non_blank_lines) if non_blank_lines else ""
+89 44 l2 = max(non_blank_lines) if non_blank_lines else ""
+105 45 margin = 0
+107 48 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
+110 49 margin += 1
+116 50 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
 file threads_thread.cppm threads_thread.py
 0 78 main()
 21 6 class Selfish(Thread):

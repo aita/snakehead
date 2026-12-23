@@ -55,7 +55,8 @@ snakehead::str dedent(snakehead::str text)
     SNK_CHECK(39);
     snakehead::list<snakehead::str> snk_h_comp_42_22;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_42_22);
-    for (snakehead::str snk_h_v_ln_42_22 : lines) {
+    const bool lines_own_1 = lines.unshared();
+    for (snakehead::str snk_h_v_ln_42_22 : lines.each_asked(lines_own_1)) {
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
         if (snakehead::len(snk_h_v_ln_42_22) != 0 && !snk_h_v_ln_42_22.isspace_()) {
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
@@ -114,7 +115,8 @@ snakehead::str dedent(snakehead::str text)
     // L50: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
     snakehead::list<snakehead::str> snk_h_comp_50_21;
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_50_21);
-    for (snakehead::str snk_h_v_ln_50_21 : lines) {
+    const bool lines_own_2 = lines.unshared();
+    for (snakehead::str snk_h_v_ln_50_21 : lines.each_asked(lines_own_2)) {
         snakehead::shadow::root<11>(snk_roots_, snk_h_v_ln_50_21);
         snk_h_comp_50_21.append(!snk_h_v_ln_50_21.isspace_() ? snk_h_v_ln_50_21.slice(margin,
                                                                                       snakehead::len(snk_h_v_ln_50_21)) : "");

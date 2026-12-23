@@ -202,6 +202,7 @@ snakehead::Int churn(snakehead::Int k)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::list<snakehead::str> kept;
+    const bool kept_own_1 = kept.unshared();
     // L47: for i in range(k):
     //          kept.append(f"{i}")
     //          if len(kept) > 20:
@@ -238,11 +239,8 @@ snakehead::Int churn(snakehead::Int k)
             SNK_SAFEPOINT(47);
             kept.append(snakehead::format(i_big_1));
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            if (snakehead::len(kept) > 20) {
-                snakehead::shadow::root<1>(snk_roots_, kept);
+            if (kept.size_asked(kept_own_1) > 20) {
                 kept.clear();
-            } else {
-                snakehead::shadow::root<1>(snk_roots_, kept);
             }
         }
         snakehead::shadow::safe_point();
@@ -254,11 +252,8 @@ snakehead::Int churn(snakehead::Int k)
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
                 kept.append(snakehead::format(i));
-                if (snakehead::len(kept) > 20) {
-                    snakehead::shadow::root<1>(snk_roots_, kept);
+                if (kept.size_asked(kept_own_1) > 20) {
                     kept.clear();
-                } else {
-                    snakehead::shadow::root<1>(snk_roots_, kept);
                 }
             }
         }

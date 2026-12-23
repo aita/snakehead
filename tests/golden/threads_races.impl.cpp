@@ -399,11 +399,12 @@ void spin(snakehead::list<bool> flag, snakehead::list<snakehead::Int> out_)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int n = 0;
+    const bool flag_own_1 = flag.unshared();
     SNK_ROOTS(depth_.context(), decltype(flag), decltype(out_), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, flag);
     snakehead::shadow::root<1>(snk_roots_, out_);
     snakehead::shadow::root<2>(snk_roots_, n);
-    while (!flag[0]) {
+    while (!flag.at_asked(flag_own_1, 0)) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(80);
         snakehead::shadow::root<2>(snk_roots_, n = snakehead::own::add<1>(n, snakehead::Int(1)));
@@ -488,7 +489,8 @@ snakehead::Int churn(snakehead::Int n)
     // L91: return sum(a[0] for a in keep)
     snakehead::list<snakehead::Int> snk_h_comp_91_14;
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_91_14);
-    for (snakehead::list<snakehead::Int> snk_h_v_a_91_14 : keep) {
+    const bool keep_own_1 = keep.unshared();
+    for (snakehead::list<snakehead::Int> snk_h_v_a_91_14 : keep.each_asked(keep_own_1)) {
         snakehead::shadow::root<7>(snk_roots_, snk_h_v_a_91_14);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(91);

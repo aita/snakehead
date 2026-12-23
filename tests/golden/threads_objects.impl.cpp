@@ -547,7 +547,8 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_120_67;
     snakehead::shadow::root<15>(snk_roots_, snk_h_comp_120_67);
-    for (Worker* snk_h_v_w_120_67 : ws) {
+    const bool ws_own_1 = ws.unshared();
+    for (Worker* snk_h_v_w_120_67 : ws.each_asked(ws_own_1)) {
         snakehead::shadow::root<16>(snk_roots_, snk_h_v_w_120_67);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(120);

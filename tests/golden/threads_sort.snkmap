@@ -184,8 +184,8 @@ f 396 512 52 own
 662 78 churn(20000)
 664 79 last = other.lists[0]
 668 80 print(len(last), last[0].word, last[-1].word, all(x.word == f"w{x.n}" for x in last))
-f 516 695 60 main
-698 1 """list.sort(key=) on a list that other threads use, or that its key function makes shared."""
-f 699 705 1 <module>
-719 60 def main() -> None:
-724 84 main()
+f 516 696 60 main
+699 1 """list.sort(key=) on a list that other threads use, or that its key function makes shared."""
+f 700 706 1 <module>
+720 60 def main() -> None:
+725 84 main()

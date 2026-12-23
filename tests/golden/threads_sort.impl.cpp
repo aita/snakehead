@@ -674,7 +674,8 @@ void main()
     snakehead::str snk_u_2 = snakehead::load(last[-1]->word);
     snakehead::shadow::root<17>(snk_roots_, snk_u_2);
     bool snk_h_comp_80_50 = true;
-    for (Item* snk_h_v_x_80_50 : last) {
+    const bool last_own_1 = last.unshared();
+    for (Item* snk_h_v_x_80_50 : last.each_asked(last_own_1)) {
         snakehead::shadow::root<18>(snk_roots_, snk_h_v_x_80_50);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(80);

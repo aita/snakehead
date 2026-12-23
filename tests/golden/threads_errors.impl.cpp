@@ -475,7 +475,8 @@ void main()
     // L95: print([(w.name, w.result) for w in ws])
     snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_h_comp_95_10;
     snakehead::shadow::root<21>(snk_roots_, snk_h_comp_95_10);
-    for (Worker* snk_h_v_w_95_10 : ws) {
+    const bool ws_own_1 = ws.unshared();
+    for (Worker* snk_h_v_w_95_10 : ws.each_asked(ws_own_1)) {
         snakehead::shadow::root<22>(snk_roots_, snk_h_v_w_95_10);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(95);
