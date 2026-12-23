@@ -587,15 +587,19 @@ public:
     friend SNAKEHEAD_INLINE const bytearray& operator*=(const bytearray& a, Int n)
     {
         // SPEC.md 4.3: a MemoryError above 2**60 bytes (CPython's for a bytearray past 2**63 - 1 too)
-        const std::string copy(a.view());
-        const std::uint64_t count = request_bytes(copy.size(), n.value() > 0 ? static_cast<std::uint64_t>(n.value()) : 0);
+        const std::int64_t times = n.repeat_count();   // (before the lock: a fault past 64 bits)
+        std::uint64_t count = request_bytes(static_cast<std::size_t>(a.size().value()), times > 0 ? static_cast<std::uint64_t>(times) : 0);
         check_request(count, count);
         const LockedWrite hold(a.o_);
+        // (what it holds now: another thread's append may have come after the check)
+        const std::string copy(reinterpret_cast<const char*>(a.o_->items.begin()), a.o_->items.size());
+        if constexpr (atomic_operations)
+            count = copy.size() * static_cast<std::uint64_t>(times > 0 ? times : 0);
         a.o_->items.clear();
         a.o_->items.reserve(static_cast<std::size_t>(count));
         if (count == 0)
             return a;
-        for (std::int64_t k = 0; k < n.value(); ++k)
+        for (std::int64_t k = 0; k < times; ++k)
             a.o_->items.insert(a.o_->items.end(), reinterpret_cast<const std::uint8_t*>(copy.data()),
                                reinterpret_cast<const std::uint8_t*>(copy.data()) + copy.size());
         return a;
