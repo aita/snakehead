@@ -1,0 +1,8 @@
+Own.__init__: noraise; noalloc
+Own.__eq__: noraise; noalloc
+Sub.__eq__: noraise; noalloc
+L.__init__: noraise; may allocate: line 41 allocates a P object (it escapes: stored in a field at line 41)
+L.has: noraise; may allocate: line 50 allocates a list
+go: noraise; noalloc
+$init: may raise AssertionError, TypeError; may allocate: line 71 allocates a L object (it escapes: stored in a module variable at line 71)
+$start: may raise AssertionError, TypeError; may allocate: line 71 calls $init, which allocates a L object (it escapes: stored in a module variable at line 71) (line 71)

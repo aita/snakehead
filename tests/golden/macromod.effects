@@ -1,0 +1,6 @@
+[EDOM.py]
+code: noraise; noalloc
+Err.__init__: noraise; noalloc
+[macromod.py]
+$init: noraise; noalloc
+$start: noraise; noalloc

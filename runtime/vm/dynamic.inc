@@ -35,7 +35,8 @@ snakehead::Any key_any(Word key)
 [[noreturn]] void throw_key(Word key)
 {
     {   // the report's message and str(e)'s, as dict.hpp's fault_key: destroyed before the jump
-        const std::string text = any_text(key, false);
+        std::string text;
+        snakehead::report_text([](const void* k, std::string& out) { out = any_text(*static_cast<const Word*>(k), false); }, &key, text);
         snakehead::fault_stage(text.data(), text.size());
     }
     snakehead::tuple_of<snakehead::Any> args;

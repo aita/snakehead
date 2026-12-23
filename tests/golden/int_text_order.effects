@@ -1,0 +1,5 @@
+note: noraise; may allocate: line 5 appends to a list, which can allocate
+bad: may raise KeyError; may allocate: line 10 appends to a list, which can allocate
+f: may raise KeyError, ZeroDivisionError; may allocate: line 16 calls note, which appends to a list, which can allocate (line 5)
+$init: noraise; may allocate: line 1 allocates a list
+$start: noraise; may allocate: line 1 calls $init, which allocates a list (line 1)

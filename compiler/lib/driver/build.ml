@@ -515,8 +515,9 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
   (* a runtime object is rebuilt when the runtime changed (its newest file) or when it was built
      with other flags (<object>.key: the profile, link-time optimisation, the debug information,
      SNAKEHEAD_CLANG_FLAGS): a bitcode runtime is no use to a link without lld, and an object built
-     without SNAKEHEAD_DEBUG is not one the program's may be linked with *)
-  let key = Toolchain.flags_key t ^ " modules " ^ string_of_bool modules in
+     without SNAKEHEAD_DEBUG is not one the program's may be linked with. Another runtime's (a
+     build directory used from two checkouts) is not this one's either, however new *)
+  let key = Toolchain.flags_key t ^ " modules " ^ string_of_bool modules ^ " runtime " ^ norm_path runtime in
   let obj_of (src, _, _, prefix) =
     Filename.concat dir (prefix ^ Filename.remove_extension (Filename.basename src) ^ Toolchain.obj_ext t) in
   (* each unit's files: its object, its key, and a clang module interface's BMI *)

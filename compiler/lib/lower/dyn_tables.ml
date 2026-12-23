@@ -112,6 +112,8 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
                      (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4 | Positional -> 0) (p.pdefault <> None)) ps)) ]) methods) in
     let method_entry i (me : meth) =
       let ps = me.msig.params in
+      (* an __exit__ whose C++ takes the exception's pointers (some parameter annotated) *)
+      let pointers = me.mname = "__exit__" && not (Semantic.Cpp_shape.exit_takes_anys me) in
       let args = List.mapi (fun i (p : param) ->
           let a = Printf.sprintf "a[%d]" i in
           match to_text p.pty a with
@@ -122,9 +124,11 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
               | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of p.pdefault)) ps in
       let call = Printf.sprintf "%s->%s(%s)" cast (cpp_name me) (String.concat ", " (List.filter_map Fun.id args)) in
       let body =
-        if me.mname = "__exit__" && not (Semantic.Types.is_dyn_exit me) then
-          (* a typed one: called as a typed with statement calls it, of the exception (Decls.lower_method_one) *)
-          Some (Printf.sprintf "return snakehead::box(snakehead::detail::call_exit(%s, snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)));" cast)
+        if pointers then
+          (* called with its class and traceback taken from the exception, as a with calls it *)
+          let run = Printf.sprintf "snakehead::detail::run_exit(%s, snakehead::dyn::to_object<snakehead::BaseException>(a[1], true))" cast in
+          if me.msig.ret = TNone then Some (run ^ "; return snakehead::Any();")
+          else Option.map (fun b -> "return " ^ b ^ ";") (box_text me.msig.ret run)
         else if List.mem None args || not (plain_method me) then None
         else if me.msig.ret = TNone then Some (call ^ "; return snakehead::Any();")
         else Option.map (fun b -> "return " ^ b ^ ";") (box_text me.msig.ret call) in

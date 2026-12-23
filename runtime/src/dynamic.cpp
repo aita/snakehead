@@ -19,7 +19,7 @@
 #endif
 
 namespace snakehead {
-extern bool (*dyn_repr_hook)(std::string& out, const Any& a);
+std::string any_repr_text(const Any& a);   // errors.cpp
 
 const GcType FieldList::gc_type = heap_type<FieldList>();
 const Descriptor FieldList::descriptor = detail::runtime_descriptor<FieldList>("list", Kind::List);
@@ -2757,58 +2757,34 @@ bool seq_compare(Op op, const Any& a, const Any& b)
     }
 }
 
-// The containers a repr is inside of, from the innermost: one met again prints as [...] or {...}
-struct ReprOf {
-    const Object* o;
-    const ReprOf* up;
-};
+void repr_into(std::string& out, const Any& a);
 
-void repr_into(std::string& out, const Any& a, const ReprOf* up);
-
-void items_into(std::string& out, const list<Any>& items, const ReprOf* up)
+void items_into(std::string& out, const list<Any>& items)
 {
     bool first = true;
     for (const Any& x : items) {
         if (!first)
             out += ", ";
         first = false;
-        repr_into(out, x, up);
+        repr_into(out, x);
         if (raised())   // a __repr__ raised
             return;
     }
 }
 
-void repr_into(std::string& out, const Any& a, const ReprOf* up)
+// a list's, a tuple's or a dict's repr
+void container_into(std::string& out, const Any& a)
 {
-    if (known(a)) {
-        out += any_repr_text(a);
-        return;
-    }
-    const ReprOf here{a.object(), up};
-    const ClassTable* const dataclass = has_table(a) ? generated_by(a, "__repr__", data_repr) : nullptr;
-    std::optional<recursion_guard> depth;   // (past the recursion limit CPython raises too, its limit being the stack's)
-    if (up != nullptr)   // inside another container
-        depth.emplace();
-    if (up != nullptr && (is_seq(a) || is_dict(a) || dataclass != nullptr))
-        for (const ReprOf* r = up; r != nullptr; r = r->up)
-            if (r->o == a.object()) {
-                out += dataclass != nullptr ? "..." : is_list(a) ? "[...]" : is_tuple(a) ? "(...)" : "{...}";
-                return;
-            }
-    if (a.kind() == Kind::Type) {
-        out += snakehead::type_repr(a.type_value()).view();
-        return;
-    }
     if (is_list(a)) {
         out += '[';
-        items_into(out, list_of(a), &here);
+        items_into(out, list_of(a));
         out += ']';
     } else if (is_tuple(a)) {
         const list<Any> items = list_of(a);
         out += '(';
-        items_into(out, items, &here);
+        items_into(out, items);
         out += items.size().value() == 1 ? ",)" : ")";
-    } else if (is_dict(a)) {
+    } else {
         out += '{';
         bool first = true;
         for (const Any& kv : dict_list(a, 2)) {
@@ -2816,45 +2792,43 @@ void repr_into(std::string& out, const Any& a, const ReprOf* up)
             if (!first)
                 out += ", ";
             first = false;
-            repr_into(out, p[Int(0)], &here);
+            repr_into(out, p[Int(0)]);
             out += ": ";
-            repr_into(out, p[Int(1)], &here);
+            repr_into(out, p[Int(1)]);
         }
         out += '}';
+    }
+}
+
+void repr_into(std::string& out, const Any& a)
+{
+    if (a.kind() == Kind::Type) {
+        out += snakehead::type_repr(a.type_value()).view();
+        return;
+    }
+    if (is_list(a) || is_tuple(a) || is_dict(a)) {
+        repr_guard guard(identity(a));   // (one that holds itself)
+        if (guard.running())
+            out += is_list(a) ? "[...]" : is_tuple(a) ? "(...)" : "{...}";
+        else
+            container_into(out, a);
     } else if (is_set(a)) {
         if (set_obj(a)->used == 0) {
             out += is_frozenset(a) ? "frozenset()" : "set()";
             return;
         }
         out += is_frozenset(a) ? "frozenset({" : "{";
-        items_into(out, set_list(set_obj(a)), &here);
+        items_into(out, set_list(set_obj(a)));
         out += is_frozenset(a) ? "})" : "}";
     } else if (view_kind(a) >= 0) {
         out += type_name(a);
         out += "([";
-        items_into(out, dict_list(view_dict(a), view_kind(a)), &here);
+        items_into(out, dict_list(view_dict(a), view_kind(a)));
         out += "])";
     } else if (is_range(a)) {
         const RangeObj* r = range_obj(a);
         out += "range(" + std::to_string(r->start) + ", " + std::to_string(r->stop);
         out += r->step == 1 ? ")" : ", " + std::to_string(r->step) + ")";
-    } else if (dataclass != nullptr) {
-        out += type_name(a);
-        out += '(';
-        const char* sep = "";
-        for (std::uint16_t i = 0; i < dataclass->ndata; i++) {
-            const DataField& f = dataclass->data[i];
-            if ((f.in & data_repr) == 0)
-                continue;
-            out += sep;
-            out += f.name;
-            out += '=';
-            sep = ", ";
-            repr_into(out, find_field(a, f.name)->get(a.object()), &here);
-            if (raised())
-                return;
-        }
-        out += ')';
     } else if (Any r; has_table(a) && dunder(a, "__repr__", nullptr, 0, r)) {
         if (!raised())
             out += str_of(r).view();
@@ -2878,13 +2852,14 @@ void repr_into(std::string& out, const Any& a, const ReprOf* up)
         out += '.';
         out += b->method->name;
         out += " of ";
-        repr_into(out, b->self, &here);
+        repr_into(out, b->self);
         out += '>';
+    } else if (a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor)) {
+        out += any_repr_text(a);   // (its args may hold values made here: with the hook)
     } else {   // (object.__repr__: any_repr_text without the hook, which would come back here)
-        const auto hook = dyn_repr_hook;
-        dyn_repr_hook = nullptr;
+        const auto hook = set_dynamic_repr(nullptr);
         out += any_repr_text(a);
-        dyn_repr_hook = hook;
+        set_dynamic_repr(hook);
     }
 }
 
@@ -4496,7 +4471,7 @@ std::string text(const Any& a, bool as_str)
     if (as_str && any_is_object<BaseException>(a))   // (its message; repr_into's is ValueError('...'))
         return std::string(exception_own_str(static_cast<BaseException*>(a.object())).view());
     std::string out;
-    repr_into(out, a, nullptr);
+    repr_into(out, a);
     return out;
 }
 
@@ -4745,7 +4720,7 @@ bool register_class(const ClassTable* t)
     }
     class_table_slot(t->type) = t;
     nclass_tables++;
-    dyn_repr_hook = repr_dynamic;   // print() of a list holding its objects
+    set_dynamic_repr(repr_dynamic);   // print() of a list holding its objects
     return true;
 }
 
@@ -4781,7 +4756,7 @@ bool repr_dynamic(std::string& out, const Any& a)
     // (an object without a __repr__: object's, which the caller writes)
     if (has_table(a) && find_member(a, "__repr__").method == nullptr && generated_by(a, "__repr__", data_repr) == nullptr)
         return false;
-    repr_into(out, a, nullptr);
+    repr_into(out, a);
     return true;
 }
 
@@ -4803,7 +4778,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
 {
     const Any* x = args.begin();
     const std::size_t n = args.size();
-    dyn_repr_hook = repr_dynamic;   // an exception's args may hold the values made here
+    set_dynamic_repr(repr_dynamic);   // an exception's args may hold the values made here
     dyn_dict_hook = str_dict;
     Any r;
     switch (op) {
@@ -5169,3 +5144,9 @@ dict<str, Any> to_dict(const Any& a)
 }
 
 }  // namespace snakehead::dyn
+
+namespace snakehead::detail {
+
+bool exit_suppresses(BaseException* e, const Any& result) { return e != nullptr && dyn::as_bool(result); }
+
+}  // namespace snakehead::detail

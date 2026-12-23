@@ -238,6 +238,7 @@ class Meth:
     index: int
     name: str
     cls: Cls
+    ret: Ty | None = None
     host: bool = False
     noraise: bool = False
     overrides: list["Meth"] = field(default_factory=list)

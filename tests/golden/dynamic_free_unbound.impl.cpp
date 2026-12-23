@@ -209,6 +209,8 @@ void g()
             SNK_FRAME(void);
             snakehead::try_(
                 [&] {
+                    e->value = snakehead::stored<snakehead::Any>(e, snakehead::box(snk_h_v_e_35_4));
+                    snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
                     SNK_FRAME(void);
@@ -334,6 +336,8 @@ void h()
             SNK_FRAME(void);
             snakehead::try_(
                 [&] {
+                    e->value = snakehead::stored<snakehead::Any>(e, snakehead::box(snk_h_v_e_57_4));
+                    snakehead::shadow::safe_point();
                     snakehead::print(snakehead::exception_str(snk_h_v_e_57_4));
                     snakehead::shadow::safe_point();
                 },
