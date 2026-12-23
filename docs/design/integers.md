@@ -967,6 +967,11 @@ heap (`bigint::add_into`: the result is computed into a separate buffer first, s
 that is the same cell, `s = s + s`, is read whole); the result is then the operand's own word,
 which `drop` keeps. So `s = s + p * i` in a loop takes no cell at all once `s`'s cell is
 large enough: the product's cell is the only one taken and it is given back.
+A result under half of the cell's room is copied to a cell of its own size instead, there and
+where a sum was written in a new cell: a list of small differences of large ints would hold
+every operand-sized cell otherwise (20,000 of `(b + i) - c` at 3,170 digits: 261 MB, now 13 MB).
+The cost is where a local goes up and down by much more than what stays in it (`x + big`, then
+`x - big`, at 317 digits): 13% more instructions.
 
 Nothing is given back at a `return`, nor where the local is declared (a fresh C++ variable
 holds nothing), nor for a value whose word is the result's own (`drop(old, now)` compares the
