@@ -159,6 +159,10 @@ let members_name = "<members>"
 let stub_name = "<stub>"
 (* whether a variable is bound: <bound>(x), the read of x at a line below 0, which is not tested *)
 let bound_name = "<bound>"
+(* <answer>(s): the text s to the host, apart from what a program prints; <peek>(x, "n"): x.n where that
+   runs no property *)
+let answer_name = "<answer>"
+let peek_name = "<peek>"
 let local_declaration loc n =
   { A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, Some (A.mk (A.Name unbound_name) loc), true); sloc = loc }
 

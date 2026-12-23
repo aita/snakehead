@@ -17,6 +17,7 @@ import argparse
 import os
 import re
 import select
+import signal
 import subprocess
 import sys
 import tempfile
@@ -155,7 +156,8 @@ class Case:
     after: str | None = None   # and after
     resize: tuple[int, tuple[int, int]] | None = None   # before step n: the window's new rows and columns
     cursor: tuple[int, int] | None = None   # where the cursor must be at the end: lines above the last, column
-    status: int | None = None   # the exit status, of a session that ends
+    status: int | None = None   # the exit status, of a session that ends (the terminal is what it was, then)
+    end: tuple[str, int] | None = None   # after the steps: a signal to the REPL ("repl") or to its device ("device")
 
 
 UP, DOWN, RIGHT, LEFT, HOME, END = "\x1b[A", "\x1b[B", "\x1b[C", "\x1b[D", "\x1b[H", "\x1b[F"
@@ -329,6 +331,28 @@ CASES: dict[str, Case] = {
         ("from hea\t", ">>> from heapq"),
         (ctrl("u") + "from dataclasses import fie\t\t", ">>> from dataclasses import field\nfield   fields"),
     ]),
+    "completing_runs_no_property": Case([
+        ("class A:\r", "..."),
+        ("@property\rdef b(self):\rwhile True: pass\r" + BACKSPACE + BACKSPACE + "\r", ">>>"),
+        ("a = A(); a.c = 'x'\r", ">>>"),
+        ("a.b.\t", ">>> a.b."),
+        (ctrl("u") + "a.c.upp\t)\r", ">>> a.c.upper()\n'X'\n>>>"),
+    ]),
+    "function_keys_of_a_linux_console": Case([("1\x1b[[A\x1b[[E2\r", ">>> 12\n12\n>>>")], term="linux"),
+    "help_evaluates_once": Case([
+        ("n = []\r", ">>>"),
+        ("def f():\r", "..."),
+        ("n.append(1)\rprint('in f')\rreturn len\r\r", ">>>"),
+        ("help(f())\r", ">>> help(f())\nin f\nlen is built in: https://docs.python.org/3.14/library/functions.html#len\n\n>>>"),
+        ("n\r", ">>> n\n[1]\n>>>"),
+    ]),
+    "the_end_mark_in_an_output": Case([
+        ("print('a\\x1e0\\nb')\r", ">>> print('a\\x1e0\\nb')\na\x1e0\nb\n>>>"),
+        ("'\\x1eA' + chr(30) + 'Z'\r", "'\\x1eA\\x1eZ'\n>>>"),
+    ]),
+    "ended_by_a_signal": Case([("1 +", ">>> 1 +")], end=("repl", signal.SIGTERM), status=143),
+    "ended_by_a_closed_line": Case([("1 +", ">>> 1 +")], end=("repl", signal.SIGHUP), status=129),
+    "the_device_ends": Case([("a = [1]\r", ">>>")], end=("device", signal.SIGKILL), status=1),
     "undo": Case([("ab", ">>> ab"), (ctrl("u"), ">>>"), ("\x1f", ">>> ab")]),
 }
 
@@ -411,6 +435,15 @@ def run_case(cmd: list[str], env: dict[str, str], case: Case, show: bool, timeou
             at = (screen.text().count("\n") - screen.y, screen.x)
             if at != (up, column):
                 wrong = f"the cursor is {at[0]} lines up in column {at[1]}, not {up} and {column}\n{screen.text()}"
+        if wrong is None and case.end is not None:
+            who, number = case.end
+            if who == "repl":
+                os.kill(pid, number)
+            else:
+                children = subprocess.run(["ps", "-o", "pid=", "--ppid", str(pid)], capture_output=True, text=True).stdout
+                os.kill(int(children.split()[0]), number)
+                settle(0.1)
+                os.write(fd, b"x.\t")   # (a Tab: the REPL finds its device gone while it has the terminal)
         if wrong is None and case.status is not None:
             end = time.monotonic() + timeout
             while status is None and time.monotonic() < end:
@@ -420,6 +453,10 @@ def run_case(cmd: list[str], env: dict[str, str], case: Case, show: bool, timeou
                     status = os.waitstatus_to_exitcode(code)
             if status != case.status:
                 wrong = f"the exit status is {status}, not {case.status}"
+            elif not (termios.tcgetattr(fd)[3] & termios.ECHO and termios.tcgetattr(fd)[3] & termios.ICANON):
+                wrong = "the terminal is left raw"
+            elif screen.pasting:
+                wrong = "pastes are left bracketed"
         if wrong is None and case.after is not None and history.read_text(encoding="utf-8") != case.after:
             wrong = f"the history is\n{history.read_text(encoding='utf-8')}"
         if show:
@@ -433,6 +470,108 @@ def run_case(cmd: list[str], env: dict[str, str], case: Case, show: bool, timeou
                 pass
             os.waitpid(pid, 0)
     return wrong
+
+
+def stopped(cmd: list[str], env: dict[str, str]) -> str | None:
+    """^Z: the REPL stopped as a shell expects, the terminal its own meanwhile, and going on after it."""
+    import fcntl
+    import pty
+    import struct
+    import termios
+
+    pid, fd = pty.fork()
+    if pid == 0:
+        # a shell's part: the REPL in a process group of its own, which has the terminal
+        signal.signal(signal.SIGTTOU, signal.SIG_IGN)
+        fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+        repl = os.fork()
+        if repl == 0:
+            os.setpgid(0, 0)
+            os.tcsetpgrp(0, os.getpid())
+            signal.signal(signal.SIGTTOU, signal.SIG_DFL)
+            os.execvpe(cmd[0], cmd, {**env, "TERM": "xterm", "SNAKEHEAD_HISTORY": ""})
+        _, status = os.waitpid(repl, os.WUNTRACED)
+        os.tcsetpgrp(0, os.getpgrp())
+        flags = termios.tcgetattr(0)[3]
+        print("\r\nstopped" if os.WIFSTOPPED(status) and flags & termios.ECHO and flags & termios.ICANON else "\r\nwrong", flush=True)
+        os.read(0, 1)
+        os.tcsetpgrp(0, repl)
+        os.killpg(repl, signal.SIGCONT)
+        _, status = os.waitpid(repl, 0)
+        os._exit(os.waitstatus_to_exitcode(status))
+    screen = Screen()
+
+    def wait_for(want: str) -> bool:
+        end = time.monotonic() + 20
+        while time.monotonic() < end and not screen.text().endswith(want):
+            if select.select([fd], [], [], 0.05)[0]:
+                try:
+                    screen.feed(os.read(fd, 65536))
+                except OSError:
+                    break
+        return screen.text().endswith(want)
+
+    try:
+        if not wait_for(">>>"):
+            return f"no prompt:\n{screen.text()}"
+        os.write(fd, b"1 + 2" + ctrl("z").encode())
+        if not wait_for("stopped"):
+            return f"^Z did not stop it:\n{screen.text()}"
+        if screen.pasting:
+            return "pastes are left bracketed while it is stopped"
+        os.write(fd, b"\r")
+        if not wait_for(">>> 1 + 2"):
+            return f"what was typed is not shown again:\n{screen.text()}"
+        os.write(fd, b"\r")
+        return None if screen.pasting and wait_for("3\n>>>") else f"it does not go on:\n{screen.text()}"
+    finally:
+        os.close(fd)
+        os.kill(pid, 9)
+        os.waitpid(pid, 0)
+
+
+def resized_while_drawing(cmd: list[str], env: dict[str, str]) -> str | None:
+    """The window's size changing while a drawing waits for the terminal: none of it is lost."""
+    import fcntl
+    import pty
+    import struct
+    import termios
+
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.execvpe(cmd[0], cmd, {**env, "TERM": "xterm", "SNAKEHEAD_HISTORY": ""})
+    try:
+        got = b""
+        while b">>> " not in got:
+            got += os.read(fd, 65536)
+        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 1000, 200, 0, 0))
+        time.sleep(0.1)
+        os.set_blocking(fd, False)
+        left = paste("'" + "x" * 150000 + "'").encode()
+        while left:
+            if select.select([], [fd], [], 5)[1]:
+                left = left[os.write(fd, left[:1000]):]
+        # drawn in more than the terminal holds: the REPL waits for that to be read, and gets signals there
+        got = b""
+        for i in range(60):
+            fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 1000, 100 + i, 0, 0))
+            time.sleep(0.01)
+            if select.select([fd], [], [], 0)[0]:
+                got += os.read(fd, 500)
+        while select.select([fd], [], [], 0.5)[0]:
+            got += os.read(fd, 65536)
+        os.write(fd, b"\rprint(6 * 7)\r")
+        end = time.monotonic() + 20
+        while b"42\r\n" not in got and time.monotonic() < end:
+            if select.select([fd], [], [], 0.05)[0]:
+                got += os.read(fd, 65536)
+        return None if b"42\r\n" in got else f"it stopped: {got[-300:]!r}"
+    except OSError as e:
+        return f"the REPL ended: {e}"
+    finally:
+        os.close(fd)
+        os.kill(pid, 9)
+        os.waitpid(pid, 0)
 
 
 def random_keys(cmd: list[str], env: dict[str, str], seed: int, rounds: int) -> str | None:
@@ -517,6 +656,10 @@ def main() -> int:
     for name in args.names or CASES:
         wrong = run_case([str(args.snakehead.resolve()), "repl"], env, CASES[name], args.show, timeout=20)
         print(f"ok   {name}" if wrong is None else f"FAIL {name}: {wrong}")
+        failures += wrong is not None
+    for f in (stopped, resized_while_drawing) if not args.names else ():
+        wrong = f([str(args.snakehead.resolve()), "repl"], env)
+        print(f"ok   {f.__name__}" if wrong is None else f"FAIL {f.__name__}: {wrong}")
         failures += wrong is not None
     for seed in range(args.seed, args.seed + args.count) if not args.names else ():
         wrong = random_keys([str(args.snakehead.resolve()), "repl"], env, seed, rounds=25)

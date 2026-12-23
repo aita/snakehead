@@ -4522,6 +4522,22 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         }
         return x[0];
     }
+    if (name == "answer") {   // what the prompt asked, apart from what the program writes: "\x1e" "A", the text, "\x1e" "Z"
+        std::fputs("\x1e" "A", stdout);
+        snakehead::write_text(stdout, as_str_text(x[0]));
+        std::fputs("\x1e" "Z", stdout);
+        return wp(nullptr);
+    }
+    if (name == "peek") {   // x.name, where reading it runs no code of the program's: not a property
+        const VClass* c = script_class(x[0]);
+        const std::string attr(as_str(x[1]).view());
+        if (c != nullptr && field_of(c, attr) < 0 && is_property(c, attr))
+            throw_text<AttributeError>("a property");
+        Word out;
+        if (!try_getattr(x[0], attr, &out))
+            throw_text<AttributeError>("no attribute");
+        return out;
+    }
     if (name == "bound?")
         return box_bool(x[0].u != UNBOUND);
     if (name == "vars") {   // the prompt's vars(x): a dict of x's attributes, a copy (CPython's is x's own)

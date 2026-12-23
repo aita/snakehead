@@ -59,9 +59,36 @@ let rec make_dir d =
     try Unix.mkdir d 0o700 with Unix.Unix_error (Unix.EEXIST, _, _) -> ()
   end
 
-let write_file p flags entries =
-  let oc = open_out_gen flags 0o600 p in
-  Fun.protect ~finally:(fun () -> close_out_noerr oc) (fun () -> List.iter (fun e -> output_string oc (encode e ^ "\n")) entries)
+(* [f fd] with the file open and to itself among the sessions, which each take the same lock: an entry
+   added while another session writes the file anew would go to the one that is replaced. All is read
+   and written by [fd], since the lock goes with the first descriptor of the file that is closed.
+   [f] may close it (a system may replace no open file). *)
+let rec locked file f =
+  let fd = Unix.openfile file [ Unix.O_RDWR; Unix.O_CREAT; Unix.O_APPEND; Unix.O_CLOEXEC ] 0o600 in
+  let close () = try Unix.close fd with Unix.Unix_error _ -> () in
+  let same () =
+    let a = Unix.fstat fd in
+    match Unix.stat file with
+    | b -> a.st_ino = b.st_ino && a.st_dev = b.st_dev
+    | exception Unix.Unix_error _ -> false in
+  let rec lock () = try Unix.lockf fd Unix.F_LOCK 0 with Unix.Unix_error (Unix.EINTR, _, _) -> lock () in
+  match lock (); if Sys.win32 || same () then Some (f fd) else None with   (* (replaced while this one waited) *)
+  | Some r -> close (); r
+  | None -> close (); locked file f
+  | exception e -> close (); raise e
+
+let write_all fd s =
+  let rec go i = if i < String.length s then go (i + Unix.write_substring fd s i (String.length s - i)) in
+  go 0
+
+let read_all fd =
+  let b = Buffer.create 65536 and part = Bytes.create 65536 in
+  let rec go () = match Unix.read fd part 0 (Bytes.length part) with 0 -> Buffer.contents b | n -> Buffer.add_subbytes b part 0 n; go () in
+  go ()
+
+let entries_of text = List.fold_left (fun acc l -> match decode l with Some e -> e :: acc | None -> acc) [] (String.split_on_char '\n' text)
+
+let newest entries = List.filteri (fun i _ -> i < limit) entries
 
 (* The entries, the last first. A history that cannot be read or written is none: no error stops a
    session for it. *)
@@ -69,22 +96,23 @@ let load file =
   match In_channel.with_open_bin file In_channel.input_all with
   | exception Sys_error _ -> []
   | text ->
-    let entries = List.fold_left (fun acc l -> match decode l with Some e -> e :: acc | None -> acc) [] (String.split_on_char '\n' text) in
-    let count = List.length entries in
-    if count <= limit then entries
-    else begin
-      let kept = List.filteri (fun i _ -> i < limit) entries in
-      (* (rewritten only when it is well past the limit, beside the file and moved over it) *)
-      if count > limit + (limit / 5) then begin
-        let tmp = Printf.sprintf "%s.%d" file (Unix.getpid ()) in
-        try write_file tmp [ Open_wronly; Open_creat; Open_trunc; Open_binary ] (List.rev kept); Sys.rename tmp file
-        with Sys_error _ | Unix.Unix_error _ -> ()
-      end;
-      kept
-    end
+    let entries = entries_of text in
+    (* written anew only when it is well past the limit, beside the file and moved over it once all of
+       it is on the disk *)
+    if List.length entries > limit + (limit / 5) then
+      (try
+         locked file (fun fd ->
+             let tmp = Printf.sprintf "%s.%d" file (Unix.getpid ()) in
+             let kept = List.rev (newest (entries_of (read_all fd))) in
+             let out = Unix.openfile tmp [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC; Unix.O_CLOEXEC ] 0o600 in
+             match write_all out (String.concat "" (List.map (fun e -> encode e ^ "\n") kept)); Unix.fsync out; Unix.close out with
+             | () -> if Sys.win32 then Unix.close fd; Sys.rename tmp file
+             | exception e -> (try Unix.close out with Unix.Unix_error _ -> ()); (try Sys.remove tmp with Sys_error _ -> ()); raise e)
+       with Sys_error _ | Unix.Unix_error _ -> ());
+    newest entries
 
 let add file entry =
   try
     make_dir (Filename.dirname file);
-    write_file file [ Open_wronly; Open_creat; Open_append; Open_binary ] [ entry ]
+    locked file (fun fd -> write_all fd (encode entry ^ "\n"))
   with Sys_error _ | Unix.Unix_error _ -> ()

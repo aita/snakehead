@@ -7583,7 +7583,8 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
         if (n == 0) {
             // no image: the host asks what this device does beside running images (docs/design/repl.md,
             // 2); one from before the question answers that this is no image
-            std::printf("features: exit shown%s\n\x1e" "0\n", features);
+            std::printf("features: exit shown escaped%s\n\x1e" "0\n", features);
+            snakehead::escape_marks(true);   // (a host that asks reads what a program writes so)
             std::fflush(stdout);
             continue;
         }

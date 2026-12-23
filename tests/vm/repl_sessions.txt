@@ -1411,3 +1411,98 @@ def f(v):
     return x
 
 f(1), f("a"), f(None)
+
+=== a definition that raises leaves the earlier one
+class P:
+    v = 1
+
+P.v
+class P:
+    v = 2
+    w = 1 / 0
+
+P.v, P().v
+def f(x=1): return x
+
+def g(): return f()
+
+def f(x=1/0): return x + 1
+
+f(), g()
+def f(x=2): return x + 10
+
+f(), g()
+class P: v = 5
+
+P.v
+class Q: q = 1/0
+
+Q
+def bad(a): raise ValueError("no")
+
+@bad
+def h(): return 1
+
+h
+@bad
+def f(): return 3
+
+f(), g()
+
+=== a call that returns nothing, as a value
+def p(): print(1)
+
+x = p()
+x
+print(p())
+[p() for _ in range(2)]
+def q(a): raise ValueError(a)
+
+y = q(1)
+z = [q(2)]
+def r(): return p()
+
+r()
+p() is None
+(p(), 1)
+class A:
+    def m(self): self.n = 1
+
+A().m() is None
+v = A().m()
+v
+w = [].append(1)
+w
+print([3].sort())
+f = lambda: p()
+f()
+p() or 5
+def bad(a): raise ValueError("no")
+
+@bad
+def h(): return 1
+
+=== methods of a display
+[3, 1].sort()
+print([3].sort())
+[3, 1].sort(reverse=True)
+[3, 1].sort(key=str)
+[3, 1].index(1)
+[3, 1].pop()
+[3, 1].copy()
+[1, "a"].count("a")
+{1: 2}.pop(1)
+{1: 2}.update({3: 4})
+{1, 2}.union({3})
+[3, "a"].sort()
+
+=== _ after a del
+1
+_ = 3
+2
+_
+del _
+_
+4
+_
+print("a\x1eb\x1e0")

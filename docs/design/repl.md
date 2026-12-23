@@ -50,6 +50,9 @@ anew, which compiles the function again. A variable that may or may not be bound
 `global x` in a function, a statement that raised) starts with a word no value has, and its reads test
 for it. `del x` unbinds a name in the same way.
 
+**A definition that raises** (a class's body, a default value, a decorator) binds nothing, as CPython's:
+the name keeps what it had. Its code stays on the device under a number that is not used again.
+
 ## 2. The protocol
 
 A chunk is `SHRP`, a length and an image; the answer is the output, then `\x1e`, a status and a
@@ -65,14 +68,19 @@ works as before.
 - **`shown`**: the device keeps the last value shown (`_`).
 - **`exit`**: status 4 and the exit code (`\x1e4 3`), for a `SystemExit` that leaves a chunk. Without
   it the host knows `exit()` and `quit()` only as they are typed.
+- **`escaped`**: a `\x1e` that the program writes comes as two, so that no output is taken for the end
+  mark; and what the host itself asked for is told apart from what the program prints meanwhile: an
+  answer comes between `\x1eA` and `\x1eZ`. Without it (a board from before it) there is no completion
+  of attributes, and `help(x)` of a value evaluates it with its output not shown.
 - **`signal`**: on this machine SIGINT (Windows: the console's Ctrl-C) reaches the VM by itself,
   as a program's does; it raises `KeyboardInterrupt` at the next safe point, and ends a sleep. While
   no chunk runs the device ignores it.
 - **`interrupt`** (not built): over a serial line the host sends the byte 3, which a board reads at its safe
   points; a board without this feature cannot be stopped, and the host says so and offers to leave.
 
-What completion asks needs no addition: it is a chunk like any other, whose output the host keeps for
-itself and whose code catches what it raises.
+What completion and `help()` ask is a chunk like any other, which gives a str to a hidden built-in
+(`Dynamic.answer_name`) that writes the answer. Completion's shows nothing of what it prints or raises;
+`help(f())`'s calls `f` once and shows both.
 
 ## 3. The basics
 
@@ -107,12 +115,15 @@ escape sequences).
   (`$XDG_STATE_HOME/snakehead/repl_history`, `~/.local/state` without it; `%LOCALAPPDATA%` on
   Windows; `SNAKEHEAD_HISTORY` names another, or none when it is empty), one JSON string a line, so
   that a chunk of several lines is one entry. It is added to at each chunk, not rewritten at the end:
-  two sessions at once lose nothing. The last 10,000 are kept.
+  two sessions at once lose nothing. The last 10,000 are kept: a session that finds many more writes the
+  file anew beside it and moves it over. Adding and writing anew take the same lock.
 - **Pasting** is bracketed: the text goes into the buffer as it is, empty lines too. A text of several
   statements is run a statement at a time, up to the first that raises; the last one's value is
   shown, as CPython's editor does it.
 - **Width**: a wide character takes two columns, a combining one none, from the Unicode tables the
   runtime's are made from. The buffer is UTF-8, its positions are characters.
+- **The terminal is given back** as it was however the REPL ends (TERM, HUP, a device that is gone) and
+  while `^Z` has it stopped: its modes, and pastes no longer bracketed.
 - **Drawing**: the whole buffer from its first line, only where it changed. Of a buffer higher than
   the window, the part around the cursor. The test types random keys and compares the screen with one
   drawn from nothing.
@@ -123,8 +134,9 @@ Tab (`compiler/bin/complete.ml`): after `import` and `from`, the modules (the st
 the current directory); after `from m import` and after a module's dot, the names its file binds;
 after another dot, the attributes; else the keywords, the session's names and the built-ins. What the
 candidates have in common is put in, a function's name with its `(`; a Tab that adds nothing lists
-them under the text. Before a dot only names and attributes are evaluated (`a.b.`), which runs code
-where `b` is a property, as CPython's prompt does. The device answers by the value's run-time type,
+them under the text. Before a dot only names and plain attributes are read (`a.b.`): where `b` is a
+property nothing is offered, since its code may take for ever or change something (CPython's prompt
+runs it). Ctrl-C stops the device here too. The device answers by the value's run-time type,
 in a chunk of its own that changes nothing of the session. For what dynamic code holds no value of
 (an IntEnum's class) the definition's names are given.
 
@@ -197,5 +209,6 @@ x86-64 Linux (a cloud machine of four cores), the best of several runs:
 - `tests/vm/repl_files`: programs run before the prompt, as `python -i` runs them; and `%reload`, in
   `tests/vm_test.py`, which also prints the times of section 8 and fails where a line takes much
   longer after 200 chunks than before them.
+- `compiler/tests/history`: sessions at once that add to the history while others write it anew.
 - `tests/repl_tty_test.py`: a pseudo-terminal. Keys go in; what is compared is the screen, by a small
   terminal in the test that knows the sequences the editor writes. Not on Windows.

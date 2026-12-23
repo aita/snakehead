@@ -64,6 +64,8 @@ let rec next () =
       (* ESC alone is the key; a sequence comes at once *)
       if n = 1 then (if Tty.more 0.05 then more () else key Unknown 1)
       else (match s.[1] with
+          | '[' when n = 2 -> more ()
+          | '[' when s.[2] = '[' -> if n < 4 then more () else key Unknown 4   (* (F1 to F5 of a Linux console: ESC [ [ A) *)
           | '[' ->
             let rec last i = if i >= n then None else if s.[i] >= '@' && s.[i] <= '~' then Some i else last (i + 1) in
             (match last 2 with

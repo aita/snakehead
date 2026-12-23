@@ -16,9 +16,22 @@
 #define ENABLE_VIRTUAL_TERMINAL_INPUT 0x0200
 #endif
 #else
+#include <signal.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
 #endif
+
+// The number of the signal that says the window has a new size (Sys has a name for it from OCaml 5.4
+// on); 0: there is none
+value snk_sigwinch(value unit)
+{
+    (void)unit;
+#if defined(SIGWINCH)
+    return Val_int(SIGWINCH);
+#else
+    return Val_int(0);
+#endif
+}
 
 // (rows, columns) of the terminal of stdout; (0, 0): not known
 value snk_tty_size(value unit)
@@ -50,6 +63,22 @@ static DWORD saved_in, saved_out;
 static UINT saved_cp;
 #endif
 
+// The console's output in UTF-8 from here on (true), or as it was: for a whole session, since what
+// a chunk prints comes between two texts typed
+value snk_console_utf8(value on)
+{
+#if defined(_WIN32)
+    if (Bool_val(on)) {
+        saved_cp = GetConsoleOutputCP();
+        SetConsoleOutputCP(CP_UTF8);
+    } else if (saved_cp != 0)
+        SetConsoleOutputCP(saved_cp);
+#else
+    (void)on;
+#endif
+    return Val_unit;
+}
+
 // The console made one that takes and gives escape sequences, a key at a time, not echoed; false:
 // it is none that can (a pipe, a console from before Windows 10)
 value snk_console_raw(value unit)
@@ -59,18 +88,27 @@ value snk_console_raw(value unit)
     HANDLE in = GetStdHandle(STD_INPUT_HANDLE), out = GetStdHandle(STD_OUTPUT_HANDLE);
     if (!GetConsoleMode(in, &saved_in) || !GetConsoleMode(out, &saved_out))
         return Val_false;
-    saved_cp = GetConsoleOutputCP();
     if (!SetConsoleMode(out, saved_out | ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING))
         return Val_false;
     if (!SetConsoleMode(in, ENABLE_VIRTUAL_TERMINAL_INPUT)) {
         SetConsoleMode(out, saved_out);
         return Val_false;
     }
-    SetConsoleOutputCP(CP_UTF8);
     return Val_true;
 #else
     return Val_false;
 #endif
+}
+
+// Under snk_console_raw: Ctrl-C a signal again (true), or a key
+value snk_console_signals(value on)
+{
+#if defined(_WIN32)
+    SetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), ENABLE_VIRTUAL_TERMINAL_INPUT | (Bool_val(on) ? ENABLE_PROCESSED_INPUT : 0));
+#else
+    (void)on;
+#endif
+    return Val_unit;
 }
 
 value snk_console_restore(value unit)
@@ -79,7 +117,6 @@ value snk_console_restore(value unit)
 #if defined(_WIN32)
     SetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), saved_in);
     SetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), saved_out);
-    SetConsoleOutputCP(saved_cp);
 #endif
     return Val_unit;
 }

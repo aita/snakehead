@@ -376,6 +376,10 @@ type plan = {
   reloads : A.stmt list;    (* imports of modules loaded again, before all: the first import of a module runs its top *)
 }
 
+(* The highest number the device has of each name: that of a definition that raised is not used again,
+   though the name keeps its earlier one *)
+let used_numbers : (string, int) Hashtbl.t = Hashtbl.create 16
+
 (* What the chunk [stmts], at the lines [first] to [last], binds and what that changes.
    [retype]: variables whose declared type a plain assignment ends (`x = "s"` after `x: int = 5`),
    for a chunk that does not check with the types they have. *)
@@ -391,7 +395,7 @@ let plan ~dynamic ~retype (st : state) (stmts : A.stmt list) ~first ~last =
             else Some (Some (m, level), a.aname)) names
         | _ -> []) st.cells in
   let numbers = ref st.numbers and changed = ref [] in
-  let bind n = numbers := (n, number !numbers n + 1) :: List.remove_assoc n !numbers; if not (List.mem n !changed) then changed := n :: !changed in
+  let bind n = numbers := (n, 1 + max (number !numbers n) (Option.value (Hashtbl.find_opt used_numbers n) ~default:0)) :: List.remove_assoc n !numbers; if not (List.mem n !changed) then changed := n :: !changed in
   let same_import n what = number st.numbers n > 0 && List.mem what (imported n) in
   let vars = if dynamic then Semantic.Dynamic.to_declare ~params:[] stmts else [] in
   (* a function's `global x` of a name nothing binds yet: a variable, bound once the function has run *)
@@ -583,29 +587,38 @@ type device = {
 
 type outcome = Done | Raised | Stopped | Refused | Exit of int | Other
 
-(* An image sent and run; [quiet]: its output given back and not shown. *)
+(* An image sent and run: how it ended, what it wrote and what it answered (Dynamic.answer_name);
+   [quiet]: what it writes is given back and not shown. *)
 let send ?(quiet = false) d image =
   output_string d.dev_in "SHRP";
   let n = String.length image in
   output_string d.dev_in (String.init 4 (fun i -> Char.chr ((n lsr (8 * i)) land 0xff)));
   output_string d.dev_in image;
   flush d.dev_in;
-  (* the device's output, shown as it comes, until its end mark: "\x1e", the status and a newline *)
-  let buf = Bytes.create 4096 and kept = Buffer.create 64 in
-  let rec wait mark =
+  (* the device's output, shown as it comes, until its end mark: "\x1e", the status and a newline. A
+     program's own "\x1e" comes twice from a device that says `escaped`; an answer is between "\x1eA" and "\x1eZ" *)
+  let escaped = List.mem "escaped" d.features in
+  let buf = Bytes.create 4096 and kept = Buffer.create 64 and answer = Buffer.create 64 in
+  let mark = Buffer.create 8 and answering = ref false and status = ref None in
+  let show = Buffer.create 4096 in
+  let plain c = Buffer.add_char (if !answering then answer else if quiet then kept else show) c in
+  let byte c =
+    if !status <> None then ()
+    else if Buffer.length mark = 0 then (if c = '\x1e' then Buffer.add_char mark c else plain c)
+    else if Buffer.length mark = 1 && escaped && (c = '\x1e' || c = 'A' || c = 'Z') then begin
+      Buffer.clear mark;
+      if c = '\x1e' then plain c else answering := c = 'A'
+    end
+    else if c = '\n' then status := Some (String.trim (Buffer.sub mark 1 (Buffer.length mark - 1)))
+    else Buffer.add_char mark c in
+  let rec wait () =
     match In_channel.input d.dev_out buf 0 (Bytes.length buf) with
     | 0 -> prerr_endline "repl: the device closed the connection"; exit 1
     | n ->
-      let got = Bytes.sub_string buf 0 n in
-      let shown, mark = match mark, String.index_opt got '\x1e' with
-        | Some m, _ -> ("", Some (m ^ got))
-        | None, Some i -> (String.sub got 0 i, Some (String.sub got i (n - i)))
-        | None, None -> (got, None) in
-      if quiet then Buffer.add_string kept shown else (print_string shown; flush stdout);
-      match mark with
-      | Some m when String.contains m '\n' -> String.trim (String.sub m 1 (String.index m '\n' - 1))
-      | _ -> wait mark in
-  let status = wait None in
+      for i = 0 to n - 1 do byte (Bytes.get buf i) done;
+      if Buffer.length show > 0 then begin print_string (Buffer.contents show); Buffer.clear show; flush stdout end;
+      match !status with Some s -> s | None -> wait () in
+  let status = wait () in
   let outcome = match String.split_on_char ' ' status with
     | [ "0" ] -> Done
     | [ "1" ] -> Raised
@@ -613,13 +626,13 @@ let send ?(quiet = false) d image =
     | [ "3" ] -> Refused
     | [ "4"; code ] -> Exit (Option.value (int_of_string_opt code) ~default:1)
     | _ -> Other in
-  (outcome, Buffer.contents kept)
+  (outcome, Buffer.contents kept, Buffer.contents answer)
 
 (* What the device does (docs/design/repl.md, 2): the question is an image of length 0, which a
    device from before it refuses. A board's greeting may come before the answer. *)
 let ask_features d =
   match send ~quiet:true d "" with
-  | Done, answer ->
+  | Done, answer, _ ->
     List.iter (fun line ->
         match String.split_on_char ' ' (String.trim line) with
         | "features:" :: fs -> d.features <- fs
@@ -731,7 +744,8 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
       Some m in
   let loads = Hashtbl.create 4 in   (* how often each was loaded: a name of the device is not used twice, a failed %reload's neither *)
   let made = Hashtbl.create 64 in   (* the types of the device's variables and fields, by its names *)
-  let has_last (st : state) = dynamic && !shown && List.mem "shown" device.features && number st.numbers "_" = 0 in
+  let has_last (st : state) = dynamic && !shown && List.mem "shown" device.features
+    && not (List.mem "_" st.vars || List.exists (fun (c : cell) -> not (replaced st c) && (c.name = "_" || (c.kind = Import && List.mem "_" (W.import_names c.stmt)))) st.cells) in
   let compile_with ~whole (p : plan) ~first ~last =
     Hashtbl.reset Vmgen.device_names;
     List.iter (fun (n, k) -> if k > 1 then Hashtbl.replace Vmgen.device_names n (Printf.sprintf "%s$%d" n k);
@@ -805,17 +819,18 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
                Printf.sprintf "%s, which has a value already, would be a %s here and no longer a %s: use another name, or start again" name t (Hashtbl.find made n))
       | None -> Ok (p, (image, links, types)) in
   let deliver ?quiet (image, links, types) =
-    let outcome, output = running device (fun () -> send ?quiet device image) in
+    let outcome, written, answer = running device (fun () -> send ?quiet device image) in
     if outcome <> Refused then begin
       List.iter (fun l -> Hashtbl.replace Vmgen.on_device l ()) links;
       List.iter (fun (n, t) -> Hashtbl.replace made n t) types
     end;
-    (outcome, output) in
+    (outcome, if List.mem "escaped" device.features then answer else written) in
   let leave code =
     close_out dev_in;
     (* a board's serial line has no end of input: the device stops when it is told to *)
-    (try Unix.kill (Unix.process_pid (dev_out, dev_in)) Sys.sigterm with Unix.Unix_error _ -> ());
-    ignore (Unix.close_process (dev_out, dev_in));
+    (* (Windows knows the one signal that ends a process at once) *)
+    (try Unix.kill (Unix.process_pid (dev_out, dev_in)) (if Sys.win32 then Sys.sigkill else Sys.sigterm) with Unix.Unix_error _ | Invalid_argument _ -> ());
+    (try ignore (Unix.close_process (dev_out, dev_in)) with Unix.Unix_error _ | Sys_error _ -> ());
     exit code in
   (* the definitions as they were typed, by their lines, for help(): the cells leave out hints *)
   let written = Hashtbl.create 16 in
@@ -843,15 +858,19 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     match result with
     | Error (l, msg) -> refused l msg
     | Ok (p, image) ->
-      match fst (deliver image) with
+      let outcome = fst (deliver image) in
+      if outcome <> Refused then List.iter (fun (n, k) -> Hashtbl.replace used_numbers n (max k (Option.value (Hashtbl.find_opt used_numbers n) ~default:0))) p.after.numbers;
+      match outcome with
       | Done ->
         if List.exists (fun (s : A.stmt) -> match s.s with A.Expr _ -> true | _ -> W.blocks s <> []) p.body then shown := true;
         state := p.after;
         true
       | Raised ->
-        (* it raised: an assignment or an import alone has bound nothing *)
+        (* it raised: an assignment, an import, a def (its default, its decorator) or a class (its body)
+           alone has bound nothing *)
         let bound_nothing = match stmts with
-          | [ { s = A.Assign ([ { desc = A.Name _; _ } ], _) | A.AnnAssign ({ desc = A.Name _; _ }, _, _, _) | A.Import _ | A.ImportFrom _; _ } ] -> true
+          | [ { s = A.Assign ([ { desc = A.Name _; _ } ], _) | A.AnnAssign ({ desc = A.Name _; _ }, _, _, _) | A.Import _ | A.ImportFrom _
+                 | A.FunctionDef _ | A.ClassDef _; _ } ] -> true
           | _ -> false in
         (* (else a variable the chunk was to bind may not be) *)
         (if not bound_nothing then state := { p.after with loose = List.sort_uniq compare (p.after.loose @ p.loose_here) }
@@ -869,27 +888,33 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
   if command = [] then print_endline "Snakehead REPL (the register VM; an empty line ends a block, Ctrl-D quits)";
   flush stdout;
   ask_features device;
-  (* What the prompt itself asks of the device: the lines printed for the str [make] gives of a value,
-     the expression [text]; [] where it raises or is no expression. In a chunk of its own that
-     leaves no trace in the session. *)
-  let ask text make =
+  (* What the prompt itself asks of the device: the lines of the str [make] gives of the expression
+     [text]'s value, which is evaluated once. In a chunk of its own that leaves no trace in the session.
+     What the program writes meanwhile is shown ([quiet]: is not), as is the traceback of what it
+     raises ([quiet]: that is no answer). *)
+  let ask ~quiet text make =
     let line = !lines + 1 in
     let l = { A.line; col = 0; end_line = line; end_col = 0 } in
+    let answers = List.mem "escaped" device.features in
     match Syntax.Parse.expr_of_string text 0 (String.length text) line 0 with
-    | exception Diag.Error _ -> []
+    | exception Diag.Error _ -> `None
     | e ->
-      let st s = { A.s; sloc = l } in
-      let ask = st (A.Try ([ st (A.Expr (mk (A.Call (mk (A.Name "print") l, [ make l e ], [])) l)) ],
-                           [ { A.htype = None; hname = None; hbody = [ st A.Pass ]; hloc = l } ], [], [])) in
-      match attempt (plan ~dynamic ~retype:[] !state [ ask ] ~first:line ~last:line) ~first:line ~last:line with
-      | Error _ -> []
-      | Ok (_, image) -> List.filter (( <> ) "") (String.split_on_char '\n' (snd (deliver ~quiet:true image))) in
+      match make l e with
+      | None -> `None
+      | Some e ->
+        let st s = { A.s; sloc = l } in
+        let give = mk (A.Name (if answers then Semantic.Dynamic.answer_name else "print")) l in
+        let ask = st (A.Expr (mk (A.Call (give, [ e ], [])) l)) in
+        let ask = if quiet then st (A.Try ([ ask ], [ { A.htype = None; hname = None; hbody = [ st A.Pass ]; hloc = l } ], [], [])) else ask in
+        match attempt (plan ~dynamic ~retype:[] !state [ ask ] ~first:line ~last:line) ~first:line ~last:line with
+        | Error _ -> `None
+        | Ok (_, image) ->
+          match deliver ~quiet:(quiet || not answers) image with
+          | Done, answer -> `Lines (String.split_on_char '\n' answer)
+          | Exit code, _ when not quiet -> leave (code land 0xff)
+          | _ -> if quiet then `None else `Raised in
   let call l f args = mk (A.Call (f, args, [])) l in
-  (* the members of a value, by the device; evaluating `a.b` runs the program's code where b is a
-     property, as CPython's prompt does *)
-  let members text =
-    ask text (fun l e ->
-        call l (mk (A.Attribute (mk (A.Constant (A.Str "\n")) l, "join")) l) [ call l (mk (A.Name Semantic.Dynamic.members_name) l) [ e ] ]) in
+  let join l xs = call l (mk (A.Attribute (mk (A.Constant (A.Str "\n")) l, "join")) l) [ xs ] in
   (* the module the names `a.b` are; None: a value *)
   let module_of base =
     let st = !state in
@@ -903,6 +928,18 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
             let sub = String.concat "." (m :: a.aname :: rest) in
             if import_name a = first && bound c first && Complete.module_file sub <> None then Some sub else None) names
         | _ -> None) st.cells in
+  (* the members of the value `a.b` is, by the device: found without running code of the program's (a
+     property, which may take for ever or change something) *)
+  let members text =
+    let rec peek l (e : A.expr) = match e.desc with
+      | A.Name _ | A.Constant _ -> Some e
+      | A.Attribute (b, _) when (match Option.bind (W.dotted_name b) module_of with Some _ -> true | None -> false) -> Some e
+      | A.Attribute (b, n) -> Option.map (fun b -> call l (mk (A.Name Semantic.Dynamic.peek_name) l) [ b; mk (A.Constant (A.Str n)) l ]) (peek l b)
+      | _ -> None in
+    if not (List.mem "escaped" device.features) then []
+    else match ask ~quiet:true text (fun l e -> Option.map (fun e -> join l (call l (mk (A.Name Semantic.Dynamic.members_name) l) [ e ])) (peek l e)) with
+      | `Lines ls -> List.filter (( <> ) "") ls
+      | `None | `Raised -> [] in
   let session_names () =
     let st = !state in
     let of_cell (c : cell) =
@@ -985,19 +1022,24 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     let of_value (e : A.expr) =
       let src = Lazy.force own in
       let text = Help.text src e.loc in
-      let attribute names = ask text (fun l e ->
-          List.fold_left (fun e n -> mk (A.Attribute (e, n)) l) e names) in
-      let type_name = ask text (fun l e -> mk (A.Attribute (call l (mk (A.Name "type") l) [ e ], "__name__")) l) in
-      match type_name with
-      | [ ("function" | "method" | "builtin_function_or_method") ] -> (
-        match attribute [ "__qualname__" ] with
-        | [ q ] -> (match named (String.split_on_char '.' q) with Some h -> Some h | None -> Some (Help.of_builtin q))
-        | _ -> None)
-      | [ t ] -> (
+      (* its type's name, and its own if it has one: asked together, since the text is evaluated for it *)
+      let names l e =
+        let v = mk (A.Name "_value") l and str s = mk (A.Constant (A.Str s)) l in
+        let arg = { A.posonlyargs = [ { A.name = "_value"; annotation = None; aloc = l } ]; args = []; vararg = None; kwonlyargs = [];
+                    kw_defaults = []; kwarg = None; defaults = [] } in
+        let type_name = mk (A.Attribute (call l (mk (A.Name "type") l) [ v ], "__name__")) l in
+        let own = call l (mk (A.Name "getattr") l) [ v; str "__qualname__"; str "" ] in
+        Some (call l (mk (A.Lambda ({ arg with posonlyargs = []; args = arg.posonlyargs }, join l (mk (A.List [ type_name; own ]) l))) l) [ e ]) in
+      match ask ~quiet:false text names with
+      | `Raised -> Some []   (* (its traceback is shown) *)
+      | `None -> None
+      | `Lines (("function" | "method" | "builtin_function_or_method") :: q :: _) ->
+        (match named (String.split_on_char '.' q) with Some h -> Some h | None -> Some (Help.of_builtin q))
+      | `Lines (t :: _) -> (
         match named [ t ] with
         | Some (_ :: rest) -> Some (Printf.sprintf "Help on %s object:" t :: rest)
         | _ -> Some (Help.of_builtin t))
-      | _ -> None in
+      | `Lines [] -> None in
     let found = match args with
       | [] -> Some Help.usage
       | [ { desc = A.Constant (A.Str s); _ } ] when Complete.module_file s <> None -> in_module s []
@@ -1013,6 +1055,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
         | None -> of_value e)
       | _ -> None in
     match found with
+    | Some [] -> true
     | Some lines -> show lines; true
     | None -> false in
   let bound n = number !state.numbers n > 0 in
@@ -1276,6 +1319,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
         | names -> (w, names))
     | Nothing -> ("", []) in
   let complete (e : Lineedit.t) =
+    !Tty.signals @@ fun () ->   (* (Ctrl-C stops the device, should it take long) *)
     let start = Lineedit.line_start e.text e.pos in
     let typed, names = candidates (String.sub e.text start (e.pos - start)) in
     let names = Complete.choose typed names in
@@ -1315,5 +1359,6 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
         by_editor (if again then history else text :: history)
       end in
   (match command with f :: _ -> run_file f; flush stderr | [] -> ());
+  if Tty.usable () then Tty.session ();
   if Tty.usable () then by_editor (match history_file with Some f -> History.load f | None -> []) else by_lines ();
   leave 0

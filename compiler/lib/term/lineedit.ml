@@ -312,10 +312,7 @@ let resized = ref false
 let read ~history ~finished ~opens ~complete () =
   Tty.raw @@ fun () ->
   let e = create history in
-  if not Sys.win32 then
-    (try Sys.set_signal Sys.sigwinch (Sys.Signal_handle (fun _ -> resized := true)) with Invalid_argument _ | Sys_error _ -> ());
-  Tty.write "\x1b[?2004h";
-  Fun.protect ~finally:(fun () -> Tty.write "\x1b[?2004l") @@ fun () ->
+  Tty.on_resize (fun () -> resized := true);
   let rec loop () =
     draw e;
     match Keys.next () with
