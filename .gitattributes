@@ -1,2 +1,5 @@
 * text=auto eol=lf
 *.sh text eol=lf
+compiler/lib/formal/extracted/*.ml linguist-generated
+compiler/lib/formal/extracted/*.mli linguist-generated
+compiler/lib/formal/unicode_tables.ml linguist-generated

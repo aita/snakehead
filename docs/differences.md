@@ -107,6 +107,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `__hash__` may run twice for one call. Its calls are checked against the function's parameters,
   which mypy does not do.
 
+- **`print()` takes the text of every argument before it writes any**; CPython writes each one before
+  it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints, or
+  raises: then the arguments before it are not written.
+
 ## Warnings
 
 **CPython's SyntaxWarnings are errors** (SPEC.md 7.1), always, with CPython 3.14's message and " (a SyntaxWarning in CPython)" after it. The

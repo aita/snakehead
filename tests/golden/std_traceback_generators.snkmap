@@ -1,0 +1,84 @@
+snakehead-sourcemap 1
+file std_traceback_generators.cppm std_traceback_generators.py
+23 26 class Guard:
+38 34 class BadEnter:
+53 15 def gen(n: int) -> Iterator[int]:
+78 21 def gen2(n: int) -> Iterator[int]:
+file std_traceback_generators.impl.cpp std_traceback_generators.py
+20 27 def __enter__(self) -> "Guard":
+25 28 return self
+f 21 26 27 __enter__
+29 30 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
+38 31 print("exit", lines(tb), tb is None)
+f 31 47 30 __exit__
+59 35 def __enter__(self) -> "BadEnter":
+65 36 raise RuntimeError("enter")
+f 60 67 35 __enter__
+70 38 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
+75 39 return None
+f 71 77 38 __exit__
+106 16 yield 1
+117 17 x = 10 // n
+126 18 yield x
+c 93 139 15 gen
+195 22 for v in gen(n):
+203 23 yield v + 1
+214 22 for v in gen(n):
+c 183 223 21 gen2
+264 7 def lines(tb: TracebackType | None) -> list[int]:
+269 8 out: list[int] = []
+273 9 while tb is not None:
+276 10 out.append(tb.tb_lineno)
+278 11 tb = tb.tb_next
+281 12 return out
+f 265 282 7 lines
+285 42 def main() -> None:
+301 43 try:
+304 44 for v in gen(0):
+310 45 print(v)
+315 44 for v in gen(0):
+l 302 317
+321 47 print(lines(e.__traceback__))
+l 318 329
+330 43 try:
+331 48 try:
+334 49 for v in gen2(0):
+340 50 print(v)
+345 49 for v in gen2(0):
+l 332 347
+351 52 print(lines(e.__traceback__))
+l 348 359
+360 48 try:
+361 53 g = gen(0)
+363 54 try:
+367 55 print(next(g))
+376 56 print(next(g))
+l 364 384
+388 58 print(lines(e.__traceback__))
+l 385 396
+398 54 try:
+399 59 try:
+402 60 with Guard():
+408 61 print(1 // 0)
+l 405 413
+415 60 with Guard():
+l 400 416
+420 63 print(lines(e.__traceback__))
+l 417 428
+429 59 try:
+430 64 with Guard():
+434 65 print("fine")
+l 433 436
+438 64 with Guard():
+439 66 try:
+442 67 with BadEnter():
+447 68 print("no")
+l 446 449
+451 67 with BadEnter():
+l 440 452
+456 70 print(lines(e.__traceback__))
+l 453 464
+465 66 try:
+f 286 466 42 main
+469 73 main()
+f 470 477 1 <module>

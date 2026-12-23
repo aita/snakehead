@@ -67,6 +67,7 @@ WITH_UNHINTED = "`with` on a class whose __enter__/__exit__ have no hints: they 
 GENERATOR_KINDS = "generators: send() values, return values, throw()/close() and yield from need a written Generator[Y, S, R] or Iterator[Y]"
 POST_INIT = "__post_init__ is not filled before the run as __init__ is (-> None, its InitVar parameters)"
 VARARGS = "*args and **kwargs parameters are not inferred"
+NEVER_FILLED = "an empty dict nothing fills before it is read (the KeyError is the test): its types are the hint's alone"
 RECURSION = "a recursive function whose every return is a recursive call"
 LINKED_POSITIONS = "the calls need type parameters that link positions (tuples, Callables) in a way inference does not write"
 GENERIC_CLASSES = "generic classes and bounds: methods written in the class's type parameters, or a bound inference cannot write"
@@ -540,6 +541,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_bisect.py::main:ys": PARTIAL_INTO_BOUND,
     "tests/cases/std_math.py::sums:empty": STD_ITERABLE_PARTIAL,
     "tests/cases/std_traceback.py::Watch.__exit__": WITH_UNHINTED,
+    "tests/cases/std_traceback_generators.py::Guard.__exit__": WITH_UNHINTED,
+    "tests/cases/std_traceback_generators.py::BadEnter.__enter__": WITH_UNHINTED,
+    "tests/cases/std_traceback_generators.py::BadEnter.__exit__": WITH_UNHINTED,
+    "tests/cases/std_traceback_text.py::down": RECURSION,
+    "tests/cases/std_traceback_text.py::chained:e0": NEVER_FILLED,
+    "tests/cases/std_traceback_text.py::main:d": NEVER_FILLED,
     "tests/cases/frame_reuse_shapes.py::Guard.__exit__": WITH_UNHINTED,
     "tests/cases/generic_key_raises.py::holds": LINKED_POSITIONS,
     "tests/cases/generic_key_raises.py::member": BY_DESIGN_ONE_INSTANCE,
