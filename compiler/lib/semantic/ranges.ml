@@ -131,9 +131,10 @@ let mul a b = corners bmul a b
 let neg a = wrapping (result [ a ] (bneg a.hi) (bneg a.lo))
 
 let abs_ a =
-  if bsign a.lo >= 0 then a
-  else if bsign a.hi <= 0 then neg a
-  else wrapping (result [ a ] zero (bmax (bneg a.lo) a.hi))
+  wrapping (
+    if bsign a.lo >= 0 then a
+    else if bsign a.hi <= 0 then result [ a ] (bneg a.hi) (bneg a.lo)
+    else result [ a ] zero (bmax (bneg a.lo) a.hi))
 
 (* b split into its part below 0 and its part above 0 (0 itself raises) *)
 let floordiv a b =
