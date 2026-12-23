@@ -103,7 +103,8 @@ void work(std::int64_t id, int rounds)
         shadow::safe_point();
         // the program's own __eq__, with stops inside it
         Key* k = shadow::root<0>(snk_roots_, key_of(id * 100 + i % 30));
-        keyed.set(k, name_of(k->n));
+        // (the value is in this frame while __eq__ runs, as generated code has it)
+        keyed.set(k, shadow::root<1>(snk_roots_, name_of(k->n)));
         CHECK(keyed[k].view() == name_of(k->n).view());
         if (i % 4 == 0)
             keyed.erase(k);
