@@ -55,6 +55,11 @@ KNOWN_INVALID = [
     "with c as f(): pass\n", "[x for 1 in y]\n", "print((*a))\n", "print(( * 7) % 2)\n",
     "x = 01\n", "x = 007\n", "x = 0_1\n", "f(a=1, b)\n", "f(**k, a)\n", "f(**k, *a)\n",
     "from m import a, b,\n", "def f(*): pass\n", "def f(a, *): pass\n", "lambda *: 0\n",
+    "def f(**k, *a): pass\n", "def f(a, **k, /): pass\n", "lambda **k, *a: 0\n",
+    "x = 0b12\n", "x = 0o9\n", "x = 1__0\n", "x = 1_\n", "x = 0x__1\n", "x = 1._5\n", "x = 1_.5\n", "x = 1e5_\n", "x = 1e_5\n",
+    "x = b'\u00e9'\n", "x = rb'\\\u00e9'\n", "x = '\\UFFFFFFFF'\n", "x = '\\U00110000'\n", "x = 'a\0b'\n",
+    "if x:\n        a\n\tb\n", "if x:\n\tif y:\n        a\n",
+    "f'{x:'>10}'\n", "f'{x:'\n",
 ]
 SKIP = {tokenize.ENCODING, tokenize.ENDMARKER, tokenize.NEWLINE, tokenize.NL, tokenize.INDENT,
         tokenize.DEDENT, tokenize.COMMENT}

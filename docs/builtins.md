@@ -10,6 +10,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   nested loop's else block) and tested after the loop. Definite assignment does not follow the
   flag: a variable the loop assigns before its break, read after an else block that returns, is
   "may be used before it is assigned".
+  `while True` ends only at a break, so what every break's path assigned counts after it
+  (`Defassign.at_breaks`).
 
 - `**`: `int ** n` for a constant `n` (an int for `n >= 0`, a float for a negative one, as
   CPython gives); any power with a float operand. `int ** n` for an `n` known only when the
@@ -474,7 +476,7 @@ rejects.
 ## Dicts and sets
 
 Keys and elements are ints, floats, strs, bools, Enum members, fixed-width numbers, or tuples of
-them (nested too), objects with a `__hash__` of their own and frozen dataclasses (Classes), and
+them (nested too), objects (by a `__hash__` of their own, or by identity: Classes) and frozen dataclasses, and
 some unions (Unions).
 A dict keeps insertion order, so its hash (`hash_key`) needs only to agree with equality: `-0.0`
 and `0.0` are one key, as in CPython. **A set keeps CPython 3.14's table** (`Objects/setobject.c`:
@@ -494,14 +496,16 @@ equal elements (`{0.0, -0.0, 1.0}` keeps `0.0`), of the same types, constant exp
 `__hash__` again, where CPython reads the hash the dict keeps. The table costs memory for this
 order: a slot is 16 bytes (the hash and the element's index) beside the elements, so a set of
 1,000,000 ints peaks at 99 MB, against 73 MB for a dict's table over the same elements. A str hashes as under `PYTHONHASHSEED=0`
-(Built-in functions), so a set of strs prints in the order CPython gives it then; CPython's own
-changes from run to run, and printing one warns (`cpython-may-diff`). A set of plain Enum
+(Built-in functions), so a set of strs prints in the order CPython gives it then (but where CPython
+builds a set constant anew because one of its strs is interned already, whose order can be another:
+the same elements collide in another turn); CPython's own changes from run to run, and printing one warns (`cpython-may-diff`). A set of plain Enum
 members, IntEnums, Flags or objects is not printed yet: their hashes here are not CPython's. A
 program still walks a set through `sorted()` only (SPEC.md 3.1). `tests/cases/set_text.py`,
 `set_order.py` (random changes), `set_dunder_calls.py`, `set_constants_shared.py`. A nan key or element (alone
 or in a tuple) is a ValueError fault: CPython finds one only as the same float object, which
-compiled code cannot tell; dynamic code and the VM raise it too (`nan_elements_dynamic.py`). The
-check is inlined in each dict and set method that takes a key,
+compiled code cannot tell; dynamic code and the VM raise it
+where a nan would be stored, and look one up as CPython does in a table that holds none: not found
+(`nan_elements_dynamic.py`). The check is inlined in each dict and set method that takes a key,
 so the fault is reported at the Python line.
 
 A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(k, default)`,

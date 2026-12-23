@@ -1,0 +1,5 @@
+ints: noraise; may allocate: line 7 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+mixed: noraise; may allocate: line 412 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+floats: noraise; noalloc
+strs: noraise; may allocate: line 1223 allocates a str
+main: noraise; may allocate: line 1627 calls ints, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)

@@ -1,0 +1,7 @@
+R.__repr__: noraise; may allocate: line 12 allocates a str
+S.__repr__: noraise; may allocate: line 17 calls R.__repr__, which allocates a str (line 12)
+Told.__repr__: noraise; noalloc
+Told.__str__: noraise; noalloc
+show: noraise; may allocate: line 33 allocates a list
+$init: noraise; may allocate: line 36 allocates a P object (it escapes: passed to show, which keeps it at line 36)
+$start: noraise; may allocate: line 36 calls $init, which allocates a P object (it escapes: passed to show, which keeps it at line 36) (line 36)

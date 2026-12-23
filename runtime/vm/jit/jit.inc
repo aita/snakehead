@@ -214,7 +214,7 @@ JH(h_isinst)
     R[opA(ins)] = wi(o != nullptr && is_instance(o, im->classrefs[ip[1]].desc));
     return 0;
 }
-JH(h_box) { R[opA(ins)] = box_as(R[opB(ins)], im, ip[1]); return 0; }
+JH(h_box) { R[opA(ins)] = box_as(R[opB(ins)], im, ip[1], opC(ins) != 0); return 0; }
 JH(h_dynto)
 {
     const Word v = dyn_convert(R[opB(ins)], im, ip[1], nullptr);
@@ -248,7 +248,7 @@ JH(h_resume)
 void fill_attr(Cell* cell, Word o, std::string_view name)
 {
     const VClass* c = script_class(o);
-    if (c == nullptr || c->image == nullptr)
+    if (c == nullptr || c->image == nullptr || c->set_slot >= 0)
         return;
     const int i = field_of(c, name);
     if (i < 0 || static_cast<std::size_t>(i) >= c->field_types.size()
