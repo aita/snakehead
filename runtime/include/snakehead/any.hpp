@@ -308,6 +308,10 @@ template <class T>
     requires std::is_base_of_v<Object, T>
 bool outlives_frame(T* const& o)
 {
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    if (o != nullptr && snakehead::gc::shared_at(o))
+        return true;   // (it has no identity number yet)
+#endif
     std::uint64_t n = 0;   // (an object outside the heap has its address, even: gc::identity)
     return o == nullptr || (snakehead::gc::identity(o, &n) == snakehead::gc::Status::ok && n % 2 != 0);
 }
