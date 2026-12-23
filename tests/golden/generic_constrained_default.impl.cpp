@@ -25,32 +25,56 @@ void run()
     SNK_ENTER();
     // L12: print(dflt(1), dflt(1.5), dflt(2, 3), dflt(2.5, 0.5))
     snakehead::Int dflt_1 = ::snk::generic_constrained_default::dflt<snakehead::Int>(1, 0);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, dflt_1);
     SNK_CHECK(12);
+    snakehead::shadow::safe_point();
     double dflt_2 = ::snk::generic_constrained_default::dflt<double>(1.5, 0.0);
     SNK_CHECK(12);
+    snakehead::shadow::safe_point();
     snakehead::Int dflt_3 = ::snk::generic_constrained_default::dflt<snakehead::Int>(2, 3);
+    snakehead::shadow::root<1>(snk_roots_, dflt_3);
     SNK_CHECK(12);
+    snakehead::shadow::safe_point();
     double dflt_4 = ::snk::generic_constrained_default::dflt<double>(2.5, 0.5);
     SNK_CHECK(12);
+    snakehead::shadow::safe_point();
     snakehead::print(dflt_1, dflt_2, dflt_3, dflt_4);
+    snakehead::shadow::root<0>(snk_roots_, dflt_1);
+    snakehead::shadow::root<1>(snk_roots_, dflt_3);
+    snakehead::shadow::safe_point();
     // L13: print(second(1), second("a"), second(1, 2), second("a", "b"))
     snakehead::Int second_1 = ::snk::generic_constrained_default::second<snakehead::Int>(1,
                                                                                          std::variant<snakehead::Int,
                                                                                          std::monostate>{std::in_place_index<1>});
+    snakehead::shadow::root<2>(snk_roots_, second_1);
     SNK_CHECK(13);
+    snakehead::shadow::safe_point();
     snakehead::str second_2 = ::snk::generic_constrained_default::second<snakehead::str>("a",
                                                                                          std::variant<snakehead::str,
                                                                                          std::monostate>{std::in_place_index<1>});
+    snakehead::shadow::root<3>(snk_roots_, second_2);
     SNK_CHECK(13);
+    snakehead::shadow::safe_point();
     snakehead::Int second_3 = ::snk::generic_constrained_default::second<snakehead::Int>(1,
                                                                                          std::variant<snakehead::Int,
                                                                                          std::monostate>{std::in_place_index<0>, 2});
+    snakehead::shadow::root<4>(snk_roots_, second_3);
     SNK_CHECK(13);
+    snakehead::shadow::safe_point();
     snakehead::str second_4 = ::snk::generic_constrained_default::second<snakehead::str>("a",
                                                                                          std::variant<snakehead::str,
                                                                                          std::monostate>{std::in_place_index<0>, "b"});
+    snakehead::shadow::root<5>(snk_roots_, second_4);
     SNK_CHECK(13);
+    snakehead::shadow::safe_point();
     snakehead::print(second_1, second_2, second_3, second_4);
+    snakehead::shadow::root<2>(snk_roots_, second_1);
+    snakehead::shadow::root<3>(snk_roots_, second_2);
+    snakehead::shadow::root<4>(snk_roots_, second_3);
+    snakehead::shadow::root<5>(snk_roots_, second_4);
+    snakehead::shadow::safe_point();
 }
 
 // generic_constrained_default.py's top, which the initialisation runs.
@@ -61,6 +85,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::generic_constrained_default::run();
     SNK_CHECK(16);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (generic_constrained_default.py's top): it runs once, at the first import of the module (again after one that raised).

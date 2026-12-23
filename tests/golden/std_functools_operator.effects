@@ -5,16 +5,16 @@ eq: noraise; noalloc
 ne: noraise; noalloc
 ge: noraise; noalloc
 gt: noraise; noalloc
-add: noraise; noalloc
-sub: noraise; noalloc
-mul: noraise; noalloc
+add: noraise; may allocate: line 58 allocates a str where T is str
+sub: noraise; may allocate: line 63 makes an int that has no range where T is int, which may be a big int, which allocates
+mul: noraise; may allocate: line 68 makes an int that has no range where T is int, which may be a big int, which allocates
 truediv: may raise ZeroDivisionError; noalloc
-floordiv: may raise ZeroDivisionError; noalloc
-mod: may raise ZeroDivisionError; noalloc
-neg: noraise; noalloc
-and_: noraise; noalloc
-or_: noraise; noalloc
-xor: noraise; noalloc
+floordiv: may raise ZeroDivisionError; may allocate: line 78 makes an int that has no range where T is int, which may be a big int, which allocates
+mod: may raise ZeroDivisionError; may allocate: line 83 makes an int that has no range where T is int, which may be a big int, which allocates
+neg: noraise; may allocate: line 88 makes an int that has no range where T is int, which may be a big int, which allocates
+and_: noraise; may allocate: line 93 makes an int that has no range where T is int, which may be a big int, which allocates
+or_: noraise; may allocate: line 98 makes an int that has no range where T is int, which may be a big int, which allocates
+xor: noraise; may allocate: line 103 makes an int that has no range where T is int, which may be a big int, which allocates
 invert: noraise; may allocate: line 108 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 lshift: may raise ValueError; may allocate: line 113 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 rshift: may raise ValueError; may allocate: line 118 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates

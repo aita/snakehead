@@ -8,6 +8,6 @@ Gallery.total: noraise; noalloc
 Gallery.names: noraise; may allocate: line 37 allocates a list
 Gallery.biggest: may raise IndexError; noalloc
 Tally.__init__: noraise; noalloc
-Tally.add: noraise; noalloc
+Tally.add: noraise; may allocate: line 52 makes an int that has no range where N is int, which may be a big int, which allocates
 Tally.over: noraise; noalloc
 main: may raise IndexError; may allocate: line 59 allocates a Rect object (it escapes: passed to Gallery(), which keeps it at line 59)

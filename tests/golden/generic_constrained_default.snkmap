@@ -9,7 +9,7 @@ f 32 37 7 second
 file generic_constrained_default.impl.cpp generic_constrained_default.py
 21 11 def run() -> None:
 27 12 print(dflt(1), dflt(1.5), dflt(2, 3), dflt(2.5, 0.5))
-37 13 print(second(1), second("a"), second(1, 2), second("a", "b"))
-f 22 54 11 run
-57 16 run()
-f 58 64 1 <module>
+48 13 print(second(1), second("a"), second(1, 2), second("a", "b"))
+f 22 78 11 run
+81 16 run()
+f 82 89 1 <module>

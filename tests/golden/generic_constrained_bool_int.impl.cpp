@@ -27,25 +27,40 @@ void snk_h_top()
     bool same_1 = ::snk::generic_constrained_bool_int::same<snakehead::Int>(true ? snakehead::Int(1) : snakehead::Int(0),
                                                                             1);
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     bool same_2 = ::snk::generic_constrained_bool_int::same<snakehead::Int>(3,
                                                                             true ? snakehead::Int(1) : snakehead::Int(0));
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     bool same_3 = ::snk::generic_constrained_bool_int::same<snakehead::Int>(2, 2);
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     bool same_4 = ::snk::generic_constrained_bool_int::same<bool>(true, false);
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     snakehead::print(same_1, same_2, same_3, same_4);
+    snakehead::shadow::safe_point();
     // L15: print(both(True, 2), both(1, 2.5), both(True, 0.5), both(2, 3))
     snakehead::Int both_1 = ::snk::generic_constrained_bool_int::both<snakehead::Int>(true ? snakehead::Int(1) : snakehead::Int(0),
                                                                                       2);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, both_1);
     SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     double both_2 = ::snk::generic_constrained_bool_int::both<double>(1.0, 2.5);
     SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     double both_3 = ::snk::generic_constrained_bool_int::both<double>(true ? 1.0 : 0.0, 0.5);
     SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     snakehead::Int both_4 = ::snk::generic_constrained_bool_int::both<snakehead::Int>(2, 3);
+    snakehead::shadow::root<1>(snk_roots_, both_4);
     SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     snakehead::print(both_1, both_2, both_3, both_4);
+    snakehead::shadow::root<0>(snk_roots_, both_1);
+    snakehead::shadow::root<1>(snk_roots_, both_4);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (generic_constrained_bool_int.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -40,9 +40,22 @@ template <class N> std::pair<N, N> split(N a, N b)
     SNK_ENTER();
     // L10: return (a // b, a % b)
     N floordiv_1{};
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), N, N);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::root<2>(snk_roots_, floordiv_1);
     SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 10);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::root<2>(snk_roots_, floordiv_1);
+    snakehead::shadow::safe_point();
     N mod_1{};
+    snakehead::shadow::root<3>(snk_roots_, mod_1);
     SNK_REQUIRE(snakehead::mod(a, b, mod_1), 10);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::root<3>(snk_roots_, mod_1);
+    snakehead::shadow::safe_point();
     return {floordiv_1, mod_1};
 }
 
