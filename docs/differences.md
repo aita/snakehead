@@ -49,6 +49,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A StopIteration raised by the function of a `map()` or a `filter()` ends a loop over it, as in CPython, but
   for good: a later `next()` of the same iterator gives StopIteration, where CPython's goes on with the
   source's next element.
+- `case 3:` on a `K | int` that holds an object with an `__eq__` does not call it: the member the union holds
+  decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
   `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is
