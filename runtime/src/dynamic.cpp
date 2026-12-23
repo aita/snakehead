@@ -1253,7 +1253,7 @@ struct AnyKey {
     Any a;
     void trace_fields(Tracer& t) const { trace(t, a); }
 };
-std::uint64_t hash_key(const AnyKey& k) { return static_cast<std::uint64_t>(py_hash(k.a, "dict key")); }
+std::uint64_t hash_key(const AnyKey& k) { return snakehead::hash_key(py_hash(k.a, "dict key")); }
 bool key_equal(const AnyKey& x, const AnyKey& y) { return equal(x.a, y.a); }
 void check_key(const AnyKey& k) { refuse_nan(k.a); }
 void check_lookup(const AnyKey&) {}

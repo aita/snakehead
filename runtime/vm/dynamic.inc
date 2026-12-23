@@ -158,8 +158,8 @@ dict<AnyKey, Word> dict_a(Word w) { return dict<AnyKey, Word>::of_object(static_
 
 std::int64_t py_hash(Word w, const char* as);
 
-// CPython's hash (the set code below)
-std::uint64_t hash_key(const AnyKey& k) { return static_cast<std::uint64_t>(py_hash(k.w, "dict key")); }
+// CPython's hash (the set code below), mixed: the table probes one slot after another
+std::uint64_t hash_key(const AnyKey& k) { return snakehead::hash_key(static_cast<std::int64_t>(py_hash(k.w, "dict key"))); }
 
 bool dyn_compare(DOp op, Word a, Word b);
 // keys equal as CPython's dict compares them: the same object, or == (a class's __eq__)
