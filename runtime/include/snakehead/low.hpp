@@ -229,7 +229,7 @@ struct Wide {
 };
 SNK_LOW Wide mul_wide(uint64_t a, uint64_t b)
 {
-#if defined(__SIZEOF_INT128__)
+#if defined(__SIZEOF_INT128__) && !(defined(__wasm__) && !defined(__wasm_wide_arithmetic__))   // (there it is a call)
     const unsigned __int128 r = static_cast<unsigned __int128>(a) * b;
     return {static_cast<uint64_t>(r), static_cast<uint64_t>(r >> 64)};
 #elif defined(_MSC_VER) && defined(_M_X64)
