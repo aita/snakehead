@@ -99,7 +99,7 @@ void main()
                      seen.contains(std::pair<snakehead::Int, snakehead::str>{0, "b"}));
     snakehead::shadow::root<4>(snk_roots_, seen);
     snakehead::shadow::safe_point();
-    snakehead::set<double> fs = snakehead::set_constant<double>({1.5, -0.0, 0.0, 2.25, 1.5});
+    snakehead::set<double> fs = snakehead::set_constant<double>({1.5, -0.0, 2.25, 0.0, 1.5});
     snakehead::shadow::root<5>(snk_roots_, fs);
     snakehead::shadow::safe_point();
     snakehead::print(fs.sorted(), snakehead::len(fs));

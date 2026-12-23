@@ -16,10 +16,10 @@ import snakehead;
 
 namespace snk::set_constants_shared {
 
-// L26: def m(self) -> str:
+// L27: def m(self) -> str:
 snakehead::str C::m()
 {
-    static constexpr snakehead::Function fn_{"m", "set_constants_shared.py", 26};
+    static constexpr snakehead::Function fn_{"m", "set_constants_shared.py", 27};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     return snakehead::str(repr_text(snakehead::set_constant<snakehead::Int>({135, 71, 7})));
@@ -34,10 +34,10 @@ const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
                                           snakehead::Kind::Class, 0,
                                           snakehead::object_offset_of<C>};
 
-// L3: def f() -> None:
+// L4: def f() -> None:
 void f()
 {
-    static constexpr snakehead::Function fn_{"f", "set_constants_shared.py", 3};
+    static constexpr snakehead::Function fn_{"f", "set_constants_shared.py", 4};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print(snakehead::set_constant<snakehead::Int>({17, 9, 1}),
@@ -47,7 +47,7 @@ void f()
 
 void h_closure_1::operator()()
 {
-    static constexpr snakehead::Function fn_{"h", "set_constants_shared.py", 8};
+    static constexpr snakehead::Function fn_{"h", "set_constants_shared.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print(snakehead::set_constant<snakehead::Int>({33, 1, 65}));
@@ -56,10 +56,10 @@ void h_closure_1::operator()()
 
 void h_closure_1::trace_fields(snakehead::Tracer&) const {}
 
-// L7: def g() -> None:
+// L8: def g() -> None:
 void g()
 {
-    static constexpr snakehead::Function fn_{"g", "set_constants_shared.py", 7};
+    static constexpr snakehead::Function fn_{"g", "set_constants_shared.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::fn<void()> h = h_closure_1{};
@@ -69,28 +69,28 @@ void g()
     snakehead::print(snakehead::set_constant<snakehead::Int>({33, 1, 65}));
     snakehead::shadow::safe_point();
     h();
-    SNK_CHECK(12);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
-    // L13: print({4, 68, 100}, [{8, 72, 136} for _ in range(1)], {136, 72, 8})
+    // L14: print({4, 68, 100}, [{8, 72, 136} for _ in range(1)], {136, 72, 8})
     snakehead::set<snakehead::Int> snk_u = snakehead::set_constant<snakehead::Int>({4, 68, 100});
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::set<snakehead::Int>> snk_h_comp_13_24;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_13_24);
-    for (std::int64_t snk_h_v_ZuZu13_24 = 0; snk_h_v_ZuZu13_24 < 1; snk_h_v_ZuZu13_24++) {
+    snakehead::list<snakehead::set<snakehead::Int>> snk_h_comp_14_24;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_14_24);
+    for (std::int64_t snk_h_v_ZuZu14_24 = 0; snk_h_v_ZuZu14_24 < 1; snk_h_v_ZuZu14_24++) {
         snakehead::shadow::safe_point();
-        snk_h_comp_13_24.append(snakehead::set_constant<snakehead::Int>({8, 72, 136}));
+        snk_h_comp_14_24.append(snakehead::set_constant<snakehead::Int>({8, 72, 136}));
     }
-    snakehead::print(snk_u, snk_h_comp_13_24,
+    snakehead::print(snk_u, snk_h_comp_14_24,
                      snakehead::set_constant<snakehead::Int>({8, 72, 136}));
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_13_24);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_14_24);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
 }
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "set_constants_shared.py", 16};
+    static constexpr snakehead::Function fn_{"<lambda>", "set_constants_shared.py", 17};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(x));
@@ -113,12 +113,12 @@ void snk_h_top()
               snakehead::Iterator<snakehead::Int>*, snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::set<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, c_obj);
-    // L16: k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
-    snakehead::list<snakehead::Int> snk_h_comp_16_20;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_16_20);
-    snakehead::Int snk_h_elt_16_20;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_16_20);
-    // L16: map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
+    // L17: k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
+    snakehead::list<snakehead::Int> snk_h_comp_17_20;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_17_20);
+    snakehead::Int snk_h_elt_17_20;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_17_20);
+    // L17: map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
     snakehead::fn<snakehead::Int(snakehead::Int)> snk_u = lambda_closure_0{};
     snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::Iterator<snakehead::Int>* generator_1 = snakehead::map_iter(snk_u,
@@ -126,18 +126,18 @@ void snk_h_top()
     snakehead::shadow::root<4>(snk_roots_, generator_1);
     snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    while (generator_1->next(snk_h_elt_16_20)) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_16_20);
+    while (generator_1->next(snk_h_elt_17_20)) {
+        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_17_20);
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(16);
-        snk_h_comp_16_20.append(snk_h_elt_16_20);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_16_20);
+        SNK_SAFEPOINT(17);
+        snk_h_comp_17_20.append(snk_h_elt_17_20);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_17_20);
     }
-    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_16_20);
-    SNK_CHECK(16);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_17_20);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    ::snk::set_constants_shared::k = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_comp_16_20);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_16_20);
+    ::snk::set_constants_shared::k = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_comp_17_20);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_17_20);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::set_constants_shared::k,
                      snakehead::set_constant<snakehead::Int>({4, 68, 100}));
@@ -145,10 +145,10 @@ void snk_h_top()
     snakehead::print(snakehead::set_constant<snakehead::Int>({17, 9, 1}));
     snakehead::shadow::safe_point();
     ::snk::set_constants_shared::f();
-    SNK_CHECK(19);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     ::snk::set_constants_shared::g();
-    SNK_CHECK(20);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::set_constant<snakehead::Int>({33, 1, 65}),
                      snakehead::set_constant<snakehead::Int>({17, 9, 1}));
@@ -156,10 +156,10 @@ void snk_h_top()
     snakehead::print(snakehead::set_constant<snakehead::Int>({40, 8, 1 + 23}),
                      snakehead::set_constant<snakehead::Int>({40, 8, 1 + 23}));
     snakehead::shadow::safe_point();
-    // L30: print(C().m(), {71, 7, 135})
+    // L31: print(C().m(), {71, 7, 135})
     snakehead::str m_1 = c_obj.make()->m();
     snakehead::shadow::root<5>(snk_roots_, m_1);
-    SNK_CHECK(30);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     snakehead::print(m_1, snakehead::set_constant<snakehead::Int>({135, 71, 7}));
     snakehead::shadow::root<5>(snk_roots_, m_1);
@@ -176,11 +176,48 @@ void snk_h_top()
             snakehead::shadow::root<7>(snk_roots_, q_item_1);
             snakehead::shadow::safe_point();
             ::snk::set_constants_shared::q = q_item_1;
-            SNK_SAFEPOINT(32);
+            SNK_SAFEPOINT(33);
             ::snk::set_constants_shared::snk_h_set_q = true;
             snakehead::print(::snk::set_constants_shared::q);
         }
     }
+    snakehead::print(snakehead::set_constant<double>({0.0, 1.0, -0.0}),
+                     snakehead::set_constant<double>({-0.0, 1.0, 0.0}),
+                     snakehead::set_constant<double>({0.0, 1.0, 0.0}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::Int>({8, 16, 0}),
+                     snakehead::set_constant<snakehead::Int>({8, 16, 0}),
+                     snakehead::set_constant<snakehead::Int>({8, 16, 0}),
+                     snakehead::set_constant<snakehead::Int>({8, 16, 0}),
+                     snakehead::set_constant<snakehead::Int>({8, 16, 0}),
+                     snakehead::set_constant<snakehead::Int>({8, 16, 0}),
+                     snakehead::set_constant<snakehead::Int>({8, 16, 0}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::Int>({-4, 1, 12}),
+                     snakehead::set_constant<snakehead::Int>({-4, 1, 12}),
+                     snakehead::set_constant<snakehead::Int>({17, 9, 1}),
+                     snakehead::set_constant<snakehead::Int>({17, 9, 1}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<double>({snakehead::truediv(1, 2), 8.0, 16.0}),
+                     snakehead::set_constant<double>({snakehead::truediv(1, 2), 8.0, 16.0}),
+                     snakehead::set_constant<double>({snakehead::truediv(1, 2), 8.0, 16.0}),
+                     snakehead::set_constant<double>({snakehead::truediv(1, 2), 8.0, 16.0}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::str>({snakehead::str("a") + snakehead::str("b"), "c", "d"}),
+                     snakehead::set_constant<snakehead::str>({snakehead::str("a") + snakehead::str("b"), "c", "d"}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::Int>({33, 1, 65, 33, 1}),
+                     snakehead::set_constant<snakehead::Int>({33, 1, 65}),
+                     snakehead::set_constant<snakehead::Int>({33, 1, 65, 65}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::Int>({1, 33, 65, std::int64_t{4611686018427387904}}),
+                     snakehead::set_constant<snakehead::Int>({1, 33, 65, std::int64_t{4611686018427387904}}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()), 16, 8},
+                     snakehead::set<snakehead::Int>{8, 16, ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())},
+                     snakehead::set<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<5> k{&snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 128u}}; return snakehead::bigint::constant_int(k); }()), 16, 8},
+                     snakehead::set<snakehead::Int>{8, 16, ([]() noexcept { static constexpr snakehead::bigint::Constant<5> k{&snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 128u}}; return snakehead::bigint::constant_int(k); }())});
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (set_constants_shared.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -202,12 +239,12 @@ void snk_h_init()
     }
 }
 
-// L16: k:
+// L17: k:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::set_constants_shared::snk_h_init();
-    SNK_CHECK(16);
+    SNK_CHECK(17);
 }
 
 }  // namespace snk::set_constants_shared

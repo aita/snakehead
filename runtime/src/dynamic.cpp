@@ -610,8 +610,8 @@ std::int64_t float_hash(double v)
 // -- the objects --
 
 // A set of dynamic code: CPython's open-addressed table (Objects/setobject.c), so that it
-// iterates and prints in CPython's order (a str's hash is a random one in CPython, so a set of
-// strs has no fixed order there either).
+// iterates and prints in CPython's order (a str hashes as
+// under PYTHONHASHSEED=0: hash_str).
 struct SetSlot {
     Any key;
     std::int64_t hash;
@@ -1090,7 +1090,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     case Kind::Bool: *out = a.bool_value() ? 1 : 0; return true;
     case Kind::Int: *out = hash_int(a.int_value()).value(); return true;
     case Kind::Float: *out = float_hash(a.float_value()); return true;
-    case Kind::Str: *out = hash_fix(static_cast<std::int64_t>(hash_key(str_of(a)) & 0x7fffffffffffffffull)); return true;
+    case Kind::Str: *out = hash_str(str_of(a)).value(); return true;
     case Kind::Type: *out = hash_fix(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
     default: break;
     }

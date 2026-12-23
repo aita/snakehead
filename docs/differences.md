@@ -45,6 +45,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A set display of three constants or more in an imported module prints in the order CPython gives
   when it compiles that module. Loaded again from its cached `.pyc`, whose sets are written sorted,
   CPython may print another (`{17, 9, 1}`, then `{1, 9, 17}`); the main file has no cache.
+  And two equal ones written in different orders print each in its own order, where CPython shows
+  both in the first's, if an element of one is written as an operation whose result is an int past
+  64 bits, a complex number, a character or slice of a literal, or `//` or `%` of a float.
 
 ## Warnings
 

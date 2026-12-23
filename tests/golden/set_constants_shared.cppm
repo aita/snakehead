@@ -16,12 +16,12 @@ import snakehead;
 
 export namespace snk::set_constants_shared {
 
-// L25: class C:
+// L26: class C:
 struct C : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L26: def m(self) -> str:
+    // L27: def m(self) -> str:
     snakehead::str m();
 
     void trace_fields(snakehead::Tracer&) const;
@@ -31,20 +31,20 @@ inline snakehead::list<snakehead::Int> k = snakehead::list<snakehead::Int>::of_o
 inline snakehead::set<snakehead::Int> q = snakehead::set<snakehead::Int>::of_object(nullptr);
 inline bool snk_h_set_q{};
 
-// L3: def f() -> None:
+// L4: def f() -> None:
 void f();
 
-// L8: def h() -> None:
+// L9: def h() -> None:
 struct h_closure_1 {
     void operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L7: def g() -> None:
+// L8: def g() -> None:
 void g();
 
-// L16: lambda x:
+// L17: lambda x:
 struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int x);
 
@@ -64,7 +64,7 @@ void snk_h_top();
 // The module's initialisation (set_constants_shared.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L16: k:
+// L17: k:
 void snk_h_start();
 
 }  // namespace snk::set_constants_shared

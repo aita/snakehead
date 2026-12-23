@@ -363,55 +363,152 @@ let main_guard (body : A.stmt list) =
 
 (* -- set displays of constants ---------------------------------------------------------- *)
 
-(* The value of a constant element as CPython's folding gives it, with its type: 1, True and 1.0
-   are three constants. None: not a constant expression. *)
-let rec constant_text (e : A.expr) : string option =
-  let int_of s = if String.length s > 4 && s.[0] = 'i' then Int64.of_string_opt (String.sub s 4 (String.length s - 4)) else None in
-  let int v = Some ("int " ^ Int64.to_string v) in
+(* A constant element's value, as CPython's folding gives it; [Other]: one it folds and this does
+   not (an int past 64 bits, `7.5 // 2`, "abc"[1]), told from the others by how it is written *)
+type const =
+  | CInt of int64
+  | CFloat of float
+  | CBool of bool
+  | CStr of string
+  | CBytes of string
+  | CTuple of const list
+  | Other of string
+
+(* The constant with its type: 1, True and 1.0 are three, and so are 0.0 and -0.0 *)
+let rec const_text = function
+  | CInt v -> "int " ^ Int64.to_string v
+  | CFloat f -> Printf.sprintf "float %h" f
+  | CBool b -> Printf.sprintf "bool %b" b
+  | CStr s -> Printf.sprintf "str %S" s
+  | CBytes s -> Printf.sprintf "bytes %S" s
+  | CTuple xs -> "(" ^ String.concat ", " (List.map const_text xs) ^ ")"
+  | Other s -> s
+
+(* The same text for constants that are equal: 1 == 1.0 == True *)
+let rec equal_text = function
+  | CBool b -> equal_text (CInt (if b then 1L else 0L))
+  | CFloat f when Float.is_integer f && Float.abs f < 0x1p63 -> equal_text (CInt (Int64.of_float f))
+  | CTuple xs -> "(" ^ String.concat ", " (List.map equal_text xs) ^ ")"
+  | c -> const_text c
+
+(* The value of an element CPython keeps as a constant; None for any other, and for an operation it
+   does not fold (one that raises, `~True`, "%s" % 1, a result past the folding's limits) *)
+let rec const_value (e : A.expr) : const option =
+  let bits v =
+    let rec go n v = if v = 0L then n else go (n + 1) (Int64.shift_right_logical v 1) in
+    go 0 (Int64.abs v) in
+  let small v = bits v <= 53 in
   match e.desc with
-  | A.Constant (A.Int s) -> (match Int64.of_string_opt s with Some v -> int v | None -> Some ("int " ^ s))
-  | A.Constant (A.Float (f, _)) -> Some (Printf.sprintf "float %h" f)
-  | A.Constant (A.Imag f) -> Some (Printf.sprintf "complex %h" f)
-  | A.Constant (A.Str s) -> Some (Printf.sprintf "str %S" s)
-  | A.Constant (A.Bytes s) -> Some (Printf.sprintf "bytes %S" s)
-  | A.Constant (A.Bool b) -> Some (if b then "bool 1" else "bool 0")
-  | A.Constant A.None_ -> Some "None"
-  | A.Constant A.Ellipsis -> Some "..."
+  | A.Constant (A.Int s) -> Some (match Int64.of_string_opt s with Some v -> CInt v | None -> Other ("int " ^ s))
+  | A.Constant (A.Float (f, _)) -> Some (CFloat f)
+  | A.Constant (A.Imag f) -> Some (Other (Printf.sprintf "complex %h" f))
+  | A.Constant (A.Str s) -> Some (CStr s)
+  | A.Constant (A.Bytes s) -> Some (CBytes s)
+  | A.Constant (A.Bool b) -> Some (CBool b)
+  | A.Constant A.None_ -> Some (Other "None")
+  | A.Constant A.Ellipsis -> Some (Other "...")
   | A.UnaryOp (op, a) ->
-    Option.map (fun t ->
-        match (op, int_of t) with
-        | A.USub, Some v when v <> Int64.min_int -> "int " ^ Int64.to_string (Int64.neg v)
-        | A.UAdd, Some _ -> t
-        | A.Invert, Some v -> "int " ^ Int64.to_string (Int64.lognot v)
-        | _ ->
-          match (op, e.desc) with
-          | A.USub, A.UnaryOp (_, { desc = A.Constant (A.Float (f, _)); _ }) -> Printf.sprintf "float %h" (-.f)
-          | _ -> Printf.sprintf "(%s %s)" (match op with A.USub -> "-" | A.UAdd -> "+" | A.Invert -> "~" | A.Not -> "not") t)
-      (constant_text a)
+    Option.bind (const_value a) (fun v ->
+        match (op, v) with
+        | A.Invert, CBool _ -> None
+        | A.Not, CInt v -> Some (CBool (v = 0L))
+        | A.Not, CFloat f -> Some (CBool (f = 0.0))
+        | A.Not, CBool b -> Some (CBool (not b))
+        | A.Not, (CStr s | CBytes s) -> Some (CBool (s = ""))
+        | A.Not, CTuple xs -> Some (CBool (xs = []))
+        | (A.USub | A.UAdd), CBool b ->
+          let v = if b then 1L else 0L in
+          Some (CInt (if op = A.USub then Int64.neg v else v))
+        | A.USub, CInt v when v <> Int64.min_int -> Some (CInt (Int64.neg v))
+        | A.USub, CFloat f -> Some (CFloat (-.f))
+        | A.UAdd, (CInt _ | CFloat _) -> Some v
+        | A.Invert, CInt v -> Some (CInt (Int64.lognot v))
+        | _ -> Some (Other (Printf.sprintf "(%s %s)" (match op with A.USub -> "-" | A.UAdd -> "+" | A.Invert -> "~" | A.Not -> "not") (const_text v))))
   | A.BinOp (a, op, b) -> (
-    match (constant_text a, constant_text b) with
+    match (const_value a, const_value b) with
     | Some x, Some y ->
-      let small v = Int64.abs v < 0x4000_0000L in
-      (match (op, int_of x, int_of y) with
-       | A.Add, Some v, Some w when small v && small w -> int (Int64.add v w)
-       | A.Sub, Some v, Some w when small v && small w -> int (Int64.sub v w)
-       | A.Mult, Some v, Some w when small v && small w -> int (Int64.mul v w)
-       | _ -> Some (Printf.sprintf "(%s %d %s)" x (Hashtbl.hash op) y))
+      let other = Some (Other (Printf.sprintf "(%s %d %s)" (const_text x) (Hashtbl.hash op) (const_text y))) in
+      let int = function CBool b -> CInt (if b then 1L else 0L) | c -> c in
+      let float = function CInt v when small v -> Some (Int64.to_float v) | CFloat f -> Some f | _ -> None in
+      let floats x y =
+        match (op, float x, float y) with
+        | (A.Div | A.FloorDiv | A.Mod), _, Some 0.0 -> None
+        | A.Pow, Some 0.0, Some w when w < 0.0 -> None
+        | A.Add, Some v, Some w -> Some (CFloat (v +. w))
+        | A.Sub, Some v, Some w -> Some (CFloat (v -. w))
+        | A.Mult, Some v, Some w -> Some (CFloat (v *. w))
+        | A.Div, Some v, Some w -> Some (CFloat (v /. w))
+        | A.Pow, Some v, Some w when v > 0.0 || Float.is_integer w -> Some (CFloat (Float.pow v w))
+        | _ -> other in
+      (match (x, op, y) with
+       | CBool v, A.BitOr, CBool w -> Some (CBool (v || w))
+       | CBool v, A.BitAnd, CBool w -> Some (CBool (v && w))
+       | CBool v, A.BitXor, CBool w -> Some (CBool (v <> w))
+       | _ ->
+       match (int x, op, int y) with
+       | CInt v, A.Add, CInt w -> if bits v < 62 && bits w < 62 then Some (CInt (Int64.add v w)) else other
+       | CInt v, A.Sub, CInt w -> if bits v < 62 && bits w < 62 then Some (CInt (Int64.sub v w)) else other
+       | CInt v, A.Mult, CInt w -> if bits v + bits w < 63 then Some (CInt (Int64.mul v w)) else other
+       | CInt _, (A.FloorDiv | A.Mod), CInt 0L -> None
+       | CInt v, (A.FloorDiv | A.Mod), CInt w when v <> Int64.min_int ->
+         let q = Int64.div v w and r = Int64.rem v w in
+         let down = r <> 0L && (r < 0L) <> (w < 0L) in
+         Some (CInt (if op = A.Mod then (if down then Int64.add r w else r) else if down then Int64.pred q else q))
+       | CInt v, A.BitOr, CInt w -> Some (CInt (Int64.logor v w))
+       | CInt v, A.BitAnd, CInt w -> Some (CInt (Int64.logand v w))
+       | CInt v, A.BitXor, CInt w -> Some (CInt (Int64.logxor v w))
+       (* (the limits: safe_lshift and safe_power of CPython's Python/flowgraph.c) *)
+       | CInt _, (A.LShift | A.RShift), CInt w when w < 0L -> None
+       | CInt v, A.RShift, CInt w -> Some (CInt (Int64.shift_right v (if w > 63L then 63 else Int64.to_int w)))
+       | CInt v, A.LShift, CInt w ->
+         if v <> 0L && w <> 0L && (w > 128L || bits v > 128 - Int64.to_int w) then None
+         else if v = 0L then Some (CInt 0L)
+         else if w < 63L && bits v + Int64.to_int w < 63 then Some (CInt (Int64.shift_left v (Int64.to_int w)))
+         else other
+       | CInt v, A.Pow, CInt w when w >= 0L ->
+         if v <> 0L && w > 0L && (w > 128L || bits v * Int64.to_int w > 128) then None
+         else if v = 0L then Some (CInt (if w = 0L then 1L else 0L))
+         else if bits v * Int64.to_int w < 63 then begin
+           let r = ref 1L in
+           for _ = 1 to Int64.to_int w do r := Int64.mul !r v done;
+           Some (CInt !r)
+         end
+         else other
+       | (CStr _ | CBytes _), A.Mod, _ -> None
+       | CStr v, A.Add, CStr w -> Some (CStr (v ^ w))
+       | CBytes v, A.Add, CBytes w -> Some (CBytes (v ^ w))
+       | x, _, y -> floats x y)
     | _ -> None)
   | A.Subscript (a, b) -> (
-    match (constant_text a, constant_text b) with Some x, Some y -> Some (Printf.sprintf "%s[%s]" x y) | _ -> None)
+    match (const_value a, const_value b) with
+    | Some (CTuple xs), Some (CInt i) ->
+      let n = List.length xs in
+      let i = if small i then Int64.to_int i else n in
+      List.nth_opt xs (if i >= 0 then i else if i >= -n then n + i else n)
+    | Some x, Some y -> Some (Other (Printf.sprintf "%s[%s]" (const_text x) (const_text y)))
+    | _ -> None)
   | A.Tuple xs ->
-    let ts = List.map constant_text xs in
-    if List.mem None ts then None else Some ("(" ^ String.concat ", " (List.filter_map Fun.id ts) ^ ")")
+    let vs = List.filter_map const_value xs in
+    if List.length vs = List.length xs then Some (CTuple vs) else None
   | _ -> None
 
 (* A set display that CPython keeps as one frozenset constant: three elements or more, each a
-   constant. Its key: the elements, whatever their order. *)
-let constant_set (elts : A.expr list) : string list option =
+   constant. Its key, what is left in it whatever the order, with those elements, and the ones
+   equal to an element before them, which are not in it. *)
+let constant_set (elts : A.expr list) : (string list * A.expr list * A.expr list) option =
   if List.length elts < 3 then None
   else
-    let ts = List.map constant_text elts in
-    if List.mem None ts then None else Some (List.sort_uniq compare (List.filter_map Fun.id ts))
+    let vs = List.map const_value elts in
+    if List.mem None vs then None
+    else begin
+      let seen = Hashtbl.create 8 in
+      let kept, dropped = List.partition (fun (_, v) ->
+          let k = equal_text v in
+          let is_new = not (Hashtbl.mem seen k) in
+          Hashtbl.replace seen k ();
+          is_new) (List.map2 (fun e v -> (e, Option.get v)) elts vs) in
+      Some (List.sort compare (List.map (fun (_, v) -> const_text v) kept), List.map fst kept, List.map fst dropped)
+    end
 
 (* The elements, as first written, of each such constant of a module: equal ones are one object in
    all the code CPython compiles for it (its compiler's table of constants), so each prints in the
@@ -420,7 +517,7 @@ let constant_set (elts : A.expr list) : string list option =
 let shared_sets (body : A.stmt list) : (string list, A.expr list) Hashtbl.t =
   let t = Hashtbl.create 8 in
   let note elts = match constant_set elts with
-    | Some k -> if not (Hashtbl.mem t k) then Hashtbl.replace t k elts
+    | Some (k, kept, _) -> if not (Hashtbl.mem t k) then Hashtbl.replace t k kept
     | None -> () in
   (* a code unit: its own displays noted after those of the units in it *)
   let rec unit_ walk =

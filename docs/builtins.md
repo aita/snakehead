@@ -478,7 +478,9 @@ three constants or more is one frozenset constant CPython merges into a new set,
 than adding them gives (`Check.set_display`, `snakehead::set_constant`). Equal constants of a
 module are one object there, the first one compiled (a nested function's before those of the code
 around it), so `{1, 9, 17}` can show the order of a `{17, 9, 1}` elsewhere in the file:
-`Ast_walk.shared_sets` finds that one. (differences.md: a module CPython loads from a `.pyc`.)
+`Ast_walk.shared_sets` finds that one. Two are equal when what is left in them is: the first of
+equal elements (`{0.0, -0.0, 1.0}` keeps `0.0`), of the same types, constant expressions folded
+(`Ast_walk.const_value`). (differences.md: a module CPython loads from a `.pyc`.)
 `set(d)` of a dict sizes the table for its keys first (`set_of_keys`), calling each key's
 `__hash__` again, where CPython reads the hash the dict keeps. The table costs memory for this
 order: a slot is 16 bytes (the hash and the element's index) beside the elements, so a set of

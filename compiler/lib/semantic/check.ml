@@ -782,22 +782,20 @@ and set_lit fs ?expected loc (elts : A.expr list) =
 
 (* A set display's elements, and whether CPython keeps it as one frozenset constant, which it
    merges into a new set (another order than adding the elements in turn gives): then in the
-   order its module first writes that constant in (Ast_walk.shared_sets) *)
+   order its module first writes that constant in (Ast_walk.shared_sets). Those equal to an
+   element before them come last: they add nothing but their types. *)
 and set_display (elts : A.expr list) : A.expr list * bool =
   match W.constant_set elts with
   | None -> (elts, false)
-  | Some key ->
+  | Some (key, kept, dropped) ->
     let shared = match Hashtbl.find_opt module_sets !cur_mod with
       | Some t -> t
       | None ->
         let t = match Hashtbl.find_opt module_bodies !cur_mod with Some b -> W.shared_sets b | None -> Hashtbl.create 1 in
         Hashtbl.replace module_sets !cur_mod t;
         t in
-    match Hashtbl.find_opt shared key with
-    | Some first ->
-      let n = List.length elts in
-      (List.mapi (fun i (x : A.expr) -> { x with loc = (List.nth elts (min i (n - 1))).A.loc }) first, true)
-    | None -> (elts, true)
+    let first = Option.value (Hashtbl.find_opt shared key) ~default:kept in
+    (List.map2 (fun (x : A.expr) (own : A.expr) -> { x with loc = own.loc }) first kept @ dropped, true)
 
 (* A lambda: a closure of the function type expected *)
 and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =

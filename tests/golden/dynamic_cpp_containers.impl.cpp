@@ -704,7 +704,7 @@ void groups()
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_,
-                               s = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_ofc", {snakehead::box(snakehead::Int(5)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(9)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(33)), snakehead::box(snakehead::Int(17))}));
+                               s = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_ofc", {snakehead::box(snakehead::Int(5)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(9)), snakehead::box(snakehead::Int(33)), snakehead::box(snakehead::Int(17)), snakehead::box(snakehead::Int(1))}));
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     snakehead::dyn::eval(snakehead::dyn::Op(36), "add", {s, snakehead::box(snakehead::Int(2))});
