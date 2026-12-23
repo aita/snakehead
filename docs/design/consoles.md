@@ -84,19 +84,21 @@ What differs:
 | stack used by `bench/ops.py` | 1.9 KB | 1.5 KB |
 
 **Where it goes** (`runtime/mcu/sizes.py`, from the linker map of the GBA's `print("hi")`, in KB):
-Unicode tables 35, exceptions' reports and tracebacks 26, errors and exception objects 17, the collector
-12, strings and formatting 10, big integers 8, newlib 8, unwinding and C++ exceptions 5, software
-arithmetic 4, the rest 15 (sections as the map lists them, before equal strings are merged). The VM adds 318 KB of its own.
+Unicode tables 35, exceptions' reports and tracebacks 26, errors and exception objects 17, the
+collector 12, strings and formatting 10, big integers 8, newlib 8, unwinding and C++ exceptions 5,
+software arithmetic 4, the rest 15 (sections as the map lists them, before equal strings are
+merged). The VM adds 318 KB of its own.
 
 **What was left out.** Before, the same program took 266 KB. By linking without each:
 
-- **`std::to_chars` of floats, 124 KB:** libstdc++'s tables, which the shortest form of a float needs as
-  well as a precision. A microcontroller's build takes the digits from `runtime/src/float_text.hpp`:
-  exact arithmetic on integers of up to 1,280 bits, some 2 KB of code, with no table and no allocation.
-  Its text is `std::to_chars`'s, byte for byte: `tests/runtime/float_text.cpp` compares them, and 135
-  million texts of random floats had no difference. It is faster on most everyday values (`str(0.1)`
-  0.8 ms on the GBA against 5.2, `str(1 / 3)` 3.2 against 1.9, `f"{x:.2f}"` 0.7 for both) and slower on extreme ones (`str()` of the largest
-  float 24 ms against 2.4, its `.2f` 235 against 16).
+- **`std::to_chars` of floats, 124 KB:** libstdc++'s tables, which the shortest form of a float
+  needs as well as a precision. A microcontroller's build takes the digits from
+  `runtime/src/float_text.hpp`: exact arithmetic on integers of up to 1,280 bits, some 2 KB of code,
+  with no table and no allocation. Its text is `std::to_chars`'s, byte for byte:
+  `tests/runtime/float_text.cpp` compares them, and 135 million texts of random floats had no
+  difference. It is faster on most everyday values (`str(0.1)` 0.8 ms on the GBA against 5.2, `str(1
+  / 3)` 3.2 against 1.9, `f"{x:.2f}"` 0.7 for both) and slower on extreme ones (`str()` of the
+  largest float 24 ms against 2.4, its `.2f` 235 against 16).
 - **newlib's `printf` of floats, 10 KB:** nothing in the runtime uses it.
 - **Unwinding, 5 KB:** still there, for libstdc++'s own `throw`s.
 - **Big integers** (`--no-bigint`), 2 KB of `print("hi")` and 21 KB of a test of classes, lists and dicts.
@@ -200,11 +202,11 @@ faster than `Int` at `+` on the GBA and 50 times at `*`, today.
 
 ## 7. What the runtime needs
 
-1. **A mark in steps,** if a collection has to fit beside a program that fills half a frame. It would
-   need a write barrier, which the mini collector does not have. The mark's cost has no one cause left: its
-   loop is in the GBA's fast RAM, and what an object takes is spread over its trace function (in
-   the cartridge), the bitmaps' words (in the slow RAM) and the sweep. A game's pause is longer than
-   its few live objects explain: probably the sweep of the dead ones.
+1. **A mark in steps,** if a collection has to fit beside a program that fills half a frame. It
+   would need a write barrier, which the mini collector does not have. The mark's cost has no one
+   cause left: its loop is in the GBA's fast RAM, and what an object takes is spread over its trace
+   function (in the cartridge), the bitmaps' words (in the slow RAM) and the sweep. A game's pause
+   is longer than its few live objects explain: probably the sweep of the dead ones.
 2. **Unicode tables only where they are used** (35 KB, now a quarter of the smallest program).
 3. **Out of C heap** ends in a C++ exception nobody catches: a silent exit with status 1 on the GBA, a
    breakpoint fault on the PlayStation. It should be the fatal error the arena gives.
@@ -224,12 +226,12 @@ What came out of this in the shared runtime:
 - **A stale word into a large free block** made the search for the block's start walk its bitmap, for each
   such word again. The mark remembers the longest walk: in one program with nothing live and an
   arena of 1 MiB, 8.0 ms instead of 24.3.
-- **The recursion guard** gets the real stack from the boards (`set_stack()`), so that recursion ends in
-  a `RecursionError` before the stack does, through the key function of `sorted()` too. On ARM and MIPS boards it reads the
-  stack pointer: `__builtin_frame_address` made each function keep a frame pointer, which doubled the time of
-  the plain loop in Thumb code. The test is four
-  instructions a call and the registers they need; with the guard as it is now a call takes 9.4 µs on
-  the GBA, where it took 7.4 with the depth alone.
+- **The recursion guard** gets the real stack from the boards (`set_stack()`), so that recursion
+  ends in a `RecursionError` before the stack does, through the key function of `sorted()` too. On
+  ARM and MIPS boards it reads the stack pointer: `__builtin_frame_address` made each function keep
+  a frame pointer, which doubled the time of the plain loop in Thumb code. The test is four
+  instructions a call and the registers they need; with the guard as it is now a call takes 9.4 µs
+  on the GBA, where it took 7.4 with the depth alone.
 
 ## 8. Worth supporting?
 
