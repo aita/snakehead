@@ -63,11 +63,11 @@ struct Node : snakehead::Object {
     snakehead::Int v{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     void link(Node* n);
 
-    void drop();
+    SNK_SMALL void drop();
 
     snakehead::Int total();
 
@@ -89,7 +89,7 @@ struct Sub : Node {
     static constexpr bool snk_h_value_ready = true;
 
     // L51: class Sub(Node):
-    bool snk_h_get0_ready() override;
+    SNK_SMALL bool snk_h_get0_ready() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

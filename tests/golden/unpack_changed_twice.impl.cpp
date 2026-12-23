@@ -26,13 +26,11 @@ void main()
     SNK_ENTER();
     snakehead::list<snakehead::set<snakehead::Int>> sets{snakehead::set<snakehead::Int>{1, 2},
                                                          snakehead::set<snakehead::Int>{3}};
+    std::int64_t n = snakehead::len(sets).value();
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::set<snakehead::Int>>,
               snakehead::shadow::ErasedWide, snakehead::list<snakehead::list<snakehead::Int>>,
               snakehead::set<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, sets);
-    std::int64_t n = snakehead::len(sets).value();
-    snakehead::shadow::root<0>(snk_roots_, sets);
-    snakehead::shadow::safe_point();
     for (std::int64_t i = 0; i < n * 3; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(8);

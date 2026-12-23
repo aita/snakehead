@@ -13,30 +13,30 @@ g 26
 58 20 self.wide: tuple[tuple[Reg, Reg], int, int] = ((Reg(0, 0), Reg(0, 1)), 0, 0)
 f 42 63 15 __init__
 66 22 def assign(self, src: Reg, dst: Reg) -> None:
-75 23 self.pair = (src, dst)
-81 24 self.nested = ((dst, src), self.nested[1] + 1)
-87 25 self.triple = (src, dst, src)
-93 26 self.wide = ((src, dst), self.wide[1] + 1, src.index)
-f 67 102 22 assign
-120 29 def main() -> None:
-125 30 moves: list[Move] = []
-131 31 for i in range(50):
-137 32 m = Move()
-139 33 if i % 2 == 0:
-140 34 m.assign(Reg(1, i), Reg(2, i + 1))
-143 35 moves.append(m)
-147 36 total = 0
-149 37 for m in moves:
-154 38 p = m.pair
-156 39 if p is not None:
-157 40 total += p[0].index + p[1].index
-162 41 total += m.nested[0][1].index + m.nested[1]
-164 42 total += m.wide[0][0].kind + m.wide[1] + m.wide[2]
-166 43 t = m.triple
-168 44 if t is not None:
-169 45 total += t[2].kind
-175 46 print(total)
-178 47 first = moves[0].pair
-182 48 if first is not None:
-183 49 print(first[0], first[1])
-f 121 190 29 main
+71 23 self.pair = (src, dst)
+75 24 self.nested = ((dst, src), self.nested[1] + 1)
+79 25 self.triple = (src, dst, src)
+83 26 self.wide = ((src, dst), self.wide[1] + 1, src.index)
+f 67 88 22 assign
+106 29 def main() -> None:
+111 30 moves: list[Move] = []
+117 31 for i in range(50):
+123 32 m = Move()
+125 33 if i % 2 == 0:
+126 34 m.assign(Reg(1, i), Reg(2, i + 1))
+129 35 moves.append(m)
+132 36 total = 0
+134 37 for m in moves:
+139 38 p = m.pair
+141 39 if p is not None:
+142 40 total += p[0].index + p[1].index
+147 41 total += m.nested[0][1].index + m.nested[1]
+149 42 total += m.wide[0][0].kind + m.wide[1] + m.wide[2]
+151 43 t = m.triple
+153 44 if t is not None:
+154 45 total += t[2].kind
+160 46 print(total)
+163 47 first = moves[0].pair
+166 48 if first is not None:
+167 49 print(first[0], first[1])
+f 107 172 29 main

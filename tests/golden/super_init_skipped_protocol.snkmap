@@ -55,10 +55,10 @@ f 158 163 53 show
 263 79 late = Lazy(False)
 267 80 rename(late, "set later")
 270 81 print(late.name, show(late))
-284 82 held: list[Labelled] = [Lazy(True), Plain(), Later()]
-295 83 for h in held:
-300 84 print(both(h), keep(h).name, show(h))
-322 85 b: Named = Lazy(False)
-327 86 b.name = "via the protocol"
-331 87 print(b.name, hasattr(late, "size"))
-f 181 341 73 main
+277 82 held: list[Labelled] = [Lazy(True), Plain(), Later()]
+288 83 for h in held:
+293 84 print(both(h), keep(h).name, show(h))
+312 85 b: Named = Lazy(False)
+317 86 b.name = "via the protocol"
+321 87 print(b.name, hasattr(late, "size"))
+f 181 330 73 main

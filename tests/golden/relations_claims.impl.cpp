@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::relations_claims {
 
 // L76: def __init__(self, size: int) -> None:
-void Ring::init_(snakehead::Int size)
+SNK_SMALL void Ring::init_(snakehead::Int size)
 {
     static constexpr snakehead::Function fn_{"__init__", "relations_claims.py", 76};
     SNK_FRAME(void);
@@ -36,7 +36,7 @@ void Ring::init_(snakehead::Int size)
 
 // L80: @noraise
 // L81: def push(self, x: int) -> None:
-void Ring::push(snakehead::Int x)
+SNK_SMALL void Ring::push(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"push", "relations_claims.py", 81};
     SNK_FRAME(void);
@@ -47,8 +47,7 @@ void Ring::push(snakehead::Int x)
     snakehead::Int tmp_1 = at;
     if (0 <= tmp_1 && tmp_1 < snakehead::len(items)) {
         items.set_unchecked(at.value(), x);
-        at = snakehead::stored<snakehead::Int>(this,
-                                               snakehead::mod64(at.value() + 1, snakehead::len(items).value()));
+        at = snakehead::small(snakehead::mod64(at.value() + 1, snakehead::len(items).value()));
     }
 }
 
@@ -78,9 +77,9 @@ snakehead::Int bisect(snakehead::list<snakehead::Int> xs, snakehead::Int x)
         SNK_SAFEPOINT(11);
         std::int64_t mid = snakehead::floordiv64(lo.value() + hi.value(), 2);
         if (xs.unchecked(mid) < x) {
-            lo = mid + 1;
+            lo = snakehead::small(mid + 1);
         } else {
-            hi = mid;
+            hi = snakehead::small(mid);
         }
     }
     return lo;
@@ -89,7 +88,8 @@ snakehead::Int bisect(snakehead::list<snakehead::Int> xs, snakehead::Int x)
 // L20: @noraise
 // L21: @noalloc
 // L22: def between(xs: list[int], lo: int, hi: int) -> int:
-snakehead::Int between(snakehead::list<snakehead::Int> xs, snakehead::Int lo, snakehead::Int hi)
+SNK_SMALL snakehead::Int between(snakehead::list<snakehead::Int> xs, snakehead::Int lo,
+                                 snakehead::Int hi)
 {
     static constexpr snakehead::Function fn_{"between", "relations_claims.py", 22};
     SNK_FRAME(snakehead::Int);
@@ -163,14 +163,14 @@ snakehead::Int count_positive(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     std::int64_t n = 0;
     std::int64_t i = 0;
-    while (i < snakehead::len(xs)) {
+    while (snakehead::small(i) < snakehead::len(xs)) {
         SNK_SAFEPOINT(45);
         if (xs.unchecked(i) > 0) {
             n += 1;
         }
         i += 1;
     }
-    return n;
+    return snakehead::small(n);
 }
 
 // L52: @noraise
@@ -199,18 +199,14 @@ snakehead::list<snakehead::Int> rotate(snakehead::list<snakehead::Int> xs, snake
     //          out[(i + k) % len(xs)] = xs[i]
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<4>(snk_roots_, i_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int i_to_1 = snakehead::len(xs);
     snakehead::shadow::root<5>(snk_roots_, i_to_1);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::safe_point();
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     snakehead::shadow::root<4>(snk_roots_, i_from_1);
     snakehead::shadow::root<5>(snk_roots_, i_to_1);
-    snakehead::shadow::safe_point();
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::root<6>(snk_roots_, i_range_1);
@@ -226,7 +222,6 @@ snakehead::list<snakehead::Int> rotate(snakehead::list<snakehead::Int> xs, snake
             SNK_SAFEPOINT(55);
             out_.set_unchecked(snakehead::own::mod<1>(i_big_1 + k, snakehead::len(xs)).value(),
                                xs.unchecked(i_big_1.value()));
-            snakehead::shadow::root<0>(snk_roots_, xs);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -236,9 +231,8 @@ snakehead::list<snakehead::Int> rotate(snakehead::list<snakehead::Int> xs, snake
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                out_.set_unchecked(snakehead::own::mod<1>(i + k, snakehead::len(xs)).value(),
+                out_.set_unchecked(snakehead::own::mod<1>(snakehead::small(i) + k, snakehead::len(xs)).value(),
                                    xs.unchecked(i));
-                snakehead::shadow::root<0>(snk_roots_, xs);
             }
         }
     }
@@ -257,21 +251,16 @@ snakehead::Int drain(snakehead::list<snakehead::Int> xs)
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, t);
     while (snakehead::len(xs) != 0) {
-        snakehead::shadow::root<0>(snk_roots_, xs);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(63);
         snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, xs.pop()));
-        snakehead::shadow::root<1>(snk_roots_, t);
     }
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     return t;
 }
 
 // L68: @noraise
 // L69: def spread(total: int, parts: int) -> int:
-snakehead::Int spread(snakehead::Int total, snakehead::Int parts)
+SNK_SMALL snakehead::Int spread(snakehead::Int total, snakehead::Int parts)
 {
     static constexpr snakehead::Function fn_{"spread", "relations_claims.py", 69};
     SNK_FRAME(snakehead::Int);
@@ -279,9 +268,6 @@ snakehead::Int spread(snakehead::Int total, snakehead::Int parts)
     if (parts <= 0) {
         return 0;
     }
-    SNK_ROOTS(depth_.context(), decltype(total), decltype(parts));
-    snakehead::shadow::root<0>(snk_roots_, total);
-    snakehead::shadow::root<1>(snk_roots_, parts);
     return snakehead::own::add<3>(snakehead::own::add<3>(snakehead::floordiv(total, parts), total % parts),
                                   snakehead::rshift(total, parts));
 }
@@ -329,25 +315,19 @@ snakehead::Int changed(snakehead::list<snakehead::Int> xs, snakehead::list<snake
     //               t += ys[i]
     //           except IndexError:
     //               t += 100
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::len(ys);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, ys);
     snakehead::shadow::root<2>(snk_roots_, t);
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<3>(snk_roots_, i_from_1);
-    snakehead::shadow::safe_point();
-    snakehead::Int i_to_1 = snakehead::len(ys);
-    snakehead::shadow::root<4>(snk_roots_, i_to_1);
-    snakehead::shadow::root<1>(snk_roots_, ys);
-    snakehead::shadow::safe_point();
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     snakehead::shadow::root<3>(snk_roots_, i_from_1);
     snakehead::shadow::root<4>(snk_roots_, i_to_1);
-    snakehead::shadow::safe_point();
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::root<5>(snk_roots_, i_range_1);
@@ -367,12 +347,10 @@ snakehead::Int changed(snakehead::list<snakehead::Int> xs, snakehead::list<snake
                 [&] {
                     snakehead::shadow::root<2>(snk_roots_,
                                                t = snakehead::own::add<1>(t, ys[i_big_1]));
-                    snakehead::shadow::root<2>(snk_roots_, t);
                 },
                 snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     snakehead::shadow::root<2>(snk_roots_,
                                                t = snakehead::own::add<1>(t, snakehead::Int(100)));
-                    snakehead::shadow::root<2>(snk_roots_, t);
                 })));
             snakehead::onward_if_raised();
         }
@@ -390,12 +368,10 @@ snakehead::Int changed(snakehead::list<snakehead::Int> xs, snakehead::list<snake
                     [&] {
                         snakehead::shadow::root<2>(snk_roots_,
                                                    t = snakehead::own::add<1>(t, ys[i]));
-                        snakehead::shadow::root<2>(snk_roots_, t);
                     },
                     snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         snakehead::shadow::root<2>(snk_roots_,
                                                    t = snakehead::own::add<1>(t, snakehead::Int(100)));
-                        snakehead::shadow::root<2>(snk_roots_, t);
                     })));
                 snakehead::onward_if_raised();
             }
@@ -433,7 +409,8 @@ void main()
         for (; snk_h_v_x_111_10 < snk_h_v_x_111_10_end_1; snk_h_v_x_111_10++) {
             snakehead::shadow::safe_point();
             // L111: [bisect(xs, x) for x in range(11)], bisect([], 3))
-            snakehead::Int bisect_1 = ::snk::relations_claims::bisect(xs, snk_h_v_x_111_10);
+            snakehead::Int bisect_1 = ::snk::relations_claims::bisect(xs,
+                                                                      snakehead::small(snk_h_v_x_111_10));
             SNK_CHECK(111);
             snk_h_comp_111_10.append(bisect_1);
         }
@@ -474,7 +451,7 @@ void main()
             snakehead::shadow::root<10>(snk_roots_, snk_h_v_x_113_9);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(113);
-            snk_h_comp_113_9.append(static_cast<std::int32_t>(static_cast<std::uint32_t>(snk_h_v_x_113_9.value())));
+            snk_h_comp_113_9.append(static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(snk_h_v_x_113_9.low_bits()))));
         }
     }
     snakehead::list<std::int32_t> ys = snk_h_comp_113_9;
@@ -551,7 +528,7 @@ void main()
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            r->push(i);
+            r->push(snakehead::small(i));
             SNK_CHECK(120);
         }
     }

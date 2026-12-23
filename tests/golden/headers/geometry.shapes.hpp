@@ -24,13 +24,13 @@ struct Shape : snakehead::Object {
     ::snk::geometry::vec::Vec at{};
 
     // L6: def __init__(self, name: str, at: Vec) -> None:
-    void init_(snakehead::str name, const ::snk::geometry::vec::Vec& at);
+    SNK_SMALL void init_(snakehead::str name, const ::snk::geometry::vec::Vec& at);
 
     // L10: def area(self) -> float:
     virtual double area();
 
     // L13: def describe(self) -> str:
-    snakehead::str describe();
+    SNK_SMALL snakehead::str describe();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -42,10 +42,10 @@ struct Square : Shape {
     double side{};
 
     // L18: def __init__(self, at: Vec, side: float) -> None:
-    void init_(const ::snk::geometry::vec::Vec& at, double side);
+    SNK_SMALL void init_(const ::snk::geometry::vec::Vec& at, double side);
 
     // L22: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

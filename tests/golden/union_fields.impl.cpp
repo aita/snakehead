@@ -8,6 +8,7 @@
 // not; a property and fields of different types (the union of them).
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -88,25 +89,22 @@ const snakehead::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
                                           snakehead::object_offset_of<D>};
 
 // L35: def __init__(self, line: int) -> None:
-void Plain::init_(snakehead::Int line)
+SNK_SMALL void Plain::init_(snakehead::Int line)
 {
     static constexpr snakehead::Function fn_{"__init__", "union_fields.py", 35};
     SNK_FRAME(void);
     SNK_ENTER();
+    this->line = snakehead::stored<snakehead::Int>(this, line);
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    this->line = snakehead::stored<snakehead::Int>(this, line);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     kids = snakehead::stored<snakehead::list<std::variant<A*, Plain*>>>(this,
                                                                         snakehead::list<std::variant<A*,
                                                                         Plain*>>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
 // L39: def twice(self) -> int:
-snakehead::Int Plain::twice()
+SNK_SMALL snakehead::Int Plain::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "union_fields.py", 39};
     SNK_FRAME(snakehead::Int);
@@ -128,13 +126,11 @@ const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type,
                                               snakehead::object_offset_of<Plain>};
 
 // L24: def f(r: A | B | C) -> int:
-snakehead::Int f(std::variant<A*, B*, C> r)
+SNK_SMALL snakehead::Int f(std::variant<A*, B*, C> r)
 {
     static constexpr snakehead::Function fn_{"f", "union_fields.py", 24};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(r));
-    snakehead::shadow::root<0>(snk_roots_, r);
     return (r.index() == 0 ? (*std::get_if<0>(&r))->line : r.index() == 1 ? (*std::get_if<1>(&r))->line : (*std::get_if<2>(&r)).line) + 1;
 }
 
@@ -160,7 +156,6 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d, std::v
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::union_fields::union_text_(d.index() == 0 ? std::variant<snakehead::Int,
                                                       snakehead::str>{std::in_place_index<0>, (*std::get_if<0>(&d))->line} : std::variant<snakehead::Int,
                                                       snakehead::str>{std::in_place_index<1>, (*std::get_if<1>(&d))->line}));
@@ -248,14 +243,12 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d, std::v
         snakehead::print(snk_h_part_union_result_54_14,
                          snakehead::Int(snk_h_part_union_result_54_30) + snk_h_part_union_result_54_47);
         snakehead::shadow::root<10>(snk_roots_, snk_h_part_union_result_54_14);
-        snakehead::shadow::root<12>(snk_roots_, snk_h_part_union_result_54_30);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
 }
 
 // L57: def pick(n: int) -> A | B:
-std::variant<A*, B*> pick(snakehead::Int n)
+SNK_SMALL std::variant<A*, B*> pick(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"pick", "union_fields.py", 57};
     SNK_FRAME(std::variant<A*, B*>);
@@ -265,8 +258,8 @@ std::variant<A*, B*> pick(snakehead::Int n)
     snakehead::print("pick", n);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::safe_point();
-    return n % 2 == 0 ? std::variant<A*, B*>{std::in_place_index<0>,
-                                             snakehead::init_rooted(snakehead::make<A>(), n, "")} : std::variant<A*, B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), n, n)};
+    return static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0 ? std::variant<A*, B*>{std::in_place_index<0>,
+                                                                                      snakehead::init_rooted(snakehead::make<A>(), n, "")} : std::variant<A*, B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), n, n)};
 }
 
 // L62: def deep(d: D) -> str:
@@ -297,8 +290,6 @@ snakehead::str deep(D* d)
     } else {
         snakehead::shadow::root<1>(snk_roots_, value_1 = "end");
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     return value_1;
 }
 
@@ -358,7 +349,6 @@ void snk_h_top()
     snakehead::shadow::root<5>(snk_roots_, f_2);
     snakehead::shadow::root<6>(snk_roots_, f_3);
     snakehead::shadow::root<8>(snk_roots_, snk_h_part_union_result_66_40);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_part_union_result_66_54);
     snakehead::shadow::safe_point();
     // L67: pl = Plain(9)
     Plain* plain_1 = snakehead::init_rooted(snakehead::make<Plain>(), 9);
@@ -366,10 +356,8 @@ void snk_h_top()
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
     ::snk::union_fields::pl = snakehead::stored_global<Plain*>(plain_1);
-    snakehead::shadow::root<11>(snk_roots_, plain_1);
     snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(67);
-    snakehead::shadow::safe_point();
     // L68: pl.kids += [A(4, "x"), Plain(8)]
     std::variant<A*, Plain*> tmp_1 = std::variant<A*, Plain*>{std::in_place_index<0>,
                                                               snakehead::init_rooted(snakehead::make<A>(), 4, "x")};
@@ -384,6 +372,7 @@ void snk_h_top()
                                                                                Plain*>{std::in_place_index<1>, plain_2}};
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::safe_point();
     ::snk::union_fields::many(std::variant<A*, B*,
                               std::monostate>{std::in_place_index<0>, snakehead::init_rooted(a_obj_1.make(), 7, "")},
                               std::variant<A*,

@@ -260,12 +260,11 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
                                                   std::monostate>> args)
 {
     SNK_LIB_FRAME(snakehead::Iterator<T>*);
+    std::int64_t count = snakehead::len(args).value();
     SNK_ROOTS(snakehead::ctx(), decltype(iterable), decltype(args), std::variant<snakehead::Int,
               std::monostate>, std::variant<snakehead::Int, std::monostate>,
               std::variant<snakehead::Int, std::monostate>, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, iterable);
-    snakehead::shadow::root<1>(snk_roots_, args);
-    std::int64_t count = snakehead::len(args).value();
     snakehead::shadow::root<1>(snk_roots_, args);
     if (count < 1) {
         // L315: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")

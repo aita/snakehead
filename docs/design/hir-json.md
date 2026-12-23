@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 7**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 8**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -55,7 +55,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 5: a function has `exceptions_pass`.
 - Version 6: `typing.Self`, and what a class body binds. Of a class: `is_self`, `self_type`, `class_values`,
   `final_names`, `object_values`; the built-in `class_object`.
-- Version 7: the document has `host_threads`.
+- Version 8: the document has `host_threads`.
 
 ## The document
 
@@ -65,7 +65,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `7` |
+| `version` | `8` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |

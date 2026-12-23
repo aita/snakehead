@@ -44,7 +44,7 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
                                               snakehead::object_offset_of<Point>};
 
 // L22: def __init__(self, r: float) -> None:
-void Circle::init_(double r)
+SNK_SMALL void Circle::init_(double r)
 {
     static constexpr snakehead::Function fn_{"__init__", "unions.py", 22};
     SNK_FRAME(void);
@@ -53,7 +53,7 @@ void Circle::init_(double r)
 }
 
 // L25: def area(self) -> float:
-double Circle::area()
+SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "unions.py", 25};
     SNK_FRAME(double);
@@ -74,7 +74,7 @@ const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_ty
                                                snakehead::object_offset_of<Circle>};
 
 // L57: def __init__(self) -> None:
-void Slot::init_()
+SNK_SMALL void Slot::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "unions.py", 57};
     SNK_FRAME(void);
@@ -86,7 +86,7 @@ void Slot::init_()
 }
 
 // L60: def put(self, v: int | float) -> None:
-void Slot::put(std::variant<double, snakehead::Int> v)
+SNK_SMALL void Slot::put(std::variant<double, snakehead::Int> v)
 {
     static constexpr snakehead::Function fn_{"put", "unions.py", 60};
     SNK_FRAME(void);
@@ -108,38 +108,32 @@ const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "_
                                              snakehead::object_offset_of<Slot>};
 
 // L29: def describe(v: int | str | None) -> str:
-snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
+SNK_SMALL snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
 {
     static constexpr snakehead::Function fn_{"describe", "unions.py", 29};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
-    snakehead::shadow::root<0>(snk_roots_, v);
     if (v.index() == 2) {
         return "nothing";
     }
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, v);
     if (v.index() == 0) {
         return snakehead::format("int ", *std::get_if<0>(&v) + 1);
     }
-    snakehead::shadow::safe_point();
     return "str " + *std::get_if<1>(&v);
 }
 
 // L37: def size(s: Point | Circle) -> float:
-double size(std::variant<Circle*, Point*> s)
+SNK_SMALL double size(std::variant<Circle*, Point*> s)
 {
     static constexpr snakehead::Function fn_{"size", "unions.py", 37};
     SNK_FRAME(double);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     if (s.index() == 0) {
         // L39: return s.area()
         double area_1 = (*std::get_if<0>(&s))->area();
-        snakehead::shadow::root<0>(snk_roots_, s);
         SNK_CHECK(39);
-        snakehead::shadow::safe_point();
         return area_1;
     } else {
         return snakehead::to_float((*std::get_if<1>(&s))->x * (*std::get_if<1>(&s))->y);
@@ -147,7 +141,7 @@ double size(std::variant<Circle*, Point*> s)
 }
 
 // L44: def parse(text: str) -> int | str:
-std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text)
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text)
 {
     static constexpr snakehead::Function fn_{"parse", "unions.py", 44};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
@@ -163,12 +157,11 @@ std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text)
         snakehead::shadow::safe_point();
         return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, tmp_1};
     }
-    snakehead::shadow::safe_point();
     return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, text};
 }
 
 // L50: def first_word(words: list[str]) -> str | None:
-std::variant<snakehead::str, std::monostate> first_word(snakehead::list<snakehead::str> words)
+SNK_SMALL std::variant<snakehead::str, std::monostate> first_word(snakehead::list<snakehead::str> words)
 {
     static constexpr snakehead::Function fn_{"first_word", "unions.py", 50};
     SNK_FRAME(std::variant<snakehead::str, std::monostate>);
@@ -266,7 +259,6 @@ void main()
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::safe_point();
     // L75: print(first_word([]))
     std::variant<snakehead::str, std::monostate> first_word_1 = ::snk::unions::first_word(snakehead::list<snakehead::str>());
     snakehead::shadow::root<9>(snk_roots_, first_word_1);
@@ -343,7 +335,6 @@ void main()
         snakehead::shadow::root<17>(snk_roots_, n);
     }
     snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::safe_point();
     std::variant<snakehead::list<snakehead::Int>, snakehead::str> q = std::variant<snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>,
                                                                                                                                     snakehead::list<snakehead::Int>{1, 2}};
     snakehead::shadow::root<18>(snk_roots_, q);
@@ -352,8 +343,6 @@ void main()
         snakehead::shadow::root<18>(snk_roots_, q);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::unions

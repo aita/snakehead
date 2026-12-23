@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::type_values {
 
 // L7: def __init__(self, size: int) -> None:
-void Shape::init_(snakehead::Int size)
+SNK_SMALL void Shape::init_(snakehead::Int size)
 {
     static constexpr snakehead::Function fn_{"__init__", "type_values.py", 7};
     SNK_FRAME(void);
@@ -47,7 +47,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
                                               snakehead::object_offset_of<Shape>};
 
 // L15: def area(self) -> int:
-snakehead::Int Square::area()
+SNK_SMALL snakehead::Int Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "type_values.py", 15};
     SNK_FRAME(snakehead::Int);
@@ -69,7 +69,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
                                                snakehead::ancestors<Shape>};
 
 // L20: def area(self) -> int:
-snakehead::Int Line::area()
+SNK_SMALL snakehead::Int Line::area()
 {
     static constexpr snakehead::Function fn_{"area", "type_values.py", 20};
     SNK_FRAME(snakehead::Int);
@@ -159,7 +159,7 @@ const snakehead::Descriptor Factory::descriptor{"Factory", nullptr, &Factory::gc
                                                 snakehead::object_offset_of<Factory>};
 
 // L37: def pick(name: str) -> type[Shape]:
-const snakehead::Descriptor* pick(snakehead::str name)
+SNK_SMALL const snakehead::Descriptor* pick(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"pick", "type_values.py", 37};
     SNK_FRAME(const snakehead::Descriptor*);
@@ -213,7 +213,7 @@ void main()
                                                         &Shape::descriptor};
     SNK_ROOTS(depth_.context(), snakehead::list<const snakehead::Descriptor*>,
               const snakehead::Descriptor*, Shape*, const snakehead::Descriptor*, Shape*,
-              snakehead::str, snakehead::Int, Factory*, Shape*, snakehead::str, Shape*,
+              snakehead::str, snakehead::Int, Factory*, snakehead::str,
               const snakehead::Descriptor*, snakehead::Any, const snakehead::Descriptor*,
               const snakehead::Descriptor*);
     snakehead::shadow::root<0>(snk_roots_, kinds);
@@ -228,15 +228,15 @@ void main()
         std::int64_t snk_h_tcall_arg0_49_12 = 3;
         if (snk_h_tcall_type_49_12 == &Square::descriptor) {
             snakehead::shadow::root<2>(snk_roots_,
-                                       snk_h_tcall_value_49_12 = snakehead::init(snakehead::make<Square>(), snk_h_tcall_arg0_49_12));
+                                       snk_h_tcall_value_49_12 = snakehead::init(snakehead::make<Square>(), snakehead::small(snk_h_tcall_arg0_49_12)));
             SNK_CHECK(49);
         } else if (snk_h_tcall_type_49_12 == &Line::descriptor) {
             snakehead::shadow::root<2>(snk_roots_,
-                                       snk_h_tcall_value_49_12 = snakehead::init(snakehead::make<Line>(), snk_h_tcall_arg0_49_12));
+                                       snk_h_tcall_value_49_12 = snakehead::init(snakehead::make<Line>(), snakehead::small(snk_h_tcall_arg0_49_12)));
             SNK_CHECK(49);
         } else if (snk_h_tcall_type_49_12 == &Shape::descriptor) {
             snakehead::shadow::root<2>(snk_roots_,
-                                       snk_h_tcall_value_49_12 = snakehead::init(snakehead::make<Shape>(), snk_h_tcall_arg0_49_12));
+                                       snk_h_tcall_value_49_12 = snakehead::init(snakehead::make<Shape>(), snakehead::small(snk_h_tcall_arg0_49_12)));
             SNK_CHECK(49);
         } else {
             // L49: k(3)
@@ -256,7 +256,6 @@ void main()
         SNK_CHECK(50);
         snakehead::print(snk_u, area_1, snakehead::is<Square>(s), snakehead::type_of(s) == k);
         snakehead::shadow::root<6>(snk_roots_, area_1);
-        snakehead::shadow::root<4>(snk_roots_, s);
         snakehead::shadow::root<5>(snk_roots_, snk_u);
         snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::unroot<5>(snk_roots_);
@@ -269,10 +268,8 @@ void main()
     snakehead::shadow::safe_point();
     // L53: print(f.make(4).area(), f.fallback is None)
     Shape* make_1 = f->make(4);
-    snakehead::shadow::root<8>(snk_roots_, make_1);
     SNK_CHECK(53);
     snakehead::Int area_2 = make_1->area();
-    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(53);
     snakehead::print(area_2, f->fallback == nullptr);
     snakehead::shadow::safe_point();
@@ -282,46 +279,44 @@ void main()
     const snakehead::Descriptor* pick_1 = ::snk::type_values::pick("line");
     SNK_CHECK(55);
     snakehead::str snk_u_1 = snakehead::type_attr_name(pick_1);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     Shape* make_2 = ::snk::type_values::make(&Square::descriptor, 5);
-    snakehead::shadow::root<10>(snk_roots_, make_2);
     SNK_CHECK(55);
     snakehead::Int area_3 = make_2->area();
-    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(55);
     snakehead::print(snk_u_1, area_3);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     const snakehead::Descriptor* t = ::snk::type_values::pick("square");
-    snakehead::shadow::root<11>(snk_roots_, t);
+    snakehead::shadow::root<9>(snk_roots_, t);
     SNK_CHECK(56);
     snakehead::print(t == &Square::descriptor, t != &Line::descriptor,
                      snakehead::is_subtype(t, &Shape::descriptor),
                      snakehead::is_subtype(&Shape::descriptor, t));
-    snakehead::shadow::root<11>(snk_roots_, t);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<9>(snk_roots_, t);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Any a = snakehead::box(&Square::descriptor);
-    snakehead::shadow::root<12>(snk_roots_, a);
+    snakehead::shadow::root<10>(snk_roots_, a);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::any_is(a, snakehead::box(&Square::descriptor)),
                      snakehead::any_is(a, snakehead::box(&Line::descriptor)));
-    snakehead::shadow::root<12>(snk_roots_, a);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::root<10>(snk_roots_, a);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     const snakehead::Descriptor* e = &Color_type_;
-    snakehead::shadow::root<13>(snk_roots_, e);
+    snakehead::shadow::root<11>(snk_roots_, e);
     snakehead::print(snakehead::type_attr_name(e));
-    snakehead::shadow::root<13>(snk_roots_, e);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<11>(snk_roots_, e);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     const snakehead::Descriptor* i = &snakehead::int_type;
-    snakehead::shadow::root<14>(snk_roots_, i);
+    snakehead::shadow::root<12>(snk_roots_, i);
     snakehead::print(snakehead::type_attr_name(i), snakehead::type_repr(i));
-    snakehead::shadow::root<14>(snk_roots_, i);
-    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, i);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::type_repr(kinds[0]));
     snakehead::shadow::unroot<0>(snk_roots_);

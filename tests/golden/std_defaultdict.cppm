@@ -55,13 +55,13 @@ struct P : snakehead::Object {
     snakehead::Int n{};
 
     // L7: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L11: def seven() -> int:
-snakehead::Int seven();
+SNK_SMALL snakehead::Int seven();
 
 // L16: list
 struct lambda_closure_0 {

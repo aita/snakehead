@@ -24,7 +24,7 @@ struct A : snakehead::Object {
     snakehead::Int x{};
 
     // L8: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -36,7 +36,7 @@ struct B : A {
     static constexpr std::int64_t snk_h_value_x = 2;
 
     // L15: def get(self) -> int:
-    snakehead::Int get();
+    SNK_SMALL snakehead::Int get();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -84,7 +84,7 @@ struct IB : Box<snakehead::Int> {
     static constexpr std::int64_t snk_h_value_v = 9;
 
     // L27: def get(self) -> int:
-    snakehead::Int get();
+    SNK_SMALL snakehead::Int get();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -118,9 +118,9 @@ struct Tag : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int id{};
 
-    void init_();
+    SNK_SMALL void init_();
 
-    snakehead::Int next_id();
+    SNK_SMALL snakehead::Int next_id();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

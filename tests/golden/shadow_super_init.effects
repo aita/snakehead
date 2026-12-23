@@ -1,0 +1,13 @@
+Quiet.__enter__: noraise; noalloc
+Quiet.__exit__: noraise; noalloc
+Base.__init__: noraise; noalloc
+Derived.__init__: noraise; noalloc
+Below.__init__: noraise; may allocate: line 39 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Point.__post_init__: noraise; noalloc
+Placed.__init__: noraise; may allocate: line 61 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+text: noraise; may allocate: line 65 allocates a str
+Checked.__init__: may raise ValueError; noalloc
+Strict.__init__: may raise ValueError; may allocate: line 77 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 82 allocates a list
+$init: noraise; may allocate: line 17 allocates a Quiet object (it escapes: stored in a module variable at line 17)
+$start: noraise; may allocate: line 81 calls $init, which allocates a Quiet object (it escapes: stored in a module variable at line 17) (line 17)

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::tuple_len_truth {
 
 // L4: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "tuple_len_truth.py", 4};
     SNK_FRAME(void);

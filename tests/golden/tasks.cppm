@@ -39,7 +39,7 @@ struct Oops : snakehead::Exception {
     snakehead::Int code{};
 
     // L21: def __init__(self, code: int) -> None:
-    void init_(snakehead::Int code);
+    SNK_SMALL void init_(snakehead::Int code);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -51,13 +51,13 @@ struct Span : snakehead::Object {
     snakehead::str name{};
 
     // L27: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L30: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L33: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException* exc);
+    SNK_SMALL bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -68,9 +68,9 @@ struct Counter : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> ticks{};
 
-    void init_();
+    SNK_SMALL void init_();
 
-    snakehead::Coroutine<snakehead::Int>* tick(snakehead::Int n);
+    SNK_SMALL snakehead::Coroutine<snakehead::Int>* tick(snakehead::Int n);
 
     template <class T> snakehead::Coroutine<T>* double_(T x);
 
@@ -85,7 +85,7 @@ struct Score : snakehead::Object {
     snakehead::list<snakehead::str> log{};
 
     // L182: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -98,7 +98,7 @@ struct Lost : mockcore::FetchError {
     snakehead::Int code{};
 
     // L240: def __init__(self, code: int) -> None:
-    void init_(snakehead::Int code);
+    SNK_SMALL void init_(snakehead::Int code);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -690,7 +690,6 @@ template <class T> bool twice<T>::snk_h_step(snakehead::Awaitable*& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
             snakehead::shadow::root<1>(snk_roots_, out = awaiting_1);
@@ -705,7 +704,6 @@ template <class T> bool twice<T>::snk_h_step(snakehead::Awaitable*& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         if (snakehead::await_failed(awaiting_1)) {
             state = -1;
             return snakehead::raised_out(this);
@@ -870,7 +868,6 @@ template <class U> bool tagged<snakehead::Int, U>::snk_h_step(snakehead::Awaitab
     case 0:
         // L201: return x * 2 + len([tag, tag])
         returned = snakehead::own::add<1>(x_1 * 2, snakehead::len(snakehead::list<U>{tag, tag}));
-        snakehead::shadow::safe_point();
         state = -1;
         return false;
     }
@@ -969,7 +966,6 @@ template <class U> bool tagged<double, U>::snk_h_step(snakehead::Awaitable*& out
     case 0:
         // L201: return x * 2 + len([tag, tag])
         returned = x_2 * 2.0 + snakehead::to_float(snakehead::len(snakehead::list<U>{tag, tag}));
-        snakehead::shadow::safe_point();
         state = -1;
         return false;
     }

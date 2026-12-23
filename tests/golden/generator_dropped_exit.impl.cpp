@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::generator_dropped_exit {
 
 // L12: def __enter__(self) -> "Scope":
-Scope* Scope::enter_()
+SNK_SMALL Scope* Scope::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "generator_dropped_exit.py", 12};
     SNK_FRAME(Scope*);
@@ -29,7 +29,7 @@ Scope* Scope::enter_()
 }
 
 // L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> Literal[False]:
-bool Scope::exit_(snakehead::BaseException* exc)
+SNK_SMALL bool Scope::exit_(snakehead::BaseException* exc)
 {
     static constexpr snakehead::Function fn_{"__exit__", "generator_dropped_exit.py", 16};
     SNK_FRAME(bool);
@@ -95,15 +95,11 @@ bool scoped::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { with_1->exit_(nullptr); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::exit_with(with_1)) {
@@ -203,11 +199,8 @@ bool catching::snk_h_step(snakehead::Int& out)
         // L28: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::raised_is<snakehead::BaseException>()) {
@@ -215,7 +208,6 @@ bool catching::snk_h_step(snakehead::Int& out)
             e = snakehead::take_raised<snakehead::BaseException>();
             snakehead::shadow::safe_point();
             snakehead::generator_handle(this, e, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
             snakehead::print("caught", snakehead::type_attr_name(snakehead::type_of(e)));
             snakehead::shadow::safe_point();
@@ -225,16 +217,11 @@ bool catching::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
             snakehead::generator_unhandle(this, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
-        } else {
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            snakehead::shadow::safe_point();
+        } else if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;

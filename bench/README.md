@@ -37,6 +37,14 @@ release build), and CPython 3.13 or later. Builds go to `build/bench/`.
   tree. Under Snakehead 0.1 a stand-alone program never collected, and the plain row was
   allocation only.
 
+`bench/host_frames/` is the speed check: loads a C++ host drives frame by frame, as an engine does (`lcg`:
+draws of a generator as list indexes; `entities`: objects with int and float fields that pick, chase and strike;
+`tiles`: a tile map in lists; `churn`: objects made and dropped; `pool`: objects used again through a free list), a step of
+the collector after each frame. `speed.py` builds them in the release profile, compares their output with CPython's and
+counts the instructions a frame under valgrind, against `figures.json`, which also holds the figures of the release
+before. The CI's job `speed` fails when one is over by more than 3%; `--update` stores the new figures, for a change
+whose commit says why.
+
 `bench/shadow_stack/` measures something else: the cost of a shadow stack in generated code
 (docs/memory.md, "A shadow stack, measured"), each program built with and without frames
 (`measure.py`), and Snakehead 0.2 against 0.1 on the same programs (`versus.py`).

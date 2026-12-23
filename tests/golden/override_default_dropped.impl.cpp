@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module override_default_dropped;
@@ -27,10 +28,10 @@ double A::snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k)
 {
     SNK_LIB_FRAME(double);
     SNK_ENTER();
-    if ((snk_h_mask & 1) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
         x = 1.5;
     }
-    if ((snk_h_mask & 2) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 2ULL) != 0) {
         k = 2;
     }
     // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
@@ -50,7 +51,7 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::object_offset_of<A>};
 
 // L11: def g(self, x: float, *, k: int) -> float:
-double D::g(double x, snakehead::Int k)
+SNK_SMALL double D::g(double x, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 11};
     SNK_FRAME(double);
@@ -63,19 +64,19 @@ double D::snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k)
 {
     SNK_LIB_FRAME(double);
     SNK_ENTER();
-    if ((snk_h_mask & 3) == 3) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 3ULL) == 3) {
         // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("D.g() missing 1 required positional argument: 'x'"))),
                   11);
     }
-    if ((snk_h_mask & 3) == 1) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 3ULL) == 1) {
         // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("D.g() missing 1 required positional argument: 'x'"))),
                   11);
     }
-    if ((snk_h_mask & 3) == 2) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 3ULL) == 2) {
         // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("D.g() missing 1 required keyword-only argument: 'k'"))),

@@ -15,4 +15,4 @@ class Medal(creatures.Badge): heap dataclass
   dataclass eq repr; init(label: str, level: int = 1, metal: str = "gold")
 def tags() -> None: may raise TypeError, AttributeError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise RecursionError, TypeError, AttributeError, KeyboardInterrupt; may allocate
-cpp-interface 0ab710177d1febd37a0e04c43b1d14af
+cpp-interface ae8a4fac543e72319df4dcf7c57287dc

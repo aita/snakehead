@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::generator_fault_outside {
 
 // L9: def __init__(self, name: str) -> None:
-void Scope::init_(snakehead::str name)
+SNK_SMALL void Scope::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_fault_outside.py", 9};
     SNK_FRAME(void);
@@ -28,7 +28,7 @@ void Scope::init_(snakehead::str name)
 }
 
 // L12: def __enter__(self) -> "Scope":
-Scope* Scope::enter_()
+SNK_SMALL Scope* Scope::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "generator_fault_outside.py", 12};
     SNK_FRAME(Scope*);
@@ -38,7 +38,7 @@ Scope* Scope::enter_()
 }
 
 // L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-bool Scope::exit_(snakehead::BaseException* exc)
+SNK_SMALL bool Scope::exit_(snakehead::BaseException* exc)
 {
     static constexpr snakehead::Function fn_{"__exit__", "generator_fault_outside.py", 16};
     SNK_FRAME(bool);
@@ -336,22 +336,17 @@ bool stack::snk_h_step(snakehead::Int& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;

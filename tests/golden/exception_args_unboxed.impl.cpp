@@ -37,7 +37,7 @@ const snakehead::Descriptor Pos::descriptor{"Pos", nullptr, nullptr, "__main__",
                                             snakehead::Kind::Value};
 
 // L20: def __init__(self, pos: Pos, expected: list[str]) -> None:
-void ParseError::init_(const Pos& pos, snakehead::list<snakehead::str> expected)
+SNK_SMALL void ParseError::init_(const Pos& pos, snakehead::list<snakehead::str> expected)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_unboxed.py", 20};
     SNK_FRAME(void);
@@ -64,7 +64,7 @@ const snakehead::Descriptor ParseError::descriptor{"ParseError", &snakehead::Exc
                                                    snakehead::Exception>};
 
 // L26: def __init__(self, kind: Kind, where: tuple[int, int]) -> None:
-void KindError::init_(Kind kind, std::pair<snakehead::Int, snakehead::Int> where)
+SNK_SMALL void KindError::init_(Kind kind, std::pair<snakehead::Int, snakehead::Int> where)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_unboxed.py", 26};
     SNK_FRAME(void);
@@ -74,7 +74,6 @@ void KindError::init_(Kind kind, std::pair<snakehead::Int, snakehead::Int> where
     snakehead::shadow::root<1>(snk_roots_, where);
     snakehead::set_exception_args(this, snakehead::box(snakehead::str(enum_name_(kind))),
                                   snakehead::box(std::get<0>(where)));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, where);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();

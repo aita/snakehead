@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::super_init_late_nested {
 
 // L8: def __init__(self) -> None:
-void Base::init_()
+SNK_SMALL void Base::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_late_nested.py", 8};
     SNK_FRAME(void);
@@ -53,7 +53,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
                                              snakehead::object_offset_of<Base>};
 
 // L17: def __init__(self, k: int) -> None:
-void Under::init_(snakehead::Int k)
+SNK_SMALL void Under::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_late_nested.py", 17};
     SNK_FRAME(void);
@@ -66,15 +66,12 @@ void Under::init_(snakehead::Int k)
         SNK_CHECK(19);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::set_field(this, &Under::c, &Under::fields_set_,
                          0) = snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>{5});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
 }
 
 // L22: def show(self) -> None:
-void Under::show()
+SNK_SMALL void Under::show()
 {
     static constexpr snakehead::Function fn_{"show", "super_init_late_nested.py", 22};
     SNK_FRAME(void);
@@ -121,12 +118,11 @@ void Tried::init_()
     SNK_PASS
     snakehead::set_field(this, &Tried::c, &Tried::fields_set_,
                          0) = snakehead::stored<snakehead::str>(this, snakehead::str("x") * 40);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
 // L34: def show(self) -> None:
-void Tried::show()
+SNK_SMALL void Tried::show()
 {
     static constexpr snakehead::Function fn_{"show", "super_init_late_nested.py", 34};
     SNK_FRAME(void);
@@ -159,7 +155,7 @@ void Point::init_(snakehead::Int x)
 }
 
 // L42: def __post_init__(self) -> None:
-void Point::post_init_()
+SNK_SMALL void Point::post_init_()
 {
     static constexpr snakehead::Function fn_{"__post_init__", "super_init_late_nested.py", 42};
     SNK_FRAME(void);
@@ -207,7 +203,7 @@ void Named::init_()
 }
 
 // L56: def show(self) -> None:
-void Named::show()
+SNK_SMALL void Named::show()
 {
     static constexpr snakehead::Function fn_{"show", "super_init_late_nested.py", 56};
     SNK_FRAME(void);
@@ -238,7 +234,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "super_init_late_nested.py", 60};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Tried>, snakehead::stack<Named>, Under*, Tried*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Tried>, snakehead::stack<Named>, Tried*);
     snakehead::stack<Tried> tried_obj;
     snakehead::shadow::root<0>(snk_roots_, tried_obj);
     snakehead::stack<Named> named_obj;
@@ -252,11 +248,10 @@ void main()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    Under* u = snakehead::init_rooted(snakehead::make<Under>(), k);
-                    snakehead::shadow::root<2>(snk_roots_, u);
+                    Under* u = snakehead::init_rooted(snakehead::make<Under>(),
+                                                      snakehead::small(k));
                     SNK_CHECK(63);
                     u->show();
-                    snakehead::shadow::unroot<2>(snk_roots_);
                     SNK_CHECK(64);
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
@@ -266,11 +261,11 @@ void main()
         }
     }
     Tried* t = snakehead::init_rooted(tried_obj.make());
-    snakehead::shadow::root<3>(snk_roots_, t);
+    snakehead::shadow::root<2>(snk_roots_, t);
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
     t->show();
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(68);
     snakehead::try_(
         [&] {

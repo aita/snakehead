@@ -64,7 +64,7 @@ const snakehead::Descriptor V::descriptor{"V", nullptr, &V::gc_type, "__main__",
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L26: def __init__(self) -> None:
-void A::init_()
+SNK_SMALL void A::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "names_hidden_by_members.py", 26};
     SNK_FRAME(void);
@@ -104,6 +104,7 @@ snakehead::str A::go(Color c, V* v)
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
     snakehead::str tmp_2 = "mod" + NAME;
     snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::safe_point();
     double tmp_3 = ::snk::names_hidden_by_members::RATE + RATE;
     snakehead::str tmp_4 = snakehead::str(repr_text(c));
     snakehead::shadow::root<5>(snk_roots_, tmp_4);
@@ -130,7 +131,7 @@ snakehead::str A::go(Color c, V* v)
 }
 
 // L46: def total(self) -> int:
-snakehead::Int A::total()
+SNK_SMALL snakehead::Int A::total()
 {
     static constexpr snakehead::Function fn_{"total", "names_hidden_by_members.py", 46};
     SNK_FRAME(snakehead::Int);
@@ -188,13 +189,11 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int n)
     static constexpr snakehead::Function fn_{"<lambda>", "names_hidden_by_members.py", 51};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     return snakehead::abs_int(n - ::snk::names_hidden_by_members::LIMIT);
 }
 
 // L21: def free(n: int) -> int:
-snakehead::Int free(snakehead::Int n)
+SNK_SMALL snakehead::Int free(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"free", "names_hidden_by_members.py", 21};
     SNK_FRAME(snakehead::Int);

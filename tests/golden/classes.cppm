@@ -32,10 +32,10 @@ struct P {
     double y;
 
     // L20: def __add__(self, o: "P") -> "P":
-    P operator+(const P& o) const;
+    SNK_SMALL P operator+(const P& o) const;
 
     // L23: def norm1(self) -> float:
-    double norm1() const;
+    SNK_SMALL double norm1() const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -69,7 +69,7 @@ struct Box : snakehead::Object {
     bool opened{};
 
     // L34: def __init__(self, size: int) -> None:
-    void init_(snakehead::Int size);
+    SNK_SMALL void init_(snakehead::Int size);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -94,10 +94,10 @@ struct Base : snakehead::Object {
     snakehead::Int tag{};
 
     // L49: def __init__(self, tag: int) -> None:
-    void init_(snakehead::Int tag);
+    SNK_SMALL void init_(snakehead::Int tag);
 
     // L52: def describe(self) -> int:
-    snakehead::Int describe();
+    SNK_SMALL snakehead::Int describe();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -108,7 +108,7 @@ struct Derived : Base {
     static const snakehead::Descriptor descriptor;
 
     // L57: def twice(self) -> int:
-    snakehead::Int twice();
+    SNK_SMALL snakehead::Int twice();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -120,10 +120,10 @@ struct Cursor : snakehead::Object {
     snakehead::Int x{};
 
     // L62: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L65: def move(self, x: int) -> int:
-    snakehead::Int move(snakehead::Int x);
+    SNK_SMALL snakehead::Int move(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

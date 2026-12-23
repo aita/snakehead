@@ -37,9 +37,9 @@ struct B : A {
     static const snakehead::Descriptor descriptor;
     static constexpr bool t = false;
 
-    snakehead::list<snakehead::Int> snk_h_get0_c() override;
+    SNK_SMALL snakehead::list<snakehead::Int> snk_h_get0_c() override;
 
-    bool snk_h_get0_t() override;
+    SNK_SMALL bool snk_h_get0_t() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::module_var_augmented_unassigned {
 
 // L9: def f() -> None:
-void f()
+SNK_SMALL void f()
 {
     static constexpr snakehead::Function fn_{"f", "module_var_augmented_unassigned.py", 9};
     SNK_FRAME(void);
@@ -27,11 +27,10 @@ void f()
     snakehead::shadow::safe_point();
     ::snk::module_var_augmented_unassigned::s += "b";
     ::snk::module_var_augmented_unassigned::s = snakehead::stored_global<snakehead::str>(::snk::module_var_augmented_unassigned::s);
-    snakehead::shadow::safe_point();
 }
 
 // L14: def g() -> None:
-void g()
+SNK_SMALL void g()
 {
     static constexpr snakehead::Function fn_{"g", "module_var_augmented_unassigned.py", 14};
     SNK_FRAME(void);
@@ -41,14 +40,12 @@ void g()
                                             ::snk::module_var_augmented_unassigned::snk_h_set_n,
                                             snakehead::FaultKind::NameError,
                                             "name 'n' is not defined"));
-    snakehead::shadow::safe_point();
     ::snk::module_var_augmented_unassigned::n += 1;
     ::snk::module_var_augmented_unassigned::n = snakehead::stored_global<snakehead::Int>(::snk::module_var_augmented_unassigned::n);
-    snakehead::shadow::safe_point();
 }
 
 // L19: def h() -> None:
-void h()
+SNK_SMALL void h()
 {
     static constexpr snakehead::Function fn_{"h", "module_var_augmented_unassigned.py", 19};
     SNK_FRAME(void);
@@ -60,8 +57,8 @@ void h()
                                             "name 'xs' is not defined"));
     snakehead::shadow::safe_point();
     ::snk::module_var_augmented_unassigned::xs += snakehead::list<snakehead::Int>{2};
-    ::snk::module_var_augmented_unassigned::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::module_var_augmented_unassigned::xs);
     snakehead::shadow::safe_point();
+    ::snk::module_var_augmented_unassigned::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::module_var_augmented_unassigned::xs);
 }
 
 // L31: def inner() -> None:
@@ -80,7 +77,6 @@ void inner()
             snakehead::shadow::safe_point();
             ::snk::module_var_augmented_unassigned::n *= 2;
             ::snk::module_var_augmented_unassigned::n = snakehead::stored_global<snakehead::Int>(::snk::module_var_augmented_unassigned::n);
-            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
             snakehead::print("inner", snakehead::exception_str(e));
@@ -98,7 +94,6 @@ void inner()
     snakehead::shadow::safe_point();
     ::snk::module_var_augmented_unassigned::n -= 1;
     ::snk::module_var_augmented_unassigned::n = snakehead::stored_global<snakehead::Int>(::snk::module_var_augmented_unassigned::n);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::module_var(::snk::module_var_augmented_unassigned::n,
                                            ::snk::module_var_augmented_unassigned::snk_h_set_n,
                                            snakehead::FaultKind::NameError,
@@ -112,18 +107,15 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "module_var_augmented_unassigned.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::fn<void()>);
     if (snakehead::len(snakehead::sys::argv) > 50) {
         ::snk::module_var_augmented_unassigned::s = snakehead::stored_global<snakehead::str>("a");
-        snakehead::shadow::safe_point();
         ::snk::module_var_augmented_unassigned::snk_h_set_s = true;
         ::snk::module_var_augmented_unassigned::n = 1;
         ::snk::module_var_augmented_unassigned::snk_h_set_n = true;
         ::snk::module_var_augmented_unassigned::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1});
-        snakehead::shadow::safe_point();
         ::snk::module_var_augmented_unassigned::snk_h_set_xs = true;
     }
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::fn<void()>);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::fn<void()>>{::snk::module_var_augmented_unassigned::f,
                                                                    ::snk::module_var_augmented_unassigned::g,
@@ -149,6 +141,7 @@ void snk_h_top()
     }
     ::snk::module_var_augmented_unassigned::inner();
     SNK_CHECK(42);
+    snakehead::shadow::safe_point();
     ::snk::module_var_augmented_unassigned::g();
     SNK_CHECK(43);
 }

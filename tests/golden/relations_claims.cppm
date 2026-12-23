@@ -27,11 +27,11 @@ struct Ring : snakehead::Object {
     snakehead::Int at{};
 
     // L76: def __init__(self, size: int) -> None:
-    void init_(snakehead::Int size);
+    SNK_SMALL void init_(snakehead::Int size);
 
     // L80: @noraise
     // L81: def push(self, x: int) -> None:
-    void push(snakehead::Int x);
+    SNK_SMALL void push(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -44,7 +44,8 @@ snakehead::Int bisect(snakehead::list<snakehead::Int> xs, snakehead::Int x);
 // L20: @noraise
 // L21: @noalloc
 // L22: def between(xs: list[int], lo: int, hi: int) -> int:
-snakehead::Int between(snakehead::list<snakehead::Int> xs, snakehead::Int lo, snakehead::Int hi);
+SNK_SMALL snakehead::Int between(snakehead::list<snakehead::Int> xs, snakehead::Int lo,
+                                 snakehead::Int hi);
 
 // L28: @noraise
 // L29: @noalloc
@@ -66,7 +67,7 @@ snakehead::Int drain(snakehead::list<snakehead::Int> xs);
 
 // L68: @noraise
 // L69: def spread(total: int, parts: int) -> int:
-snakehead::Int spread(snakehead::Int total, snakehead::Int parts);
+SNK_SMALL snakehead::Int spread(snakehead::Int total, snakehead::Int parts);
 
 // L87: def caught(xs: list[int], i: int) -> int:
 // An index that is not proven still raises, and one after it is.

@@ -17,7 +17,7 @@ import snakehead;
 export namespace snk::launch::snk_u_main {
 
 // L6: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // launch/__main__.py's top, which the initialisation runs.
 void snk_h_top();

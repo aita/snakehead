@@ -45,10 +45,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> twice(snakehead::fn<snakehead::Int
     static constexpr snakehead::Function fn_{"twice", "decolib.py", 7};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f));
-    snakehead::shadow::root<0>(snk_roots_, f);
     ::snk::decolib::log.append("twice");
-    snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int(snakehead::Int)> wrapper = wrapper_closure_0{f};
     return wrapper;
 }
@@ -58,7 +55,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> twice(snakehead::fn<snakehead::Int
 namespace snk::decolib {
 
 // L16: @twice def inc(x: int) -> int:
-snakehead::Int _decorated_inc(snakehead::Int x)
+SNK_SMALL snakehead::Int _decorated_inc(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"inc", "decolib.py", 16};
     SNK_FRAME(snakehead::Int);
@@ -76,18 +73,13 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "decolib.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>);
     ::snk::decolib::log = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
     snakehead::shadow::safe_point();
     // L16: twice
     snakehead::fn<snakehead::Int(snakehead::Int)> twice_1 = ::snk::decolib::twice(::snk::decolib::_decorated_inc);
-    snakehead::shadow::root<0>(snk_roots_, twice_1);
     SNK_CHECK(16);
     ::snk::decolib::inc = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(twice_1);
-    snakehead::shadow::root<0>(snk_roots_, twice_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(16);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (decolib.py's top): it runs once, at the first import of the module (again after one that raised).

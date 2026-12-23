@@ -23,7 +23,7 @@ struct B : snakehead::Object {
     snakehead::Int n{};
 
     // L4: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -42,7 +42,7 @@ struct D : C {
     static const snakehead::Descriptor descriptor;
 
     // L13: def label(self) -> str:
-    snakehead::str label();
+    SNK_SMALL snakehead::str label();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

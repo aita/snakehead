@@ -14,6 +14,6 @@ import snakehead;
 export namespace snk::delete_::errno_ {
 
 // L1: def code() -> int:
-snakehead::Int code();
+SNK_SMALL snakehead::Int code();
 
 }  // namespace snk::delete_::errno_

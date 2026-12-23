@@ -20,7 +20,7 @@ import snakehead;
 export namespace snk::std_math {
 
 // L9: def show(x: float) -> str:
-snakehead::str show(double x);
+SNK_SMALL snakehead::str show(double x);
 
 // L13: def powers() -> None:
 void powers();
@@ -47,7 +47,7 @@ void arguments();
 void values();
 
 // L97: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // std_math.py's top, which the initialisation runs.
 void snk_h_top();

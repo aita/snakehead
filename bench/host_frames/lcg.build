@@ -1,0 +1,2 @@
+"""The load lcg and its host."""
+build(main="lcg_run.cpp")

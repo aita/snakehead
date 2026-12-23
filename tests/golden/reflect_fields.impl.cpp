@@ -46,7 +46,7 @@ void Drone::init_(double speed, snakehead::str label, snakehead::Int hp, Team te
 }
 
 // L32: def describe(self) -> str:
-snakehead::str Drone::describe()
+SNK_SMALL snakehead::str Drone::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "reflect_fields.py", 32};
     SNK_FRAME(snakehead::str);
@@ -105,7 +105,7 @@ const snakehead::Descriptor Scout::descriptor{"Scout", &Drone::descriptor, &Scou
                                               snakehead::ancestors<Drone>, &Scout_table_};
 
 // L43: def __init__(self, x: int, y: int) -> None:
-void Point::init_(snakehead::Int x, snakehead::Int y)
+SNK_SMALL void Point::init_(snakehead::Int x, snakehead::Int y)
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 43};
     SNK_FRAME(void);
@@ -132,7 +132,7 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
                                               &Point_table_};
 
 // L50: def __init__(self, x: int, y: int, z: int) -> None:
-void Point3::init_(snakehead::Int x, snakehead::Int y, snakehead::Int z)
+SNK_SMALL void Point3::init_(snakehead::Int x, snakehead::Int y, snakehead::Int z)
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 50};
     SNK_FRAME(void);
@@ -160,7 +160,7 @@ const snakehead::Descriptor Point3::descriptor{"Point3", &Point::descriptor, &Po
                                                snakehead::ancestors<Point>, &Point3_table_};
 
 // L57: def __init__(self) -> None:
-void Secret::init_()
+SNK_SMALL void Secret::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 57};
     SNK_FRAME(void);
@@ -170,7 +170,7 @@ void Secret::init_()
 }
 
 // L61: def pin(self) -> int:
-snakehead::Int Secret::pin()
+SNK_SMALL snakehead::Int Secret::pin()
 {
     static constexpr snakehead::Function fn_{"pin", "reflect_fields.py", 61};
     SNK_FRAME(snakehead::Int);
@@ -596,9 +596,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_6 = snakehead::len(tmp_8);
     snakehead::shadow::root<21>(snk_roots_, snk_u_6);
-    snakehead::shadow::root<20>(snk_roots_, tmp_8);
     snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::safe_point();
     double tmp_9 = snakehead::reflect::get<double, double>(s, "range_km", &snakehead::float_type);
     snakehead::shadow::root<16>(snk_roots_, s);
     SNK_CHECK(130);
@@ -769,18 +767,14 @@ void main()
     //           total += xs[i] + d.hp
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<38>(snk_roots_, i_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int i_to_1 = snakehead::len(xs);
     snakehead::shadow::root<39>(snk_roots_, i_to_1);
-    snakehead::shadow::root<36>(snk_roots_, xs);
-    snakehead::shadow::safe_point();
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     snakehead::shadow::root<38>(snk_roots_, i_from_1);
     snakehead::shadow::root<39>(snk_roots_, i_to_1);
-    snakehead::shadow::safe_point();
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::root<40>(snk_roots_, i_range_1);

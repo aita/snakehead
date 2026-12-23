@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::reflect_methods {
 
 // L9: def __init__(self, size: int) -> None:
-void Shape::init_(snakehead::Int size)
+SNK_SMALL void Shape::init_(snakehead::Int size)
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_methods.py", 9};
     SNK_FRAME(void);
@@ -36,7 +36,7 @@ snakehead::Int Shape::area()
 }
 
 // L15: def scaled(self, k: int) -> int:
-snakehead::Int Shape::scaled(snakehead::Int k)
+SNK_SMALL snakehead::Int Shape::scaled(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"scaled", "reflect_methods.py", 15};
     SNK_FRAME(snakehead::Int);
@@ -45,7 +45,7 @@ snakehead::Int Shape::scaled(snakehead::Int k)
 }
 
 // L18: def describe(self, prefix: str, n: int) -> str:
-snakehead::str Shape::describe(snakehead::str prefix, snakehead::Int n)
+SNK_SMALL snakehead::str Shape::describe(snakehead::str prefix, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"describe", "reflect_methods.py", 18};
     SNK_FRAME(snakehead::str);
@@ -57,7 +57,7 @@ snakehead::str Shape::describe(snakehead::str prefix, snakehead::Int n)
 }
 
 // L21: def reset(self) -> None:
-void Shape::reset()
+SNK_SMALL void Shape::reset()
 {
     static constexpr snakehead::Function fn_{"reset", "reflect_methods.py", 21};
     SNK_FRAME(void);
@@ -66,7 +66,7 @@ void Shape::reset()
 }
 
 // L25: def double(self) -> int:
-snakehead::Int Shape::double_()
+SNK_SMALL snakehead::Int Shape::double_()
 {
     static constexpr snakehead::Function fn_{"double", "reflect_methods.py", 25};
     SNK_FRAME(snakehead::Int);
@@ -87,7 +87,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
                                               snakehead::object_offset_of<Shape>};
 
 // L30: def area(self) -> int:
-snakehead::Int Square::area()
+SNK_SMALL snakehead::Int Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "reflect_methods.py", 30};
     SNK_FRAME(snakehead::Int);
@@ -96,7 +96,7 @@ snakehead::Int Square::area()
 }
 
 // L33: def diagonal(self) -> float:
-double Square::diagonal()
+SNK_SMALL double Square::diagonal()
 {
     static constexpr snakehead::Function fn_{"diagonal", "reflect_methods.py", 33};
     SNK_FRAME(double);
@@ -164,12 +164,10 @@ void call0(Shape* s, snakehead::str name)
                           39);
             } else if (snk_h_rmeth_name_39_12 == "diagonal") {
                 if (snakehead::is<Square>(snk_h_rmeth_obj_39_12)) {
-                    snakehead::shadow::root<3>(snk_roots_, snk_h_rmeth_obj_39_12);
                     // L39: reflect.method(s, name, int)
                     SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)) + "' is not a () -> int")),
                               39);
                 } else {
-                    snakehead::shadow::root<3>(snk_roots_, snk_h_rmeth_obj_39_12);
                     // L39: reflect.method(s, name, int)
                     SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)) + "' object has no attribute '" + snk_h_rmeth_name_39_12 + "'")),
                               39);
@@ -262,12 +260,10 @@ void main()
                   49);
     } else if (snk_h_rmeth_name_49_35 == "diagonal") {
         if (snakehead::is<Square>(snk_h_rmeth_obj_49_35)) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_rmeth_obj_49_35);
             // L49: reflect.method(s, "scaled", int, int)
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)) + "' is not a (int) -> int")),
                       49);
         } else {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_rmeth_obj_49_35);
             // L49: reflect.method(s, "scaled", int, int)
             SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)) + "' object has no attribute '" + snk_h_rmeth_name_49_35 + "'")),
                       49);
@@ -321,12 +317,10 @@ void main()
                   51);
     } else if (snk_h_rmeth_name_51_8 == "diagonal") {
         if (snakehead::is<Square>(snk_h_rmeth_obj_51_8)) {
-            snakehead::shadow::root<7>(snk_roots_, snk_h_rmeth_obj_51_8);
             // L51: reflect.method(s, "describe", str, str, int)
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)) + "' is not a (str, int) -> str")),
                       51);
         } else {
-            snakehead::shadow::root<7>(snk_roots_, snk_h_rmeth_obj_51_8);
             // L51: reflect.method(s, "describe", str, str, int)
             SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)) + "' object has no attribute '" + snk_h_rmeth_name_51_8 + "'")),
                       51);
@@ -394,23 +388,17 @@ void main()
                           56);
             } else if (snk_h_rmeth_name_56_12 == "diagonal") {
                 if (snakehead::is<Square>(snk_h_rmeth_obj_56_12)) {
-                    snakehead::shadow::root<14>(snk_roots_, snk_h_rmeth_obj_56_12);
                     // L56: reflect.method(s, "diagonal", float)
                     SNK_REQUIRE((snakehead::narrowed_ok<Square, Shape>(snk_h_rmeth_obj_56_12, nullptr)),
                                 56);
-                    snakehead::shadow::root<14>(snk_roots_, snk_h_rmeth_obj_56_12);
-                    snakehead::shadow::safe_point();
                     snakehead::shadow::root<13>(snk_roots_,
                                                 snk_h_rmeth_value_56_12 = snakehead::bind_method(snakehead::narrowed_cast<Square, Shape>(snk_h_rmeth_obj_56_12), &Square::diagonal));
-                    snakehead::shadow::root<14>(snk_roots_, snk_h_rmeth_obj_56_12);
                     snakehead::shadow::safe_point();
                 } else {
-                    snakehead::shadow::root<14>(snk_roots_, snk_h_rmeth_obj_56_12);
                     // L56: reflect.method(s, "diagonal", float)
                     SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)) + "' object has no attribute '" + snk_h_rmeth_name_56_12 + "'")),
                               56);
                 }
-                snakehead::shadow::safe_point();
             } else {
                 // L56: reflect.method(s, "diagonal", float)
                 SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)) + "' object has no attribute '" + snk_h_rmeth_name_56_12 + "'")),
@@ -471,23 +459,17 @@ void main()
                           61);
             } else if (snk_h_rmeth_name_61_8 == "diagonal") {
                 if (snakehead::is<Square>(snk_h_rmeth_obj_61_8)) {
-                    snakehead::shadow::root<18>(snk_roots_, snk_h_rmeth_obj_61_8);
                     // L61: reflect.method(Shape(2), "diagonal", float)
                     SNK_REQUIRE((snakehead::narrowed_ok<Square, Shape>(snk_h_rmeth_obj_61_8, nullptr)),
                                 61);
-                    snakehead::shadow::root<18>(snk_roots_, snk_h_rmeth_obj_61_8);
-                    snakehead::shadow::safe_point();
                     snakehead::shadow::root<17>(snk_roots_,
                                                 snk_h_rmeth_value_61_8 = snakehead::bind_method(snakehead::narrowed_cast<Square, Shape>(snk_h_rmeth_obj_61_8), &Square::diagonal));
-                    snakehead::shadow::root<18>(snk_roots_, snk_h_rmeth_obj_61_8);
                     snakehead::shadow::safe_point();
                 } else {
-                    snakehead::shadow::root<18>(snk_roots_, snk_h_rmeth_obj_61_8);
                     // L61: reflect.method(Shape(2), "diagonal", float)
                     SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)) + "' object has no attribute '" + snk_h_rmeth_name_61_8 + "'")),
                               61);
                 }
-                snakehead::shadow::safe_point();
             } else {
                 // L61: reflect.method(Shape(2), "diagonal", float)
                 SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)) + "' object has no attribute '" + snk_h_rmeth_name_61_8 + "'")),
@@ -536,12 +518,10 @@ void main()
                   64);
     } else if (snk_h_rmeth_name_64_8 == "diagonal") {
         if (snakehead::is<Square>(snk_h_rmeth_obj_64_8)) {
-            snakehead::shadow::root<21>(snk_roots_, snk_h_rmeth_obj_64_8);
             // L64: reflect.method(s, "reset", None)
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)) + "' is not a () -> None")),
                       64);
         } else {
-            snakehead::shadow::root<21>(snk_roots_, snk_h_rmeth_obj_64_8);
             // L64: reflect.method(s, "reset", None)
             SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)) + "' object has no attribute '" + snk_h_rmeth_name_64_8 + "'")),
                       64);
@@ -592,12 +572,10 @@ void main()
                   67);
     } else if (snk_h_rmeth_name_67_8 == "diagonal") {
         if (snakehead::is<Square>(snk_h_rmeth_obj_67_8)) {
-            snakehead::shadow::root<25>(snk_roots_, snk_h_rmeth_obj_67_8);
             // L67: reflect.as_method(getattr(s, "scaled"), int, int)
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)) + "' is not a (int) -> int")),
                       67);
         } else {
-            snakehead::shadow::root<25>(snk_roots_, snk_h_rmeth_obj_67_8);
             // L67: reflect.as_method(getattr(s, "scaled"), int, int)
             SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)) + "' object has no attribute '" + snk_h_rmeth_name_67_8 + "'")),
                       67);
@@ -654,12 +632,10 @@ void main()
                           70);
             } else if (snk_h_rmeth_name_70_8 == "diagonal") {
                 if (snakehead::is<Square>(snk_h_rmeth_obj_70_8)) {
-                    snakehead::shadow::root<30>(snk_roots_, snk_h_rmeth_obj_70_8);
                     // L70: reflect.as_method(getattr(s, "size"), int)
                     SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)) + "' is not a () -> int")),
                               70);
                 } else {
-                    snakehead::shadow::root<30>(snk_roots_, snk_h_rmeth_obj_70_8);
                     // L70: reflect.as_method(getattr(s, "size"), int)
                     SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)) + "' object has no attribute '" + snk_h_rmeth_name_70_8 + "'")),
                               70);
@@ -720,12 +696,10 @@ void main()
                           73);
             } else if (snk_h_rmeth_name_73_38 == "diagonal") {
                 if (snakehead::is<Square>(snk_h_rmeth_obj_73_38)) {
-                    snakehead::shadow::root<36>(snk_roots_, snk_h_rmeth_obj_73_38);
                     // L73: reflect.method(s, n, int) for n in ["area"]]
                     SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)) + "' is not a () -> int")),
                               73);
                 } else {
-                    snakehead::shadow::root<36>(snk_roots_, snk_h_rmeth_obj_73_38);
                     // L73: reflect.method(s, n, int) for n in ["area"]]
                     SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)) + "' object has no attribute '" + snk_h_rmeth_name_73_38 + "'")),
                               73);
@@ -738,7 +712,6 @@ void main()
             snakehead::shadow::unroot<37>(snk_roots_);
             snakehead::shadow::unroot<36>(snk_roots_);
             snk_h_comp_73_37.append(snk_h_rmeth_value_73_38);
-            snakehead::shadow::root<35>(snk_roots_, snk_h_rmeth_value_73_38);
             snakehead::shadow::unroot<35>(snk_roots_);
         }
     }

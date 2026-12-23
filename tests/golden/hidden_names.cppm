@@ -155,7 +155,7 @@ void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
 namespace snk::hidden_names {
 
 // L109: def _key_value() -> str:
-snakehead::str _key_value();
+SNK_SMALL snakehead::str _key_value();
 
 }  // namespace snk::hidden_names
 

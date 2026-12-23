@@ -30,13 +30,13 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next{};
 
     // L12: def __init__(self, value: int) -> None:
-    void init_(snakehead::Int value);
+    SNK_SMALL void init_(snakehead::Int value);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: def sign(x: int) -> str:
-snakehead::str sign(snakehead::Int x);
+SNK_SMALL snakehead::str sign(snakehead::Int x);
 
 // L27: def bounds(xs: list[int]) -> tuple[int, int]:
 std::pair<snakehead::Int, snakehead::Int> bounds(snakehead::list<snakehead::Int> xs);
@@ -51,7 +51,7 @@ Node* chain(snakehead::Int n);
 snakehead::Int total(Node* node);
 
 // L64: def first_value(node: Node | None) -> int:
-snakehead::Int first_value(Node* node);
+SNK_SMALL snakehead::Int first_value(Node* node);
 
 // L70: def main() -> None:
 void main();

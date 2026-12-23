@@ -109,10 +109,10 @@ struct Sq : snakehead::Object {
     snakehead::str Named{};
 
     // L13: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L17: def area(self) -> int:
-    snakehead::Int area();
+    SNK_SMALL snakehead::Int area();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -124,7 +124,7 @@ struct Other : snakehead::Object {
     snakehead::Int Shape{};
 
     // L22: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -133,7 +133,7 @@ struct Other : snakehead::Object {
 snakehead::Int tot(snakehead::list<snk_h_type_Shape*> xs);
 
 // L30: def loc(Shape: int) -> int:
-snakehead::Int loc(snakehead::Int Shape);
+SNK_SMALL snakehead::Int loc(snakehead::Int Shape);
 
 // L34: def name(n: Named) -> str:
 template <Named_protocol Named_n> snakehead::str name(Named_n n)

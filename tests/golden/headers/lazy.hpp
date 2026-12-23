@@ -18,7 +18,7 @@ namespace snk::lazy {
 inline snakehead::list<snakehead::Int> calls = snakehead::list<snakehead::Int>::of_object(nullptr);
 
 // L5: def made() -> list[int]:
-snakehead::list<snakehead::Int> made();
+SNK_SMALL snakehead::list<snakehead::Int> made();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

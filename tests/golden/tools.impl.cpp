@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::tools {
 
 // L18: def __init__(self, n: int) -> None:
-void Counter::init_(snakehead::Int n)
+SNK_SMALL void Counter::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "tools.py", 18};
     SNK_FRAME(void);
@@ -25,22 +25,15 @@ void Counter::init_(snakehead::Int n)
 }
 
 // L21: def bump(self) -> int:
-snakehead::Int Counter::bump()
+SNK_SMALL snakehead::Int Counter::bump()
 {
     static constexpr snakehead::Function fn_{"bump", "tools.py", 21};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L22: self.n = helper(self.n)
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int helper_1 = ::snk::tools::helper(n);
-    snakehead::shadow::root<1>(snk_roots_, helper_1);
     SNK_CHECK(22);
-    snakehead::shadow::safe_point();
     n = snakehead::stored<snakehead::Int>(this, helper_1);
-    snakehead::shadow::root<1>(snk_roots_, helper_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     return n;
 }
 
@@ -57,7 +50,7 @@ const snakehead::Descriptor Counter::descriptor{"tools.Counter", nullptr, &Count
                                                 snakehead::object_offset_of<Counter>};
 
 // L5: def double(n: int) -> int:
-snakehead::Int double_(snakehead::Int n)
+SNK_SMALL snakehead::Int double_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"double", "tools.py", 5};
     SNK_FRAME(snakehead::Int);
@@ -66,7 +59,7 @@ snakehead::Int double_(snakehead::Int n)
 }
 
 // L9: def triple(n: int) -> int:
-snakehead::Int triple(snakehead::Int n)
+SNK_SMALL snakehead::Int triple(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"triple", "tools.py", 9};
     SNK_FRAME(snakehead::Int);
@@ -79,7 +72,7 @@ snakehead::Int triple(snakehead::Int n)
 namespace snk::tools {
 
 // L13: def helper(n: int) -> int:
-snakehead::Int helper(snakehead::Int n)
+SNK_SMALL snakehead::Int helper(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"helper", "tools.py", 13};
     SNK_FRAME(snakehead::Int);
@@ -92,7 +85,7 @@ snakehead::Int helper(snakehead::Int n)
 namespace snk::tools {
 
 // L26: def lookup(key: str) -> int:
-snakehead::Int lookup(snakehead::str key)
+SNK_SMALL snakehead::Int lookup(snakehead::str key)
 {
     static constexpr snakehead::Function fn_{"lookup", "tools.py", 26};
     SNK_FRAME(snakehead::Int);

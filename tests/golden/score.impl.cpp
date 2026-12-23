@@ -33,7 +33,6 @@ void Board::reset()
     SNK_ENTER();
     ::snk::score::SCORE = 0;
     ::snk::score::HISTORY = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0});
-    snakehead::shadow::safe_point();
 }
 
 ticker::ticker(snakehead::Int n) : n(n) {}
@@ -52,7 +51,6 @@ bool ticker::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         _from_1 = snakehead::Int(0);
-        snakehead::shadow::safe_point();
         _to_1 = n;
         _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
         snakehead::shadow::safe_point();
@@ -122,20 +120,18 @@ const snakehead::Descriptor ticker::descriptor{"ticker", nullptr, &ticker::gc_ty
                                                snakehead::object_offset_of<ticker>};
 
 // L10: def add(n: int) -> None:
-void add(snakehead::Int n)
+SNK_SMALL void add(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"add", "score.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::score::SCORE += n;
     ::snk::score::SCORE = snakehead::stored_global<snakehead::Int>(::snk::score::SCORE);
-    snakehead::shadow::safe_point();
     ::snk::score::HISTORY.append(::snk::score::SCORE);
-    snakehead::shadow::safe_point();
 }
 
 // L16: def rename(s: str) -> None:
-void rename(snakehead::str s)
+SNK_SMALL void rename(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"rename", "score.py", 16};
     SNK_FRAME(void);
@@ -150,7 +146,6 @@ void bump_closure_0::operator()()
     SNK_ENTER();
     ::snk::score::TICKS += 10;
     ::snk::score::TICKS = snakehead::stored_global<snakehead::Int>(::snk::score::TICKS);
-    snakehead::shadow::safe_point();
 }
 
 void bump_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -181,7 +176,6 @@ void snk_h_top()
     ::snk::score::HISTORY = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
     snakehead::shadow::safe_point();
     ::snk::score::NAME = snakehead::stored_global<snakehead::str>("none");
-    snakehead::shadow::safe_point();
     ::snk::score::TICKS = 0;
 }
 

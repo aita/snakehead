@@ -47,8 +47,8 @@ snakehead::str dedent(snakehead::str text)
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS(snakehead::ctx(), decltype(text), snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::list<snakehead::str> lines = text.split("\n");
     snakehead::shadow::root<1>(snk_roots_, lines);
@@ -59,11 +59,7 @@ snakehead::str dedent(snakehead::str text)
     for (snakehead::str snk_h_v_ln_42_22 : lines) {
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
         if (snakehead::len(snk_h_v_ln_42_22) != 0 && !snk_h_v_ln_42_22.isspace_()) {
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
             snk_h_comp_42_22.append(snk_h_v_ln_42_22);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
-        } else {
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
         }
     }
     snakehead::list<snakehead::str> non_blank_lines = snk_h_comp_42_22;
@@ -73,13 +69,11 @@ snakehead::str dedent(snakehead::str text)
     snakehead::str value_1;
     snakehead::shadow::root<5>(snk_roots_, value_1);
     if (snakehead::len(non_blank_lines) != 0) {
-        snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
         snakehead::str tmp_1 = snakehead::list_min(non_blank_lines);
         snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
         SNK_CHECK(43);
         snakehead::shadow::root<5>(snk_roots_, value_1 = tmp_1);
     } else {
-        snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
         snakehead::shadow::root<5>(snk_roots_, value_1 = "");
     }
     snakehead::str l1 = value_1;
@@ -89,36 +83,29 @@ snakehead::str dedent(snakehead::str text)
     snakehead::str value_2;
     snakehead::shadow::root<7>(snk_roots_, value_2);
     if (snakehead::len(non_blank_lines) != 0) {
-        snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
         snakehead::str tmp_2 = snakehead::list_max(non_blank_lines);
         snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
         SNK_CHECK(44);
         snakehead::shadow::root<7>(snk_roots_, value_2 = tmp_2);
     } else {
-        snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
         snakehead::shadow::root<7>(snk_roots_, value_2 = "");
     }
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::str l2 = value_2;
-    snakehead::shadow::root<8>(snk_roots_, l2);
     snakehead::shadow::unroot<7>(snk_roots_);
     std::int64_t margin = 0;
-    while (margin < snakehead::len(l1) && l1.unchecked(margin) == l2[margin] && snakehead::text_has(" \t",
-                                                                                                    l1.code_unchecked(margin))) {
-        snakehead::shadow::root<6>(snk_roots_, l1);
+    while (snakehead::small(margin) < snakehead::len(l1) && l1.unchecked(margin) == l2[margin] && snakehead::text_has(" \t",
+                                                                                                                      l1.code_unchecked(margin))) {
         margin += 1;
     }
-    snakehead::shadow::root<6>(snk_roots_, l1);
     snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     // L50: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
     snakehead::list<snakehead::str> snk_h_comp_50_21;
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_50_21);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_50_21);
     for (snakehead::str snk_h_v_ln_50_21 : lines) {
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_ln_50_21);
+        snakehead::shadow::root<9>(snk_roots_, snk_h_v_ln_50_21);
         snk_h_comp_50_21.append(!snk_h_v_ln_50_21.isspace_() ? snk_h_v_ln_50_21.slice(margin,
                                                                                       snakehead::len(snk_h_v_ln_50_21)) : "");
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_ln_50_21);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     return snakehead::str("\n").join(snk_h_comp_50_21);
@@ -137,34 +124,35 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
     SNK_LIB_FRAME(snakehead::str);
     snakehead::list<snakehead::str> prefixed_lines;
     SNK_ROOTS(snakehead::ctx(), decltype(text), decltype(prefix), decltype(predicate),
-              snakehead::list<snakehead::str>, snakehead::str);
+              snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::shadow::root<1>(snk_roots_, prefix);
     snakehead::shadow::root<2>(snk_roots_, predicate);
     snakehead::shadow::root<3>(snk_roots_, prefixed_lines);
-    for (snakehead::str line : text.splitlines(true)) {
-        snakehead::shadow::root<4>(snk_roots_, line);
-        // L65: if (not line.isspace()) if predicate is None else predicate(line):
-        //          prefixed_lines.append(prefix)
-        bool value_1;
-        if (predicate == nullptr) {
-            value_1 = !line.isspace_();
-        } else {
-            bool result_1 = predicate(line);
-            snakehead::shadow::root<4>(snk_roots_, line);
-            SNK_CHECK(65);
-            value_1 = result_1;
+    {
+        auto&& snk_held_1 = text.splitlines(true);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
+        for (snakehead::str line : snk_held_1) {
+            snakehead::shadow::root<5>(snk_roots_, line);
+            // L65: if (not line.isspace()) if predicate is None else predicate(line):
+            //          prefixed_lines.append(prefix)
+            bool value_1;
+            if (predicate == nullptr) {
+                value_1 = !line.isspace_();
+            } else {
+                bool result_1 = predicate(line);
+                snakehead::shadow::root<5>(snk_roots_, line);
+                SNK_CHECK(65);
+                value_1 = result_1;
+            }
+            if (value_1) {
+                prefixed_lines.append(prefix);
+            }
+            prefixed_lines.append(line);
         }
-        if (value_1) {
-            prefixed_lines.append(prefix);
-            snakehead::shadow::root<1>(snk_roots_, prefix);
-        }
-        prefixed_lines.append(line);
-        snakehead::shadow::root<4>(snk_roots_, line);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::str("").join(prefixed_lines);
 }
 

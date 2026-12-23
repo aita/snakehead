@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::eq_raises_checked {
 
 // L8: def __init__(self, v: int) -> None:
-void Strict::init_(snakehead::Int v)
+SNK_SMALL void Strict::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_raises_checked.py", 8};
     SNK_FRAME(void);
@@ -87,7 +87,7 @@ const snakehead::Descriptor Strict::descriptor{"Strict", nullptr, &Strict::gc_ty
                                                snakehead::object_offset_of<Strict>};
 
 // L24: def check(a: Strict, b: Strict) -> bool:
-bool check(Strict* a, Strict* b)
+SNK_SMALL bool check(Strict* a, Strict* b)
 {
     static constexpr snakehead::Function fn_{"check", "eq_raises_checked.py", 24};
     SNK_FRAME(bool);

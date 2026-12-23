@@ -47,7 +47,7 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(x), decltype(lo), decltype(hi),
-              snakehead::Int, snakehead::Int);
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::root<2>(snk_roots_, lo);
@@ -61,15 +61,12 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
     snakehead::shadow::root<4>(snk_roots_, end);
     snakehead::shadow::root<3>(snk_roots_, hi);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::unroot<3>(snk_roots_);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-        snakehead::shadow::root<5>(snk_roots_, mid);
         if (x < a[mid]) {
             snakehead::shadow::root<4>(snk_roots_, end = mid);
         } else {
-            snakehead::shadow::root<2>(snk_roots_, lo = mid.value() + 1);
+            snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         }
     }
     return lo;
@@ -95,7 +92,7 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(x), decltype(lo), decltype(hi),
-              snakehead::Int, snakehead::Int);
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::root<2>(snk_roots_, lo);
@@ -109,13 +106,10 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
     snakehead::shadow::root<4>(snk_roots_, end);
     snakehead::shadow::root<3>(snk_roots_, hi);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::unroot<3>(snk_roots_);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-        snakehead::shadow::root<5>(snk_roots_, mid);
         if (a[mid] < x) {
-            snakehead::shadow::root<2>(snk_roots_, lo = mid.value() + 1);
+            snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         } else {
             snakehead::shadow::root<4>(snk_roots_, end = mid);
         }

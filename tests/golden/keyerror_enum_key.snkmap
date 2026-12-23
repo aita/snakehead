@@ -38,9 +38,9 @@ l 62 106
 l 107 119
 120 24 try:
 124 52 fs = frozenset([Col.G])
-133 53 s2 = {Col.R}
-136 54 t = frozenset({Col.G})
-145 55 print(len(s2), fs == t, Col.G in fs, len(fs))
-151 56 print(len({fs, t}), set([Col.G]) == {Col.G})
-f 25 164 1 <module>
-167 16 de: dict[Col, int] = {}
+131 53 s2 = {Col.R}
+133 54 t = frozenset({Col.G})
+140 55 print(len(s2), fs == t, Col.G in fs, len(fs))
+146 56 print(len({fs, t}), set([Col.G]) == {Col.G})
+f 25 158 1 <module>
+161 16 de: dict[Col, int] = {}

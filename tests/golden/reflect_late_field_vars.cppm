@@ -37,7 +37,7 @@ struct Base : snakehead::Object {
     bool ready{};
 
     // L11: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L15: def announce(self) -> None:
     virtual void announce();
@@ -70,7 +70,7 @@ struct Child : Base {
     snakehead::FieldOrder<2> fields_order_;   // the order of first assignments, for vars()
 
     // L20: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L24: def announce(self) -> None:
     void announce() override;

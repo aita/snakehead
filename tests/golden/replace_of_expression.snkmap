@@ -20,9 +20,9 @@ f 96 105 28 ch
 f 109 119 33 later
 122 24 h = H(A(1, "z"), None)
 151 25 print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
-201 38 print(replace(ch(h).a, x=later(h)), h)
-218 39 hh = H(A(1, "a"), H(A(2, "b"), None))
-222 40 if hh.b is not None:
-226 41 print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
-f 123 283 1 <module>
-286 24 h = H(A(1, "z"), None)
+195 38 print(replace(ch(h).a, x=later(h)), h)
+212 39 hh = H(A(1, "a"), H(A(2, "b"), None))
+216 40 if hh.b is not None:
+220 41 print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
+f 123 271 1 <module>
+274 24 h = H(A(1, "z"), None)

@@ -35,530 +35,266 @@ void Wide::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_wide.py", 17};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(k));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::set_field(this, &Wide::f000, &Wide::fields_set_, 0, &Wide::fields_order_,
                          0) = snakehead::stored<snakehead::Int>(this, k + 0);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f001, &Wide::fields_set_, 1, &Wide::fields_order_,
                          1) = snakehead::stored<snakehead::Int>(this, k + 1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f002, &Wide::fields_set_, 2, &Wide::fields_order_,
                          2) = snakehead::stored<snakehead::Int>(this, k + 2);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f003, &Wide::fields_set_, 3, &Wide::fields_order_,
                          3) = snakehead::stored<snakehead::Int>(this, k + 3);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f004, &Wide::fields_set_, 4, &Wide::fields_order_,
                          4) = snakehead::stored<snakehead::Int>(this, k + 4);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f005, &Wide::fields_set_, 5, &Wide::fields_order_,
                          5) = snakehead::stored<snakehead::Int>(this, k + 5);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f006, &Wide::fields_set_, 6, &Wide::fields_order_,
                          6) = snakehead::stored<snakehead::Int>(this, k + 6);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f007, &Wide::fields_set_, 7, &Wide::fields_order_,
                          7) = snakehead::stored<snakehead::Int>(this, k + 7);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f008, &Wide::fields_set_, 8, &Wide::fields_order_,
                          8) = snakehead::stored<snakehead::Int>(this, k + 8);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f009, &Wide::fields_set_, 9, &Wide::fields_order_,
                          9) = snakehead::stored<snakehead::Int>(this, k + 9);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f010, &Wide::fields_set_, 10, &Wide::fields_order_,
                          10) = snakehead::stored<snakehead::Int>(this, k + 10);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f011, &Wide::fields_set_, 11, &Wide::fields_order_,
                          11) = snakehead::stored<snakehead::Int>(this, k + 11);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f012, &Wide::fields_set_, 12, &Wide::fields_order_,
                          12) = snakehead::stored<snakehead::Int>(this, k + 12);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f013, &Wide::fields_set_, 13, &Wide::fields_order_,
                          13) = snakehead::stored<snakehead::Int>(this, k + 13);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f014, &Wide::fields_set_, 14, &Wide::fields_order_,
                          14) = snakehead::stored<snakehead::Int>(this, k + 14);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f015, &Wide::fields_set_, 15, &Wide::fields_order_,
                          15) = snakehead::stored<snakehead::Int>(this, k + 15);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f016, &Wide::fields_set_, 16, &Wide::fields_order_,
                          16) = snakehead::stored<snakehead::Int>(this, k + 16);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f017, &Wide::fields_set_, 17, &Wide::fields_order_,
                          17) = snakehead::stored<snakehead::Int>(this, k + 17);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f018, &Wide::fields_set_, 18, &Wide::fields_order_,
                          18) = snakehead::stored<snakehead::Int>(this, k + 18);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f019, &Wide::fields_set_, 19, &Wide::fields_order_,
                          19) = snakehead::stored<snakehead::Int>(this, k + 19);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f020, &Wide::fields_set_, 20, &Wide::fields_order_,
                          20) = snakehead::stored<snakehead::Int>(this, k + 20);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f021, &Wide::fields_set_, 21, &Wide::fields_order_,
                          21) = snakehead::stored<snakehead::Int>(this, k + 21);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f022, &Wide::fields_set_, 22, &Wide::fields_order_,
                          22) = snakehead::stored<snakehead::Int>(this, k + 22);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f023, &Wide::fields_set_, 23, &Wide::fields_order_,
                          23) = snakehead::stored<snakehead::Int>(this, k + 23);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f024, &Wide::fields_set_, 24, &Wide::fields_order_,
                          24) = snakehead::stored<snakehead::Int>(this, k + 24);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f025, &Wide::fields_set_, 25, &Wide::fields_order_,
                          25) = snakehead::stored<snakehead::Int>(this, k + 25);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f026, &Wide::fields_set_, 26, &Wide::fields_order_,
                          26) = snakehead::stored<snakehead::Int>(this, k + 26);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f027, &Wide::fields_set_, 27, &Wide::fields_order_,
                          27) = snakehead::stored<snakehead::Int>(this, k + 27);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f028, &Wide::fields_set_, 28, &Wide::fields_order_,
                          28) = snakehead::stored<snakehead::Int>(this, k + 28);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f029, &Wide::fields_set_, 29, &Wide::fields_order_,
                          29) = snakehead::stored<snakehead::Int>(this, k + 29);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f030, &Wide::fields_set_, 30, &Wide::fields_order_,
                          30) = snakehead::stored<snakehead::Int>(this, k + 30);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f031, &Wide::fields_set_, 31, &Wide::fields_order_,
                          31) = snakehead::stored<snakehead::Int>(this, k + 31);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f032, &Wide::fields_set_, 32, &Wide::fields_order_,
                          32) = snakehead::stored<snakehead::Int>(this, k + 32);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f033, &Wide::fields_set_, 33, &Wide::fields_order_,
                          33) = snakehead::stored<snakehead::Int>(this, k + 33);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f034, &Wide::fields_set_, 34, &Wide::fields_order_,
                          34) = snakehead::stored<snakehead::Int>(this, k + 34);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f035, &Wide::fields_set_, 35, &Wide::fields_order_,
                          35) = snakehead::stored<snakehead::Int>(this, k + 35);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f036, &Wide::fields_set_, 36, &Wide::fields_order_,
                          36) = snakehead::stored<snakehead::Int>(this, k + 36);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f037, &Wide::fields_set_, 37, &Wide::fields_order_,
                          37) = snakehead::stored<snakehead::Int>(this, k + 37);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f038, &Wide::fields_set_, 38, &Wide::fields_order_,
                          38) = snakehead::stored<snakehead::Int>(this, k + 38);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f039, &Wide::fields_set_, 39, &Wide::fields_order_,
                          39) = snakehead::stored<snakehead::Int>(this, k + 39);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f040, &Wide::fields_set_, 40, &Wide::fields_order_,
                          40) = snakehead::stored<snakehead::Int>(this, k + 40);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f041, &Wide::fields_set_, 41, &Wide::fields_order_,
                          41) = snakehead::stored<snakehead::Int>(this, k + 41);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f042, &Wide::fields_set_, 42, &Wide::fields_order_,
                          42) = snakehead::stored<snakehead::Int>(this, k + 42);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f043, &Wide::fields_set_, 43, &Wide::fields_order_,
                          43) = snakehead::stored<snakehead::Int>(this, k + 43);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f044, &Wide::fields_set_, 44, &Wide::fields_order_,
                          44) = snakehead::stored<snakehead::Int>(this, k + 44);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f045, &Wide::fields_set_, 45, &Wide::fields_order_,
                          45) = snakehead::stored<snakehead::Int>(this, k + 45);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f046, &Wide::fields_set_, 46, &Wide::fields_order_,
                          46) = snakehead::stored<snakehead::Int>(this, k + 46);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f047, &Wide::fields_set_, 47, &Wide::fields_order_,
                          47) = snakehead::stored<snakehead::Int>(this, k + 47);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f048, &Wide::fields_set_, 48, &Wide::fields_order_,
                          48) = snakehead::stored<snakehead::Int>(this, k + 48);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f049, &Wide::fields_set_, 49, &Wide::fields_order_,
                          49) = snakehead::stored<snakehead::Int>(this, k + 49);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f050, &Wide::fields_set_, 50, &Wide::fields_order_,
                          50) = snakehead::stored<snakehead::Int>(this, k + 50);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f051, &Wide::fields_set_, 51, &Wide::fields_order_,
                          51) = snakehead::stored<snakehead::Int>(this, k + 51);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f052, &Wide::fields_set_, 52, &Wide::fields_order_,
                          52) = snakehead::stored<snakehead::Int>(this, k + 52);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f053, &Wide::fields_set_, 53, &Wide::fields_order_,
                          53) = snakehead::stored<snakehead::Int>(this, k + 53);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f054, &Wide::fields_set_, 54, &Wide::fields_order_,
                          54) = snakehead::stored<snakehead::Int>(this, k + 54);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f055, &Wide::fields_set_, 55, &Wide::fields_order_,
                          55) = snakehead::stored<snakehead::Int>(this, k + 55);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f056, &Wide::fields_set_, 56, &Wide::fields_order_,
                          56) = snakehead::stored<snakehead::Int>(this, k + 56);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f057, &Wide::fields_set_, 57, &Wide::fields_order_,
                          57) = snakehead::stored<snakehead::Int>(this, k + 57);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f058, &Wide::fields_set_, 58, &Wide::fields_order_,
                          58) = snakehead::stored<snakehead::Int>(this, k + 58);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f059, &Wide::fields_set_, 59, &Wide::fields_order_,
                          59) = snakehead::stored<snakehead::Int>(this, k + 59);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f060, &Wide::fields_set_, 60, &Wide::fields_order_,
                          60) = snakehead::stored<snakehead::Int>(this, k + 60);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f061, &Wide::fields_set_, 61, &Wide::fields_order_,
                          61) = snakehead::stored<snakehead::Int>(this, k + 61);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f062, &Wide::fields_set_, 62, &Wide::fields_order_,
                          62) = snakehead::stored<snakehead::Int>(this, k + 62);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f063, &Wide::fields_set_, 63, &Wide::fields_order_,
                          63) = snakehead::stored<snakehead::Int>(this, k + 63);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_,
                          64) = snakehead::stored<snakehead::Int>(this, k + 64);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f065, &Wide::fields_set_, 65, &Wide::fields_order_,
                          65) = snakehead::stored<snakehead::Int>(this, k + 65);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f066, &Wide::fields_set_, 66, &Wide::fields_order_,
                          66) = snakehead::stored<snakehead::Int>(this, k + 66);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f067, &Wide::fields_set_, 67, &Wide::fields_order_,
                          67) = snakehead::stored<snakehead::Int>(this, k + 67);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f068, &Wide::fields_set_, 68, &Wide::fields_order_,
                          68) = snakehead::stored<snakehead::Int>(this, k + 68);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f069, &Wide::fields_set_, 69, &Wide::fields_order_,
                          69) = snakehead::stored<snakehead::Int>(this, k + 69);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f070, &Wide::fields_set_, 70, &Wide::fields_order_,
                          70) = snakehead::stored<snakehead::Int>(this, k + 70);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f071, &Wide::fields_set_, 71, &Wide::fields_order_,
                          71) = snakehead::stored<snakehead::Int>(this, k + 71);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f072, &Wide::fields_set_, 72, &Wide::fields_order_,
                          72) = snakehead::stored<snakehead::Int>(this, k + 72);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f073, &Wide::fields_set_, 73, &Wide::fields_order_,
                          73) = snakehead::stored<snakehead::Int>(this, k + 73);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f074, &Wide::fields_set_, 74, &Wide::fields_order_,
                          74) = snakehead::stored<snakehead::Int>(this, k + 74);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f075, &Wide::fields_set_, 75, &Wide::fields_order_,
                          75) = snakehead::stored<snakehead::Int>(this, k + 75);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f076, &Wide::fields_set_, 76, &Wide::fields_order_,
                          76) = snakehead::stored<snakehead::Int>(this, k + 76);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f077, &Wide::fields_set_, 77, &Wide::fields_order_,
                          77) = snakehead::stored<snakehead::Int>(this, k + 77);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f078, &Wide::fields_set_, 78, &Wide::fields_order_,
                          78) = snakehead::stored<snakehead::Int>(this, k + 78);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f079, &Wide::fields_set_, 79, &Wide::fields_order_,
                          79) = snakehead::stored<snakehead::Int>(this, k + 79);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f080, &Wide::fields_set_, 80, &Wide::fields_order_,
                          80) = snakehead::stored<snakehead::Int>(this, k + 80);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f081, &Wide::fields_set_, 81, &Wide::fields_order_,
                          81) = snakehead::stored<snakehead::Int>(this, k + 81);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f082, &Wide::fields_set_, 82, &Wide::fields_order_,
                          82) = snakehead::stored<snakehead::Int>(this, k + 82);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f083, &Wide::fields_set_, 83, &Wide::fields_order_,
                          83) = snakehead::stored<snakehead::Int>(this, k + 83);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f084, &Wide::fields_set_, 84, &Wide::fields_order_,
                          84) = snakehead::stored<snakehead::Int>(this, k + 84);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f085, &Wide::fields_set_, 85, &Wide::fields_order_,
                          85) = snakehead::stored<snakehead::Int>(this, k + 85);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f086, &Wide::fields_set_, 86, &Wide::fields_order_,
                          86) = snakehead::stored<snakehead::Int>(this, k + 86);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f087, &Wide::fields_set_, 87, &Wide::fields_order_,
                          87) = snakehead::stored<snakehead::Int>(this, k + 87);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f088, &Wide::fields_set_, 88, &Wide::fields_order_,
                          88) = snakehead::stored<snakehead::Int>(this, k + 88);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f089, &Wide::fields_set_, 89, &Wide::fields_order_,
                          89) = snakehead::stored<snakehead::Int>(this, k + 89);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f090, &Wide::fields_set_, 90, &Wide::fields_order_,
                          90) = snakehead::stored<snakehead::Int>(this, k + 90);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f091, &Wide::fields_set_, 91, &Wide::fields_order_,
                          91) = snakehead::stored<snakehead::Int>(this, k + 91);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f092, &Wide::fields_set_, 92, &Wide::fields_order_,
                          92) = snakehead::stored<snakehead::Int>(this, k + 92);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f093, &Wide::fields_set_, 93, &Wide::fields_order_,
                          93) = snakehead::stored<snakehead::Int>(this, k + 93);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f094, &Wide::fields_set_, 94, &Wide::fields_order_,
                          94) = snakehead::stored<snakehead::Int>(this, k + 94);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f095, &Wide::fields_set_, 95, &Wide::fields_order_,
                          95) = snakehead::stored<snakehead::Int>(this, k + 95);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f096, &Wide::fields_set_, 96, &Wide::fields_order_,
                          96) = snakehead::stored<snakehead::Int>(this, k + 96);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f097, &Wide::fields_set_, 97, &Wide::fields_order_,
                          97) = snakehead::stored<snakehead::Int>(this, k + 97);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f098, &Wide::fields_set_, 98, &Wide::fields_order_,
                          98) = snakehead::stored<snakehead::Int>(this, k + 98);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f099, &Wide::fields_set_, 99, &Wide::fields_order_,
                          99) = snakehead::stored<snakehead::Int>(this, k + 99);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f100, &Wide::fields_set_, 100, &Wide::fields_order_,
                          100) = snakehead::stored<snakehead::Int>(this, k + 100);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f101, &Wide::fields_set_, 101, &Wide::fields_order_,
                          101) = snakehead::stored<snakehead::Int>(this, k + 101);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f102, &Wide::fields_set_, 102, &Wide::fields_order_,
                          102) = snakehead::stored<snakehead::Int>(this, k + 102);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f103, &Wide::fields_set_, 103, &Wide::fields_order_,
                          103) = snakehead::stored<snakehead::Int>(this, k + 103);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f104, &Wide::fields_set_, 104, &Wide::fields_order_,
                          104) = snakehead::stored<snakehead::Int>(this, k + 104);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f105, &Wide::fields_set_, 105, &Wide::fields_order_,
                          105) = snakehead::stored<snakehead::Int>(this, k + 105);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f106, &Wide::fields_set_, 106, &Wide::fields_order_,
                          106) = snakehead::stored<snakehead::Int>(this, k + 106);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f107, &Wide::fields_set_, 107, &Wide::fields_order_,
                          107) = snakehead::stored<snakehead::Int>(this, k + 107);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f108, &Wide::fields_set_, 108, &Wide::fields_order_,
                          108) = snakehead::stored<snakehead::Int>(this, k + 108);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f109, &Wide::fields_set_, 109, &Wide::fields_order_,
                          109) = snakehead::stored<snakehead::Int>(this, k + 109);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f110, &Wide::fields_set_, 110, &Wide::fields_order_,
                          110) = snakehead::stored<snakehead::Int>(this, k + 110);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f111, &Wide::fields_set_, 111, &Wide::fields_order_,
                          111) = snakehead::stored<snakehead::Int>(this, k + 111);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f112, &Wide::fields_set_, 112, &Wide::fields_order_,
                          112) = snakehead::stored<snakehead::Int>(this, k + 112);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f113, &Wide::fields_set_, 113, &Wide::fields_order_,
                          113) = snakehead::stored<snakehead::Int>(this, k + 113);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f114, &Wide::fields_set_, 114, &Wide::fields_order_,
                          114) = snakehead::stored<snakehead::Int>(this, k + 114);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f115, &Wide::fields_set_, 115, &Wide::fields_order_,
                          115) = snakehead::stored<snakehead::Int>(this, k + 115);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f116, &Wide::fields_set_, 116, &Wide::fields_order_,
                          116) = snakehead::stored<snakehead::Int>(this, k + 116);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f117, &Wide::fields_set_, 117, &Wide::fields_order_,
                          117) = snakehead::stored<snakehead::Int>(this, k + 117);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f118, &Wide::fields_set_, 118, &Wide::fields_order_,
                          118) = snakehead::stored<snakehead::Int>(this, k + 118);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f119, &Wide::fields_set_, 119, &Wide::fields_order_,
                          119) = snakehead::stored<snakehead::Int>(this, k + 119);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f120, &Wide::fields_set_, 120, &Wide::fields_order_,
                          120) = snakehead::stored<snakehead::Int>(this, k + 120);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f121, &Wide::fields_set_, 121, &Wide::fields_order_,
                          121) = snakehead::stored<snakehead::Int>(this, k + 121);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f122, &Wide::fields_set_, 122, &Wide::fields_order_,
                          122) = snakehead::stored<snakehead::Int>(this, k + 122);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f123, &Wide::fields_set_, 123, &Wide::fields_order_,
                          123) = snakehead::stored<snakehead::Int>(this, k + 123);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f124, &Wide::fields_set_, 124, &Wide::fields_order_,
                          124) = snakehead::stored<snakehead::Int>(this, k + 124);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f125, &Wide::fields_set_, 125, &Wide::fields_order_,
                          125) = snakehead::stored<snakehead::Int>(this, k + 125);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f126, &Wide::fields_set_, 126, &Wide::fields_order_,
                          126) = snakehead::stored<snakehead::Int>(this, k + 126);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f127, &Wide::fields_set_, 127, &Wide::fields_order_,
                          127) = snakehead::stored<snakehead::Int>(this, k + 127);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f128, &Wide::fields_set_, 128, &Wide::fields_order_,
                          128) = snakehead::stored<snakehead::Int>(this, k + 128);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_,
                          129) = snakehead::stored<snakehead::Int>(this, k + 129);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 void Wide::trace_fields(snakehead::Tracer& t) const
@@ -705,19 +441,15 @@ const snakehead::Descriptor Wide::descriptor{"Wide", nullptr, &Wide::gc_type, "_
                                              &Wide_table_};
 
 // L151: def __init__(self, ready: bool) -> None:
-void Lazy::init_(bool ready)
+SNK_SMALL void Lazy::init_(bool ready)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_wide.py", 151};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::stamp_field(this->ready, this->fields_order_, 130) = ready;
-    snakehead::shadow::safe_point();
     if (ready) {
         Wide::init_(1000);
         SNK_CHECK(154);
-        snakehead::shadow::safe_point();
     }
 }
 
@@ -736,7 +468,7 @@ const snakehead::Descriptor Lazy::descriptor{"Lazy", &Wide::descriptor, &Lazy::g
                                              snakehead::ancestors<Wide>, &Lazy_table_};
 
 // L158: def __init__(self) -> None:
-void Base::init_()
+SNK_SMALL void Base::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_wide.py", 158};
     SNK_FRAME(void);
@@ -850,7 +582,7 @@ void Late::init_()
 }
 
 // L240: def hook(self) -> None:
-void Late::hook()
+SNK_SMALL void Late::hook()
 {
     static constexpr snakehead::Function fn_{"hook", "super_init_skipped_wide.py", 240};
     SNK_FRAME(void);
@@ -943,40 +675,27 @@ const snakehead::Descriptor Late::descriptor{"Late", &Base::descriptor, &Late::g
                                              snakehead::ancestors<Base>, &Late_table_};
 
 // L248: def describe(w: Wide) -> str:
-snakehead::str describe(Wide* w)
+SNK_SMALL snakehead::str describe(Wide* w)
 {
     static constexpr snakehead::Function fn_{"describe", "super_init_skipped_wide.py", 248};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L250: Wide(f129=0):
-    SNK_ROOTS(depth_.context(), decltype(w), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, w);
     bool and_1 = snakehead::field_is_set(w, &Wide::fields_set_, 129);
-    snakehead::shadow::root<0>(snk_roots_, w);
-    snakehead::shadow::safe_point();
     if (and_1) {
         SNK_REQUIRE(snakehead::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 250);
-        snakehead::shadow::root<0>(snk_roots_, w);
-        snakehead::shadow::safe_point();
         and_1 = snakehead::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129") == 0;
-        snakehead::shadow::root<0>(snk_roots_, w);
-        snakehead::shadow::safe_point();
     }
+    SNK_ROOTS(depth_.context(), decltype(w));
+    snakehead::shadow::root<0>(snk_roots_, w);
     if (and_1) {
         return "zero";
     } else if (snakehead::field_is_set(w, &Wide::fields_set_, 129)) {
-        snakehead::shadow::root<0>(snk_roots_, w);
         // L252: n):
         SNK_REQUIRE(snakehead::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 252);
-        snakehead::shadow::root<0>(snk_roots_, w);
-        snakehead::shadow::safe_point();
         snakehead::Int n = snakehead::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129");
-        snakehead::shadow::root<1>(snk_roots_, n);
-        snakehead::shadow::root<0>(snk_roots_, w);
-        snakehead::shadow::safe_point();
         return snakehead::format("f129=", n);
     } else {
-        snakehead::shadow::root<0>(snk_roots_, w);
         return "no f129";
     }
 }
@@ -987,60 +706,35 @@ void main()
     static constexpr snakehead::Function fn_{"main", "super_init_skipped_wide.py", 258};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Lazy*, Lazy*, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::str, snakehead::str, Wide*, Late*, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int);
-    Lazy* a = snakehead::init_rooted(snakehead::make<Lazy>(), true);
-    snakehead::shadow::root<0>(snk_roots_, a);
+    Lazy* a = snakehead::init(snakehead::make<Lazy>(), true);
     SNK_CHECK(259);
-    snakehead::shadow::safe_point();
-    Lazy* b = snakehead::init_rooted(snakehead::make<Lazy>(), false);
-    snakehead::shadow::root<1>(snk_roots_, b);
+    Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
     SNK_CHECK(260);
-    snakehead::shadow::safe_point();
     // L261: print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
     SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 0, "f000"), 261);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u = snakehead::get_field(a, &Wide::f000, &Wide::fields_set_, 0, "f000");
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
-    snakehead::shadow::root<0>(snk_roots_, a);
     SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 63, "f063"), 261);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = snakehead::get_field(a, &Wide::f063, &Wide::fields_set_, 63, "f063");
-    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<0>(snk_roots_, a);
     SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 64, "f064"), 261);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u_2 = snakehead::get_field(a, &Wide::f064, &Wide::fields_set_, 64, "f064");
-    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<0>(snk_roots_, a);
     SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 127, "f127"), 261);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u_3 = snakehead::get_field(a, &Wide::f127, &Wide::fields_set_, 127, "f127");
-    snakehead::shadow::root<5>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<0>(snk_roots_, a);
     SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 128, "f128"), 261);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u_4 = snakehead::get_field(a, &Wide::f128, &Wide::fields_set_, 128, "f128");
-    snakehead::shadow::root<6>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<0>(snk_roots_, a);
     SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 129, "f129"), 261);
+    SNK_ROOTS(depth_.context(), Lazy*, Lazy*, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::str, snakehead::str, Late*, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_4);
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4,
                      snakehead::get_field(a, &Wide::f129, &Wide::fields_set_, 129, "f129"));
-    snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::shadow::root<3>(snk_roots_, snk_u_1);
     snakehead::shadow::root<4>(snk_roots_, snk_u_2);
@@ -1049,37 +743,21 @@ void main()
     snakehead::shadow::safe_point();
     // L262: print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
     bool snk_u_5 = snakehead::field_is_set(b, &Wide::fields_set_, 0);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     bool snk_u_6 = snakehead::field_is_set(b, &Wide::fields_set_, 64);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     bool snk_u_7 = snakehead::field_is_set(b, &Wide::fields_set_, 128);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     snakehead::Int value_1;
     snakehead::shadow::root<7>(snk_roots_, value_1);
     if (snakehead::field_is_set(b, &Wide::fields_set_, 129)) {
-        snakehead::shadow::root<1>(snk_roots_, b);
         SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 129, "f129"), 262);
-        snakehead::shadow::root<1>(snk_roots_, b);
-        snakehead::shadow::safe_point();
         snakehead::shadow::root<7>(snk_roots_,
                                    value_1 = snakehead::get_field(b, &Wide::f129, &Wide::fields_set_, 129, "f129"));
-        snakehead::shadow::root<1>(snk_roots_, b);
-        snakehead::shadow::safe_point();
     } else {
-        snakehead::shadow::root<1>(snk_roots_, b);
         snakehead::shadow::root<7>(snk_roots_, value_1 = snakehead::Int(-1));
-        snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
     snakehead::print(snk_u_5, snk_u_6, snk_u_7, value_1);
     snakehead::shadow::root<7>(snk_roots_, value_1);
     snakehead::shadow::safe_point();
     snakehead::set_field(b, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_, 64) = 7;
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"f128"}.unchecked(0),
                                 snakehead::box(snakehead::Int(8)));
     snakehead::shadow::root<1>(snk_roots_, b);
@@ -1094,35 +772,22 @@ void main()
     //           b.f128,
     //       )
     bool snk_u_8 = snakehead::field_is_set(b, &Wide::fields_set_, 63);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     bool snk_u_9 = snakehead::field_is_set(b, &Wide::fields_set_, 64);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     bool snk_u_10 = snakehead::field_is_set(b, &Wide::fields_set_, 65);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     bool tmp_1 = snakehead::reflect::hasattr(b,
                                              snakehead::list<snakehead::str>{"f128"}.unchecked(0));
     snakehead::shadow::root<1>(snk_roots_, b);
     SNK_CHECK(269);
     SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 64, "f064"), 270);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_11 =
             snakehead::get_field(b, &Wide::f064, &Wide::fields_set_, 64, "f064");
     snakehead::shadow::root<8>(snk_roots_, snk_u_11);
-    snakehead::shadow::root<1>(snk_roots_, b);
     SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 128, "f128"), 271);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::print(snk_u_8, snk_u_9, snk_u_10,
             snakehead::line_arg(tmp_1), snk_u_11,
             snakehead::line_arg(snakehead::get_field(b, &Wide::f128, &Wide::fields_set_, 128,
                                                      "f128")));
-    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::root<8>(snk_roots_, snk_u_11);
     snakehead::shadow::safe_point();
     // L273: print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
@@ -1136,12 +801,9 @@ void main()
     snakehead::str describe_2 = ::snk::super_init_skipped_wide::describe(b);
     snakehead::shadow::root<11>(snk_roots_, describe_2);
     SNK_CHECK(273);
-    Wide* wide_1 = snakehead::init_rooted(snakehead::make<Wide>(), 0);
-    snakehead::shadow::root<12>(snk_roots_, wide_1);
+    Wide* wide_1 = snakehead::init(snakehead::make<Wide>(), 0);
     SNK_CHECK(273);
-    snakehead::shadow::safe_point();
     snakehead::str describe_3 = ::snk::super_init_skipped_wide::describe(wide_1);
-    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(273);
     snakehead::print(f100_of_1, describe_1, describe_2, describe_3);
     snakehead::shadow::root<10>(snk_roots_, describe_1);
@@ -1151,56 +813,38 @@ void main()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set_field(b, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_, 129) = 0;
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     // L275: print(describe(b))
     snakehead::str describe_4 = ::snk::super_init_skipped_wide::describe(b);
     SNK_CHECK(275);
     snakehead::print(describe_4);
     snakehead::shadow::safe_point();
     Late* c = snakehead::init(snakehead::make<Late>());
-    snakehead::shadow::root<13>(snk_roots_, c);
+    snakehead::shadow::root<12>(snk_roots_, c);
     SNK_CHECK(276);
     // L277: print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
     SNK_REQUIRE(snakehead::field_set_ok(c, &Late::fields_set_, 0, "g00"), 277);
-    snakehead::shadow::root<13>(snk_roots_, c);
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u_12 = snakehead::get_field(c, &Late::g00, &Late::fields_set_, 0, "g00");
-    snakehead::shadow::root<14>(snk_roots_, snk_u_12);
-    snakehead::shadow::root<13>(snk_roots_, c);
+    snakehead::shadow::root<13>(snk_roots_, snk_u_12);
     SNK_REQUIRE(snakehead::field_set_ok(c, &Late::fields_set_, 63, "g63"), 277);
-    snakehead::shadow::root<13>(snk_roots_, c);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u_13 = snakehead::get_field(c, &Late::g63, &Late::fields_set_, 63, "g63");
-    snakehead::shadow::root<15>(snk_roots_, snk_u_13);
-    snakehead::shadow::root<13>(snk_roots_, c);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_13);
     SNK_REQUIRE(snakehead::field_set_ok(c, &Late::fields_set_, 64, "g64"), 277);
-    snakehead::shadow::root<13>(snk_roots_, c);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u_14 = snakehead::get_field(c, &Late::g64, &Late::fields_set_, 64, "g64");
-    snakehead::shadow::root<16>(snk_roots_, snk_u_14);
-    snakehead::shadow::root<13>(snk_roots_, c);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_14);
     SNK_REQUIRE(snakehead::field_set_ok(c, &Late::fields_set_, 69, "g69"), 277);
-    snakehead::shadow::root<13>(snk_roots_, c);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u_15 = snakehead::get_field(c, &Late::g69, &Late::fields_set_, 69, "g69");
-    snakehead::shadow::root<17>(snk_roots_, snk_u_15);
-    snakehead::shadow::root<13>(snk_roots_, c);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::root<16>(snk_roots_, snk_u_15);
     bool tmp_2 = snakehead::reflect::hasattr(c,
                                              snakehead::list<snakehead::str>{"g69"}.unchecked(0));
-    snakehead::shadow::root<13>(snk_roots_, c);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, c);
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(277);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_12, snk_u_13, snk_u_14, snk_u_15, tmp_2);
-    snakehead::shadow::root<14>(snk_roots_, snk_u_12);
-    snakehead::shadow::root<15>(snk_roots_, snk_u_13);
-    snakehead::shadow::root<16>(snk_roots_, snk_u_14);
-    snakehead::shadow::root<17>(snk_roots_, snk_u_15);
+    snakehead::shadow::root<13>(snk_roots_, snk_u_12);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_13);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_14);
+    snakehead::shadow::root<16>(snk_roots_, snk_u_15);
     snakehead::shadow::safe_point();
     // L278: print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
     bool tmp_3 = snakehead::reflect::hasattr(b,
@@ -1209,24 +853,16 @@ void main()
     SNK_CHECK(278);
     snakehead::shadow::safe_point();
     snakehead::Int value_2;
-    snakehead::shadow::root<18>(snk_roots_, value_2);
+    snakehead::shadow::root<17>(snk_roots_, value_2);
     if (snakehead::field_is_set(b, &Wide::fields_set_, 100)) {
-        snakehead::shadow::root<1>(snk_roots_, b);
         SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 100, "f100"), 278);
-        snakehead::shadow::root<1>(snk_roots_, b);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<18>(snk_roots_,
+        snakehead::shadow::root<17>(snk_roots_,
                                     value_2 = snakehead::get_field(b, &Wide::f100, &Wide::fields_set_, 100, "f100"));
-        snakehead::shadow::root<1>(snk_roots_, b);
-        snakehead::shadow::safe_point();
     } else {
-        snakehead::shadow::root<1>(snk_roots_, b);
-        snakehead::shadow::root<18>(snk_roots_, value_2 = snakehead::Int(-1));
-        snakehead::shadow::safe_point();
+        snakehead::shadow::root<17>(snk_roots_, value_2 = snakehead::Int(-1));
     }
-    snakehead::shadow::safe_point();
     snakehead::print(tmp_3, value_2);
-    snakehead::shadow::root<18>(snk_roots_, value_2);
+    snakehead::shadow::root<17>(snk_roots_, value_2);
     snakehead::shadow::safe_point();
     // L279: print(f100_of(b))
     snakehead::Int f100_of_2 = ::snk::super_init_skipped_wide::f100_of<Lazy*>(b);

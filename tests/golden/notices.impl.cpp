@@ -41,7 +41,6 @@ void main()
     snakehead::print(text.contains("UNICODE LICENSE V3"));
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(text) > 1000);
-    snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }

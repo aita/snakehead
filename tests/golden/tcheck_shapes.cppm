@@ -22,10 +22,10 @@ struct Shape : snakehead::Object {
     snakehead::Int sides{};
 
     // L6: def __init__(self, sides: int) -> None:
-    void init_(snakehead::Int sides);
+    SNK_SMALL void init_(snakehead::Int sides);
 
     // L9: def label(self) -> str:
-    snakehead::str label();
+    SNK_SMALL snakehead::str label();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

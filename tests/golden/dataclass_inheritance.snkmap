@@ -71,13 +71,13 @@ f 480 497 92 show
 560 103 show(x)
 564 104 pl = Plain("plain", size=2.0)
 569 105 print(pl, pl.area(), pl.describe())
-580 106 c = Custom("cu", 7)
-586 107 print(c, c.depth, c.describe())
-604 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
-609 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
-622 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
-647 111 print(Shape("a", 3) in shapes)
-657 112 root = Node(1)
-660 113 leaf = Leaf(2, root, 0.5)
-665 114 print(leaf, leaf.parent, Leaf(3, leaf))
-f 501 681 96 main
+577 106 c = Custom("cu", 7)
+583 107 print(c, c.depth, c.describe())
+594 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
+599 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
+612 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
+636 111 print(Shape("a", 3) in shapes)
+646 112 root = Node(1)
+649 113 leaf = Leaf(2, root, 0.5)
+654 114 print(leaf, leaf.parent, Leaf(3, leaf))
+f 501 667 96 main

@@ -44,7 +44,7 @@ def apply(f: Callable[[int], int], n: int) -> int:
 
 
 def main() -> None:
-    print(deep(900))
+    print(deep(150))  # (a deep one: functools_cache_depth.py)
     a = pick(Color.RED, (1, "x"))
     a.append(5)
     print(

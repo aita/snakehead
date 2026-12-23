@@ -231,16 +231,12 @@ bool B_items::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         generator_1 = items_1;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { snakehead::close_generator(generator_1); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         snakehead::close_generator(generator_1);
@@ -251,7 +247,6 @@ bool B_items::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -371,8 +366,6 @@ snakehead::Int B::total()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(25);
                 snakehead::shadow::root<0>(snk_roots_, t = snakehead::own::add<1>(t, x));
-                snakehead::shadow::root<0>(snk_roots_, t);
-                snakehead::shadow::root<1>(snk_roots_, x);
             }
             snakehead::shadow::root<1>(snk_roots_, x);
         },
@@ -476,7 +469,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(41);
                 snk_h_comp_41_11.append(snk_h_v_x_41_11);
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_41_11);
             }
             snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_41_11);
             SNK_CHECK(41);

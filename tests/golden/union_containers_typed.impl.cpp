@@ -23,7 +23,7 @@ import snakehead;
 namespace snk::union_containers_typed {
 
 // L22: def a(n: int) -> list[tuple[int, str]] | None:
-std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"a", "union_containers_typed.py", 22};
     SNK_FRAME(std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
@@ -35,7 +35,7 @@ std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::mo
 }
 
 // L26: def b(n: int) -> list[E] | None:
-std::variant<snakehead::list<E>, std::monostate> b(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::list<E>, std::monostate> b(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"b", "union_containers_typed.py", 26};
     SNK_FRAME(std::variant<snakehead::list<E>, std::monostate>);
@@ -45,7 +45,7 @@ std::variant<snakehead::list<E>, std::monostate> b(snakehead::Int n)
 }
 
 // L30: def c(n: int) -> dict[str, E] | None:
-std::variant<snakehead::dict<snakehead::str, E>, std::monostate> c(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::dict<snakehead::str, E>, std::monostate> c(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"c", "union_containers_typed.py", 30};
     SNK_FRAME(std::variant<snakehead::dict<snakehead::str, E>, std::monostate>);
@@ -56,7 +56,7 @@ std::variant<snakehead::dict<snakehead::str, E>, std::monostate> c(snakehead::In
 }
 
 // L34: def d(n: int) -> dict[E, int] | int:
-std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int> d(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int> d(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"d", "union_containers_typed.py", 34};
     SNK_FRAME(std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int>);
@@ -67,7 +67,7 @@ std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int> d(snakehead::In
 }
 
 // L38: def e(n: int) -> dict[str, tuple[int, float]] | None:
-std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>, std::monostate> e(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>, std::monostate> e(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"e", "union_containers_typed.py", 38};
     SNK_FRAME(std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>,
@@ -80,7 +80,7 @@ std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>,
 }
 
 // L42: def g(n: int) -> list[list[tuple[E, int]]] | str:
-std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>, snakehead::str> g(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>, snakehead::str> g(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"g", "union_containers_typed.py", 42};
     SNK_FRAME(std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>,
@@ -92,7 +92,7 @@ std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>, sna
 }
 
 // L46: def h(n: int) -> list[I] | None:
-std::variant<snakehead::list<I>, std::monostate> h(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::list<I>, std::monostate> h(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"h", "union_containers_typed.py", 46};
     SNK_FRAME(std::variant<snakehead::list<I>, std::monostate>);
@@ -102,7 +102,7 @@ std::variant<snakehead::list<I>, std::monostate> h(snakehead::Int n)
 }
 
 // L50: def i(n: int) -> list[S] | None:
-std::variant<snakehead::list<S>, std::monostate> i(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::list<S>, std::monostate> i(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"i", "union_containers_typed.py", 50};
     SNK_FRAME(std::variant<snakehead::list<S>, std::monostate>);
@@ -112,7 +112,7 @@ std::variant<snakehead::list<S>, std::monostate> i(snakehead::Int n)
 }
 
 // L54: def j(n: int) -> set[E] | None:
-std::variant<snakehead::set<E>, std::monostate> j(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::set<E>, std::monostate> j(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"j", "union_containers_typed.py", 54};
     SNK_FRAME(std::variant<snakehead::set<E>, std::monostate>);
@@ -122,7 +122,7 @@ std::variant<snakehead::set<E>, std::monostate> j(snakehead::Int n)
 }
 
 // L58: def k(n: int) -> list[E | None] | None:
-std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate> k(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate> k(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"k", "union_containers_typed.py", 58};
     SNK_FRAME(std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate>);
@@ -133,7 +133,7 @@ std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate> k
 }
 
 // L62: def m(n: int) -> list[bool] | None:
-std::variant<snakehead::list<bool>, std::monostate> m(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::list<bool>, std::monostate> m(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"m", "union_containers_typed.py", 62};
     SNK_FRAME(std::variant<snakehead::list<bool>, std::monostate>);
@@ -143,7 +143,7 @@ std::variant<snakehead::list<bool>, std::monostate> m(snakehead::Int n)
 }
 
 // L66: def o(n: int) -> tuple[list[E], bool] | None:
-std::variant<std::pair<snakehead::list<E>, bool>, std::monostate> o(snakehead::Int n)
+SNK_SMALL std::variant<std::pair<snakehead::list<E>, bool>, std::monostate> o(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"o", "union_containers_typed.py", 66};
     SNK_FRAME(std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>);
@@ -420,13 +420,11 @@ void snk_h_top()
     SNK_CHECK(86);
     ::snk::union_containers_typed::bb = snakehead::stored_global<std::variant<snakehead::list<E>, std::monostate>>(b_6);
     SNK_CHECK(86);
-    snakehead::shadow::safe_point();
     if (::snk::union_containers_typed::bb.index() != 1) {
         snakehead::print((*std::get_if<0>(&::snk::union_containers_typed::bb))[0],
                          (*std::get_if<0>(&::snk::union_containers_typed::bb)).unchecked(0) == E::B);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (union_containers_typed.py's top): it runs once, at the first import of the module (again after one that raised).

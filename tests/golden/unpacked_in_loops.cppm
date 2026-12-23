@@ -21,18 +21,18 @@ struct Box : snakehead::Object {
     snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L10: def pick(boxes: list[Box], i: int) -> Box:
-Box* pick(snakehead::list<Box*> boxes, snakehead::Int i);
+SNK_SMALL Box* pick(snakehead::list<Box*> boxes, snakehead::Int i);
 
 // L14: def run(steps: int) -> int:
 snakehead::Int run(snakehead::Int steps);
 
 // L36: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::unpacked_in_loops

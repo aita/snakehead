@@ -35,12 +35,14 @@ struct Calc : snakehead::Object {
         static constexpr snakehead::Function fn_{"total", "generic_constrained_methods.py", 17};
         SNK_FRAME(T);
         SNK_ENTER();
-        SNK_ROOTS(depth_.context(), decltype(xs), T);
+        SNK_ROOTS(depth_.context(), decltype(xs), T, T);
         snakehead::shadow::root<0>(snk_roots_, xs);
         T t = xs[0] - xs.unchecked(0);
         snakehead::shadow::root<1>(snk_roots_, t);
         snakehead::shadow::safe_point();
         for (T x : xs) {
+            snakehead::shadow::root<2>(snk_roots_, x);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(19);
             snakehead::shadow::root<1>(snk_roots_, t = t + x);
         }
@@ -59,7 +61,7 @@ struct Counter : snakehead::Object {
     snakehead::Int n{};
 
     // L28: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     template <class T> T add(T x);
 
@@ -120,6 +122,8 @@ template <> inline snakehead::str Calc::label<snakehead::str>(snakehead::str x)
     static constexpr snakehead::Function fn_{"label", "generic_constrained_methods.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, x);
     return x + "!";
 }
 // L14: def label[S: (str, int)](self, x: S) -> str:
@@ -137,8 +141,11 @@ template <> inline snakehead::Int Calc::last_of<snakehead::Int>(snakehead::list<
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L24: return self.total(xs) * 1
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int total_1 = total<snakehead::Int>(xs);
+    snakehead::shadow::root<0>(snk_roots_, total_1);
     SNK_CHECK(24);
+    snakehead::shadow::safe_point();
     return total_1 * 1;
 }
 // L23: def last_of[T: (int, float)](self, xs: list[T]) -> T:
@@ -150,6 +157,7 @@ template <> inline double Calc::last_of<double>(snakehead::list<double> xs)
     // L24: return self.total(xs) * 1
     double total_1 = total<double>(xs);
     SNK_CHECK(24);
+    snakehead::shadow::safe_point();
     return total_1 * 1.0;
 }
 // L31: def add[T: (int, float)](self, x: T) -> T:

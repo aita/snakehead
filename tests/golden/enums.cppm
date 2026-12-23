@@ -371,45 +371,45 @@ struct Unit : snakehead::Object {
     snakehead::Int hp{};
 
     // L84: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L89: def hit(self) -> None:
-    void hit();
+    SNK_SMALL void hit();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L60: def weight(n: int) -> int:
-snakehead::Int weight(snakehead::Int n);
+SNK_SMALL snakehead::Int weight(snakehead::Int n);
 
 // L64: def greet(s: str) -> str:
-snakehead::str greet(snakehead::str s);
+SNK_SMALL snakehead::str greet(snakehead::str s);
 
 // L96: def next_state(s: State) -> State:
-State next_state(State s);
+SNK_SMALL State next_state(State s);
 
 // L104: def describe(s: State, m: Mode = Mode.SAFE) -> str:
-snakehead::str describe(State s, Mode m = Mode::SAFE);
+SNK_SMALL snakehead::str describe(State s, Mode m = Mode::SAFE);
 
 // L108: def main() -> None:
 void main();
 
 // L29: def doubled(self) -> int:
-snakehead::Int Level_doubled(Level self);
+SNK_SMALL snakehead::Int Level_doubled(Level self);
 
 // L32: def above(self, other: "Level") -> bool:
-bool Level_above(Level self, Level other);
+SNK_SMALL bool Level_above(Level self, Level other);
 
 // L40: def shout(self) -> str:
-snakehead::str Color_shout(Color self);
+SNK_SMALL snakehead::str Color_shout(Color self);
 
 // L50: def turned(self) -> "Dir":
-Dir Dir_turned(Dir self);
+SNK_SMALL Dir Dir_turned(Dir self);
 
 // L53: def opposite(self) -> "Dir":
-Dir Dir_opposite(Dir self);
+SNK_SMALL Dir Dir_opposite(Dir self);
 
 // L56: def label(self, prefix: str = "to") -> str:
-snakehead::str Dir_label(Dir self, snakehead::str prefix = "to");
+SNK_SMALL snakehead::str Dir_label(Dir self, snakehead::str prefix = "to");
 
 }  // namespace snk::enums

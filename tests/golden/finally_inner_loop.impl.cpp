@@ -38,7 +38,7 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(depth_.context(), decltype(items), snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(items), snakehead::Int, snakehead::Int,
               snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, items);
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -51,6 +51,8 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
         snakehead::finally([&] {
             SNK_FRAME(void);
             for (snakehead::Int i : items) {
+                snakehead::shadow::root<2>(snk_roots_, i);
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(10);
                 if (i < 0) {
                     continue;
@@ -65,12 +67,12 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
                 break;
             }
             snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> first = first_closure_0{};
-            snakehead::shadow::root<2>(snk_roots_, first);
+            snakehead::shadow::root<3>(snk_roots_, first);
             // L24: total += first(items)
             snakehead::Int result_1 = first(items);
-            snakehead::shadow::root<3>(snk_roots_, result_1);
+            snakehead::shadow::root<4>(snk_roots_, result_1);
             snakehead::shadow::root<0>(snk_roots_, items);
-            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(24);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, total += result_1);

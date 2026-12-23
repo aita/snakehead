@@ -84,19 +84,19 @@ struct Box : snakehead::Object {
     snakehead::member<Leaf> leaf{};
 
     // L22: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L27: def reset(self) -> None:
-    void reset();
+    SNK_SMALL void reset();
 
     // L30: def fill(self, n: int) -> int:
     snakehead::Int fill(snakehead::Int n);
 
     // L40: def pick(self, s: bool) -> str:
-    snakehead::str pick(bool s);
+    SNK_SMALL snakehead::str pick(bool s);
 
     // L48: def refill(self) -> int:
-    snakehead::Int refill();
+    SNK_SMALL snakehead::Int refill();
 
     // L54: def guarded(self, fail: bool) -> int:
     snakehead::Int guarded(bool fail);
@@ -155,10 +155,10 @@ struct Named : snakehead::Object {
     snakehead::str n{};
 
     // L124: def __init__(self, n: str) -> None:
-    void init_(snakehead::str n);
+    SNK_SMALL void init_(snakehead::str n);
 
     // L127: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -186,11 +186,12 @@ struct Holder : snakehead::Object {
 snakehead::Int step(bool fail);
 
 // L63: def link(a: Box, b: Box) -> int:
-snakehead::Int link(Box* a, Box* b);
+SNK_SMALL snakehead::Int link(Box* a, Box* b);
 
 // L71: def tested_again(b: Box, n: int | None, u: int | str | None) -> str:
-snakehead::str tested_again(Box* b, std::variant<snakehead::Int, std::monostate> n,
-                            std::variant<snakehead::Int, snakehead::str, std::monostate> u);
+SNK_SMALL snakehead::str tested_again(Box* b, std::variant<snakehead::Int, std::monostate> n,
+                                      std::variant<snakehead::Int, snakehead::str,
+                                      std::monostate> u);
 
 // L82: def assigned_fields() -> None:
 void assigned_fields();
@@ -210,18 +211,18 @@ void sorted_without_key();
 void optional_fields_printed();
 
 // L153: def pick(n: int) -> list[int]:
-snakehead::list<snakehead::Int> pick(snakehead::Int n);
+SNK_SMALL snakehead::list<snakehead::Int> pick(snakehead::Int n);
 
 // L157: def table(n: int) -> dict[str, int]:
-snakehead::dict<snakehead::str, snakehead::Int> table(snakehead::Int n);
+SNK_SMALL snakehead::dict<snakehead::str, snakehead::Int> table(snakehead::Int n);
 
 // L161: def nothing() -> list[str]:
-snakehead::list<snakehead::str> nothing();
+SNK_SMALL snakehead::list<snakehead::str> nothing();
 
 // L165: def empty_branches() -> None:
 void empty_branches();
 
 // L181: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::decided

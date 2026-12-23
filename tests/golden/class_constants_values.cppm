@@ -29,7 +29,7 @@ struct Dog : snakehead::Object {
     snakehead::Int n{};
 
     // L17: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -60,10 +60,10 @@ struct Other : Values {
     static constexpr double RATIO = 0.5;
 
     // L43: class Other(Values):
-    double snk_h_get0_RATIO() override;
+    SNK_SMALL double snk_h_get0_RATIO() override;
 
     // L43: class Other(Values):
-    snakehead::Int snk_h_get0_n() override;
+    SNK_SMALL snakehead::Int snk_h_get0_n() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -73,7 +73,7 @@ struct Calls : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::Int through();
+    SNK_SMALL snakehead::Int through();
 
     snakehead::Int make();
 
@@ -102,7 +102,7 @@ inline const snakehead::Descriptor* snk_h_class_Calls_kind{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> key{};
 
 // L10: def twice(x: int) -> int:
-snakehead::Int twice(snakehead::Int x);
+SNK_SMALL snakehead::Int twice(snakehead::Int x);
 
 // L54: lambda x:
 struct lambda_closure_0 {

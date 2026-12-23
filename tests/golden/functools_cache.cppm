@@ -60,7 +60,7 @@ snakehead::Int snk_h_cached_fib(snakehead::Int snk_h_how, snakehead::Int n);
 snakehead::Int snk_h_value_fib(snakehead::Int n);
 
 // L7: def fib(n: int) -> int:
-snakehead::Int fib(snakehead::Int n);
+SNK_SMALL snakehead::Int fib(snakehead::Int n);
 
 // L7: def fib(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_fib();
@@ -73,7 +73,7 @@ void snk_h_clear_fib();
 namespace snk::functools_cache {
 
 // L12: @lru_cache(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
-snakehead::str _decorated_small(snakehead::Int x, snakehead::str y = "a", double z = 1.0);
+SNK_SMALL snakehead::str _decorated_small(snakehead::Int x, snakehead::str y = "a", double z = 1.0);
 
 }  // namespace snk::functools_cache
 
@@ -87,7 +87,7 @@ snakehead::str snk_h_cached_small(snakehead::Int snk_h_how, snakehead::Int x, sn
 snakehead::str snk_h_value_small(snakehead::Int x, snakehead::str y, double z);
 
 // L12: che(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
-snakehead::str small(snakehead::Int x, snakehead::str y = "a", double z = 1.0);
+SNK_SMALL snakehead::str small(snakehead::Int x, snakehead::str y = "a", double z = 1.0);
 
 // L12: he(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
 ::snk::functools::CacheInfo* snk_h_info_small();
@@ -100,7 +100,7 @@ void snk_h_clear_small();
 namespace snk::functools_cache {
 
 // L18: @functools.lru_cache def say(s: str) -> None:
-void _decorated_say(snakehead::str s);
+SNK_SMALL void _decorated_say(snakehead::str s);
 
 }  // namespace snk::functools_cache
 
@@ -113,7 +113,7 @@ void snk_h_cached_say(snakehead::Int snk_h_how, snakehead::str s);
 void snk_h_value_say(snakehead::str s);
 
 // L18: ols.lru_cache def say(s: str) -> None:
-void say(snakehead::str s);
+SNK_SMALL void say(snakehead::str s);
 
 // L18: ls.lru_cache def say(s: str) -> None:
 ::snk::functools::CacheInfo* snk_h_info_say();
@@ -126,7 +126,7 @@ void snk_h_clear_say();
 namespace snk::functools_cache {
 
 // L23: @lru_cache(maxsize=0) def zero(x: int) -> int:
-snakehead::Int _decorated_zero(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_zero(snakehead::Int x);
 
 }  // namespace snk::functools_cache
 
@@ -139,7 +139,7 @@ snakehead::Int snk_h_cached_zero(snakehead::Int snk_h_how, snakehead::Int x);
 snakehead::Int snk_h_value_zero(snakehead::Int x);
 
 // L23: che(maxsize=0) def zero(x: int) -> int:
-snakehead::Int zero(snakehead::Int x);
+SNK_SMALL snakehead::Int zero(snakehead::Int x);
 
 // L23: he(maxsize=0) def zero(x: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_zero();
@@ -165,7 +165,7 @@ double snk_h_cached_bad(snakehead::Int snk_h_how, double x);
 double snk_h_value_bad(double x);
 
 // L29: def bad(x: float) -> float:
-double bad(double x);
+SNK_SMALL double bad(double x);
 
 // L29: def bad(x: float) -> float:
 ::snk::functools::CacheInfo* snk_h_info_bad();
