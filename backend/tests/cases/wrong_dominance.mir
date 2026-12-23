@@ -1,0 +1,11 @@
+; wrong: %x is not defined on every path here
+fn $f(i32 %c) -> i32 {
+@entry:
+    %t = icmp eq %c, 0
+    brif %t, @a, @b
+@a:
+    %x = add %c, 1
+    br @b
+@b:
+    ret %x
+}
