@@ -205,7 +205,7 @@ struct Three : Shown {
     static const snakehead::Descriptor descriptor;
 
     // L19: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL snakehead::str str_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -269,7 +269,7 @@ struct Middle : Root {
     static const snakehead::Descriptor descriptor;
 
     // L58: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL snakehead::str str_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -312,10 +312,10 @@ struct Euros : Money {
     static const snakehead::Descriptor descriptor;
 
     // L86: def __format__(self, spec: str) -> str:
-    SNK_SMALL snakehead::str format_(snakehead::str spec);
+    SNK_SMALL snakehead::str format_(snakehead::str spec) override;
 
     // L91: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL snakehead::str str_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -349,7 +349,7 @@ struct Pixel : Point {
     static const snakehead::Descriptor descriptor;
 
     // L111: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL snakehead::str str_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

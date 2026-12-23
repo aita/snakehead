@@ -1,0 +1,15 @@
+snakehead-sourcemap 1
+file dict_comp_order.cppm dict_comp_order.py
+0 18 main()
+file dict_comp_order.impl.cpp dict_comp_order.py
+0 18 main()
+20 5 def f(s: str, x: int) -> int:
+25 6 print(s, x)
+26 7 return x
+f 21 27 5 f
+30 10 def main() -> None:
+36 11 print({f("k", i): f("v", i) for i in range(2)})
+52 12 d: dict[int, int] = {}
+54 13 d[f("key", 1)] = f("value", 2)
+59 14 print(d)
+f 31 61 10 main

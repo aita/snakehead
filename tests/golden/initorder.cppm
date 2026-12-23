@@ -12,7 +12,8 @@
 // not where it is made: a table of functions reading variables assigned after the table. Keys
 // call __hash__ and __eq__, a sort with a key compares the keys, and a value put in a dict calls
 // nothing. A union holding None starts as None, a frozenset as null. A local variable's
-// annotation naming a class defined later is not a use (CPython never evaluates it).
+// annotation naming a class defined later is not a use (CPython never evaluates it). A module that
+// a function imports has run for what that function calls.
 module;
 
 #include <cstdint>
@@ -55,7 +56,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::initorder {
 
-// L28: class Box:
+// L29: class Box:
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -70,7 +71,7 @@ struct Box : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L39: class Point:
+// L40: class Point:
 struct Point : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -87,7 +88,7 @@ struct Point : snakehead::Object {
 inline std::uint64_t hash_key(Point* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(Point* a, Point* b) { return snakehead::py_eq(a, b); }
 
-// L74: class Later:
+// L75: class Later:
 struct Later : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -115,38 +116,42 @@ inline snakehead::list<snakehead::Int> ORIGIN = snakehead::list<snakehead::Int>:
 inline snakehead::Int FROM_HANDLER{};
 inline snakehead::Int FROM_CALLBACK{};
 inline snakehead::Int NO_LATER{};
+inline snakehead::Int LATE_COUNT{};
 inline snakehead::Int AFTER{};
 
-// L50: def helper() -> int:
+// L51: def helper() -> int:
 SNK_SMALL snakehead::Int helper();
 
-// L66: def no_later() -> int:
+// L67: def no_later() -> int:
 SNK_SMALL snakehead::Int no_later();
 
-// L78: def load() -> int:
+// L79: def load() -> int:
 SNK_SMALL snakehead::Int load();
 
-// L84: def log(what: str) -> int:
+// L85: def late_count() -> int:
+SNK_SMALL snakehead::Int late_count();
+
+// L94: def log(what: str) -> int:
 SNK_SMALL snakehead::Int log(snakehead::str what);
 
-// L89: def main() -> None:
+// L99: def main() -> None:
 void main();
 
-// L21: lambda n:
+// L22: lambda n:
 struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L54: lambda:
+// L55: lambda:
 struct lambda_closure_1 {
     snakehead::Int operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L58: lambda p:
+// L59: lambda p:
 struct lambda_closure_2 {
     snakehead::Int operator()(Point* p);
 
@@ -176,6 +181,7 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, FROM_HANDLER);
     snakehead::trace(snk_h_tracer, FROM_CALLBACK);
     snakehead::trace(snk_h_tracer, NO_LATER);
+    snakehead::trace(snk_h_tracer, LATE_COUNT);
     snakehead::trace(snk_h_tracer, AFTER);
 }
 
@@ -185,7 +191,7 @@ void snk_h_top();
 // The module's initialisation (initorder.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L89: def main() -> None:
+// L99: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::initorder

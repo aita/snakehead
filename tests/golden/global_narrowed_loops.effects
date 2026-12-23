@@ -1,0 +1,16 @@
+N.__init__: noraise; noalloc
+N.p: noraise; noalloc
+clear: noraise; noalloc
+b: may raise AttributeError; may allocate: line 25 allocates a N object (it escapes: stored in a module variable at line 25)
+c: may raise AttributeError; may allocate: line 38 allocates a N object (it escapes: stored in a module variable at line 38)
+d: may raise AttributeError; may allocate: line 50 allocates a N object (it escapes: stored in a module variable at line 50)
+e: may raise AttributeError; may allocate: line 64 allocates a N object (it escapes: stored in a module variable at line 64)
+f: noraise; noalloc
+Loud.__init__: noraise; may allocate: line 101 allocates a list
+Loud.__iadd__: noraise; noalloc
+Loud.__str__: noraise; noalloc
+g: may raise AttributeError; may allocate: line 114 allocates a N object (it escapes: stored in a module variable at line 114)
+h: may raise AttributeError; may allocate: line 126 allocates a N object (it escapes: stored in a module variable at line 126)
+k: may raise AttributeError, IndexError; may allocate: line 138 allocates a N object (it escapes: stored in a module variable at line 138)
+$init: may raise IndexError; may allocate: line 92 makes a function value, which allocates
+$start: may raise IndexError; may allocate: line 15 calls $init, which makes a function value, which allocates (line 92)

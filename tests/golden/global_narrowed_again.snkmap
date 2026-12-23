@@ -1,0 +1,75 @@
+snakehead-sourcemap 1
+file global_narrowed_again.cppm global_narrowed_again.py
+21 5 class C:
+33 10 class D(C):
+file global_narrowed_again.impl.cpp global_narrowed_again.py
+21 6 def __init__(self, n: int) -> None:
+26 7 self.n = n
+f 22 27 6 __init__
+42 11 def low(self) -> int:
+47 12 return -self.n
+f 43 48 11 low
+63 19 def clear() -> None:
+68 21 LAST = None
+69 22 U = "s"
+f 64 72 19 clear
+75 25 def kept() -> str:
+83 27 LAST = C(1)
+87 28 U = 5
+92 29 if LAST is not None:
+93 30 n = LAST.n
+95 31 clear()
+97 32 try:
+101 33 return str(LAST.n)
+l 98 107
+110 35 print(n, e)
+l 108 113
+114 32 try:
+119 36 return ""
+f 76 120 25 kept
+123 39 def sub() -> int:
+131 41 LAST = D(4)
+137 42 if isinstance(LAST, D):
+139 43 k = LAST.low()
+144 44 clear()
+146 45 try:
+150 46 return LAST.low()
+l 147 156
+159 48 print(k, e)
+l 157 162
+163 45 try:
+167 49 return 0
+f 124 168 39 sub
+171 68 def other() -> None:
+176 70 V = "s"
+f 172 178 68 other
+181 73 def member() -> int:
+188 75 if isinstance(V, int):
+189 76 other()
+191 77 try:
+195 78 return V + 1
+l 192 199
+202 80 print("TypeError")
+l 200 203
+204 77 try:
+208 81 return 0
+f 182 209 73 member
+212 15 LAST: C | None = None
+218 16 U: int | str | None = 1
+221 52 print("start")
+224 53 print(kept())
+229 54 print(sub())
+234 55 LAST = C(2)
+238 56 if LAST is not None:
+239 57 print(LAST.n)
+241 58 clear()
+243 59 try:
+247 60 print(LAST.n)
+l 244 251
+253 62 print("top", e)
+l 252 255
+256 59 try:
+259 65 V: int | str = 1
+262 84 print(member())
+f 213 266 1 <module>
+269 15 LAST: C | None = None

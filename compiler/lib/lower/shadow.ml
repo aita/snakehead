@@ -383,6 +383,27 @@ let hoist (x : C.stmt) : C.stmt list =
     [ { x with st = C.Decl ("auto", v, C.Eq e) }; { x with st = C.Decl ("auto&", n, C.Eq (C.Id v)) } ]
   | _ -> [ x ]
 
+(* hoist alone, all through the body of a function without safe points of its own (stdlib/'s): what
+   it calls may have some, so its bound values and ranges need their slots as well *)
+let rec hoist_all (xs : C.stmt list) : C.stmt list =
+  let go = hoist_all in
+  let inside (x : C.stmt) = { x with C.st = (match x.st with
+      | C.If (c, a, d) -> C.If (c, go a, go d)
+      | C.While (c, a) -> C.While (c, go a)
+      | C.For (h, a) -> C.For (h, go a)
+      | C.ForEach (t, n, r, a) -> C.ForEach (t, n, r, go a)
+      | C.Block a -> C.Block (go a)
+      | C.Switch (c, a) -> C.Switch (c, go a)
+      | C.TryGuard (a, hs, o, fin) ->
+        C.TryGuard (go a, List.map (fun (t, v, q, h) -> (t, v, q, go h)) hs, Option.map go o, Option.map go fin)
+      | C.WithGuard (m, t, v, a, c, l) -> C.WithGuard (m, t, v, go a, go c, l)
+      | st -> st) } in
+  List.concat_map (fun x -> List.map (fun (h : C.stmt) ->
+      match h.st with
+      (* (a range bound to a local, in a block with its loop: not bound again) *)
+      | C.Block [ d; l ] when not (h == x) -> { h with st = C.Block [ d; inside l ] }
+      | _ -> inside h) (hoist x)) xs
+
 (* What bounds the memory taken between two safe points is one on every cycle of the program: at
    the head of each loop's body that calls anything, once an iteration (step 4), and, for a
    recursion with no loop, one on each path of a function that makes a call which may come back
@@ -504,7 +525,7 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
        of stdlib/ that counts nothing may be called inside an expression, beside such a
        temporary; it has no safe point of its own, and what it calls of the program's code is a
        call that may raise, hoisted in its body as in any other. *)
-    let body = if allocates && enter then with_safe_points body else body in
+    let body = if allocates && enter then with_safe_points body else if List.exists stmt_collects body then hoist_all body else body in
     if m = Live && not (List.exists stmt_collects body) then no_step body  (* no collection runs under it *)
     else
     (* each slot: its index in order of first sight, and its C++ type *)

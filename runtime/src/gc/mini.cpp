@@ -1617,6 +1617,9 @@ static bool test_mode = false;
 static std::uint64_t test_steps = 0;
 constexpr std::uint64_t test_period = 64;
 
+Status collect_within(std::int64_t) noexcept { return collect_step(); }
+Status collect_paced(std::int64_t) noexcept { return collect_step(); }
+
 Status collect_step() noexcept
 {
     ensure_arena();

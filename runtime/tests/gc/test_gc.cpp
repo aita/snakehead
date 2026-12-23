@@ -983,7 +983,7 @@ TEST(gc_step_wanted_paces_safe_points)
 }
 
 /* A safe point that may take no step (a frame under way is not rooted) puts the question off by
- * 64 KiB (postpone_step()); request_mark() asks at once; the flag follows a switch of heaps; test
+ * 16 KiB (postpone_step()); request_mark() asks at once; the flag follows a switch of heaps; test
  * mode puts nothing off. */
 TEST(gc_a_step_put_off_is_asked_for_again)
 {
@@ -1003,7 +1003,7 @@ TEST(gc_a_step_put_off_is_asked_for_again)
         CHECK_EQ(snakehead::gc::allocated_bytes(), before);
         CHECK(!snakehead::gc::step_wanted());
         const std::uint64_t n = until_wanted();
-        CHECK(n >= 64 * 1024 && n <= 64 * 1024 + 64);
+        CHECK(n >= 16 * 1024 && n <= 16 * 1024 + 64);
     }
     CHECK(snakehead::gc::collect_step() == Status::ok);
     finish_cycle();

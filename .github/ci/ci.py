@@ -141,7 +141,7 @@ JOBS = [
     ]),
     # instructions a frame of the loads a host drives, against bench/host_frames/figures.json
     Job("speed", FULL, SPEED, [py("bench/host_frames/speed.py")]),
-    Job("memory", FULL, LLVM, [py("tests/memory_test.py")]),
+    Job("memory", FULL, LLVM, [py("tests/memory_test.py"), py("tests/memory_rounds_test.py")]),
     Job("int-fuzz", FULL, LLVM, [
         py("tests/int_fuzz_test.py", "--count", "6", "-j", "2"),
         py("tests/int_fuzz_test.py", "--release", "--count", "6", "--seed", "100", "-j", "2"),

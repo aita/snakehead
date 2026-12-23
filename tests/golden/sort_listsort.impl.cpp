@@ -545,10 +545,10 @@ void big_cases()
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, sizes);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"random", "dups", "sorted", "reversed",
+        auto&& snk_held_3 = snakehead::list<snakehead::str>{"random", "dups", "sorted", "reversed",
                                                             "sawtooth", "nan", "nan_dups"};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
-        for (snakehead::str kind : snk_held_1) {
+        snakehead::shadow::root<2>(snk_roots_, snk_held_3);
+        for (snakehead::str kind : snk_held_3) {
             snakehead::shadow::root<3>(snk_roots_, kind);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(106);

@@ -1289,7 +1289,8 @@ template <class K, class V> void OrderedDict<K, V>::update(snakehead::Iterator<s
     K key;
     V value;
     SNK_ROOTS(snakehead::ctx(), decltype(iterable), decltype(_mapping), K, V, std::pair<K, V>,
-              snakehead::Iterator<std::pair<K, V>>*, std::pair<K, V>);
+              snakehead::Iterator<std::pair<K, V>>*, snakehead::shadow::ErasedWide, std::pair<K,
+              V>);
     snakehead::shadow::root<0>(snk_roots_, iterable);
     snakehead::shadow::root<1>(snk_roots_, _mapping);
     snakehead::shadow::root<2>(snk_roots_, key);
@@ -1317,14 +1318,19 @@ template <class K, class V> void OrderedDict<K, V>::update(snakehead::Iterator<s
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     if (_mapping.index() != 1) {
-        for (std::pair<K, V> snk_h_item653_16 : (*std::get_if<0>(&_mapping)).items()) {
-            snakehead::shadow::root<6>(snk_roots_, snk_h_item653_16);
-            // L653: for key, value in _mapping.items():
-            std::pair<K, V> values_2 = snk_h_item653_16;
-            snakehead::shadow::root<2>(snk_roots_, key = values_2.first);
-            snakehead::shadow::root<3>(snk_roots_, value = values_2.second);
-            snk_u_ZuZusetitem_Zu(key, value);
-            SNK_CHECK(654);
+        {
+            auto&& snk_held_2 = (*std::get_if<0>(&_mapping)).items();
+            snakehead::shadow::root<6>(snk_roots_, snk_held_2);
+            snakehead::shadow::root<1>(snk_roots_, _mapping);
+            for (std::pair<K, V> snk_h_item653_16 : snk_held_2) {
+                snakehead::shadow::root<7>(snk_roots_, snk_h_item653_16);
+                // L653: for key, value in _mapping.items():
+                std::pair<K, V> values_2 = snk_h_item653_16;
+                snakehead::shadow::root<2>(snk_roots_, key = values_2.first);
+                snakehead::shadow::root<3>(snk_roots_, value = values_2.second);
+                snk_u_ZuZusetitem_Zu(key, value);
+                SNK_CHECK(654);
+            }
         }
     }
 }

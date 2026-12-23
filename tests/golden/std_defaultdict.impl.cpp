@@ -323,10 +323,10 @@ void main()
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::str("hello").chars();
-        snakehead::shadow::root<13>(snk_roots_, snk_held_1);
+        auto&& snk_held_2 = snakehead::str("hello").chars();
+        snakehead::shadow::root<13>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (snakehead::str ch : snk_held_1) {
+        for (snakehead::str ch : snk_held_2) {
             snakehead::shadow::root<14>(snk_roots_, ch);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(24);
@@ -487,11 +487,11 @@ void main()
     snakehead::Int k;
     snakehead::shadow::root<33>(snk_roots_, k);
     {
-        auto&& snk_held_2 = g->_dict().items_view();
-        snakehead::shadow::root<34>(snk_roots_, snk_held_2);
+        auto&& snk_held_3 = g->_dict().items_view();
+        snakehead::shadow::root<34>(snk_roots_, snk_held_3);
         snakehead::shadow::safe_point();
         for (std::pair<snakehead::Int,
-             snakehead::list<snakehead::str>> snk_h_item33_8 : snk_held_2) {
+             snakehead::list<snakehead::str>> snk_h_item33_8 : snk_held_3) {
             snakehead::shadow::root<35>(snk_roots_, snk_h_item33_8);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(33);

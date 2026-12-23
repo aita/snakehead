@@ -269,7 +269,7 @@ template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> def
     this->_shown = snakehead::stored<snakehead::str>(this, _shown);
     _in_repr = false;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(iterable), decltype(_mapping), std::pair<K,
-              V>, snakehead::Iterator<std::pair<K, V>>*);
+              V>, snakehead::Iterator<std::pair<K, V>>*, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, iterable);
     snakehead::shadow::root<2>(snk_roots_, _mapping);
@@ -283,7 +283,9 @@ template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> def
         snakehead::shadow::root<4>(snk_roots_, generator_1);
         while (generator_1->next(snk_h_item374_16)) {
             snakehead::shadow::root<3>(snk_roots_, snk_h_item374_16);
-            auto [k, v] = snk_h_item374_16;
+            auto snk_held_1 = snk_h_item374_16;
+            snakehead::shadow::root<5>(snk_roots_, snk_held_1);
+            auto& [k, v] = snk_held_1;
             _d.set(k, v);
         }
         snakehead::shadow::root<3>(snk_roots_, snk_h_item374_16);

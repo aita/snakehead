@@ -30,8 +30,8 @@ delitem: may raise IndexError, KeyError, ValueError; noalloc
 [../../stdlib/string.py]
 capwords: may raise ValueError; may allocate: line 46 allocates a list
 [../../stdlib/functools.py]
-reduce: may raise TypeError, IndexError, ValueError; may allocate: line 44 calls _take, which resumes a generator, which may do anything (line 54)
-_take: may raise ValueError, IndexError; may allocate: line 54 resumes a generator, which may do anything
+reduce: may raise TypeError, IndexError, ValueError; may allocate: line 53 calls _take, which resumes a generator, which may do anything (line 63)
+_take: may raise ValueError, IndexError; may allocate: line 63 resumes a generator, which may do anything
 [../../stdlib/itertools.py]
 accumulate: may raise ValueError, IndexError; may allocate: line 91 is a generator, whose call allocates its frame
 _take: may raise ValueError, IndexError; may allocate: line 365 resumes a generator, which may do anything

@@ -151,9 +151,9 @@ void main()
               ::snk::heapq::merge<snakehead::Int>*);
     snakehead::shadow::root<0>(snk_roots_, h);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{5, 3, 8, 1, 9, 2, 7};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        for (snakehead::Int x : snk_held_1) {
+        auto&& snk_held_3 = snakehead::list<snakehead::Int>{5, 3, 8, 1, 9, 2, 7};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_3);
+        for (snakehead::Int x : snk_held_3) {
             snakehead::shadow::root<2>(snk_roots_, x);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(17);
@@ -249,9 +249,9 @@ void main()
     while (snakehead::len(tasks) != 0) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(34);
-        auto snk_held_2 = ::snk::heapq::heappop<std::pair<snakehead::Int, snakehead::str>>(tasks);
-        snakehead::shadow::root<10>(snk_roots_, snk_held_2);
-        auto& [prio, name] = snk_held_2;
+        auto snk_held_4 = ::snk::heapq::heappop<std::pair<snakehead::Int, snakehead::str>>(tasks);
+        snakehead::shadow::root<10>(snk_roots_, snk_held_4);
+        auto& [prio, name] = snk_held_4;
         SNK_CHECK(35);
         snakehead::print(prio, name);
     }

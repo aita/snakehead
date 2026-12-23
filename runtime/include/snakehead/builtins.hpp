@@ -520,6 +520,8 @@ std::int64_t element_hash(const T& v)
         return hash_result(v.hash_()).value();
     else if constexpr (requires { std::variant_size<T>::value; })
         return std::visit([](const auto& x) -> std::int64_t { return element_hash(x); }, v);
+    else if constexpr (std::is_pointer_v<T>)
+        return static_cast<std::int64_t>(hash_key(v));   // (before hash_of: a pointer converts to its bool)
     else if constexpr (requires { hash_of(v); })
         return hash_of(v);
     else
@@ -603,8 +605,22 @@ template <class T>
 struct SourceType<Borrowed<T>> {
     using type = T;
 };
+// A source as map(), zip(), enumerate() and filter() hold it: a generator's own class pointer (a
+// call's, a Generator[Y, S, R] variable's) as the Iterator<T>* it derives from.
+template <class T>
+Iterator<T>* as_source(Iterator<T>* it)
+{
+    return it;
+}
+template <class T>
+Borrowed<T> as_source(const Borrowed<T>& b)
+{
+    return b;
+}
 template <class S>
-using source_t = typename SourceType<S>::type;
+using held_source_t = decltype(as_source(std::declval<S>()));
+template <class S>
+using source_t = typename SourceType<held_source_t<S>>::type;
 template <class T>
 void trace_source(Tracer& t, Iterator<T>* const& it)
 {
@@ -880,7 +896,7 @@ template <class F, class... S>
 auto map_iter(F f, S... sources)
 {
     using R = std::decay_t<std::invoke_result_t<F&, detail::source_t<S>...>>;
-    return static_cast<Iterator<R>*>(make<MapIter<F, R, S...>>(f, sources...));
+    return static_cast<Iterator<R>*>(make<MapIter<F, R, detail::held_source_t<S>...>>(f, detail::as_source(sources)...));
 }
 
 namespace detail {
@@ -952,7 +968,7 @@ template <class... S>
 auto zip_iter(S... sources)
 {
     using R = detail::py_tuple_t<detail::source_t<S>...>;
-    return static_cast<Iterator<R>*>(make<ZipIter<S...>>(sources...));
+    return static_cast<Iterator<R>*>(make<ZipIter<detail::held_source_t<S>...>>(detail::as_source(sources)...));
 }
 
 // enumerate(source, start): (count, element) pairs, the count from start up by one.
@@ -994,7 +1010,7 @@ template <class S>
 auto enumerate_iter(S source, Int start)
 {
     using T = detail::source_t<S>;
-    return static_cast<Iterator<std::pair<Int, T>>*>(make<EnumerateIter<S>>(source, start));
+    return static_cast<Iterator<std::pair<Int, T>>*>(make<EnumerateIter<detail::held_source_t<S>>>(detail::as_source(source), start));
 }
 
 // filter(f, source): the elements f finds true; filter(None, source) (filter_true) the
@@ -1048,26 +1064,12 @@ const Descriptor FilterIter<F, S>::descriptor = detail::runtime_descriptor<Filte
 template <class F, class S>
 Iterator<detail::source_t<S>>* filter_iter(F f, S source)
 {
-    return make<FilterIter<F, S>>(f, source);
+    return make<FilterIter<F, detail::held_source_t<S>>>(f, detail::as_source(source));
 }
-namespace detail {
-// A generator call's own class pointer (filter(None, gen(3))) as the Iterator<T>* it derives from.
-template <class T>
-Iterator<T>* as_source(Iterator<T>* it)
-{
-    return it;
-}
-template <class T>
-Borrowed<T> as_source(const Borrowed<T>& b)
-{
-    return b;
-}
-}  // namespace detail
 template <class S>
-Iterator<detail::source_t<decltype(detail::as_source(std::declval<S>()))>>* filter_true(S source)
+Iterator<detail::source_t<S>>* filter_true(S source)
 {
-    using N = decltype(detail::as_source(source));
-    return make<FilterIter<std::nullptr_t, N>>(nullptr, detail::as_source(source));
+    return make<FilterIter<std::nullptr_t, detail::held_source_t<S>>>(nullptr, detail::as_source(source));
 }
 
 #if SNAKEHEAD_BIGINT

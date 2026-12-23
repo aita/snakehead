@@ -66,6 +66,9 @@ let drop_trailing_return (b : C.stmt list) =
   | { st = C.Return None; _ } :: rest -> List.rev rest
   | _ -> b
 
+(* Lowering `v op= x` once the flag of v, a module variable, is tested (lstmt_). *)
+let flag_tested = ref false
+
 (* A statement, its operands on its later lines placed on lines of their own (lexpr_k). *)
 let rec lstmt fx sx (s : stmt) : C.stmt list =
   let saved = (!stmt_lines, !cur_line) in
@@ -102,7 +105,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, cs = seq fx sx (List.map (fun i -> (arr.(i), "", false)) order) in
     let by_param = Array.make (Array.length arr) (C.Id "") in
     List.iteri (fun k i -> by_param.(i) <- List.nth cs k) order;
-    let call = C.Call (C.Id (cls_cpp bm.mcls ^ "::init_"), Array.to_list by_param) in
+    let call = C.Call (C.Id (cls_cpp (match fx.self_cls with Some c -> as_seen_from c bm.mcls | None -> bm.mcls) ^ "::init_"), Array.to_list by_param) in
     (* the order root's __init__: the fields of the classes above it come first in the object's
        order of first assignments, in the order their __init__s assign them (Semantic.Unset) *)
     let above = match fx.self_cls with
@@ -114,6 +117,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | _ -> [] in
     split pre (above @ C.s (C.ExprS call) :: (if bm.mraises <> [] then [ check_stmt fx sx ] else []))
   | Pass | SuperInit -> []
+  | AugLocal (({ vmaybe = true; vglobal = Some md; _ } as v), _, _) when !init_of <> Some md && not !flag_tested ->
+    (* a module variable the top may leave unassigned: its flag tested before the operand runs *)
+    let read = snd (lexpr fx sx (mk (Local v) v.vty s.sloc)) in
+    flag_tested := true;
+    let rest = Fun.protect ~finally:(fun () -> flag_tested := false) (fun () -> lstmt_ fx sx s) in
+    split [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ read ]))) ] rest
   | Assign (v, x) when v.boxed ->
     (* into the cell the function and its closures share *)
     let pre, cx = lexpr fx sx x in
@@ -1034,6 +1043,9 @@ and lguard fx sx (s : stmt) =
       let pre, cm = lexpr fx sx m in
       (* a generic class's __enter__ returns its type parameter: the manager's type argument *)
       let t = match m.ty with
+        (* (a base's `-> Self`: the base's type, which the body reads as the manager's: Check.check_with) *)
+        | TClass c when mentions_self enter.msig.ret && generic_of c != generic_of enter.mcls ->
+          cty (Semantic.Types.member_ty (as_seen_from c enter.mcls) enter.msig.ret)
         | TClass c -> cty (Semantic.Types.member_ty c enter.msig.ret)
         | _ -> cty enter.msig.ret in
       let name, into_global = match v with
