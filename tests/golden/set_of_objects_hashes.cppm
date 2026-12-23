@@ -24,7 +24,7 @@ struct Known : snakehead::Object {
     snakehead::Int n{};
 
     // L9: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -56,13 +56,13 @@ struct Hashed : snakehead::Object {
     snakehead::Int n{};
 
     // L19: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L22: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L25: def __eq__(self, o: object) -> bool:
-    bool eq_(Hashed* o);
+    SNK_SMALL bool eq_(Hashed* o);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

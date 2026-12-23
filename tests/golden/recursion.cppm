@@ -27,7 +27,7 @@ struct Tree : snakehead::Object {
     snakehead::member<Tree> right{};
 
     // L6: def __init__(self, depth: int) -> None:
-    void init_(snakehead::Int depth);
+    SNK_SMALL void init_(snakehead::Int depth);
 
     // L11: def size(self) -> int:
     snakehead::Int size();
@@ -48,9 +48,9 @@ bool is_even(snakehead::Int n);
 bool is_odd(snakehead::Int n);
 
 // L48: def square(n: int) -> int:
-snakehead::Int square(snakehead::Int n);
+SNK_SMALL snakehead::Int square(snakehead::Int n);
 
 // L52: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::recursion

@@ -17,43 +17,43 @@ c 116 138 14 A_values
 191 21 yield x * 10
 c 180 209 19 B_items
 226 20 for x in super().items():
-c 213 258 19 B_items
-310 7 def items(self) -> Iterator[int]:
-f 311 316 7 items
-319 11 def keys(self) -> list[str]:
-324 12 return ["a", "b"]
-f 320 325 11 keys
-328 14 def values(self) -> Iterator[float]:
-f 329 334 14 values
-337 19 def items(self) -> Iterator[int]:
-f 338 343 19 items
-346 23 def total(self) -> int:
-351 24 t = 0
-359 25 for x in super().items():
-373 26 t += x
-l 367 378
-l 379 383
-384 25 for x in super().items():
-385 27 return t
-f 347 386 23 total
-389 29 def names(self) -> str:
-395 30 out = ""
-401 31 for k in super().keys():
-409 32 out += k
-413 33 return out
-f 390 414 29 names
-417 35 def halves(self) -> list[float]:
-422 36 return [v for v in super().values()]
-l 436 443
-l 444 448
-f 418 451 35 halves
-454 39 def main() -> None:
-459 40 b = B()
-460 41 tens = [x for x in b.items()]
-l 472 484
-l 485 489
-496 42 print(b.total(), tens, b.names(), b.halves())
-513 43 d = {"x": 1}
-516 44 for k, v in d.items():
-523 45 print(k, v)
-f 455 526 39 main
+c 213 253 19 B_items
+305 7 def items(self) -> Iterator[int]:
+f 306 311 7 items
+314 11 def keys(self) -> list[str]:
+319 12 return ["a", "b"]
+f 315 320 11 keys
+323 14 def values(self) -> Iterator[float]:
+f 324 329 14 values
+332 19 def items(self) -> Iterator[int]:
+f 333 338 19 items
+341 23 def total(self) -> int:
+346 24 t = 0
+354 25 for x in super().items():
+368 26 t += x
+l 362 371
+l 372 376
+377 25 for x in super().items():
+378 27 return t
+f 342 379 23 total
+382 29 def names(self) -> str:
+388 30 out = ""
+394 31 for k in super().keys():
+402 32 out += k
+406 33 return out
+f 383 407 29 names
+410 35 def halves(self) -> list[float]:
+415 36 return [v for v in super().values()]
+l 429 436
+l 437 441
+f 411 444 35 halves
+447 39 def main() -> None:
+452 40 b = B()
+453 41 tens = [x for x in b.items()]
+l 465 476
+l 477 481
+488 42 print(b.total(), tens, b.names(), b.halves())
+505 43 d = {"x": 1}
+508 44 for k, v in d.items():
+515 45 print(k, v)
+f 448 518 39 main

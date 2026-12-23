@@ -966,7 +966,7 @@ void walks()
               snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
               snakehead::str, snakehead::list<snakehead::Any>, snakehead::Any,
               snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
-              snakehead::Int, snakehead::Any);
+              snakehead::Any);
     snakehead::Any r = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<0>(snk_roots_, r);
     SNK_CHECK(72);
@@ -1302,18 +1302,16 @@ void walks()
         // L89: [w for w in words if len(w) == 2])
         snakehead::Int tmp_36 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28),
                                                                             "", {snk_h_v_w_89_63}));
-        snakehead::shadow::root<52>(snk_roots_, tmp_36);
         SNK_CHECK(89);
         if (tmp_36 == 2) {
             snk_h_comp_89_63.append(snk_h_v_w_89_63);
-            snakehead::shadow::root<49>(snk_roots_, snk_h_v_w_89_63);
         }
     }
     snakehead::shadow::root<49>(snk_roots_, snk_h_v_w_89_63);
     SNK_CHECK(89);
     snakehead::Any tmp_37 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                  {snakehead::box(snk_h_comp_89_63)});
-    snakehead::shadow::root<53>(snk_roots_, tmp_37);
+    snakehead::shadow::root<52>(snk_roots_, tmp_37);
     snakehead::shadow::root<48>(snk_roots_, snk_h_comp_89_63);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
@@ -1364,10 +1362,10 @@ void walks()
     snakehead::print(tmp_31, snk_u, tmp_37);
     snakehead::shadow::root<47>(snk_roots_, snk_u);
     snakehead::shadow::root<42>(snk_roots_, tmp_31);
-    snakehead::shadow::root<53>(snk_roots_, tmp_37);
+    snakehead::shadow::root<52>(snk_roots_, tmp_37);
     snakehead::shadow::unroot<47>(snk_roots_);
     snakehead::shadow::unroot<42>(snk_roots_);
-    snakehead::shadow::unroot<53>(snk_roots_);
+    snakehead::shadow::unroot<52>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

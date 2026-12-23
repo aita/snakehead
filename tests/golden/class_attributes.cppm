@@ -23,11 +23,11 @@ struct Counter : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
 
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    snakehead::Int count();
+    SNK_SMALL snakehead::Int count();
 
-    static void reset();
+    SNK_SMALL static void reset();
 
     virtual snakehead::str snk_h_get0_label();
 
@@ -49,9 +49,9 @@ struct Own : Counter {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void init_();
+    SNK_SMALL void init_();
 
-    snakehead::Int snk_h_get0_made() override;
+    SNK_SMALL snakehead::Int snk_h_get0_made() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -88,9 +88,9 @@ struct Low : Counter {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::str show();
+    SNK_SMALL snakehead::str show();
 
-    snakehead::str snk_h_get0_label() override;
+    SNK_SMALL snakehead::str snk_h_get0_label() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -119,14 +119,12 @@ template <class T> void Cell<T>::init_(T v)
     SNK_FRAME(void);
     SNK_ENTER();
     this->v = snakehead::stored<T>(this, v);
-    snakehead::shadow::safe_point();
     ::snk::class_attributes::snk_h_class_Cell_made += 1;
     ::snk::class_attributes::snk_h_class_Cell_made = snakehead::stored_global<snakehead::Int>(::snk::class_attributes::snk_h_class_Cell_made);
-    snakehead::shadow::safe_point();
 }
 
 // L77: def clear() -> None:
-void clear();
+SNK_SMALL void clear();
 
 // L82: def kept() -> str:
 snakehead::str kept();

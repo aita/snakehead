@@ -12,24 +12,24 @@ f 53 58 14 show
 61 18 def a() -> int:
 66 19 if C.lim is not None:
 68 20 C.lim += 1
-75 21 return C.lim
-81 22 return 0
-f 62 82 18 a
-85 25 def b() -> None:
-91 26 C.cur = N(2)
-96 27 if C.cur is not None:
-97 28 show()
-99 29 C.cur = None
-f 86 102 25 b
-105 10 cur: N | None = None
-113 11 lim: int | None = 3
-117 32 print(a(), a())
-125 33 b()
-127 34 print(C.cur is None, C.lim)
-131 35 C.cur = N(4)
-136 36 if C.cur is not None:
-137 37 print(C.cur.k)
-139 38 C.cur = None
-142 39 print(C.cur is None)
-f 106 144 1 <module>
-147 10 cur: N | None = None
+73 21 return C.lim
+77 22 return 0
+f 62 78 18 a
+81 25 def b() -> None:
+87 26 C.cur = N(2)
+91 27 if C.cur is not None:
+92 28 show()
+94 29 C.cur = None
+f 82 96 25 b
+99 10 cur: N | None = None
+105 11 lim: int | None = 3
+108 32 print(a(), a())
+114 33 b()
+116 34 print(C.cur is None, C.lim)
+120 35 C.cur = N(4)
+124 36 if C.cur is not None:
+125 37 print(C.cur.k)
+127 38 C.cur = None
+129 39 print(C.cur is None)
+f 100 131 1 <module>
+134 10 cur: N | None = None

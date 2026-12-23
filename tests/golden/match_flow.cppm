@@ -191,10 +191,10 @@ struct Machine : snakehead::Object {
     snakehead::Int steps{};
 
     // L43: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L47: def step(self) -> str:
-    snakehead::str step();
+    SNK_SMALL snakehead::str step();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -226,13 +226,13 @@ struct tokens final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
 };
 
 // L37: def next_value(n: int) -> int:
-snakehead::Int next_value(snakehead::Int n);
+SNK_SMALL snakehead::Int next_value(snakehead::Int n);
 
 // L62: def guard_binds(n: int) -> int:
-snakehead::Int guard_binds(snakehead::Int n);
+SNK_SMALL snakehead::Int guard_binds(snakehead::Int n);
 
 // L72: def evaluated_once(n: int) -> str:
-snakehead::str evaluated_once(snakehead::Int n);
+SNK_SMALL snakehead::str evaluated_once(snakehead::Int n);
 
 // L82: def run(commands: list[Move | Say | Quit]) -> tuple[int, int, int]:
 std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(snakehead::list<std::variant<Move*,
@@ -243,7 +243,7 @@ snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostat
                       std::variant<snakehead::Int, std::monostate> w);
 
 // L131: def level(lv: Level) -> str:
-snakehead::str level(Level lv);
+SNK_SMALL snakehead::str level(Level lv);
 
 // L139: def main() -> None:
 void main();

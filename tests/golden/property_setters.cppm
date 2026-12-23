@@ -25,7 +25,7 @@ struct Thermostat : snakehead::Object {
     snakehead::Int writes{};
 
     // L7: def __init__(self, celsius: float) -> None:
-    void init_(double celsius);
+    SNK_SMALL void init_(double celsius);
 
     // L13: def celsius(self) -> float:
     virtual double celsius();
@@ -35,10 +35,10 @@ struct Thermostat : snakehead::Object {
     virtual void snk_h_set_celsius(double value);
 
     // L25: def fahrenheit(self) -> float:
-    double fahrenheit();
+    SNK_SMALL double fahrenheit();
 
     // L29: def fahrenheit(self, value: float) -> None:
-    void snk_h_set_fahrenheit(double value);
+    SNK_SMALL void snk_h_set_fahrenheit(double value);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -49,13 +49,13 @@ struct Limited : Thermostat {
     static const snakehead::Descriptor descriptor;
 
     // L35: def celsius(self) -> float:
-    double celsius() override;
+    SNK_SMALL double celsius() override;
 
     // L39: def celsius(self, value: float) -> None:
-    void snk_h_set_celsius(double value) override;
+    SNK_SMALL void snk_h_set_celsius(double value) override;
 
     // L44: def raw(self) -> float:
-    double raw();
+    SNK_SMALL double raw();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -78,25 +78,25 @@ struct Account : snakehead::Object {
     snakehead::str str_();
 
     // L54: def tags(self) -> list[str]:
-    snakehead::list<snakehead::str> tags();
+    SNK_SMALL snakehead::list<snakehead::str> tags();
 
     // L58: def tags(self, value: list[str]) -> None:
-    void snk_h_set_tags(snakehead::list<snakehead::str> value);
+    SNK_SMALL void snk_h_set_tags(snakehead::list<snakehead::str> value);
 
     // L62: def euros(self) -> int:
-    snakehead::Int euros();
+    SNK_SMALL snakehead::Int euros();
 
     // L66: def euros(self, n: int) -> None:
-    void snk_h_set_euros(snakehead::Int n);
+    SNK_SMALL void snk_h_set_euros(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L70: def note(s: str, a: Account) -> Account:
-Account* note(snakehead::str s, Account* a);
+SNK_SMALL Account* note(snakehead::str s, Account* a);
 
 // L75: def five() -> int:
-snakehead::Int five();
+SNK_SMALL snakehead::Int five();
 
 // L80: def main() -> None:
 void main();

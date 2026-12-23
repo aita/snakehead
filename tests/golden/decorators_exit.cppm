@@ -23,7 +23,7 @@ struct Plain : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::Int enter_();
+    SNK_SMALL snakehead::Int enter_();
 
     bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
                snakehead::Traceback* c_given);
@@ -37,10 +37,10 @@ struct One : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L39: def __enter__(self) -> "One":
-    One* enter_();
+    SNK_SMALL One* enter_();
 
     // L42: def __exit__(self, kind: object, exc: object, tb: object) -> bool:
-    bool exit_(snakehead::BaseException* exc_given);
+    SNK_SMALL bool exit_(snakehead::BaseException* exc_given);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -51,18 +51,19 @@ struct Logged : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L47: @log def __enter__(self) -> int:
-    snakehead::Int snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu();
+    SNK_SMALL snakehead::Int snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu();
 
     // L47: log def __enter__(self) -> int:
-    snakehead::Int enter_();
+    SNK_SMALL snakehead::Int enter_();
 
     // L51: @log def __exit__(self, a: object, b: object, c: object) -> None:
-    void snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuexit_Zu(snakehead::Any a, snakehead::Any b,
-                                                                snakehead::Any c);
+    SNK_SMALL void snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuexit_Zu(snakehead::Any a,
+                                                                          snakehead::Any b,
+                                                                          snakehead::Any c);
 
     // L51: log def __exit__(self, a: object, b: object, c: object) -> None:
-    bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-               snakehead::Traceback* c_given);
+    SNK_SMALL bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
+                         snakehead::Traceback* c_given);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -73,10 +74,10 @@ struct Typed : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L57: @log def __enter__(self) -> int:
-    snakehead::Int snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu();
+    SNK_SMALL snakehead::Int snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu();
 
     // L57: log def __enter__(self) -> int:
-    snakehead::Int enter_();
+    SNK_SMALL snakehead::Int enter_();
 
     // L61: @log def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
     bool snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuexit_Zu(const snakehead::Descriptor* a,
@@ -84,8 +85,8 @@ struct Typed : snakehead::Object {
                                                                snakehead::Traceback* c);
 
     // L61: log def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
-    bool exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
-               snakehead::Traceback* c);
+    SNK_SMALL bool exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
+                         snakehead::Traceback* c);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -96,7 +97,7 @@ inline snakehead::Int cm{};
 inline bool snk_h_set_cm{};
 
 // L18: def none(a: object) -> bool:
-bool none(snakehead::Any a);
+SNK_SMALL bool none(snakehead::Any a);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

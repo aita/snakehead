@@ -22,8 +22,8 @@ f 64 69 21 main
 77 28 print("other")
 f 73 78 26 other
 85 21 @first
-101 26 @first
-110 31 other()
-112 34 main()
-f 86 114 1 <module>
-117 21 @first
+96 26 @first
+100 31 other()
+103 34 main()
+f 86 105 1 <module>
+108 21 @first

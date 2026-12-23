@@ -24,7 +24,7 @@ struct Acc : snakehead::Object {
     snakehead::list<snakehead::Int> big{};
 
     // L7: def __init__(self, n: int, big: list[int]) -> None:
-    void init_(snakehead::Int n, snakehead::list<snakehead::Int> big);
+    SNK_SMALL void init_(snakehead::Int n, snakehead::list<snakehead::Int> big);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -70,10 +70,10 @@ struct Guard : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L66: def __enter__(self) -> "Guard":
-    Guard* enter_();
+    SNK_SMALL Guard* enter_();
 
     // L69: def __exit__(self, t: object, v: object, tb: object) -> bool:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -109,10 +109,10 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
 };
 
 // L31: def peek(a: Acc) -> int:
-snakehead::Int peek(Acc* a);
+SNK_SMALL snakehead::Int peek(Acc* a);
 
 // L35: def fresh(n: int) -> Acc:
-Acc* fresh(snakehead::Int n);
+SNK_SMALL Acc* fresh(snakehead::Int n);
 
 // L39: def through_call() -> int:
 snakehead::Int through_call();

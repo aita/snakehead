@@ -41,7 +41,7 @@ import snakehead;
 namespace snk::math {
 
 // L87: def _log(x: float, /) -> float:
-double _log(double x)
+SNK_SMALL double _log(double x)
 {
     SNK_LIB_FRAME(double);
     // L87: def _log(x: float, /) -> float: ...
@@ -53,27 +53,23 @@ double _log(double x)
 // L90: def _ln(x: int | float) -> float:
 // The natural logarithm of x; an int not above zero is CPython's domain error, whose message
 // (for an int) does not name the value, where a float's does.
-double _ln(std::variant<double, snakehead::Int> x)
+SNK_SMALL double _ln(std::variant<double, snakehead::Int> x)
 {
     SNK_LIB_FRAME(double);
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     if (x.index() == 1) {
         // L94: return _log_int(x, 0)
         double _log_int_1 = ::snk::math::_log_int(*std::get_if<1>(&x), 0);
-        snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(94);
         return _log_int_1;
     }
     // L95: return _log(x)
     double tmp_1 = snakehead::math::log(*std::get_if<0>(&x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     SNK_CHECK(95);
     return tmp_1;
 }
 
 // L99: def _log2(x: float, /) -> float:
-double _log2(double x)
+SNK_SMALL double _log2(double x)
 {
     SNK_LIB_FRAME(double);
     // L99: def _log2(x: float, /) -> float: ...
@@ -83,7 +79,7 @@ double _log2(double x)
 }
 
 // L103: def _log10(x: float, /) -> float:
-double _log10(double x)
+SNK_SMALL double _log10(double x)
 {
     SNK_LIB_FRAME(double);
     // L103: def _log10(x: float, /) -> float: ...
@@ -94,7 +90,7 @@ double _log10(double x)
 
 // L106: def _log_by(x: float, which: int) -> float:
 // The natural logarithm of x (which 0), its base 2 (1) or base 10 one (2).
-double _log_by(double x, snakehead::Int which)
+SNK_SMALL double _log_by(double x, snakehead::Int which)
 {
     SNK_LIB_FRAME(double);
     // L108: return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
@@ -125,57 +121,38 @@ double _log_by(double x, snakehead::Int which)
 double _log_int(snakehead::Int x, snakehead::Int which)
 {
     SNK_LIB_FRAME(double);
-    SNK_ROOTS(snakehead::ctx(), decltype(x), decltype(which), snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, which);
     if (x <= 0) {
         // L115: raise ValueError("expected a positive input")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("expected a positive input"))),
                   115);
     }
     snakehead::Int e = ::snk::math::_bit_length(x);
-    snakehead::shadow::root<2>(snk_roots_, e);
     if (e <= 1023 || e == 1024 && snakehead::rshift(x,
                                                     snakehead::Int(970)) < std::int64_t{18014398509481983}) {
-        snakehead::shadow::root<0>(snk_roots_, x);
         // L118: return _log_by(float(x), which)
         double _log_by_1 = ::snk::math::_log_by(snakehead::to_float(x), which);
-        snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(118);
         return _log_by_1;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, x);
     }
     // L119: m = x >> (e - 64)
     snakehead::Int rshift_1{};
-    snakehead::shadow::root<3>(snk_roots_, rshift_1);
     SNK_REQUIRE(snakehead::rshift(x, e - 64, rshift_1), 119);
-    snakehead::shadow::root<3>(snk_roots_, rshift_1);
-    snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::Int m = rshift_1;
-    snakehead::shadow::root<4>(snk_roots_, m);
     // L120: if m << (e - 64) != x:
     //           m |= 1   # (what is cut off, for the rounding of float(m))
     snakehead::Int lshift_1{};
-    snakehead::shadow::root<5>(snk_roots_, lshift_1);
     SNK_REQUIRE(snakehead::lshift(m, e - 64, lshift_1), 120);
-    snakehead::shadow::root<5>(snk_roots_, lshift_1);
-    snakehead::shadow::root<4>(snk_roots_, m);
     if (lshift_1 != x) {
-        snakehead::shadow::root<4>(snk_roots_, m = m | snakehead::Int(1));
+        m = m | snakehead::Int(1);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     // L122: return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
     double fpow_1{};
     SNK_REQUIRE(snakehead::fpow(2.0, 64.0, fpow_1), 122);
     double div_1{};
     SNK_REQUIRE(snakehead::div(snakehead::to_float(m), fpow_1, div_1), 122);
-    snakehead::shadow::root<4>(snk_roots_, m);
     double _log_by_2 = ::snk::math::_log_by(div_1, which);
     SNK_CHECK(122);
     double _log_by_3 = ::snk::math::_log_by(2.0, which);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(122);
     return _log_by_2 + _log_by_3 * snakehead::to_float(e);
 }
@@ -193,9 +170,6 @@ double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehea
            std::monostate> base)
 {
     SNK_LIB_FRAME(double);
-    SNK_ROOTS(snakehead::ctx(), decltype(x), decltype(base));
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, base);
     if (base.index() == 2) {
         // L145: return _ln(x)
         double _ln_1 = ::snk::math::_ln(x);
@@ -204,12 +178,9 @@ double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehea
     }
     // L146: return _ln(x) / _ln(base)
     double _ln_2 = ::snk::math::_ln(x);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(146);
     double _ln_3 = ::snk::math::_ln(snakehead::union_cast<std::variant<double,
                                     snakehead::Int>>(base));
-    snakehead::shadow::root<1>(snk_roots_, base);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(146);
     double div_1{};
     SNK_REQUIRE(snakehead::div(_ln_2, _ln_3, div_1), 146);
@@ -218,42 +189,34 @@ double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehea
 
 // L153: def log2(x: int | float, /) -> float:
 // Return the base 2 logarithm of x.
-double log2(std::variant<double, snakehead::Int> x)
+SNK_SMALL double log2(std::variant<double, snakehead::Int> x)
 {
     SNK_LIB_FRAME(double);
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     if (x.index() == 1) {
         // L156: return _log_int(x, 1)
         double _log_int_1 = ::snk::math::_log_int(*std::get_if<1>(&x), 1);
-        snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(156);
         return _log_int_1;
     }
     // L157: return _log2(x)
     double tmp_1 = snakehead::math::log2(*std::get_if<0>(&x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     SNK_CHECK(157);
     return tmp_1;
 }
 
 // L164: def log10(x: int | float, /) -> float:
 // Return the base 10 logarithm of x.
-double log10(std::variant<double, snakehead::Int> x)
+SNK_SMALL double log10(std::variant<double, snakehead::Int> x)
 {
     SNK_LIB_FRAME(double);
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     if (x.index() == 1) {
         // L167: return _log_int(x, 2)
         double _log_int_1 = ::snk::math::_log_int(*std::get_if<1>(&x), 2);
-        snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(167);
         return _log_int_1;
     }
     // L168: return _log10(x)
     double tmp_1 = snakehead::math::log10(*std::get_if<0>(&x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     SNK_CHECK(168);
     return tmp_1;
 }
@@ -264,7 +227,7 @@ namespace snk::math {
 
 // L710: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
-snakehead::Int _bit_length(snakehead::Int n)
+SNK_SMALL snakehead::Int _bit_length(snakehead::Int n)
 {
     return snakehead::int_bit_length(n);
 }

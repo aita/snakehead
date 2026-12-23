@@ -131,15 +131,15 @@ struct Shape : snakehead::Object {
     snakehead::Int count{};
     snakehead::Int seen{};
 
-    void init_();
+    SNK_SMALL void init_();
 
-    snakehead::str describe();
+    SNK_SMALL snakehead::str describe();
 
-    snakehead::str info();
+    SNK_SMALL snakehead::str info();
 
-    static snakehead::Int static_();
+    SNK_SMALL static snakehead::Int static_();
 
-    double snk_h_get0_SCALE();
+    SNK_SMALL double snk_h_get0_SCALE();
 
     virtual snakehead::str snk_h_get0_area_unit();
 
@@ -151,7 +151,7 @@ struct Shape : snakehead::Object {
 
     virtual snakehead::Int snk_h_get0_sides();
 
-    snakehead::dict<snakehead::str, double> snk_h_get0_weights();
+    SNK_SMALL snakehead::dict<snakehead::str, double> snk_h_get0_weights();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -162,15 +162,15 @@ struct Triangle : Shape {
     static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t sides = 3;
 
-    Color snk_h_get0_default_color() override;
+    SNK_SMALL Color snk_h_get0_default_color() override;
 
     snakehead::list<snakehead::str> snk_h_get0_names() override;
 
-    std::variant<snakehead::str, std::monostate> snk_h_get0_note() override;
+    SNK_SMALL std::variant<snakehead::str, std::monostate> snk_h_get0_note() override;
 
-    snakehead::Int snk_h_get0_sides() override;
+    SNK_SMALL snakehead::Int snk_h_get0_sides() override;
 
-    snakehead::str snk_h_get1_note();
+    SNK_SMALL snakehead::str snk_h_get1_note();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -180,9 +180,9 @@ struct Right : Triangle {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::str snk_h_get0_area_unit() override;
+    SNK_SMALL snakehead::str snk_h_get0_area_unit() override;
 
-    snakehead::list<snakehead::str> snk_h_get0_names() override;
+    SNK_SMALL snakehead::list<snakehead::str> snk_h_get0_names() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -214,9 +214,9 @@ struct Item : snakehead::Object {
     // (object.__str__: its __repr__)
     snakehead::str str_();
 
-    bool ok();
+    SNK_SMALL bool ok();
 
-    snakehead::list<snakehead::str> snk_h_get0_names();
+    SNK_SMALL snakehead::list<snakehead::str> snk_h_get0_names();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -246,7 +246,6 @@ template <class T> void Stack<T>::init_()
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
@@ -256,16 +255,10 @@ template <class T> bool Stack<T>::push(T x)
     static constexpr snakehead::Function fn_{"push", "class_constants.py", 95};
     SNK_FRAME(bool);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     if (snakehead::len(items) >= snk_h_class_Stack_LIMIT) {
         return false;
     }
-    snakehead::shadow::safe_point();
     items.append(x);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     return true;
 }
 
@@ -306,10 +299,10 @@ struct NotFound : AppError {
     static constexpr std::int64_t code = 404;
 
     // L107: class NotFound(AppError):
-    snakehead::Int snk_h_get2_code() override;
+    SNK_SMALL snakehead::Int snk_h_get2_code() override;
 
     // L107: class NotFound(AppError):
-    snakehead::str snk_h_get2_text() override;
+    SNK_SMALL snakehead::str snk_h_get2_text() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -327,10 +320,10 @@ inline snakehead::tuple_of<snakehead::str> snk_h_class_Item_KINDS{};
 inline snakehead::list<snakehead::str> snk_h_class_Item_names = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L15: def noisy(what: str) -> list[int]:
-snakehead::list<snakehead::Int> noisy(snakehead::str what);
+SNK_SMALL snakehead::list<snakehead::Int> noisy(snakehead::str what);
 
 // L112: def make(n: int) -> Shape:
-Shape* make(snakehead::Int n);
+SNK_SMALL Shape* make(snakehead::Int n);
 
 // L117: def main() -> None:
 void main();

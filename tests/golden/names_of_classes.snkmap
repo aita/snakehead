@@ -27,57 +27,57 @@ f 49 64 27 __init__
 85 41 assert c is not None
 90 42 if self.Color == Color.RED:
 92 43 return b.v + self.B + helper(1) + self.helper + LIMIT + self.LIMIT + self.snakehead + c.v
-100 44 return 0
-f 68 101 37 go
-104 46 def make(self) -> "A":
-111 47 return A()
-f 105 116 46 make
-119 49 def B_(self) -> list[B]:
-125 50 return [B()]
-f 120 128 49 B_
-131 52 def cb(self) -> Callable[[], B]:
-136 53 return lambda: B()
-f 132 137 52 cb
-181 89 def __init__(self, n: int) -> None:
-186 90 self.n = n
-f 182 187 89 __init__
-190 92 def Fib(self) -> int:
-195 93 return self.n
-f 191 196 92 Fib
-199 95 def int(self) -> str:
-204 96 return "int"
-f 200 205 95 int
-222 103 def __init__(self) -> None:
-227 104 self.S = 1
-f 223 228 103 __init__
-231 106 def again(self) -> int:
-240 107 return S().S + self.S
-f 232 245 106 again
-262 53 return lambda: B()
-f 263 271 53 <lambda>
-274 19 def helper(n: int) -> int:
-279 20 return n + 1
-f 275 280 19 helper
-283 69 def make() -> B:
-289 70 return B()
-f 284 292 69 make
-295 73 def f(B: int) -> int:
-302 74 x = make()
-306 75 return x.v + B
-f 296 307 73 f
-310 78 def g() -> int:
-315 79 B = 3
-318 80 xs = [make()]
-323 81 y = xs[0]
-324 82 return y.v + B
-f 311 325 78 g
-328 62 a = A()
-354 63 print(a.go(), a.make().B, len(a.B_()), a.cb()().v)
-381 64 d = D(3)
-384 65 print(d.A, d.helper)
-386 66 print(Color.Color, Color.RED.value)
-389 85 print(f(1), g())
-398 99 print(Fib(1).Fib(), Fib(2).int())
-417 110 print(S().again())
-f 329 426 1 <module>
-429 62 a = A()
+98 44 return 0
+f 68 99 37 go
+102 46 def make(self) -> "A":
+109 47 return A()
+f 103 114 46 make
+117 49 def B_(self) -> list[B]:
+123 50 return [B()]
+f 118 126 49 B_
+129 52 def cb(self) -> Callable[[], B]:
+134 53 return lambda: B()
+f 130 135 52 cb
+179 89 def __init__(self, n: int) -> None:
+184 90 self.n = n
+f 180 185 89 __init__
+188 92 def Fib(self) -> int:
+193 93 return self.n
+f 189 194 92 Fib
+197 95 def int(self) -> str:
+202 96 return "int"
+f 198 203 95 int
+220 103 def __init__(self) -> None:
+225 104 self.S = 1
+f 221 226 103 __init__
+229 106 def again(self) -> int:
+236 107 return S().S + self.S
+f 230 239 106 again
+256 53 return lambda: B()
+f 257 265 53 <lambda>
+268 19 def helper(n: int) -> int:
+273 20 return n + 1
+f 269 274 19 helper
+277 69 def make() -> B:
+283 70 return B()
+f 278 286 69 make
+289 73 def f(B: int) -> int:
+296 74 x = make()
+300 75 return x.v + B
+f 290 301 73 f
+304 78 def g() -> int:
+309 79 B = 3
+312 80 xs = [make()]
+317 81 y = xs[0]
+318 82 return y.v + B
+f 305 319 78 g
+322 62 a = A()
+346 63 print(a.go(), a.make().B, len(a.B_()), a.cb()().v)
+372 64 d = D(3)
+375 65 print(d.A, d.helper)
+377 66 print(Color.Color, Color.RED.value)
+380 85 print(f(1), g())
+389 99 print(Fib(1).Fib(), Fib(2).int())
+408 110 print(S().again())
+f 323 417 1 <module>
+420 62 a = A()

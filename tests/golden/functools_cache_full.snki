@@ -10,4 +10,4 @@ def $clear_f() -> None: noalloc
 def queue() -> None: may raise KeyboardInterrupt, IndexError, KeyError, ValueError, RecursionError; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface 65e30536f9916b1c2fe53618bb20e29c
+cpp-interface 043288e85b12961538cbb30cfcedb764

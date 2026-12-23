@@ -24,7 +24,7 @@ import snakehead;
 namespace snk::reflect_late_field_vars {
 
 // L11: def __init__(self) -> None:
-void Base::init_()
+SNK_SMALL void Base::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_late_field_vars.py", 11};
     SNK_FRAME(void);
@@ -64,7 +64,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
                                              &Base_table_};
 
 // L20: def __init__(self) -> None:
-void Child::init_()
+SNK_SMALL void Child::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_late_field_vars.py", 20};
     SNK_FRAME(void);
@@ -77,8 +77,6 @@ void Child::init_()
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::set_field(this, &Child::late, &Child::fields_set_, 0, &Child::fields_order_, 1) = 1;
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
 }
 
 // L24: def announce(self) -> None:
@@ -92,7 +90,6 @@ void Child::announce()
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, this);
     bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"late"}[0]);
-    snakehead::shadow::root<0>(snk_roots_, this);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     snakehead::print("late", tmp_1);
@@ -101,7 +98,6 @@ void Child::announce()
     //          print(k)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(this);
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::root<0>(snk_roots_, this);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     {

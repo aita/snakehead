@@ -24,7 +24,6 @@ void snk_h_top()
     snakehead::print("stage");
     snakehead::shadow::safe_point();
     ::snk::stage::OPENED_AT = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"stage"});
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (stage/__init__.py's top): it runs once, at the first import of the module (again after one that raised).

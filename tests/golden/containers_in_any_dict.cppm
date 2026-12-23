@@ -116,14 +116,14 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::containers_in_any_dict {
 
 // L12: def t(n: int, xs: list[int]) -> tuple[list[int], int] | None:
-std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate> t(snakehead::Int n,
-                                                                                           snakehead::list<snakehead::Int> xs);
+SNK_SMALL std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate> t(snakehead::Int n,
+                                                                                                     snakehead::list<snakehead::Int> xs);
 
 // L16: def f(n: int, xs: list[E], m: dict[int, E]) -> tuple[list[E], dict[int, E]] | list[tuple[E, ...]] | None:
-std::variant<snakehead::list<snakehead::tuple_of<E>>, std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>, std::monostate> f(snakehead::Int n,
-                                                                                                                                           snakehead::list<E> xs,
-                                                                                                                                           snakehead::dict<snakehead::Int,
-                                                                                                                                           E> m);
+SNK_SMALL std::variant<snakehead::list<snakehead::tuple_of<E>>, std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>, std::monostate> f(snakehead::Int n,
+                                                                                                                                                     snakehead::list<E> xs,
+                                                                                                                                                     snakehead::dict<snakehead::Int,
+                                                                                                                                                     E> m);
 
 // L26: def values() -> None:
 void values();

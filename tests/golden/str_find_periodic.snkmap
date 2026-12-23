@@ -6,6 +6,6 @@ file str_find_periodic.impl.cpp str_find_periodic.py
 30 6 r = "ad" + "bacba" * 100000
 32 7 print(s.find(n), s[:-1].find(n), s.rfind(n), s.count(n), n in s, n in s[:-1])
 40 8 print(len(s.split(n)), len(s.replace(n, "x")), s.partition(n)[2], s.find(n, 10, 900000), s.rfind(n, 5))
-66 9 print((r + "bacba" * 100000).rfind(r), s.rfind("b" + n), s.index(n), s.count("abcab" * 40), s.find("ab" * 40))
-f 19 83 1 <module>
-86 4 s = "abcab" * 200000 + "da"
+64 9 print((r + "bacba" * 100000).rfind(r), s.rfind("b" + n), s.index(n), s.count("abcab" * 40), s.find("ab" * 40))
+f 19 81 1 <module>
+84 4 s = "abcab" * 200000 + "da"

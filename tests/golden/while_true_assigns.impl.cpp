@@ -35,7 +35,6 @@ snakehead::Int halve(snakehead::Int n)
             break;
         }
         snakehead::shadow::root<0>(snk_roots_, n = snakehead::floordiv(n, snakehead::Int(2)));
-        snakehead::shadow::root<0>(snk_roots_, n);
     }
     return x;
 }
@@ -121,6 +120,7 @@ snakehead::str nested(snakehead::Int n)
         snakehead::shadow::root<1>(snk_roots_, text = snakehead::format(n, " rounds"));
         snakehead::shadow::root<0>(snk_roots_, n);
         while (n > 0) {
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(34);
             snakehead::shadow::root<0>(snk_roots_, n -= 2);
             if (n == 4) {
@@ -142,7 +142,7 @@ snakehead::str guarded(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     snakehead::Int i = 0;
     std::int64_t v;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, i);
     while (true) {
@@ -154,9 +154,7 @@ snakehead::str guarded(snakehead::list<snakehead::Int> xs)
                 SNK_FRAME(void);
                 // L47: v = 10 // xs[i]
                 snakehead::Int floordiv_1{};
-                snakehead::shadow::root<2>(snk_roots_, floordiv_1);
                 SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), xs[i], floordiv_1), 47);
-                snakehead::shadow::root<2>(snk_roots_, floordiv_1);
                 v = floordiv_1.value();
                 breaking = true;
             },
@@ -209,7 +207,6 @@ void snk_h_top()
                                                                                                                                     1});
     snakehead::shadow::root<0>(snk_roots_, first_big_1);
     SNK_CHECK(65);
-    snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> first_big_2 = ::snk::while_true_assigns::first_big(snakehead::list<snakehead::Int>{9,
                                                                                                                                     1});
     snakehead::shadow::root<1>(snk_roots_, first_big_2);

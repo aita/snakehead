@@ -17,26 +17,18 @@ import snakehead;
 namespace snk::str_translate_fault {
 
 // L5: def table(n: int) -> dict[int, int]:
-snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n)
+SNK_SMALL snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"table", "str_translate_fault.py", 5};
     SNK_FRAME(snakehead::dict<snakehead::Int, snakehead::Int>);
     SNK_ENTER();
     // L6: return {ord("a"): ord("b"), ord("z"): n}
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int tmp_1 = snakehead::ord("a");
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(6);
-    snakehead::shadow::safe_point();
     snakehead::Int tmp_2 = snakehead::ord("b");
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     SNK_CHECK(6);
-    snakehead::shadow::safe_point();
     snakehead::Int tmp_3 = snakehead::ord("z");
-    snakehead::shadow::root<3>(snk_roots_, tmp_3);
     SNK_CHECK(6);
-    snakehead::shadow::safe_point();
     return snakehead::dict<snakehead::Int, snakehead::Int>{{tmp_1, tmp_2}, {tmp_3, n}};
 }
 

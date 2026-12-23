@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::print_surrogate_pieces {
 
 // L8: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "print_surrogate_pieces.py", 8};
     SNK_FRAME(void);

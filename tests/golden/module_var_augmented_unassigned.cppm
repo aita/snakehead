@@ -23,13 +23,13 @@ inline snakehead::fn<void()> k{};
 inline bool snk_h_set_k{};
 
 // L9: def f() -> None:
-void f();
+SNK_SMALL void f();
 
 // L14: def g() -> None:
-void g();
+SNK_SMALL void g();
 
 // L19: def h() -> None:
-void h();
+SNK_SMALL void h();
 
 // L31: def inner() -> None:
 void inner();

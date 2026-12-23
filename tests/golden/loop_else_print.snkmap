@@ -20,51 +20,51 @@ f 23 68 7 find
 76 18 k = 0
 77 19 while k * k <= n:
 84 20 k += 1
-86 21 if k > 100:
-87 22 break
-92 19 while k * k <= n:
-93 24 print("found without a break")
-96 25 return k * k
-f 72 97 17 first_square_above
-100 28 def main() -> None:
-110 29 print(find([3, 1, 4], 4), find([3, 1, 4], 9))
-122 30 print(first_square_above(10))
-126 31 for row in [[1, 2], [3, 4]]:
-134 32 for v in row:
-137 33 if v == 2:
-138 34 break
-142 32 for v in row:
-143 36 print("row without 2:", row)
-148 37 for a in [1, 2, 3]:
-156 38 for b in [10, 20]:
-163 41 if a == 2:
-164 42 break
-167 43 print("after inner", a)
-171 37 for a in [1, 2, 3]:
-172 45 print("not reached")
-175 46 none: list[int] = []
-177 47 for x in none:
-181 48 print(x)
-185 50 print("empty loop: else runs")
-187 51 n = 0
-189 52 while n < 3:
-192 53 n += 1
-193 54 if n == 2:
-194 55 continue
-196 56 print("n", n)
-199 58 print("while done", n)
-202 59 print("a", "b", "c", sep="-")
-204 60 print("no newline", end="")
-206 61 print(" ...then this")
-208 62 print(1, 2.5, True, None, sep=", ", end=".\n")
-210 63 print("x", "y", sep=None, end=None)
-212 64 print(1, 2, 3, sep="")
-214 65 print(end="")
-216 66 print("", end="|")
-218 67 print()
-220 68 for i in range(3):
-222 69 print(i, end=" " if i < 2 else "\n")
-224 70 print("to", "stderr", sep="_", end="!\n", file=sys.stderr)
-226 71 print("multi\nline", "text", sep="\n")
-228 72 print("last without newline", end="")
-f 101 230 28 main
+85 21 if k > 100:
+86 22 break
+91 19 while k * k <= n:
+92 24 print("found without a break")
+95 25 return k * k
+f 72 96 17 first_square_above
+99 28 def main() -> None:
+105 29 print(find([3, 1, 4], 4), find([3, 1, 4], 9))
+117 30 print(first_square_above(10))
+121 31 for row in [[1, 2], [3, 4]]:
+129 32 for v in row:
+132 33 if v == 2:
+133 34 break
+137 32 for v in row:
+138 36 print("row without 2:", row)
+143 37 for a in [1, 2, 3]:
+151 38 for b in [10, 20]:
+158 41 if a == 2:
+159 42 break
+162 43 print("after inner", a)
+166 37 for a in [1, 2, 3]:
+167 45 print("not reached")
+170 46 none: list[int] = []
+172 47 for x in none:
+176 48 print(x)
+180 50 print("empty loop: else runs")
+182 51 n = 0
+184 52 while n < 3:
+187 53 n += 1
+188 54 if n == 2:
+189 55 continue
+191 56 print("n", n)
+194 58 print("while done", n)
+197 59 print("a", "b", "c", sep="-")
+199 60 print("no newline", end="")
+201 61 print(" ...then this")
+203 62 print(1, 2.5, True, None, sep=", ", end=".\n")
+205 63 print("x", "y", sep=None, end=None)
+207 64 print(1, 2, 3, sep="")
+209 65 print(end="")
+211 66 print("", end="|")
+213 67 print()
+215 68 for i in range(3):
+217 69 print(i, end=" " if i < 2 else "\n")
+219 70 print("to", "stderr", sep="_", end="!\n", file=sys.stderr)
+221 71 print("multi\nline", "text", sep="\n")
+223 72 print("last without newline", end="")
+f 100 225 28 main

@@ -19,7 +19,7 @@ inline snakehead::dict<snakehead::str, snakehead::Int> RULES = snakehead::dict<s
 inline snakehead::Int DONE{};
 
 // L8: def rule_count() -> int:
-snakehead::Int rule_count();
+SNK_SMALL snakehead::Int rule_count();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

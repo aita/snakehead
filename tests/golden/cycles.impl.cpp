@@ -64,17 +64,14 @@ const snakehead::Descriptor Deep::descriptor{"Deep", &::snk::walker::Node::descr
                                              snakehead::ancestors<::snk::walker::Node>};
 
 // L20: def visit(self, depth: int) -> int:
-snakehead::Int Shallow::visit(snakehead::Int depth)
+SNK_SMALL snakehead::Int Shallow::visit(snakehead::Int depth)
 {
     static constexpr snakehead::Function fn_{"visit", "cycles.py", 20};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L21: return leaf(depth)
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int leaf_1 = ::snk::walker::leaf(depth);
-    snakehead::shadow::root<0>(snk_roots_, leaf_1);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     return leaf_1;
 }
 
@@ -94,7 +91,7 @@ const snakehead::Descriptor Shallow::descriptor{"Shallow", &::snk::walker::Node:
                                                 snakehead::ancestors<::snk::walker::Node>};
 
 // L43: def __init__(self) -> None:
-void Counter::init_()
+SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "cycles.py", 43};
     SNK_FRAME(void);
@@ -141,12 +138,10 @@ void Chain::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "cycles.py", 54};
     SNK_FRAME(void);
     SNK_ENTER_POLL();
+    this->n = snakehead::stored<snakehead::Int>(this, n);
+    next = nullptr;
     SNK_ROOTS(depth_.context(), decltype(n), Chain*);
     snakehead::shadow::root<0>(snk_roots_, n);
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::safe_point();
-    next = nullptr;
     if (n > 0) {
         // L58: self.next = Chain(n - 1)
         Chain* chain_1 = snakehead::init_rooted(snakehead::make<Chain>(), n - 1);
@@ -171,7 +166,6 @@ snakehead::Int Chain::length()
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (nxt == nullptr) {
         snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::Int(1));
-        snakehead::shadow::safe_point();
     } else {
         snakehead::Int length_1 = nxt->length();
         snakehead::shadow::root<2>(snk_roots_, length_1);
@@ -242,7 +236,7 @@ snakehead::Int pong(snakehead::Int n)
 }
 
 // L38: def caller(n: int) -> int:
-snakehead::Int caller(snakehead::Int n)
+SNK_SMALL snakehead::Int caller(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"caller", "cycles.py", 38};
     SNK_FRAME(snakehead::Int);

@@ -157,6 +157,7 @@ void main()
     {
         auto&& snk_held_3 = snakehead::list<snakehead::str>{"café", "a" + tmp_1 + "b", "caf€"};
         snakehead::shadow::root<9>(snk_roots_, snk_held_3);
+        snakehead::shadow::safe_point();
         for (snakehead::str s : snk_held_3) {
             snakehead::shadow::root<10>(snk_roots_, s);
             snakehead::shadow::safe_point();

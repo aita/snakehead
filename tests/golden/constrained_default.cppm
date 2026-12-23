@@ -54,7 +54,6 @@ template <> inline snakehead::list<double> scale<double>(snakehead::list<double>
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(6);
         snk_h_comp_6_11.append(snk_h_v_x_6_11 * snakehead::to_float(k));
-        snakehead::shadow::root<1>(snk_roots_, k);
     }
     return snk_h_comp_6_11;
 }

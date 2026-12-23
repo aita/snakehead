@@ -24,7 +24,7 @@ struct A : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L8: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L11: def __exit__(self, a: object, b: object, c: object) -> bool:
     virtual bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
@@ -39,8 +39,8 @@ struct B : A {
     static const snakehead::Descriptor descriptor;
 
     // L17: def __exit__(self, a: object, b: object, c: object) -> bool:
-    bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-               snakehead::Traceback* c_given) override;
+    SNK_SMALL bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
+                         snakehead::Traceback* c_given) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -51,7 +51,7 @@ struct C : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L23: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L26: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
     virtual bool exit_(const snakehead::Descriptor*, snakehead::BaseException* b,
@@ -66,8 +66,8 @@ struct F : C {
     static const snakehead::Descriptor descriptor;
 
     // L37: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
-    bool exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
-               snakehead::Traceback* c) override;
+    SNK_SMALL bool exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
+                         snakehead::Traceback* c) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -90,8 +90,8 @@ struct E : A {
     static const snakehead::Descriptor descriptor;
 
     // L60: def __exit__(self, a: object, b: object, c: object) -> bool:
-    bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
-               snakehead::Traceback*) override;
+    SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                         snakehead::Traceback*) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -102,10 +102,10 @@ struct Typed : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L66: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L69: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> None:
-    bool exit_(snakehead::BaseException* b);
+    SNK_SMALL bool exit_(snakehead::BaseException* b);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -138,7 +138,7 @@ inline A* m{};
 inline bool snk_h_set_m{};
 
 // L78: def made(text: str) -> TracebackType | None:
-snakehead::Traceback* made(snakehead::str text);
+SNK_SMALL snakehead::Traceback* made(snakehead::str text);
 
 // L97: def f(m: A, e: Exception | None) -> None:
 void f(A* m, snakehead::Exception* e);

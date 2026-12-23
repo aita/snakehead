@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::for_concat {
 
 // L2: def __init__(self, n: int) -> None:
-void Box::init_(snakehead::Int n)
+SNK_SMALL void Box::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "for_concat.py", 2};
     SNK_FRAME(void);
@@ -23,7 +23,7 @@ void Box::init_(snakehead::Int n)
 }
 
 // L5: def next(self) -> Box:
-Box* Box::next()
+SNK_SMALL Box* Box::next()
 {
     static constexpr snakehead::Function fn_{"next", "for_concat.py", 5};
     SNK_FRAME(Box*);
@@ -71,6 +71,7 @@ void main()
     {
         auto&& snk_held_1 = a + b;
         snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
         for (Box* x : snk_held_1) {
             snakehead::shadow::root<4>(snk_roots_, x);
             snakehead::shadow::safe_point();

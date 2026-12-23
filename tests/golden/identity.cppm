@@ -26,10 +26,10 @@ struct Node : snakehead::Object {
     static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
 
     // L7: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L11: def __eq__(self, other: object) -> bool:
-    bool eq_(Node* other);
+    SNK_SMALL bool eq_(Node* other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

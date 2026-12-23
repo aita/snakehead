@@ -41,13 +41,13 @@ struct Node : snakehead::Object {
     snakehead::Any data{};
 
     // L18: def __init__(self, label: str) -> None:
-    void init_(snakehead::str label);
+    SNK_SMALL void init_(snakehead::str label);
 
     // L22: def take(self, v: Any) -> None:
-    void take(snakehead::Any v);
+    SNK_SMALL void take(snakehead::Any v);
 
     // L25: def data_or(self, default: int) -> int:
-    snakehead::Int data_or(snakehead::Int default_);
+    SNK_SMALL snakehead::Int data_or(snakehead::Int default_);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -138,10 +138,10 @@ template <class T> T keep(T x)
 
 // L69: @noalloc
 // L70: def tag(n: int) -> Any:
-snakehead::Any tag(snakehead::Int n);
+SNK_SMALL snakehead::Any tag(snakehead::Int n);
 
 // L76: def maybe(n: int) -> int | str | None:
-std::variant<snakehead::Int, snakehead::str, std::monostate> maybe(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> maybe(snakehead::Int n);
 
 // L104: lambda x:
 struct lambda_closure_0 {

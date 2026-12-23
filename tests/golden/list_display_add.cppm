@@ -59,7 +59,7 @@ struct H : snakehead::Object {
     snakehead::list<std::variant<A, B*>> xs{};
 
     // L36: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -73,10 +73,10 @@ inline snakehead::list<std::pair<snakehead::str, std::variant<snakehead::Int, st
 inline snakehead::list<double> fl = snakehead::list<double>::of_object(nullptr);
 
 // L17: def f(xs: list[A | B]) -> list[A | B]:
-snakehead::list<std::variant<A, B*>> f(snakehead::list<std::variant<A, B*>> xs);
+SNK_SMALL snakehead::list<std::variant<A, B*>> f(snakehead::list<std::variant<A, B*>> xs);
 
 // L21: def g(xs: list[A | B]) -> list[A | B]:
-snakehead::list<std::variant<A, B*>> g(snakehead::list<std::variant<A, B*>> xs);
+SNK_SMALL snakehead::list<std::variant<A, B*>> g(snakehead::list<std::variant<A, B*>> xs);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

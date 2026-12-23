@@ -19,10 +19,10 @@ import snakehead;
 export namespace snk::std_itertools_inline {
 
 // L8: def add(a: int, b: int) -> int:
-snakehead::Int add(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b);
 
 // L12: def label(n: int, s: str) -> str:
-snakehead::str label(snakehead::Int n, snakehead::str s);
+SNK_SMALL snakehead::str label(snakehead::Int n, snakehead::str s);
 
 // L26: lambda a, b:
 struct lambda_closure_0 {

@@ -54,16 +54,16 @@ struct Q : snakehead::Object {
     snakehead::Int k{};
 
     // L14: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     // L17: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L20: def __eq__(self, o: object) -> bool:
-    bool eq_(Q* o);
+    SNK_SMALL bool eq_(Q* o);
 
     // L23: def twice(self) -> int:
-    snakehead::Int twice();
+    SNK_SMALL snakehead::Int twice();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -88,7 +88,7 @@ inline snakehead::Int snk_h_misses_words{};
 namespace snk::functools_cache_objects {
 
 // L27: @functools.cache def show(p: P, n: int = 1) -> str:
-snakehead::str _decorated_show(P* p, snakehead::Int n = 1);
+SNK_SMALL snakehead::str _decorated_show(P* p, snakehead::Int n = 1);
 
 }  // namespace snk::functools_cache_objects
 
@@ -101,7 +101,7 @@ snakehead::str snk_h_cached_show(snakehead::Int snk_h_how, P* p, snakehead::Int 
 snakehead::str snk_h_value_show(P* p, snakehead::Int n);
 
 // L27: ols.cache def show(p: P, n: int = 1) -> str:
-snakehead::str show(P* p, snakehead::Int n = 1);
+SNK_SMALL snakehead::str show(P* p, snakehead::Int n = 1);
 
 // L27: ls.cache def show(p: P, n: int = 1) -> str:
 ::snk::functools::CacheInfo* snk_h_info_show();
@@ -114,7 +114,7 @@ void snk_h_clear_show();
 namespace snk::functools_cache_objects {
 
 // L33: @functools.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
-snakehead::Int _decorated_double(Q* q, snakehead::Int k);
+SNK_SMALL snakehead::Int _decorated_double(Q* q, snakehead::Int k);
 
 }  // namespace snk::functools_cache_objects
 
@@ -127,7 +127,7 @@ snakehead::Int snk_h_cached_double(snakehead::Int snk_h_how, Q* q, snakehead::In
 snakehead::Int snk_h_value_double(Q* q, snakehead::Int k);
 
 // L33: ols.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
-snakehead::Int double_(Q* q, snakehead::Int k);
+SNK_SMALL snakehead::Int double_(Q* q, snakehead::Int k);
 
 // L33: ls.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_double();
@@ -140,7 +140,7 @@ void snk_h_clear_double();
 namespace snk::functools_cache_objects {
 
 // L39: @functools.cache def edges(n: int) -> list[int]:
-snakehead::list<snakehead::Int> _decorated_edges(snakehead::Int n);
+SNK_SMALL snakehead::list<snakehead::Int> _decorated_edges(snakehead::Int n);
 
 }  // namespace snk::functools_cache_objects
 
@@ -153,7 +153,7 @@ snakehead::list<snakehead::Int> snk_h_cached_edges(snakehead::Int snk_h_how, sna
 snakehead::list<snakehead::Int> snk_h_value_edges(snakehead::Int n);
 
 // L39: ols.cache def edges(n: int) -> list[int]:
-snakehead::list<snakehead::Int> edges(snakehead::Int n);
+SNK_SMALL snakehead::list<snakehead::Int> edges(snakehead::Int n);
 
 // L39: ls.cache def edges(n: int) -> list[int]:
 ::snk::functools::CacheInfo* snk_h_info_edges();
@@ -166,8 +166,8 @@ void snk_h_clear_edges();
 namespace snk::functools_cache_objects {
 
 // L44: @functools.cache def words(xs: tuple[str, int], fs: frozenset[int]) -> int:
-snakehead::Int _decorated_words(std::pair<snakehead::str, snakehead::Int> xs,
-                                snakehead::frozenset<snakehead::Int> fs);
+SNK_SMALL snakehead::Int _decorated_words(std::pair<snakehead::str, snakehead::Int> xs,
+                                          snakehead::frozenset<snakehead::Int> fs);
 
 }  // namespace snk::functools_cache_objects
 
@@ -182,8 +182,8 @@ snakehead::Int snk_h_value_words(std::pair<snakehead::str, snakehead::Int> xs,
                                  snakehead::frozenset<snakehead::Int> fs);
 
 // L44: ols.cache def words(xs: tuple[str, int], fs: frozenset[int]) -> int:
-snakehead::Int words(std::pair<snakehead::str, snakehead::Int> xs,
-                     snakehead::frozenset<snakehead::Int> fs);
+SNK_SMALL snakehead::Int words(std::pair<snakehead::str, snakehead::Int> xs,
+                               snakehead::frozenset<snakehead::Int> fs);
 
 // L44: ls.cache def words(xs: tuple[str, int], fs: frozenset[int]) -> int:
 ::snk::functools::CacheInfo* snk_h_info_words();

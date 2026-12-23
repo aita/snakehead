@@ -31,13 +31,13 @@ struct Entity : snakehead::Object {
     // (object.__format__: str(self), for an empty spec)
     snakehead::str format_(snakehead::str);
 
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     virtual double update(double dt);
 
     virtual snakehead::str describe();
 
-    void tick();
+    SNK_SMALL void tick();
 
     virtual snakehead::str str_();
 
@@ -52,13 +52,13 @@ struct Mover : Entity {
     static const snakehead::Descriptor descriptor;
     double speed{};
 
-    void init_(snakehead::str name, double speed);
+    SNK_SMALL void init_(snakehead::str name, double speed);
 
     double update(double dt) override;
 
-    snakehead::str str_() override;
+    SNK_SMALL snakehead::str str_() override;
 
-    snakehead::Iterator<snakehead::str>* parts() override;
+    SNK_SMALL snakehead::Iterator<snakehead::str>* parts() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -69,10 +69,10 @@ struct Player : Mover {
     static const snakehead::Descriptor descriptor;
 
     // L50: def update(self, dt: float) -> float:
-    double update(double dt) override;
+    SNK_SMALL double update(double dt) override;
 
     // L55: def describe(self) -> str:
-    snakehead::str describe() override;
+    SNK_SMALL snakehead::str describe() override;
 
     // L59: def lines(self) -> list[str]:
     snakehead::list<snakehead::str> lines();

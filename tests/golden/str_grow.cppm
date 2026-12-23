@@ -25,7 +25,7 @@ struct Box : snakehead::Object {
     snakehead::str text{};
 
     // L9: def __init__(self, text: str) -> None:
-    void init_(snakehead::str text);
+    SNK_SMALL void init_(snakehead::str text);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -33,7 +33,7 @@ struct Box : snakehead::Object {
 inline snakehead::list<snakehead::str> kept = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L16: def keep(s: str) -> str:
-snakehead::str keep(snakehead::str s);
+SNK_SMALL snakehead::str keep(snakehead::str s);
 
 // L21: def fail(s: str) -> str:
 snakehead::str fail(snakehead::str s);
@@ -80,7 +80,7 @@ void closures();
 void multiplied(snakehead::Int n);
 
 // L157: def matched(s: str) -> None:
-void matched(snakehead::str s);
+SNK_SMALL void matched(snakehead::str s);
 
 // L168: def wide() -> None:
 void wide();

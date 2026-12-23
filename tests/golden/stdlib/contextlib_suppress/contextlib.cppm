@@ -230,10 +230,10 @@ struct NullContext_ : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L268: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L271: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -253,10 +253,10 @@ struct suppress : snakehead::Object {
     snakehead::tuple_of<const snakehead::Descriptor*> _exceptions{};
 
     // L292: def __init__(self, *exceptions: type[BaseException]) -> None:
-    void init_(snakehead::tuple_of<const snakehead::Descriptor*> exceptions);
+    SNK_SMALL void init_(snakehead::tuple_of<const snakehead::Descriptor*> exceptions);
 
     // L295: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L298: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool:
     bool exit_(const snakehead::Descriptor* exctype, snakehead::BaseException*,

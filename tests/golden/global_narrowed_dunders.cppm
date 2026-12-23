@@ -89,28 +89,28 @@ struct Bag : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L33: def __iter__(self) -> Iterator[int]:
-    snakehead::Iterator<snakehead::Int>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* snk_u_ZuZuiter_Zu();
 
     // L37: def __len__(self) -> int:
-    snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
     // L41: def __getitem__(self, i: int) -> int:
-    snakehead::Int snk_u_ZuZugetitem_Zu(snakehead::Int i);
+    SNK_SMALL snakehead::Int snk_u_ZuZugetitem_Zu(snakehead::Int i);
 
     // L45: def __contains__(self, x: object) -> bool:
-    bool snk_u_ZuZucontains_Zu(snakehead::Any x);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::Any x);
 
     // L49: def __eq__(self, o: object) -> bool:
-    bool eq_(Bag* o);
+    SNK_SMALL bool eq_(Bag* o);
 
     // L53: def __bool__(self) -> bool:
-    bool snk_u_ZuZubool_Zu();
+    SNK_SMALL bool snk_u_ZuZubool_Zu();
 
     // L58: def q(self) -> int:
-    snakehead::Int q();
+    SNK_SMALL snakehead::Int q();
 
     // L62: def q(self, v: int) -> None:
-    void snk_h_set_q(snakehead::Int v);
+    SNK_SMALL void snk_h_set_q(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -121,7 +121,7 @@ struct Sized : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L67: def __len__(self) -> int:
-    snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -135,7 +135,7 @@ struct Shown : snakehead::Object {
     snakehead::str format_(snakehead::str);
 
     // L73: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -145,15 +145,15 @@ struct Clearing : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void init_();
+    SNK_SMALL void init_();
 
-    snakehead::Int make(snakehead::Int w);
+    SNK_SMALL snakehead::Int make(snakehead::Int w);
 
-    void enter_();
+    SNK_SMALL void enter_();
 
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
-    Clearing* snk_h_new_0_Clearing_0();
+    SNK_SMALL Clearing* snk_h_new_0_Clearing_0();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -165,10 +165,10 @@ struct N : snakehead::Object {
     snakehead::Int k{};
 
     // L104: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     // L108: def p(self) -> int:
-    snakehead::Int p();
+    SNK_SMALL snakehead::Int p();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -181,58 +181,58 @@ inline snakehead::fn<snakehead::Int(snakehead::Int)> f{};
 inline bool snk_h_set_f{};
 
 // L10: def clear() -> None:
-void clear();
+SNK_SMALL void clear();
 
 // L113: def add(a: int, b: int) -> int:
-snakehead::Int add(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b);
 
 // L123: def truth_if(w: int) -> int:
-snakehead::Int truth_if(snakehead::Int w);
+SNK_SMALL snakehead::Int truth_if(snakehead::Int w);
 
 // L132: def truth_not(w: int) -> int:
-snakehead::Int truth_not(snakehead::Int w);
+SNK_SMALL snakehead::Int truth_not(snakehead::Int w);
 
 // L142: def truth_and(w: int) -> int:
-snakehead::Int truth_and(snakehead::Int w);
+SNK_SMALL snakehead::Int truth_and(snakehead::Int w);
 
 // L151: def truth_and_read(w: int) -> int:
-snakehead::Int truth_and_read(snakehead::Int w);
+SNK_SMALL snakehead::Int truth_and_read(snakehead::Int w);
 
 // L160: def truth_or(w: int) -> int:
-snakehead::Int truth_or(snakehead::Int w);
+SNK_SMALL snakehead::Int truth_or(snakehead::Int w);
 
 // L169: def truth_pass(w: int) -> int:
-snakehead::Int truth_pass(snakehead::Int w);
+SNK_SMALL snakehead::Int truth_pass(snakehead::Int w);
 
 // L179: def truth_ifexp(w: int) -> int:
-snakehead::Int truth_ifexp(snakehead::Int w);
+SNK_SMALL snakehead::Int truth_ifexp(snakehead::Int w);
 
 // L187: def truth_while(w: int) -> int:
 snakehead::Int truth_while(snakehead::Int w);
 
 // L196: def truth_guard(w: int) -> int:
-snakehead::Int truth_guard(snakehead::Int w);
+SNK_SMALL snakehead::Int truth_guard(snakehead::Int w);
 
 // L206: def truth_assert(w: int) -> int:
-snakehead::Int truth_assert(snakehead::Int w);
+SNK_SMALL snakehead::Int truth_assert(snakehead::Int w);
 
 // L215: def truth_len(w: int) -> int:
-snakehead::Int truth_len(snakehead::Int w);
+SNK_SMALL snakehead::Int truth_len(snakehead::Int w);
 
 // L224: def truth_bool(w: int) -> int:
-snakehead::Int truth_bool(snakehead::Int w);
+SNK_SMALL snakehead::Int truth_bool(snakehead::Int w);
 
 // L233: def length(w: int) -> int:
-snakehead::Int length(snakehead::Int w);
+SNK_SMALL snakehead::Int length(snakehead::Int w);
 
 // L241: def index(w: int) -> int:
-snakehead::Int index(snakehead::Int w);
+SNK_SMALL snakehead::Int index(snakehead::Int w);
 
 // L249: def equal(w: int) -> int:
-snakehead::Int equal(snakehead::Int w);
+SNK_SMALL snakehead::Int equal(snakehead::Int w);
 
 // L257: def contains(w: int) -> int:
-snakehead::Int contains(snakehead::Int w);
+SNK_SMALL snakehead::Int contains(snakehead::Int w);
 
 // L265: def loop(w: int) -> int:
 snakehead::Int loop(snakehead::Int w);
@@ -244,49 +244,49 @@ snakehead::Int loop_later(snakehead::Int w);
 snakehead::Int loop_while(snakehead::Int w);
 
 // L299: def biggest(w: int) -> int:
-snakehead::Int biggest(snakehead::Int w);
+SNK_SMALL snakehead::Int biggest(snakehead::Int w);
 
 // L307: def pair(w: int) -> int:
-snakehead::Int pair(snakehead::Int w);
+SNK_SMALL snakehead::Int pair(snakehead::Int w);
 
 // L316: def text(w: int) -> int:
-snakehead::Int text(snakehead::Int w);
+SNK_SMALL snakehead::Int text(snakehead::Int w);
 
 // L325: def text_same(w: int) -> int:
-snakehead::Int text_same(snakehead::Int w);
+SNK_SMALL snakehead::Int text_same(snakehead::Int w);
 
 // L334: def printed(w: int) -> int:
 snakehead::Int printed(snakehead::Int w);
 
 // L343: def enum_text(w: int) -> int:
-snakehead::Int enum_text(snakehead::Int w);
+SNK_SMALL snakehead::Int enum_text(snakehead::Int w);
 
 // L352: def enum_format(w: int) -> int:
-snakehead::Int enum_format(snakehead::Int w);
+SNK_SMALL snakehead::Int enum_format(snakehead::Int w);
 
 // L361: def enum_same(w: int) -> int:
-snakehead::Int enum_same(snakehead::Int w);
+SNK_SMALL snakehead::Int enum_same(snakehead::Int w);
 
 // L369: def enum_property(w: int) -> int:
-snakehead::Int enum_property(snakehead::Int w);
+SNK_SMALL snakehead::Int enum_property(snakehead::Int w);
 
 // L377: def enum_property_before(w: int) -> int:
-snakehead::Int enum_property_before(snakehead::Int w);
+SNK_SMALL snakehead::Int enum_property_before(snakehead::Int w);
 
 // L386: def enum_repr(w: int) -> int:
-snakehead::Int enum_repr(snakehead::Int w);
+SNK_SMALL snakehead::Int enum_repr(snakehead::Int w);
 
 // L395: def getter(w: int) -> int:
-snakehead::Int getter(snakehead::Int w);
+SNK_SMALL snakehead::Int getter(snakehead::Int w);
 
 // L403: def getter_before(w: int) -> int:
-snakehead::Int getter_before(snakehead::Int w);
+SNK_SMALL snakehead::Int getter_before(snakehead::Int w);
 
 // L412: def setter(w: int) -> int:
-snakehead::Int setter(snakehead::Int w);
+SNK_SMALL snakehead::Int setter(snakehead::Int w);
 
 // L421: def made(w: int) -> int:
-snakehead::Int made(snakehead::Int w);
+SNK_SMALL snakehead::Int made(snakehead::Int w);
 
 // L430: def class_made(w: int) -> int:
 snakehead::Int class_made(snakehead::Int w);
@@ -311,34 +311,34 @@ snakehead::Int final(snakehead::Int w);
 snakehead::Int with_(snakehead::Int w);
 
 // L481: def else_(w: int) -> int:
-snakehead::Int else_(snakehead::Int w);
+SNK_SMALL snakehead::Int else_(snakehead::Int w);
 
 // L493: def elif_(w: int) -> int:
-snakehead::Int elif_(snakehead::Int w);
+SNK_SMALL snakehead::Int elif_(snakehead::Int w);
 
 // L504: def argument(w: int) -> int:
-snakehead::Int argument(snakehead::Int w);
+SNK_SMALL snakehead::Int argument(snakehead::Int w);
 
 // L512: def augmented(w: int) -> int:
-snakehead::Int augmented(snakehead::Int w);
+SNK_SMALL snakehead::Int augmented(snakehead::Int w);
 
 // L523: def comprehension(w: int) -> int:
 snakehead::Int comprehension(snakehead::Int w);
 
 // L531: def kept(w: int) -> int:
-snakehead::Int kept(snakehead::Int w);
+SNK_SMALL snakehead::Int kept(snakehead::Int w);
 
 // L543: def kept_text(w: int) -> int:
-snakehead::Int kept_text(snakehead::Int w);
+SNK_SMALL snakehead::Int kept_text(snakehead::Int w);
 
 // L27: def rank(self) -> int:
-snakehead::Int Mode_rank(Mode self);
+SNK_SMALL snakehead::Int Mode_rank(Mode self);
 
 // L18: def __str__(self) -> str:
-snakehead::str Mode_str_(Mode self);
+SNK_SMALL snakehead::str Mode_str_(Mode self);
 
 // L22: def __repr__(self) -> str:
-snakehead::str Mode_repr_(Mode self);
+SNK_SMALL snakehead::str Mode_repr_(Mode self);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

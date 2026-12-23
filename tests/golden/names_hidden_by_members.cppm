@@ -136,13 +136,13 @@ struct A : snakehead::Object {
     snakehead::Int move{};
 
     // L26: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L42: def go(self, c: Color, v: V) -> str:
     snakehead::str go(Color c, V* v);
 
     // L46: def total(self) -> int:
-    snakehead::Int total();
+    SNK_SMALL snakehead::Int total();
 
     // L50: def lam(self) -> list[int]:
     snakehead::list<snakehead::Int> lam();
@@ -151,7 +151,7 @@ struct A : snakehead::Object {
 };
 
 // L21: def free(n: int) -> int:
-snakehead::Int free(snakehead::Int n);
+SNK_SMALL snakehead::Int free(snakehead::Int n);
 
 // names_hidden_by_members.py's top, which the initialisation runs.
 void snk_h_top();

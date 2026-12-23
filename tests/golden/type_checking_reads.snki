@@ -13,4 +13,4 @@ class Holder: heap dataclass
 def scale(pi: float) -> float: may raise RecursionError; noalloc
 def $init() -> None: may raise ValueError, OverflowError, RecursionError, NameError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, OverflowError, RecursionError, NameError, KeyboardInterrupt; may allocate
-cpp-interface 701d3c0bdd5bdbf456f35347c835e499
+cpp-interface 5712f8b59db5219c536193cdf03c1aa5

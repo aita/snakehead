@@ -17,7 +17,7 @@ namespace snk::protocol_name_hidden {
 snk_h_type_Named::snk_h_type_Named(snakehead::str& Named) : Named(Named) {}
 
 // L13: def __init__(self, n: int) -> None:
-void Sq::init_(snakehead::Int n)
+SNK_SMALL void Sq::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_name_hidden.py", 13};
     SNK_FRAME(void);
@@ -27,7 +27,7 @@ void Sq::init_(snakehead::Int n)
 }
 
 // L17: def area(self) -> int:
-snakehead::Int Sq::area()
+SNK_SMALL snakehead::Int Sq::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocol_name_hidden.py", 17};
     SNK_FRAME(snakehead::Int);
@@ -49,7 +49,7 @@ const snakehead::Descriptor Sq::descriptor{"Sq", nullptr, &Sq::gc_type, "__main_
                                            snakehead::object_offset_of<Sq>};
 
 // L22: def __init__(self) -> None:
-void Other::init_()
+SNK_SMALL void Other::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_name_hidden.py", 22};
     SNK_FRAME(void);
@@ -94,7 +94,7 @@ snakehead::Int tot(snakehead::list<snk_h_type_Shape*> xs)
 }
 
 // L30: def loc(Shape: int) -> int:
-snakehead::Int loc(snakehead::Int Shape)
+SNK_SMALL snakehead::Int loc(snakehead::Int Shape)
 {
     static constexpr snakehead::Function fn_{"loc", "protocol_name_hidden.py", 30};
     SNK_FRAME(snakehead::Int);
@@ -106,7 +106,6 @@ snakehead::Int loc(snakehead::Int Shape)
     snakehead::shadow::root<0>(snk_roots_, sq_1);
     snakehead::Int tot_1 = ::snk::protocol_name_hidden::tot(snakehead::list<snk_h_type_Shape*>{snakehead::make<Shape_of<Sq*>>(sq_1)});
     snakehead::shadow::root<1>(snk_roots_, tot_1);
-    snakehead::shadow::root<0>(snk_roots_, sq_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
@@ -136,7 +135,6 @@ void snk_h_top()
     snakehead::Int tot_1 = ::snk::protocol_name_hidden::tot(snakehead::list<snk_h_type_Shape*>{shape_of_1,
                                                                                                snakehead::make<Shape_of<Sq*>>(sq_2)});
     snakehead::shadow::root<4>(snk_roots_, tot_1);
-    snakehead::shadow::root<3>(snk_roots_, sq_2);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(38);

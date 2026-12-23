@@ -27,10 +27,10 @@ struct Maybe : ::snk::parts::Part {
     bool ready{};
 
     // L10: def __init__(self, n: int, ready: bool) -> None:
-    void init_(snakehead::Int n, bool ready);
+    SNK_SMALL void init_(snakehead::Int n, bool ready);
 
     // L15: def describe(self) -> str:
-    snakehead::str describe() override;
+    SNK_SMALL snakehead::str describe() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -41,7 +41,7 @@ struct Own : ::snk::parts::Part {
     static const snakehead::Descriptor descriptor;
 
     // L20: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
