@@ -32,6 +32,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
+- `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
+  is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
+  `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is
+  a function or a lambda shows it as `<function>` in its repr, where CPython shows its name and
+  address. An iterator that raised "deque mutated during iteration" (or OrderedDict's) is over: a
+  `next()` after that raises StopIteration, where CPython raises the RuntimeError again.
 - Reflection (section 6; Reflection): where the member table cannot prove CPython's
   answer, a computed name faults (a class that is not closed, a field that may not be set yet, a
   method's bound method, an InitVar's class default, a dunder name, `setattr` of an unknown name
@@ -124,11 +130,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 ## Not yet
 
 - Standard modules beyond the supported part (tier 1), each with what it waits on:
-  `collections` (`deque`, `defaultdict`, `Counter`, `OrderedDict` with `move_to_end`): the
-  loader takes `collections` as one of Snakehead's own modules (for `collections.abc`), so a
-  `stdlib/collections/` would not be read, and `front.ml` is being rewritten in parallel; the
-  classes also need dunder methods on user classes (`__len__`, `__iter__`, `__getitem__`,
-  `__setitem__`, `__contains__`, `__bool__`), which Snakehead does not call yet. `key=` of
+  `collections` beyond `deque`, `defaultdict`, `Counter` and `OrderedDict` (`ChainMap`,
+  `UserDict`...; [stdlib.md](stdlib.md) lists what those four leave out). `key=` of
   `bisect`, `heapq.nsmallest`/`nlargest`/`merge` and `groupby`, `accumulate()` with a function
   of two types and `reduce()` with an initial value of another type: their signatures need
   generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` of a function
@@ -202,8 +205,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   class's own, `field(metadata=...)`, `fields()` (no run-time description of a class), a
   default factory outside `__init__` other than a literal, an InitVar with a factory or in a
   frozen dataclass, `asdict()` of fields of several types (a dict of mixed values) or of
-  fields it would copy deeply, `astuple()` of lists, dicts and other objects, `replace()`,
-  `astuple()` and `asdict()` of an expression other than a variable or of a class with
+  fields it would copy deeply, `astuple()` of lists, dicts and other objects, `astuple()` and
+  `asdict()` of an expression other than a variable, those and `replace()` of a class with
   subclasses, frozen dataclass inheritance (value structs), a dataclass deriving from a class
   with an `__init__` or from a host class, order comparisons of a class with subclasses or of
   a generic dataclass, a generic dataclass or one with subclasses as a dict key, a ClassVar
@@ -224,12 +227,12 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   that does more than wrap, and on static and class methods and `__init__`; a `ParamSpec` decorator
   that does more than wrap, or of another module; a class decorator that may give another class.
 - match statements beyond the supported part: `__match_args__` written in a class (only
-  dataclasses and NamedTuples have one), value patterns of an `Any`, names bound inside `|` alternatives that take parts out, mapping patterns of
+  dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of
   anything but a dict, and sequence patterns of anything but a list or a tuple (as CPython
   never matches a str).
 - Unions beyond the supported part: `isinstance` on a value that is not a union, operations
   other than `==` and `!=` on a union before narrowing (CPython raises TypeError for most of
-  them across members), `==` on unions with float, list, tuple or class members, narrowing an
+  them across members), `==` on a union with a member whose class has an `__eq__` of its own, narrowing an
   expression other than a local or a field of a local or self (`m.name` of an Enum member),
   fixed-width members.
 - `Any` beyond the supported part: narrowing by `isinstance` with a tuple of types, by

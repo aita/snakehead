@@ -92,10 +92,14 @@ void run(Counter* c, snakehead::list<snakehead::str> ops)
             SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_18_12)) + "' object has no attribute '" + snk_h_rmeth_name_18_12 + "'")),
                       18);
         }
+        snakehead::shadow::unroot<5>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::fn<snakehead::Int(snakehead::Int)> f = snk_h_rmeth_value_18_12;
         snakehead::shadow::root<6>(snk_roots_, f);
+        snakehead::shadow::unroot<3>(snk_roots_);
         // L19: print(op, f(2))
         snakehead::Int result_1 = f(snakehead::Int(2));
+        snakehead::shadow::unroot<6>(snk_roots_);
         SNK_CHECK(19);
         snakehead::print(op, result_1);
         snakehead::shadow::root<2>(snk_roots_, op);
@@ -109,22 +113,18 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     Counter* c = snakehead::init(snakehead::make<Counter>());
+    SNK_CHECK(23);
     SNK_ROOTS(depth_.context(), Counter*, snakehead::fn<snakehead::str()>, Counter*, snakehead::str,
               snakehead::dict<snakehead::str, snakehead::fn<snakehead::str()>>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, c);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
     ::snk::reflect_method_values::run(c, snakehead::list<snakehead::str>{"bump", "bump"});
-    snakehead::shadow::root<0>(snk_roots_, c);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             ::snk::reflect_method_values::run(c, snakehead::list<snakehead::str>{"name"});
-            snakehead::shadow::root<0>(snk_roots_, c);
             SNK_CHECK(26);
-            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             snakehead::print(snakehead::exception_str(e));
@@ -156,16 +156,22 @@ void main()
         SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_29_54)) + "' object has no attribute '" + snk_h_rmeth_name_29_54 + "'")),
                   29);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::dict<snakehead::str, snakehead::fn<snakehead::str()>> handlers = snakehead::dict<snakehead::str, snakehead::fn<snakehead::str()>>{{"n",
                                                                                                                                                   snk_h_rmeth_value_29_54}};
     snakehead::shadow::root<4>(snk_roots_, handlers);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L30: print(handlers["n"]())
     snakehead::str result_1 = handlers["n"]();
     snakehead::shadow::root<5>(snk_roots_, result_1);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
     snakehead::print(result_1);
     snakehead::shadow::root<5>(snk_roots_, result_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

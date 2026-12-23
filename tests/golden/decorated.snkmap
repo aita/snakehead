@@ -3,7 +3,7 @@ file decolib.cppm decolib.py
 22 10 def wrapper(x: int) -> int:
 file decolib.impl.cpp decolib.py
 18 10 def wrapper(x: int) -> int:
-24 11 return f(f(x))
+25 11 return f(f(x))
 f 19 35 10 wrapper
 43 7 def twice(f: Callable[[int], int]) -> Callable[[int], int]:
 50 8 log.append("twice")
@@ -14,7 +14,7 @@ f 44 54 7 twice
 66 18 return x + 1
 f 62 67 16 inc
 74 4 log: list[str] = []
-82 16 @twice
+83 16 @twice
 f 75 91 1 <module>
 94 4 log: list[str] = []
 file classreg.cppm classreg.py
@@ -34,25 +34,25 @@ file decorated.impl.cpp decorated.py
 26 20 def m(self, k: int) -> int:
 31 21 @twice
 38 25 return local(0)
-f 27 43 20 m
-55 21 @twice
-60 23 return x + k
-f 56 61 21 local
-68 8 @twice
-73 10 return x * 3
-f 69 74 8 a
-77 13 @decolib.twice
-82 15 return x - 1
-f 78 83 13 b
-90 28 def main() -> None:
-100 29 print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
-f 91 128 28 main
-131 3 import decolib
-139 4 import classreg
-143 8 @twice
-154 13 @decolib.twice
+f 27 44 20 m
+56 21 @twice
+61 23 return x + k
+f 57 62 21 local
+69 8 @twice
+74 10 return x * 3
+f 70 75 8 a
+78 13 @decolib.twice
+83 15 return x - 1
+f 79 84 13 b
+91 28 def main() -> None:
+101 29 print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
+f 92 129 28 main
+132 3 import decolib
+142 4 import classreg
+145 8 @twice
+153 13 @decolib.twice
 162 18 @classreg.register
-f 132 165 1 <module>
-168 3 import decolib
-187 28 def main() -> None:
-192 33 main()
+f 133 164 1 <module>
+167 3 import decolib
+186 28 def main() -> None:
+191 33 main()

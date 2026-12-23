@@ -5,7 +5,7 @@ file functools.impl.cpp ../../stdlib/functools.py
 g 47
 file functools_cache_objects.cppm functools_cache_objects.py
 28 8 class P:
-50 13 class Q:
+51 13 class Q:
 file functools_cache_objects.impl.cpp functools_cache_objects.py
 g 31
 g 37
@@ -19,7 +19,7 @@ f 66 72 17 __hash__
 81 21 return isinstance(o, Q) and o.k == self.k
 f 76 82 20 __eq__
 85 23 def twice(self) -> int:
-91 24 return double(self, self.k)
+92 24 return double(self, self.k)
 f 86 99 23 twice
 118 27 @functools.cache
 126 29 print("show", p, n)
@@ -45,24 +45,24 @@ f 439 450 44 words
 457 44 @functools.cache
 f 506 518 44 words
 540 1 """Cached functions whose arguments are objects, or that a method calls."""
-545 27 @functools.cache
-552 33 @functools.lru_cache(maxsize=3, typed=False)
-559 39 @functools.cache
-565 44 @functools.cache
-580 51 show(P(1, "a")),
-593 52 show(P(1, "a")),
-599 53 show(P(1, "a"), 2),
-605 54 show(n=2, p=P(1, "a")),
-611 55 show(p=P(1, "a"), n=2),
-617 50 print(
-618 51 show(P(1, "a")),
-619 52 show(P(1, "a")),
-620 53 show(P(1, "a"), 2),
-621 54 show(n=2, p=P(1, "a")),
-622 55 show(p=P(1, "a"), n=2),
-625 57 print(Q(3).twice(), Q(3).twice(), double(Q(3), 3), double.cache_info())
-663 58 edges(1).append(5)
-671 59 print(edges(1), edges(2))
-686 60 print(words(("a", 1), frozenset([1, 2])), words(("a", 1), frozenset([2, 1])))
-f 541 721 1 <module>
-724 1 """Cached functions whose arguments are objects, or that a method calls."""
+551 27 @functools.cache
+558 33 @functools.lru_cache(maxsize=3, typed=False)
+565 39 @functools.cache
+571 44 @functools.cache
+586 51 show(P(1, "a")),
+592 52 show(P(1, "a")),
+598 53 show(P(1, "a"), 2),
+604 54 show(n=2, p=P(1, "a")),
+610 55 show(p=P(1, "a"), n=2),
+616 50 print(
+617 51 show(P(1, "a")),
+618 52 show(P(1, "a")),
+619 53 show(P(1, "a"), 2),
+620 54 show(n=2, p=P(1, "a")),
+621 55 show(p=P(1, "a"), n=2),
+629 57 print(Q(3).twice(), Q(3).twice(), double(Q(3), 3), double.cache_info())
+658 58 edges(1).append(5)
+666 59 print(edges(1), edges(2))
+678 60 print(words(("a", 1), frozenset([1, 2])), words(("a", 1), frozenset([2, 1])))
+f 541 709 1 <module>
+712 1 """Cached functions whose arguments are objects, or that a method calls."""

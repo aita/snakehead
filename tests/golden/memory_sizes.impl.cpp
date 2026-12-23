@@ -48,6 +48,8 @@ void show(snakehead::str what, snakehead::Exception* e)
                      snakehead::repr(snakehead::exception_str(e)));
     snakehead::shadow::root<1>(snk_roots_, e);
     snakehead::shadow::root<0>(snk_roots_, what);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -111,6 +113,7 @@ void lists(snakehead::Int n)
     SNK_PASS
     snakehead::print(xs);
     snakehead::shadow::root<1>(snk_roots_, xs);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> words{"a", "b"};
     snakehead::shadow::root<2>(snk_roots_, words);
@@ -123,13 +126,15 @@ void lists(snakehead::Int n)
             SNK_FRAME(void);
             ::snk::memory_sizes::show("words * 2**61", e);
             SNK_CHECK(43);
-            snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_PASS
     snakehead::list<snakehead::Int> empty = snakehead::list<snakehead::Int>{5} * 0;
     snakehead::shadow::root<3>(snk_roots_, empty);
     snakehead::print(snakehead::len(empty * n),
                      snakehead::len(snakehead::list<snakehead::Int>{7} * -n));
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -228,6 +233,8 @@ void strs(snakehead::Int n)
     SNK_PASS
     snakehead::print(s, snakehead::str("") * n == "");
     snakehead::shadow::root<1>(snk_roots_, s);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -290,7 +297,6 @@ void byte_seqs(snakehead::Int n)
             SNK_FRAME(void);
             ::snk::memory_sizes::show("ba *= n", e);
             SNK_CHECK(98);
-            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(ba,
@@ -308,6 +314,7 @@ void byte_seqs(snakehead::Int n)
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::len(tmp_1));
             snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
@@ -327,6 +334,7 @@ void byte_seqs(snakehead::Int n)
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::len(tmp_2));
             snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
@@ -346,6 +354,7 @@ void byte_seqs(snakehead::Int n)
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::len(tmp_3));
             snakehead::shadow::root<4>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
@@ -364,8 +373,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L115: print(small_repeats())
-    snakehead::Int small_repeats_1 = ::snk::memory_sizes::small_repeats();
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int small_repeats_1 = ::snk::memory_sizes::small_repeats();
     snakehead::shadow::root<0>(snk_roots_, small_repeats_1);
     SNK_CHECK(115);
     snakehead::shadow::safe_point();
@@ -375,13 +384,10 @@ void main()
     std::int64_t n = std::int64_t{1000000000000000000};
     ::snk::memory_sizes::lists(n);
     SNK_CHECK(117);
-    snakehead::shadow::safe_point();
     ::snk::memory_sizes::strs(std::int64_t{2305843009213693952});
     SNK_CHECK(118);
-    snakehead::shadow::safe_point();
     ::snk::memory_sizes::byte_seqs(std::int64_t{2305843009213693952});
     SNK_CHECK(119);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::memory_sizes

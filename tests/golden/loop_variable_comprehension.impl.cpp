@@ -48,7 +48,6 @@ void snk_h_top()
     {
         auto&& snk_held_1 = snakehead::list<C*>{snakehead::make<C>(), snakehead::make<C>()};
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
         for (C* c_item_1 : snk_held_1) {
             snakehead::shadow::root<1>(snk_roots_, c_item_1);
             snakehead::shadow::safe_point();
@@ -77,11 +76,14 @@ void snk_h_top()
             }
             snakehead::list<snakehead::str> snk_h_print_arg2_10_4 = snk_h_comp_10_21;
             snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg2_10_4);
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::str snk_h_print_text0_10_4 = ::snk::loop_variable_comprehension::c->str_();
             SNK_CHECK(10);
             snakehead::print(snk_h_print_text0_10_4, snk_h_print_arg1_10_4, snk_h_print_arg2_10_4);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_10_4);
             snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg2_10_4);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
         }
     }
     for (std::int64_t i_i_1 = 0; i_i_1 < 2; ) {
@@ -118,6 +120,8 @@ void snk_h_top()
                     snakehead::print(snk_h_comp_13_14, snakehead::list_sum(snk_h_comp_13_48));
                     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_13_14);
                     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_13_48);
+                    snakehead::shadow::unroot<7>(snk_roots_);
+                    snakehead::shadow::unroot<8>(snk_roots_);
                 }
             }
         }

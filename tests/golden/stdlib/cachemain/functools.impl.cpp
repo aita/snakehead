@@ -47,7 +47,7 @@ void CacheInfo::init_(snakehead::Int hits, snakehead::Int misses, std::variant<s
 snakehead::str CacheInfo::repr_() const
 {
     return snakehead::format("CacheInfo(hits=", hits, ", misses=", misses, ", maxsize=",
-                             union_repr_(maxsize), ", currsize=", currsize, ")");
+                             ::snk::functools::union_repr_(maxsize), ", currsize=", currsize, ")");
 }
 
 // (the __eq__ @dataclass generates)

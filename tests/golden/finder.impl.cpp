@@ -25,13 +25,13 @@ void load(snakehead::str name)
     SNK_FRAME(void);
     SNK_ENTER();
     bool returning = false;
-    const snakehead::Descriptor* t;
     SNK_ROOTS(depth_.context(), decltype(name), const snakehead::Descriptor*,
               const snakehead::Descriptor*, snakehead::str, snakehead::str, ::snk::addons::Plugin*,
               const snakehead::Descriptor*, ::snk::addons::Plugin*, snakehead::str, snakehead::str,
               snakehead::str, snakehead::fn<snakehead::str(snakehead::str)>, ::snk::addons::Plugin*,
               snakehead::str, snakehead::fn<snakehead::str(snakehead::str)>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, name);
+    const snakehead::Descriptor* t;
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -52,6 +52,7 @@ void load(snakehead::str name)
             } else {
                 snakehead::shadow::root<4>(snk_roots_, snk_h_ftype_attr_11_12);
             }
+            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::safe_point();
             if (snk_h_ftype_name_11_12 == "Plugin") {
                 snakehead::shadow::root<2>(snk_roots_,
@@ -120,7 +121,9 @@ void load(snakehead::str name)
             } else {
                 snakehead::shadow::root<2>(snk_roots_, snk_h_ftype_value_11_12 = nullptr);
             }
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::root<1>(snk_roots_, t = snk_h_ftype_value_11_12);
+            snakehead::shadow::unroot<2>(snk_roots_);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             snakehead::print("TypeError:", snakehead::exception_str(e));
@@ -146,12 +149,10 @@ void load(snakehead::str name)
         snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_tcall_value_18_8 = snakehead::init(snakehead::make<::snk::addons::Upper>(), snk_h_tcall_arg0_18_8));
         SNK_CHECK(18);
-        snakehead::shadow::safe_point();
     } else if (snk_h_tcall_type_18_8 == &::snk::addons::Plugin::descriptor) {
         snakehead::shadow::root<5>(snk_roots_,
                                    snk_h_tcall_value_18_8 = snakehead::init(snakehead::make<::snk::addons::Plugin>(), snk_h_tcall_arg0_18_8));
         SNK_CHECK(18);
-        snakehead::shadow::safe_point();
     } else {
         // L18: t(3)
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from Plugin that this call does not know (calling a type[Plugin] makes the program's classes known where it is checked)"))),
@@ -171,7 +172,6 @@ void load(snakehead::str name)
     snakehead::str run_1 = p->run();
     snakehead::shadow::root<10>(snk_roots_, run_1);
     SNK_CHECK(19);
-    snakehead::shadow::safe_point();
     snakehead::print(name, snk_u, snk_u_1, run_1);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::shadow::root<10>(snk_roots_, run_1);
@@ -220,15 +220,20 @@ void load(snakehead::str name)
                 SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_21_16)) + "' object has no attribute '" + snk_h_rmeth_name_21_16 + "'")),
                           21);
             }
+            snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::shadow::unroot<12>(snk_roots_);
             snakehead::fn<snakehead::str(snakehead::str)> shout = snk_h_rmeth_value_21_16;
             snakehead::shadow::root<14>(snk_roots_, shout);
+            snakehead::shadow::unroot<11>(snk_roots_);
             // L22: print(shout("hi"))
             snakehead::str result_1 = shout("hi");
             snakehead::shadow::root<15>(snk_roots_, result_1);
+            snakehead::shadow::unroot<14>(snk_roots_);
             SNK_CHECK(22);
             snakehead::shadow::safe_point();
             snakehead::print(result_1);
             snakehead::shadow::root<15>(snk_roots_, result_1);
+            snakehead::shadow::unroot<15>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
@@ -256,7 +261,6 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(28);
             ::snk::finder::load(name);
-            snakehead::shadow::root<1>(snk_roots_, name);
             SNK_CHECK(29);
         }
     }

@@ -49,6 +49,7 @@ void main()
             auto snk_held_1 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{tmp_1,
                                                                                                         sets[mod64_2]};
             snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
             auto& [a, b] = snk_held_1;
             a |= b;
             snakehead::shadow::root<2>(snk_roots_, snk_held_1);
@@ -65,8 +66,10 @@ void main()
         SNK_SAFEPOINT(12);
         snk_h_comp_12_10.append(snk_h_v_s_12_10.sorted());
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(snk_h_comp_12_10);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_12_10);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

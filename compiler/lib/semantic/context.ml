@@ -82,6 +82,20 @@ module Hidden = struct
      once and in Python's order before the setter is called *)
   let prop_object (loc : A.loc) = h (Printf.sprintf "object%d_%d" loc.line loc.col)
 
+  (* k of `o[k] op= v` where o's class has a __getitem__ and k runs code, evaluated once *)
+  let item_key (loc : A.loc) = h (Printf.sprintf "key%d_%d" loc.line loc.col)
+
+  (* a condition's value read twice (`if o.p:` of a T | None whose class has a __bool__), and its answer *)
+  let tested (loc : A.loc) = h (Printf.sprintf "tested%d_%d" loc.line loc.col)
+
+  let test_answer (loc : A.loc) = h (Printf.sprintf "test_answer%d_%d" loc.line loc.col)
+
+  (* the text of the factory assigned to a defaultdict's default_factory *)
+  let shown_text = h "shown_text"
+
+  (* the item that statement changes *)
+  let aug_item (loc : A.loc) = h (Printf.sprintf "aug_item%d_%d" loc.line loc.col)
+
   let prop_value (loc : A.loc) = h (Printf.sprintf "value%d_%d" loc.line loc.col)
 
   (* parameter [k] of the lambda that passes a function with default values where a Callable of
@@ -214,6 +228,11 @@ module Hidden = struct
   (* whether a case of the match statement at [loc] has matched (where a later case cannot be
      an `elif`: one with a guard, or one whose pattern takes parts out first) *)
   let matched (loc : A.loc) = h (Printf.sprintf "matched_%d_%d" loc.line loc.col)
+
+  (* whether an alternative of the | pattern at [loc] has matched: a flag as [matched] *)
+  let matched_alt (loc : A.loc) = h (Printf.sprintf "matched_alt_%d_%d" loc.line loc.col)
+
+  let is_matched_alt name = String.starts_with ~prefix:(h "matched_alt_") name
 
   let is_matched name = String.starts_with ~prefix:(h "matched_") name
 

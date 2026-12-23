@@ -61,8 +61,8 @@ snakehead::Int snk_h_cached_square(snakehead::Int snk_h_how, snakehead::Int x, s
     ::snk::cachelib::snk_h_misses_square = snakehead::stored_global<snakehead::Int>(::snk::cachelib::snk_h_misses_square);
     snakehead::Int snk_h_result = ::snk::cachelib::_decorated_square(x, name);
     snakehead::shadow::root<3>(snk_roots_, snk_h_result);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, name);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(6);
     ::snk::cachelib::snk_h_cache_square.set(snk_h_key, snk_h_result);
     snakehead::shadow::root<2>(snk_roots_, snk_h_key);
@@ -87,8 +87,8 @@ snakehead::Int square(snakehead::Int x, snakehead::str name)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L6: cache
-    snakehead::Int snk_h_cached_square_1 = ::snk::cachelib::snk_h_cached_square(3, x, name);
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int snk_h_cached_square_1 = ::snk::cachelib::snk_h_cached_square(3, x, name);
     snakehead::shadow::root<0>(snk_roots_, snk_h_cached_square_1);
     SNK_CHECK(6);
     snakehead::shadow::safe_point();
@@ -137,11 +137,11 @@ snakehead::Int snk_h_cached_Zuprivate(snakehead::Int snk_h_how, snakehead::Int x
     SNK_LIB_FRAME(snakehead::Int);
     std::pair<snakehead::Int, snakehead::Int> snk_h_key = std::pair<snakehead::Int, snakehead::Int>{snk_h_how,
                                                                                                     x};
+    snakehead::Int snk_h_result;
     SNK_ROOTS(snakehead::ctx(), decltype(x), std::pair<snakehead::Int, snakehead::Int>,
               snakehead::Int, std::pair<snakehead::Int, snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, snk_h_key);
-    snakehead::Int snk_h_result;
     snakehead::shadow::root<2>(snk_roots_, snk_h_result);
     if (::snk::cachelib::snk_h_cache_Zuprivate.contains(snk_h_key)) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
@@ -162,7 +162,7 @@ snakehead::Int snk_h_cached_Zuprivate(snakehead::Int snk_h_how, snakehead::Int x
     ::snk::cachelib::snk_h_misses_Zuprivate = snakehead::stored_global<snakehead::Int>(::snk::cachelib::snk_h_misses_Zuprivate);
     snakehead::shadow::root<2>(snk_roots_,
                                snk_h_result = ::snk::cachelib::snk_u_Zudecorated_Zuprivate(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(12);
     if (!::snk::cachelib::snk_h_cache_Zuprivate.contains(snk_h_key)) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
@@ -206,8 +206,8 @@ snakehead::Int _private(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L12: lru_cache(maxsize=1)
-    snakehead::Int snk_h_cached_Zuprivate_1 = ::snk::cachelib::snk_h_cached_Zuprivate(2, x);
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int snk_h_cached_Zuprivate_1 = ::snk::cachelib::snk_h_cached_Zuprivate(2, x);
     snakehead::shadow::root<0>(snk_roots_, snk_h_cached_Zuprivate_1);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
@@ -244,18 +244,14 @@ snakehead::Int through(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L19: return _private(x) + square(x)
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::Int snk_h_cached_Zuprivate_1 = ::snk::cachelib::snk_h_cached_Zuprivate(2, x);
     snakehead::shadow::root<1>(snk_roots_, snk_h_cached_Zuprivate_1);
-    snakehead::shadow::root<0>(snk_roots_, x);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_cached_square_1 = ::snk::cachelib::snk_h_cached_square(2, x, "n");
-    snakehead::shadow::root<2>(snk_roots_, snk_h_cached_square_1);
-    snakehead::shadow::root<0>(snk_roots_, x);
     SNK_CHECK(19);
-    snakehead::shadow::safe_point();
     return snk_h_cached_Zuprivate_1 + snk_h_cached_square_1;
 }
 

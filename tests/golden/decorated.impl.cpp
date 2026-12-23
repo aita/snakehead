@@ -29,14 +29,15 @@ snakehead::Int K::m(snakehead::Int k)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> _decorated_local = _decorated_local_closure_0{k};
-    snakehead::fn<snakehead::Int(snakehead::Int)> local = ::snk::decolib::twice(_decorated_local);
     SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
+    snakehead::fn<snakehead::Int(snakehead::Int)> local = ::snk::decolib::twice(_decorated_local);
     snakehead::shadow::root<0>(snk_roots_, local);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     // L25: return local(0)
     snakehead::Int result_1 = local(snakehead::Int(0));
     snakehead::shadow::root<1>(snk_roots_, result_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     return result_1;
@@ -92,9 +93,9 @@ void main()
     static constexpr snakehead::Function fn_{"main", "decorated.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<K> k_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<K>, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int);
+    snakehead::stack<K> k_obj;
     snakehead::shadow::root<0>(snk_roots_, k_obj);
     // L29: print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
     snakehead::Int result_1 = ::snk::decorated::a(snakehead::Int(1));
@@ -133,19 +134,17 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "decorated.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>,
+              snakehead::fn<snakehead::Int(snakehead::Int)>);
     ::snk::decolib::snk_h_init();
     SNK_CHECK(3);
     snakehead::shadow::safe_point();
     ::snk::classreg::snk_h_init();
     SNK_CHECK(4);
-    snakehead::shadow::safe_point();
     // L8: twice
     snakehead::fn<snakehead::Int(snakehead::Int)> twice_1 = ::snk::decolib::twice(::snk::decorated::_decorated_a);
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>,
-              snakehead::fn<snakehead::Int(snakehead::Int)>);
     snakehead::shadow::root<0>(snk_roots_, twice_1);
     SNK_CHECK(8);
-    snakehead::shadow::safe_point();
     ::snk::decorated::a = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(twice_1);
     snakehead::shadow::root<0>(snk_roots_, twice_1);
     SNK_CHECK(8);
@@ -154,14 +153,14 @@ void snk_h_top()
     snakehead::fn<snakehead::Int(snakehead::Int)> twice_2 = ::snk::decolib::twice(::snk::decorated::_decorated_b);
     snakehead::shadow::root<1>(snk_roots_, twice_2);
     SNK_CHECK(13);
-    snakehead::shadow::safe_point();
     ::snk::decorated::b = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(twice_2);
     snakehead::shadow::root<1>(snk_roots_, twice_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     ::snk::classreg::register_<K*>(&K::descriptor);
     SNK_CHECK(18);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (decorated.py's top): it runs once, at the first import of the module (again after one that raised).

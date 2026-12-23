@@ -119,8 +119,8 @@ snakehead::str enum_case()
     SNK_ENTER();
     std::int64_t Suit_str_ = 1;
     // L24: return str(Suit.HEARTS) + " " + str(_Suit_str)
-    snakehead::str Suit_str_1 = ::snk::composed_names::Suit_str_(Suit::HEARTS);
     SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str Suit_str_1 = ::snk::composed_names::Suit_str_(Suit::HEARTS);
     snakehead::shadow::root<0>(snk_roots_, Suit_str_1);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
@@ -135,19 +135,19 @@ snakehead::Int generator_case()
     SNK_ENTER();
     std::int64_t Foo_gen = 5;
     snakehead::Int total = Foo_gen;
+    snakehead::Int x;
+    ::snk::composed_names::Foo_gen* Foo_gen_1 = snakehead::make<::snk::composed_names::Foo_gen>(snakehead::make<Foo>());
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, ::snk::composed_names::Foo_gen*);
     snakehead::shadow::root<0>(snk_roots_, total);
-    snakehead::Int x;
     snakehead::shadow::root<1>(snk_roots_, x);
-    ::snk::composed_names::Foo_gen* Foo_gen_1 = snakehead::make<::snk::composed_names::Foo_gen>(snakehead::make<Foo>());
     snakehead::shadow::root<2>(snk_roots_, Foo_gen_1);
-    snakehead::shadow::safe_point();
     while (Foo_gen_1->snk_h_next(x)) {
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_SAFEPOINT(30);
         snakehead::shadow::root<0>(snk_roots_, total += x);
     }
     snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
     return total;
@@ -160,21 +160,19 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L36: print(enum_case())
+    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::str enum_case_1 = ::snk::composed_names::enum_case();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, enum_case_1);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::print(enum_case_1);
     snakehead::shadow::root<0>(snk_roots_, enum_case_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     // L37: print(generator_case())
     snakehead::Int generator_case_1 = ::snk::composed_names::generator_case();
-    snakehead::shadow::root<1>(snk_roots_, generator_case_1);
     SNK_CHECK(37);
-    snakehead::shadow::safe_point();
     snakehead::print(generator_case_1);
-    snakehead::shadow::root<1>(snk_roots_, generator_case_1);
     snakehead::shadow::safe_point();
 }
 

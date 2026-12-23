@@ -73,7 +73,6 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
         snakehead::shadow::root<2>(snk_roots_, args);
         snakehead::list<T> first = ::snk::functools::_take<T>(it);
         snakehead::shadow::root<5>(snk_roots_, first);
-        snakehead::shadow::root<3>(snk_roots_, it);
         SNK_CHECK(53);
         if (snakehead::len(first) == 0) {
             snakehead::shadow::root<5>(snk_roots_, first);
@@ -84,13 +83,17 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
             snakehead::shadow::root<5>(snk_roots_, first);
         }
         snakehead::shadow::root<4>(snk_roots_, value = first[0]);
+        snakehead::shadow::unroot<5>(snk_roots_);
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     T element;
     snakehead::shadow::root<6>(snk_roots_, element);
     // L57: for element in it:
     //          value = function(value, element)
     snakehead::Iterator<T>* generator_1 = it;
     snakehead::shadow::root<7>(snk_roots_, generator_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     while (generator_1->next(element)) {
         snakehead::shadow::root<6>(snk_roots_, element);
         // L58: value = function(value, element)
@@ -114,17 +117,19 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
-    SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
-    snakehead::shadow::root<0>(snk_roots_, x);
     // L63: for x in it:
     //          return [x]
     snakehead::Iterator<T>* generator_1 = it;
+    SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(x)) {
         snakehead::shadow::root<0>(snk_roots_, x);
         return snakehead::list<T>{x};
     }
     snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(63);
     return snakehead::list<T>();
 }

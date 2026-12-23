@@ -7,14 +7,14 @@ file decorators_values.cppm decorators_values.py
 84 54 def wrapper(x: int) -> R:
 99 55 print("call", x)
 103 56 return f(x)
-f 93 109 54 wrapper
-117 53 def log[R](f: Callable[[int], R]) -> Callable[[int], R]:
-122 54 def wrapper(x: int) -> R:
-123 58 return wrapper
-f 118 124 53 log
+f 93 110 54 wrapper
+118 53 def log[R](f: Callable[[int], R]) -> Callable[[int], R]:
+123 54 def wrapper(x: int) -> R:
+124 58 return wrapper
+f 119 125 53 log
 file decorators_values.impl.cpp decorators_values.py
 21 11 def wrapper(x: int) -> int:
-27 12 return f(f(x))
+28 12 return f(f(x))
 f 22 38 11 wrapper
 46 8 def twice(f: Callable[[int], int]) -> Callable[[int], int]:
 53 9 print("twice")
@@ -52,17 +52,17 @@ f 188 195 31 memo
 f 203 208 42 inc
 211 48 @memo
 217 50 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 212 235 48 fib
-242 61 @log
-247 63 return str(x) * 2
-f 243 248 61 s
-255 66 def main() -> None:
-261 67 print(inc(1), fib(40), s(4))
-f 256 279 66 main
-282 43 @repeat(3)
-311 42 @twice
-320 48 @memo
-329 61 @log
+f 212 233 48 fib
+240 61 @log
+245 63 return str(x) * 2
+f 241 246 61 s
+253 66 def main() -> None:
+260 67 print(inc(1), fib(40), s(4))
+f 254 278 66 main
+281 43 @repeat(3)
+309 42 @twice
+317 48 @memo
+325 61 @log
 337 70 main()
-f 283 340 1 <module>
-343 43 @repeat(3)
+f 282 339 1 <module>
+342 43 @repeat(3)

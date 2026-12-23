@@ -66,6 +66,7 @@ void store(snakehead::Any x)
                     snakehead::Int tmp_3 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28),
                                                                                        "",
                                                                                        {tmp_2}));
+                    snakehead::shadow::unroot<3>(snk_roots_);
                     SNK_CHECK(27);
                     snakehead::print(tmp_3);
                 } else {
@@ -89,6 +90,7 @@ void store(snakehead::Any x)
                         snakehead::Int tmp_6 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28),
                                                                                            "",
                                                                                            {tmp_5}));
+                        snakehead::shadow::unroot<4>(snk_roots_);
                         SNK_CHECK(29);
                         snakehead::print(tmp_6);
                     } else {
@@ -117,6 +119,7 @@ void store(snakehead::Any x)
                             SNK_CHECK(33);
                             snakehead::print(tmp_8, tmp_9);
                             snakehead::shadow::root<5>(snk_roots_, tmp_8);
+                            snakehead::shadow::unroot<5>(snk_roots_);
                         }
                     }
                 }
@@ -134,6 +137,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "nan_elements_dynamic.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int,
+              snakehead::Any, snakehead::Any, snakehead::Int);
     ::snk::nan_elements_dynamic::n = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
     ::snk::nan_elements_dynamic::x = snakehead::stored_global<snakehead::Any>(snakehead::Any());
@@ -148,9 +154,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::nan_elements_dynamic::n = snakehead::stored_global<snakehead::Any>(snakehead::box(tmp_1));
     snakehead::shadow::safe_point();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int,
-              snakehead::Any, snakehead::Any, snakehead::Int);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Any>{::snk::nan_elements_dynamic::n,
                                                             snakehead::box(std::pair<snakehead::Int, snakehead::Any>{1, ::snk::nan_elements_dynamic::n}),
@@ -252,6 +255,13 @@ void snk_h_top()
                 snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
                     snakehead::print("KeyError", snakehead::exception_str(e));
                 }));
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
             SNK_PASS
         }
     }
@@ -260,7 +270,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::nan_elements_dynamic::store(::snk::nan_elements_dynamic::n);
     SNK_CHECK(39);
-    snakehead::shadow::safe_point();
     ::snk::nan_elements_dynamic::store(snakehead::box(std::pair<snakehead::Int,
                                                       snakehead::Any>{1, ::snk::nan_elements_dynamic::n}));
     SNK_CHECK(40);

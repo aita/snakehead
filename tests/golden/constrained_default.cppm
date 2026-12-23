@@ -67,9 +67,6 @@ template <> inline snakehead::Int shift<snakehead::Int>(snakehead::Int x, snakeh
     static constexpr snakehead::Function fn_{"shift", "constrained_default.py", 9};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(by));
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, by);
     return snakehead::own::mul<1>(x + by, scale);
 }
 

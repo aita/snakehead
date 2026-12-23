@@ -226,18 +226,22 @@ snakehead::Int outer(snakehead::list<snakehead::Int> xs)
     } else {
         snakehead::shadow::root<1>(snk_roots_, snk_h_unpacked28_4);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int n = snk_h_unpacked28_4[0];
     snakehead::shadow::root<2>(snk_roots_, n);
     snakehead::list<snakehead::Int> more = snk_h_unpacked28_4.slice(1,
                                                                     std::int64_t{9223372036854775807});
     snakehead::shadow::root<3>(snk_roots_, more);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int()> inner = inner_closure_0{more, n};
     snakehead::shadow::root<4>(snk_roots_, inner);
+    snakehead::shadow::unroot<3>(snk_roots_);
     // L33: return inner()
     snakehead::Int result_1 = inner();
     snakehead::shadow::root<5>(snk_roots_, result_1);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     return result_1;
@@ -273,17 +277,21 @@ snakehead::Int summed(snakehead::tuple_of<snakehead::Int> args)
     } else {
         snakehead::shadow::root<2>(snk_roots_, snk_h_items39_4);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int x = snk_h_items39_4[0];
     snakehead::shadow::root<3>(snk_roots_, x);
     snakehead::list<snakehead::Int> others = snk_h_items39_4.slice(1,
                                                                    std::int64_t{9223372036854775807});
     snakehead::shadow::root<4>(snk_roots_, others);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     // L40: return x + summed(*others)
     snakehead::Int summed_1 = ::snk::star_targets_module::summed(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(others)));
     snakehead::shadow::root<5>(snk_roots_, summed_1);
     snakehead::shadow::root<4>(snk_roots_, others);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
     return x + summed_1;
@@ -295,10 +303,10 @@ snakehead::Int rebound()
     static constexpr snakehead::Function fn_{"rebound", "star_targets_module.py", 54};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
     std::int64_t n = snakehead::len(::snk::star_targets_module::rest).value();
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_unpacked57_4{n, 7, 8, 9};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, snk_h_unpacked57_4);
     if (snakehead::len(snk_h_unpacked57_4) < 1) {
         snakehead::shadow::root<0>(snk_roots_, snk_h_unpacked57_4);
@@ -313,6 +321,7 @@ snakehead::Int rebound()
     snakehead::shadow::safe_point();
     ::snk::star_targets_module::rest = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_unpacked57_4.slice(1,
                                                                                                                           std::int64_t{9223372036854775807}));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return n;
 }
@@ -337,13 +346,12 @@ snakehead::list<snakehead::Int> shared()
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::Cell<snakehead::list<snakehead::Int>>* rest = snakehead::make<snakehead::Cell<snakehead::list<snakehead::Int>>>();
+    snakehead::list<snakehead::Int> snk_h_unpacked62_4{5, 6};
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::list<snakehead::Int>>*,
               snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::fn<snakehead::list<snakehead::Int>()>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, rest);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_h_unpacked62_4{5, 6};
     snakehead::shadow::root<1>(snk_roots_, snk_h_unpacked62_4);
     if (snakehead::len(snk_h_unpacked62_4) < 1) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_unpacked62_4);
@@ -372,15 +380,19 @@ snakehead::list<snakehead::Int> shared()
     } else {
         snakehead::shadow::root<4>(snk_roots_, snk_h_unpacked67_4);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<2>(snk_roots_, a = snk_h_unpacked67_4[0]);
     rest->value = snakehead::stored<snakehead::list<snakehead::Int>>(rest,
                                                                      snk_h_unpacked67_4.slice(1, std::int64_t{9223372036854775807}));
     snakehead::shadow::root<0>(snk_roots_, rest);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     // L68: return read()
     snakehead::list<snakehead::Int> result_1 = read();
     snakehead::shadow::root<5>(snk_roots_, result_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
     return result_1;
@@ -399,9 +411,8 @@ void snk_h_top()
               std::pair<snakehead::list<snakehead::Int>, snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::Int, ::snk::star_targets_module::g*,
-              snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
+              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+              snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, snk_h_unpacked6_0);
     if (snakehead::len(snk_h_unpacked6_0) < 1) {
         snakehead::shadow::root<0>(snk_roots_, snk_h_unpacked6_0);
@@ -454,6 +465,7 @@ void snk_h_top()
             ::snk::star_targets_module::snk_h_set_a = true;
             ::snk::star_targets_module::b = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_unpacked10_4.slice(1,
                                                                                                                                std::int64_t{9223372036854775807}));
+            snakehead::shadow::unroot<4>(snk_roots_);
             ::snk::star_targets_module::snk_h_set_b = true;
             snakehead::print(::snk::star_targets_module::a, ::snk::star_targets_module::b);
         }
@@ -476,18 +488,23 @@ void snk_h_top()
     } else {
         snakehead::shadow::root<6>(snk_roots_, snk_h_unpacked13_0);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_unpacked13_0_0 = snk_h_unpacked13_0[0];
     snakehead::shadow::root<7>(snk_roots_, snk_h_unpacked13_0_0);
     snakehead::list<snakehead::Int> snk_h_unpacked13_4_1 = snk_h_unpacked13_0.slice(1,
                                                                                     std::int64_t{9223372036854775807});
     snakehead::shadow::root<8>(snk_roots_, snk_h_unpacked13_4_1);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::star_targets_module::i = snakehead::stored_global<snakehead::Int>(snk_h_unpacked13_0_0);
     snakehead::shadow::root<7>(snk_roots_, snk_h_unpacked13_0_0);
     snakehead::shadow::safe_point();
     ::snk::star_targets_module::xs.set_slice(1, nullptr, snk_h_unpacked13_4_1);
     snakehead::shadow::root<8>(snk_roots_, snk_h_unpacked13_4_1);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::star_targets_module::xs, ::snk::star_targets_module::i);
@@ -500,7 +517,6 @@ void snk_h_top()
     ::snk::star_targets_module::g* g_1 = snakehead::make<::snk::star_targets_module::g>(snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
                                                                                                                                          snakehead::list<snakehead::Int>{3}});
     snakehead::shadow::root<11>(snk_roots_, g_1);
-    snakehead::shadow::safe_point();
     while (g_1->snk_h_next(snk_h_elt_43_11)) {
         snakehead::shadow::root<10>(snk_roots_, snk_h_elt_43_11);
         snakehead::shadow::safe_point();
@@ -509,57 +525,48 @@ void snk_h_top()
         snakehead::shadow::root<10>(snk_roots_, snk_h_elt_43_11);
     }
     snakehead::shadow::root<10>(snk_roots_, snk_h_elt_43_11);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(43);
-    snakehead::shadow::safe_point();
     snakehead::Int outer_1 = ::snk::star_targets_module::outer(snakehead::list<snakehead::Int>{5, 6,
                                                                                                7});
     snakehead::shadow::root<12>(snk_roots_, outer_1);
     SNK_CHECK(43);
-    snakehead::shadow::safe_point();
     snakehead::Int summed_1 = ::snk::star_targets_module::summed(snakehead::tuple_of<snakehead::Int>{1,
                                                                                                      2,
                                                                                                      3});
-    snakehead::shadow::root<13>(snk_roots_, summed_1);
     SNK_CHECK(43);
-    snakehead::shadow::safe_point();
     snakehead::print(snk_h_comp_43_11, outer_1, summed_1, ::snk::star_targets_module::rest);
     snakehead::shadow::root<12>(snk_roots_, outer_1);
     snakehead::shadow::root<9>(snk_roots_, snk_h_comp_43_11);
-    snakehead::shadow::root<13>(snk_roots_, summed_1);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     // L51: print(same([1, 2]), same(["a", "b"]))
     snakehead::list<snakehead::Int> same_1 = ::snk::star_targets_module::same<snakehead::Int>(snakehead::list<snakehead::Int>{1,
                                                                                                                               2});
-    snakehead::shadow::root<14>(snk_roots_, same_1);
+    snakehead::shadow::root<13>(snk_roots_, same_1);
     SNK_CHECK(51);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> same_2 = ::snk::star_targets_module::same<snakehead::str>(snakehead::list<snakehead::str>{"a",
                                                                                                                               "b"});
-    snakehead::shadow::root<15>(snk_roots_, same_2);
     SNK_CHECK(51);
-    snakehead::shadow::safe_point();
     snakehead::print(same_1, same_2);
-    snakehead::shadow::root<14>(snk_roots_, same_1);
-    snakehead::shadow::root<15>(snk_roots_, same_2);
+    snakehead::shadow::root<13>(snk_roots_, same_1);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     // L71: print(rebound(), first, rest, shared(), rest)
     snakehead::Int rebound_1 = ::snk::star_targets_module::rebound();
-    snakehead::shadow::root<16>(snk_roots_, rebound_1);
+    snakehead::shadow::root<14>(snk_roots_, rebound_1);
     SNK_CHECK(71);
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u = ::snk::star_targets_module::first;
-    snakehead::shadow::root<17>(snk_roots_, snk_u);
+    snakehead::shadow::root<15>(snk_roots_, snk_u);
     snakehead::list<snakehead::Int> snk_u_1 = ::snk::star_targets_module::rest;
-    snakehead::shadow::root<18>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<16>(snk_roots_, snk_u_1);
     snakehead::list<snakehead::Int> shared_1 = ::snk::star_targets_module::shared();
-    snakehead::shadow::root<19>(snk_roots_, shared_1);
     SNK_CHECK(71);
-    snakehead::shadow::safe_point();
     snakehead::print(rebound_1, snk_u, snk_u_1, shared_1, ::snk::star_targets_module::rest);
-    snakehead::shadow::root<16>(snk_roots_, rebound_1);
-    snakehead::shadow::root<19>(snk_roots_, shared_1);
-    snakehead::shadow::root<17>(snk_roots_, snk_u);
-    snakehead::shadow::root<18>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<14>(snk_roots_, rebound_1);
+    snakehead::shadow::root<15>(snk_roots_, snk_u);
+    snakehead::shadow::root<16>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

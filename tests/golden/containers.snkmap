@@ -12,7 +12,7 @@ file containers.impl.cpp containers.py
 45 12 return counts
 f 22 46 5 word_counts
 49 15 def main() -> None:
-54 16 counts = word_counts(["b", "a", "b", "c", "a", "b"])
+60 16 counts = word_counts(["b", "a", "b", "c", "a", "b"])
 71 17 for word, n in counts.items():
 83 18 print(word, n)
 87 19 print(len(counts), counts["b"], counts.get("z", 0), "a" in counts, "z" not in counts)
@@ -34,12 +34,12 @@ f 22 46 5 word_counts
 144 36 seen.remove(1)
 147 37 odd = {1, 3, 5, 7}
 150 38 print(sorted(seen), sorted(seen | odd), sorted(seen & odd), sorted(odd - seen), 3 in seen, len(seen))
-154 39 squares = {1: 1, 2: 4, 3: 9}
-158 40 squares[4] = 16
-160 41 squares[2] = 0
-162 42 print(squares, bool(squares), not squares)
-165 43 empty: dict[int, int] = {}
-167 44 if not empty:
-169 45 print("empty")
-175 46 print(squares[10])
-f 50 177 15 main
+156 39 squares = {1: 1, 2: 4, 3: 9}
+160 40 squares[4] = 16
+162 41 squares[2] = 0
+164 42 print(squares, bool(squares), not squares)
+167 43 empty: dict[int, int] = {}
+169 44 if not empty:
+171 45 print("empty")
+178 46 print(squares[10])
+f 50 181 15 main

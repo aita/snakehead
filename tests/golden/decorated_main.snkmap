@@ -23,7 +23,7 @@ f 64 69 21 main
 f 73 78 26 other
 85 21 @first
 101 26 @first
-109 31 other()
+110 31 other()
 112 34 main()
-f 86 115 1 <module>
-118 21 @first
+f 86 114 1 <module>
+117 21 @first

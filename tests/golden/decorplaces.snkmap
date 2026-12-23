@@ -10,7 +10,7 @@ file decorplaces.cppm decorplaces.py
 19 7 def wrapped(x: int) -> int:
 file decorplaces.impl.cpp decorplaces.py
 19 7 def wrapped(x: int) -> int:
-25 8 return f(x)
+26 8 return f(x)
 f 20 31 7 wrapped
 39 6 def d(f: Callable[[int], int]) -> Callable[[int], int]:
 44 7 def wrapped(x: int) -> int:

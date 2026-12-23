@@ -76,6 +76,7 @@ snakehead::str f(snakehead::Any x)
     } else {
         snakehead::shadow::root<0>(snk_roots_, x);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return "other";
 }
@@ -104,10 +105,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "object_annotation.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<N> n_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<N>, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::Any,
-              snakehead::str, snakehead::str);
+              snakehead::str);
+    snakehead::stack<N> n_obj;
     snakehead::shadow::root<0>(snk_roots_, n_obj);
     ::snk::object_annotation::y = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(3)));
     snakehead::shadow::safe_point();
@@ -148,20 +149,20 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::str f_4 = ::snk::object_annotation::f(h_1);
     snakehead::shadow::root<8>(snk_roots_, f_4);
-    snakehead::shadow::root<7>(snk_roots_, h_1);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     snakehead::str f_5 = ::snk::object_annotation::f(::snk::object_annotation::y);
-    snakehead::shadow::root<9>(snk_roots_, f_5);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     snakehead::print(f_1, f_2, f_3, g_1, f_4, f_5);
     snakehead::shadow::root<3>(snk_roots_, f_1);
     snakehead::shadow::root<4>(snk_roots_, f_2);
     snakehead::shadow::root<5>(snk_roots_, f_3);
     snakehead::shadow::root<8>(snk_roots_, f_4);
-    snakehead::shadow::root<9>(snk_roots_, f_5);
     snakehead::shadow::root<6>(snk_roots_, g_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

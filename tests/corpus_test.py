@@ -172,6 +172,8 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 # package (python -m arcade), and two modules against a host API (snakehead.build)
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
+    # classes below another module's, declared after its functions are checked
+    ("subclassed", "tests/modules/subclassed/main.py", "tests/modules/subclassed/main.py", []),
     # a module beside the program shadows the standard one of that name, but not for the
     # standard modules' own imports, and a sys.py beside it is ignored
     ("shadow", "tests/modules/shadow/shadow.py", "tests/modules/shadow/shadow.py", []),
@@ -230,6 +232,8 @@ PROGRAMS += [
     # a module's call of its own function beside an imported module's function of the same
     # name taking the same class (C++ argument-dependent lookup found both)
     ("adl", "tests/modules/adl/main.py", "tests/modules/adl/main.py", []),
+    # a union of another module's classes, printed in both modules
+    ("unionmod", "tests/modules/unionmod/main.py", "tests/modules/unionmod/main.py", []),
     # statements at the top: loops, tuple and augmented assignments, if, try, with, and a main
     # guard with more than a call of main
     ("toplevel", "tests/modules/toplevel/toplevel.py", "tests/modules/toplevel/toplevel.py", []),

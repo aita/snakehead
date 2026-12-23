@@ -7,7 +7,7 @@ file decorators_wrappers.cppm decorators_wrappers.py
 137 32 g: Callable[[int], int] = lambda k: k + len(names)
 file decorators_wrappers.impl.cpp decorators_wrappers.py
 20 9 def wrapper(s: str) -> int:
-31 10 last = ""
+27 10 last = ""
 39 11 for i in range(times):
 64 12 try:
 68 13 return f(s)
@@ -24,25 +24,25 @@ l 94 102
 106 16 print("retry", i, last)
 l 103 108
 109 12 try:
-116 17 raise RuntimeError(last)
-f 21 117 9 wrapper
-125 8 def deco(f: Callable[[str], int]) -> Callable[[str], int]:
-130 9 def wrapper(s: str) -> int:
-131 19 return wrapper
-f 126 132 8 deco
-140 7 def retry(times: int) -> Callable[[Callable[[str], int]], Callable[[str], int]]:
-145 8 def deco(f: Callable[[str], int]) -> Callable[[str], int]:
-146 21 return deco
-f 141 147 7 retry
-154 24 @retry(times=2)
-160 26 return int(s)
-f 155 166 24 parse
-173 24 @retry(times=2)
-184 10 last = ""
-192 11 for i in range(times):
-217 12 try:
-221 13 return f(s)
-l 218 226
+117 17 raise RuntimeError(last)
+f 21 118 9 wrapper
+126 8 def deco(f: Callable[[str], int]) -> Callable[[str], int]:
+131 9 def wrapper(s: str) -> int:
+132 19 return wrapper
+f 127 133 8 deco
+141 7 def retry(times: int) -> Callable[[Callable[[str], int]], Callable[[str], int]]:
+146 8 def deco(f: Callable[[str], int]) -> Callable[[str], int]:
+147 21 return deco
+f 142 148 7 retry
+155 24 @retry(times=2)
+162 26 return int(s)
+f 156 167 24 parse
+174 24 @retry(times=2)
+181 10 last = ""
+193 11 for i in range(times):
+218 12 try:
+222 13 return f(s)
+l 219 226
 229 15 last = str(e)
 230 16 print("retry", i, last)
 l 227 233
@@ -50,39 +50,39 @@ l 227 233
 242 11 for i in range(times):
 246 12 try:
 250 13 return f(s)
-l 247 255
-258 15 last = str(e)
-259 16 print("retry", i, last)
-l 256 261
-262 12 try:
+l 247 254
+257 15 last = str(e)
+258 16 print("retry", i, last)
+l 255 260
+261 12 try:
 269 17 raise RuntimeError(last)
-f 174 270 24 wrapper
+f 175 270 24 wrapper
 277 41 @timed
 284 43 return sum(xs) + start
 f 278 285 41 total
 291 32 g: Callable[[int], int] = lambda k: k + len(names)
 f 292 299 32 <lambda>
 307 41 @timed
-319 31 names = [n for n in ("a", "b")]
-333 32 g: Callable[[int], int] = lambda k: k + len(names)
-335 33 try:
-339 34 return f(*args, **kwargs)
-l 336 347
-351 36 print("after", f.__name__, g(1))
-l 348 358
-359 33 try:
-f 308 361 41 wrapper
-368 46 @timed
-373 48 return [i * i for i in range(n)]
-f 369 424 46 squares
+313 31 names = [n for n in ("a", "b")]
+334 32 g: Callable[[int], int] = lambda k: k + len(names)
+336 33 try:
+340 34 return f(*args, **kwargs)
+l 337 346
+350 36 print("after", f.__name__, g(1))
+l 347 357
+358 33 try:
+f 308 360 41 wrapper
+367 46 @timed
+372 48 return [i * i for i in range(n)]
+f 368 424 46 squares
 430 32 g: Callable[[int], int] = lambda k: k + len(names)
 f 431 438 32 <lambda>
 446 46 @timed
-458 31 names = [n for n in ("a", "b")]
-472 32 g: Callable[[int], int] = lambda k: k + len(names)
-474 33 try:
-478 34 return f(*args, **kwargs)
-l 475 484
+452 31 names = [n for n in ("a", "b")]
+473 32 g: Callable[[int], int] = lambda k: k + len(names)
+475 33 try:
+479 34 return f(*args, **kwargs)
+l 476 484
 488 36 print("after", f.__name__, g(1))
 l 485 495
 496 33 try:
@@ -106,24 +106,24 @@ f 574 579 71 clash
 585 32 g: Callable[[int], int] = lambda k: k + len(names)
 f 586 593 32 <lambda>
 601 71 @timed
-618 31 names = [n for n in ("a", "b")]
-632 32 g: Callable[[int], int] = lambda k: k + len(names)
-634 33 try:
-638 34 return f(*args, **kwargs)
-l 635 651
-655 36 print("after", f.__name__, g(1))
-l 652 662
-663 33 try:
-f 603 665 71 wrapper
-668 24 @retry(times=2)
+608 31 names = [n for n in ("a", "b")]
+633 32 g: Callable[[int], int] = lambda k: k + len(names)
+635 33 try:
+639 34 return f(*args, **kwargs)
+l 636 647
+651 36 print("after", f.__name__, g(1))
+l 648 658
+659 33 try:
+f 603 661 71 wrapper
+664 24 @retry(times=2)
 675 63 print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
-704 64 print([x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
-746 65 try:
-749 66 parse("x")
-l 747 752
-754 68 print("gave up", e)
-l 753 756
-757 65 try:
-759 76 print(clash([1], "n"), clash(names="m", args=[2], f=5))
-f 669 773 1 <module>
-776 24 @retry(times=2)
+695 64 print([x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
+738 65 try:
+741 66 parse("x")
+l 739 743
+745 68 print("gave up", e)
+l 744 747
+748 65 try:
+750 76 print(clash([1], "n"), clash(names="m", args=[2], f=5))
+f 665 761 1 <module>
+764 24 @retry(times=2)

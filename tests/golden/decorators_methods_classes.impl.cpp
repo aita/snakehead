@@ -56,6 +56,7 @@ snakehead::Int P2::dist(P2* b)
     snakehead::Int _decorated_decorators_methods_classes_P2_dist_2 = _decorated_decorators_methods_classes_P2_dist(b);
     snakehead::shadow::root<3>(snk_roots_, _decorated_decorators_methods_classes_P2_dist_2);
     snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     return _decorated_decorators_methods_classes_P2_dist_2;
@@ -86,6 +87,7 @@ P2* P2::plus(P2* o)
     P2* _decorated_decorators_methods_classes_P2_plus_1 = _decorated_decorators_methods_classes_P2_plus(o);
     snakehead::shadow::root<1>(snk_roots_, _decorated_decorators_methods_classes_P2_plus_1);
     snakehead::shadow::root<0>(snk_roots_, o);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     return _decorated_decorators_methods_classes_P2_plus_1;
@@ -184,8 +186,8 @@ snakehead::Int Base::run()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L84: return self.go(3)
-    snakehead::Int go_1 = go(3);
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int go_1 = go(3);
     snakehead::shadow::root<0>(snk_roots_, go_1);
     SNK_CHECK(84);
     snakehead::shadow::safe_point();
@@ -208,8 +210,8 @@ snakehead::Int Kid::go(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L89: return super().go(x) + 1
-    snakehead::Int go_1 = Base::go(x);
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int go_1 = Base::go(x);
     snakehead::shadow::root<0>(snk_roots_, go_1);
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
@@ -236,8 +238,8 @@ snakehead::Int Grand::_decorated_decorators_methods_classes_Grand_go(snakehead::
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L95: return super().go(x) + 1
-    snakehead::Int go_1 = Kid::go(x);
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int go_1 = Kid::go(x);
     snakehead::shadow::root<0>(snk_roots_, go_1);
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
@@ -258,6 +260,7 @@ snakehead::Int Grand::go(snakehead::Int x)
     snakehead::Int _decorated_decorators_methods_classes_Grand_go_1 = _decorated_decorators_methods_classes_Grand_go(x);
     snakehead::shadow::root<1>(snk_roots_, _decorated_decorators_methods_classes_Grand_go_1);
     snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     return _decorated_decorators_methods_classes_Grand_go_1;
@@ -324,6 +327,8 @@ snakehead::Int inner_closure_1::operator()(P2* a, P2* b)
     snakehead::shadow::root<3>(snk_roots_, result_2);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     return result_2;
@@ -350,16 +355,15 @@ void main()
     static constexpr snakehead::Function fn_{"main", "decorators_methods_classes.py", 102};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Box<snakehead::Int>> box_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Box<snakehead::Int>>,
               snakehead::stack<Box<snakehead::str>>, snakehead::stack<HasDist_of<P2*>>,
               snakehead::stack<Grand>, Box<snakehead::Int>*, snakehead::Int, snakehead::Int,
-              Box<snakehead::str>*, snakehead::str, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::Int, P2*, snakehead::Int, HasDist*, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::shadow::ErasedWide, Base*,
+              Box<snakehead::str>*, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              snakehead::Int, HasDist*, snakehead::Int, snakehead::shadow::ErasedWide, Base*,
               snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::Iterator<snakehead::Int>*);
+    snakehead::stack<Box<snakehead::Int>> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
     snakehead::stack<Box<snakehead::str>> box_obj_1;
     snakehead::shadow::root<1>(snk_roots_, box_obj_1);
@@ -373,88 +377,72 @@ void main()
     snakehead::shadow::safe_point();
     b->put(4);
     SNK_CHECK(104);
-    snakehead::shadow::safe_point();
     // L105: print(b.get(), b.val, Box("s").get())
     snakehead::Int get_1 = b->get();
     snakehead::shadow::root<5>(snk_roots_, get_1);
     SNK_CHECK(105);
-    snakehead::shadow::safe_point();
     snakehead::Int val_1 = b->val();
     snakehead::shadow::root<6>(snk_roots_, val_1);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(105);
-    snakehead::shadow::safe_point();
     Box<snakehead::str>* box_1 = snakehead::init(box_obj_1.make(), "s");
     snakehead::shadow::root<7>(snk_roots_, box_1);
     SNK_CHECK(105);
     snakehead::shadow::safe_point();
     snakehead::str get_2 = box_1->get();
-    snakehead::shadow::root<8>(snk_roots_, get_2);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(105);
-    snakehead::shadow::safe_point();
     snakehead::print(get_1, val_1, get_2);
     snakehead::shadow::root<5>(snk_roots_, get_1);
-    snakehead::shadow::root<8>(snk_roots_, get_2);
     snakehead::shadow::root<6>(snk_roots_, val_1);
     snakehead::shadow::safe_point();
     auto snk_held_1 = std::pair<P2*, P2*>{snakehead::init_rooted(snakehead::make<P2>(), 1),
                                           snakehead::init_rooted(snakehead::make<P2>(), 5)};
-    snakehead::shadow::root<9>(snk_roots_, snk_held_1);
+    snakehead::shadow::root<8>(snk_roots_, snk_held_1);
     snakehead::shadow::safe_point();
     auto& [p, q] = snk_held_1;
     // L107: print(p.dist(q), q.dist(p), p.plus(q).x, p == q)
     snakehead::Int dist_1 = p->dist(q);
-    snakehead::shadow::root<10>(snk_roots_, dist_1);
+    snakehead::shadow::root<9>(snk_roots_, dist_1);
     SNK_CHECK(107);
-    snakehead::shadow::safe_point();
     snakehead::Int dist_2 = q->dist(p);
-    snakehead::shadow::root<11>(snk_roots_, dist_2);
+    snakehead::shadow::root<10>(snk_roots_, dist_2);
     SNK_CHECK(107);
-    snakehead::shadow::safe_point();
     P2* plus_1 = p->plus(q);
-    snakehead::shadow::root<12>(snk_roots_, plus_1);
     SNK_CHECK(107);
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u = plus_1->x;
-    snakehead::shadow::root<13>(snk_roots_, snk_u);
+    snakehead::shadow::root<11>(snk_roots_, snk_u);
     bool eq_1 = p->eq_(q);
     SNK_CHECK(107);
-    snakehead::shadow::safe_point();
     snakehead::print(dist_1, dist_2, snk_u, eq_1);
-    snakehead::shadow::root<10>(snk_roots_, dist_1);
-    snakehead::shadow::root<11>(snk_roots_, dist_2);
-    snakehead::shadow::root<13>(snk_roots_, snk_u);
+    snakehead::shadow::root<9>(snk_roots_, dist_1);
+    snakehead::shadow::root<10>(snk_roots_, dist_2);
+    snakehead::shadow::root<11>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     HasDist* h = hasdist_of_obj.make(p);
-    snakehead::shadow::root<14>(snk_roots_, h);
+    snakehead::shadow::root<12>(snk_roots_, h);
     snakehead::shadow::safe_point();
     // L109: print(h.dist(q))
     snakehead::Int dist_3 = h->dist(q);
-    snakehead::shadow::root<15>(snk_roots_, dist_3);
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(109);
-    snakehead::shadow::safe_point();
     snakehead::print(dist_3);
-    snakehead::shadow::root<15>(snk_roots_, dist_3);
     snakehead::shadow::safe_point();
     // L110: print(E.A.twice(), E.B.twice())
     snakehead::Int E_twice_1 = ::snk::decorators_methods_classes::E_twice(E::A);
-    snakehead::shadow::root<16>(snk_roots_, E_twice_1);
+    snakehead::shadow::root<13>(snk_roots_, E_twice_1);
     SNK_CHECK(110);
-    snakehead::shadow::safe_point();
     snakehead::Int E_twice_2 = ::snk::decorators_methods_classes::E_twice(E::B);
-    snakehead::shadow::root<17>(snk_roots_, E_twice_2);
     SNK_CHECK(110);
-    snakehead::shadow::safe_point();
     snakehead::print(E_twice_1, E_twice_2);
-    snakehead::shadow::root<16>(snk_roots_, E_twice_1);
-    snakehead::shadow::root<17>(snk_roots_, E_twice_2);
+    snakehead::shadow::root<13>(snk_roots_, E_twice_1);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_2 = snakehead::list<Base*>{snakehead::make<Base>(), snakehead::make<Kid>(),
                                                    snakehead::make<Grand>()};
-        snakehead::shadow::root<18>(snk_roots_, snk_held_2);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::root<14>(snk_roots_, snk_held_2);
         for (Base* x : snk_held_2) {
-            snakehead::shadow::root<19>(snk_roots_, x);
+            snakehead::shadow::root<15>(snk_roots_, x);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(111);
             // L112: print(x.run())
@@ -465,35 +453,37 @@ void main()
     }
     snakehead::fn<snakehead::Int(snakehead::Int)> g = snakehead::bind_method(snakehead::make<Grand>(),
                                                                              &Grand::go);
-    snakehead::shadow::root<20>(snk_roots_, g);
+    snakehead::shadow::root<16>(snk_roots_, g);
     snakehead::shadow::safe_point();
     // L114: print(g(7), list(map(Base().go, [1, 2])))
     snakehead::Int result_1 = g(snakehead::Int(7));
-    snakehead::shadow::root<21>(snk_roots_, result_1);
+    snakehead::shadow::root<17>(snk_roots_, result_1);
+    snakehead::shadow::unroot<16>(snk_roots_);
     SNK_CHECK(114);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_114_21;
-    snakehead::shadow::root<22>(snk_roots_, snk_h_comp_114_21);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_114_21);
     snakehead::Int snk_h_elt_114_21;
-    snakehead::shadow::root<23>(snk_roots_, snk_h_elt_114_21);
+    snakehead::shadow::root<19>(snk_roots_, snk_h_elt_114_21);
     // L114: map(Base().go, [1, 2])))
     snakehead::Iterator<snakehead::Int>* generator_1 = snakehead::map_iter(snakehead::bind_method(snakehead::make<Base>(), &Base::go),
                                                                            snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2}));
-    snakehead::shadow::root<24>(snk_roots_, generator_1);
+    snakehead::shadow::root<20>(snk_roots_, generator_1);
     snakehead::shadow::safe_point();
     while (generator_1->next(snk_h_elt_114_21)) {
-        snakehead::shadow::root<23>(snk_roots_, snk_h_elt_114_21);
+        snakehead::shadow::root<19>(snk_roots_, snk_h_elt_114_21);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(114);
         snk_h_comp_114_21.append(snk_h_elt_114_21);
-        snakehead::shadow::root<23>(snk_roots_, snk_h_elt_114_21);
+        snakehead::shadow::root<19>(snk_roots_, snk_h_elt_114_21);
     }
-    snakehead::shadow::root<23>(snk_roots_, snk_h_elt_114_21);
+    snakehead::shadow::root<19>(snk_roots_, snk_h_elt_114_21);
+    snakehead::shadow::unroot<20>(snk_roots_);
     SNK_CHECK(114);
-    snakehead::shadow::safe_point();
     snakehead::print(result_1, snk_h_comp_114_21);
-    snakehead::shadow::root<21>(snk_roots_, result_1);
-    snakehead::shadow::root<22>(snk_roots_, snk_h_comp_114_21);
+    snakehead::shadow::root<17>(snk_roots_, result_1);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_114_21);
+    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::safe_point();
     grand_obj.make()->fail();
     SNK_CHECK(115);
@@ -520,10 +510,7 @@ snakehead::Int E_twice(E self)
     snakehead::shadow::safe_point();
     // L12: return f(*args, **kwargs)
     snakehead::Int E_decorated_decorators_methods_classes_E_twice_1 = ::snk::decorators_methods_classes::E_Zudecorated_decorators_methods_classes_E_twice(self);
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, E_decorated_decorators_methods_classes_E_twice_1);
     SNK_CHECK(12);
-    snakehead::shadow::safe_point();
     return E_decorated_decorators_methods_classes_E_twice_1;
 }
 
@@ -537,6 +524,7 @@ snakehead::Int lambda_closure_0::operator()(P2* a0, P2* a1)
     snakehead::shadow::root<0>(snk_roots_, a0);
     snakehead::Int _decorated_decorators_methods_classes_P2_dist_1 = a0->_decorated_decorators_methods_classes_P2_dist(a1);
     snakehead::shadow::root<1>(snk_roots_, _decorated_decorators_methods_classes_P2_dist_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
     return _decorated_decorators_methods_classes_P2_dist_1;

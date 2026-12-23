@@ -70,6 +70,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "registry.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), Player*);
     ::snk::registry::EVENTS = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
     snakehead::shadow::safe_point();
     ::snk::registry::REGISTRY = snakehead::stored_global<snakehead::list<Player*>>(snakehead::list<Player*>());
@@ -83,21 +84,18 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L19: HERO = Player("hero")
     Player* player_1 = snakehead::init_rooted(snakehead::make<Player>(), "hero");
-    SNK_ROOTS(depth_.context(), Player*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, player_1);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     ::snk::registry::HERO = snakehead::stored_global<Player*>(player_1);
     snakehead::shadow::root<0>(snk_roots_, player_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L20: FIRST = log("registry")
     snakehead::Int log_1 = ::snk::registry::log("registry");
-    snakehead::shadow::root<1>(snk_roots_, log_1);
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
     ::snk::registry::FIRST = snakehead::stored_global<snakehead::Int>(log_1);
-    snakehead::shadow::root<1>(snk_roots_, log_1);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
 }

@@ -1,0 +1,4 @@
+Token.__init__: noraise; noalloc
+eq: noraise; noalloc
+ne: noraise; noalloc
+main: may raise KeyError, IndexError, ValueError; may allocate: line 65 allocates a Name object (it escapes: passed to Bin(), which keeps it at line 66)

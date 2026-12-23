@@ -33,28 +33,28 @@ f 120 128 44 get_or
 131 50 def repeat[T](x: T, n: int) -> list[T]:
 136 51 out: list[T] = []
 144 52 for _ in range(n):
-169 53 out.append(x)
-176 52 for _ in range(n):
-180 53 out.append(x)
-185 54 return out
-f 132 186 50 repeat
-189 57 def ends[T](xs: list[T]) -> list[T]:
-197 58 return [first(xs), last(xs)]
-f 190 208 57 ends
-211 61 def reversed_copy[T](xs: list[T]) -> list[T]:
-216 62 out: list[T] = []
-220 63 i = len(xs) - 1
-224 64 while i >= 0:
-227 65 out.append(xs[i])
-228 66 i -= 1
-230 67 return out
-f 212 231 61 reversed_copy
-234 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
-248 74 print(map_list(["ab", "cde"], lambda s: len(s)))
-255 76 alive = keep(units, lambda u: u.hp > 0)
-262 77 print(len(alive), map_list(alive, lambda u: u.name))
-269 85 print(first(map_list(units, lambda u: u.hp)))
-276 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
+170 53 out.append(x)
+177 52 for _ in range(n):
+181 53 out.append(x)
+186 54 return out
+f 132 187 50 repeat
+190 57 def ends[T](xs: list[T]) -> list[T]:
+198 58 return [first(xs), last(xs)]
+f 191 205 57 ends
+208 61 def reversed_copy[T](xs: list[T]) -> list[T]:
+213 62 out: list[T] = []
+217 63 i = len(xs) - 1
+221 64 while i >= 0:
+224 65 out.append(xs[i])
+225 66 i -= 1
+227 67 return out
+f 209 228 61 reversed_copy
+231 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
+245 74 print(map_list(["ab", "cde"], lambda s: len(s)))
+252 76 alive = keep(units, lambda u: u.hp > 0)
+259 77 print(len(alive), map_list(alive, lambda u: u.name))
+266 85 print(first(map_list(units, lambda u: u.hp)))
+273 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
 file generics.impl.cpp generics.py
 0 91 main()
 43 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
@@ -72,20 +72,20 @@ f 94 99 85 <lambda>
 f 104 109 87 <lambda>
 114 70 def main() -> None:
 119 71 nums = [3, 1, 4, 1, 5]
-133 72 print(first(nums), last(nums), first(["a", "b"]))
-154 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
-171 74 print(map_list(["ab", "cde"], lambda s: len(s)))
-181 75 units = [Unit("orc", 3), Unit("elf", 0), Unit("imp", 7)]
-186 76 alive = keep(units, lambda u: u.hp > 0)
-192 77 print(len(alive), map_list(alive, lambda u: u.name))
-206 78 s1, n1 = swap((1, "x"))
-212 79 f2, s2 = swap(("y", 2.5))
-218 80 print(s1, n1, f2, s2)
-220 81 ages = {"ann": 31, "bob": 42}
-224 82 print(get_or(ages, "bob", 0), get_or(ages, "cy", -1))
-241 83 print(repeat("ha", 3), repeat(0.5, 2))
-254 84 print(ends(nums), reversed_copy(nums), reversed_copy(["p", "q"]))
-275 85 print(first(map_list(units, lambda u: u.hp)))
-289 86 empty: list[int] = []
-292 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
-f 115 325 70 main
+129 72 print(first(nums), last(nums), first(["a", "b"]))
+144 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
+156 74 print(map_list(["ab", "cde"], lambda s: len(s)))
+163 75 units = [Unit("orc", 3), Unit("elf", 0), Unit("imp", 7)]
+168 76 alive = keep(units, lambda u: u.hp > 0)
+172 77 print(len(alive), map_list(alive, lambda u: u.name))
+183 78 s1, n1 = swap((1, "x"))
+188 79 f2, s2 = swap(("y", 2.5))
+193 80 print(s1, n1, f2, s2)
+195 81 ages = {"ann": 31, "bob": 42}
+199 82 print(get_or(ages, "bob", 0), get_or(ages, "cy", -1))
+211 83 print(repeat("ha", 3), repeat(0.5, 2))
+221 84 print(ends(nums), reversed_copy(nums), reversed_copy(["p", "q"]))
+237 85 print(first(map_list(units, lambda u: u.hp)))
+245 86 empty: list[int] = []
+248 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
+f 115 274 70 main

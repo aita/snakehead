@@ -75,7 +75,7 @@ class Generator:
 
     def print_interface(self, unit: str, f: File) -> Printed:
         """An interface unit, importing of the program's modules only those its text names, and
-        including <cstdint> only where it names a type of it (Build.without_body_cstdint)."""
+        including <cstdint> only where it names a type of it (Build.interface_cstdint)."""
         printed = print_file(f)
         needed: list[str] = []
         for i in f.imports:
@@ -88,6 +88,8 @@ class Generator:
         includes = f.includes
         if not any("int" + w + "_t" in printed.text for w in ["8", "16", "32", "64", "ptr", "max"]):
             includes = [h for h in includes if h != "cstdint"]
+        elif "cstdint" not in includes:   # a generator's field
+            includes = sorted(set(includes + ["cstdint"]))
         if needed == f.imports and includes == f.includes:
             return printed
         return print_file(replace(f, imports=needed, includes=includes))

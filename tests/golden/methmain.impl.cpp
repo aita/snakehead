@@ -23,8 +23,8 @@ snakehead::Int C::_decorated_methmain_C_m(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L18: return super().m(x) + 100
-    snakehead::Int m_1 = ::snk::methlib::C::m(x);
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int m_1 = ::snk::methlib::C::m(x);
     snakehead::shadow::root<0>(snk_roots_, m_1);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
@@ -45,6 +45,7 @@ snakehead::Int C::m(snakehead::Int x)
     snakehead::Int _decorated_methmain_C_m_1 = _decorated_methmain_C_m(x);
     snakehead::shadow::root<1>(snk_roots_, _decorated_methmain_C_m_1);
     snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
     return _decorated_methmain_C_m_1;
@@ -68,9 +69,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "methmain.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<C> c_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<C>, snakehead::stack<C>,
               snakehead::stack<::snk::methlib::C>, snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::stack<C> c_obj;
     snakehead::shadow::root<0>(snk_roots_, c_obj);
     snakehead::stack<C> c_obj_1;
     snakehead::shadow::root<1>(snk_roots_, c_obj_1);

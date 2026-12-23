@@ -38,6 +38,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     std::int64_t x = 3;
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::print(x * std::int64_t{2654435761}, std::int64_t{2654435761} * x,
                      x * -std::int64_t{2654435761});
     snakehead::shadow::safe_point();
@@ -45,17 +46,12 @@ void main()
     snakehead::shadow::safe_point();
     // L20: print(mix(1), mix(12345))
     snakehead::Int mix_1 = ::snk::int_wide_products::mix(1);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, mix_1);
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
     snakehead::Int mix_2 = ::snk::int_wide_products::mix(12345);
-    snakehead::shadow::root<1>(snk_roots_, mix_2);
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
     snakehead::print(mix_1, mix_2);
     snakehead::shadow::root<0>(snk_roots_, mix_1);
-    snakehead::shadow::root<1>(snk_roots_, mix_2);
     snakehead::shadow::safe_point();
     for (std::int64_t i = std::int64_t{3000000000}; i < std::int64_t{3000000002}; i++) {
         snakehead::shadow::safe_point();

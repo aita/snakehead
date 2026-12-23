@@ -7,18 +7,18 @@ file functools.cppm ../../stdlib/functools.py
 69 50 if len(args) == 1:
 71 51 value = args[0]
 74 53 first = _take(it)
-78 54 if len(first) == 0:
-81 55 raise TypeError("reduce() of empty iterable with no initial value")
-86 56 value = first[0]
-92 57 for element in it:
-97 58 value = function(value, element)
-104 57 for element in it:
-105 59 return value
-113 62 def _take[T](it: Iterable[T]) -> list[T]:
-121 63 for x in it:
-125 64 return [x]
-128 63 for x in it:
-129 65 return []
+77 54 if len(first) == 0:
+80 55 raise TypeError("reduce() of empty iterable with no initial value")
+85 56 value = first[0]
+94 57 for element in it:
+100 58 value = function(value, element)
+107 57 for element in it:
+108 59 return value
+116 62 def _take[T](it: Iterable[T]) -> list[T]:
+122 63 for x in it:
+128 64 return [x]
+133 63 for x in it:
+134 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file functools_reduce_initial.cppm functools_reduce_initial.py
 0 34 main()
@@ -29,7 +29,7 @@ file functools_reduce_initial.impl.cpp functools_reduce_initial.py
 f 25 30 10 add
 33 14 def main() -> None:
 38 15 xs: list[int] = [1, 2]
-43 16 ys: list[int] = []
+39 16 ys: list[int] = []
 46 17 print(reduce(add, xs))
 57 18 print(reduce(add, xs, 0))
 68 19 print(reduce(add, ys, 0))
@@ -40,12 +40,12 @@ f 25 30 10 add
 l 101 114
 116 25 print("TypeError", e)
 l 115 118
-119 22 try:
-120 26 try:
-123 27 extra: list[int] = [0, 5]
-126 28 print(reduce(add, xs, *extra))
-l 121 137
-139 30 print("TypeError", e)
-l 138 141
-142 26 try:
-f 34 143 14 main
+120 22 try:
+121 26 try:
+124 27 extra: list[int] = [0, 5]
+127 28 print(reduce(add, xs, *extra))
+l 122 139
+141 30 print("TypeError", e)
+l 140 143
+144 26 try:
+f 34 145 14 main

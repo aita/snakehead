@@ -88,8 +88,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L21: first
-    snakehead::fn<void()> first_1 = ::snk::decorated_main::first(::snk::decorated_main::_decorated_main);
     SNK_ROOTS(depth_.context(), snakehead::fn<void()>, snakehead::fn<void()>);
+    snakehead::fn<void()> first_1 = ::snk::decorated_main::first(::snk::decorated_main::_decorated_main);
     snakehead::shadow::root<0>(snk_roots_, first_1);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
@@ -101,17 +101,16 @@ void snk_h_top()
     snakehead::fn<void()> first_2 = ::snk::decorated_main::first(::snk::decorated_main::_decorated_other);
     snakehead::shadow::root<1>(snk_roots_, first_2);
     SNK_CHECK(26);
-    snakehead::shadow::safe_point();
     ::snk::decorated_main::other = snakehead::stored_global<snakehead::fn<void()>>(first_2);
     snakehead::shadow::root<1>(snk_roots_, first_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     ::snk::decorated_main::other();
     SNK_CHECK(31);
-    snakehead::shadow::safe_point();
     ::snk::decorated_main::main();
     SNK_CHECK(34);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (decorated_main.py's top): it runs once, at the first import of the module (again after one that raised).

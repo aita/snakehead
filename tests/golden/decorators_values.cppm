@@ -103,6 +103,7 @@ template <class R> R wrapper_closure_4<R>::operator()(snakehead::Int x)
     R result_1 = f(x);
     snakehead::shadow::root<1>(snk_roots_, result_1);
     snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
     return result_1;

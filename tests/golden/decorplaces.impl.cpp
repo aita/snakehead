@@ -22,8 +22,8 @@ snakehead::Int wrapped_closure_0::operator()(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     // L8: return f(x)
-    snakehead::Int result_1 = f(x);
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int result_1 = f(x);
     snakehead::shadow::root<0>(snk_roots_, result_1);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();

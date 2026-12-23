@@ -19,45 +19,45 @@ f 20 29 12 deco
 f 38 48 9 note
 50 22 def wrapper(x: int) -> int:
 55 24 calls += 1
-57 25 return f(x) * 100 + calls
+58 25 return f(x) * 100 + calls
 f 51 63 22 wrapper
 72 19 def counted(f: Callable[[int], int]) -> Callable[[int], int]:
-82 20 calls = 0
-83 22 def wrapper(x: int) -> int:
-84 27 return wrapper
-f 73 85 19 counted
-92 30 @note("a")
-97 33 return x
-f 93 98 30 one
-101 36 @counted
-106 38 return x
-f 102 107 36 two
-113 43 def wrapper(x: int) -> int:
-119 44 return f(x) * k
-f 114 125 43 wrapper
-133 42 def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
-138 43 def wrapper(x: int) -> int:
-139 46 return wrapper
-f 134 140 42 scaled
-147 48 @scaled
-152 51 return x + k
-f 148 153 48 inner
-161 41 def outer(k: int) -> int:
-166 42 def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
-173 48 @scaled
-174 49 @counted
-179 48 @scaled
-187 53 return inner(1) + inner(2)
-f 162 196 41 outer
+78 20 calls = 0
+79 22 def wrapper(x: int) -> int:
+80 27 return wrapper
+f 73 81 19 counted
+88 30 @note("a")
+93 33 return x
+f 89 94 30 one
+97 36 @counted
+102 38 return x
+f 98 103 36 two
+109 43 def wrapper(x: int) -> int:
+116 44 return f(x) * k
+f 110 121 43 wrapper
+129 42 def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
+134 43 def wrapper(x: int) -> int:
+135 46 return wrapper
+f 130 136 42 scaled
+143 48 @scaled
+148 51 return x + k
+f 144 149 48 inner
+157 41 def outer(k: int) -> int:
+162 42 def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
+163 48 @scaled
+170 49 @counted
+175 48 @scaled
+186 53 return inner(1) + inner(2)
+f 158 196 41 outer
 199 56 def main() -> None:
-205 57 print(seen, one(3), two(1), two(1), outer(3))
-f 200 228 56 main
-231 6 seen: list[str] = []
-239 30 @note("a")
-254 31 @note("b")
-271 30 @note("a")
-279 36 @counted
-f 232 287 1 <module>
-290 6 seen: list[str] = []
-309 56 def main() -> None:
-314 61 main()
+206 57 print(seen, one(3), two(1), two(1), outer(3))
+f 200 225 56 main
+228 6 seen: list[str] = []
+242 30 @note("a")
+250 31 @note("b")
+265 30 @note("a")
+272 36 @counted
+f 229 284 1 <module>
+287 6 seen: list[str] = []
+306 56 def main() -> None:
+311 61 main()

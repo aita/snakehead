@@ -35,6 +35,7 @@ void Unit::place(::snk::cyclepkg::world::World* w)
     SNK_ROOTS(depth_.context(), decltype(w));
     snakehead::shadow::root<0>(snk_roots_, w);
     w->add(this);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
 }

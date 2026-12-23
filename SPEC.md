@@ -517,12 +517,12 @@ sequenceDiagram
   2. The call is not in a generator body.
   3. The object is bound in a known way: as the right side of `x = C(...)`, as a temporary passed to a borrowed parameter or receiver, or as a `with` manager without `as` whose `__enter__` and `__exit__` borrow `self`. Its `__init__` borrows `self`.
   4. No use of the binder or its aliases escapes, and none is captured.
-  5. **The loop rule:** a call outside loops may have any number of aliases, and its storage is never reused. A call inside a loop may have no alias, and each run builds the new object over the old one.
+  5. **The loop rule:** a call outside loops may have any number of aliases, and its storage is never reused. A call inside a loop may have no alias, and each run builds the new object over the old one. So nothing may read the old one once the new one is being made: the call's arguments do not name the local, and where making it may raise, no `try` or `with` of the function catches that and goes on.
   6. **The budget:** at most 512 bytes per object, 2 KiB of frame objects per function, 256 bytes in a function on a recursive cycle (estimated as 8 bytes per field, value structs summed, plus an 8-byte header).
 - **[Decided]** (4.5) **`@noalloc` uses the result:** a frame object is not an allocation, so `@noalloc` code may create one. The rules above are therefore part of the language, and a rejection names the escaping use, for example `allocates a Hit object (it escapes: returned at line 12)`.
 - `snakehead check --escapes FILE` prints every allocation site with its placement and reason, in the style of `--effects`.
 - **[Proposed]** The budget and the v1 scope (user classes only; not lists, strings, dicts or generator frames), as implemented. Revisit with real programs.
-- **Later, each measured first:** frame objects pointing to frame objects; `with ... as` through an `__enter__` that returns `self`; generator frames used only by a `for` loop.
+- **Later, each measured first:** frame objects pointing to frame objects; `with ... as` through an `__enter__` that returns `self`; generator frames used only by a `for` loop; accumulators in a loop (`a = C(a.n + 1)`), which need the lowering to evaluate the arguments before it takes the storage.
 
 ### 5.2 The host boundary: finalizers and host calls
 
