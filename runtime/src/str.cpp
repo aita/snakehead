@@ -421,7 +421,7 @@ str part_of(const str& whole, std::string_view text)
 }
 
 // Copies n bytes; a short text (most pieces of a join or a split) without a call.
-SNAKEHEAD_INLINE void copy_text(char* to, const char* from, std::size_t n)
+inline void copy_text(char* to, const char* from, std::size_t n)
 {
     if (n > 16) {
         std::memcpy(to, from, n);
@@ -446,7 +446,7 @@ SNAKEHEAD_INLINE void copy_text(char* to, const char* from, std::size_t n)
 
 // The next place of s in t from `from`: of one byte (a separator, mostly) by a look at the first
 // few bytes before memchr is called.
-SNAKEHEAD_INLINE std::size_t find_next(std::string_view t, std::string_view s, std::size_t from)
+inline std::size_t find_next(std::string_view t, std::string_view s, std::size_t from)
 {
     if (s.size() != 1)
         return t.find(s, from);

@@ -137,7 +137,7 @@ let closure_headers ~order ~imports name =
 let with_cstdint (h : Cppgen.Cpp.file) = { h with includes = List.sort_uniq compare ("cstdint" :: h.includes) }
 
 let without_body_cstdint (i : Cppgen.Cpp.file) text =
-  let used = try ignore (Str.search_forward (Str.regexp "int\\(8\\|16\\|32\\|64\\)_t") text 0); true with Not_found -> false in
+  let used = try ignore (Str.search_forward (Str.regexp "int\\(8\\|16\\|32\\|64\\|ptr\\|max\\)_t") text 0); true with Not_found -> false in
   if used then i else { i with includes = List.filter (fun h -> h <> "cstdint") i.includes }
 
 (* [split_members]: the header form moves member functions out of their classes (Split.split

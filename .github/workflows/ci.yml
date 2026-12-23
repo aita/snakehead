@@ -21,10 +21,11 @@ on:
 permissions:
   contents: read
 
-# A new push stops the run of the one before it, except on the branches whose every run counts
+# A new push stops the run of the one before it, except on the branches whose every run counts:
+# those are groups of their own (in one group GitHub drops all but the newest of the waiting runs)
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.ref_name != 'main' && github.ref_name != '0.2' }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref_name != 'main' && github.ref_name != '0.2' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 env:
   EMSDK_VERSION: "7.0.5"

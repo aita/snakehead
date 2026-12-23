@@ -118,6 +118,9 @@ JOBS = [
         py("tests/runtime_test.py", "--store-entry"),
         py("tests/runtime_test.py", "--gc-mini"),
         py("tests/gc_mini_test.py"),
+        # the collector's and the class library's own tests
+        py("runtime/tests/gc/build.py"),
+        py("runtime/tests/class/build.py"),
     ]),
     Job("build-clang", FAST, DEBUG, [
         py("tests/cache_test.py"),

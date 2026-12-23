@@ -1233,7 +1233,7 @@ no exit has more to do than return. The line is the Python line, the constant of
   the caller's test (question 3).
 - **The traceback entry is decided per function, not per translation unit.** `SNK_HERE_(line)`
   (internal to the header) is
-  `if constexpr (snk_fn_ != nullptr) snakehead::tb_here(snk_fn_, line);`. A library frame
+  `if constexpr (snk_named_) snakehead::tb_here(snk_fn_, line);`. A library frame
   then compiles to a plain return (question 3: library frames do not appear), and the text of
   library code has the same shape as user code. A define set per translation unit would not
   work in the header form (SPEC.md 7.3): the inline bodies of `stdlib/` headers are included
