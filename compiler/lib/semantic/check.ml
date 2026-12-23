@@ -2320,7 +2320,10 @@ and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
     | A.Add | A.Sub | A.Mult | A.Div | A.Pow -> mk (Arith (op, to_float a, to_float b)) TFloat loc
     | A.Mod | A.FloorDiv -> mk (Arith (op, to_float a, to_float b)) TFloat loc
     | _ -> error loc "bitwise operators on floats are not allowed")
-  | TClass c, _ when c.value -> (
+  | TClass c, _ when c.value
+                     (* (the other operators' methods, __matmul__, are called: the next arm) *)
+                     && not (List.for_all (fun (o, _, _) -> o <> op) operator_methods
+                             && match Dunders.binop op with Some n -> Dunders.find a.ty n <> None | None -> false) -> (
     match List.find_opt (fun (o, _, _) -> o = op) operator_methods with
     | None -> error loc "this operator is not defined for %s" c.cname
     | Some (_, mname, sym) -> (
