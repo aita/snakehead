@@ -1,11 +1,11 @@
 snakehead-interface 1
 module threading (../../stdlib/threading.py)
 imports 
-def get_ident() -> int: noalloc
+def get_ident() -> int: may allocate
 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _lock_release(lock: Lock) -> None: may raise RuntimeError; noalloc
 def _lock_locked(lock: Lock) -> bool: noalloc
-def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError; noalloc; escapes thread, name, run
+def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError; may allocate; escapes thread, name, run
 def _thread_join(thread: Thread, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _thread_done(thread: Thread) -> bool: noalloc
 def _check_range(timeout: float) -> None: may raise ValueError, OverflowError; noalloc
@@ -28,7 +28,7 @@ class Thread: heap
   def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError; may allocate; escapes target, name
   def start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError; may allocate; escapes self
   def run() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError; may allocate
-  def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; noalloc; escapes timeout
+  def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate; escapes timeout
   def ident() -> int | None: noalloc
   def is_alive() -> bool: noalloc
 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]: may allocate; escapes function, a, b

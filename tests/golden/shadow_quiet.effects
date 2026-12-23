@@ -4,7 +4,7 @@ Counter.__init__: noraise; noalloc
 Counter.bump: noraise; may allocate: line 28 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 Loud.bump: noraise; may allocate: line 36 allocates a list
 Loud.name: noraise; may allocate: line 40 allocates a str
-TooMany.__init__: noraise; noalloc
+TooMany.__init__: noraise; may allocate: line 45 allocates the exception's args
 total: may raise TypeError; may allocate: line 54 calls total, which makes an int that has no range (`node.tag` is a field of plain int), which may be a big int, which allocates (line 54)
 length: may raise TypeError; may allocate: line 61 makes an int that has no range (`n` has no range), which may be a big int, which allocates
 describe: may raise TypeError; may allocate: line 66 allocates a str

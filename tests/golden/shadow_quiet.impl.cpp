@@ -223,7 +223,14 @@ SNK_SMALL void TooMany::init_(snakehead::str text, Node* node)
     static constexpr snakehead::Function fn_{"__init__", "shadow_quiet.py", 44};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(text), decltype(node));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, text);
+    snakehead::shadow::root<2>(snk_roots_, node);
     snakehead::set_exception_args(this, snakehead::box(text));
+    snakehead::shadow::root<1>(snk_roots_, text);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
     this->node = node;
 }
 
@@ -315,7 +322,7 @@ snakehead::Int check(Node* node, snakehead::Int limit)
     static constexpr snakehead::Function fn_{"check", "shadow_quiet.py", 69};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(node), decltype(limit), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(node), decltype(limit), snakehead::str, Node*, TooMany*);
     snakehead::shadow::root<0>(snk_roots_, node);
     snakehead::shadow::root<1>(snk_roots_, limit);
     if (node->tag > limit) {
@@ -328,9 +335,14 @@ snakehead::Int check(Node* node, snakehead::Int limit)
         Node* node_1 = snakehead::init(snakehead::make<Node>(), 1, nullptr);
         SNK_CHECK(72);
         Node* node_2 = snakehead::init(snakehead::make<Node>(), tag, node_1);
+        snakehead::shadow::root<3>(snk_roots_, node_2);
         SNK_CHECK(72);
-        TooMany* toomany_1 = snakehead::init(snakehead::make<TooMany>(), describe_1, node_2);
+        TooMany* toomany_1 = snakehead::init_rooted(snakehead::make<TooMany>(), describe_1, node_2);
+        snakehead::shadow::root<4>(snk_roots_, toomany_1);
+        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(72);
+        snakehead::shadow::safe_point();
         SNK_RAISE(toomany_1, 72);
     }
     return node->tag;

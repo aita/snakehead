@@ -75,6 +75,8 @@ WAYS = {
     "sort_key": ("", "if i == 0:\n    vs = [k for k in range(600)]\n    vs.sort(key=lambda v: len(heavy_key_of(v)))\n    t += len(vs)"),
     "min_key": ("", "if i == 0:\n    t += min([k for k in range(600)], key=lambda v: len(heavy_key_of(v)))"),
     "max_key": ("", "t += max(i, 1, key=lambda v: len(heavy_key_of(v))) % 2"),
+    # a runtime function whose int may be a big one (MANY times)
+    "int_of_a_float": ("def whole(x: float) -> int:\n    return math.floor(x)\n", "t += whole(1e300) & 1"),
     "big_int_function": ("def plus(a: int, b: int) -> int:\n    return a + b\n", "t += plus(huge, i) & 7"),
     # (what it makes on the way down is garbage at once)
     "recursion": ("def plus_one(a: int) -> int:\n    return a + 1\n\n\ndef down(n: int, a: int) -> int:\n    if n == 0:\n        return 0\n    c = plus_one(a) & 7\n    return down(n - 1, a) + c\n",
@@ -82,7 +84,7 @@ WAYS = {
 }
 
 
-MANY = {"field_list_display": 2000000, "field_dict_display": 1000000, "field_closure": 3000000, "local_display": 3000000}
+MANY = {"int_of_a_float": 2000000, "field_list_display": 2000000, "field_dict_display": 1000000, "field_closure": 3000000, "local_display": 3000000}
 # what a step uses that is made before the loop
 MADE = {"b.": "b = Slots()", "loud[": "loud: dict[Loud, int] = {}", "heavy[": "heavy: dict[Heavy, int] = {Heavy(5): 1}\n    hk = Heavy(5)", "with g:": "g = Guard()",
         "blob": "blob = b\"b\" * 500000", "room": "room = bytearray(500000)", "table": "table = {k: k for k in range(5000)}", "row": "row = tuple([k for k in range(65536)])",
@@ -90,7 +92,7 @@ MADE = {"b.": "b = Slots()", "loud[": "loud: dict[Loud, int] = {}", "heavy[": "h
 
 
 def program() -> str:
-    out = ["from __future__ import annotations", "", "import sys", "from collections.abc import Callable", "from dataclasses import dataclass", "from types import TracebackType", "from typing import Final", "", 'TEXT: Final = "0123456789abcdef"', "", "", "def tiny(n: int) -> int:", "    return n % 7", "", ""]
+    out = ["from __future__ import annotations", "", "import math", "import sys", "from collections.abc import Callable", "from dataclasses import dataclass", "from types import TracebackType", "from typing import Final", "", 'TEXT: Final = "0123456789abcdef"', "", "", "def tiny(n: int) -> int:", "    return n % 7", "", ""]
     for name, (defs, step) in WAYS.items():
         out += [*defs.splitlines(), "", "", f"def way_{name}(n: int, tail: str, huge: int) -> int:", "    t = 0", *(["    v = Vec([1])", "    w = Vec([1])"] if name == "value_operator" else []), *(["    c = Cell(huge)"] if "c.v" in step else []), *("    " + make for word, make in MADE.items() if word in step.replace("(b.", " b.")), "    for i in range(n):"]
         out += ["        " + line for line in step.splitlines()] + ["    return t", "", ""]

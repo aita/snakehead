@@ -32,7 +32,7 @@ let as_seq_tuple (x : expr) = match x.ty with TTupleOf t -> { x with ty = TList 
 let view_list (x : expr) =
   match x.ty with
   | TDictView (w, k, v) ->
-    Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "list")
+    Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:(Some "allocates a list") ~writes:false ~fails:false "list")
       (TList (dview_elt w k v)) x.loc [ x ]
   | _ -> x
 
@@ -44,14 +44,14 @@ let as_seq (x : expr) = match x.ty with TDictView _ -> view_list x | _ -> as_seq
 let dict_keys_list (x : expr) =
   match x.ty with
   | TDict (k, v) ->
-    view_list (Builtin_facts.call_rt (Builtin_facts.method_fact ~writes:false ~fails:false "keys_view")
+    view_list (Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:Builtin_facts.nothing ~writes:false ~fails:false "keys_view")
                  (TDictView (VKeys, k, v)) x.loc [ x ])
   | _ -> x
 
 (* d.keys() of a dict: the live view of its keys, which iter(d) walks *)
 let dict_keys_view (x : expr) =
   match x.ty with
-  | TDict (k, v) -> Builtin_facts.call_rt (Builtin_facts.method_fact ~writes:false ~fails:false "keys_view") (TDictView (VKeys, k, v)) x.loc [ x ]
+  | TDict (k, v) -> Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:Builtin_facts.nothing ~writes:false ~fails:false "keys_view") (TDictView (VKeys, k, v)) x.loc [ x ]
   | _ -> x
 
 (* as_seq, also of a dict (its keys) *)
@@ -991,7 +991,7 @@ and as_tuple (e : expr) =
   match e.ty with
   | TClass c ->
     let ts = List.map (fun f -> member_ty c f.fty) (generic_of c).fields in
-    Builtin_facts.call_rt (Builtin_facts.runtime (CFunc "as_tuple_")) (TTuple ts) e.loc [ e ]
+    Builtin_facts.call_rt (Builtin_facts.runtime ~allocates:Builtin_facts.nothing (CFunc "as_tuple_")) (TTuple ts) e.loc [ e ]
   | _ -> invalid_arg "as_tuple"
 
 (* Whether NamedTuple [c]'s fields are of types [ts] *)

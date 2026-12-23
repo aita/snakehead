@@ -171,7 +171,7 @@ let rec set_sortable = function
 
 (* str() and repr() of a type object (type(x)): <class 'mod.C'>, as CPython writes it. *)
 let type_repr loc (x : expr) =
-  call_rt (runtime ~allocates:"allocates a str" (CFunc "snakehead::type_repr")) TStr loc [ x ]
+  call_rt (runtime ~allocates:(Some "allocates a str") (CFunc "snakehead::type_repr")) TStr loc [ x ]
 
 (* Something calls the default __str__ or __format__ [d] (Hir.cls.dstr, dfmt): its C++ is
    written, with what it calls (the default __format__ calls __str__; the default __str__ calls
@@ -219,7 +219,7 @@ let exc_text ~repr loc (x : expr) =
   let own (k : cls) = List.exists (fun (m : meth) -> m.mname = name) k.methods in
   let rt opt =
     let f = Printf.sprintf "snakehead::exception_%s%s" (if repr then "repr" else "str") (if opt then "_or_none" else "") in
-    call_rt (runtime ~allocates:"allocates a str" ~escape:ArgsPrinted (CFunc f)) TStr loc [ x ] in
+    call_rt (runtime ~allocates:(Some "allocates a str") ~escape:ArgsPrinted (CFunc f)) TStr loc [ x ] in
   (* the classes below [c] defining it, the topmost of each branch *)
   let below (c : cls) =
     List.filter (fun (k : cls) ->
@@ -556,13 +556,16 @@ let container_method_info t name ~nargs ~ret ~writes ~fails =
     | TList _, ("insert" | "extend") -> Some "grows a list, which can allocate"
     | TList _, "copy" -> Some "allocates a list"
     | TStr, _ -> str_or_list ret
-    | _ -> None in
+    | TList _, ("pop" | "remove" | "index" | "count" | "clear" | "reverse")
+    | TDict _, ("get" | "pop" | "popitem" | "keys" | "values" | "items" | "drop_first" | "clear")
+    | TSet _, ("remove" | "discard" | "clear") -> nothing
+    | _ -> Some "may allocate" in   (* (a method added to container_method is judged here) *)
   let cpp = match (t, name, nargs) with
     | TDict _, "get", 1 -> "get_or_none"   (* d.get(k): None when the key is absent *)
     | TDict _, ("keys" | "values" | "items"), 0 -> name ^ "_view"   (* the live view as a value; for loops take d.keys() *)
     | _ when t = TStr && String.length name > 2 && String.sub name 0 2 = "is" -> name ^ "_"
     | _ -> name in
-  method_fact ?allocates ~writes ~fails cpp
+  method_fact ~allocates ~writes ~fails cpp
 
 let base_exception menv = match Hashtbl.find menv.globals "BaseException" with GClass c -> c | _ -> assert false
 
@@ -572,7 +575,7 @@ let base_exception menv = match Hashtbl.find menv.globals "BaseException" with G
    int 1 or 0, which CPython's bool operators give (bool derives from int); an int is never a bool
    again, so a bool flowing into an int stays rejected (bool_as_int_hint). *)
 let bool_int (x : expr) =
-  if x.ty = TBool then call_rt (runtime ~level:Pure (CFunc "snakehead::Int")) TInt x.loc [ x ] else x
+  if x.ty = TBool then call_rt (runtime ~allocates:nothing ~level:Pure (CFunc "snakehead::Int")) TInt x.loc [ x ] else x
 
 let int_of loc (x : expr) =
   match x.ty with
@@ -607,7 +610,7 @@ let float_of loc (x : expr) =
 let abs_of loc (x : expr) =
   match x.ty with
   | TFloat -> call_builtin Abs TFloat loc [ x ]
-  | TInt -> call_rt (runtime (CFunc "snakehead::abs_int")) TInt loc [ x ]   (* abs(-2**63) wraps *)
+  | TInt -> call_rt (runtime ~allocates:nothing (CFunc "snakehead::abs_int")) TInt loc [ x ]   (* abs(-2**63) wraps *)
   | TBool -> bool_int x   (* abs(True) is the int 1 *)
   | _ -> error loc "abs() of %s is not supported yet" (ty_name x.ty)
 
@@ -701,7 +704,7 @@ let flag_binop loc op (x : expr) (y : expr) =
   | _ -> error loc "unsupported operand types %s and %s" (ty_name x.ty) (ty_name y.ty)
 
 (* ~flag: the members' bits it lacks *)
-let flag_invert loc (x : expr) = call_rt (runtime (CFunc "enum_invert_")) x.ty loc [ x ]
+let flag_invert loc (x : expr) = call_rt (runtime ~allocates:nothing (CFunc "enum_invert_")) x.ty loc [ x ]
 
 (* -- the built-in exceptions ---------------------------------------------------------- *)
 

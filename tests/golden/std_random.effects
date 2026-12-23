@@ -13,10 +13,10 @@ sin: may raise ValueError, OverflowError; noalloc
 cos: may raise ValueError, OverflowError; noalloc
 acos: may raise ValueError, OverflowError; noalloc
 lgamma: may raise ValueError, OverflowError; noalloc
-_floor: may raise ValueError, OverflowError; noalloc
-_ceil: may raise ValueError, OverflowError; noalloc
-floor: may raise ValueError, OverflowError; noalloc
-ceil: may raise ValueError, OverflowError; noalloc
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int that has no range (`def _floor(x: float, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_ceil: may raise ValueError, OverflowError; may allocate: line 384 makes an int that has no range (`def _ceil(x: float, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int that has no range (`_floor(x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+ceil: may raise ValueError, OverflowError; may allocate: line 420 makes an int that has no range (`_ceil(x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 fabs: noraise; noalloc
 isfinite: noraise; noalloc
 _bit_length: noraise; noalloc
@@ -26,7 +26,7 @@ time_ns: noraise; noalloc
 [../../stdlib/random.py]
 _seed: noraise; noalloc
 random: noraise; noalloc
-_word: noraise; noalloc
+_word: noraise; may allocate: line 83 makes an int that has no range (`def _word() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Random.__init__: may raise IndexError; may allocate: line 90 allocates a list
 Random._start: may raise IndexError; may allocate: line 96 calls Random.seed, which makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates (line 100)
 Random.seed: may raise IndexError; may allocate: line 100 makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates
@@ -59,7 +59,7 @@ Random.weibullvariate: may raise IndexError, OverflowError, ZeroDivisionError, V
 Random.binomialvariate: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 468 calls Random.random, which calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 143)
 _Shared._start: noraise; noalloc
 _Shared.seed: noraise; noalloc
-_Shared._next: noraise; noalloc
+_Shared._next: noraise; may allocate: line 540 makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _Shared.random: noraise; noalloc
 seed: noraise; noalloc
 getrandbits: may raise ValueError, IndexError; may allocate: line 555 calls Random.getrandbits, which calls Random._next, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 143)

@@ -41,32 +41,32 @@ def get_ident() -> int:
 # The runtime's (runtime/include/snakehead/threads.hpp): each works on a field of the object.
 
 
-@cpp("snakehead::threading::lock_acquire")
+@cpp("snakehead::threading::lock_acquire", allocates=None)
 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 
 
-@cpp("snakehead::threading::lock_release")
+@cpp("snakehead::threading::lock_release", allocates=None)
 def _lock_release(lock: Lock) -> None: ...
 
 
-@cpp("snakehead::threading::lock_locked", raises=False)
+@cpp("snakehead::threading::lock_locked", raises=False, allocates=None)
 def _lock_locked(lock: Lock) -> bool: ...
 
 
 # What Condition.wait() takes its lock back with: a KeyboardInterrupt waits until it has it.
-@cpp("snakehead::threading::lock_restore", raises=False)
+@cpp("snakehead::threading::lock_restore", raises=False, allocates=None)
 def _lock_restore(lock: Lock) -> None: ...
 
 
-@cpp("snakehead::threading::thread_start", keeps=True)
+@cpp("snakehead::threading::thread_start", keeps=True, allocates="allocates a thread")
 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
 
 
-@cpp("snakehead::threading::thread_join")
+@cpp("snakehead::threading::thread_join", allocates=None)
 def _thread_join(thread: Thread, timeout: float) -> bool: ...
 
 
-@cpp("snakehead::threading::thread_done", raises=False)
+@cpp("snakehead::threading::thread_done", raises=False, allocates=None)
 def _thread_done(thread: Thread) -> bool: ...
 
 

@@ -1030,6 +1030,27 @@ let dc_ctor_unsafe at (c : cls) =
    being looked at, computed once for its body. *)
 let is_int_result (t : ty) = match t with TInt | TLiteral (TInt, _) -> true | _ -> false
 
+(* A built-in or a runtime function whose int result is no new big int: one a container, a tuple, a
+   generator or a box holds already, or a value that is always a small one (a length, a position, a hash, a count,
+   a number, a clock). Every other makes one, so that a new function is not forgotten (makes_int). *)
+let int_held_or_small bk (c : bcpp) =
+  match bk, c with
+  (* (RangeLast: where a loop over reversed(range(n)) begins; the ints a loop over a range gives are not counted either way) *)
+  | (Len | Ord | Hash _ | EnumValue | RangeLast | GenOp _ | JobOp _ | AnyGet _ | Narrow _ | DynTo _ | Dyn _ | Reflect _), _ -> true
+  | Runtime, CMethod n ->
+    List.mem n [ "find"; "rfind"; "index"; "rindex"; "count"; "pop"; "get"; "setdefault" ]
+  | Runtime, CFunc n ->
+    let under = "snakehead::" in
+    let n = if String.starts_with ~prefix:under n then String.sub n 11 (String.length n - 11) else n in
+    let n = match String.index_opt n '<' with Some i -> String.sub n 0 i | None -> n in
+    List.mem n [ "std::get"; "tuple_index"; "free_var"; "overload_member"; "min_of"; "max_of"; "list_min"; "list_max"; "list_min_or"; "list_max_or";
+                 "list_min_by"; "list_max_by"; "min_by"; "max_by"; "pop_u64"; "get_u64"; "setdefault_u64";
+                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
+                 "unicode_error_start"; "unicode_error_end"; "traceback_lineno"; "math::frexp_exponent"; "ffi::size_of"; "ffi::size_of_type"; "ffi::offset";
+                 "ffi::length"; "ffi::buffer_length"; "ffi::distance";
+                 "time::perf_counter_ns"; "time::time_ns" ]
+  | _ -> false
+
 (* the operations that make a new int: 2.3's table, int(), round(), sum(), divmod(), abs(),
    pow(), an int of a fixed-width value, a host function's int; not min, max, a conditional
    expression, a copy, a read or a comparison *)
@@ -1037,11 +1058,8 @@ let makes_int (e : expr) =
   match e.e with
   | Arith _ | Neg _ -> is_int_result e.ty
   | Widen y -> is_int_result e.ty && not (is_int_result y.ty)
-  | Call (Builtin { bk = ParseInt | ParseIntBase | FloatToInt | Abs | Round | RoundDigits _ | PowMod; _ }, _, _) -> is_int_result e.ty
   | Call (Builtin { bk = DivMod TInt; _ }, _, _) -> true
-  | Call (Builtin { bk = Runtime; info = { bcall = CFunc n; _ } }, _, _) ->
-    List.mem n [ "snakehead::abs_int"; "snakehead::list_sum"; "snakehead::to_int"; "snakehead::round_float"; "snakehead::round_int_digits";
-                 "snakehead::divmod_int"; "snakehead::pow_mod"; "snakehead::parse_int"; "snakehead::parse_int_base" ]
+  | Call (Builtin { bk; info = { bcall; _ } }, _, _) -> is_int_result e.ty && not (int_held_or_small bk bcall)
   | Call (Func { extern = Some _; _ }, _, _) -> is_int_result e.ty
   | _ -> false
 
@@ -1131,8 +1149,6 @@ and expr_unsafe_ (e : expr) : unsafe option =
   | Call (c, xs, _) ->
     first (subs (Host_spans.evaluated c xs)) (lazy (
       match c with
-      | Builtin { info = { bcall = CFunc ("snakehead::exception_report_str" | "snakehead::exception_type_name" | "snakehead::traceback_name"
-                                         | "snakehead::traceback_filename" | "snakehead::traceback_source"); _ }; _ } -> here (Some "allocates a str")
       | Builtin b -> here b.info.balloc
       | Func { generator = Some _; _ } -> here (Some "creates a generator, which allocates its frame")
       | Func { extern = Some { reenters = true; _ }; name; _ } ->

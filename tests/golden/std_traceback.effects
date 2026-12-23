@@ -20,7 +20,7 @@ format_exception: may raise IndexError, ValueError; may allocate: line 271 alloc
 format_exc: may raise IndexError, ValueError; may allocate: line 304 calls format_exception, which allocates a list (line 271)
 $init: noraise; noalloc
 [std_traceback.py]
-Tagged.__init__: noraise; noalloc
+Tagged.__init__: noraise; may allocate: line 12 allocates the exception's args
 Tagged.__str__: noraise; may allocate: line 16 allocates a str
 lines: noraise; may allocate: line 20 allocates a list
 lookup: may raise KeyError; noalloc

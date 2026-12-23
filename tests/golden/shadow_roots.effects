@@ -7,7 +7,7 @@ pairs: may raise MemoryError; may allocate: line 33 is a generator, whose call a
 Resource.__init__: noraise; noalloc
 Resource.__enter__: noraise; may allocate: line 45 allocates a str
 Resource.__exit__: noraise; may allocate: line 49 makes an int that has no range (`self.closed` is a field of plain int), which may be a big int, which allocates
-Boom.__init__: noraise; noalloc
+Boom.__init__: noraise; may allocate: line 54 allocates the exception's args
 inner: noraise; may allocate: line 62 calls churn, which allocates a str (line 16)
 both: may raise IndexError; may allocate: line 66 makes an int that has no range (`a[0]` is an element of plain int), which may be a big int, which allocates
 made: noraise; may allocate: line 70 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates

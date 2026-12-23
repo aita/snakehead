@@ -2,10 +2,10 @@ snakehead-interface 1
 module struct_ (../../stdlib/struct.py)
 imports 
 class error(Exception): heap
-def _native_long() -> int: noalloc
-def _native_pointer() -> int: noalloc
+def _native_long() -> int: may allocate
+def _native_pointer() -> int: may allocate
 const _MAX: int = 9223372036854775807
-def _item_size(code: str, native: bool) -> int: noalloc
+def _item_size(code: str, native: bool) -> int: may allocate
 def calcsize(format: str) -> int: may raise IndexError, TypeError, struct.error, ZeroDivisionError; may allocate
 class Struct: heap
   field format: str

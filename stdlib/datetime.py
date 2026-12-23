@@ -69,7 +69,7 @@ _FULL_DAYNAMES: Final = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Frid
 def _local_offset(t: int, /) -> int: ...
 
 
-@cpp("snakehead::time::local_name_of", raises=False)
+@cpp("snakehead::time::local_name_of", raises=False, allocates="allocates a str")
 def _local_name(t: int, /) -> str: ...
 
 

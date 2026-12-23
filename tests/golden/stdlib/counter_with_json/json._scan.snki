@@ -4,7 +4,7 @@ imports
 class ScanError(Exception): heap
   field msg: str
   field pos: int
-  def __init__(msg: str, pos: int) -> None: noalloc; escapes msg, pos
+  def __init__(msg: str, pos: int) -> None: may allocate; escapes msg, pos
 def _hex_digit(c: int) -> int: noalloc
 class Scanner: heap
   field text: str

@@ -67,7 +67,7 @@ let extern_of (f : Hir.func) = Hashtbl.find_opt externs (Hir.func_key f)
 let is_cpp_decorator (d : A.expr) = match d.desc with A.Call ({ desc = A.Name "cpp"; _ }, _, _) -> true | _ -> false
 
 (* The facts a `@cpp(...)` decorator of a standard module's function gives. *)
-let cpp_info (d : A.expr) : Hir.builtin_info =
+let cpp_info ~numbers_only (d : A.expr) : Hir.builtin_info =
   match d.desc with
   | A.Call ({ desc = A.Name "cpp"; _ }, [ { desc = A.Constant (A.Str name); _ } ], kws) ->
     let flag k default =
@@ -75,11 +75,20 @@ let cpp_info (d : A.expr) : Hir.builtin_info =
       | None -> default
       | Some { value = { desc = A.Constant (A.Bool b); _ }; _ } -> b
       | Some kw -> Syntax.Diag.error kw.kloc "@cpp's %s takes True or False" k in
+    (* what it allocates, as Builtin_facts.fact's ~allocates: allocates="allocates a str", or None *)
+    let allocates =
+      match List.find_opt (fun (kw : A.keyword) -> kw.arg = Some "allocates") kws with
+      | None ->
+        if numbers_only then None
+        else Syntax.Diag.error d.loc "@cpp of a function that takes or gives more than numbers says what it allocates (allocates=\"allocates a str\", or None)"
+      | Some { value = { desc = A.Constant (A.Str what); _ }; _ } -> Some what
+      | Some { value = { desc = A.Constant A.None_; _ }; _ } -> None
+      | Some kw -> Syntax.Diag.error kw.kloc "@cpp's allocates takes a str or None" in
     List.iter (fun (kw : A.keyword) ->
         match kw.arg with
-        | Some ("raises" | "pure" | "keeps") -> ()
-        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes raises=, pure= and keeps= only") kws;
-    { Hir.bcall = Hir.CFunc name; bfails = flag "raises" true; balloc = None;
+        | Some ("raises" | "pure" | "keeps" | "allocates") -> ()
+        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes raises=, pure=, keeps= and allocates= only") kws;
+    { Hir.bcall = Hir.CFunc name; bfails = flag "raises" true; balloc = allocates;
       level = (if flag "pure" false then Hir.Pure else Hir.Ordered); writes_receiver = false; args_escape = (if flag "keeps" false then Hir.ArgsPassed else Hir.ArgsPrinted) }
   | _ -> Syntax.Diag.error d.loc "@cpp takes the C++ name, a str"
 

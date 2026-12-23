@@ -514,8 +514,10 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   (`b.n -= 1`), which allocates only when its result is a big int, it follows the statement, for a big one
   (`safe_point_big(x)`). Otherwise it is at the step's head. So every allocation of a step has a safe point of that step
   before it, or right after it, which is what bounds the bytes allocated between two (`tests/memory_test.py`:
-  garbage made in forty-seven ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`).
-  A function with such a try steps, for its callers too.
+  garbage made in forty-eight ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`).
+  A function with such a try steps, for its callers too. What `Effects` says rests on what each built-in is registered
+  with: `Builtin_facts.fact` has no default for what it allocates, nor has a standard module's `@cpp` that takes or gives more than
+  numbers (`allocates=`), and an int it gives may be a big one unless `Effects.int_held_or_small` lists it.
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such
   call its own statement, with its test after it, and binds what the expression evaluated

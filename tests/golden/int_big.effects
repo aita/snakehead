@@ -1,7 +1,7 @@
 [../../stdlib/math.py]
 factorial: may raise ValueError; may allocate: line 676 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-_gcd2: noraise; noalloc
-gcd: noraise; noalloc
+_gcd2: noraise; may allocate: line 682 makes an int that has no range (`def _gcd2(a: int, b: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+gcd: noraise; may allocate: line 690 makes an int that has no range (`_gcd2(g, a)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 lcm: may raise ZeroDivisionError; may allocate: line 705 allocates the tuple of *args
 _bit_length: noraise; noalloc
 isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 721 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates

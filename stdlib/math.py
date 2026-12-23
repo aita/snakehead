@@ -342,7 +342,7 @@ def dist(p: Iterable[float], q: Iterable[float], /) -> float:
     return _vector_norm(vec, biggest, found_nan)
 
 
-@cpp("snakehead::math::vector_norm", raises=False, pure=True)
+@cpp("snakehead::math::vector_norm", raises=False, pure=True, allocates=None)
 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
 
 

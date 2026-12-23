@@ -11,89 +11,89 @@ file math.impl.cpp ../../stdlib/math.py
 96 682 def _gcd2(a: int, b: int, /) -> int: ...
 107 685 def gcd(*integers: int) -> int:
 109 688 g = 0
-110 689 for a in integers:
-111 690 g = _gcd2(g, a)
-113 691 return g
-118 694 def lcm(*integers: int) -> int:
-122 697 for a in integers:
-124 698 if a == 0:
-125 699 return 0
-128 703 r = 1
-129 704 for a in integers:
-132 705 q = r // gcd(r, a)
-136 706 r = (-q if q < 0 else q) * abs(a)
-138 707 return r
-147 710 def _bit_length(n: int) -> int:
-149 712 return n.bit_length()
-158 715 def isqrt(n: int, /) -> int:
-165 717 if n < 0:
-167 718 raise ValueError("isqrt() argument must be nonnegative")
-170 719 if n == 0:
-171 720 return 0
-173 721 c = (_bit_length(n) - 1) // 2
-176 722 a = 1
-178 723 d = 0
-186 724 for s in reversed(range(_bit_length(c))):
-208 725 prev = d
-213 726 d = c >> s
-218 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-236 725 prev = d
-241 726 d = c >> s
-246 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-259 729 return a - 1 if a > n // a else a
-276 732 def comb(n: int, k: int, /) -> int:
-286 745 if n < 0:
-288 746 raise ValueError("n must be a non-negative integer")
-291 747 if k < 0:
-293 748 raise ValueError("k must be a non-negative integer")
-296 749 if k > n:
-297 750 return 0
-299 751 k = min(k, n - k)
-300 756 factors = [n - k + j for j in range(1, k + 1)]
-337 757 composite = [False] * (k + 1)
-339 758 first = n - k + 1
-362 759 for p in range(2, k + 1):
-382 760 if composite[p]:
-383 761 continue
-385 762 m = 2 * p
-386 763 while m <= k:
-387 764 composite[m] = True
-388 765 m += p
-390 766 e = 0
-392 767 q = k
-393 768 while q > 0:
-394 769 q //= p
-397 770 e += q
-400 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
-406 772 while e > 0:
-410 773 while e > 0 and factors[j] % p == 0:
-419 774 factors[j] //= p
-422 775 e -= 1
-425 776 j += p
-430 760 if composite[p]:
-431 761 continue
-433 762 m = 2 * p
-434 763 while m <= k:
-435 764 composite[m] = True
-436 765 m += p
-438 766 e = 0
-440 767 q = k
-441 768 while q > 0:
-442 769 q //= p
-445 770 e += q
-448 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
-454 772 while e > 0:
-458 773 while e > 0 and factors[j] % p == 0:
-467 774 factors[j] //= p
-470 775 e -= 1
-473 776 j += p
-477 777 r = 1
-478 778 for f in factors:
-479 779 r *= f
-481 780 return r
-485 46 inf: Final = float("inf")
-494 47 nan: Final = float("nan")
-501 46 inf: Final = float("inf")
+113 689 for a in integers:
+115 690 g = _gcd2(g, a)
+119 691 return g
+124 694 def lcm(*integers: int) -> int:
+128 697 for a in integers:
+130 698 if a == 0:
+131 699 return 0
+134 703 r = 1
+140 704 for a in integers:
+144 705 q = r // gcd(r, a)
+150 706 r = (-q if q < 0 else q) * abs(a)
+152 707 return r
+161 710 def _bit_length(n: int) -> int:
+163 712 return n.bit_length()
+172 715 def isqrt(n: int, /) -> int:
+179 717 if n < 0:
+181 718 raise ValueError("isqrt() argument must be nonnegative")
+184 719 if n == 0:
+185 720 return 0
+187 721 c = (_bit_length(n) - 1) // 2
+190 722 a = 1
+192 723 d = 0
+200 724 for s in reversed(range(_bit_length(c))):
+222 725 prev = d
+227 726 d = c >> s
+232 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+250 725 prev = d
+255 726 d = c >> s
+260 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+273 729 return a - 1 if a > n // a else a
+290 732 def comb(n: int, k: int, /) -> int:
+300 745 if n < 0:
+302 746 raise ValueError("n must be a non-negative integer")
+305 747 if k < 0:
+307 748 raise ValueError("k must be a non-negative integer")
+310 749 if k > n:
+311 750 return 0
+313 751 k = min(k, n - k)
+314 756 factors = [n - k + j for j in range(1, k + 1)]
+351 757 composite = [False] * (k + 1)
+353 758 first = n - k + 1
+376 759 for p in range(2, k + 1):
+396 760 if composite[p]:
+397 761 continue
+399 762 m = 2 * p
+400 763 while m <= k:
+401 764 composite[m] = True
+402 765 m += p
+404 766 e = 0
+406 767 q = k
+407 768 while q > 0:
+408 769 q //= p
+411 770 e += q
+414 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
+420 772 while e > 0:
+424 773 while e > 0 and factors[j] % p == 0:
+433 774 factors[j] //= p
+436 775 e -= 1
+439 776 j += p
+444 760 if composite[p]:
+445 761 continue
+447 762 m = 2 * p
+448 763 while m <= k:
+449 764 composite[m] = True
+450 765 m += p
+452 766 e = 0
+454 767 q = k
+455 768 while q > 0:
+456 769 q //= p
+459 770 e += q
+462 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
+468 772 while e > 0:
+472 773 while e > 0 and factors[j] % p == 0:
+481 774 factors[j] //= p
+484 775 e -= 1
+487 776 j += p
+491 777 r = 1
+492 778 for f in factors:
+493 779 r *= f
+495 780 return r
+499 46 inf: Final = float("inf")
+508 47 nan: Final = float("nan")
+515 46 inf: Final = float("inf")
 file int_big.cppm int_big.py
 0 181 main()
 38 16 class Limits:

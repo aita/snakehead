@@ -4,7 +4,7 @@ imports math time
 const _RECIP_BPF: float
 def _seed(n: int) -> None: noalloc
 def random() -> float: noalloc
-def _word() -> int: noalloc
+def _word() -> int: may allocate
 class Random: heap
   field _state: list[int]
   field _index: int
@@ -42,7 +42,7 @@ class Random: heap
 class _Shared(Random): heap
   def _start(x: int | None) -> None: noalloc
   def seed(a: int | None) -> None: noalloc
-  def _next() -> int: noalloc
+  def _next() -> int: may allocate
   def random() -> float: noalloc
 def seed(a: int | None) -> None: noalloc
 def $init() -> None: may raise ValueError, IndexError; may allocate
