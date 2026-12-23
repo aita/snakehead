@@ -92,7 +92,8 @@ def errors() -> None:
         except ValueError as e:
             print(e)
     try:
-        empty: list[int] = []
+        empty = [1]
+        empty.pop()
         choice(empty)
     except IndexError as e:
         print(e)
