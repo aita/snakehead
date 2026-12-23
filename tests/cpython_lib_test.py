@@ -1,0 +1,290 @@
+# SPDX-License-Identifier: MIT
+"""CPython's own tests (Lib/test) of the standard modules in stdlib/, run by Snakehead.
+
+    python tests/cpython_lib_test.py [MODULE...] [--lib DIR] [--cpp] [-k TEXT] [-v] [--snakehead EXE]
+
+The test files are CPython's, of the version running this script (3.14): from DIR (a source tree's
+Lib) or fetched from its repository into build/cpython_lib, never kept in this one. Each test
+method becomes a program of dynamic code, which has the test's file less its other test methods
+and its imports of what Snakehead lacks, and tests/cpython_lib/unittest.py (the assertions) beside
+it. It is run under CPython first (a test the cut made fail there is not counted), then on the
+register VM. With --cpp the tests that pass on the VM are built through the C++ path too, those of
+a class in one program.
+
+A test that does not pass must be named in NOT_RUN with the reason; one named there that passes is
+an error too, so that the list stays true. The last lines count them.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import concurrent.futures
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from oracle import require_oracle
+
+ROOT = Path(__file__).resolve().parent.parent
+WORK = ROOT / "build" / "cpython_lib"
+SHIM = ROOT / "tests" / "cpython_lib"
+
+
+@dataclass
+class Suite:
+    files: list[str]
+    # Class.test (or Class.*, or *.test): why it is not run
+    not_run: dict[str, str] = field(default_factory=dict)
+
+
+SUITES: dict[str, Suite] = {
+    "graphlib": Suite(["test_graphlib.py"], {
+        "TestTopologicalSort.test_static_order_does_not_change_with_the_hash_seed": "starts CPython as a process",
+    }),
+}
+
+# what a test file imports that its programs do without: the names are left undefined, so a test
+# that uses one does not compile and needs its reason in NOT_RUN
+DROPPED = {"os", "io", "test", "pickle", "doctest", "copyreg", "locale", "weakref", "tempfile", "subprocess", "types", "random",
+           "warnings", "datetime", "gc"}
+
+
+def lib_file(lib: Path | None, name: str) -> Path:
+    if lib is not None:
+        return lib / "test" / name
+    path = WORK / "Lib" / name
+    if not path.is_file():
+        url = f"https://raw.githubusercontent.com/python/cpython/v{platform.python_version()}/Lib/test/{name}"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(url) as r:
+            path.write_bytes(r.read())
+    return path
+
+
+def kept_import(node: ast.stmt, module: str) -> bool:
+    if isinstance(node, ast.Import):
+        return all(a.name.split(".")[0] not in DROPPED for a in node.names)
+    if isinstance(node, ast.ImportFrom):
+        return (node.module or "").split(".")[0] not in DROPPED
+    return True
+
+
+@dataclass
+class Case:
+    cls: str
+    test: str
+
+    @property
+    def name(self) -> str:
+        return f"{self.cls}.{self.test}"
+
+
+def cases_of(tree: ast.Module) -> list[Case]:
+    """Each TestCase class's tests, its own and those of its bases in the file."""
+    classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
+
+    def tests(c: ast.ClassDef) -> list[str]:
+        own = [f.name for f in c.body if isinstance(f, ast.FunctionDef) and f.name.startswith("test")]
+        for b in c.bases:
+            if isinstance(b, ast.Name) and b.id in classes:
+                own += [t for t in tests(classes[b.id]) if t not in own]
+        return own
+
+    def is_case(c: ast.ClassDef) -> bool:
+        return any(ast.unparse(b).split(".")[-1] == "TestCase" or (isinstance(b, ast.Name) and b.id in classes and is_case(classes[b.id]))
+                   for b in c.bases)
+
+    return [Case(n, t) for n, c in classes.items() if is_case(c) for t in tests(c)]
+
+
+def reached(tree: ast.Module, cases: list[Case]) -> set[str]:
+    """The names the tests use, directly or through the functions and classes of the file: a
+    helper no test names is left out of its program."""
+    defs: dict[str, list[ast.AST]] = {}
+    fixed: list[ast.AST] = []   # the statements every program keeps
+    tests = {c.test for c in cases}
+    for n in tree.body:
+        if isinstance(n, ast.FunctionDef):
+            defs.setdefault(n.name, []).append(n)
+        elif isinstance(n, ast.ClassDef):
+            kept: list[ast.AST] = [*n.bases, *n.decorator_list]
+            for f in n.body:
+                if isinstance(f, ast.FunctionDef) and not f.name.startswith("__"):
+                    defs.setdefault(f.name, []).append(f)
+                else:
+                    kept.append(f)
+            defs.setdefault(n.name, []).extend(kept)
+        elif not (isinstance(n, ast.If) and ast.unparse(n.test).startswith("__name__")):
+            fixed.append(n)
+    seen: set[str] = set()
+    todo = [*tests, *(c.cls for c in cases), "setUp", "tearDown"]
+    while todo or fixed:
+        name = todo.pop() if todo else ""
+        if name in seen:
+            continue
+        seen.add(name)
+        for root in defs.get(name, []) if name else [fixed.pop()]:
+            for x in ast.walk(root):
+                found = x.id if isinstance(x, ast.Name) else x.attr if isinstance(x, ast.Attribute) else None
+                if found is not None and (not found.startswith("test") or found in tests):
+                    todo.append(found)
+        if name == "":
+            seen.discard("")
+    return seen
+
+
+def program(source: str, tree: ast.Module, module: str, cases: list[Case]) -> str:
+    """The test file with the methods of [cases] alone, and a main program that calls them."""
+    lines = source.splitlines()
+    cut: set[int] = set()
+
+    def drop(n: ast.stmt) -> None:
+        first = min([n.lineno, *(d.lineno for d in getattr(n, "decorator_list", []))])
+        cut.update(range(first, (n.end_lineno or n.lineno) + 1))
+
+    wanted = {c.test for c in cases}
+    used = reached(tree, cases)
+    for n in tree.body:
+        if isinstance(n, (ast.Import, ast.ImportFrom)) and not kept_import(n, module):
+            drop(n)
+        elif isinstance(n, ast.If) and ast.unparse(n.test).startswith("__name__"):
+            drop(n)
+        elif isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name not in used:
+            drop(n)
+        elif isinstance(n, ast.ClassDef):
+            kept = 0
+            for f in n.body:
+                if isinstance(f, ast.FunctionDef) and (f.name not in wanted if f.name.startswith("test")
+                                                       else f.name not in used and not f.name.startswith("__")):
+                    drop(f)
+                else:
+                    kept += 1
+            if kept == 0:   # a class of tests alone: a body
+                cut.discard(n.body[0].lineno)
+                lines[n.body[0].lineno - 1] = " " * n.body[0].col_offset + "pass"
+    out = ["# snakehead: dynamic"]
+    out += ["" if i + 1 in cut else line for i, line in enumerate(lines)]
+    out += ["", "", 'if __name__ == "__main__":']
+    for i, c in enumerate(cases):
+        out += [f"    case{i} = {c.cls}()",
+                "    try:",
+                f"        case{i}.setUp()",
+                f"        case{i}.{c.test}()",
+                f"        case{i}.tearDown()",
+                f"        print('ok {c.name}')",
+                f"    except unittest.SkipTest as e{i}:",
+                f"        print('skip {c.name}:', str(e{i}))",
+                f"    except Exception as e{i}:",
+                f"        print('FAIL {c.name}:', type(e{i}).__name__, str(e{i}))"]
+    return "\n".join(out) + "\n"
+
+
+def run(cmd: list[str], cwd: Path) -> tuple[int, str, str]:
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"))
+    try:
+        r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=300, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return -1, "", "timed out"
+    return r.returncode, r.stdout, r.stderr
+
+
+def outcome(rc: int, out: str, err: str, name: str) -> str:
+    """"ok", or what happened"""
+    for line in out.splitlines():
+        if line == f"ok {name}":
+            return "ok"
+        if line.startswith((f"skip {name}:", f"FAIL {name}:")):
+            return line
+    text = [line for line in (err or out).splitlines() if line.strip()]
+    first = next((line for line in text if "error: " in line), text[-1] if text else "no output")
+    return f"exit {rc}: {first}"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("modules", nargs="*", help=f"of {', '.join(SUITES)} (default: all)")
+    ap.add_argument("--lib", type=Path, help="CPython's Lib directory (default: fetched)")
+    ap.add_argument("--cpp", action="store_true", help="build the tests through the C++ path too")
+    ap.add_argument("-k", default="", help="only the tests whose Class.test holds this text")
+    ap.add_argument("-v", action="store_true", help="name each test")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    args = ap.parse_args()
+    require_oracle("tests/cpython_lib_test.py")
+    exe = str(args.snakehead.resolve())
+    failures = 0
+    subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], check=True, stdout=subprocess.DEVNULL)
+    shvm = str(ROOT / "build" / "vm" / "shvm")
+    for module in args.modules or list(SUITES):
+        suite = SUITES[module]
+        jobs: list[tuple[Case, Path, str]] = []
+        for name in suite.files:
+            path = lib_file(args.lib, name)
+            source = path.read_text(encoding="utf-8")
+            tree = ast.parse(source)
+            cases = [c for c in cases_of(tree) if args.k in c.name]
+            for c in cases:
+                d = WORK / module / path.stem / c.name
+                d.mkdir(parents=True, exist_ok=True)
+                shutil.copy(SHIM / "unittest.py", d / "unittest.py")
+                (d / "t.py").write_text(program(source, tree, module, [c]), encoding="utf-8")
+                jobs.append((c, d, name))
+
+        def one(job: tuple[Case, Path, str]) -> tuple[str, str]:
+            c, d, _ = job
+            py = outcome(*run([sys.executable, "t.py"], d), c.name)
+            made = run([exe, "vm", "t.py"], d)
+            return py, outcome(*(run([shvm, "t.shbc"], d) if made[0] == 0 else made), c.name)
+
+        with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+            results = list(pool.map(one, jobs))
+        passed: list[tuple[Case, str]] = []
+        listed = 0
+        for (c, _, name), (py, vm) in zip(jobs, results):
+            why = next((suite.not_run[k] for k in (c.name, f"{c.cls}.*", f"*.{c.test}") if k in suite.not_run), None)
+            if vm == "ok":
+                passed.append((c, name))
+                if why is not None:
+                    failures += 1
+                    print(f"FAIL {module} {c.name}: passes, drop it from the list of tests not run")
+                elif args.v:
+                    print(f"ok   {module} {c.name}")
+            elif why is not None:
+                listed += 1
+                if args.v:
+                    print(f"note {module} {c.name}: not run ({why})")
+            else:
+                failures += 1
+                print(f"FAIL {module} {c.name}: {vm}" + ("" if py == "ok" else f"  [CPython: {py}]"))
+        text = f"{module}: {len(passed)} of {len(jobs)} tests pass on the VM, {listed} not run for a reason listed"
+        if args.cpp:
+            built = 0
+            groups: dict[tuple[str, str], list[Case]] = {}
+            for c, name in passed:
+                groups.setdefault((name, c.cls), []).append(c)
+            for (name, cls), cases in groups.items():
+                source = lib_file(args.lib, name).read_text(encoding="utf-8")
+                d = WORK / module / Path(name).stem / f"{cls}.cpp"
+                d.mkdir(parents=True, exist_ok=True)
+                shutil.copy(SHIM / "unittest.py", d / "unittest.py")
+                (d / "t.py").write_text(program(source, ast.parse(source), module, cases), encoding="utf-8")
+                rc, out, err = run([exe, "run", "t.py"], d)
+                for c in cases:
+                    got = outcome(rc, out, err, c.name)
+                    if got == "ok":
+                        built += 1
+                    else:
+                        failures += 1
+                        print(f"FAIL {module} {c.name} (C++): {got}")
+            text += f", {built} of those {len(passed)} through C++"
+        print(text)
+    print("ALL OK" if failures == 0 else f"{failures} failures")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

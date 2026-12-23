@@ -255,6 +255,17 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `statistics`: `median_low`, `median_high`, `mode`, `multimode`, `fmean` and
     `StatisticsError` (a `stdlib/` module; Standard modules).
   - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
+- **The dynamic tier.** A module whose speed does not matter is CPython's own `Lib/*.py`, nearly
+  unchanged, as dynamic code (`# snakehead: dynamic`, SPEC.md 3.2;
+  docs/design/microcontroller.md 9.8, "What library code asked for"). Its public signatures carry
+  typeshed's types where Snakehead can write them, so a typed caller stays typed; where typeshed
+  has a type parameter the signature says `Any`, which the caller narrows (`snakehead.narrow`).
+  `tests/mypy_test.py` leaves these modules out, as it does every module of dynamic code.
+- **CPython's own tests** of the modules ported run with
+  `python tests/cpython_lib_test.py [MODULE...] [--cpp]`. It fetches the test files of the CPython
+  running it (or takes them from `--lib DIR`), makes a program of dynamic code of each test
+  method, with the assertions of `tests/cpython_lib/unittest.py`, and runs it on the register VM
+  and, with `--cpp`, through the C++ path. A test that is not run is named there with its reason.
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error
@@ -343,6 +354,7 @@ module was the root.
 | `contextlib` | `contextmanager` (a decorator the compiler knows, below), `suppress`, `nullcontext`, `closing` (C7) | `closing` takes a `_SupportsClose` (a Protocol whose `close()` returns None, where typeshed's returns object) and keeps its argument's type; a list of exception classes (`[KeyError, ValueError]`) has no type (mypy: `list[type[Exception]]`); `with m as x` where `__enter__` gives None (`suppress`, `nullcontext()`, `Iterator[None]`); a @contextmanager function without its result annotated | `nullcontext[None]` as a type (None as a type argument); `AbstractContextManager`, `ContextDecorator` (function decorators); the decorator's ParamSpec | `ExitStack`, the async forms, `redirect_stdout`, `redirect_stderr`, `chdir`; `suppress` of an ExceptionGroup's members |
 | `traceback` | `format_exception`, `format_exc`, `format_exception_only`, `format_tb`, `format_list`, `print_exception`, `print_exc`, `print_tb`, `print_list`, `extract_tb`, `FrameSummary` (E3) | the forms taking the exception alone; no `file=` (stderr), `chain` of `print_exc` keyword-only; `format_exception_only` takes an exception, not its class; `format_list` and `print_list` take `extract_tb`'s list; `extract_tb` gives a `list[FrameSummary]` | `StackSummary` (a list subclass), unpacking or indexing a `FrameSummary` | `print_last` (it reads `sys.last_exc`), the stack functions, `clear_frames`, `TracebackException` |
 | `copy` | | | `copy` (a function of every container type: overloads), `deepcopy` (reflection) | |
+| `graphlib` | `TopologicalSorter`, `CycleError` (dynamic tier: CPython's own code; 16 of its 17 tests, the last one starts CPython) | `TopologicalSorter` is not generic: nodes are Anys to a typed caller | | |
 | `textwrap` | `dedent`, `indent` | | `wrap`, `fill`, `shorten` (CPython splits words with `re`, tier 3) | |
 | `statistics` | `median_low`, `median_high`, `mode`, `multimode`, `fmean`, `StatisticsError` (a `stdlib/` module) | `mode` and `multimode` take the values a dict keys on (ints, floats, strs, bools), not every hashable value; `fmean` has no weights | `mean`, `variance`, `stdev`, `pvariance`, `pstdev` (CPython's exact sums of fractions: ints past 64 bits), `median` (an int or a float result: overloads), `quantiles` (a type by the arguments) | |
 | `json` | | | `loads`, `dumps` (values as `Any`) | |
