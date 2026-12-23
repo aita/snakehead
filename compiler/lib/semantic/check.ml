@@ -7457,6 +7457,7 @@ and ensure_fields menv (c : cls) ~reader =
       let saved_mod = !cur_mod and saved_mc = mctx.method_closures and saved_c = mctx.closures in
       let saved_body = !W.module_body in
       let foreign = c.cmod <> "" && c.cmod <> saved_mod in
+      let failed = ref None in   (* (an error in the class is one of its module's file) *)
       let restore () =
         if foreign then begin
           W.module_body := saved_body;
@@ -7468,7 +7469,8 @@ and ensure_fields menv (c : cls) ~reader =
           mctx.method_closures <- saved_mc;
           mctx.closures <- saved_c;
           enter_mod saved_mod
-        end in
+        end;
+        Option.iter (fun f -> Syntax.Diag.file := f) !failed in
       (* the class's module's names not bound yet: D9's hint where its __init__ reads one *)
       let with_pending f =
         if foreign then begin
@@ -7489,7 +7491,10 @@ and ensure_fields menv (c : cls) ~reader =
           with_pending (fun () ->
               match find_method c "__init__" with
               | Some m when m.mcls == c && implicit_meth m -> ()   (* its instance declares the fields *)
-              | Some m when m.mcls == c -> Implicit.touch (); m.mbody <- check_method menv c m
+              | Some m when m.mcls == c ->
+                Implicit.touch ();
+                (try m.mbody <- check_method menv c m
+                 with Syntax.Diag.Error _ as ex -> failed := Some !Syntax.Diag.file; raise ex)
               | _ -> ()));
       Hashtbl.remove mctx.in_progress c.cname;
       Implicit.note_done c;
@@ -7725,7 +7730,12 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
        let fs' = make_scope ~function_scope:true menv ~self_cls ~ret ~in_init ~gen_elt:gen ps body in
        (match self_cls with Some c when in_init -> init_shape c body | _ -> ());
        ignore (with_body_context menv [] (fun () -> share_targets (check_block fs' body)))
-     with ex -> restore (); Hashtbl.remove Implicit.instances key; raise ex);
+     with ex ->
+       (* (an error in the body is one of its module's file) *)
+       let file = !Syntax.Diag.file in
+       restore (); Hashtbl.remove Implicit.instances key;
+       (match ex with Syntax.Diag.Error _ -> Syntax.Diag.file := file | _ -> ());
+       raise ex);
     restore ();
     let result = match gen with
       | Some _ -> (match i.yields with Some y -> TIter y | None -> error loc "cannot infer what %s yields: add a hint, e.g. `-> Iterator[int]`" name)
@@ -8030,12 +8040,15 @@ and all_bound (es : A.expr list) (ss : stmt list) =
 and check_stmt_counted fs (st : A.stmt) : stmt list =
   if not !Implicit.active then check_stmt_ fs st
   else
+    (* (an instance's body may be of another module than the statement that called it) *)
+    let file = !Syntax.Diag.file in
     try check_stmt_ fs st with
     | Implicit.Pending k when (match Implicit.current () with Some i -> i.key = k | None -> false) ->
       (Option.get (Implicit.current ())).skipped <- true; []
     | Syntax.Diag.Error (l, msg) when !Implicit.unresolved > 0 ->
       (* a partial type not settled yet may be why: left out until it is *)
       if !Implicit.swallowed = None then Implicit.swallowed := Some (l, msg, !Syntax.Diag.file);
+      Syntax.Diag.file := file;
       (* its blocks still run: a use there may settle the partial type (`if x is None: x = v`) *)
       (match st.s with
        | A.If (_, b, o) | A.While (_, b, o) | A.For (_, _, b, o) ->
