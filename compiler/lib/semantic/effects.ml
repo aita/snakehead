@@ -1963,6 +1963,9 @@ and callee_steps (c : callee) =
   | Method m | GenericMethod (m, _) | Super m -> virtual_steps m
   | Ctor (c, _) -> dc_ctor_unsafe Syntax.Ast.no_loc c <> None || Option.fold ~none:false ~some:virtual_steps (ctor_meth c)
   | Builtin { bk = GenOp _ | JobOp _ | JobSubmit | Dyn _; _ } -> true
+  (* these run a key function under a frame of slots, not an unrooted one *)
+  | Builtin { info = { bcall = CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by" | "snakehead::min_by" | "snakehead::max_by")
+                             | CMethod "sort_by"; _ }; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
   let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)

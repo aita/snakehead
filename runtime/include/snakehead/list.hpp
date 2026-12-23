@@ -132,17 +132,51 @@ struct SortScratch final : Object {
     {
         for (const auto& x : items)
             trace(t, ListSlot<T>::get(x));
-        if constexpr (requires(Tracer& u, const K& k) { trace(u, k); })   // (a host's key may hold no references)
-            for (const auto& k : keys)
-                trace(t, k);
+        trace_key(t, 0, keys.size());
         items.trace_buffer(t);   // (last: HeapVec::trace_buffer)
         keys.trace_buffer(t);
+    }
+    // In pieces, as a list's: a safe point in a key function may step a mark while a long list's
+    // keys are computed. The elements' places come first, then the keys', which are added at the end and
+    // shaded; the sort, which moves both, shades every element after it (sort_keyed_).
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        if (from == 0) {
+            items.trace_buffer(t);
+            keys.trace_buffer(t);
+        }
+        const std::uint64_t start = t.marks();
+        const std::size_t n = items.size() + keys.size();
+        for (std::size_t i = from, looked = 0; i < n; ++looked) {
+            if (looked != 0 && (t.marks() - start >= max_marks || looked >= max_marks * 8))
+                return i;
+            if (i < items.size())
+                trace(t, ListSlot<T>::get(items[i]));
+            else
+                trace_key(t, i - items.size(), i - items.size() + 1);
+            ++i;
+        }
+        return snakehead::gc::trace_done;
+    }
+
+private:
+    void trace_key(Tracer& t, std::size_t from, std::size_t end) const
+    {
+        if constexpr (requires(Tracer& u, const K& k) { trace(u, k); })   // (a host's key may hold no references)
+            for (std::size_t i = from; i < end; ++i)
+                trace(t, keys[i]);
     }
 };
 template <class T, class K>
 const GcType SortScratch<T, K>::gc_type = heap_type<SortScratch<T, K>>();
 template <class T, class K>
 const Descriptor SortScratch<T, K>::descriptor = runtime_descriptor<SortScratch<T, K>>("sort scratch");
+
+// Whether a slot of the shadow stack keeps all that a key function refers to: a closure's struct and a function
+// value are traced, a plain function and a closure without captures refer to nothing. A host's lambda
+// that captures anything is none of these: the frame that calls it counts as unrooted.
+template <class F>
+inline constexpr bool key_kept = shadow::rooted<F> || std::is_empty_v<F> || std::is_pointer_v<F>;
 }  // namespace detail
 
 template <class T>
@@ -604,8 +638,8 @@ public:
     template <class F>
     void sort_by(F key, bool descending = false) const
     {
-        // the elements and their keys are in this frame's blocks only while the keys run
-        const Unrooted held;
+        // (the elements and their keys, set aside in a heap object: sort_keyed_'s frame)
+        const Unrooted held(!detail::key_kept<F>);
         if (const char* error = sort_keyed_(key, descending)) [[unlikely]]
             fault(FaultKind::ValueError, error);
     }
@@ -630,7 +664,13 @@ public:
     const char* sort_keyed_(F& key, bool descending) const
     {
         using K = std::decay_t<decltype(key(std::declval<T&>()))>;
+        // the program's safe points in the key function may collect: this list, the key function and
+        // the scratch are kept in a frame
+        SNK_ROOTS(ctx(), list, F, detail::SortScratch<T, K>*);
+        shadow::root<0>(snk_roots_, *this);
+        shadow::root<1>(snk_roots_, key);
         auto* scratch = make<detail::SortScratch<T, K>>();
+        shadow::root<2>(snk_roots_, scratch);
         auto& items = scratch->items;
         auto& keys = scratch->keys;
         {
@@ -648,6 +688,11 @@ public:
             const LockedPairWrite hold(o_, scratch);
             const bool modified = o_->items.capacity() != 0;
             o_->items.swap(items);   // (what a key added is dropped)
+            // the mark under way may have traced the list already, and a part of the scratch: each is shaded
+            if (snakehead::gc::marking()) {
+                shaded_items(*this);
+                o_->items.shade_buffer();
+            }
             return modified;
         };
         keys.reserve(items.size());
@@ -655,7 +700,7 @@ public:
         try_finally(
             [&] {
                 for (auto& x : items) {
-                    keys.push_back(key(Slot::get(x)));
+                    keys.push_back(stored(scratch, key(Slot::get(x))));
                     if (raised()) [[unlikely]]
                         return;
                 }
@@ -669,7 +714,8 @@ public:
             return nullptr;   // the key's exception pending
         const auto n = static_cast<std::ptrdiff_t>(items.size());
         if (n >= 2)
-            // (a read without the lock that began before they were set aside may still look at the block)
+            // (moved about in the scratch without finishing its trace: put_back() shades every element;
+            // a read without the lock that began before they were set aside may still look at the block)
             rearranged(items, [&](typename Slot::type* first, std::ptrdiff_t) {
                 if (descending) {
                     std::reverse(keys.begin(), keys.end());
@@ -1034,22 +1080,27 @@ list<double> list_as_floats(const list<T>& given)
 template <class T, class F>
 T list_min_by_(const list<T>& xs, F key)   // (of a stable list, not empty)
 {
-    const Unrooted held;   // (best and its key are in no root while the next key runs)
-    T best = xs.unchecked(0);
-    auto best_key = key(best);
+    using K = std::decay_t<decltype(key(std::declval<T&>()))>;
+    const Unrooted held(!detail::key_kept<F>);
+    SNK_ROOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
+    shadow::root<0>(snk_roots_, xs);
+    shadow::root<1>(snk_roots_, key);
+    T best = shadow::root<2>(snk_roots_, xs.unchecked(0));
+    K best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
+    shadow::root<3>(snk_roots_, best_key);
     for (std::int64_t i = 1;; ++i) {
         const std::optional<T> at = xs.at_now(i);
         if (!at)
             break;
-        T x = *at;
+        T x = shadow::root<4>(snk_roots_, *at);
         auto k = key(x);
         if (raised()) [[unlikely]]
             return best;
         if (k < best_key) {
-            best = x;
-            best_key = k;
+            best = shadow::root<2>(snk_roots_, x);
+            best_key = shadow::root<3>(snk_roots_, k);
         }
     }
     return best;
@@ -1057,22 +1108,27 @@ T list_min_by_(const list<T>& xs, F key)   // (of a stable list, not empty)
 template <class T, class F>
 T list_max_by_(const list<T>& xs, F key)   // (of a stable list, not empty)
 {
-    const Unrooted held;   // (best and its key are in no root while the next key runs)
-    T best = xs.unchecked(0);
-    auto best_key = key(best);
+    using K = std::decay_t<decltype(key(std::declval<T&>()))>;
+    const Unrooted held(!detail::key_kept<F>);
+    SNK_ROOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
+    shadow::root<0>(snk_roots_, xs);
+    shadow::root<1>(snk_roots_, key);
+    T best = shadow::root<2>(snk_roots_, xs.unchecked(0));
+    K best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
+    shadow::root<3>(snk_roots_, best_key);
     for (std::int64_t i = 1;; ++i) {
         const std::optional<T> at = xs.at_now(i);
         if (!at)
             break;
-        T x = *at;
+        T x = shadow::root<4>(snk_roots_, *at);
         auto k = key(x);
         if (raised()) [[unlikely]]
             return best;
         if (best_key < k) {
-            best = x;
-            best_key = k;
+            best = shadow::root<2>(snk_roots_, x);
+            best_key = shadow::root<3>(snk_roots_, k);
         }
     }
     return best;
@@ -1118,16 +1174,25 @@ T list_max_or(const list<T>& given, std::type_identity_t<T> fallback)
     return xs.size().value() == 0 ? fallback : list_max(xs);
 }
 
+namespace detail {
+template <class T, class U>
+using same_as_first = T;   // (each of the others is converted to the first one's type)
+}
 // min(a, b, c, key=f) and max(...): each key once, in order. The key may return a tuple
 // holding a float (builtins.ml, key_comparable), compared by value (row 8).
 template <class F, class T, class... Ts>
 T min_by(F key, T first, Ts... rest)
 {
-    const Unrooted held;
+    using K = std::decay_t<decltype(key(first))>;
+    const Unrooted held(!detail::key_kept<F>);
+    SNK_ROOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
+    shadow::root<0>(snk_roots_, key);
+    shadow::root<1>(snk_roots_, std::tuple<T, detail::same_as_first<T, Ts>...>(first, rest...));
     T best = first;
-    auto best_key = key(best);
+    K best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
+    shadow::root<2>(snk_roots_, best_key);
     ([&](T x) {
         if (raised()) [[unlikely]]
             return;    // an earlier key raised: no more calls
@@ -1136,7 +1201,7 @@ T min_by(F key, T first, Ts... rest)
             return;
         if (k < best_key) {
             best = x;
-            best_key = k;
+            best_key = shadow::root<2>(snk_roots_, k);
         }
     }(rest), ...);
     return best;
@@ -1144,11 +1209,16 @@ T min_by(F key, T first, Ts... rest)
 template <class F, class T, class... Ts>
 T max_by(F key, T first, Ts... rest)
 {
-    const Unrooted held;
+    using K = std::decay_t<decltype(key(first))>;
+    const Unrooted held(!detail::key_kept<F>);
+    SNK_ROOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
+    shadow::root<0>(snk_roots_, key);
+    shadow::root<1>(snk_roots_, std::tuple<T, detail::same_as_first<T, Ts>...>(first, rest...));
     T best = first;
-    auto best_key = key(best);
+    K best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
+    shadow::root<2>(snk_roots_, best_key);
     ([&](T x) {
         if (raised()) [[unlikely]]
             return;    // an earlier key raised: no more calls
@@ -1157,7 +1227,7 @@ T max_by(F key, T first, Ts... rest)
             return;
         if (best_key < k) {
             best = x;
-            best_key = k;
+            best_key = shadow::root<2>(snk_roots_, k);
         }
     }(rest), ...);
     return best;

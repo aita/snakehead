@@ -70,6 +70,11 @@ WAYS = {
     "list_in_a_function": ("def both(x: list[int], y: list[int]) -> list[int]:\n    return x + y\n", "t += len(both(line, line)) % 2"),
     "str_in_a_function": ("def said(x: str) -> str:\n    return x + x\n", "t += len(said(tail)) % 2"),
     "list_grown_in_a_function": ("def grown(n: int) -> int:\n    xs = [n]\n    xs *= 131072\n    return len(xs) % 2\n", "t += grown(i)"),
+    # garbage of a key function, while the sort or the min that calls it runs
+    "sorted_key": ("def heavy_key_of(v: int) -> str:\n    return \"k\" * (1000000 + v % 3)\n", "if i == 0:\n    t += len(sorted([k for k in range(600)], key=lambda v: len(heavy_key_of(v))))"),
+    "sort_key": ("", "if i == 0:\n    vs = [k for k in range(600)]\n    vs.sort(key=lambda v: len(heavy_key_of(v)))\n    t += len(vs)"),
+    "min_key": ("", "if i == 0:\n    t += min([k for k in range(600)], key=lambda v: len(heavy_key_of(v)))"),
+    "max_key": ("", "t += max(i, 1, key=lambda v: len(heavy_key_of(v))) % 2"),
     "big_int_function": ("def plus(a: int, b: int) -> int:\n    return a + b\n", "t += plus(huge, i) & 7"),
     # (what it makes on the way down is garbage at once)
     "recursion": ("def plus_one(a: int) -> int:\n    return a + 1\n\n\ndef down(n: int, a: int) -> int:\n    if n == 0:\n        return 0\n    c = plus_one(a) & 7\n    return down(n - 1, a) + c\n",
