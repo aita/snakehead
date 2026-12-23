@@ -994,6 +994,22 @@ and boxed_literal (x : expr) =
   | TBool, Bool b -> Some (if b then 7L else 6L)
   | _ -> None
 
+(* Whether register d may hold a part's value while [xs], the parts after it, are evaluated: not a
+   variable's register that one of them reads (p = q and p), or that keeps its value where one
+   raises. *)
+and keeps fc d (xs : expr list) =
+  let variable = Hashtbl.fold (fun vid r found -> found || (r = d && vid >= 0)) fc.vars false in
+  let rec quiet (x : expr) = match x.e with
+    | Int _ | Float _ | Bool _ | Str _ | None_ -> true
+    | Local v -> v.vglobal = None && (not v.boxed) && unbound_check x v = None && Hashtbl.find_opt fc.vars v.vid <> Some d
+    | Not a | IsNone (a, _) -> quiet a
+    | And xs | Or xs -> List.for_all quiet xs
+    | Compare ((A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE), a, b) ->
+      let plain (e : expr) = match base_ty e.ty with TInt | TFloat | TBool | TStr -> true | _ -> false in
+      plain a && plain b && quiet a && quiet b
+    | _ -> false in
+  (not variable) || List.for_all quiet xs
+
 and into fc (x : expr) d =
   let loc = x.loc in
   let saved = fc.top in
@@ -1086,6 +1102,8 @@ and into fc (x : expr) d =
      word fc (native "object.field_set");
      if w <> d then abc fc "MOV" d w 0
    | NotNone (a, use) ->
+     let into_d = d in
+     let d = if keeps fc d [ x ] then d else temp loc fc in
      into fc a d;
      let kind, text = match use with
        | Attr n -> (1, n)
@@ -1094,7 +1112,8 @@ and into fc (x : expr) d =
          let where = match a.e with Field (_, c, f) -> Printf.sprintf "field '%s' of '%s'" f.fname c.cname | _ -> "a value" in
          (0, where ^ "|" ^ py_name x.ty) in
      abc fc "NOTNONE" d kind 0;
-     word fc (const_index (KStr text))
+     word fc (const_index (KStr text));
+     if d <> into_d then abc fc "MOV" into_d d 0
    | NarrowedAs (a, c, attr, use) ->
      (* the object if it is a c still; otherwise TypeError, or for None read for an attribute
         (or an attribute only c has) CPython's AttributeError (native "narrowed") *)
@@ -1136,6 +1155,8 @@ and into fc (x : expr) d =
    | Chain (xs, os) ->
      (* a < b < c: each operand evaluated once, the next only while the comparisons hold *)
      let ends = ref [] in
+     let into_d = d in
+     let d = if keeps fc d xs then d else temp loc fc in
      let held (e : expr) =
        let r = temp loc fc in
        into fc e r;
@@ -1151,17 +1172,21 @@ and into fc (x : expr) d =
          if os' <> [] then (ends := jump fc "JF" d :: !ends; go b' rest os')
        | _ -> () in
      (match xs with a :: rest -> go (held a) rest os | [] -> ());
-     List.iter (fun j -> patch fc j (here fc)) !ends
+     List.iter (fun j -> patch fc j (here fc)) !ends;
+     if d <> into_d then abc fc "MOV" into_d d 0
    | And xs | Or xs ->
      let is_and = match x.e with And _ -> true | _ -> false in
      let ends = ref [] in
+     let into_d = d in
+     let d = if keeps fc d (List.tl xs) then d else temp loc fc in
      List.iteri (fun i (a : expr) ->
          into fc a d;
          if i < List.length xs - 1 then begin
            let t = if base_ty a.ty = TBool then d else (let t = temp loc fc in abc fc "TRUTH" t d 0; word fc (type_index loc a.ty); t) in
            ends := jump fc (if is_and then "JF" else "JT") t :: !ends
          end) xs;
-     List.iter (fun j -> patch fc j (here fc)) !ends
+     List.iter (fun j -> patch fc j (here fc)) !ends;
+     if d <> into_d then abc fc "MOV" into_d d 0
    | IfExp (c, a, b) ->
      let jf = jump_unless fc c in
      into fc a d;
@@ -2747,18 +2772,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
 and stmts fc ss = List.iter (stmt fc) ss
 
 and assign fc loc (v : var) (e : expr) =
-  (* `and`, `or` and a chained comparison write their register once per operand: into one of
-     their own where a later operand reads v, or may raise (v then keeps its value) *)
-  let rec early (x : expr) = match x.e with
-    | And (_ :: xs) | Or (_ :: xs) | Chain (_ :: xs, _) ->
-      List.exists (fun x -> not (Semantic.Cpp_shape.stable x)
-                            || List.exists (fun (w : var) -> w.vid = v.vid) (Semantic.Cpp_shape.vars_in_expr [] x)) xs
-    | IfExp (_, a, b) -> early a || early b
-    | _ -> List.exists early (match x.e with Widen a | WidenUnion a | UnionCast a | ToUnion (_, a) -> [ a ] | _ -> []) in
   match v.vglobal with
-  | None when v.boxed || early e ->
-    let r = expr fc e in
-    if v.boxed then abc fc "SETF" (reg_of loc fc v) 0 r else abc fc "MOV" (reg_of loc fc v) r 0
+  | None when v.boxed -> let r = expr fc e in abc fc "SETF" (reg_of loc fc v) 0 r
   | None -> into fc e (reg_of loc fc v)
   | Some _ -> let r = expr fc e in abx fc "SETG" r (global_index loc v)
 

@@ -16,6 +16,8 @@ import snakehead;
 
 export namespace snk::exit_super {
 
+snakehead::Traceback* made(snakehead::str text);
+
 // L7: class A:
 struct A : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -94,14 +96,54 @@ struct E : A {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
+// L65: class Typed:
+struct Typed : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    // L66: def __enter__(self) -> None:
+    void enter_();
+
+    // L69: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> None:
+    bool exit_(snakehead::BaseException* b);
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L83: class Closing(Typed):
+// The base's __exit__, which uses the exception alone and is not overridden, from close().
+struct Closing : Typed {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    // L86: def close(self) -> None:
+    void close();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L91: class ClosingObjects(A):
+struct ClosingObjects : A {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    // L92: def close(self) -> bool:
+    bool close();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
 inline snakehead::list<A*> ms = snakehead::list<A*>::of_object(nullptr);
 inline A* m{};
 inline bool snk_h_set_m{};
 
-// L65: def f(m: A, e: Exception | None) -> None:
+// L78: def made(text: str) -> TracebackType | None:
+snakehead::Traceback* made(snakehead::str text);
+
+// L97: def f(m: A, e: Exception | None) -> None:
 void f(A* m, snakehead::Exception* e);
 
-// L74: def g(m: C) -> None:
+// L106: def g(m: C) -> None:
 void g(C* m);
 
 // The module variables that hold references: roots of the collector.
@@ -117,7 +159,7 @@ void snk_h_top();
 // The module's initialisation (exit_super.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L82: g(C()) g(F()) ms:
+// L114: g(C()) g(F()) ms:
 void snk_h_start();
 
 }  // namespace snk::exit_super

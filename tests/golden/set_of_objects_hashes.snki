@@ -1,0 +1,18 @@
+snakehead-interface 1
+module set_of_objects_hashes (set_of_objects_hashes.py)
+imports time
+class Known: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+class Fields: value dataclass frozen
+  field n: int
+  dataclass eq hash repr; init(n: int)
+class Hashed: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __hash__() -> int: may raise RecursionError; noalloc
+  def __eq__(o: Hashed) -> bool: may raise RecursionError; noalloc
+def main() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+cpp-interface 79015d71aaf1243ba002eff63b2198ed

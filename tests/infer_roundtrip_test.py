@@ -882,6 +882,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/exit_super.py::A.__exit__": SUPER_UNHINTED,
     "tests/cases/exit_super.py::C.__exit__": SUPER_UNHINTED,
     "tests/cases/exit_super.py::f": NARROWED_UNIONS,
+    "tests/cases/exit_super.py::Typed.__exit__": SUPER_UNHINTED,
+    "tests/cases/exit_super.py::made": NARROWED_UNIONS,
     "tests/cases/decorators_methods_overrides.py::A.m": DECORATORS,
     "tests/cases/decorators_methods_overrides.py::Base.m": DECORATORS,
     "tests/cases/decorators_methods_overrides.py::Base.n": DECORATORS,

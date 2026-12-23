@@ -70,8 +70,8 @@ is the compiler's bug, `snakehead: error: internal error: ...`.
   expression, statements before a comparison chain's later operand or a constant, `yield from`
   or `await` in a finally clause a generator runs without suspending, a with target used after
   the block, a closure in a generic method, a generator local named as a member of its struct,
-  an `__exit__` that does not take `(exc_type, exc, tb)`, a `super().__exit__()` outside an
-  `__exit__` or given an object its C++ has no pointer for.
+  an `__exit__` that does not take `(exc_type, exc, tb)`, a `super().__exit__()` given an object
+  its C++ has no pointer for.
 - `Restrictions.entry_point`, by the driver before it lowers a program with a generated main:
   the entry point (`snakehead check` accepts a module without one).
 

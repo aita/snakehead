@@ -222,6 +222,151 @@ void raises()
     SNK_PASS
 }
 
+// L58: def nested(r: bool, s: bool, n: int) -> None:
+void nested(bool r, bool s, snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"nested", "assign_reads_itself.py", 58};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L59: r = (no() or r) and s
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    bool no_1 = ::snk::assign_reads_itself::no();
+    SNK_CHECK(59);
+    snakehead::shadow::safe_point();
+    r = (no_1 || r) && s;
+    snakehead::print(r);
+    snakehead::shadow::safe_point();
+    // L61: r = (not no() and r) or s
+    bool no_2 = ::snk::assign_reads_itself::no();
+    SNK_CHECK(61);
+    r = !no_2 && r || s;
+    snakehead::print(r);
+    snakehead::shadow::safe_point();
+    r = (0 < n && n < 9 && r) == s;
+    snakehead::print(r);
+    snakehead::shadow::safe_point();
+    snakehead::Int m = n;
+    snakehead::shadow::root<1>(snk_roots_, m);
+    // L66: m = int(no() or m > 3)
+    bool no_3 = ::snk::assign_reads_itself::no();
+    SNK_CHECK(66);
+    snakehead::shadow::root<1>(snk_roots_, m = snakehead::Int(no_3 || m > 3));
+    snakehead::shadow::safe_point();
+    snakehead::print(m);
+    snakehead::shadow::root<1>(snk_roots_, m);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::root<0>(snk_roots_, n = snakehead::Int(0 < n && n < 5 && 5 < n + 3));
+    snakehead::shadow::safe_point();
+    snakehead::print(n);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
+    double f = 2.5;
+    // L71: f = float(no() or f > 3.0)
+    bool no_4 = ::snk::assign_reads_itself::no();
+    SNK_CHECK(71);
+    f = snakehead::to_float(snakehead::Int(no_4 || f > 3.0));
+    snakehead::shadow::safe_point();
+    snakehead::print(f);
+    snakehead::shadow::safe_point();
+    snakehead::str t = "a";
+    snakehead::shadow::root<2>(snk_roots_, t);
+    // L74: t = str(no() or t == "a")
+    bool no_5 = ::snk::assign_reads_itself::no();
+    SNK_CHECK(74);
+    snakehead::shadow::root<2>(snk_roots_, t = snakehead::to_str(no_5 || t == "a"));
+    snakehead::shadow::safe_point();
+    snakehead::print(t);
+    snakehead::shadow::root<2>(snk_roots_, t);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::safe_point();
+}
+
+// L78: def raised(r: bool, n: int) -> None:
+void raised(bool r, snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"raised", "assign_reads_itself.py", 78};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), std::variant<snakehead::Int, std::monostate>,
+              std::variant<snakehead::Int, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L80: n = int(r or bad("1"))
+            bool or_1 = r;
+            if (!or_1) {
+                bool bad_1 = ::snk::assign_reads_itself::bad("1");
+                SNK_CHECK(80);
+                snakehead::shadow::safe_point();
+                or_1 = bad_1;
+            }
+            snakehead::shadow::root<0>(snk_roots_, n = snakehead::Int(or_1));
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            snakehead::print(n, snakehead::exception_str(e));
+            snakehead::shadow::root<0>(snk_roots_, n);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L84: r = (r or bad("2")) and no()
+            bool or_2 = r;
+            if (!or_2) {
+                bool bad_2 = ::snk::assign_reads_itself::bad("2");
+                SNK_CHECK(84);
+                snakehead::shadow::safe_point();
+                or_2 = bad_2;
+            }
+            bool and_1 = or_2;
+            if (and_1) {
+                bool no_1 = ::snk::assign_reads_itself::no();
+                SNK_CHECK(84);
+                snakehead::shadow::safe_point();
+                and_1 = no_1;
+            }
+            r = and_1;
+        },
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            snakehead::print(r, snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
+    std::variant<snakehead::Int, std::monostate> x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                                                                                                  5};
+    snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L89: x = int(bad("3")) if n else None
+            std::variant<snakehead::Int, std::monostate> value_1;
+            snakehead::shadow::root<2>(snk_roots_, value_1);
+            if (n != 0) {
+                bool bad_3 = ::snk::assign_reads_itself::bad("3");
+                SNK_CHECK(89);
+                snakehead::shadow::safe_point();
+                snakehead::shadow::root<2>(snk_roots_, value_1 = std::variant<snakehead::Int,
+                                           std::monostate>{std::in_place_index<0>, snakehead::Int(bad_3)});
+                snakehead::shadow::safe_point();
+            } else {
+                snakehead::shadow::root<2>(snk_roots_, value_1 = std::variant<snakehead::Int,
+                                           std::monostate>{std::in_place_index<1>});
+            }
+            snakehead::shadow::root<1>(snk_roots_, x = value_1);
+        },
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            snakehead::print(::snk::assign_reads_itself::union_text_(x),
+                             snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
+}
+
 // assign_reads_itself.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -230,17 +375,23 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::assign_reads_itself::reads(true, 7, std::variant<snakehead::Int,
                                       std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(58);
+    SNK_CHECK(94);
     snakehead::shadow::safe_point();
     ::snk::assign_reads_itself::raises();
-    SNK_CHECK(59);
+    SNK_CHECK(95);
     ::snk::assign_reads_itself::g = true;
-    // L61: g = no() or g
+    // L97: g = no() or g
     bool no_1 = ::snk::assign_reads_itself::no();
-    SNK_CHECK(61);
+    SNK_CHECK(97);
     ::snk::assign_reads_itself::g = no_1 || ::snk::assign_reads_itself::g;
     snakehead::print(::snk::assign_reads_itself::g);
     snakehead::shadow::safe_point();
+    ::snk::assign_reads_itself::nested(true, true, 4);
+    SNK_CHECK(99);
+    ::snk::assign_reads_itself::nested(false, true, 7);
+    SNK_CHECK(100);
+    ::snk::assign_reads_itself::raised(false, 9);
+    SNK_CHECK(101);
 }
 
 // The module's initialisation (assign_reads_itself.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -257,12 +408,12 @@ void snk_h_init()
     }
 }
 
-// L58: reads(True, 7, None) raises() g = True g = no() or g print(g)
+// L94: reads(True, 7, None) raises() g = True g = no() or g print(g) nested(True, True, 4) nested(False, True, 7) raised(False, 9)
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::assign_reads_itself::snk_h_init();
-    SNK_CHECK(58);
+    SNK_CHECK(94);
 }
 
 }  // namespace snk::assign_reads_itself

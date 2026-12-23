@@ -346,9 +346,9 @@ be a class attribute that binds), one of another module, `@staticmethod` and `@c
 decorator, `__init__`, generic, generator and async methods, classes inside functions.
 
 **`__exit__`'s parameters** are hinted `type[BaseException] | None`, `BaseException | None` and
-`TracebackType | None`, or `object`: an object made of what the `with` gives. `super().__exit__(...)`,
-inside an `__exit__`, gives a base's `object` parameter that `__exit__`'s own parameter, if it does not
-assign it, an exception's class, an exception or a traceback, or None; any other object is rejected.
+`TracebackType | None`, or `object`: an object made of what the `with` gives. `super().__exit__(...)`
+gives a base's `object` parameter None, an exception's class, an exception or a traceback, or, in an
+`__exit__`, its own parameter if it does not assign it; any other object is rejected.
 
 **`functools.cache` and `lru_cache`** (`maxsize`, an int written there or None; `@lru_cache` alone keeps
 128) on a function of the module's top: `Syntax.Memo` writes the lookup into the module, in a dict
