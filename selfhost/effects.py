@@ -716,6 +716,8 @@ class Effects:
                 return self.err("ValueError", "KeyError")
             case "snakehead::list_fsum" | "snakehead::sorted" | "sort" | "snakehead::py_contains" | "snakehead::py_count":
                 return []
+            case "snakehead::sys::setrecursionlimit":
+                return self.err("ValueError", "OverflowError", "RecursionError")
             case "decode_named":
                 return self.err("UnicodeDecodeError", "LookupError", "ValueError")
             case "snakehead::encode_named":

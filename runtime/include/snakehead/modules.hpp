@@ -408,6 +408,13 @@ SNAKEHEAD_EXPORT namespace snakehead::sys {
 
 extern snakehead::list<snakehead::str> argv;
 
+// sys.setrecursionlimit(n) and sys.getrecursionlimit() (SPEC.md 4.3): the process's one limit, an
+// upper bound, since the native stack may run out first. On WebAssembly a value past the default is
+// kept for getrecursionlimit() and changes nothing.
+SNAKEHEAD_RAISES void setrecursionlimit(Int n);
+Int getrecursionlimit();
+// The same at a depth of the caller's own count (the register VM's frames)
+SNAKEHEAD_RAISES void set_limit_at(Int n, std::uint32_t depth);
 }  // namespace snakehead::sys
 
 SNAKEHEAD_EXPORT namespace snakehead {

@@ -1,0 +1,51 @@
+snakehead-sourcemap 1
+file recursion_limit_deep.cppm recursion_limit_deep.py
+0 62 main()
+54 11 class Leaf:
+72 16 class Sum:
+96 36 def count(n: int) -> Iterator[int]:
+file recursion_limit_deep.impl.cpp recursion_limit_deep.py
+0 62 main()
+g 25
+g 31
+g 52
+g 64
+100 37 if n > 0:
+102 38 yield n
+114 39 yield from count(n - 1)
+c 88 136 36 count
+176 21 def total(e: Leaf | Sum) -> int:
+184 23 case Leaf(value=v):
+189 24 return v
+191 25 case Sum(left=a, right=b):
+200 26 return total(a) + total(b)
+f 177 213 21 total
+216 29 def nested(n: int) -> Leaf | Sum:
+221 30 e: Leaf | Sum = Leaf(0)
+228 31 for i in range(n):
+253 32 e = Sum(e, Leaf(i))
+261 31 for i in range(n):
+265 32 e = Sum(e, Leaf(i))
+271 33 return e
+f 217 272 29 nested
+275 42 def deep() -> None:
+280 43 e = nested(1500)
+289 44 print(total(e), e == nested(1500), e == nested(1499), {e: 1}[nested(1500)])
+320 45 print(len(repr(e)))
+324 46 print(sum(count(1200)))
+f 276 344 42 deep
+347 49 def main() -> None:
+353 50 try:
+357 51 print(total(nested(1500)))
+l 354 369
+371 53 print("past the default")
+l 370 373
+374 50 try:
+375 54 sys.setrecursionlimit(10000)
+378 55 try:
+381 56 deep()
+l 379 384
+386 58 print("past what this target holds")
+l 385 388
+389 55 try:
+f 348 390 49 main

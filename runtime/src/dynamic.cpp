@@ -3,6 +3,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/dynamic.hpp"
 
+#include <optional>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -782,6 +783,17 @@ Any tuple_any(const list<Any>& l) { return Any::of_object(&tuple_type, l.object(
 
 bool equal(const Any& a, const Any& b);
 
+// Whether a walk of nested values (==, <, hash, repr) must end here, RecursionError pending: the
+// native stack is nearly used up. The depth counts nothing in it, as in CPython's.
+bool nested_too_deep()
+{
+    if (!stack_short(ctx())) [[likely]]
+        return false;
+    if (!raised())
+        raise_recursion();
+    return true;
+}
+
 // -- the classes of dynamic code (dynamic.hpp's ClassTable) --
 
 // the tables register_class filed: a few, one for each class of the program's dynamic modules
@@ -1180,6 +1192,10 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     default: break;
     }
     if (is_tuple(a)) {
+        if (nested_too_deep()) {
+            *out = 0;
+            return true;
+        }
         constexpr std::uint64_t P1 = 11400714785074694791ull, P2 = 14029467366897019727ull, P5 = 2870177450012600261ull;
         std::uint64_t acc = P5;
         const list<Any> items = list_of(a);
@@ -1792,6 +1808,8 @@ bool equal(const Any& a, const Any& b)
     bool r = false;
     if (compare(Op::Eq, a, b, r))
         return r;
+    if (nested_too_deep())
+        return false;
     if ((is_list(a) && is_list(b)) || (is_tuple(a) && is_tuple(b))) {
         const list<Any> x = list_of(a), y = list_of(b);
         if (x.size() != y.size())
@@ -1854,6 +1872,8 @@ bool order(Op op, const Any& a, const Any& b)
 
 bool seq_compare(Op op, const Any& a, const Any& b)
 {
+    if (nested_too_deep())
+        return false;
     const list<Any> x = list_of(a), y = list_of(b);
     const std::int64_t n = x.size().value(), m = y.size().value();
     for (std::int64_t i = 0; i < n && i < m; i++)
@@ -1884,12 +1904,20 @@ void items_into(std::string& out, const list<Any>& items, int depth)
 
 void repr_into(std::string& out, const Any& a, int depth)
 {
-    if (depth > 100) {
-        out += "...";
+    if (nested_too_deep())
         return;
-    }
+#if defined(__EMSCRIPTEN__)   // (its stack cannot be read)
+    if (depth > static_cast<int>(default_depth_limit))
+        return raise_recursion();
+#endif
     if (a.kind() == Kind::Type) {
         out += snakehead::type_repr(a.type_value()).view();
+        return;
+    }
+    // one that holds itself, as CPython's Py_ReprEnter shows it
+    std::optional<repr_guard> under_way;
+    if ((is_list(a) || is_dict(a)) && under_way.emplace(a.object()).running()) {
+        out += is_list(a) ? "[...]" : "{...}";
         return;
     }
     if (is_list(a)) {
@@ -1912,6 +1940,8 @@ void repr_into(std::string& out, const Any& a, int depth)
             repr_into(out, p[Int(0)], depth + 1);
             out += ": ";
             repr_into(out, p[Int(1)], depth + 1);
+            if (raised())
+                return;
         }
         out += '}';
     } else if (is_set(a)) {

@@ -373,6 +373,7 @@ std::int64_t frozenset_hash(Object* s);
 // hash(w), false (and the type in *bad) for an unhashable one
 bool hash_of(Word w, std::int64_t* out, const char** bad)
 {
+    nested_check();
     switch (any_kind(w)) {
     case A_NONE: *out = 0xFCA86420; return true;
     case A_BOOL: *out = w.u == anyw::true_ ? 1 : 0; return true;
@@ -1368,6 +1369,7 @@ bool dyn_compare(DOp op, Word a, Word b);
 // < <= > >= of two lists or two tuples: by their first unequal elements, else their lengths
 bool seq_compare(DOp op, Object* a, Object* b)
 {
+    nested_check();
     auto size = [](Object* o) { return is_tuple_object(o) ? tuple_size(o) : list_size(o); };
     auto at = [](Object* o, std::int64_t i) { return is_tuple_object(o) ? fields_of(o)[i] : any_of_element(o, i); };
     const std::int64_t n = size(a), m = size(b);
@@ -2509,7 +2511,7 @@ bool gen_next(GenObj* g, Word* out)
         snakehead::raise_onward();
     }
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
-    if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+    if (nframes >= frame_limit || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
         raise_recursion();
         snakehead::raise_onward();
     }

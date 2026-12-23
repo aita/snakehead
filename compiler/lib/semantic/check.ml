@@ -4166,6 +4166,15 @@ and call_module_fn fs loc m attr args kws =
     | [ ({ ty = TInt; _ } as x) ] -> call_builtin RandomSeed TNone loc [ x ]
     | _ -> error loc "random.seed() takes an int")
   | GModule MSys, "exit" -> error loc "sys.exit() is supported as a statement only (it raises SystemExit)"
+  (* the process's recursion limit (SPEC.md 4.3): Ordered, a call apart from the ones it bounds *)
+  | GModule MSys, "getrecursionlimit" ->
+    ignore (simple_args fs loc attr args kws 0);
+    call_rt (runtime ~level:Ordered (CFunc "snakehead::sys::getrecursionlimit")) TInt loc []
+  | GModule MSys, "setrecursionlimit" -> (
+    match simple_args fs loc attr args kws 1 with
+    | [ x ] when (match base_ty x.ty with TInt | TBool -> true | _ -> false) ->
+      call_rt (runtime ~fails:true ~level:Heap ~writes:true (CFunc "snakehead::sys::setrecursionlimit")) TNone loc [ expect_ty loc ~target:TInt x ]
+    | _ -> error loc "sys.setrecursionlimit() takes an int")
   | GModule MSys, "exception" ->
     (* the exception being handled, or None (CPython 3.11 and later); an Ordered read: what is
        handled changes as clauses start and end *)
