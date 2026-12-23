@@ -32,6 +32,9 @@ let rec printable_check (loc : A.loc) (t : ty) =
 and printable_now (loc : A.loc) (t : ty) =
   (* a dataclass met again on the way (one holding a list of itself) is printable if the rest is *)
   let seen = ref [] in
+  (* the classes whose repr_ is generated for it: only where the whole type is printable (a field
+     may be of a class without a text, which the repr_ would ask for) *)
+  let marks = ref [] in
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ -> true
     | TLiteral (b, _) -> ok b
@@ -46,12 +49,7 @@ and printable_now (loc : A.loc) (t : ty) =
     | TClass c when c.dataclass && List.memq (generic_of c) !seen -> true
     | TClass c when c.dataclass && c.drepr ->
       seen := generic_of c :: !seen;
-      (* the object may be of a subclass, whose repr_ (a dataclass's) overrides this one's *)
-      let rec mark (k : cls) =
-        if not k.printed then Implicit.touch ();
-        k.printed <- true;
-        List.iter mark k.subclasses in
-      mark (generic_of c);
+      marks := generic_of c :: !marks;
       let below = ref [] in
       let rec collect (k : cls) = below := k :: !below; List.iter collect k.subclasses in
       collect (generic_of c);
@@ -95,6 +93,12 @@ and printable_now (loc : A.loc) (t : ty) =
     | t -> ok t in
   (* asked once: a class it has seen counts as printable the second time *)
   let printable = t = TAny || ok_top t in
+  (* the object may be of a subclass, whose repr_ (a dataclass's) overrides its class's *)
+  let rec mark (k : cls) =
+    if not k.printed then Implicit.touch ();
+    k.printed <- true;
+    List.iter mark k.subclasses in
+  if printable then List.iter mark !marks;
   if t = TAny then any_use loc "printing it"
   else if not printable && mentions_any t then
     error loc "printing a %s is not supported: its Any values must be narrowed before they are printed" (ty_name t)
