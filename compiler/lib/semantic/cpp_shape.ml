@@ -517,7 +517,7 @@ let deferred_generators (ordered : func list) =
 let order_classes (classes : cls list) : (cls list, cls) result =
   let in_module (d : cls) = List.memq d classes in
   let needs (c : cls) =
-    (match c.base with Some b when in_module b -> [ b ] | _ -> [])
+    (match c.base with Some b when in_module (generic_of b) -> [ generic_of b ] | _ -> [])
     @ List.concat_map (fun f -> List.filter (fun (d : cls) -> d.value && in_module d) (classes_in_ty [] f.fty)) c.fields
   in
   let sorted = ref [] and visiting = ref [] in

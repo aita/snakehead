@@ -1,0 +1,34 @@
+snakehead-sourcemap 1
+file generic_base_match.cppm generic_base_match.py
+20 6 class Box[T]:
+53 10 class IntBox(Box[int]):
+64 15 class Big(IntBox):
+file generic_base_match.impl.cpp generic_base_match.py
+19 11 def twice(self) -> int:
+24 12 return self.x * 2
+f 20 25 11 twice
+56 19 def f(b: Box[int] | None) -> str:
+63 21 case Big():
+65 22 return "big"
+68 23 case IntBox(x=3):
+70 24 return "three"
+73 25 case IntBox() as i:
+80 26 return "int " + str(i.twice())
+87 27 case Box(x):
+89 28 return "box " + str(x)
+91 30 return "none"
+f 57 99 19 f
+102 33 def g(i: IntBox) -> int:
+107 35 case Box(x=v):
+108 36 return v
+f 103 109 33 g
+112 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))
+167 40 b: Box[int] = IntBox(8)
+170 41 b.x += 1
+171 42 b.x //= 2
+174 43 half = Box(7.5)
+177 44 half.x //= 2
+180 45 print(half.x, isinstance(b, IntBox), isinstance(b, Big), type(b) is IntBox)
+186 46 print(hasattr(b, "twice"), getattr(b, "x"), b.x, [type(k).__name__ for k in [b, Box(1), Big(2)]])
+f 113 212 1 <module>
+215 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))

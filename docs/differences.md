@@ -208,7 +208,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `+ - * / // %`, unary `-` and comparisons on constrained type parameters, a generic function as
   a value where the type expected has type parameters of the callee open once the call's
   other arguments are checked,
-  and deriving from a generic class.
+  a dataclass deriving from a generic dataclass, a type parameter named as a generic base's that
+  stands for another type, and `isinstance()` of a `Box[T]` with a class deriving from `Box[int]`.
 - Closures beyond the supported part: `nonlocal` of a variable assigned only after the nested
   function; a closure in a generator sharing a parameter the generator changes (its cell, made
   when a function starts, is not one of the generator's fields yet); generic methods and host

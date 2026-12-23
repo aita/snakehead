@@ -1539,8 +1539,8 @@ and window fc loc (args : expr list) (order : int list) =
 and call fc loc ty callee args order d =
   (* a Protocol's method on a type parameter bound by it (the checker types the receiver as the
      bound): the method of the class the parameter stands for here *)
-  let callee = match callee, args with
-    | Method m, recv :: _ when is_protocol m.mcls ->
+  let callee, args = match callee, args with
+    | Method m, recv :: others when is_protocol m.mcls ->
       let stands = match base_ty (resolve recv.ty) with
         | TClass c when not (is_protocol c) -> Some c
         | _ ->
@@ -1552,9 +1552,10 @@ and call fc loc ty callee args order d =
            | [ c ] -> Some c
            | _ -> None) in
       (match stands with
-       | Some c -> (match find_method c m.mname with Some m' -> Method m' | None -> callee)
-       | None -> callee)
-    | _ -> callee in
+       (* (the receiver as that class: a method of a generic class above it is its instance's) *)
+       | Some c -> (match find_method c m.mname with Some m' -> (Method m', { recv with ty = TClass c } :: others) | None -> (callee, args))
+       | None -> (callee, args))
+    | _ -> (callee, args) in
   match callee with
   | Func ({ extern = Some x; _ } as f) ->
     (* a host function: the glue's native (Host_glue), its arguments' words in a window *)

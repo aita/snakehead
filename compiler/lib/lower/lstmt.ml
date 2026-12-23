@@ -98,7 +98,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, cs = seq fx sx (List.map (fun i -> (arr.(i), "", false)) order) in
     let by_param = Array.make (Array.length arr) (C.Id "") in
     List.iteri (fun k i -> by_param.(i) <- List.nth cs k) order;
-    let call = C.Call (C.Id (cls_cpp bm.mcls ^ "::init_"), Array.to_list by_param) in
+    let call = C.Call (C.Id (cls_cpp (match fx.self_cls with Some c -> as_seen_from c bm.mcls | None -> bm.mcls) ^ "::init_"), Array.to_list by_param) in
     (* the order root's __init__: the fields of the classes above it come first in the object's
        order of first assignments, in the order their __init__s assign them (Semantic.Unset) *)
     let above = match fx.self_cls with

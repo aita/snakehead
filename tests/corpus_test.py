@@ -236,6 +236,8 @@ PROGRAMS += [
     ("constrained", "tests/modules/constrained/constrained.py", "tests/modules/constrained/constrained.py", []),
     # class methods inherited from another module's class, whose cls(...) makes this module's classes
     ("classlevel", "tests/modules/classlevel/classlevel.py", "tests/modules/classlevel/classlevel.py", []),
+    # classes deriving from another module's generic classes
+    ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
     # class constants another module's subclasses give other values, read in the base's methods
     ("classconsts", "tests/modules/classconsts/classconsts.py", "tests/modules/classconsts/classconsts.py", []),
 ]

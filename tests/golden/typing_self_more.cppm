@@ -156,16 +156,12 @@ struct A : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int v{};
 
-    // L43: def __init__(self) -> None:
     void init_();
 
-    // L46: def each(self, k: int) -> Self:
     A* each(snakehead::Int k);
 
-    // L54: def pick(self, other: Self | None = None) -> Self:
     A* pick(A* other = nullptr);
 
-    // L61: def pair(self) -> tuple[Self, int]:
     std::pair<A*, snakehead::Int> pair();
 
     void trace_fields(snakehead::Tracer& t) const;

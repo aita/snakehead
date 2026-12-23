@@ -950,6 +950,17 @@ let is_value_ty = function
    (Box[T]), whose fields and methods it has. *)
 let generic_of c = match c.origin with Some g -> g | None -> c
 
+(* The class of [c]'s chain that is [g] or an instance of it: `Box[int]` for Box, seen from
+   `class IntBox(Box[int])`. [g] itself where there is none. *)
+let as_seen_from (c : cls) (g : cls) =
+  let g = generic_of g in
+  let rec up (k : cls) = if generic_of k == g then Some k else match k.base with Some b -> up b | None -> None in
+  Option.value (up c) ~default:g
+
+(* Whether [c] derives from [g] or from an instance of it: IntBox(Box[int]) from Box *)
+let rec derives (c : cls) (g : cls) =
+  generic_of c == generic_of g || match c.base with Some b -> derives b g | None -> false
+
 (* The class whose objects a Self's are, for a test of an object's class; another as it is. *)
 let unself c = if c.cself then generic_of c else c
 

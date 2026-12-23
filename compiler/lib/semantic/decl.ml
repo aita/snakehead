@@ -127,7 +127,7 @@ let ctor_params c =
     | `Own m -> m.msig.params
     | `Gen d -> dc_init_params d
     | `None -> [] in
-  if c.origin = None && not (List.exists (fun p -> mentions_self p.pty) params) then params else List.map (fun p -> { p with pty = member_ty c p.pty }) params
+  if List.for_all (fun (k : cls) -> k.origin = None) (c :: strict_ancestors c) && not (List.exists (fun p -> mentions_self p.pty) params) then params else List.map (fun p -> { p with pty = member_ty c p.pty }) params
 
 (* __init__ must give every object all its fields before anything can see it:
    a new field is assigned at the top level of __init__ (not under an if or a
@@ -681,6 +681,31 @@ let declare_classes menv mod_name (ordered : A.stmt list) =
 let dc_unsafe_hash : cls list ref = ref []
 let dc_kw_only : cls list ref = ref []
 
+(* `class IntBox(Box[int])`, `class Pair[T](Box[list[T]])`: the base is the instance the class names.
+   A type parameter of the class and one of a generic class above it may share a name only where they
+   are the same type (`class Sub[T](Box[T])`), since a member's type names its class's (Types.member_ty). *)
+let generic_base menv (cls : cls) loc (b : A.expr) =
+  let saved = fctx.type_vars and saved_b = fctx.type_bounds in
+  fctx.type_vars <- List.map (fun (t : A.type_param) -> t.tname) cls.tparams;
+  fctx.type_bounds <- type_param_bounds menv cls.tparams;
+  let t = Fun.protect ~finally:(fun () -> fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> ann_ty menv b) in
+  match t with
+  | TClass ({ origin = Some g; _ } as i) ->
+    if g == cls then error loc "%s cannot derive from itself" cls.cname;
+    if g.ckind <> CKPlain then error loc "deriving from %s is not supported" (ty_name t);
+    cls.base <- Some i;
+    let named = Hashtbl.create 4 in
+    let note n t =
+      match Hashtbl.find_opt named n with
+      | Some u when not (equal_ty t u) ->
+        error loc "the type parameter %s names %s in one class of %s's chain and %s in another: not supported yet; give the type parameter of %s another name"
+          n (ty_name t) cls.cname (ty_name u) cls.cname
+      | _ -> Hashtbl.replace named n t in
+    List.iter (fun (p : A.type_param) -> note p.tname (TVar p.tname)) cls.tparams;
+    List.iter (fun (k : cls) ->
+        if k.origin <> None then List.iter2 (fun (p : A.type_param) a -> note p.tname a) (generic_of k).tparams k.targs) (i :: strict_ancestors i)
+  | t -> error loc "deriving from %s is not supported" (ty_name t)
+
 (* A class's base and decorators (@dataclass, @dataclass(frozen=True, order=True, ...)). *)
 let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
   let structural = match c.bases with
@@ -718,11 +743,13 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
      | Some (GClass bc) ->
        let rec reaches (k : cls) = k == cls || (match k.base with Some x -> reaches x | None -> false) in
        if reaches bc then error loc "%s cannot derive from itself" cls.cname;
+       if bc.tparams <> [] then
+         error loc "the generic class %s needs its type arguments here: %s[%s]" b b (String.concat ", " (List.map (fun (p : A.type_param) -> p.tname) bc.tparams));
        cls.base <- Some bc
      | _ -> error loc "unknown base class %s" b)
-   | [ { desc = A.Subscript _; loc } ] -> error loc "deriving from a generic class is not supported yet"
+   | [ ({ desc = A.Subscript _; loc } as b) ] -> generic_base menv cls loc b
    | _ -> error s.sloc "multiple inheritance is not supported");
-  (match cls.base with Some b when not b.cbuiltin -> b.subclasses <- b.subclasses @ [ cls ] | _ -> ());
+  (match cls.base with Some b when not b.cbuiltin -> let b = generic_of b in b.subclasses <- b.subclasses @ [ cls ] | _ -> ());
   List.iter (fun (d : A.expr) ->
       cls.decorators <- cls.decorators @ [ d.loc ];
       match d.desc with
@@ -754,7 +781,16 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
   if cls.dorder && not cls.deq then error s.sloc "@dataclass(order=True) needs eq=True (CPython raises ValueError)";
   (* a generated __hash__ (an explicit one wins, class_members): eq and frozen, or unsafe_hash;
      a NamedTuple hashes as its tuple instead (Structural.nt_decls) *)
-  cls.dhash <- cls.dataclass && cls.ckind = CKPlain && (List.memq cls !dc_unsafe_hash || (cls.deq && cls.frozen))
+  cls.dhash <- cls.dataclass && cls.ckind = CKPlain && (List.memq cls !dc_unsafe_hash || (cls.deq && cls.frozen));
+  (* the instances made of it already (a class above it derives from `Box[Item[int]]`) *)
+  List.iter (fun (i : cls) ->
+      if (match i.origin with Some g -> g == cls | None -> false) then begin
+        i.base <- instance_base cls i.targs;
+        i.dataclass <- cls.dataclass; i.frozen <- cls.frozen; i.deq <- cls.deq; i.dorder <- cls.dorder; i.drepr <- cls.drepr;
+        i.dhash <- cls.dhash; i.dslots <- cls.dslots; i.dnoinit <- cls.dnoinit; i.ckind <- cls.ckind
+      end) pctx.instances;
+  if cls.dataclass && (match cls.base with Some b -> List.exists (fun (k : cls) -> k.origin <> None && k.dataclass) (b :: strict_ancestors b) | None -> false) then
+    error s.sloc "a dataclass deriving from a generic dataclass is not supported yet"
 
 (* The module's constants (NAME: Final = value of literals and constants); its other variables
    are the initialisation's (Check.module_init). *)
@@ -1398,7 +1434,9 @@ let overrides classes =
                 error m.mloc "%s overrides %s.%s, a %s, with a %s: not supported" m.mname bm.mcls.cname m.mname (kind bm) (kind m)
               | Some bm when bm.mcls.chost = None ->
                 let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
-                if not (same_signature bm.msig m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
+                let seen = { params = List.map (fun p -> { p with pty = member_ty b p.pty }) bm.msig.params; ret = member_ty b bm.msig.ret } in
+                let seen = if signature_names_self bm.msig then bm.msig else seen in
+                if not (same_signature seen m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
                 (* Self in an override: C++ takes another class's pointer as a result only *)
                 let inside t = match t with TClass _ | TOptional (TClass _) -> false | t -> mentions_self t in
                 if List.exists (fun p -> mentions_self p.pty) (bm.msig.params @ m.msig.params) then

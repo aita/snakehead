@@ -1096,6 +1096,7 @@ and self_type_of (c : cls) = if fctx.self_type && c.origin = None then self_clas
 and self_result fs loc (c : cls) (owner : cls) (raw : ty) (call : ty -> expr) =
   if not (mentions_self raw) || generic_of c == generic_of owner then call (member_ty c raw)
   else begin
+    let owner = as_seen_from c owner in
     let narrow (x : expr) = call_builtin (Narrow (TClass (generic_of c))) (TClass c) loc [ x ] in
     match raw with
     | TClass _ -> narrow (call (TClass owner))
@@ -1232,7 +1233,7 @@ and const_getter fs loc (o : cls) attr =
   let root = root o in
   let name = Class_consts.getter attr (Decl.depth root) in
   let has (k : cls) = List.find_opt (fun (m : meth) -> m.mname = name) k.methods in
-  let own = List.filter (fun (k : cls) -> subclass k root && Hir.own_attribute k attr && k.origin = None) !all_classes in
+  let own = List.filter (fun (k : cls) -> derives k root && Hir.own_attribute k attr && k.origin = None) !all_classes in
   let own = List.stable_sort (fun a b -> compare (Decl.depth a) (Decl.depth b)) own in
   List.iter (fun (k : cls) ->
       if has k = None && constant_known k attr then begin
@@ -1297,7 +1298,7 @@ and constant_getters fs classes =
             check_constant_type c.cloc (constant_value fs c.cloc c attr).ty o (constant_value fs c.cloc o attr).ty;
             List.iter (fun (k : cls) ->
                 if List.exists (fun (m : meth) -> m.mname = Class_consts.getter attr (Decl.depth k)) k.methods then ignore (const_getter fs c.cloc k attr))
-              (strict_ancestors c))
+              (List.map generic_of (strict_ancestors c)))
         (List.map (fun (k : const) -> k.kname) c.classvars @ List.map fst c.moved)) classes
 
 and check_attribute fs loc (base : A.expr) attr =
@@ -4097,6 +4098,9 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
     | _ -> error t.A.loc "isinstance() of a %s takes a class (or a tuple of classes) here" (ty_name x.ty) in
   if d.tparams <> [] then error t.A.loc "isinstance() with the generic class %s is not supported yet" d.cname;
   if d.value then error t.A.loc "isinstance() with the value dataclass %s: an object of %s is never one" d.cname c.cname;
+  if (not (subclass c d || subclass d c)) && derives d c && (c.tparams <> [] || List.exists has_type_var c.targs) then
+    error t.A.loc "isinstance() of a %s with %s, a class deriving from an instance of %s, is not supported yet where its type arguments are type parameters"
+      (ty_name x.ty) d.cname (generic_of c).cname;
   if subclass c d then mk (IsNone (x, false)) TBool loc   (* an optional x: anything but None is one *)
   else if subclass d c then mk (InstanceOf (x, d)) TBool loc
   else if plain_read x then mk (Bool false) TBool loc   (* unrelated classes: single inheritance, no object is both *)
@@ -6758,8 +6762,9 @@ and super_init fs loc (st : A.stmt) =
       one SuperInit
     | Some m ->
       if is_dinit m then check_positional loc b args;
-      let xs, order = bind_args fs loc m.msig.params args kws in
-      let xs = if is_dinit m then fill_factories b m.msig.params xs else xs in
+      let params = List.map (fun p -> { p with pty = member_ty b p.pty }) m.msig.params in
+      let xs, order = bind_args fs loc params args kws in
+      let xs = if is_dinit m then fill_factories b params xs else xs in
       one (BaseInit (m, xs, order))
     | None when subclass b Exceptions.base_exc -> one (exception_init fs loc args kws)
     | None -> if args <> [] || kws <> [] then error loc "%s has no __init__ taking arguments" b.cname; one SuperInit)
@@ -6934,6 +6939,9 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     match t.e with
     | Field (obj, c, fld) ->
       if c.frozen then error loc "%s is frozen" c.cname;
+      (* (a field of a generic class, on an instance: of the type it has there) *)
+      let fty = member_ty c fld.fty in
+      let fld = if equal_ty fty fld.fty then fld else { fld with fty } in
       one (AugField (obj, c, fld, op, combine t))
     | Call (Method m, [ obj ], _) when is_property m && property_setter m <> None ->
       (* a property with a setter: obj.f = obj.f op v, obj evaluated once and first, as
@@ -7698,9 +7706,11 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
     | Some (GClass d) ->
       let tests, c =
         match ty with
-        | TClass c when subclass (generic_of c) d -> ([], c)
-        | TOptional (TClass c) when subclass (generic_of c) d -> ([ MTest (a_cmp path A.IsNot (none l) l) ], c)
-        | (TClass c | TOptional (TClass c)) when subclass d (generic_of c) -> ([ MTest (isinstance path ce l) ], d)
+        | TClass c when derives c d -> ([], c)
+        | TOptional (TClass c) when derives c d -> ([ MTest (a_cmp path A.IsNot (none l) l) ], c)
+        | (TClass c | TOptional (TClass c)) when subclass d c || subclass d (generic_of c) -> ([ MTest (isinstance path ce l) ], d)
+        | (TClass c | TOptional (TClass c)) when derives d c && (c.tparams <> [] || List.exists has_type_var c.targs) ->
+          error l "%s() on a %s, whose type arguments are type parameters, is not supported yet" n (ty_name ty)
         | TUnion ts when List.exists (function TClass m -> m == d | _ -> false) ts -> ([ MTest (isinstance path ce l) ], d)
         (* a subclass of a member class: isinstance narrows the subject to it *)
         | TUnion ts when List.exists (function TClass m -> not m.value && subclass d (generic_of m) | _ -> false) ts -> ([ MTest (isinstance path ce l) ], d)

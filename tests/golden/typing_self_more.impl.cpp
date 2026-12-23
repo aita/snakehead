@@ -121,6 +121,79 @@ void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->self_);
 }
 
+void A::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->v);
+}
+
+const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
+                                   &A::descriptor};
+const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+                                          snakehead::type_id("__main__", "A"),
+                                          snakehead::Kind::Class, 0,
+                                          snakehead::object_offset_of<A>};
+
+// L68: def go(self) -> Self:
+B* B::go()
+{
+    static constexpr snakehead::Function fn_{"go", "typing_self_more.py", 68};
+    SNK_FRAME(B*);
+    SNK_ENTER();
+    // L69: return self.each(3).pick(self).pick()
+    SNK_ROOTS(depth_.context(), decltype(this), A*, B*, A*, B*, A*, B*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    A* each_1 = each(3);
+    snakehead::shadow::root<1>(snk_roots_, each_1);
+    SNK_CHECK(69);
+    snakehead::shadow::safe_point();
+    B* tmp_1 = snakehead::narrow_object<B, A>(each_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, each_1);
+    SNK_CHECK(69);
+    snakehead::shadow::safe_point();
+    A* pick_1 = tmp_1->pick(this);
+    snakehead::shadow::root<3>(snk_roots_, pick_1);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    SNK_CHECK(69);
+    snakehead::shadow::safe_point();
+    B* tmp_2 = snakehead::narrow_object<B, A>(pick_1);
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, pick_1);
+    SNK_CHECK(69);
+    snakehead::shadow::safe_point();
+    A* pick_2 = tmp_2->pick(nullptr);
+    snakehead::shadow::root<5>(snk_roots_, pick_2);
+    SNK_CHECK(69);
+    snakehead::shadow::safe_point();
+    B* tmp_3 = snakehead::narrow_object<B, A>(pick_2);
+    snakehead::shadow::root<6>(snk_roots_, tmp_3);
+    snakehead::shadow::root<5>(snk_roots_, pick_2);
+    SNK_CHECK(69);
+    snakehead::shadow::safe_point();
+    return tmp_3;
+}
+
+// L65: class B(A):
+snakehead::Int B::snk_h_get1_w()
+{
+    static constexpr snakehead::Function fn_{"$get1_w", "typing_self_more.py", 65};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    return B::w;
+}
+
+void B::trace_fields(snakehead::Tracer& t) const
+{
+    A::trace_fields(t);
+}
+
+const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
+                                   false, 0, &B::descriptor};
+const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+                                          snakehead::type_id("__main__", "B"),
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<B>,
+                                          1, snakehead::ancestors<A>};
+
 // L43: def __init__(self) -> None:
 void A::init_()
 {
@@ -219,79 +292,6 @@ std::pair<A*, snakehead::Int> A::pair()
     SNK_ENTER();
     return {this, v};
 }
-
-void A::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->v);
-}
-
-const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
-                                   &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "A"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<A>};
-
-// L68: def go(self) -> Self:
-B* B::go()
-{
-    static constexpr snakehead::Function fn_{"go", "typing_self_more.py", 68};
-    SNK_FRAME(B*);
-    SNK_ENTER();
-    // L69: return self.each(3).pick(self).pick()
-    SNK_ROOTS(depth_.context(), decltype(this), A*, B*, A*, B*, A*, B*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    A* each_1 = each(3);
-    snakehead::shadow::root<1>(snk_roots_, each_1);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
-    B* tmp_1 = snakehead::narrow_object<B, A>(each_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, each_1);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
-    A* pick_1 = tmp_1->pick(this);
-    snakehead::shadow::root<3>(snk_roots_, pick_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
-    B* tmp_2 = snakehead::narrow_object<B, A>(pick_1);
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
-    snakehead::shadow::root<3>(snk_roots_, pick_1);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
-    A* pick_2 = tmp_2->pick(nullptr);
-    snakehead::shadow::root<5>(snk_roots_, pick_2);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
-    B* tmp_3 = snakehead::narrow_object<B, A>(pick_2);
-    snakehead::shadow::root<6>(snk_roots_, tmp_3);
-    snakehead::shadow::root<5>(snk_roots_, pick_2);
-    SNK_CHECK(69);
-    snakehead::shadow::safe_point();
-    return tmp_3;
-}
-
-// L65: class B(A):
-snakehead::Int B::snk_h_get1_w()
-{
-    static constexpr snakehead::Function fn_{"$get1_w", "typing_self_more.py", 65};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    return B::w;
-}
-
-void B::trace_fields(snakehead::Tracer& t) const
-{
-    A::trace_fields(t);
-}
-
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
-                                   false, 0, &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "B"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<B>,
-                                          1, snakehead::ancestors<A>};
 
 // L47: def add(n: int) -> None:
 void add_closure_0::operator()(snakehead::Int n)

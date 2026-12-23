@@ -404,7 +404,21 @@ are rejected.
   (reference fields, a base class): the checker rejects assignments to its fields. A closure
   in a method of a generic class, or in a generic method, is a struct template whose
   `operator()` is defined after the class (`template <class T> T same_closure<T>::operator()()`).
-  Not yet: deriving from a generic class (`class IntBox(Box[int])`).
+  A class may derive from an instance (below).
+- **Deriving from an instance of a generic class** (`tests/cases/generic_base.py`,
+  `generic_base_match.py`, `tests/modules/genericbase`): `class IntBox(Box[int])`,
+  `class Pairs[K, V](Box[tuple[K, V]])`, a class below either. In C++ the base is the instance
+  (`struct IntBox : Box<Int>`). The class's base in the HIR is that instance (`cls.base`,
+  `Decl.generic_base`; an instance of a generic class has its base's in its own arguments,
+  `Types.instance_base`), and `Types.member_ty` reads an inherited member's type through the
+  instances of the chain. An `IntBox` is a `Box[int]`; an override has the base's signature with
+  `int` for `T` and is virtual in the template, so a method of `Box` calls it; `super()`, constants,
+  static and class methods, properties, generators, `isinstance` and `match` work as below an
+  ordinary class.
+  Not yet: a dataclass deriving from a generic dataclass (an ordinary class may), `==` on objects of
+  a class below a generic dataclass, a type parameter that has the name of a base's and stands for
+  another type (`class Lists[T](Box[list[T]])`: name it U), and `isinstance` or a class pattern of
+  a `Box[T]` with `IntBox` inside generic code.
 
 A generic function becomes a C++ function template; a call names its type arguments
 (`first<snakehead::Int>(xs)`), since deduction would take an int literal as `int`. A generic class
