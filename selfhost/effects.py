@@ -138,6 +138,8 @@ BUILTIN_BASES = [
     ("UnicodeEncodeError", "UnicodeError"),
 ]
 
+# (a list's methods of these names too, as in the compiler)
+RESIZES = frozenset(["append", "extend", "insert", "pop", "remove", "clear", "erase", "erase_slice", "set_slice"])
 VALUE_ERROR = frozenset(
     [
         "snakehead::parse_int", "snakehead::parse_float", "snakehead::chr", "snakehead::pow_mod", "snakehead::str_maketrans",
@@ -696,6 +698,11 @@ class Effects:
     def runtime_raises(self, b: Builtin) -> list[Cls]:
         """The classes the runtime's own functions raise, by their C++ name."""
         name = b.cpp
+        if self.program.ffi and name in RESIZES:
+            return self.err("BufferError") + self.function_raises(b, name)
+        return self.function_raises(b, name)
+
+    def function_raises(self, b: Builtin, name: str) -> list[Cls]:
         if name in VALUE_ERROR:
             return self.err("ValueError")
         match name:
@@ -727,7 +734,7 @@ class Effects:
                 return self.err("IndexError", "KeyError", "ValueError")
             case "remove":
                 return self.err("ValueError", "KeyError")
-            case "snakehead::list_fsum" | "snakehead::sorted" | "sort" | "snakehead::py_contains" | "snakehead::py_count":
+            case "clear" | "snakehead::list_fsum" | "snakehead::sorted" | "sort" | "snakehead::py_contains" | "snakehead::py_count":
                 return []
             case "snakehead::sys::setrecursionlimit":
                 return self.err("ValueError", "OverflowError", "RecursionError")
@@ -951,6 +958,10 @@ class Effects:
         match op, t:
             case "mult", (TStr() | TBytes()):
                 return self.err("MemoryError", "OverflowError")
+            case "mult", TByteArray() if self.program.ffi:
+                return self.err("MemoryError", "BufferError")
+            case "add", TByteArray() if self.program.ffi:
+                return self.err("BufferError")
             case "mult", (TByteArray() | TList()):
                 return self.err("MemoryError")
             case ("add" | "sub" | "mult"), (TInt() | TVar()):

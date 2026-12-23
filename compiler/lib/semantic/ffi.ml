@@ -215,6 +215,8 @@ let defined : defined list ref = ref []
 (* The same of a program read from its HIR's JSON (Hirjson), which has no cdefs: whether C may
    call the program, and its functions that C calls (module, name). Lifetime: one program. *)
 let read_called_by_c : (string * string) list option ref = ref None
+(* and whether that program has such modules (in_use) *)
+let read_in_use = ref false
 let called_by_c in_module pyname =
   match !read_called_by_c with
   | Some fs -> List.mem (in_module, pyname) fs
@@ -224,12 +226,12 @@ let called_by_c in_module pyname =
 let resets : (unit -> unit) list ref = ref []
 let on_reset (l : 'a list ref) = resets := (fun () -> l := []) :: !resets; l
 
-let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; defined := []; read_called_by_c := None; List.iter (fun f -> f ()) !resets
+let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; defined := []; read_called_by_c := None; read_in_use := false; List.iter (fun f -> f ()) !resets
 
 let is_module n = Hashtbl.mem modules n
 (* Whether the program has such a module: ffi.from_buffer may lend a bytearray, whose resizing
    raises BufferError meanwhile *)
-let in_use () = Hashtbl.length modules > 0
+let in_use () = Hashtbl.length modules > 0 || !read_in_use
 let find n = Hashtbl.find modules n
 let imports_of cname = Option.value (Hashtbl.find_opt imports cname) ~default:[]
 

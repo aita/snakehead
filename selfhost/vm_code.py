@@ -385,10 +385,10 @@ def default_word(g: Gen, b: bytearray, d: Expr | None) -> None:
             u8(b, 6)
             u32(b, len(data))
             b.extend(data)
-        case Local(v) if v.is_global:  # computed where the def ran
+        case Local(made) if made.is_global:  # computed where the def ran
             u8(b, 9)
-            u32(b, global_index(g, v, d.line))
-            u32(b, type_index(g, v.ty, d.line))
+            u32(b, global_index(g, made, d.line))
+            u32(b, type_index(g, made.ty, d.line))
         case _:
             u8(b, 7)
 

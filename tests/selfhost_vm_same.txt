@@ -47,6 +47,7 @@ class_attributes
 class_constant_names
 class_constants
 class_constants_body
+class_constants_unpacked
 class_constants_values
 class_features
 class_level_final
@@ -142,6 +143,8 @@ decorators_values
 decorators_wrappers
 decorplaces
 deep
+default_values_computed
+defaults
 dict_comp_order
 dict_eval_order
 dict_key_changes_table
@@ -435,6 +438,7 @@ match_or_nested
 match_or_tested
 match_statements
 match_subclass_patterns
+match_subject_field
 math_log_bigint
 maybeset
 member_spellings
@@ -454,6 +458,10 @@ nan_elements_dynamic
 nan_sign_formats
 nan_tuples_by_value
 narrow_unions
+narrowed_by_assignment
+narrowed_by_assignment_asked
+narrowed_by_assignment_shared
+narrowed_by_assignment_tests
 narrowed_lazily
 narrowed_none_attribute
 narrowing_after_calls
@@ -501,6 +509,7 @@ raise_fault
 raising_operand_order
 raising_operations
 raising_values
+range_computed_step
 range_limits
 range_nested_big
 range_proofs
@@ -566,6 +575,7 @@ special_methods
 special_methods_aug
 special_methods_generic
 special_methods_truth
+star_args_order
 star_targets
 star_targets_module
 std_abc
@@ -576,6 +586,7 @@ std_collections_more
 std_copy
 std_counted_args
 std_counter
+std_datetime
 std_deepcopy_fields
 std_defaultdict
 std_deque
@@ -601,6 +612,9 @@ std_sys_maxsize
 std_textwrap
 std_time
 std_traceback
+std_traceback_frames
+std_traceback_generators
+std_traceback_text
 step_without_alloc
 stop_iteration_value
 storage_given_back
@@ -638,6 +652,7 @@ timeclash
 toplevel
 trace_pair_value_structs
 tracebacks
+tryimport
 tuple_concat
 tuple_len_truth
 tuple_of_ops
@@ -672,6 +687,7 @@ unpack_other_types
 unpacked_in_loops
 unpacked_loop_roots
 value_aug_operator
+value_operator_keeps
 value_optional_alias
 value_optional_fields
 varargs
@@ -686,6 +702,7 @@ vm_dynamic_basics
 vm_dynamic_bigint
 vm_dynamic_builtins
 vm_dynamic_calls
+vm_dynamic_class_unpacked
 vm_dynamic_classes
 vm_dynamic_compare
 vm_dynamic_compat_builtins
@@ -703,6 +720,7 @@ vm_dynamic_cycles
 vm_dynamic_dataclass
 vm_dynamic_dataclass_hash
 vm_dynamic_decorators
+vm_dynamic_defaults_computed
 vm_dynamic_dicts
 vm_dynamic_eq_object
 vm_dynamic_equals_none

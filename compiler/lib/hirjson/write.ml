@@ -601,6 +601,7 @@ let to_string ~source ({ name = pname; root; modules } as p : program) =
   key false "called_by_c" (opt (list (func w)) (if Semantic.Ffi.may_call_back () then
                                                  Some (List.filter (fun (f : Hir.func) -> Semantic.Ffi.called_by_c f.fmod f.name) (program_funcs p))
                                                else None));
+  key false "ffi" (bool (Semantic.Ffi.in_use ()));
   key false "default_ne" (list (fun (c, m) -> obj [ ("class", cls w c); ("method", meth w m) ]) !ne_defaults);
   key false "tuple_orders" (rows (fun (md, c, m) -> obj [ ("module", str md); ("class", str c); ("method", str m) ])
                               (sorted_keys nt_order_used));
