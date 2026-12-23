@@ -8,7 +8,8 @@ lowering to MIR, translation to C, the first of them in 0.5. This note fixes onl
 language**, so that code can be written in it before those tools exist. Mini-C++ is C++20: until
 then clang, GCC, MSVC and Emscripten compile it as they compile everything else.
 
-Nothing here is built. What it proposes to change of what was decided is in section 6.
+**Decided (owner, 2026-12-23):** the runtime's core is written in mini-C++, not in C (section 6). The
+rest is proposed, and nothing here is built.
 
 ## 1. Two profiles
 
@@ -127,8 +128,8 @@ differs by system goes into the port layer. The collector has some 90 `#if`s now
 ## 6. What it changes
 
 - **Decided: "pointer arithmetic is left out".** Stays; section 3's operations are added.
-- **Decided: the runtime's core is written in C, the rest in Python.** With the system profile fixed, the
-  core can be written in mini-C++ as well. The reasons given against C++ there were its ABI runtime
+- **The runtime's core is written in mini-C++** (decided 2026-12-23), in place of the earlier decision
+  for C; the rest stays in Python, the port layer in C. The reasons given against C++ there were its ABI runtime
   (`operator new`, guards of local statics, pure virtual calls) and the need for a C++ compiler. The
   first are not in the subset. The second holds until the translation to C exists.
 
@@ -140,11 +141,11 @@ differs by system goes into the port layer. The collector has some 90 `#if`s now
 | Today's code | rewritten | narrowed file by file, each step tested |
 | Compiled into the program with the C++ layer | through a C ABI, or link-time optimisation | directly |
 
-  **Recommended: mini-C++**, because the collector is the code that gains most from an
+  Why mini-C++: the collector is the code that gains most from an
   interpreter that reports every use after free and every missing root, and because today's
   sources can be moved step by step. The cost is that a C-only distribution waits for the
-  translation, which then needs a fixed place in the order of the work; now it is "any time after
-  the reader".
+  translation, which now needs a fixed place in the order of the work; until now it was "any time
+  after the reader".
 
 ## 7. Until the reader exists
 
@@ -179,8 +180,8 @@ writing it in the system profile costs least.
 ## 8. To decide
 
 1. The system profile and its closed set of operations (sections 1 and 3).
-2. The core in mini-C++ or in C (section 6).
-3. If in mini-C++: the place of the translation to C in the order of the work. Proposed: directly
+2. ~~The core in mini-C++ or in C~~: mini-C++ (2026-12-23).
+3. The place of the translation to C in the order of the work. Proposed: directly
    after the reader and the interpreter.
 4. Whether the header-only C++ layer may include system-profile functions as `inline` ones (proposed:
    yes, for allocation's fast path and the barrier).
