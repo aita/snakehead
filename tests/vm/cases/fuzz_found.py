@@ -1,5 +1,7 @@
 """What the VM did otherwise than CPython, found by tests/fuzz: each a small function."""
 
+from collections.abc import Iterator
+
 LOG: list[int] = []
 
 
@@ -43,6 +45,19 @@ def big_elements() -> None:
     print(sorted(set(xs)), len(frozenset(xs)), 2**63 in set(xs))
 
 
+def counted(n: int) -> Iterator[int]:
+    LOG.append(100)
+    for i in range(n):
+        yield i
+
+
+def next_default() -> None:
+    # next(g, d) evaluated d after the generator, and only when it had ended
+    LOG.clear()
+    print(next(counted(1), tr(1, 5)), next(counted(0), tr(2, 6)), LOG)
+
+
 extreme_of_none()
 big_elements()
 comprehension_order()
+next_default()

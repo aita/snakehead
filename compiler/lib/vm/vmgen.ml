@@ -618,13 +618,17 @@ type loop = {
 type cleanup =
   | Fin of stmt list
   | Close of int
-  | Exit of int * ty * meth * (int * int) list ref * A.loc
-      (** a with's __exit__(None, None, None) on its manager (in that register); the code ranges
-          it was copied to, which the with's handler leaves out (what that __exit__ raises is
-          not given to it again) *)
+  | Exit of int * ty * meth * A.loc
+      (** a with's __exit__(None, None, None) on its manager (in that register) *)
   | Handled of int
       (** an except clause's body (or a finally run with an exception): the exception handled
           before it (in that register) is the one being handled again (exc.leave) *)
+  | Nothing  (** a try body with except clauses: only left *)
+
+(* A statement around whose code handlers cover: its cleanup, and the ranges of that code which
+   are outside it all the same. A jump leaving it copies its cleanup, and those of the statements
+   around it, to where the jump is: what they raise is not this statement's to handle. *)
+type region = { cleanup : cleanup; holes : (int * int) list ref }
 
 type fc = {
   mutable code : int array;
@@ -636,7 +640,7 @@ type fc = {
   mutable line : int;
   mutable handlers : handler list;  (* in order *)
   mutable loops : loop list;
-  mutable finallies : cleanup list;  (* the cleanups of the statements around, innermost first *)
+  mutable finallies : region list;  (* the regions of the statements around, innermost first *)
   echo : bool;  (* the REPL's chunk: echo an expression statement's value *)
   mutable self_reg : int;  (* where self is: 0 in a method, after the captures in a closure *)
   mutable yields : ty;  (** a generator function's: what it yields (TNone otherwise) *)
@@ -656,6 +660,22 @@ let word fc w =
   end;
   fc.code.(fc.pc) <- w land 0xffffffff;
   fc.pc <- fc.pc + 1
+
+let enter_region fc cleanup =
+  let holes = ref [] in
+  fc.finallies <- { cleanup; holes } :: fc.finallies;
+  holes
+
+let leave_region fc = fc.finallies <- List.tl fc.finallies
+
+(* The handler of a region's code from [start] to [stop], its holes left out. *)
+let add_handler fc ~start ~stop holes ~cls ~target ~reg =
+  let rec ranges from = function
+    | (a, b) :: rest -> (from, a) :: ranges b rest
+    | [] -> [ (from, stop) ] in
+  List.iter (fun (a, b) ->
+      if b > a then fc.handlers <- fc.handlers @ [ { hstart = a; hend = b; htarget = target; hcls = cls; hreg = reg } ])
+    (ranges start (List.filter (fun (a, b) -> a >= start && b <= stop) (List.sort Stdlib.compare holes)))
 
 let reg_check loc r = if r > 255 then unsupported loc "a function that needs more than 256 registers"
 
@@ -2504,10 +2524,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     (match o with
      | "next" -> abc fc "LOADNIL" sent 0 0; resume 0
      | "next_or" ->
+       (* the default is evaluated first, as any argument *)
+       let dflt = temp loc fc in
+       into fc (arg 1) dflt;
        abc fc "LOADNIL" sent 0 0;
        resume 1;
        let j = jump fc "JF" (base + 1) in
-       into fc (arg 1) base;
+       abc fc "MOV" base dflt 0;
        let over = jump fc "JMP" 0 in
        patch fc j (here fc);
        (* next(g, d) of a union of what g yields and d's type: the value yielded boxed *)
@@ -2915,7 +2938,7 @@ and stmt fc (s : stmt) =
      let sent = temp loc fc in
      abc fc "LOADNIL" sent 0 0;
      let t = temps loc fc 2 in
-     if owned then fc.finallies <- Close g :: fc.finallies;
+     let holes = if owned then enter_region fc (Close g) else ref [] in
      let top = here fc in
      abc fc "RESUME" t g sent;
      word fc 1;
@@ -2924,7 +2947,7 @@ and stmt fc (s : stmt) =
      loop_body fc body ~cont:(fun () -> ()) ~top;
      patch fc jt (here fc);
      let region_end = here fc in
-     if owned then fc.finallies <- List.tl fc.finallies;
+     if owned then leave_region fc;
      patch_breaks fc;
      (* a break lands here too: let go of it (nothing to do when it ended); what its close
         raises is reported as ignored, as CPython reports it *)
@@ -2934,7 +2957,7 @@ and stmt fc (s : stmt) =
        (* an exception leaving the loop lets go of it too, then goes on *)
        let over = jump fc "JMP" 0 in
        let e = temp loc fc in
-       fc.handlers <- fc.handlers @ [ { hstart = top; hend = region_end; htarget = here fc; hcls = -1; hreg = e } ];
+       add_handler fc ~start:top ~stop:region_end !holes ~cls:(-1) ~target:(here fc) ~reg:e;
        abc fc "RESUME" t g sent;
        word fc 5;
        abc fc "RERAISE" e 0 0;
@@ -3090,20 +3113,20 @@ and run_finallies fc n =
     if k > 0 then match fs with
       | c :: rest ->
         let saved = fc.finallies in
+        let from = here fc in
         fc.finallies <- rest;
-        (match c with
+        (match c.cleanup with
          | Fin f -> stmts fc f
          | Close g ->
            let t = temps A.no_loc fc 2 in
            abc fc "RESUME" t g g;
            word fc 5
-         | Exit (m, mty, exit_, holes, wloc) ->
-           let from = here fc in
-           with_exit fc wloc m mty exit_ None;
-           holes := (from, here fc) :: !holes
-         | Handled prev -> handling_leave fc A.no_loc prev);
+         | Exit (m, mty, exit_, wloc) -> with_exit fc wloc m mty exit_ None
+         | Handled prev -> handling_leave fc A.no_loc prev
+         | Nothing -> ());
         fc.finallies <- saved;
-        go (k - 1) rest
+        go (k - 1) rest;
+        c.holes := (from, here fc) :: !(c.holes)
       | [] -> () in
   go n fc.finallies
 
@@ -3118,16 +3141,16 @@ and handling fc loc e body =
   abc fc "MOV" w e 0;
   abx fc "CALLN" w 1; word fc (native "exc.enter");
   abc fc "MOV" prev w 0;
-  fc.finallies <- Handled prev :: fc.finallies;
+  let holes = enter_region fc (Handled prev) in
   let start = here fc in
   body ();
   let stop = here fc in
-  fc.finallies <- List.tl fc.finallies;
+  leave_region fc;
   handling_leave fc loc prev;
   if stop > start then begin
     let over = jump fc "JMP" 0 in
     let e2 = temp loc fc in
-    fc.handlers <- fc.handlers @ [ { hstart = start; hend = stop; htarget = here fc; hcls = -1; hreg = e2 } ];
+    add_handler fc ~start ~stop !holes ~cls:(-1) ~target:(here fc) ~reg:e2;
     handling_leave fc loc prev;
     abc fc "RERAISE" e2 0 0;
     patch fc over (here fc)
@@ -3178,23 +3201,16 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
     | _ -> enter.msig.ret in
   call fc loc ety (Method enter) [ reg_local fc mreg m.ty loc ] [ 0 ] entered;
   (match v with Some v -> assign fc loc v (reg_local fc entered ety loc) | None -> ());
-  let holes = ref [] in
-  fc.finallies <- Exit (mreg, m.ty, exit_, holes, loc) :: fc.finallies;
+  let holes = enter_region fc (Exit (mreg, m.ty, exit_, loc)) in
   let start = here fc in
   stmts fc body;
   let stop = here fc in
-  fc.finallies <- List.tl fc.finallies;
+  leave_region fc;
   with_exit fc loc mreg m.ty exit_ None;
   let over = jump fc "JMP" 0 in
   (* an exception leaving the body (not one an __exit__ copied for a jump raises) *)
   let e = temp loc fc in
-  let target = here fc in
-  let rec ranges from = function
-    | (a, b) :: rest -> (from, a) :: ranges b rest
-    | [] -> [ (from, stop) ] in
-  List.iter (fun (a, b) ->
-      if b > a then fc.handlers <- fc.handlers @ [ { hstart = a; hend = b; htarget = target; hcls = -1; hreg = e } ])
-    (ranges start (List.sort Stdlib.compare !holes));
+  add_handler fc ~start ~stop !holes ~cls:(-1) ~target:(here fc) ~reg:e;
   let saved = fc.top in
   let recv = reg_local fc mreg m.ty loc in
   let args = recv :: List.mapi (fun i (p : param) ->
@@ -3213,9 +3229,11 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
 
 and try_ fc loc body hs orelse fin =
   let start = here fc in
-  if fin <> [] then fc.finallies <- Fin fin :: fc.finallies;
+  let holes = if fin <> [] then enter_region fc (Fin fin) else ref [] in
   let inner_start = here fc in
+  let inner_holes = enter_region fc Nothing in
   stmts fc body;
+  leave_region fc;
   let inner_end = here fc in
   let to_else = jump fc "JMP" 0 in
   let ends = ref [] in
@@ -3224,7 +3242,7 @@ and try_ fc loc body hs orelse fin =
       let reg = match h.hvar with Some v -> reg_of loc fc v | None -> temp loc fc in
       List.iter (fun c ->
           let cls = if c.cbuiltin && c.cname = "BaseException" then -1 else classref c in
-          fc.handlers <- fc.handlers @ [ { hstart = inner_start; hend = inner_end; htarget = target; hcls = cls; hreg = reg } ])
+          add_handler fc ~start:inner_start ~stop:inner_end !inner_holes ~cls ~target ~reg)
         h.hclasses;
       handling fc loc reg (fun () -> stmts fc h.hbody);
       ends := jump fc "JMP" 0 :: !ends) hs;
@@ -3232,14 +3250,14 @@ and try_ fc loc body hs orelse fin =
   stmts fc orelse;
   List.iter (fun j -> patch fc j (here fc)) !ends;
   if fin <> [] then begin
-    fc.finallies <- List.tl fc.finallies;
+    leave_region fc;
     let region_end = here fc in
     (* normal completion: the finally, then on *)
     stmts fc fin;
     let over = jump fc "JMP" 0 in
     (* any exception in the body, the handlers or else: the finally, then raised again *)
     let e = temp loc fc in
-    fc.handlers <- fc.handlers @ [ { hstart = start; hend = region_end; htarget = here fc; hcls = -1; hreg = e } ];
+    add_handler fc ~start ~stop:region_end !holes ~cls:(-1) ~target:(here fc) ~reg:e;
     handling fc loc e (fun () -> stmts fc fin);
     abc fc "RERAISE" e 0 0;
     patch fc over (here fc)
