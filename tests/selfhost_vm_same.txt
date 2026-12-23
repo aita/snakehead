@@ -20,6 +20,7 @@ assignment_expr_suspend
 assignment_expr_top
 assignment_expr_uses
 attr_narrowing
+aug_reflected
 big_displays
 big_int_owners
 bigint_exception_args
@@ -144,12 +145,14 @@ decorplaces
 deep
 dict_comp_order
 dict_eval_order
+dict_get_union
 dict_key_changes_table
 dict_key_hashes
 dict_keys_taken
 dict_methods
 dict_pop_none
 dict_popitem_in_eq
+dict_reversed
 dict_unpack
 dict_views
 driven
@@ -506,6 +509,7 @@ privateconst
 properties
 property_setters
 protocol_in_union
+protocol_isinstance
 protocol_name_field
 protocol_name_hidden
 protocol_prototype
@@ -581,6 +585,7 @@ special_methods
 special_methods_aug
 special_methods_generic
 special_methods_truth
+star_args_order
 star_targets
 star_targets_module
 std_abc
@@ -668,6 +673,7 @@ two_phase
 type_aliases
 type_checking_annotations
 type_checking_reads
+type_name_union
 type_values
 typechecking
 typed_dicts
@@ -686,13 +692,16 @@ union_fields
 union_many
 union_nested_fields
 union_operations
+unionalias
 unionmod
 unions
 unpack_changed_twice
 unpack_other_types
+unpack_same_name
 unpacked_in_loops
 unpacked_loop_roots
 value_aug_operator
+value_operator_keeps
 value_optional_alias
 value_optional_fields
 varargs
