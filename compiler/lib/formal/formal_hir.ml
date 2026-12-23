@@ -37678,6 +37678,14 @@ let subb t0 t' =
         | TUnion ts -> existsb (ty_eqb t0) ts
         | TAny -> true
         | _ -> false)
+     | TOptional c ->
+       (match t' with
+        | TUnion ts ->
+          (||) (existsb (ty_eqb t0) ts)
+            ((&&) (existsb (ty_eqb (TClass c)) ts)
+              (existsb (ty_eqb TNone) ts))
+        | TAny -> true
+        | _ -> false)
      | TUnion xs ->
        (match t' with
         | TUnion ts -> forallb (fun x -> existsb (ty_eqb x) ts) xs
@@ -37688,6 +37696,22 @@ let subb t0 t' =
         | TUnion ts -> existsb (ty_eqb t0) ts
         | TAny -> true
         | _ -> false))
+
+(** val obj_members : ty -> ty list option **)
+
+let obj_members = function
+| TNone -> Some (TNone :: [])
+| TClass c -> Some ((TClass c) :: [])
+| TOptional c -> Some ((TClass c) :: (TNone :: []))
+| TUnion ts ->
+  if forallb (fun u ->
+       match u with
+       | TNone -> true
+       | TClass _ -> true
+       | _ -> false) ts
+  then Some ts
+  else None
+| _ -> None
 
 (** val join : ty -> ty -> ty option **)
 
@@ -37700,12 +37724,41 @@ let join a b =
              | TNone ->
                (match b with
                 | TClass c -> Some (TOptional c)
-                | _ -> None)
+                | _ ->
+                  (match obj_members a with
+                   | Some xs ->
+                     (match obj_members b with
+                      | Some ys ->
+                        Some (TUnion
+                          (app xs
+                            (filter (fun y -> negb (existsb (ty_eqb y) xs))
+                              ys)))
+                      | None -> None)
+                   | None -> None))
              | TClass c ->
                (match b with
                 | TNone -> Some (TOptional c)
-                | _ -> None)
-             | _ -> None)
+                | _ ->
+                  (match obj_members a with
+                   | Some xs ->
+                     (match obj_members b with
+                      | Some ys ->
+                        Some (TUnion
+                          (app xs
+                            (filter (fun y -> negb (existsb (ty_eqb y) xs))
+                              ys)))
+                      | None -> None)
+                   | None -> None))
+             | _ ->
+               (match obj_members a with
+                | Some xs ->
+                  (match obj_members b with
+                   | Some ys ->
+                     Some (TUnion
+                       (app xs
+                         (filter (fun y -> negb (existsb (ty_eqb y) xs)) ys)))
+                   | None -> None)
+                | None -> None))
 
 (** val mem : int -> int list -> bool **)
 

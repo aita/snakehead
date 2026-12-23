@@ -90,6 +90,7 @@ Definition subb (t t' : ty) : bool :=
   | TNone, TOptional _ => true
   | _, TAny => true
   | TUnion xs, TUnion ys => forallb (fun x => existsb (ty_eqb x) ys) xs
+  | TOptional c, TUnion ts => existsb (ty_eqb t) ts || (existsb (ty_eqb (TClass c)) ts && existsb (ty_eqb TNone) ts)
   | _, TUnion ts => existsb (ty_eqb t) ts
   | _, _ => false
   end.
@@ -108,18 +109,45 @@ Proof.
       * constructor.
       * apply Nat.eqb_eq in H. subst. constructor.
     + destruct t; try (apply Sub_Union, existsb_ty_In; exact H).
-      apply Sub_Unions. intros x Hx. apply existsb_ty_In.
+      * apply orb_true_iff in H as [H | H]; [apply Sub_Union, existsb_ty_In; exact H |].
+        apply andb_true_iff in H as [H1 H2]. apply Sub_OptUnion; apply existsb_ty_In; assumption.
+      * apply Sub_Unions. intros x Hx. apply existsb_ty_In.
       exact (proj1 (forallb_forall _ _) H x Hx).
     + apply Sub_Any.
 Qed.
 
-(** The least type both branches of a conditional expression have. *)
+(** The classes an object of [t] may be of, and whether it may be [None], as members of a
+    union: [None] where [t] is anything else. *)
+Definition obj_members (t : ty) : option (list ty) :=
+  match t with
+  | TNone => Some [TNone]
+  | TClass c => Some [TClass c]
+  | TOptional c => Some [TClass c; TNone]
+  | TUnion ts => if forallb (fun u => match u with TClass _ | TNone => true | _ => false end) ts then Some ts else None
+  | _ => None
+  end.
+
+Lemma obj_members_sub t ts us : obj_members t = Some ts -> incl ts us -> sub t (TUnion us).
+Proof.
+  destruct t; simpl; try discriminate; intros H Hi.
+  - inversion H. subst. apply Sub_Union, Hi. simpl. auto.
+  - inversion H. subst. apply Sub_Union, Hi. simpl. auto.
+  - inversion H. subst. apply Sub_OptUnion; apply Hi; simpl; auto.
+  - match type of H with (if ?b then _ else _) = _ => destruct b end; inversion H; subst. apply Sub_Unions. exact Hi.
+Qed.
+
+(** The least type both branches of a conditional expression have: objects of different classes
+    a union of them. *)
 Definition join (a b : ty) : option ty :=
   if subb a b then Some b
   else if subb b a then Some a
   else match a, b with
        | TClass c, TNone | TNone, TClass c => Some (TOptional c)
-       | _, _ => None
+       | _, _ =>
+         match obj_members a, obj_members b with
+         | Some xs, Some ys => Some (TUnion (xs ++ filter (fun y => negb (existsb (ty_eqb y) xs)) ys))
+         | _, _ => None
+         end
        end.
 
 Lemma join_sound a b t : join a b = Some t -> sub a t /\ sub b t.
@@ -128,7 +156,17 @@ Proof.
   - intro H. inversion H. subst. split; [apply subb_sound; auto | constructor].
   - destruct (subb b a) eqn:Hba.
     + intro H. inversion H. subst. split; [constructor | apply subb_sound; auto].
-    + destruct a, b; try discriminate; intro H; inversion H; subst; split; constructor.
+    + assert (Hm : forall r, match obj_members a, obj_members b with
+          | Some xs, Some ys => Some (TUnion (xs ++ filter (fun y => negb (existsb (ty_eqb y) xs)) ys))
+          | _, _ => None end = Some r -> sub a r /\ sub b r).
+      { intros r. destruct (obj_members a) as [xs |] eqn:Ha; [| discriminate].
+        destruct (obj_members b) as [ys |] eqn:Hb; [| discriminate].
+        intro H. inversion H. subst. split.
+        - eapply obj_members_sub; [exact Ha |]. intros x Hx. apply in_or_app. auto.
+        - eapply obj_members_sub; [exact Hb |]. intros x Hx. apply in_or_app.
+          destruct (existsb (ty_eqb x) xs) eqn:E; [left; apply existsb_ty_In; exact E |].
+          right. apply filter_In. split; [exact Hx |]. rewrite E. reflexivity. }
+      destruct a, b; try (exact (Hm t)); intro H; inversion H; subst; split; constructor.
 Qed.
 
 (** Induction principles that see inside the lists of arguments and statements. *)

@@ -1360,6 +1360,8 @@ val ty_eqb : ty -> ty -> bool
 
 val subb : ty -> ty -> bool
 
+val obj_members : ty -> ty list option
+
 val join : ty -> ty -> ty option
 
 val mem : int -> int list -> bool

@@ -30,6 +30,7 @@ Inductive sub : ty -> ty -> Prop :=
 | Sub_NoneOpt c : sub TNone (TOptional c)
 | Sub_Union t ts : In t ts -> sub t (TUnion ts)
 | Sub_Unions ts ts' : incl ts ts' -> sub (TUnion ts) (TUnion ts')
+| Sub_OptUnion c ts : In (TClass c) ts -> In TNone ts -> sub (TOptional c) (TUnion ts)
 | Sub_Any t : sub t TAny.
 
 (** What each object in the heap is. That never changes, so this only grows. *)

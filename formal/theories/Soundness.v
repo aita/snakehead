@@ -118,6 +118,9 @@ Qed.
 Lemma has_type_sub tg v t t' : has_type tg v t -> sub t t' -> has_type tg v t'.
 Proof.
   intros Hv Hs. destruct Hs; auto; try (eapply HT_Union; eassumption);
+    try (match goal with H1 : In (TClass _) _, H2 : In TNone _ |- _ =>
+           inversion Hv; subst;
+           [eapply HT_Union; [exact H2 | constructor] | eapply HT_Union; [exact H1 | econstructor; eassumption]] end; fail);
     inversion Hv; subst; try (econstructor; eauto; fail); constructor; auto.
 Qed.
 
