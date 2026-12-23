@@ -64,7 +64,27 @@ that was busy; the trial has no write barrier, so its insertions gain a little t
 | find, there, 10,000 | 4.8 → 3.8 | 35.3 → 32.0 | 5.6 → 5.4 | 34.0 → 30.3 |
 | find, not there, 100 | 2.2 → 2.6 | 12.6 → 11.0 | 5.0 → 5.6 | 20.4 → 11.0 |
 
-The int keys of small tables are the case to watch: there the comparison of tags is work the comparison of keys did already.
+**Int keys leave the tags' comparison out.** There it is work the comparison of two keys does already, and
+costs up to 1 ns. The question to the core is inline, so it has a second form that gives every position it
+passes; keys that compare in an instruction or two (ints, floats, enums) use that.
+
+**A small table has the same form, with 16 slots at first, not 8.** Two other ways were tried for up to 8 entries, with keys asked
+for in random order (one core, the smallest of 60 to 400 runs):
+
+| nanoseconds, gcc 13 / clang 18 | today | tags | no tags | a look over 8 tags | a look over the keys |
+|---|---|---|---|---|---|
+| int, find in 3 | 3.9 / 3.1 | 3.8 / 3.5 | 3.0 / 2.8 | 10.0 / 5.1 | 2.3 / 3.1 |
+| int, find in 8 | 3.6 / 3.1 | 4.1 / 3.5 | 3.0 / 2.8 | 11.3 / 5.1 | 7.9 / 7.7 |
+| str, find in 3 | 27.4 / 28.2 | 27.7 / 28.1 | 26.7 / 23.7 | 36.0 / 25.4 | 21.4 / 16.7 |
+| str, find in 8 | 34.5 / 28.1 | 32.8 / 27.5 | 35.9 / 30.2 | 36.9 / 26.0 | 39.7 / 37.1 |
+
+- Looking over the tags in a row loses to the first probe, which nearly always meets the key.
+- Looking over the keys, with no hash, wins for one to three entries and loses at eight. It would be a third form, in the caller, for
+  2 ns with ints and 5 to 15 with strs. Left out until a program shows the need.
+- What a table without an index does win is the making of one. Most of that is the growth from 8 slots to 32 at the sixth entry, and 16 slots at
+  first win it too: 8 entries added take 7.5 to 19 ns each where they took 25 to 65 with ints, 15 to 33 where they took 54 to 112
+  with strs. Fewer entries take the same, within the noise, or less than today, twelve up to 10% more with ints. A dict of up to 5 entries is 64 bytes
+  larger, one of 6 to 10 is 128 smaller.
 
 **A removed entry.** Its slot is marked dropped at once, by the core, so that no search meets a dead entry. The
 entry keeps its place and is marked dead, as today, and `first`, the first live position, is kept for a dict
@@ -128,8 +148,8 @@ about the core: see the questions.
 
 - One text of CPython's set algorithm instead of three, and one of the index.
 - Code: the probing, growing and dropping leave each type's copy. A guess is a third to a half of a dict's; to be measured.
-- Speed: no workload slower by more than 3% in instructions; growing and str keys faster. Where the int keys of
-  small tables lose, the core's question is inlined with the tags' comparison left out (all ints' comparisons are as cheap).
+- Speed: no workload slower by more than 3% in instructions; growing and str keys faster. Int keys use
+  the form without tags, and a table starts with 16 slots.
 
 ## Order of the work
 
