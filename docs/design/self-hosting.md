@@ -238,6 +238,46 @@ of `RecursionError`, 26 for this port; a compiler is made of such functions. The
 
 - **The passes over the HIR carry over**, the printer and the effects pass say, at twice to two and a
   half times the OCaml's time. They can be ported and compared one by one, through the HIR's JSON.
-- **The next part to try** would be the end that has no such input yet, the lexer and the parser
-  (gap 3), whose output the tests can already compare with CPython's `ast`; then the checker, where
-  names of one type (gap 10) and stores into another module (gap 7) will cost most.
+- **The VM's generator next**: "The next pass", below. The lexer and the parser (gap 3) wait for the
+  parser's own way; the checker comes after them, where names of one type (gap 10) and stores into
+  another module (gap 7) will cost most.
+
+## The next pass: the VM's generator
+
+Written after the gaps above were closed (December 2026). The port run on itself first: its two
+programs (`print_cpp.py` and `check_effects.py`, 6,731 lines with their modules), as HIR and as C++ trees.
+
+| | Compiled (release) | CPython |
+|---|---|---|
+| the effects pass over both: 349 functions, 0 differ | 0.21 s | 2.0 s |
+| reading their HIR (3.0 MB of JSON) | 0.17 s | 0.55 s |
+| printing both in both forms: every file the same | 0.15 s | not measured |
+
+**Why `vmgen.ml`** (4,354 lines, 229 functions):
+
+- Its input exists: the HIR's JSON. Its output is bytes, `snakehead vm -o`'s image, so a comparison is
+  exact and says where the first difference is; every program of the corpus the VM takes is a test.
+- It needs little of the checker: `Unset` (430 lines), `Reflect_types`, the constant folding of `Types`
+  (ported with the effects pass) and small lookups of `Decl`, `Dynamic` and `Exceptions`.
+- `Ranges` (1,155 lines) or `Escape` (379) would be smaller, but nothing outside the compiler shows
+  their results: each would first need a dump to compare with.
+
+**What it needs, tried in small programs** on both paths. These work: a table keyed by types (a union of
+frozen dataclasses), a code buffer patched in place, closures that emit into it, an exception with a
+place, a generic table class, functions held in a dict.
+
+| Missing | Without it |
+|---|---|
+| `int.to_bytes`, `struct`: a word's bytes, a float's bits | a loop of shifts; the JSON gives a float's bits |
+| a host function that writes bytes | one function in `hostio`, with its CPython twin |
+| a dict keyed by an object compared by identity (`@dataclass(eq=False)`) | the object's index in the HIR's tables, which each has |
+| `[a, *xs]`, a value from `x and y` or `next(... for ...)`, `sorted()` of tuples that hold a `tuple[T, ...]` | `+`, an `if`, a loop, a key |
+| in the reader (`hir_json.py`): what the effects pass did not read, some 45 keys of functions, methods, classes, fields and variables | to be added |
+
+None of them blocks. The work is in the size: 210 arms with a `when`, and 92 C++ names of runtime functions
+matched as strings (hir-json.md, "To decide" 1).
+
+**In what order.** First the image's writer and the types' table, tested on programs of a few functions;
+then statements and scalar expressions; then the built-ins, by the count of corpus programs each one
+opens. Dynamic code and hosts come last. The test counts the programs whose image is the same, and
+fails when one is lost.
