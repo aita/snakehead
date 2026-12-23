@@ -1,8 +1,8 @@
 Calc.twice: noraise; may allocate: line 9 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
-Calc.scale: noraise; may allocate: line 12 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+Calc.scale: may raise OverflowError; may allocate: line 12 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
 Calc.label: noraise; may allocate: line 15 allocates a str
 Calc.total: may raise IndexError; may allocate: line 18 makes an int that has no range where T is int, which may be a big int, which allocates
 Calc.last_of: may raise IndexError; may allocate: line 24 calls Calc.total, which makes an int that has no range where T is int, which may be a big int, which allocates (line 18)
 Counter.__init__: noraise; noalloc
 Counter.add: noraise; may allocate: line 32 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
-main: may raise IndexError; may allocate: line 38 calls Calc.twice, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 9)
+main: may raise OverflowError, IndexError; may allocate: line 38 calls Calc.twice, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 9)

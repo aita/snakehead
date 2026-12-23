@@ -5,7 +5,7 @@ class _NodeInfo: heap
   field node: Any
   field npredecessors: Any
   field successors: Any
-  def __init__(node: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError; may allocate; escapes node
+  def __init__(node: Any) -> None: may allocate; escapes node
 class CycleError(ValueError): heap
 class TopologicalSorter: heap
   field _node2info: Any
@@ -24,4 +24,4 @@ class TopologicalSorter: heap
   def static_order() -> Iterator[Any]: may allocate; escapes self
 def TopologicalSorter_static_order(self: TopologicalSorter) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 276b0c25e89c42d5ca965b4e32fdcf4b
+cpp-interface 7b8ff6d647e7e8ac76585e750c4aa529

@@ -658,7 +658,10 @@ template <class T> snakehead::Int deque<T>::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
-    return snakehead::small(snakehead::len(_left).value() + snakehead::len(_right).value());
+    // L147: return len(self._left) + len(self._right)
+    snakehead::Int tmp_1 = snakehead::len(_left);
+    snakehead::Int tmp_2 = snakehead::len(_right);
+    return snakehead::small(tmp_1.value() + tmp_2.value());
 }
 
 // L149: def __iter__(self) -> Iterator[T]:

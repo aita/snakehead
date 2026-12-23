@@ -14,6 +14,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module vars_assignment_order_mixed;

@@ -174,10 +174,10 @@ file std_fnmatch.impl.cpp std_fnmatch.py
 42 10 print(repr(pattern), [n for n in names if fnmatch.fnmatchcase(n, pattern)], repr(fnmatch.translate(pattern)))
 69 11 print(fnmatch.filter(names, "*.py"))
 80 12 print(fnmatch.filterfalse(names, "*.py"))
-92 13 print(fnmatch.fnmatch("main.py", "MAIN.*"))
-97 14 print(fnmatch.fnmatchcase("a" * 40 + "b", "*a" * 20 + "c"))
-f 22 103 7 main
-106 4 import fnmatch
-f 107 112 1 <module>
-129 7 def main() -> None:
-134 18 main()
+92 13 print(fnmatch.fnmatch("main.py", "main.*"), fnmatch.fnmatchcase("main.py", "MAIN.*"))
+99 14 print(fnmatch.fnmatchcase("a" * 40 + "b", "*a" * 20 + "c"))
+f 22 105 7 main
+108 4 import fnmatch
+f 109 114 1 <module>
+131 7 def main() -> None:
+136 18 main()

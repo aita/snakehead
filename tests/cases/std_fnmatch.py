@@ -10,7 +10,7 @@ def main() -> None:
         print(repr(pattern), [n for n in names if fnmatch.fnmatchcase(n, pattern)], repr(fnmatch.translate(pattern)))
     print(fnmatch.filter(names, "*.py"))
     print(fnmatch.filterfalse(names, "*.py"))
-    print(fnmatch.fnmatch("main.py", "MAIN.*"))
+    print(fnmatch.fnmatch("main.py", "main.*"), fnmatch.fnmatchcase("main.py", "MAIN.*"))
     print(fnmatch.fnmatchcase("a" * 40 + "b", "*a" * 20 + "c"))
 
 

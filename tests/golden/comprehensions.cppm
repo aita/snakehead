@@ -9,6 +9,7 @@
 // stop at their answer, as CPython does.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module comprehensions;

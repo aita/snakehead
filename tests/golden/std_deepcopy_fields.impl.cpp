@@ -53,6 +53,8 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::type_id("__main__", "P"),
                                           snakehead::Kind::Class, 0,
                                           snakehead::object_offset_of<P>};
+static const bool P_repr_registered_ = snakehead::register_object_repr(&P::descriptor,
+                                                                       [](snakehead::Object* o) -> snakehead::str { return static_cast<P*>(o)->repr_(); });
 
 // L25: def __init__(self, name: str, up: "Tree | None" = None) -> None:
 void Tree::init_(snakehead::str name, Tree* up)

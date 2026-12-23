@@ -1,0 +1,6 @@
+K.__init__: noraise; noalloc
+K.__hash__: noraise; noalloc
+K.__eq__: noraise; may allocate: line 12 appends to a list, which can allocate
+main: noraise; may allocate: line 34 allocates a list
+$init: noraise; may allocate: line 28 allocates a set
+$start: noraise; may allocate: line 28 calls $init, which allocates a set (line 28)

@@ -7,10 +7,10 @@ Acc.__init__: noraise; may allocate: line 29 allocates a list
 Acc.add: noraise; may allocate: line 32 appends to a list, which can allocate
 Acc.sum2: may raise IndexError; may allocate: line 35 makes an int that has no range (`self.items[0]` is an element of plain int), which may be a big int, which allocates
 Grid.__init__: noraise; may allocate: line 43 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
-Grid.total: noraise; may allocate: line 47 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Grid.total: may raise OverflowError; may allocate: line 47 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 Show.__init__: noraise; may allocate: line 52 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
 Show.doubled: noraise; may allocate: line 56 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 Show.show: noraise; noalloc
 Pair.total: noraise; may allocate: line 68 makes an int that has no range where T is int, which may be a big int, which allocates
 Pair.twice: noraise; may allocate: line 71 calls Pair.total, which makes an int that has no range where T is int, which may be a big int, which allocates (line 68)
-main: may raise IndexError; may allocate: line 75 calls Box.__init__, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 12)
+main: may raise IndexError, OverflowError; may allocate: line 75 calls Box.__init__, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 12)
