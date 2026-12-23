@@ -1,0 +1,238 @@
+# Dynamic code: types where the program gives them
+
+State: sections 1 to 7 proposed, nothing of them built. Section 8 (the operations on values of no
+known type, on the C++ path) is written and in its tests; section 9 has the measurements.
+
+`# snakehead: dynamic` makes every name without a hint an `Any`
+([microcontroller.md](microcontroller.md), 9.8). That is slow, and it is also wrong: the marker
+alone changes what a program does. This note makes it a permission: types are inferred as in an
+ordinary module, and a name is an `Any` only where the program gives it no one type.
+
+## 1. What the marker does today, and what it will mean
+
+The programs of `tests/corpus`, `tests/cases` and `tests/infer` that compile without the marker, with
+it added:
+
+| | programs |
+|---|---:|
+| compile without the marker | 586 |
+| ... refused with it | 278 |
+| ... of 306 run on the VM: another output, or a TypeError CPython does not raise | 38 |
+
+And the other way round: of the 115 programs of the tests written with the marker, 11 compile
+without it. The first errors of the other 104 have about 65 different texts, so the fallback below
+cannot be a list of cases.
+
+**The new meaning.** In a module with the marker
+
+1. a written hint means what it means in an ordinary module;
+2. a name without one (a local, a parameter, a result, a field, a module variable, the elements of
+   a container) gets the type inference finds;
+3. where an ordinary module would stop with an error about a type, the module goes on: the name
+   concerned is an `Any`, or the one operation concerned runs on boxed operands and does what
+   CPython does, its TypeError included;
+4. an error that is not about types (a statement not built yet) stays an error.
+
+So a program whose names all have hints compiles to the same code with the marker and without. Test:
+`snakehead hir` of each such program gives the same document in both, the `dynamic` flag aside, so that
+both back ends are covered (`tests/marker_test.py`).
+
+**Where the marker keeps to CPython and an ordinary module does not.** Inference in an ordinary
+module lets an int into a float's place and converts it. Without hints, that is not CPython's result:
+
+| program without hints | CPython, and the marker today | ordinary module |
+|---|---|---|
+| `x = 1.5; x = 1; print(x)` | `1` | `1.0` |
+| `p = P(1.5); p.x = 1; print(p.x)` | `1` | `1.0` |
+| `[1, 2.5]` | `[1, 2.5]` | `[1.0, 2.5]` |
+| `xs = [1.5]; xs.append(2)` | `[1.5, 2]` | `[1.5, 2.0]` |
+| `x = 1 if a else 2.5` | `1` | `1.0` |
+
+"The same result with the marker as without" and "CPython's result" cannot both hold for these.
+Proposed: with the marker, an int that reaches a float whose type was *inferred* is a conflict, and the name
+is an `Any` (rule 3); a *written* `float` converts, as everywhere. The marker's test above
+therefore takes programs with hints; hint-free ones are compared with CPython.
+
+**Other differences the marker makes, and what becomes of them.**
+
+| today, with the marker | with the new meaning |
+|---|---|
+| a list crossing between typed and dynamic code is copied: a change is lost, silently (`range_proofs`: `[1, 2, 3]` for `[2, 6, 4]`) or a TypeError ("append() here would change a copy") | gone between names without hints (section 4); a list whose element type is written goes by reference, and storing a value of another type in it is a TypeError |
+| a type `Any` cannot hold (a set, a bytes, an Enum, a value class, a generic class) is refused | gone where the name has that type; as today where it is an `Any` |
+| `for`, `range()` past 64 bits, `to_bytes(length=...)`, a generator's `close()`: not in dynamic code | gone where the operand's type is known |
+| a bool that reaches an int, an int that reaches a float | a conflict, so an `Any`: CPython's value |
+| an override with other parameters; `X, Y = 0, 1` in a class body; a module variable as a default | not the marker's: ordinary modules refuse them too. Features of their own |
+
+**The REPL** keeps its variables `Any`, since a later chunk may bind another type. A function's locals get
+types from what is in the function; its parameters are `Any`, or tested at the entry (section 5).
+
+**Is the marker needed at all?** Not for speed any more. It still says that the program wants
+CPython's TypeError when it runs where an ordinary module reports an error when it compiles.
+Proposed: keep it, and decide on dropping it once the new meaning has been used.
+
+## 2. How a type is found: the same inference, and a set of exceptions
+
+`Infer` and `Implicit` stay as they are: the checker is the engine, an unannotated function is checked once for
+each tuple of argument types, and what a run cannot settle it records, and starts over.
+
+New is one more record, the **exceptions**, a set that only grows:
+
+- a *name* that is an `Any`: a local, a parameter, a result, a field, a module variable, an element type;
+- a *place*, one expression, whose operands are boxed and whose operation is dynamic (`Hir.Dyn`).
+
+`Dynamic.module_` today declares every unhinted name `Any`. It takes the exceptions as a parameter
+and declares those alone, so today's behaviour is the largest set, and every step towards it
+is a mode that exists already.
+
+**A type error adds to the set.** The checker's error has a location; the statement is
+left out, as an unsettled one is today, and the run goes on, so that one run collects many. What is added, the first
+of these not in the set yet:
+
+1. a value of another type reaches a name whose type was inferred: that name;
+2. an operation the operands' types do not have: that place;
+3. an error at a place that is an exception already: the names the statement assigns, then those it reads;
+4. an error still in that statement: every name without a hint in the function, then in the module.
+
+The last step is today's mode, so whatever compiles today compiles, and the runs end: each adds
+at least one of finitely many names. A run after additions reuses the instances that did not read them
+(`Implicit.reusable`).
+
+**An `Any` that reaches an inferred type.** It must not be converted: the conversion's TypeError would come at the
+call or the assignment, where CPython raises none. So `Any` joined with `T` is `Any`, and rule 1 applies. (A written hint is
+converted and checked, as today: that is the hint's meaning, docs/differences.md.) It follows that code with inferred types
+contains no check that could fail in the wrong place.
+
+**A None where an object is used.** `self.target = None` in `__init__`, an object later: the type is
+`Ship | None`, and `self.target.x` without a test is an error in an ordinary module. Here the
+place tests for None and raises CPython's `'NoneType' object has no attribute 'x'`; the type
+stays. This is the commonest shape in programs that keep objects in fields.
+
+**Several types.** A function called with an int here and a float there has one version for each, as inference
+already makes them (a type parameter with constraints); past four versions the parameter is an `Any`.
+
+## 3. What the program does not show
+
+Inference is sound for the values that reach a name through code the compiler sees. The rest:
+
+| use | what it can do | rule |
+|---|---|---|
+| `o.m(x)`, `o.f = v` with `o` an `Any` | reach any class with that name | the name is constant: `x` and `v` join the parameter, or the field, of every class that has it |
+| `setattr(o, name, v)`, name not a constant | write any field | every field of the classes of marked modules is an `Any` |
+| `getattr(o, name)`, name not a constant | give any method, then called with anything | every parameter of those methods is an `Any` |
+| a function or a bound method as a value | called with anything | its parameters are `Any` (section 5 gives the typed body back) |
+| another module of the program | nothing unseen | none: the whole program is inferred at once |
+| a function a host may call, a REPL chunk | called with anything | as a function used as a value |
+| a class attribute set from outside | visible as an assignment | joins |
+
+The two rules on names that are not constant are for the whole program and cost much, so
+`snakehead check --show-inferred` says which line caused them.
+
+## 4. Containers
+
+A `list[int]` and a `list[Any]` have different layouts, on both back ends, and one becomes the other
+by copying. A copy that anything else can see is a wrong program. So:
+
+1. **Between inferred names there is no copy.** Lists are invariant: a `list[int]` that reaches an `Any`, or
+   a name that is a `list[Any]`, is a conflict of its element type, which becomes `Any`. The
+   checker's own errors carry that back, name by name, to the display that made the list.
+2. **A fresh list** (`s.split()`, a display, a slice) that nothing else holds is still converted when it is made.
+3. **A list whose element type is written** cannot change. It is boxed by reference: the `Any`'s tag is
+   `ListObject<T>`'s descriptor, and the runtime reads an item by boxing it and writes one by converting it.
+   A value of another type is a TypeError that says so (CPython has none: a documented difference, and a loud one).
+   About 70 places of `dynamic.cpp`, and those of the VM, take a list's items; they go through one accessor.
+4. The same for dicts and sets, whose keys keep the hash they have.
+
+A `list[Any]` in a name of that type is still fast to index: the list and the index are known, the element is not.
+
+## 5. Tested entries
+
+After section 2 the slow parts are functions reached by an `Any` argument (one list of mixed objects, one function
+used as a value). For those the function has two bodies: the typed one, and today's. The entry tests each argument's tag,
+two instructions each, and takes the typed body when all fit; the general body is behind it, so nothing is assumed. The
+same at a loop's head for names the loop does not assign, or assigns only from operations that keep the type.
+
+A second body is made only where the typed one has a loop or an operation the types make faster, and while the
+function is under a size limit, since code size is itself a cost here.
+
+## 6. The VM
+
+It compiles the same HIR, so inferred types give typed opcodes without a change to it. What is left dynamic uses its caches and quickening.
+From section 9: class attributes (1,874 instructions), `min` (1,418), a list display (830), dict access (626) and unpacking (448) go through
+name lookups or allocate, and come first. No change of the image or of the HIR's JSON is needed for sections 2 to 4.
+
+## 7. Order of work, tests, and what is to be decided
+
+1. The exceptions, for locals and results; `marker_test.py`; then parameters, fields, module variables.
+2. The None test, and places.
+3. Element types, with lists by reference.
+4. Tested entries.
+5. The VM's slowest operations.
+
+Each with golden, rejects, `vm --corpus`, hir_json, selfhost, dynamic_tables, the fuzzers, the clang corpus and its stress run. New: a generator of programs that
+mix types on purpose (int, float, bool, None, two classes; lists shared by two names), compared with CPython on both back ends.
+
+To be decided by the owner:
+
+- an int into an inferred float: CPython's `1` (proposed) or an ordinary module's `1.0`;
+- a value of another type stored through an `Any` into a list whose hint says `list[int]`: a TypeError (proposed), as against today's lost change;
+- whether ordinary modules without hints should also stop widening ints (outside this work).
+
+Not known yet: how many names of a real program become `Any`, and so what sections 2 to 4 give without section 5. The first
+step prints that count (`--show-inferred`), and is measured on a large program before the next is begun.
+
+## 8. Operations on values of no known type (the C++ path)
+
+What stays an `Any` runs these. Each common operation is a function of its own (`snakehead/dynamic.hpp`, "the operations as compiled code calls
+them"), its operands and result in registers:
+
+- ints of the small range are added, subtracted and compared inline; floats and mixed numbers first thing in the call;
+- a place that names an attribute (`Site`) keeps how the class it saw last answers: a field's offset, a method, a class attribute. The answers are
+  made once for a class and a name, never changed, and read without a lock;
+- a method or a function value called by position with every argument given gets them as they are, with nothing bound or copied;
+- a collection may run below a call made by compiled code. It could not before, so a program whose main loop ran in a method called on an `Any` freed nothing;
+- the safe point is inside these functions, not after each call of them;
+- a `range()` loop with a body that is not small is written once.
+
+## 9. Measurements
+
+`python bench/dynamic/measure.py`: five programs without hints, each on every engine, the fastest of the runs; instructions by
+valgrind, for one step of the loop. A shared machine with 4 processors, clang 18, CPython 3.14.6, Cython 3.3.0.
+
+| seconds | fib | loop | lists | floats | attrs |
+|---|---:|---:|---:|---:|---:|
+| CPython | 0.0130 | 0.0615 | 0.0171 | 0.0707 | 0.0515 |
+| Cython | 0.0087 | 0.0802 | 0.0136 | 0.0984 | 0.0876 |
+| VM | 0.0161 | 0.0437 | 0.0198 | 0.0598 | 0.0457 |
+| C++ before section 8 | 0.0177 | 0.0742 | 0.0334 | 0.1021 | 0.1007 |
+| C++ | 0.0031 | 0.0087 | 0.0085 | 0.0100 | 0.0186 |
+| VM, with hints | 0.0098 | 0.0195 | 0.0074 | 0.0295 | 0.0227 |
+| C++, with hints | 0.0020 | 0.0096 | 0.0011 | 0.0033 | 0.0014 |
+
+| instructions a step | fib | loop | lists | floats | attrs |
+|---|---:|---:|---:|---:|---:|
+| CPython | 453 | 688 | 377 | 746 | 1059 |
+| VM | 417 | 451 | 433 | 600 | 1006 |
+| C++ before section 8 | 481 | 529 | 533 | 645 | 1497 |
+| C++ | 96 | 64 | 126 | 118 | 197 |
+| C++, with hints | 55 | 46 | 27 | 28 | 38 |
+
+One operation, an empty loop's instructions taken off (`measure.py --ops`):
+
+| | CPython | VM | C++ before | C++ |
+|---|---:|---:|---:|---:|
+| int + 1 | 72 | 92 | 167 | 6 |
+| int < 3 | 75 | 97 | 163 | 5 |
+| float * 1.5 | 116 | 111 | 150 | 8 |
+| read an attribute | 37 | 307 | 369 | 10 |
+| write an attribute | 14 | 193 | 332 | 63 |
+| read a class attribute | 33 | 1874 | 600 | 79 |
+| call a method | 259 | 224 | 952 | 90 |
+| call a function value | 221 | 306 | 423 | 93 |
+| `a[1]` of a list | 57 | 105 | 261 | 47 |
+| `d["b"]` | 120 | 626 | 802 | 387 |
+| `d["b"] = i` | 158 | 504 | 804 | 479 |
+| `x, y = t` | 82 | 448 | 323 | 25 |
+| `min(a, i)` | 394 | 1418 | 780 | 14 |
+
+What is left between the last two C++ rows of the first table, up to 13 times (`attrs`), is what knowing the types is worth.
+A str's hash is computed at each lookup (CPython keeps it in the object), which is most of a dict access here.
