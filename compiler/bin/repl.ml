@@ -13,7 +13,7 @@
 
    A definition replaced is not gone either: `h = f` before the second `def f` keeps the first, an
    object keeps its class. Each definition of a name has its number, by which the device knows it
-   (Vmgen.device_names); in the program that is checked the last is `f` and an earlier one `f$1`,
+   (Vmgen.Chunk.device_names); in the program that is checked the last is `f` and an earlier one `f$1`,
    there only where something still needs it. A type named by an earlier cell (a base class, an
    annotation) stays the class it was, because the objects made then are laid out by it. *)
 module A = Syntax.Ast
@@ -478,13 +478,13 @@ let run ~project ~device:cmd ~dynamic () =
   let complain (l : A.loc) msg =
     (* (an error in another module is at that module's file) *)
     let own = !Diag.file = "" || !Diag.file = file || !Diag.file = "repl.py" in
-    prerr_endline (Vmgen.written_name (if own then Diag.format ~file:"<stdin>" (place l) msg else Diag.format ~file:!Diag.file l msg)) in
+    prerr_endline (Vmgen.Chunk.written_name (if own then Diag.format ~file:"<stdin>" (place l) msg else Diag.format ~file:!Diag.file l msg)) in
   let made = Hashtbl.create 64 in   (* the types of the device's variables and fields, by its names *)
   let compile (p : plan) ~first ~last =
-    Hashtbl.reset Vmgen.device_names;
-    List.iter (fun (n, k) -> if k > 1 then Hashtbl.replace Vmgen.device_names n (Printf.sprintf "%s$%d" n k);
+    Hashtbl.reset Vmgen.Chunk.device_names;
+    List.iter (fun (n, k) -> if k > 1 then Hashtbl.replace Vmgen.Chunk.device_names n (Printf.sprintf "%s$%d" n k);
                 (* (the first definition is the plain name there, whatever the tree calls it) *)
-                Hashtbl.replace Vmgen.device_names (n ^ "$1") n) p.after.numbers;
+                Hashtbl.replace Vmgen.Chunk.device_names (n ^ "$1") n) p.after.numbers;
     Semantic.Dynamic.known := p.after.vars;
     Semantic.Front.given := Some (file, (Buffer.contents text, program ~dynamic p));
     Diag.warning_view := (fun w ->
@@ -499,7 +499,7 @@ let run ~project ~device:cmd ~dynamic () =
       | A.FunctionDef _ | A.ClassDef _ -> []
       | _ -> List.concat_map (List.concat_map values) (W.blocks s) in
     let values = List.concat_map values p.body in
-    Vmgen.compile_chunk program ~fresh:(fun l -> l.line >= first && l.line <= last) ~again:(within p.redo) ~shows:(fun l -> List.mem l values) ~line:own_line ~chunk:!chunks in
+    Repl_chunk.compile_chunk program ~fresh:(fun l -> l.line >= first && l.line <= last) ~again:(within p.redo) ~shows:(fun l -> List.mem l values) ~line:own_line ~chunk:!chunks in
   (* the chunk compiled, an earlier function that no longer checks against it made one that raises
      the error when it is called. Error: what is wrong with the chunk itself, and where. *)
   let rec attempt (p : plan) ~first ~last =
@@ -509,7 +509,7 @@ let run ~project ~device:cmd ~dynamic () =
       | Some c when !Diag.file = "" || !Diag.file = file || !Diag.file = "repl.py" -> (
         match function_at l.line c.stmt with
         | Some at when not (List.mem_assoc at c.stubs) ->
-          let c' = { c with stubs = (at, Vmgen.written_name msg) :: c.stubs } in
+          let c' = { c with stubs = (at, Vmgen.Chunk.written_name msg) :: c.stubs } in
           let swap = List.map (fun d -> if d == c then c' else d) in
           let redo = if List.memq c p.redo then swap p.redo else c' :: p.redo in
           attempt { p with after = { p.after with cells = swap p.after.cells }; redo } ~first ~last
@@ -531,7 +531,7 @@ let run ~project ~device:cmd ~dynamic () =
   let deliver (image, links, types) =
     let status = send device image in
     if status <> Some 3 then begin
-      List.iter (fun l -> Hashtbl.replace Vmgen.on_device l ()) links;
+      List.iter (fun l -> Hashtbl.replace Vmgen.Chunk.on_device l ()) links;
       List.iter (fun (n, t) -> Hashtbl.replace made n t) types
     end;
     status in
