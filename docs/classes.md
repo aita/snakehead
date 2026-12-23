@@ -304,7 +304,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   classes and dataclasses (where an annotated name without `ClassVar` is a field).
   - A number or a bool written as one is a `static constexpr` member (`Shape::sides`), as a
     `ClassVar` of an int, float, bool, Enum or fixed-width constant is, where C++ has the value as a
-    constant expression (not `1 / 3`, a float's `//` and `%`, or `True + 1`). Any other value is a
+    constant expression (not `1 / 3`, a float's `//` and `%`, or `True + 1`). Its C++ name is a hidden
+    one where a base's objects have a field of the name (`Cnames.const_member`): `B.x` is the constant, `b.x` the
+    field. Any other value is a
     variable of the module under a hidden name (`$class_Shape_names`, or a module constant where it
     folds), assigned by a statement after the class (`Class_consts`): evaluated once, where CPython
     evaluates it, and one object that every reader shares. A name the class body bound before is
@@ -341,6 +343,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     through an object is rejected, where CPython binds it to the object as a method (mypy's types do
     not say so). `if self.limit is not None` narrows a constant that no subclass gives another
     value; of another, read it into a local.
+  - Dynamic code reads them by the same hidden methods, which every class has in a program with a
+    dynamic module (in the VM; in C++ such a read stops as not run yet).
   - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
     the fatal error of row 18 for another value.
 - **Static and class methods, properties** (`tests/cases/class_level_methods.py`,

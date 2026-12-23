@@ -1841,6 +1841,16 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_store_ok(const mem
 {
     return not_none_store_ok(static_cast<const T*>(static_cast<T*>(p)), attr);
 }
+// (a function value, whose call of None is the TypeError)
+template <class F>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_ok(const fn<F>& f, const char* where, const char* expected)
+{
+    if (f == nullptr) [[unlikely]]
+        return detail::raise_narrowed_type(detail::NarrowForm::narrowed, where, expected, nullptr, 0, "NoneType"), false;
+    return true;
+}
+template <class F>
+SNAKEHEAD_INLINE const fn<F>& not_none(const fn<F>& f) { return f; }
 template <class T>
 SNAKEHEAD_INLINE T* not_none(T* p) { return p; }
 template <class T>

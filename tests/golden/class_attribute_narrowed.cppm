@@ -86,7 +86,7 @@ struct Node : snakehead::Object {
 struct Sub : Node {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    static constexpr bool ready = true;
+    static constexpr bool snk_h_value_ready = true;
 
     // L51: class Sub(Node):
     bool snk_h_get0_ready() override;

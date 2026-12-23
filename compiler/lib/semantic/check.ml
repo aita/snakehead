@@ -1430,8 +1430,8 @@ and check_constant_type loc t (base : cls) bt =
 and constant_getters fs classes =
   List.iter (fun ((c : cls), _, _) ->
       List.iter (fun attr ->
-          (* (in the REPL a class's getters are there from its own chunk on) *)
-          if !Class_consts.open_ended && c.tparams = [] then ignore (const_getter fs c.cloc c attr);
+          (* (in the REPL a class's getters are there from its own chunk on; dynamic code reads by them) *)
+          if (!Class_consts.open_ended || Hashtbl.length Types.dynamic_mods > 0) && c.tparams = [] then ignore (const_getter fs c.cloc c attr);
           match Option.bind c.base (fun b -> const_owner b attr) with
           | None -> ()
           | Some o ->
@@ -10549,7 +10549,14 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       let hir = ref None and use = ref None in
       let note ?(foreign = false) msg = if !hir = None then hir := Some (msg, foreign) in
       let note_use ~import msg = if !use = None then use := Some (msg, import) in
-      let later_def name = match Hashtbl.find_opt defs_at name with Some l when l > line -> Some l | _ -> None in
+      (* the class whose body the statement is of (the value of an attribute of it): its name is
+         bound once the body ends *)
+      let building = match s.s with
+        | Assign (v, _) -> Option.map fst (Hashtbl.find_opt Class_consts.constant_of v.vname)
+        | _ -> None in
+      let later_def name = match Hashtbl.find_opt defs_at name with
+        | Some l when l > line || (Some name = building && l <> line) -> Some l
+        | _ -> None in
       let later_text who verb name l =
         let what = if who = "" then name ^ " is" else Printf.sprintf "%s %s %s, which is" who verb name in
         Printf.sprintf "%s defined only later in the module's top (line %d): CPython raises NameError here (define it before this line)" what l in
@@ -10558,7 +10565,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       let uses who md (loc : loc) =
         if md = mod_name then
           List.iter (fun (u : W.top_use) ->
-              if u.tu_line > line then begin
+              if u.tu_line > line || (who <> "" && Some u.tu_name = building) then begin
                 if u.tu_import then
                   note_use ~import:true
                     (Printf.sprintf "%s %s, which the import at line %d binds only later in the module's top: CPython raises NameError here (import it before this line)"

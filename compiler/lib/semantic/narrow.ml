@@ -119,6 +119,21 @@ let lit_key key is_field =
 
 let is_lit_field id = Hashtbl.mem lit_ids id
 
+(* The variables a call may change (local_expr). A test that narrows one narrows it twice: once as
+   it is, each read of it checked again, and once as a Literal field, under an id of its own: where
+   no code has run since the test, a read is not checked. *)
+let shared_vars : (int, unit) Hashtbl.t = Hashtbl.create 16
+
+let with_unchecked narrowed =
+  narrowed @ List.filter_map (fun (id, t) ->
+      if id >= 0 && Hashtbl.mem shared_vars id then begin
+        let k = fresh_neg () in
+        Hashtbl.replace path_info k (id, "");
+        Hashtbl.replace lit_ids k (id, !code_ran);
+        Some (k, t)
+      end
+      else None) narrowed
+
 (* Narrowings without those of Literal fields (at the start of a loop: a call in one pass runs
    before the next pass's reads). *)
 let drop_lit_fields narrowed = List.filter (fun (id, _) -> not (is_lit_field id)) narrowed
@@ -310,8 +325,8 @@ let runs_after_operands fs (e : A.expr) =
 
 (* Whether nothing in the current unit may run code before the read at [loc] (a field read:
    its attribute expression's place). False where the read is not in the unit. *)
-let unit_allows fs (loc : A.loc) =
-  let is_read (e : A.expr) = e.loc = loc && (match e.desc with A.Attribute _ -> true | _ -> false) in
+let unit_allows ?(name = false) fs (loc : A.loc) =
+  let is_read (e : A.expr) = e.loc = loc && (match e.desc with A.Attribute _ -> true | A.Name _ -> name | _ -> false) in
   let rec has (e : A.expr) = is_read e || List.exists has (W.children e) in
   let found = ref false in
   let rec ok (e : A.expr) =
@@ -350,6 +365,10 @@ let top_rebound : (var -> bool) ref = ref (fun _ -> false)
 (* A read of local [v]: as what a test narrowed it to. *)
 let local_expr fs (v : var) loc =
   let shared = v.boxed || is_rebound v || !top_rebound v in
+  if shared then Hashtbl.replace shared_vars v.vid ();
+  let unchecked = shared && List.exists (fun (n, _) ->
+      match Hashtbl.find_opt lit_ids n with Some (k, ran) -> k = v.vid && ran = !code_ran | None -> false) fs.narrowed
+                  && unit_allows ~name:true fs loc in
   let ty = match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty in
   match (v.vty, ty) with
   | TUnion _, TUnion _ ->
@@ -367,7 +386,8 @@ let local_expr fs (v : var) loc =
      it is read again with a check, as a narrowed field is (SPEC.md 4.3 rows 10, 11) *)
   | (TClass b | TOptional (TClass b)), TClass d when shared && d != b && not d.value ->
     mk (NarrowedAs (mk (Local v) v.vty loc, d, None, Passed)) ty loc
-  | TOptional (TClass b), TClass d when shared && d == b -> mk (NotNone (mk (Local v) v.vty loc, Passed)) ty loc
+  | TOptional _, (TOptional _ | TNone) -> mk (Local v) ty loc
+  | TOptional _, _ when shared && not unchecked -> mk (NotNone (mk (Local v) v.vty loc, Passed)) ty loc
   | _ -> mk (Local v) ty loc
 
 (* A field read where a test narrowed it: as the member left (an `is not None` one checked
@@ -430,7 +450,7 @@ let lit_group op (xs : expr list) =
 
 (* What a condition narrows, where it holds and where it does not: `x is not None` of an
    optional local; isinstance(x, T) and `x is None` of a union local, to the one member left. *)
-let rec narrowings fs (c : expr) =
+let rec narrowings_of fs (c : expr) =
   (* a union local narrows to the members it may still hold: one is read as that member; more
      (or None alone) are kept as a TUnion of them, which only later tests read *)
   let to_members id = function
@@ -494,7 +514,7 @@ let rec narrowings fs (c : expr) =
   | And xs when lit_group A.NotEq xs <> None ->
     (* `not in` narrows only where it does not hold, as mypy does *)
     let a, _ = Option.get (lit_group A.NotEq xs) in ([], a)
-  | Not x -> let a, b = narrowings fs x in (b, a)
+  | Not x -> let a, b = narrowings_of fs x in (b, a)
   (* each operand under what the earlier ones narrow (as it was checked), its narrowings first *)
   | And xs -> (in_turn fs fst xs, [])
   | Or xs ->
@@ -505,7 +525,7 @@ let rec narrowings fs (c : expr) =
       | [] -> yes
       | x :: later ->
         fs.narrowed <- acc @ saved;
-        let a, b = narrowings fs x in
+        let a, b = narrowings_of fs x in
         let yes = match yes with
           | None -> a
           | Some y -> List.filter (fun (id, t) -> List.exists (fun (id', t') -> id = id' && equal_ty t t') a) y in
@@ -534,13 +554,19 @@ and in_turn fs side xs =
     | [] -> acc
     | x :: later ->
       fs.narrowed <- acc @ saved;
-      let n = side (narrowings fs x) in
+      let n = side (narrowings_of fs x) in
       (* a Literal field's narrowing does not hold past a later operand that may run code *)
       let n = if List.exists (exists_expr runs_code) later then drop_lit_fields n else n in
       go (n @ acc) later in
   let all = go [] xs in
   fs.narrowed <- saved;
   all
+
+(* The narrowings of a test, the unchecked ones too (with_unchecked) where the test itself runs no
+   code of the program's *)
+let narrowings fs c =
+  let a, b = narrowings_of fs c in
+  if exists_expr runs_code c then (a, b) else (with_unchecked a, with_unchecked b)
 
 (* A block that never runs on past its end: it ends in return, raise, break, continue or sys.exit(). *)
 let rec exits ?(is_exit = fun (_ : A.stmt) -> false) (body : A.stmt list) =

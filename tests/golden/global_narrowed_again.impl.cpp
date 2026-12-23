@@ -92,12 +92,8 @@ snakehead::str kept()
                                                                                                                              std::monostate>{std::in_place_index<0>, 5});
     snakehead::shadow::safe_point();
     if (::snk::global_narrowed_again::LAST != nullptr) {
-        // L30: n = LAST.n
-        SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_again::LAST, "n"), 30);
-        snakehead::shadow::safe_point();
-        snakehead::Int n = snakehead::not_none(::snk::global_narrowed_again::LAST)->n;
+        snakehead::Int n = ::snk::global_narrowed_again::LAST->n;
         snakehead::shadow::root<1>(snk_roots_, n);
-        snakehead::shadow::safe_point();
         ::snk::global_narrowed_again::clear();
         SNK_CHECK(31);
         snakehead::try_(
@@ -262,10 +258,7 @@ void snk_h_top()
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     if (::snk::global_narrowed_again::LAST != nullptr) {
-        // L57: print(LAST.n)
-        SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_again::LAST, "n"), 57);
-        snakehead::shadow::safe_point();
-        snakehead::print(snakehead::not_none(::snk::global_narrowed_again::LAST)->n);
+        snakehead::print(::snk::global_narrowed_again::LAST->n);
         snakehead::shadow::safe_point();
         ::snk::global_narrowed_again::clear();
         SNK_CHECK(58);

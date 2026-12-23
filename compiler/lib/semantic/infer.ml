@@ -1043,7 +1043,7 @@ let annotated_source (r : result) (u : unit_in) =
   let lines = Array.of_list (String.split_on_char '\n' src) in
   let starts = Array.make (Array.length lines + 1) 0 in
   Array.iteri (fun i l -> starts.(i + 1) <- starts.(i) + String.length l + 1) lines;
-  let off line col = starts.(line - 1) + col in
+  let off line col = starts.(line - 1) + (col mod Syntax.Ast.copy_columns) in
   let edits = ref [] in
   let insert at text = edits := (at, text) :: !edits in
   let n = String.length src in

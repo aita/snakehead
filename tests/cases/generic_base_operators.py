@@ -36,9 +36,8 @@ class Ints(Bag[int]):
     default: int | None = None
 
     def total(self) -> int:
-        return sum([x for x in self]) + (
-            self.default if self.default is not None else 0
-        )
+        more = self.default if self.default is not None else 0
+        return sum([x for x in self]) + more
 
 
 a = Ints([1, 2])

@@ -54,8 +54,8 @@ struct Base : snakehead::Object {
 struct Low : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    static constexpr std::int64_t count = 10;
-    static constexpr std::int64_t sides = 2;
+    static constexpr std::int64_t snk_h_value_count = 10;
+    static constexpr std::int64_t snk_h_value_sides = 2;
 
     // L26: class Low(Base):
     snakehead::Int snk_h_get0_count() override;

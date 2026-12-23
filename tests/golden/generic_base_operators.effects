@@ -5,6 +5,6 @@ Bag.__getitem__: may raise IndexError; noalloc
 Bag.__contains__: noraise; noalloc
 Bag.__add__: noraise; may allocate: line 28 allocates a list
 Bag.__iadd__: noraise; may allocate: line 31 allocates a list
-Ints.total: may raise ValueError, AttributeError, TypeError; may allocate: line 39 allocates a list
-$init: may raise TypeError, ValueError, IndexError, AttributeError; may allocate: line 44 allocates a list
-$start: may raise TypeError, ValueError, IndexError, AttributeError; may allocate: line 9 calls $init, which allocates a list (line 44)
+Ints.total: may raise AttributeError, TypeError, ValueError; may allocate: line 40 allocates a list
+$init: may raise TypeError, ValueError, IndexError, AttributeError; may allocate: line 43 allocates a list
+$start: may raise TypeError, ValueError, IndexError, AttributeError; may allocate: line 9 calls $init, which allocates a list (line 43)

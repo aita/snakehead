@@ -10,5 +10,5 @@ Low.show: noraise; noalloc
 Low.$get0_label: noraise; noalloc
 clear: noraise; noalloc
 kept: noraise; may allocate: line 83 allocates a Counter object (its __init__ keeps self)
-$init: may raise AttributeError; may allocate: line 11 allocates a list
-$start: may raise AttributeError; may allocate: line 8 calls $init, which allocates a list (line 11)
+$init: noraise; may allocate: line 11 allocates a list
+$start: noraise; may allocate: line 8 calls $init, which allocates a list (line 11)

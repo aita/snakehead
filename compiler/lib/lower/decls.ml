@@ -1092,10 +1092,11 @@ let order_methods (c : cls) : C.member list =
 
 (* A ClassVar: a static constant of the struct. *)
 let classvar_member (k : const) : C.member =
+  let name = match k.kcls with Some c -> const_member c k.kname | None -> Semantic.Names.cpp k.kname in
   match k.kvalue.e with
   | BigInt _ ->
     let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
-    C.MText (Printf.sprintf "static inline const snakehead::Int %s = %s;" (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+    C.MText (Printf.sprintf "static inline const snakehead::Int %s = %s;" name (Cppgen.Emit.expr e))
   | _ ->
   let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a ClassVar's value" pre;
@@ -1106,7 +1107,7 @@ let classvar_member (k : const) : C.member =
     | TEnum en -> enum_cpp en
     | TFixed f -> fixed_cty f
     | _ -> internal "the ClassVar %s of type %s (Decl rejects it)" k.kname (ty_name k.kty) in
-  C.MText (Printf.sprintf "static constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+  C.MText (Printf.sprintf "static constexpr %s %s = %s;" t name (Cppgen.Emit.expr e))
 
 (* The methods CPython generates or inherits from object (a dataclass's __repr__, __eq__ and
    ordering, object's __str__ and __format__): no line of the program is theirs, so CPython's

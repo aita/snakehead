@@ -257,7 +257,7 @@ let members (c : cls) =
          one; one past 64 bits is a snakehead::Int *)
       let mtype = match (k.kty, k.kvalue.e) with TInt, BigInt _ -> TInt | TInt, _ -> TFixed I64 | t, _ -> t in
       { mname_ = k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some mtype; moffset = "0"; mtags = []; mmeta = [];
-        mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None; morder = None; mdef = 0; mdefault = None }) c.classvars
+        mvalue = "&" ^ cn ^ "::" ^ const_member c k.kname; mset = None; morder = None; mdef = 0; mdefault = None }) c.classvars
     (* the constants kept in module variables: not read by name yet *)
     @ List.map (fun (n, _) -> { mname_ = n; mkind = "ClassVar"; mflags = 0; mtype = Some (TFunc ([], TNone)); moffset = "0"; mtags = []; mmeta = [];
                                 mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = None }) c.moved in

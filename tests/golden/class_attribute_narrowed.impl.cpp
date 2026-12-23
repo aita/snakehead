@@ -43,7 +43,7 @@ bool Sub::snk_h_get0_ready()
     static constexpr snakehead::Function fn_{"$get0_ready", "class_attribute_narrowed.py", 51};
     SNK_FRAME(bool);
     SNK_ENTER();
-    return Sub::ready;
+    return Sub::snk_h_value_ready;
 }
 
 void Sub::trace_fields(snakehead::Tracer& t) const

@@ -129,6 +129,11 @@ let ctor_params c =
     | `None -> [] in
   if List.for_all (fun (k : cls) -> k.origin = None) (c :: strict_ancestors c) && not (List.exists (fun p -> mentions_self p.pty) params) then params else List.map (fun p -> { p with pty = member_ty c p.pty }) params
 
+(* Whether [e] is `type(self)` *)
+let type_self (e : A.expr) = match e.desc with
+  | A.Call ({ desc = A.Name "type"; _ }, [ { desc = A.Name "self"; _ } ], []) -> true
+  | _ -> false
+
 (* __init__ must give every object all its fields before anything can see it:
    a new field is assigned at the top level of __init__ (not under an if or a
    loop, where some objects would lack it), and until the last such assignment
@@ -184,6 +189,7 @@ let init_shape (c : cls) (body : A.stmt list) =
   let rec uses_self (e : A.expr) =
     match e.desc with
     | A.Attribute ({ desc = A.Name "self"; _ }, f) when Hashtbl.mem assigned f -> ()
+    | A.Attribute (t, _) when type_self t -> ()   (* its class *)
     (* its static and class methods read no field *)
     | A.Attribute ({ desc = A.Name "self"; _ }, f)
       when (match find_method c f with Some m -> is_class_level m | None -> false)
@@ -861,11 +867,6 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
      the collector, which runs no user code (specification 5) *)
   if f.fname = "__del__" then
     error s.sloc "__del__ is not supported: compiled objects are freed without running user code; release resources in __exit__ (a with statement)"
-
-(* Whether [e] is `type(self)` *)
-let type_self (e : A.expr) = match e.desc with
-  | A.Call ({ desc = A.Name "type"; _ }, [ { desc = A.Name "self"; _ } ], []) -> true
-  | _ -> false
 
 (* The shapes of the calls of cls in a class method, or of `type(self)` ([of_self]). *)
 let cls_calls ?(of_self = false) (f : A.funcdef) =

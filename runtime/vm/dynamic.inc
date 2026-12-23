@@ -1808,6 +1808,25 @@ bool is_property(const VClass* c, std::string_view name)
     return false;
 }
 
+// the hidden class method that gives the class attribute `name` for objects of c (Check.const_getter:
+// "$get", a depth, "_" and the name): the nearest class's that binds it, or null
+const Func* class_value(const VClass* c, std::string_view name)
+{
+    while (c != nullptr) {
+        for (const auto& [n, f] : c->methods) {
+            const std::string_view m(n);
+            if (!m.starts_with("$get"))
+                continue;
+            const std::size_t k = m.find_first_not_of("0123456789", 4);
+            if (k != std::string_view::npos && k > 4 && m[k] == '_' && m.substr(k + 1) == name)
+                return f;
+        }
+        const Descriptor* b = c->descp->base;
+        c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
+    }
+    return nullptr;
+}
+
 // v.name where it exists (getattr with a default, hasattr): an object's field, method or class
 // attribute, or a method of a str, list or dict
 // a type object's attribute (T.__name__ of a type in an Any)
@@ -1831,8 +1850,15 @@ bool try_getattr(Word v, std::string_view name, Word* out)
         return type_getattr(v, name, out);
     if (const VClass* c = script_class(v)) {
         const int i = field_of(c, name);
-        if (i >= 0) {
-            *out = box_as(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
+        // (a field not set: the class's attribute of that name, if it has one)
+        if (Word w; i >= 0 && read_field(v.p, static_cast<std::uint32_t>(i), &w)) {
+            *out = box_as(w, c->image, c->field_types[static_cast<std::size_t>(i)]);
+            return true;
+        }
+        if (const Func* f = class_value(c, name)) {
+            Word self = v;
+            const Word r = call_function(f, &self, 1);
+            *out = f->rtype == 0 ? wp(nullptr) : box_as(r, f->image, f->rtype - 1);
             return true;
         }
         if (Word* x = extra_attr(c, v.p, name)) {
@@ -1876,8 +1902,13 @@ Word dyn_getattr(Word v, std::string_view name)
     }
     if (const VClass* c = script_class(v)) {
         const int i = field_of(c, name);
-        if (i >= 0)
-            return box_as(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
+        if (Word w; i >= 0 && read_field(v.p, static_cast<std::uint32_t>(i), &w))
+            return box_as(w, c->image, c->field_types[static_cast<std::size_t>(i)]);
+        if (const Func* f = class_value(c, name)) {
+            Word self = v;
+            const Word r = call_function(f, &self, 1);
+            return f->rtype == 0 ? wp(nullptr) : box_as(r, f->image, f->rtype - 1);
+        }
         if (Word* x = extra_attr(c, v.p, name))
             return *x;
         if (const Func* f = find_method(c, name)) {
@@ -1901,6 +1932,7 @@ void dyn_setattr(Word v, std::string_view name, Word x)
         if (i >= 0) {
             const std::string where = "field '" + std::string(name) + "' of '" + c->name + "'";
             fields_of(v.p)[i] = dyn_convert(x, c->image, c->field_types[static_cast<std::size_t>(i)], where.c_str());
+            record_set(v.p, static_cast<std::uint32_t>(i));
             return;
         }
         if (is_property(c, name))
@@ -1993,7 +2025,7 @@ template <class E>
 SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out)
 {
     const VClass* c = script_class(x[0]);
-    if (c == nullptr)
+    if (c == nullptr || c->set_slot >= 0)   // (a field that may not be set: read_field, record_set)
         return false;
     int i;
     if (e != nullptr && e->c == c) {
@@ -2237,8 +2269,8 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
             return dyn_call(f, args, n, 1, kws);
         Word fn = wp(nullptr);
         const int i = field_of(c, name);
-        if (i >= 0)   // a field holding a function
-            fn = box_as(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
+        if (Word w; i >= 0 && read_field(v.p, static_cast<std::uint32_t>(i), &w))   // a field holding a function
+            fn = box_as(w, c->image, c->field_types[static_cast<std::size_t>(i)]);
         else if (Word* x = extra_attr(c, v.p, name))
             fn = *x;
         else if (Word* slot = class_attr(c, name))

@@ -17,59 +17,59 @@ f 64 72 19 clear
 83 27 LAST = C(1)
 90 28 U = 5
 94 29 if LAST is not None:
-96 30 n = LAST.n
-101 31 clear()
-103 32 try:
-107 33 return str(LAST.n)
-l 104 114
-117 35 print(n, e)
-l 115 120
-121 32 try:
-126 36 return ""
-f 76 127 25 kept
-130 39 def sub() -> int:
-138 41 LAST = D(4)
-145 42 if isinstance(LAST, D):
-147 43 k = LAST.low()
-154 44 clear()
-156 45 try:
-160 46 return LAST.low()
-l 157 169
-172 48 print(k, e)
-l 170 175
-176 45 try:
-181 49 return 0
-f 131 182 39 sub
-185 68 def other() -> None:
-190 70 V = "s"
-f 186 192 68 other
-195 73 def member() -> int:
-204 75 if isinstance(V, int):
-205 76 other()
-208 77 try:
-212 78 return V + 1
-l 209 219
-222 80 print("TypeError")
-l 220 224
-225 77 try:
-231 81 return 0
-f 196 232 73 member
-235 15 LAST: C | None = None
-242 16 U: int | str | None = 1
-246 52 print("start")
-249 53 print(kept())
-254 54 print(sub())
-259 55 LAST = C(2)
-264 56 if LAST is not None:
-266 57 print(LAST.n)
-270 58 clear()
-272 59 try:
-276 60 print(LAST.n)
-l 273 281
-283 62 print("top", e)
-l 282 285
-286 59 try:
-289 65 V: int | str = 1
-293 84 print(member())
-f 236 297 1 <module>
-300 15 LAST: C | None = None
+95 30 n = LAST.n
+97 31 clear()
+99 32 try:
+103 33 return str(LAST.n)
+l 100 110
+113 35 print(n, e)
+l 111 116
+117 32 try:
+122 36 return ""
+f 76 123 25 kept
+126 39 def sub() -> int:
+134 41 LAST = D(4)
+141 42 if isinstance(LAST, D):
+143 43 k = LAST.low()
+150 44 clear()
+152 45 try:
+156 46 return LAST.low()
+l 153 165
+168 48 print(k, e)
+l 166 171
+172 45 try:
+177 49 return 0
+f 127 178 39 sub
+181 68 def other() -> None:
+186 70 V = "s"
+f 182 188 68 other
+191 73 def member() -> int:
+200 75 if isinstance(V, int):
+201 76 other()
+204 77 try:
+208 78 return V + 1
+l 205 215
+218 80 print("TypeError")
+l 216 220
+221 77 try:
+227 81 return 0
+f 192 228 73 member
+231 15 LAST: C | None = None
+238 16 U: int | str | None = 1
+242 52 print("start")
+245 53 print(kept())
+250 54 print(sub())
+255 55 LAST = C(2)
+260 56 if LAST is not None:
+261 57 print(LAST.n)
+263 58 clear()
+265 59 try:
+269 60 print(LAST.n)
+l 266 274
+276 62 print("top", e)
+l 275 278
+279 59 try:
+282 65 V: int | str = 1
+286 84 print(member())
+f 232 290 1 <module>
+293 15 LAST: C | None = None

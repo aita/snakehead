@@ -1573,6 +1573,10 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
      a function of a module's top, a class *)
   let reads_of (e : expr) =
     match e.e with
+    | Local { vglobal = Some md; vname; _ } when Hashtbl.mem Class_consts.constant_of vname ->
+      [ (md, fst (Hashtbl.find Class_consts.constant_of vname)) ]   (* a class's attribute: the class *)
+    | Const { kcls = Some c; _ } | Call (Builtin { bk = ClassObject c; _ }, _, _) -> let g = generic_of c in [ (g.cmod, g.cname) ]
+    | Const k when Hashtbl.mem Class_consts.constant_of k.kname -> [ (k.kmod, fst (Hashtbl.find Class_consts.constant_of k.kname)) ]
     | Local { vglobal = Some md; vname; _ } when vname <> "" && vname.[0] <> '$' -> [ (md, vname) ]
     | Const k when k.kcls = None -> [ (k.kmod, k.kname) ]
     | EnumMember (en, _) | Call (Builtin { bk = EnumOf en | EnumNamed en | EnumAll en; _ }, _, _) -> [ (en.emod, en.ename) ]

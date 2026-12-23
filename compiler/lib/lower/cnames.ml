@@ -106,6 +106,11 @@ let runtime_const_cpp = function SysArgv -> "snakehead::sys::argv" | HostValue q
 
 (* A class's name as an identifier: its definition's, without type arguments *)
 let cls_name (c : cls) = qualify c.cmod (Semantic.Names.cpp c.cname)
+
+(* The static member that holds the constant [n] of [c]: under a hidden name where an object has a
+   field of that name, a base's (`o.n` is the field's, `C.n` the constant), or the class has it *)
+let const_member (c : cls) n =
+  Semantic.Names.cpp (if n = c.cname || find_field c n <> None then Semantic.Names.hidden ("value_" ^ n) else n)
 (* an Enum of the runtime's (reflect.Kind) is in namespace snakehead::reflect *)
 let enum_cpp (en : enum_) =
   if en.emod = Semantic.Reflect_types.runtime_mod then "snakehead::reflect::" ^ en.ename

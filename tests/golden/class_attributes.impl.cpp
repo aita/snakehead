@@ -340,11 +340,7 @@ void snk_h_top()
     snakehead::shadow::root<11>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     if (::snk::class_attributes::snk_h_class_Counter_last != nullptr) {
-        // L53: print(Counter.last.n)
-        SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::class_attributes::snk_h_class_Counter_last, "n"),
-                    53);
-        snakehead::shadow::safe_point();
-        snakehead::print(snakehead::not_none(::snk::class_attributes::snk_h_class_Counter_last)->n);
+        snakehead::print(::snk::class_attributes::snk_h_class_Counter_last->n);
         snakehead::shadow::safe_point();
     }
     Counter::reset();

@@ -590,7 +590,9 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
           | [] -> []
           | (x, gone) :: rest ->
             let after = later || List.exists (fun (x, _) -> stmt_collects x) rest in
-            st ~later:after x @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone @ go rest in
+            (* (x first: the names it binds are those the rest means) *)
+            let x = st ~later:after x in
+            x @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone @ go rest in
         go (ends ?held ~later xs)
       and one (x : C.stmt) = match st ~later:true x with [ y ] -> y | ys -> { x with st = C.Block ys }
       and st ~later (x : C.stmt) : C.stmt list =

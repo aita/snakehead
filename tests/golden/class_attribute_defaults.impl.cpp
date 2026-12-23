@@ -41,7 +41,7 @@ snakehead::Int Low::snk_h_get0_count()
     static constexpr snakehead::Function fn_{"$get0_count", "class_attribute_defaults.py", 26};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return Low::count;
+    return Low::snk_h_value_count;
 }
 
 // L26: class Low(Base):
@@ -59,7 +59,7 @@ snakehead::Int Low::snk_h_get0_sides()
     static constexpr snakehead::Function fn_{"$get0_sides", "class_attribute_defaults.py", 26};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return Low::sides;
+    return Low::snk_h_value_sides;
 }
 
 void Low::trace_fields(snakehead::Tracer& t) const
@@ -429,7 +429,7 @@ void snk_h_top()
     SNK_CHECK(45);
     snakehead::str show_5 = ::snk::class_attribute_defaults::b->show();
     SNK_CHECK(45);
-    snakehead::print(show_4, show_5, snk_h_class_Base_count, Low::count, "base", "low");
+    snakehead::print(show_4, show_5, snk_h_class_Base_count, Low::snk_h_value_count, "base", "low");
     snakehead::shadow::root<8>(snk_roots_, show_4);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
