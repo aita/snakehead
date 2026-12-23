@@ -290,3 +290,73 @@ shared" holds until this thread next runs code that may publish the object.
 
 2 comes next. Both leave the guarantee of T7 as it is. What a loop reads from a field (`self.xs[i]`), a set, and
 a range-for over a dict still ask each time.
+
+## 10. Reads without the lock (proposed, not built)
+
+**The question.** Each operation of a shared container takes its lock, a read too. The lock's cache line
+then goes from core to core at each one, so threads that only read slow each other down. What does a read
+cost that takes no lock and checks a version instead, and what does the version cost one thread?
+
+**Measured on a model**, not on the runtime: one array of 1000 words that all threads read and write at
+random places, best of three runs, 4 cores (x86-64), clang 18. Nanoseconds an operation in each thread;
+with 4 threads a figure below four times that of one is a gain over one thread's rate.
+
+| writes | threads | no protection | lock (as now) | version | buffer with its capacity |
+|---|---|---|---|---|---|
+| 0% | 1 | 1.9 | 12.1 | 2.1 | 2.0 |
+| 0% | 4 | 3.2 | 299 | 2.0 | 2.8 |
+| 1% | 1 | 2.1 | 12.2 | 2.4 | 2.2 |
+| 1% | 4 | 6.5 | 214 | 21 | 16 |
+| 10% | 1 | 3.4 | 14.8 | 3.7 | 4.5 |
+| 10% | 2 | 10.7 | 70 | 30 | 30 |
+| 10% | 4 | 14.4 | 226 | 84 | 93 |
+| 50% | 4 | 23.7 | 246 | 227 | 196 |
+
+- **Reads only** scale: 4 threads read as fast as one each, where the lock makes each 150 times slower.
+- **90% reads**: 2.7 times faster with 4 threads, 2.3 with 2. What is left is the writers' traffic.
+- **Half writes**: nothing to speak of. The version does not help threads that all write.
+- **One thread on a shared object** gains as well, 12 ns to 2: a lock is two locked instructions, a
+  version check is none. An object that is not shared pays nothing either way: it takes no lock now
+  and would read no version.
+
+**Version.** The lock byte of a cell becomes a word of 32 bits: its lowest bits the lock's state as now, the
+rest a count that each change raises. A read takes the word (with acquire), goes to the lock if it is
+held, reads what it needs with atomic loads, and takes the word again after a fence; if it changed, it
+reads again, and after a few times takes the lock. Changes keep the lock as they are.
+
+**Why the memory a late reader touches is still there.** A list's or a table's storage is a cell of the
+collector's. One that a change replaced is freed only by a sweep, after a stop of all threads, and no
+thread stops inside an operation (T7's rule). So a reader with an old pointer reads old elements of a
+live block, never freed memory, and the second look at the word tells it to throw them away. This is
+what other runtimes need epochs or hazard pointers for.
+
+**What has to hold, and is new:**
+
+1. The pointer to the storage and the length are read apart, so a new length may meet an old, shorter
+   block. The index is therefore compared with the block's own capacity, kept at its start, or the word is
+   looked at again before the element is read. A read past the block's end is wrong even if it is
+   thrown away after.
+2. Every word that a reader may see while it changes is written with atomic stores: elements moved by an
+   insertion, a table made anew, `memmove` in the storage. Otherwise it is a race in C++, and
+   ThreadSanitizer says so.
+3. A key that is compared is dereferenced, so the word is looked at once more between loading the key and
+   following it. A key whose `__eq__` runs the program's code takes the path there is now.
+4. The mark of the shared heap: a value read without the lock may be overwritten just after. The change
+   shades what it overwrites (`dropping()`) already, so it is found; `shifting()` likewise.
+
+**What it costs.** 12 KiB more for each page of 64 KiB with a promoted object in it (4 bytes for each 16,
+instead of one). A count of 30 bits comes round after a thousand million changes during one read:
+not guarded against. The work: the five reads that matter (`xs[i]`, `len`, `d[k]`, `d.get`, `in`), each with its
+retry; what walks a whole container keeps its copy under the lock.
+
+**The other way, no version.** The last column is a list whose elements are one word: the block's capacity and
+an atomic load are enough, as in CPython without its global lock. It is as fast, needs no wider word, and does for
+a list only: a dict's lookup reads several words that belong together.
+
+**Proposal.** The version, for the five reads, lists first: one mechanism, and 90% reads is what a shared
+table is mostly used for. Not before 0.3's other work is in, as nothing is wrong without it. To decide:
+
+- whether reads that scale are worth 12 KiB a page and a second path in five operations;
+- whether to measure first in the runtime itself, on `xs[i]` and `len` alone, which is the smallest step
+  that would show the model wrong. Not known yet: the figures on ARM, where the fences cost more, and with
+  more than 4 cores.
