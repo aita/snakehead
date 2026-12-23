@@ -1,3 +1,4 @@
+int ranges: 4 functions verified (0 locals with a range, 30 expressions)
 red: accepted, raise set verified, pure verified
 half: accepted, raise set verified, pure verified
 rank_of: accepted, raise set verified

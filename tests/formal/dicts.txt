@@ -1,3 +1,4 @@
+int ranges: 4 functions verified (0 locals with a range, 17 expressions)
 counts: accepted, raise set verified
 lookup: accepted, raise set verified, pure verified, allocating nothing verified
 first: accepted, raise set verified, pure verified, allocating nothing verified

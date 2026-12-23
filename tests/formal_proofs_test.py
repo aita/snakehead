@@ -36,6 +36,8 @@ THEOREMS = {
     "Unset": ["unset_sound"],
     "Owner": ["owner_sound"],
     "LowBits": ["low_ok_sound", "llow_ok", "mask_sound", "mod_sound", "wrap_sound", "low_bits_sound", "shift_masked_sound"],
+    "Bounds": ["binop_sound", "unop_sound"],
+    "Ranges": ["walk_sound", "drift", "ranges_sound"],
     "Frames": ["run_sound", "frames_sound", "quiet_sound"],
     "Inference": ["infer_sound", "infer_program_sound", "infer_classes_sound", "infer_classes_refines", "infer_check_func_sound"],
 }

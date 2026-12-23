@@ -1,3 +1,4 @@
+int ranges: 4 functions verified (1 local with a range, 28 expressions)
 add: accepted, raise set verified, pure verified
 fact: accepted, raise set verified, pure verified
 find: accepted, raise set verified, pure verified, allocating nothing verified

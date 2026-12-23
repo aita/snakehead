@@ -1,3 +1,4 @@
+int ranges: 7 functions verified (3 locals with a range, 94 expressions)
 fib: accepted, raise set verified, pure verified
 twice: accepted, raise set verified, pure verified
 listed: accepted, raise set verified

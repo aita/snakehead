@@ -109,8 +109,8 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 368 programs, 4703 functions are typed the same, 2977 of them with something to infer and
-1267 of those with no part typed by the compiler; 28 are not inferred; 55 definitions (103 types) are left to the
+Over 369 programs, 4742 functions are typed the same, 3006 of them with something to infer and
+1285 of those with no part typed by the compiler; 28 are not inferred; 55 definitions (103 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). Four functions
 are typed more narrowly: `typing.cast`, which the HIR does not keep. On the programs as they are
@@ -277,7 +277,7 @@ its word that a function allocates nothing, which `@noalloc` reads, are checked 
 - `noalloc_sound`: every object the call makes is at a site the compiler places in a frame. A
   list or a dict is an object. A str is a value here, not an object: the check refuses what makes
   one (`+`, an f-string), but the theorem says nothing of it. Whether an int stays in a machine
-  integer is the compiler's range analysis, which is not modelled.
+  integer is the range analysis's to say (`Ranges.v`, below), which this theorem does not use.
 
 What an opaque part does is the compiler's word (`verified given the compiler's`). A function
 whose own statements break the claim is reported (`beyond the compiler's word`). This found a bug
@@ -325,6 +325,23 @@ built-in function of plain values keeps none of its arguments is taken as given.
 to these strs led to `s *= 2`, which left the room of the object before (`tests/cases/str_grow.py`,
 `multiplied`), so that the next `+=` wrote past the end of the new one.
 
+The ranges the compiler gives ints (`compiler/lib/semantic/ranges.ml`) decide what is computed in a
+machine integer with no test, and what `@noalloc` accepts. `theories/Bounds.v` has its rule for each
+operation as that file computes it, with missing bounds and the cut at 128 bits, and proves each
+(`binop_sound`, `unop_sound`): the value of an operation on values in their ranges is in the range the
+rule gives. `theories/Ranges.v` does a function: the facts a comparison gives on the branch taken and
+when they are dropped, loops, `try`, and the counting of `+=` and `-=` in loops of a known number of
+steps. Its check takes the compiler's range of each int local as given, finds each expression's from
+them, and asks that none is wider than the compiler's and that no definition of a local leaves its
+range: each definition alone, or the counted ones together. Theorem `ranges_sound`: in a function the
+check accepts, no run gives an int local a value outside its range, and each expression has, whenever
+it is computed, a value in its range. `compiler/lib/formal/range_bridge.ml` states each function in these terms
+and runs the check: every function of the test programs passes (3167 functions, 27658 expressions),
+and a range narrower by one fails wherever there is one to narrow. Taken as given: the bridge; that
+a value read by its type (a fixed width, a `bool`, `len()`, `ord()`) is in the type's range; that a
+container has at most 2^60 elements. A comprehension's loops are placed before the statement that
+has it, whose locals they do not touch. What the C++ then does with a range is not modelled.
+
 Two rules of the lowering are proved as rules. **No output of the compiler is checked against them
 yet**: that it follows them is read from its code.
 
@@ -349,7 +366,8 @@ yet**: that it follows them is read from its code.
 The command exits 1 if a function is rejected, a raise set misses a class, a frame object may
 escape or be read after its storage is reused, a function changes an object, prints or
 allocates beyond the compiler's word, a class has a field that may be read before it is set
-and that the compiler does not test, or an integer may be given back while something else holds it.
+and that the compiler does not test, an integer may be given back while something else holds it, or
+an int's range does not hold by the rules.
 
 `snakehead-formal interp FILE` runs the whole program (its initialisation and `main`) through the
 extracted interpreter. `compiler/lib/formal/interp.ml` translates every function and method the
@@ -524,8 +542,8 @@ is extracted to OCaml and run on the compiler's own HIR. So a verdict of `snakeh
 - **What the runtime does**: that a comparison or a built-in of plain values keeps none of its
   arguments, and that an int operation's result is a new object.
 
-Not modelled: the range analysis (that an int fits a machine word, so that it allocates nothing);
-that a str is an allocation (the check refuses what makes one, no theorem says so); and all that
+Not modelled: that an int whose range fits a machine word allocates nothing (`Ranges.v` proves the
+range, not what the C++ does with it); that a str is an allocation (the check refuses what makes one, no theorem says so); and all that
 comes after the HIR, the C++ and the collector.
 
 What the gate counts as not verified is no refusal: the function calls one that is outside the
@@ -543,7 +561,7 @@ slice, or keeps a claim in a way the check does not follow.
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`),
    side-effect levels and `@noalloc` (done, `Effects.v`), unset fields (done, `Unset.v`), integers given
    back early (done, `Owner.v`), the shadow stack's frames (the rule, `Frames.v`; left: the generated C++
-   in its terms). Left: the range analysis.
+   in its terms), the ranges of ints (done, `Bounds.v` and `Ranges.v`).
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
    (done, `Inference.v`: unannotated locals, list and dict displays, parameters from their calls,
    return types, class fields, nested functions; what is only compared is under "Type

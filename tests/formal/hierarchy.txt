@@ -1,3 +1,4 @@
+int ranges: 5 functions verified (0 locals with a range, 15 expressions)
 label: accepted, raise set verified, pure verified, allocating nothing verified
 total: accepted, raise set verified
 name_or: accepted, raise set verified, pure verified, allocating nothing verified

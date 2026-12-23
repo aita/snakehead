@@ -1,3 +1,4 @@
+int ranges: 6 functions verified (2 locals with a range, 26 expressions)
 count: accepted with 4 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified
 letters: accepted with 4 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified
 by_size: accepted, raise set verified

@@ -114,7 +114,11 @@ let () =
     let project = Semantic.Project.load ?project:o.project file in
     Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
     match cmd with
-    | "check" -> report (Formal.Bridge.report (Semantic.Front.load_program ~project file))
+    | "check" ->
+      let p = Semantic.Front.load_program ~project file in
+      let lines, ok = Formal.Bridge.report p in
+      let ranges, ranges_ok = Formal.Range_bridge.report p in
+      report (ranges @ lines, ok && ranges_ok)
     | "infer" -> report (Formal.Bridge.inference_report (Semantic.Front.load_program ~project file))
     | "types" ->
       let typed, left = Formal.Bridge.verified_inference (Semantic.Front.load_program ~project file) in

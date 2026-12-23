@@ -1,3 +1,4 @@
+int ranges: 4 functions verified (0 locals with a range, 29 expressions)
 norm1: accepted, raise set verified, pure verified
 abs_: accepted, raise set verified, pure verified
 make: accepted, raise set verified, pure verified

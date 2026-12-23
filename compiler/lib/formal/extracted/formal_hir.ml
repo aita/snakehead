@@ -1597,9 +1597,51 @@ module Z =
 
   let pred = Big_int_Z.pred_big_int
 
+  (** val sgn : Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let sgn z0 =
+    (fun fO fp fn z -> let s = Big_int_Z.sign_big_int z in
+  if s = 0 then fO () else if s > 0 then fp z
+  else fn (Big_int_Z.minus_big_int z))
+      (fun _ -> Big_int_Z.zero_big_int)
+      (fun _ -> Big_int_Z.unit_big_int)
+      (fun _ -> Big_int_Z.minus_big_int Big_int_Z.unit_big_int)
+      z0
+
   (** val abs : Big_int_Z.big_int -> Big_int_Z.big_int **)
 
   let abs = Big_int_Z.abs_big_int
+
+  (** val odd : Big_int_Z.big_int -> bool **)
+
+  let odd z0 =
+    (fun fO fp fn z -> let s = Big_int_Z.sign_big_int z in
+  if s = 0 then fO () else if s > 0 then fp z
+  else fn (Big_int_Z.minus_big_int z))
+      (fun _ -> false)
+      (fun p ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun _ -> true)
+        (fun _ -> false)
+        (fun _ -> true)
+        p)
+      (fun p ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun _ -> true)
+        (fun _ -> false)
+        (fun _ -> true)
+        p)
+      z0
 
   (** val log2 : Big_int_Z.big_int -> Big_int_Z.big_int **)
 
@@ -3850,17 +3892,17 @@ let rec doubling fuel go maxofs lastofs ofs =
 
 (** val bsearch : int -> (int -> bool option) -> int -> int -> int option **)
 
-let rec bsearch fuel right lo hi =
+let rec bsearch fuel right lo0 hi0 =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun f ->
-    if (<) lo hi
-    then let m = add lo (Nat.div2 (sub hi lo)) in
+    if (<) lo0 hi0
+    then let m = add lo0 (Nat.div2 (sub hi0 lo0)) in
          bind0 (right m) (fun c ->
            if c
-           then bsearch f right (Stdlib.Int.succ m) hi
-           else bsearch f right lo m)
-    else Some hi)
+           then bsearch f right (Stdlib.Int.succ m) hi0
+           else bsearch f right lo0 m)
+    else Some hi0)
     fuel
 
 (** val gallop_left :
@@ -3889,8 +3931,8 @@ let gallop_left lt f key0 get n0 hint =
                 Some ((sub (add hint (Stdlib.Int.succ 0)) ofs),
                 (sub hint lastofs))))
         (fun x0 ->
-        let (lo, hi) = x0 in
-        bsearch f (fun m -> bind0 (get m) (fun x -> lt x key0)) lo hi)))
+        let (lo0, hi0) = x0 in
+        bsearch f (fun m -> bind0 (get m) (fun x -> lt x key0)) lo0 hi0)))
 
 (** val gallop_right :
     ('a1 -> 'a1 -> bool option) -> int -> 'a1 -> (int -> 'a1 option) -> int
@@ -3918,9 +3960,9 @@ let gallop_right lt f key0 get n0 hint =
                 Some ((add (add lastofs hint) (Stdlib.Int.succ 0)),
                 (add ofs hint))))
         (fun x0 ->
-        let (lo, hi) = x0 in
-        bsearch f (fun m -> bind0 (get m) (fun x -> negb_opt (lt key0 x))) lo
-          hi)))
+        let (lo0, hi0) = x0 in
+        bsearch f (fun m -> bind0 (get m) (fun x -> negb_opt (lt key0 x)))
+          lo0 hi0)))
 
 (** val binarysort_loop :
     ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> int -> int ->
@@ -3955,71 +3997,72 @@ let binarysort lt f a n0 ok =
 (** val ascending :
     ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> int -> int option **)
 
-let rec ascending lt fuel lo n0 nremaining =
+let rec ascending lt fuel lo0 n0 nremaining =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun f ->
     if (<) n0 nremaining
-    then bind0 (lt_at lt lo n0 (sub n0 (Stdlib.Int.succ 0))) (fun c ->
+    then bind0 (lt_at lt lo0 n0 (sub n0 (Stdlib.Int.succ 0))) (fun c ->
            if c
            then Some n0
-           else ascending lt f lo (Stdlib.Int.succ n0) nremaining)
+           else ascending lt f lo0 (Stdlib.Int.succ n0) nremaining)
     else Some n0)
     fuel
 
 (** val reverse_last_neq : 'a1 list -> int -> int -> 'a1 list **)
 
-let reverse_last_neq lo n0 neq =
+let reverse_last_neq lo0 n0 neq =
   if (=) neq 0
-  then lo
-  else rev_range lo (sub n0 (Stdlib.Int.succ neq)) (Stdlib.Int.succ neq)
+  then lo0
+  else rev_range lo0 (sub n0 (Stdlib.Int.succ neq)) (Stdlib.Int.succ neq)
 
 (** val descending :
     ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> int -> int ->
     (('a1 list * int) * int) option **)
 
-let rec descending lt fuel lo n0 neq nremaining =
+let rec descending lt fuel lo0 n0 neq nremaining =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun f ->
     if (<) n0 nremaining
-    then bind0 (lt_at lt lo n0 (sub n0 (Stdlib.Int.succ 0))) (fun smaller ->
+    then bind0 (lt_at lt lo0 n0 (sub n0 (Stdlib.Int.succ 0))) (fun smaller ->
            if smaller
-           then descending lt f (reverse_last_neq lo n0 neq) (Stdlib.Int.succ
-                  n0) 0 nremaining
-           else bind0 (lt_at lt lo (sub n0 (Stdlib.Int.succ 0)) n0)
+           then descending lt f (reverse_last_neq lo0 n0 neq)
+                  (Stdlib.Int.succ n0) 0 nremaining
+           else bind0 (lt_at lt lo0 (sub n0 (Stdlib.Int.succ 0)) n0)
                   (fun larger ->
                   if larger
-                  then Some ((lo, n0), neq)
-                  else descending lt f lo (Stdlib.Int.succ n0)
+                  then Some ((lo0, n0), neq)
+                  else descending lt f lo0 (Stdlib.Int.succ n0)
                          (Stdlib.Int.succ neq) nremaining))
-    else Some ((lo, n0), neq))
+    else Some ((lo0, n0), neq))
     fuel
 
 (** val count_run :
     ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> (int * 'a1 list)
     option **)
 
-let count_run lt f lo nremaining =
-  bind0 (ascending lt f lo (Stdlib.Int.succ 0) nremaining) (fun n0 ->
+let count_run lt f lo0 nremaining =
+  bind0 (ascending lt f lo0 (Stdlib.Int.succ 0) nremaining) (fun n0 ->
     if (=) n0 nremaining
-    then Some (n0, lo)
+    then Some (n0, lo0)
     else bind0
            (if (<) (Stdlib.Int.succ 0) n0
-            then bind0 (lt_at lt lo 0 (sub n0 (Stdlib.Int.succ 0))) (fun c ->
-                   if c then Some None else Some (Some (rev_range lo 0 n0)))
-            else Some (Some lo))
+            then bind0 (lt_at lt lo0 0 (sub n0 (Stdlib.Int.succ 0)))
+                   (fun c ->
+                   if c then Some None else Some (Some (rev_range lo0 0 n0)))
+            else Some (Some lo0))
            (fun pre ->
            match pre with
-           | Some lo0 ->
-             bind0 (descending lt f lo0 (Stdlib.Int.succ n0) 0 nremaining)
+           | Some lo1 ->
+             bind0 (descending lt f lo1 (Stdlib.Int.succ n0) 0 nremaining)
                (fun x ->
                let (p, neq) = x in
-               let (lo1, n1) = p in
-               let lo2 = rev_range (reverse_last_neq lo1 n1 neq) 0 n1 in
-               bind0 (ascending lt f lo2 n1 nremaining) (fun n2 -> Some (n2,
-                 lo2)))
-           | None -> Some (n0, lo)))
+               let (lo2, n1) = p in
+               let lo3 = rev_range (reverse_last_neq lo2 n1 neq) 0 n1 in
+               bind0 (ascending lt f lo3 n1 nremaining) (fun n2 -> Some (n2,
+                 lo3)))
+           | None -> Some (n0, lo0)))
 
 (** val lo_succeed : 'a1 list -> 'a1 list -> 'a1 list -> 'a1 list **)
 
@@ -4380,7 +4423,7 @@ let powerloop f s1 n1 n2 n0 =
     ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> run list -> int
     -> int -> (('a1 list * run list) * int) option **)
 
-let rec merge_greater lt f fuel arr p mg power =
+let rec merge_greater lt f fuel arr p mg power0 =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun f0 ->
@@ -4389,24 +4432,24 @@ let rec merge_greater lt f fuel arr p mg power =
     then bind0 (nth_error p (sub n0 (Stdlib.Int.succ (Stdlib.Int.succ 0))))
            (fun x ->
            let (_, pw) = x in
-           if (<) power pw
+           if (<) power0 pw
            then bind0
                   (merge_at lt f arr p mg
                     (sub n0 (Stdlib.Int.succ (Stdlib.Int.succ 0))))
                   (fun x0 ->
                   let (p0, mg0) = x0 in
                   let (arr0, p1) = p0 in
-                  merge_greater lt f f0 arr0 p1 mg0 power)
+                  merge_greater lt f f0 arr0 p1 mg0 power0)
            else Some ((arr, p), mg))
     else Some ((arr, p), mg))
     fuel
 
 (** val set_top_power : run list -> int -> run list **)
 
-let set_top_power p power =
+let set_top_power p power0 =
   match rev p with
   | [] -> []
-  | r0 :: r -> let (p0, _) = r0 in rev ((p0, power) :: r)
+  | r0 :: r -> let (p0, _) = r0 in rev ((p0, power0) :: r)
 
 (** val found_new_run :
     ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> run list -> int -> int
@@ -4418,10 +4461,10 @@ let found_new_run lt f arr p mg n2 listlen =
   | r :: _ ->
     let (p0, _) = r in
     let (s1, n1) = p0 in
-    bind0 (powerloop f s1 n1 n2 listlen) (fun power ->
-      bind0 (merge_greater lt f f arr p mg power) (fun x ->
+    bind0 (powerloop f s1 n1 n2 listlen) (fun power0 ->
+      bind0 (merge_greater lt f f arr p mg power0) (fun x ->
         let (p1, mg0) = x in
-        let (arr0, p2) = p1 in Some ((arr0, (set_top_power p2 power)), mg0)))
+        let (arr0, p2) = p1 in Some ((arr0, (set_top_power p2 power0)), mg0)))
 
 (** val merge_force_collapse :
     ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> run list -> int
@@ -4490,11 +4533,11 @@ let rec compute_minrun_go fuel n0 r =
     ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> run list -> int
     -> int -> int -> int -> int -> 'a1 list option **)
 
-let rec run_loop lt f fuel arr p mg minrun listlen lo nremaining =
+let rec run_loop lt f fuel arr p mg minrun listlen lo0 nremaining =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun f0 ->
-    bind0 (count_run lt f (skipn lo arr) nremaining) (fun x ->
+    bind0 (count_run lt f (skipn lo0 arr) nremaining) (fun x ->
       let (n0, rest) = x in
       bind0
         (if (<) n0 minrun
@@ -4506,16 +4549,16 @@ let rec run_loop lt f fuel arr p mg minrun listlen lo nremaining =
          else Some (n0, rest))
         (fun x0 ->
         let (n1, rest0) = x0 in
-        let arr0 = app (firstn lo arr) rest0 in
+        let arr0 = app (firstn lo0 arr) rest0 in
         bind0 (found_new_run lt f arr0 p mg n1 listlen) (fun x1 ->
           let (p0, mg0) = x1 in
           let (arr1, p1) = p0 in
-          let p2 = app p1 (((lo, n1), 0) :: []) in
-          let lo0 = add lo n1 in
+          let p2 = app p1 (((lo0, n1), 0) :: []) in
+          let lo1 = add lo0 n1 in
           let nremaining0 = sub nremaining n1 in
           if (=) nremaining0 0
           then merge_force_collapse lt f f arr1 p2 mg0
-          else run_loop lt f f0 arr1 p2 mg0 minrun listlen lo0 nremaining0))))
+          else run_loop lt f f0 arr1 p2 mg0 minrun listlen lo1 nremaining0))))
     fuel
 
 (** val listsort :
@@ -6969,10 +7012,10 @@ let slice_positions len a b c =
    | Some s ->
      if Z.eqb s Big_int_Z.zero_big_int
      then None
-     else let clamp = fun x lo hi ->
-            if Z.ltb x lo then lo else if Z.ltb hi x then hi else x
+     else let clamp = fun x lo0 hi0 ->
+            if Z.ltb x lo0 then lo0 else if Z.ltb hi0 x then hi0 else x
           in
-          let pos = fun v dflt lo hi ->
+          let pos = fun v dflt lo0 hi0 ->
             match v with
             | VNone -> Some dflt
             | _ ->
@@ -6981,48 +7024,48 @@ let slice_positions len a b c =
                  Some
                    (clamp
                      (if Z.ltb x Big_int_Z.zero_big_int then Z.add x n0 else x)
-                     lo hi)
+                     lo0 hi0)
                | None -> None)
           in
           if Z.ltb Big_int_Z.zero_big_int s
           then (match pos a Big_int_Z.zero_big_int Big_int_Z.zero_big_int n0 with
-                | Some lo ->
+                | Some lo0 ->
                   (match pos b n0 Big_int_Z.zero_big_int n0 with
-                   | Some hi ->
+                   | Some hi0 ->
                      let k =
-                       if Z.ltb lo hi
+                       if Z.ltb lo0 hi0
                        then Z.div
-                              (Z.sub (Z.add (Z.sub hi lo) s)
+                              (Z.sub (Z.add (Z.sub hi0 lo0) s)
                                 Big_int_Z.unit_big_int)
                               s
                        else Big_int_Z.zero_big_int
                      in
                      Some
                      (map (fun i ->
-                       Z.to_nat (Z.add lo (Z.mul (Z.of_nat i) s)))
+                       Z.to_nat (Z.add lo0 (Z.mul (Z.of_nat i) s)))
                        (seq 0 (Z.to_nat k)))
                    | None -> None)
                 | None -> None)
           else (match pos a (Z.sub n0 Big_int_Z.unit_big_int)
                         (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)
                         (Z.sub n0 Big_int_Z.unit_big_int) with
-                | Some lo ->
+                | Some lo0 ->
                   (match pos b (Big_int_Z.minus_big_int
                            Big_int_Z.unit_big_int) (Big_int_Z.minus_big_int
                            Big_int_Z.unit_big_int)
                            (Z.sub n0 Big_int_Z.unit_big_int) with
-                   | Some hi ->
+                   | Some hi0 ->
                      let k =
-                       if Z.ltb hi lo
+                       if Z.ltb hi0 lo0
                        then Z.div
-                              (Z.sub (Z.sub (Z.sub lo hi) s)
+                              (Z.sub (Z.sub (Z.sub lo0 hi0) s)
                                 Big_int_Z.unit_big_int)
                               (Z.opp s)
                        else Big_int_Z.zero_big_int
                      in
                      Some
                      (map (fun i ->
-                       Z.to_nat (Z.add lo (Z.mul (Z.of_nat i) s)))
+                       Z.to_nat (Z.add lo0 (Z.mul (Z.of_nat i) s)))
                        (seq 0 (Z.to_nat k)))
                    | None -> None)
                 | None -> None)
@@ -9003,10 +9046,10 @@ let sort_vals p h key0 rev_ xs =
 (** val z_range :
     Big_int_Z.big_int -> Big_int_Z.big_int -> int -> value list **)
 
-let rec z_range lo step1 k =
+let rec z_range lo0 step1 k =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> [])
-    (fun k' -> (VInt lo) :: (z_range (Z.add lo step1) step1 k'))
+    (fun k' -> (VInt lo0) :: (z_range (Z.add lo0 step1) step1 k'))
     k
 
 (** val range_vals :
@@ -9190,31 +9233,31 @@ let rec prefix a s =
 
 (** val find_from : int list -> int list -> int -> int option **)
 
-let rec find_from sub1 s i =
-  if prefix sub1 s
+let rec find_from sub2 s i =
+  if prefix sub2 s
   then Some i
   else (match s with
         | [] -> None
-        | _ :: s' -> find_from sub1 s' (Stdlib.Int.succ i))
+        | _ :: s' -> find_from sub2 s' (Stdlib.Int.succ i))
 
 (** val find_last :
     int list -> int list -> int -> int option -> int option **)
 
-let rec find_last sub1 s i best =
-  let best' = if prefix sub1 s then Some i else best in
+let rec find_last sub2 s i best =
+  let best' = if prefix sub2 s then Some i else best in
   (match s with
    | [] -> best'
-   | _ :: s' -> find_last sub1 s' (Stdlib.Int.succ i) best')
+   | _ :: s' -> find_last sub2 s' (Stdlib.Int.succ i) best')
 
 (** val count_sub : int -> int list -> int list -> int **)
 
-let rec count_sub fuel sub1 s =
+let rec count_sub fuel sub2 s =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> 0)
     (fun f ->
-    match find_from sub1 s 0 with
+    match find_from sub2 s 0 with
     | Some i ->
-      Stdlib.Int.succ (count_sub f sub1 (skipn (add i (length sub1)) s))
+      Stdlib.Int.succ (count_sub f sub2 (skipn (add i (length sub2)) s))
     | None -> 0)
     fuel
 
@@ -9699,7 +9742,7 @@ let digit_val c =
     Big_int_Z.big_int -> int list -> Big_int_Z.big_int -> bool ->
     Big_int_Z.big_int option **)
 
-let rec digits_val base0 s acc prev_us =
+let rec digits_val base1 s acc prev_us =
   match s with
   | [] -> if prev_us then None else Some acc
   | c :: r ->
@@ -9728,10 +9771,10 @@ let rec digits_val base0 s acc prev_us =
          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
          0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-    then if prev_us then None else digits_val base0 r acc true
+    then if prev_us then None else digits_val base1 r acc true
     else let d = Z.of_nat (digit_val c) in
-         if Z.ltb d base0
-         then digits_val base0 r (Z.add (Z.mul acc base0) d) false
+         if Z.ltb d base1
+         then digits_val base1 r (Z.add (Z.mul acc base1) d) false
          else None
 
 (** val strip_spaces : int list -> int list **)
@@ -9742,11 +9785,11 @@ let strip_spaces s =
 (** val parse_int :
     int list -> Big_int_Z.big_int -> Big_int_Z.big_int option **)
 
-let parse_int s base0 =
+let parse_int s base1 =
   let t0 = strip_spaces s in
   (match t0 with
    | [] ->
-     let neg = false in
+     let neg0 = false in
      let pref = fun b t1 ->
        match t1 with
        | [] -> None
@@ -10061,7 +10104,7 @@ let parse_int s base0 =
                                   Big_int_Z.unit_big_int), r)
                            else None)
      in
-     if Z.eqb base0 Big_int_Z.zero_big_int
+     if Z.eqb base1 Big_int_Z.zero_big_int
      then (match pref ((fun p -> Big_int_Z.shift_left_big_int p 1)
                    ((fun p -> Big_int_Z.shift_left_big_int p 1)
                    ((fun p -> Big_int_Z.shift_left_big_int p 1)
@@ -10118,7 +10161,7 @@ let parse_int s base0 =
                | [] -> true
                | c :: _ ->
                  if (&&)
-                      ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                      ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                         (negb prefixed))
                       ((=) c (Stdlib.Int.succ (Stdlib.Int.succ
                         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -10223,7 +10266,7 @@ let parse_int s base0 =
                 if negb zeros_only
                 then None
                 else (match digits_val b0 t1 Big_int_Z.zero_big_int true with
-                      | Some n0 -> Some (if neg then Z.opp n0 else n0)
+                      | Some n0 -> Some (if neg0 then Z.opp n0 else n0)
                       | None -> None))
            | None ->
              (match pref ((fun p -> Big_int_Z.shift_left_big_int p 1)
@@ -10281,7 +10324,7 @@ let parse_int s base0 =
                   | [] -> true
                   | c :: _ ->
                     if (&&)
-                         ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                         ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                            (negb prefixed))
                          ((=) c (Stdlib.Int.succ (Stdlib.Int.succ
                            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -10386,7 +10429,7 @@ let parse_int s base0 =
                    if negb zeros_only
                    then None
                    else (match digits_val b0 t1 Big_int_Z.zero_big_int true with
-                         | Some n0 -> Some (if neg then Z.opp n0 else n0)
+                         | Some n0 -> Some (if neg0 then Z.opp n0 else n0)
                          | None -> None))
               | None ->
                 (match pref ((fun p -> Big_int_Z.shift_left_big_int p 1)
@@ -10458,7 +10501,7 @@ let parse_int s base0 =
                      | [] -> true
                      | c :: _ ->
                        if (&&)
-                            ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                            ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                               (negb prefixed))
                             ((=) c (Stdlib.Int.succ (Stdlib.Int.succ
                               (Stdlib.Int.succ (Stdlib.Int.succ
@@ -10570,7 +10613,7 @@ let parse_int s base0 =
                       if negb zeros_only
                       then None
                       else (match digits_val b0 t1 Big_int_Z.zero_big_int true with
-                            | Some n0 -> Some (if neg then Z.opp n0 else n0)
+                            | Some n0 -> Some (if neg0 then Z.opp n0 else n0)
                             | None -> None))
                  | None ->
                    let p = (((fun p -> Big_int_Z.shift_left_big_int p 1)
@@ -10642,7 +10685,7 @@ let parse_int s base0 =
                      | [] -> true
                      | c :: _ ->
                        if (&&)
-                            ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                            ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                               (negb prefixed))
                             ((=) c (Stdlib.Int.succ (Stdlib.Int.succ
                               (Stdlib.Int.succ (Stdlib.Int.succ
@@ -10754,9 +10797,9 @@ let parse_int s base0 =
                       if negb zeros_only
                       then None
                       else (match digits_val b t1 Big_int_Z.zero_big_int true with
-                            | Some n0 -> Some (if neg then Z.opp n0 else n0)
+                            | Some n0 -> Some (if neg0 then Z.opp n0 else n0)
                             | None -> None)))))
-     else (match pref base0 t0 with
+     else (match pref base1 t0 with
            | Some p ->
              let (b, r) = p in
              let p0 = (b, true) in
@@ -10808,7 +10851,7 @@ let parse_int s base0 =
                | [] -> true
                | c :: _ ->
                  if (&&)
-                      ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                      ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                         (negb prefixed))
                       ((=) c (Stdlib.Int.succ (Stdlib.Int.succ
                         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -10913,10 +10956,10 @@ let parse_int s base0 =
                 if negb zeros_only
                 then None
                 else (match digits_val b0 t1 Big_int_Z.zero_big_int true with
-                      | Some n0 -> Some (if neg then Z.opp n0 else n0)
+                      | Some n0 -> Some (if neg0 then Z.opp n0 else n0)
                       | None -> None))
            | None ->
-             let p = (base0, false) in
+             let p = (base1, false) in
              let (b, prefixed) = p in
              let t1 =
                match t0 with
@@ -10965,7 +11008,7 @@ let parse_int s base0 =
                | [] -> true
                | c :: _ ->
                  if (&&)
-                      ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                      ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                         (negb prefixed))
                       ((=) c (Stdlib.Int.succ (Stdlib.Int.succ
                         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -11070,7 +11113,7 @@ let parse_int s base0 =
                 if negb zeros_only
                 then None
                 else (match digits_val b t1 Big_int_Z.zero_big_int true with
-                      | Some n0 -> Some (if neg then Z.opp n0 else n0)
+                      | Some n0 -> Some (if neg0 then Z.opp n0 else n0)
                       | None -> None)))
    | c :: r ->
      if (=) c (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -11086,7 +11129,7 @@ let parse_int s base0 =
           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
           (Stdlib.Int.succ (Stdlib.Int.succ
           0)))))))))))))))))))))))))))))))))))))))))))))
-     then let neg = true in
+     then let neg0 = true in
           let pref = fun b t1 ->
             match t1 with
             | [] -> None
@@ -11439,7 +11482,7 @@ let parse_int s base0 =
                                        Big_int_Z.unit_big_int), r0)
                                 else None)
           in
-          if Z.eqb base0 Big_int_Z.zero_big_int
+          if Z.eqb base1 Big_int_Z.zero_big_int
           then (match pref ((fun p -> Big_int_Z.shift_left_big_int p 1)
                         ((fun p -> Big_int_Z.shift_left_big_int p 1)
                         ((fun p -> Big_int_Z.shift_left_big_int p 1)
@@ -11512,7 +11555,7 @@ let parse_int s base0 =
                     | [] -> true
                     | c0 :: _ ->
                       if (&&)
-                           ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                           ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                              (negb prefixed))
                            ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                              (Stdlib.Int.succ (Stdlib.Int.succ
@@ -11624,7 +11667,7 @@ let parse_int s base0 =
                      if negb zeros_only
                      then None
                      else (match digits_val b0 t1 Big_int_Z.zero_big_int true with
-                           | Some n0 -> Some (if neg then Z.opp n0 else n0)
+                           | Some n0 -> Some (if neg0 then Z.opp n0 else n0)
                            | None -> None))
                 | None ->
                   (match pref ((fun p -> Big_int_Z.shift_left_big_int p 1)
@@ -11698,7 +11741,7 @@ let parse_int s base0 =
                        | [] -> true
                        | c0 :: _ ->
                          if (&&)
-                              ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                              ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                                 (negb prefixed))
                               ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                                 (Stdlib.Int.succ (Stdlib.Int.succ
@@ -11811,7 +11854,8 @@ let parse_int s base0 =
                         then None
                         else (match digits_val b0 t1 Big_int_Z.zero_big_int
                                       true with
-                              | Some n0 -> Some (if neg then Z.opp n0 else n0)
+                              | Some n0 ->
+                                Some (if neg0 then Z.opp n0 else n0)
                               | None -> None))
                    | None ->
                      (match pref ((fun p -> Big_int_Z.shift_left_big_int p 1)
@@ -11883,7 +11927,7 @@ let parse_int s base0 =
                           | [] -> true
                           | c0 :: _ ->
                             if (&&)
-                                 ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                                 ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                                    (negb prefixed))
                                  ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                                    (Stdlib.Int.succ (Stdlib.Int.succ
@@ -11998,7 +12042,7 @@ let parse_int s base0 =
                            else (match digits_val b0 t1
                                          Big_int_Z.zero_big_int true with
                                  | Some n0 ->
-                                   Some (if neg then Z.opp n0 else n0)
+                                   Some (if neg0 then Z.opp n0 else n0)
                                  | None -> None))
                       | None ->
                         let p = (((fun p -> Big_int_Z.shift_left_big_int p 1)
@@ -12070,7 +12114,7 @@ let parse_int s base0 =
                           | [] -> true
                           | c0 :: _ ->
                             if (&&)
-                                 ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                                 ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                                    (negb prefixed))
                                  ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                                    (Stdlib.Int.succ (Stdlib.Int.succ
@@ -12185,9 +12229,9 @@ let parse_int s base0 =
                            else (match digits_val b t1 Big_int_Z.zero_big_int
                                          true with
                                  | Some n0 ->
-                                   Some (if neg then Z.opp n0 else n0)
+                                   Some (if neg0 then Z.opp n0 else n0)
                                  | None -> None)))))
-          else (match pref base0 r with
+          else (match pref base1 r with
                 | Some p ->
                   let (b, r0) = p in
                   let p0 = (b, true) in
@@ -12255,7 +12299,7 @@ let parse_int s base0 =
                     | [] -> true
                     | c0 :: _ ->
                       if (&&)
-                           ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                           ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                              (negb prefixed))
                            ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                              (Stdlib.Int.succ (Stdlib.Int.succ
@@ -12367,10 +12411,10 @@ let parse_int s base0 =
                      if negb zeros_only
                      then None
                      else (match digits_val b0 t1 Big_int_Z.zero_big_int true with
-                           | Some n0 -> Some (if neg then Z.opp n0 else n0)
+                           | Some n0 -> Some (if neg0 then Z.opp n0 else n0)
                            | None -> None))
                 | None ->
-                  let p = (base0, false) in
+                  let p = (base1, false) in
                   let (b, prefixed) = p in
                   let t1 =
                     match r with
@@ -12435,7 +12479,7 @@ let parse_int s base0 =
                     | [] -> true
                     | c0 :: _ ->
                       if (&&)
-                           ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                           ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                              (negb prefixed))
                            ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                              (Stdlib.Int.succ (Stdlib.Int.succ
@@ -12547,7 +12591,7 @@ let parse_int s base0 =
                      if negb zeros_only
                      then None
                      else (match digits_val b t1 Big_int_Z.zero_big_int true with
-                           | Some n0 -> Some (if neg then Z.opp n0 else n0)
+                           | Some n0 -> Some (if neg0 then Z.opp n0 else n0)
                            | None -> None)))
      else if (=) c (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -12564,7 +12608,7 @@ let parse_int s base0 =
                (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                (Stdlib.Int.succ 0)))))))))))))))))))))))))))))))))))))))))))
-          then let neg = false in
+          then let neg0 = false in
                let pref = fun b t1 ->
                  match t1 with
                  | [] -> None
@@ -13005,7 +13049,7 @@ let parse_int s base0 =
                                             Big_int_Z.unit_big_int), r0)
                                      else None)
                in
-               if Z.eqb base0 Big_int_Z.zero_big_int
+               if Z.eqb base1 Big_int_Z.zero_big_int
                then (match pref ((fun p -> Big_int_Z.shift_left_big_int p 1)
                              ((fun p -> Big_int_Z.shift_left_big_int p 1)
                              ((fun p -> Big_int_Z.shift_left_big_int p 1)
@@ -13078,7 +13122,7 @@ let parse_int s base0 =
                          | [] -> true
                          | c0 :: _ ->
                            if (&&)
-                                ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                                ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                                   (negb prefixed))
                                 ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                                   (Stdlib.Int.succ (Stdlib.Int.succ
@@ -13192,7 +13236,7 @@ let parse_int s base0 =
                           else (match digits_val b0 t1 Big_int_Z.zero_big_int
                                         true with
                                 | Some n0 ->
-                                  Some (if neg then Z.opp n0 else n0)
+                                  Some (if neg0 then Z.opp n0 else n0)
                                 | None -> None))
                      | None ->
                        (match pref
@@ -13267,7 +13311,7 @@ let parse_int s base0 =
                             | [] -> true
                             | c0 :: _ ->
                               if (&&)
-                                   ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                                   ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                                      (negb prefixed))
                                    ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                                      (Stdlib.Int.succ (Stdlib.Int.succ
@@ -13382,7 +13426,7 @@ let parse_int s base0 =
                              else (match digits_val b0 t1
                                            Big_int_Z.zero_big_int true with
                                    | Some n0 ->
-                                     Some (if neg then Z.opp n0 else n0)
+                                     Some (if neg0 then Z.opp n0 else n0)
                                    | None -> None))
                         | None ->
                           (match pref
@@ -13456,7 +13500,7 @@ let parse_int s base0 =
                                | c0 :: _ ->
                                  if (&&)
                                       ((&&)
-                                        (Z.eqb base0 Big_int_Z.zero_big_int)
+                                        (Z.eqb base1 Big_int_Z.zero_big_int)
                                         (negb prefixed))
                                       ((=) c0 (Stdlib.Int.succ
                                         (Stdlib.Int.succ (Stdlib.Int.succ
@@ -13572,7 +13616,7 @@ let parse_int s base0 =
                                 else (match digits_val b0 t1
                                               Big_int_Z.zero_big_int true with
                                       | Some n0 ->
-                                        Some (if neg then Z.opp n0 else n0)
+                                        Some (if neg0 then Z.opp n0 else n0)
                                       | None -> None))
                            | None ->
                              let p =
@@ -13646,7 +13690,7 @@ let parse_int s base0 =
                                | c0 :: _ ->
                                  if (&&)
                                       ((&&)
-                                        (Z.eqb base0 Big_int_Z.zero_big_int)
+                                        (Z.eqb base1 Big_int_Z.zero_big_int)
                                         (negb prefixed))
                                       ((=) c0 (Stdlib.Int.succ
                                         (Stdlib.Int.succ (Stdlib.Int.succ
@@ -13762,9 +13806,9 @@ let parse_int s base0 =
                                 else (match digits_val b t1
                                               Big_int_Z.zero_big_int true with
                                       | Some n0 ->
-                                        Some (if neg then Z.opp n0 else n0)
+                                        Some (if neg0 then Z.opp n0 else n0)
                                       | None -> None)))))
-               else (match pref base0 r with
+               else (match pref base1 r with
                      | Some p ->
                        let (b, r0) = p in
                        let p0 = (b, true) in
@@ -13832,7 +13876,7 @@ let parse_int s base0 =
                          | [] -> true
                          | c0 :: _ ->
                            if (&&)
-                                ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                                ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                                   (negb prefixed))
                                 ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                                   (Stdlib.Int.succ (Stdlib.Int.succ
@@ -13946,10 +13990,10 @@ let parse_int s base0 =
                           else (match digits_val b0 t1 Big_int_Z.zero_big_int
                                         true with
                                 | Some n0 ->
-                                  Some (if neg then Z.opp n0 else n0)
+                                  Some (if neg0 then Z.opp n0 else n0)
                                 | None -> None))
                      | None ->
-                       let p = (base0, false) in
+                       let p = (base1, false) in
                        let (b, prefixed) = p in
                        let t1 =
                          match r with
@@ -14014,7 +14058,7 @@ let parse_int s base0 =
                          | [] -> true
                          | c0 :: _ ->
                            if (&&)
-                                ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                                ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                                   (negb prefixed))
                                 ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                                   (Stdlib.Int.succ (Stdlib.Int.succ
@@ -14128,9 +14172,9 @@ let parse_int s base0 =
                           else (match digits_val b t1 Big_int_Z.zero_big_int
                                         true with
                                 | Some n0 ->
-                                  Some (if neg then Z.opp n0 else n0)
+                                  Some (if neg0 then Z.opp n0 else n0)
                                 | None -> None)))
-          else let neg = false in
+          else let neg0 = false in
                let pref = fun b t1 ->
                  match t1 with
                  | [] -> None
@@ -14571,7 +14615,7 @@ let parse_int s base0 =
                                             Big_int_Z.unit_big_int), r0)
                                      else None)
                in
-               if Z.eqb base0 Big_int_Z.zero_big_int
+               if Z.eqb base1 Big_int_Z.zero_big_int
                then (match pref ((fun p -> Big_int_Z.shift_left_big_int p 1)
                              ((fun p -> Big_int_Z.shift_left_big_int p 1)
                              ((fun p -> Big_int_Z.shift_left_big_int p 1)
@@ -14644,7 +14688,7 @@ let parse_int s base0 =
                          | [] -> true
                          | c0 :: _ ->
                            if (&&)
-                                ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                                ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                                   (negb prefixed))
                                 ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                                   (Stdlib.Int.succ (Stdlib.Int.succ
@@ -14758,7 +14802,7 @@ let parse_int s base0 =
                           else (match digits_val b0 t1 Big_int_Z.zero_big_int
                                         true with
                                 | Some n0 ->
-                                  Some (if neg then Z.opp n0 else n0)
+                                  Some (if neg0 then Z.opp n0 else n0)
                                 | None -> None))
                      | None ->
                        (match pref
@@ -14833,7 +14877,7 @@ let parse_int s base0 =
                             | [] -> true
                             | c0 :: _ ->
                               if (&&)
-                                   ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                                   ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                                      (negb prefixed))
                                    ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                                      (Stdlib.Int.succ (Stdlib.Int.succ
@@ -14948,7 +14992,7 @@ let parse_int s base0 =
                              else (match digits_val b0 t1
                                            Big_int_Z.zero_big_int true with
                                    | Some n0 ->
-                                     Some (if neg then Z.opp n0 else n0)
+                                     Some (if neg0 then Z.opp n0 else n0)
                                    | None -> None))
                         | None ->
                           (match pref
@@ -15022,7 +15066,7 @@ let parse_int s base0 =
                                | c0 :: _ ->
                                  if (&&)
                                       ((&&)
-                                        (Z.eqb base0 Big_int_Z.zero_big_int)
+                                        (Z.eqb base1 Big_int_Z.zero_big_int)
                                         (negb prefixed))
                                       ((=) c0 (Stdlib.Int.succ
                                         (Stdlib.Int.succ (Stdlib.Int.succ
@@ -15138,7 +15182,7 @@ let parse_int s base0 =
                                 else (match digits_val b0 t1
                                               Big_int_Z.zero_big_int true with
                                       | Some n0 ->
-                                        Some (if neg then Z.opp n0 else n0)
+                                        Some (if neg0 then Z.opp n0 else n0)
                                       | None -> None))
                            | None ->
                              let p =
@@ -15212,7 +15256,7 @@ let parse_int s base0 =
                                | c0 :: _ ->
                                  if (&&)
                                       ((&&)
-                                        (Z.eqb base0 Big_int_Z.zero_big_int)
+                                        (Z.eqb base1 Big_int_Z.zero_big_int)
                                         (negb prefixed))
                                       ((=) c0 (Stdlib.Int.succ
                                         (Stdlib.Int.succ (Stdlib.Int.succ
@@ -15328,9 +15372,9 @@ let parse_int s base0 =
                                 else (match digits_val b t1
                                               Big_int_Z.zero_big_int true with
                                       | Some n0 ->
-                                        Some (if neg then Z.opp n0 else n0)
+                                        Some (if neg0 then Z.opp n0 else n0)
                                       | None -> None)))))
-               else (match pref base0 t0 with
+               else (match pref base1 t0 with
                      | Some p ->
                        let (b, r0) = p in
                        let p0 = (b, true) in
@@ -15398,7 +15442,7 @@ let parse_int s base0 =
                          | [] -> true
                          | c0 :: _ ->
                            if (&&)
-                                ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                                ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                                   (negb prefixed))
                                 ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                                   (Stdlib.Int.succ (Stdlib.Int.succ
@@ -15512,10 +15556,10 @@ let parse_int s base0 =
                           else (match digits_val b0 t1 Big_int_Z.zero_big_int
                                         true with
                                 | Some n0 ->
-                                  Some (if neg then Z.opp n0 else n0)
+                                  Some (if neg0 then Z.opp n0 else n0)
                                 | None -> None))
                      | None ->
-                       let p = (base0, false) in
+                       let p = (base1, false) in
                        let (b, prefixed) = p in
                        let t1 =
                          match t0 with
@@ -15580,7 +15624,7 @@ let parse_int s base0 =
                          | [] -> true
                          | c0 :: _ ->
                            if (&&)
-                                ((&&) (Z.eqb base0 Big_int_Z.zero_big_int)
+                                ((&&) (Z.eqb base1 Big_int_Z.zero_big_int)
                                   (negb prefixed))
                                 ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
                                   (Stdlib.Int.succ (Stdlib.Int.succ
@@ -15694,7 +15738,7 @@ let parse_int s base0 =
                           else (match digits_val b t1 Big_int_Z.zero_big_int
                                         true with
                                 | Some n0 ->
-                                  Some (if neg then Z.opp n0 else n0)
+                                  Some (if neg0 then Z.opp n0 else n0)
                                 | None -> None))))
 
 (** val to_base :
@@ -26657,7 +26701,7 @@ let ascii_digits s =
 (** val int_error :
     program -> int list -> Big_int_Z.big_int -> heap -> 'a1 outcome **)
 
-let int_error p s base0 h =
+let int_error p s base1 h =
   if non_ascii s
   then Stuck
   else errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -26717,7 +26761,7 @@ let int_error p s base0 h =
              true, false, false, true, true, false)), (String ((Ascii (false,
              false, false, false, false, true, false, false)),
              EmptyString)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-           (app (show_int base0)
+           (app (show_int base1)
              (app
                (msg (String ((Ascii (false, true, false, true, true, true,
                  false, false)), (String ((Ascii (false, false, false, false,
@@ -27212,11 +27256,11 @@ let int_truediv p x y =
             then Big_int_Z.zero_big_int
             else Big_int_Z.unit_big_int)
        in
-       let neg =
+       let neg0 =
          xorb (Z.ltb x Big_int_Z.zero_big_int)
            (Z.ltb y Big_int_Z.zero_big_int)
        in
-       option_map (fun r0 -> if neg then opp0 r0 else r0)
+       option_map (fun r0 -> if neg0 then opp0 r0 else r0)
          (p.rt.float_op (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -27709,10 +27753,10 @@ let eval_prim_raw p op0 vs h =
                                     else x)))
                            | None -> Z.to_nat dflt
                          in
-                         let lo = pos a Big_int_Z.zero_big_int in
-                         let hi = Nat.max lo (pos b n0) in
+                         let lo0 = pos a Big_int_Z.zero_big_int in
+                         let hi0 = Nat.max lo0 (pos b n0) in
                          put_seq h l3 t0
-                           (app (firstn lo xs) (app ys (skipn hi xs))) VNone
+                           (app (firstn lo0 xs) (app ys (skipn hi0 xs))) VNone
                        | None ->
                          err (XB (Stdlib.Int.succ (Stdlib.Int.succ
                            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -27870,7 +27914,7 @@ let eval_prim_raw p op0 vs h =
                                  | None -> false)
                             in
                             if unit_step
-                            then let bound = fun x d ->
+                            then let bound0 = fun x d ->
                                    match x with
                                    | VNone -> Some d
                                    | _ ->
@@ -27885,16 +27929,17 @@ let eval_prim_raw p op0 vs h =
                                                else k)))
                                       | None -> None)
                                  in
-                                 (match bound a Big_int_Z.zero_big_int with
-                                  | Some lo ->
-                                    (match bound b n0 with
-                                     | Some hi ->
+                                 (match bound0 a Big_int_Z.zero_big_int with
+                                  | Some lo0 ->
+                                    (match bound0 b n0 with
+                                     | Some hi0 ->
                                        Ok (VNone,
                                          (put h l4 (t0,
-                                           (app (firstn (Z.to_nat lo) xs)
+                                           (app (firstn (Z.to_nat lo0) xs)
                                              (app ys
                                                (skipn
-                                                 (Z.to_nat (Z.max lo hi)) xs))))))
+                                                 (Z.to_nat (Z.max lo0 hi0))
+                                                 xs))))))
                                      | None -> Stuck)
                                   | None -> Stuck)
                             else (match slice_positions (length xs) a b s with
@@ -30124,10 +30169,10 @@ let eval_prim_raw p op0 vs h =
              (match l0 with
               | [] ->
                 (match as_int b with
-                 | Some base0 ->
-                   if (&&) (negb (Z.eqb base0 Big_int_Z.zero_big_int))
+                 | Some base1 ->
+                   if (&&) (negb (Z.eqb base1 Big_int_Z.zero_big_int))
                         ((||)
-                          (Z.ltb base0
+                          (Z.ltb base1
                             ((fun p -> Big_int_Z.shift_left_big_int p 1)
                             Big_int_Z.unit_big_int))
                           (Z.ltb ((fun p -> Big_int_Z.shift_left_big_int p 1)
@@ -30135,7 +30180,7 @@ let eval_prim_raw p op0 vs h =
                             ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
                             ((fun p -> Big_int_Z.shift_left_big_int p 1)
                             ((fun p -> Big_int_Z.shift_left_big_int p 1)
-                            Big_int_Z.unit_big_int))))) base0))
+                            Big_int_Z.unit_big_int))))) base1))
                    then err (XB (Stdlib.Int.succ (Stdlib.Int.succ
                           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -30213,9 +30258,9 @@ let eval_prim_raw p op0 vs h =
                           false, false, true, true, false, false)),
                           EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                           h
-                   else (match parse_int (ascii_digits s) base0 with
+                   else (match parse_int (ascii_digits s) base1 with
                          | Some n0 -> Ok ((VInt n0), h)
-                         | None -> int_error p s base0 h)
+                         | None -> int_error p s base1 h)
                  | None -> Stuck)
               | _ :: _ -> Stuck))
         | VRef _ ->
@@ -32490,7 +32535,7 @@ let eval_prim_raw p op0 vs h =
               | _ ->
                 (match bytes_of h c with
                  | Some s0 ->
-                   let sub1 =
+                   let sub2 =
                      match bytes_of h x with
                      | Some t0 -> Some t0
                      | None ->
@@ -32511,7 +32556,7 @@ let eval_prim_raw p op0 vs h =
                           else None
                         | None -> None)
                    in
-                   (match sub1 with
+                   (match sub2 with
                     | Some t0 ->
                       (match find_from t0 s0 0 with
                        | Some i -> Ok ((VInt (Z.of_nat i)), h)
@@ -32792,7 +32837,7 @@ let eval_prim_raw p op0 vs h =
            | _ ->
              (match bytes_of h c with
               | Some s ->
-                let sub1 =
+                let sub2 =
                   match bytes_of h x with
                   | Some t0 -> Some t0
                   | None ->
@@ -32813,7 +32858,7 @@ let eval_prim_raw p op0 vs h =
                        else None
                      | None -> None)
                 in
-                (match sub1 with
+                (match sub2 with
                  | Some t0 ->
                    (match find_from t0 s 0 with
                     | Some i -> Ok ((VInt (Z.of_nat i)), h)
@@ -38213,7 +38258,7 @@ let rec virt_ps sg tbl r = function
 (** val check_expr :
     cls list -> sig0 list -> ty list -> fact list -> expr -> ty option **)
 
-let rec check_expr cl sg locals n0 e =
+let rec check_expr cl sg locals0 n0 e =
   let args_ok =
     let rec args_ok es ts =
       match es with
@@ -38224,7 +38269,7 @@ let rec check_expr cl sg locals n0 e =
         (match ts with
          | [] -> false
          | t0 :: ts' ->
-           (match check_expr cl sg locals n0 e' with
+           (match check_expr cl sg locals0 n0 e' with
             | Some t' -> (&&) (subb t' t0) (args_ok es' ts')
             | None -> false))
     in args_ok
@@ -38233,7 +38278,7 @@ let rec check_expr cl sg locals n0 e =
     let rec parts_ok = function
     | [] -> true
     | e' :: es' ->
-      (match check_expr cl sg locals n0 e' with
+      (match check_expr cl sg locals0 n0 e' with
        | Some t' -> (&&) (printable_b t') (parts_ok es')
        | None -> false)
     in parts_ok
@@ -38243,7 +38288,7 @@ let rec check_expr cl sg locals n0 e =
    | Bool _ -> Some TBool
    | None_ -> Some TNone
    | Local x ->
-     (match nth_error locals x with
+     (match nth_error locals0 x with
       | Some t0 ->
         (match t0 with
          | TOptional c ->
@@ -38260,11 +38305,11 @@ let rec check_expr cl sg locals n0 e =
          | x0 -> Some x0)
       | None -> None)
    | Arith (_, a, b) ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 ->
         (match t0 with
          | TInt ->
-           (match check_expr cl sg locals n0 b with
+           (match check_expr cl sg locals0 n0 b with
             | Some t1 -> (match t1 with
                           | TInt -> Some TInt
                           | _ -> None)
@@ -38272,23 +38317,23 @@ let rec check_expr cl sg locals n0 e =
          | _ -> None)
       | None -> None)
    | Neg a ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 -> (match t0 with
                     | TInt -> Some TInt
                     | _ -> None)
       | None -> None)
    | Not a ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 -> (match t0 with
                     | TBool -> Some TBool
                     | _ -> None)
       | None -> None)
    | Compare (_, a, b) ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 ->
         (match t0 with
          | TInt ->
-           (match check_expr cl sg locals n0 b with
+           (match check_expr cl sg locals0 n0 b with
             | Some t1 -> (match t1 with
                           | TInt -> Some TBool
                           | _ -> None)
@@ -38296,11 +38341,11 @@ let rec check_expr cl sg locals n0 e =
          | _ -> None)
       | None -> None)
    | And (a, b) ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 ->
         (match t0 with
          | TBool ->
-           (match check_expr cl sg locals (app (narrow true a) n0) b with
+           (match check_expr cl sg locals0 (app (narrow true a) n0) b with
             | Some t1 -> (match t1 with
                           | TBool -> Some TBool
                           | _ -> None)
@@ -38308,11 +38353,11 @@ let rec check_expr cl sg locals n0 e =
          | _ -> None)
       | None -> None)
    | Or (a, b) ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 ->
         (match t0 with
          | TBool ->
-           (match check_expr cl sg locals (app (narrow false a) n0) b with
+           (match check_expr cl sg locals0 (app (narrow false a) n0) b with
             | Some t1 -> (match t1 with
                           | TBool -> Some TBool
                           | _ -> None)
@@ -38320,13 +38365,13 @@ let rec check_expr cl sg locals n0 e =
          | _ -> None)
       | None -> None)
    | IfExp (c, a, b) ->
-     (match check_expr cl sg locals n0 c with
+     (match check_expr cl sg locals0 n0 c with
       | Some t0 ->
         (match t0 with
          | TBool ->
-           (match check_expr cl sg locals (app (narrow true c) n0) a with
+           (match check_expr cl sg locals0 (app (narrow true c) n0) a with
             | Some ta ->
-              (match check_expr cl sg locals (app (narrow false c) n0) b with
+              (match check_expr cl sg locals0 (app (narrow false c) n0) b with
                | Some tb -> join ta tb
                | None -> None)
             | None -> None)
@@ -38347,7 +38392,7 @@ let rec check_expr cl sg locals n0 e =
         (match args with
          | [] -> None
          | a0 :: args0 ->
-           (match check_expr cl sg locals n0 a0 with
+           (match check_expr cl sg locals0 n0 a0 with
             | Some t0 ->
               (match classes_of t0 with
                | Some ds ->
@@ -38357,7 +38402,7 @@ let rec check_expr cl sg locals n0 e =
                | None -> None)
             | None -> None)))
    | Field (o, c, i) ->
-     (match check_expr cl sg locals n0 o with
+     (match check_expr cl sg locals0 n0 o with
       | Some t0 ->
         (match t0 with
          | TClass d -> if (=) d c then field_ty cl c i else None
@@ -38365,11 +38410,11 @@ let rec check_expr cl sg locals n0 e =
          | _ -> None)
       | None -> None)
    | IsNone (a, _) ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some _ -> Some TBool
       | None -> None)
    | NotNone a ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 ->
         (match t0 with
          | TClass c -> Some (TClass c)
@@ -38390,11 +38435,11 @@ let rec check_expr cl sg locals n0 e =
       | None -> None)
    | Str _ -> Some TStr
    | Concat (a, b) ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 ->
         (match t0 with
          | TStr ->
-           (match check_expr cl sg locals n0 b with
+           (match check_expr cl sg locals0 n0 b with
             | Some t1 -> (match t1 with
                           | TStr -> Some TStr
                           | _ -> None)
@@ -38402,11 +38447,11 @@ let rec check_expr cl sg locals n0 e =
          | _ -> None)
       | None -> None)
    | StrCompare (_, a, b) ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 ->
         (match t0 with
          | TStr ->
-           (match check_expr cl sg locals n0 b with
+           (match check_expr cl sg locals0 n0 b with
             | Some t1 -> (match t1 with
                           | TStr -> Some TBool
                           | _ -> None)
@@ -38414,7 +38459,7 @@ let rec check_expr cl sg locals n0 e =
          | _ -> None)
       | None -> None)
    | Len a ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 ->
         (match t0 with
          | TStr -> Some TInt
@@ -38425,11 +38470,11 @@ let rec check_expr cl sg locals n0 e =
    | ListLit (t0, es) ->
      if args_ok es (repeat t0 (length es)) then Some (TList t0) else None
    | Index (a, b) ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 ->
         (match t0 with
          | TList t1 ->
-           (match check_expr cl sg locals n0 b with
+           (match check_expr cl sg locals0 n0 b with
             | Some t2 -> (match t2 with
                           | TInt -> Some t1
                           | _ -> None)
@@ -38437,11 +38482,11 @@ let rec check_expr cl sg locals n0 e =
          | _ -> None)
       | None -> None)
    | Append (a, b) ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 ->
         (match t0 with
          | TList t1 ->
-           (match check_expr cl sg locals n0 b with
+           (match check_expr cl sg locals0 n0 b with
             | Some t' -> if subb t' t1 then Some TNone else None
             | None -> None)
          | _ -> None)
@@ -38457,7 +38502,7 @@ let rec check_expr cl sg locals n0 e =
           (let rec types = function
            | [] -> Some []
            | e' :: es' ->
-             (match check_expr cl sg locals n0 e' with
+             (match check_expr cl sg locals0 n0 e' with
               | Some t0 ->
                 (match types es' with
                  | Some ts -> Some (t0 :: ts)
@@ -38470,7 +38515,7 @@ let rec check_expr cl sg locals n0 e =
          | a :: l ->
            (match l with
             | [] ->
-              (match check_expr cl sg locals n0 a with
+              (match check_expr cl sg locals0 n0 a with
                | Some t0 ->
                  (match t0 with
                   | TTuple ts -> nth_error ts i
@@ -38483,7 +38528,7 @@ let rec check_expr cl sg locals n0 e =
          | a :: l ->
            (match l with
             | [] ->
-              (match check_expr cl sg locals n0 a with
+              (match check_expr cl sg locals0 n0 a with
                | Some _ -> Some TBool
                | None -> None)
             | _ :: _ -> None))
@@ -38493,7 +38538,7 @@ let rec check_expr cl sg locals n0 e =
          | a :: l ->
            (match l with
             | [] ->
-              (match check_expr cl sg locals n0 a with
+              (match check_expr cl sg locals0 n0 a with
                | Some t0 -> (match t0 with
                              | TAny -> kind_ty k
                              | _ -> None)
@@ -38512,7 +38557,7 @@ let rec check_expr cl sg locals n0 e =
             | k :: l0 ->
               (match l0 with
                | [] ->
-                 (match check_expr cl sg locals n0 d with
+                 (match check_expr cl sg locals0 n0 d with
                   | Some t0 ->
                     (match t0 with
                      | TDict (kt, vt) ->
@@ -38532,7 +38577,7 @@ let rec check_expr cl sg locals n0 e =
                | v :: l1 ->
                  (match l1 with
                   | [] ->
-                    (match check_expr cl sg locals n0 d with
+                    (match check_expr cl sg locals0 n0 d with
                      | Some t0 ->
                        (match t0 with
                         | TDict (kt, vt) ->
@@ -38551,7 +38596,7 @@ let rec check_expr cl sg locals n0 e =
             | k :: l0 ->
               (match l0 with
                | [] ->
-                 (match check_expr cl sg locals n0 d with
+                 (match check_expr cl sg locals0 n0 d with
                   | Some t0 ->
                     (match t0 with
                      | TDict (kt, _) ->
@@ -38567,7 +38612,7 @@ let rec check_expr cl sg locals n0 e =
          | d :: l ->
            (match l with
             | [] ->
-              (match check_expr cl sg locals n0 d with
+              (match check_expr cl sg locals0 n0 d with
                | Some t0 ->
                  (match t0 with
                   | TDict (_, _) -> Some TInt
@@ -38580,7 +38625,7 @@ let rec check_expr cl sg locals n0 e =
          | d :: l ->
            (match l with
             | [] ->
-              (match check_expr cl sg locals n0 d with
+              (match check_expr cl sg locals0 n0 d with
                | Some t0 ->
                  (match t0 with
                   | TDict (kt, _) -> Some (TList kt)
@@ -38593,16 +38638,16 @@ let rec check_expr cl sg locals n0 e =
 (** val check_against :
     cls list -> sig0 list -> ty list -> fact list -> expr -> ty -> bool **)
 
-let check_against cl sg locals n0 e t0 =
-  match check_expr cl sg locals n0 e with
+let check_against cl sg locals0 n0 e t0 =
+  match check_expr cl sg locals0 n0 e with
   | Some t' -> subb t' t0
   | None -> false
 
 (** val check_class :
     cls list -> sig0 list -> ty list -> fact list -> expr -> int -> bool **)
 
-let check_class cl sg locals n0 e c =
-  match check_expr cl sg locals n0 e with
+let check_class cl sg locals0 n0 e c =
+  match check_expr cl sg locals0 n0 e with
   | Some t0 -> (match t0 with
                 | TClass d -> (=) d c
                 | _ -> false)
@@ -38659,9 +38704,9 @@ let handlers_ok nj rs0 =
 (** val print_ok :
     cls list -> sig0 list -> ty list -> fact list -> expr list -> bool **)
 
-let print_ok cl sg locals n0 args =
+let print_ok cl sg locals0 n0 args =
   forallb (fun a ->
-    match check_expr cl sg locals n0 a with
+    match check_expr cl sg locals0 n0 a with
     | Some t0 -> printable_b t0
     | None -> false) args
 
@@ -38669,12 +38714,12 @@ let print_ok cl sg locals n0 args =
     cls list -> sig0 list -> ty list -> ty -> loop_ctx -> fact list -> stmt
     -> (fact list * bool) option **)
 
-let rec check_stmt cl sg locals ret lp n0 s =
+let rec check_stmt cl sg locals0 ret lp n0 s =
   let go =
     let rec go lp0 n1 = function
     | [] -> Some (n1, false)
     | x :: l' ->
-      (match check_stmt cl sg locals ret lp0 n1 x with
+      (match check_stmt cl sg locals0 ret lp0 n1 x with
        | Some p ->
          let (n2, a1) = p in
          (match go lp0 n2 l' with
@@ -38698,46 +38743,46 @@ let rec check_stmt cl sg locals ret lp n0 s =
   in
   (match s with
    | Assign (x, e) ->
-     (match nth_error locals x with
+     (match nth_error locals0 x with
       | Some tx ->
-        (match check_expr cl sg locals n0 e with
+        (match check_expr cl sg locals0 n0 e with
          | Some t0 ->
            if subb t0 tx then Some ((assign_narrow x t0 n0), false) else None
          | None -> None)
       | None -> None)
    | SetField (o, c, i, e) ->
-     (match check_expr cl sg locals n0 o with
+     (match check_expr cl sg locals0 n0 o with
       | Some t0 ->
         (match t0 with
          | TUnion ts ->
            (match union_field cl ts i with
             | Some t1 ->
-              if check_against cl sg locals n0 e t1
+              if check_against cl sg locals0 n0 e t1
               then Some (n0, false)
               else None
             | None -> None)
          | _ ->
            (match field_ty cl c i with
             | Some t1 ->
-              if (&&) (check_class cl sg locals n0 o c)
-                   (check_against cl sg locals n0 e t1)
+              if (&&) (check_class cl sg locals0 n0 o c)
+                   (check_against cl sg locals0 n0 e t1)
               then Some (n0, false)
               else None
             | None -> None))
       | None ->
         (match field_ty cl c i with
          | Some t0 ->
-           if (&&) (check_class cl sg locals n0 o c)
-                (check_against cl sg locals n0 e t0)
+           if (&&) (check_class cl sg locals0 n0 o c)
+                (check_against cl sg locals0 n0 e t0)
            then Some (n0, false)
            else None
          | None -> None))
    | ExprStmt e ->
-     (match check_expr cl sg locals n0 e with
+     (match check_expr cl sg locals0 n0 e with
       | Some _ -> Some (n0, false)
       | None -> None)
    | If (c, s1, s2) ->
-     if check_against cl sg locals n0 c TBool
+     if check_against cl sg locals0 n0 c TBool
      then (match go lp (app (narrow true c) n0) s1 with
            | Some p ->
              let (n1, a1) = p in
@@ -38750,7 +38795,7 @@ let rec check_stmt cl sg locals ret lp n0 s =
      else None
    | While (c, body) ->
      let inv = loop_inv n0 body in
-     if check_against cl sg locals inv c TBool
+     if check_against cl sg locals0 inv c TBool
      then (match go (Some (inv, inv)) (app (narrow true c) inv) body with
            | Some p ->
              let (nb, ab) = p in
@@ -38759,12 +38804,12 @@ let rec check_stmt cl sg locals ret lp n0 s =
      else None
    | ForRange (x, a, b, _, body) ->
      let inv = range_inv n0 x body in
-     (match nth_error locals x with
+     (match nth_error locals0 x with
       | Some t0 ->
         (match t0 with
          | TInt ->
-           if (&&) (check_against cl sg locals n0 a TInt)
-                (check_against cl sg locals n0 b TInt)
+           if (&&) (check_against cl sg locals0 n0 a TInt)
+                (check_against cl sg locals0 n0 b TInt)
            then (match go (Some (inv, inv)) inv body with
                  | Some p ->
                    let (nb, ab) = p in
@@ -38774,27 +38819,27 @@ let rec check_stmt cl sg locals ret lp n0 s =
          | _ -> None)
       | None -> None)
    | SetIndex (a, b, e) ->
-     (match check_expr cl sg locals n0 a with
+     (match check_expr cl sg locals0 n0 a with
       | Some t0 ->
         (match t0 with
          | TList t1 ->
-           if (&&) (check_against cl sg locals n0 b TInt)
-                (check_against cl sg locals n0 e t1)
+           if (&&) (check_against cl sg locals0 n0 b TInt)
+                (check_against cl sg locals0 n0 e t1)
            then Some (n0, false)
            else None
          | _ -> None)
       | None -> None)
    | ListLoop (x, tmp, k, body) ->
      let inv = list_inv n0 x k body in
-     (match nth_error locals tmp with
+     (match nth_error locals0 tmp with
       | Some t0 ->
         (match t0 with
          | TList t1 ->
-           (match nth_error locals k with
+           (match nth_error locals0 k with
             | Some t2 ->
               (match t2 with
                | TInt ->
-                 (match nth_error locals x with
+                 (match nth_error locals0 x with
                   | Some tx ->
                     if ty_eqb tx t1
                     then (match go (Some (inv, inv)) inv body with
@@ -38812,11 +38857,11 @@ let rec check_stmt cl sg locals ret lp n0 s =
       | None -> None)
    | SetGlobal (_, _) -> None
    | Print args ->
-     if print_ok cl sg locals n0 args then Some (n0, false) else None
+     if print_ok cl sg locals0 n0 args then Some (n0, false) else None
    | Return e0 ->
      (match e0 with
       | Some e ->
-        if check_against cl sg locals n0 e ret then Some (n0, true) else None
+        if check_against cl sg locals0 n0 e ret then Some (n0, true) else None
       | None -> if subb TNone ret then Some (n0, true) else None)
    | Raise _ -> Some (n0, true)
    | Try (body, hs, orelse, fin) ->
@@ -38863,13 +38908,13 @@ let rec check_stmt cl sg locals ret lp n0 s =
     cls list -> sig0 list -> ty list -> ty -> loop_ctx -> fact list -> stmt
     list -> (fact list * bool) option **)
 
-let rec check_stmts cl sg locals ret lp n0 = function
+let rec check_stmts cl sg locals0 ret lp n0 = function
 | [] -> Some (n0, false)
 | x :: l' ->
-  (match check_stmt cl sg locals ret lp n0 x with
+  (match check_stmt cl sg locals0 ret lp n0 x with
    | Some p ->
      let (n1, a1) = p in
-     (match check_stmts cl sg locals ret lp n1 l' with
+     (match check_stmts cl sg locals0 ret lp n1 l' with
       | Some p0 -> let (n2, a2) = p0 in Some (n2, ((||) a1 a2))
       | None -> None)
    | None -> None)
@@ -39602,35 +39647,35 @@ let makes_new = function
 (** val eff_s :
     (op -> bool) -> int list option list -> int list -> stmt -> bool **)
 
-let rec eff_s allow claim fr = function
+let rec eff_s allow claim fr0 = function
 | Assign (x, e) ->
   (&&) (eff_e allow claim e)
-    ((||) (negb (mem x fr)) ((&&) (makes_new e) (allow OFresh)))
+    ((||) (negb (mem x fr0)) ((&&) (makes_new e) (allow OFresh)))
 | SetField (o, _, _, e) ->
   (&&) ((&&) (eff_e allow claim o) (eff_e allow claim e))
     ((||) (allow OWrite)
       (match o with
-       | Local x -> (&&) (mem x fr) (allow OFresh)
+       | Local x -> (&&) (mem x fr0) (allow OFresh)
        | _ -> false))
 | ExprStmt e -> eff_e allow claim e
 | If (c, s1, s2) ->
-  (&&) ((&&) (eff_e allow claim c) (forallb (eff_s allow claim fr) s1))
-    (forallb (eff_s allow claim fr) s2)
+  (&&) ((&&) (eff_e allow claim c) (forallb (eff_s allow claim fr0) s1))
+    (forallb (eff_s allow claim fr0) s2)
 | While (c, body) ->
-  (&&) (eff_e allow claim c) (forallb (eff_s allow claim fr) body)
+  (&&) (eff_e allow claim c) (forallb (eff_s allow claim fr0) body)
 | ForRange (x, a, b, _, body) ->
   (&&)
     ((&&) ((&&) (eff_e allow claim a) (eff_e allow claim b))
-      (forallb (eff_s allow claim fr) body))
-    (negb (mem x fr))
+      (forallb (eff_s allow claim fr0) body))
+    (negb (mem x fr0))
 | SetIndex (a, b, e) ->
   (&&)
     ((&&) ((&&) (eff_e allow claim a) (eff_e allow claim b))
       (eff_e allow claim e))
     (allow OWrite)
 | ListLoop (x, _, k, body) ->
-  (&&) ((&&) (forallb (eff_s allow claim fr) body) (negb (mem x fr)))
-    (negb (mem k fr))
+  (&&) ((&&) (forallb (eff_s allow claim fr0) body) (negb (mem x fr0)))
+    (negb (mem k fr0))
 | SetGlobal (_, _) -> false
 | Print args -> (&&) (forallb (eff_e allow claim) args) (allow OPrint)
 | Return e0 -> (match e0 with
@@ -39640,10 +39685,10 @@ let rec eff_s allow claim fr = function
   (&&)
     ((&&)
       ((&&)
-        ((&&) (forallb (eff_s allow claim fr) body)
-          (forallb (fun hd0 -> forallb (eff_s allow claim fr) (snd hd0)) hs))
-        (forallb (eff_s allow claim fr) orelse))
-      (forallb (eff_s allow claim fr) fin))
+        ((&&) (forallb (eff_s allow claim fr0) body)
+          (forallb (fun hd0 -> forallb (eff_s allow claim fr0) (snd hd0)) hs))
+        (forallb (eff_s allow claim fr0) orelse))
+      (forallb (eff_s allow claim fr0) fin))
     (match hs with
      | [] -> true
      | _ :: _ -> allow OCatch)
@@ -39662,9 +39707,9 @@ let rec effs_ok allow claim cs fs =
      | fn :: fs' ->
        (&&)
          (match c with
-          | Some fr ->
-            (&&) (forallb (fun x -> (<=) (length fn.fparams) x) fr)
-              (forallb (eff_s allow claim fr) fn.fbody)
+          | Some fr0 ->
+            (&&) (forallb (fun x -> (<=) (length fn.fparams) x) fr0)
+              (forallb (eff_s allow claim fr0) fn.fbody)
           | None -> true)
          (effs_ok allow claim cs' fs'))
 
@@ -41028,9 +41073,9 @@ let items_of0 = function
 (** val dict_default :
     cls list -> hierarchy -> sig0 list -> ty list -> expr list -> ty * ty **)
 
-let dict_default cl hier sg locals es =
-  match iexpr cl (map (fun s -> of_ty (snd s)) sg) hier (map of_ty locals) []
-          (X ((XDictNew (TNone, TNone)), es)) with
+let dict_default cl hier sg locals0 es =
+  match iexpr cl (map (fun s -> of_ty (snd s)) sg) hier (map of_ty locals0)
+          [] (X ((XDictNew (TNone, TNone)), es)) with
   | Some p ->
     (match p with
      | PDict0 (a, b) -> ((default_ty a), (default_ty b))
@@ -41040,9 +41085,9 @@ let dict_default cl hier sg locals es =
 (** val lit_default :
     cls list -> hierarchy -> sig0 list -> ty list -> expr list -> ty **)
 
-let lit_default cl hier sg locals es =
-  match iexpr cl (map (fun s -> of_ty (snd s)) sg) hier (map of_ty locals) []
-          (ListLit (TNone, es)) with
+let lit_default cl hier sg locals0 es =
+  match iexpr cl (map (fun s -> of_ty (snd s)) sg) hier (map of_ty locals0)
+          [] (ListLit (TNone, es)) with
   | Some p -> (match p with
                | PList0 a -> default_ty a
                | _ -> TInt)
@@ -41051,22 +41096,22 @@ let lit_default cl hier sg locals es =
 (** val elab :
     cls list -> hierarchy -> sig0 list -> ty list -> ty option -> expr -> expr **)
 
-let rec elab cl hier sg locals ex e = match e with
+let rec elab cl hier sg locals0 ex e = match e with
 | Arith (op0, a, b) ->
-  Arith (op0, (elab cl hier sg locals None a),
-    (elab cl hier sg locals None b))
-| Neg a -> Neg (elab cl hier sg locals None a)
-| Not a -> Not (elab cl hier sg locals None a)
+  Arith (op0, (elab cl hier sg locals0 None a),
+    (elab cl hier sg locals0 None b))
+| Neg a -> Neg (elab cl hier sg locals0 None a)
+| Not a -> Not (elab cl hier sg locals0 None a)
 | Compare (op0, a, b) ->
-  Compare (op0, (elab cl hier sg locals None a),
-    (elab cl hier sg locals None b))
+  Compare (op0, (elab cl hier sg locals0 None a),
+    (elab cl hier sg locals0 None b))
 | And (a, b) ->
-  And ((elab cl hier sg locals None a), (elab cl hier sg locals None b))
+  And ((elab cl hier sg locals0 None a), (elab cl hier sg locals0 None b))
 | Or (a, b) ->
-  Or ((elab cl hier sg locals None a), (elab cl hier sg locals None b))
+  Or ((elab cl hier sg locals0 None a), (elab cl hier sg locals0 None b))
 | IfExp (c, a, b) ->
-  IfExp ((elab cl hier sg locals None c), (elab cl hier sg locals ex a),
-    (elab cl hier sg locals ex b))
+  IfExp ((elab cl hier sg locals0 None c), (elab cl hier sg locals0 ex a),
+    (elab cl hier sg locals0 ex b))
 | Call (f0, args) ->
   (match f0 with
    | Func f ->
@@ -41075,14 +41120,14 @@ let rec elab cl hier sg locals ex e = match e with
        | Some s -> let (ps, _) = s in map (fun x -> Some x) ps
        | None -> []
      in
-     Call ((Func f), (elabs (elab cl hier sg locals) ps args))
+     Call ((Func f), (elabs (elab cl hier sg locals0) ps args))
    | Ctor (c, s) ->
      let fs =
        match nth_error cl c with
        | Some k -> map (fun x -> Some x) k
        | None -> []
      in
-     Call ((Ctor (c, s)), (elabs (elab cl hier sg locals) fs args))
+     Call ((Ctor (c, s)), (elabs (elab cl hier sg locals0) fs args))
    | Virt (tbl, r) ->
      let ps =
        match tbl with
@@ -41097,17 +41142,17 @@ let rec elab cl hier sg locals ex e = match e with
              | _ :: ps -> None :: (map (fun x -> Some x) ps))
           | None -> [])
      in
-     Call ((Virt (tbl, r)), (elabs (elab cl hier sg locals) ps args)))
-| Field (o, c, i) -> Field ((elab cl hier sg locals None o), c, i)
-| IsNone (a, is_) -> IsNone ((elab cl hier sg locals None a), is_)
-| NotNone a -> NotNone (elab cl hier sg locals None a)
+     Call ((Virt (tbl, r)), (elabs (elab cl hier sg locals0) ps args)))
+| Field (o, c, i) -> Field ((elab cl hier sg locals0 None o), c, i)
+| IsNone (a, is_) -> IsNone ((elab cl hier sg locals0 None a), is_)
+| NotNone a -> NotNone (elab cl hier sg locals0 None a)
 | Concat (a, b) ->
-  Concat ((elab cl hier sg locals None a), (elab cl hier sg locals None b))
+  Concat ((elab cl hier sg locals0 None a), (elab cl hier sg locals0 None b))
 | StrCompare (op0, a, b) ->
-  StrCompare (op0, (elab cl hier sg locals None a),
-    (elab cl hier sg locals None b))
-| Len a -> Len (elab cl hier sg locals None a)
-| Format parts -> Format (elabs (elab cl hier sg locals) [] parts)
+  StrCompare (op0, (elab cl hier sg locals0 None a),
+    (elab cl hier sg locals0 None b))
+| Len a -> Len (elab cl hier sg locals0 None a)
+| Format parts -> Format (elabs (elab cl hier sg locals0) [] parts)
 | ListLit (_, es) ->
   let t0 =
     match ex with
@@ -41117,25 +41162,25 @@ let rec elab cl hier sg locals ex e = match e with
        | _ ->
          (match elem_of ex with
           | Some t1 -> t1
-          | None -> lit_default cl hier sg locals es))
+          | None -> lit_default cl hier sg locals0 es))
     | None ->
       (match elem_of ex with
        | Some t0 -> t0
-       | None -> lit_default cl hier sg locals es)
+       | None -> lit_default cl hier sg locals0 es)
   in
   ListLit (t0,
-  (elabs (elab cl hier sg locals) (repeat (Some t0) (length es)) es))
+  (elabs (elab cl hier sg locals0) (repeat (Some t0) (length es)) es))
 | Index (a, b) ->
-  Index ((elab cl hier sg locals None a), (elab cl hier sg locals None b))
+  Index ((elab cl hier sg locals0 None a), (elab cl hier sg locals0 None b))
 | Append (a, b) ->
-  let a' = elab cl hier sg locals None a in
+  let a' = elab cl hier sg locals0 None a in
   Append (a',
-  (elab cl hier sg locals (elem_of (check_expr cl sg locals [] a')) b))
+  (elab cl hier sg locals0 (elem_of (check_expr cl sg locals0 [] a')) b))
 | X (op0, args) ->
   (match op0 with
    | XTuple ->
      X (XTuple,
-       (elabs (elab cl hier sg locals)
+       (elabs (elab cl hier sg locals0)
          (match ex with
           | Some t0 ->
             (match t0 with
@@ -41144,7 +41189,7 @@ let rec elab cl hier sg locals ex e = match e with
           | None -> [])
          args))
    | XTupleGet i ->
-     X ((XTupleGet i), (elabs (elab cl hier sg locals) [] args))
+     X ((XTupleGet i), (elabs (elab cl hier sg locals0) [] args))
    | XDictNew (_, _) ->
      let (kt, vt) =
        match ex with
@@ -41154,21 +41199,21 @@ let rec elab cl hier sg locals ex e = match e with
           | _ ->
             (match items_of0 ex with
              | Some kv -> kv
-             | None -> dict_default cl hier sg locals args))
+             | None -> dict_default cl hier sg locals0 args))
        | None ->
          (match items_of0 ex with
           | Some kv -> kv
-          | None -> dict_default cl hier sg locals args)
+          | None -> dict_default cl hier sg locals0 args)
      in
      X ((XDictNew (kt, vt)),
-     (elabs (elab cl hier sg locals)
+     (elabs (elab cl hier sg locals0)
        (map (fun x -> Some x) (alt kt vt (length args))) args))
    | XDictSet ->
      let ts =
        match args with
        | [] -> []
        | d :: _ ->
-         (match check_expr cl sg locals [] (elab cl hier sg locals None d) with
+         (match check_expr cl sg locals0 [] (elab cl hier sg locals0 None d) with
           | Some t0 ->
             (match t0 with
              | TInt -> []
@@ -41186,48 +41231,49 @@ let rec elab cl hier sg locals ex e = match e with
              | TParam _ -> [])
           | None -> [])
      in
-     X (XDictSet, (elabs (elab cl hier sg locals) ts args))
+     X (XDictSet, (elabs (elab cl hier sg locals0) ts args))
    | XOpaque (t0, ts, rs0, bs) ->
      X ((XOpaque (t0, ts, rs0, bs)),
-       (elabs (elab cl hier sg locals) (map (fun x -> Some x) ts) args))
-   | _ -> X (op0, (elabs (elab cl hier sg locals) [] args)))
+       (elabs (elab cl hier sg locals0) (map (fun x -> Some x) ts) args))
+   | _ -> X (op0, (elabs (elab cl hier sg locals0) [] args)))
 | _ -> e
 
 (** val elab_stmt :
     cls list -> hierarchy -> sig0 list -> ty list -> ty -> stmt -> stmt **)
 
-let rec elab_stmt cl hier sg locals ret = function
-| Assign (x, e) -> Assign (x, (elab cl hier sg locals (nth_error locals x) e))
+let rec elab_stmt cl hier sg locals0 ret = function
+| Assign (x, e) ->
+  Assign (x, (elab cl hier sg locals0 (nth_error locals0 x) e))
 | SetField (o, c, i, e) ->
-  SetField ((elab cl hier sg locals None o), c, i,
-    (elab cl hier sg locals (field_ty cl c i) e))
-| ExprStmt e -> ExprStmt (elab cl hier sg locals None e)
+  SetField ((elab cl hier sg locals0 None o), c, i,
+    (elab cl hier sg locals0 (field_ty cl c i) e))
+| ExprStmt e -> ExprStmt (elab cl hier sg locals0 None e)
 | If (c, s1, s2) ->
-  If ((elab cl hier sg locals None c),
-    (map (elab_stmt cl hier sg locals ret) s1),
-    (map (elab_stmt cl hier sg locals ret) s2))
+  If ((elab cl hier sg locals0 None c),
+    (map (elab_stmt cl hier sg locals0 ret) s1),
+    (map (elab_stmt cl hier sg locals0 ret) s2))
 | While (c, body) ->
-  While ((elab cl hier sg locals None c),
-    (map (elab_stmt cl hier sg locals ret) body))
+  While ((elab cl hier sg locals0 None c),
+    (map (elab_stmt cl hier sg locals0 ret) body))
 | ForRange (x, a, b, step1, body) ->
-  ForRange (x, (elab cl hier sg locals None a),
-    (elab cl hier sg locals None b), step1,
-    (map (elab_stmt cl hier sg locals ret) body))
+  ForRange (x, (elab cl hier sg locals0 None a),
+    (elab cl hier sg locals0 None b), step1,
+    (map (elab_stmt cl hier sg locals0 ret) body))
 | SetIndex (l, i, e) ->
-  let l' = elab cl hier sg locals None l in
-  SetIndex (l', (elab cl hier sg locals None i),
-  (elab cl hier sg locals (elem_of (check_expr cl sg locals [] l')) e))
+  let l' = elab cl hier sg locals0 None l in
+  SetIndex (l', (elab cl hier sg locals0 None i),
+  (elab cl hier sg locals0 (elem_of (check_expr cl sg locals0 [] l')) e))
 | ListLoop (x, tmp, k, body) ->
-  ListLoop (x, tmp, k, (map (elab_stmt cl hier sg locals ret) body))
-| SetGlobal (g, e) -> SetGlobal (g, (elab cl hier sg locals None e))
-| Print args -> Print (elabs (elab cl hier sg locals) [] args)
-| Return e -> Return (option_map (elab cl hier sg locals (Some ret)) e)
+  ListLoop (x, tmp, k, (map (elab_stmt cl hier sg locals0 ret) body))
+| SetGlobal (g, e) -> SetGlobal (g, (elab cl hier sg locals0 None e))
+| Print args -> Print (elabs (elab cl hier sg locals0) [] args)
+| Return e -> Return (option_map (elab cl hier sg locals0 (Some ret)) e)
 | Try (body, hs, orelse, fin) ->
-  Try ((map (elab_stmt cl hier sg locals ret) body),
+  Try ((map (elab_stmt cl hier sg locals0 ret) body),
     (map (fun h ->
-      let (cs, b) = h in (cs, (map (elab_stmt cl hier sg locals ret) b))) hs),
-    (map (elab_stmt cl hier sg locals ret) orelse),
-    (map (elab_stmt cl hier sg locals ret) fin))
+      let (cs, b) = h in (cs, (map (elab_stmt cl hier sg locals0 ret) b))) hs),
+    (map (elab_stmt cl hier sg locals0 ret) orelse),
+    (map (elab_stmt cl hier sg locals0 ret) fin))
 | x -> x
 
 (** val complete : ty option list -> pty list -> ty list option **)
@@ -41279,9 +41325,9 @@ let infer_func hier cl sg ef =
    | Some g ->
      (match complete ef.eextra (skipn (length ef.eparams) g) with
       | Some extra ->
-        let locals = app ef.eparams extra in
+        let locals0 = app ef.eparams extra in
         Some { fparams = ef.eparams; fextra = extra; fret = ef.eret; fbody =
-        (map (elab_stmt cl hier sg locals ef.eret) ef.ebody) }
+        (map (elab_stmt cl hier sg locals0 ef.eret) ef.ebody) }
       | None -> None)
    | None -> None)
 
@@ -41812,3 +41858,1276 @@ let infer_classes hier decl pcl given pfs =
       (st0, fs0)
   in
   cl_of decl pcl (snd stf)
+
+type bound =
+| NegInf
+| Fin0 of Big_int_Z.big_int
+| PosInf
+
+type range = { lo : bound; hi : bound }
+
+(** val cap_hi : Big_int_Z.big_int **)
+
+let cap_hi =
+  Z.sub
+    (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      Big_int_Z.unit_big_int)
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      Big_int_Z.unit_big_int)))))))
+    Big_int_Z.unit_big_int
+
+(** val cap_lo : Big_int_Z.big_int **)
+
+let cap_lo =
+  Z.opp
+    (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      Big_int_Z.unit_big_int)
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      Big_int_Z.unit_big_int)))))))
+
+(** val outside : Big_int_Z.big_int -> bool **)
+
+let outside z0 =
+  (||) (Z.ltb z0 cap_lo) (Z.ltb cap_hi z0)
+
+(** val cut_lo : bound -> bound **)
+
+let cut_lo b = match b with
+| Fin0 z0 -> if outside z0 then NegInf else b
+| _ -> NegInf
+
+(** val cut_hi : bound -> bound **)
+
+let cut_hi b = match b with
+| Fin0 z0 -> if outside z0 then PosInf else b
+| _ -> PosInf
+
+(** val make : bound -> bound -> range **)
+
+let make l h =
+  { lo = (cut_lo l); hi = (cut_hi h) }
+
+(** val none : range **)
+
+let none =
+  { lo = NegInf; hi = PosInf }
+
+(** val point : Big_int_Z.big_int -> range **)
+
+let point z0 =
+  make (Fin0 z0) (Fin0 z0)
+
+(** val bleb : bound -> bound -> bool **)
+
+let bleb a b =
+  match a with
+  | NegInf -> true
+  | Fin0 x ->
+    (match b with
+     | NegInf -> false
+     | Fin0 y -> Z.leb x y
+     | PosInf -> true)
+  | PosInf -> (match b with
+               | PosInf -> true
+               | _ -> false)
+
+(** val bmin : bound -> bound -> bound **)
+
+let bmin a b =
+  if bleb a b then a else b
+
+(** val bmax : bound -> bound -> bound **)
+
+let bmax a b =
+  if bleb b a then a else b
+
+(** val bneg : bound -> bound **)
+
+let bneg = function
+| NegInf -> PosInf
+| Fin0 z0 -> Fin0 (Z.opp z0)
+| PosInf -> NegInf
+
+(** val bsign : bound -> Big_int_Z.big_int **)
+
+let bsign = function
+| NegInf -> Big_int_Z.minus_big_int Big_int_Z.unit_big_int
+| Fin0 z0 -> Z.sgn z0
+| PosInf -> Big_int_Z.unit_big_int
+
+(** val inf_of : Big_int_Z.big_int -> bound **)
+
+let inf_of s =
+  if Z.ltb s Big_int_Z.zero_big_int then NegInf else PosInf
+
+(** val badd : bound -> bound -> bound **)
+
+let badd a b =
+  match a with
+  | Fin0 x -> (match b with
+               | Fin0 y -> Fin0 (Z.add x y)
+               | _ -> b)
+  | _ -> a
+
+(** val bmul : bound -> bound -> bound **)
+
+let bmul a b =
+  match a with
+  | Fin0 x ->
+    (match b with
+     | Fin0 y -> Fin0 (Z.mul x y)
+     | _ ->
+       let s = Z.mul (bsign a) (bsign b) in
+       if Z.eqb s Big_int_Z.zero_big_int
+       then Fin0 Big_int_Z.zero_big_int
+       else inf_of s)
+  | _ ->
+    let s = Z.mul (bsign a) (bsign b) in
+    if Z.eqb s Big_int_Z.zero_big_int
+    then Fin0 Big_int_Z.zero_big_int
+    else inf_of s
+
+(** val bfdiv : bound -> bound -> bound **)
+
+let bfdiv a b =
+  match a with
+  | Fin0 x ->
+    (match b with
+     | Fin0 y -> Fin0 (Z.div x y)
+     | _ ->
+       if (||) (Z.eqb (bsign a) Big_int_Z.zero_big_int)
+            (Z.eqb (bsign a) (bsign b))
+       then Fin0 Big_int_Z.zero_big_int
+       else Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int))
+  | _ ->
+    (match b with
+     | Fin0 _ -> inf_of (Z.mul (bsign a) (bsign b))
+     | _ ->
+       if (||) (Z.eqb (bsign a) Big_int_Z.zero_big_int)
+            (Z.eqb (bsign a) (bsign b))
+       then Fin0 Big_int_Z.zero_big_int
+       else Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int))
+
+(** val hull : range -> range -> range **)
+
+let hull a b =
+  make (bmin a.lo b.lo) (bmax a.hi b.hi)
+
+(** val add2 : range -> range -> range **)
+
+let add2 a b =
+  make (badd a.lo b.lo) (badd a.hi b.hi)
+
+(** val sub1 : range -> range -> range **)
+
+let sub1 a b =
+  make (badd a.lo (bneg b.hi)) (badd a.hi (bneg b.lo))
+
+(** val neg : range -> range **)
+
+let neg a =
+  make (bneg a.hi) (bneg a.lo)
+
+(** val min4 : bound -> bound -> bound -> bound -> bound **)
+
+let min4 a b c d =
+  bmin (bmin (bmin a b) c) d
+
+(** val max4 : bound -> bound -> bound -> bound -> bound **)
+
+let max4 a b c d =
+  bmax (bmax (bmax a b) c) d
+
+(** val corners :
+    (bound -> bound -> bound) -> bound -> bound -> bound -> bound ->
+    bound * bound **)
+
+let corners f al ah bl bh =
+  ((min4 (f al bl) (f al bh) (f ah bl) (f ah bh)),
+    (max4 (f al bl) (f al bh) (f ah bl) (f ah bh)))
+
+(** val mul1 : range -> range -> range **)
+
+let mul1 a b =
+  let (l, h) = corners bmul a.lo a.hi b.lo b.hi in make l h
+
+(** val nonneg0 : range -> bool **)
+
+let nonneg0 r =
+  Z.leb Big_int_Z.zero_big_int (bsign r.lo)
+
+(** val nonpos : range -> bool **)
+
+let nonpos r =
+  Z.leb (bsign r.hi) Big_int_Z.zero_big_int
+
+(** val abs1 : range -> range **)
+
+let abs1 a =
+  if nonneg0 a
+  then a
+  else if nonpos a
+       then neg a
+       else make (Fin0 Big_int_Z.zero_big_int) (bmax (bneg a.lo) a.hi)
+
+(** val floordiv : range -> range -> range **)
+
+let floordiv a b =
+  let part = fun l h -> corners bfdiv a.lo a.hi l h in
+  let below0 =
+    bleb b.lo (Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int))
+  in
+  let above0 = bleb (Fin0 Big_int_Z.unit_big_int) b.hi in
+  if below0
+  then let (l, h) =
+         part b.lo
+           (bmin b.hi (Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)))
+       in
+       if above0
+       then let (l', h') = part (bmax b.lo (Fin0 Big_int_Z.unit_big_int)) b.hi
+            in
+            make (bmin l l') (bmax h h')
+       else make l h
+  else if above0
+       then let (l, h) = part (bmax b.lo (Fin0 Big_int_Z.unit_big_int)) b.hi
+            in
+            make l h
+       else none
+
+(** val blt : bound -> bound -> bool **)
+
+let blt a b =
+  negb (bleb b a)
+
+(** val modulo_ : range -> range -> range **)
+
+let modulo_ a b =
+  if Z.ltb Big_int_Z.zero_big_int (bsign b.lo)
+  then if (&&) (nonneg0 a) (blt a.hi b.lo)
+       then a
+       else if nonneg0 a
+            then make (Fin0 Big_int_Z.zero_big_int)
+                   (bmin a.hi
+                     (badd b.hi (Fin0 (Big_int_Z.minus_big_int
+                       Big_int_Z.unit_big_int))))
+            else make (Fin0 Big_int_Z.zero_big_int)
+                   (badd b.hi (Fin0 (Big_int_Z.minus_big_int
+                     Big_int_Z.unit_big_int)))
+  else if Z.ltb (bsign b.hi) Big_int_Z.zero_big_int
+       then if (&&) (nonpos a) (blt b.hi a.lo)
+            then a
+            else if nonpos a
+                 then make
+                        (bmax a.lo (badd b.lo (Fin0 Big_int_Z.unit_big_int)))
+                        (Fin0 Big_int_Z.zero_big_int)
+                 else make (badd b.lo (Fin0 Big_int_Z.unit_big_int)) (Fin0
+                        Big_int_Z.zero_big_int)
+       else make
+              (bmin (Fin0 Big_int_Z.zero_big_int)
+                (badd b.lo (Fin0 Big_int_Z.unit_big_int)))
+              (bmax (Fin0 Big_int_Z.zero_big_int)
+                (badd b.hi (Fin0 (Big_int_Z.minus_big_int
+                  Big_int_Z.unit_big_int))))
+
+(** val modulo0 : range -> range -> range **)
+
+let modulo0 a b =
+  let { lo = lo0; hi = hi0 } = a in
+  (match lo0 with
+   | Fin0 al ->
+     (match hi0 with
+      | Fin0 ah ->
+        let { lo = lo1; hi = hi1 } = b in
+        (match lo1 with
+         | Fin0 m ->
+           (match hi1 with
+            | Fin0 m' ->
+              if (&&)
+                   ((&&) (Z.eqb m m') (negb (Z.eqb m Big_int_Z.zero_big_int)))
+                   (Z.eqb (Z.div al m) (Z.div ah m))
+              then make (Fin0 (Z.modulo al m)) (Fin0 (Z.modulo ah m))
+              else modulo_ a b
+            | _ -> modulo_ a b)
+         | _ -> modulo_ a b)
+      | _ -> modulo_ a b)
+   | _ -> modulo_ a b)
+
+(** val full : range -> bool **)
+
+let full r =
+  let { lo = lo0; hi = hi0 } = r in
+  (match lo0 with
+   | Fin0 _ -> (match hi0 with
+                | Fin0 _ -> true
+                | _ -> false)
+   | _ -> false)
+
+(** val pow2_above : range -> range -> bound **)
+
+let pow2_above a b =
+  match bmin (bmin a.lo b.lo) (Fin0 Big_int_Z.zero_big_int) with
+  | Fin0 l ->
+    (match bmax (bmax a.hi b.hi) (Fin0 Big_int_Z.zero_big_int) with
+     | Fin0 h ->
+       let m = Z.max (Z.opp l) (Z.add h Big_int_Z.unit_big_int) in
+       if Z.leb m Big_int_Z.unit_big_int
+       then Fin0 Big_int_Z.unit_big_int
+       else Fin0
+              (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                Big_int_Z.unit_big_int)
+                (Z.add (Z.log2 (Z.sub m Big_int_Z.unit_big_int))
+                  Big_int_Z.unit_big_int))
+     | _ -> PosInf)
+  | _ -> PosInf
+
+(** val bitand : range -> range -> range **)
+
+let bitand a b =
+  if (&&) (nonneg0 a) (nonneg0 b)
+  then make (Fin0 Big_int_Z.zero_big_int) (bmin a.hi b.hi)
+  else if nonneg0 a
+       then make (Fin0 Big_int_Z.zero_big_int) a.hi
+       else if nonneg0 b
+            then make (Fin0 Big_int_Z.zero_big_int) b.hi
+            else if (&&) (full a) (full b)
+                 then let p = pow2_above a b in
+                      make (bneg p)
+                        (badd p (Fin0 (Big_int_Z.minus_big_int
+                          Big_int_Z.unit_big_int)))
+                 else none
+
+(** val bitor_xor : bool -> range -> range -> range **)
+
+let bitor_xor xor a b =
+  let p = pow2_above a b in
+  if (&&) (nonneg0 a) (nonneg0 b)
+  then make (if xor then Fin0 Big_int_Z.zero_big_int else bmax a.lo b.lo)
+         (badd p (Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)))
+  else if (&&) (full a) (full b)
+       then make (bneg p)
+              (badd p (Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)))
+       else none
+
+(** val shift_cap : Big_int_Z.big_int **)
+
+let shift_cap =
+  ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    Big_int_Z.unit_big_int))))))))
+
+(** val shl_b : bound -> bound -> bound **)
+
+let shl_b x k =
+  match x with
+  | Fin0 z0 ->
+    if Z.eqb z0 Big_int_Z.zero_big_int
+    then Fin0 Big_int_Z.zero_big_int
+    else (match k with
+          | Fin0 c ->
+            if Z.leb c shift_cap
+            then Fin0
+                   (Z.mul z0
+                     (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                       Big_int_Z.unit_big_int) c))
+            else inf_of (Z.sgn z0)
+          | _ -> inf_of (Z.sgn z0))
+  | _ -> x
+
+(** val shr_b : bound -> bound -> bound **)
+
+let shr_b x = function
+| Fin0 c ->
+  (match x with
+   | Fin0 z0 ->
+     if Z.leb c shift_cap
+     then Fin0
+            (Z.div z0
+              (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                Big_int_Z.unit_big_int) c))
+     else if Z.ltb z0 Big_int_Z.zero_big_int
+          then Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)
+          else Fin0 Big_int_Z.zero_big_int
+   | _ -> x)
+| _ ->
+  if Z.ltb (bsign x) Big_int_Z.zero_big_int
+  then Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)
+  else Fin0 Big_int_Z.zero_big_int
+
+(** val shift : bool -> range -> range -> range **)
+
+let shift left a n0 =
+  if Z.ltb (bsign n0.hi) Big_int_Z.zero_big_int
+  then none
+  else let (l, h) =
+         corners (if left then shl_b else shr_b) a.lo a.hi
+           (bmax n0.lo (Fin0 Big_int_Z.zero_big_int)) n0.hi
+       in
+       make l h
+
+(** val pow_b : bound -> Big_int_Z.big_int -> bound **)
+
+let pow_b x n0 =
+  match x with
+  | NegInf -> if Z.odd n0 then NegInf else PosInf
+  | Fin0 z0 ->
+    if Z.eqb z0 Big_int_Z.zero_big_int
+    then Fin0 Big_int_Z.zero_big_int
+    else if Z.eqb z0 Big_int_Z.unit_big_int
+         then Fin0 Big_int_Z.unit_big_int
+         else if Z.eqb z0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)
+              then if Z.odd n0
+                   then Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)
+                   else Fin0 Big_int_Z.unit_big_int
+              else if (||)
+                        (Z.ltb ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                          Big_int_Z.unit_big_int))))))))))))))))))) n0)
+                        (Z.ltb
+                          (Z.mul ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                            Big_int_Z.unit_big_int) shift_cap)
+                          (Z.mul (Z.log2 (Z.abs z0)) n0))
+                   then inf_of
+                          (if (&&) (Z.ltb z0 Big_int_Z.zero_big_int)
+                                (Z.odd n0)
+                           then Big_int_Z.minus_big_int Big_int_Z.unit_big_int
+                           else Big_int_Z.unit_big_int)
+                   else Fin0 (Z.pow z0 n0)
+  | PosInf -> PosInf
+
+(** val power : range -> Big_int_Z.big_int -> range **)
+
+let power a n0 =
+  if Z.eqb n0 Big_int_Z.zero_big_int
+  then point Big_int_Z.unit_big_int
+  else let pl = pow_b a.lo n0 in
+       let ph = pow_b a.hi n0 in
+       if Z.odd n0
+       then make pl ph
+       else if (&&) (Z.ltb (bsign a.lo) Big_int_Z.zero_big_int)
+                 (Z.ltb Big_int_Z.zero_big_int (bsign a.hi))
+            then make (Fin0 Big_int_Z.zero_big_int) (bmax pl ph)
+            else make (bmin pl ph) (bmax pl ph)
+
+(** val min_ : range -> range -> range **)
+
+let min_ a b =
+  make (bmin a.lo b.lo) (bmin a.hi b.hi)
+
+(** val max_ : range -> range -> range **)
+
+let max_ a b =
+  make (bmax a.lo b.lo) (bmax a.hi b.hi)
+
+type iop =
+| OAdd
+| OSub
+| OMul
+| ODiv
+| OMod
+| OAnd
+| OOr
+| OXor
+| OShl
+| OShr
+| OMin
+| OMax
+
+type uop =
+| UNeg
+| UAbs
+| UPow of Big_int_Z.big_int
+
+(** val binop0 : iop -> range -> range -> range **)
+
+let binop0 o a b =
+  match o with
+  | OAdd -> add2 a b
+  | OSub -> sub1 a b
+  | OMul -> mul1 a b
+  | ODiv -> floordiv a b
+  | OMod -> modulo0 a b
+  | OAnd -> bitand a b
+  | OOr -> bitor_xor false a b
+  | OXor -> bitor_xor true a b
+  | OShl -> shift true a b
+  | OShr -> shift false a b
+  | OMin -> min_ a b
+  | OMax -> max_ a b
+
+(** val unop : uop -> range -> range **)
+
+let unop u a =
+  match u with
+  | UNeg -> neg a
+  | UAbs -> abs1 a
+  | UPow n0 -> power a n0
+
+(** val inside_of : range -> range -> bool **)
+
+let inside_of a b =
+  (&&) (bleb b.lo a.lo) (bleb a.hi b.hi)
+
+type cmp =
+| CLt
+| CLe
+| CGt
+| CGe
+| CEq
+| CNe
+
+type exp =
+| EVal of range
+| EVar of int
+| EOp of iop * exp * exp
+| EUn of uop * exp
+| EIf of cnd * exp * exp
+| EFrom of cnd * range
+| ESay of range * exp
+and cnd =
+| CCmp of cmp * exp * exp
+| CAnd of cnd * cnd
+| COr of cnd * cnd
+| CNot of cnd
+| CAny
+| CUse of exp
+| CThen of cnd * cnd
+
+type exit =
+| XBreak
+| XContinue
+| XRaise0
+| XReturn
+
+type stm =
+| SSkip
+| SAssign of int * exp
+| SAug of int * iop * exp * range
+| SAny of int * range
+| SUse of cnd
+| SSeq of stm * stm
+| SIf of cnd * stm * stm
+| SWhile of cnd * stm
+| SFor of int * exp * exp * Big_int_Z.big_int * stm
+| SRange of int * Big_int_Z.big_int * Big_int_Z.big_int * Big_int_Z.big_int
+   * stm
+| SEach of Big_int_Z.big_int option * stm
+| STry of stm * stm * stm * stm
+| SExit of exit
+
+type sk =
+| KSkip
+| KDef of int * range
+| KAug of int * iop * range * range
+| KSeq of sk * sk
+| KAlt of sk * sk
+| KLoop of Big_int_Z.big_int option * sk
+| KTry of sk * sk * sk * sk
+
+(** val end_ : bool -> range -> bound **)
+
+let end_ u r =
+  if u then r.hi else bneg r.lo
+
+type sum = { gain : Big_int_Z.big_int option;
+             base0 : Big_int_Z.big_int option; peak : Big_int_Z.big_int;
+             top : Big_int_Z.big_int option }
+
+(** val omax :
+    Big_int_Z.big_int option -> Big_int_Z.big_int option -> Big_int_Z.big_int
+    option **)
+
+let omax a b =
+  match a with
+  | Some x -> (match b with
+               | Some y -> Some (Z.max x y)
+               | None -> a)
+  | None -> b
+
+(** val oadd :
+    Big_int_Z.big_int option -> Big_int_Z.big_int -> Big_int_Z.big_int option **)
+
+let oadd a k =
+  option_map (fun x -> Z.add x k) a
+
+(** val zmax :
+    Big_int_Z.big_int -> Big_int_Z.big_int option -> Big_int_Z.big_int **)
+
+let zmax k = function
+| Some x -> Z.max k x
+| None -> k
+
+(** val same : sum **)
+
+let same =
+  { gain = (Some Big_int_Z.zero_big_int); base0 = None; peak =
+    Big_int_Z.zero_big_int; top = None }
+
+(** val reset : sum **)
+
+let reset =
+  { gain = None; base0 = (Some Big_int_Z.zero_big_int); peak =
+    Big_int_Z.zero_big_int; top = (Some Big_int_Z.zero_big_int) }
+
+(** val loose : sum -> sum **)
+
+let loose a =
+  { gain = (Some a.peak); base0 = a.top; peak = a.peak; top = a.top }
+
+(** val seq_ : sum -> sum -> sum **)
+
+let seq_ a b =
+  { gain =
+    (match a.gain with
+     | Some x -> (match b.gain with
+                  | Some y -> Some (Z.add x y)
+                  | None -> None)
+     | None -> None);
+    base0 =
+    (omax
+      (match a.base0 with
+       | Some x ->
+         (match b.gain with
+          | Some y -> Some (Z.add x y)
+          | None -> None)
+       | None -> None)
+      b.base0);
+    peak = (zmax a.peak (oadd a.gain b.peak)); top =
+    (omax (omax a.top (oadd a.base0 b.peak)) b.top) }
+
+(** val alt0 : sum -> sum -> sum **)
+
+let alt0 a b =
+  { gain = (omax a.gain b.gain); base0 = (omax a.base0 b.base0); peak =
+    (Z.max a.peak b.peak); top = (omax a.top b.top) }
+
+(** val loop : Big_int_Z.big_int option -> sum -> sum option **)
+
+let loop n0 a =
+  if Z.eqb a.peak Big_int_Z.zero_big_int
+  then Some (loose a)
+  else (match n0 with
+        | Some m ->
+          let m0 = Z.max Big_int_Z.zero_big_int m in
+          let k =
+            Z.mul
+              (Z.max Big_int_Z.zero_big_int (Z.sub m0 Big_int_Z.unit_big_int))
+              a.peak
+          in
+          Some { gain = (Some (Z.mul m0 a.peak)); base0 = (oadd a.top k);
+          peak = (Z.mul m0 a.peak); top = (oadd a.top k) }
+        | None -> None)
+
+(** val least : range -> Big_int_Z.big_int -> bool **)
+
+let least e z0 =
+  bleb (Fin0 z0) e.lo
+
+(** val step_of :
+    bool -> bool -> Big_int_Z.big_int -> iop -> range -> range -> sum option **)
+
+let step_of up count h o e r =
+  if bleb (end_ up r) (Fin0 h)
+  then Some reset
+  else if negb count
+       then None
+       else (match o with
+             | OAdd ->
+               (match end_ up e with
+                | Fin0 t0 ->
+                  Some { gain = (Some (Z.max Big_int_Z.zero_big_int t0));
+                    base0 = None; peak = (Z.max Big_int_Z.zero_big_int t0);
+                    top = None }
+                | _ -> None)
+             | OSub ->
+               (match end_ (negb up) e with
+                | Fin0 t0 ->
+                  Some { gain = (Some (Z.max Big_int_Z.zero_big_int t0));
+                    base0 = None; peak = (Z.max Big_int_Z.zero_big_int t0);
+                    top = None }
+                | _ -> None)
+             | ODiv ->
+               if (&&) (Z.leb Big_int_Z.zero_big_int h)
+                    (least e Big_int_Z.unit_big_int)
+               then Some same
+               else None
+             | OShr ->
+               if (&&) (Z.leb Big_int_Z.zero_big_int h)
+                    (least e Big_int_Z.zero_big_int)
+               then Some same
+               else None
+             | _ -> None)
+
+(** val sum_of :
+    int -> bool -> bool -> Big_int_Z.big_int -> sk -> sum option **)
+
+let rec sum_of v up count h = function
+| KSkip -> Some same
+| KDef (w, r) ->
+  if (=) w v
+  then if bleb (end_ up r) (Fin0 h) then Some reset else None
+  else Some same
+| KAug (w, o, e, r) -> if (=) w v then step_of up count h o e r else Some same
+| KSeq (a, b) ->
+  (match sum_of v up count h a with
+   | Some x ->
+     (match sum_of v up count h b with
+      | Some y -> Some (seq_ x y)
+      | None -> None)
+   | None -> None)
+| KAlt (a, b) ->
+  (match sum_of v up count h a with
+   | Some x ->
+     (match sum_of v up count h b with
+      | Some y -> Some (alt0 x y)
+      | None -> None)
+   | None -> None)
+| KLoop (n0, a) ->
+  (match sum_of v up count h a with
+   | Some x -> loop n0 x
+   | None -> None)
+| KTry (b, h0, o, f) ->
+  (match sum_of v up count h b with
+   | Some b0 ->
+     (match sum_of v up count h h0 with
+      | Some h1 ->
+        (match sum_of v up count h o with
+         | Some o0 ->
+           (match sum_of v up count h f with
+            | Some f0 ->
+              Some
+                (loose
+                  (seq_ (loose b0) (seq_ (loose (alt0 same (alt0 h1 o0))) f0)))
+            | None -> None)
+         | None -> None)
+      | None -> None)
+   | None -> None)
+
+type fact0 = { fv : int; fr : range; fds : int list }
+
+(** val memb0 : int -> int list -> bool **)
+
+let memb0 x l =
+  existsb ((=) x) l
+
+(** val drop : int list -> fact0 list -> fact0 list **)
+
+let drop vs f =
+  filter (fun f0 ->
+    negb ((||) (memb0 f0.fv vs) (existsb (fun d -> memb0 d vs) f0.fds))) f
+
+(** val locals : exp -> int list **)
+
+let rec locals = function
+| EVal _ -> []
+| EVar v -> v :: []
+| EOp (_, a, b) -> app (locals a) (locals b)
+| EUn (_, a) -> locals a
+| EIf (c, a, b) -> app (clocals c) (app (locals a) (locals b))
+| EFrom (c, _) -> clocals c
+| ESay (_, a) -> locals a
+
+(** val clocals : cnd -> int list **)
+
+and clocals = function
+| CCmp (_, a, b) -> app (locals a) (locals b)
+| CAnd (c0, d) -> app (clocals c0) (clocals d)
+| COr (c0, d) -> app (clocals c0) (clocals d)
+| CNot c0 -> clocals c0
+| CAny -> []
+| CUse e -> locals e
+| CThen (c0, d) -> app (clocals c0) (clocals d)
+
+(** val local_of : exp -> int option **)
+
+let rec local_of = function
+| EVar v -> Some v
+| ESay (_, a) -> local_of a
+| _ -> None
+
+(** val cut_of : cmp -> range -> range **)
+
+let cut_of o r =
+  match o with
+  | CLt ->
+    { lo = NegInf; hi =
+      (badd r.hi (Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int))) }
+  | CLe -> { lo = NegInf; hi = r.hi }
+  | CGt -> { lo = (badd r.lo (Fin0 Big_int_Z.unit_big_int)); hi = PosInf }
+  | CGe -> { lo = r.lo; hi = PosInf }
+  | CEq -> r
+  | CNe -> none
+
+(** val turned : cmp -> cmp **)
+
+let turned o = match o with
+| CLt -> CGt
+| CLe -> CGe
+| CGt -> CLt
+| CGe -> CLe
+| _ -> o
+
+(** val opposite : cmp -> cmp **)
+
+let opposite = function
+| CLt -> CGe
+| CLe -> CGt
+| CGt -> CLe
+| CGe -> CLt
+| CEq -> CNe
+| CNe -> CEq
+
+(** val facts_of : cmp -> exp -> exp -> range -> range -> fact0 list **)
+
+let facts_of o a b ra rb =
+  let one = fun x o' other r ->
+    match local_of x with
+    | Some v ->
+      { fv = v; fr = (cut_of o' r); fds = (v :: (locals other)) } :: []
+    | None -> []
+  in
+  app (one a o b rb) (one b (turned o) a ra)
+
+(** val cut : fact0 list -> int -> range -> range **)
+
+let cut f v r =
+  let (l, h) =
+    fold_left (fun p f0 ->
+      if (=) f0.fv v
+      then ((bmax (fst p) f0.fr.lo), (bmin (snd p) f0.fr.hi))
+      else p) f (r.lo, r.hi)
+  in
+  if bleb l h then make l h else r
+
+(** val rng : (int -> range) -> fact0 list -> exp -> range option **)
+
+let rng r =
+  let rec rng0 f = function
+  | EVal r0 -> Some (make r0.lo r0.hi)
+  | EVar v -> Some (cut f v (r v))
+  | EOp (o, a, b) ->
+    (match rng0 f a with
+     | Some x ->
+       (match rng0 f b with
+        | Some y -> Some (binop0 o x y)
+        | None -> None)
+     | None -> None)
+  | EUn (u, a) -> option_map (unop u) (rng0 f a)
+  | EIf (c, a, b) ->
+    (match cfacts0 f c with
+     | Some p ->
+       let (h, f0) = p in
+       (match rng0 (app h f) a with
+        | Some x ->
+          (match rng0 (app f0 f) b with
+           | Some y -> Some (hull x y)
+           | None -> None)
+        | None -> None)
+     | None -> None)
+  | EFrom (c, r0) ->
+    (match cfacts0 f c with
+     | Some _ -> Some (make r0.lo r0.hi)
+     | None -> None)
+  | ESay (r0, a) ->
+    (match rng0 f a with
+     | Some x -> if inside_of x r0 then Some x else None
+     | None -> None)
+  and cfacts0 f = function
+  | CCmp (o, a, b) ->
+    (match rng0 f a with
+     | Some x ->
+       (match rng0 f b with
+        | Some y ->
+          Some ((facts_of o a b x y), (facts_of (opposite o) a b x y))
+        | None -> None)
+     | None -> None)
+  | CAnd (c0, d) ->
+    (match cfacts0 f c0 with
+     | Some p ->
+       let (h, _) = p in
+       (match cfacts0 (app h f) d with
+        | Some p0 -> let (h', _) = p0 in Some ((app h h'), [])
+        | None -> None)
+     | None -> None)
+  | COr (c0, d) ->
+    (match cfacts0 f c0 with
+     | Some p ->
+       let (_, f0) = p in
+       (match cfacts0 (app f0 f) d with
+        | Some p0 -> let (_, f') = p0 in Some ([], (app f0 f'))
+        | None -> None)
+     | None -> None)
+  | CNot c0 ->
+    (match cfacts0 f c0 with
+     | Some p -> let (h, f0) = p in Some (f0, h)
+     | None -> None)
+  | CAny -> Some ([], [])
+  | CUse e -> (match rng0 f e with
+               | Some _ -> Some ([], [])
+               | None -> None)
+  | CThen (c0, d) ->
+    (match cfacts0 f c0 with
+     | Some _ ->
+       (match cfacts0 f d with
+        | Some _ -> Some ([], [])
+        | None -> None)
+     | None -> None)
+  in rng0
+
+(** val cfacts :
+    (int -> range) -> fact0 list -> cnd -> (fact0 list * fact0 list) option **)
+
+let cfacts r =
+  let rec rng0 f = function
+  | EVal r0 -> Some (make r0.lo r0.hi)
+  | EVar v -> Some (cut f v (r v))
+  | EOp (o, a, b) ->
+    (match rng0 f a with
+     | Some x ->
+       (match rng0 f b with
+        | Some y -> Some (binop0 o x y)
+        | None -> None)
+     | None -> None)
+  | EUn (u, a) -> option_map (unop u) (rng0 f a)
+  | EIf (c, a, b) ->
+    (match cfacts0 f c with
+     | Some p ->
+       let (h, f0) = p in
+       (match rng0 (app h f) a with
+        | Some x ->
+          (match rng0 (app f0 f) b with
+           | Some y -> Some (hull x y)
+           | None -> None)
+        | None -> None)
+     | None -> None)
+  | EFrom (c, r0) ->
+    (match cfacts0 f c with
+     | Some _ -> Some (make r0.lo r0.hi)
+     | None -> None)
+  | ESay (r0, a) ->
+    (match rng0 f a with
+     | Some x -> if inside_of x r0 then Some x else None
+     | None -> None)
+  and cfacts0 f = function
+  | CCmp (o, a, b) ->
+    (match rng0 f a with
+     | Some x ->
+       (match rng0 f b with
+        | Some y ->
+          Some ((facts_of o a b x y), (facts_of (opposite o) a b x y))
+        | None -> None)
+     | None -> None)
+  | CAnd (c0, d) ->
+    (match cfacts0 f c0 with
+     | Some p ->
+       let (h, _) = p in
+       (match cfacts0 (app h f) d with
+        | Some p0 -> let (h', _) = p0 in Some ((app h h'), [])
+        | None -> None)
+     | None -> None)
+  | COr (c0, d) ->
+    (match cfacts0 f c0 with
+     | Some p ->
+       let (_, f0) = p in
+       (match cfacts0 (app f0 f) d with
+        | Some p0 -> let (_, f') = p0 in Some ([], (app f0 f'))
+        | None -> None)
+     | None -> None)
+  | CNot c0 ->
+    (match cfacts0 f c0 with
+     | Some p -> let (h, f0) = p in Some (f0, h)
+     | None -> None)
+  | CAny -> Some ([], [])
+  | CUse e -> (match rng0 f e with
+               | Some _ -> Some ([], [])
+               | None -> None)
+  | CThen (c0, d) ->
+    (match cfacts0 f c0 with
+     | Some _ ->
+       (match cfacts0 f d with
+        | Some _ -> Some ([], [])
+        | None -> None)
+     | None -> None)
+  in cfacts0
+
+(** val defs : stm -> int list **)
+
+let rec defs = function
+| SAssign (v, _) -> v :: []
+| SAug (v, _, _, _) -> v :: []
+| SAny (v, _) -> v :: []
+| SSeq (a, b) -> app (defs a) (defs b)
+| SIf (_, a, b) -> app (defs a) (defs b)
+| SWhile (_, a) -> defs a
+| SFor (v, _, _, _, a) -> v :: (defs a)
+| SRange (v, _, _, _, a) -> v :: (defs a)
+| SEach (_, a) -> defs a
+| STry (b, h, o, f) -> app (defs b) (app (defs h) (app (defs o) (defs f)))
+| _ -> []
+
+(** val leaves : stm -> bool **)
+
+let rec leaves = function
+| SSeq (_, b) -> leaves b
+| SIf (_, a, b) -> (&&) (leaves a) (leaves b)
+| SExit _ -> true
+| _ -> false
+
+(** val breaks : stm -> bool **)
+
+let rec breaks = function
+| SSeq (a, b) -> (||) (breaks a) (breaks b)
+| SIf (_, a, b) -> (||) (breaks a) (breaks b)
+| STry (b, h, o, f) ->
+  (||) ((||) ((||) (breaks b) (breaks h)) (breaks o)) (breaks f)
+| SExit x -> (match x with
+              | XBreak -> true
+              | _ -> false)
+| _ -> false
+
+(** val range_var : range -> range -> Big_int_Z.big_int -> range **)
+
+let range_var ra rb step1 =
+  if Z.ltb Big_int_Z.zero_big_int step1
+  then make ra.lo
+         (badd rb.hi (Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)))
+  else make (badd rb.lo (Fin0 Big_int_Z.unit_big_int)) ra.hi
+
+(** val range_steps :
+    range -> range -> Big_int_Z.big_int -> Big_int_Z.big_int option **)
+
+let range_steps ra rb step1 =
+  if Z.ltb Big_int_Z.zero_big_int step1
+  then let b = rb.hi in
+       let b0 = ra.lo in
+       (match b with
+        | Fin0 h ->
+          (match b0 with
+           | Fin0 l ->
+             Some
+               (Z.max Big_int_Z.zero_big_int
+                 (Z.opp (Z.div (Z.opp (Z.sub h l)) (Z.abs step1))))
+           | _ -> None)
+        | _ -> None)
+  else let b = ra.hi in
+       let b0 = rb.lo in
+       (match b with
+        | Fin0 h ->
+          (match b0 with
+           | Fin0 l ->
+             Some
+               (Z.max Big_int_Z.zero_big_int
+                 (Z.opp (Z.div (Z.opp (Z.sub h l)) (Z.abs step1))))
+           | _ -> None)
+        | _ -> None)
+
+(** val walk :
+    (int -> range) -> fact0 list -> stm -> (fact0 list * sk) option **)
+
+let rec walk r f = function
+| SAssign (v, e) ->
+  (match rng r f e with
+   | Some r0 -> Some ((drop (v :: []) f), (KDef (v, r0)))
+   | None -> None)
+| SAug (v, o, e, says) ->
+  (match rng r f e with
+   | Some re ->
+     let r0 = binop0 o (cut f v (r v)) re in
+     if inside_of { lo = (bmax r0.lo (r v).lo); hi = (bmin r0.hi (r v).hi) }
+          says
+     then Some ((drop (v :: []) f), (KAug (v, o, re, r0)))
+     else None
+   | None -> None)
+| SAny (v, r0) -> Some ((drop (v :: []) f), (KDef (v, r0)))
+| SUse c -> (match cfacts r f c with
+             | Some _ -> Some (f, KSkip)
+             | None -> None)
+| SSeq (a, b) ->
+  (match walk r f a with
+   | Some p ->
+     let (f1, k1) = p in
+     (match walk r f1 b with
+      | Some p0 -> let (f2, k2) = p0 in Some (f2, (KSeq (k1, k2)))
+      | None -> None)
+   | None -> None)
+| SIf (c, a, b) ->
+  (match cfacts r f c with
+   | Some p ->
+     let (h, f0) = p in
+     (match walk r (app h f) a with
+      | Some p0 ->
+        let (fa, ka) = p0 in
+        (match walk r (app f0 f) b with
+         | Some p1 ->
+           let (fb, kb) = p1 in
+           Some
+           ((if (&&) (leaves a) (negb (leaves b))
+             then fb
+             else if (&&) (leaves b) (negb (leaves a))
+                  then fa
+                  else drop (app (defs a) (defs b)) f),
+           (KAlt (ka, kb)))
+         | None -> None)
+      | None -> None)
+   | None -> None)
+| SWhile (c, a) ->
+  let f0 = drop (defs a) f in
+  (match cfacts r f0 c with
+   | Some p ->
+     let (h, f1) = p in
+     (match walk r (app h f0) a with
+      | Some p0 ->
+        let (_, k) = p0 in
+        Some ((if breaks a then f0 else app f1 f0), (KLoop (None, k)))
+      | None -> None)
+   | None -> None)
+| SFor (v, a, b, step1, body) ->
+  (match rng r f a with
+   | Some ra ->
+     (match rng r f b with
+      | Some rb ->
+        let f0 = drop (v :: (defs body)) f in
+        (match walk r f0 body with
+         | Some p ->
+           let (_, k) = p in
+           Some (f0, (KLoop ((range_steps ra rb step1), (KSeq ((KDef (v,
+           (range_var ra rb step1))), k)))))
+         | None -> None)
+      | None -> None)
+   | None -> None)
+| SRange (_, _, _, _, _) -> None
+| SEach (n0, a) ->
+  let f0 = drop (defs a) f in
+  (match walk r f0 a with
+   | Some p -> let (_, k) = p in Some (f0, (KLoop (n0, k)))
+   | None -> None)
+| STry (b, h, o, f0) ->
+  let f1 = drop (app (defs b) (app (defs h) (app (defs o) (defs f0)))) f in
+  (match walk r f b with
+   | Some p ->
+     let (_, kb) = p in
+     (match walk r f1 h with
+      | Some p0 ->
+        let (_, kh) = p0 in
+        (match walk r f1 o with
+         | Some p1 ->
+           let (_, ko) = p1 in
+           (match walk r f1 f0 with
+            | Some p2 ->
+              let (_, kf) = p2 in Some (f1, (KTry (kb, kh, ko, kf)))
+            | None -> None)
+         | None -> None)
+      | None -> None)
+   | None -> None)
+| _ -> Some (f, KSkip)
+
+(** val tops : int -> bool -> sk -> Big_int_Z.big_int option **)
+
+let rec tops v up = function
+| KSkip -> None
+| KDef (w, r) ->
+  if (=) w v
+  then (match end_ up r with
+        | Fin0 t0 -> Some t0
+        | _ -> None)
+  else None
+| KAug (w, o, e, r) ->
+  if (=) w v
+  then (match o with
+        | OAdd -> None
+        | OSub -> None
+        | _ ->
+          if match o with
+             | ODiv -> least e Big_int_Z.unit_big_int
+             | OShr -> least e Big_int_Z.zero_big_int
+             | _ -> false
+          then Some Big_int_Z.zero_big_int
+          else (match end_ up r with
+                | Fin0 t0 -> Some t0
+                | _ -> None))
+  else None
+| KSeq (a, b) -> omax (tops v up a) (tops v up b)
+| KAlt (a, b) -> omax (tops v up a) (tops v up b)
+| KLoop (_, a) -> tops v up a
+| KTry (b, h, o, f) ->
+  omax (omax (tops v up b) (tops v up h)) (omax (tops v up o) (tops v up f))
+
+(** val kept_in :
+    int -> bool -> bool -> Big_int_Z.big_int -> Big_int_Z.big_int -> sk ->
+    bool **)
+
+let kept_in v up count h b k =
+  match sum_of v up count h k with
+  | Some a -> Z.leb (Z.add h (zmax a.peak a.top)) b
+  | None -> false
+
+(** val side_ok : (int -> range) -> int -> bool -> sk -> bool **)
+
+let side_ok r v up k =
+  match end_ up (r v) with
+  | NegInf -> false
+  | Fin0 b ->
+    (||) (kept_in v up false b b k)
+      (kept_in v up true (match tops v up k with
+                          | Some h -> h
+                          | None -> b) b k)
+  | PosInf -> true
+
+(** val fitsb : range -> bool **)
+
+let fitsb r =
+  (&&) (match r.lo with
+        | Fin0 l -> negb (outside l)
+        | _ -> true)
+    (match r.hi with
+     | Fin0 h -> negb (outside h)
+     | _ -> true)
+
+(** val range_of : range list -> int -> range **)
+
+let range_of rs0 v =
+  nth v rs0 none
+
+(** val ranges_ok : range list -> stm -> bool **)
+
+let ranges_ok rs0 st =
+  match walk (range_of rs0) [] st with
+  | Some p ->
+    let (_, k) = p in
+    forallb (fun v ->
+      (&&) ((&&) (fitsb (range_of rs0 v)) (side_ok (range_of rs0) v true k))
+        (side_ok (range_of rs0) v false k))
+      (seq 0 (length rs0))
+  | None -> false

@@ -16,6 +16,7 @@ In none of them may
 - a function change an object, print or allocate where the compiler says it does not;
 - a class leave a field unset that the compiler reads without a test;
 - an integer be given back early, or a str grow in place, while something else holds it;
+- an int local or expression have a value outside the range the compiler gives it;
 - the verified interpreter print what CPython does not, or end otherwise. A tests/expect program where
   Snakehead stops and CPython does not (SPEC.md 4.3's rows, 8.1's machine-dependent limits) is held
   to its `# expect:` line instead, as tests/expect_test.py holds the compiled program: the
@@ -51,7 +52,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # What --corpus verifies at least, a little under what it does: a change that puts functions outside
 # what is verified has to say so here. Raise it as the figures grow.
 FLOOR = {"accepted": 4500, "verified": 2200, "frames": 4000, "level": 1080, "noalloc": 520, "classes": 790,
-         "owners": 210, "runs": 565, "same": 4880, "holes": 1730}
+         "owners": 210, "ranged": 3130, "range_exprs": 27300, "runs": 565, "same": 4880, "holes": 1730}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None) -> subprocess.CompletedProcess:
@@ -228,11 +229,14 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
     # the classes whose fields are all set before they are read, but those the compiler tests
     n["classes"] = len(re.findall(r"^class .*: every field set before it is read.*, verified$", r.stdout, re.M))
     n["owners"] = len(re.findall(r": (?:integers given back early|strs that grow in place) .*, verified$", r.stdout, re.M))
+    # the ranges the compiler gives the ints
+    if m := re.search(r"^int ranges: (\d+) functions? verified \((\d+) locals? with a range, (\d+) expressions?\)$", r.stdout, re.M):
+        n["ranged"], n["range_locals"], n["range_exprs"] = map(int, m.groups())
     n["trusted_f"] = r.stdout.count("frame placement " + given)
     n["verified"] = r.stdout.count("raise set verified") - r.stdout.count("raise set " + given)
     n["frames"] = (r.stdout.count(": accepted") - r.stdout.count("FRAME OBJECT MAY ESCAPE")
                    - r.stdout.count("frame placement not verified") - r.stdout.count("frame placement " + given))
-    if died(r) or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME", "A FIELD MAY", "AN OBJECT MAY", "beyond the compiler's word")):
+    if died(r) or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME", "A FIELD MAY", "AN OBJECT MAY", "AN INT ", "beyond the compiler's word")):
         n["failed"] += 1
         return n, why, f"FAIL {f.relative_to(ROOT)} (exit {r.returncode})\n{r.stderr}{r.stdout}"
     if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
@@ -388,7 +392,8 @@ def main() -> int:
               f"{n['reused']} reuses of a frame object's storage in a loop verified ({n['reused_not']} not), "
               f"{n['level']} side-effect levels verified (and {n['level_given']} given the compiler's, {n['level_not']} not), "
               f"{n['noalloc']} functions verified to allocate nothing (and {n['noalloc_given']} given the compiler's, {n['noalloc_not']} not), {n['classes']} classes with no field read before it is set but those the compiler tests, "
-              f"{n['owners']} functions that give integers back early or grow strs in place verified, {n['runs']} programs run by the verified interpreter "
+              f"{n['owners']} functions that give integers back early or grow strs in place verified, "
+              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions), {n['runs']} programs run by the verified interpreter "
               f"({n['by_expect']} of them held to their `# expect:` line), {n['same']} functions typed the same by the verified "
               f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")
         if args.reasons:

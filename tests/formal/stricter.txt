@@ -1,3 +1,4 @@
+int ranges: 2 functions verified (0 locals with a range, 5 expressions)
 g: accepted, raise set verified, allocating nothing verified
 main: accepted, raise set verified, allocating nothing verified
 $init: accepted, raise set verified, allocating nothing verified

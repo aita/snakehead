@@ -262,7 +262,11 @@ module Z :
 
   val pred : Big_int_Z.big_int -> Big_int_Z.big_int
 
+  val sgn : Big_int_Z.big_int -> Big_int_Z.big_int
+
   val abs : Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val odd : Big_int_Z.big_int -> bool
 
   val log2 : Big_int_Z.big_int -> Big_int_Z.big_int
 
@@ -1847,3 +1851,268 @@ val field_holes : ty option list list -> int
 val infer_classes :
   hierarchy -> int list list -> ty option list list -> event list -> pfunc
   list -> cls list
+
+type bound =
+| NegInf
+| Fin0 of Big_int_Z.big_int
+| PosInf
+
+type range = { lo : bound; hi : bound }
+
+val cap_hi : Big_int_Z.big_int
+
+val cap_lo : Big_int_Z.big_int
+
+val outside : Big_int_Z.big_int -> bool
+
+val cut_lo : bound -> bound
+
+val cut_hi : bound -> bound
+
+val make : bound -> bound -> range
+
+val none : range
+
+val point : Big_int_Z.big_int -> range
+
+val bleb : bound -> bound -> bool
+
+val bmin : bound -> bound -> bound
+
+val bmax : bound -> bound -> bound
+
+val bneg : bound -> bound
+
+val bsign : bound -> Big_int_Z.big_int
+
+val inf_of : Big_int_Z.big_int -> bound
+
+val badd : bound -> bound -> bound
+
+val bmul : bound -> bound -> bound
+
+val bfdiv : bound -> bound -> bound
+
+val hull : range -> range -> range
+
+val add2 : range -> range -> range
+
+val sub1 : range -> range -> range
+
+val neg : range -> range
+
+val min4 : bound -> bound -> bound -> bound -> bound
+
+val max4 : bound -> bound -> bound -> bound -> bound
+
+val corners :
+  (bound -> bound -> bound) -> bound -> bound -> bound -> bound ->
+  bound * bound
+
+val mul1 : range -> range -> range
+
+val nonneg0 : range -> bool
+
+val nonpos : range -> bool
+
+val abs1 : range -> range
+
+val floordiv : range -> range -> range
+
+val blt : bound -> bound -> bool
+
+val modulo_ : range -> range -> range
+
+val modulo0 : range -> range -> range
+
+val full : range -> bool
+
+val pow2_above : range -> range -> bound
+
+val bitand : range -> range -> range
+
+val bitor_xor : bool -> range -> range -> range
+
+val shift_cap : Big_int_Z.big_int
+
+val shl_b : bound -> bound -> bound
+
+val shr_b : bound -> bound -> bound
+
+val shift : bool -> range -> range -> range
+
+val pow_b : bound -> Big_int_Z.big_int -> bound
+
+val power : range -> Big_int_Z.big_int -> range
+
+val min_ : range -> range -> range
+
+val max_ : range -> range -> range
+
+type iop =
+| OAdd
+| OSub
+| OMul
+| ODiv
+| OMod
+| OAnd
+| OOr
+| OXor
+| OShl
+| OShr
+| OMin
+| OMax
+
+type uop =
+| UNeg
+| UAbs
+| UPow of Big_int_Z.big_int
+
+val binop0 : iop -> range -> range -> range
+
+val unop : uop -> range -> range
+
+val inside_of : range -> range -> bool
+
+type cmp =
+| CLt
+| CLe
+| CGt
+| CGe
+| CEq
+| CNe
+
+type exp =
+| EVal of range
+| EVar of int
+| EOp of iop * exp * exp
+| EUn of uop * exp
+| EIf of cnd * exp * exp
+| EFrom of cnd * range
+| ESay of range * exp
+and cnd =
+| CCmp of cmp * exp * exp
+| CAnd of cnd * cnd
+| COr of cnd * cnd
+| CNot of cnd
+| CAny
+| CUse of exp
+| CThen of cnd * cnd
+
+type exit =
+| XBreak
+| XContinue
+| XRaise0
+| XReturn
+
+type stm =
+| SSkip
+| SAssign of int * exp
+| SAug of int * iop * exp * range
+| SAny of int * range
+| SUse of cnd
+| SSeq of stm * stm
+| SIf of cnd * stm * stm
+| SWhile of cnd * stm
+| SFor of int * exp * exp * Big_int_Z.big_int * stm
+| SRange of int * Big_int_Z.big_int * Big_int_Z.big_int * Big_int_Z.big_int
+   * stm
+| SEach of Big_int_Z.big_int option * stm
+| STry of stm * stm * stm * stm
+| SExit of exit
+
+type sk =
+| KSkip
+| KDef of int * range
+| KAug of int * iop * range * range
+| KSeq of sk * sk
+| KAlt of sk * sk
+| KLoop of Big_int_Z.big_int option * sk
+| KTry of sk * sk * sk * sk
+
+val end_ : bool -> range -> bound
+
+type sum = { gain : Big_int_Z.big_int option;
+             base0 : Big_int_Z.big_int option; peak : Big_int_Z.big_int;
+             top : Big_int_Z.big_int option }
+
+val omax :
+  Big_int_Z.big_int option -> Big_int_Z.big_int option -> Big_int_Z.big_int
+  option
+
+val oadd :
+  Big_int_Z.big_int option -> Big_int_Z.big_int -> Big_int_Z.big_int option
+
+val zmax : Big_int_Z.big_int -> Big_int_Z.big_int option -> Big_int_Z.big_int
+
+val same : sum
+
+val reset : sum
+
+val loose : sum -> sum
+
+val seq_ : sum -> sum -> sum
+
+val alt0 : sum -> sum -> sum
+
+val loop : Big_int_Z.big_int option -> sum -> sum option
+
+val least : range -> Big_int_Z.big_int -> bool
+
+val step_of :
+  bool -> bool -> Big_int_Z.big_int -> iop -> range -> range -> sum option
+
+val sum_of : int -> bool -> bool -> Big_int_Z.big_int -> sk -> sum option
+
+type fact0 = { fv : int; fr : range; fds : int list }
+
+val memb0 : int -> int list -> bool
+
+val drop : int list -> fact0 list -> fact0 list
+
+val locals : exp -> int list
+
+val clocals : cnd -> int list
+
+val local_of : exp -> int option
+
+val cut_of : cmp -> range -> range
+
+val turned : cmp -> cmp
+
+val opposite : cmp -> cmp
+
+val facts_of : cmp -> exp -> exp -> range -> range -> fact0 list
+
+val cut : fact0 list -> int -> range -> range
+
+val rng : (int -> range) -> fact0 list -> exp -> range option
+
+val cfacts :
+  (int -> range) -> fact0 list -> cnd -> (fact0 list * fact0 list) option
+
+val defs : stm -> int list
+
+val leaves : stm -> bool
+
+val breaks : stm -> bool
+
+val range_var : range -> range -> Big_int_Z.big_int -> range
+
+val range_steps :
+  range -> range -> Big_int_Z.big_int -> Big_int_Z.big_int option
+
+val walk : (int -> range) -> fact0 list -> stm -> (fact0 list * sk) option
+
+val tops : int -> bool -> sk -> Big_int_Z.big_int option
+
+val kept_in :
+  int -> bool -> bool -> Big_int_Z.big_int -> Big_int_Z.big_int -> sk -> bool
+
+val side_ok : (int -> range) -> int -> bool -> sk -> bool
+
+val fitsb : range -> bool
+
+val range_of : range list -> int -> range
+
+val ranges_ok : range list -> stm -> bool

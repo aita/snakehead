@@ -1,3 +1,4 @@
+int ranges: 8 functions verified (0 locals with a range, 28 expressions)
 half: accepted with 7 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts, allocating nothing verified given the compiler's for its opaque parts
 keep: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
 peek: accepted with 7 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts, allocating nothing verified given the compiler's for its opaque parts

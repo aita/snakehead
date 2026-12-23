@@ -1,3 +1,4 @@
+int ranges: 6 functions verified (0 locals with a range, 34 expressions)
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified

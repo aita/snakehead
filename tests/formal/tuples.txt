@@ -1,3 +1,4 @@
+int ranges: 6 functions verified (0 locals with a range, 15 expressions)
 pair: accepted, raise set verified, pure verified, allocating nothing verified
 swap: accepted, raise set verified, pure verified, allocating nothing verified
 first: accepted, raise set verified, pure verified

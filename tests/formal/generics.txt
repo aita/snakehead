@@ -1,3 +1,4 @@
+int ranges: 4 functions verified (0 locals with a range, 16 expressions)
 ident[int]: accepted, raise set verified, pure verified, allocating nothing verified
 pick[str]: accepted, raise set verified, pure verified, allocating nothing verified
 wrap[float]: accepted, raise set verified, pure verified

@@ -1,3 +1,4 @@
+int ranges: 8 functions verified (0 locals with a range, 28 expressions)
 apply: accepted, raise set verified
 twice: accepted, raise set verified, pure verified
 adder: accepted, raise set verified

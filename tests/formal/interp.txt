@@ -1,3 +1,4 @@
+int ranges: 3 functions verified (3 locals with a range, 48 expressions)
 total: accepted, raise set verified, pure verified
 safe_div: accepted, raise set verified
 main: accepted, raise set verified

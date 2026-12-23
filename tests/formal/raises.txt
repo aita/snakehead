@@ -1,3 +1,4 @@
+int ranges: 9 functions verified (3 locals with a range, 57 expressions)
 div: accepted, raise set verified, pure verified
 halve: accepted, raise set verified, pure verified
 caught: accepted, raise set verified

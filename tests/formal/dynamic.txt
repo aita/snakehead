@@ -1,3 +1,4 @@
+int ranges: 3 functions verified (0 locals with a range, 8 expressions)
 describe: accepted, raise set verified, pure verified
 width: accepted, raise set verified, pure verified, allocating nothing verified
 main: accepted, raise set verified, changing no object verified
