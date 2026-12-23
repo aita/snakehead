@@ -35,6 +35,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - An exception's argument that is an object of the program's class is shown by `str(e)` and `repr(e)` as
   `<module.K object at 0x...>` in compiled code, not by its `__repr__` or the one `@dataclass` generates
   (`raise ValueError(K(1))`; the key of a `KeyError` a dict raises is shown as CPython shows it).
+- The repr of values nested in one another, exceptions in exceptions' args included, raises
+  RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
+  its stack does, several times deeper (`tests/cases/exception_text_deep.py`).
 - `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
   `FileNotFoundError` of it, with `errno` and `strerror`, shown as `[Errno 2] nope`.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one

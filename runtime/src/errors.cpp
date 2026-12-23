@@ -128,6 +128,12 @@ void drop_reprs(Context& c, std::uint32_t level)
     }
 }
 
+// A text nested too deep for the stack: CPython's error, where it runs out of its own.
+[[noreturn]] void fault_repr_depth()
+{
+    fault(FaultKind::RecursionError, "maximum recursion depth exceeded while getting the repr of an object");
+}
+
 }  // namespace
 
 std::int64_t repr_enter(const void* self)
@@ -135,6 +141,8 @@ std::int64_t repr_enter(const void* self)
     for (const void* p : repr_running)
         if (p == self)
             return -1;
+    if (repr_running.size() >= repr_limit) [[unlikely]]
+        fault_repr_depth();
     const auto at = static_cast<std::int64_t>(repr_running.size());
     repr_running.push_back(self);
     ctx().repr_level = static_cast<std::uint32_t>(repr_running.size());
@@ -593,23 +601,22 @@ bool (*own_text_hook)(BaseException* e, bool as_str, str& out) = nullptr;
 
 namespace {
 
-// How deep the text of values nested in one another goes; what is deeper is "...". (A container that
-// holds itself is found by a repr_guard, as CPython's Py_ReprEnter does.)
-constexpr int repr_depth = 1000;
+// What CPython's report writes where str(e) raises
+constexpr std::string_view failed_text = "<exception str() failed>";
 
-bool exception_repr_into(std::string& out, const BaseException* e, int depth);
+bool exception_repr_into(std::string& out, const BaseException* e);
 
-bool exception_str_into(std::string& out, const BaseException* e, int depth);
+bool exception_str_into(std::string& out, const BaseException* e);
 
 // str(e) or repr(e) of an exception held in another's args: by its class's own __str__ or
 // __repr__ where it has one. False where that raised: nothing more is to run (as in every
 // function here that returns a bool).
-bool held_text_into(std::string& out, BaseException* e, bool as_str, int depth)
+bool held_text_into(std::string& out, BaseException* e, bool as_str)
 {
-    if (depth > repr_depth) {
-        out += "...";
-        return true;
-    }
+    // (counted; one that holds itself as its one argument goes on for ever in CPython)
+    repr_guard guard(e);
+    if (guard.running())
+        fault_repr_depth();
     if (str own; own_text_hook != nullptr && own_text_hook(e, as_str, own)) {
         if (raised())
             return false;
@@ -617,12 +624,12 @@ bool held_text_into(std::string& out, BaseException* e, bool as_str, int depth)
         return true;
     }
     if (!as_str)
-        return exception_repr_into(out, e, depth);
-    return exception_str_into(out, e, depth);
+        return exception_repr_into(out, e);
+    return exception_str_into(out, e);
 }
 
 // repr(a) of a value in args, as CPython writes it (see exception_str in any.hpp for the limits)
-bool any_repr_into(std::string& out, const Any& a, int depth)
+bool any_repr_into(std::string& out, const Any& a)
 {
     if (a.is_none()) {
         out += "None";
@@ -634,8 +641,6 @@ bool any_repr_into(std::string& out, const Any& a, int depth)
         out += to_text(unbox_float(a));
     } else if (any_is_str(a)) {
         out += repr(unbox_str(a)).view();
-    } else if (depth > repr_depth) {
-        out += "...";
     } else if (a.type() == &ListObject<Any>::descriptor) {
         repr_guard guard(a.object());
         if (guard.running()) {
@@ -648,7 +653,7 @@ bool any_repr_into(std::string& out, const Any& a, int depth)
             if (!first)
                 out += ", ";
             first = false;
-            if (!any_repr_into(out, x, depth + 1))
+            if (!any_repr_into(out, x))
                 return false;
         }
         out += ']';
@@ -666,7 +671,7 @@ bool any_repr_into(std::string& out, const Any& a, int depth)
             first = false;
             out += repr(k).view();
             out += ": ";
-            if (!any_repr_into(out, v, depth + 1))
+            if (!any_repr_into(out, v))
                 return false;
         }
         out += '}';
@@ -684,7 +689,7 @@ bool any_repr_into(std::string& out, const Any& a, int depth)
             if (!first)
                 out += ", ";
             first = false;
-            if (!any_repr_into(out, x, depth + 1))
+            if (!any_repr_into(out, x))
                 return false;
         }
         if (!first && items.size().value() == 1)
@@ -693,7 +698,7 @@ bool any_repr_into(std::string& out, const Any& a, int depth)
     } else if (a.kind() == Kind::Type) {
         out += type_repr(a.type_value()).view();   // <class 'm.C'>
     } else if (a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor)) {
-        return held_text_into(out, static_cast<BaseException*>(a.object()), false, depth + 1);
+        return held_text_into(out, static_cast<BaseException*>(a.object()), false);
     } else if (dyn_repr_hook != nullptr && dyn_repr_hook(out, a)) {
         // a value of dynamic code (dynamic.cpp): a dict of any key, a set, a view, a range
     } else {
@@ -731,7 +736,7 @@ const Any& arg_at(const BaseException* e, std::size_t i)
 }
 
 // repr(e.args): (a,) for one, (a, b) for more
-bool args_repr_into(std::string& out, const BaseException* e, int depth)
+bool args_repr_into(std::string& out, const BaseException* e)
 {
     const std::size_t n = args_size(e);
     repr_guard guard(n > 0 ? static_cast<const void*>(e->args_) : &n);
@@ -743,7 +748,7 @@ bool args_repr_into(std::string& out, const BaseException* e, int depth)
     for (std::size_t i = 0; i < n; i++) {
         if (i > 0)
             out += ", ";
-        if (!any_repr_into(out, arg_at(e, i), depth + 1))
+        if (!any_repr_into(out, arg_at(e, i)))
             return false;
     }
     if (n == 1)
@@ -755,34 +760,38 @@ bool args_repr_into(std::string& out, const BaseException* e, int depth)
 // repr(e.args[0]) of an exception with one argument. The KeyError of a missing key keeps the
 // key's repr as its message (dict.hpp's fault_key, made where the key's type is known): that
 // text, for a key the Any in args cannot print (an object's __repr__, a dataclass by value).
-bool arg_repr_into(std::string& out, const BaseException* e, int depth)
+// Whether a KeyError's kept text says that the key's repr raised (report_text): asked for by the
+// program, it is made again, and raises
+bool unmade_text(const StrObject* text) { return std::string_view(text->data(), static_cast<std::size_t>(text->size)) == failed_text; }
+
+bool arg_repr_into(std::string& out, const BaseException* e)
 {
-    if (e->fault_kind_ == FaultKind::KeyError && e->fault_text_ != nullptr) {
+    if (e->fault_kind_ == FaultKind::KeyError && e->fault_text_ != nullptr && !unmade_text(static_cast<const StrObject*>(e->fault_text_))) {
         const StrObject* kept = static_cast<const StrObject*>(e->fault_text_);
         out.append(kept->data(), static_cast<std::size_t>(kept->size));
         return true;
     }
-    return any_repr_into(out, arg_at(e, 0), depth + 1);
+    return any_repr_into(out, arg_at(e, 0));
 }
 
 // BaseException.__repr__: the class's __name__, then (arg) for one argument, else repr(args)
-bool exception_repr_into(std::string& out, const BaseException* e, int depth)
+bool exception_repr_into(std::string& out, const BaseException* e)
 {
     std::string_view name = descriptor_of(e)->name;
     if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
         name.remove_prefix(dot + 1);
     out += name;
     if (args_size(e) != 1)
-        return args_repr_into(out, e, depth);
+        return args_repr_into(out, e);
     out += '(';
-    if (!arg_repr_into(out, e, depth))
+    if (!arg_repr_into(out, e))
         return false;
     out += ')';
     return true;
 }
 
 // BaseException.__str__: "" for (), str(arg) for one (KeyError: repr(arg)), else str(args)
-bool exception_str_into(std::string& out, const BaseException* e, int depth)
+bool exception_str_into(std::string& out, const BaseException* e)
 {
     const std::size_t n = args_size(e);
     if (n == 1) {
@@ -791,11 +800,11 @@ bool exception_str_into(std::string& out, const BaseException* e, int depth)
         if (any_is_str(a) && !key)
             out += unbox_str(a).view();
         else if (!key && a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor))
-            return held_text_into(out, static_cast<BaseException*>(a.object()), true, depth + 1);   // str(arg)
+            return held_text_into(out, static_cast<BaseException*>(a.object()), true);   // str(arg)
         else
-            return arg_repr_into(out, e, depth);
+            return arg_repr_into(out, e);
     } else if (n > 1) {
-        return args_repr_into(out, e, depth);
+        return args_repr_into(out, e);
     }
     return true;
 }
@@ -807,14 +816,14 @@ str exception_str(const BaseException* e)
     if (args_size(e) == 1 && any_is_str(arg_at(e, 0)) && !is_instance(e, &KeyError::descriptor))
         return unbox_str(arg_at(e, 0));   // (the object itself)
     std::string out;
-    (void)exception_str_into(out, e, 0);
+    (void)exception_str_into(out, e);
     return str(std::string_view(out));
 }
 
 str exception_repr(const BaseException* e)
 {
     std::string out;
-    (void)exception_repr_into(out, e, 0);
+    (void)exception_repr_into(out, e);
     return str(std::string_view(out));
 }
 
@@ -1733,7 +1742,7 @@ std::string detail::uncaught_message(const BaseException* e)
 std::string any_repr_text(const Any& a)
 {
     std::string out;
-    any_repr_into(out, a, 0);
+    any_repr_into(out, a);
     return out;
 }
 

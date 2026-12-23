@@ -717,8 +717,10 @@ bool runs_own_text(const Any& a, std::unordered_set<const void*>& seen)
     if (any_is_int(a) && !any_is_bool(a))
         return big_int(unbox_int(a));   // past 4300 digits its text raises
     // (each object once: a value may be held many times, and inside itself)
-    if (a.object() == nullptr || seen.size() > 100000 || !seen.insert(a.object()).second)
+    if (a.object() == nullptr || !seen.insert(a.object()).second)
         return false;
+    if (seen.size() > repr_limit)
+        return true;   // (it may be too deep: RecursionError)
     if (is_instance(a.object(), &BaseException::descriptor)) {
         const auto* e = static_cast<const BaseException*>(a.object());
         if (exception_str_of(e) != nullptr || exception_str_of(e, exception_reprs()) != nullptr)

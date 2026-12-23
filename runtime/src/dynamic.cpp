@@ -1892,32 +1892,32 @@ bool seq_compare(Op op, const Any& a, const Any& b)
     }
 }
 
-void repr_into(std::string& out, const Any& a, int depth);
+void repr_into(std::string& out, const Any& a);
 
-void items_into(std::string& out, const list<Any>& items, int depth)
+void items_into(std::string& out, const list<Any>& items)
 {
     bool first = true;
     for (const Any& x : items) {
         if (!first)
             out += ", ";
         first = false;
-        repr_into(out, x, depth + 1);
+        repr_into(out, x);
         if (raised())   // a __repr__ raised
             return;
     }
 }
 
 // a list's, a tuple's or a dict's repr
-void container_into(std::string& out, const Any& a, int depth)
+void container_into(std::string& out, const Any& a)
 {
     if (is_list(a)) {
         out += '[';
-        items_into(out, list_of(a), depth);
+        items_into(out, list_of(a));
         out += ']';
     } else if (is_tuple(a)) {
         const list<Any> items = list_of(a);
         out += '(';
-        items_into(out, items, depth);
+        items_into(out, items);
         out += items.size().value() == 1 ? ",)" : ")";
     } else {
         out += '{';
@@ -1927,20 +1927,16 @@ void container_into(std::string& out, const Any& a, int depth)
             if (!first)
                 out += ", ";
             first = false;
-            repr_into(out, p[Int(0)], depth + 1);
+            repr_into(out, p[Int(0)]);
             out += ": ";
-            repr_into(out, p[Int(1)], depth + 1);
+            repr_into(out, p[Int(1)]);
         }
         out += '}';
     }
 }
 
-void repr_into(std::string& out, const Any& a, int depth)
+void repr_into(std::string& out, const Any& a)
 {
-    if (depth > 100) {
-        out += "...";
-        return;
-    }
     if (a.kind() == Kind::Type) {
         out += snakehead::type_repr(a.type_value()).view();
         return;
@@ -1950,19 +1946,19 @@ void repr_into(std::string& out, const Any& a, int depth)
         if (guard.running())
             out += is_list(a) ? "[...]" : is_tuple(a) ? "(...)" : "{...}";
         else
-            container_into(out, a, depth);
+            container_into(out, a);
     } else if (is_set(a)) {
         if (set_obj(a)->used == 0) {
             out += "set()";
             return;
         }
         out += '{';
-        items_into(out, set_list(set_obj(a)), depth);
+        items_into(out, set_list(set_obj(a)));
         out += '}';
     } else if (view_kind(a) >= 0) {
         out += type_name(a);
         out += "([";
-        items_into(out, dict_list(view_dict(a), view_kind(a)), depth);
+        items_into(out, dict_list(view_dict(a), view_kind(a)));
         out += "])";
     } else if (is_range(a)) {
         const RangeObj* r = range_obj(a);
@@ -1986,7 +1982,7 @@ void repr_into(std::string& out, const Any& a, int depth)
         out += '.';
         out += b->method->name;
         out += " of ";
-        repr_into(out, b->self, depth + 1);
+        repr_into(out, b->self);
         out += '>';
     } else {
         out += any_repr_text(a);
@@ -2970,7 +2966,7 @@ std::string text(const Any& a, bool as_str)
     if (as_str && any_is_object<BaseException>(a))   // (its message; repr_into's is ValueError('...'))
         return std::string(exception_own_str(static_cast<BaseException*>(a.object())).view());
     std::string out;
-    repr_into(out, a, 0);
+    repr_into(out, a);
     return out;
 }
 
@@ -3001,7 +2997,7 @@ bool repr_dynamic(std::string& out, const Any& a)
     // (an object without a __repr__: object's, which the caller writes)
     if (has_table(a) && find_member(a, "__repr__").method == nullptr && generated_by(a, "__repr__", data_repr) == nullptr)
         return false;
-    repr_into(out, a, 0);
+    repr_into(out, a);
     return true;
 }
 

@@ -544,6 +544,9 @@ private:
 // included; a fault's jump drops those it jumps past (Context::repr_level, unwind()).
 std::int64_t repr_enter(const void* self);   // self's place on the stack; -1: its repr is under way
 void repr_leave(std::int64_t at);            // the stack back to `at` entries
+// How many texts may be under way inside one another (each object, container and exception on the
+// way counts one): past it the text is a RecursionError, as CPython's is where its stack ends.
+inline constexpr std::size_t repr_limit = 2 * std::size_t{default_depth_limit};
 class repr_guard {
 public:
     SNAKEHEAD_INLINE explicit repr_guard(const void* self) : at_(repr_enter(self)) {}
