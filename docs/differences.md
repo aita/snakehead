@@ -53,6 +53,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
+  errors: attributes are read and set directly, so CPython would call them and compiled code would
+  not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,
+  and they are not called). In dynamic code so are `x.__class__ = C`, `x.__dict__ = d` and a special
+  method taken away by `__iadd__ = None` in a class body (`tests/rejects/dynamic_class_assigned.py`,
+  `dynamic_dunder_none.py`).
 - `cls(...)` and `-> Self` are checked where mypy trusts the program (SPEC.md 8.1 item 31): an argument
   a subclass's `__init__` has another type for is a TypeError before the object is made, and the
   result of a base's `-> Self` method that is no object of the receiver's class is one at the call.
