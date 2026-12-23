@@ -685,6 +685,10 @@ let all_classes : cls list ref = ref []
    the whole program is (Check.recheck_attributes). *)
 let attr_checks : (string * loc * cls * string * cls list) list ref = ref []
 
+(* Whether an __exit__ may swallow the exception that leaves its with's body: it returns a bool,
+   or, in dynamic code, whatever it likes. *)
+let exit_may_swallow (exit_ : meth) = match exit_.msig.ret with TBool | TAny -> true | _ -> false
+
 (* A class's ancestors, nearest first (its base, its base's base...). *)
 let strict_ancestors (c : cls) =
   let rec go acc = function Some b -> go (b :: acc) b.base | None -> List.rev acc in

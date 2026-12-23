@@ -7554,7 +7554,7 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
           let inner = within (FTry { exc; fin }) (fun () -> nest rest) in
           (* an __exit__ that can return True may swallow an exception anywhere in the body: after
              the statement only what held before it, and the body cannot have undone, holds too *)
-          if exit.msig.ret = TBool then begin
+          if exit_may_swallow exit then begin
             let ran = if rest = [] then body else [ { A.s = A.With (rest, body); sloc = loc } ] in
             fs.narrowed <- meet [ fs.narrowed; kill_assigned fs start ran ]
           end;

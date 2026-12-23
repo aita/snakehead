@@ -3209,6 +3209,11 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
   (* a true result swallows it: on after the with *)
   (match base_ty exit_.msig.ret with
    | TBool -> let j = jump fc "JT" r in abc fc "RERAISE" e 0 0; patch fc j (here fc)
+   | TAny ->
+     (* dynamic code's: whatever it returned, by its truth *)
+     let t = temp loc fc in
+     into fc (Semantic.Builtin_facts.call (Dyn "truth") TBool loc [ reg_local fc r TAny loc ]) t;
+     let j = jump fc "JT" t in abc fc "RERAISE" e 0 0; patch fc j (here fc)
    | _ -> abc fc "RERAISE" e 0 0);
   fc.top <- saved;
   patch fc over (here fc)
