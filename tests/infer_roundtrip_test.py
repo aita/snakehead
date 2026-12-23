@@ -123,8 +123,16 @@ VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen datacla
 
 OVERRIDDEN_OPERATOR = "an operator applied where its override further down has no hints: the call is checked first"
 
+STAR_ARGUMENT = "a function called with a * argument: how many arguments a call of it gives is known only when it runs, so inference does not follow the call"
+
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/star_args_order.py::join": STAR_ARGUMENT,
+    "tests/cases/star_args_order.py::ended": STAR_ARGUMENT,
+    "tests/cases/star_args_order.py::only": STAR_ARGUMENT,
+    "tests/cases/star_args_order.py::total": STAR_ARGUMENT,
+    "tests/cases/star_args_order.py::Row.__init__": STAR_ARGUMENT,
+    "tests/cases/star_args_order.py::Row.with_": STAR_ARGUMENT,
     "tests/cases/dynamic_exit_any.py::M.__exit__": DYNAMIC_MODULE,
     "tests/cases/dynamic_exit_any.py::T.__exit__": DYNAMIC_MODULE,
     "tests/cases/exit_returns_int.py::Tries.__exit__": WITH_UNHINTED,
