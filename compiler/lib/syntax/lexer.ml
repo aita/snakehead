@@ -24,7 +24,7 @@ type st = {
   mutable line : int;
   mutable bol : int;
   mutable depth : int;
-  mutable indents : int list;
+  mutable indents : (int * int) list;  (** columns: a tab to a multiple of 8, a tab as one *)
   mutable at_bol : bool;
   mutable toks : tok list;
   mutable last_end : pos;
@@ -370,6 +370,16 @@ and replacement_field st start qt ~raw =
   st.i <- st.i + 1;
   Ast.mk (Ast.FormattedValue (value, conversion, spec)) Ast.no_loc
 
+(* The field of an f-string whose { is just before [start] in [src] (the string is [qt]'s, its body
+   ends before [stop]): where its expression ends and where the field does, after its }. *)
+let field_extent src ~start ~stop qt ~raw =
+  let expr_stop = ref start in
+  let parse_expr _ a b _ _ = if a = start then expr_stop := b; fconst "" in
+  let st = { src; stop; expr_mode = false; parse_expr; i = start; line = 1; bol = 0; depth = 0; indents = [ (0, 0) ];
+             at_bol = false; toks = []; last_end = { pline = 1; pcol = 0 }; line_has_tokens = false; comments = [] } in
+  ignore (replacement_field st (pos st) qt ~raw);
+  (!expr_stop, st.i)
+
 let read_fstring st start ~raw =
   let qt = open_quote st in
   let parts = fstring_parts st start qt ~raw ~in_spec:false in
@@ -410,30 +420,43 @@ let read_operator st =
 (* -- the main loop ---------------------------------------------------------------- *)
 
 let indentation st =
-  let col = ref 0 and j = ref st.i in
+  (* the column with a tab to the next multiple of 8, and with a tab as one column: lines whose
+     order the two disagree on mix tabs and spaces (CPython's TabError) *)
+  let col = ref 0 and alt = ref 0 in
+  (* the column of a backslash that joins this line to the next: the statement's indentation is
+     its own, or the next line's where it stands at the start of the line (as CPython counts) *)
+  let joined = ref 0 in
   let continue = ref true in
-  while !continue && !j < st.stop do
-    match st.src.[!j] with
-    | ' ' -> incr col; incr j
-    | '\t' -> col := ((!col / 8) + 1) * 8; incr j
-    | '\012' -> col := 0; incr j
+  while !continue && st.i < st.stop do
+    match st.src.[st.i] with
+    | ' ' -> incr col; incr alt; st.i <- st.i + 1
+    | '\t' -> col := ((!col / 8) + 1) * 8; incr alt; st.i <- st.i + 1
+    | '\012' -> col := 0; alt := 0; st.i <- st.i + 1
+    | '\\' when newline_at { st with i = st.i + 1 } <> None ->
+      if !joined = 0 then joined := !col;
+      st.i <- st.i + 1;
+      Option.iter (consume_newline st) (newline_at st)
     | _ -> continue := false
   done;
-  st.i <- !j;
+  if !joined > 0 then (col := !joined; alt := !joined);
   st.at_bol <- false;
-  let blank = !j >= st.stop || st.src.[!j] = '#' || st.src.[!j] = '\n' || st.src.[!j] = '\r' in
+  let blank = st.i >= st.stop || st.src.[st.i] = '#' || st.src.[st.i] = '\n' || st.src.[st.i] = '\r' in
   if not blank then begin
-    let top = List.hd st.indents in
+    let mixed () = err st (pos st) "inconsistent use of tabs and spaces in indentation" in
+    let top, alt_top = List.hd st.indents in
     if !col > top then begin
-      st.indents <- !col :: st.indents;
+      if !alt <= alt_top then mixed ();
+      st.indents <- (!col, !alt) :: st.indents;
       emit_synthetic st INDENT
-    end else if !col < top then begin
-      while !col < List.hd st.indents do
+    end else begin
+      while !col < fst (List.hd st.indents) do
         st.indents <- List.tl st.indents;
         emit_synthetic st DEDENT
       done;
-      if !col <> List.hd st.indents then
-        err st (pos st) "unindent does not match any outer indentation level"
+      let top, alt_top = List.hd st.indents in
+      if !col <> top then
+        err st (pos st) "unindent does not match any outer indentation level";
+      if !alt <> alt_top then mixed ()
     end
   end
 
@@ -507,13 +530,13 @@ let rec scan st =
 
 let make ~parse_expr src ~start ~stop ~line ~bol ~expr_mode =
   { src; stop; expr_mode; parse_expr; i = start; line; bol; depth = (if expr_mode then 1 else 0);
-    indents = [ 0 ]; at_bol = not expr_mode; toks = [];
+    indents = [ (0, 0) ]; at_bol = not expr_mode; toks = [];
     last_end = { pline = line; pcol = start - bol }; line_has_tokens = false; comments = [] }
 
 let rec finish st =
   if not st.expr_mode then begin
     if st.line_has_tokens then emit_synthetic st NEWLINE;
-    List.iter (fun n -> if n > 0 then emit_synthetic st DEDENT) st.indents
+    List.iter (fun (n, _) -> if n > 0 then emit_synthetic st DEDENT) st.indents
   end;
   emit_synthetic st EOF;
   soft_keywords (Array.of_list (List.rev st.toks))
