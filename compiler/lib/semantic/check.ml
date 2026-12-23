@@ -3122,6 +3122,9 @@ and builtin_next fs loc args kws =
     | [ g ] -> (g, None)
     | [ g; d ] -> (g, Some d)
     | _ -> error loc "next() takes a generator and maybe a default" in
+  match g.desc with
+  | A.GeneratorExp (x, gens) when not (dynamic_now ()) -> next_of_genexp fs loc g x gens d
+  | _ ->
   let g' = check_expr fs g in
   if dyn_any [ g' ] then dyn "next" TAny loc (g' :: List.map (fun d -> as_bound (check_expr fs d)) (Option.to_list d)) else
   let y = match g'.ty with
@@ -3145,6 +3148,53 @@ and builtin_next fs loc args kws =
         call_builtin (GenOp "next_or") r loc [ g'; expect_ty d.loc ~target:r d' ]
       end
     end
+
+(* next(e for x in xs if c), with a default or not: the loops, left at the first element (kept in
+   the comprehension's hidden list). CPython evaluates the first iterable, then the default, then
+   the loops; here the default is first, and one that the iterable's evaluation may change is refused. *)
+and next_of_genexp fs loc (g : A.expr) x gens (d : A.expr option) =
+  no_super_in_genexp g;
+  (match d with
+   | None | Some { desc = A.Constant _ | A.Name _; _ } -> ()
+   | Some d -> error d.loc "next() of a generator expression with a default that is not a name or a constant is not supported yet: assign it to a variable first");
+  let d' = Option.map (fun (d : A.expr) ->
+      let e = check_expr fs d in
+      match e.e, gens with
+      | Local v, { A.iter = { desc = iter; _ }; _ } :: _ ->
+        (match iter with
+         | A.Name _ | A.Attribute _ -> ()
+         | _ when (v.vglobal <> None && is_rebound v) || v.boxed || Hashtbl.mem fs.cells v.vname ->
+           error d.loc "next() of a generator expression with a default that a function assigns (%s, global or nonlocal) is not supported with this iterable, which CPython evaluates before the default: assign the iterable to a variable first" v.vname
+         | _ -> ());
+        let held = new_var (Hidden.part "default" d.loc) e.ty in
+        Hashtbl.replace fs.vars held.vname held;
+        (Some (mk_stmt (Assign (held, e)) loc), mk (Local held) e.ty d.loc)
+      | _ -> (None, e)) d in
+  let pre, name = desugar_comp fs ~expected:None loc `First [ x ] gens in
+  let pre = match d' with Some (Some s, _) -> s :: pre | _ -> pre in
+  let res = Hashtbl.find fs.vars name in
+  let first = mk (Local res) res.vty loc in
+  let y = match res.vty with TList t -> t | t -> t in
+  let some = mk (Compare (A.Gt, call_builtin Len TInt loc [ first ], mk (Int 0L) TInt loc)) TBool loc in
+  let value ty value = mk (IfExp (some, expect_ty loc ~target:ty (mk (Index (first, mk (Int 0L) TInt loc)) y loc), value)) ty loc in
+  let hold (e : expr) =
+    let v = new_var (Hidden.part "next" loc) e.ty in
+    Hashtbl.replace fs.vars v.vname v;
+    mk (Comp (pre @ [ mk_stmt (Assign (v, e)) loc ], v)) e.ty loc in
+  match d' with
+  | None ->
+    let stop = Exceptions.find "StopIteration" in
+    let e = call_rt (runtime ~allocates:"allocates a StopIteration" ~level:Heap
+                       (CFunc "snakehead::exception_with<snakehead::StopIteration>")) (TClass stop) loc [] in
+    let v = new_var (Hidden.part "next" loc) y in
+    Hashtbl.replace fs.vars v.vname v;
+    mk (Comp (pre @ [ mk_stmt (If (mk (Not some) TBool loc, [ mk_stmt (Raise (Some e, None)) loc ], [])) loc;
+                      mk_stmt (Assign (v, mk (Index (first, mk (Int 0L) TInt loc)) y loc)) loc ], v)) y loc
+  | Some (_, d') ->
+    let ty = if equal_ty d'.ty y then y
+      else if d'.ty = TNone && is_reference y then TOptional y
+      else union_ty d'.loc [ (g.loc, y); (d'.loc, d'.ty) ] in
+    hold (value ty (expect_ty d'.loc ~target:ty d'))
 
 and builtin_len fs loc args kws =
   match args with
@@ -6952,6 +7002,9 @@ and comp_answer fs (cs : comp_state) loc (elt : A.expr) =
 and comp_done (cs : comp_state) loc =
   let one s = [ mk_stmt s loc ] in
   let res = Option.get !(cs.cs_result) in
+  if cs.cs_kind = `First then
+    one (If (mk (Compare (A.Gt, call_builtin Len TInt loc [ mk (Local res) res.vty loc ], mk (Int 0L) TInt loc)) TBool loc, [ mk_stmt Break loc ], []))
+  else
   let v = mk (Local res) TBool loc in
   one (If ((if cs.cs_kind = `Any then v else mk (Not v) TBool loc), [ mk_stmt Break loc ], []))
 
@@ -6973,7 +7026,7 @@ and comp_append fs (cs : comp_state) loc =
     if x.ty = TNone then error e.loc "None as a comprehension's element is not supported";
     (pre, x) in
   let res_ty_of xs = match (cs.cs_kind, xs) with
-    | `List, [ (x : expr) ] -> TList x.ty
+    | (`List | `First), [ (x : expr) ] -> TList x.ty
     | `Set, [ x ] -> require_hashable `Elt x.loc x.ty; TSet x.ty
     | `Dict, [ k; v ] -> require_hashable `Key k.loc k.ty; TDict (k.ty, v.ty)
     | _ -> assert false in
@@ -6996,7 +7049,7 @@ and comp_append fs (cs : comp_state) loc =
       (* the key, then the value, as CPython evaluates them *)
       ExprStmt (call_builtin_ DictSet TNone loc [ target; expect_ty k.loc ~target:kt k; expect_ty v.loc ~target:vt v ] [ 0; 1; 2 ])
     | _ -> assert false in
-  pre @ one stmt
+  pre @ one stmt @ (if cs.cs_kind = `First then one Break else [])
 
 (* super().__init__(...) in __init__ *)
 and super_init fs loc (st : A.stmt) =
@@ -8786,7 +8839,7 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
   (* any() and all() leave every loop at their answer: after an inner loop, the outer one
      breaks too *)
   let done_ = { A.s = A.Pass; sloc = loc } in
-  let shortcut = (match kind with `Any | `All -> true | _ -> false) in
+  let shortcut = (match kind with `Any | `All | `First -> true | _ -> false) in
   let rec build = function
     | [] -> [ append ]
     | (g : A.comprehension) :: rest ->
@@ -8797,7 +8850,7 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
   let body = build gens in
   let saved_state = fs.comp_state and saved_scoped = fs.scoped in
   let elt_ty, val_ty = match (kind, expected) with
-    | `List, Some (TList t) | `Set, Some (TSet t) -> (Some t, None)
+    | (`List | `First), Some (TList t) | `Set, Some (TSet t) -> (Some t, None)
     | `Dict, Some (TDict (k, v)) -> (Some k, Some v)
     | _ -> (None, None) in
   (* the list is made before the loops: its statement id comes first (placement goes by ids) *)

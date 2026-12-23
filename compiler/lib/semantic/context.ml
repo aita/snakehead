@@ -253,7 +253,7 @@ end
    loop of any() or all(), leaves the outer one too once the answer is known. *)
 type comp_state = {
   cs_result : var option ref;
-  cs_kind : [ `List | `Set | `Dict | `Any | `All ];
+  cs_kind : [ `List | `First | `Set | `Dict | `Any | `All ];
   cs_elt : ty option;  (** the element (a dict's key) type expected *)
   cs_val : ty option;  (** a dict's value type expected *)
   cs_name : string;

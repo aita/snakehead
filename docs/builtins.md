@@ -627,6 +627,11 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   with equality, Dicts and sets).
 - `issubclass(C, B)` of class names (a class is not a value in compiled code) is answered when
   the program is compiled; `issubclass(C, (B, D))` too. Anything else is rejected.
+- **`next(e for x in xs if c)`**, with a default or without: the loops, left at the first element
+  (a comprehension of its own kind, `Check.next_of_genexp`), StopIteration or the default where there
+  is none. The default is a name or a constant. One that a function assigns (`global`, `nonlocal`)
+  needs the first iterable to be a name or an attribute: CPython evaluates that iterable first, here
+  the default is first.
 - `iter(xs)`, `reversed(xs)`, `map(f, xs, ...)`, `filter(f, xs)`, `zip(xs, ...)` and
   `enumerate(xs, start)` give iterators: script-heap
   objects with a generator's protocol (`snakehead::Iterator<T>`), so they are `Iterator[T]` values
