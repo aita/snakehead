@@ -148,6 +148,14 @@ let candidates st pyname = candidates_in (search_path st) pyname
    random.py), with a warning (shadow_warning). *)
 let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc" ]
 
+(* Those that Snakehead does not provide, built in or frozen in every CPython 3.14: `import gc`
+   is never the program's gc.py there, so importing one here is an error (require). *)
+let cpythons_own =
+  [ "atexit"; "builtins"; "codecs"; "errno"; "faulthandler"; "gc"; "genericpath"; "io"; "marshal"; "ntpath"; "os"; "posix"; "posixpath";
+    "runpy"; "site"; "stat"; "zipimport"; "_abc"; "_ast"; "_codecs"; "_collections"; "_collections_abc"; "_functools"; "_imp"; "_io"; "_locale";
+    "_operator"; "_signal"; "_sitebuiltins"; "_sre"; "_stat"; "_string"; "_symtable"; "_thread"; "_tokenize"; "_tracemalloc"; "_types";
+    "_typing"; "_warnings"; "_weakref" ]
+
 (* The file of module [pyname] in the first of [dirs] that has it, a package's __init__.py
    before a module of the same name, as CPython. *)
 let find_in dirs pyname =
@@ -442,6 +450,10 @@ let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
     let path, is_pkg = match find_file st n with
       | Some f -> f
       | None -> Syntax.Diag.file := u.display; error loc "no module %s beside the program (%s)" n (rel_path n false) in
+    if List.mem (List.hd (String.split_on_char '.' n)) cpythons_own && not (Stdmods.in_dir path) then begin
+      Syntax.Diag.file := u.display;
+      error loc "import of %s: CPython has a module of that name built in, which it imports instead of %s: rename the file" n (rel_path n is_pkg)
+    end;
     let package = if is_pkg then Some n else (match String.rindex_opt n '.' with Some k -> Some (String.sub n 0 k) | None -> None) in
     (* a module of another search directory: named from the program's directory *)
     let rel = match st.dirs with
