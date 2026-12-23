@@ -1534,6 +1534,13 @@ constexpr std::size_t max_params = 16;
 // The arguments of a call bound to the parameters as CPython binds them (npos by position, then
 // those named in kw by keyword, the rest left missing() for their defaults), with CPython's
 // TypeErrors; `shown` names the function there, and `self` is 1 for a method (CPython counts it)
+// a function value's name: a built-in's (stdlib/_dyn_builtins.py) is marked, for its repr
+std::string shown_name(const FuncInfo* info)
+{
+    const std::string_view n = info->name;
+    return std::string(n.starts_with("<built-in>") ? n.substr(10) : n);
+}
+
 void bind_args(const std::string& shown, const Param* params, std::uint16_t nparams, std::size_t self, const Any* args,
                std::size_t npos, const std::string_view* kw, std::size_t nkw, Any* bound)
 {
@@ -1632,7 +1639,7 @@ Any call_bound(const Any& self, const Method* m, const Any* args, std::size_t np
 Any call_function(FuncObj* f, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw)
 {
     Any bound[max_params];
-    bind_args(f->info->name, f->info->params, f->info->nparams, 0, args, npos, kw, nkw, bound);
+    bind_args(shown_name(f->info), f->info->params, f->info->nparams, 0, args, npos, kw, nkw, bound);
     const Unrooted held;   // (as call_bound's)
     return f->invoke(f, bound);
 }
@@ -1814,7 +1821,8 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         return true;
     }
     if (is_func(v) && (name == "__name__" || name == "__qualname__")) {
-        std::string_view n = func_obj(v)->info->name;
+        const std::string shown = shown_name(func_obj(v)->info);
+        std::string_view n = shown;
         if (name == "__name__" && n.rfind('.') != std::string_view::npos)
             n = n.substr(n.rfind('.') + 1);
         out = of_str(str(n));
@@ -1840,7 +1848,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = Any::of_object(&NativeBound::descriptor, b);
         return true;
     }
-    if (const Field* f = find_field(v, name)) {
+    if (const Field* f = find_field(v, name); f != nullptr && (f->has == nullptr || f->has(v.object()))) {
         out = f->get(v.object());
         return true;
     }
@@ -3044,6 +3052,12 @@ void repr_into(std::string& out, const Any& a)
         if (!raised())
             out += str_of(r).view();
     } else if (is_func(a)) {
+        if (const char* name = func_obj(a)->info->name; shown_name(func_obj(a)->info) != name) {
+            out += "<built-in function ";
+            out += shown_name(func_obj(a)->info);
+            out += '>';
+            return;
+        }
         char address[32];
         std::snprintf(address, sizeof address, "%p", static_cast<const void*>(a.object()));
         out += "<function ";
@@ -3416,6 +3430,11 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n)
                 continue;
             }
             const Any& m = x[at++];
+            if (Any ks; !is_dict(m) && dunder(m, "keys", nullptr, 0, ks)) {   // an object with keys(), a mapping
+                for (const Any& k : values_of(ks))
+                    add(k, eval(Op::GetItem, "", {m, k}));
+                continue;
+            }
             if (!is_dict(m))
                 type_error(call ? std::string("argument after ** must be a mapping, not ") + type_name(m)
                                 : std::string("'") + type_name(m) + "' object is not a mapping");
@@ -3985,7 +4004,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n)
 {
     const std::string_view name = s.name;
     if (has_table(self)) {   // an attribute of the object holding a callable, then its class's method
-        if (const Field* f = find_field(self, name))
+        if (const Field* f = find_field(self, name); f != nullptr && (f->has == nullptr || f->has(self.object())))
             return call_spec(f->get(self.object()), s, args);
         if (const Any* x = extra_attr(self, name))
             return call_spec(*x, s, args);
@@ -4929,6 +4948,10 @@ bool instance_of(const Any& a, const Descriptor* t)
     const Descriptor* d = type_of_value(a);
     if (d == t || (d == &bool_type && t == &int_type))
         return true;
+    if (t == builtin_type("dict"))   // a defaultdict, a Counter, an OrderedDict (stdlib/_dyn_collections.py): dicts in CPython
+        for (const Descriptor* b = a.object() != nullptr && !known(a) ? a.type() : nullptr; b != nullptr; b = b->base)
+            if (b->module != nullptr && std::strcmp(b->module, "collections") == 0 && std::string_view(type_short_name(b)) == "_Dict")
+                return true;
     return a.object() != nullptr && !known(a) && is_subtype(a.type(), t);
 }
 

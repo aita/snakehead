@@ -18,6 +18,7 @@ shvm is built first (runtime/vm/build.py) unless --shvm names one.
 from __future__ import annotations
 
 import argparse
+import ast
 import os
 import re
 import statistics
@@ -344,6 +345,25 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
     return 0
 
 
+def twins() -> int:
+    """The names dynamic code has of a standard module in another form (compiler/lib/syntax/twins.ml):
+    each defined in stdlib/_dyn_MODULE.py, and all it defines listed."""
+    table = (ROOT / "compiler" / "lib" / "syntax" / "twins.ml").read_text(encoding="utf-8")
+    listed = {m.group(1): set(re.findall(r'"(\w+)"', m.group(2))) for m in re.finditer(r'\("(\w+)", \[(.*?)\]\)', table, re.S)}
+    bad = 0
+    for name, names in listed.items():
+        tree = ast.parse((ROOT / "stdlib" / f"_dyn_{name}.py").read_text(encoding="utf-8"))
+        defined = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and not n.name.startswith("_")}
+        if name == "functools":
+            defined.discard("CacheInfo")   # (what cache_info() gives: functools._CacheInfo)
+        if defined != names:
+            print(f"FAIL twins: {name}: {sorted(defined ^ names)}")
+            bad += 1
+    if listed and not bad:
+        print(f"ok   twins ({len(listed)} modules)")
+    return bad or int(not listed)
+
+
 def repl_speed(cmd: list[str], env: dict[str, str], out: Path) -> int:
     """The time to the first prompt and that of a line, at the start and after 200 chunks: printed, and an
     error where a line after them takes much longer than one before (docs/design/repl.md, 8), whatever
@@ -469,6 +489,7 @@ def main() -> int:
 
     if not args.repl:
         failures += verify_check(args.snakehead, shvm, out, defs)
+        failures += twins()
         failures += typed_dict_check(args.snakehead.resolve(), env, out)
 
     # the REPL

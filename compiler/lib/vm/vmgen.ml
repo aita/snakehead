@@ -3694,6 +3694,7 @@ let rec default_word b (d : expr option) =
   | Some { e = Float (f, _); _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float f)
   | Some { e = Neg { e = Float (f, _); _ }; _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float (-.f))
   | Some { e = Str x; _ } -> Buffer.add_uint8 b 6; u32 b (String.length x); Buffer.add_string b x
+  | Some { e = Call (Builtin { bk = Dyn "builtin:notimplemented"; _ }, [], _); _ } -> Buffer.add_uint8 b 8
   | Some _ -> Buffer.add_uint8 b 7
 
 (* The source lines a traceback shows (the traceback module's line, an uncaught exception's
@@ -3838,7 +3839,7 @@ let meth_file (m : meth) file = if Semantic.Decl.trampoline_of_name m.mname then
 
 let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>"
-  else Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files f.fmod) f.name f.floc_.line) ~default:(written_name f.name)
+  else Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files f.fmod) f.name f.floc_.line) ~default:(written_name (func_shown f))
 
 (* a decorated method and its wrapper go by their own names, as functions do (Syntax.Decorate) *)
 let shown_meth (m : meth) =

@@ -56,7 +56,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
-  `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is
+  `dict(d)` is one), and `isinstance(d, dict)` is not True of it (in dynamic code it is). A `defaultdict` whose factory is
   a function or a lambda shows it as `<function>` in its repr, where CPython shows its name and
   address. An iterator that raised "deque mutated during iteration" (or OrderedDict's) is over: a
   `next()` after that raises StopIteration, where CPython raises the RuntimeError again.
@@ -238,6 +238,15 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   beside `Enum`; a base `Enum` of another module; a member that is not written as a literal where the
   Enum has an `__init__`. `C.__members__` is a dict, not a read-only view, and typed code that imports
   such an Enum reads a member's `value` as an `Any`.
+- Dynamic code has `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
+  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap` and
+  `zip_longest` for values of any types (`stdlib/_dyn_*.py`). Not yet there: `namedtuple`, a class
+  derived from `dict`, `list`, `int` or `str`, and an object of a frozen dataclass or a `NamedTuple` in
+  an untyped name.
+- In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`), but
+  for a `def` in a loop, a lambda, a parameter with a hint and a default that reads a name of the
+  method's own class: there it must be a constant. A method may take other parameters than the one it
+  overrides, but not a special method, nor one of another module's class (at the REPL's prompt it may).
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).

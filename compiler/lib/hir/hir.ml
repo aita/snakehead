@@ -642,6 +642,13 @@ let may_change (x : expr) = match x.e with
    inventory.StockError); not the first module's, which runs as __main__. *)
 let mod_pynames : (string, string) Hashtbl.t = Hashtbl.create 8
 
+(* A function's name as its own code and errors say it: a built-in as a value (stdlib/_dyn_builtins.py)
+   is max, where the module calls it max_ *)
+let built_ins_module = "_dyn_builtins"
+let func_shown (f : func) =
+  let n = String.length f.name in
+  if f.fmod = built_ins_module && n > 1 && f.name.[n - 1] = '_' then String.sub f.name 0 (n - 1) else f.name
+
 (* A class's name as CPython prints an uncaught exception of it. *)
 let exc_type_name (c : cls) =
   match Hashtbl.find_opt mod_pynames c.cmod with Some p -> p ^ "." ^ c.cname | None -> c.cname

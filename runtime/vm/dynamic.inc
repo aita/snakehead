@@ -1494,6 +1494,7 @@ std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args,
         case 4: out[i] = box_int(p->i()); break;
         case 5: out[i] = box_float(p->f()); break;
         case 6: out[i] = of_str(str(p->s())); break;
+        case 8: out[i] = from_any(snakehead::Any::of_type(&snakehead::dyn::not_implemented)); break;   // (one computed when the def ran)
         default:
             throw_text<TypeError>(shown + "(): the default of '" + std::string(p->name)
                                   + "' is not a constant, which Snakehead passes in a direct call only");
@@ -2939,6 +2940,12 @@ Word spread_display(std::string_view name, const Word* x, std::uint32_t n)
                 const Word keys = dyn_aslist(m);
                 for (std::int64_t i = 0; i < list_size(keys.p); i++) {
                     const Word k = any_of_element(keys.p, i);
+                    add(k, dyn_getitem(m, k));
+                }
+            } else if (Word ks; dunder(m, "keys", nullptr, 0, &ks)) {   // an object with keys(), a mapping
+                Object* keys = dyn_aslist(ks).p;
+                for (std::int64_t i = 0; i < list_size(keys); i++) {
+                    const Word k = any_of_element(keys, i);
                     add(k, dyn_getitem(m, k));
                 }
             } else

@@ -1,8 +1,9 @@
-# error: 5:12: the built-in float as a default value is not supported yet
+# error: 6:38: the built-in float as a default value is not supported yet
 # snakehead: dynamic
-"""A built-in as a default value: a lambda, which nothing would compile."""
+"""A built-in as a default value of a parameter with a hint, which stays what the hint says."""
+from collections.abc import Callable
 
-def f(kind=float):
+def f(kind: Callable[[int], float] = float):
     return kind(3)
 
 

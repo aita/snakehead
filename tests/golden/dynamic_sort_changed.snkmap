@@ -1,52 +1,55 @@
 snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+21 87 def ord_(c, /):
+27 88 return ord(c)
 file dynamic_sort_changed.cppm dynamic_sort_changed.py
 17 4 def key(x):
 28 12 def key(x):
-42 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
 file dynamic_sort_changed.impl.cpp dynamic_sort_changed.py
-16 4 def key(x):
-25 5 if len(xs) < 9:
-31 6 xs.append(100)
-37 7 return -x
-f 17 43 4 key
-51 3 def grow(xs):
-56 4 def key(x):
-60 8 return key
-f 52 63 3 grow
-65 12 def key(x):
-72 13 xs.clear()
-76 14 return -x
-f 66 82 12 key
-90 11 def clear(xs):
-95 12 def key(x):
-99 15 return key
-f 91 102 11 clear
-105 18 def bad(x):
-114 19 if x == 2:
-120 20 raise KeyError("two")
-123 21 return x
-f 106 124 18 bad
-126 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-f 127 140 38 <lambda>
-145 24 def main():
-153 25 for make in [grow, clear]:
-186 26 xs = [3, 1, 2]
-188 27 try:
-192 28 xs.sort(key=make(xs))
-199 29 print("sorted", xs)
-l 189 201
-203 31 print(e, xs)
-l 202 205
-206 27 try:
-209 32 xs = [3, 1, 2]
-212 33 try:
-215 34 xs.sort(key=bad)
-l 213 219
-221 36 print(repr(e), xs)
-l 220 224
-225 33 try:
-226 37 xs.sort(reverse=True)
-230 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-f 146 270 24 main
-273 41 main()
-f 274 281 1 <module>
+17 4 def key(x):
+26 5 if len(xs) < 9:
+32 6 xs.append(100)
+38 7 return -x
+f 18 44 4 key
+52 3 def grow(xs):
+57 4 def key(x):
+61 8 return key
+f 53 64 3 grow
+66 12 def key(x):
+73 13 xs.clear()
+77 14 return -x
+f 67 83 12 key
+91 11 def clear(xs):
+96 12 def key(x):
+100 15 return key
+f 92 103 11 clear
+106 18 def bad(x):
+115 19 if x == 2:
+121 20 raise KeyError("two")
+124 21 return x
+f 107 125 18 bad
+128 24 def main():
+136 25 for make in [grow, clear]:
+169 26 xs = [3, 1, 2]
+171 27 try:
+175 28 xs.sort(key=make(xs))
+182 29 print("sorted", xs)
+l 172 184
+186 31 print(e, xs)
+l 185 188
+189 27 try:
+192 32 xs = [3, 1, 2]
+195 33 try:
+198 34 xs.sort(key=bad)
+l 196 202
+204 36 print(repr(e), xs)
+l 203 207
+208 33 try:
+209 37 xs.sort(reverse=True)
+213 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+f 129 253 24 main
+256 0 
+261 41 main()
+f 257 264 1 <module>
+267 0 

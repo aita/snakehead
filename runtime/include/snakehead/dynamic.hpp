@@ -446,6 +446,8 @@ struct Field {
     // of a typed list: the list it holds, after making it `set` (not null, of its type) or, with
     // `fill`, appending set's items to it
     Object* (*list_held)(Object* self, Object* set, bool fill) = nullptr;
+    // whether an object has it, of a field that may not be set yet; null: each has
+    bool (*has)(Object* self) = nullptr;
 };
 template <class T>
 Object* field_list(Object* self, snakehead::list<T>& f, Object* set, bool fill)

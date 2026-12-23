@@ -576,7 +576,7 @@ struct Func {
     struct Param {
         std::string_view name;
         std::uint8_t kind = 0;   // 0 by position or keyword, 1 by position only, 2 by keyword only, 3 *args
-        std::uint8_t dflt = 0;   // its default: 0 none, 1 None, 2 False, 3 True, 4 int, 5 float, 6 str, 7 not kept
+        std::uint8_t dflt = 0;   // its default: 0 none, 1 None, 2 False, 3 True, 4 int, 5 float, 6 str, 7 not kept, 8 NotImplemented
         const unsigned char* value = nullptr;   // an int's or a float's 8 bytes, a str's length and bytes
         std::int64_t i() const
         {
@@ -4209,6 +4209,8 @@ std::string fn_text(Object* o)
     auto* f = static_cast<FnObj*>(o);
     if (f->self_ != nullptr)   // as CPython shows it: the object's repr
         return "<bound method " + std::string(f->fn->qualname) + " of " + any_text(wp(f->self_), false) + ">";
+    if (f->fn->name.starts_with("_dyn_builtins."))   // (stdlib/_dyn_builtins.py)
+        return "<built-in function " + std::string(f->fn->qualname) + ">";
     return "<function " + std::string(f->fn->qualname) + " at " + addr + ">";
 }
 

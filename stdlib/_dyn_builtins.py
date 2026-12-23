@@ -1,0 +1,156 @@
+# SPDX-License-Identifier: MIT
+# snakehead: dynamic
+"""The built-in functions as values in dynamic code: `f = max` is this module's max_, a function like
+any other (Dynamic.built_ins), shown as <built-in function max>. A call that names one, max(a, b), is
+the compiler's.
+"""
+
+
+def abs_(x, /):
+    return abs(x)
+
+
+def all_(iterable, /):
+    return all(iterable)
+
+
+def any_(iterable, /):
+    return any(iterable)
+
+
+def bin_(number, /):
+    return bin(number)
+
+
+def callable_(obj, /):
+    return callable(obj)
+
+
+def chr_(i, /):
+    return chr(i)
+
+
+def divmod_(x, y, /):
+    return divmod(x, y)
+
+
+def getattr_(obj, name, /, *default):
+    return getattr(obj, name, *default)
+
+
+def hasattr_(obj, name, /):
+    return hasattr(obj, name)
+
+
+def hash_(obj, /):
+    return hash(obj)
+
+
+def hex_(number, /):
+    return hex(number)
+
+
+def id_(obj, /):
+    return id(obj)
+
+
+def isinstance_(obj, class_or_tuple, /):
+    if isinstance(class_or_tuple, tuple):
+        return any([isinstance_(obj, c) for c in class_or_tuple])
+    return isinstance(obj, class_or_tuple)
+
+
+def iter_(obj, /):
+    return iter(obj)
+
+
+def len_(obj, /):
+    return len(obj)
+
+
+def max_(*args, **kwds):
+    return max(*args, **kwds)
+
+
+def min_(*args, **kwds):
+    return min(*args, **kwds)
+
+
+def next_(iterator, /, *default):
+    return next(iterator, *default)
+
+
+def oct_(number, /):
+    return oct(number)
+
+
+def ord_(c, /):
+    return ord(c)
+
+
+def pow_(base, exp, mod=None):
+    return pow(base, exp) if mod is None else pow(base, exp, mod)
+
+
+def print_(*args, sep=" ", end="\n"):
+    text = (" " if sep is None else sep).join([str(a) for a in args])
+    print(text + ("\n" if end is None else end), end="")
+
+
+def repr_(obj, /):
+    return repr(obj)
+
+
+def round_(number, ndigits=None):
+    return round(number) if ndigits is None else round(number, ndigits)
+
+
+def setattr_(obj, name, value, /):
+    setattr(obj, name, value)
+
+
+def sorted_(iterable, /, *, key=None, reverse=False):
+    return sorted(iterable, key=key, reverse=reverse)
+
+
+def sum_(iterable, /, start=0):
+    return sum(iterable, start)
+
+
+def bind_(name, names, kinds, given, defaults, args, kwds):
+    """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
+    letter each (p before a /, n, * for *args, k after a *, K for **kwargs), `given` 1 where it has
+    a default."""
+    values = list(defaults)
+    have = [c == "1" for c in given]
+    positional = [i for i, c in enumerate(kinds) if c in "pn"]
+    for i, value in zip(positional, args):
+        values[i] = value
+        have[i] = True
+    if "*" in kinds:
+        values[kinds.index("*")] = tuple(args[len(positional):])
+    elif len(args) > len(positional):
+        least = len([i for i in positional if given[i] == "0"]) + 1
+        most = len(positional) + 1
+        takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+        raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+    rest = {}
+    for key in kwds:
+        at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+        if at:
+            if at[0] in positional[:len(args)]:
+                raise TypeError(f"{name}() got multiple values for argument '{key}'")
+            values[at[0]] = kwds[key]
+            have[at[0]] = True
+        elif "K" in kinds:
+            rest[key] = kwds[key]
+        else:
+            raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+    if "K" in kinds:
+        values[kinds.index("K")] = rest
+    for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+        missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+        if missing:
+            shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+            raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+    return values

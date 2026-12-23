@@ -454,6 +454,7 @@ struct HtmlDiff : snakehead::Object {
 };
 
 inline snakehead::Any snk_u_ZuZuall_Zu{};
+inline snakehead::Any snk_u_Zudyndef_Zumdiff_Zucharjunk{};
 inline snakehead::Any _file_template{};
 inline snakehead::Any _styles{};
 inline snakehead::Any _table_template{};
@@ -1062,27 +1063,29 @@ struct _mdiff final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
     snakehead::Any tmp_7;
     snakehead::Any tmp_8;
     snakehead::Any tmp_9;
-    snakehead::Any tmp_11;
+    snakehead::Any tmp_10;
+    bool tmp_11;
     snakehead::Any tmp_13;
-    snakehead::Any tmp_12;
+    snakehead::Any tmp_15;
+    snakehead::Any tmp_14;
     std::pair<snakehead::Any, snakehead::Any> values_1;
-    bool tmp_14;
-    snakehead::Any tmp_16;
-    snakehead::Any tmp_17;
-    bool tmp_18;
-    bool tmp_19;
-    snakehead::Any tmp_20;
-    snakehead::Any tmp_21;
+    bool tmp_16;
+    snakehead::Any tmp_18;
+    snakehead::Any tmp_19;
+    bool tmp_20;
+    bool tmp_21;
     snakehead::Any tmp_22;
     snakehead::Any tmp_23;
     snakehead::Any tmp_24;
-    snakehead::Iterator<snakehead::Any>* tmp_10 = nullptr;
-    bool tmp_25;
+    snakehead::Any tmp_25;
     snakehead::Any tmp_26;
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_3;
+    snakehead::Iterator<snakehead::Any>* tmp_12 = nullptr;
     bool tmp_27;
-    snakehead::Any tmp_29;
     snakehead::Any tmp_28;
+    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_3;
+    bool tmp_29;
+    snakehead::Any tmp_31;
+    snakehead::Any tmp_30;
     bool returning = false;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -1093,8 +1096,7 @@ struct _mdiff final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
 
     _mdiff(snakehead::Any fromlines, snakehead::Any tolines,
            snakehead::Any context = snakehead::Any(), snakehead::Any linejunk = snakehead::Any(),
-           snakehead::Any charjunk = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
-           snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
+           snakehead::Any charjunk = snakehead::Any::of_type(&snakehead::dyn::not_implemented));
 
     // L1572: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Any& out);
@@ -1801,6 +1803,7 @@ export namespace snk::difflib {
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, snk_u_ZuZuall_Zu);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyndef_Zumdiff_Zucharjunk);
     snakehead::trace(snk_h_tracer, _file_template);
     snakehead::trace(snk_h_tracer, _styles);
     snakehead::trace(snk_h_tracer, _table_template);

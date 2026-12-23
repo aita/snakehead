@@ -563,6 +563,8 @@ and load_unit ?(again = false) st (u : unit_) =
          inferred from the calls typed so far, another thing at each chunk) *)
       let dynamic = Dynamic.is_dynamic_source src || forced
                     || (!Dynamic.late_names && not (Stdmods.in_dir u.path) && Dynamic.lacks_hints ast.body) in
+      (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
+      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Twins.module_ ast else ast in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
@@ -2350,7 +2352,7 @@ and load_program_once ~again ~project source : program =
   let reached = reach st root in
   List.iter (fun (u : unit_) ->
       Hashtbl.replace mod_files u.cname u.display;
-      if u != root && u.pyname <> !main_module then Hashtbl.replace mod_pynames u.cname u.pyname) st.order;
+      if u != root && u.pyname <> !main_module then Hashtbl.replace mod_pynames u.cname (Syntax.Twins.python_name u.pyname)) st.order;
   let cname_of py = (Hashtbl.find st.units py).cname in
   (* type inference fills the hints the program leaves out (Infer); the checker then checks the
      filled trees as if the hints were written *)

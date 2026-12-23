@@ -594,8 +594,143 @@ let class_attrs (body : A.stmt list) =
           :: List.map (fun (n, v, sloc) -> { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname n)) sloc ], v); sloc }) attrs
       | _ -> [ s ]) body
 
+(* A parameter's default that is no constant (def f(x=[]), def f(x=n * 2)) is one value, made when the
+   def runs, which every call without that argument gets:
+
+       def f(x=n * 2): ...    -->    _dyndef_f__x = n * 2
+                                     def f(x=NotImplemented):
+                                         if x is NotImplemented: x = _dyndef_f__x
+
+   the variable beside the function, a method's beside its class. Not in a loop, where each function
+   made has a value of its own, nor where the parameter has a hint: those stay errors. *)
+let default_var owner f x = Printf.sprintf "_dyndef_%s%s__%s" (match owner with Some c -> c ^ "_" | None -> "") f x
+
+let rec constant_default (e : A.expr) = match e.desc with
+  | A.Constant A.Ellipsis -> false
+  | A.Constant _ -> true
+  | A.Name n -> n = "NotImplemented"
+  | A.UnaryOp (_, a) -> constant_default a
+  | A.BinOp (a, _, b) -> constant_default a && constant_default b
+  | A.Tuple xs -> List.for_all constant_default xs
+  | _ -> false
+
+let rec defaults ~loop (body : A.stmt list) : A.stmt list =
+  let block ?(loop = loop) b = defaults ~loop b in
+  (* f with the variables its defaults are held in, [class_names]: those a method's class body binds,
+     which a default would read there *)
+  let func ?owner ?(class_names = []) (f : A.funcdef) =
+    let made = ref [] in
+    let one (x : A.arg) (d : A.expr) =
+      let reads = Hashtbl.create 4 in
+      Ast_walk.names_in_expr reads d;
+      if x.annotation <> None || constant_default d || loop || List.exists (Hashtbl.mem reads) class_names then d
+      else begin
+        made := (x, default_var owner f.fname x.name, d) :: !made;
+        A.mk (A.Name "NotImplemented") d.loc
+      end in
+    let a = f.fargs in
+    let positional = a.posonlyargs @ a.args in
+    let skip = List.length positional - List.length a.defaults in
+    let ds = List.mapi (fun i d -> one (List.nth positional (skip + i)) d) a.defaults in
+    let kds = List.map2 (fun x d -> Option.map (one x) d) a.kwonlyargs a.kw_defaults in
+    let made = List.rev !made in
+    let assign n v (l : A.loc) = { A.s = A.Assign ([ A.mk (A.Name n) l ], v); sloc = l } in
+    let fill ((x : A.arg), n, (d : A.expr)) =
+      let name n = A.mk (A.Name n) d.loc in
+      { A.s = A.If (A.mk (A.Compare (name x.name, [ A.Is ], [ name "NotImplemented" ])) d.loc, [ assign x.name (name n) d.loc ], []); sloc = d.loc } in
+    (* (the docstring stays first) *)
+    let doc, rest = match f.body with
+      | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d) :: rest -> ([ d ], rest)
+      | b -> ([], b) in
+    (List.map (fun (_, n, (d : A.expr)) -> assign n d d.loc) made,
+     { f with fargs = { a with defaults = ds; kw_defaults = kds }; body = doc @ List.map fill made @ defaults ~loop:false rest }) in
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.FunctionDef f -> let before, f = func f in before @ [ { s with s = A.FunctionDef f } ]
+      | A.ClassDef c ->
+        let class_names = List.concat_map (fun (b : A.stmt) -> match b.s with
+            | A.Assign (ts, _) -> List.concat_map target_names ts
+            | A.AnnAssign (t, _, _, _) -> target_names t
+            | A.FunctionDef f -> [ f.fname ]
+            | _ -> []) c.cbody in
+        let before = ref [] in
+        let cbody = List.map (fun (b : A.stmt) -> match b.s with
+            | A.FunctionDef f ->
+              let made, f = func ~owner:c.cname ~class_names f in
+              before := !before @ made;
+              { b with s = A.FunctionDef f }
+            | _ -> b) c.cbody in
+        !before @ [ { s with s = A.ClassDef { c with cbody } } ]
+      | A.If (c, a, b) -> [ { s with s = A.If (c, block a, block b) } ]
+      | A.For (t, i, a, b) -> [ { s with s = A.For (t, i, block ~loop:true a, block b) } ]
+      | A.While (c, a, b) -> [ { s with s = A.While (c, block ~loop:true a, block b) } ]
+      | A.With (i, a) -> [ { s with s = A.With (i, block a) } ]
+      | A.Try (a, hs, b, c) ->
+        [ { s with s = A.Try (block a, List.map (fun (h : A.handler) -> { h with hbody = block h.hbody }) hs, block b, block c) } ]
+      | _ -> [ s ]) body
+
+(* The built-in functions read as values (f = max, key=len, [min, max]): stdlib/_dyn_builtins.py's
+   max_, a function like any other. Not where one is called, nor a name the module binds anywhere, a
+   parameter's or an earlier chunk's among them ([known]); a type (int, list) is its type object. *)
+let built_ins = [ "abs"; "all"; "any"; "bin"; "callable"; "chr"; "divmod"; "getattr"; "hasattr"; "hash"; "hex"; "id"; "isinstance"; "iter"; "len"; "max"; "min"; "next"; "oct"; "ord"; "pow"; "print"; "repr"; "round"; "setattr"; "sorted"; "sum" ]
+
+let built_ins_module = Hir.built_ins_module
+
+let bind_name = "_dyn_bind"   (* its bind_, as a module that uses it imports it *)
+let bind_keyword = "<bind>"
+
+let built_in_values ~known (body : A.stmt list) =
+  let bound = Hashtbl.create 16 in
+  let bind n = Hashtbl.replace bound n () in
+  List.iter bind known;
+  let args (a : A.arguments) =
+    List.iter (fun (x : A.arg) -> bind x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+  let rec expr (e : A.expr) =
+    (match e.desc with
+     | A.Lambda (a, _) -> args a
+     | A.NamedExpr (t, _) -> List.iter bind (target_names t)
+     | A.ListComp (_, gs) | A.SetComp (_, gs) | A.GeneratorExp (_, gs) | A.DictComp (_, _, gs) ->
+       List.iter (fun (g : A.comprehension) -> List.iter bind (target_names g.target)) gs
+     | _ -> ());
+    List.iter expr (Ast_walk.children e) in
+  let rec stmt (s : A.stmt) =
+    List.iter expr (Ast_walk.stmt_exprs s);
+    (match s.s with
+     | A.FunctionDef f -> bind f.fname; args f.fargs; List.iter stmt f.body
+     | A.ClassDef c -> bind c.cname; List.iter stmt c.cbody
+     | A.Import _ | A.ImportFrom _ -> List.iter bind (Ast_walk.import_names s)
+     | A.Assign (ts, _) -> List.iter (fun t -> List.iter bind (target_names t)) ts
+     | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> List.iter bind (target_names t)
+     | A.With (items, _) -> List.iter (fun (i : A.withitem) -> Option.iter (fun t -> List.iter bind (target_names t)) i.optional_vars) items
+     | A.Try (_, hs, _, _) -> List.iter (fun (h : A.handler) -> Option.iter bind h.hname) hs
+     | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> List.iter bind (Ast_walk.pattern_names c.pattern)) cases
+     | _ -> ());
+    List.iter (List.iter stmt) (Ast_walk.blocks s) in
+  List.iter stmt body;
+  let used = ref 0 and binds = ref false in
+  let one (e : A.expr) = match e.desc with
+    | A.Name n when List.mem n built_ins && not (Hashtbl.mem bound n) -> { e with desc = A.Attribute (A.mk (A.Name built_ins_module) e.loc, n ^ "_") } |> fun e -> incr used; e
+    (* (an expression's parts come first: a callee goes back to what it was) *)
+    | A.Call (({ desc = A.Attribute ({ desc = A.Name m; _ }, n); _ } as f), a, k) when m = built_ins_module ->
+      decr used;
+      { e with desc = A.Call ({ f with desc = A.Name (String.sub n 0 (String.length n - 1)) }, a, k) }
+    (* super().m( *args) binds its arguments with the module's bind_ (Check.bound_super), which the call
+       names in a keyword of its own *)
+    | A.Call (({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, _, _); _ }, _); _ } as f), a, k)
+      when List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) a || List.exists (fun (k : A.keyword) -> k.arg = None) k ->
+      binds := true;
+      { e with desc = A.Call (f, a, k @ [ { A.arg = Some bind_keyword; value = A.mk (A.Name bind_name) e.loc; kloc = e.loc } ]) }
+    | _ -> e in
+  let body = List.map (Ctxmgr.map_stmt one) body in
+  let import d = { A.s = d; sloc = { A.no_loc with line = 0 } } in
+  let alias aname asname = { A.aname; asname; alias_loc = A.no_loc } in
+  (body,
+   (if !used > 0 then [ import (A.Import [ alias built_ins_module None ]) ] else [])
+   @ (if !binds then [ import (A.ImportFrom (Some built_ins_module, [ alias "bind_" (Some bind_name) ], 0)) ] else []))
+
 let module_ ?(known = []) (m : A.module_) : A.module_ =
-  let m = { A.body = class_attrs (enums m.body) } in
+  let body, built_in = built_in_values ~known (enums m.body) in
+  let m = { A.body = class_attrs (defaults ~loop:false body) } in
   let declared = to_declare ~params:[] m.body in
   let declared = known @ List.filter (fun n -> not (List.mem n known)) declared in
   let body = loops declared (nested m.body) in
@@ -610,7 +745,8 @@ let module_ ?(known = []) (m : A.module_) : A.module_ =
   let import modname name =
     if imports ~modname name m.body then [] else [ { A.s = A.ImportFrom (Some modname, [ { A.aname = name; asname = None; alias_loc = loc } ], 0); sloc = loc } ] in
   let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" else [])
-               @ (if has_genexp m then import "collections.abc" "Callable" else []) in
+               @ (if has_genexp m then import "collections.abc" "Callable" else [])
+               @ built_in in
   { A.body = head @ import @ List.map (declaration loc) declared @ rest }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op
