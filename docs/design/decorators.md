@@ -129,7 +129,7 @@ the release profile: expanded 0.70 s, the two functions written as one by hand 0
 
 Left, in the order they are to be built: the first for 0.2, the others for 0.3.
 
-1. **`functools.cache` and `lru_cache`**, of functions and then of methods. typeshed gives an object
+1. **`functools.cache` and `lru_cache`** (section 7), of functions and then of methods. typeshed gives an object
    of its own (`cache_info()`), callable with any hashable arguments, so mypy checks no argument;
    compiled with the function's own parameters, a call is checked more strictly, which is accepted.
    Each of `cache_info()`, `cache_clear()`, `maxsize` and the bare `@lru_cache` is supported or
@@ -144,3 +144,41 @@ Left, in the order they are to be built: the first for 0.2, the others for 0.3.
    only: what the program does stays CPython's.
 4. **On methods**: decorators that keep something, `@staticmethod` and `@classmethod` above a
    decorator.
+
+## 7. `functools.cache` and `lru_cache` (planned)
+
+What CPython 3.14 does, measured:
+
+- **The key is how the call is written.** `f(1)`, `f(x=1)` and, with a default, `f()` for `f(x=1)`
+  are three entries, and `f(x=1, y=2)` and `f(y=2, x=1)` two. `1`, `True` and `1.0` are one key, but for
+  the only argument of a call: an exact int or str there is a key of its own kind, so `f(1)` and
+  `f(True)` are two entries.
+- An exception is counted as a miss and not kept. `maxsize=0` keeps nothing; `@lru_cache` alone is
+  `maxsize=128`, and the entry used longest ago goes first.
+- The wrapper is C: no frame in a traceback, no level of the recursion limit.
+- mypy takes any hashable arguments, any number of them, and rejects a list.
+
+**The plan.** `Syntax.Decorate` writes the cached function as it writes a wrapper: the def under a name
+of its own, and `f` with the def's parameters, which looks in a dict of the module and calls the def
+where nothing is found. Two things a wrapper written in Python cannot say are the compiler's:
+
+- a hidden last parameter of `f`, a constant that the checker gives at each call: how many arguments are
+  by position, and which keywords in which order. It is a part of the key. A function value
+  passes all by position, which is its default.
+- `f` has no frame and counts no depth, as the functions the compiler makes have none.
+
+The key is a tuple of the hidden constant and the arguments, so each parameter's type must be one a
+dict takes; a list is a compile-time error, as it is mypy's. The calls are checked against the def's
+parameters, which mypy does not do.
+
+| | |
+|---|---|
+| `@cache`, `@lru_cache(maxsize=None)` | a dict |
+| `@lru_cache`, `@lru_cache(maxsize=n)`, `n` a constant | a dict in the order of use: a hit moves its entry to the end, a store past `n` drops the first |
+| `f.cache_clear()`, `f.cache_info()` | supported: the names are read where `f` is a cached function of the program |
+| `typed=True`, `f.__wrapped__`, `f.cache_parameters()` | rejected by name |
+| a method | the same in the class's module, `self` a part of the key: it needs a hash, and the dict keeps it alive |
+
+To settle while building: a parameter of type float given an int (converted before the key is made, so
+`f(1)` and `f(1.0)` agree, as in CPython), and a bool passed where an int is declared (one entry here,
+two in CPython when it is the only argument).
