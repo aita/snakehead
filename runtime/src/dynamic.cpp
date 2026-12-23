@@ -1724,10 +1724,11 @@ bool equal(const Any& a, const Any& b)
         const list<Any> x = list_of(a), y = list_of(b);
         if (x.size() != y.size())
             return false;
-        for (std::int64_t i = 0; i < x.size().value(); i++)
+        // (an element's __eq__ may change the lengths: read again, as CPython)
+        for (std::int64_t i = 0; i < x.size().value() && i < y.size().value(); i++)
             if (!equal(x[Int(i)], y[Int(i)]))
                 return false;
-        return true;
+        return x.size() == y.size();
     }
     if (is_dict(a) && is_dict(b)) {
         if (dict_len(a) != dict_len(b))

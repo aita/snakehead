@@ -1169,10 +1169,11 @@ bool py_eq(const list<T>& a, const list<T>& b)
 {
     if (a.size() != b.size())
         return false;
-    for (std::int64_t i = 0; i < a.size().value(); i++)
+    // (an element's __eq__ may shorten or lengthen either: the lengths read again, as CPython)
+    for (std::int64_t i = 0; i < a.size().value() && i < b.size().value(); i++)
         if (!py_eq(a.unchecked(i), b.unchecked(i)))
             return false;
-    return true;
+    return a.size() == b.size();
 }
 
 // a tuple[T, ...] as the list it is (the generic overload would take it as itself, exactly)

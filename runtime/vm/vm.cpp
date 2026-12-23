@@ -2748,13 +2748,13 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
         return equal(a, b, im, d.a, direct);
     case T_LIST:
     case T_TUPOF: {
-        const std::int64_t n = list_size(a.p);
-        if (n != list_size(b.p))
+        if (list_size(a.p) != list_size(b.p))
             return false;
-        for (std::int64_t i = 0; i < n; i++)
+        // (an element's __eq__ may change the lengths: read again, as CPython)
+        for (std::int64_t i = 0; i < list_size(a.p) && i < list_size(b.p); i++)
             if (!equal(list_get(a.p, i), list_get(b.p, i), im, d.a))
                 return false;
-        return true;
+        return list_size(a.p) == list_size(b.p);
     }
     case T_TUPLE: {
         Word* x = fields_of(a.p);
@@ -2771,9 +2771,14 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
         auto same = [&](auto x, auto y) {
             if (x.size() != y.size())
                 return false;
-            for (auto [k, v] : x.items()) {
-                Word* w = y.find(k);
-                if (w == nullptr || !equal(v, *w, im, d.b))
+            // by position: a value's __eq__ may change either dict (CPython's dict_equal)
+            const auto& entries = x.object()->table.entries;
+            for (std::size_t i = 0; i < entries.size(); i++) {
+                if (!entries[i].live)
+                    continue;
+                const auto k = entries[i].key;
+                const Word* w = y.find(k);
+                if (w == nullptr || !equal(entries[i].value, *w, im, d.b))
                     return false;
             }
             return true;
@@ -3436,13 +3441,12 @@ bool any_equal(Word a, Word b)
     if (is_bytes_like(a.p) || is_bytes_like(b.p))   // (a bytes equals a bytearray of its bytes)
         return is_bytes_like(a.p) && is_bytes_like(b.p) && bview(a).view() == bview(b).view();
     if (is_list_object(a.p) && is_list_object(b.p)) {
-        const std::int64_t n = list_size(a.p);
-        if (n != list_size(b.p))
+        if (list_size(a.p) != list_size(b.p))
             return false;
-        for (std::int64_t i = 0; i < n; i++)
+        for (std::int64_t i = 0; i < list_size(a.p) && i < list_size(b.p); i++)
             if (!any_equal(any_of_element(a.p, i), any_of_element(b.p, i)))
                 return false;
-        return true;
+        return list_size(a.p) == list_size(b.p);
     }
     if (is_tuple_object(a.p) && is_tuple_object(b.p)) {
         const std::int64_t n = tuple_size(a.p);
