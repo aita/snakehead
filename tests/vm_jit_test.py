@@ -86,14 +86,11 @@ def program(dynamic: bool) -> str:
         if op == "/" or dynamic:
             function(f"mix{k}", [("a", "int"), ("b", "int")], "float", [f"return a {op} b"], ["INTS", "INTS"])
     if dynamic:
-        # (comparisons with a float: not the negative ints beyond 48 bits, for which the shared
-        # runtime's num_cmp, hence the interpreter too, answers wrongly today: they are not the JIT's)
         for k, op in enumerate(["+", "-", "*", "/", "<", "=="]):
-            ints = "[i for i in INTS if i >= -(2**47)]" if op in ("<", "==") else "INTS"
-            function(f"both{k}", [("a", "Any"), ("b", "Any")], "Any", [f"x = a {op} b", "return x"], [ints, "FLOATS"])
-            function(f"both{k}r", [("a", "Any"), ("b", "Any")], "Any", [f"x = b {op} a", "return x"], [ints, "FLOATS"])
+            function(f"both{k}", [("a", "Any"), ("b", "Any")], "Any", [f"x = a {op} b", "return x"], ["INTS", "FLOATS"])
+            function(f"both{k}r", [("a", "Any"), ("b", "Any")], "Any", [f"x = b {op} a", "return x"], ["INTS", "FLOATS"])
             function(f"both{k}k", [("a", "Any")], "Any", [f"x = a {op} 1.5", f"y = a {op} 3", "return (x, y)"], ["FLOATS"])
-            function(f"both{k}i", [("a", "Any")], "Any", [f"x = a {op} 1.5", f"y = a {op} 3", "return (x, y)"], [ints])
+            function(f"both{k}i", [("a", "Any")], "Any", [f"x = a {op} 1.5", f"y = a {op} 3", "return (x, y)"], ["INTS"])
     function("unary", [("a", "int")], "int", ["r = -a", "r = r + abs(a)", "r = r + abs(a + 0) * 3", "r = r - (-(a + 0))",
                                               "if not a:", "    r += 1", "return r"], ["INTS"])
     if not dynamic:

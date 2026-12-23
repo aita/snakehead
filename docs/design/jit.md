@@ -174,10 +174,9 @@ The first two ran the host programs with shvms built with the JIT, module-form h
 Not run: other CPUs than this one, clang other than 18, a sanitizer build, `perf` or a debugger's
 unwinding through compiled code (it has no unwind information).
 
-`vm_jit_test.py` found one error that is not the JIT's: the shared runtime compares a negative int
-with a float wrongly (`num_cmp` in runtime/src/dynamic.cpp uses `cmp3_`, which takes the int for a
-u64). The interpreter's fast path hides it up to 48 bits: in dynamic code
-`-(2**47) - 1 < 0.0` is False. It is left as it is here, and the test avoids it.
+`vm_jit_test.py` found one error that was not the JIT's, since fixed: the shared runtime compared a
+negative int with a float wrongly (`num_cmp` in runtime/src/dynamic.cpp). The interpreter's fast path
+hid it up to 48 bits.
 
 ## 7. Recommendation
 
