@@ -39,9 +39,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `next(... for k in d, default)` where evaluating the default changes the size of `d`: the loop begins
   after the default, so it walks the changed dict, where CPython raises RuntimeError ("dictionary
   changed size during iteration").
-- `any()` and `all()` of a generator expression whose element is an `and`, an `or`, a `not` or a comparison: a
-  StopIteration from the `__bool__` of the last operand of `and` and `or`, which CPython calls outside the
-  generator and lets through, becomes the RuntimeError of one raised inside it.
+- `any()` and `all()` of a generator expression whose element is an `and`, an `or` or a comparison: they call the
+  `__bool__` of the element's value outside the generator, and a StopIteration from that call goes on
+  as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
 - An exception's argument that is an object of the program's class is shown by `str(e)` and `repr(e)` as
   `<module.K object at 0x...>` in compiled code, not by its `__repr__` or the one `@dataclass` generates
   (`raise ValueError(K(1))`; the key of a `KeyError` a dict raises is shown as CPython shows it).

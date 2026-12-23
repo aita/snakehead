@@ -83,7 +83,8 @@ and 21.1 s (4 cores), a dev one 5.0 s and 11.6 s.
 **The three costs that lead** in the pass, by `perf` (without that document):
 
 1. **The collector and allocation, 51%**, for lists that live for one call. 14% is under `union` alone, which
-   makes a new list each time where the OCaml shares the tail of the old one; it is 21% with its own work.
+   copies its first list each time, where the OCaml gives that list back when there is nothing to add (the
+   port could); it is 21% with its own work.
 2. **The walkers, 23%** with their share of the first: `children`, `stmt_exprs`, `sub_blocks` and `comp_blocks` give each node's parts
    as a list. A generator has an arm for each node and needs them less.
 3. **Constant folding**: 5%, but nearly all of `int_eager.py`, whose chains of big constants are folded
