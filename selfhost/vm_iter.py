@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from hir import Builtin, Call, CBuiltin, Expr, TBool, TDict, TDictView, TFunc, TGen, TIter, TList, TTuple, Ty
-from image import NotPorted, Unsupported
+from image import Unsupported
 from vm_code import BIAS, Code, Frame, HandlerRange, emit_func
 from vm_expr import into, lget, native, window
 from vm_ops import (
@@ -31,7 +31,7 @@ from vm_ops import (
     TRUTH,
     YIELD,
 )
-from vm_types import INT, Gen, base_ty, is_typed_dict, resolve, tuple_type, ty_names, type_index
+from vm_types import INT, Gen, base_ty, is_adict, is_typed_dict, resolve, tuple_type, ty_names, type_index
 
 
 def view_mode(name: str) -> int:
@@ -58,8 +58,9 @@ def dict_walked(x: Expr) -> tuple[Expr, int] | None:
         case _:
             pass
     match base_ty(x.ty):
-        case TDictView():
-            raise NotPorted("dict views held")
+        case TDictView(view, k, v) if not is_adict(TDict(k, v)):
+            of = Builtin("dict_view", "$dict", None, "form", "", False, False)
+            return (Expr(Call(CBuiltin(of), [x], [0]), TDict(k, v), x.line), view_mode(view))
         case _:
             return None
 

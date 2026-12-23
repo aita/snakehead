@@ -15,7 +15,7 @@ The effects pass (selfhost/effects.py: which exceptions each function may raise,
 of it may fail) is run on every program's HIR as JSON (`snakehead hir`, docs/design/hir-json.md) and
 compared with what the OCaml pass found, which the document holds.
 
-The VM's generator (selfhost/vmgen.py, docs/design/self-hosting-vm.md), a part of which is ported,
+The VM's generator (selfhost/vmgen.py, docs/design/self-hosting-vm.md; all but the host glue is ported)
 makes the images of the same documents: each must be byte for byte the one `snakehead vm --from-hir`
 writes, or the port says what it does not generate yet (tests/selfhost_vm_same.txt has the programs
 whose images are the same: none may be lost), and refuses the programs the compiler refuses.
@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -277,11 +278,20 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         made = {doc.stem for doc, image in zip(docs, pool.map(write, docs)) if image}
     sys.path[:0] = [str(PORT)]
+    import vm_natives  # type: ignore[import-not-found, unused-ignore]
     import vm_ops  # type: ignore[import-not-found, unused-ignore]
 
     ok = {k: v for k, v in vars(vm_ops).items() if k.isupper()} == {k: i for i, k in enumerate(vm_image.opcodes())}
     if not ok:
         print("FAIL selfhost/vm_ops.py is not runtime/vm/opcodes.def")
+    # the tables copied from the OCaml: the natives of vmgen.ml and the dynamic operations of dynamic.ml
+    for what, table, file, start in (("NATIVES_KNOWN", set(vm_natives.NATIVES_KNOWN), "vm/vmgen.ml", r"let natives_known ="),
+                                     ("OPS", list(vm_natives.OPS), "semantic/dynamic.ml", r"let ops =\s*List\.mapi \(fun i n -> \(n, i\)\)")):
+        found = re.search(start + r"\s*\[(.*?)\]", (ROOT / "compiler" / "lib" / file).read_text(encoding="utf-8"), flags=re.S)
+        names = re.findall(r'"([^"]*)"', found.group(1)) if found else []
+        if not names or type(table)(names) != table:
+            ok = False
+            print(f"FAIL selfhost/vm_natives.py: the names of {what} are not those of compiler/lib/{file}")
     listed = set(SAME.read_text(encoding="utf-8").split())
     for what, port in ports.items():
         jobs = hir / f"images.{what}.list"

@@ -9,12 +9,9 @@ HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only
 
 ## Where it stands
 
-`selfhost/vmgen.py` makes 433 of the 705 programs' images, each byte for byte the OCaml's, under CPython and
-compiled; it says of the others what it lacks. Ported: the tables and the writer, functions, closures and module
-initialisation, ints, floats, strs, tuples, lists, dicts of plain keys and their common built-ins, control flow, exceptions,
-`with`, classes, dataclasses, Protocols, reflection's facts, generators and the iterators the compiler writes, generic functions and classes. Not yet,
-by the first thing each program lacks: dynamic code (74 programs), sets (64), hosts (24), `key=` functions (19), type objects (14),
-views of dicts as values (12), `bytes` (11), others.
+`selfhost/vmgen.py` makes 672 of the 705 programs' images, each byte for byte the OCaml's, under CPython and
+compiled. Of the other 33 it refuses 28 for a host (the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for
+`reflect.fields()`, whose record classes no document describes, and one as the OCaml does.
 
 **Hardly an image differed**: an arm not ported raises `NotPorted`, and the tables' indices
 follow the OCaml's order of evaluation (the arguments of a constructor and the items of a list from right to left, `List.map` from
@@ -22,8 +19,10 @@ left to right), which had to be read out of each arm. That was the hard part; it
 One difference was a fault of the OCaml: a traceback in the VM took a function's name from another module's function
 on the same line.
 
-**Time**: 0.066 s for the 433 images (3.0 MB), 0.75 s under CPython. By the size of the images that is about the
-OCaml's speed (0.14 s for 5.5 MB); all of them (6.9 MB) would take about 0.15 s, where 0.3 s was expected.
+**Time**: 0.23 to 0.26 s for the 672 images (6.9 MB), 2.2 s under CPython; expected were 0.2 to 0.3 s. The OCaml
+took 0.14 s for 629 images (5.5 MB), measured before; per byte the port takes about 1.4 times as long. No part leads: the
+functions' code is 60%, their records 12%, the collector's work spread over both. 5% is `defassign.py`, which the OCaml counts to
+the checker.
 
 **What it met** in the language, each written another way: `match x.e:` does not narrow `x.e` itself in an arm (a capture by
 `as` does); `type(x).__name__` of a union; `for a, _, _ in xs`; a local assigned again after `if x is not None: return x`, or in
@@ -43,6 +42,8 @@ tests another, and `is` between two lists.
 | `vm_builtin.py` | `builtin` | the calls, by far the most arms |
 | `vm_iter.py` | `dict_walk_head`, `iter_generator`, `request_iter` | dicts walked by position; the generators of `iter()`, `map()`, `zip()` and their like |
 | `vm_layout.py`, `qualname.py`, `texts.py` | `vtable_names`, `field_index`, the links; `Unset`; `closure_qualnames`; `exception_texts` | what the classes, closures and exceptions of a program are, asked by the arms |
+| `vm_dyn.py`, `vm_natives.py` | the `Dyn` arms, `view_*`, `adict_view`, `bytes_native`, `type_ref`, `hash_of`, `flag_members`, the jobs, `Reflect`; `natives_known` | what the VM does as dynamic code does: sets, dicts of other keys, views; and `bytes`, type objects, Flags, jobs, reflection |
+| `defassign.py` | `semantic/defassign.ml` | dynamic code's locals that may be read before they are assigned (the checker's own run is not in the document) |
 | `vm_class.py` | `emit_class`, `compile_dc_init`, `class_fields`, `tag_value` | the classes' records |
 | `vmgen.py` | `compile`, the instances' queue | the program, and `main()`: documents in, images out |
 
@@ -57,8 +58,8 @@ tests another, and `is` between two lists.
   ones left out (`UNREAD`) and fails for another.
 - **The source's lines** are in an image (`src_lines`); the document has each module's source.
 - **From the checker**: `Unset.chain`, `closed` and `vars_order`, `Defassign.maybe_unbound`, `Decl.dc_init_fields`,
-  `Check.ctor_params`, `Builtin_facts.call`, and tables of `Reflect_types`, `Dynamic.ops` and `Exceptions`. `Unset` is
-  the one of a size (430 lines); a table is copied, and the test compares it with the OCaml's text.
+  `Check.ctor_params`, `Builtin_facts.call`, and tables of `Reflect_types`, `Dynamic.ops` and `Exceptions`. `Unset` and
+  `Defassign` are the ones of a size; a table is copied, and the test compares it with the OCaml's text.
 
 ## The comparison
 

@@ -11,12 +11,14 @@ from hir import (
     FloatLit,
     IntLit,
     Leaf,
+    ListLit,
     TAny,
     TBool,
     TByteArray,
     TBytes,
     TClass,
     TDict,
+    TDictView,
     TEnum,
     Test,
     TFixed,
@@ -33,37 +35,54 @@ from hir import (
     TTupleOf,
     TUnion,
     Ty,
-    find_method,
     generic_of,
     is_exception_class,
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Code
+from vm_dyn import (
+    bytes_method,
+    bytes_native,
+    dynamic,
+    flag_function,
+    flag_members,
+    flag_of_value,
+    hash_of,
+    job_submit,
+    keeps_view,
+    live_view,
+    reflect,
+    special,
+    view_list,
+)
 from vm_expr import (
     box_reg,
     compare,
+    construct,
     expr,
     fixed_call,
     full_order,
     int_expr,
     into,
     is_boxed_type,
-    is_view,
     key_there,
     lappend,
     named_key,
     native,
-    new_exception,
     read_place,
     to_str,
+    union_member,
     window,
 )
-from vm_iter import dict_iterator, dict_walked, item_of, iterator_op
+from vm_iter import dict_iterator, dict_walked, item_of, iterator_op, request_iter
+from vm_layout import field_index
+from vm_natives import NATIVES_KNOWN
 from vm_ops import (
     ABSF,
     ABSI,
     ANYIS,
     BOX,
+    CALL,
     CHECK,
     DDEL,
     DITEMS,
@@ -72,9 +91,11 @@ from vm_ops import (
     DLEN,
     DSET,
     DVALUES,
+    DYNTO,
     EXCSTR,
     F2I,
     FDIVI,
+    GETF,
     I2F,
     IS,
     JF,
@@ -106,6 +127,7 @@ from vm_ops import (
 )
 from vm_types import (
     ANY,
+    INT,
     KF,
     KI,
     KR,
@@ -116,11 +138,9 @@ from vm_types import (
     elt_of,
     enum_of,
     fixed_width,
-    is_adict,
     is_bool,
     is_flag,
     is_int,
-    is_set,
     is_str,
     items_type,
     kind_of,
@@ -182,6 +202,23 @@ NATIVES = {
     "snakehead::sys::getrecursionlimit": "sys.getrecursionlimit",
     "snakehead::sys::setrecursionlimit": "sys.setrecursionlimit",
     "snakehead::list_as_floats": "list.as_floats",
+    "snakehead::list_boxed": "list.boxed_t",
+    "snakehead::type_form": "type.form",
+    "snakehead::type_attr_module": "tdesc.module",
+    "snakehead::type_repr": "tdesc.repr",
+    "snakehead::is_subtype": "tdesc.sub",
+    "snakehead::id_of": "id",
+    "snakehead::bytes": "bytes.new",
+    "snakehead::bytearray": "bytearray.new",
+    "snakehead::encode_utf8": "encode_utf8",
+    "snakehead::encode_ascii": "encode_ascii",
+    "snakehead::encode_latin1": "encode_latin1",
+    "snakehead::encode_named": "encode_named",
+    "snakehead::has_key": "td.has",
+    "snakehead::key_count": "td.count",
+    "snakehead::key_add": "td.add",
+    "snakehead::key_check": "td.check",
+    "snakehead::del_key": "td.del",
 }
 
 # The math natives' parameters: f a float, i an int (runtime/include/snakehead/modules.hpp)
@@ -318,12 +355,11 @@ def is_sized_seq(t: Ty) -> bool:
             return False
 
 
-def builtin(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: list[int], d: int) -> None:
+def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: list[int], d: int) -> None:
     line = x.line
-    if any(is_view(a.ty) for a in args) or is_view(x.ty):
-        raise NotPorted("dict views")
-    if is_set(x.ty) or is_adict(x.ty) or (len(args) > 0 and (is_set(args[0].ty) or is_adict(args[0].ty))):
-        raise NotPorted("sets")
+    args = given if keeps_view(b) else [view_list(a) if live_view(a.ty) else a for a in given]
+    if special(g, code, x, b, args, order, d):
+        return
     match b.op:
         case "print":
             print_(g, code, line, b, args, d)
@@ -372,7 +408,7 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: li
         case "dict_merge":
             native_call(g, code, line, "dict.merge", args, order, d)
         case "del_item":
-            del_item(g, code, line, args[0], args[1])
+            del_item(g, code, line, args[0], args[1], d)
         case "str":
             to_str(g, code, args[0], d)
         case "repr":
@@ -393,16 +429,23 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: li
                 code.abc(CHECK, t, r, 1)
             else:
                 code.abc(CHECK, t, 0, 0)
+        case "dict_view" if b.name == "$dict":
+            native_call(g, code, line, "view.dict", args, order, d)
+        case "dict_view" if live_view(x.ty) and not b.name.startswith("$"):
+            native_call(g, code, line, "view.new", args, order, d)
         case "dict_view":
             dict_view(g, code, line, b.name, args[0], d)
         case "divmod":
             divmod_(g, code, line, x.ty, b, args, d)
         case "enum_name" | "enum_value":
             enum_part(g, code, line, b.op, args, order, d)
+        case "enum_all" if is_flag(g.program.enums[b.ref]):
+            flag_members(g, code, line, g.program.enums[b.ref], d)
+        case "enum_of" if is_flag(g.program.enums[b.ref]):
+            flag_of_value(g, code, line, g.program.enums[b.ref], args[0], d)
         case "enum_of" | "enum_named" | "enum_all":
-            e = g.program.enums[b.ref]
-            if is_flag(e):
-                raise NotPorted("flags")
+            if is_flag(g.program.enums[b.ref]):
+                raise Unsupported("a Flag by name in the VM", line)
             typed_call(
                 g,
                 code,
@@ -415,6 +458,22 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: li
             )
         case "any_box":
             box(g, code, line, args[0], d)
+        case "dynamic":
+            dynamic(g, code, x, b.name, args, order, d)
+        case "dynamic_to" if b.of is not None:
+            r = expr(g, code, args[0])
+            code.abc(DYNTO, d, r, 0)
+            code.word(type_index(g, b.of, line))
+        case "hash" if b.of is not None:
+            hash_of(g, code, line, args[0], b.of, d)
+        case "reflect":
+            reflect(g, code, x, b.name, b.of, args, order, d)
+        case "executor_new":
+            native_call(g, code, line, "exec.new", args, order, d)
+        case "job_op":
+            native_call(g, code, line, "exec.shutdown" if b.name == "shutdown" else "job." + b.name, args, order, d)
+        case "job_submit":
+            job_submit(g, code, line, args, d)
         case "iterator_op":
             iterator_op(g, code, x, b.name, args, order, d)
         case "generator_op":
@@ -450,7 +509,7 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: li
         case "runtime":
             runtime(g, code, x, b, args, order, d)
         case op:
-            raise NotPorted(f"{op} {b.name}")
+            raise Unsupported(f"the built-in {op} in the VM", line)
 
 
 def any_what(g: Gen, line: int, t: Ty) -> tuple[int, int]:
@@ -581,7 +640,7 @@ def len_(g: Gen, code: Code, line: int, a: Expr, d: int) -> None:
         case TTuple(ts):
             code.abx(LOADI, d, len(ts) + BIAS)
         case TBytes() | TByteArray():
-            raise NotPorted("bytes")
+            bytes_native(g, code, line, "b.len", [a], [0], d)
         case _:
             raise Unsupported("len() of this in the VM", line)
 
@@ -620,10 +679,11 @@ def dict_set(g: Gen, code: Code, line: int, args: list[Expr], order: list[int]) 
         code.abc(DSET, rd, rk, rv)
 
 
-def del_item(g: Gen, code: Code, line: int, c: Expr, k: Expr) -> None:
+def del_item(g: Gen, code: Code, line: int, c: Expr, k: Expr, d: int) -> None:
     match base_ty(c.ty):
         case TByteArray():
-            raise NotPorted("bytes")
+            bytes_native(g, code, line, "b.erase", [c, k], [0, 1], d)
+            return
         case _:
             pass
     rd = expr(g, code, c)
@@ -725,13 +785,48 @@ def box(g: Gen, code: Code, line: int, x: Expr, d: int) -> None:
 # -- the runtime's functions and methods ----------------------------------------------------------------------
 
 
+def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: list[int], d: int) -> bool:
+    """A built-in with key=: the native calls the function value; it compares the keys by their type."""
+    line = x.line
+    match b.cpp:
+        case "snakehead::min_by" | "snakehead::max_by":
+            # min(a, b, ..., key=f): as min([a, b, ...], key=f), the values first (C++'s order), then f
+            values = Expr(ListLit(args[1:]), TList(x.ty), args[1].line)
+            keyed(g, code, line, "min_by" if b.cpp == "snakehead::min_by" else "max_by", [values, args[0]], [0, 1], d)
+        case "snakehead::sorted_by":
+            keyed(g, code, line, "sorted_by", args, order, d)
+        case "snakehead::list_min_by":
+            keyed(g, code, line, "min_by", args, order, d)
+        case "snakehead::list_max_by":
+            keyed(g, code, line, "max_by", args, order, d)
+        case "sort_by" if b.form == "method":
+            keyed(g, code, line, "list.sort_by", args, order, d)
+        case "snakehead::free_var":
+            return False
+        case _:
+            for a in args:
+                match base_ty(a.ty):
+                    case TFunc():
+                        raise Unsupported("a built-in taking a function (key=...) in the VM", line)
+                    case _:
+                        pass
+            return False
+    return True
+
+
+def keyed(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
+    match base_ty(args[1].ty):
+        case TFunc(_, r) if is_bool(r):
+            native_call(g, code, line, name + "_i", args, order, d)
+        case TFunc(_, r):
+            ordered_call(g, code, line, name, r, args, order, d)
+        case _:
+            raise Unsupported("this key in the VM", line)
+
+
 def runtime(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: list[int], d: int) -> None:
-    for a in args:
-        match base_ty(a.ty):
-            case TFunc():
-                raise NotPorted("a key= function")
-            case _:
-                pass
+    if takes_key(g, code, x, b, args, order, d):
+        return
     if b.form == "method":
         method(g, code, x, b, args, order, d)
     else:
@@ -820,7 +915,9 @@ def method(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: lis
     n = len(args)
     match base_ty(recv):
         case TBytes() | TByteArray():
-            raise NotPorted("bytes")
+            bytes_method(g, code, line, name, args, order, d)
+        case TDictView() if name == "list":
+            native_call(g, code, line, "list.copy", args, order, d)
         case TStr():
             str_method(g, code, x, name, args, order, d)
         case TList(e) if name == "sort":
@@ -844,7 +941,7 @@ def method(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: lis
         case TDict(k, v):
             dict_method(g, code, x, name, k, v, args, order, d)
         case _:
-            raise NotPorted(f"method {name}")
+            raise Unsupported(f"the method {name} of this in the VM", line)
 
 
 def made_by_view(x: Expr) -> bool:
@@ -856,6 +953,8 @@ def made_by_view(x: Expr) -> bool:
 
 
 def known_native(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
+    if name not in NATIVES_KNOWN:
+        raise Unsupported(f"the built-in {name} in the VM", line)
     native_call(g, code, line, name, args, order, d)
 
 
@@ -892,6 +991,8 @@ def dict_method(g: Gen, code: Code, x: Expr, name: str, k: Ty, v: Ty, args: list
                 typed_call(g, code, line, "dict.pop_t", v, args, order, d)
             else:
                 native_call(g, code, line, "dict.pop_none", args, order, d)
+        case "keys" | "keys_view" | "values" | "values_view" | "items" | "items_view" if live_view(x.ty):
+            native_call(g, code, line, "view.new", args, order, d)
         case "keys" | "keys_view" | "values" | "values_view" | "items" | "items_view":
             dict_view(g, code, line, name, args[0], d)
         case "popitem":
@@ -961,7 +1062,14 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
         case "snakehead::iter_view":
             walked = dict_walked(args[0])
             if walked is None:
-                raise NotPorted("dict views")
+                # a dict view (a list of its keys, values or items) walked
+                t = item_of(g, x.ty)
+                link = request_iter(g, line, "iter", [TList(t)], [False], t)
+                base = window(g, code, line, args, order)
+                code.abc(CALL, base, 1, 0)
+                code.word(g.image.funcrefs.intern(link))
+                code.move(d, base)
+                return
             dict_iterator(g, code, line, "dictiter", walked[0], walked[1], item_of(g, x.ty), d)
         case "snakehead::exception_str":
             one(g, code, EXCSTR, args[0], d)
@@ -1015,6 +1123,50 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
             ordered_call(g, code, line, "max_or", list_item(args[0].ty), args, order, d)
         case "snakehead::min_of" | "snakehead::max_of" if n >= 2:
             extremes(g, code, line, x.ty, name == "snakehead::min_of", args, order, d)
+        case "snakehead::hash_u64":
+            hash_of(g, code, line, args[0], INT, d)
+        case "snakehead::contains_u64":
+            compare(g, code, line, "in", args[1], args[0], d)
+        case "snakehead::delitem_u64":
+            inner = Builtin("del_item", "", None, "form", "", True, True)
+            builtin(g, code, x, inner, args, order, d)
+        case "snakehead::frozenset_isdisjoint":
+            as_method(g, code, x, "isdisjoint", args, order, d)
+        case "enum_invert_" | "enum_value_members_" if n == 1:
+            flag_function(g, code, line, name, args[0], d)
+        case "enum_name_or_none_":
+            typed_call(g, code, line, "flag.name_t", args[0].ty, args, order, d)
+        case "snakehead::tuple_index" if n == 2:
+            # t[i] of a tuple of one item type, i known when it runs: its length a third argument
+            match base_ty(args[0].ty):
+                case TTuple(ts):
+                    with_int(g, code, x, "tuple.at", args, len(ts), order, d)
+                case _:
+                    raise Unsupported("this tuple's index in the VM", line)
+        case "snakehead::str_maketrans" if is_str(args[0].ty):
+            native_call(g, code, line, "str.maketrans", args, order, d)
+        case "snakehead::str_maketrans" if n == 1:
+            # maketrans(d): the result's values kept as d's are (its list kind)
+            match base_ty(args[0].ty):
+                case TDict(_, v):
+                    values = int_expr(list_kind(v), args[0].line)
+                    native_call(g, code, line, "str.maketrans_d", [args[0], values], [0, 1], d)
+                case _:
+                    raise Unsupported("maketrans of this in the VM", line)
+        case "snakehead::str_translate" if n == 2:
+            how = 2
+            match base_ty(args[1].ty):
+                case TDict(_, v):
+                    how = 1 if is_str(v) else 0 if is_int(v) else 2
+                case _:
+                    pass
+            native_call(g, code, line, "str.translate", args + [int_expr(how, args[0].line)], full_order(2, order) + [2], d)
+        case "snakehead::overload_not_none":
+            # its object where the implementation's result may be None: narrowed (None a TypeError)
+            inner = Builtin("narrow", "", x.ty, "form", "", True, False)
+            builtin(g, code, x, inner, [args[0]], [0], d)
+        case "as_tuple_":
+            as_tuple(g, code, line, x.ty, args[0], d)
         case "snakehead::sorted" | "snakehead::sorted_list":
             ordered_call(g, code, line, "sorted", list_item(args[0].ty), args, order, d)
         case _:
@@ -1030,14 +1182,46 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
             elif name.startswith("snakehead::exception_with<"):
                 match base_ty(x.ty):
                     case TClass(c):
-                        made = g.program.classes[c]
-                        if not made.builtin and find_method(made, "__init__") is not None:
-                            raise NotPorted("exception_with")
-                        new_exception(g, code, line, made, args, order, d)
+                        construct(g, code, line, g.program.classes[c], 0, args, order, d)
                     case _:
                         raise Unsupported("this exception in the VM", line)
+            elif name.startswith("snakehead::overload_member<") and union_ok(g, args[0].ty):
+                # an overloaded function's result (its union) as the overload chosen gives it
+                union_member(g, code, line, args[0], x.ty, d)
+            elif name.startswith("snakehead::unicode_error_"):
+                known_native(g, code, line, "ue." + name[25:], args, order, d)
+            elif name.startswith("snakehead::bytes::") or name.startswith("snakehead::bytearray::"):
+                known_native(g, code, line, name[11:].replace("::", "."), args, order, d)
+            elif name.startswith("snakehead::") and name.endswith("_u64") and name[11:-4] in U64_METHODS:
+                as_method(g, code, x, name[11:-4], args, order, d)
+            elif name.startswith("snakehead::ffi::") or name.startswith("snakehead_ffi"):
+                raise NotPorted("hosts")
             else:
-                raise NotPorted(name)
+                raise Unsupported(f"the runtime function {name} in the VM", line)
+
+
+# A u64 in a container's operations: an int, compared by its value
+U64_METHODS = ["remove", "index", "count", "get", "pop", "discard"]
+
+
+def as_method(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: list[int], d: int) -> None:
+    builtin(g, code, x, Builtin("runtime", "", None, "method", name, True, False), args, order, d)
+
+
+def as_tuple(g: Gen, code: Code, line: int, ty: Ty, x: Expr, d: int) -> None:
+    """A NamedTuple's fields as a tuple."""
+    match x.ty:
+        case TClass(i):
+            c = g.program.classes[i]
+            r = expr(g, code, x)
+            fields = generic_of(c).fields
+            base = code.temps(max(len(fields), 1), line)
+            for k, f in enumerate(fields):
+                code.abc(GETF, base + k, r, field_index(line, c, f.name))
+            code.abc(NEWTUP, d, base, len(fields))
+            code.word(tuple_type(g, ty, line))
+        case _:
+            raise Unsupported("as_tuple_ of this in the VM", line)
 
 
 def own_text(g: Gen, x: Expr) -> bool:

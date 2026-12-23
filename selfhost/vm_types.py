@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+from defassign import unbound_reads
 from hir import (
     Cls,
     Enum,
@@ -121,6 +122,7 @@ class Gen:
         self.here_mod = ""  # the module whose function is compiled, and whether it is its initialisation
         self.in_init = False
         self.python_names = {m.name: m.python_name for m in p.modules}  # a module's without one: ""
+        self.dynamic_modules = {m.name: m.dynamic for m in p.modules}
         self.tracked: dict[int, bool] = {}  # vm_layout.family_tracked()'s
         self.tracked_known = False
         self.texts = Texts(p)
@@ -128,6 +130,7 @@ class Gen:
         for m in p.modules:
             if len(m.closures) > 0 or len(m.method_closures) > 0:
                 qualnames(m, self.closures)
+        self.unbound = unbound_reads(p)  # dynamic code's reads that may come before an assignment
         self.requested: dict[str, bool] = {}  # the instances asked for, by their links
         self.pending: list[Pending] = []
         self.instances: dict[tuple[int, tuple[Ty, ...]], Cls] = {}  # the generic classes' instances
@@ -626,7 +629,7 @@ def py_name(g: Gen, t: Ty) -> str:
         case TOptional(e):
             return py_name(g, e) + " | NoneType"
         case _:
-            raise NotPorted("this type's name")
+            return ty_name(g, base_ty(t))
 
 
 # -- unions -------------------------------------------------------------------------------------

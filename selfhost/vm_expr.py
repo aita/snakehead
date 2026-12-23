@@ -277,6 +277,9 @@ def is_dynamic_module(g: Gen, name: str) -> bool:
 def unbound_check(g: Gen, x: Expr, v: Var) -> Expr | None:
     """A read of a module variable the top may leave unassigned, outside the top: its flag tested, CPython's
     NameError, or another module's AttributeError. (The read inside is on line -1: checked by no other.)"""
+    if (v.id, x.line, x.col) in g.unbound:
+        how = "builtin:free" if g.unbound[(v.id, x.line, x.col)] else "builtin:bound"
+        return vm_dyn.dyn(how, ANY, x.line, [Expr(x.e, x.ty, -1), str_expr(v.name, x.line)])
     if not v.maybe_unbound or not v.is_global or x.line < 0 or (g.in_init and v.module == g.here_mod):
         return None
     flag = v.flag
@@ -297,7 +300,7 @@ def unbound_check(g: Gen, x: Expr, v: Var) -> Expr | None:
 def expr(g: Gen, code: Code, x: Expr) -> int:
     match x.e:
         case Local(v):
-            if not v.is_global and not v.boxed:
+            if not v.is_global and not v.boxed and (len(g.unbound) == 0 or (v.id, x.line, x.col) not in g.unbound):
                 return code.reg_of(v, x.line)
         case Leaf("self"):
             return code.self_reg
@@ -330,7 +333,7 @@ def quiet(g: Gen, code: Code, x: Expr, d: int) -> bool:
         case Leaf(kind):
             return kind == "bool" or kind == "none"
         case Local(v):
-            return not v.is_global and not v.boxed and code.vars.get(v.id) != d
+            return not v.is_global and not v.boxed and code.vars.get(v.id) != d and (v.id, x.line, x.col) not in g.unbound
         case Not(a):
             return quiet(g, code, a, d)
         case Test("is_none", a):
@@ -540,8 +543,10 @@ def leaf(g: Gen, code: Code, x: Leaf, line: int, d: int) -> None:
                 code.abx(LOADK, d, g.image.int_const(value))
             else:
                 code.abx(LOADI, d, x.member + BIAS)
+        case "type_ref" if x.of is not None:
+            vm_dyn.type_ref(g, code, line, vm_dyn.seen_type(x.of), d)
         case _:
-            raise NotPorted("a type as a value")
+            raise Unsupported("this value in the VM", line)
 
 
 def local(g: Gen, code: Code, x: Expr, v: Var, d: int) -> None:
@@ -617,13 +622,14 @@ def test(g: Gen, code: Code, x: Expr, t: Test, d: int) -> None:
                 case _:
                     raise Unsupported("isinstance of a union in the VM", line)
         case "type_of":
-            match base_ty(a.ty):
+            seen = vm_dyn.seen_type(a.ty)
+            match seen:
                 case TClass(i) if not g.program.classes[i].value:
                     type_of_object(g, code, line, a, d)
                 case TOptional(TClass()):
                     type_of_object(g, code, line, a, d)
                 case _:
-                    raise NotPorted("a type as a value")
+                    vm_dyn.type_ref(g, code, line, seen, d)  # (known when compiling)
         case "instance_of":
             tested = t.cls
             if tested is None:
@@ -908,15 +914,17 @@ def union_member(g: Gen, code: Code, line: int, a: Expr, m: Ty, d: int) -> None:
 
 def box_reg(g: Gen, code: Code, line: int, ty: Ty, r: int, d: int) -> None:
     """Register r's value of type ty, boxed as an Any into register d."""
+    # (typed code keeps a tuple's lists as they are; dynamic code reads lists of Anys)
+    member = 0 if g.program.modules[-1].dynamic else 1
     if enum_of(g, ty) is not None:
-        code.abc(BOX, d, r, 1)  # (an object of its type and position)
+        code.abc(BOX, d, r, member)  # (an object of its type and position)
         code.word(type_index(g, ty, line))
         return
     match base_ty(ty):
         case TNone():
             code.abc(LOADNIL, d, 0, 0)
         case t if is_boxed_type(t):
-            code.abc(BOX, d, r, 1)
+            code.abc(BOX, d, r, member)
             code.word(type_index(g, ty, line))
         case TUnion():
             if not union_ok(g, ty):
@@ -1022,7 +1030,8 @@ def arith_op(line: int, k: int, op: str) -> int:
 
 def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, b: Expr, d: int) -> None:
     if is_set(ty):
-        raise NotPorted("sets")
+        vm_dyn.set_arith(g, code, line, op, a, b, d)
+        return
     t = base_ty(ty)
     match t:
         case TInt() | TBool() | TFloat():
@@ -1048,8 +1057,14 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
             ra = expr(g, code, s)
             rb = expr(g, code, n)
             code.abc(STRMUL, d, ra, rb)
-        case TBytes() | TByteArray():
-            raise NotPorted("bytes")
+        case TBytes() | TByteArray() if op == "add":
+            vm_dyn.bytes_native(g, code, line, "b.add", [a, b], [0, 1], d)
+        case TBytes() | TByteArray() if op == "mult":
+            # b * n or n * b: each evaluated in turn, the bytes first to the native
+            if is_int(a.ty):
+                vm_dyn.bytes_native(g, code, line, "b.mul", [b, a], [1, 0], d)
+            else:
+                vm_dyn.bytes_native(g, code, line, "b.mul", [a, b], [0, 1], d)
         case TDict(k_ty, _) if op == "bitor" and dict_key_ok(k_ty):
             # d | e: a copy of d, e merged into it
             ra = expr(g, code, a)
@@ -1091,7 +1106,7 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
             native(g, code, base, 2, "list.repeat")
             code.move(d, base)
         case _:
-            raise NotPorted("arithmetic of this type")
+            raise Unsupported("arithmetic of this type in the VM", line)
 
 
 def tuple_len(t: Ty) -> int:
@@ -1122,15 +1137,14 @@ def cmp_code(op: str) -> int:
 
 
 def compare(g: Gen, code: Code, line: int, op: str, a: Expr, b: Expr, d: int) -> None:
-    if is_view(a.ty) or is_view(b.ty):
-        raise NotPorted("dict views compared")
-    match a.ty, b.ty:
-        case TAny(), TAny():
-            raise NotPorted("dynamic code")
-        case _:
-            pass
-    if is_set(a.ty) or is_set(b.ty) or is_adict(b.ty):
-        raise NotPorted("sets")
+    if vm_dyn.compare_views(g, code, line, op, a, b, d):
+        return
+    member = op in ("in", "not_in")
+    held = is_set(b.ty) or is_adict(b.ty)
+    if held or (is_set(a.ty) and not member) or (a.ty == ANY and b.ty == ANY):
+        left = any_box(a) if held and member else a
+        into(g, code, vm_dyn.dyn(vm_dyn.cmp_op(op), BOOL, line, [left, b]), d)
+        return
     if op in ("in", "not_in"):
         contains(g, code, line, a, b, d)
         if op == "not_in":
@@ -1162,7 +1176,13 @@ def compare(g: Gen, code: Code, line: int, op: str, a: Expr, b: Expr, d: int) ->
             code.abc(ORD, d, ra, rb)
             code.word(type_index(g, a.ty, line) | c - 1 << 29)
         case TBytes() | TByteArray() if c >= 2:
-            raise NotPorted("bytes")
+            # bytes in order (b.cmp's -1, 0 or 1 against 0)
+            base = code.temps(2, line)
+            code.abc(MOV, base, ra, 0)
+            code.abc(MOV, base + 1, rb, 0)
+            native(g, code, base, 2, "b.cmp")
+            code.abx(LOADI, base + 1, BIAS)
+            code.abc(EQI + c, d, base, base + 1)
         case TList() | TTupleOf() | TTuple() if c >= 2:
             # in order item by item, then by length (ORD's word: 1 <, 2 <=, 3 >, 4 >= in its top bits)
             code.abc(ORD, d, ra, rb)
@@ -1234,10 +1254,12 @@ def jump_unless(g: Gen, code: Code, c: Expr) -> int:
 
 def index(g: Gen, code: Code, line: int, a: Expr, i: Expr, d: int) -> None:
     if is_adict(a.ty):
-        raise NotPorted("dicts of other keys")
+        item = vm_dyn.dyn("getitem", ANY, line, [a, any_box(i)])
+        into(g, code, vm_dyn.dyn_to(vm_dyn.key_value(a.ty)[1], line, item), d)
+        return
     match base_ty(a.ty):
         case TBytes() | TByteArray():
-            raise NotPorted("bytes")
+            vm_dyn.bytes_native(g, code, line, "b.get", [a, i], [0, 1], d)
         case TList(e):
             ra = expr(g, code, a)
             ri = expr(g, code, i)
@@ -1323,10 +1345,8 @@ def call(g: Gen, code: Code, x: Expr, callee: Callee, args: list[Expr], order: l
             if c.kind == "erased" and len(args) == 1:
                 # a value stored as a Protocol: the object itself (its methods and fields found by name)
                 into(g, code, args[0], d)
-            elif is_exception_class(c) and (c.builtin or find_method(c, "__init__") is None):
-                new_exception(g, code, line, c, args, order, d)
             else:
-                new_object(g, code, line, c, leading, args, order, d)
+                construct(g, code, line, c, leading, args, order, d)
         case CBuiltin(b):
             vm_builtin.builtin(g, code, x, b, args, order, d)
         case CMethod(m):
@@ -1428,6 +1448,13 @@ def argument_type(g: Gen, line: int, m: Meth, args: list[Expr], name: str) -> Ty
         if p.ty == TVar(name):
             return resolve(g, x.ty)
     raise Unsupported("a generic __init__ whose type parameter no argument gives in the VM", line)
+
+
+def construct(g: Gen, code: Code, line: int, c: Cls, leading: int, args: list[Expr], order: list[int], d: int) -> None:
+    if is_exception_class(c) and (c.builtin or find_method(c, "__init__") is None):
+        new_exception(g, code, line, c, args, order, d)
+    else:
+        new_object(g, code, line, c, leading, args, order, d)
 
 
 def new_object(g: Gen, code: Code, line: int, c: Cls, leading: int, args: list[Expr], order: list[int], d: int) -> None:
@@ -1536,4 +1563,5 @@ def set_args(g: Gen, code: Code, line: int, e: int, anys: list[int]) -> None:
 
 # The modules of this cycle: after the definitions they import from here.
 import vm_builtin  # noqa: E402
+import vm_dyn  # noqa: E402
 import vm_stmt  # noqa: E402

@@ -18,6 +18,7 @@ from hir import (
     Leaf,
     Meth,
     NoneTag,
+    Param,
     StrLit,
     StrTag,
     Tag,
@@ -33,6 +34,7 @@ from hir import (
     TUnion,
     Ty,
     ValueTag,
+    Var,
     find_method,
     generic_of,
     is_default_text,
@@ -115,7 +117,15 @@ def compile_dc_init(g: Gen, file: str, c: Cls) -> None:
         code.word(g.image.funcrefs.intern(mlink(g, c, post)))
     code.abc(RET0, 0, 0, 0)
     name = generic_of(c).name + ".__init__"
-    frame = Frame(class_link(g, c) + ".__init__", "__init__", name, file, line, 1 + len(inits), [], NONE)
+    # its parameters' names and defaults, for dynamic code's calls of the class (a default_factory's value is none of
+    # the image's constants: such a call must pass it)
+    params: list[Param] = []
+    if any(m.dynamic for m in g.program.modules):
+        for f in inits:
+            kind = "keyword_only" if f.keyword_only else "positional"
+            var = Var(-1, f.ty, False, False, False, f.name)
+            params.append(Param(f.name, f.ty, kind, f.default if f.factory is None else f.factory, var))
+    frame = Frame(class_link(g, c) + ".__init__", "__init__", name, file, line, 1 + len(inits), params, NONE)
     frame.types = [f.ty for f in inits]
     emit_func(g, frame, code)
 
@@ -214,6 +224,26 @@ def typed_fields(g: Gen, c: Cls) -> list[tuple[str, int]]:
     return own if b is None or b.builtin or b.host else typed_fields(g, b) + own
 
 
+def carries_attrs(g: Gen, c: Cls) -> bool:
+    """Whether its objects carry the attributes set after __init__, as those of a plain class of dynamic code do, in
+    one more field: an Any, a dict of them once one is set."""
+    k: Cls | None = c
+    while k is not None and not k.builtin:
+        if g.dynamic_modules.get(k.module, False) and not generic_of(k).dataclass and is_plain(k):
+            return True
+        k = k.base
+    return False
+
+
+def is_plain(c: Cls) -> bool:
+    k: Cls | None = c
+    while k is not None:
+        if k.builtin:
+            return False
+        k = k.base
+    return True
+
+
 def class_fields(g: Gen, c: Cls) -> list[tuple[str, int]]:
     """The fields of its objects, then the hidden ones, each with its type."""
     line = c.loc[0]
@@ -222,6 +252,8 @@ def class_fields(g: Gen, c: Cls) -> list[tuple[str, int]]:
         hidden.append(("<keys>", type_index(g, TList(INT), line)))
     if tracked(c):
         hidden = [("<order>", type_index(g, TList(INT), line))] + hidden
+    if carries_attrs(g, c):
+        hidden = [("<attrs>", type_index(g, ANY, line))] + hidden
     fields = typed_fields(g, c) + hidden
     if tracked(c):
         for _ in range((len(fields) + 59) // 60):

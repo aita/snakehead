@@ -37,10 +37,10 @@ from hir import (
     TAny,
     TBool,
     TByteArray,
-    TBytes,
     TClass,
     TCoro,
     TDict,
+    TDictView,
     Test,
     TGen,
     TIter,
@@ -49,6 +49,7 @@ from hir import (
     TOptional,
     TPlain,
     Try,
+    TSet,
     TStr,
     TTuple,
     TTupleOf,
@@ -63,6 +64,7 @@ from hir import (
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Leave, Loop
+from vm_dyn import adict_view, bytes_native, dyn, is_bytes, key_value, set_inplace, view_list
 from vm_expr import (
     any_box,
     attr_native,
@@ -117,15 +119,18 @@ from vm_ops import (
 )
 from vm_types import (
     ANY,
+    BOOL,
+    INT,
+    NONE,
     Gen,
     base_ty,
     classref,
+    elt_of,
     generic_class,
     global_index,
     in_instance,
     inst,
     is_adict,
-    is_set,
     is_typed_dict,
     resolve,
     ty_name,
@@ -175,6 +180,14 @@ def is_list(t: Ty | None) -> bool:
             return False
 
 
+def is_mutable_set(t: Ty) -> bool:
+    match t:
+        case TSet():
+            return True
+        case _:
+            return False
+
+
 def is_bytearray(t: Ty) -> bool:
     match base_ty(t):
         case TByteArray():
@@ -200,26 +213,21 @@ def stmt(g: Gen, code: Code, s: Stmt) -> None:
         case Assign(v, x):
             assign(g, code, line, v, x)
         case AugLocal(v, op, x):
-            cur = Expr(Local(v), v.ty, line)
-            if is_set(v.ty):
-                raise NotPorted("sets")
-            if is_bytearray(v.ty) and op in ("add", "mult"):
-                raise NotPorted("bytes")
-            if (is_list(v.ty) and op in ("add", "mult")) or (is_typed_dict(v.ty) and op == "bitor"):
+            cur = Expr(Local(v), v.ty, line, s.col)
+            if is_mutable_set(v.ty):
+                set_inplace(g, code, line, op, cur, x)
+            elif is_bytearray(v.ty) and op in ("add", "mult"):
+                # b += x, b *= n: the bytearray itself changed (an alias sees it)
+                how = Builtin("runtime", "", None, "method", "iadd" if op == "add" else "imul", True, True)
+                assign(g, code, line, v, Expr(Call(CBuiltin(how), [cur, x], [0, 1]), TByteArray(), line))
+            elif (is_list(v.ty) and op in ("add", "mult")) or (is_typed_dict(v.ty) and op == "bitor"):
                 in_place(g, code, line, op, cur, x)
             else:
                 assign(g, code, line, v, Expr(Arith(op, cur, x), v.ty, line))
         case AugIndex(c, i, op, x):
             aug_index(g, code, line, c, i, op, x)
         case SetIndex(c, i, x):
-            if is_adict(c.ty):
-                raise NotPorted("dicts of other keys")
-            if is_bytearray(c.ty):
-                raise NotPorted("bytes")
-            rv = expr(g, code, x)
-            rc = expr(g, code, c)
-            ri = expr(g, code, i)
-            store_item(line, code, c.ty, rc, ri, rv)
+            set_index(g, code, line, c, i, x)
         case Unpack(vs, x):
             unpack(g, code, line, vs, x)
         case ExprStmt(x):
@@ -340,11 +348,12 @@ def aug_field(g: Gen, code: Code, line: int, raw: Expr, f: FieldRec, op: str, x:
         code.abc(get_op(g, o, f.name), t, ro, i)
     cur = code.reg_local(t, f.ty, line)
     r = code.temp(line)
-    if is_set(f.ty):
-        raise NotPorted("sets")
-    if is_bytearray(f.ty) and op in ("add", "mult"):
-        raise NotPorted("bytes")
-    if (is_list(f.ty) and op in ("add", "mult")) or (is_typed_dict(f.ty) and op == "bitor"):
+    if is_mutable_set(f.ty):
+        set_inplace(g, code, line, op, cur, x)
+        code.abc(MOV, r, t, 0)
+    elif is_bytearray(f.ty) and op in ("add", "mult"):
+        bytes_native(g, code, line, "b.iadd" if op == "add" else "b.imul", [cur, x], [0, 1], r)
+    elif (is_list(f.ty) and op in ("add", "mult")) or (is_typed_dict(f.ty) and op == "bitor"):
         # (a list's and a dict's own in-place operator: the object read, changed, stored back, as
         # CPython's, even where x rebinds the field)
         in_place(g, code, line, op, cur, x)
@@ -358,6 +367,22 @@ def aug_field(g: Gen, code: Code, line: int, raw: Expr, f: FieldRec, op: str, x:
         code.abc(SETFS if family_tracked(g, k) else SETF, ro, i, r)
 
 
+def set_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, x: Expr) -> None:
+    if is_bytearray(c.ty):
+        to = code.temp(line)
+        bytes_native(g, code, line, "b.set", [c, i, x], [2, 0, 1], to)
+    else:
+        rv = expr(g, code, x)
+        if is_adict(c.ty):
+            value = code.reg_local(rv, x.ty, line)
+            to = code.temp(line)
+            into(g, code, dyn("setitem", NONE, line, [c, any_box(i), any_box(value)]), to)
+        else:
+            rc = expr(g, code, c)
+            ri = expr(g, code, i)
+            store_item(line, code, c.ty, rc, ri, rv)
+
+
 def store_item(line: int, code: Code, t: Ty, rc: int, ri: int, rv: int) -> None:
     match base_ty(t):
         case TList(e):
@@ -369,15 +394,34 @@ def store_item(line: int, code: Code, t: Ty, rc: int, ri: int, rv: int) -> None:
 
 
 def aug_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, op: str, x: Expr) -> None:
-    if is_adict(c.ty):
-        raise NotPorted("dicts of other keys")
-    if is_bytearray(c.ty):
-        raise NotPorted("bytes")
     elt = item_type(c.ty)
+    if elt is not None and is_mutable_set(elt):
+        set_inplace(g, code, line, op, Expr(Index(c, i), elt, line), x)
+        return
+    if is_adict(c.ty):
+        # d[k] op= x: d and k once, the item read, changed and stored
+        rd = expr(g, code, c)
+        rk = expr(g, code, i)
+        held = code.reg_local(rd, c.ty, line)
+        key = code.reg_local(rk, i.ty, line)
+        ty = key_value(c.ty)[1]
+        to = code.temp(line)
+        into(g, code, Expr(Arith(op, Expr(Index(held, key), ty, line), x), ty, line), to)
+        value = code.reg_local(to, ty, line)
+        into(g, code, dyn("setitem", NONE, line, [held, any_box(key), any_box(value)]), code.temp(line))
+        return
+    if is_bytearray(c.ty):
+        rd = expr(g, code, c)
+        rk = expr(g, code, i)
+        held = code.reg_local(rd, c.ty, line)
+        key = code.reg_local(rk, i.ty, line)
+        to = code.temp(line)
+        into(g, code, Expr(Arith(op, Expr(Index(held, key), INT, line), x), INT, line), to)
+        value = code.reg_local(to, INT, line)
+        bytes_native(g, code, line, "b.set", [held, key, value], [2, 0, 1], code.temp(line))
+        return
     if elt is None:
         raise Unsupported("this[...] op= in the VM", line)
-    if is_set(elt):
-        raise NotPorted("sets")
     if is_list(elt) and op in ("add", "mult"):
         in_place(g, code, line, op, Expr(Index(c, i), elt, line), x)
         return
@@ -504,21 +548,28 @@ def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -
     if walked is not None:
         for_dict(g, code, line, v, walked[0], walked[1], body)
         return
+    if is_bytes(x.ty):
+        # each byte as an int: over list(b)
+        how = Builtin("runtime", "", None, "method", "to_list", True, False)
+        for_list(g, code, line, v, Expr(Call(CBuiltin(how), [x], [0]), TList(INT), x.line), body)
+        return
     text = False
     get = SGET
-    match base_ty(x.ty):
-        case TBytes() | TByteArray():
-            raise NotPorted("bytes")
+    of = x
+    if is_adict(x.ty):
+        of = adict_view(line, "keys", x)
+    match base_ty(of.ty):
+        case TDictView():
+            get = lget(elt_of(line, of.ty))
+            of = view_list(of)
         case TList(e) | TTupleOf(e):
             get = lget(e)
         case TStr():
             text = True
         case _:
-            if is_adict(x.ty):
-                raise NotPorted("dicts of other keys")
             raise Unsupported("a for loop over this in the VM", line)
     seq = code.temp(line)
-    into(g, code, x, seq)
+    into(g, code, of, seq)
     i = code.temp(line)
     code.abx(LOADI, i, BIAS)
     one = code.temp(line)
@@ -779,9 +830,11 @@ def with_(g: Gen, code: Code, line: int, x: Expr, target: Var | None, enter: Met
     r = code.temp(line)
     code.at_line(line)
     swallows = False
+    t = r
     match base_ty(leave.result):
         case TAny():
-            raise NotPorted("dynamic code")
+            swallows = True
+            t = code.temp(line)
         case TBool():
             swallows = True
         case _:
@@ -789,10 +842,13 @@ def with_(g: Gen, code: Code, line: int, x: Expr, target: Var | None, enter: Met
     previous = handling_enter(g, code, line, e)
     first = code.here()
     method_call(g, code, line, leave, leave.is_virtual, args, list(range(len(args))), r)
+    if t != r:
+        # (dynamic code's: whatever it returned, by its truth, asked while the exception is still handled)
+        into(g, code, dyn("truth", BOOL, line, [code.reg_local(r, ANY, line)]), t)
     handling_end(g, code, line, previous, first)
     if swallows:
         # a true result swallows it: on after the with
-        j = code.jump(JT, r)
+        j = code.jump(JT, t)
         code.abc(RERAISE, e, 0, 0)
         code.patch(j, code.here())
     else:

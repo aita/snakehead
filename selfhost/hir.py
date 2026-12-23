@@ -884,6 +884,7 @@ class Handler:
     classes: list[Cls]
     var: Var | None
     body: list["Stmt"]
+    unbind: Var | None = None  # the `as` name its end deletes
 
 
 @dataclass(eq=False)

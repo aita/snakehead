@@ -756,7 +756,9 @@ class Reader:
                 raise ValueError(f"unknown statement {k}")
 
     def handler(self, o: JObj) -> Handler:
-        return Handler([self.classes[i] for i in ints(o, "classes")], self.var(o, "var"), self.block(o, "body"))
+        return Handler(
+            [self.classes[i] for i in ints(o, "classes")], self.var(o, "var"), self.block(o, "body"), self.var(o, "unbind")
+        )
 
     # -- the program --
 

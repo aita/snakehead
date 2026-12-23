@@ -292,8 +292,6 @@ def compile_program(p: Program) -> bytearray:
     g = Gen(p)
     root = p.modules[p.root]
     for m in p.modules:
-        if m.dynamic:
-            raise NotPorted("dynamic code")
         g.files[m.name] = file_of(p, m is root, m.file)
         g.lines[file_of(p, m is root, m.file)] = m.source.split("\n")
     classes: list[Cls] = []
