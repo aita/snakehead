@@ -1,0 +1,6 @@
+Gate.__init__: noraise; noalloc
+Gate.__enter__: noraise; may allocate: line 10 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Gate.__exit__: noraise; may allocate: line 14 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Holder.__init__: noraise; noalloc
+Holder.use: noraise; may allocate: line 22 calls Gate.__enter__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 10)
+main: noraise; may allocate: line 30 allocates a Gate object (it escapes: passed to Holder(), which keeps it at line 31)
