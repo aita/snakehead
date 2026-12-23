@@ -55,8 +55,47 @@ def raises() -> None:
         print(s, e)
 
 
+def nested(r: bool, s: bool, n: int) -> None:
+    r = (no() or r) and s
+    print(r)
+    r = (not no() and r) or s
+    print(r)
+    r = (0 < n < 9 and r) == s
+    print(r)
+    m = n
+    m = int(no() or m > 3)
+    print(m)
+    n = int(0 < n < 5 < n + 3)
+    print(n)
+    f = 2.5
+    f = float(no() or f > 3.0)
+    print(f)
+    t = "a"
+    t = str(no() or t == "a")
+    print(t)
+
+
+def raised(r: bool, n: int) -> None:
+    try:
+        n = int(r or bad("1"))
+    except ValueError as e:
+        print(n, e)
+    try:
+        r = (r or bad("2")) and no()
+    except ValueError as e:
+        print(r, e)
+    x: int | None = 5
+    try:
+        x = int(bad("3")) if n else None
+    except ValueError as e:
+        print(x, e)
+
+
 reads(True, 7, None)
 raises()
 g = True
 g = no() or g
 print(g)
+nested(True, True, 4)
+nested(False, True, 7)
+raised(False, 9)

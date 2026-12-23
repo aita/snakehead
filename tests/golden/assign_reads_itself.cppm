@@ -62,13 +62,19 @@ void reads(bool r, snakehead::Int n, std::variant<snakehead::Int, std::monostate
 // L40: def raises() -> None:
 void raises();
 
+// L58: def nested(r: bool, s: bool, n: int) -> None:
+void nested(bool r, bool s, snakehead::Int n);
+
+// L78: def raised(r: bool, n: int) -> None:
+void raised(bool r, snakehead::Int n);
+
 // assign_reads_itself.py's top, which the initialisation runs.
 void snk_h_top();
 
 // The module's initialisation (assign_reads_itself.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L58: reads(True, 7, None) raises() g = True g = no() or g print(g)
+// L94: reads(True, 7, None) raises() g = True g = no() or g print(g) nested(True, True, 4) nested(False, True, 7) raised(False, 9)
 void snk_h_start();
 
 }  // namespace snk::assign_reads_itself
