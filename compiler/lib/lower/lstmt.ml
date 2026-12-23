@@ -657,6 +657,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
                      C.s (C.If (C.Un ("!", C.Call (C.Arrow (C.Id w, "ready"), [])), suspend, [])) ])
     @ [ C.s (C.Case (Printf.sprintf "case %d:;" k)) ]
     @ mark ([ check_stmt fx sx; when_ (C.Call (C.Id "snakehead::await_failed", [ C.Id w ])) (exit_stmt fx sx) ] @ result))
+  | Try (b, [ h ], [], []) when Semantic.Effects.idle_handler (Semantic.Effects.block_raises b) h -> split [] (lblock fx sx b)
   | Try (b, hs, o, f) when fx.gen <> None && List.exists has_yield (b :: o :: f :: List.map (fun h -> h.hbody) hs) ->
     lgen_try fx sx s b hs o f
   | Try _ -> lguard fx sx s

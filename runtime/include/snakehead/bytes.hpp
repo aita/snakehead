@@ -718,4 +718,7 @@ inline str unicode_error_encode_object(const UnicodeError* e)
     return str::of_object(static_cast<StrObject*>(detail::unicode_error(e)->object_));
 }
 
+// n.to_bytes(length, byteorder, signed=...): CPython's errors, pending (bytes.cpp)
+SNAKEHEAD_RAISES bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed);
+
 }  // namespace snakehead

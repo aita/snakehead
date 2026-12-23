@@ -979,6 +979,8 @@ starts it again.
 4.3 counts one for each activation of a user function and each resumption of a generator or
 coroutine, and raises `RecursionError` in the activation that would be the 1001st (the 201st on
 WebAssembly, where V8's default stack sets the limit: `snakehead::default_depth_limit`).
+Since 0.3 `sys.setrecursionlimit` sets the limit and the same test compares the stack pointer with the
+thread's stack (`too_deep()`, [recursion-limit.md](recursion-limit.md)).
 
 **Options.** (a) A counter in the runtime context, incremented and tested at entry and
 decremented at every exit, in every function (today's `recursion_guard`, which only functions
@@ -994,7 +996,7 @@ plan (as its own step after C1, which can start with the plain count). It is a c
 of its own, which emits two copies of each function that qualifies: open point 10.
 
 ```cpp
-if (!snakehead::enter()) [[unlikely]]     // ++depth > depth_limit: depth is put back, and
+if (!snakehead::enter()) [[unlikely]]     // ++depth, too_deep(): depth is put back, and
     return {};                        // RecursionError is pending; the caller's test adds
 snakehead::activation depth_;             // its line. The destructor is --depth.
 ```

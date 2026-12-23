@@ -1364,9 +1364,21 @@ val kind_ok : fact list -> int -> kind -> bool
 
 val compat : fact list -> int -> ty -> bool
 
-val is_class : ty -> bool
+val live_from : kind list -> int -> fact list -> fact list -> fact list
 
-val assign_narrow : int -> ty -> fact list -> fact list
+val live : kind list -> int -> fact list -> fact list
+
+val all_kinds : kind list
+
+val dead : fact list -> bool
+
+val holds : fact list -> fact -> bool
+
+val shown : int -> ty -> fact list
+
+val told : int -> ty -> ty -> fact list
+
+val assign_narrow : int -> ty -> ty -> fact list -> fact list
 
 val assigned_stmt : stmt -> int list
 
@@ -1465,6 +1477,10 @@ val loop_locals : int list -> int -> int -> exc list
 val join0 : int list option -> int list option -> int list option
 
 val is_true : expr -> bool
+
+val apart : exc -> exc -> bool
+
+val meets : exc list -> exc list -> bool
 
 val handled : (exc list * stmt list) list -> exc -> bool
 
@@ -1712,7 +1728,7 @@ val stmt_back :
   cls list -> pty list list -> bool list -> pty -> pty list -> stmt -> pty
   list
 
-val passign_narrow : int -> pty -> fact list -> fact list
+val passign_narrow : pty list -> int -> pty -> fact list -> fact list
 
 val pelem : pty list -> int -> pty
 

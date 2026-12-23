@@ -61,7 +61,9 @@ def last_line(text: str) -> str:
 # Programs of corpus_test the VM runs differently, for a reason the design note gives (none now).
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
-CORPUS_KNOWN: set[str] = set()
+CORPUS_KNOWN: set[str] = {
+    "recursion_limit_deep",   # sys.setrecursionlimit() past 1000: the VM has 1001 frames (SPEC.md 8.1 item 3)
+}
 
 
 # (programs whose hosts the VM can call: free functions, host classes of a header and of a module,

@@ -841,10 +841,10 @@ public:
         requires(std::is_integral_v<T> && std::is_signed_v<T> && !std::is_same_v<T, int> && !std::is_same_v<T, std::int64_t>
                  && sizeof(T) <= sizeof(std::int64_t))
     inline constexpr Int(T v) : Int(static_cast<std::int64_t>(v)) {}
-    // long and unsigned long where they are neither int nor std::int64_t (arm-none-eabi, whose
-    // int32_t is a long; Windows): exact, so not ambiguous between the two above.
+    // unsigned long where long is not std::int64_t (arm-none-eabi; Windows): exact, so not
+    // ambiguous between the two above.
     template <class L>
-        requires((std::is_same_v<L, long> || std::is_same_v<L, unsigned long>) && !std::is_same_v<long, std::int64_t>)
+        requires(std::is_same_v<L, unsigned long> && !std::is_same_v<long, std::int64_t>)
     inline constexpr Int(L v) : v_(static_cast<std::int64_t>(v)) {}
     inline constexpr std::int64_t value() const { return v_; }
     // (the word's interface, for code written once for both: every value is small here)

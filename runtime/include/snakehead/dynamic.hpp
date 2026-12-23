@@ -485,7 +485,7 @@ struct Method {
 // A dataclass's field, and the generated methods it takes part in; which of them the class has.
 struct DataField {
     const char* name;
-    std::uint8_t in;   // DataMethod's: repr, eq, hash
+    std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash
 };
 enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8, data_frozen = 16 };   // (order: over the fields of eq)
 

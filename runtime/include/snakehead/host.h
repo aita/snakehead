@@ -48,6 +48,12 @@ int snakehead_stopped(void);
 // may run again (snakehead::restart()).
 void snakehead_restart(void);
 
+// For a host that runs script code on a stack it made (a fiber's): the calling thread's stack is
+// now the size bytes from low up (snakehead::set_stack()). Call it after each switch, before script
+// code runs on the new stack; low null: the thread's own again. RecursionError is then raised
+// before that stack runs out (specification 4.3); without the call only the recursion limit guards it.
+void snakehead_set_stack(void* low, unsigned long long size);
+
 // The low-memory warning (specification 4.3; snakehead::set_low_memory): fn is called at an idle
 // point after a finished mark whose live heap passed fraction (0 to 1] of limit bytes, with the
 // heap's figures (live after that mark, in use now, the limit). limit 0 or fn null: none. The

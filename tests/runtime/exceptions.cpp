@@ -339,7 +339,7 @@ void depth_and_traceback()
         const std::uint32_t before = ctx().depth;
         (void)down(Int(0));
         expect(raised_is<RecursionError>(), "RecursionError past the limit");
-        expect(deepest == static_cast<int>(ctx().depth_limit), "the deepest activation is the limit's");
+        expect(deepest == static_cast<int>(depth_limit.load()), "the deepest activation is the limit's");
         expect(ctx().depth == before, "the depth is back after the exception left every frame");
         BaseException* e = take_raised();
         int entries = 0;
@@ -348,7 +348,7 @@ void depth_and_traceback()
             ++entries;
             lines_ok = lines_ok && t->line == 3 && t->function != nullptr && std::string(t->function->name) == "down";
         }
-        expect(entries == static_cast<int>(ctx().depth_limit) - 1 + 0 || entries == static_cast<int>(ctx().depth_limit),
+        expect(entries == static_cast<int>(depth_limit.load()) - 1 + 0 || entries == static_cast<int>(depth_limit.load()),
                "one entry per frame the RecursionError passed");
         expect(lines_ok, "each entry names its function and line");
 

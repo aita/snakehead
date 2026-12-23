@@ -10,7 +10,7 @@
      runtime (an omitted one missing(): its default here), converted to their types, and its
      result boxed;
    - class attributes (class C: x = 1): the module variables _dyncls_C__x (Semantic.Dynamic);
-   - what @dataclass generates (__repr__, __eq__, __hash__): which it has, and the
+   - what @dataclass generates (__repr__, __eq__, the order methods, __hash__): which it has, and the
      fields each takes, for the runtime to run (its own of the same name are among the methods);
    - extras: on the root of a chain of plain classes, the member dyn_attrs_ where an object keeps
      the attributes set after __init__ (`p.y = 5`), as the VM's "<attrs>" field.

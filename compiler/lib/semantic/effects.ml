@@ -277,6 +277,8 @@ let runtime_raises (call : bcpp) =
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
+  | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
+  | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
   | "snakehead::time::sleep" -> [ value_error; overflow ]   (* a negative time; one past the clock's range *)
   | "ljust" | "rjust" | "center" -> [ type_error ]
   | "find" | "count" -> [ value_error; type_error ]
@@ -797,6 +799,13 @@ let rec expr_raises (e : expr) =
   | Comp (b, _) -> block_raises b
   | _ -> sub (children e)
 
+(* Whether a handler never runs: the compiler's own around a generator expression (Check.genexp_body),
+   over a body raising ([raised]) no StopIteration. Not a program's own `except StopIteration`: what a
+   yield in its body may raise (throw(), a with around a @contextmanager) is in no such set. *)
+and idle_handler raised (h : handler) =
+  (match h.hvar with Some v -> Context.Hidden.is_genexp_stop v.vname | None -> false)
+  && not (List.exists (fun c -> subclass c Exceptions.stop_iteration || subclass Exceptions.stop_iteration c) raised)
+
 (* a with's __exit__, and the truth of what it returned *)
 and exit_raises (exit_ : meth) =
   union (callee_raises (Method exit_)) (Option.fold ~none:[] ~some:expr_raises (exit_truth exit_))
@@ -823,8 +832,9 @@ and stmt_raises_ (s : stmt) =
        exception class of the host's own (host_exceptions), such as a scheduler's cancellation *)
     | _ -> union own (union !any_generator_raises (host_exceptions ())))
   | Try (b, hs, o, f) ->
-    let escaping = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) (block_raises b) in
-    List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
+    let raised = block_raises b in
+    let escaping = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) raised in
+    List.fold_left union escaping (List.map (fun h -> if idle_handler raised h then [] else block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
   | With (_, _, enter, exit, body) ->
     union own (union (callee_raises (Method enter)) (union (exit_raises exit) (block_raises body)))
   | BaseInit (m, _, _) -> union own (match base_init_runs m with Some r -> r.mraises | None -> [])
@@ -1233,7 +1243,7 @@ and stmt_raise_site want (s : stmt) =
   match s.s with
   | Try (b, hs, o, f) ->
     let uncaught = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) want in
-    first (block_raise_site uncaught b) (lazy (first_of (block_raise_site want) (List.map (fun h -> h.hbody) hs @ [ o; f ])))
+    first (block_raise_site uncaught b) (lazy (first_of (block_raise_site want) (List.filter_map (fun h -> if idle_handler (block_raises b) h then None else Some h.hbody) hs @ [ o; f ])))
   | _ ->
     first (first_of (expr_raise_site want) (stmt_exprs s)) (lazy (
         match List.filter (fun c -> List.memq c want) (stmt_own_raises s) with

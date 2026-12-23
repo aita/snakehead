@@ -150,7 +150,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   - Not supported yet: in a class body, a default value, a decorator or a class's bases.
 - A generator expression as the one argument of `sum`, `min`, `max`, `sorted`, `list`, `set` and
   `str.join`, which take all its elements before doing anything else, is the list (set)
-  comprehension it amounts to. `any()` and `all()` (of a generator expression, a list or any
+  comprehension it amounts to. A StopIteration raised inside one (and inside those below) becomes
+  `RuntimeError("generator raised StopIteration")`, as in a generator (`Check.genexp_body`; where nothing
+  in it may raise one, the code has no trace of it: `Effects.idle_handler`). One that the consumer's
+  work raises (a set's `__hash__` and `__eq__`, the `__bool__` that `any()` tests) leaves as it is.
+  `any()` and `all()` (of a generator expression, a list or any
   iterable) are a loop that stops at the first true (false) element, as CPython stops taking
   elements; with several `for`s the outer loops stop too. `min()` and `max()` of a generator
   expression with `key=` are rejected: CPython calls the key between the elements.
@@ -351,6 +355,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `range(256)` is a ValueError fault), `bytes(b)` of a bytes or a bytearray, `bytes(s, encoding)`
   and `bytes(s, encoding=..., errors="strict")`; `bytearray(...)` alike. `bytes.fromhex(s)` and
   `bytearray.fromhex(s)` (CPython's whitespace rules and messages).
+- **`n.to_bytes(length=1, byteorder="big", *, signed=False)`** of an int of any size (or a bool), with
+  CPython's errors (`snakehead::int_to_bytes`).
 - **Operations**: `len`, indexing (an `int`; IndexError fault), slicing with or without a step
   (the same type), `for x in b` (ints), `in` of an int or of a bytes-like part, `==`, `!=`, `<`,
   `<=`, `>`, `>=` and chains (bytes and bytearray compare with each other, byte by byte), `+` (the
@@ -471,6 +477,11 @@ name's type declared. A str is rejected, as mypy does (`str-unpack`), and a Name
 supported yet. Dynamic code unpacks at run time (`unpack:1*2`: one target before the star, two
 after). `tests/cases/star_targets.py`, `tests/cases/star_targets_module.py`,
 `tests/vm/cases/dynamic_star_targets.py`, `tests/rejects/unpack_starred_*.py`.
+
+**Stars in a list display** (`[a, *xs, b]`): a new list of the first items, extended by each part where
+it is written (`Check.starred_list`): a list a star names as it is, what any other iterable a `for`
+loop takes gives. Without a type expected, every part must fit the element type of one of them (no int
+becomes a float: annotate the variable). A star in a set or tuple display is not supported.
 
 `tuple(x)` makes a tuple of a list's items as they are then (`snakehead::to_tuple`, which
 copies them: a later change to the list does not reach it), of another iterable's (below), and of
@@ -653,6 +664,13 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   with equality, Dicts and sets).
 - `issubclass(C, B)` of class names (a class is not a value in compiled code) is answered when
   the program is compiled; `issubclass(C, (B, D))` too. Anything else is rejected.
+- **`next(e for x in xs if c)`**, with a default or without: the loops, left at the first element
+  (a comprehension of its own kind, `Check.next_of_genexp`), StopIteration or the default where there
+  is none. CPython evaluates the first iterable, then the default, then runs the loops. Where the
+  default is neither a constant nor a local this function alone assigns, the iterable is held in a
+  hidden local first (`Check.hold_iterable`); an iterator made in the expression (a generator's
+  call, an object with `__iter__`) cannot be, and is a compile-time error: assign it to a variable.
+  Not in a module of dynamic code yet.
 - `iter(xs)`, `reversed(xs)`, `map(f, xs, ...)`, `filter(f, xs)`, `zip(xs, ...)` and
   `enumerate(xs, start)` give iterators: script-heap
   objects with a generator's protocol (`snakehead::Iterator<T>`), so they are `Iterator[T]` values
