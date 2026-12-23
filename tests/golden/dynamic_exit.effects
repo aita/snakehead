@@ -14,7 +14,7 @@ Bools.__enter__: noraise; noalloc
 Bools.__exit__: noraise; noalloc
 Nones.__enter__: noraise; noalloc
 Nones.__exit__: noraise; noalloc
-Keep.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 130 allocates a list
+Keep.__init__: noraise; may allocate: line 130 allocates a list
 Keep.__enter__: noraise; noalloc
 Keep.__exit__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 136 runs a dynamic operation, which may do anything
 keep: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 143 runs a dynamic operation, which may do anything

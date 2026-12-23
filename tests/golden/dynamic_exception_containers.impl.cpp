@@ -112,42 +112,37 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_exception_containers.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L15: f([1, "a"])
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("a"))})});
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
+    ::snk::dynamic_exception_containers::f(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
+                                                                                          snakehead::box(snakehead::str("a"))}));
     SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    // L16: f({"a": 1})
+    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict_of",
+                                                {snakehead::box(snakehead::str("a")), snakehead::box(snakehead::Int(1))});
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     ::snk::dynamic_exception_containers::f(tmp_1);
-    SNK_CHECK(15);
-    // L16: f({"a": 1})
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict_of",
-                                                {snakehead::box(snakehead::str("a")), snakehead::box(snakehead::Int(1))});
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_exception_containers::f(tmp_2);
     SNK_CHECK(16);
     // L17: f({1: 2.5})
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict_of",
+    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict_of",
                                                 {snakehead::box(snakehead::Int(1)), snakehead::box(2.5)});
-    snakehead::shadow::root<2>(snk_roots_, tmp_3);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_exception_containers::f(tmp_3);
+    ::snk::dynamic_exception_containers::f(tmp_2);
     SNK_CHECK(17);
     // L18: f({1})
-    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_of",
+    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_of",
                                                 {snakehead::box(snakehead::Int(1))});
-    snakehead::shadow::root<3>(snk_roots_, tmp_4);
+    snakehead::shadow::root<2>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_exception_containers::f(tmp_4);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    ::snk::dynamic_exception_containers::f(tmp_3);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(18);
     ::snk::dynamic_exception_containers::f(snakehead::box(std::pair<snakehead::Any,
                                                           snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))}));

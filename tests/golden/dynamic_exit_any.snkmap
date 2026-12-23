@@ -58,15 +58,15 @@ l 392 400
 429 48 raise OSError("o")
 l 426 431
 433 47 with M():
-435 50 o = [M(), T(), V()]
-444 51 for m in o:
-458 52 print(m.__exit__(None, None, None))
-471 51 for m in o:
-472 53 try:
-475 54 go(T())
-l 473 478
-480 56 print("out", repr(e))
-l 479 482
-483 53 try:
-f 331 484 1 <module>
-487 0 
+434 50 o = [M(), T(), V()]
+440 51 for m in o:
+454 52 print(m.__exit__(None, None, None))
+466 51 for m in o:
+467 53 try:
+470 54 go(T())
+l 468 473
+475 56 print("out", repr(e))
+l 474 477
+478 53 try:
+f 331 479 1 <module>
+482 0 

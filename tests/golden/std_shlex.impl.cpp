@@ -58,10 +58,9 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::str line = "cp -r 'my file' \"it's here\" a\\ b --to=x # why";
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::Any,
-              snakehead::str, snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
-              ::snk::shlex::shlex*, std::variant<snakehead::str, std::monostate>);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::str, snakehead::shadow::ErasedWide, snakehead::str, ::snk::shlex::shlex*,
+              std::variant<snakehead::str, std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, line);
     snakehead::list<snakehead::str> words = ::snk::shlex::split(line, false, true);
     snakehead::shadow::root<1>(snk_roots_, words);
@@ -72,54 +71,47 @@ void main()
     snakehead::shadow::safe_point();
     // L20: print(shlex.split(line, comments=True))
     snakehead::list<snakehead::str> split_1 = ::snk::shlex::split(line, true, true);
-    snakehead::shadow::root<2>(snk_roots_, split_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(20);
     snakehead::print(split_1);
-    snakehead::shadow::root<2>(snk_roots_, split_1);
     snakehead::shadow::safe_point();
     // L21: print(shlex.split("a 'b' \"c\"", posix=False))
     snakehead::list<snakehead::str> split_2 = ::snk::shlex::split("a 'b' \"c\"", false, false);
-    snakehead::shadow::root<3>(snk_roots_, split_2);
     SNK_CHECK(21);
     snakehead::print(split_2);
-    snakehead::shadow::root<3>(snk_roots_, split_2);
     snakehead::shadow::safe_point();
-    // L22: joined: str = shlex.join(["echo", "two words", "", "it's", "x=1", "é"])
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("echo")), snakehead::box(snakehead::str("two words")), snakehead::box(snakehead::str("")), snakehead::box(snakehead::str("it's")), snakehead::box(snakehead::str("x=1")), snakehead::box(snakehead::str("é"))})});
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::str joined = ::snk::shlex::join(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("echo")),
+                                                                                              snakehead::box(snakehead::str("two words")),
+                                                                                              snakehead::box(snakehead::str("")),
+                                                                                              snakehead::box(snakehead::str("it's")),
+                                                                                              snakehead::box(snakehead::str("x=1")),
+                                                                                              snakehead::box(snakehead::str("é"))}));
+    snakehead::shadow::root<2>(snk_roots_, joined);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
-    snakehead::str joined = ::snk::shlex::join(tmp_1);
-    snakehead::shadow::root<5>(snk_roots_, joined);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(22);
     // L23: print(joined, shlex.split(joined))
     snakehead::list<snakehead::str> split_3 = ::snk::shlex::split(joined, false, true);
     SNK_CHECK(23);
     snakehead::print(joined, split_3);
-    snakehead::shadow::root<5>(snk_roots_, joined);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, joined);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     // L24: print(shlex.quote("safe-name_1.0"), shlex.quote("a;b"))
     snakehead::str quote_1 = ::snk::shlex::quote("safe-name_1.0");
-    snakehead::shadow::root<6>(snk_roots_, quote_1);
+    snakehead::shadow::root<3>(snk_roots_, quote_1);
     SNK_CHECK(24);
     snakehead::str quote_2 = ::snk::shlex::quote("a;b");
     SNK_CHECK(24);
     snakehead::print(quote_1, quote_2);
-    snakehead::shadow::root<6>(snk_roots_, quote_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, quote_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_2 = snakehead::list<snakehead::str>{"open 'quote", "end \\"};
-        snakehead::shadow::root<7>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_2);
         for (snakehead::str bad : snk_held_2) {
-            snakehead::shadow::root<8>(snk_roots_, bad);
+            snakehead::shadow::root<5>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(25);
             snakehead::try_(
@@ -140,7 +132,7 @@ void main()
                                                         snakehead::box(snakehead::str("a && b; c | d > e")),
                                                         snakehead::Any(), false,
                                                         snakehead::box(true));
-    snakehead::shadow::root<9>(snk_roots_, lexer);
+    snakehead::shadow::root<6>(snk_roots_, lexer);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
     lexer->whitespace_split = true;
@@ -149,15 +141,15 @@ void main()
     SNK_CHECK(32);
     snakehead::print(tokens_1);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<9>(snk_roots_,
+    snakehead::shadow::root<6>(snk_roots_,
                                lexer = snakehead::init_rooted(snakehead::make<::snk::shlex::shlex>(), snakehead::box(snakehead::str("one two\nthree")), snakehead::Any(), true, snakehead::box(false)));
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> first = lexer->get_token();
-    snakehead::shadow::root<10>(snk_roots_, first);
+    snakehead::shadow::root<7>(snk_roots_, first);
     SNK_CHECK(34);
     snakehead::print(::snk::std_shlex::union_text_(first), lexer->lineno);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     lexer->push_token("back");
     SNK_CHECK(36);
@@ -165,7 +157,7 @@ void main()
     snakehead::list<snakehead::str> tokens_2 = ::snk::std_shlex::tokens(lexer);
     SNK_CHECK(37);
     snakehead::print(tokens_2, lexer->lineno);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

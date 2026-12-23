@@ -11,11 +11,11 @@ file dynamic_exception_containers.impl.cpp dynamic_exception_containers.py
 84 12 print(repr(e), str(e), e)
 f 29 107 6 f
 110 15 f([1, "a"])
-125 16 f({"a": 1})
-133 17 f({1: 2.5})
-141 18 f({1})
-152 19 f((1, 2))
-156 20 f(None)
-159 21 f(3)
-f 111 162 1 <module>
-165 15 f([1, "a"])
+121 16 f({"a": 1})
+129 17 f({1: 2.5})
+137 18 f({1})
+147 19 f((1, 2))
+151 20 f(None)
+154 21 f(3)
+f 111 157 1 <module>
+160 15 f([1, "a"])

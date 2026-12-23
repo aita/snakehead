@@ -274,13 +274,13 @@ bytes::bytes(std::string_view raw) : o_(raw.empty() ? nullptr : new_bytes_object
 
 bytes bytes::make_count(Int n)
 {
-    if (n.value() < 0) [[unlikely]] {
+    if (n.repeat_count() < 0) [[unlikely]] {
         detail::defer_fault(FaultKind::ValueError, "negative count", 14);
         return bytes();
     }
-    if (!bytes_fit(static_cast<std::uint64_t>(n.value()), max_bytes_object, "byte string is too large")) [[unlikely]]
+    if (!bytes_fit(static_cast<std::uint64_t>(n.repeat_count()), max_bytes_object, "byte string is too large")) [[unlikely]]
         return bytes();
-    return bytes(std::string(static_cast<std::size_t>(n.value()), '\0'));
+    return bytes(std::string(static_cast<std::size_t>(n.repeat_count()), '\0'));
 }
 
 bytes bytes::make_ints(const list<Int>& xs)
@@ -288,7 +288,7 @@ bytes bytes::make_ints(const list<Int>& xs)
     std::string out;
     out.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
-        if (static_cast<std::uint64_t>(x.clamped()) > 255) [[unlikely]] {
+        if (!detail::is_byte(x)) [[unlikely]] {
             detail::defer_fault(FaultKind::ValueError, "bytes must be in range(0, 256)", 30);
             return bytes();
         }
@@ -300,13 +300,13 @@ bytes bytes::make_ints(const list<Int>& xs)
 bytearray bytearray::make_count(Int n)
 {
     bytearray out;
-    if (n.value() < 0) [[unlikely]] {
+    if (n.repeat_count() < 0) [[unlikely]] {
         detail::defer_fault(FaultKind::ValueError, "negative count", 14);
         return out;
     }
-    if (!bytes_fit(static_cast<std::uint64_t>(n.value()), UINT64_MAX, nullptr)) [[unlikely]]
+    if (!bytes_fit(static_cast<std::uint64_t>(n.repeat_count()), UINT64_MAX, nullptr)) [[unlikely]]
         return out;
-    out.o_->items.assign(static_cast<std::size_t>(n.value()), 0);
+    out.o_->items.assign(static_cast<std::size_t>(n.repeat_count()), 0);
     return out;
 }
 
@@ -315,7 +315,7 @@ bytearray bytearray::make_ints(const list<Int>& xs)
     bytearray out;
     out.o_->items.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
-        if (static_cast<std::uint64_t>(x.clamped()) > 255) [[unlikely]] {
+        if (!detail::is_byte(x)) [[unlikely]] {
             detail::defer_fault(FaultKind::ValueError, "byte must be in range(0, 256)", 29);
             return out;
         }
@@ -668,7 +668,7 @@ std::vector<std::string_view> bytes_split(std::string_view s, std::string_view s
     return out;
 }
 
-std::string bytes_repr(std::string_view s)
+std::string bytes_repr(std::string_view s, bool array)
 {
     // single quotes unless the bytes hold one and no double quote, as CPython chooses
     const char quote = s.find('\'') != std::string_view::npos && s.find('"') == std::string_view::npos ? '"' : '\'';
@@ -676,7 +676,8 @@ std::string bytes_repr(std::string_view s)
     out += quote;
     for (const char ch : s) {
         const auto c = static_cast<unsigned char>(ch);
-        if (c == static_cast<unsigned char>(quote) || c == '\\') {
+        // (CPython's bytearray escapes a ' between double quotes too)
+        if (c == static_cast<unsigned char>(quote) || c == '\\' || (array && c == '\'')) {
             out += '\\';
             out += ch;
         } else if (c == '\t')
@@ -830,15 +831,15 @@ std::int64_t compare_bytes(std::string_view a, std::string_view b)
 
 std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
 {
-    if (times.count() <= 0 || s.empty())
+    if (times.repeat_count() <= 0 || s.empty())
         return std::string();
     // CPython: a bytes past 2**63 - 1 is an OverflowError, a bytearray's a MemoryError
-    const std::uint64_t count = request_bytes(s.size(), static_cast<std::uint64_t>(times.value()));
+    const std::uint64_t count = request_bytes(s.size(), static_cast<std::uint64_t>(times.repeat_count()));
     if (!bytes_fit(count, of_bytes ? std::uint64_t{INT64_MAX} : UINT64_MAX, "repeated bytes are too long")) [[unlikely]]
         return std::string();
     std::string out;
-    out.reserve(s.size() * static_cast<std::size_t>(times.value()));
-    for (std::int64_t k = 0; k < times.value(); ++k)
+    out.reserve(s.size() * static_cast<std::size_t>(times.repeat_count()));
+    for (std::int64_t k = 0; k < times.repeat_count(); ++k)
         out += s;
     return out;
 }
@@ -1019,7 +1020,7 @@ str repr(const bytearray& b) { return str(to_text(b)); }
 
 std::string to_text(const bytes& b) { return detail::bytes_repr(b.view()); }
 
-std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_repr(b.view()) + ")"; }
+std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_repr(b.view(), true) + ")"; }
 
 std::int64_t detail::hash_binary(const bytes& b)
 {

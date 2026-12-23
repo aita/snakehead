@@ -865,7 +865,7 @@ let to_any loc (e : expr) =
      stays a bool, an object keeps its own class) *)
   | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y
   (* a typed list in dynamic code (str.split()'s): a list[Any] of its elements, a copy *)
-  | _, TList t when dynamic_now () && unboxable t = None -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
+  | _, TList t when dynamic_now () && t <> TAny && unboxable t = None -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
   (* a typed list of typed tuples: a list[Any] of tuples of Anys, a copy (box_as) *)
   | _, TList (TTuple ts) when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
@@ -1073,6 +1073,20 @@ let bool_as_int_hint (target : ty) (t : ty) =
     ": a bool where an int is expected is not supported yet (a compiled int cannot hold a bool, which CPython keeps and prints as True); write int(x), or annotate it bool"
   else ""
 
+(* A value held as the Protocol [p] (a wrapper of its object) where the union [ts] also has a class
+   that conforms to it: what the object is of is not known here, and isinstance(x, C) of the union
+   would answer by its member, False. [known]: the classes it was asked about before. *)
+let no_hidden_member loc (ts : ty list) ?(known = []) (p : cls) =
+  List.iter (function
+      | TClass c when not (is_protocol c) && not (List.exists (equal_ty (TClass c)) known) && conform_error c p = None ->
+        error loc "a value held as the Protocol %s where %s is expected is not supported yet: it may be a %s, which isinstance() would not see"
+          p.cname (ty_name (TUnion ts)) c.cname
+      | _ -> ()) ts
+
+(* The members [us] of a union as [ts], which has more *)
+let widened_union loc ts us =
+  List.iter (function TClass p when is_protocol p -> no_hidden_member loc ts ~known:us p | _ -> ()) us
+
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
   else
@@ -1105,6 +1119,13 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     match conform_error c p with
     | None -> expect_ty loc ~target (erase p e)
     | Some why -> error loc "%s does not conform to the Protocol %s: %s" (ty_name e.ty) p.cname why)
+  | TUnion ts, _ when (match (e.ty, class_of_value e.ty) with
+      | TVar _, Some p -> is_protocol p && List.exists (equal_ty (TClass p)) ts
+      | _ -> false) ->
+    (* a Protocol parameter's value (of the class the call gave) as the union's Protocol *)
+    let p = Option.get (class_of_value e.ty) in
+    no_hidden_member loc ts p;
+    expect_ty loc ~target (erase p e)
   | _ when (match e.ty with TVar n -> not (equal_ty target e.ty) && (match bound_of n with Some (TBound _) -> true | _ -> false) | _ -> false) ->
     expect_ty loc ~target (as_bound e)   (* a bounded type parameter's value where its bound is expected *)
   | (TInt | TStr), _ when (match e.ty with TEnum { ekind = EIntEnum | EStrEnum | EIntFlag; _ } -> true | _ -> false)
@@ -1135,6 +1156,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   | TFixed _, IfExp (c, a, b) when (match (a.e, b.e) with Widen _, Widen _ -> true | _ -> false) ->
     mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b)) target e.loc
   | TUnion ts, _ when (match e.ty with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us && not (equal_ty target e.ty) | _ -> false) ->
+    widened_union loc ts (match e.ty with TUnion us -> us | _ -> []);
     mk (WidenUnion e) target e.loc   (* a union of some of the members *)
   | TUnion ts, _ when (match List.assq_opt e fctx.narrowed_reads with
       | Some (TUnion us) -> List.for_all (fun u -> List.exists (equal_ty u) ts) us && not (equal_ty target e.ty)
@@ -1142,7 +1164,10 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* narrowed to some members, which the union expected has: as that union *)
     let us = match List.assq_opt e fctx.narrowed_reads with Some (TUnion us) -> us | _ -> assert false in
     if List.for_all (fun t -> List.exists (equal_ty t) us) ts then mk (UnionCast e) target e.loc
-    else mk (WidenUnion (mk (UnionCast e) (TUnion us) e.loc)) target e.loc
+    else begin
+      widened_union loc ts us;
+      mk (WidenUnion (mk (UnionCast e) (TUnion us) e.loc)) target e.loc
+    end
   | TTuple ts, _ when (match e.ty with TClass c -> is_namedtuple c && nt_fits c ts | _ -> false) ->
     (* mypy allows it, but CPython keeps the NamedTuple (its repr is Point(x=1, y=2)), which a
        compiled tuple would not be *)
@@ -1154,7 +1179,9 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | [] -> None
       | m :: rest -> if assignable ~target:m e.ty then Some (i, m) else find (i + 1) rest in
     match find 0 ts with
-    | Some (k, m) -> mk (ToUnion (k, expect_ty loc ~target:m e)) target e.loc
+    | Some (k, m) ->
+      (match m with TClass p when is_protocol p -> no_hidden_member loc ts p | _ -> ());
+      mk (ToUnion (k, expect_ty loc ~target:m e)) target e.loc
     | None when e.ty = TInt && List.mem TFloat ts ->
       (* an int where float | ... is expected: converted, as below *)
       let k = Option.get (List.find_index (fun t -> t = TFloat) ts) in

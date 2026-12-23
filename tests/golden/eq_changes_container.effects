@@ -1,0 +1,9 @@
+World.__init__: noraise; may allocate: line 5 allocates a list
+Item.__init__: noraise; noalloc
+Item.__eq__: may raise ValueError, AssertionError; may allocate: line 19 makes an int that has no range (`W.calls` is a field of plain int), which may be a big int, which allocates
+Item.__hash__: noraise; noalloc
+Item.__repr__: noraise; may allocate: line 40 allocates a str
+attempt: may raise ValueError, AssertionError; may allocate: line 45 allocates a list
+main: may raise ValueError, AssertionError; may allocate: line 74 allocates a list
+$init: may raise ValueError, AssertionError; may allocate: line 11 allocates a World object (it escapes: stored in a module variable at line 11)
+$start: may raise ValueError, AssertionError; may allocate: line 11 calls $init, which allocates a World object (it escapes: stored in a module variable at line 11) (line 11)

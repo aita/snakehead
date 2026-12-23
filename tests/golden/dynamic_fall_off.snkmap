@@ -42,11 +42,11 @@ f 191 226 18 tried
 f 229 245 35 inner
 253 34 def outer(n):
 258 35 def inner(m):
-264 39 return [inner(0), inner(1)]
-f 254 282 34 outer
-285 42 print(sign(2), sign(-1), sign(0))
-317 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
-347 44 print(tried("12"), tried("x"))
-362 45 print(Box(5).get(1), Box(5).get(0), outer(3))
-f 286 392 1 <module>
-395 42 print(sign(2), sign(-1), sign(0))
+263 39 return [inner(0), inner(1)]
+f 254 273 34 outer
+276 42 print(sign(2), sign(-1), sign(0))
+310 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
+327 44 print(tried("12"), tried("x"))
+342 45 print(Box(5).get(1), Box(5).get(0), outer(3))
+f 277 372 1 <module>
+375 42 print(sign(2), sign(-1), sign(0))

@@ -205,7 +205,7 @@ public:
     }
     SNAKEHEAD_INLINE T pop(Int index) const
     {
-        const std::size_t i = position(index.value(), "pop index out of range");   // (a big one: OverflowError)
+        const std::size_t i = position(index.value(), o_->items.empty() ? "pop from empty list" : "pop index out of range");
         moving();
         T v = Slot::get(o_->items[i]);
         o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
@@ -215,7 +215,7 @@ public:
     // del xs[i]
     SNAKEHEAD_INLINE void erase(Int index) const
     {
-        const std::size_t i = position(index, "list assignment index out of range");
+        const std::size_t i = position(index.index(), "list assignment index out of range");
         moving();
         o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
     }
@@ -328,7 +328,7 @@ public:
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, const list& values) const
     {
         check_step(step);
-        if (step.value() != 1) {
+        if (step != Int(1)) {
             const std::int64_t count = slice_range(start, stop, step, size().value()).count;
             if (values.size().value() != count) [[unlikely]]
                 fault_slice_size(values.size().value(), count);
@@ -468,7 +468,7 @@ public:
     // at the program's line, before anything is allocated
     static SNAKEHEAD_INLINE std::uint64_t checked_repeat(std::size_t size, Int n)
     {
-        const std::uint64_t count = request_bytes(size, n.count() > 0 ? static_cast<std::uint64_t>(n.value()) : 0);
+        const std::uint64_t count = request_bytes(size, n.repeat_count() > 0 ? static_cast<std::uint64_t>(n.repeat_count()) : 0);
         check_request(request_bytes(count, 8), request_bytes(count, sizeof(typename detail::ListSlot<T>::type)));
         return count;
     }
@@ -569,10 +569,9 @@ private:
                 return static_cast<std::int64_t>(i);
         return -1;
     }
-    SNAKEHEAD_INLINE std::size_t position(Int index, const char* message) const
+    SNAKEHEAD_INLINE std::size_t position(std::int64_t i, const char* message) const
     {
         const auto n = static_cast<std::int64_t>(o_->items.size());
-        std::int64_t i = index.index();
         if (i < 0)
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]

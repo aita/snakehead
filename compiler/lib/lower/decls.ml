@@ -1353,7 +1353,20 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       [ C.DText (Printf.sprintf "static const bool %s_%s_registered_ = snakehead::register_exception_%s(&%s::descriptor, [](snakehead::BaseException* e) -> snakehead::str { return static_cast<%s*>(e)->%s(); });"
                    var what what cn cn (method_cpp_name me)) ]
     | _ -> [] in
-  let exc_str = exc_text "str" @ exc_text "repr" in
+  (* the same of a class whose objects the args of an exception may hold, which its text shows
+     (Effects.held_classes); a dataclass's generated __repr__ too *)
+  let held_text what =
+    let own = match List.find_opt (fun (me : meth) -> me.mname = "__" ^ what ^ "__") c.methods with
+      | Some me when List.memq (generic_of c) !Semantic.Effects.held_classes -> Some (method_cpp_name me)
+      | None when what = "repr" && gen_repr c && Semantic.Effects.held_by_generated c -> Some "repr_"
+      | _ -> None in
+    match own with
+    | Some name when head = "" && (not c.value) && not (Hir.subclass c Semantic.Exceptions.base_exc) ->
+      let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn in
+      [ C.DText (Printf.sprintf "static const bool %s_%s_registered_ = snakehead::register_object_%s(&%s::descriptor, [](snakehead::Object* o) -> snakehead::str { return static_cast<%s*>(o)->%s(); });"
+                   var what what cn cn name) ]
+    | _ -> [] in
+  let exc_str = exc_text "str" @ exc_text "repr" @ held_text "str" @ held_text "repr" in
   let defs = List.concat_map (fun me ->
       if out_of_line || me.mmono <> [] then snd (lower_method ~out_of_line m src c me) else []) methods in
   (* reflection's member table (step 1b), once the program reflects: before the

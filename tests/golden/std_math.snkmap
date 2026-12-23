@@ -234,84 +234,87 @@ file math.impl.cpp ../../stdlib/math.py
 1336 710 def _bit_length(n: int) -> int:
 1338 712 return n.bit_length()
 1347 715 def isqrt(n: int, /) -> int:
-1353 717 if n < 0:
-1355 718 raise ValueError("isqrt() argument must be nonnegative")
-1358 719 if n == 0:
-1359 720 return 0
-1361 721 c = (_bit_length(n) - 1) // 2
-1364 722 a = 1
-1366 723 d = 0
-1374 724 for s in reversed(range(_bit_length(c))):
-1386 725 prev = d
-1391 726 d = c >> s
-1396 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-1407 729 return a - 1 if a > n // a else a
-1424 732 def comb(n: int, k: int, /) -> int:
-1434 745 if n < 0:
-1436 746 raise ValueError("n must be a non-negative integer")
-1439 747 if k < 0:
-1441 748 raise ValueError("k must be a non-negative integer")
-1444 749 if k > n:
-1445 750 return 0
-1447 751 k = min(k, n - k)
-1448 756 factors = [n - k + j for j in range(1, k + 1)]
-1485 757 composite = [False] * (k + 1)
-1487 758 first = n - k + 1
-1510 759 for p in range(2, k + 1):
-1530 760 if composite[p]:
-1531 761 continue
-1533 762 m = 2 * p
-1534 763 while m <= k:
-1535 764 composite[m] = True
-1536 765 m += p
-1538 766 e = 0
-1540 767 q = k
-1541 768 while q > 0:
-1542 769 q //= p
-1545 770 e += q
-1548 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
-1554 772 while e > 0:
-1558 773 while e > 0 and factors[j] % p == 0:
-1567 774 factors[j] //= p
-1570 775 e -= 1
-1573 776 j += p
-1578 760 if composite[p]:
-1579 761 continue
-1581 762 m = 2 * p
-1582 763 while m <= k:
-1583 764 composite[m] = True
-1584 765 m += p
-1586 766 e = 0
-1588 767 q = k
-1589 768 while q > 0:
-1590 769 q //= p
-1593 770 e += q
-1596 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
-1602 772 while e > 0:
-1606 773 while e > 0 and factors[j] % p == 0:
-1615 774 factors[j] //= p
-1618 775 e -= 1
-1621 776 j += p
-1625 777 r = 1
-1626 778 for f in factors:
-1627 779 r *= f
-1629 780 return r
-1643 783 def perm(n: int, k: int | None = None, /) -> int:
-1650 795 if k is None:
-1652 796 return factorial(n)
-1656 797 if n < 0:
-1658 798 raise ValueError("n must be a non-negative integer")
-1661 799 if k < 0:
-1664 800 raise ValueError("k must be a non-negative integer")
-1669 801 if k > n:
-1671 802 return 0
-1675 804 r = 1
-1679 805 for i in range(k):
-1701 806 r *= n - i
-1708 807 return r
-1712 46 inf: Final = float("inf")
-1721 47 nan: Final = float("nan")
-1728 46 inf: Final = float("inf")
+1354 717 if n < 0:
+1356 718 raise ValueError("isqrt() argument must be nonnegative")
+1359 719 if n == 0:
+1360 720 return 0
+1362 721 c = (_bit_length(n) - 1) // 2
+1365 722 a = 1
+1367 723 d = 0
+1375 724 for s in reversed(range(_bit_length(c))):
+1397 725 prev = d
+1402 726 d = c >> s
+1407 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+1425 725 prev = d
+1430 726 d = c >> s
+1435 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+1448 729 return a - 1 if a > n // a else a
+1465 732 def comb(n: int, k: int, /) -> int:
+1475 745 if n < 0:
+1477 746 raise ValueError("n must be a non-negative integer")
+1480 747 if k < 0:
+1482 748 raise ValueError("k must be a non-negative integer")
+1485 749 if k > n:
+1486 750 return 0
+1488 751 k = min(k, n - k)
+1489 756 factors = [n - k + j for j in range(1, k + 1)]
+1526 757 composite = [False] * (k + 1)
+1528 758 first = n - k + 1
+1551 759 for p in range(2, k + 1):
+1571 760 if composite[p]:
+1572 761 continue
+1574 762 m = 2 * p
+1575 763 while m <= k:
+1576 764 composite[m] = True
+1577 765 m += p
+1579 766 e = 0
+1581 767 q = k
+1582 768 while q > 0:
+1583 769 q //= p
+1586 770 e += q
+1589 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
+1595 772 while e > 0:
+1599 773 while e > 0 and factors[j] % p == 0:
+1608 774 factors[j] //= p
+1611 775 e -= 1
+1614 776 j += p
+1619 760 if composite[p]:
+1620 761 continue
+1622 762 m = 2 * p
+1623 763 while m <= k:
+1624 764 composite[m] = True
+1625 765 m += p
+1627 766 e = 0
+1629 767 q = k
+1630 768 while q > 0:
+1631 769 q //= p
+1634 770 e += q
+1637 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
+1643 772 while e > 0:
+1647 773 while e > 0 and factors[j] % p == 0:
+1656 774 factors[j] //= p
+1659 775 e -= 1
+1662 776 j += p
+1666 777 r = 1
+1667 778 for f in factors:
+1668 779 r *= f
+1670 780 return r
+1684 783 def perm(n: int, k: int | None = None, /) -> int:
+1691 795 if k is None:
+1693 796 return factorial(n)
+1697 797 if n < 0:
+1699 798 raise ValueError("n must be a non-negative integer")
+1702 799 if k < 0:
+1705 800 raise ValueError("k must be a non-negative integer")
+1710 801 if k > n:
+1712 802 return 0
+1716 804 r = 1
+1720 805 for i in range(k):
+1742 806 r *= n - i
+1749 807 return r
+1753 46 inf: Final = float("inf")
+1762 47 nan: Final = float("nan")
+1769 46 inf: Final = float("inf")
 file std_math.cppm std_math.py
 0 109 main()
 file std_math.impl.cpp std_math.py

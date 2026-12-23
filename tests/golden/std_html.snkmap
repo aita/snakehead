@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file html.entities.cppm ../../stdlib/html/entities.py
 file html.entities.impl.cpp ../../stdlib/html/entities.py
-24 14 name2codepoint: dict[str, int] = {
-32 275 html5: dict[str, str] = {
-34 2510 codepoint2name: dict[int, str] = {codepoint: name for name, codepoint in name2codepoint.items()}
-45 2514 entitydefs: dict[str, str] = {name: chr(codepoint) for name, codepoint in name2codepoint.items()}
-61 14 name2codepoint: dict[str, int] = {
+25 14 name2codepoint: dict[str, int] = {
+33 275 html5: dict[str, str] = {
+35 2510 codepoint2name: dict[int, str] = {codepoint: name for name, codepoint in name2codepoint.items()}
+46 2514 entitydefs: dict[str, str] = {name: chr(codepoint) for name, codepoint in name2codepoint.items()}
+62 14 name2codepoint: dict[str, int] = {
 file html.cppm ../../stdlib/html/__init__.py
 file html.impl.cpp ../../stdlib/html/__init__.py
 33 19 def escape(s: str, quote: bool = True) -> str:

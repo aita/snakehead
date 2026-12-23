@@ -43,6 +43,44 @@ const char* type_name(const Any& a);
 // None, bool, int, float or str: a value these operations know
 bool known(const Any& a);
 
+inline constexpr const char* range_past_64 = "range() of an int past 64 bits is not supported in dynamic code (Snakehead)";
+// How many values range(start, stop, step) has (step is not 0): up to 2**64 - 1
+inline std::uint64_t range_count(std::int64_t start, std::int64_t stop, std::int64_t step)
+{
+    const auto from = static_cast<std::uint64_t>(start), to = static_cast<std::uint64_t>(stop), by = static_cast<std::uint64_t>(step);
+    if (step > 0)
+        return start < stop ? (to - from - 1) / by + 1 : 0;
+    return start > stop ? (from - to - 1) / (0 - by) + 1 : 0;
+}
+// its i-th value
+inline std::int64_t range_at(std::int64_t start, std::int64_t step, std::uint64_t i)
+{
+    return static_cast<std::int64_t>(static_cast<std::uint64_t>(start) + i * static_cast<std::uint64_t>(step));
+}
+inline Int range_size(std::uint64_t n) { return Int(static_cast<std::int64_t>(n >> 1)) * Int(2) + Int(static_cast<std::int64_t>(n & 1)); }
+// range(start, stop, step)[lo:hi:by] of n values (by is not 0): its start, stop and step in out, as
+// CPython computes them (PySlice_AdjustIndices); false where one is past 64 bits
+inline bool range_slice_of(std::int64_t start, std::int64_t step, std::uint64_t n, const Bound& lo, const Bound& hi, Int by, std::int64_t (&out)[3])
+{
+    const Int size = range_size(n), low = by < Int(0) ? Int(-1) : Int(0), high = by < Int(0) ? size - Int(1) : size;
+    auto place = [&](const Bound& b, Int otherwise) {
+        if (!b.given)
+            return otherwise;
+        const Int at = b.value < 0 ? Int(b.value) + size : Int(b.value);
+        return at < low ? low : high < at ? high : at;
+    };
+    const Int from = place(lo, by < Int(0) ? high : low), to = place(hi, by < Int(0) ? low : high);
+    const Int values[3] = {Int(start) + from * Int(step), Int(start) + to * Int(step), Int(step) * by};
+    for (int i = 0; i < 3; i++) {
+        out[i] = values[i].clamped();
+        if (Int(out[i]) != values[i])
+            return false;
+    }
+    return true;
+}
+// len() of it: CPython's OverflowError past a machine integer (the fault of Int::value())
+inline std::int64_t range_len_of(std::uint64_t n) { return range_size(n).value(); }
+
 // a op b of two values they know (false otherwise: an operand is the engine's). Raises
 // CPython's error where CPython raises one (1 + "a", 1 / 0).
 // (inplace: a += b, which its error's text spells `+=`)
@@ -57,6 +95,26 @@ bool format(const Any& a, std::string_view spec, Any& out);
 bool getitem(const Any& a, const Any& key, Any& out);
 // x in a, a a str
 bool contains(const Any& a, const Any& x, bool& out);
+// x in the range of n values from start by step (a range object of dynamic code, both paths):
+// compared, not subtracted as machine integers, which may pass 64 bits
+inline bool range_holds(Int x, std::int64_t start, std::int64_t step, std::uint64_t n)
+{
+    if (n == 0)
+        return false;
+    const Int d = x - Int(start);
+    const Int at = floordiv(d, Int(step));
+    return d % Int(step) == Int(0) && at >= Int(0) && at < range_size(n);
+}
+// range(start, stop, step)[key]: false where the key is outside
+inline bool range_item(Int key, std::int64_t start, std::int64_t step, std::uint64_t n, Int& out)
+{
+    if (key < Int(0))
+        key = key + range_size(n);
+    if (key < Int(0) || key >= range_size(n))
+        return false;
+    out = Int(start) + key * Int(step);
+    return true;
+}
 
 // fmt % args: CPython's printf-style formatting of n values. arg(i) is the i-th; text(v, repr)
 // the str() (or repr()) of one these operations do not know (the engine's list, object...);
@@ -531,6 +589,9 @@ template <class Sig>
 struct fn_signature<fn<Sig>> {
     using type = Sig;
 };
+// The Tag of a function (std::integral_constant, which generated modules do not see)
+template <auto F>
+struct FunctionTag;
 template <class Tag, class Fn, class F>
 Any module_function(F f, const FuncInfo* info, typename FnBox<typename fn_signature<Fn>::type>::Thunk thunk)
 {
@@ -607,6 +668,9 @@ Any pow_mod(const Any& b, const Any& e, const Any& m);
 // A number's attribute (numerator, real), or the call of its method that takes no arguments; a
 // pair for as_integer_ratio(). False where it has none of that name
 bool number_attr(const Any& x, std::string_view name, Any& out);
+// An exception's args, and an OSError's errno, strerror and filename: its arguments, where it has two
+// to five of them, as CPython's OSError reads them; None otherwise
+bool exception_attr(Object* e, std::string_view name, Any& out);
 struct NumberResult {
     Any value, second;
     bool pair = false;

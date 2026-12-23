@@ -875,6 +875,10 @@ void main()
                      snakehead::format(snakehead::format_int(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 32u}}; return snakehead::bigint::constant_int(k); }()), "#b")));
     snakehead::shadow::safe_point();
     // L112: print(float(BIG), BIG / 3, int(1e30), int("9" * 40), int("-0x" + "f" * 20, 16), round(BIG, -25))
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()), 3, truediv_1),
+                112);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = snakehead::to_int(1e30);
     snakehead::shadow::root<7>(snk_roots_, tmp_1);
     SNK_CHECK(112);
@@ -887,8 +891,7 @@ void main()
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::to_float(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())),
-                     snakehead::truediv(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()), 3),
-                     tmp_1, tmp_2, tmp_3,
+                     truediv_1, tmp_1, tmp_2, tmp_3,
                      snakehead::round_int_digits(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()), -25));
     snakehead::shadow::root<7>(snk_roots_, tmp_1);
     snakehead::shadow::root<8>(snk_roots_, tmp_2);

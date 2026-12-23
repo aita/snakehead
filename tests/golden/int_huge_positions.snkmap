@@ -1,0 +1,173 @@
+snakehead-sourcemap 1
+file int_huge_positions.cppm int_huge_positions.py
+file int_huge_positions.impl.cpp int_huge_positions.py
+20 7 def big(sign: int) -> int:
+25 8 return sign * (2**64 + 3) * len(sys.argv)
+f 21 27 7 big
+30 11 def bounds(n: int) -> None:
+35 12 s, t = "abcab", "é漢字é漢"
+37 13 xs = [1, 2, 3, 1]
+51 14 b, ba = b"abcab", bytearray(b"abcab")
+57 15 print(s[n:], s[:n], s[1:n], s[n:3], t[n:], t[:n], t[1:n], t[n:3], s[n:n], t[::n], s[n::-1], s[:n:-1])
+136 16 print(xs[n:], xs[:n], xs[1:n], xs[n:3], xs[::n], xs[n::-1])
+177 17 print(b[n:], b[:n], b[1:n], b[::n], ba[n:], ba[:n], ba[1:n], ba[::n])
+229 18 print(s.find("a", n), s.find("b", 0, n), s.rfind("a", n), s.rfind("a", 0, n), s.count("a", n), s.count("a", 0, n))
+233 19 print(t.find("é", n), t.find("漢", 0, n), t.rfind("é", n), t.rfind("é", 0, n), t.count("é", n), t.count("é", 0, n))
+237 20 print(s.startswith("a", n), s.startswith("a", 0, n), s.endswith("b", n), s.endswith("b", 0, n))
+241 21 print(b.find(b"a", n), b.find(b"b", 0, n), b.count(b"a", n), b.startswith(b"a", n), b.endswith(b"b", 0, n), ba.find(b"a", n))
+249 22 ys = xs[:]
+253 23 ys[n:] = [7]
+257 24 print(ys)
+260 25 ys[:n] = [8, 9]
+264 26 print(ys)
+267 27 del ys[1:n]
+271 28 print(ys)
+275 29 ba[n:] = b"xy"
+279 30 print(ba)
+281 31 del ba[:n]
+286 32 print(ba)
+f 31 288 11 bounds
+291 35 def attempt(k: int, n: int) -> None:
+296 36 s, t = "abcab", "é漢字é漢"
+298 37 xs = [1, 2, 3, 1]
+309 38 b, ba = b"abcab", bytearray(b"abcab")
+314 39 if k == 0:
+315 40 print(s[n])
+317 41 elif k == 1:
+318 42 print(t[n])
+320 43 elif k == 2:
+321 44 print(xs[n])
+323 45 elif k == 3:
+324 46 xs[n] = 4
+325 47 elif k == 4:
+326 48 del xs[n]
+330 49 elif k == 5:
+332 50 print(xs.pop(n))
+340 51 elif k == 6:
+341 52 xs.insert(n, 5)
+344 53 elif k == 7:
+345 54 print(b[n])
+347 55 elif k == 8:
+348 56 print(ba[n])
+350 57 elif k == 9:
+351 58 ba[n] = 4
+352 59 elif k == 10:
+353 60 ba[0] = n
+354 61 elif k == 11:
+355 62 del ba[n]
+359 63 elif k == 12:
+361 64 print(ba.pop(n))
+369 65 elif k == 13:
+370 66 ba.insert(n, 5)
+374 67 elif k == 14:
+375 68 ba.append(n)
+377 69 elif k == 15:
+379 70 print(bytes([1, n]))
+387 71 elif k == 16:
+389 72 print(bytearray([1, n]))
+398 73 elif k == 17:
+400 74 print(bytes(n))
+409 75 elif k == 18:
+411 76 print(bytearray(n))
+420 77 elif k == 19:
+422 78 print(chr(n))
+431 79 elif k == 20:
+432 80 print(s * n)
+434 81 elif k == 21:
+435 82 print(xs * n)
+437 83 elif k == 22:
+438 84 print(b * n)
+440 85 elif k == 23:
+441 86 print(ba * n)
+443 87 elif k == 24:
+445 88 print(s.split("b", n))
+454 89 elif k == 25:
+455 90 print(s.rsplit(None, n))
+458 91 elif k == 26:
+459 92 print(s.replace("a", "x", n))
+462 93 elif k == 27:
+463 94 print(s.center(n))
+466 95 elif k == 28:
+467 96 print(s.ljust(n))
+470 97 elif k == 29:
+471 98 print(s.zfill(n))
+474 99 elif k == 30:
+476 100 print(s.expandtabs(n))
+485 101 elif k == 31:
+487 102 print(b.split(b"b", n))
+497 103 elif k == 32:
+498 104 print(b.replace(b"a", b"x", n))
+502 105 elif k == 33:
+503 106 print(b.split(None, n))
+506 107 elif k == 34:
+508 108 print(n in b)
+514 109 elif k == 35:
+515 110 ba.extend([n])
+518 111 elif k == 36:
+520 112 print(round(1.5, n))
+526 113 elif k == 37:
+527 114 xs[::n] = [3]
+531 115 print(xs)
+534 116 elif k == 38:
+535 117 del xs[::n]
+539 118 print(xs)
+542 119 elif k == 39:
+543 120 xs[n] += 1
+544 121 elif k == 40:
+545 122 ba.remove(n)
+549 123 elif k == 41:
+550 124 print("" * n, [0][:0] * n, b"" * n)
+553 125 elif k == 42:
+554 126 xs *= n
+556 127 print(xs)
+559 128 elif k == 43:
+561 129 print(b.find(n), b.count(n))
+575 130 elif k == 44:
+576 131 print(f"{n:c}")
+579 132 elif k == 45:
+581 133 print("%c" % n)
+590 134 elif k == 46:
+591 135 ba *= n
+593 136 print(ba)
+595 137 elif k == 47:
+597 138 print(f"{1.5:.{n}f}")
+606 139 elif k == 48:
+608 140 print(f"{1.5:{n}}")
+f 292 618 35 attempt
+621 143 def main() -> None:
+627 144 for sign in (1, -1):
+635 145 bounds(big(sign))
+639 146 for k in range(49):
+645 147 try:
+649 148 attempt(k, big(sign))
+l 646 654
+656 150 print(k, sign, type(e).__name__, e)
+l 655 660
+661 147 try:
+f 622 666 143 main
+669 156 def rounds() -> None:
+674 157 n = 7 * 10**100001
+678 158 print(round(n, -100001) == n, round(n, -100002) == 10**100002, round(n, -100003), round(5, -1), round(15, -1), round(-6, -1), round(0, -5), round(51, -2), round(50, -2))
+f 670 684 156 rounds
+687 164 def empty_pops() -> None:
+692 165 xs: list[int] = []
+695 166 ba = bytearray()
+698 167 for k in range(4):
+700 168 try:
+703 169 if k == 0:
+704 170 xs.pop()
+706 171 elif k == 1:
+707 172 xs.pop(3)
+709 173 elif k == 2:
+710 174 ba.pop()
+713 176 ba.pop(0)
+l 701 716
+718 178 print(k, e)
+l 717 719
+720 168 try:
+f 688 722 164 empty_pops
+725 153 main()
+733 161 rounds()
+735 181 empty_pops()
+f 726 737 1 <module>
+740 153 main()

@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module operators;
@@ -286,7 +287,10 @@ void main()
             snakehead::shadow::root<18>(snk_roots_, snk_h_v_n_44_26);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(44);
-            snk_h_comp_44_26.append(snakehead::truediv(snk_h_v_n_44_26, 2));
+            // L44: [n / 2 for n in [1, 2, 3]]
+            double truediv_1{};
+            SNK_REQUIRE(snakehead::truediv(snk_h_v_n_44_26, 2, truediv_1), 44);
+            snk_h_comp_44_26.append(truediv_1);
         }
     }
     snakehead::list<double> halves = snk_h_comp_44_26;
