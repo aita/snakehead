@@ -194,11 +194,60 @@ def effects(snakehead: Path, ports: dict[str, list[str]], out: Path, corpus: lis
     print("".join(f"{e}\n" for e in errors), end="")
     listed = d / "list"
     listed.write_text("".join(f"{p}\n" for p in sorted(d.glob("*.json"))), encoding="utf-8")
-    ok = not errors
+    ok = not errors and reader_keys(d)
     for what, port in ports.items():
         r = run([*port, str(listed)], cwd=ROOT)
         ok &= r.returncode == 0
         print(f"{what}, effects: {r.stdout.strip()}{r.stderr.strip()}")
+    return ok
+
+
+# The keys of the HIR's records that the port's reader leaves out (selfhost/hir_json.py). No pass ported
+# or next to be reads one: they are of the C++ back end, the checker, the pages of documentation and
+# the claims' messages, or syntax as written.
+UNREAD = {
+    "classes": {"decorator_locs", "default_format_used", "default_str_used", "doc", "fields_done", "host_export", "init_skipped",
+                "no_init", "printed", "skips_base_init", "two_phase", "type_params"},
+    "fields": {"factory_syntax", "loc", "metadata_syntax", "tags_syntax"},
+    "enums": {"doc", "loc"},
+    "functions": {"allocation", "cpp_name", "decorators", "doc", "noalloc", "noraise"},
+    "methods": {"allocation", "decorators", "doc", "noalloc", "type_params"},
+    "variables": {"rebound"},
+    "constants": set(),
+}
+
+
+def reader_keys(hir: Path) -> bool:
+    """Every key of a record is read by the port's reader or listed in UNREAD."""
+    sys.path[:0] = [str(PORT), str(ROOT / "cpython-compat")]
+    import hir_json  # type: ignore[import-not-found, unused-ignore]
+    import json_value  # type: ignore[import-not-found, unused-ignore]
+
+    class Recorded(dict[str, object]):
+        def __init__(self, values: dict[str, object]) -> None:
+            super().__init__(values)
+            self.read: set[str] = set()
+
+        def __getitem__(self, key: str) -> object:
+            self.read.add(key)
+            return super().__getitem__(key)
+
+    sys.setrecursionlimit(100_000)  # (deep_tree's)
+    rows: dict[str, list[Recorded]] = {table: [] for table in UNREAD}
+    for path in sorted(hir.glob("*.json")):
+        doc = json_value.parse(path.read_text(encoding="utf-8"))
+        for table, kept in rows.items():
+            for row in doc.values[table].items:
+                row.values = Recorded(row.values)
+                kept.append(row.values)
+        hir_json.read_document(doc)
+    ok = True
+    for table, kept in rows.items():
+        unread = {k for row in kept for k in row} - {k for row in kept for k in row.read}
+        if unread != UNREAD[table]:
+            ok = False
+            print(f"FAIL the reader's keys of {table}: not read {sorted(unread - UNREAD[table])}, read though listed {sorted(UNREAD[table] - unread)}")
+    print(f"the reader's keys: {sum(map(len, rows.values()))} records")
     return ok
 
 

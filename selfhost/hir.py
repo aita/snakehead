@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The typed HIR (compiler/lib/hir/hir.ml), as far as the effects pass reads it.
+"""The typed HIR (compiler/lib/hir/hir.ml), as far as the passes ported read it.
 
 A type is a frozen dataclass, compared by its fields; a class or an Enum in one is its index in the
 program's table. A class, a function, a method, a variable is a record with identity."""
@@ -167,9 +167,35 @@ class TLiteral:
 
 
 Ty = (
-    TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TAny | TPlain | TList | TSet | TFrozenSet | TOptional
-    | TIter | TTupleOf | TTuple | TUnion | TDict | TDictView | TClass | TEnum | TFixed | TFunc | TGen | TCoro | TJob
-    | TVar | TType | TLiteral
+    TInt
+    | TFloat
+    | TBool
+    | TStr
+    | TBytes
+    | TByteArray
+    | TNone
+    | TAny
+    | TPlain
+    | TList
+    | TSet
+    | TFrozenSet
+    | TOptional
+    | TIter
+    | TTupleOf
+    | TTuple
+    | TUnion
+    | TDict
+    | TDictView
+    | TClass
+    | TEnum
+    | TFixed
+    | TFunc
+    | TGen
+    | TCoro
+    | TJob
+    | TVar
+    | TType
+    | TLiteral
 )
 
 # -- records ----------------------------------------------------------------------------------
@@ -179,6 +205,16 @@ Ty = (
 class FieldRec:
     name: str
     ty: Ty
+    default: "Expr | None" = None
+    factory: "Expr | None" = None
+    init: bool = True
+    init_var: bool = False
+    keyword_only: bool = False
+    in_repr: bool = True
+    in_compare: bool = True
+    in_hash: bool | None = None  # None: as in_compare
+    tags: list["Tag"] = field(default_factory=list)  # Annotated's extras
+    metadata: list["Entry"] = field(default_factory=list)
 
 
 @dataclass(eq=False)
@@ -187,6 +223,85 @@ class Var:
     ty: Ty
     is_global: bool
     boxed: bool  # shared with a closure and changed
+    name: str = ""
+    cpp_name: str = ""
+    module: str = ""  # a module variable's
+    raw: bool = False  # a plain 64-bit integer
+    maybe_unbound: bool = False
+    flag: "Var | None" = None  # whether it is assigned
+    forward_flag: str | None = None
+
+
+@dataclass(eq=False)
+class Param:
+    name: str
+    ty: Ty
+    kind: str  # "positional", "positional_only", "keyword_only" or "var_args"
+    default: "Expr | None"
+    var: Var
+
+
+@dataclass(eq=False)
+class Enum:
+    index: int
+    name: str
+    module: str
+    kind: str
+    members: list[tuple[str, int | str]]
+    aliases: list[tuple[str, int]]  # the member's position
+    methods: list["tuple[str, Func]"] = field(default_factory=list)
+    statics: list[str] = field(default_factory=list)
+    properties: list[str] = field(default_factory=list)
+    own_str: "Func | None" = None
+    own_repr: "Func | None" = None
+
+
+@dataclass(frozen=True)
+class IntTag:
+    value: int
+
+
+@dataclass(frozen=True)
+class BoolTag:
+    value: bool
+
+
+@dataclass(frozen=True)
+class StrTag:
+    value: str
+
+
+@dataclass(frozen=True)
+class NoneTag:
+    pass
+
+
+@dataclass(frozen=True)
+class FloatTag:
+    bits: str
+    text: str
+
+
+@dataclass(frozen=True)
+class EnumTag:
+    enum: int
+    member: int
+
+
+@dataclass(eq=False)
+class ValueTag:
+    cls: "Cls"
+    fields: list["Tag"]
+
+
+# A constant of a field's tags and metadata
+Tag = IntTag | BoolTag | StrTag | NoneTag | FloatTag | EnumTag | ValueTag
+
+
+@dataclass(eq=False)
+class Entry:
+    name: str
+    value: Tag
 
 
 @dataclass(eq=False)
@@ -214,6 +329,18 @@ class Cls:
     dstr: "Meth | None" = None
     dfmt: "Meth | None" = None
     maybe_unset: list[str] = field(default_factory=list)
+    loc: tuple[int, int] = (0, 0)
+    cpp: str = ""  # a host class's C++ name
+    not_required: list[str] = field(
+        default_factory=list
+    )  # a TypedDict's keys that may be missing
+    class_vars: list["Const"] = field(default_factory=list)
+    frozen: bool = False
+    dslots: bool = False
+    dorder: bool = False
+    compared: bool = False
+    ordered: bool = False
+    hashed: bool = False
 
 
 @dataclass(eq=False)
@@ -230,6 +357,15 @@ class Func:
     body: list["Stmt"] = field(default_factory=list)
     raises: list[Cls] = field(default_factory=list)
     fails: bool = False
+    params: list[Param] = field(default_factory=list)
+    result: Ty = field(default_factory=TNone)
+    yields: Ty | None = None
+    is_async: bool = False
+    cpp: str = ""  # a host function's C++ name
+    traceback_name: str | None = None
+    captures: list[Var] = field(default_factory=list)
+    captures_self: Cls | None = None
+    instances: list["tuple[list[Ty], Func]"] = field(default_factory=list)
 
 
 @dataclass(eq=False)
@@ -243,12 +379,29 @@ class Meth:
     body: list["Stmt"] = field(default_factory=list)
     raises: list[Cls] = field(default_factory=list)
     fails: bool = False
+    loc: tuple[int, int] = (0, 0)
+    params: list[Param] = field(default_factory=list)
+    result: Ty = field(default_factory=TNone)
+    is_async: bool = False
+    is_virtual: bool = False
+    cpp: str = ""  # a host method's C++ name
+    is_property: bool = False  # a host's, read as an attribute
+    setter: "Meth | None" = None
+    traceback_name: str | None = None
+    instances: list["tuple[list[Ty], Meth]"] = field(default_factory=list)
 
 
 @dataclass(eq=False)
 class Const:
     value: "Expr"
     int_value: int | None
+    name: str = ""
+    module: str = ""
+    ty: Ty = field(default_factory=TNone)
+    cls: Cls | None = None  # whose ClassVar it is
+    runtime: (
+        str
+    ) = ""  # "sys_argv", or a host's C++ name: made by the runtime or the host
 
 
 @dataclass(eq=False)
@@ -268,11 +421,14 @@ class Program:
     modules: list[Module]
     classes: list[Cls]
     declared: list[Cls]
-    protocols: dict[str, Cls]  # by the type parameter the compiler made for a parameter of one
+    protocols: dict[
+        str, Cls
+    ]  # by the type parameter the compiler made for a parameter of one
     functions: list[Func]
     methods: list[Meth]
     called_by_c: list[Func]  # snakehead.ffi's extern "Python" functions
     type_arguments: list[Cls]  # the classes given as type arguments
+    enums: list[Enum]
 
 
 # -- callees ----------------------------------------------------------------------------------
@@ -520,9 +676,39 @@ class Comp:
 
 
 Desc = (
-    IntLit | FloatLit | StrLit | Leaf | Local | ConstRef | Field | Call | Arith | Neg | Not | Compare | Chain | BoolOp | IfExp
-    | Index | ListLit | Items | Format | ToFloat | Widen | UnionCast | UnionGet | Test | NarrowedAs | NotNone | Closure
-    | FuncRef | GenericRef | BoundMethod | CallValue | Operator | Comp
+    IntLit
+    | FloatLit
+    | StrLit
+    | Leaf
+    | Local
+    | ConstRef
+    | Field
+    | Call
+    | Arith
+    | Neg
+    | Not
+    | Compare
+    | Chain
+    | BoolOp
+    | IfExp
+    | Index
+    | ListLit
+    | Items
+    | Format
+    | ToFloat
+    | Widen
+    | UnionCast
+    | UnionGet
+    | Test
+    | NarrowedAs
+    | NotNone
+    | Closure
+    | FuncRef
+    | GenericRef
+    | BoundMethod
+    | CallValue
+    | Operator
+    | Comp
 )
 
 
@@ -689,8 +875,28 @@ class BaseInit:
 
 
 StmtDesc = (
-    Assign | SetField | SetIndex | AugLocal | AugField | AugIndex | Unpack | ExprStmt | If | While | ForRange | ForList | ForIter
-    | Return | Raise | Try | With | Yield | YieldFrom | Await | Simple | BaseInit
+    Assign
+    | SetField
+    | SetIndex
+    | AugLocal
+    | AugField
+    | AugIndex
+    | Unpack
+    | ExprStmt
+    | If
+    | While
+    | ForRange
+    | ForList
+    | ForIter
+    | Return
+    | Raise
+    | Try
+    | With
+    | Yield
+    | YieldFrom
+    | Await
+    | Simple
+    | BaseInit
 )
 
 
@@ -706,9 +912,13 @@ class Stmt:
 def children(x: Expr) -> list[Expr]:
     """The expressions directly inside an expression (Hir.children)."""
     match x.e:
-        case Call(_, xs) | BoolOp(xs) | ListLit(xs) | Items(xs) | Chain(xs, _) | Format(xs):
+        case Call(_, xs) | BoolOp(xs) | ListLit(xs) | Items(xs) | Chain(xs, _) | Format(
+            xs
+        ):
             return xs
-        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
+        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y) | Widen(y) | UnionCast(
+            y
+        ) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
             return [y]
         case NotNone(y, _) | BoundMethod(y, _):
             return [y]
@@ -729,13 +939,17 @@ def exists_expr(p: Callable[[Expr], bool], x: Expr) -> bool:
 def stmt_exprs(s: Stmt) -> list[Expr]:
     """The expressions a statement holds directly."""
     match s.s:
-        case Assign(_, x) | AugLocal(_, _, x) | Unpack(_, x) | ExprStmt(x) | Yield(x, _) | YieldFrom(x) | Await(x):
+        case Assign(_, x) | AugLocal(_, _, x) | Unpack(_, x) | ExprStmt(x) | Yield(
+            x, _
+        ) | YieldFrom(x) | Await(x):
             return [x]
         case SetField(o, x) | AugField(o, _, _, x):
             return [o, x]
         case SetIndex(o, i, x) | AugIndex(o, i, _, x):
             return [o, i, x]
-        case If(x, _, _) | While(x, _) | ForList(_, x, _) | ForIter(_, x, _) | With(x, _, _, _, _):
+        case If(x, _, _) | While(x, _) | ForList(_, x, _) | ForIter(_, x, _) | With(
+            x, _, _, _, _
+        ):
             return [x]
         case ForRange(_, a, b, _, _):
             return [a, b]
@@ -752,7 +966,9 @@ def stmt_blocks(s: Stmt) -> list[list[Stmt]]:
     match s.s:
         case If(_, a, b):
             return [a, b]
-        case While(_, b) | ForRange(_, _, _, _, b) | ForList(_, _, b) | ForIter(_, _, b) | With(_, _, _, _, b):
+        case While(_, b) | ForRange(_, _, _, _, b) | ForList(_, _, b) | ForIter(
+            _, _, b
+        ) | With(_, _, _, _, b):
             return [b]
         case Try(b, hs, o, f):
             return [b] + [h.body for h in hs] + [o, f]
