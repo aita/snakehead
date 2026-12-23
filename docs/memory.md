@@ -680,6 +680,12 @@ What is not cut, and how long it is:
   a mark and its sweep run;
 - the operating system: these are CPU times, and a step may be interrupted as any code.
 
+Not explained: a rare step of a few milliseconds. With a million nodes live and 12 million replaced one by one (about 4,000 steps
+a run), 2 runs of 5 had a step over 1 ms once (4.2 and 7.5 ms), and later 1 of 24 (2.3 ms), always one step of the run and
+never the same one. The one recorded in detail had as much CPU time as wall time, no page fault and no switch to another
+thread, so it was not the scheduler's or the memory's doing as the program sees it. The machine is a virtual one: 40 runs of plain arithmetic cut in pieces of the
+same length had pieces up to 0.3 ms too long, but none of milliseconds.
+
 #### The cost of 0.2's collection
 
 Where bintrees' time went, and what was taken out of it. Another machine than the table above
