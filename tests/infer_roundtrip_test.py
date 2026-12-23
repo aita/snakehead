@@ -962,6 +962,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/functools_cache_calls.py::again": DECORATORS,
     "tests/cases/functools_cache_calls.py::deep": DECORATORS,
     "tests/cases/functools_cache_depth.py::deep": DECORATORS,
+    "tests/cases/optional_equals_none.py::classes": "the first call gives only None, and == of two None is not supported",
+    "tests/cases/optional_equals_none.py::f": "the first call gives only None, and == of two None is not supported",
     "tests/cases/functools_cache_calls.py::fail": DECORATORS,
     "tests/cases/functools_cache_calls.py::maybe": DECORATORS,
     "tests/cases/functools_cache_calls.py::now": DECORATORS,

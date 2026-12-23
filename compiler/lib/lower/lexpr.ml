@@ -1284,6 +1284,10 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     (pre, C.Bin (cmp_text op, ca, cb), KNone)
+  | Compare (((Eq | NotEq) as op), ({ ty = TOptional _; _ } as x), { e = None_; _ })
+  | Compare (((Eq | NotEq) as op), { e = None_; _ }, ({ ty = TOptional _; _ } as x)) ->
+    (* x == None of a T | None (one whose class has no __eq__: the checker): x is None *)
+    lexpr_shape fx sx { e with e = IsNone (x, op = Eq) }
   | Compare (op, a, b)
     when (match a.ty with
         | TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ | TOptional _ -> true
