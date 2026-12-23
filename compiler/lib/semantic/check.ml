@@ -7667,10 +7667,21 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
          | _ -> ());
         let unbind = match h.hname with
           | Some n -> (
-            match List.assoc_opt n fs.scoped with
-            | Some v -> Some v
-            | None -> (match Hashtbl.find_opt fs.vars n with Some v when v.vglobal = None || at_top -> Some v | _ -> None))
+            match List.assoc_opt n fs.scoped, Hashtbl.find_opt fs.vars n with
+            | Some _, Some v when dynamic_now () && v.vty = TAny -> Some v   (* the local, below *)
+            | Some v, _ -> Some v
+            | None, _ -> (match Hashtbl.find_opt fs.vars n with Some v when v.vglobal = None || at_top -> Some v | _ -> None))
           | None -> None in
+        (* dynamic code: a clause inside this one with the same name rebinds and unbinds it. The
+           local of that name holds the exception from this clause's start, and what follows the
+           clause inside reads it (all of this clause does where that one is in a loop) *)
+        let rebinds body = match h.hname with Some n -> Hashtbl.mem (W.handler_names body) n | None -> false in
+        let renamed = match unbind with
+          | Some v when dynamic_now () && v.vty = TAny && rebinds h.hbody -> Some v
+          | _ -> None in
+        let rec in_loop (s : A.stmt) = match s.s with
+          | A.For _ | A.While _ -> rebinds [ s ]
+          | _ -> List.exists (List.exists in_loop) (W.blocks s) in
         let var, saved = (match h.hname with
           | Some n ->
             let v = new_var n (TClass cls) in
@@ -7681,13 +7692,16 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
             (* the local of that name is assigned in the clause (below): the clause's own needs another C++ name *)
             if dynamic_now () && unbind <> None then v.cname_ <- Hidden.scoped_cpp n h.hloc;
             let saved = fs.scoped in
-            fs.scoped <- (n, v) :: fs.scoped;
+            if renamed = None || not (List.exists in_loop h.hbody) then fs.scoped <- (n, v) :: fs.scoped;
             (Some v, saved)
           | None -> (None, fs.scoped)) in
         fs.handler <- var :: fs.handler;
         fs.narrowed <- handler_start;
         code_ran := handler_ran;
         let body = within (FTry { exc = ref 0; fin = fin2 }) (fun () -> check_block fs h.hbody) in
+        let body = match (renamed, var) with
+          | Some local, Some v -> mk_stmt (Assign (local, to_any h.hloc (mk (Local v) v.vty h.hloc))) h.hloc :: body
+          | _ -> body in
         (* a closure in the clause reads the name (clause_name_read): its flag is set while the
            clause runs, and cleared however it is left, as CPython deletes the name *)
         let body = match var with
@@ -7711,7 +7725,9 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
           ends_ran := !code_ran :: !ends_ran
         end;
         fs.handler <- List.tl fs.handler;
-        fs.scoped <- saved;
+        fs.scoped <- (if not (dynamic_now ()) then saved
+                      else let inner = W.handler_names h.hbody in
+                        List.filter (fun (n, _) -> Some n <> h.hname && not (Hashtbl.mem inner n)) saved);
         Option.iter (fun n -> fs.unbound <- n :: fs.unbound) h.hname;
         { htype = cls; hclasses = classes; hvar = var; hunbind = unbind; hbody = body; hloc = h.hloc }) handlers
   in

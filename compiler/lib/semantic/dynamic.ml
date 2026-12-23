@@ -97,8 +97,11 @@ and scan_stmt sc (s : A.stmt) =
   | A.Try (body, handlers, orelse, final) ->
     scan_block sc body;
     (* an except clause's `as` name is the clause's own; one the function also assigns elsewhere is
-       declared as any other, and unbound where the clause ends (Check.check_try) *)
-    List.iter (fun (h : A.handler) -> scan_block sc h.hbody) handlers;
+       declared as any other, and unbound where the clause ends (Check.check_try); so is one that a
+       clause inside this one binds again *)
+    List.iter (fun (h : A.handler) ->
+        Option.iter (fun n -> if Hashtbl.mem (Syntax.Ast_walk.handler_names h.hbody) n then assign [ n ]) h.hname;
+        scan_block sc h.hbody) handlers;
     scan_block sc orelse;
     scan_block sc final
   | A.Import aliases ->
