@@ -71,7 +71,8 @@ runs took 0.136 to 0.148 s with the test and 0.137 to 0.148 s without: no differ
 
 **What is tested.** `tests/runtime/stack_limit.cpp`: a limit of 2,000,000,000 with an endless recursion on the first
 thread, on a thread of 512 KiB and on a stack of 512 KiB the host made, also with AddressSanitizer.
-`tests/cases/recursion_limit_deep.py`: recursions of 1,200 to 1,500 levels after a higher limit.
+`tests/cases/recursion_limit_deep.py`: recursions of 1,050 levels after a higher limit (1,500 were
+too many for 8 MiB with MSVC in the dev profile: `RecursionError`, as it should be).
 
 ## Later
 

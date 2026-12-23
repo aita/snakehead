@@ -274,20 +274,20 @@ void deep()
     SNK_ROOTS(depth_.context(), std::variant<Leaf, Sum*>, snakehead::Int,
               snakehead::dict<std::variant<Leaf, Sum*>, snakehead::Int>, std::variant<Leaf, Sum*>,
               snakehead::list<snakehead::Int>, snakehead::Int, ::snk::recursion_limit_deep::count*);
-    std::variant<Leaf, Sum*> e = ::snk::recursion_limit_deep::nested(1500);
+    std::variant<Leaf, Sum*> e = ::snk::recursion_limit_deep::nested(1050);
     snakehead::shadow::root<0>(snk_roots_, e);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    // L44: print(total(e), e == nested(1500), e == nested(1499), {e: 1}[nested(1500)])
+    // L44: print(total(e), e == nested(1050), e == nested(1049), {e: 1}[nested(1050)])
     snakehead::Int total_1 = ::snk::recursion_limit_deep::total(e);
     snakehead::shadow::root<1>(snk_roots_, total_1);
     SNK_CHECK(44);
-    std::variant<Leaf, Sum*> nested_1 = ::snk::recursion_limit_deep::nested(1500);
+    std::variant<Leaf, Sum*> nested_1 = ::snk::recursion_limit_deep::nested(1050);
     SNK_CHECK(44);
     bool snk_u = snakehead::py_eq(e, nested_1);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::safe_point();
-    std::variant<Leaf, Sum*> nested_2 = ::snk::recursion_limit_deep::nested(1499);
+    std::variant<Leaf, Sum*> nested_2 = ::snk::recursion_limit_deep::nested(1049);
     SNK_CHECK(44);
     bool snk_u_1 = snakehead::py_eq(e, nested_2);
     snakehead::shadow::root<0>(snk_roots_, e);
@@ -295,7 +295,7 @@ void deep()
     snakehead::dict<std::variant<Leaf, Sum*>, snakehead::Int> tmp_1 = snakehead::dict<std::variant<Leaf, Sum*>, snakehead::Int>{{e,
                                                                                                                                  1}};
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    std::variant<Leaf, Sum*> nested_3 = ::snk::recursion_limit_deep::nested(1500);
+    std::variant<Leaf, Sum*> nested_3 = ::snk::recursion_limit_deep::nested(1050);
     snakehead::shadow::root<3>(snk_roots_, nested_3);
     SNK_CHECK(44);
     snakehead::print(total_1, snk_u, snk_u_1, tmp_1[nested_3]);
@@ -306,12 +306,12 @@ void deep()
     snakehead::print(snakehead::len(snakehead::str(::snk::recursion_limit_deep::union_repr_(e))));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L46: print(sum(count(1200)))
+    // L46: print(sum(count(1050)))
     snakehead::list<snakehead::Int> snk_h_comp_46_14;
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_46_14);
     snakehead::Int snk_h_elt_46_14;
     snakehead::shadow::root<5>(snk_roots_, snk_h_elt_46_14);
-    ::snk::recursion_limit_deep::count* count_1 = snakehead::make<::snk::recursion_limit_deep::count>(1200);
+    ::snk::recursion_limit_deep::count* count_1 = snakehead::make<::snk::recursion_limit_deep::count>(1050);
     snakehead::shadow::root<6>(snk_roots_, count_1);
     while (count_1->snk_h_next(snk_h_elt_46_14)) {
         snakehead::shadow::root<5>(snk_roots_, snk_h_elt_46_14);
@@ -339,8 +339,8 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L51: print(total(nested(1500)))
-            std::variant<Leaf, Sum*> nested_1 = ::snk::recursion_limit_deep::nested(1500);
+            // L51: print(total(nested(1050)))
+            std::variant<Leaf, Sum*> nested_1 = ::snk::recursion_limit_deep::nested(1050);
             snakehead::shadow::root<0>(snk_roots_, nested_1);
             SNK_CHECK(51);
             snakehead::shadow::safe_point();

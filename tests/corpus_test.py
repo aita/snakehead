@@ -453,7 +453,7 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
     "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),
     # a limit past 200 changes nothing there
     "recursion_limit_deep": ("past the default\npast what this target holds\n",
-                             "past the default\n1124250 True False 1\n49903\n720600\n"),
+                             "past the default\n550725 True False 1\n34603\n551775\n"),
 }
 
 

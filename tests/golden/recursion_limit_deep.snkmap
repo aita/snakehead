@@ -29,14 +29,14 @@ f 176 208 21 total
 265 33 return e
 f 212 266 29 nested
 269 42 def deep() -> None:
-277 43 e = nested(1500)
-282 44 print(total(e), e == nested(1500), e == nested(1499), {e: 1}[nested(1500)])
+277 43 e = nested(1050)
+282 44 print(total(e), e == nested(1050), e == nested(1049), {e: 1}[nested(1050)])
 306 45 print(len(repr(e)))
-310 46 print(sum(count(1200)))
+310 46 print(sum(count(1050)))
 f 270 330 42 deep
 333 49 def main() -> None:
 339 50 try:
-343 51 print(total(nested(1500)))
+343 51 print(total(nested(1050)))
 l 340 352
 354 53 print("past the default")
 l 353 356

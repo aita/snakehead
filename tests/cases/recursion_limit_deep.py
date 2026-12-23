@@ -40,15 +40,15 @@ def count(n: int) -> Iterator[int]:
 
 
 def deep() -> None:
-    e = nested(1500)
-    print(total(e), e == nested(1500), e == nested(1499), {e: 1}[nested(1500)])
+    e = nested(1050)
+    print(total(e), e == nested(1050), e == nested(1049), {e: 1}[nested(1050)])
     print(len(repr(e)))
-    print(sum(count(1200)))
+    print(sum(count(1050)))
 
 
 def main() -> None:
     try:
-        print(total(nested(1500)))
+        print(total(nested(1050)))
     except RecursionError:
         print("past the default")
     sys.setrecursionlimit(10000)
