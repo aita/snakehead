@@ -6189,9 +6189,13 @@ and fill_factories (c : cls) (params : param list) (xs : expr list) =
   List.map2 (fun p x ->
       if x != factory_default then x
       else
-        match List.find_opt (fun f -> f.fname = p.pname) (generic_of c).dfields with
-        | Some { fopts = { ffactory = Some fx; _ }; _ } -> factory_value c p.pty fx
-        | _ -> assert false) params xs
+        (* (the dataclass whose __init__ this is: [c], or the one it inherits it from) *)
+        let rec made_by (d : cls) =
+          match List.find_opt (fun f -> f.fname = p.pname) (generic_of d).dfields, d.base with
+          | Some { fopts = { ffactory = Some fx; _ }; _ }, _ -> factory_value d p.pty fx
+          | _, Some b -> made_by b
+          | _, None -> assert false in
+        made_by c) params xs
 
 and factory_value (c : cls) ty (fx : A.expr) =
   let menv = { globals = Hashtbl.find pctx.module_globals (generic_of c).cmod } in
