@@ -573,7 +573,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "functools_cache_calls.py", 46};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L47: print(deep(900))
+    // L47: print(deep(150))  # (a deep one: functools_cache_depth.py)
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
@@ -581,7 +581,7 @@ void main()
               std::monostate>, std::variant<snakehead::str, std::monostate>,
               std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
               std::monostate>, snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::Int snk_h_cached_deep_1 = ::snk::functools_cache_calls::snk_h_cached_deep(2, 900);
+    snakehead::Int snk_h_cached_deep_1 = ::snk::functools_cache_calls::snk_h_cached_deep(2, 150);
     snakehead::shadow::root<0>(snk_roots_, snk_h_cached_deep_1);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();

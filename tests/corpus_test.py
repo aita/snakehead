@@ -518,7 +518,7 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
 # The programs whose recursion goes past that limit on purpose, deeper than 200 and not as deep
 # as 1000: on WebAssembly they end with RecursionError (its exception and report are the known
 # difference; their stdout and exit status are still compared).
-KNOWN_WASM_DEPTH = {"rep_deep_leg"}
+KNOWN_WASM_DEPTH = {"functools_cache_depth", "rep_deep_leg"}
 
 
 def known_wasm_stdout(program: str, out: str, cpython_out: str) -> bool:
@@ -560,6 +560,11 @@ MINI_ARENA = 256 << 10
 # threads, SPEC.md 5.3).
 STORE_ENTRY_NOT_RUN: dict[str, str] = {
     "identity_keys": "a cached method's cache, a module's dict, hashes its self by identity",
+}
+
+# Programs that --stress does not run, and why
+STRESS_NOT_RUN: dict[str, str] = {
+    "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
 }
 
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
@@ -666,6 +671,9 @@ def main() -> int:
             continue
         if args.store_entry and program in STORE_ENTRY_NOT_RUN:
             rows.append(f"| {program} | | not run with the store entry: {STORE_ENTRY_NOT_RUN[program]} | | | |")
+            continue
+        if args.stress and program in STRESS_NOT_RUN:
+            rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
             continue
         needs = needs_python(py_file)
         if needs is not None and sys.version_info < needs:

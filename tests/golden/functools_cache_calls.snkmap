@@ -38,7 +38,7 @@ f 513 524 36 now
 555 43 return f(n) + f(n)
 f 547 568 42 apply
 571 46 def main() -> None:
-584 47 print(deep(900))
+584 47 print(deep(150))  # (a deep one: functools_cache_depth.py)
 591 48 a = pick(Color.RED, (1, "x"))
 598 49 a.append(5)
 604 51 pick(Color.RED, (1, "x")),
