@@ -1897,16 +1897,9 @@ void items_into(std::string& out, const list<Any>& items, int depth)
     }
 }
 
-void repr_into(std::string& out, const Any& a, int depth)
+// a list's, a tuple's or a dict's repr
+void container_into(std::string& out, const Any& a, int depth)
 {
-    if (depth > 100) {
-        out += "...";
-        return;
-    }
-    if (a.kind() == Kind::Type) {
-        out += snakehead::type_repr(a.type_value()).view();
-        return;
-    }
     if (is_list(a)) {
         out += '[';
         items_into(out, list_of(a), depth);
@@ -1916,7 +1909,7 @@ void repr_into(std::string& out, const Any& a, int depth)
         out += '(';
         items_into(out, items, depth);
         out += items.size().value() == 1 ? ",)" : ")";
-    } else if (is_dict(a)) {
+    } else {
         out += '{';
         bool first = true;
         for (const Any& kv : dict_list(a, 2)) {
@@ -1929,6 +1922,25 @@ void repr_into(std::string& out, const Any& a, int depth)
             repr_into(out, p[Int(1)], depth + 1);
         }
         out += '}';
+    }
+}
+
+void repr_into(std::string& out, const Any& a, int depth)
+{
+    if (depth > 100) {
+        out += "...";
+        return;
+    }
+    if (a.kind() == Kind::Type) {
+        out += snakehead::type_repr(a.type_value()).view();
+        return;
+    }
+    if (is_list(a) || is_tuple(a) || is_dict(a)) {
+        repr_guard guard(a.object());   // (one that holds itself)
+        if (guard.running())
+            out += is_list(a) ? "[...]" : is_tuple(a) ? "(...)" : "{...}";
+        else
+            container_into(out, a, depth);
     } else if (is_set(a)) {
         if (set_obj(a)->used == 0) {
             out += "set()";

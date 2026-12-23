@@ -706,23 +706,24 @@ bool own_text(BaseException* e, bool as_str, str& out)
 
 // Whether the text of a value in an exception's args runs script code: an exception of a class
 // with its own __str__ or __repr__, itself or inside
-bool runs_own_text(const Any& a, int depth = 0)
+bool runs_own_text(const Any& a, std::unordered_set<const void*>& seen)
 {
-    if (a.object() == nullptr || depth > 100)
+    // (each object once: a value may be held many times, and inside itself)
+    if (a.object() == nullptr || seen.size() > 100000 || !seen.insert(a.object()).second)
         return false;
     if (is_instance(a.object(), &BaseException::descriptor)) {
         const auto* e = static_cast<const BaseException*>(a.object());
         if (exception_str_of(e) != nullptr || exception_str_of(e, exception_reprs()) != nullptr)
             return true;
-        return e->args_ != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args_), depth + 1);
+        return e->args_ != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args_), seen);
     }
     if (a.type() == &ListObject<Any>::descriptor || a.type() == &tuple_type) {
         for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
-            if (runs_own_text(x, depth + 1))
+            if (runs_own_text(x, seen))
                 return true;
     } else if (a.type() == &DictObject<str, Any>::descriptor) {
         for (auto [k, v] : unbox_dict(a).items())
-            if (runs_own_text(v, depth + 1))
+            if (runs_own_text(v, seen))
                 return true;
     }
     return false;
@@ -768,7 +769,8 @@ std::string exception_text(const BaseException* e, Fatal* stopped)
     if (stopped != nullptr)
         *stopped = Fatal::none;
     const ExceptionStrFn call = exception_str_of(e);
-    const bool held = call == nullptr && e->args_ != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args_));
+    std::unordered_set<const void*> seen;
+    const bool held = call == nullptr && e->args_ != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args_), seen);
     if ((call == nullptr && !held) || snakehead::gc::in_finalizer())
         return std::string(exception_str(e).view());
     Context& c = ctx();

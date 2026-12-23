@@ -76,6 +76,10 @@ extern "C" [[gnu::weak]] std::size_t snakehead_stack_left(void);
 #error "the register VM needs the mini collector (SNAKEHEAD_GC_MINI): it scans registers conservatively"
 #endif
 
+namespace snakehead {
+extern bool (*dyn_repr_hook)(std::string& out, const Any& a);   // errors.cpp
+}
+
 namespace snakehead::vm {
 
 // -- values ------------------------------------------------------------------------------
@@ -2440,8 +2444,9 @@ const snakehead::gc::Type& fn_class_gctype();
 
 Word from_any(const snakehead::Any& a);
 bool is_tuple_object(const Object* o);
+bool is_dynamic_container(const Object* o);
 
-// str(e), or the inside of repr(e), where an argument is a list or a tuple of the VM's own (of Anys,
+// str(e), or the inside of repr(e), where an argument is a container of the VM's own (of Anys,
 // which the runtime does not print): printed as the VM prints it, as BaseException.__str__
 // and __repr__ do. false where every argument is the runtime's to print.
 bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
@@ -2451,13 +2456,16 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
     const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args_)->items;
     bool own = false;
     for (const snakehead::Any& a : items)
-        if (a.object() != nullptr && (a.object()->type == &ListObject<Word>::gc_type || is_tuple_object(a.object())))
-            own = true;   // a list of Anys, or a tuple dynamic code made
+        if (a.object() != nullptr && is_dynamic_container(a.object()))
+            own = true;
     if (!own)
         return false;
     const std::size_t n = items.size();
     std::string s;
-    if (n == 1 && !as_repr)
+    snakehead::repr_guard guard(e->args_);
+    if (n > 1 && guard.running())
+        s = as_repr ? "..." : "(...)";
+    else if (n == 1 && !as_repr)
         s = any_text(from_any(items[0]), !is_instance(e, &KeyError::descriptor));
     else {
         for (std::size_t i = 0; i < n; i++) {
@@ -3408,6 +3416,23 @@ int dicts_equal(Object* a, Object* b);
 bool range_text(Object* o, std::string* out);
 int range_truth(Object* o);
 
+// A container dynamic code makes, whose text the runtime does not know: a list of Anys, a tuple, a
+// dict, a set, a view
+bool is_dynamic_container(const Object* o)
+{
+    return o->type == &ListObject<Word>::gc_type || is_tuple_object(o) || o->type == &VDictA::gc_type || is_dict_s(o)
+           || is_set_object(o) || dview_kind(o) >= 0;
+}
+
+// Its text for the runtime, where one is held by an exception inside another's args (errors.cpp)
+bool dynamic_container_text(std::string& out, const snakehead::Any& a)
+{
+    if (a.object() == nullptr || !is_dynamic_container(a.object()))
+        return false;
+    out += any_text(from_any(a), false);
+    return true;
+}
+
 std::string any_text(Word w, bool as_str_)
 {
     switch (any_kind(w)) {
@@ -3429,6 +3454,9 @@ std::string any_text(Word w, bool as_str_)
     if (o->type == &ByteArrayObject::gc_type)
         return "bytearray(" + snakehead::detail::bytes_repr(bview(w).view()) + ")";
     if (is_list_object(o)) {
+        snakehead::repr_guard guard(o);   // (one that holds itself)
+        if (guard.running())
+            return "[...]";
         std::string s = "[";
         bool first = true;
         visit_list(o, [&](auto l) {
@@ -3460,6 +3488,9 @@ std::string any_text(Word w, bool as_str_)
     if (dview_kind(o) >= 0)
         return dview_text(o);
     if (o->type == &VDictA::gc_type) {
+        snakehead::repr_guard guard(o);   // (one that holds itself)
+        if (guard.running())
+            return "{...}";
         std::string s = "{";
         bool first = true;
         for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).items()) {
@@ -3471,6 +3502,9 @@ std::string any_text(Word w, bool as_str_)
         return s + "}";
     }
     if (is_dict_s(o)) {
+        snakehead::repr_guard guard(o);   // (one that holds itself)
+        if (guard.running())
+            return "{...}";
         std::string s = "{";
         bool first = true;
         for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(o)).items()) {
@@ -3484,6 +3518,9 @@ std::string any_text(Word w, bool as_str_)
     if (std::string r; range_text(o, &r))
         return r;
     if (is_tuple_object(o)) {
+        snakehead::repr_guard guard(o);   // (one that holds itself)
+        if (guard.running())
+            return "(...)";
         std::string s = "(";
         const std::int64_t n = tuple_size(o);
         for (std::int64_t i = 0; i < n; i++)
@@ -4192,6 +4229,7 @@ bool find_source_line(std::string_view file, long line, std::string_view* text)
 
 const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
 {
+    snakehead::dyn_repr_hook = dynamic_container_text;
     if ((reinterpret_cast<std::uintptr_t>(bytes) & 3) != 0)
         return "the image is not aligned on 4 bytes";
 #if SNAKEHEAD_VM_IMAGE_RAM
