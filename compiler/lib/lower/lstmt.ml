@@ -643,10 +643,10 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
   let reorder = aug_reorder target_h x in
   let float = target_h.ty = TFloat in
   let fixed = match target_h.ty with TFixed k when fixed_int_ty target_h.ty -> Some k | _ -> None in
-  (* a shift's count is an int: the value of a snakehead::Int *)
+  (* a shift's count is an int, of any size: past 64 bits it is past every width *)
   let cx =
     if fixed <> None && (op = Syntax.Ast.LShift || op = RShift) then
-      C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), "value"), [])
+      C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), if Semantic.Check.const_value x <> None then "value" else "clamped"), [])
     else cx in
   (* a set, list or dict changes in place (an alias sees it: its operator op=); a frozenset or a
      tuple[T, ...] (a list no code changes) has no such operator: a new one is made and stored back,

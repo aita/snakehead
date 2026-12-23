@@ -67,7 +67,7 @@ void bump(Counter* c, snakehead::Int n)
     static constexpr snakehead::Function fn_{"bump", "fixed_u64.py", 19};
     SNK_FRAME(void);
     SNK_ENTER();
-    c->hits = snakehead::fixed_add<std::uint64_t>(c->hits, static_cast<std::uint64_t>(n.value()));
+    c->hits = snakehead::fixed_add<std::uint64_t>(c->hits, n.low_bits());
 }
 
 // L23: def main() -> None:

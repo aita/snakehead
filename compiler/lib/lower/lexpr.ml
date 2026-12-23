@@ -877,11 +877,16 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       else Int64.to_string w in
     ([], C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ C.Id lit ]), KNone)
   | Call (Builtin { bk = WrapFixed k; _ }, [ x ], _) ->
-    let px, cx = lint64 fx sx x in
+    let px, cx, kx = lexpr_k fx sx x in
+    need "cstdint";
+    (* an int of any size: its low 64 bits (a std::uint64_t) *)
+    let any_size = kx = KInt && !Syntax.Int_mode.bigint in
+    let cx = if any_size then C.Call (C.Dot (cx, "low_bits"), []) else if kx = KInt then C.Call (C.Dot (cx, "value"), []) else cx in
     let unsigned = match k with I8 -> "std::uint8_t" | I16 -> "std::uint16_t" | I32 -> "std::uint32_t" | _ -> "" in
     (* modulo 2**N; the conversion to a signed type keeps the bits (C++20) *)
     let c = match k with
-      | I64 when not (fixed_int_ty x.ty) -> cx
+      | I64 when not (any_size || fixed_int_ty x.ty) -> cx
+      | U64 when any_size -> cx
       | I64 | U8 | U16 | U32 | U64 -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ cx ])
       | _ -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ C.Call (C.Id ("static_cast<" ^ unsigned ^ ">"), [ cx ]) ]) in
     (px, c, KNone)
@@ -942,7 +947,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* wraps modulo the width (Check.fixed_binop) *)
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, _), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
-    let cb = if kb = KInt then C.Call (C.Dot (cb, "value"), []) else cb in
+    (* a shift count of any size: past 64 bits it is past every width *)
+    let cb = if kb = KInt then C.Call (C.Dot (cb, "clamped"), []) else cb in
     let k = match e.ty with TFixed k -> k | _ -> assert false in
     (pre, fixed_arith k op ca cb, KNone)
   | Arith (Syntax.Ast.Add, a, b) when (match e.ty with TTuple _ -> true | _ -> false) ->
@@ -1363,12 +1369,6 @@ and lcall_value fx sx (e : expr) =
         xs (Array.to_list by_param) in
     (pre, C.Call (cc, cargs), int_k e)
   | _ -> assert false
-
-(* An int as a std::int64_t. *)
-and lint64 fx sx (x : expr) =
-  let pre, c, k = lexpr_k fx sx x in
-  need "cstdint";
-  (pre, if k = KInt then C.Call (C.Dot (c, "value"), []) else c)
 
 (* f32(x) rounds to the nearest float, checked where it is, so that an error is reported at
    this line (CPython raises OverflowError for a finite value beyond its range); f64(x) is x.

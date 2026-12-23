@@ -206,7 +206,7 @@ std::uint64_t king_moves(snakehead::Int sq)
     SNK_ENTER();
     // L74: k = u64(1) << sq
     std::uint64_t fixed_lshift_1{};
-    SNK_REQUIRE(snakehead::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1), sq.value(), fixed_lshift_1),
+    SNK_REQUIRE(snakehead::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1), sq.clamped(), fixed_lshift_1),
                 74);
     std::uint64_t k = fixed_lshift_1;
     // L75: ring = east(k) | west(k)
