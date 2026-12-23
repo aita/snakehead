@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file std_traceback_generators.cppm std_traceback_generators.py
-22 26 class Guard:
-36 34 class BadEnter:
-51 15 def gen(n: int) -> Iterator[int]:
-76 21 def gen2(n: int) -> Iterator[int]:
+23 26 class Guard:
+37 34 class BadEnter:
+52 15 def gen(n: int) -> Iterator[int]:
+77 21 def gen2(n: int) -> Iterator[int]:
 file std_traceback_generators.impl.cpp std_traceback_generators.py
 20 27 def __enter__(self) -> "Guard":
 25 28 return self
