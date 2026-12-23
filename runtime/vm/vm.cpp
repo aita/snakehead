@@ -76,10 +76,6 @@ extern "C" [[gnu::weak]] std::size_t snakehead_stack_left(void);
 #error "the register VM needs the mini collector (SNAKEHEAD_GC_MINI): it scans registers conservatively"
 #endif
 
-namespace snakehead {
-extern bool (*dyn_repr_hook)(std::string& out, const Any& a);   // errors.cpp
-}
-
 namespace snakehead::vm {
 
 // -- values ------------------------------------------------------------------------------
@@ -4229,7 +4225,7 @@ bool find_source_line(std::string_view file, long line, std::string_view* text)
 
 const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
 {
-    snakehead::dyn_repr_hook = dynamic_container_text;
+    snakehead::set_dynamic_repr(dynamic_container_text);
     if ((reinterpret_cast<std::uintptr_t>(bytes) & 3) != 0)
         return "the image is not aligned on 4 bytes";
 #if SNAKEHEAD_VM_IMAGE_RAM

@@ -15,7 +15,6 @@
 
 namespace snakehead {
 std::string any_repr_text(const Any& a);   // errors.cpp
-extern bool (*dyn_repr_hook)(std::string& out, const Any& a);
 }
 
 namespace snakehead::dyn {
@@ -2967,7 +2966,7 @@ bool register_class(const ClassTable* t)
     if (nclass_tables == max_class_tables)
         fatal(Fatal::value, "more classes of dynamic code than the C++ path's table of them holds");
     class_tables[nclass_tables++] = t;
-    dyn_repr_hook = repr_dynamic;   // print() of a list holding its objects
+    set_dynamic_repr(repr_dynamic);   // print() of a list holding its objects
     return true;
 }
 
@@ -2997,7 +2996,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
 {
     const Any* x = args.begin();
     const std::size_t n = args.size();
-    dyn_repr_hook = repr_dynamic;   // an exception's args may hold the values made here
+    set_dynamic_repr(repr_dynamic);   // an exception's args may hold the values made here
     Any r;
     switch (op) {
     case Op::Add: case Op::Sub: case Op::Mul: case Op::MatMul: case Op::TrueDiv: case Op::FloorDiv:

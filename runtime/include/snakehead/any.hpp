@@ -401,6 +401,10 @@ str format_exception(const BaseException* e);
 // each exception class that defines __str__, a function calling it, beside its descriptor.
 using ExceptionStrFn = str (*)(BaseException*);
 bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
+// repr() of a value only dynamic code makes, held in an exception's args: false where the engine
+// (dynamic.cpp, the VM) does not know it either
+using DynamicReprFn = bool (*)(std::string& out, const Any& a);
+void set_dynamic_repr(DynamicReprFn f);
 bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
 // str(e) and repr(e) by the object's class: its own __str__ (__repr__) where it has one, called as
 // any function of the program is (its raise goes on); by its args otherwise. For a use whose

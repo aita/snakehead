@@ -1743,13 +1743,14 @@ def generated_by(c: Cls, name: str) -> Cls | None:
     if g.dataclass and (g.deq if name == "__eq__" else g.dhash if name == "__hash__" else g.drepr if name == "__repr__" else False):
         return g
     b = g.base
-    return None if b is None or b.builtin or b.host else generated_by(b, name)
+    if b is None or b.builtin or b.host:
+        return None
+    return generated_by(b, name)
 
 
 def generated_key(c: Cls, name: str) -> str:
-    g = generated_by(c, name)
-    if g is None:
-        g = generic_of(c)
+    maker = generated_by(c, name)
+    g = generic_of(c) if maker is None else maker
     return f"g:{g.module}:{g.name}.{name}"
 
 
