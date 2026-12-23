@@ -1705,7 +1705,7 @@ and tested_arith fx sx (e : expr) ((pre, c, k) : C.stmt list * C.expr * ik) =
     match base with
     | "fixed_floordiv" | "fixed_mod" | "fixed_lshift" | "fixed_rshift" -> (cty e.ty, KNone)
     | "ipow" | "lshift" | "rshift" | "lshift_masked" -> ("snakehead::Int", KInt)
-    | "floordiv64" | "mod64" | "lshift64" | "rshift64" | "pow64" -> ("std::int64_t", KRaw)
+    | "floordiv64" | "mod64" | "lshift64" | "rshift64" | "pow64" -> need "cstdint"; ("std::int64_t", KRaw)
     | "truediv" | "div" | "fpow" | "param_truediv" -> ("double", KNone)
     | "floordiv" | "mod" -> (
       match e.ty with
