@@ -1401,7 +1401,44 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
    @ exc_str @ hashing @ Structural.class_decls c,
    defs)
 
+(* The value of a constant's float expression, as CPython computes it on doubles; None where an int
+   in it is past 2**53, which a double may not hold (a division of such ints rounds once), or the
+   operation is another. *)
+let rec float_value (x : expr) : float option =
+  let int (y : expr) = match Semantic.Types.const_value y with
+    | Some n when Int64.compare (Int64.abs n) 0x20000000000000L <= 0 && Int64.compare n Int64.min_int <> 0 -> Some (Int64.to_float n)
+    | _ -> None in
+  let two f a b = match a, b with
+    | Some a, Some b -> let r = f a b in if Float.is_finite r then Some r else None
+    | _ -> None in
+  match x.e with
+  | Float (v, _) -> Some v
+  | ToFloat y -> int y
+  | Const { kruntime = None; kvalue; kty = TFloat; _ } -> float_value kvalue
+  | Neg y -> Option.map Float.neg (float_value y)
+  | Arith (op, a, b) when x.ty = TFloat -> (
+    let operand (y : expr) = if y.ty = TFloat then float_value y else int y in
+    let a = operand a and b = operand b in
+    match op with
+    | Syntax.Ast.Add -> two ( +. ) a b
+    | Sub -> two ( -. ) a b
+    | Mult -> two ( *. ) a b
+    | Div when b <> Some 0.0 -> two ( /. ) a b
+    | _ -> None)
+  | _ -> None
+
+(* A constant's value with each division of ints in it computed: snakehead::truediv is no
+   constexpr function. *)
+let rec divided (x : expr) : expr =
+  match x.e with
+  | Arith (Syntax.Ast.Div, { ty = TInt | TBool; _ }, _) when float_value x <> None ->
+    let v = Option.get (float_value x) in
+    let text = Printf.sprintf "%.17g" v in
+    { x with e = Float (v, if String.contains text '.' || String.contains text 'e' then text else text ^ ".0") }
+  | _ -> Semantic.Guards.map_children divided (fun b -> b) x
+
 let lower_const (k : const) : C.decl =
+  let k = { k with kvalue = divided k.kvalue } in
   match k.kvalue.e with
   | BigInt _ ->
     (* past 64 bits: each read writes the literal (Lexpr), whose data is the constant; the
@@ -1419,7 +1456,12 @@ let lower_const (k : const) : C.decl =
     | TFixed f -> fixed_cty f
     | _ -> internal "the constant %s of type %s (Restrictions rejects it)" k.kname (ty_name k.kty)
   in
-  C.DText (Printf.sprintf "constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+  (* what the runtime computes: no constexpr *)
+  let rec computed (x : expr) = match x.e with
+    | Arith ((Syntax.Ast.Div | FloorDiv | Mod | Pow), a, _) when x.ty = TFloat -> a.ty <> TFloat || (match x.e with Arith (Div, _, _) -> false | _ -> true)
+    | Const { kvalue; kruntime = None; _ } -> computed (divided kvalue)
+    | _ -> List.exists computed (children x) in
+  C.DText (Printf.sprintf "%s %s %s = %s;" (if computed k.kvalue then "inline const" else "constexpr") t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
 
 (* -- the module's variables and initialisation (Check.module_init) ------------------ *)
 
