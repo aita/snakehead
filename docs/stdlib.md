@@ -140,7 +140,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     handles them itself (`pow`, `fmod`, `ldexp`, `frexp`, `modf`, `gamma` and `lgamma` at
     their poles). `floor`, `ceil` and `trunc` of an int give the int itself (overloads), of a
     float an int (CPython's errors for an infinity and a nan; past 64 bits an OverflowError, as
-    any conversion to int). `hypot` and `dist` are CPython's `vector_norm`, `fsum` its exact sum (Shewchuk's
+    any conversion to int). `hypot` and `dist` are CPython's `vector_norm` (`hypot` of two or three coordinates written out in the call makes no tuple of them), `fsum` its exact sum (Shewchuk's
     partials and its round-half-even correction), `isclose`, `degrees` and `radians` CPython's
     formulas; `factorial`, `gcd`, `lcm`, `isqrt`, `comb` and `perm` are written in the module
     with CPython's argument checks, their results past 64 bits CPython's wrapped modulo 2**64
