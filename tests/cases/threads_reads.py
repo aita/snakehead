@@ -1,5 +1,6 @@
 """xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
 read lists at random while one changes them in each way there is. Whatever a read gives was in the list whole."""
+
 from threading import Event, Thread
 
 
@@ -61,7 +62,7 @@ def one[T](xs: list[T], make: list[T], r: Random) -> None:
         xs[:] = make
     elif k == 8:
         a = r.below(n - 20)
-        xs[a:a + 20] = make[:10]
+        xs[a : a + 20] = make[:10]
     elif k == 9:
         xs[0:20:2] = make[:10]
     elif k == 10:

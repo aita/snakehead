@@ -1,4 +1,5 @@
 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
+
 from threading import Event, Thread
 
 
@@ -42,7 +43,13 @@ def main() -> None:
     start.set()
     for t in ts:
         t.join()
-    print(sum([out[0] for out in outs]), sum([out[1] for out in outs]), len(NUMBERS), len(NODES), len(MORE))
+    print(
+        sum([out[0] for out in outs]),
+        sum([out[1] for out in outs]),
+        len(NUMBERS),
+        len(NODES),
+        len(MORE),
+    )
 
 
 if __name__ == "__main__":

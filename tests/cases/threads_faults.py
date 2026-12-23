@@ -1,4 +1,5 @@
 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+
 from threading import Thread
 
 LIST: list[int] = [1, 2, 3]
@@ -18,7 +19,7 @@ def refuse(k: int) -> None:
     elif k == 4:
         del LIST[big]
     elif k == 5:
-        print(LIST[::big - big])
+        print(LIST[:: big - big])
     elif k == 6:
         BYTES.insert(big, 1)
     elif k == 7:
@@ -61,7 +62,11 @@ def main() -> None:
     for t in ts:
         t.join()
     print(outs[0])
-    print(" ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]), len(LIST), len(BYTES))
+    print(
+        " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+        len(LIST),
+        len(BYTES),
+    )
 
 
 if __name__ == "__main__":

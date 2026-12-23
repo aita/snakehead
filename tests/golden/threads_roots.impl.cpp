@@ -22,10 +22,10 @@ import threading;
 
 namespace snk::threads_roots {
 
-// L10: def __init__(self, v: int) -> None:
+// L11: def __init__(self, v: int) -> None:
 SNK_SMALL void Node::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_roots.py", 10};
+    static constexpr snakehead::Function fn_{"__init__", "threads_roots.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::store(this->v, snakehead::stored<snakehead::Int>(this, v));
@@ -43,10 +43,10 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Node>};
 
-// L15: def __init__(self) -> None:
+// L16: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_roots.py", 15};
+    static constexpr snakehead::Function fn_{"__init__", "threads_roots.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this));
@@ -68,10 +68,10 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
                                             snakehead::Kind::Class, 0,
                                             snakehead::object_offset_of<Box>};
 
-// L38: def wait(self) -> None:
+// L39: def wait(self) -> None:
 void Base::wait()
 {
-    static constexpr snakehead::Function fn_{"wait", "threads_roots.py", 38};
+    static constexpr snakehead::Function fn_{"wait", "threads_roots.py", 39};
     SNK_FRAME(void);
     SNK_ENTER();
 }
@@ -112,14 +112,14 @@ const snakehead::Descriptor Spins::descriptor{"Spins", &Base::descriptor, &Spins
                                               snakehead::object_offset_of<Spins>, 1,
                                               snakehead::ancestors<Base>};
 
-// L83: def wait(self) -> None:
+// L84: def wait(self) -> None:
 SNK_SMALL void Above::wait()
 {
-    static constexpr snakehead::Function fn_{"wait", "threads_roots.py", 83};
+    static constexpr snakehead::Function fn_{"wait", "threads_roots.py", 84};
     SNK_FRAME(void);
     SNK_ENTER();
     Waits::wait();
-    SNK_CHECK(84);
+    SNK_CHECK(85);
     snakehead::shadow::safe_point();
 }
 
@@ -136,171 +136,171 @@ const snakehead::Descriptor Above::descriptor{"Above", &Waits::descriptor, &Abov
                                               snakehead::object_offset_of<Above>, 2,
                                               snakehead::ancestors<Base, Waits>};
 
-// L43: def wait(self) -> None:
+// L44: def wait(self) -> None:
 void Waits::wait()
 {
-    static constexpr snakehead::Function fn_{"wait", "threads_roots.py", 43};
+    static constexpr snakehead::Function fn_{"wait", "threads_roots.py", 44};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::load_global(::snk::threads_roots::GATE)->acquire(true, -1.0);
-    SNK_CHECK(44);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::load_global(::snk::threads_roots::GATE)->release();
-    SNK_CHECK(45);
+    SNK_CHECK(46);
 }
 
-// L49: def __init__(self) -> None:
+// L50: def __init__(self) -> None:
 void Spins::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_roots.py", 49};
+    static constexpr snakehead::Function fn_{"__init__", "threads_roots.py", 50};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::store(sum, 0.0);
 }
 
-// L52: def wait(self) -> None:
+// L53: def wait(self) -> None:
 void Spins::wait()
 {
-    static constexpr snakehead::Function fn_{"wait", "threads_roots.py", 52};
+    static constexpr snakehead::Function fn_{"wait", "threads_roots.py", 53};
     SNK_FRAME(void);
     SNK_ENTER();
     double t = 0.0;
     while (snakehead::load_global(::snk::threads_roots::GATE)->locked()) {
-        SNK_SAFEPOINT(54);
+        SNK_SAFEPOINT(55);
         t += 0.5;
     }
     snakehead::store(sum, t);
 }
 
-// L59: def done(self) -> bool:
+// L60: def done(self) -> bool:
 bool Spins::done()
 {
-    static constexpr snakehead::Function fn_{"done", "threads_roots.py", 59};
+    static constexpr snakehead::Function fn_{"done", "threads_roots.py", 60};
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::load_global(::snk::threads_roots::AGAIN)->acquire(true, -1.0);
-    SNK_CHECK(60);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     snakehead::load_global(::snk::threads_roots::AGAIN)->release();
-    SNK_CHECK(61);
-    snakehead::load_global(::snk::threads_roots::GATE)->acquire(true, -1.0);
     SNK_CHECK(62);
-    snakehead::load_global(::snk::threads_roots::GATE)->release();
+    snakehead::load_global(::snk::threads_roots::GATE)->acquire(true, -1.0);
     SNK_CHECK(63);
+    snakehead::load_global(::snk::threads_roots::GATE)->release();
+    SNK_CHECK(64);
     return true;
 }
 
-// L66: def __getitem__(self, i: int) -> int:
+// L67: def __getitem__(self, i: int) -> int:
 snakehead::Int Spins::snk_u_ZuZugetitem_Zu(snakehead::Int i)
 {
-    static constexpr snakehead::Function fn_{"__getitem__", "threads_roots.py", 66};
+    static constexpr snakehead::Function fn_{"__getitem__", "threads_roots.py", 67};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(i));
     snakehead::shadow::root<0>(snk_roots_, i);
     snakehead::load_global(::snk::threads_roots::GATE)->acquire(true, -1.0);
-    SNK_CHECK(67);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::load_global(::snk::threads_roots::GATE)->release();
-    SNK_CHECK(68);
+    SNK_CHECK(69);
     return i;
 }
 
-// L71: def __bool__(self) -> bool:
+// L72: def __bool__(self) -> bool:
 bool Spins::snk_u_ZuZubool_Zu()
 {
-    static constexpr snakehead::Function fn_{"__bool__", "threads_roots.py", 71};
+    static constexpr snakehead::Function fn_{"__bool__", "threads_roots.py", 72};
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::load_global(::snk::threads_roots::GATE)->acquire(true, -1.0);
-    SNK_CHECK(72);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     snakehead::load_global(::snk::threads_roots::GATE)->release();
-    SNK_CHECK(73);
+    SNK_CHECK(74);
     return true;
 }
 
-// L76: def __contains__(self, i: int) -> bool:
+// L77: def __contains__(self, i: int) -> bool:
 bool Spins::snk_u_ZuZucontains_Zu(snakehead::Int i)
 {
-    static constexpr snakehead::Function fn_{"__contains__", "threads_roots.py", 76};
+    static constexpr snakehead::Function fn_{"__contains__", "threads_roots.py", 77};
     SNK_FRAME(bool);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(i));
     snakehead::shadow::root<0>(snk_roots_, i);
     snakehead::load_global(::snk::threads_roots::GATE)->acquire(true, -1.0);
-    SNK_CHECK(77);
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
     snakehead::load_global(::snk::threads_roots::GATE)->release();
-    SNK_CHECK(78);
+    SNK_CHECK(79);
     return i > 0;
 }
 
-// L26: def make(n: int, base: int) -> list[Node]:
+// L27: def make(n: int, base: int) -> list[Node]:
 snakehead::list<Node*> make(snakehead::Int n, snakehead::Int base)
 {
-    static constexpr snakehead::Function fn_{"make", "threads_roots.py", 26};
+    static constexpr snakehead::Function fn_{"make", "threads_roots.py", 27};
     SNK_FRAME(snakehead::list<Node*>);
     SNK_ENTER();
-    snakehead::list<Node*> snk_h_comp_27_11;
-    // L27: [Node(base + i) for i in range(n)]
-    snakehead::Int snk_h_v_i_27_11_from_1 = snakehead::Int(0);
-    snakehead::Int snk_h_v_i_27_11_to_1 = n;
-    std::int64_t snk_h_v_i_27_11_a_1 = 0;
-    std::int64_t snk_h_v_i_27_11_b_1 = 0;
-    bool snk_h_v_i_27_11_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_27_11_from_1, snk_h_v_i_27_11_to_1, 1, snk_h_v_i_27_11_a_1,
-                            snk_h_v_i_27_11_b_1, nullptr, &snk_h_v_i_27_11_cut_1);
+    snakehead::list<Node*> snk_h_comp_28_11;
+    // L28: [Node(base + i) for i in range(n)]
+    snakehead::Int snk_h_v_i_28_11_from_1 = snakehead::Int(0);
+    snakehead::Int snk_h_v_i_28_11_to_1 = n;
+    std::int64_t snk_h_v_i_28_11_a_1 = 0;
+    std::int64_t snk_h_v_i_28_11_b_1 = 0;
+    bool snk_h_v_i_28_11_cut_1 = false;
+    snakehead::range_bounds(snk_h_v_i_28_11_from_1, snk_h_v_i_28_11_to_1, 1, snk_h_v_i_28_11_a_1,
+                            snk_h_v_i_28_11_b_1, nullptr, &snk_h_v_i_28_11_cut_1);
     SNK_ROOTS(depth_.context(), decltype(base), snakehead::list<Node*>, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, base);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_27_11);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_27_11_from_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_27_11_to_1);
-    if (snk_h_v_i_27_11_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_27_11_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_27_11_from_1,
-                                                                                        snk_h_v_i_27_11_to_1,
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_28_11);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_28_11_from_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_28_11_to_1);
+    if (snk_h_v_i_28_11_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_i_28_11_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_28_11_from_1,
+                                                                                        snk_h_v_i_28_11_to_1,
                                                                                         1);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_27_11_range_1);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_27_11_from_1);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_27_11_to_1);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_28_11_range_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_28_11_from_1);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_28_11_to_1);
         snakehead::shadow::safe_point();
-        snakehead::Int snk_h_v_i_27_11_big_1;
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_27_11_big_1);
-        for (; snk_h_v_i_27_11_range_1.next(snk_h_v_i_27_11_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_27_11_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_27_11_range_1);
+        snakehead::Int snk_h_v_i_28_11_big_1;
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_28_11_big_1);
+        for (; snk_h_v_i_28_11_range_1.next(snk_h_v_i_28_11_big_1); ) {
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_28_11_big_1);
+            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_28_11_range_1);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(27);
-            // L27: [Node(base + i) for i in range(n)]
-            Node* node_1 = snakehead::init(snakehead::make<Node>(), base + snk_h_v_i_27_11_big_1);
-            SNK_CHECK(27);
-            snk_h_comp_27_11.append(node_1);
+            SNK_SAFEPOINT(28);
+            // L28: [Node(base + i) for i in range(n)]
+            Node* node_1 = snakehead::init(snakehead::make<Node>(), base + snk_h_v_i_28_11_big_1);
+            SNK_CHECK(28);
+            snk_h_comp_28_11.append(node_1);
         }
         snakehead::shadow::safe_point();
     } else {
-        for (std::int64_t snk_h_v_i_27_11 = snk_h_v_i_27_11_a_1; snk_h_v_i_27_11 < snk_h_v_i_27_11_b_1; ) {
+        for (std::int64_t snk_h_v_i_28_11 = snk_h_v_i_28_11_a_1; snk_h_v_i_28_11 < snk_h_v_i_28_11_b_1; ) {
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(27);
-            const std::int64_t snk_h_v_i_27_11_end_1 = snakehead::range_block_end(snk_h_v_i_27_11,
-                                                                                  snk_h_v_i_27_11_b_1,
+            SNK_SAFEPOINT(28);
+            const std::int64_t snk_h_v_i_28_11_end_1 = snakehead::range_block_end(snk_h_v_i_28_11,
+                                                                                  snk_h_v_i_28_11_b_1,
                                                                                   1);
-            for (; snk_h_v_i_27_11 < snk_h_v_i_27_11_end_1; snk_h_v_i_27_11++) {
+            for (; snk_h_v_i_28_11 < snk_h_v_i_28_11_end_1; snk_h_v_i_28_11++) {
                 snakehead::shadow::safe_point();
-                // L27: [Node(base + i) for i in range(n)]
-                Node* node_2 = snakehead::init(snakehead::make<Node>(), base + snk_h_v_i_27_11);
-                SNK_CHECK(27);
-                snk_h_comp_27_11.append(node_2);
+                // L28: [Node(base + i) for i in range(n)]
+                Node* node_2 = snakehead::init(snakehead::make<Node>(), base + snk_h_v_i_28_11);
+                SNK_CHECK(28);
+                snk_h_comp_28_11.append(node_2);
             }
         }
     }
-    return snk_h_comp_27_11;
+    return snk_h_comp_28_11;
 }
 
-// L30: def total(xs: list[Node]) -> int:
+// L31: def total(xs: list[Node]) -> int:
 snakehead::Int total(snakehead::list<Node*> xs)
 {
-    static constexpr snakehead::Function fn_{"total", "threads_roots.py", 30};
+    static constexpr snakehead::Function fn_{"total", "threads_roots.py", 31};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int t = 0;
@@ -311,34 +311,34 @@ snakehead::Int total(snakehead::list<Node*> xs)
     for (Node* x : xs.each_asked(xs_own_1)) {
         snakehead::shadow::root<2>(snk_roots_, x);
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(32);
+        SNK_SAFEPOINT(33);
         snakehead::shadow::root<1>(snk_roots_,
                                    t = snakehead::own::add<1>(t, snakehead::load(x->v)));
     }
     return t;
 }
 
-// L87: def fill() -> None:
+// L88: def fill() -> None:
 SNK_SMALL void fill()
 {
-    static constexpr snakehead::Function fn_{"fill", "threads_roots.py", 87};
+    static constexpr snakehead::Function fn_{"fill", "threads_roots.py", 88};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L88: BOX.held = make(200, 7)
+    // L89: BOX.held = make(200, 7)
     SNK_ROOTS(depth_.context(), snakehead::list<Node*>);
     snakehead::list<Node*> make_1 = ::snk::threads_roots::make(200, 7);
     snakehead::shadow::root<0>(snk_roots_, make_1);
-    SNK_CHECK(88);
+    SNK_CHECK(89);
     snakehead::shadow::safe_point();
     snakehead::store(snakehead::load_global(::snk::threads_roots::BOX)->held,
                      snakehead::stored<snakehead::list<Node*>>(snakehead::load_global(::snk::threads_roots::BOX), make_1));
 }
 
-// L91: def by_acquire() -> list[Node]:
+// L92: def by_acquire() -> list[Node]:
 // (In each of these the list is in nothing but this function's local while the thread waits.)
 SNK_SMALL snakehead::list<Node*> by_acquire()
 {
-    static constexpr snakehead::Function fn_{"by_acquire", "threads_roots.py", 91};
+    static constexpr snakehead::Function fn_{"by_acquire", "threads_roots.py", 92};
     SNK_FRAME(snakehead::list<Node*>);
     SNK_ENTER();
     snakehead::list<Node*> xs = snakehead::load(snakehead::load_global(::snk::threads_roots::BOX)->held);
@@ -347,17 +347,17 @@ SNK_SMALL snakehead::list<Node*> by_acquire()
     SNK_ROOTS(depth_.context(), snakehead::list<Node*>);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::load_global(::snk::threads_roots::GATE)->acquire(true, -1.0);
-    SNK_CHECK(95);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
     snakehead::load_global(::snk::threads_roots::GATE)->release();
-    SNK_CHECK(96);
+    SNK_CHECK(97);
     return xs;
 }
 
-// L100: def by_method(b: Base) -> list[Node]:
+// L101: def by_method(b: Base) -> list[Node]:
 SNK_SMALL snakehead::list<Node*> by_method(Base* b)
 {
-    static constexpr snakehead::Function fn_{"by_method", "threads_roots.py", 100};
+    static constexpr snakehead::Function fn_{"by_method", "threads_roots.py", 101};
     SNK_FRAME(snakehead::list<Node*>);
     SNK_ENTER();
     snakehead::list<Node*> xs = snakehead::load(snakehead::load_global(::snk::threads_roots::BOX)->held);
@@ -368,35 +368,35 @@ SNK_SMALL snakehead::list<Node*> by_method(Base* b)
     snakehead::shadow::root<1>(snk_roots_, xs);
     b->wait();
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(103);
+    SNK_CHECK(104);
     snakehead::shadow::safe_point();
     return xs;
 }
 
-// L107: def by_property(s: Spins) -> list[Node]:
+// L108: def by_property(s: Spins) -> list[Node]:
 SNK_SMALL snakehead::list<Node*> by_property(Spins* s)
 {
-    static constexpr snakehead::Function fn_{"by_property", "threads_roots.py", 107};
+    static constexpr snakehead::Function fn_{"by_property", "threads_roots.py", 108};
     SNK_FRAME(snakehead::list<Node*>);
     SNK_ENTER();
     snakehead::list<Node*> xs = snakehead::load(snakehead::load_global(::snk::threads_roots::BOX)->held);
     snakehead::store(snakehead::load_global(::snk::threads_roots::BOX)->held,
                      snakehead::stored<snakehead::list<Node*>>(snakehead::load_global(::snk::threads_roots::BOX), snakehead::load_global(::snk::threads_roots::EMPTY)));
-    // L110: return xs if s.done else EMPTY
+    // L111: return xs if s.done else EMPTY
     SNK_ROOTS(depth_.context(), decltype(s), snakehead::list<Node*>);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, xs);
     bool done_1 = s->done();
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(110);
+    SNK_CHECK(111);
     snakehead::shadow::safe_point();
     return done_1 ? xs : snakehead::load_global(::snk::threads_roots::EMPTY);
 }
 
-// L113: def by_index(s: Spins) -> list[Node]:
+// L114: def by_index(s: Spins) -> list[Node]:
 snakehead::list<Node*> by_index(Spins* s)
 {
-    static constexpr snakehead::Function fn_{"by_index", "threads_roots.py", 113};
+    static constexpr snakehead::Function fn_{"by_index", "threads_roots.py", 114};
     SNK_FRAME(snakehead::list<Node*>);
     SNK_ENTER();
     snakehead::list<Node*> xs = snakehead::load(snakehead::load_global(::snk::threads_roots::BOX)->held);
@@ -408,55 +408,55 @@ snakehead::list<Node*> by_index(Spins* s)
     snakehead::Int n = s->snk_u_ZuZugetitem_Zu(3);
     snakehead::shadow::root<2>(snk_roots_, n);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(116);
+    SNK_CHECK(117);
     snakehead::shadow::safe_point();
     return n == 3 ? xs : snakehead::load_global(::snk::threads_roots::EMPTY);
 }
 
-// L120: def by_truth(s: Spins) -> list[Node]:
+// L121: def by_truth(s: Spins) -> list[Node]:
 SNK_SMALL snakehead::list<Node*> by_truth(Spins* s)
 {
-    static constexpr snakehead::Function fn_{"by_truth", "threads_roots.py", 120};
+    static constexpr snakehead::Function fn_{"by_truth", "threads_roots.py", 121};
     SNK_FRAME(snakehead::list<Node*>);
     SNK_ENTER();
     snakehead::list<Node*> xs = snakehead::load(snakehead::load_global(::snk::threads_roots::BOX)->held);
     snakehead::store(snakehead::load_global(::snk::threads_roots::BOX)->held,
                      snakehead::stored<snakehead::list<Node*>>(snakehead::load_global(::snk::threads_roots::BOX), snakehead::load_global(::snk::threads_roots::EMPTY)));
-    // L123: return xs if s else EMPTY
+    // L124: return xs if s else EMPTY
     SNK_ROOTS(depth_.context(), decltype(s), snakehead::list<Node*>);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, xs);
     bool _bool_1 = s->snk_u_ZuZubool_Zu();
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(123);
+    SNK_CHECK(124);
     snakehead::shadow::safe_point();
     return _bool_1 ? xs : snakehead::load_global(::snk::threads_roots::EMPTY);
 }
 
-// L126: def by_contains(s: Spins) -> list[Node]:
+// L127: def by_contains(s: Spins) -> list[Node]:
 snakehead::list<Node*> by_contains(Spins* s)
 {
-    static constexpr snakehead::Function fn_{"by_contains", "threads_roots.py", 126};
+    static constexpr snakehead::Function fn_{"by_contains", "threads_roots.py", 127};
     SNK_FRAME(snakehead::list<Node*>);
     SNK_ENTER();
     snakehead::list<Node*> xs = snakehead::load(snakehead::load_global(::snk::threads_roots::BOX)->held);
     snakehead::store(snakehead::load_global(::snk::threads_roots::BOX)->held,
                      snakehead::stored<snakehead::list<Node*>>(snakehead::load_global(::snk::threads_roots::BOX), snakehead::load_global(::snk::threads_roots::EMPTY)));
-    // L129: return xs if 5 in s else EMPTY
+    // L130: return xs if 5 in s else EMPTY
     SNK_ROOTS(depth_.context(), decltype(s), snakehead::list<Node*>);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, xs);
     bool _contains_1 = s->snk_u_ZuZucontains_Zu(5);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(129);
+    SNK_CHECK(130);
     snakehead::shadow::safe_point();
     return _contains_1 ? xs : snakehead::load_global(::snk::threads_roots::EMPTY);
 }
 
-// L132: def by_join(t: Thread) -> list[Node]:
+// L133: def by_join(t: Thread) -> list[Node]:
 SNK_SMALL snakehead::list<Node*> by_join(::snk::threading::Thread* t)
 {
-    static constexpr snakehead::Function fn_{"by_join", "threads_roots.py", 132};
+    static constexpr snakehead::Function fn_{"by_join", "threads_roots.py", 133};
     SNK_FRAME(snakehead::list<Node*>);
     SNK_ENTER();
     snakehead::list<Node*> xs = snakehead::load(snakehead::load_global(::snk::threads_roots::BOX)->held);
@@ -467,15 +467,15 @@ SNK_SMALL snakehead::list<Node*> by_join(::snk::threading::Thread* t)
     snakehead::shadow::root<1>(snk_roots_, xs);
     t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(135);
+    SNK_CHECK(136);
     snakehead::shadow::safe_point();
     return xs;
 }
 
-// L139: def by_with() -> list[Node]:
+// L140: def by_with() -> list[Node]:
 snakehead::list<Node*> by_with()
 {
-    static constexpr snakehead::Function fn_{"by_with", "threads_roots.py", 139};
+    static constexpr snakehead::Function fn_{"by_with", "threads_roots.py", 140};
     SNK_FRAME(snakehead::list<Node*>);
     SNK_ENTER();
     snakehead::list<Node*> xs = snakehead::load(snakehead::load_global(::snk::threads_roots::BOX)->held);
@@ -487,7 +487,7 @@ snakehead::list<Node*> by_with()
     {
         auto snk_held_5 = snakehead::load_global(::snk::threads_roots::GATE);
         snakehead::shadow::root<1>(snk_roots_, snk_held_5);
-        snakehead::with_(snk_fn_, 142, snk_held_5, [&](bool) {
+        snakehead::with_(snk_fn_, 143, snk_held_5, [&](bool) {
         });
         snakehead::shadow::safe_point();
     }
@@ -495,18 +495,18 @@ snakehead::list<Node*> by_with()
     {
         auto snk_held_6 = snakehead::load_global(::snk::threads_roots::AGAIN);
         snakehead::shadow::root<2>(snk_roots_, snk_held_6);
-        snakehead::with_(snk_fn_, 144, snk_held_6, [&](bool) {
+        snakehead::with_(snk_fn_, 145, snk_held_6, [&](bool) {
         });
     }
     SNK_PASS
     return xs;
 }
 
-// L149: def churn(n: int) -> None:
+// L150: def churn(n: int) -> None:
 // Shared objects made and let go, so that cycles of the shared heap run.
 void churn(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"churn", "threads_roots.py", 149};
+    static constexpr snakehead::Function fn_{"churn", "threads_roots.py", 150};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(n), Box*, snakehead::Int, snakehead::Int,
@@ -514,10 +514,10 @@ void churn(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     Box* b = snakehead::init_rooted(snakehead::make<Box>());
     snakehead::shadow::root<1>(snk_roots_, b);
-    SNK_CHECK(151);
+    SNK_CHECK(152);
     snakehead::shadow::safe_point();
     snakehead::load_global(::snk::threads_roots::SHARED).append(b);
-    // L153: for i in range(n):
+    // L154: for i in range(n):
     //           b.held = make(200, i)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<2>(snk_roots_, i_from_1);
@@ -542,23 +542,23 @@ void churn(snakehead::Int n)
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
             snakehead::shadow::root<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(153);
-            // L154: b.held = make(200, i)
+            SNK_SAFEPOINT(154);
+            // L155: b.held = make(200, i)
             snakehead::list<Node*> make_1 = ::snk::threads_roots::make(200, i_big_1);
-            SNK_CHECK(154);
+            SNK_CHECK(155);
             snakehead::store(b->held, snakehead::stored<snakehead::list<Node*>>(b, make_1));
         }
         snakehead::shadow::safe_point();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(153);
+            SNK_SAFEPOINT(154);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                // L154: b.held = make(200, i)
+                // L155: b.held = make(200, i)
                 snakehead::list<Node*> make_2 = ::snk::threads_roots::make(200, i);
-                SNK_CHECK(154);
+                SNK_CHECK(155);
                 snakehead::store(b->held, snakehead::stored<snakehead::list<Node*>>(b, make_2));
             }
         }
@@ -568,11 +568,11 @@ void churn(snakehead::Int n)
     snakehead::shadow::safe_point();
 }
 
-// L161: def held_up(started: Event, n: int) -> None:
+// L162: def held_up(started: Event, n: int) -> None:
 // Holds the gate while it allocates: whoever asks for it waits through some cycles.
 void held_up(::snk::threading::Event* started, snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"held_up", "threads_roots.py", 161};
+    static constexpr snakehead::Function fn_{"held_up", "threads_roots.py", 162};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(started), decltype(n), snakehead::shadow::ErasedWide);
@@ -581,23 +581,23 @@ void held_up(::snk::threading::Event* started, snakehead::Int n)
     {
         auto snk_held_7 = snakehead::load_global(::snk::threads_roots::GATE);
         snakehead::shadow::root<2>(snk_roots_, snk_held_7);
-        snakehead::with_(snk_fn_, 163, snk_held_7, [&](bool) {
+        snakehead::with_(snk_fn_, 164, snk_held_7, [&](bool) {
             SNK_FRAME(void);
             started->set();
-            SNK_CHECK(164);
+            SNK_CHECK(165);
             snakehead::shadow::safe_point();
             ::snk::threads_roots::churn(n);
-            SNK_CHECK(165);
+            SNK_CHECK(166);
         });
         snakehead::shadow::safe_point();
     }
     SNK_PASS
 }
 
-// L168: def main() -> None:
+// L169: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "threads_roots.py", 168};
+    static constexpr snakehead::Function fn_{"main", "threads_roots.py", 169};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Waits>, snakehead::stack<Spins>,
@@ -611,21 +611,21 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, spins_obj);
     snakehead::stack<Above> above_obj;
     snakehead::shadow::root<2>(snk_roots_, above_obj);
-    // L169: want = total(make(200, 7))
+    // L170: want = total(make(200, 7))
     snakehead::list<Node*> make_1 = ::snk::threads_roots::make(200, 7);
     snakehead::shadow::root<3>(snk_roots_, make_1);
-    SNK_CHECK(169);
+    SNK_CHECK(170);
     snakehead::shadow::safe_point();
     snakehead::Int want = ::snk::threads_roots::total(make_1);
     snakehead::shadow::root<4>(snk_roots_, want);
     snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(169);
+    SNK_CHECK(170);
     Waits* waits = waits_obj.make();
     snakehead::shadow::root<5>(snk_roots_, waits);
     snakehead::shadow::safe_point();
     Spins* spins = snakehead::init(spins_obj.make());
     snakehead::shadow::root<6>(snk_roots_, spins);
-    SNK_CHECK(171);
+    SNK_CHECK(172);
     snakehead::shadow::safe_point();
     Above* above = above_obj.make();
     snakehead::shadow::root<7>(snk_roots_, above);
@@ -634,18 +634,18 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, bad);
     for (std::int64_t r = 0; r < 2; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(174);
+        SNK_SAFEPOINT(175);
         const std::int64_t r_end_1 = snakehead::range_block_end(r, 2, 1);
         for (; r < r_end_1; r++) {
             snakehead::shadow::safe_point();
             for (std::int64_t which = 0; which < 10; ) {
                 snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(175);
+                SNK_SAFEPOINT(176);
                 const std::int64_t which_end_1 = snakehead::range_block_end(which, 10, 1);
                 for (; which < which_end_1; which++) {
                     snakehead::shadow::safe_point();
                     ::snk::threads_roots::fill();
-                    SNK_CHECK(176);
+                    SNK_CHECK(177);
                     ::snk::threading::Event* started = snakehead::init_rooted(snakehead::make<::snk::threading::Event>());
                     snakehead::shadow::root<9>(snk_roots_, started);
                     ::snk::threading::Thread* t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
@@ -655,62 +655,62 @@ void main()
                                                                          std::monostate>{std::in_place_index<1>},
                                                                          "held_up");
                     snakehead::shadow::root<10>(snk_roots_, t);
-                    SNK_CHECK(178);
-                    t->start();
                     SNK_CHECK(179);
+                    t->start();
+                    SNK_CHECK(180);
                     started->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
                     snakehead::shadow::unroot<9>(snk_roots_);
-                    SNK_CHECK(180);
+                    SNK_CHECK(181);
                     snakehead::list<Node*> xs;
                     snakehead::shadow::root<11>(snk_roots_, xs);
                     if (which == 0) {
                         snakehead::shadow::root<11>(snk_roots_,
                                                     xs = ::snk::threads_roots::by_acquire());
-                        SNK_CHECK(182);
+                        SNK_CHECK(183);
                     } else if (which == 1) {
                         snakehead::shadow::root<11>(snk_roots_,
                                                     xs = ::snk::threads_roots::by_method(waits));
-                        SNK_CHECK(184);
+                        SNK_CHECK(185);
                     } else if (which == 2) {
                         snakehead::shadow::root<11>(snk_roots_,
                                                     xs = ::snk::threads_roots::by_method(spins));
-                        SNK_CHECK(186);
+                        SNK_CHECK(187);
                     } else if (which == 3) {
                         snakehead::shadow::root<11>(snk_roots_,
                                                     xs = ::snk::threads_roots::by_method(above));
-                        SNK_CHECK(188);
+                        SNK_CHECK(189);
                     } else if (which == 4) {
                         snakehead::shadow::root<11>(snk_roots_,
                                                     xs = ::snk::threads_roots::by_property(spins));
-                        SNK_CHECK(190);
+                        SNK_CHECK(191);
                     } else if (which == 5) {
                         snakehead::shadow::root<11>(snk_roots_,
                                                     xs = ::snk::threads_roots::by_index(spins));
-                        SNK_CHECK(192);
+                        SNK_CHECK(193);
                     } else if (which == 6) {
                         snakehead::shadow::root<11>(snk_roots_,
                                                     xs = ::snk::threads_roots::by_truth(spins));
-                        SNK_CHECK(194);
+                        SNK_CHECK(195);
                     } else if (which == 7) {
                         snakehead::shadow::root<11>(snk_roots_,
                                                     xs = ::snk::threads_roots::by_contains(spins));
-                        SNK_CHECK(196);
+                        SNK_CHECK(197);
                     } else if (which == 8) {
                         snakehead::shadow::root<11>(snk_roots_,
                                                     xs = ::snk::threads_roots::by_join(t));
-                        SNK_CHECK(198);
+                        SNK_CHECK(199);
                     } else {
                         snakehead::shadow::root<11>(snk_roots_,
                                                     xs = ::snk::threads_roots::by_with());
-                        SNK_CHECK(200);
+                        SNK_CHECK(201);
                     }
                     snakehead::list<Node*> ys = ::snk::threads_roots::make(200, 1000);
                     snakehead::shadow::root<12>(snk_roots_, ys);
-                    SNK_CHECK(201);
+                    SNK_CHECK(202);
                     snakehead::Int got = ::snk::threads_roots::total(xs);
                     snakehead::shadow::root<13>(snk_roots_, got);
                     snakehead::shadow::unroot<11>(snk_roots_);
-                    SNK_CHECK(202);
+                    SNK_CHECK(203);
                     if (got != want || snakehead::len(ys) != 200) {
                         bad.append(snakehead::format("round ", r, ", ", which, ": ", got, " for ",
                                                      want));
@@ -720,7 +720,7 @@ void main()
                     snakehead::shadow::unroot<12>(snk_roots_);
                     t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
                     snakehead::shadow::unroot<10>(snk_roots_);
-                    SNK_CHECK(205);
+                    SNK_CHECK(206);
                 }
             }
         }
@@ -749,14 +749,14 @@ void snk_h_top()
                             snakehead::stored_global<::snk::threading::RLock*>(snakehead::init_rooted(snakehead::make<::snk::threading::RLock>())));
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_roots::ROUNDS, 12);
-    // L22: BOX = Box()
+    // L23: BOX = Box()
     Box* box_1 = snakehead::init_rooted(snakehead::make<Box>());
     snakehead::shadow::root<0>(snk_roots_, box_1);
-    SNK_CHECK(22);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_roots::BOX, snakehead::stored_global<Box*>(box_1));
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(22);
+    SNK_CHECK(23);
     snakehead::store_global(::snk::threads_roots::EMPTY,
                             snakehead::stored_global<snakehead::list<Node*>>(snakehead::list<Node*>()));
     snakehead::shadow::safe_point();
@@ -781,14 +781,14 @@ void snk_h_init()
     snk_h_done.end(!snakehead::raised());
 }
 
-// L168: def main() -> None:
+// L169: def main() -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::threads_roots::snk_h_init();
-    SNK_CHECK(168);
+    SNK_CHECK(169);
     ::snk::threads_roots::main();
-    SNK_CHECK(210);
+    SNK_CHECK(211);
 }
 
 }  // namespace snk::threads_roots

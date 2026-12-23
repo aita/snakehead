@@ -247,49 +247,52 @@ l 900 905
 925 397 _counter: int = 0
 929 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_pop_none.cppm threads_pop_none.py
-0 49 main()
-21 5 class Node:
+0 56 main()
+21 6 class Node:
 file threads_pop_none.impl.cpp threads_pop_none.py
-0 49 main()
-22 6 def __init__(self, v: int) -> None:
-27 7 self.v = v
-f 23 28 6 __init__
-43 15 def take(start: Event, out: list[int]) -> None:
-52 16 start.wait()
-56 17 got = 0
-57 18 s = 0
-59 19 for i in range(3000):
-61 20 n = NUMBERS.pop(i, None)
-63 21 if n is not None:
-64 22 got += 1
-65 23 s += n
-69 24 node = NODES.pop(f"k{i}", None)
-71 25 if node is not None:
-72 26 got += 1
-73 27 s += node.v
-75 28 MORE.pop("absent", None)
-77 29 out.append(got)
-78 30 out.append(s)
-f 44 79 15 take
-82 33 def main() -> None:
-95 34 for i in range(3000):
-101 35 NUMBERS[i] = 2 * i
-103 36 NODES[f"k{i}"] = Node(i)
-111 37 start = Event()
-114 38 outs: list[list[int]] = [[] for _ in range(4)]
-125 39 ts = [Thread(target=take, args=(start, out)) for out in outs]
-145 40 for t in ts:
-150 41 t.start()
-153 42 start.set()
-156 43 for t in ts:
-161 44 t.join()
-167 45 print(sum([out[0] for out in outs]), sum([out[1] for out in outs]), len(NUMBERS), len(NODES), len(MORE))
-f 83 205 33 main
-208 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
-215 10 NUMBERS: dict[int, int] = {}
-219 11 NODES: dict[str, Node] = {}
-223 12 MORE: dict[str, Node | None] = {"none": None}
-f 209 226 1 <module>
-229 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
-245 33 def main() -> None:
-250 49 main()
+0 56 main()
+22 7 def __init__(self, v: int) -> None:
+27 8 self.v = v
+f 23 28 7 __init__
+43 16 def take(start: Event, out: list[int]) -> None:
+52 17 start.wait()
+56 18 got = 0
+57 19 s = 0
+59 20 for i in range(3000):
+61 21 n = NUMBERS.pop(i, None)
+63 22 if n is not None:
+64 23 got += 1
+65 24 s += n
+69 25 node = NODES.pop(f"k{i}", None)
+71 26 if node is not None:
+72 27 got += 1
+73 28 s += node.v
+75 29 MORE.pop("absent", None)
+77 30 out.append(got)
+78 31 out.append(s)
+f 44 79 16 take
+82 34 def main() -> None:
+95 35 for i in range(3000):
+101 36 NUMBERS[i] = 2 * i
+103 37 NODES[f"k{i}"] = Node(i)
+111 38 start = Event()
+114 39 outs: list[list[int]] = [[] for _ in range(4)]
+125 40 ts = [Thread(target=take, args=(start, out)) for out in outs]
+145 41 for t in ts:
+150 42 t.start()
+153 43 start.set()
+156 44 for t in ts:
+161 45 t.join()
+173 47 sum([out[0] for out in outs]),
+183 46 print(
+188 48 sum([out[1] for out in outs]),
+199 46 print(
+f 83 211 34 main
+214 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
+221 11 NUMBERS: dict[int, int] = {}
+225 12 NODES: dict[str, Node] = {}
+229 13 MORE: dict[str, Node | None] = {"none": None}
+f 215 232 1 <module>
+235 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
+251 34 def main() -> None:
+256 56 main()

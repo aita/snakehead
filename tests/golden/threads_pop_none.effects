@@ -53,7 +53,7 @@ $init: noraise; may allocate: line 396 allocates a Lock object (it escapes: stor
 run (line 497): may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 498 calls a function value, which may do anything
 [threads_pop_none.py]
 Node.__init__: noraise; noalloc
-take: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 16 calls Event.wait, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
-main: may raise RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate: line 35 stores into a dict, which can allocate
+take: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 17 calls Event.wait, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+main: may raise RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate: line 36 stores into a dict, which can allocate
 $init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
-$start: may raise RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate: line 33 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
+$start: may raise RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate: line 34 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)

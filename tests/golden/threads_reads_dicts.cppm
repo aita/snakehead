@@ -19,20 +19,20 @@ import threading;
 
 export namespace snk::threads_reads_dicts {
 
-// L6: class Node:
+// L7: class Node:
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v{};
     snakehead::Int twice{};
 
-    // L7: def __init__(self, v: int) -> None:
+    // L8: def __init__(self, v: int) -> None:
     SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L12: class Dicts:
+// L13: class Dicts:
 struct Dicts : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -44,22 +44,22 @@ struct Dicts : snakehead::Object {
     snakehead::dict<snakehead::str, double> floats{};
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> by_pair{};
 
-    // L13: def __init__(self) -> None:
+    // L14: def __init__(self) -> None:
     void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L28: class Random:
+// L29: class Random:
 struct Random : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int s{};
 
-    // L29: def __init__(self, seed: int) -> None:
+    // L30: def __init__(self, seed: int) -> None:
     SNK_SMALL void init_(snakehead::Int seed);
 
-    // L32: def below(self, n: int) -> int:
+    // L33: def below(self, n: int) -> int:
     SNK_SMALL snakehead::Int below(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -69,19 +69,19 @@ inline snakehead::Int BIG{};
 inline Dicts* ALL{};
 inline ::snk::threading::Event* DONE{};
 
-// L37: def change[K, V](d: dict[K, V], more: dict[K, V], keys: list[K], r: Random) -> None:
+// L38: def change[K, V](d: dict[K, V], more: dict[K, V], keys: list[K], r: Random) -> None:
 // A change of d, whose key keys[i] always has the value more[keys[i]].
 template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict<K, V> more,
                                         snakehead::list<K> keys, Random* r)
 {
-    static constexpr snakehead::Function fn_{"change", "threads_reads_dicts.py", 37};
+    static constexpr snakehead::Function fn_{"change", "threads_reads_dicts.py", 38};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int k = r->below(12);
-    SNK_CHECK(39);
-    // L40: key = keys[r.below(len(keys))]
-    snakehead::Int below_1 = r->below(snakehead::len(keys));
     SNK_CHECK(40);
+    // L41: key = keys[r.below(len(keys))]
+    snakehead::Int below_1 = r->below(snakehead::len(keys));
+    SNK_CHECK(41);
     K key = keys[below_1];
     SNK_ROOTS(depth_.context(), decltype(d), decltype(more), decltype(keys), decltype(r),
               snakehead::Int, K, snakehead::shadow::ErasedWide, K);
@@ -98,7 +98,7 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
             snakehead::shadow::root<5>(snk_roots_, key);
             d.erase(key);
             snakehead::shadow::root<5>(snk_roots_, key);
-            SNK_CHECK(45);
+            SNK_CHECK(46);
             snakehead::shadow::safe_point();
         } else {
             snakehead::shadow::root<5>(snk_roots_, key);
@@ -111,7 +111,7 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
     } else if (k == 6) {
         if (snakehead::len(d) > 0) {
             d.popitem();
-            SNK_CHECK(50);
+            SNK_CHECK(51);
             snakehead::shadow::safe_point();
         }
     } else if (k == 7) {
@@ -123,7 +123,7 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
         snakehead::shadow::root<5>(snk_roots_, key);
         snakehead::shadow::safe_point();
     } else {
-        // L55: elif k == 9 and r.below(4) == 0:
+        // L56: elif k == 9 and r.below(4) == 0:
         //          d.clear()
         //      elif k == 10:
         //          d |= more
@@ -134,7 +134,7 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
         bool and_1 = k == 9;
         if (and_1) {
             snakehead::Int below_2 = r->below(4);
-            SNK_CHECK(55);
+            SNK_CHECK(56);
             and_1 = below_2 == 0;
         }
         if (and_1) {
@@ -151,12 +151,12 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
                 for (K other : snk_held_5) {
                     snakehead::shadow::root<7>(snk_roots_, other);
                     snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(60);
+                    SNK_SAFEPOINT(61);
                     if (d.contains(other)) {
                         snakehead::shadow::root<7>(snk_roots_, other);
                         d.pop(other);
                         snakehead::shadow::root<7>(snk_roots_, other);
-                        SNK_CHECK(62);
+                        SNK_CHECK(63);
                     } else {
                         snakehead::shadow::root<7>(snk_roots_, other);
                     }
@@ -166,16 +166,16 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
     }
 }
 
-// L65: def text(i: int) -> str:
+// L66: def text(i: int) -> str:
 SNK_SMALL snakehead::str text(snakehead::Int i);
 
-// L69: def write(rounds: int) -> None:
+// L70: def write(rounds: int) -> None:
 void write(snakehead::Int rounds);
 
-// L97: def read(seed: int, bad: list[str]) -> None:
+// L98: def read(seed: int, bad: list[str]) -> None:
 void read(snakehead::Int seed, snakehead::list<snakehead::str> bad);
 
-// L135: def main() -> None:
+// L144: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -192,7 +192,7 @@ void snk_h_top();
 // The module's initialisation (threads_reads_dicts.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L135: def main() -> None:
+// L144: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::threads_reads_dicts

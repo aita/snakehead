@@ -21,42 +21,42 @@ import threading;
 
 export namespace snk::threads_roots {
 
-// L9: class Node:
+// L10: class Node:
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v{};
 
-    // L10: def __init__(self, v: int) -> None:
+    // L11: def __init__(self, v: int) -> None:
     SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L14: class Box:
+// L15: class Box:
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<Node*> held{};
 
-    // L15: def __init__(self) -> None:
+    // L16: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L37: class Base:
+// L38: class Base:
 struct Base : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L38: def wait(self) -> None:
+    // L39: def wait(self) -> None:
     virtual void wait();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L42: class Waits(Base):
+// L43: class Waits(Base):
 struct Waits : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -66,7 +66,7 @@ struct Waits : Base {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L48: class Spins(Base):
+// L49: class Spins(Base):
 struct Spins : Base {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -87,12 +87,12 @@ struct Spins : Base {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L82: class Above(Waits):
+// L83: class Above(Waits):
 struct Above : Waits {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L83: def wait(self) -> None:
+    // L84: def wait(self) -> None:
     SNK_SMALL void wait() override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -105,49 +105,49 @@ inline Box* BOX{};
 inline snakehead::list<Node*> EMPTY = snakehead::list<Node*>::of_object(nullptr);
 inline snakehead::list<Box*> SHARED = snakehead::list<Box*>::of_object(nullptr);
 
-// L26: def make(n: int, base: int) -> list[Node]:
+// L27: def make(n: int, base: int) -> list[Node]:
 snakehead::list<Node*> make(snakehead::Int n, snakehead::Int base);
 
-// L30: def total(xs: list[Node]) -> int:
+// L31: def total(xs: list[Node]) -> int:
 snakehead::Int total(snakehead::list<Node*> xs);
 
-// L87: def fill() -> None:
+// L88: def fill() -> None:
 SNK_SMALL void fill();
 
-// L91: def by_acquire() -> list[Node]:
+// L92: def by_acquire() -> list[Node]:
 // (In each of these the list is in nothing but this function's local while the thread waits.)
 SNK_SMALL snakehead::list<Node*> by_acquire();
 
-// L100: def by_method(b: Base) -> list[Node]:
+// L101: def by_method(b: Base) -> list[Node]:
 SNK_SMALL snakehead::list<Node*> by_method(Base* b);
 
-// L107: def by_property(s: Spins) -> list[Node]:
+// L108: def by_property(s: Spins) -> list[Node]:
 SNK_SMALL snakehead::list<Node*> by_property(Spins* s);
 
-// L113: def by_index(s: Spins) -> list[Node]:
+// L114: def by_index(s: Spins) -> list[Node]:
 snakehead::list<Node*> by_index(Spins* s);
 
-// L120: def by_truth(s: Spins) -> list[Node]:
+// L121: def by_truth(s: Spins) -> list[Node]:
 SNK_SMALL snakehead::list<Node*> by_truth(Spins* s);
 
-// L126: def by_contains(s: Spins) -> list[Node]:
+// L127: def by_contains(s: Spins) -> list[Node]:
 snakehead::list<Node*> by_contains(Spins* s);
 
-// L132: def by_join(t: Thread) -> list[Node]:
+// L133: def by_join(t: Thread) -> list[Node]:
 SNK_SMALL snakehead::list<Node*> by_join(::snk::threading::Thread* t);
 
-// L139: def by_with() -> list[Node]:
+// L140: def by_with() -> list[Node]:
 snakehead::list<Node*> by_with();
 
-// L149: def churn(n: int) -> None:
+// L150: def churn(n: int) -> None:
 // Shared objects made and let go, so that cycles of the shared heap run.
 void churn(snakehead::Int n);
 
-// L161: def held_up(started: Event, n: int) -> None:
+// L162: def held_up(started: Event, n: int) -> None:
 // Holds the gate while it allocates: whoever asks for it waits through some cycles.
 void held_up(::snk::threading::Event* started, snakehead::Int n);
 
-// L168: def main() -> None:
+// L169: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -167,7 +167,7 @@ void snk_h_top();
 // The module's initialisation (threads_roots.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L168: def main() -> None:
+// L169: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::threads_roots

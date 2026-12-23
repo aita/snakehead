@@ -54,14 +54,14 @@ $init: noraise; may allocate: line 396 allocates a Lock object (it escapes: stor
 run (line 491): may raise ZeroDivisionError, IndexError, ValueError, KeyError, OverflowError, AssertionError, RuntimeError; may allocate: line 492 calls a function value, which may do anything
 run (line 497): may raise ZeroDivisionError; may allocate: line 498 calls a function value, which may do anything
 [threads_reads_dicts.py]
-Node.__init__: noraise; may allocate: line 9 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
-Dicts.__init__: noraise; may allocate: line 14 allocates a dict
+Node.__init__: noraise; may allocate: line 10 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
+Dicts.__init__: noraise; may allocate: line 15 allocates a dict
 Random.__init__: noraise; noalloc
-Random.below: may raise ZeroDivisionError; may allocate: line 33 makes an int that has no range (`self.s` is a field of plain int), which may be a big int, which allocates
-change: may raise ZeroDivisionError, IndexError, ValueError, KeyError; may allocate: line 39 calls Random.below, which makes an int that has no range (`self.s` is a field of plain int), which may be a big int, which allocates (line 33)
-text: noraise; may allocate: line 66 allocates a str
-write: may raise ZeroDivisionError, IndexError, ValueError, KeyError, OverflowError, AssertionError, RuntimeError; may allocate: line 70 allocates a list
-read: may raise ZeroDivisionError; may allocate: line 101 makes an int that has no range (`reads` has no range), which may be a big int, which allocates
-main: may raise RuntimeError, IndexError, ValueError, KeyError, ZeroDivisionError, OverflowError, AssertionError; may allocate: line 136 allocates a list
+Random.below: may raise ZeroDivisionError; may allocate: line 34 makes an int that has no range (`self.s` is a field of plain int), which may be a big int, which allocates
+change: may raise ZeroDivisionError, IndexError, ValueError, KeyError; may allocate: line 40 calls Random.below, which makes an int that has no range (`self.s` is a field of plain int), which may be a big int, which allocates (line 34)
+text: noraise; may allocate: line 67 allocates a str
+write: may raise ZeroDivisionError, IndexError, ValueError, KeyError, OverflowError, AssertionError, RuntimeError; may allocate: line 71 allocates a list
+read: may raise ZeroDivisionError; may allocate: line 102 makes an int that has no range (`reads` has no range), which may be a big int, which allocates
+main: may raise RuntimeError, IndexError, ValueError, KeyError, ZeroDivisionError, OverflowError, AssertionError; may allocate: line 145 allocates a list
 $init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
-$start: may raise RuntimeError, IndexError, ValueError, KeyError, ZeroDivisionError, OverflowError, AssertionError; may allocate: line 135 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
+$start: may raise RuntimeError, IndexError, ValueError, KeyError, ZeroDivisionError, OverflowError, AssertionError; may allocate: line 144 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)

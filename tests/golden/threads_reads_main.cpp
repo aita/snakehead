@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "threads_reads.py",
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::threads_reads::snk_h_start, argc, argv, &snk_module_, 163);
+    return snakehead::run_main(snk::threads_reads::snk_h_start, argc, argv, &snk_module_, 164);
 }

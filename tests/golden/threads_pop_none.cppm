@@ -17,13 +17,13 @@ import threading;
 
 export namespace snk::threads_pop_none {
 
-// L5: class Node:
+// L6: class Node:
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v{};
 
-    // L6: def __init__(self, v: int) -> None:
+    // L7: def __init__(self, v: int) -> None:
     SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -33,10 +33,10 @@ inline snakehead::dict<snakehead::Int, snakehead::Int> NUMBERS = snakehead::dict
 inline snakehead::dict<snakehead::str, Node*> NODES = snakehead::dict<snakehead::str, Node*>::of_object(nullptr);
 inline snakehead::dict<snakehead::str, Node*> MORE = snakehead::dict<snakehead::str, Node*>::of_object(nullptr);
 
-// L15: def take(start: Event, out: list[int]) -> None:
+// L16: def take(start: Event, out: list[int]) -> None:
 void take(::snk::threading::Event* start, snakehead::list<snakehead::Int> out_);
 
-// L33: def main() -> None:
+// L34: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -53,7 +53,7 @@ void snk_h_top();
 // The module's initialisation (threads_pop_none.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L33: def main() -> None:
+// L34: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::threads_pop_none

@@ -20,13 +20,13 @@ export namespace snk::threads_faults {
 inline snakehead::list<snakehead::Int> LIST = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::bytearray BYTES = snakehead::bytearray::of_object(nullptr);
 
-// L8: def refuse(k: int) -> None:
+// L9: def refuse(k: int) -> None:
 void refuse(snakehead::Int k);
 
-// L42: def work(out: list[str]) -> None:
+// L43: def work(out: list[str]) -> None:
 void work(snakehead::list<snakehead::str> out_);
 
-// L56: def main() -> None:
+// L57: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -42,7 +42,7 @@ void snk_h_top();
 // The module's initialisation (threads_faults.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L56: def main() -> None:
+// L57: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::threads_faults

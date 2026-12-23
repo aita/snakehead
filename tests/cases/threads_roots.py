@@ -3,6 +3,7 @@
 property, super(), __getitem__, __bool__, __contains__, a with statement, Thread.join(). None of these
 allocates, so only the stop is why. Each round a list is held by such a call alone while another
 thread allocates, so that the shared heap's collector runs; then others take its memory if it was let go."""
+
 from threading import Event, Lock, RLock, Thread
 
 

@@ -79,70 +79,72 @@ l 347 352
 372 397 _counter: int = 0
 376 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_faults.cppm threads_faults.py
-0 68 main()
+0 73 main()
 file threads_faults.impl.cpp threads_faults.py
-0 68 main()
-23 8 def refuse(k: int) -> None:
-29 9 big = 1 << (70 + k % 2)
-36 10 if k == 0:
-37 11 LIST.insert(big, 1)
-40 12 elif k == 1:
-41 13 LIST.pop(big)
-45 14 elif k == 2:
-46 15 LIST[big] = 1
-47 16 elif k == 3:
-48 17 print(LIST[-big])
-50 18 elif k == 4:
-51 19 del LIST[big]
-55 20 elif k == 5:
-57 21 print(LIST[::big - big])
-67 22 elif k == 6:
-68 23 BYTES.insert(big, 1)
-72 24 elif k == 7:
-73 25 BYTES.pop(-big)
-76 26 elif k == 8:
-77 27 BYTES[big] = 1
-78 28 elif k == 9:
-79 29 print(BYTES[big])
-81 30 elif k == 10:
-82 31 del BYTES[big]
-86 32 elif k == 11:
-87 33 LIST.pop(100)
-90 34 elif k == 12:
-91 35 BYTES[0] = 300
-92 36 elif k == 13:
-93 37 LIST[::2] = [1]
-98 39 LIST.remove(1000)
-f 24 102 8 refuse
-105 42 def work(out: list[str]) -> None:
-112 43 big = 1 << 80
-117 44 for k in range(15):
-123 45 try:
-126 46 refuse(k)
-128 47 out.append(f"{k} went on")
+0 73 main()
+23 9 def refuse(k: int) -> None:
+29 10 big = 1 << (70 + k % 2)
+36 11 if k == 0:
+37 12 LIST.insert(big, 1)
+40 13 elif k == 1:
+41 14 LIST.pop(big)
+45 15 elif k == 2:
+46 16 LIST[big] = 1
+47 17 elif k == 3:
+48 18 print(LIST[-big])
+50 19 elif k == 4:
+51 20 del LIST[big]
+55 21 elif k == 5:
+57 22 print(LIST[:: big - big])
+67 23 elif k == 6:
+68 24 BYTES.insert(big, 1)
+72 25 elif k == 7:
+73 26 BYTES.pop(-big)
+76 27 elif k == 8:
+77 28 BYTES[big] = 1
+78 29 elif k == 9:
+79 30 print(BYTES[big])
+81 31 elif k == 10:
+82 32 del BYTES[big]
+86 33 elif k == 11:
+87 34 LIST.pop(100)
+90 35 elif k == 12:
+91 36 BYTES[0] = 300
+92 37 elif k == 13:
+93 38 LIST[::2] = [1]
+98 40 LIST.remove(1000)
+f 24 102 9 refuse
+105 43 def work(out: list[str]) -> None:
+112 44 big = 1 << 80
+117 45 for k in range(15):
+123 46 try:
+126 47 refuse(k)
+128 48 out.append(f"{k} went on")
 l 124 129
-131 49 out.append(f"{k} refused")
+131 50 out.append(f"{k} refused")
 l 130 132
-133 45 try:
-134 50 LIST.append(k)
-135 51 BYTES.append(k)
-137 52 if len(LIST[big:]) != 0 or len(BYTES[-big:]) == 0:
-140 53 out.append("a slice")
-f 106 146 42 work
-149 56 def main() -> None:
-154 57 outs: list[list[str]] = [[] for _ in range(3)]
-170 58 ts = [Thread(target=work, args=(out,)) for out in outs]
-189 59 for t in ts:
-194 60 t.start()
-197 61 for t in ts:
-202 62 t.join()
-207 63 print(outs[0])
-210 64 print(" ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]), len(LIST), len(BYTES))
-f 150 223 56 main
-226 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-233 4 LIST: list[int] = [1, 2, 3]
-235 5 BYTES = bytearray(b"abc")
-f 227 238 1 <module>
-241 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-257 56 def main() -> None:
-262 68 main()
+133 46 try:
+134 51 LIST.append(k)
+135 52 BYTES.append(k)
+137 53 if len(LIST[big:]) != 0 or len(BYTES[-big:]) == 0:
+140 54 out.append("a slice")
+f 106 146 43 work
+149 57 def main() -> None:
+154 58 outs: list[list[str]] = [[] for _ in range(3)]
+170 59 ts = [Thread(target=work, args=(out,)) for out in outs]
+189 60 for t in ts:
+194 61 t.start()
+197 62 for t in ts:
+202 63 t.join()
+207 64 print(outs[0])
+214 65 print(
+215 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+218 65 print(
+f 150 228 57 main
+231 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+238 5 LIST: list[int] = [1, 2, 3]
+240 6 BYTES = bytearray(b"abc")
+f 232 243 1 <module>
+246 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+262 57 def main() -> None:
+267 73 main()

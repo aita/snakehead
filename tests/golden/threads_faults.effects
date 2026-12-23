@@ -25,8 +25,8 @@ _call1: noraise; may allocate: line 491 makes a function value, which allocates
 $init: noraise; may allocate: line 396 allocates a Lock object (it escapes: stored in a module variable at line 396)
 run (line 491): may raise KeyError, ValueError; may allocate: line 492 calls a function value, which may do anything
 [threads_faults.py]
-refuse: may raise ValueError, IndexError, KeyError; may allocate: line 9 may make an int outside the small range ([2**70, 2**71]), a big int, which allocates
-work: may raise KeyError, ValueError; may allocate: line 43 may make an int outside the small range ([2**80, 2**80]), a big int, which allocates
-main: may raise RuntimeError, KeyError, ValueError, OverflowError, IndexError; may allocate: line 57 allocates a list
+refuse: may raise ValueError, IndexError, KeyError; may allocate: line 10 may make an int outside the small range ([2**70, 2**71]), a big int, which allocates
+work: may raise KeyError, ValueError; may allocate: line 44 may make an int outside the small range ([2**80, 2**80]), a big int, which allocates
+main: may raise RuntimeError, KeyError, ValueError, OverflowError, IndexError; may allocate: line 58 allocates a list
 $init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
-$start: may raise RuntimeError, KeyError, ValueError, OverflowError, IndexError; may allocate: line 56 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
+$start: may raise RuntimeError, KeyError, ValueError, OverflowError, IndexError; may allocate: line 57 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)

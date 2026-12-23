@@ -53,29 +53,29 @@ $init: noraise; may allocate: line 396 allocates a Lock object (it escapes: stor
 run (line 497): may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate: line 498 calls a function value, which may do anything
 [threads_roots.py]
 Node.__init__: noraise; noalloc
-Box.__init__: noraise; may allocate: line 16 allocates a list
-make: noraise; may allocate: line 27 allocates a list
-total: noraise; may allocate: line 33 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+Box.__init__: noraise; may allocate: line 17 allocates a list
+make: noraise; may allocate: line 28 allocates a list
+total: noraise; may allocate: line 34 makes an int that has no range (`t` has no range), which may be a big int, which allocates
 Base.wait: noraise; noalloc
 Waits.wait: may raise ValueError, OverflowError, RuntimeError; noalloc
 Spins.__init__: noraise; noalloc
 Spins.wait: noraise; noalloc
-Spins.done: may raise ValueError, OverflowError, RuntimeError; may allocate: line 60 calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+Spins.done: may raise ValueError, OverflowError, RuntimeError; may allocate: line 61 calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
 Spins.__getitem__: may raise ValueError, OverflowError, RuntimeError; noalloc
 Spins.__bool__: may raise ValueError, OverflowError, RuntimeError; noalloc
 Spins.__contains__: may raise ValueError, OverflowError, RuntimeError; noalloc
 Above.wait: may raise ValueError, OverflowError, RuntimeError; noalloc
-fill: noraise; may allocate: line 88 calls make, which allocates a list (line 27)
+fill: noraise; may allocate: line 89 calls make, which allocates a list (line 28)
 by_acquire: may raise ValueError, OverflowError, RuntimeError; noalloc
 by_method: may raise ValueError, OverflowError, RuntimeError; noalloc
-by_property: may raise ValueError, OverflowError, RuntimeError; may allocate: line 110 calls Spins.done, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+by_property: may raise ValueError, OverflowError, RuntimeError; may allocate: line 111 calls Spins.done, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
 by_index: may raise ValueError, OverflowError, RuntimeError; noalloc
 by_truth: may raise ValueError, OverflowError, RuntimeError; noalloc
 by_contains: may raise ValueError, OverflowError, RuntimeError; noalloc
 by_join: may raise RuntimeError, ValueError, OverflowError; noalloc
-by_with: may raise RuntimeError, ValueError, OverflowError; may allocate: line 144 calls RLock.__enter__, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
-churn: noraise; may allocate: line 151 allocates a Box object (it escapes: stored in a list at line 152)
-held_up: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate: line 164 calls Event.set, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
-main: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate: line 169 calls make, which allocates a list (line 27)
+by_with: may raise RuntimeError, ValueError, OverflowError; may allocate: line 145 calls RLock.__enter__, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+churn: noraise; may allocate: line 152 allocates a Box object (it escapes: stored in a list at line 153)
+held_up: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate: line 165 calls Event.set, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+main: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate: line 170 calls make, which allocates a list (line 28)
 $init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
-$start: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate: line 168 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
+$start: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate: line 169 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
