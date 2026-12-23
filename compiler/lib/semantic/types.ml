@@ -489,7 +489,6 @@ and type_param_bounds menv (tps : A.type_param list) =
         List.iter (fun a -> if List.length (List.filter (equal_ty a) ts) > 1 then error loc "%s is given twice" (ty_name a)) ts;
         if List.length (List.filter is_cdata_class ts) > 1 then
           error loc "two cdata as constraints of a type parameter are not supported: write one function for each C type (an array is taken where a pointer to its items is)";
-        Hashtbl.replace constraint_types (!Syntax.Diag.file, t.tloc) ts;
         Some (t.tname, TConstraints ts)
       | Some b -> Some (t.tname, TBound (plain b))) tps
 

@@ -891,17 +891,20 @@ let big_int_site (e : expr) =
 let cur_tparams : Syntax.Ast.type_param list ref = ref []
 
 (* An operation on values of a constrained type parameter gives a value of it (T: (int, str):
-   a + b): it does what it does for each of the constraints. An int of it has no range. *)
+   a + b): it does what it does for each of the constraints. The checker allows one only where
+   those are int, float, str and bool (Check.check_binop), and an int of it has no range. Read
+   from the parameter as it is written, which the HIR keeps: a constraint under another name (an
+   alias) is taken for a str, which always allocates. *)
 let constrained_site at (t : ty) =
   match t with
   | TVar n ->
     let cs =
       match List.find_opt (fun (p : Syntax.Ast.type_param) -> p.tname = n) !cur_tparams with
-      | Some p -> Hashtbl.find_opt Context.constraint_types (!Syntax.Diag.file, p.tloc)
-      | None -> None in
-    let of_type c = Option.fold ~none:false ~some:(List.mem c) cs in
-    if of_type TStr then Some (site at (Printf.sprintf "allocates a str where %s is str" n))
-    else if !Syntax.Int_mode.bigint && of_type TInt then
+      | Some { tbound = Some { desc = Syntax.Ast.Tuple cs; _ }; _ } ->
+        List.map (fun (c : Syntax.Ast.expr) -> match c.desc with Name ("int" | "float" | "bool" as t) -> t | _ -> "str") cs
+      | _ -> [] in
+    if List.mem "str" cs then Some (site at (Printf.sprintf "allocates a str where %s is str" n))
+    else if !Syntax.Int_mode.bigint && List.mem "int" cs then
       Some (site at (Printf.sprintf "makes an int that has no range where %s is int, which may be a big int, which allocates" n))
     else None
   | _ -> None
