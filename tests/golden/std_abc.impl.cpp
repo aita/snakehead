@@ -234,7 +234,7 @@ void main()
     snakehead::print(label_1);
     snakehead::shadow::root<4>(snk_roots_, label_1);
     snakehead::shadow::safe_point();
-    snakehead::print(true);
+    snakehead::print(shapes[0] != nullptr);
     snakehead::shadow::safe_point();
 }
 

@@ -1,0 +1,49 @@
+snakehead-sourcemap 1
+file with_swallow_narrowing.cppm with_swallow_narrowing.py
+51 6 class Guard:
+69 17 class Node:
+file with_swallow_narrowing.impl.cpp with_swallow_narrowing.py
+23 7 def __init__(self, quiet: bool) -> None:
+28 8 self.quiet = quiet
+f 24 29 7 __init__
+32 10 def __enter__(self) -> "Guard":
+37 11 return self
+f 33 38 10 __enter__
+41 13 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
+46 14 return self.quiet
+f 42 47 13 __exit__
+62 18 def __init__(self, n: int | None) -> None:
+67 19 self.n = n
+f 63 68 18 __init__
+83 22 def raised(v: int | None) -> None:
+94 23 with Guard(True):
+100 24 if v is None:
+102 25 raise ValueError("none")
+106 26 print("in", v + 1)
+l 98 109
+110 23 with Guard(True):
+111 27 if isinstance(v, int):
+112 28 print("int", v)
+116 30 print("none", v)
+f 84 121 22 raised
+124 33 def asserted(v: int | None) -> str:
+133 34 with Guard(True), Guard(False):
+147 35 assert v is not None
+l 145 153
+154 34 with Guard(True), Guard(False):
+l 137 155
+157 36 return "none" if v is None else str(v)
+f 125 158 33 asserted
+161 39 def field(x: Node) -> str:
+171 40 with Guard(True):
+177 41 if x.n is None:
+179 42 raise ValueError("field")
+l 175 183
+184 40 with Guard(True):
+186 43 return "none" if x.n is None else str(x.n)
+f 162 199 39 field
+202 46 raised(None)
+211 47 raised(3)
+216 48 print(asserted(None), asserted(4), field(Node(None)), field(Node(5)))
+f 203 254 1 <module>
+257 46 raised(None)

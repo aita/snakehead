@@ -1,0 +1,11 @@
+Named.__init__: noraise; noalloc
+Named.__eq__: noraise; noalloc
+Named.__hash__: noraise; noalloc
+Named.__repr__: noraise; may allocate: line 34 allocates a str
+enums: may raise IndexError, ValueError; may allocate: line 41 allocates a str
+spots: may raise KeyError; noalloc
+deeper: noraise; may allocate: line 53 allocates a list
+objects: may raise IndexError, ValueError; may allocate: line 59 allocates a Spot object (it escapes: passed to a built-in at line 59)
+bytes_and_enum_tuples: noraise; may allocate: line 77 allocates a dict
+$init: may raise IndexError, ValueError; may allocate: line 89 allocates a dict
+$start: may raise IndexError, ValueError; may allocate: line 89 calls $init, which allocates a dict (line 89)

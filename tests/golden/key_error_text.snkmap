@@ -1,0 +1,85 @@
+snakehead-sourcemap 1
+file key_error_text.cppm key_error_text.py
+146 18 class Spot:
+168 23 class Named:
+file key_error_text.impl.cpp key_error_text.py
+g 32
+g 38
+57 24 def __init__(self, name: str) -> None:
+62 25 self.name = name
+f 58 63 24 __init__
+66 27 def __eq__(self, other: object) -> bool:
+72 28 return isinstance(other, Named) and self.name == other.name
+f 67 73 27 __eq__
+76 30 def __hash__(self) -> int:
+82 31 return hash(self.name)
+f 77 83 30 __hash__
+86 33 def __repr__(self) -> str:
+93 34 return f"<{self.name}>"
+f 87 94 33 __repr__
+109 37 def enums(d: dict[Color, int], e: dict[Level, int]) -> None:
+118 38 try:
+120 39 print(d[Color.BLUE])
+l 119 122
+125 41 print(k, repr(k), len(k.args))
+l 123 137
+138 38 try:
+140 42 try:
+143 43 del e[Level.HIGH]
+l 141 146
+149 45 print(k, repr(k))
+l 147 159
+160 42 try:
+f 110 161 37 enums
+164 48 def spots(d: dict[Spot, int]) -> int:
+170 49 return d[Spot(2, "é")]
+f 165 171 48 spots
+174 52 def deeper(n: int) -> int:
+179 53 xs = [n + i for i in range(20)]
+191 54 return sum(xs) if n == 0 else deeper(n - 1)
+f 175 205 52 deeper
+208 57 def objects() -> None:
+216 58 try:
+220 59 print(spots({Spot(1, "a"): 1}))
+l 217 228
+232 61 print(deeper(20))
+240 62 print(k, repr(k))
+l 229 250
+251 58 try:
+253 63 d = {Named("a"): 1}
+260 64 try:
+264 65 print(d.pop(Named("b")))
+l 261 276
+280 67 print(deeper(20))
+287 68 print(k)
+l 277 289
+290 64 try:
+291 69 s = {Spot(1, "a")}
+295 70 try:
+298 71 s.remove(Spot(3, "c"))
+l 296 301
+303 73 print(k)
+l 302 305
+306 70 try:
+f 209 307 57 objects
+310 76 def bytes_and_enum_tuples() -> None:
+315 77 b = {b"a": 1}
+321 78 try:
+323 79 print(b[b"\xff"])
+l 322 325
+327 81 print(k)
+l 326 329
+330 78 try:
+332 82 t = {(Color.RED, 1): 1}
+336 83 try:
+338 84 print(t[(Color.BLUE, 2)])
+l 337 340
+342 86 print(k)
+l 341 344
+345 83 try:
+f 311 347 76 bytes_and_enum_tuples
+350 89 enums({Color.RED: 1}, {Level.LOW: 1})
+359 90 objects()
+362 91 bytes_and_enum_tuples()
+f 351 365 1 <module>
+368 89 enums({Color.RED: 1}, {Level.LOW: 1})

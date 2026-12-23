@@ -41,7 +41,8 @@ class Ran:
         """The exit status, and the exception and the frames of an uncaught one's report."""
         if self.code != 1:
             return f"exit {self.code}"
-        frames = re.findall(r'^  File "[^"]*", line (\d+), in (\S+)', self.err, re.M)
+        # (not the library's own: which of them a traceback shows is SPEC.md 8.1 item 3)
+        frames = re.findall(r'^  File "[^"]*\bp\.py", line (\d+), in (\S+)', self.err, re.M)
         lines = [x for x in self.err.splitlines() if x.strip()]
         return f"exit 1: {lines[-1] if lines else ''} at {' '.join(f'{f}:{n}' for n, f in frames)}"
 
