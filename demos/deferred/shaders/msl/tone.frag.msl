@@ -69,19 +69,20 @@ float dither(thread float2& pixel, constant Frame& _42)
     return fract(52.98291778564453125 * fract(dot(pixel, float2(0.067110560834407806396484375, 0.005837149918079376220703125))));
 }
 
-fragment main0_out main0(main0_in in [[stage_in]], constant Frame& _42 [[buffer(0)]], texture2d<float> light_map [[texture(0)]], sampler light_mapSmplr [[sampler(0)]], float4 gl_FragCoord [[position]])
+fragment main0_out main0(main0_in in [[stage_in]], constant Frame& _42 [[buffer(0)]], texture2d<float> light_map [[texture(0)]], texture2d<float> bloom_map [[texture(1)]], sampler light_mapSmplr [[sampler(0)]], sampler bloom_mapSmplr [[sampler(1)]], float4 gl_FragCoord [[position]])
 {
     main0_out out = {};
-    float3 light = light_map.sample(light_mapSmplr, in.uv).xyz * _42.counts.z;
+    float3 light = light_map.sample(light_mapSmplr, in.uv).xyz;
+    light = mix(light, bloom_map.sample(bloom_mapSmplr, in.uv).xyz / float3(6.0), float3(0.100000001490116119384765625 * _42.switches.w)) * _42.counts.z;
     float2 off = in.uv - float2(0.5);
     light *= (1.0 - (0.550000011920928955078125 * dot(off, off)));
     float3 param = light;
-    float3 _172 = film(param);
-    float3 param_1 = _172;
+    float3 _188 = film(param);
+    float3 param_1 = _188;
     float3 color = to_srgb(param_1);
     float2 param_2 = gl_FragCoord.xy;
-    float _183 = dither(param_2, _42);
-    out.out_color = float4(color + float3((_183 - 0.5) / 255.0), 1.0);
+    float _199 = dither(param_2, _42);
+    out.out_color = float4(color + float3((_199 - 0.5) / 255.0), 1.0);
     return out;
 }
 

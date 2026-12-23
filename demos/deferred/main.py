@@ -23,6 +23,10 @@ class Options:
         self.height = 720
         self.objects = 10000
         self.lamps = 400
+        self.sun = 4.0  # degrees above the horizon
+        self.inspect = 0
+        self.off = ""
+        self.exposure = 0.55
         self.shaders = "shaders"
         self.debug = False
         i = 0
@@ -50,17 +54,46 @@ class Options:
                 self.objects = int(value)
             elif name == "--lamps":
                 self.lamps = int(value)
+            elif name == "--sun":
+                self.sun = float(value)
+            elif name == "--inspect":
+                self.inspect = int(value)
+            elif name == "--off":
+                self.off = value  # letters: s, o, r, b, t, as the keys
+            elif name == "--exposure":
+                self.exposure = float(value)
             elif name == "--shaders":
                 self.shaders = value
             else:
                 raise ValueError(f"{name}: unknown option")
             i += 2
 
+    def apply(self, settings: Settings) -> None:
+        settings.exposure = self.exposure
+        settings.inspect = self.inspect
+        for letter in self.off:
+            switch(settings, letter)
+
+
+def switch(settings: Settings, letter: str) -> None:
+    """Turns one of the effects on or off."""
+    if letter == "s":
+        settings.shadows = not settings.shadows
+    elif letter == "o":
+        settings.occlusion = not settings.occlusion
+    elif letter == "r":
+        settings.reflections = not settings.reflections
+    elif letter == "b":
+        settings.bloom = not settings.bloom
+    elif letter == "t":
+        settings.antialiasing = not settings.antialiasing
+
 
 def render_pictures(gpu: Gpu, options: Options, scene: Scene, renderer: Renderer) -> None:
     """The headless mode: frames 1/60 s apart, written as PNG files."""
     lib.SDL_CreateDirectory(options.out.encode())
     camera, settings = Camera(), Settings()
+    options.apply(settings)
     count = max(options.frames, 1)
     for i in range(count):
         t = options.start + i / 60.0
@@ -75,6 +108,7 @@ def render_pictures(gpu: Gpu, options: Options, scene: Scene, renderer: Renderer
 
 def run_window(gpu: Gpu, options: Options, scene: Scene, renderer: Renderer) -> None:
     camera, settings = Camera(), Settings()
+    options.apply(settings)
     event = ffi.new("SDL_Event *")
     begin = time.perf_counter()
     frame = 0
@@ -100,6 +134,7 @@ def main() -> None:
     gpu.shader_dir = options.shaders
     scene = Scene(options.objects, options.lamps)
     renderer = Renderer(gpu, scene, options.width, options.height)
+    renderer.set_sun(options.sun)
     print(f"{gpu.driver}: {len(scene.things)} objects, {len(scene.lamps)} lamps")
     if options.out:
         render_pictures(gpu, options, scene, renderer)

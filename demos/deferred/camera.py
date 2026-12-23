@@ -39,7 +39,7 @@ class Camera:
     def fly(self, t: float) -> None:
         """The automatic flight: a slow orbit that comes near and goes away, high and low."""
         turn = 0.55 + t * 0.07
-        away = 31.0 + 11.0 * math.sin(t * 0.11 + 0.4)
+        away = 35.0 + 8.5 * math.sin(t * 0.11 + 0.4)
         height = 9.0 + 5.5 * math.sin(t * 0.083 - 0.5)
         self.eye = Vec3(math.sin(turn) * away, height, math.cos(turn) * away)
         self.look_at(Vec3(0.0, 5.0 + 1.5 * math.sin(t * 0.05), 0.0))

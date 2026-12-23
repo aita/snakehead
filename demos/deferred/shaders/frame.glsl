@@ -16,7 +16,7 @@ layout(std140, set = FRAME_SET, binding = 0) uniform Frame {
     vec4 sun_color;
     vec4 screen;            // width, height, 1 / width, 1 / height
     vec4 lens;              // the projection's scales; the jitter (clip units)
-    vec4 counts;            // lights, frame, exposure, history is valid
+    vec4 counts;            // lights, frame, exposure, history (0 none, 1 there, 2 to blend)
     vec4 switches;          // shadows, ambient occlusion, reflections, bloom
 };
 

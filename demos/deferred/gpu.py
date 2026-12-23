@@ -199,6 +199,13 @@ class Gpu:
         usage = lib.SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | lib.SDL_GPU_TEXTUREUSAGE_SAMPLER
         return self.texture(form, width, height, usage)
 
+    def cube(self, form: int, side: int, levels: int) -> Texture:
+        """Six square faces that passes draw to and read as one cube."""
+        usage = lib.SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | lib.SDL_GPU_TEXTUREUSAGE_SAMPLER
+        return self.texture(
+            form, side, side, usage, lib.SDL_GPU_TEXTURETYPE_CUBE, layers=6, levels=levels
+        )
+
     def sampler(self, linear: bool, repeat: bool = False, compare: bool = False) -> Sampler:
         smooth = lib.SDL_GPU_FILTER_LINEAR if linear else lib.SDL_GPU_FILTER_NEAREST
         mip = (

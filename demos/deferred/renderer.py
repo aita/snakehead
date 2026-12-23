@@ -1,37 +1,37 @@
 # SPDX-License-Identifier: MIT
 """The frame: what each pass reads and draws, and the culling that feeds them.
 
-G-buffer -> clusters (compute) -> lighting -> tone mapping
+shadow maps -> G-buffer -> ambient occlusion -> clusters (compute) -> lighting
+-> temporal antialiasing -> bloom -> tone mapping
 """
 
 import math
 
 from _sdl import ffi, lib
 from camera import FIELD_OF_VIEW, NEAR, Camera
+from environment import Environment, sunlight
 from gpu import (
-    Buffer,
-    BufferList,
     Commands,
     CopyPass,
     Floats,
     Gpu,
-    Pipeline,
     PipelineOptions,
     RenderPass,
-    Sampler,
-    SamplerBindings,
-    Texture,
     Words,
     buffer_list,
-    sampler_bindings,
 )
 from mesh import FLOATS_PER_VERTEX
-from scene import FLOATS_PER_LIGHT, FLOATS_PER_MATERIAL, FLOATS_PER_TRANSFORM, Scene
-from vecmath import Mat4, Vec3, inverse_view, perspective, view_matrix
+from passes import MeshPass, ScreenPass, screen_pipeline
+from scene import FLOATS_PER_LIGHT, FLOATS_PER_MATERIAL, FLOATS_PER_TRANSFORM, GROUND, Scene
+from vecmath import Basis, Mat4, Vec3, Vec4, inverse_view, looking, perspective, view_matrix
 
 FRAME_FLOATS = 9 * 16 + 9 * 4  # shaders/frame.glsl
 CLUSTERS_SIZE = 16 * 9 * 24 * 64 * 4
-VIEWS = 1
+CASCADE_ENDS = [11.0, 27.0, 62.0, 150.0]
+VIEWS = 1 + len(CASCADE_ENDS)  # the camera's, then each cascade's
+SHADOW_SIZE = 2048
+SHADOW_BACK = 40.0  # how far behind a cascade's sphere its depths begin
+BLOOM_LEVELS = 6
 
 
 class Settings:
@@ -39,37 +39,12 @@ class Settings:
 
     def __init__(self) -> None:
         self.exposure = 1.0
-
-
-class ScreenPass:
-    """A pass that draws one triangle over a whole target: what it reads and where it draws."""
-
-    def __init__(
-        self,
-        pipeline: Pipeline,
-        reads: list[tuple[Texture, Sampler]],
-        buffers: list[Buffer],
-        target: Texture,
-    ) -> None:
-        self.pipeline = pipeline
-        self.reads = len(reads)
-        self.bindings: SamplerBindings = sampler_bindings(reads)
-        self.buffer_count = len(buffers)
-        self.buffers: BufferList = buffer_list(buffers)
-        self.info = ffi.new("SDL_GPUColorTargetInfo *")
-        self.info.texture = target.handle
-        self.info.load_op = lib.SDL_GPU_LOADOP_DONT_CARE
-        self.info.store_op = lib.SDL_GPU_STOREOP_STORE
-
-    def draw(self, commands: Commands) -> None:
-        p = lib.SDL_BeginGPURenderPass(commands, self.info, 1, ffi.NULL)
-        lib.SDL_BindGPUGraphicsPipeline(p, self.pipeline)
-        if self.reads > 0:
-            lib.SDL_BindGPUFragmentSamplers(p, 0, self.bindings, self.reads)
-        if self.buffer_count > 0:
-            lib.SDL_BindGPUFragmentStorageBuffers(p, 0, self.buffers, self.buffer_count)
-        lib.SDL_DrawGPUPrimitives(p, 3, 1, 0, 0)
-        lib.SDL_EndGPURenderPass(p)
+        self.shadows = True
+        self.occlusion = True
+        self.reflections = True
+        self.bloom = True
+        self.antialiasing = True
+        self.inspect = 0  # a target shown instead of the picture (shaders/inspect.frag)
 
 
 class View:
@@ -80,6 +55,42 @@ class View:
         self.first: list[int] = [0] * meshes
         self.count: list[int] = [0] * meshes
         self.total = 0
+
+
+class Cascade:
+    """The part of the view between two distances, as the sun sees it: a square map that covers
+    the sphere round that part. The sphere's size never changes and its middle moves by whole
+    texels, so the shadows' edges stand still while the camera moves."""
+
+    def __init__(self, near: float, far: float, slope: float) -> None:
+        """slope: how far a corner of the view leaves its axis, for each unit along it."""
+        self.along = min((near + far) * 0.5 * (1.0 + slope * slope), far)
+        self.radius = math.hypot(far - self.along, far * slope)
+        self.far = far
+        self.x = 0.0  # the middle, along the axes of the sun's view
+        self.y = 0.0
+        self.z = 0.0
+        self.matrix = Mat4.identity()
+
+    def texel(self) -> float:
+        return 2.0 * self.radius / SHADOW_SIZE
+
+    def follow(self, eye: Vec3, forward: Vec3, sun: Basis) -> None:
+        middle = eye + forward * self.along
+        step = self.texel()
+        self.x = math.floor(middle.dot(sun.right) / step) * step
+        self.y = math.floor(middle.dot(sun.up) / step) * step
+        self.z = middle.dot(sun.forward)
+        r, u, f = sun.right, sun.up, sun.forward
+        k = 1.0 / self.radius
+        depth = 1.0 / (2.0 * self.radius + SHADOW_BACK)
+        start = self.z - self.radius - SHADOW_BACK
+        self.matrix = Mat4(
+            Vec4(r.x * k, u.x * k, f.x * depth, 0.0),
+            Vec4(r.y * k, u.y * k, f.y * depth, 0.0),
+            Vec4(r.z * k, u.z * k, f.z * depth, 0.0),
+            Vec4(-self.x * k, -self.y * k, -start * depth, 1.0),
+        )
 
 
 class Targets:
@@ -98,6 +109,23 @@ class Targets:
             lib.SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET | lib.SDL_GPU_TEXTUREUSAGE_SAMPLER,
         )
         self.light = gpu.target(lib.SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT, w, h)
+        # the antialiased light of this frame and the last take turns
+        half = lib.SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT
+        self.history = [gpu.target(half, w, h), gpu.target(half, w, h)]
+        self.occlusion = gpu.target(lib.SDL_GPU_TEXTUREFORMAT_R8_UNORM, w, h)
+        self.open = gpu.target(lib.SDL_GPU_TEXTUREFORMAT_R8_UNORM, w, h)
+        self.bloom = [
+            gpu.target(lib.SDL_GPU_TEXTUREFORMAT_R11G11B10_UFLOAT, max(w >> i, 1), max(h >> i, 1))
+            for i in range(1, BLOOM_LEVELS + 1)
+        ]
+        self.shadows = gpu.texture(
+            lib.SDL_GPU_TEXTUREFORMAT_D32_FLOAT,
+            SHADOW_SIZE,
+            SHADOW_SIZE,
+            lib.SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET | lib.SDL_GPU_TEXTUREUSAGE_SAMPLER,
+            lib.SDL_GPU_TEXTURETYPE_2D_ARRAY,
+            layers=len(CASCADE_ENDS),
+        )
         self.picture = gpu.target(lib.SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, w, h)
 
 
@@ -148,50 +176,6 @@ class SceneBuffers:
         gpu.submit(commands)
 
 
-def screen_pipeline(
-    gpu: Gpu, name: str, target: Texture, samplers: int, buffers: int = 0, blend: str = ""
-) -> Pipeline:
-    options = PipelineOptions([target.form])
-    options.cull = False
-    options.blend = blend
-    return gpu.pipeline(
-        gpu.shader("screen.vert", 0, 0, 0), gpu.shader(name, samplers, buffers, 2), options
-    )
-
-
-class MeshPass:
-    """The G-buffer's pass."""
-
-    def __init__(self, gpu: Gpu, colors: list[Texture], depth: Texture) -> None:
-        options = PipelineOptions([t.form for t in colors])
-        options.meshes = True
-        options.depth = True
-        self.pipeline = gpu.pipeline(
-            gpu.shader("mesh.vert", 0, 2, 1), gpu.shader("mesh.frag", 0, 1, 1), options
-        )
-        self.count = len(colors)
-        self.colors = ffi.new("SDL_GPUColorTargetInfo[]", len(colors))
-        for i, t in enumerate(colors):
-            self.colors[i] = {
-                "texture": t.handle,
-                "load_op": lib.SDL_GPU_LOADOP_CLEAR,
-                "store_op": lib.SDL_GPU_STOREOP_STORE,
-            }
-        self.depth = ffi.new(
-            "SDL_GPUDepthStencilTargetInfo *",
-            {
-                "texture": depth.handle,
-                "load_op": lib.SDL_GPU_LOADOP_CLEAR,
-                "store_op": lib.SDL_GPU_STOREOP_STORE,
-            },
-        )
-
-    def begin(self, commands: Commands) -> RenderPass:
-        p = lib.SDL_BeginGPURenderPass(commands, self.colors, self.count, self.depth)
-        lib.SDL_BindGPUGraphicsPipeline(p, self.pipeline)
-        return p
-
-
 class Renderer:
     def __init__(self, gpu: Gpu, scene: Scene, width: int, height: int) -> None:
         self.gpu = gpu
@@ -202,28 +186,102 @@ class Renderer:
         self.scale_y = 1.0 / math.tan(FIELD_OF_VIEW * 0.5)
         self.scale_x = self.scale_y * height / width
         self.last_view_proj = Mat4.identity()
-        self.sun = Vec3(-0.62, 0.36, -0.7).normalized()
-        self.sun_color = Vec3(1.0, 0.72, 0.45) * 7.0
+        self.sun = Vec3(0.0, 0.0, 0.0)
+        self.sun_moved = True
+        self.sun_color = Vec3(0.0, 0.0, 0.0)
         self.uniforms = ffi.new("float[]", FRAME_FLOATS)
+        self.cascade_uniform = ffi.new("float[16]")
+        slope = math.hypot(1.0 / self.scale_x, 1.0 / self.scale_y)
+        starts = [NEAR] + CASCADE_ENDS[:-1]
+        self.cascades = [Cascade(a, b, slope) for a, b in zip(starts, CASCADE_ENDS)]
         n = len(scene.things)
         self.views = [View(i * n, len(scene.meshes)) for i in range(VIEWS)]
         self.targets = Targets(gpu, width, height)
         self.buffers = SceneBuffers(gpu, scene, VIEWS)
+        self.environment = Environment(gpu)
 
-        t = self.targets
+        t, sky = self.targets, self.environment
         nearest, linear = gpu.sampler(False), gpu.sampler(True)
-        self.mesh_pass = MeshPass(gpu, [t.albedo, t.normal, t.emissive, t.motion], t.depth)
+        compare = gpu.sampler(True, compare=True)
+
+        options = PipelineOptions([])
+        options.meshes = options.depth = options.shadow = True
+        shadow = gpu.pipeline(
+            gpu.shader("shadow.vert", 0, 1, 1), gpu.shader("shadow.frag", 0, 0, 0), options
+        )
+        self.shadow_passes = [
+            MeshPass(shadow, [], t.shadows, i, 1.0) for i in range(len(CASCADE_ENDS))
+        ]
+
+        surfaces = [t.albedo, t.normal, t.emissive, t.motion]
+        options = PipelineOptions([x.form for x in surfaces])
+        options.meshes = options.depth = True
+        mesh = gpu.pipeline(
+            gpu.shader("mesh.vert", 0, 2, 1), gpu.shader("mesh.frag", 0, 1, 1), options
+        )
+        self.mesh_pass = MeshPass(mesh, surfaces, t.depth, 0, 0.0)
+
+        self.occlusion = ScreenPass(
+            screen_pipeline(gpu, "occlusion.frag", t.occlusion.form, 2),
+            [(t.normal, nearest), (t.depth, nearest)],
+            [],
+            t.occlusion,
+        )
+        self.occlusion_blur = ScreenPass(
+            screen_pipeline(gpu, "occlusion_blur.frag", t.open.form, 2),
+            [(t.occlusion, nearest), (t.depth, nearest)],
+            [],
+            t.open,
+        )
         self.cluster_pipeline = gpu.compute("clusters.comp", 1, 1, 1, 16, 9, 1)
-        surfaces = [(x, nearest) for x in [t.albedo, t.normal, t.emissive, t.depth]]
-        self.lighting = ScreenPass(
-            screen_pipeline(gpu, "lighting.frag", t.light, len(surfaces), 2),
-            surfaces,
-            [self.buffers.lights, self.buffers.clusters],
-            t.light,
+
+        # what reads or draws the history comes twice, for the even frames and the odd ones
+        light = screen_pipeline(gpu, "lighting.frag", t.light.form, 11, 2)
+        blend = screen_pipeline(gpu, "taa.frag", t.light.form, 4)
+        down = screen_pipeline(gpu, "bloom_down.frag", t.bloom[0].form, 1)
+        up = screen_pipeline(gpu, "bloom_up.frag", t.bloom[0].form, 1, blend="add")
+        tone = screen_pipeline(gpu, "tone.frag", t.picture.form, 2)
+        self.lighting: list[ScreenPass] = []
+        self.antialiasing: list[ScreenPass] = []
+        self.bloom_first: list[ScreenPass] = []
+        self.tone: list[ScreenPass] = []
+        for i in range(2):
+            now, last = t.history[i], t.history[1 - i]
+            reads = [(x, nearest) for x in [t.albedo, t.normal, t.emissive, t.depth, t.open]]
+            reads.append((t.shadows, compare))
+            for x in [sky.sky, sky.mirror, sky.matt, sky.reflectance, last]:
+                reads.append((x, linear))
+            buffers = [self.buffers.lights, self.buffers.clusters]
+            self.lighting.append(ScreenPass(light, reads, buffers, t.light))
+            reads = [(t.light, nearest), (last, linear), (t.motion, nearest), (t.depth, nearest)]
+            self.antialiasing.append(ScreenPass(blend, reads, [], now))
+            first = ScreenPass(down, [(now, linear)], [], t.bloom[0])
+            first.values[0] = 1.0
+            self.bloom_first.append(first)
+            reads = [(now, linear), (t.bloom[0], linear)]
+            self.tone.append(ScreenPass(tone, reads, [], t.picture))
+        reads = [(x, nearest) for x in [t.albedo, t.normal, t.emissive, t.depth, t.open]]
+        reads += [(t.motion, nearest), (t.shadows, nearest)]
+        self.inspect = ScreenPass(
+            screen_pipeline(gpu, "inspect.frag", t.picture.form, len(reads), 1),
+            reads,
+            [self.buffers.clusters],
+            t.picture,
         )
-        self.tone = ScreenPass(
-            screen_pipeline(gpu, "tone.frag", t.picture, 1), [(t.light, linear)], [], t.picture
-        )
+        self.bloom_rest = [
+            ScreenPass(down, [(t.bloom[i], linear)], [], t.bloom[i + 1])
+            for i in range(BLOOM_LEVELS - 1)
+        ]
+        for i in range(BLOOM_LEVELS - 2, -1, -1):
+            self.bloom_rest.append(
+                ScreenPass(up, [(t.bloom[i + 1], linear)], [], t.bloom[i], keep=True)
+            )
+
+    def set_sun(self, elevation: float) -> None:
+        """Puts the sun so many degrees above the horizon."""
+        a = math.radians(elevation)
+        self.sun = Vec3(-0.65 * math.cos(a), math.sin(a), -0.76 * math.cos(a)).normalized()
+        self.sun_moved = True
 
     # --- each frame
 
@@ -260,11 +318,46 @@ class Renderer:
                 out[view.base + view.total] = key & 0xFFFFF
                 view.total += 1
 
+    def cull_shadows(self, out: Words) -> None:
+        """Lists the objects whose shadow may fall into each cascade."""
+        scene = self.scene
+        sun = looking(self.sun * -1.0)
+        things = scene.things
+        right, up, forward = sun.right, sun.up, sun.forward
+        for view in self.views[1:]:
+            view.total = 0
+        for mesh in range(len(scene.meshes)):
+            size = scene.meshes[mesh].radius
+            for view in self.views[1:]:
+                view.first[mesh] = view.base + view.total
+            if mesh != GROUND:
+                for i in range(scene.first[mesh], scene.first[mesh + 1]):
+                    thing = things[i]
+                    p = thing.position
+                    r = size * thing.scale
+                    x, y, z = p.dot(right), p.dot(up), p.dot(forward)
+                    for c in range(len(self.cascades)):
+                        cascade = self.cascades[c]
+                        reach = cascade.radius + r
+                        if (
+                            abs(x - cascade.x) < reach
+                            and abs(y - cascade.y) < reach
+                            and z - cascade.z < reach
+                        ):
+                            view = self.views[c + 1]
+                            out[view.base + view.total] = i
+                            view.total += 1
+            for view in self.views[1:]:
+                view.count[mesh] = view.base + view.total - view.first[mesh]
+
     def write_frame(self, camera: Camera, settings: Settings, t: float) -> None:
         """Fills the block that shaders/frame.glsl declares."""
         basis = camera.basis()
         view = view_matrix(camera.eye, basis)
         jitter_x = jitter_y = 0.0
+        if settings.antialiasing:  # another point of the pixel each frame, sixteen in turn
+            jitter_x = (halton(self.frame % 16 + 1, 2) * 2.0 - 1.0) / self.width
+            jitter_y = (halton(self.frame % 16 + 1, 3) * 2.0 - 1.0) / self.height
         steady = perspective(self.scale_x, self.scale_y, NEAR, 0.0, 0.0) * view
         out = FrameWriter(self.uniforms)
         out.matrix(perspective(self.scale_x, self.scale_y, NEAR, jitter_x, jitter_y) * view)
@@ -272,17 +365,25 @@ class Renderer:
         out.matrix(inverse_view(camera.eye, basis))
         out.matrix(steady)
         out.matrix(self.last_view_proj if self.frame > 0 else steady)
-        for _ in range(4):
-            out.matrix(steady)
-        out.row(0.0, 0.0, 0.0, 0.0)
-        out.row(0.0, 0.0, 0.0, 0.0)
+        c = self.cascades
+        for cascade in c:
+            cascade.follow(camera.eye, basis.forward, looking(self.sun * -1.0))
+            out.matrix(cascade.matrix)
+        out.row(c[0].far, c[1].far, c[2].far, c[3].far)
+        out.row(c[0].texel(), c[1].texel(), c[2].texel(), c[3].texel())
         out.vector(camera.eye, NEAR)
         out.vector(self.sun, t)
         out.vector(self.sun_color, 0.0)
         out.row(float(self.width), float(self.height), 1.0 / self.width, 1.0 / self.height)
         out.row(self.scale_x, self.scale_y, jitter_x, jitter_y)
-        out.row(float(len(self.scene.lamps)), float(self.frame), settings.exposure, 0.0)
-        out.row(0.0, 0.0, 0.0, 0.0)
+        history = 0.0 if self.frame == 0 else 2.0 if settings.antialiasing else 1.0
+        out.row(float(len(self.scene.lamps)), float(self.frame), settings.exposure, history)
+        out.row(
+            1.0 if settings.shadows else 0.0,
+            1.0 if settings.occlusion else 0.0,
+            1.0 if settings.reflections else 0.0,
+            1.0 if settings.bloom else 0.0,
+        )
         self.last_view_proj = steady
 
     def upload(self, copy: CopyPass, camera: Camera) -> None:
@@ -297,7 +398,9 @@ class Renderer:
             last.upload(copy, last.size)
         scene.write_lights(self.buffers.lights.floats())
         self.buffers.lights.upload(copy, self.buffers.lights.size)
-        self.cull(camera, self.buffers.visible.words())
+        visible = self.buffers.visible.words()
+        self.cull(camera, visible)
+        self.cull_shadows(visible)
         last_view = self.views[len(self.views) - 1]
         self.buffers.visible.upload(copy, (last_view.base + last_view.total) * 4)
 
@@ -330,6 +433,14 @@ class Renderer:
                     view.first[i],
                 )
 
+    def draw_shadows(self, commands: Commands) -> None:
+        for i, cascade in enumerate(self.cascades):
+            FrameWriter(self.cascade_uniform).matrix(cascade.matrix)
+            lib.SDL_PushGPUVertexUniformData(commands, 0, self.cascade_uniform, 64)
+            p = self.shadow_passes[i].begin(commands)
+            self.draw_meshes(p, self.views[i + 1])
+            lib.SDL_EndGPURenderPass(p)
+
     def draw_gbuffer(self, commands: Commands) -> None:
         p = self.mesh_pass.begin(commands)
         lib.SDL_BindGPUFragmentStorageBuffers(p, 0, buffer_list([self.buffers.materials]), 1)
@@ -349,21 +460,50 @@ class Renderer:
 
     def render(self, camera: Camera, settings: Settings, t: float) -> Commands:
         """Records the frame; the picture is ready once the commands are submitted."""
+        if self.sun_moved:
+            self.sun_color = sunlight(self.sun)
         self.write_frame(camera, settings, t)
         commands = self.gpu.commands()
         copy = lib.SDL_BeginGPUCopyPass(commands)
         self.upload(copy, camera)
         lib.SDL_EndGPUCopyPass(copy)
+        if self.sun_moved:
+            self.environment.draw(commands, self.sun)
+            self.sun_moved = False
+        if settings.shadows:
+            self.draw_shadows(commands)
         size = FRAME_FLOATS * 4
         lib.SDL_PushGPUVertexUniformData(commands, 0, self.uniforms, size)
         lib.SDL_PushGPUFragmentUniformData(commands, 0, self.uniforms, size)
         lib.SDL_PushGPUComputeUniformData(commands, 0, self.uniforms, size)
         self.draw_gbuffer(commands)
+        self.occlusion.draw(commands)
+        self.occlusion_blur.draw(commands)
         self.fill_clusters(commands)
-        self.lighting.draw(commands)
-        self.tone.draw(commands)
+        turn = self.frame % 2
+        self.lighting[turn].draw(commands)
+        self.antialiasing[turn].draw(commands)
+        if settings.bloom:
+            self.bloom_first[turn].draw(commands)
+            for p in self.bloom_rest:
+                p.draw(commands)
+        if settings.inspect == 0:
+            self.tone[turn].draw(commands)
+        else:
+            self.inspect.values[0] = float(settings.inspect)
+            self.inspect.draw(commands)
         self.frame += 1
         return commands
+
+
+def halton(i: int, base: int) -> float:
+    """The i-th of a sequence that fills 0 to 1 evenly however many are taken."""
+    f, r = 1.0, 0.0
+    while i > 0:
+        f /= base
+        r += f * (i % base)
+        i //= base
+    return r
 
 
 class FrameWriter:

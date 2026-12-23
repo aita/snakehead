@@ -8,6 +8,7 @@
 layout(location = 0) in vec2 uv;
 layout(location = 0) out vec4 out_color;
 layout(set = 2, binding = 0) uniform sampler2D light_map;
+layout(set = 2, binding = 1) uniform sampler2D bloom_map;
 
 // a fit of the ACES film curve to one rational function (constants published by
 // Krzysztof Narkowicz), applied
@@ -23,7 +24,8 @@ vec3 to_srgb(vec3 c) {
 }
 
 void main() {
-    vec3 light = texture(light_map, uv).rgb * counts.z;
+    vec3 light = texture(light_map, uv).rgb;
+    light = mix(light, texture(bloom_map, uv).rgb / 6.0, 0.10 * switches.w) * counts.z;
     vec2 off = uv - 0.5;
     light *= 1.0 - 0.55 * dot(off, off);
     vec3 color = to_srgb(film(light));

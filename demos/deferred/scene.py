@@ -10,7 +10,7 @@ import random
 
 from gpu import Floats
 from mesh import Mesh, box, ground, prism, shard, sphere, torus
-from vecmath import NO_ROTATION, UP, Quat, Vec3, rotation
+from vecmath import NO_ROTATION, UP, Vec3, rotation
 
 # the meshes, in the order the scene's list keeps its objects
 COLUMN, SHARD, BALL, LAMP, RING, BLOCK, GROUND = 0, 1, 2, 3, 4, 5, 6
@@ -116,7 +116,7 @@ class Lamp(Thing):
 
     def __init__(self, color: Vec3, home: Vec3, size: float, power: float, reach: float) -> None:
         material = Material(Vec3(0.0, 0.0, 0.0), 0.0, 1.0)
-        material.emissive = color * (power / (size * 9.0))
+        material.emissive = color * (power / (size * 22.0))
         super().__init__(LAMP, material, home)
         self.color = color * power
         self.home = home
@@ -175,7 +175,7 @@ class Scene:
             sphere(32, 16),
             sphere(12, 8),
             torus(1.0, 0.075, 0.035, 96, 12),
-            box(Vec3(1.0, 1.0, 1.0), 0.03),
+            box(Vec3(0.8, 1.7, 0.55), 0.02),
             ground(500.0),
         ]
         self.things: list[Thing] = []
@@ -184,7 +184,7 @@ class Scene:
         self.first: list[int] = [0]
         crystals = objects * 3 // 10
         balls = objects // 50
-        self.add_columns(objects - crystals - balls - lamps - 48)
+        self.add_columns(objects - crystals - balls - lamps - 47)
         self.add_crystals(crystals)
         self.add_balls(balls)
         self.add_lamps(lamps)
@@ -207,8 +207,7 @@ class Scene:
                 x = (i + 0.5 * (row % 2)) * step
                 z = row * step * math.sqrt(0.75)
                 away = math.hypot(x, z)
-                if away > 4.0:
-                    places.append((away, x, z))
+                places.append((away, x, z))
         places.sort()
         for away, x, z in places[:count]:
             shade = pick(0.7, 1.0)
@@ -265,16 +264,16 @@ class Scene:
             thing.rotation = rotation(UP, pick(0.0, 1.5))
             self.things.append(thing)
 
-        block(Material(Vec3(0.05, 0.05, 0.06), 0.0, 0.25), 0.0, -0.4, 0.0, 2.0)
         for i in range(40):  # a broken wall of great blocks far out
-            turn = i / 40.0 * 2.0 * math.pi + pick(-0.05, 0.05)
+            # (none stands before the low sun: renderer.py's set_sun)
+            turn = 4.65 + (i + pick(-0.3, 0.3)) / 40.0 * 5.0
             away = pick(60.0, 95.0)
             size = pick(3.0, 9.0)
             material = Material(Vec3(0.32, 0.3, 0.29) * pick(0.6, 1.0), 0.0, pick(0.5, 0.8))
             block(
                 material,
                 math.cos(turn) * away,
-                size * pick(0.3, 0.9) - 1.0,
+                size * pick(0.6, 1.5) - 1.0,
                 math.sin(turn) * away,
                 size,
             )
