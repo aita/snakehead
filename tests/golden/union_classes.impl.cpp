@@ -541,7 +541,7 @@ void main()
     snakehead::shadow::root<23>(snk_roots_, m = std::variant<Token*,
                                 snakehead::list<snakehead::Int>,
                                 snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::Int>{1, 2}});
-    snakehead::print(snakehead::py_eq(m, n));
+    snakehead::print(snakehead::py_eq(*std::get_if<1>(&m), *std::get_if<1>(&n)));
     snakehead::shadow::root<23>(snk_roots_, m);
     snakehead::shadow::root<25>(snk_roots_, n);
     snakehead::shadow::unroot<23>(snk_roots_);

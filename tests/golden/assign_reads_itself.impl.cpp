@@ -119,7 +119,7 @@ void reads(bool r, snakehead::Int n, std::variant<snakehead::Int, std::monostate
     }
     x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                      and_1 ? *std::get_if<0>(&x) : n};
-    snakehead::print(::snk::assign_reads_itself::union_text_(x));
+    snakehead::print(*std::get_if<0>(&x));
     // L36: t = (no() or r, r)
     bool no_11 = ::snk::assign_reads_itself::no();
     SNK_CHECK(36);

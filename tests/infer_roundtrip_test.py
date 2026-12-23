@@ -67,6 +67,7 @@ WITH_UNHINTED = "`with` on a class whose __enter__/__exit__ have no hints: they 
 GENERATOR_KINDS = "generators: send() values, return values, throw()/close() and yield from need a written Generator[Y, S, R] or Iterator[Y]"
 POST_INIT = "__post_init__ is not filled before the run as __init__ is (-> None, its InitVar parameters)"
 VARARGS = "*args and **kwargs parameters are not inferred"
+NEVER_FILLED = "an empty dict nothing fills before it is read (the KeyError is the test): its types are the hint's alone"
 RECURSION = "a recursive function whose every return is a recursive call"
 LINKED_POSITIONS = "the calls need type parameters that link positions (tuples, Callables) in a way inference does not write"
 GENERIC_CLASSES = "generic classes and bounds: methods written in the class's type parameters, or a bound inference cannot write"
@@ -540,6 +541,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_bisect.py::main:ys": PARTIAL_INTO_BOUND,
     "tests/cases/std_math.py::sums:empty": STD_ITERABLE_PARTIAL,
     "tests/cases/std_traceback.py::Watch.__exit__": WITH_UNHINTED,
+    "tests/cases/std_traceback_generators.py::Guard.__exit__": WITH_UNHINTED,
+    "tests/cases/std_traceback_generators.py::BadEnter.__enter__": WITH_UNHINTED,
+    "tests/cases/std_traceback_generators.py::BadEnter.__exit__": WITH_UNHINTED,
+    "tests/cases/std_traceback_text.py::down": RECURSION,
+    "tests/cases/std_traceback_text.py::chained:e0": NEVER_FILLED,
+    "tests/cases/std_traceback_text.py::main:d": NEVER_FILLED,
     "tests/cases/frame_reuse_shapes.py::Guard.__exit__": WITH_UNHINTED,
     "tests/cases/generic_key_raises.py::holds": LINKED_POSITIONS,
     "tests/cases/generic_key_raises.py::member": BY_DESIGN_ONE_INSTANCE,
@@ -1266,6 +1273,34 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/unpack_other_types.py::f": NARROWED_UNIONS,
     "tests/cases/unpack_other_types.py::g": SUBCLASS_PARAMETER,
     "tests/cases/unpack_other_types.py::h": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_asked.py::after": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_asked.py::compared": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_asked.py::conditional": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_asked.py::displays": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_asked.py::floats": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_asked.py::joined": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_asked.py::operands": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_asked.py::other_side": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_asked.py::subclass": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_asked.py::three": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment.py::Node.__init__": PARTIAL_TYPES,
+    "tests/cases/narrowed_by_assignment.py::f:node": PARTIAL_TYPES,
+    "tests/cases/narrowed_by_assignment.py::g": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment.py::h": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_shared.py::g": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_shared.py::compared": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_tests.py::truth": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_tests.py::truth2": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_tests.py::inst": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_tests.py::inst2": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_tests.py::mat": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_tests.py::eq": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_tests.py::tr": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_tests.py::k": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_tests.py::m": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_tests.py::n": NARROWED_UNIONS,
+    "tests/cases/narrowed_by_assignment_tests.py::loop:best": PARTIAL_TYPES,
+    "tests/cases/narrowed_by_assignment_tests.py::loop:last": PARTIAL_TYPES,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)
