@@ -14,71 +14,71 @@ f 30 45 30 __exit__
 57 35 def __enter__(self) -> "BadEnter":
 63 36 raise RuntimeError("enter")
 f 58 65 35 __enter__
-68 38 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> bool:
-73 39 return False
-f 69 74 38 __exit__
-100 16 yield 1
-110 17 x = 10 // n
-118 18 yield x
-c 90 130 15 gen
-186 22 for v in gen(n):
-195 23 yield v + 1
-206 22 for v in gen(n):
-c 174 216 21 gen2
-257 7 def lines(tb: TracebackType | None) -> list[int]:
-262 8 out: list[int] = []
-266 9 while tb is not None:
-269 10 out.append(tb.tb_lineno)
-271 11 tb = tb.tb_next
-274 12 return out
-f 258 275 7 lines
-278 42 def main() -> None:
-294 43 try:
-297 44 for v in gen(0):
-304 45 print(v)
-308 44 for v in gen(0):
-l 295 310
-314 47 print(lines(e.__traceback__))
-l 311 321
-322 43 try:
-323 48 try:
-326 49 for v in gen2(0):
-333 50 print(v)
-337 49 for v in gen2(0):
-l 324 339
-343 52 print(lines(e.__traceback__))
-l 340 350
-351 48 try:
-352 53 g = gen(0)
-355 54 try:
-359 55 print(next(g))
-368 56 print(next(g))
-l 356 376
-380 58 print(lines(e.__traceback__))
-l 377 387
-388 54 try:
-389 59 try:
-392 60 with Guard():
-399 61 print(1 // 0)
-l 396 408
-410 60 with Guard():
-l 390 411
-415 63 print(lines(e.__traceback__))
-l 412 422
-423 59 try:
-424 64 with Guard():
-429 65 print("fine")
-l 428 431
-433 64 with Guard():
-434 66 try:
-437 67 with BadEnter():
-442 68 print("no")
-l 441 444
-446 67 with BadEnter():
-l 435 447
-451 70 print(lines(e.__traceback__))
-l 448 458
-459 66 try:
-f 279 460 42 main
-463 73 main()
-f 464 471 1 <module>
+68 38 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
+73 39 return None
+f 69 75 38 __exit__
+101 16 yield 1
+111 17 x = 10 // n
+119 18 yield x
+c 91 131 15 gen
+187 22 for v in gen(n):
+196 23 yield v + 1
+207 22 for v in gen(n):
+c 175 217 21 gen2
+258 7 def lines(tb: TracebackType | None) -> list[int]:
+263 8 out: list[int] = []
+267 9 while tb is not None:
+270 10 out.append(tb.tb_lineno)
+272 11 tb = tb.tb_next
+275 12 return out
+f 259 276 7 lines
+279 42 def main() -> None:
+295 43 try:
+298 44 for v in gen(0):
+305 45 print(v)
+309 44 for v in gen(0):
+l 296 311
+315 47 print(lines(e.__traceback__))
+l 312 322
+323 43 try:
+324 48 try:
+327 49 for v in gen2(0):
+334 50 print(v)
+338 49 for v in gen2(0):
+l 325 340
+344 52 print(lines(e.__traceback__))
+l 341 351
+352 48 try:
+353 53 g = gen(0)
+356 54 try:
+360 55 print(next(g))
+369 56 print(next(g))
+l 357 377
+381 58 print(lines(e.__traceback__))
+l 378 388
+389 54 try:
+390 59 try:
+393 60 with Guard():
+400 61 print(1 // 0)
+l 397 409
+411 60 with Guard():
+l 391 412
+416 63 print(lines(e.__traceback__))
+l 413 423
+424 59 try:
+425 64 with Guard():
+430 65 print("fine")
+l 429 432
+434 64 with Guard():
+435 66 try:
+438 67 with BadEnter():
+443 68 print("no")
+l 442 445
+447 67 with BadEnter():
+l 436 448
+452 70 print(lines(e.__traceback__))
+l 449 459
+460 66 try:
+f 280 461 42 main
+464 73 main()
+f 465 472 1 <module>

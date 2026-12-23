@@ -2,6 +2,7 @@
 __enter__), a finally passed, a handler that raises (and the context's), a lambda, a loop's
 statement, a bare raise and `raise e` of one exception, and the module's top."""
 import traceback
+from collections.abc import Callable
 from types import TracebackType
 
 
@@ -81,7 +82,7 @@ def main() -> None:
         ctx = e.__context__
         if ctx is not None:
             print(lines(ctx.__traceback__), names(ctx))
-    f = lambda x: 10 // x
+    f: Callable[[int], int] = lambda x: 10 // x
     try:
         f(0)
     except ZeroDivisionError as e:

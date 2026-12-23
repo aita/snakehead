@@ -8,15 +8,15 @@ FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
 extract_tb: may raise IndexError, ValueError; may allocate: line 143 allocates a list
 $init: noraise; noalloc
 [std_traceback_frames.py]
-lines: noraise; may allocate: line 9 allocates a list
-names: may raise IndexError, ValueError; may allocate: line 17 allocates a list
+lines: noraise; may allocate: line 10 allocates a list
+names: may raise IndexError, ValueError; may allocate: line 18 allocates a list
 Box.__init__: noraise; noalloc
-Box.get: may raise IndexError; may allocate: line 25 allocates a list
-Box.twice: may raise IndexError; may allocate: line 29 calls Box.get, which allocates a list (line 25)
+Box.get: may raise IndexError; may allocate: line 26 allocates a list
+Box.twice: may raise IndexError; may allocate: line 30 calls Box.get, which allocates a list (line 26)
 fails: may raise ValueError; noalloc
 cleanup: may raise ZeroDivisionError; noalloc
 handler_raises: may raise ValueError; noalloc
-main: may raise IndexError, ValueError, BaseException; may allocate: line 55 calls Box.twice, which calls Box.get, which allocates a list (line 25)
-$init: may raise IndexError, ValueError, BaseException; may allocate: line 110 calls main, which resolves the traceback's entries at its first read, which allocates (line 57)
-$start: may raise IndexError, ValueError, BaseException; may allocate: line 4 calls $init, which calls main, which resolves the traceback's entries at its first read, which allocates (line 57)
-lambda (line 84): may raise ZeroDivisionError; noalloc
+main: may raise IndexError, ValueError, BaseException; may allocate: line 56 calls Box.twice, which calls Box.get, which allocates a list (line 26)
+$init: may raise IndexError, ValueError, BaseException; may allocate: line 111 calls main, which resolves the traceback's entries at its first read, which allocates (line 58)
+$start: may raise IndexError, ValueError, BaseException; may allocate: line 4 calls $init, which calls main, which resolves the traceback's entries at its first read, which allocates (line 58)
+lambda (line 85): may raise ZeroDivisionError; noalloc

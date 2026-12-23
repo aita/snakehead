@@ -35,8 +35,8 @@ class BadEnter:
     def __enter__(self) -> "BadEnter":
         raise RuntimeError("enter")
 
-    def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> bool:
-        return False
+    def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
+        return None
 
 
 def main() -> None:

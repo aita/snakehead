@@ -19,19 +19,19 @@ import snakehead;
 
 export namespace snk::std_traceback_frames {
 
-// L20: class Box:
+// L21: class Box:
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
 
-    // L21: def __init__(self, n: int) -> None:
+    // L22: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n);
 
-    // L24: def get(self, i: int) -> int:
+    // L25: def get(self, i: int) -> int:
     snakehead::Int get(snakehead::Int i);
 
-    // L28: def twice(self, i: int) -> int:
+    // L29: def twice(self, i: int) -> int:
     snakehead::Int twice(snakehead::Int i);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -40,29 +40,29 @@ struct Box : snakehead::Object {
 inline snakehead::Int main_x{};
 inline bool snk_h_set_main_x{};
 
-// L8: def lines(tb: TracebackType | None) -> list[int]:
+// L9: def lines(tb: TracebackType | None) -> list[int]:
 snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb);
 
-// L16: def names(e: BaseException) -> list[str]:
+// L17: def names(e: BaseException) -> list[str]:
 snakehead::list<snakehead::str> names(snakehead::BaseException* e);
 
-// L32: def fails(k: int) -> bool:
+// L33: def fails(k: int) -> bool:
 bool fails(snakehead::Int k);
 
-// L38: def cleanup(k: int) -> int:
+// L39: def cleanup(k: int) -> int:
 snakehead::Int cleanup(snakehead::Int k);
 
-// L45: def handler_raises() -> None:
+// L46: def handler_raises() -> None:
 void handler_raises();
 
-// L84: lambda x:
+// L85: lambda x:
 struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L52: def main() -> None:
+// L53: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -77,7 +77,7 @@ void snk_h_top();
 // The module's initialisation (std_traceback_frames.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L4: import traceback from types import TracebackType def lines(tb: TracebackType | None) -> list[int]:
+// L4: import traceback from collections.abc import Callable from types import TracebackType def lines(tb: TracebackType | None) -> list[int]:
 void snk_h_start();
 
 }  // namespace snk::std_traceback_frames

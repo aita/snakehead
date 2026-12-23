@@ -537,6 +537,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/super_init_skipped_pattern.py::of_any": BY_DESIGN_ANY,
     "tests/cases/super_init_skipped_protocol.py::rename": BY_DESIGN_PROTOCOL,
     "tests/cases/super_init_skipped_protocol.py::keep": BY_DESIGN_PROTOCOL,
+    "tests/cases/super_init_late_nested.py::Point.__post_init__": POST_INIT,
     "tests/cases/super_init_skipped_class_default.py::Point.__post_init__": POST_INIT,
     "tests/cases/super_init_skipped_class_default_mro.py::y_of": BY_DESIGN_PROTOCOL,
     "tests/cases/super_init_skipped_wide.py::f100_of": BY_DESIGN_PROTOCOL,

@@ -64,12 +64,13 @@ BadEnter* BadEnter::enter_()
               36);
 }
 
-// L38: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> bool:
+// L38: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
 bool BadEnter::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "std_traceback_generators.py", 38};
     SNK_FRAME(bool);
     SNK_ENTER();
+    return false;
     return false;
 }
 

@@ -40,7 +40,7 @@ struct BadEnter : snakehead::Object {
     // L35: def __enter__(self) -> "BadEnter":
     BadEnter* enter_();
 
-    // L38: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> bool:
+    // L38: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
