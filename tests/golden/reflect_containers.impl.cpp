@@ -106,6 +106,7 @@ void read_all(Bag* b, snakehead::str name)
             snakehead::print(name, tmp_1);
             snakehead::shadow::root<1>(snk_roots_, name);
             snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::TypeError, snakehead::AttributeError>([&](snakehead::Exception* e) {
@@ -114,6 +115,8 @@ void read_all(Bag* b, snakehead::str name)
             snakehead::shadow::root<1>(snk_roots_, name);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
 }
@@ -124,6 +127,12 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "reflect_containers.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str,
+              double>, snakehead::list<snakehead::Any>, snakehead::list<Point*>,
+              snakehead::list<Color>, snakehead::dict<snakehead::Int, snakehead::str>,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::dict<snakehead::str, snakehead::Int>, snakehead::dict<snakehead::Int,
+              double>, snakehead::list<Bag*>);
     ::snk::reflect_containers::b = snakehead::stored_global<Bag*>(snakehead::init_rooted(snakehead::make<Bag>(),
                                                                                          snakehead::list<snakehead::Int>(),
                                                                                          snakehead::dict<snakehead::str,
@@ -142,17 +151,12 @@ void snk_h_top()
     snakehead::list<snakehead::Int> tmp_1 = snakehead::reflect::get_list<snakehead::list<snakehead::Int>>(::snk::reflect_containers::b,
                                                                                                           "xs",
                                                                                                           "list[int]");
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str,
-              double>, snakehead::list<snakehead::Any>, snakehead::list<Point*>,
-              snakehead::list<Color>, snakehead::dict<snakehead::Int, snakehead::str>,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::dict<snakehead::str, snakehead::Int>, snakehead::dict<snakehead::Int,
-              double>, snakehead::list<Bag*>);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(tmp_1);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::xs.append(3);
@@ -170,6 +174,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::d = snakehead::stored_global<snakehead::dict<snakehead::str, double>>(tmp_2);
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::d.set("a", 1.5);
@@ -185,6 +190,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::a = snakehead::stored_global<snakehead::list<snakehead::Any>>(tmp_3);
     snakehead::shadow::root<2>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::a.append(snakehead::box(snakehead::str("s")));
@@ -200,6 +206,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::ps = snakehead::stored_global<snakehead::list<Point*>>(tmp_4);
     snakehead::shadow::root<3>(snk_roots_, tmp_4);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::ps.append(snakehead::init_rooted(snakehead::make<Point>(), 7));
@@ -215,6 +222,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::cs = snakehead::stored_global<snakehead::list<Color>>(tmp_5);
     snakehead::shadow::root<4>(snk_roots_, tmp_5);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::cs.append(Color::BLUE);
@@ -230,6 +238,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::c = snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::str>>(tmp_6);
     snakehead::shadow::root<5>(snk_roots_, tmp_6);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::c.set(2, "two");
@@ -267,6 +276,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::m = snakehead::stored_global<snakehead::list<snakehead::str>>(tmp_7);
     snakehead::shadow::root<8>(snk_roots_, tmp_7);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     ::snk::reflect_containers::m.append("r");
@@ -289,6 +299,7 @@ void snk_h_top()
             snakehead::shadow::safe_point();
             snakehead::print(tmp_8);
             snakehead::shadow::root<9>(snk_roots_, tmp_8);
+            snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
@@ -308,6 +319,7 @@ void snk_h_top()
             snakehead::shadow::safe_point();
             snakehead::print(tmp_9);
             snakehead::shadow::root<10>(snk_roots_, tmp_9);
+            snakehead::shadow::unroot<10>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
@@ -327,6 +339,7 @@ void snk_h_top()
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::len(tmp_10));
             snakehead::shadow::root<11>(snk_roots_, tmp_10);
+            snakehead::shadow::unroot<11>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {

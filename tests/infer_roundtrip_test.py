@@ -72,6 +72,8 @@ RECURSION = "a recursive function whose every return is a recursive call"
 LINKED_POSITIONS = "the calls need type parameters that link positions (tuples, Callables) in a way inference does not write"
 GENERIC_CLASSES = "generic classes and bounds: methods written in the class's type parameters, or a bound inference cannot write"
 PROTOCOL_CONFORMANCE = "a class checked against a Protocol before its methods' types are inferred"
+MODULE_SPELLING = "a class imported both by name and through its module: inference writes module.Class"
+NONE_CONDITION = "a T | None parameter tested by its truth: an instance the function is called with None for has a None as the condition"
 FUNCTION_VALUES = "a function passed as a value to a builtin (map, filter, sorted's key) before its parameters are known"
 FUNCTION_VALUE_ONLY = "a function only passed as a value to a standard module's function (itertools.accumulate), never called: it is not inferred"
 NEVER_CALLED = "a function the program never calls (its parameters name classes only imported for type checking, which it cannot make): it is not inferred (D7)"
@@ -431,6 +433,25 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/sort_key_fault.py::k": FUNCTION_VALUES,
     "tests/cases/sort_key_fault.py::k2": FUNCTION_VALUES,
     "tests/cases/sort_modified_empty.py::add_pop": FUNCTION_VALUES,
+    "tests/cases/special_methods_generic.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.__getitem__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.__setitem__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.__contains__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.__iter__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.index": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.count": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.same": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Table.__init__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Table.__getitem__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Table.__setitem__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::first": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/special_methods.py::maybe": NONE_CONDITION,
+    "tests/cases/special_methods_truth.py::pick": NONE_CONDITION,
+    "tests/cases/special_methods_truth.py::opt": NONE_CONDITION,
+    "tests/cases/std_collections.py::total": MODULE_SPELLING,
+    "tests/cases/std_collections.py::drain": MODULE_SPELLING,
+    "tests/cases/special_methods_aug.py::get": NONE_CONDITION,
+    "tests/cases/std_collections_more.py::Tree.__init__": GENERIC_CLASSES,
     "tests/cases/std_abc.py::Shape.area": BY_DESIGN_ABSTRACT,
     "tests/cases/std_abc.py::Shape.name": BY_DESIGN_ABSTRACT,
     "tests/cases/std_abc.py::Named.label": BY_DESIGN_ABSTRACT,
@@ -542,6 +563,13 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/super_init_skipped_pattern.py::of_any": BY_DESIGN_ANY,
     "tests/cases/super_init_skipped_protocol.py::rename": BY_DESIGN_PROTOCOL,
     "tests/cases/super_init_skipped_protocol.py::keep": BY_DESIGN_PROTOCOL,
+    "tests/cases/with_field.py::Gate.__enter__": WITH_UNHINTED,
+    "tests/cases/with_field.py::Gate.__exit__": WITH_UNHINTED,
+    "tests/cases/shadow_roots.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/shadow_roots.py::Mgr.__enter__": WITH_UNHINTED,
+    "tests/cases/shadow_roots.py::Mgr.__exit__": WITH_UNHINTED,
+    "tests/cases/shadow_roots.py::Named.__enter__": WITH_UNHINTED,
+    "tests/cases/shadow_roots.py::Named.__exit__": WITH_UNHINTED,
     "tests/cases/super_init_late_nested.py::Point.__post_init__": POST_INIT,
     "tests/cases/super_init_skipped_class_default.py::Point.__post_init__": POST_INIT,
     "tests/cases/super_init_skipped_class_default_mro.py::y_of": BY_DESIGN_PROTOCOL,
@@ -673,8 +701,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_constrained_default.py::dflt": GENERIC_CLASSES,
     "tests/cases/generic_constrained_default.py::second": GENERIC_CLASSES,
     "tests/cases/list_display_compare.py::g": SUBCLASS_PARAMETER,
-    "tests/cases/list_of_generator_method.py::C.gen": PLACEHOLDER_USE,
-    "tests/cases/list_of_generator_method.py::C.it": PLACEHOLDER_USE,
     "tests/cases/match_subclass_patterns.py::n": NARROWED_UNIONS,
     "tests/cases/match_subclass_patterns.py::m": NARROWED_UNIONS,
     "tests/cases/match_subclass_patterns.py::q": NARROWED_UNIONS,

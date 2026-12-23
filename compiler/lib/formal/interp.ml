@@ -232,7 +232,7 @@ let rec user_eq ?(seen = []) (t : ty) =
   | TTuple ts | TUnion ts -> List.exists user_eq ts
   | TAny -> true
   (* one body runs for every type a parameter is given (a constrained function's copies apart) *)
-  | TVar _ when List.exists user_eq !Semantic.Effects.type_arguments ->
+  | TVar _ when List.exists (fun c -> user_eq (TClass c)) !Semantic.Type_args.classes ->
     outside "a comparison of a type parameter's values, where one of the types has its own __eq__"
   | TVar _ -> false
   | TInt

@@ -81,6 +81,7 @@ template <class S> void Gallery<S>::init_(S first)
     SNK_ROOTS(depth_.context(), decltype(first));
     snakehead::shadow::root<0>(snk_roots_, first);
     items = snakehead::stored<snakehead::list<S>>(this, snakehead::list<S>{first});
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -205,6 +206,7 @@ template <class N> void Tally<N>::add(N n)
     SNK_ROOTS(depth_.context(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
     total = snakehead::stored<N>(this, total + n);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

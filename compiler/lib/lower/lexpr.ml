@@ -1671,6 +1671,7 @@ and lcall_args fx sx callee (args : expr list) order =
   let text = match callee with Builtin { bk = Print _; _ } -> true | _ -> false in
   let arr = Array.of_list args in
   let recv, rest_order = match callee with
+    | Method _ when Semantic.Cpp_shape.receiver_late order -> (None, order)
     | Method _ | GenericMethod _ | Super _ -> (Some arr.(0), List.filter (( <> ) 0) order)
     | _ -> (None, order)
   in
@@ -1681,6 +1682,7 @@ and lcall_args fx sx callee (args : expr list) order =
   let by_param = Array.make (Array.length arr) (C.Id "", KNone) in
   List.iteri (fun k i -> by_param.(i) <- List.nth cargs_eval k) rest_order;
   let pre_recv, recv = match recv with
+    | None when (match callee with Method _ -> true | _ -> false) -> ([], Some (arr.(0), fst by_param.(0)))
     | None -> ([], None)
     | Some r ->
       let p, c = lexpr fx sx r in

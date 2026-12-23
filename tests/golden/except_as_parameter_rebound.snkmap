@@ -11,24 +11,24 @@ l 41 44
 45 8 try:
 47 12 e = "fallback"
 48 13 print("then", e)
-51 14 return n
-f 22 52 6 parse
-55 17 def first(words: list[str]) -> str:
-65 18 w = "none"
-67 19 for x in words:
-71 20 try:
-75 21 return str(int(x))
-l 72 80
-83 23 print("skip", x, str(err))
-l 81 85
-86 20 try:
-89 24 w = "after " + x
-90 25 print("last", w)
-93 26 return "none"
-f 56 94 17 first
-97 29 def main() -> None:
-103 30 print(parse("3"), parse("x"))
-117 31 print(first(["a", "b", "7"]))
-f 98 126 29 main
-129 34 main()
-f 130 137 1 <module>
+52 14 return n
+f 22 53 6 parse
+56 17 def first(words: list[str]) -> str:
+63 18 w = "none"
+68 19 for x in words:
+72 20 try:
+76 21 return str(int(x))
+l 73 81
+84 23 print("skip", x, str(err))
+l 82 86
+87 20 try:
+90 24 w = "after " + x
+91 25 print("last", w)
+94 26 return "none"
+f 57 95 17 first
+98 29 def main() -> None:
+105 30 print(parse("3"), parse("x"))
+115 31 print(first(["a", "b", "7"]))
+f 99 121 29 main
+124 34 main()
+f 125 132 1 <module>

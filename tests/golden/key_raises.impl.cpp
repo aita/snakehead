@@ -74,6 +74,7 @@ snakehead::Int deep(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int deep_1 = ::snk::key_raises::deep(n + 1);
     snakehead::shadow::root<1>(snk_roots_, deep_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     return deep_1;
@@ -173,6 +174,7 @@ void sorts()
             snakehead::shadow::safe_point();
             snakehead::print(tmp_1);
             snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
@@ -221,6 +223,7 @@ void sorts()
     snakehead::shadow::safe_point();
     snakehead::print("sorted after", xs);
     snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -257,7 +260,6 @@ void main()
     snakehead::shadow::safe_point();
     ::snk::key_raises::exits();
     SNK_CHECK(71);
-    snakehead::shadow::safe_point();
 }
 
 // key_raises.py's top, which the initialisation runs.

@@ -70,6 +70,7 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
             snakehead::Int result_1 = first(items);
             snakehead::shadow::root<3>(snk_roots_, result_1);
             snakehead::shadow::root<0>(snk_roots_, items);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(24);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, total += result_1);
@@ -123,12 +124,12 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L42: print(cleanup([1, -2, 3, 20, 4]))
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::Int cleanup_1 = ::snk::finally_inner_loop::cleanup(snakehead::list<snakehead::Int>{1,
                                                                                                   -2,
                                                                                                   3,
                                                                                                   20,
                                                                                                   4});
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, cleanup_1);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
@@ -145,7 +146,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::finally_inner_loop::nested();
     SNK_CHECK(44);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (finally_inner_loop.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -410,11 +410,22 @@ struct PageHeader {
     std::uint8_t listed;       /* a shared page among those with free cells */
     std::uint8_t handed;       /* a page an ended region handed to the shared heap */
     std::uint32_t used;        /* a page of medium cells: the cells taken (as objects or as spares) */
+    std::uint32_t inverse;     /* 2^32 / cell, rounded up (0 for a run): cell_index() */
     std::uint64_t alloc[bitmap_words];
     std::uint64_t mark[bitmap_words];
     std::uint64_t shifted[bitmap_words];
 };
 inline constexpr std::size_t page_header = (sizeof(PageHeader) + alignment - 1) / alignment * alignment;
+
+/* The index of the cell that the byte `offset` after a page's header is in: offset / cell, by a
+ * multiplication (a mark computes it for each reference, and a division of a size read from
+ * memory is the slowest instruction of it). Exact for every offset in a page: offset < 2^16 and
+ * cell < 2^16, so what rounding the inverse up adds, offset / 2^32, is less than 1 / cell. A
+ * run has one cell, and an inverse of 0: index 0. */
+SNAKEHEAD_GC_INLINE std::size_t cell_index(const PageHeader *pg, std::size_t offset) noexcept
+{
+    return static_cast<std::size_t>((std::uint64_t{offset} * pg->inverse) >> 32);
+}
 
 /* One size class: the unused cells at the end of its current page, and the
  * cells the last sweep freed. */

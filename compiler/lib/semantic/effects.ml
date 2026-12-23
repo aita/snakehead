@@ -129,34 +129,10 @@ let is_script_recursive_meth (m : meth) = Hashtbl.mem script_recursive (meth_key
 
 let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
 
-(* The types the program gives a type parameter anywhere: what a value of one may be. The sets of a
-   generic function are one for all its instances, so they count every one of these. *)
-let type_arguments : ty list ref = ref []
-
-let find_type_arguments (p : program) =
-  let found = ref [] in
-  let add t = match t with TVar _ -> () | t -> if not (List.exists (equal_ty t) !found) then found := t :: !found in
-  let rec in_type = function
-    | TClass c -> List.iter (fun t -> add t; in_type t) c.targs
-    | TList t | TTupleOf t | TOptional t | TSet t | TFrozenSet t | TIter t -> in_type t
-    | TDict (k, v) | TDictView (_, k, v) -> in_type k; in_type v
-    | TTuple ts | TUnion ts -> List.iter in_type ts
-    | _ -> () in
-  let expr (x : expr) =
-    in_type x.ty;
-    match x.e with
-    | Call ((Generic (_, ts) | GenericMethod (_, ts)), _, _) | GenericRef (_, ts) -> List.iter (fun t -> add t; in_type t) ts
-    | _ -> () in
-  let body b = List.iter (iter_expr expr) (block_exprs b) in
-  List.iter (fun (f : func) -> body f.body) (program_funcs p);
-  List.iter (fun (m : meth) -> body m.mbody) (program_meths p);
-  type_arguments := List.rev !found
-
 (* The classes whose objects a value of type [t] may hold, itself or inside: those of its
    items and its type arguments, and of a dataclass's fields (which its generated __repr__,
-   __eq__ and __hash__ reach); for a type parameter, those of every type the program gives one. *)
+   __eq__ and __hash__ reach). *)
 let classes_in (t : ty) =
-  let parameter = ref false in
   let seen = ref [] in
   let rec go = function
     | TClass c ->
@@ -169,7 +145,7 @@ let classes_in (t : ty) =
     | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
     | TDict (k, v) | TDictView (_, k, v) -> go k; go v
     | TTuple xs | TUnion xs -> List.iter go xs
-    | TVar _ when not !parameter -> parameter := true; List.iter go !type_arguments
+    | TVar _ -> List.iter (fun c -> go (TClass c)) !Type_args.classes   (* any class the program gives a type parameter *)
     | _ -> () in
   go t;
   List.rev !seen
@@ -347,6 +323,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::ord" | "snakehead::overload_not_none" -> [ type_error ]
   | "snakehead::divmod_float" | "snakehead::divmod_int" -> [ zero_division ]
   | "snakehead::tuple_index" -> [ index_error ]
+  | "snakehead::len_result" -> [ value_error ]   (* a negative __len__ *)
   | "snakehead::exception_notes" -> [ attribute_error ]   (* no add_note() yet *)
   | "snakehead::exception_code" -> [ type_error ]   (* a code int | str | None cannot hold *)
   | "snakehead::delitem_u64" -> [ key_error ]
@@ -354,6 +331,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
   | "pop" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
   | "remove" -> [ value_error; key_error ]
+  | "popitem" -> [ key_error ]
   | "contains" | "extend" -> [ value_error; type_error ]
   | "snakehead::list_fsum" -> []
   | "snakehead::sorted" | "sort" -> []
@@ -947,15 +925,17 @@ let aug_site (s : stmt) ty = first (aug_unsafe s.sloc ty) (lazy (first (aug_int_
 (* The methods the runtime calls on objects of the program's classes (as runtime_calls_raises):
    __eq__ of a comparison, of a list's search, and with __hash__ of a dict's or a set's keys. The
    operations that make a str or a set call __str__ or allocate themselves. *)
+let dunders_unsafe at names (classes : cls list) =
+  first_of (fun c -> first_of (fun n ->
+      first_of (function Callgraph.V m | Callgraph.M m -> meth_unsafe at m | Callgraph.F _ | Callgraph.S _ -> None) (runtime_dunder c n)) names)
+    classes
+
 let runtime_calls_unsafe (e : expr) : unsafe option =
-  let runs names (x : expr) =
-    first_of (fun c -> first_of (fun n ->
-        first_of (function Callgraph.V m | Callgraph.M m -> meth_unsafe e.loc m | Callgraph.F _ | Callgraph.S _ -> None) (runtime_dunder c n)) names)
-      (classes_in x.ty) in
+  let runs names (x : expr) = dunders_unsafe e.loc names (classes_in x.ty) in
   let hashed (t : ty) = match t with TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> true | _ -> false in
   match e.e with
-  | Compare (op, a, _) -> runs (cmp_dunders op) a
-  | Chain (xs, ops) -> first_of (runs (chain_dunders ops)) xs
+  | Compare (op, a, _) -> first (runs (cmp_dunders op) a) (lazy (dunders_unsafe e.loc [ "__hash__" ] (hashed_in a.ty)))
+  | Chain (xs, ops) -> first_of (fun (x : expr) -> first (runs (chain_dunders ops) x) (lazy (dunders_unsafe e.loc [ "__hash__" ] (hashed_in x.ty)))) xs
   | Index (({ ty = TDict _; _ }), k) -> runs key_dunders k
   | Call (Builtin { bk = Contains _ | Hash _; _ }, xs, _) -> first_of (runs key_dunders) xs
   | Call (Builtin { info = { bcall = CMethod n; _ }; _ }, r :: k :: _, _) when hashed r.ty || List.mem n [ "index"; "count"; "remove"; "contains" ] ->
@@ -1038,8 +1018,12 @@ and stmt_unsafe (s : stmt) =
       match s.s with
       | AugLocal (v, _, _) -> aug_site s v.vty
       | AugField (_, _, f, _, _) -> aug_site s f.fty
-      | AugIndex (l, _, _, _) -> (
-        match l.ty with TList t | TDict (_, t) -> aug_site s t | _ -> None)
+      | AugIndex (l, k, _, _) -> (
+        match l.ty with
+        | TList t -> aug_site s t
+        | TDict (_, t) -> first (dunders_unsafe s.sloc key_dunders (classes_in k.ty)) (lazy (aug_site s t))
+        | _ -> None)
+      | SetIndex ({ ty = TDict _; _ }, k, _) -> dunders_unsafe s.sloc key_dunders (classes_in k.ty)
       (* an iterator's own code runs at each item (a built-in's: what makes it says) *)
       | ForIter (_, g, _) when (match g.e with Call (Builtin _, _, _) -> false | _ -> true) ->
         Some (site s.sloc "resumes a generator, which may do anything")
@@ -1357,7 +1341,6 @@ let reads_of body =
    the recursive ones. *)
 let raises_and_fails (p : program) =
   let funcs = program_funcs p and meths = program_meths p in
-  find_type_arguments p;
   Hashtbl.reset overrides_cache;
   Hashtbl.reset generated_nodes;
   Hashtbl.reset generated_of;

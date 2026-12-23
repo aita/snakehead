@@ -88,7 +88,6 @@ bool keeper::snk_h_step(snakehead::Int& out)
     case 0:
         // L14: box = Box(n)
         box_1 = snakehead::init(snakehead::make<Box>(), n);
-        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 14);
             snakehead::shadow::safe_point();
@@ -301,9 +300,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L34: print(next(later))
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::Int tmp_1 = snakehead::next_or_stop(::snk::generator_dropped_uncaught::later);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Iterator<snakehead::Int>*,
-              snakehead::Int, snakehead::Iterator<snakehead::Int>*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
@@ -311,28 +309,22 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* k = snakehead::make<::snk::generator_dropped_uncaught::keeper>(41);
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::safe_point();
     // L36: print(next(k))
     snakehead::Int tmp_2 = snakehead::next_or_stop(k);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    snakehead::shadow::root<1>(snk_roots_, k);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_2);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* j = snakehead::make<::snk::generator_dropped_uncaught::keeper>(42);
-    snakehead::shadow::root<3>(snk_roots_, j);
-    snakehead::shadow::safe_point();
     // L38: print(next(j))
     snakehead::Int tmp_3 = snakehead::next_or_stop(j);
-    snakehead::shadow::root<4>(snk_roots_, tmp_3);
-    snakehead::shadow::root<3>(snk_roots_, j);
+    snakehead::shadow::root<2>(snk_roots_, tmp_3);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_3);
-    snakehead::shadow::root<4>(snk_roots_, tmp_3);
+    snakehead::shadow::root<2>(snk_roots_, tmp_3);
     snakehead::shadow::safe_point();
     // L39: raise KeyError("the end")
     SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("the end"))),

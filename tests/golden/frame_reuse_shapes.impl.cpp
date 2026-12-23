@@ -145,7 +145,6 @@ bool gen::snk_h_step(snakehead::Int& out)
     case 0:
         // L159: a = Acc(1, [1])
         acc_1 = snakehead::init(snakehead::make<Acc>(), 1, snakehead::list<snakehead::Int>{1});
-        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 159);
             snakehead::shadow::safe_point();
@@ -262,13 +261,8 @@ Acc* fresh(snakehead::Int n)
     SNK_FRAME(Acc*);
     SNK_ENTER();
     // L36: return Acc(n, [n])
-    SNK_ROOTS(depth_.context(), decltype(n), Acc*);
-    snakehead::shadow::root<0>(snk_roots_, n);
     Acc* acc_1 = snakehead::init(snakehead::make<Acc>(), n, snakehead::list<snakehead::Int>{n});
-    snakehead::shadow::root<1>(snk_roots_, acc_1);
-    snakehead::shadow::root<0>(snk_roots_, n);
     SNK_CHECK(36);
-    snakehead::shadow::safe_point();
     return acc_1;
 }
 
@@ -278,8 +272,8 @@ snakehead::Int through_call()
     static constexpr snakehead::Function fn_{"through_call", "frame_reuse_shapes.py", 39};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Acc>, Acc*, snakehead::Int);
     snakehead::stack<Acc> acc_obj;
-    SNK_ROOTS(depth_.context(), snakehead::stack<Acc>, Acc*, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, acc_obj);
     Acc* a = snakehead::init(acc_obj.make(), 1, snakehead::list<snakehead::Int>{1});
     snakehead::shadow::root<1>(snk_roots_, a);
@@ -294,15 +288,11 @@ snakehead::Int through_call()
             // L42: a = Acc(peek(a), [peek(a), i])
             snakehead::Int peek_1 = ::snk::frame_reuse_shapes::peek(a);
             snakehead::shadow::root<2>(snk_roots_, peek_1);
-            snakehead::shadow::root<1>(snk_roots_, a);
             SNK_CHECK(42);
             snakehead::Int peek_2 = ::snk::frame_reuse_shapes::peek(a);
-            snakehead::shadow::root<3>(snk_roots_, peek_2);
-            snakehead::shadow::root<1>(snk_roots_, a);
             SNK_CHECK(42);
             snakehead::shadow::root<1>(snk_roots_,
                                        a = snakehead::init(snakehead::make<Acc>(), peek_1, snakehead::list<snakehead::Int>{peek_2, i}));
-            snakehead::shadow::root<2>(snk_roots_, peek_1);
             SNK_CHECK(42);
         }
     }
@@ -315,8 +305,8 @@ snakehead::Int through_field()
     static constexpr snakehead::Function fn_{"through_field", "frame_reuse_shapes.py", 46};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::stack<Acc> acc_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Acc>, Acc*);
+    snakehead::stack<Acc> acc_obj;
     snakehead::shadow::root<0>(snk_roots_, acc_obj);
     Acc* a = snakehead::init(acc_obj.make(), 1, snakehead::list<snakehead::Int>{1});
     snakehead::shadow::root<1>(snk_roots_, a);
@@ -342,8 +332,8 @@ snakehead::Int in_finally()
     static constexpr snakehead::Function fn_{"in_finally", "frame_reuse_shapes.py", 53};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::stack<Sub> sub_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Sub>, Sub*);
+    snakehead::stack<Sub> sub_obj;
     snakehead::shadow::root<0>(snk_roots_, sub_obj);
     Sub* a = snakehead::init_rooted(sub_obj.make(), 0);
     snakehead::shadow::root<1>(snk_roots_, a);
@@ -381,8 +371,8 @@ snakehead::Int in_with()
     static constexpr snakehead::Function fn_{"in_with", "frame_reuse_shapes.py", 73};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::stack<Sub> sub_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Sub>, Sub*, snakehead::shadow::ErasedWide);
+    snakehead::stack<Sub> sub_obj;
     snakehead::shadow::root<0>(snk_roots_, sub_obj);
     Sub* a = snakehead::init_rooted(sub_obj.make(), 0);
     snakehead::shadow::root<1>(snk_roots_, a);
@@ -391,7 +381,6 @@ snakehead::Int in_with()
     {
         auto&& snk_held_1 = snakehead::make<Guard>();
         snakehead::shadow::root<2>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
         snakehead::with_(snk_fn_, 75, snk_held_1, [&](Guard*) {
             SNK_FRAME(void);
             for (std::int64_t i = 5; i < 9; ) {
@@ -418,9 +407,9 @@ snakehead::Int nested()
     static constexpr snakehead::Function fn_{"nested", "frame_reuse_shapes.py", 81};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::stack<Acc> acc_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Acc>, snakehead::stack<Acc>, snakehead::stack<Acc>,
               snakehead::Int, Acc*, Acc*);
+    snakehead::stack<Acc> acc_obj;
     snakehead::shadow::root<0>(snk_roots_, acc_obj);
     snakehead::stack<Acc> acc_obj_1;
     snakehead::shadow::root<1>(snk_roots_, acc_obj_1);
@@ -453,11 +442,13 @@ snakehead::Int nested()
                     snakehead::shadow::root<3>(snk_roots_,
                                                total = snakehead::own::add<3>(total, a->n * b->n));
                     snakehead::shadow::root<3>(snk_roots_, total);
+                    snakehead::shadow::unroot<5>(snk_roots_);
                 }
             }
             snakehead::shadow::root<3>(snk_roots_,
                                        total = snakehead::own::add<1>(total, a->big[0]));
             snakehead::shadow::root<3>(snk_roots_, total);
+            snakehead::shadow::unroot<4>(snk_roots_);
         }
     }
     return total;
@@ -469,8 +460,8 @@ snakehead::Int in_while()
     static constexpr snakehead::Function fn_{"in_while", "frame_reuse_shapes.py", 93};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Acc>, Acc*);
     snakehead::stack<Acc> acc_obj;
-    SNK_ROOTS(depth_.context(), snakehead::stack<Acc>, Acc*, Acc*);
     snakehead::shadow::root<0>(snk_roots_, acc_obj);
     Acc* a = snakehead::init(acc_obj.make(), 1, snakehead::list<snakehead::Int>{1});
     snakehead::shadow::root<1>(snk_roots_, a);
@@ -480,7 +471,6 @@ snakehead::Int in_while()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(95);
         Acc* old = a;
-        snakehead::shadow::root<2>(snk_roots_, old);
         snakehead::shadow::root<1>(snk_roots_,
                                    a = snakehead::init(snakehead::make<Acc>(), old->n * 3, snakehead::list<snakehead::Int>{old->n}));
         SNK_CHECK(97);
@@ -494,9 +484,9 @@ snakehead::Int conditional(snakehead::Int k)
     static constexpr snakehead::Function fn_{"conditional", "frame_reuse_shapes.py", 101};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::stack<Acc> acc_obj;
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::stack<Acc>, Acc*, Acc*);
     snakehead::shadow::root<0>(snk_roots_, k);
+    snakehead::stack<Acc> acc_obj;
     snakehead::shadow::root<1>(snk_roots_, acc_obj);
     Acc* a = snakehead::init(acc_obj.make(), 1, snakehead::list<snakehead::Int>{1});
     snakehead::shadow::root<2>(snk_roots_, a);
@@ -519,6 +509,7 @@ snakehead::Int conditional(snakehead::Int k)
                 snakehead::shadow::root<3>(snk_roots_, value_1 = a);
             }
             snakehead::shadow::root<2>(snk_roots_, a = value_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
     return a->n + a->big[0];
@@ -530,8 +521,8 @@ snakehead::Int two_locals()
     static constexpr snakehead::Function fn_{"two_locals", "frame_reuse_shapes.py", 108};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::stack<Acc> acc_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Acc>, Acc*, Acc*);
+    snakehead::stack<Acc> acc_obj;
     snakehead::shadow::root<0>(snk_roots_, acc_obj);
     Acc* a = snakehead::init(acc_obj.make(), 1, snakehead::list<snakehead::Int>{1});
     snakehead::shadow::root<1>(snk_roots_, a);
@@ -540,7 +531,6 @@ snakehead::Int two_locals()
     Acc* b = snakehead::init(snakehead::make<Acc>(), 2, snakehead::list<snakehead::Int>{2});
     snakehead::shadow::root<2>(snk_roots_, b);
     SNK_CHECK(110);
-    snakehead::shadow::safe_point();
     for (std::int64_t i = 0; i < 5; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(111);
@@ -566,9 +556,9 @@ snakehead::Int values()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     V v{1, 2};
+    std::int64_t i;
     SNK_ROOTS(depth_.context(), V, V);
     snakehead::shadow::root<0>(snk_roots_, v);
-    std::int64_t i;
     for (std::int64_t i = 0; i < 5; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(118);
@@ -597,17 +587,16 @@ snakehead::Int nested_objects()
     static constexpr snakehead::Function fn_{"nested_objects", "frame_reuse_shapes.py", 126};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::stack<Pair> pair_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Pair>, Acc*, Pair*, Acc*);
+    snakehead::stack<Pair> pair_obj;
     snakehead::shadow::root<0>(snk_roots_, pair_obj);
     // L127: p = Pair(Acc(1, [1]), 0)
     Acc* acc_1 = snakehead::init(snakehead::make<Acc>(), 1, snakehead::list<snakehead::Int>{1});
     snakehead::shadow::root<1>(snk_roots_, acc_1);
     SNK_CHECK(127);
-    snakehead::shadow::safe_point();
     Pair* p = snakehead::init_rooted(pair_obj.make(), acc_1, 0);
     snakehead::shadow::root<2>(snk_roots_, p);
-    snakehead::shadow::root<1>(snk_roots_, acc_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     for (std::int64_t i = 0; i < 4; ) {
         snakehead::shadow::safe_point();
@@ -621,7 +610,7 @@ snakehead::Int nested_objects()
             SNK_CHECK(129);
             snakehead::shadow::root<2>(snk_roots_,
                                        p = snakehead::init_rooted(snakehead::make<Pair>(), acc_2, p->k + i));
-            snakehead::shadow::root<3>(snk_roots_, acc_2);
+            snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
     return snakehead::own::add<1>(snakehead::own::add<1>(p->left->n * 100, p->k), p->left->big[0]);
@@ -634,13 +623,13 @@ snakehead::Int containers()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2};
+    snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{1,
+                                                                                                         2}};
+    std::int64_t i;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::Int,
               snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{1,
-                                                                                                         2}};
     snakehead::shadow::root<1>(snk_roots_, d);
-    std::int64_t i;
     for (std::int64_t i = 0; i < 4; i++) {
         snakehead::shadow::safe_point();
         snakehead::shadow::root<0>(snk_roots_,
@@ -675,21 +664,19 @@ snakehead::Int targets()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int t = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Int, Acc*, Acc*, snakehead::shadow::ErasedWide, Acc*);
-    snakehead::shadow::root<0>(snk_roots_, t);
     // L150: for a in [Acc(1, [1]), Acc(2, [2])]:
     //           for i in range(2):
     //               a = Acc(a.n + i, a.big)
     //               t += a.n
     //           t += a.big[0]
     Acc* acc_1 = snakehead::init(snakehead::make<Acc>(), 1, snakehead::list<snakehead::Int>{1});
-    snakehead::shadow::root<1>(snk_roots_, acc_1);
     SNK_CHECK(150);
-    snakehead::shadow::safe_point();
     Acc* acc_2 = snakehead::init(snakehead::make<Acc>(), 2, snakehead::list<snakehead::Int>{2});
-    snakehead::shadow::root<2>(snk_roots_, acc_2);
     SNK_CHECK(150);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Int, Acc*, Acc*, snakehead::shadow::ErasedWide, Acc*);
+    snakehead::shadow::root<0>(snk_roots_, t);
+    snakehead::shadow::root<1>(snk_roots_, acc_1);
+    snakehead::shadow::root<2>(snk_roots_, acc_2);
     {
         auto&& snk_held_2 = snakehead::list<Acc*>{acc_1, acc_2};
         snakehead::shadow::root<3>(snk_roots_, snk_held_2);
@@ -722,13 +709,13 @@ snakehead::Int step_closure_0::operator()(snakehead::Int k)
     static constexpr snakehead::Function fn_{"step", "frame_reuse_shapes.py", 169};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::stack<Acc> acc_obj;
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::stack<Acc>, Acc*);
     snakehead::shadow::root<0>(snk_roots_, k);
+    snakehead::stack<Acc> acc_obj;
     snakehead::shadow::root<1>(snk_roots_, acc_obj);
     Acc* b = snakehead::init(acc_obj.make(), k, snakehead::list<snakehead::Int>{k});
     snakehead::shadow::root<2>(snk_roots_, b);
-    snakehead::shadow::root<0>(snk_roots_, k);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(170);
     snakehead::shadow::safe_point();
     for (std::int64_t i = 0; i < 3; ) {
@@ -770,27 +757,23 @@ snakehead::Int closure()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Cell<Acc*>* a = snakehead::make<snakehead::Cell<Acc*>>();
-    SNK_ROOTS(depth_.context(), snakehead::Cell<Acc*>*, Acc*,
-              snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::fn<snakehead::Int()>,
-              snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::safe_point();
     // L167: a = Acc(1, [1])
     Acc* acc_1 = snakehead::init(snakehead::make<Acc>(), 1, snakehead::list<snakehead::Int>{1});
-    snakehead::shadow::root<1>(snk_roots_, acc_1);
     SNK_CHECK(167);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Cell<Acc*>*,
+              snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::fn<snakehead::Int()>,
+              snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, a);
     a->value = snakehead::stored<Acc*>(a, acc_1);
     snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, acc_1);
     SNK_CHECK(167);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int(snakehead::Int)> step = step_closure_0{a};
-    snakehead::shadow::root<2>(snk_roots_, step);
+    snakehead::shadow::root<1>(snk_roots_, step);
     snakehead::fn<snakehead::Int()> get = lambda_closure_1{a};
-    snakehead::shadow::root<3>(snk_roots_, get);
+    snakehead::shadow::root<2>(snk_roots_, get);
     snakehead::Int t = 0;
-    snakehead::shadow::root<4>(snk_roots_, t);
+    snakehead::shadow::root<3>(snk_roots_, t);
     for (std::int64_t i = 0; i < 3; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(176);
@@ -799,9 +782,8 @@ snakehead::Int closure()
             snakehead::shadow::safe_point();
             // L177: a = Acc(a.n + step(i), [i])
             snakehead::Int tmp_1 = a->value->n;
-            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
             snakehead::Int result_1 = step(snakehead::Int(i));
-            snakehead::shadow::root<6>(snk_roots_, result_1);
             SNK_CHECK(177);
             Acc* acc_2 = snakehead::init(snakehead::make<Acc>(), tmp_1 + result_1,
                                          snakehead::list<snakehead::Int>{i});
@@ -812,8 +794,8 @@ snakehead::Int closure()
             // L178: t += get()
             snakehead::Int result_2 = get();
             SNK_CHECK(178);
-            snakehead::shadow::root<4>(snk_roots_, t = snakehead::own::add<1>(t, result_2));
-            snakehead::shadow::root<4>(snk_roots_, t);
+            snakehead::shadow::root<3>(snk_roots_, t = snakehead::own::add<1>(t, result_2));
+            snakehead::shadow::root<3>(snk_roots_, t);
         }
     }
     return t;
@@ -826,39 +808,31 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L183: print(through_call(), through_field(), in_finally(), in_with(), nested(), in_while())
-    snakehead::Int through_call_1 = ::snk::frame_reuse_shapes::through_call();
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, ::snk::frame_reuse_shapes::gen*,
-              snakehead::Int, Acc*, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
+              ::snk::frame_reuse_shapes::gen*, snakehead::Int);
+    snakehead::Int through_call_1 = ::snk::frame_reuse_shapes::through_call();
     snakehead::shadow::root<0>(snk_roots_, through_call_1);
     SNK_CHECK(183);
     snakehead::shadow::safe_point();
     snakehead::Int through_field_1 = ::snk::frame_reuse_shapes::through_field();
     snakehead::shadow::root<1>(snk_roots_, through_field_1);
     SNK_CHECK(183);
-    snakehead::shadow::safe_point();
     snakehead::Int in_finally_1 = ::snk::frame_reuse_shapes::in_finally();
     snakehead::shadow::root<2>(snk_roots_, in_finally_1);
     SNK_CHECK(183);
-    snakehead::shadow::safe_point();
     snakehead::Int in_with_1 = ::snk::frame_reuse_shapes::in_with();
     snakehead::shadow::root<3>(snk_roots_, in_with_1);
     SNK_CHECK(183);
-    snakehead::shadow::safe_point();
     snakehead::Int nested_1 = ::snk::frame_reuse_shapes::nested();
     snakehead::shadow::root<4>(snk_roots_, nested_1);
     SNK_CHECK(183);
-    snakehead::shadow::safe_point();
     snakehead::Int in_while_1 = ::snk::frame_reuse_shapes::in_while();
-    snakehead::shadow::root<5>(snk_roots_, in_while_1);
     SNK_CHECK(183);
-    snakehead::shadow::safe_point();
     snakehead::print(through_call_1, through_field_1, in_finally_1, in_with_1, nested_1,
                      in_while_1);
     snakehead::shadow::root<2>(snk_roots_, in_finally_1);
-    snakehead::shadow::root<5>(snk_roots_, in_while_1);
     snakehead::shadow::root<3>(snk_roots_, in_with_1);
     snakehead::shadow::root<4>(snk_roots_, nested_1);
     snakehead::shadow::root<0>(snk_roots_, through_call_1);
@@ -866,78 +840,62 @@ void main()
     snakehead::shadow::safe_point();
     // L184: print(conditional(0), conditional(1), two_locals(), values(), nested_objects(), containers(), targets())
     snakehead::Int conditional_1 = ::snk::frame_reuse_shapes::conditional(0);
-    snakehead::shadow::root<6>(snk_roots_, conditional_1);
+    snakehead::shadow::root<5>(snk_roots_, conditional_1);
     SNK_CHECK(184);
-    snakehead::shadow::safe_point();
     snakehead::Int conditional_2 = ::snk::frame_reuse_shapes::conditional(1);
-    snakehead::shadow::root<7>(snk_roots_, conditional_2);
+    snakehead::shadow::root<6>(snk_roots_, conditional_2);
     SNK_CHECK(184);
-    snakehead::shadow::safe_point();
     snakehead::Int two_locals_1 = ::snk::frame_reuse_shapes::two_locals();
-    snakehead::shadow::root<8>(snk_roots_, two_locals_1);
+    snakehead::shadow::root<7>(snk_roots_, two_locals_1);
     SNK_CHECK(184);
-    snakehead::shadow::safe_point();
     snakehead::Int values_1 = ::snk::frame_reuse_shapes::values();
-    snakehead::shadow::root<9>(snk_roots_, values_1);
+    snakehead::shadow::root<8>(snk_roots_, values_1);
     SNK_CHECK(184);
-    snakehead::shadow::safe_point();
     snakehead::Int nested_objects_1 = ::snk::frame_reuse_shapes::nested_objects();
-    snakehead::shadow::root<10>(snk_roots_, nested_objects_1);
+    snakehead::shadow::root<9>(snk_roots_, nested_objects_1);
     SNK_CHECK(184);
-    snakehead::shadow::safe_point();
     snakehead::Int containers_1 = ::snk::frame_reuse_shapes::containers();
-    snakehead::shadow::root<11>(snk_roots_, containers_1);
+    snakehead::shadow::root<10>(snk_roots_, containers_1);
     SNK_CHECK(184);
-    snakehead::shadow::safe_point();
     snakehead::Int targets_1 = ::snk::frame_reuse_shapes::targets();
-    snakehead::shadow::root<12>(snk_roots_, targets_1);
     SNK_CHECK(184);
-    snakehead::shadow::safe_point();
     snakehead::print(conditional_1, conditional_2, two_locals_1, values_1, nested_objects_1,
                      containers_1, targets_1);
-    snakehead::shadow::root<6>(snk_roots_, conditional_1);
-    snakehead::shadow::root<7>(snk_roots_, conditional_2);
-    snakehead::shadow::root<11>(snk_roots_, containers_1);
-    snakehead::shadow::root<10>(snk_roots_, nested_objects_1);
-    snakehead::shadow::root<12>(snk_roots_, targets_1);
-    snakehead::shadow::root<8>(snk_roots_, two_locals_1);
-    snakehead::shadow::root<9>(snk_roots_, values_1);
+    snakehead::shadow::root<5>(snk_roots_, conditional_1);
+    snakehead::shadow::root<6>(snk_roots_, conditional_2);
+    snakehead::shadow::root<10>(snk_roots_, containers_1);
+    snakehead::shadow::root<9>(snk_roots_, nested_objects_1);
+    snakehead::shadow::root<7>(snk_roots_, two_locals_1);
+    snakehead::shadow::root<8>(snk_roots_, values_1);
     snakehead::shadow::safe_point();
     // L185: print(list(gen(4)), closure(), peek(fresh(3)))
     snakehead::list<snakehead::Int> snk_h_comp_185_15;
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_185_15);
+    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_185_15);
     snakehead::Int snk_h_elt_185_15;
-    snakehead::shadow::root<14>(snk_roots_, snk_h_elt_185_15);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_elt_185_15);
     ::snk::frame_reuse_shapes::gen* gen_1 = snakehead::make<::snk::frame_reuse_shapes::gen>(4);
-    snakehead::shadow::root<15>(snk_roots_, gen_1);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::root<13>(snk_roots_, gen_1);
     while (gen_1->snk_h_next(snk_h_elt_185_15)) {
-        snakehead::shadow::root<14>(snk_roots_, snk_h_elt_185_15);
+        snakehead::shadow::root<12>(snk_roots_, snk_h_elt_185_15);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(185);
         snk_h_comp_185_15.append(snk_h_elt_185_15);
-        snakehead::shadow::root<14>(snk_roots_, snk_h_elt_185_15);
+        snakehead::shadow::root<12>(snk_roots_, snk_h_elt_185_15);
     }
-    snakehead::shadow::root<14>(snk_roots_, snk_h_elt_185_15);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_elt_185_15);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(185);
-    snakehead::shadow::safe_point();
     snakehead::Int closure_1 = ::snk::frame_reuse_shapes::closure();
-    snakehead::shadow::root<16>(snk_roots_, closure_1);
+    snakehead::shadow::root<14>(snk_roots_, closure_1);
     SNK_CHECK(185);
-    snakehead::shadow::safe_point();
     Acc* fresh_1 = ::snk::frame_reuse_shapes::fresh(3);
-    snakehead::shadow::root<17>(snk_roots_, fresh_1);
     SNK_CHECK(185);
-    snakehead::shadow::safe_point();
     snakehead::Int peek_1 = ::snk::frame_reuse_shapes::peek(fresh_1);
-    snakehead::shadow::root<18>(snk_roots_, peek_1);
-    snakehead::shadow::root<17>(snk_roots_, fresh_1);
     SNK_CHECK(185);
-    snakehead::shadow::safe_point();
     snakehead::print(snk_h_comp_185_15, closure_1, peek_1);
-    snakehead::shadow::root<16>(snk_roots_, closure_1);
-    snakehead::shadow::root<18>(snk_roots_, peek_1);
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_185_15);
+    snakehead::shadow::root<14>(snk_roots_, closure_1);
+    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_185_15);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

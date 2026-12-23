@@ -33,13 +33,14 @@ bool Guard::exit_(const snakehead::Descriptor*, snakehead::BaseException*, snake
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L31: print("exit", lines(tb), tb is None)
-    snakehead::list<snakehead::Int> lines_1 = ::snk::std_traceback_generators::lines(tb);
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
+    snakehead::list<snakehead::Int> lines_1 = ::snk::std_traceback_generators::lines(tb);
     snakehead::shadow::root<0>(snk_roots_, lines_1);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     snakehead::print("exit", lines_1, tb == nullptr);
     snakehead::shadow::root<0>(snk_roots_, lines_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return false;
 }
@@ -185,7 +186,6 @@ bool gen2::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         gen_1 = snakehead::make<::snk::std_traceback_generators::gen>(n);
-        snakehead::shadow::safe_point();
         while (gen_1->snk_h_next(v)) {
             snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
@@ -281,7 +281,6 @@ void main()
     static constexpr snakehead::Function fn_{"main", "std_traceback_generators.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<BadEnter> badenter_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<BadEnter>, snakehead::Int,
               ::snk::std_traceback_generators::gen*, snakehead::list<snakehead::Int>,
               ::snk::std_traceback_generators::gen2*, snakehead::list<snakehead::Int>,
@@ -289,6 +288,7 @@ void main()
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::list<snakehead::Int>);
+    snakehead::stack<BadEnter> badenter_obj;
     snakehead::shadow::root<0>(snk_roots_, badenter_obj);
     snakehead::Int v;
     snakehead::shadow::root<1>(snk_roots_, v);
@@ -297,7 +297,6 @@ void main()
             SNK_FRAME(void);
             ::snk::std_traceback_generators::gen* gen_1 = snakehead::make<::snk::std_traceback_generators::gen>(0);
             snakehead::shadow::root<2>(snk_roots_, gen_1);
-            snakehead::shadow::safe_point();
             while (gen_1->snk_h_next(v)) {
                 snakehead::shadow::root<1>(snk_roots_, v);
                 snakehead::shadow::safe_point();
@@ -306,6 +305,7 @@ void main()
                 snakehead::shadow::root<1>(snk_roots_, v);
             }
             snakehead::shadow::root<1>(snk_roots_, v);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(44);
             snakehead::shadow::safe_point();
         },
@@ -318,6 +318,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print(lines_1);
             snakehead::shadow::root<3>(snk_roots_, lines_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -326,7 +327,6 @@ void main()
             SNK_FRAME(void);
             ::snk::std_traceback_generators::gen2* gen2_1 = snakehead::make<::snk::std_traceback_generators::gen2>(0);
             snakehead::shadow::root<4>(snk_roots_, gen2_1);
-            snakehead::shadow::safe_point();
             while (gen2_1->snk_h_next(v)) {
                 snakehead::shadow::root<1>(snk_roots_, v);
                 snakehead::shadow::safe_point();
@@ -335,6 +335,7 @@ void main()
                 snakehead::shadow::root<1>(snk_roots_, v);
             }
             snakehead::shadow::root<1>(snk_roots_, v);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(49);
             snakehead::shadow::safe_point();
         },
@@ -347,12 +348,12 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print(lines_2);
             snakehead::shadow::root<5>(snk_roots_, lines_2);
+            snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::std_traceback_generators::gen>(0);
     snakehead::shadow::root<6>(snk_roots_, g);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -384,8 +385,10 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print(lines_3);
             snakehead::shadow::root<9>(snk_roots_, lines_3);
+            snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -393,7 +396,6 @@ void main()
             {
                 auto&& snk_held_1 = snakehead::make<Guard>();
                 snakehead::shadow::root<10>(snk_roots_, snk_held_1);
-                snakehead::shadow::safe_point();
                 snakehead::with_(snk_fn_, 60, snk_held_1, [&](Guard*) {
                     SNK_FRAME(void);
                     // L61: print(1 // 0)
@@ -419,13 +421,13 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print(lines_4);
             snakehead::shadow::root<12>(snk_roots_, lines_4);
+            snakehead::shadow::unroot<12>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     {
         auto&& snk_held_2 = snakehead::make<Guard>();
         snakehead::shadow::root<13>(snk_roots_, snk_held_2);
-        snakehead::shadow::safe_point();
         snakehead::with_(snk_fn_, 64, snk_held_2, [&](Guard*) {
             snakehead::print("fine");
             snakehead::shadow::safe_point();
@@ -455,6 +457,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print(lines_5);
             snakehead::shadow::root<15>(snk_roots_, lines_5);
+            snakehead::shadow::unroot<15>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

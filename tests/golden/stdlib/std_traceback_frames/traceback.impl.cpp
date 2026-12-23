@@ -79,6 +79,7 @@ void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
     this->name = snakehead::stored<snakehead::str>(this, name);
     snakehead::shadow::root<2>(snk_roots_, name);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<2>(snk_roots_);
     std::variant<snakehead::str, std::monostate> text = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     snakehead::shadow::root<4>(snk_roots_, text);
     if (line.index() != 1) {
@@ -89,10 +90,13 @@ void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
         SNK_CHECK(111);
         snakehead::shadow::root<4>(snk_roots_, text = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, tmp_1[0].strip()});
+        snakehead::shadow::unroot<5>(snk_roots_);
     } else if (lineno.index() != 1) {
         snakehead::shadow::root<4>(snk_roots_, text = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, ""});
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     this->line = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, text);
     snakehead::shadow::root<4>(snk_roots_, text);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -205,15 +209,16 @@ snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb, std::variant
         snakehead::shadow::root<0>(snk_roots_, tb);
         FrameSummary* framesummary_1 = snakehead::init_rooted(snakehead::make<FrameSummary>(),
                                                               filename, lineno, name, line);
-        snakehead::shadow::root<3>(snk_roots_, filename);
-        snakehead::shadow::root<4>(snk_roots_, lineno);
-        snakehead::shadow::root<5>(snk_roots_, name);
-        snakehead::shadow::root<6>(snk_roots_, line);
+        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::unroot<5>(snk_roots_);
         SNK_CHECK(145);
         frames.append(framesummary_1);
         snakehead::shadow::root<0>(snk_roots_, tb = snakehead::traceback_next(tb));
         snakehead::shadow::root<0>(snk_roots_, tb);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     if (limit.index() != 1) {
         snakehead::shadow::root<2>(snk_roots_,
                                    frames = *std::get_if<0>(&limit) >= 0 ? frames.slice(0, *std::get_if<0>(&limit)) : frames.slice(*std::get_if<0>(&limit), std::int64_t{9223372036854775807}));

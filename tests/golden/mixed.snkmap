@@ -26,9 +26,9 @@ f 159 165 26 tick
 176 32 return Item(n, weight, tag)
 f 169 177 31 make
 180 35 def chain(n: int) -> Node:
-188 36 head = Node(0)
-192 37 cur = head
-198 38 for i in range(1, n):
+185 36 head = Node(0)
+187 37 cur = head
+197 38 for i in range(1, n):
 223 39 nxt = Node(i * i)
 225 40 cur.next = nxt
 226 41 cur = nxt
@@ -56,36 +56,36 @@ f 249 265 45 length
 284 61 return lo, hi
 f 269 285 53 minmax
 288 72 def main() -> None:
-293 73 a = make(3)
+297 73 a = make(3)
 301 74 b = make(4, tag=9)
-305 75 c = make(5, weight=0.25)
-310 76 print(a, b, c)
-325 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-341 78 print(length(chain(5)), length(None))
-358 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
-363 80 print("minmax", lo, hi)
-365 81 for x in [-7, -1, 0, 1, 7]:
-372 82 print(x // 2, x % 3, -x // 3, x % -4)
-379 83 for v in evens(7):
-386 84 print("even", v)
-390 83 for v in evens(7):
-392 85 y = 2.0
-393 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
-396 87 random.seed(7)
-398 88 first = random.random()
-400 89 second = random.random()
-402 90 print(first < 1.0, second < 1.0, first != second)
-404 91 items: list[Item] = []
-406 92 for i in range(LIMIT):
-409 93 if i % 4 == 1:
-410 94 continue
-412 95 items.append(Item(i, float(i) * SCALE))
-414 96 if len(items) > 6:
-416 97 break
-421 98 s = 0.0
-422 99 for it in items:
-424 100 s += it.weight
-426 101 print("items", len(items), s, items[-1])
-429 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-432 103 print("flag", flag, not flag)
-f 289 434 72 main
+304 75 c = make(5, weight=0.25)
+308 76 print(a, b, c)
+323 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
+336 78 print(length(chain(5)), length(None))
+346 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
+350 80 print("minmax", lo, hi)
+352 81 for x in [-7, -1, 0, 1, 7]:
+359 82 print(x // 2, x % 3, -x // 3, x % -4)
+366 83 for v in evens(7):
+372 84 print("even", v)
+377 83 for v in evens(7):
+378 85 y = 2.0
+379 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
+382 87 random.seed(7)
+384 88 first = random.random()
+386 89 second = random.random()
+388 90 print(first < 1.0, second < 1.0, first != second)
+390 91 items: list[Item] = []
+392 92 for i in range(LIMIT):
+395 93 if i % 4 == 1:
+396 94 continue
+398 95 items.append(Item(i, float(i) * SCALE))
+400 96 if len(items) > 6:
+402 97 break
+407 98 s = 0.0
+408 99 for it in items:
+410 100 s += it.weight
+412 101 print("items", len(items), s, items[-1])
+415 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+419 103 print("flag", flag, not flag)
+f 289 421 72 main

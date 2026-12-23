@@ -47,6 +47,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::Iterator<snakehead::Int>* generator_1 = islice_1;
             snakehead::shadow::root<3>(snk_roots_, generator_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -58,7 +59,6 @@ void main()
                         snakehead::shadow::root<1>(snk_roots_, x);
                     }
                     snakehead::shadow::root<1>(snk_roots_, x);
-                    snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(generator_1);

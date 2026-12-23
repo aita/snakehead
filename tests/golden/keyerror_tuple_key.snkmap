@@ -11,13 +11,13 @@ l 35 38
 40 10 print(str(e))
 42 11 print(repr(e))
 l 39 44
-45 7 try:
-47 12 d3: dict[tuple[int, str, bool], int] = {(1, "a", True): 1}
-52 13 try:
-54 14 print(d3[(1, "b", False)])
-l 53 56
-58 16 print(str(e))
-60 17 print(repr(e))
-l 57 62
-63 13 try:
-f 23 65 5 main
+46 7 try:
+48 12 d3: dict[tuple[int, str, bool], int] = {(1, "a", True): 1}
+53 13 try:
+55 14 print(d3[(1, "b", False)])
+l 54 57
+59 16 print(str(e))
+61 17 print(repr(e))
+l 58 63
+65 13 try:
+f 23 67 5 main

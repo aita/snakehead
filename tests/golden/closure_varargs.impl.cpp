@@ -39,12 +39,12 @@ void outer(snakehead::Int base)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int scale = base * 2;
+    snakehead::Int f_k_default = scale;
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int,
               snakehead::fn<snakehead::str(snakehead::Int, snakehead::tuple_of<snakehead::Int>, snakehead::Int, snakehead::str)>,
               snakehead::str, snakehead::str, snakehead::str, snakehead::list<snakehead::Int>,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, scale);
-    snakehead::Int f_k_default = scale;
     snakehead::shadow::root<1>(snk_roots_, f_k_default);
     snakehead::shadow::root<0>(snk_roots_, scale = snakehead::Int());
     snakehead::shadow::safe_point();
@@ -60,6 +60,7 @@ void outer(snakehead::Int base)
     snakehead::shadow::safe_point();
     snakehead::print(result_1);
     snakehead::shadow::root<3>(snk_roots_, result_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     // L12: print(f(1, 2, 3, k=5))
     snakehead::str result_2 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>{2, 3},
@@ -69,6 +70,7 @@ void outer(snakehead::Int base)
     snakehead::shadow::safe_point();
     snakehead::print(result_2);
     snakehead::shadow::root<4>(snk_roots_, result_2);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     // L13: print(f(1, m="y"))
     snakehead::str result_3 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(),
@@ -79,6 +81,7 @@ void outer(snakehead::Int base)
     snakehead::shadow::safe_point();
     snakehead::print(result_3);
     snakehead::shadow::root<5>(snk_roots_, result_3);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{4, 5};
     snakehead::shadow::root<6>(snk_roots_, xs);
@@ -89,10 +92,13 @@ void outer(snakehead::Int base)
     snakehead::shadow::root<7>(snk_roots_, result_4);
     snakehead::shadow::root<6>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, f_k_default);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     snakehead::print(result_4);
     snakehead::shadow::root<7>(snk_roots_, result_4);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

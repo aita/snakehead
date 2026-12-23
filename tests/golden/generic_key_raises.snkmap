@@ -31,39 +31,39 @@ f 46 57 14 __eq__
 78 34 r = False
 81 35 try:
 85 36 r = holds({Key(3): 1}, k)
-l 82 95
-97 38 print("value")
-l 96 99
+l 82 94
+96 38 print("value")
+l 95 98
 100 35 try:
 101 39 print("done")
 103 40 return r
 f 74 104 32 quiet
 107 43 def main() -> None:
-124 44 for n in (1, 4):
-132 45 try:
-136 46 print(quiet(Key(n)))
-l 133 142
-144 48 print("passed on", e)
-l 143 145
-146 45 try:
-150 49 d = {Key(3): 1}
-157 50 s = {Key(1), Key(2)}
-167 51 for n in (1, 3, 4):
-175 52 try:
-179 53 print(holds(d, Key(n)))
-l 176 186
-188 55 print("overflow", e)
-l 187 189
-191 57 print("key", e)
-l 190 192
-193 52 try:
-194 58 try:
-198 59 print(member(s, Key(n)))
-l 195 205
-207 61 print("key", e)
-l 206 208
-210 63 print("overflow", e)
-l 209 211
-212 58 try:
-216 64 print(holds({"a": 1}, "a"))
-f 108 222 43 main
+123 44 for n in (1, 4):
+131 45 try:
+135 46 print(quiet(Key(n)))
+l 132 140
+142 48 print("passed on", e)
+l 141 143
+144 45 try:
+148 49 d = {Key(3): 1}
+153 50 s = {Key(1), Key(2)}
+159 51 for n in (1, 3, 4):
+167 52 try:
+171 53 print(holds(d, Key(n)))
+l 168 176
+178 55 print("overflow", e)
+l 177 179
+181 57 print("key", e)
+l 180 182
+183 52 try:
+184 58 try:
+188 59 print(member(s, Key(n)))
+l 185 193
+195 61 print("key", e)
+l 194 196
+198 63 print("overflow", e)
+l 197 199
+200 58 try:
+206 64 print(holds({"a": 1}, "a"))
+f 108 212 43 main

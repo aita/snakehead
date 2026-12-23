@@ -50,40 +50,40 @@ f 32 37 10 __init__
 49 14 return f"Point({self.x})"
 f 41 50 13 __repr__
 80 55 r = yield from last_of(xs)
-99 56 print("last", r)
-102 57 yield r * 10
-c 68 116 54 again
-157 60 def main() -> None:
-175 61 for n in each([1, 2, 3]):
-184 62 print(n)
-188 61 for n in each([1, 2, 3]):
-192 63 for s in each(["a", "b"]):
-200 64 print(s)
-204 63 for s in each(["a", "b"]):
-209 65 for p in each([Point(1), Point(2)]):
-226 66 print(p, p.x)
-234 65 for p in each([Point(1), Point(2)]):
-238 67 for v in again([4, 5]):
-246 68 print("again", v)
-250 67 for v in again([4, 5]):
-254 69 for t in tagged([7, 8, 9]):
-266 70 print(t)
-268 71 if t == 8:
-269 72 break
-l 260 275
-l 276 280
-281 69 for t in tagged([7, 8, 9]):
-284 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
-295 74 print(k, v2)
-298 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
-304 75 for w in Bag(["p", "q"]).twice(2):
-322 76 print("bag", w)
-l 316 327
-l 328 332
-333 75 for w in Bag(["p", "q"]).twice(2):
-334 77 bag = Bag([1, 2])
-339 78 it = bag.each()
-344 79 print("bag next", next(it), next(it), next(it, 0))
-364 80 g = each([10, 20])
-369 81 print(next(g), next(g), next(g, -1))
-f 158 389 60 main
+98 56 print("last", r)
+101 57 yield r * 10
+c 68 115 54 again
+156 60 def main() -> None:
+162 61 for n in each([1, 2, 3]):
+181 62 print(n)
+186 61 for n in each([1, 2, 3]):
+190 63 for s in each(["a", "b"]):
+197 64 print(s)
+203 63 for s in each(["a", "b"]):
+207 65 for p in each([Point(1), Point(2)]):
+219 66 print(p, p.x)
+228 65 for p in each([Point(1), Point(2)]):
+231 67 for v in again([4, 5]):
+238 68 print("again", v)
+243 67 for v in again([4, 5]):
+246 69 for t in tagged([7, 8, 9]):
+257 70 print(t)
+259 71 if t == 8:
+260 72 break
+l 251 265
+l 266 270
+272 69 for t in tagged([7, 8, 9]):
+275 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
+285 74 print(k, v2)
+290 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
+295 75 for w in Bag(["p", "q"]).twice(2):
+312 76 print("bag", w)
+l 306 316
+l 317 321
+324 75 for w in Bag(["p", "q"]).twice(2):
+325 77 bag = Bag([1, 2])
+329 78 it = bag.each()
+333 79 print("bag next", next(it), next(it), next(it, 0))
+355 80 g = each([10, 20])
+359 81 print(next(g), next(g), next(g, -1))
+f 157 380 60 main

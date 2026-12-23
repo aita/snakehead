@@ -1,0 +1,14 @@
+snakehead-interface 1
+module std_ordered_dict (std_ordered_dict.py)
+imports collections
+def show(o: OrderedDict[str, int]) -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, RecursionError; may allocate; escapes o
+def attempt(how: int) -> None: may raise ValueError, RuntimeError, KeyError, IndexError, KeyboardInterrupt, RecursionError; may allocate
+class LRU: heap
+  field size: int
+  field items: OrderedDict[int, str]
+  def __init__(size: int) -> None: may raise RuntimeError, ValueError, KeyError, RecursionError; may allocate; escapes size
+  def get(k: int) -> str: may raise ValueError, KeyError, IndexError, RecursionError; may allocate; escapes k
+def main() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, RecursionError, IndexError, StopIteration; may allocate
+def $init() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, RecursionError, IndexError, StopIteration; may allocate
+def $start() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, RecursionError, IndexError, StopIteration; may allocate
+cpp-interface 5c78da661909d4549ed5473ae2d28f6c
