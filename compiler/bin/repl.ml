@@ -93,7 +93,24 @@ let compound line =
   let rec word i = if i < n && ((t.[i] >= 'a' && t.[i] <= 'z') || (t.[i] >= '0' && t.[i] <= '9') || t.[i] = '_') then word (i + 1) else i in
   t <> "" && (t.[0] = '@' || List.mem (String.sub t 0 (word 0)) [ "if"; "while"; "for"; "try"; "with"; "def"; "class"; "async" ])
 
-(* A chunk as typed: a statement's lines. None at the end of the input. *)
+(* Whether Enter ends a text typed in the editor, as CPython's does: a whole statement of one line
+   (`if x: f()` too, which the lines of a pipe go on after), or one whose last line closed what was
+   open; a compound statement of several lines, or several statements, at an empty line. *)
+let finished text =
+  let lines = String.split_on_char '\n' text in
+  let last = List.nth lines (List.length lines - 1) in
+  let rec open_until_the_end sofar = function
+    | [] | [ _ ] -> true
+    | l :: rest -> let sofar = if sofar = "" then l else sofar ^ "\n" ^ l in extent sofar = Open && open_until_the_end sofar rest in
+  match extent text with
+  | Open -> false
+  | Colon | Whole when String.trim last = "" -> true
+  | Colon -> false
+  | Whole ->
+    if List.length lines = 1 then not (String.starts_with ~prefix:"@" (String.trim text))
+    else open_until_the_end "" lines && not (compound (List.hd lines))
+
+(* A chunk as lines are typed, or come from a pipe: a statement's. None at the end of the input. *)
 let read_chunk () =
   let read p = print_string p; flush stdout; In_channel.input_line stdin in
   let text lines = String.concat "\n" (List.rev lines) in
@@ -261,6 +278,20 @@ let rec as_typed ~bound (s : A.stmt) : A.stmt =
     | A.Match (x, cases) -> A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = b c.mbody }) cases)
     | d -> d in
   { s with s = desc }
+
+(* A statement whose values are not shown: its expression statements at columns that say so (as a
+   copy's are, Ast.copied, whose place in the file is taken from them alike) *)
+let hidden_column = 10 * A.copy_columns
+let rec no_values (s : A.stmt) : A.stmt =
+  let b = List.map no_values in
+  match s.s with
+  | A.Expr _ -> { s with sloc = { s.sloc with col = s.sloc.col + hidden_column } }
+  | A.For (t, it, x, y) -> { s with s = A.For (t, it, b x, b y) }
+  | A.While (c, x, y) -> { s with s = A.While (c, b x, b y) }
+  | A.If (c, x, y) -> { s with s = A.If (c, b x, b y) }
+  | A.With (items, x) -> { s with s = A.With (items, b x) }
+  | A.Try (x, hs, y, z) -> { s with s = A.Try (b x, List.map (fun (h : A.handler) -> { h with hbody = b h.hbody }) hs, b y, b z) }
+  | _ -> s
 
 (* the functions at [stubs]' places raise what the checker said of them *)
 let rec stubbed stubs (s : A.stmt) : A.stmt =
@@ -647,13 +678,14 @@ let run ~project ~device:cmd ~dynamic () =
     incr sent;
     let rec values (s : A.stmt) =
       match s.s with
-      | A.Expr _ -> [ s.sloc ]
+      | A.Expr _ -> if s.sloc.col >= hidden_column then [] else [ s.sloc ]
       | A.FunctionDef _ | A.ClassDef _ -> []
       | _ -> List.concat_map (List.concat_map values) (W.blocks s) in
     let values = List.concat_map values p.body in
     let place l = match chunk_at l with Some c -> (c.name, l - c.from + 1) | None -> ("<stdin>", l) in
     let sources = if List.mem "lines" device.features then
-        List.filter_map (fun c -> if c.from = first || List.exists (fun d -> d.first = c.from) p.redo then Some (c.name, c.text) else None) !chunks
+        let used = List.filter_map chunk_at (first :: List.map (fun c -> c.first) p.redo) in
+        List.filter_map (fun c -> if List.memq c used then Some (c.name, c.text) else None) !chunks
       else [] in
     Vmgen.compile_chunk program ~fresh:in_chunk ~again:(within p.redo) ~shows:(fun l -> List.mem l values) ~place ~lines:sources ~first ~chunk:!sent in
   (* the chunk compiled, an earlier function that no longer checks against it made one that raises
@@ -697,6 +729,7 @@ let run ~project ~device:cmd ~dynamic () =
     (try Unix.kill (Unix.process_pid (dev_out, dev_in)) Sys.sigterm with Unix.Unix_error _ -> ());
     ignore (Unix.close_process (dev_out, dev_in));
     exit code in
+  (* one chunk; whether it ended without an error *)
   let chunk_run (stmts : A.stmt list) ~first ~last =
     let before = !state in
     (* (what is compiled again is checked as it was typed) *)
@@ -711,19 +744,20 @@ let run ~project ~device:cmd ~dynamic () =
       | Error e when typed_vars <> [] -> (match attempt (make typed_vars) ~first ~last with Error _ -> Error e | ok -> ok)
       | r -> r in
     match result with
-    | Error (l, msg) -> complain l msg
+    | Error (l, msg) -> complain l msg; false
     | Ok (p, image) ->
       match deliver image with
       | Done ->
         if List.exists (fun (s : A.stmt) -> match s.s with A.Expr _ -> true | _ -> W.blocks s <> []) p.body then shown := true;
-        state := p.after
+        state := p.after;
+        true
       | Raised ->
         (* it raised: an assignment or an import alone has bound nothing *)
         let bound_nothing = match stmts with
           | [ { s = A.Assign ([ { desc = A.Name _; _ } ], _) | A.AnnAssign ({ desc = A.Name _; _ }, _, _, _) | A.Import _ | A.ImportFrom _; _ } ] -> true
           | _ -> false in
         (* (else a variable the chunk was to bind may not be) *)
-        if not bound_nothing then state := { p.after with loose = List.sort_uniq compare (p.after.loose @ p.loose_here) }
+        (if not bound_nothing then state := { p.after with loose = List.sort_uniq compare (p.after.loose @ p.loose_here) }
         else if p.after.numbers = before.numbers then state := p.after
         else if p.redo <> [] then begin
           (* what was compiled for the new meaning goes back to the earlier one *)
@@ -731,15 +765,16 @@ let run ~project ~device:cmd ~dynamic () =
           match attempt { after = before; own = []; body = []; redo = old; loose_here = [] } ~first ~last with
           | Ok (p, image) -> ignore (deliver image); state := p.after
           | Error (l, msg) -> complain l msg
-        end
+        end);
+        false
       | Exit code -> leave (code land 0xff)
-      | Stopped | Refused | Other -> () in
+      | Stopped | Refused | Other -> false in
   let say_hello () =
     print_endline "Snakehead REPL (the register VM; an empty line ends a block, Ctrl-D quits)";
     flush stdout in
   say_hello ();
   ask_features device;
-  let typed_chunk chunk =
+  let typed_chunk ~all chunk =
     let first = !lines + 1 in
     let last = first + List.length (String.split_on_char '\n' chunk) - 1 in
     chunks := { from = first; name = Printf.sprintf "<stdin>-%d" (List.length !chunks); text = chunk } :: !chunks;
@@ -757,15 +792,50 @@ let run ~project ~device:cmd ~dynamic () =
       (* (a device that does not tell a SystemExit from another end of a chunk) *)
       | [ { s = A.Expr { desc = A.Call ({ desc = A.Name ("exit" | "quit" as n); _ }, [], []); _ }; _ } ]
         when not (bound n) && not (List.mem "exit" device.features) -> leave 0
-      | _ -> chunk_run (List.map (as_typed ~bound) body) ~first ~last in
-  let rec loop () =
+      | _ ->
+        (* a statement at a time (those of one line together), since one may bind a name again that
+           an earlier one bound; the first that raises is the last. [all]: every value is shown, as
+           at a pipe; else the last statement's, as CPython's editor shows a pasted block's. *)
+        let rec go first = function
+          | [] -> ()
+          | (s : A.stmt) :: _ as stmts ->
+            let rec line_end last = function
+              | (t : A.stmt) :: rest when t.sloc.line <= last -> let ts, rest, last = line_end (max last t.sloc.end_line) rest in (t :: ts, rest, last)
+              | rest -> ([], rest, last) in
+            let group, rest, stop = line_end s.sloc.end_line stmts in
+            let hush = if all then Fun.id else List.mapi (fun i s -> if rest = [] && i = List.length group - 1 then s else no_values s) in
+            if chunk_run (hush (List.map (as_typed ~bound) group)) ~first ~last:(if rest = [] then last else stop) then go (stop + 1) rest in
+        go first body in
+  let rec by_lines () =
     match reading read_chunk with
-    | exception Interrupted -> print_endline "\nKeyboardInterrupt"; loop ()
+    | exception Interrupted -> print_endline "\nKeyboardInterrupt"; by_lines ()
     | None -> print_newline ()
-    | Some "" -> loop ()
+    | Some "" -> by_lines ()
     | Some chunk ->
-      typed_chunk chunk;
+      typed_chunk ~all:true chunk;
       flush stderr;
-      loop () in
-  loop ();
+      by_lines () in
+  let history_file = History.path () in
+  let rec by_editor history =
+    flush stdout;
+    let opens line = extent line = Colon in
+    match Lineedit.read ~history ~finished ~opens ~complete:(fun _ -> ()) () with
+    | None -> by_lines ()
+    | Some End -> ()
+    | Some Dropped -> print_endline "KeyboardInterrupt"; by_editor history
+    | Some (Text text) ->
+      (* (without the empty lines that ended it) *)
+      let rec strip s = match String.rindex_opt s '\n' with
+        | Some i when String.trim (String.sub s i (String.length s - i)) = "" -> strip (String.sub s 0 i)
+        | _ -> s in
+      let text = strip text in
+      if String.trim text = "" then by_editor history
+      else begin
+        let again = match history with h :: _ -> h = text | [] -> false in
+        if not again then Option.iter (fun f -> History.add f text) history_file;
+        typed_chunk ~all:false text;
+        flush stderr;
+        by_editor (if again then history else text :: history)
+      end in
+  if Tty.usable () then by_editor (match history_file with Some f -> History.load f | None -> []) else by_lines ();
   leave 0

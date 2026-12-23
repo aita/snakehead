@@ -7,7 +7,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 the board's use as it was. CPython 3.14's prompt is the model: where this note says nothing, what it
 does is meant.
 
-Status: sections 1 to 3 are built, but for `interrupt` and holding a value of any type; the others are in the order they are built in.
+Status: sections 1 to 4 are built, but for `interrupt` and holding a value of any type (the Windows
+console's part of section 4 is written and not run yet); the others are in the order they are built in.
 
 ## 1. What a session is
 
@@ -105,12 +106,14 @@ escape sequences).
   Windows; `SNAKEHEAD_HISTORY` names another, or none when it is empty), one JSON string a line, so
   that a chunk of several lines is one entry. It is added to at each chunk, not rewritten at the end:
   two sessions at once lose nothing. The last 10,000 are kept.
-- **Pasting** is bracketed: the text goes into the buffer as it is, empty lines too. A paste of
-  several statements runs them one after another, as a pipe's lines would, but split by the parser and
-  not by empty lines.
+- **Pasting** is bracketed: the text goes into the buffer as it is, empty lines too. A text of several
+  statements is run a statement at a time, up to the first that raises; the last one's value is
+  shown, as CPython's editor does it.
 - **Width**: a wide character takes two columns, a combining one none, from the Unicode tables the
   runtime's are made from. The buffer is UTF-8, its positions are characters.
-- **Drawing**: the whole buffer from its first line, only where it changed.
+- **Drawing**: the whole buffer from its first line, only where it changed. Of a buffer higher than
+  the window, the part around the cursor. The test types random keys and compares the screen with one
+  drawn from nothing.
 
 ## 5. Completion
 

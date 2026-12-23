@@ -2,11 +2,13 @@
 """`snakehead repl` in a terminal (docs/design/repl.md): a pseudo-terminal, keys typed into it, and
 what is on the screen compared.
 
-    python tests/repl_tty_test.py [--snakehead EXE] [--shvm EXE] [NAME ...] [--show]
+    python tests/repl_tty_test.py [--snakehead EXE] [--shvm EXE] [NAME ...] [--show] [--seed S] [--count N]
 
 Each case is a list of steps: keys to type, and what must be on the screen before the next step (the
 end of the screen's text, its trailing blanks apart). The screen is the Screen below, which knows
 the escape sequences the REPL writes and stops at any other. --show prints each case's last screen.
+Then random keys, in windows of several sizes: what the editor changed on the screen must leave it as
+drawing it from nothing does.
 Skipped on Windows, which has no pseudo-terminals.
 """
 from __future__ import annotations
@@ -17,8 +19,10 @@ import re
 import select
 import subprocess
 import sys
+import tempfile
 import time
 import unicodedata
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -140,42 +144,189 @@ class Screen:
 # without its trailing blank.
 Steps = list[tuple[str, str]]
 
-CASES: dict[str, Steps] = {
-    "ctrl_c_stops_a_loop": [
-        ("x = 5\n", ">>> x = 5\n>>>"),
-        ("while True: pass\n\n", "..."),
-        ("\x03", "KeyboardInterrupt\n>>>"),
-        ("x\n", ">>> x\n5\n>>>"),
-    ],
-    "ctrl_c_stops_a_sleep": [
-        ("import time\n", ">>>"),
-        ("time.sleep(60)\n", "time.sleep(60)"),
-        ("\x03", "    time.sleep(60)\nKeyboardInterrupt\n>>>"),
-        ("1\n", "1\n>>>"),
-    ],
-    "ctrl_c_drops_what_is_typed": [
-        ("def f():\n", "..."),
+
+@dataclass
+class Case:
+    steps: Steps
+    rows: int = 24
+    cols: int = 80
+    term: str = "xterm"
+    history: str = ""   # the history file before
+    after: str | None = None   # and after
+    resize: tuple[int, tuple[int, int]] | None = None   # before step n: the window's new rows and columns
+    cursor: tuple[int, int] | None = None   # where the cursor must be at the end: lines above the last, column
+    status: int | None = None   # the exit status, of a session that ends
+
+
+UP, DOWN, RIGHT, LEFT, HOME, END = "\x1b[A", "\x1b[B", "\x1b[C", "\x1b[D", "\x1b[H", "\x1b[F"
+DELETE, WORD_LEFT, WORD_RIGHT, BACKSPACE = "\x1b[3~", "\x1b[1;5D", "\x1b[1;5C", "\x7f"
+
+
+def ctrl(c: str) -> str:
+    return chr(ord(c) - 96)
+
+
+def paste(text: str) -> str:
+    return f"\x1b[200~{text}\x1b[201~"
+
+
+INTERRUPTS: Steps = [
+    ("x = 5\r", ">>> x = 5\n>>>"),
+    ("while True:\r    pass\r\r", ""),
+    (ctrl("c"), "KeyboardInterrupt\n>>>"),
+    ("x\r", ">>> x\n5\n>>>"),
+]
+
+CASES: dict[str, Case] = {
+    "ctrl_c_stops_a_loop": Case([(keys.replace("    ", ""), want) for keys, want in INTERRUPTS]),
+    "ctrl_c_stops_a_loop_without_an_editor": Case(INTERRUPTS, term="dumb"),
+    "ctrl_c_stops_a_sleep": Case([
+        ("import time\r", ">>>"),
+        ("time.sleep(60)\r", "time.sleep(60)"),
+        (ctrl("c"), "    time.sleep(60)\nKeyboardInterrupt\n>>>"),
+        ("1\r", "1\n>>>"),
+    ]),
+    "ctrl_c_drops_what_is_typed": Case([
+        ("def f():\r", "..."),
+        ("return 1", "    return 1"),
+        (ctrl("c"), "KeyboardInterrupt\n>>>"),
+        ("f\r", "NameError: name 'f' is not defined\n>>>"),
+        (ctrl("c"), "KeyboardInterrupt\n>>>"),
+        ("2\r", "2\n>>>"),
+    ]),
+    "ctrl_c_drops_what_is_typed_without_an_editor": Case([
+        ("def f():\r", "..."),
         ("    return 1", "    return 1"),
-        ("\x03", "KeyboardInterrupt\n>>>"),
-        ("f\n", "NameError: name 'f' is not defined\n>>>"),
-        ("\x03", "KeyboardInterrupt\n>>>"),
-        ("2\n", "2\n>>>"),
-    ],
+        (ctrl("c"), "KeyboardInterrupt\n>>>"),
+        ("2\r", "2\n>>>"),
+    ], term="dumb"),
+    "ctrl_d_ends": Case([("1", ">>> 1"), (ctrl("d") + "\r", ">>> 1\n1\n>>>"), (ctrl("d"), ">>>")], status=0),
+    "exit_status": Case([("import sys\r", ">>>"), ("sys.exit(3)\r", "sys.exit(3)")], status=3),
+    "keys_in_a_line": Case([
+        ("bcd", ">>> bcd"),
+        (HOME + '"a' + END + 'e"', '>>> "abcde"'),
+        (LEFT * 3 + BACKSPACE + "X", '>>> "abXde"'),
+        (LEFT + DELETE + RIGHT + "Y", '>>> "abdYe"'),
+        ("\r", ">>> \"abdYe\"\n'abdYe'\n>>>"),
+        ("one two three", ">>> one two three"),
+        (WORD_LEFT + WORD_LEFT + "2 ", ">>> one 2 two three"),
+        (ctrl("k"), ">>> one 2"),
+        (HOME + ctrl("y"), ">>> two threeone 2"),
+        (END + ctrl("w"), ">>> two threeone"),
+        (ctrl("u") + "7 * 6\r", ">>> 7 * 6\n42\n>>>"),
+    ]),
+    "a_block_is_edited_as_a_whole": Case([
+        ("def f(n):\r", ">>> def f(n):\n..."),
+        ("if n:\rreturn 1\r", ">>> def f(n):\n...     if n:\n...         return 1\n..."),
+        (BACKSPACE + "return 2", "        return 1\n...     return 2"),
+        (UP + END + BACKSPACE + "3", "        return 3\n...     return 2"),
+        # (Enter above the last line adds a line)
+        ("\r", "        return 3\n...\n...     return 2"),
+        (BACKSPACE * 3, "        return 3\n...     return 2"),
+        (DOWN + END + "\r\r", "    return 2\n...\n>>>"),
+        ("f(1), f(0)\r", "(3, 2)\n>>>"),
+        (UP + UP, ">>> def f(n):\n...     if n:\n...         return 3\n...     return 2"),
+        (LEFT + BACKSPACE + "\"no\"", "...     return\"no\"2"),
+        (ctrl("c"), "KeyboardInterrupt\n>>>"),
+    ]),
+    "history": Case([
+        (UP, ">>> old"),
+        (UP, ">>> if 1:\n...     2"),
+        (UP + UP + UP + UP, ">>> 'first'"),
+        (DOWN, ">>> if 1:\n...     2"),
+        (DOWN + DOWN, ">>>"),
+        ("typ" + UP, ">>> old"),
+        (DOWN, ">>> typ"),
+        (ctrl("u") + "'日本'\r", ">>> '日本'\n'日本'\n>>>"),
+        (UP + "\r", ">>> '日本'\n'日本'\n>>>"),
+    ], history="\"'first'\"\n\"if 1:\\n    2\"\nnot json\n\"old\"\n",
+       after="\"'first'\"\n\"if 1:\\n    2\"\nnot json\n\"old\"\n\"'日本'\"\n"),
+    "searching_the_history": Case([
+        (ctrl("r"), "(r-search `')"),
+        ("a", "(r-search `a') print(\"abc\")"),
+        ("l", "(r-search `al') value = 1"),
+        (ctrl("r"), "(failed r-search `al') value = 1"),
+        (BACKSPACE, "(r-search `a') print(\"abc\")"),
+        (ctrl("r"), "(r-search `a') value = 1"),
+        (ctrl("g"), ">>>"),
+        (ctrl("r") + "abc\r", ">>> print(\"abc\")\nabc\n>>>"),
+    ], history='"value = 1"\n"print(\\"abc\\")"\n'),
+    "wide_characters": Case([
+        ("'日本語'", ">>> '日本語'"),
+        (LEFT + LEFT + BACKSPACE, ">>> '日語'"),
+        ("x", ">>> '日x語'"),
+        (ctrl("a") + ctrl("k") + "'が'" + LEFT + BACKSPACE, ">>> ''"),   # (か and its mark: one character)
+        ("é👍", ">>> 'é👍'"),
+    ], cursor=(0, 8)),
+    "a_line_longer_than_the_window": Case([
+        ("'0123456789abcdef'", ">>> '0123456789abcde\nf'"),
+        (HOME + RIGHT + "X" + END, ">>> 'X0123456789abcd\nef'"),
+        (LEFT * 3 + "Y", ">>> 'X0123456789abcd\nYef'"),
+        (ctrl("a") + ctrl("k") + "'日本語日本語日本語'", ">>> '日本語日本語日\n本語'"),
+        ("\r", ">>> '日本語日本語日\n本語'\n'日本語日本語日本語'\n>>>"),
+        ("123456789012345", ">>> 123456789012345"),
+        ("6", ">>> 1234567890123456"),
+        (BACKSPACE, ">>> 123456789012345"),
+    ], cols=20, cursor=(0, 19)),
+    "a_block_higher_than_the_window": Case([
+        (paste("if 1:\n" + "".join(f"    a{i} = {i}\n" for i in range(12))), "...     a11 = 11\n..."),
+        (UP * 12 + END, "...     a4 = 4"),
+        (DOWN * 12, "...     a11 = 11\n..."),
+        ("\r", "...\n>>>"),
+        ("a0, a11\r", "(0, 11)\n>>>"),
+    ], rows=6),
+    "a_new_window_size": Case([
+        ("'abcdefghijklmnop'", ">>> 'abcdefghijklmnop'"),
+        ("q", "p'q"),
+        (BACKSPACE + "\r", ">>> 'abcdefghijklmnop'\n'abcdefghijklmnop'\n>>>"),
+    ], resize=(1, (24, 60))),
+    "pasting": Case([
+        (paste("def f():\n    a = 1\n\n    return a\n\nf()\nf() + 1"), "... f()\n... f() + 1"),
+        ("\r\r", "... f() + 1\n...\n2\n>>>"),   # (the last statement's value, as CPython shows it)
+        (paste("x = 'a\tb'"), ">>> x = 'a    b'"),
+        ("\r", ">>>"),
+        ("x\r", "'a\\tb'\n>>>"),
+        (UP + UP + ctrl("u") + "3\r", ">>> 3\n3\n>>>"),
+    ]),
+    "an_error_in_a_pasted_block": Case([
+        (paste("a = 1\nb = zz\na = 2\n"), "... a = 2\n..."),
+        ("\r", '  File "<stdin>-0", line 2, in <module>\n    b = zz\nNameError: name \'zz\' is not defined\n>>>'),
+        ("a\r", "1\n>>>"),
+    ]),
+    "clearing_the_screen": Case([("1\r", "1\n>>>"), ("22" + ctrl("l"), ">>> 22"), ("\r", ">>> 22\n22\n>>>")]),
+    "undo": Case([("ab", ">>> ab"), (ctrl("u"), ">>>"), ("\x1f", ">>> ab")]),
 }
 
 # keys at once, before the next step's text is there: the seconds a running chunk gets to start
 STARTS = 0.3
 
 
-def run_case(cmd: list[str], env: dict[str, str], steps: Steps, show: bool, timeout: float) -> str | None:
+def run_case(cmd: list[str], env: dict[str, str], case: Case, show: bool, timeout: float) -> str | None:
     """None, or what is wrong."""
+    import fcntl
     import pty
+    import struct
+    import termios
 
+    def set_size(rows: int, cols: int) -> None:
+        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
+
+    history = Path(env["SNAKEHEAD_HISTORY"])
+    history.unlink(missing_ok=True)
+    if case.history:
+        history.write_text(case.history, encoding="utf-8")
+    ready_read, ready_write = os.pipe()
     pid, fd = pty.fork()
     if pid == 0:
+        os.read(ready_read, 1)   # (once the window has its size)
         os.chdir(env["HOME"])
-        os.execvpe(cmd[0], cmd, env)
-    screen = Screen()
+        os.execvpe(cmd[0], cmd, {**env, "TERM": case.term})
+    set_size(case.rows, case.cols)
+    os.write(ready_write, b"x")
+    os.close(ready_read)
+    os.close(ready_write)
+    screen = Screen(case.rows, case.cols)
+    status: int | None = None
     wrong = None
 
     def wait_for(want: str) -> bool:
@@ -194,26 +345,114 @@ def run_case(cmd: list[str], env: dict[str, str], steps: Steps, show: bool, time
                 screen.feed(data)
         return False
 
+    def settle(seconds: float) -> None:
+        end = time.monotonic() + seconds
+        while (left := end - time.monotonic()) > 0:
+            if select.select([fd], [], [], left)[0]:
+                try:
+                    screen.feed(os.read(fd, 65536))
+                except OSError:
+                    return
+
     try:
         if not wait_for(">>>"):
             wrong = f"no prompt:\n{screen.text()}"
-        for keys, want in steps if wrong is None else []:
+        for n, (keys, want) in enumerate(case.steps) if wrong is None else ():
+            if case.resize is not None and case.resize[0] == n:
+                set_size(*case.resize[1])
+                screen.cols = case.resize[1][1]
+                time.sleep(0.1)
             os.write(fd, keys.encode())
             if not wait_for(want):
                 wrong = f"after {keys!r} the screen does not end with\n{want}\n--- it is\n{screen.text()}\n---"
                 break
-            if not want.endswith(">>>"):
-                time.sleep(STARTS)
+            # (what runs has begun, before a Ctrl-C; and nothing more comes after what was wanted)
+            settle(STARTS if want == "" or "sleep" in want else 0.03)
+            if not screen.text().endswith(want):
+                wrong = f"after {keys!r} the screen goes on after\n{want}\n--- to\n{screen.text()}\n---"
+                break
+        if wrong is None and case.cursor is not None:
+            up, column = case.cursor
+            at = (screen.text().count("\n") - screen.y, screen.x)
+            if at != (up, column):
+                wrong = f"the cursor is {at[0]} lines up in column {at[1]}, not {up} and {column}\n{screen.text()}"
+        if wrong is None and case.status is not None:
+            end = time.monotonic() + timeout
+            while status is None and time.monotonic() < end:
+                settle(0.02)
+                done, code = os.waitpid(pid, os.WNOHANG)
+                if done:
+                    status = os.waitstatus_to_exitcode(code)
+            if status != case.status:
+                wrong = f"the exit status is {status}, not {case.status}"
+        if wrong is None and case.after is not None and history.read_text(encoding="utf-8") != case.after:
+            wrong = f"the history is\n{history.read_text(encoding='utf-8')}"
         if show:
             print(screen.text())
     finally:
         os.close(fd)
-        try:
-            os.kill(pid, 9)
-        except ProcessLookupError:
-            pass
-        os.waitpid(pid, 0)
+        if status is None:
+            try:
+                os.kill(pid, 9)
+            except ProcessLookupError:
+                pass
+            os.waitpid(pid, 0)
     return wrong
+
+
+def random_keys(cmd: list[str], env: dict[str, str], seed: int, rounds: int) -> str | None:
+    """Random keys: the screen as the editor's changes left it must be the one it draws from nothing
+    (^L), the cursor's place too."""
+    import fcntl
+    import pty
+    import random
+    import struct
+    import termios
+
+    rng = random.Random(seed)
+    rows, cols = rng.choice([(24, 80), (6, 20), (10, 13), (4, 40)])
+    keys = [UP, DOWN, LEFT, RIGHT, HOME, END, DELETE, BACKSPACE, WORD_LEFT, WORD_RIGHT, "\x1b\r", "\t",
+            *map(ctrl, "kuwyrgpn"), "a", "b (", "日本", "が", "x = 1", "👍", " ", "if x:", paste("p\n  q\n"), "\x1f"]
+    pid, fd = pty.fork()
+    if pid == 0:
+        time.sleep(0.1)
+        os.execvpe(cmd[0], cmd, {**env, "TERM": "xterm", "SNAKEHEAD_HISTORY": ""})
+    fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
+    screen = Screen(rows, cols)
+
+    def settle(seconds: float) -> None:
+        while select.select([fd], [], [], seconds)[0]:
+            screen.feed(os.read(fd, 65536))
+
+    def window() -> tuple[list[str], int, int]:
+        shown = ["".join(line).rstrip() for line in screen.lines[screen.top:]]
+        while shown and not shown[-1]:
+            shown.pop()
+        return shown, screen.y - screen.top, screen.x
+
+    typed: list[str] = []
+    try:
+        while not screen.text().endswith(">>>"):
+            settle(0.1)
+        os.write(fd, ctrl("l").encode())   # (the greeting away: the text begins at the window's top)
+        settle(0.05)
+        for _ in range(rounds):
+            some = rng.choices(keys, k=rng.randint(1, 6))
+            typed += some
+            for k in some:
+                os.write(fd, k.encode())
+                settle(0.004)
+            settle(0.02)
+            left = window()
+            os.write(fd, ctrl("l").encode())
+            settle(0.02)
+            if window() != left:
+                return f"window {rows}x{cols}, keys {typed!r}\n--- left\n{left}\n--- drawn from nothing\n{window()}"
+        return None
+    finally:
+        os.close(fd)
+        os.kill(pid, 9)
+        os.waitpid(pid, 0)
 
 
 def main() -> int:
@@ -222,6 +461,8 @@ def main() -> int:
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--shvm", type=Path)
     ap.add_argument("--show", action="store_true")
+    ap.add_argument("--seed", type=int, default=1, help="the first of the random runs")
+    ap.add_argument("--count", type=int, default=4, help="how many random runs")
     args = ap.parse_args()
     if sys.platform == "win32":
         print("skipped: Windows has no pseudo-terminals")
@@ -233,14 +474,18 @@ def main() -> int:
             print(r.stdout + r.stderr + "FAIL: shvm does not build")
             return 1
         shvm = Path(r.stdout.strip().splitlines()[-1])
-    home = ROOT / "build" / "repl_tty"
-    home.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "TERM": "xterm", "HOME": str(home),
-           "XDG_STATE_HOME": str(home / "state"), "LC_ALL": "C.UTF-8"}
+    where = tempfile.TemporaryDirectory()   # (a directory of this run's: its history)
+    home = Path(where.name)
+    env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "HOME": str(home),
+           "SNAKEHEAD_HISTORY": str(home / "history"), "LC_ALL": "C.UTF-8"}
     failures = 0
     for name in args.names or CASES:
         wrong = run_case([str(args.snakehead.resolve()), "repl"], env, CASES[name], args.show, timeout=20)
         print(f"ok   {name}" if wrong is None else f"FAIL {name}: {wrong}")
+        failures += wrong is not None
+    for seed in range(args.seed, args.seed + args.count) if not args.names else ():
+        wrong = random_keys([str(args.snakehead.resolve()), "repl"], env, seed, rounds=25)
+        print(f"ok   random keys, seed {seed}" if wrong is None else f"FAIL random keys, seed {seed}: {wrong}")
         failures += wrong is not None
     print("ALL OK" if failures == 0 else f"{failures} FAILED")
     return 1 if failures else 0
