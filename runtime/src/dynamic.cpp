@@ -659,7 +659,7 @@ constexpr MethodIndex index_methods()
 static_assert(method_count < 255);
 constexpr MethodIndex method_index = index_methods();
 
-[[noreturn]] SNAKEHEAD_COLD void method_args_error(const MethodArgs& m, std::string_view type, std::string_view name, std::size_t npos, std::size_t nkw)
+[[noreturn]] void method_args_error(const MethodArgs& m, std::string_view type, std::string_view name, std::size_t npos, std::size_t nkw)
 {
     const std::string shown = std::string(type) + "." + std::string(name) + "()";
     if (nkw != 0 && m.takes != Takes::Keywords)
