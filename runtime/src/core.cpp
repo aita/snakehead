@@ -344,6 +344,14 @@ void detail::PauseTimer::end() noexcept
     drop();
 }
 
+void detail::PauseTimer::end_of(std::int64_t least) noexcept
+{
+    if (began_ >= 0 && snakehead::gc::now_ns() - began_ < least)
+        drop();
+    else
+        end();
+}
+
 void detail::PauseTimer::drop() noexcept
 {
     if (began_ < 0)
@@ -691,6 +699,10 @@ MemoryFigures memory_figures()
     f.in_use = st.live_bytes + snakehead::gc::allocated_since_mark() + st.spare_bytes;
     f.limit = low_memory.limit;
     f.collections = st.collections;
+#if defined(SNAKEHEAD_THREADS)
+    f.shared_bytes = snakehead::gc::shared_live() + snakehead::gc::shared_since_cycle();
+    f.shared_collections = snakehead::gc::shared_stats().cycles;
+#endif
     f.last_pause_ns = last_pause;
     f.longest_pause_ns = longest_pause;
     return f;
@@ -699,6 +711,8 @@ MemoryFigures memory_figures()
 Int heap::live_bytes() { return static_cast<std::int64_t>(memory_figures().live_bytes); }
 Int heap::used_bytes() { return static_cast<std::int64_t>(memory_figures().in_use); }
 Int heap::collections() { return static_cast<std::int64_t>(memory_figures().collections); }
+Int heap::shared_bytes() { return static_cast<std::int64_t>(memory_figures().shared_bytes); }
+Int heap::shared_collections() { return static_cast<std::int64_t>(memory_figures().shared_collections); }
 double heap::last_pause() { return static_cast<double>(snakehead::last_pause) / 1000.0; }
 double heap::longest_pause() { return static_cast<double>(snakehead::longest_pause) / 1000.0; }
 
@@ -884,6 +898,8 @@ extern "C" void snakehead_heap_info(struct snakehead_heap_info* out)
     out->live_bytes = f.live_bytes;
     out->used_bytes = f.in_use;
     out->collections = f.collections;
+    out->shared_bytes = f.shared_bytes;
+    out->shared_collections = f.shared_collections;
     out->last_pause_ns = f.last_pause_ns;
     out->longest_pause_ns = f.longest_pause_ns;
 }

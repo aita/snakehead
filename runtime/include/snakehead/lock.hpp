@@ -192,19 +192,13 @@ private:
     detail::HeldLock a_, b_;
 };
 namespace detail {
-#if defined(SNAKEHEAD_PAUSE_REPORT)
-void timed_change(const void* p) noexcept;
-#endif
+void timed_change(const void* p) noexcept;   // (threads.cpp: gc::before_change, a pause where it is long)
 // The object p points into, just locked, is about to change: while the shared heap is being
 // marked, the collector first notes what it refers to (snakehead::gc::before_change).
 SNAKEHEAD_INLINE void changing(const void* p) noexcept
 {
     if (snakehead::gc::shared_mark_under_way()) [[unlikely]] {
-#if defined(SNAKEHEAD_PAUSE_REPORT)
-        timed_change(p);   // (threads.cpp)
-#else
-        snakehead::gc::before_change(p);
-#endif
+        timed_change(p);
     }
 }
 }  // namespace detail

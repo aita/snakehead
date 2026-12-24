@@ -2,6 +2,8 @@
 _live_bytes: noraise; noalloc
 _used_bytes: noraise; noalloc
 _collections: noraise; noalloc
+_shared_bytes: noraise; noalloc
+_shared_collections: noraise; noalloc
 _last_pause: noraise; noalloc
 _longest_pause: noraise; noalloc
 heap_info: noraise; noalloc

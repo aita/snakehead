@@ -5,14 +5,18 @@ class HeapInfo: value dataclass frozen
   field live_bytes: int
   field used_bytes: int
   field collections: int
+  field shared_bytes: int
+  field shared_collections: int
   field last_pause_us: float
   field longest_pause_us: float
-  dataclass eq hash repr; init(live_bytes: int, used_bytes: int, collections: int, last_pause_us: float, longest_pause_us: float)
+  dataclass eq hash repr; init(live_bytes: int, used_bytes: int, collections: int, shared_bytes: int, shared_collections: int, last_pause_us: float, longest_pause_us: float)
 def _live_bytes() -> int: noalloc
 def _used_bytes() -> int: noalloc
 def _collections() -> int: noalloc
+def _shared_bytes() -> int: noalloc
+def _shared_collections() -> int: noalloc
 def _last_pause() -> float: noalloc
 def _longest_pause() -> float: noalloc
 def heap_info() -> HeapInfo: noalloc
 def collect_for(us: int) -> bool: may raise KeyboardInterrupt; noalloc
-cpp-interface 4b0110b1a8d82119de012bbf58e9ee99
+cpp-interface 656fdbb9196b973a0fcf147c121bf989

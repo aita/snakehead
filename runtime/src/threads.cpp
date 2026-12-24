@@ -197,8 +197,12 @@ void leave_blocked(Record& r) noexcept
 {
     World& w = world();
     std::unique_lock<std::mutex> hold(w.lock);
-    while (w.stopping || r.claimed)
-        w.resumed.wait(hold);
+    if (w.stopping || r.claimed) {
+        // (its own wait is over: from here on it stands still for the collector)
+        const snakehead::detail::PauseTimer pause;
+        while (w.stopping || r.claimed)
+            w.resumed.wait(hold);
+    }
     r.state = State::running;
 }
 
@@ -1048,13 +1052,23 @@ void loop_stop()
 
 #if !defined(SNAKEHEAD_THREADS_RACY)
 static_assert(lock_free == snakehead::gc::lock_free && lock_held == snakehead::gc::lock_held && lock_waited == snakehead::gc::lock_waited);
-#if defined(SNAKEHEAD_PAUSE_REPORT)
+// (each traces the whole container p points into, where the mark has not: a long one is a pause)
+constexpr std::int64_t least_pause_ns = 10'000;
 void timed_change(const void* p) noexcept
 {
+#if defined(SNAKEHEAD_PAUSE_REPORT)
     const Timed timed(Pause::change);
-    snakehead::gc::before_change(p);
-}
 #endif
+    PauseTimer pause;
+    snakehead::gc::before_change(p);
+    pause.end_of(least_pause_ns);
+}
+void timed_shift(const void* p) noexcept
+{
+    PauseTimer pause;
+    snakehead::gc::before_shift(p);
+    pause.end_of(least_pause_ns);
+}
 // An operation's lock that another thread holds: its operation is short (no user code, no wait, no
 // stopping point under it), so a few tries first, each after twice the wait of the one before (a lock
 // asked for all the time goes from core to core at every operation, and each trip costs more than

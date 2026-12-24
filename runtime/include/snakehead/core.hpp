@@ -945,12 +945,15 @@ SNAKEHEAD_INLINE void dropping([[maybe_unused]] const T& v) noexcept
             shade_dropped(v);
 #endif
 }
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+void timed_shift(const void* p) noexcept;   // (threads.cpp: gc::before_shift, a pause where it is long)
+#endif
 // The elements of the array p points into are about to move (its lock held, if it is shared).
 SNAKEHEAD_INLINE void shifting([[maybe_unused]] const void* p) noexcept
 {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
-        snakehead::gc::before_shift(p);
+        timed_shift(p);
 #endif
 #if defined(SNAKEHEAD_THREADS)
     // (the region's own mark may be partway through it as well)
@@ -1084,6 +1087,8 @@ public:
     PauseTimer& operator=(const PauseTimer&) = delete;
     void end() noexcept;
     void drop() noexcept;
+    // The end, dropped where it took less than `least` nanoseconds.
+    void end_of(std::int64_t least) noexcept;
 
 private:
     std::int64_t began_ = -1;   // -1: not timed
@@ -1545,9 +1550,15 @@ struct MemoryFigures {
     std::uint64_t in_use = 0;       // live, plus allocated since that mark, plus the spares held
     std::uint64_t limit = 0;        // the host's limit (0: none set)
     std::uint64_t collections = 0;  // marks finished
+    // Several threads: what their shared heap held after its last cycle and what came to it since, and its cycles.
+    // What a thread shared of its own objects is in both live_bytes and shared_bytes: do not add them.
+    std::uint64_t shared_bytes = 0;
+    std::uint64_t shared_collections = 0;
     // One uninterrupted piece of the collector's work on this thread: a step, whoever asked for it (a safe
-    // point of the program, the host), a whole collection where one was asked for, or a stop of all the
-    // threads this one stood in. 0 while there was none.
+    // point of the program, the host), a whole collection where one was asked for, a stop of all the
+    // threads this one stood in (also one it met at the end of a wait), or 10 microseconds or more of tracing a
+    // shared container it changed while a cycle marked. Not the wait for a lock, which is mostly for other
+    // threads' operations, nor the sharing of a large structure, which is no collection. 0 while there was none.
     std::int64_t last_pause_ns = 0;
     std::int64_t longest_pause_ns = 0;   // since the thread began
 };
@@ -1560,6 +1571,8 @@ namespace heap {
 Int live_bytes();
 Int used_bytes();
 Int collections();
+Int shared_bytes();
+Int shared_collections();
 double last_pause();
 double longest_pause();
 }  // namespace heap

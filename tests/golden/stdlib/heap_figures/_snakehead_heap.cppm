@@ -25,6 +25,8 @@ struct HeapInfo {
     snakehead::Int live_bytes;
     snakehead::Int used_bytes;
     snakehead::Int collections;
+    snakehead::Int shared_bytes;
+    snakehead::Int shared_collections;
     double last_pause_us;
     double longest_pause_us;
 
@@ -35,33 +37,40 @@ struct HeapInfo {
 
 namespace snk::_snakehead_heap {
 
-// L27: def _live_bytes() -> int:
+// L29: def _live_bytes() -> int:
 SNK_SMALL snakehead::Int _live_bytes();
 
-// L31: def _used_bytes() -> int:
+// L33: def _used_bytes() -> int:
 SNK_SMALL snakehead::Int _used_bytes();
 
-// L35: def _collections() -> int:
+// L37: def _collections() -> int:
 SNK_SMALL snakehead::Int _collections();
 
-// L39: def _last_pause() -> float:
+// L41: def _shared_bytes() -> int:
+SNK_SMALL snakehead::Int _shared_bytes();
+
+// L45: def _shared_collections() -> int:
+SNK_SMALL snakehead::Int _shared_collections();
+
+// L49: def _last_pause() -> float:
 SNK_SMALL double _last_pause();
 
-// L43: def _longest_pause() -> float:
+// L53: def _longest_pause() -> float:
 SNK_SMALL double _longest_pause();
 
 }  // namespace snk::_snakehead_heap
 
 export namespace snk::_snakehead_heap {
 
-// L46: def heap_info() -> HeapInfo:
+// L56: def heap_info() -> HeapInfo:
 // The figures of the calling thread's heap and its collector now.
 SNK_SMALL HeapInfo heap_info();
 
-// L52: def collect_for(us: int) -> bool:
+// L63: def collect_for(us: int) -> bool:
 // Under a host that drives the program this does nothing and returns False: the host calls
 // snakehead_collect_within() between frames. In a stand-alone program: the collector's work for about
-// `us` microseconds at most; True when nothing is left to do.
+// `us` microseconds at most; True when nothing was left to do as it ended. With
+// several threads it may take longer: a stop of them all waits until each comes to a safe point.
 SNK_SMALL bool collect_for(snakehead::Int us);
 
 }  // namespace snk::_snakehead_heap

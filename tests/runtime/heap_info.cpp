@@ -68,6 +68,7 @@ int main()
     expect(after.last_pause_ns > 0 && after.longest_pause_ns >= after.last_pause_ns, "the steps are pauses");
     const MemoryFigures f = memory_figures();
     expect(f.collections == after.collections && f.longest_pause_ns == after.longest_pause_ns, "memory_figures() has the same");
+    expect(after.shared_collections == 0 && f.shared_collections == 0, "no shared heap's cycle with one thread");
     expect(heap::longest_pause() == static_cast<double>(after.longest_pause_ns) / 1000.0, "a script's are microseconds");
     if (failures == 0)
         std::printf("ok\n");

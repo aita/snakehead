@@ -165,6 +165,8 @@ NATIVES = {
     "snakehead::heap::live_bytes": "heap.live_bytes",
     "snakehead::heap::used_bytes": "heap.used_bytes",
     "snakehead::heap::collections": "heap.collections",
+    "snakehead::heap::shared_bytes": "heap.shared_bytes",
+    "snakehead::heap::shared_collections": "heap.shared_collections",
     "snakehead::heap::last_pause": "heap.last_pause",
     "snakehead::heap::longest_pause": "heap.longest_pause",
     "snakehead::collect_for": "heap.collect_for",

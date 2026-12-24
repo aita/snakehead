@@ -1993,6 +1993,8 @@ const NativeEntry native_table[] = {
     {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},
     {"heap.used_bytes", NV(x) *r = wI(snakehead::heap::used_bytes()); NE},
     {"heap.collections", NV(x) *r = wI(snakehead::heap::collections()); NE},
+    {"heap.shared_bytes", NV(x) *r = wI(snakehead::heap::shared_bytes()); NE},
+    {"heap.shared_collections", NV(x) *r = wI(snakehead::heap::shared_collections()); NE},
     {"heap.last_pause", NV(x) *r = wf(snakehead::heap::last_pause()); NE},
     {"heap.longest_pause", NV(x) *r = wf(snakehead::heap::longest_pause()); NE},
     // (what the VM holds is in its registers, which are roots)

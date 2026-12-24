@@ -148,6 +148,8 @@ NATIVES_KNOWN = {
     "heap.last_pause": True,
     "heap.live_bytes": True,
     "heap.longest_pause": True,
+    "heap.shared_bytes": True,
+    "heap.shared_collections": True,
     "heap.used_bytes": True,
     "hash_result": True,
     "id": True,

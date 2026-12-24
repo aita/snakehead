@@ -19,6 +19,8 @@ class HeapInfo:
     live_bytes: int  # after the last collection
     used_bytes: int  # with what was allocated since
     collections: int
+    shared_bytes: int  # several threads: their shared heap (what this one shared is in live_bytes too)
+    shared_collections: int
     last_pause_us: float
     longest_pause_us: float  # since the thread began
 
@@ -35,6 +37,14 @@ def _used_bytes() -> int: ...
 def _collections() -> int: ...
 
 
+@cpp("snakehead::heap::shared_bytes", raises=False, allocates=None)
+def _shared_bytes() -> int: ...
+
+
+@cpp("snakehead::heap::shared_collections", raises=False, allocates=None)
+def _shared_collections() -> int: ...
+
+
 @cpp("snakehead::heap::last_pause", raises=False, allocates=None)
 def _last_pause() -> float: ...
 
@@ -45,12 +55,14 @@ def _longest_pause() -> float: ...
 
 def heap_info() -> HeapInfo:
     """The figures of the calling thread's heap and its collector now."""
-    return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _last_pause(), _longest_pause())
+    return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(), _shared_collections(),
+                    _last_pause(), _longest_pause())
 
 
 @cpp("snakehead::collect_for", allocates=None, waits=True)
 def collect_for(us: int) -> bool:
     """Under a host that drives the program this does nothing and returns False: the host calls
     snakehead_collect_within() between frames. In a stand-alone program: the collector's work for about
-    `us` microseconds at most; True when nothing is left to do."""
+    `us` microseconds at most; True when nothing was left to do as it ended. With
+    several threads it may take longer: a stop of them all waits until each comes to a safe point."""
     ...

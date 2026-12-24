@@ -21,6 +21,8 @@ void HeapInfo::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->live_bytes);
     snakehead::trace(t, this->used_bytes);
     snakehead::trace(t, this->collections);
+    snakehead::trace(t, this->shared_bytes);
+    snakehead::trace(t, this->shared_collections);
     snakehead::trace(t, this->last_pause_us);
     snakehead::trace(t, this->longest_pause_us);
 }
@@ -33,31 +35,43 @@ const snakehead::Descriptor HeapInfo::descriptor{"_snakehead_heap.HeapInfo", nul
 
 namespace snk::_snakehead_heap {
 
-// L27: def _live_bytes() -> int:
+// L29: def _live_bytes() -> int:
 SNK_SMALL snakehead::Int _live_bytes()
 {
     return snakehead::heap::live_bytes();
 }
 
-// L31: def _used_bytes() -> int:
+// L33: def _used_bytes() -> int:
 SNK_SMALL snakehead::Int _used_bytes()
 {
     return snakehead::heap::used_bytes();
 }
 
-// L35: def _collections() -> int:
+// L37: def _collections() -> int:
 SNK_SMALL snakehead::Int _collections()
 {
     return snakehead::heap::collections();
 }
 
-// L39: def _last_pause() -> float:
+// L41: def _shared_bytes() -> int:
+SNK_SMALL snakehead::Int _shared_bytes()
+{
+    return snakehead::heap::shared_bytes();
+}
+
+// L45: def _shared_collections() -> int:
+SNK_SMALL snakehead::Int _shared_collections()
+{
+    return snakehead::heap::shared_collections();
+}
+
+// L49: def _last_pause() -> float:
 SNK_SMALL double _last_pause()
 {
     return snakehead::heap::last_pause();
 }
 
-// L43: def _longest_pause() -> float:
+// L53: def _longest_pause() -> float:
 SNK_SMALL double _longest_pause()
 {
     return snakehead::heap::longest_pause();
@@ -67,33 +81,39 @@ SNK_SMALL double _longest_pause()
 
 namespace snk::_snakehead_heap {
 
-// L46: def heap_info() -> HeapInfo:
+// L56: def heap_info() -> HeapInfo:
 // The figures of the calling thread's heap and its collector now.
 SNK_SMALL HeapInfo heap_info()
 {
-    // L48: return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _last_pause(), _longest_pause())
+    // L58: return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(), _shared_collections(),
+    //                      _last_pause(), _longest_pause())
     snakehead::Int live_bytes = snakehead::heap::live_bytes();
     snakehead::Int used_bytes = snakehead::heap::used_bytes();
     snakehead::Int collections = snakehead::heap::collections();
+    snakehead::Int shared_bytes = snakehead::heap::shared_bytes();
+    snakehead::Int shared_collections = snakehead::heap::shared_collections();
     double last_pause_us = snakehead::heap::last_pause();
     double longest_pause_us = snakehead::heap::longest_pause();
-    return {live_bytes, used_bytes, collections, last_pause_us, longest_pause_us};
+    return {live_bytes, used_bytes, collections, shared_bytes, shared_collections, last_pause_us,
+            longest_pause_us};
 }
 
-// L52: def collect_for(us: int) -> bool:
+// L63: def collect_for(us: int) -> bool:
 // Under a host that drives the program this does nothing and returns False: the host calls
 // snakehead_collect_within() between frames. In a stand-alone program: the collector's work for about
-// `us` microseconds at most; True when nothing is left to do.
+// `us` microseconds at most; True when nothing was left to do as it ended. With
+// several threads it may take longer: a stop of them all waits until each comes to a safe point.
 SNK_SMALL bool collect_for(snakehead::Int us)
 {
     SNK_LIB_FRAME(bool);
-    // L52: def collect_for(us: int) -> bool:
+    // L63: def collect_for(us: int) -> bool:
     //          """Under a host that drives the program this does nothing and returns False: the host calls
     //          snakehead_collect_within() between frames. In a stand-alone program: the collector's work for about
-    //          `us` microseconds at most; True when nothing is left to do."""
+    //          `us` microseconds at most; True when nothing was left to do as it ended. With
+    //          several threads it may take longer: a stop of them all waits until each comes to a safe point."""
     //          ...
     bool tmp_1 = snakehead::collect_for(us);
-    SNK_CHECK(52);
+    SNK_CHECK(63);
     return tmp_1;
 }
 

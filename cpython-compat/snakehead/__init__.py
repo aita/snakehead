@@ -127,11 +127,13 @@ def third_party_notices() -> str:
 class HeapInfo:
     """What `heap_info()` gives. A pause is one uninterrupted piece of the collector's work.
 
-    Under CPython, which does not say how many bytes its objects take, both byte figures are 0."""
+    Under CPython, which does not say how many bytes its objects take, the byte figures are 0, and so is what threads share."""
 
     live_bytes: int
     used_bytes: int
     collections: int
+    shared_bytes: int
+    shared_collections: int
     last_pause_us: float
     longest_pause_us: float
 
@@ -158,13 +160,15 @@ gc.callbacks.append(_pauses)
 
 def heap_info() -> HeapInfo:
     """The figures of the calling thread's heap and its collector now."""
-    return HeapInfo(0, 0, sum(g["collections"] for g in gc.get_stats()), _pauses.last, _pauses.longest)
+    return HeapInfo(0, 0, sum(g["collections"] for g in gc.get_stats()), 0, 0, _pauses.last, _pauses.longest)
 
 
 def collect_for(us: int) -> bool:
     """Under a host that drives the program this does nothing and returns False: the host calls
     snakehead_collect_within() between frames. In a stand-alone program: the collector's work for about
-    `us` microseconds at most; True when nothing is left to do. Under CPython: nothing, True."""
+    `us` microseconds at most; True when nothing was left to do as it ended. With several
+    threads it may take longer: a stop of them all waits until each comes to a safe point. Under CPython: nothing,
+    True."""
     return True
 
 
