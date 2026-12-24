@@ -2,4 +2,5 @@ snakehead-interface 1
 module struct_ (../../stdlib/struct.py)
 imports 
 class error(Exception): heap
-cpp-interface 7db73208c90a3e43801650fe3f9ca387
+def $init() -> None: noalloc
+cpp-interface 7a12ed449971031da009a5427026b191

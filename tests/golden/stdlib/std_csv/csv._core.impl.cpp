@@ -321,7 +321,7 @@ SNK_SMALL snakehead::Int field_size_limit(std::variant<snakehead::Int, std::mono
 {
     snakehead::Int old = ::snk::csv::_core::_limit[0];
     if (new_limit.index() != 1) {
-        ::snk::csv::_core::_limit.set(0, *std::get_if<0>(&new_limit));
+        ::snk::csv::_core::_limit.set_unchecked(0, *std::get_if<0>(&new_limit));
     }
     return old;
 }
@@ -436,7 +436,7 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<12>(snk_roots_, i_big_1);
             snakehead::shadow::root<11>(snk_roots_, i_range_1);
-            snakehead::str field = fields[i_big_1];
+            snakehead::str field = fields.unchecked(i_big_1.value());
             snakehead::shadow::root<13>(snk_roots_, field);
             bool wrap = quoted[i_big_1];
             if (snakehead::len(field) == 0 && delimiter == " " && d->skipinitialspace) {
@@ -552,7 +552,7 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            snakehead::str field = fields[i];
+            snakehead::str field = fields.unchecked(i);
             snakehead::shadow::root<13>(snk_roots_, field);
             bool wrap = quoted[i];
             if (snakehead::len(field) == 0 && delimiter == " " && d->skipinitialspace) {

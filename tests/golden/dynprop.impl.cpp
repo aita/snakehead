@@ -217,7 +217,7 @@ SNK_SMALL snakehead::tuple_of<snakehead::Any> packed(snakehead::tuple_of<snakehe
 {
     static constexpr snakehead::Function fn_{"packed", "dynprop.py", 29};
     SNK_FRAME(snakehead::tuple_of<snakehead::Any>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs;
 }
 
@@ -226,7 +226,7 @@ SNK_SMALL snakehead::Int twice(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"twice", "dynprop.py", 33};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 2 * n;
 }
 
@@ -335,7 +335,7 @@ snakehead::Any lambda_closure_0::operator()(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynprop.py", 71};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

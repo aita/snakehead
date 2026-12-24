@@ -18,8 +18,8 @@ import snakehead;
 
 export namespace snk::class_attribute_defaults {
 
-constexpr std::int64_t snk_h_class_Base_count = 0;
-constexpr std::int64_t snk_h_class_Base_sides = 1;
+constexpr std::int64_t snk_h_class_BaseZd_count = 0;
+constexpr std::int64_t snk_h_class_BaseZd_sides = 1;
 
 // L5: class Base:
 struct Base : snakehead::Object {
@@ -80,8 +80,8 @@ struct Quiet : Base {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline double snk_h_class_Base_scale{};
-inline Base* snk_h_class_Base_owner{};
+inline double snk_h_class_BaseZd_scale{};
+inline Base* snk_h_class_BaseZd_owner{};
 inline Base* a{};
 inline Low* b{};
 inline Quiet* q{};
@@ -90,7 +90,7 @@ inline snakehead::list<Base*> xs = snakehead::list<Base*>::of_object(nullptr);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_Base_owner);
+    snakehead::trace(snk_h_tracer, snk_h_class_BaseZd_owner);
     snakehead::trace(snk_h_tracer, a);
     snakehead::trace(snk_h_tracer, b);
     snakehead::trace(snk_h_tracer, q);

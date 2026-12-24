@@ -86,7 +86,7 @@ SNK_SMALL snakehead::Int Deep::get()
 {
     static constexpr snakehead::Function fn_{"get", "generic_base.py", 79};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -item;
 }
 
@@ -134,7 +134,7 @@ SNK_SMALL void Item::init_(snakehead::Int w)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_base.py", 119};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->w = snakehead::stored<snakehead::Int>(this, w);
 }
 
@@ -241,7 +241,7 @@ snakehead::str IntBox::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "generic_base.py", 65};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "int box";
 }
 
@@ -250,7 +250,7 @@ snakehead::Int IntBox::snk_h_get0_cap()
 {
     static constexpr snakehead::Function fn_{"$get0_cap", "generic_base.py", 52};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return IntBox::cap;
 }
 
@@ -259,8 +259,8 @@ snakehead::list<snakehead::str> IntBox::snk_h_get0_tags()
 {
     static constexpr snakehead::Function fn_{"$get0_tags", "generic_base.py", 52};
     SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
-    return ::snk::generic_base::snk_h_class_IntBox_tags;
+    SNK_ENTER_LEAF();
+    return ::snk::generic_base::snk_h_class_IntBoxZd_tags;
 }
 
 // L138: def total(boxes: list[Box[int]]) -> int:
@@ -413,7 +413,7 @@ void main()
     snakehead::print(total_1, first_1);
     snakehead::shadow::root<23>(snk_roots_, total_1);
     snakehead::shadow::safe_point();
-    boxes[0]->swap(b);
+    boxes.unchecked(0)->swap(b);
     SNK_CHECK(159);
     // L160: print(boxes[0].get(), b.get())
     snakehead::Int get_3 = boxes[0]->get();
@@ -671,9 +671,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "generic_base.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::generic_base::snk_h_class_Box_tags = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"box"});
-    ::snk::generic_base::snk_h_class_IntBox_tags = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"int",
-                                                                                                                                             "box"});
+    ::snk::generic_base::snk_h_class_BoxZd_tags = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"box"});
+    ::snk::generic_base::snk_h_class_IntBoxZd_tags = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"int",
+                                                                                                                                               "box"});
 }
 
 // The module's initialisation (generic_base.py's top): it runs once, at the first import of the module (again after one that raised).

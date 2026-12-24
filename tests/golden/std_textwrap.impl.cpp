@@ -30,7 +30,7 @@ bool lambda_closure_1::operator()(snakehead::str line)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_textwrap.py", 13};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -40,7 +40,7 @@ bool lambda_closure_2::operator()(snakehead::str line)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_textwrap.py", 13};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 

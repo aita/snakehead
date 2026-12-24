@@ -1,0 +1,28 @@
+[../../stdlib/math.py]
+isnan: noraise; noalloc
+isinf: noraise; noalloc
+isfinite: noraise; noalloc
+$init: may raise ValueError; noalloc
+[float_nan_conditions.py]
+u0: may raise ValueError; may allocate: line 9 allocates a list
+u1: may raise ValueError; may allocate: line 48 allocates a list
+u2: may raise ValueError; may allocate: line 82 allocates a list
+u3: may raise ValueError; may allocate: line 116 allocates a list
+u4: may raise ValueError; may allocate: line 148 allocates a list
+u5: may raise ValueError; may allocate: line 181 allocates a list
+u6: may raise ValueError; may allocate: line 220 allocates a list
+u7: may raise ValueError; may allocate: line 254 allocates a list
+u8: may raise ValueError; may allocate: line 299 allocates a list
+u9: may raise ValueError; may allocate: line 335 allocates a list
+u10: may raise ValueError; may allocate: line 369 allocates a list
+u11: may raise ValueError; may allocate: line 404 allocates a list
+u12: may raise ValueError; may allocate: line 440 allocates a list
+u13: may raise ValueError; may allocate: line 474 allocates a list
+u14: may raise ValueError; may allocate: line 515 allocates a list
+u15: may raise ValueError; may allocate: line 556 allocates a list
+u16: may raise ValueError; may allocate: line 593 allocates a list
+u17: may raise ValueError; may allocate: line 630 allocates a list
+u18: may raise ValueError; may allocate: line 672 allocates a list
+u19: may raise ValueError; may allocate: line 704 allocates a list
+$init: may raise ValueError; may allocate: line 743 calls u0, which allocates a list (line 9)
+$start: may raise ValueError; may allocate: line 4 calls $init, which calls u0, which allocates a list (line 9)

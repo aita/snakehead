@@ -58,23 +58,47 @@ inline std::int64_t range_at(std::int64_t start, std::int64_t step, std::uint64_
 {
     return static_cast<std::int64_t>(static_cast<std::uint64_t>(start) + i * static_cast<std::uint64_t>(step));
 }
+#if SNAKEHEAD_BIGINT
 inline Int range_size(std::uint64_t n) { return Int(static_cast<std::int64_t>(n >> 1)) * Int(2) + Int(static_cast<std::int64_t>(n & 1)); }
+using RangeInt = Int;   // what a range's bounds and places are computed in
+#else
+inline Int range_size(std::uint64_t n)
+{
+    if (n > static_cast<std::uint64_t>(detail::word_max)) [[unlikely]]
+        fault(FaultKind::OverflowError, "Python int too large to convert to C ssize_t");
+    return Int(static_cast<std::int64_t>(n));
+}
+#ifdef __SIZEOF_INT128__
+__extension__ typedef __int128 RangeInt;
+#else
+using RangeInt = std::int64_t;
+#endif
+#endif
 // range(start, stop, step)[lo:hi:by] of n values (by is not 0): its start, stop and step in out, as
 // CPython computes them (PySlice_AdjustIndices); false where one is past 64 bits
 inline bool range_slice_of(std::int64_t start, std::int64_t step, std::uint64_t n, const Bound& lo, const Bound& hi, Int by, std::int64_t (&out)[3])
 {
-    const Int size = range_size(n), low = by < Int(0) ? Int(-1) : Int(0), high = by < Int(0) ? size - Int(1) : size;
-    auto place = [&](const Bound& b, Int otherwise) {
+#if SNAKEHEAD_BIGINT
+    const RangeInt size = range_size(n), step_by = by;
+#else
+    const RangeInt size = static_cast<RangeInt>(n), step_by = by.value();
+#endif
+    const RangeInt none(0), one(1), low = step_by < none ? none - one : none, high = step_by < none ? size - one : size;
+    auto place = [&](const Bound& b, RangeInt otherwise) {
         if (!b.given)
             return otherwise;
-        const Int at = b.value < 0 ? Int(b.value) + size : Int(b.value);
+        const RangeInt at = b.value < 0 ? RangeInt(b.value) + size : RangeInt(b.value);
         return at < low ? low : high < at ? high : at;
     };
-    const Int from = place(lo, by < Int(0) ? high : low), to = place(hi, by < Int(0) ? low : high);
-    const Int values[3] = {Int(start) + from * Int(step), Int(start) + to * Int(step), Int(step) * by};
+    const RangeInt from = place(lo, step_by < none ? high : low), to = place(hi, step_by < none ? low : high);
+    const RangeInt values[3] = {RangeInt(start) + from * RangeInt(step), RangeInt(start) + to * RangeInt(step), RangeInt(step) * step_by};
     for (int i = 0; i < 3; i++) {
+#if SNAKEHEAD_BIGINT
         out[i] = values[i].clamped();
-        if (Int(out[i]) != values[i])
+#else
+        out[i] = static_cast<std::int64_t>(values[i]);
+#endif
+        if (RangeInt(out[i]) != values[i])
             return false;
     }
     return true;
@@ -97,23 +121,32 @@ bool getitem(const Any& a, const Any& key, Any& out);
 // x in a, a a str
 bool contains(const Any& a, const Any& x, bool& out);
 // x in the range of n values from start by step (a range object of dynamic code, both paths):
-// compared, not subtracted as machine integers, which may pass 64 bits
+// subtracted on unsigned bits, once x is known to be on the right side of start
 inline bool range_holds(Int x, std::int64_t start, std::int64_t step, std::uint64_t n)
 {
-    if (n == 0)
+    const std::int64_t v = x.clamped();
+    if (n == 0 || Int(v) != x || (step > 0 ? v < start : v > start))
         return false;
-    const Int d = x - Int(start);
-    const Int at = floordiv(d, Int(step));
-    return d % Int(step) == Int(0) && at >= Int(0) && at < range_size(n);
+    const auto from = static_cast<std::uint64_t>(start), at = static_cast<std::uint64_t>(v), by = static_cast<std::uint64_t>(step);
+    const std::uint64_t d = step > 0 ? at - from : from - at, stride = step > 0 ? by : 0 - by;
+    return d % stride == 0 && d / stride < n;
 }
 // range(start, stop, step)[key]: false where the key is outside
 inline bool range_item(Int key, std::int64_t start, std::int64_t step, std::uint64_t n, Int& out)
 {
+#if SNAKEHEAD_BIGINT
     if (key < Int(0))
         key = key + range_size(n);
     if (key < Int(0) || key >= range_size(n))
         return false;
     out = Int(start) + key * Int(step);
+#else
+    const std::int64_t k = key.value();
+    const std::uint64_t from_end = 0 - static_cast<std::uint64_t>(k);
+    if (k < 0 ? from_end > n : static_cast<std::uint64_t>(k) >= n)
+        return false;
+    out = Int(range_at(start, step, k < 0 ? n - from_end : static_cast<std::uint64_t>(k)));
+#endif
     return true;
 }
 
@@ -144,6 +177,9 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
 // whether CPython's type of a (a built-in one) has the attribute: hasattr()'s answer, which
 // attribute_error tells from an attribute that is not built here yet
 bool builtin_attribute(const Any& a, std::string_view name);
+// and all of them, for dir(): CPython's of the built-in type named (each between blanks), after what
+// every object has; what every object has alone for a type that is none of those
+std::string builtin_names(std::string_view type);
 
 // a slice's (or find()'s) start or stop: None, or an int, one of any size at the end it is past
 Bound bound_of(const Any& a);
@@ -187,6 +223,8 @@ struct BytesHost {
 };
 // a op b with a bytes or a bytearray on either side (false: no operation of theirs), and a op= b of
 // a bytearray changed in place
+// a + b of a str, a bytes or a bytearray and something else, once no __radd__ took it
+[[noreturn]] SNAKEHEAD_COLD void concat_error(const Any& a, const Any& b);
 bool bytes_binary(Op op, const Any& a, const Any& b, Any& out);
 bool bytes_inplace(Op op, const Any& a, const Any& b);
 Any bytes_getitem(const Any& a, const Any& key);
@@ -247,7 +285,31 @@ template <class T>
 struct AnyTo {   // an object of class T'
     using C = std::remove_pointer_t<T>;
     static inline bool fits(const Any& a) { return any_is_object<C>(a); }
-    static inline T get(const Any& a) { return static_cast<T>(a.object()); }
+    static inline T get(const Any& a)
+    {
+        if constexpr (BoxedValue<C>)
+            return *boxed_value<C>(a.object());
+        else
+            return static_cast<T>(a.object());
+    }
+};
+// ... and a member of an Enum that has a class of dynamic code beside it (any.hpp, enum_twin_)
+[[noreturn]] SNAKEHEAD_COLD void expected(const Any& a, const char* type);
+template <class E>
+inline bool is_enum(const Any& a) { return enum_position(enum_number<E>(), a) >= 0; }
+template <class E>
+E to_enum(const Any& a, const char* type)
+{
+    const int at = enum_position(enum_number<E>(), a);
+    if (at < 0)
+        expected(a, type);
+    return static_cast<E>(at);
+}
+template <class T>
+    requires (std::is_enum_v<T>)
+struct AnyTo<T> {
+    static inline bool fits(const Any& a) { return is_enum<T>(a); }
+    static inline T get(const Any& a) { return to_enum<T>(a, "an Enum's member"); }
 };
 #define SNK_ANY_TO(T, FITS, GET)                                                                                       \
     template <>                                                                                                        \
@@ -263,7 +325,9 @@ SNK_ANY_TO(str, a.kind() == Kind::Str, to_str(a));
 SNK_ANY_TO(bytes, is_bytes(a), to_bytes(a));
 SNK_ANY_TO(bytearray, is_bytearray(a), to_bytearray(a));
 SNK_ANY_TO(list<Any>, any_is_list(a), to_list(a));
-SNK_ANY_TO(tuple_of<Any>, a.type() == &tuple_type, to_tuple(a));
+// (a NamedTuple too: a tuple of its fields)
+bool is_any_tuple(const Any& a);
+SNK_ANY_TO(tuple_of<Any>, is_any_tuple(a), to_tuple(a));
 #undef SNK_ANY_TO
 template <>
 struct AnyTo<dict<str, Any>> {
@@ -273,7 +337,7 @@ struct AnyTo<dict<str, Any>> {
 // The TypeError "expected T, got U"
 [[noreturn]] SNAKEHEAD_COLD void expected(const Any& a, const char* type);
 // a, which must be a tuple of n items
-const Any& tuple_sized(const Any& a, std::int64_t n, const char* type);
+Any tuple_sized(const Any& a, std::int64_t n, const char* type);
 template <class V, std::size_t I = 0>
 V to_union(const Any& a, const char* type)
 {
@@ -294,26 +358,103 @@ V to_union(const Any& a, const char* type)
     }
 }
 template <class T>
-T* to_object(const Any& a, bool optional)
+auto to_object(const Any& a, [[maybe_unused]] bool optional) -> std::conditional_t<BoxedValue<T>, T, T*>
 {
-    if (optional && a.is_none())
-        return nullptr;
+    if constexpr (!BoxedValue<T>)
+        if (optional && a.is_none())
+            return nullptr;
     if (!any_is_object<T>(a))
         expected(a, type_short_name(&T::descriptor));
-    return static_cast<T*>(a.object());
+    if constexpr (BoxedValue<T>)
+        return *boxed_value<T>(a.object());
+    else
+        return static_cast<T*>(a.object());
 }
 // str(a) and repr(a)
 std::string text(const Any& a, bool as_str);
 // a typed list where dynamic code takes an Any (s.split()): a copy into a list[Any], as the VM's
+template <class T>
+Any boxed(const T& x);
 template <class T>
 Any box_copy(const list<T>& given)
 {
     const list<T> xs = given.stable();
     list<Any> out;
     for (const T& x : xs)
-        out.append(box(x));
+        out.append(boxed(x));
     return box(out);
 }
+// A typed value boxed for dynamic code with what it holds: a list and a tuple are copies, their
+// items boxed the same way; a null list, tuple or dict is None
+template <class T>
+Any boxed(const T& x);
+namespace boxing {
+template <class T>
+struct Boxed {
+    static Any of(const T& x) { return box(x); }
+};
+template <class T>
+struct Boxed<list<T>> {
+    static Any of(const list<T>& xs)
+    {
+        if (xs.object() == nullptr)
+            return Any();
+        if constexpr (std::is_same_v<T, Any>)
+            return box(xs);
+        else {
+            const list<T> now = xs.stable();
+            list<Any> out;
+            for (const T& x : now)
+                out.append(boxed(x));
+            return box(out);
+        }
+    }
+};
+template <class T>
+struct Boxed<tuple_of<T>> {
+    static Any of(const tuple_of<T>& xs)
+    {
+        if (xs.object() == nullptr)
+            return Any();
+        tuple_of<Any> out;
+        for (const T& x : xs)
+            out.append(boxed(x));
+        return box(out);
+    }
+};
+template <class K, class V>
+struct Boxed<dict<K, V>> {
+    static Any of(const dict<K, V>& d) { return d.object() == nullptr ? Any() : box(d); }
+};
+template <class... Ts>
+struct Boxed<std::tuple<Ts...>> {
+    static Any of(const std::tuple<Ts...>& t)
+    {
+        tuple_of<Any> out;
+        std::apply([&](const auto&... xs) { (out.append(boxed(xs)), ...); }, t);
+        return box(out);
+    }
+};
+template <class A, class B>
+struct Boxed<std::pair<A, B>> {
+    static Any of(const std::pair<A, B>& p)
+    {
+        tuple_of<Any> out;
+        out.append(boxed(p.first));
+        out.append(boxed(p.second));
+        return box(out);
+    }
+};
+template <class... Ts>
+struct Boxed<std::variant<Ts...>> {
+    static Any of(const std::variant<Ts...>& v)
+    {
+        return std::visit([](const auto& x) { return boxed(x); }, v);
+    }
+};
+}  // namespace boxing
+template <class T>
+Any boxed(const T& x) { return boxing::Boxed<T>::of(x); }
 // ... a typed list that a field holds
 template <class T>
 Any box_field_list(const list<T>& xs)
@@ -323,7 +464,7 @@ Any box_field_list(const list<T>& xs)
     list<Any> items = list<Any>::of_object(out);
     const list<T> now = xs.stable();
     for (const T& x : now)
-        items.append(box(x));
+        items.append(boxed(x));
     return Any::of_object(&FieldList::descriptor, out);
 }
 // ... and a list of dynamic code where a list[T] is expected, for a T no function below converts
@@ -351,7 +492,7 @@ struct FieldFormatter {
         std::int64_t n = 0;
         for (const char c : digits) {
             const int d = c - '0';
-            if (n > (INT64_MAX - d) / 10)
+            if (n > (detail::word_max - d) / 10)   // (sys.maxsize, as CPython's)
                 bad("Too many decimal digits in format string");
             n = n * 10 + d;
         }
@@ -473,11 +614,22 @@ list<T> to_list_by(const Any& a, const char* type, F convert)
         out.append(convert(x));
     return out;
 }
+// a tuple of dynamic code (its *args) where a tuple[T, ...] is expected
+template <class T, class F>
+tuple_of<T> to_tuple_by(const Any& a, const char* type, F convert)
+{
+    if (!is_any_tuple(a))
+        expected(a, type);
+    tuple_of<T> out;
+    for (const Any& x : to_tuple(a))
+        out.append(convert(x));
+    return out;
+}
 
 // -- the classes of dynamic code on the C++ path ---------------------------------------------
 //
 // The compiler writes one ClassTable for each class of a dynamic module: its own fields, methods
-// and class attributes (class C: x = 1, the module variable _dyncls_C__x) by name, each reached
+// and class attributes (class C: x = 1, the module variable _dyncls_C$_x) by name, each reached
 // through a function it writes, and, on the root of a chain of plain classes, where an object
 // keeps the attributes set after __init__ (`p.y = 5`: CPython's instance dict). register_class
 // files it when the program starts; getattr, setattr, a method call and the operators' dunder
@@ -493,6 +645,8 @@ struct Field {
     // of a typed list: the list it holds, after making it `set` (not null, of its type) or, with
     // `fill`, appending set's items to it
     Object* (*list_held)(Object* self, Object* set, bool fill) = nullptr;
+    // whether an object has it, of a field that may not be set yet; null: each has
+    bool (*has)(Object* self) = nullptr;
     // of a property (`set` is property_set): its setter, or null
     void (*put)(Object* self, const Any& v) = nullptr;
 };
@@ -535,7 +689,7 @@ struct DataField {
     std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash
 };
 enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8,
-                                 data_namedtuple = 16, data_frozen = 32 };   // (order: over the fields of eq; the last two: whose fields are not set)
+                                 data_tuple_bit = 16, data_frozen = 32 };   // (order: over the fields of eq; the last two: a NamedTuple, a frozen dataclass)
 
 struct ClassTable {
     const Descriptor* type;
@@ -552,6 +706,7 @@ struct ClassTable {
     const Param* init_params = nullptr;
     std::uint16_t ninit = 0;
     Any (*make)(const Any* args) = nullptr;
+    const char* init_name = "";   // as CPython's errors name it (A.__init__ of the class A it is of)
     // the methods @dataclass generates for it (DataMethod's), which the runtime runs over these
     // fields, its bases' among them
     std::uint8_t generated = 0;
@@ -563,15 +718,16 @@ struct ClassTable {
 template <class T>
 Any clone_object(const Object* o)
 {
-    const T& from = *static_cast<const T*>(o);
-    if constexpr (!std::is_copy_constructible_v<T> || std::is_abstract_v<T>)
+    if constexpr (BoxedValue<T>)
+        return box(static_cast<const ValueBox<T>*>(o)->value);
+    else if constexpr (!std::is_copy_constructible_v<T> || std::is_abstract_v<T>)
         return Any();
     else if constexpr (snakehead::detail::has_init<T>) {
         T* made = make<T>().object;
-        *made = from;
+        *made = *static_cast<const T*>(o);
         return box(static_cast<const Object*>(made));
     } else
-        return box(static_cast<const Object*>(make<T>(from)));
+        return box(static_cast<const Object*>(make<T>(*static_cast<const T*>(o))));
 }
 
 // Files a class's table (the value is for a static initialiser).
@@ -688,7 +844,7 @@ struct GenAdapter final : DynIterator {
         if constexpr (std::is_same_v<T, Any>)
             out = v;
         else
-            out = box(v);
+            out = boxed(v);
         return true;
     }
     void trace_fields(Tracer& t) const { t.edge(it); }
@@ -720,6 +876,11 @@ const Descriptor* type_of_value(const Any& a);
 // dunder method gives. A method whose result is typed bool (__eq__, __lt__) gives false and sets
 // `declined` (errors.hpp), which the dispatch clears before a call and reads after it.
 extern const Descriptor not_implemented;
+// What stands in a function's defaults for one its def computed (Semantic.Dynamic.defaults): the function
+// reads the variable that holds it. No program can name it.
+extern const Descriptor omitted;
+// Setting an attribute of a named tuple: its field, a method of its class, or a new one
+[[noreturn]] void namedtuple_set_error(std::string_view cls, std::string_view name, bool field, bool method);
 using snakehead::declined;
 // Whether a dunder method's result says that it does not take these operands
 inline bool said_no(Asking& asking, const Any& result)
@@ -743,6 +904,22 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out);
 bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
+bool collections_class(const Any& v, std::string_view base);
+// Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
+bool enum_prim(const Any& a, bool text, Any& out);
+void enum_members_given(int twin, Object* members);   // what <enum_twin> gives (any.hpp, enum_member)
+extern bool (*enum_member_value)(const Any& a, Any& out);   // the engine's read of a member's _value_
+// isinstance(a, int) and isinstance(a, str) in dynamic code, where such a member is one
+inline bool is_int(const Any& a)
+{
+    Any x;
+    return any_is_int(a) || (a.kind() == Kind::Class && enum_prim(a, false, x));
+}
+inline bool is_str(const Any& a)
+{
+    Any x;
+    return any_is_str(a) || (a.kind() == Kind::Class && enum_prim(a, true, x));
+}
 // object(): an object of its own, which a module compares with `is`
 struct PlainObject final : Object {
     static const GcType gc_type;
@@ -753,6 +930,10 @@ struct PlainObject final : Object {
 // method, or one of the dunder methods dynamic code calls by name: so that `add = xs.append` is a
 // bound method and hasattr(d, "keys") is true
 bool has_builtin_method(std::string_view type, std::string_view name);
+bool is_namedtuple_method(std::string_view name);   // what a NamedTuple has besides its class's own
+std::string unexpected_keyword_text(std::string_view shown, std::string_view given, const std::vector<std::string_view>& names);
+std::string positional_only_text(std::string_view shown, const std::string& names);
+std::string too_many_text(std::string_view shown, std::size_t lo, std::size_t hi, std::size_t given, std::size_t kwonly);
 // The operation a dunder method of a built-in type is (xs.__len__()), its operands the object and
 // the arguments; false for another name
 bool dunder_operation(std::string_view name, std::size_t nargs, Op& op);
@@ -770,6 +951,10 @@ void property_set(Object* self, const Any& v);
 [[noreturn]] SNAKEHEAD_COLD void not_callable(const Any& a);
 [[noreturn]] SNAKEHEAD_COLD void not_subscriptable(const Any& a);
 [[noreturn]] SNAKEHEAD_COLD void no_item_assignment(const Any& a);
+// a[i:j], a[i:j] = x and del a[i:j] of an a that takes none; keys: a takes other keys (a dict, an
+// object with the method), where CPython hands it a slice object, which dynamic code does not have
+enum class SliceUse { Get, Set, Del };
+[[noreturn]] SNAKEHEAD_COLD void no_slice(const Any& a, SliceUse use, bool keys);
 [[noreturn]] SNAKEHEAD_COLD void not_iterable(const Any& a);
 [[noreturn]] SNAKEHEAD_COLD void not_container(const Any& a);
 

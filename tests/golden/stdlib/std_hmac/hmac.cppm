@@ -48,43 +48,26 @@ struct HMAC : snakehead::Object {
     snakehead::Int block_size{};
     snakehead::Any dyn_attrs_{};
 
-    // L71: def __init__(self, key: bytes, msg: bytes | None = None, digestmod: Any = "") -> None:
-    // Create a new HMAC object.
-    //
-    // key: bytes, key for the keyed hash object.
-    // msg: bytes, Initial input for the hash or None.
-    // digestmod: A hash name suitable for hashlib.new(). *OR*
-    // A hashlib constructor returning a new hash object.
-    //
-    // Required as of 3.8, despite its position after the optional
-    // msg argument.  Passing it as a keyword argument is
-    // recommended, though not required for legacy API reasons.
     void init_(snakehead::bytes key, std::variant<snakehead::bytes,
                std::monostate> msg = std::variant<snakehead::bytes,
                std::monostate>{std::in_place_index<1>},
                snakehead::Any digestmod = snakehead::box(snakehead::str("")));
 
-    // L99: def name(self) -> str:
     SNK_SMALL snakehead::str name();
 
-    // L102: def update(self, msg: bytes) -> None:
-    // Feed data from msg into this hashing object.
     SNK_SMALL void update(snakehead::bytes msg);
 
-    // L106: def copy(self) -> HMAC:
     HMAC* copy();
 
-    // L117: def digest(self) -> bytes:
     snakehead::bytes digest();
 
-    // L128: def hexdigest(self) -> str:
-    // Like digest(), but returns a string of hexadecimal digits instead.
     SNK_SMALL snakehead::str hexdigest();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline snakehead::Any snk_u_ZuZuall_Zu{};
+inline snakehead::bytes snk_h_default_ZuhashZd_data{};
 
 }  // namespace snk::hmac
 
@@ -108,8 +91,7 @@ bool compare_digest(snakehead::Any a, snakehead::Any b);
 namespace snk::hmac {
 
 // L58: def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
-::snk::hashlib::Hash_* _hash(snakehead::Any digestmod,
-                             snakehead::bytes data = snakehead::bytes_literal<"">());
+::snk::hashlib::Hash_* _hash(snakehead::Any digestmod, snakehead::bytes data);
 
 }  // namespace snk::hmac
 
@@ -149,6 +131,7 @@ SNK_SMALL snakehead::bytes digest(snakehead::bytes key, snakehead::bytes msg,
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, snk_u_ZuZuall_Zu);
+    snakehead::trace(snk_h_tracer, snk_h_default_ZuhashZd_data);
 }
 
 // ../../stdlib/hmac.py's top, which the initialisation runs.
@@ -164,9 +147,11 @@ inline const snakehead::dyn::Field snk_dyn_HMAC_fields_[] = {
     {"digest_size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<HMAC*>(o)->digest_size); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<HMAC*>(o)->digest_size = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
     {"block_size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<HMAC*>(o)->block_size); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<HMAC*>(o)->block_size = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_HMAC_params0_[] = {{"msg", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_HMAC_params0_[] = {{"key", 0, false}, {"msg", 0, true}, {"digestmod", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_HMAC_params1_[] = {{"msg", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_HMAC_methods_[] = {
-    {"update", snk_dyn_HMAC_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<HMAC*>(o)->update(snakehead::dyn::to_bytes(a[0])); return snakehead::Any(); }},
+    {"__init__", snk_dyn_HMAC_params0_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<HMAC*>(o)->init_(snakehead::dyn::to_bytes(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::bytes, std::monostate>>(std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(a[1], "bytes | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[2])); return snakehead::Any(); }},
+    {"update", snk_dyn_HMAC_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<HMAC*>(o)->update(snakehead::dyn::to_bytes(a[0])); return snakehead::Any(); }},
     {"copy", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<HMAC*>(o)->copy()); }},
     {"digest", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<HMAC*>(o)->digest()); }},
     {"hexdigest", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<HMAC*>(o)->hexdigest()); }},
@@ -175,7 +160,7 @@ inline const snakehead::dyn::Field snk_dyn_HMAC_attrs_[] = {
     {"name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<HMAC*>(o)->name()); }, &snakehead::dyn::property_set},
 };
 inline const snakehead::dyn::Param snk_dyn_HMAC_init_[] = {{"key", 0, false}, {"msg", 0, true}, {"digestmod", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_HMAC_{&HMAC::descriptor, snk_dyn_HMAC_fields_, 4, snk_dyn_HMAC_methods_, 4, snk_dyn_HMAC_attrs_, 1, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HMAC*>(o)->dyn_attrs_; }, snk_dyn_HMAC_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<HMAC>(), snakehead::dyn::to_bytes(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::bytes, std::monostate>>(std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(a[1], "bytes | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[2])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<HMAC>};
+inline const snakehead::dyn::ClassTable snk_dyn_HMAC_{&HMAC::descriptor, snk_dyn_HMAC_fields_, 4, snk_dyn_HMAC_methods_, 5, snk_dyn_HMAC_attrs_, 1, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HMAC*>(o)->dyn_attrs_; }, snk_dyn_HMAC_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<HMAC>(), snakehead::dyn::to_bytes(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::bytes, std::monostate>>(std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(a[1], "bytes | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str(""))) : a[2])))); }, "HMAC.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<HMAC>};
 inline const bool snk_dyn_HMAC_registered_ = snakehead::dyn::register_class(&snk_dyn_HMAC_);
 
 }  // namespace snk::hmac

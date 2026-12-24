@@ -116,16 +116,16 @@ void round_trips()
     snakehead::Int good = 0;
     snakehead::shadow::root<1>(snk_roots_, good);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{0, 1, 2, 100, 5000, 40000};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_3);
-        for (snakehead::Int size : snk_held_3) {
+        auto&& snk_held_5 = snakehead::list<snakehead::Int>{0, 1, 2, 100, 5000, 40000};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_5);
+        for (snakehead::Int size : snk_held_5) {
             snakehead::shadow::root<3>(snk_roots_, size);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(41);
             {
-                auto&& snk_held_4 = snakehead::list<snakehead::Int>{1, 4, 256};
-                snakehead::shadow::root<4>(snk_roots_, snk_held_4);
-                for (snakehead::Int kinds : snk_held_4) {
+                auto&& snk_held_6 = snakehead::list<snakehead::Int>{1, 4, 256};
+                snakehead::shadow::root<4>(snk_roots_, snk_held_6);
+                for (snakehead::Int kinds : snk_held_6) {
                     snakehead::shadow::root<5>(snk_roots_, kinds);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(42);
@@ -133,16 +133,16 @@ void round_trips()
                     snakehead::shadow::root<6>(snk_roots_, data);
                     SNK_CHECK(43);
                     {
-                        auto&& snk_held_5 = snakehead::list<snakehead::Int>{-1, 0, 1, 5, 9};
-                        snakehead::shadow::root<7>(snk_roots_, snk_held_5);
-                        for (snakehead::Int level : snk_held_5) {
+                        auto&& snk_held_7 = snakehead::list<snakehead::Int>{-1, 0, 1, 5, 9};
+                        snakehead::shadow::root<7>(snk_roots_, snk_held_7);
+                        for (snakehead::Int level : snk_held_7) {
                             snakehead::shadow::root<8>(snk_roots_, level);
                             snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(44);
                             {
-                                auto&& snk_held_6 = snakehead::list<snakehead::Int>{15, 9, -15, 31};
-                                snakehead::shadow::root<9>(snk_roots_, snk_held_6);
-                                for (snakehead::Int wbits : snk_held_6) {
+                                auto&& snk_held_8 = snakehead::list<snakehead::Int>{15, 9, -15, 31};
+                                snakehead::shadow::root<9>(snk_roots_, snk_held_8);
+                                for (snakehead::Int wbits : snk_held_8) {
                                     snakehead::shadow::root<10>(snk_roots_, wbits);
                                     snakehead::shadow::safe_point();
                                     SNK_SAFEPOINT(45);
@@ -168,13 +168,13 @@ void round_trips()
                         }
                     }
                     {
-                        auto&& snk_held_7 = snakehead::list<snakehead::Int>{::snk::zlib::Z_DEFAULT_STRATEGY,
+                        auto&& snk_held_9 = snakehead::list<snakehead::Int>{::snk::zlib::Z_DEFAULT_STRATEGY,
                                                                             ::snk::zlib::Z_FILTERED,
                                                                             ::snk::zlib::Z_HUFFMAN_ONLY,
                                                                             ::snk::zlib::Z_RLE,
                                                                             ::snk::zlib::Z_FIXED};
-                        snakehead::shadow::root<12>(snk_roots_, snk_held_7);
-                        for (snakehead::Int strategy : snk_held_7) {
+                        snakehead::shadow::root<12>(snk_roots_, snk_held_9);
+                        for (snakehead::Int strategy : snk_held_9) {
                             snakehead::shadow::root<13>(snk_roots_, strategy);
                             snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(48);
@@ -397,19 +397,19 @@ void damaged()
     snakehead::Int _;
     snakehead::shadow::root<1>(snk_roots_, _);
     {
-        auto&& snk_held_9 = snakehead::list<std::pair<snakehead::bytes, snakehead::Int>>{std::pair<snakehead::bytes,
-                                                                                         snakehead::Int>{::snk::std_zlib::STREAM, 15},
-                                                                                         std::pair<snakehead::bytes,
-                                                                                         snakehead::Int>{::snk::std_zlib::RAW, -15},
-                                                                                         std::pair<snakehead::bytes,
-                                                                                         snakehead::Int>{::snk::std_zlib::GZIP, 31},
-                                                                                         std::pair<snakehead::bytes,
-                                                                                         snakehead::Int>{::snk::std_zlib::GZIP, 47}};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_9);
-        for (auto snk_held_8 : snk_held_9) {
-            snakehead::shadow::root<3>(snk_roots_, snk_held_8);
+        auto&& snk_held_11 = snakehead::list<std::pair<snakehead::bytes, snakehead::Int>>{std::pair<snakehead::bytes,
+                                                                                          snakehead::Int>{::snk::std_zlib::STREAM, 15},
+                                                                                          std::pair<snakehead::bytes,
+                                                                                          snakehead::Int>{::snk::std_zlib::RAW, -15},
+                                                                                          std::pair<snakehead::bytes,
+                                                                                          snakehead::Int>{::snk::std_zlib::GZIP, 31},
+                                                                                          std::pair<snakehead::bytes,
+                                                                                          snakehead::Int>{::snk::std_zlib::GZIP, 47}};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_11);
+        for (auto snk_held_10 : snk_held_11) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_10);
             snakehead::shadow::safe_point();
-            auto& [stream, wbits] = snk_held_8;
+            auto& [stream, wbits] = snk_held_10;
             SNK_SAFEPOINT(94);
             // L95: print(outcome(stream, wbits), outcome(stream + b"more", wbits))
             snakehead::str outcome_1 = ::snk::std_zlib::outcome(stream, wbits);
@@ -475,11 +475,11 @@ void damaged()
                 }
             }
             {
-                auto&& snk_held_10 = snakehead::list<snakehead::Int>{0, 1, 2, 10,
+                auto&& snk_held_12 = snakehead::list<snakehead::Int>{0, 1, 2, 10,
                                                                      snakehead::floordiv64(snakehead::len(stream).value(), 2),
                                                                      snakehead::len(stream).value() - 1};
-                snakehead::shadow::root<10>(snk_roots_, snk_held_10);
-                for (snakehead::Int cut : snk_held_10) {
+                snakehead::shadow::root<10>(snk_roots_, snk_held_12);
+                for (snakehead::Int cut : snk_held_12) {
                     snakehead::shadow::root<11>(snk_roots_, cut);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(101);
@@ -706,9 +706,9 @@ void objects()
     snakehead::bytes packed;
     snakehead::shadow::root<24>(snk_roots_, packed);
     {
-        auto&& snk_held_11 = snakehead::list<snakehead::Int>{15, -15};
-        snakehead::shadow::root<25>(snk_roots_, snk_held_11);
-        for (snakehead::Int wbits : snk_held_11) {
+        auto&& snk_held_13 = snakehead::list<snakehead::Int>{15, -15};
+        snakehead::shadow::root<25>(snk_roots_, snk_held_13);
+        for (snakehead::Int wbits : snk_held_13) {
             snakehead::shadow::root<26>(snk_roots_, wbits);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(137);
@@ -746,9 +746,9 @@ void objects()
             bool snk_u_9 = decompress_6 == ::snk::std_zlib::TEXT_;
             snakehead::print(snk_u_8, snk_u_9);
             {
-                auto&& snk_held_12 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"other words">()};
-                snakehead::shadow::root<32>(snk_roots_, snk_held_12);
-                for (snakehead::bytes zdict : snk_held_12) {
+                auto&& snk_held_14 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"other words">()};
+                snakehead::shadow::root<32>(snk_roots_, snk_held_14);
+                for (snakehead::bytes zdict : snk_held_14) {
                     snakehead::shadow::root<33>(snk_roots_, zdict);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(141);
@@ -796,11 +796,11 @@ void objects()
     SNK_CHECK(149);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_13 = snakehead::list<snakehead::bytes>{packed,
+        auto&& snk_held_15 = snakehead::list<snakehead::bytes>{packed,
                                                                snakehead::bytes_literal<"\000">() * 9};
-        snakehead::shadow::root<39>(snk_roots_, snk_held_13);
+        snakehead::shadow::root<39>(snk_roots_, snk_held_15);
         snakehead::shadow::safe_point();
-        for (snakehead::bytes data : snk_held_13) {
+        for (snakehead::bytes data : snk_held_15) {
             snakehead::shadow::root<40>(snk_roots_, data);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(150);
@@ -956,9 +956,9 @@ void checksums()
     SNK_CHECK(200);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_14 = snakehead::list<snakehead::Int>{0, 1, 5, 4000, 70000};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_14);
-        for (snakehead::Int size : snk_held_14) {
+        auto&& snk_held_16 = snakehead::list<snakehead::Int>{0, 1, 5, 4000, 70000};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_16);
+        for (snakehead::Int size : snk_held_16) {
             snakehead::shadow::root<2>(snk_roots_, size);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(201);

@@ -20,7 +20,7 @@ SNK_SMALL snakehead::str Loud::str_()
     static constexpr snakehead::Function fn_{"__str__", "exception_in_args_text.py", 5};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "loud";
 }
 
@@ -30,7 +30,7 @@ SNK_SMALL snakehead::str Loud::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "exception_in_args_text.py", 8};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "Loud!";
 }
 

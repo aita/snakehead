@@ -9,6 +9,7 @@
 module;
 
 #include <cstdint>
+#include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -33,7 +34,7 @@ struct Node : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L18: class Joiner[T: (str, int)]:
+// L18: class Joiner[T: (str, bytes)]:
 template <class T>
 struct Joiner : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -56,7 +57,7 @@ template <class T> void Joiner<T>::init_(T sep)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_collected.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->sep = snakehead::stored<T>(this, sep);
 }
 
@@ -145,7 +146,7 @@ template <class T> const snakehead::Descriptor Joiner<T>::descriptor{"Joiner", n
 // L31: def length(self, x: T, k: int) -> int:
 template <> snakehead::Int Joiner<snakehead::str>::length(snakehead::str x, snakehead::Int k);
 // L31: def length(self, x: T, k: int) -> int:
-template <> snakehead::Int Joiner<snakehead::Int>::length(snakehead::Int x, snakehead::Int k);
+template <> snakehead::Int Joiner<snakehead::bytes>::length(snakehead::bytes x, snakehead::Int k);
 
 // L11: def churn(n: int) -> int:
 snakehead::Int churn(snakehead::Int n);

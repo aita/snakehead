@@ -292,7 +292,7 @@ snakehead::Int twice_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"twice", "opt_simplify.py", 71};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 2 * x;
 }
 
@@ -472,7 +472,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "opt_simplify.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::opt_simplify::DEBUG = false;
 }
 

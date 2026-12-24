@@ -55,6 +55,11 @@ type ty =
       (** Literal[...]: some values of int, str, bool or an Enum (the first type), in a canonical
           order. A storage type, as a fixed-width one is: a value of it reads as the underlying
           type (Widen), and C++ holds it as that type *)
+  | TMaybe of ty
+      (** `T | Any`, as typeshed types what is a T or None but seldom None (Match.group()): a T or
+          None. A storage type, as a Literal is: a value of it is held as a `T | None` and reads
+          as one (Widen), and as a T where a T is needed, None there raising what CPython does
+          (NotNone) *)
 
 and dview = VKeys | VValues | VItems
 
@@ -341,7 +346,9 @@ and edesc =
           tuple[T, ...]): each a value, or (true) a list or tuple spread out (`*xs`) *)
   | Format of fpart list
   | ToFloat of expr  (** an int used as a float *)
-  | Widen of expr  (** a fixed-width value read as an int or a float *)
+  | Widen of expr
+      (** a value of a storage type read as what it holds: a fixed-width value as an int or a float,
+          a Literal's as its type's, a TMaybe's as a `T | None` (or a `T | None` stored as one) *)
   | ToUnion of int * expr  (** a value as the union's member with this index *)
   | WidenUnion of expr  (** a union of some of the members as the union: the member it holds *)
   | UnionCast of expr  (** a union local narrowed to some of its members, as the union of those *)
@@ -387,6 +394,8 @@ and none_use =
   | Passed  (** passed on or stored: a TypeError (4.3 row 11) *)
   | Attr of string  (** its attribute or method read: CPython's AttributeError *)
   | AttrStore of string  (** its attribute stored: CPython's AttributeError for a store *)
+  | KeyOf  (** a TMaybe's value looked up in a dict of Ts: CPython's KeyError *)
+  | Raises of string  (** a TMaybe's value where a T is needed: a TypeError with this text *)
 
 and const = {
   kname : string;
@@ -648,9 +657,22 @@ let may_change (x : expr) = match x.e with
    inventory.StockError); not the first module's, which runs as __main__. *)
 let mod_pynames : (string, string) Hashtbl.t = Hashtbl.create 8
 
+(* ... as its classes say it *)
+let class_module (c : cls) =
+  match Hashtbl.find_opt mod_pynames c.cmod with
+  | Some "re._constants" -> Some "re"   (* re.PatternError's own __module__ = "re" *)
+  | m -> m
+
+(* A function's name as its own code and errors say it: a built-in as a value (stdlib/_dyn_builtins.py)
+   is max, where the module calls it max_ *)
+let built_ins_module = "_dyn_builtins"
+let func_shown (f : func) =
+  let n = String.length f.name in
+  if f.fmod = built_ins_module && n > 1 && f.name.[n - 1] = '_' then String.sub f.name 0 (n - 1) else f.name
+
 (* A class's name as CPython prints an uncaught exception of it. *)
 let exc_type_name (c : cls) =
-  match Hashtbl.find_opt mod_pynames c.cmod with Some p -> p ^ "." ^ c.cname | None -> c.cname
+  match class_module c with Some p -> p ^ "." ^ c.cname | None -> c.cname
 
 (* Each host class's Python module (its stub's), by its C++ name. Lifetime: the process (a
    stub is read once). *)
@@ -748,7 +770,7 @@ let py_module_of (c : cls) =
   match c.chost with
   | Some q -> Option.value (Hashtbl.find_opt host_pymods q) ~default:""
   | None when c.cbuiltin -> "builtins"
-  | None -> Option.value (Hashtbl.find_opt mod_pynames c.cmod) ~default:"__main__"
+  | None -> Option.value (class_module c) ~default:"__main__"
 
 (* A type id as the runtime makes it (snakehead::type_id): FNV-1a, 64 bits, of "module.name". *)
 let type_id md name =
@@ -919,6 +941,7 @@ let rec ty_name = function
   | TType t -> "type[" ^ ty_name t ^ "]"
   | TLiteral (_, []) -> "Never"
   | TLiteral (b, ls) -> "Literal[" ^ String.concat ", " (List.map (lit_name b) ls) ^ "]"
+  | TMaybe t -> ty_name t ^ " | Any"
 
 (* A Literal's value as Python writes it (mypy's form: 'a', 1, True, Color.RED). *)
 and lit_name b = function
@@ -941,16 +964,39 @@ let fixed_is_float = function F32 | F64 -> true | _ -> false
 (* The range of a fixed-width integer type. *)
 let fixed_range = function
   | I8 -> (-128L, 127L) | I16 -> (-32768L, 32767L) | I32 -> (-2147483648L, 2147483647L)
-  | I64 -> (Int64.min_int, Int64.max_int)
-  | U8 -> (0L, 255L) | U16 -> (0L, 65535L) | U32 -> (0L, 4294967295L)
-  | U64 -> (0L, Int64.max_int)   (* what an int can hold; a u64 itself goes up to 2**64 - 1 *)
+  | I64 -> (Syntax.Int_mode.min_value (), Syntax.Int_mode.max_value ())
+  | U8 -> (0L, 255L) | U16 -> (0L, 65535L) | U32 -> (0L, Int64.min 4294967295L (Syntax.Int_mode.max_value ()))
+  | U64 -> (0L, Syntax.Int_mode.max_value ())   (* what an int can hold; a u64 itself goes up to 2**64 - 1 *)
   | F32 | F64 -> (0L, 0L)
+
+(* Whether a value of the width may be none an int holds (SPEC.md 3.3): a u64; with an int of 32 bits an i64 and a u32
+   too. A comparison, a print or a division then takes the fixed-width value itself, and any other
+   read as an int is tested where an int has a fixed size (OverflowError). *)
+let past_int k = k = U64 || (Syntax.Int_mode.narrow () && (k = I64 || k = U32))
 
 (* What a fixed-width value reads as. *)
 let widened = function F32 | F64 -> TFloat | _ -> TInt
 
+(* A type whose values are pointers (an object, a generator, a function...): `T | None` of it
+   is a null pointer. *)
+let is_reference = function
+  | TClass c -> not c.value
+  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TFunc _ | TType _ -> true
+  | _ -> false
+
+(* What a `T | Any` (TMaybe) is held as: a `T | None`. *)
+let or_none = function
+  | (TOptional _ | TNone) as t -> t
+  | TUnion ts when List.mem TNone ts -> TUnion ts
+  | TUnion ts -> TUnion (ts @ [ TNone ])
+  | t -> if is_reference t then TOptional t else TUnion [ t; TNone ]
+
+(* (a `T | Any` is the type a `T | None` is: mypy takes either for the other, inside a container
+   too, and they are held alike) *)
 let rec equal_ty a b =
   match (a, b) with
+  | TMaybe x, _ -> equal_ty (or_none x) b
+  | _, TMaybe y -> equal_ty a (or_none y)
   | TList x, TList y | TArray x, TArray y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y | TCoro x, TCoro y | TJob x, TJob y -> equal_ty x y
   | TGen (a, b, c), TGen (d, e, f) -> equal_ty a d && equal_ty b e && equal_ty c f
   | TGen _, _ | _, TGen _ -> false
@@ -974,7 +1020,7 @@ let rec equal_ty a b =
 let rec mentions_var n = function
   | TVar m -> m = n
   | TClass c -> List.exists (mentions_var n) c.targs
-  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> mentions_var n t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t | TMaybe t -> mentions_var n t
   | TGen (y, s, r) -> List.exists (mentions_var n) [ y; s; r ]
   | TDict (a, b) | TDictView (_, a, b) -> mentions_var n a || mentions_var n b
   | TTuple ts | TUnion ts -> List.exists (mentions_var n) ts
@@ -999,15 +1045,15 @@ let self_inside = function
 let rec has_type_var = function
   | TVar _ -> true
   | TClass c -> List.exists has_type_var c.targs
-  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> has_type_var t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t | TMaybe t -> has_type_var t
   | TGen (y, s, r) -> List.exists has_type_var [ y; s; r ]
   | TDict (a, b) | TDictView (_, a, b) -> has_type_var a || has_type_var b
   | TTuple ts | TUnion ts -> List.exists has_type_var ts
   | TFunc (ps, r) -> List.exists has_type_var ps || has_type_var r
   | _ -> false
 
-(* A Literal type as the type C++ holds it as; other types as they are. *)
-let base_ty = function TLiteral (b, _) -> b | t -> t
+(* A Literal type or a `T | Any` as the type C++ holds it as; other types as they are. *)
+let base_ty = function TLiteral (b, _) -> b | TMaybe t -> or_none t | t -> t
 
 
 let is_flag (en : enum_) = en.ekind = EFlag || en.ekind = EIntFlag
@@ -1064,7 +1110,7 @@ let nt_ordered c =
 (* The user classes a type names (their definitions), onto [acc]. *)
 let rec classes_in_ty acc = function
   | TClass c when not c.cbuiltin -> generic_of c :: List.fold_left classes_in_ty acc c.targs
-  | TList t | TTupleOf t | TOptional t | TIter t | TSet t | TFrozenSet t -> classes_in_ty acc t
+  | TList t | TTupleOf t | TOptional t | TMaybe t | TIter t | TSet t | TFrozenSet t -> classes_in_ty acc t
   | TTuple ts | TUnion ts -> List.fold_left classes_in_ty acc ts
   | TDict (k, v) | TDictView (_, k, v) -> classes_in_ty (classes_in_ty acc k) v
   | TFunc (ps, r) -> List.fold_left classes_in_ty acc (r :: ps)
@@ -1416,6 +1462,18 @@ let sub_blocks (s : stmt) = stmt_blocks s @ List.concat_map comp_blocks (stmt_ex
 let rec exists_stmt p (s : stmt) = p s || List.exists (List.exists (exists_stmt p)) (sub_blocks s)
 let rec iter_stmt f (s : stmt) = f s; List.iter (List.iter (iter_stmt f)) (sub_blocks s)
 let rec fold_stmt f acc (s : stmt) = List.fold_left (List.fold_left (fold_stmt f)) (f acc s) (sub_blocks s)
+
+(* The variables a statement assigns or deletes itself, its nested blocks' left out: every
+   constructor is named, so that a new one that binds has to say so here. (A handler's name in
+   [Raise] is read.) *)
+let binds (s : stmt) : var list =
+  match s.s with
+  | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> [ v ]
+  | Unpack (vs, _) -> vs
+  | With (_, v, _, _, _) | Yield (_, v) | YieldFrom (_, v) | Await (_, v) -> Option.to_list v
+  | Try (_, hs, _, _) -> List.concat_map (fun h -> Option.to_list h.hvar @ Option.to_list h.hunbind) hs
+  | SetField _ | SetIndex _ | AugField _ | AugIndex _ | ExprStmt _ | If _ | While _ | Return _ | Break | Continue | Pass | Raise _
+  | SuperInit | BaseInit _ -> []
 
 (* Every expression a block holds, its nested blocks' included. *)
 let rec block_exprs (b : stmt list) =

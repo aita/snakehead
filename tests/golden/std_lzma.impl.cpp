@@ -112,7 +112,7 @@ snakehead::str chain(std::variant<snakehead::list<snakehead::Any>, std::monostat
             } else {
                 // L22: back = lzma.decompress(packed)
                 snakehead::bytes decompress_2 = ::snk::lzma::decompress(packed,
-                                                                        ::snk::lzma::snk_h_default_decompress_format,
+                                                                        ::snk::lzma::snk_h_default_decompressZd_format,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         std::variant<snakehead::list<snakehead::Any>,
@@ -217,18 +217,18 @@ void main()
     snakehead::Int at;
     snakehead::shadow::root<14>(snk_roots_, at);
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"">(),
+        auto&& snk_held_6 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"">(),
                                                               snakehead::bytes_literal<"a">(), text,
                                                               noise,
                                                               snakehead::bytes_literal<"\000">() * 100000};
-        snakehead::shadow::root<15>(snk_roots_, snk_held_4);
+        snakehead::shadow::root<15>(snk_roots_, snk_held_6);
         snakehead::shadow::safe_point();
-        for (snakehead::bytes data : snk_held_4) {
+        for (snakehead::bytes data : snk_held_6) {
             snakehead::shadow::root<16>(snk_roots_, data);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(32);
             {
-                auto&& snk_held_6 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{std::pair<snakehead::Int,
+                auto&& snk_held_8 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{std::pair<snakehead::Int,
                                                                                                snakehead::Int>{::snk::lzma::FORMAT_XZ, -1},
                                                                                                std::pair<snakehead::Int,
                                                                                                snakehead::Int>{::snk::lzma::FORMAT_XZ, ::snk::lzma::CHECK_NONE},
@@ -238,11 +238,11 @@ void main()
                                                                                                snakehead::Int>{::snk::lzma::FORMAT_XZ, ::snk::lzma::CHECK_SHA256},
                                                                                                std::pair<snakehead::Int,
                                                                                                snakehead::Int>{::snk::lzma::FORMAT_ALONE, -1}};
-                snakehead::shadow::root<17>(snk_roots_, snk_held_6);
-                for (auto snk_held_5 : snk_held_6) {
-                    snakehead::shadow::root<18>(snk_roots_, snk_held_5);
+                snakehead::shadow::root<17>(snk_roots_, snk_held_8);
+                for (auto snk_held_7 : snk_held_8) {
+                    snakehead::shadow::root<18>(snk_roots_, snk_held_7);
                     snakehead::shadow::safe_point();
-                    auto& [format, check] = snk_held_5;
+                    auto& [format, check] = snk_held_7;
                     SNK_SAFEPOINT(33);
                     snakehead::shadow::root<10>(snk_roots_,
                                                 c = snakehead::init_rooted(lzmacompressor_obj.make(), format, check, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
@@ -315,7 +315,7 @@ void main()
                     snakehead::shadow::unroot<26>(snk_roots_);
                     snakehead::shadow::unroot<25>(snk_roots_);
                     snakehead::shadow::root<12>(snk_roots_,
-                                                d = snakehead::init_rooted(lzmadecompressor_obj.make(), ::snk::lzma::snk_h_default_LZZMADecompressor_ZuZuinit_ZuZuformat, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
+                                                d = snakehead::init_rooted(lzmadecompressor_obj.make(), ::snk::lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
                     SNK_CHECK(37);
                     snakehead::Int first = d->check;
                     snakehead::shadow::root<27>(snk_roots_, first);
@@ -332,7 +332,7 @@ void main()
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(40);
                         // L41: got += d.decompress(packed[at:at + 401])
-                        snakehead::bytes decompress_1 = d->decompress(packed.slice(at, at + 401),
+                        snakehead::bytes decompress_1 = d->decompress(packed.slice(at, at.value() + 401),
                                                                       -1);
                         snakehead::shadow::root<14>(snk_roots_, at);
                         SNK_CHECK(41);
@@ -348,16 +348,16 @@ void main()
                 }
             }
             {
-                auto&& snk_held_7 = snakehead::list<snakehead::Int>{1, 4,
+                auto&& snk_held_9 = snakehead::list<snakehead::Int>{1, 4,
                                                                     6 | ::snk::lzma::PRESET_EXTREME};
-                snakehead::shadow::root<29>(snk_roots_, snk_held_7);
-                for (snakehead::Int preset : snk_held_7) {
+                snakehead::shadow::root<29>(snk_roots_, snk_held_9);
+                for (snakehead::Int preset : snk_held_9) {
                     snakehead::shadow::root<30>(snk_roots_, preset);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(45);
                     // L46: print(preset, lzma.decompress(lzma.compress(data, preset=preset)) == data)
                     snakehead::bytes compress_3 = ::snk::lzma::compress(data,
-                                                                        ::snk::lzma::snk_h_default_compress_format,
+                                                                        ::snk::lzma::snk_h_default_compressZd_format,
                                                                         -1,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<0>, preset},
@@ -365,7 +365,7 @@ void main()
                                                                         std::monostate>{std::in_place_index<1>});
                     SNK_CHECK(46);
                     snakehead::bytes decompress_2 = ::snk::lzma::decompress(compress_3,
-                                                                            ::snk::lzma::snk_h_default_decompress_format,
+                                                                            ::snk::lzma::snk_h_default_decompressZd_format,
                                                                             std::variant<snakehead::Int,
                                                                             std::monostate>{std::in_place_index<1>},
                                                                             std::variant<snakehead::list<snakehead::Any>,
@@ -380,10 +380,10 @@ void main()
         }
     }
     snakehead::shadow::root<11>(snk_roots_,
-                                packed = ::snk::lzma::compress(text, ::snk::lzma::snk_h_default_compress_format, -1, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
+                                packed = ::snk::lzma::compress(text, ::snk::lzma::snk_h_default_compressZd_format, -1, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
     SNK_CHECK(47);
     snakehead::shadow::root<12>(snk_roots_,
-                                d = snakehead::init_rooted(lzmadecompressor_obj_1.make(), ::snk::lzma::snk_h_default_LZZMADecompressor_ZuZuinit_ZuZuformat, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
+                                d = snakehead::init_rooted(lzmadecompressor_obj_1.make(), ::snk::lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> steps;
@@ -407,7 +407,7 @@ void main()
     snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<12>(snk_roots_,
-                                d = snakehead::init_rooted(lzmadecompressor_obj_2.make(), ::snk::lzma::snk_h_default_LZZMADecompressor_ZuZuinit_ZuZuformat, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
+                                d = snakehead::init_rooted(lzmadecompressor_obj_2.make(), ::snk::lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input, d.decompress(b"") == text, d.eof)
@@ -435,7 +435,7 @@ void main()
     snakehead::shadow::safe_point();
     // L57: print(lzma.decompress(packed + packed) == text * 2, lzma.decompress(packed + b"no stream at all") == text)
     snakehead::bytes decompress_7 = ::snk::lzma::decompress(packed + packed,
-                                                            ::snk::lzma::snk_h_default_decompress_format,
+                                                            ::snk::lzma::snk_h_default_decompressZd_format,
                                                             std::variant<snakehead::Int,
                                                             std::monostate>{std::in_place_index<1>},
                                                             std::variant<snakehead::list<snakehead::Any>,
@@ -447,7 +447,7 @@ void main()
     snakehead::shadow::unroot<36>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::bytes decompress_8 = ::snk::lzma::decompress(packed + snakehead::bytes_literal<"no stream at all">(),
-                                                            ::snk::lzma::snk_h_default_decompress_format,
+                                                            ::snk::lzma::snk_h_default_decompressZd_format,
                                                             std::variant<snakehead::Int,
                                                             std::monostate>{std::in_place_index<1>},
                                                             std::variant<snakehead::list<snakehead::Any>,
@@ -548,10 +548,10 @@ void main()
     snakehead::shadow::unroot<46>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_8 = snakehead::list<snakehead::Int>{0, 3, 6, 12, 40,
-                                                            snakehead::len(packed).value() - 1};
-        snakehead::shadow::root<48>(snk_roots_, snk_held_8);
-        for (snakehead::Int at_item_1 : snk_held_8) {
+        auto&& snk_held_10 = snakehead::list<snakehead::Int>{0, 3, 6, 12, 40,
+                                                             snakehead::len(packed).value() - 1};
+        snakehead::shadow::root<48>(snk_roots_, snk_held_10);
+        for (snakehead::Int at_item_1 : snk_held_10) {
             snakehead::shadow::root<49>(snk_roots_, at_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<14>(snk_roots_, at = at_item_1);
@@ -560,10 +560,10 @@ void main()
             snakehead::bytes tmp_2 = packed.slice(0, at);
             snakehead::shadow::root<50>(snk_roots_, tmp_2);
             snakehead::shadow::root<14>(snk_roots_, at);
-            snakehead::bytes tmp_3 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{packed[at] ^ 64});
+            snakehead::bytes tmp_3 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{packed[at].value() ^ 64});
             snakehead::shadow::root<51>(snk_roots_, tmp_3);
             SNK_CHECK(62);
-            snakehead::str tried_12 = ::snk::std_lzma::tried(tmp_2 + tmp_3 + packed.slice(at + 1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+            snakehead::str tried_12 = ::snk::std_lzma::tried(tmp_2 + tmp_3 + packed.slice(at.value() + 1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
                                                              ::snk::lzma::FORMAT_AUTO,
                                                              std::variant<snakehead::Int,
                                                              std::monostate>{std::in_place_index<1>});
@@ -580,7 +580,7 @@ void main()
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     snakehead::bytes decompress_9 = ::snk::lzma::decompress(tmp_4,
-                                                            ::snk::lzma::snk_h_default_decompress_format,
+                                                            ::snk::lzma::snk_h_default_decompressZd_format,
                                                             std::variant<snakehead::Int,
                                                             std::monostate>{std::in_place_index<1>},
                                                             std::variant<snakehead::list<snakehead::Any>,
@@ -593,7 +593,7 @@ void main()
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     snakehead::bytes decompress_10 = ::snk::lzma::decompress(tmp_5,
-                                                             ::snk::lzma::snk_h_default_decompress_format,
+                                                             ::snk::lzma::snk_h_default_decompressZd_format,
                                                              std::variant<snakehead::Int,
                                                              std::monostate>{std::in_place_index<1>},
                                                              std::variant<snakehead::list<snakehead::Any>,
@@ -717,17 +717,17 @@ void main()
         for (; turn < turn_end_1; turn++) {
             snakehead::shadow::safe_point();
             snakehead::shadow::root<10>(snk_roots_,
-                                        c = snakehead::init_rooted(lzmacompressor_obj_1.make(), ::snk::lzma::snk_h_default_LZZMACompressor_ZuZuinit_ZuZuformat, -1, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
+                                        c = snakehead::init_rooted(lzmacompressor_obj_1.make(), ::snk::lzma::snk_h_default_LZZMACompressorZd_ZuZuinit_ZuZd_format, -1, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
             SNK_CHECK(83);
             snakehead::shadow::root<12>(snk_roots_,
-                                        d = snakehead::init_rooted(lzmadecompressor_obj_3.make(), ::snk::lzma::snk_h_default_LZZMADecompressor_ZuZuinit_ZuZuformat, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
+                                        d = snakehead::init_rooted(lzmadecompressor_obj_3.make(), ::snk::lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}));
             SNK_CHECK(84);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
                     if (turn == 0) {
                         ::snk::lzma::compress(snakehead::bytes_literal<"">(),
-                                              ::snk::lzma::snk_h_default_compress_format, -1,
+                                              ::snk::lzma::snk_h_default_compressZd_format, -1,
                                               std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<0>, 10},
                                               std::variant<snakehead::list<snakehead::Any>,
@@ -795,7 +795,7 @@ void main()
                         SNK_CHECK(108);
                     } else if (turn == 8) {
                         ::snk::lzma::compress(snakehead::bytes_literal<"">(),
-                                              ::snk::lzma::snk_h_default_compress_format, -1,
+                                              ::snk::lzma::snk_h_default_compressZd_format, -1,
                                               std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<0>, 1},
                                               std::variant<snakehead::list<snakehead::Any>,
@@ -804,7 +804,7 @@ void main()
                         SNK_CHECK(110);
                     } else if (turn == 9) {
                         ::snk::lzma::compress(snakehead::bytes_literal<"">(),
-                                              ::snk::lzma::snk_h_default_compress_format, 99,
+                                              ::snk::lzma::snk_h_default_compressZd_format, 99,
                                               std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<1>},
                                               std::variant<snakehead::list<snakehead::Any>,

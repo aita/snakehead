@@ -60,7 +60,7 @@ ANY = TAny()
 
 HASHABLE_KINDS = (
     "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object by its __hash__ or its "
-    "identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses"
+    "identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses, or of classes that share a base's __eq__"
 )
 
 
@@ -149,6 +149,21 @@ def eq_dispatches(c: Cls) -> bool:
     """Whether == on a dataclass's static type compares as CPython: no class below it has an __eq__ written there, which the
     generated one would not dispatch to."""
     return all(s is generic_of(c) or not writes(s, "__eq__") for s in subtree(c))
+
+
+def eq_family(c: Cls) -> Cls | None:
+    """The class at the top of c's bases with an __eq__ of its own, which takes an object of that class: what two objects of
+    classes below it are compared as, whichever each is of."""
+    g = generic_of(c)
+    if g.builtin or g.value or g.host or g.kind != "plain" or g.tparams:
+        return None
+    above = None if g.base is None else eq_family(g.base)
+    if above is not None:
+        return above
+    for m in g.methods:
+        if m.name == "__eq__" and len(m.params) == 1 and m.params[0].ty == TClass(g.index):
+            return g
+    return None
 
 
 def hashed_by_fields(c: Cls) -> bool:
@@ -265,8 +280,32 @@ def container_kind(t: Ty) -> str:
             return "frozenset"
         case TTuple():
             return "tuple"
+        case TFunc():
+            return "Callable"
         case _:
             return ""
+
+
+def maybe_item(t: Ty) -> Ty | None:
+    """The T of a `T | Any` (what may be None but seldom is); None: another type."""
+    match t:
+        case TOptional(u, True):
+            return u
+        case TUnion(ts, True):
+            return ts[0]
+        case _:
+            return None
+
+
+def as_held(t: Ty) -> Ty:
+    """A `T | Any` as the `T | None` it is held as; another type as it is."""
+    match t:
+        case TOptional(u, True):
+            return TOptional(u)
+        case TUnion(ts, True):
+            return TUnion(ts)
+        case _:
+            return t
 
 
 # -- the operations ----------------------------------------------------------------------------------------------------------
@@ -315,6 +354,9 @@ class Types:
 
     def map_type(self, f: Callable[[Ty], Ty], t: Ty) -> Ty:
         """The type with f applied to the types directly inside it."""
+        item = maybe_item(t)
+        if item is not None:
+            return self.maybe(f(item))
         match t:
             case TClass(i):
                 c = self.cls(i)
@@ -464,6 +506,17 @@ class Types:
             case _:
                 return False
 
+    def maybe(self, t: Ty) -> Ty:
+        """`t | Any`; of a type that is None or may be, that type."""
+        match t:
+            case TOptional() | TNone():
+                return t
+            case TUnion(ts):
+                members: list[Ty] = [*ts, NONE]
+                return t if NONE in ts else TUnion(tuple(members))
+            case _:
+                return TOptional(t, True) if self.is_reference(t) else TUnion((t, NONE), True)
+
     def is_cdata(self, t: Ty) -> bool:
         match t:
             case TClass(i):
@@ -510,6 +563,8 @@ class Types:
                     pass
         for l, t in flat:
             match t:
+                case TVar(n) if len(self.constraints_of(n)) > 0:
+                    pass
                 case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TNone() | TClass() | TEnum():
                     pass
                 case _ if container_kind(t) != "":
@@ -520,8 +575,43 @@ class Types:
             for j, b in enumerate(ts):
                 if i != j:
                     self.check_apart(at, a, b)
+        for t in ts:
+            match t:
+                case TVar(n) if len(self.constraints_of(n)) > 0:
+                    return self.constrained_union(at, ts, n, self.constraints_of(n))
+                case _:
+                    pass
         named = [(1 if t == NONE else 0, ty_name(self.p, t), i) for i, t in enumerate(ts)]
         return TUnion(tuple([ts[x[2]] for x in sorted(named)]))
+
+    def constraints_of(self, name: str) -> list[Ty]:
+        match self.bound_of(name):
+            case OneOf(ts):
+                return list(ts)
+            case _:
+                return []
+
+    def constrained_union(self, at: Loc, ts: list[Ty], name: str, constraints: list[Ty]) -> Ty:
+        """A constrained type parameter beside other members (`S | Pattern[S]`): its place among them is that of its
+        constraints, the same for each. Each constraint must be a member the others can be told from."""
+        first: list[Ty] = []
+        for c in constraints:
+            placed: list[Ty] = []
+            u = self.union(at, [(at, self.substituted(t, {name: c})) for t in ts])
+            match u:
+                case TUnion(us) if len(us) == len(ts):
+                    for m in us:
+                        placed.append([t for t in ts if self.substituted(t, {name: c}) == m][0])
+                case _:
+                    others = ", ".join([ty_name(self.p, t) for t in ts if t != TVar(name)])
+                    what = f"{name} in a union with {others}: for {name} = {ty_name(self.p, c)} it is {ty_name(self.p, u)}"
+                    raise SourceError(at, what + ", a union of fewer members, which is not supported yet")
+            if len(first) == 0:
+                first = placed
+            elif first != placed:
+                what = f"a union of {name} with these members is not supported yet"
+                raise SourceError(at, what + f": its members' order differs with the constraint {name} stands for")
+        return TUnion(tuple(first))
 
     def literal_union(self, members: list[tuple[Loc, Ty]]) -> Ty | None:
         """Literal['a'] | Literal['b'] is Literal['a', 'b']."""
@@ -670,12 +760,27 @@ class Types:
                 if is_kind(c, "named_tuple"):  # by its fields, as a tuple
                     return all(self.hashable_field(self.member_type(c, f.ty)) for f in generic_of(c).fields)
                 return find_method(c, "__hash__") is not None or identity_root(c) is not None or generic_of(c).dhash
-            case TUnion(ts):  # of plain values and of frozen dataclasses, each hashed by its fields
-                return all(self.by_fields(u) or is_plain(self.p, u) for u in ts)
+            case TUnion(ts):  # of plain values and of frozen dataclasses, each hashed by its fields; or of one family's classes
+                return all(self.by_fields(u) or is_plain(self.p, u) for u in ts) or self.of_family(ts)
             case TOptional(u):
                 return self.by_fields(u)
             case _:
                 return False
+
+    def of_family(self, ts: tuple[Ty, ...]) -> bool:
+        """Members that are all classes below one with an __eq__, each with a __hash__."""
+        family: Cls | None = None
+        for t in ts:
+            match t:
+                case TClass(i):
+                    c = self.cls(i)
+                    k = eq_family(c)
+                    if k is None or (family is not None and family is not k) or find_method(c, "__hash__") is None:
+                        return False
+                    family = k
+                case _:
+                    return False
+        return family is not None
 
     def by_fields(self, t: Ty) -> bool:
         match t:
@@ -924,6 +1029,18 @@ class Types:
 
     # -- Any --
 
+    def boxed_value(self, c: Cls) -> bool:
+        """A value class of a program with dynamic code: its values go into an Any in a box, a copy."""
+        return any(m.dynamic for m in self.p.modules) and not (c.tparams or c.targs or c.builtin or c.host)
+
+    def has_twin(self, i: int) -> bool:
+        """Whether dynamic code has a class of its own for the Enum, in the module made beside the Enum's
+        (compiler/lib/semantic/enum_twins.ml)."""
+        e = self.p.enums[i]
+        k = e.module.rfind(".") + 1
+        twin = e.module[:k] + "_dyn_enums_" + e.module[k:].lstrip("_")
+        return any(c.name == e.name and c.module == twin for c in self.p.classes)
+
     def class_unboxable(self, c: Cls) -> str:
         if is_kind(c, "protocol"):
             what = "is a Protocol, whose values are not held as objects of their own class (a stored one is a wrapper)"
@@ -931,7 +1048,7 @@ class Types:
         if is_kind(c, "typed_dict"):
             what = "is a TypedDict: a dict at run time in CPython, where isinstance(x, dict) holds"
             return f"{c.name} {what}, but an object of its own type here"
-        if c.value:
+        if c.value and not self.boxed_value(c):
             what = "is a value (a frozen dataclass or a NamedTuple whose fields are all values)"
             return f"{c.name} {what}, a C++ value without a type of its own"
         if (is_instance(c) or len(c.tparams) > 0) and not self.open_ended:
@@ -941,9 +1058,16 @@ class Types:
     def unboxable(self, t: Ty) -> str:
         """What a box holds: None, a bool, an int, a float, a str, a list[Any], a dict[str, Any], or an object of a
         (non-generic, script) class. Why a value of another type could not be narrowed back to its type; "": it can."""
+        item = maybe_item(t)
+        if item is not None:
+            return self.unboxable(item)
         match t:
-            case TNone() | TBool() | TInt() | TFloat() | TStr() | TAny() | TList(TAny()) | TDict(TStr(), TAny()):
+            case TNone() | TBool() | TInt() | TFloat() | TStr() | TBytes() | TByteArray() | TAny():
                 return ""
+            case TList(TAny()) | TDict(TStr(), TAny()):
+                return ""
+            case TTupleOf(u):
+                return self.unboxable(u)  # isinstance(x, tuple) narrows to tuple[Any, ...]
             case TLiteral(b, _):
                 return self.unboxable(b)
             case TVar(n) if n in self.p.protocols:
@@ -958,20 +1082,26 @@ class Types:
                 return self.class_unboxable(self.cls(i))
             case TType() | TOptional(TType()):
                 return ""  # a type object
-            case TUnion(ts):
+            case TUnion(ts) | TTuple(ts):
                 for u in ts:
                     why = self.unboxable(u)
                     if why != "":
                         return why
                 return ""
+            case TEnum(i) if self.has_twin(i):
+                return ""  # the member of its twin
             case _:
-                can = "(None, bool, int, float, str, list[Any], dict[str, Any] and objects of classes can)"
+                can = "(None, bool, int, float, str, bytes, bytearray, tuples of those, list[Any], dict[str, Any] and objects of classes can)"
                 return f"a {ty_name(self.p, t)} cannot be stored as Any yet {can}"
 
     def any_reads_as(self, t: Ty) -> bool:
         """Whether an Any can be read back as the type with its tag checked, as a narrowed one is."""
         match t:
-            case TInt() | TFloat() | TBool() | TStr() | TList(TAny()) | TDict(TStr(), TAny()):
+            case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray():
+                return True
+            case TList(TAny()) | TDict(TStr(), TAny()):
+                return True
+            case TTupleOf(TAny()):
                 return True
             case TClass():
                 return self.unboxable(t) == ""
@@ -980,19 +1110,15 @@ class Types:
 
     # -- dynamic code --
 
-    def dyn_boxed(self, t: Ty) -> bool:
-        """What dynamic code holds as an Any: what typed code does, a bytes and a bytearray."""
-        return t == TBytes() or t == TByteArray() or self.unboxable(t) == ""
-
     def dyn_tuple_item(self, t: Ty) -> bool:
         """A field of a typed tuple that dynamic code boxes."""
         match t:
-            case TBytes() | TByteArray() | TTupleOf(TAny()):
+            case TTupleOf(TAny()):
                 return True
             case TTuple(ts):
                 return all(self.dyn_tuple_item(u) for u in ts)
             case TList(u):
-                return self.dyn_boxed(u)
+                return self.unboxable(u) == ""
             case TOptional(u):
                 return self.dyn_tuple_item(u)
             case _:
@@ -1029,7 +1155,7 @@ class Types:
                 return True
             case TList(TAny()) | TTupleOf(TAny()) | TDict(TStr(), TAny()):
                 return True
-            case TClass():
+            case TClass() | TEnum():
                 return self.unboxable(t) == ""
             case _:
                 return False
@@ -1095,6 +1221,23 @@ class Unifier:
             case TVar(n), _ if self.asks(n):
                 bind = self.bind
                 bind(n, t)
+                return
+            case _:
+                pass
+        a, b = maybe_item(p), maybe_item(t)
+        if a is not None and b is not None:
+            self.unify(a, b)
+        elif (a is not None or b is not None) and p == t:
+            leaf = self.leaf
+            leaf(p, t)
+        elif a is not None or b is not None:
+            types = self.types
+            self.unify(as_held(p) if a is not None else as_held(types.maybe(p)), as_held(t))
+        else:
+            self.apart(p, t)
+
+    def apart(self, p: Ty, t: Ty) -> None:
+        match p, t:
             case (
                 (TList(a), TList(b))
                 | (TTupleOf(a), TTupleOf(b))

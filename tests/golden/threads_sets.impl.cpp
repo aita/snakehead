@@ -46,7 +46,7 @@ SNK_SMALL bool Key::eq_(Key* other)
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     snakehead::list<snakehead::str> made{snakehead::load(word), snakehead::load(other->word)};
-    return made[0] == made[1];
+    return made.unchecked(0) == made.unchecked(1);
 }
 
 // L18: def __hash__(self) -> int:
@@ -55,7 +55,7 @@ SNK_SMALL snakehead::Int Key::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "threads_sets.py", 18};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::load(n) % 7;
 }
 

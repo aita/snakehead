@@ -143,17 +143,16 @@ void lists()
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     // L20: print(xs.pop(), xs.pop(0), xs)
-    snakehead::Int tmp_2 = xs.pop();
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::Int snk_u_2 = xs.pop();
+    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
+    snakehead::Int tmp_2 = xs.pop(0);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_3 = xs.pop(0);
-    snakehead::shadow::root<5>(snk_roots_, tmp_3);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_2, tmp_3, xs);
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
-    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    snakehead::print(snk_u_2, tmp_2, xs);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     xs.extend(snakehead::list<snakehead::Int>{7, 8});
@@ -579,7 +578,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "features_data_containers.py", 102};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + 1;
 }
 
@@ -589,7 +588,7 @@ bool lambda_closure_1::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "features_data_containers.py", 103};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x > 1;
 }
 

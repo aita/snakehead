@@ -927,7 +927,7 @@ class Gen:
         simple: list[tuple[int, Callable[[], bool | None]]] = [
             (9, self.s_new), (6, self.s_assign), (5, self.s_aug), (6, self.s_mutate), (4, self.s_show), (2, self.s_field),
             (1, self.s_unpack), (1, self.s_assert), (1, self.s_swap), (1, self.s_expr), (1, self.s_global), (1, self.s_coro),
-            (1, self.s_fixed), (1, self.s_bytearray), (1, self.s_any), (1, self.s_kind), (2, self.s_special),
+            (1, self.s_fixed), (1, self.s_bytearray), (1, self.s_any), (1, self.s_kind), (2, self.s_special), (1, self.s_nan),
         ]
         if self.yields is not None:
             simple.append((9, self.s_yield))
@@ -1160,6 +1160,41 @@ class Gen:
         if d <= 0 or self.p(0.3):
             return f"Leaf({self.expr(INT, 1)})"
         return f"Fork({self.tree(d - 1)}, {self.tree(d - 1)}, {self.r.choice(['chr(120)', self.expr(STR, 1)])})"
+
+    def s_nan(self) -> None:
+        """Floats with a nan among them compared in branches: each comparison with it is False but !=."""
+        x, xs, lo, hi = self.name("f"), self.name("l"), self.name("f"), self.name("f")
+        c = lambda: self.r.choice([lo, hi, "0.0", "-1.5", "1e308", "float('inf')"])     # noqa: E731
+
+        def test() -> str:
+            op = lambda: self.r.choice(["<", "<=", ">", ">=", "==", "!="])      # noqa: E731
+            one = lambda: self.pick([                   # noqa: E731
+                (3, lambda: f"{x} {op()} {c()}"), (2, lambda: f"{c()} {op()} {x}"), (2, lambda: f"{x} != {x}"), (1, lambda: f"{x} == {x}"),
+                (2, lambda: f"not {x} {op()} {c()}"), (2, lambda: f"{lo} {self.r.choice(['<', '<='])} {x} {self.r.choice(['<', '<='])} {hi}"),
+                (1, lambda: f"math.{self.r.choice(['isnan', 'isinf', 'isfinite'])}({x})"), (1, lambda: f"{x} * 0.0 {op()} {x} - {x}"),
+            ])
+            return f"{one()} {self.r.choice(['and', 'or'])} {one()}" if self.p(0.4) else one()
+
+        self.put(f"{lo}, {hi} = {self.r.choice(EDGE_FLOATS)}, {self.r.choice(EDGE_FLOATS)}")
+        self.put(f"{xs} = [{self.expr(FLOAT, 1)}, float('nan'), {lo}, {hi}, -float('nan'), {self.r.choice(EDGE_FLOATS)}]")
+        self.put(f"for {x} in {xs}:")
+        with self.block():
+            self.put(f"if {test()}:")
+            with self.block():
+                self.put(f"print('a', {x}, 1 if {test()} else 2)")
+            for k in range(self.r.randint(0, 2)):
+                self.put(f"elif {test()}:")
+                with self.block():
+                    self.put(f"print('b{k}', {x}, {test()})")
+            self.put("else:")
+            with self.block():
+                self.put(f"print('c', {x})")
+            if self.p(0.5):
+                self.put(f"while {test()}:")
+                with self.block():
+                    self.put(f"print('d', {x})")
+                    self.put("break")
+        self.put(f"print([{x} for {x} in {xs} if {test()}])")
 
     def s_special(self) -> None:
         """The prelude's classes: special methods, a protocol, a TypedDict, class patterns."""

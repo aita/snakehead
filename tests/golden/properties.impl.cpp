@@ -43,7 +43,7 @@ SNK_SMALL double Rect::area()
 {
     static constexpr snakehead::Function fn_{"area", "properties.py", 12};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return w * h;
 }
 
@@ -127,9 +127,9 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> Counter::first()
 {
     static constexpr snakehead::Function fn_{"first", "properties.py", 38};
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(items) != 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                                                     items[0]} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+                                                                                     items.unchecked(0)} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
 
 // L42: def last(self) -> int:
@@ -137,7 +137,7 @@ SNK_SMALL snakehead::Int Counter::last()
 {
     static constexpr snakehead::Function fn_{"last", "properties.py", 42};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return items[-1];
 }
 
@@ -189,9 +189,9 @@ void snk_h_top()
         }
     }
     // L49: print(shapes[0], shapes[0].area * 2)
-    Rect* snk_h_print_arg0_49_0 = ::snk::properties::shapes[0];
+    Rect* snk_h_print_arg0_49_0 = ::snk::properties::shapes.unchecked(0);
     // L49: print(shapes[0], shapes[0].area * 2)
-    double area_2 = ::snk::properties::shapes[0]->area();
+    double area_2 = ::snk::properties::shapes.unchecked(0)->area();
     SNK_CHECK(49);
     double snk_h_print_arg1_49_0 = area_2 * 2.0;
     snakehead::str snk_h_print_text0_49_0 = snk_h_print_arg0_49_0->str_();

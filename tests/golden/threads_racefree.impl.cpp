@@ -574,7 +574,8 @@ void main()
         SNK_CHECK(124);
     }
     snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::list<snakehead::Int> got = snakehead::sorted(outs[0] + outs[1] + outs[2], false);
+    snakehead::list<snakehead::Int> got = snakehead::sorted(outs.unchecked(0) + outs.unchecked(1) + outs.unchecked(2),
+                                                            false);
     snakehead::shadow::root<16>(snk_roots_, got);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();

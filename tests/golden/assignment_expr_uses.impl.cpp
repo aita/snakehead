@@ -42,7 +42,7 @@ snakehead::str Base::name()
 {
     static constexpr snakehead::Function fn_{"name", "assignment_expr_uses.py", 24};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -60,7 +60,7 @@ SNK_SMALL snakehead::str Sub::name()
 {
     static constexpr snakehead::Function fn_{"name", "assignment_expr_uses.py", 29};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "sub";
 }
 
@@ -69,7 +69,7 @@ SNK_SMALL snakehead::Int Sub::only()
 {
     static constexpr snakehead::Function fn_{"only", "assignment_expr_uses.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -175,7 +175,7 @@ SNK_SMALL Base* make(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"make", "assignment_expr_uses.py", 56};
     SNK_FRAME(Base*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k == 0 ? nullptr : k == 1 ? static_cast<Base*>(snakehead::make<Sub>()) : snakehead::make<Base>();
 }
 
@@ -184,7 +184,7 @@ SNK_SMALL snakehead::str lit(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"lit", "assignment_expr_uses.py", 60};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k != 0 ? "a" : "b";
 }
 
@@ -230,28 +230,25 @@ snakehead::Int early(snakehead::list<snakehead::Int> xs)
     if (n == 0) {
         return n;
     }
-    snakehead::Int i = 0;
+    std::int64_t i = 0;
     snakehead::Int q;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<2>(snk_roots_, i);
-    snakehead::shadow::root<3>(snk_roots_, q);
+    snakehead::shadow::root<2>(snk_roots_, q);
     snakehead::try_(
         [&] {
             // L86: q = xs[(i := n + 1)]
-            snakehead::shadow::root<2>(snk_roots_, i = n + 1);
-            snakehead::shadow::root<3>(snk_roots_, q = xs[i]);
+            i = n.value() + 1;
+            snakehead::shadow::root<2>(snk_roots_, q = xs[i]);
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             snakehead::print(snakehead::exception_str(e), i);
-            snakehead::shadow::root<2>(snk_roots_, i);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<3>(snk_roots_, q = -1);
+            snakehead::shadow::root<2>(snk_roots_, q = -1);
         }),
         snakehead::otherwise([&] {
-            snakehead::shadow::root<3>(snk_roots_, q = 0);
+            snakehead::shadow::root<2>(snk_roots_, q = 0);
         }),
         snakehead::finally([&] {
             // L93: print("fin", (n := n + 1))
@@ -264,12 +261,12 @@ snakehead::Int early(snakehead::list<snakehead::Int> xs)
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     snakehead::Int r;
-    snakehead::shadow::root<4>(snk_roots_, r);
+    snakehead::shadow::root<3>(snk_roots_, r);
     // L94: assert (r := q) == -1, f"bad {r}"
-    snakehead::shadow::root<4>(snk_roots_, r = q);
+    snakehead::shadow::root<3>(snk_roots_, r = q);
     if (!(r == -1)) {
         snakehead::raise_assertion(snakehead::str(snakehead::format("bad ", r)));
-        snakehead::shadow::root<4>(snk_roots_, r);
+        snakehead::shadow::root<3>(snk_roots_, r);
         SNK_CHECK(94);
         snakehead::shadow::safe_point();
     }
@@ -290,28 +287,21 @@ snakehead::str loop_else(snakehead::list<snakehead::Int> xs, snakehead::Int want
     //               break
     //       else:
     //           return f"no {it}"
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(want), snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, want);
-    snakehead::shadow::root<2>(snk_roots_, snk_held_1);
     while (true) {
-        it = it + 1;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point_big(it);
+        it = snakehead::small(it.value() + 1);
         if (!(it < snakehead::len(xs)))
             break;
         SNK_SAFEPOINT(100);
         // L101: if (got := xs[it]) == want:
         //           break
-        got = xs[it];
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        got = xs.unchecked(it.value());
         if (got == want) {
             snk_h_broke100_4 = true;
             break;
         }
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, snk_held_1);
     if (!snk_h_broke100_4) {
         return snakehead::format("no ", it);
     }

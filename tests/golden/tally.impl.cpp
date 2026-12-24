@@ -22,7 +22,7 @@ SNK_SMALL snakehead::Int _square(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"_square", "tally.py", 7};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return i * i;
 }
 

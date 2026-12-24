@@ -26,26 +26,52 @@
 // Special cases (only available in native format):
 // n:ssize_t; N:size_t; P:void* (an int).
 //
-// Snakehead: pack(), unpack(), unpack_from(), pack_into(), iter_unpack() and Struct take a
-// constant format, which the compiler reads and writes out as typed reads and writes (the
-// functions of this module whose names start with _ are what it writes).
+// Snakehead: in typed code the format of pack(), unpack(), unpack_from(), pack_into(), iter_unpack()
+// and Struct is a constant, which the compiler reads and writes out as typed reads and writes (the
+// functions of this module whose names start with _ are what it writes); dynamic code takes any
+// format, and calls the functions below. After an error of pack_into() the bytes of the buffer that
+// it was to write are unspecified (CPython leaves other ones).
 //
 // The layout, the checks and the messages are CPython 3.14's Modules/_struct.c.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: written in the Snakehead subset.
+module;
+
+#include "snakehead/check.hpp"
+
 export module struct_;
 
 import snakehead;
 
 export namespace snk::struct_ {
 
-// L47: class error(Exception):
+// L52: class error(Exception):
 struct error : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
     void trace_fields(snakehead::Tracer&) const;
 };
+
+inline snakehead::Int AS_INT_{};
+inline snakehead::Int AS_FLOAT_{};
+inline snakehead::Int AS_BOOL_{};
+inline snakehead::Int TYPE_NAME_{};
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, AS_INT_);
+    snakehead::trace(snk_h_tracer, AS_FLOAT_);
+    snakehead::trace(snk_h_tracer, AS_BOOL_);
+    snakehead::trace(snk_h_tracer, TYPE_NAME_);
+}
+
+// ../../stdlib/struct.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/struct.py's top): it runs once, at the first import of the module (again after one that raised).
+void snk_h_init();
 
 }  // namespace snk::struct_

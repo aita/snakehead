@@ -10,14 +10,14 @@ class Repo: heap
   def _cached_identity_keys_4_Repo_note() -> None: may raise RecursionError; noalloc
   def note() -> None: may raise RecursionError; may allocate; escapes self
   def forget() -> int: may raise RecursionError; may allocate; escapes self
-def $cached_method_4_Repo_load($how: int, $self: Repo, k: int) -> str: may raise KeyError, RecursionError; may allocate; escapes $how, $self, k
-def $value_method_4_Repo_load($self: Repo, k: int) -> str: may raise KeyError, RecursionError; may allocate; escapes $self, k
-def $info_method_4_Repo_load() -> CacheInfo: may allocate
-def $clear_method_4_Repo_load() -> None: noalloc
-def $cached_method_4_Repo_note($how: int, $self: Repo) -> None: may raise RecursionError; may allocate; escapes $how, $self
-def $value_method_4_Repo_note($self: Repo) -> None: may raise RecursionError; may allocate; escapes $self
-def $info_method_4_Repo_note() -> CacheInfo: may allocate
-def $clear_method_4_Repo_note() -> None: noalloc
+def $cached_Repo$_load($how: int, $self: Repo, k: int) -> str: may raise KeyError, RecursionError; may allocate; escapes $how, $self, k
+def $value_Repo$_load($self: Repo, k: int) -> str: may raise KeyError, RecursionError; may allocate; escapes $self, k
+def $info_Repo$_load() -> CacheInfo: may allocate
+def $clear_Repo$_load() -> None: noalloc
+def $cached_Repo$_note($how: int, $self: Repo) -> None: may raise RecursionError; may allocate; escapes $how, $self
+def $value_Repo$_note($self: Repo) -> None: may raise RecursionError; may allocate; escapes $self
+def $info_Repo$_note() -> CacheInfo: may allocate
+def $clear_Repo$_note() -> None: noalloc
 class Sub(Repo): heap
 class Node: heap
 class Box: heap
@@ -26,4 +26,4 @@ class Box: heap
 def main() -> None: may raise KeyError, KeyboardInterrupt, IndexError, ValueError, RecursionError; may allocate
 def $init() -> None: may raise KeyError, KeyboardInterrupt, IndexError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise KeyError, KeyboardInterrupt, IndexError, ValueError, RecursionError; may allocate
-cpp-interface 82c7c4198c1ceb45b141ee0948ff8af9
+cpp-interface 1c0bdcd9db4080972aee841a2e3e2a45

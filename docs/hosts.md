@@ -78,7 +78,8 @@ struct Vec : snakehead::Object {
 - The constructor is the script's `Vec(1.0, 2.0)`, and `init`, with the same parameters, is what a script subclass's
   `super().__init__(...)` calls. Give the constructor's parameters defaults: a script class with an `__init__` of its own
   is made with none, then initialised. An `init` that makes script objects
-  needs `allocates=True` in the `.snkstub` ("The stub" below), under the name `ns::Class::init`.
+  needs `allocates=True` in the `.snkstub` ("The stub" below), under the name `ns::Class::init`. One that never reports an
+  error may be claimed `noraise=True`, which makes `Vec(x, y)` cheaper in a hot loop.
 - **`snakehead_operators = true` makes methods with these names operators**, and only that: a script writes
   `a + b`, and `a.add(b)` does not exist.
 
@@ -318,6 +319,9 @@ implemented and tested.
   says where the C++ comes from with `__cpp_header__` or `__cpp_module__`. Plain values are
   Python's `int`, `float`, `bool`, `str`; values whose width the C++ fixes are `snakehead.i32`,
   `snakehead.u8`, `snakehead.f32`... (SPEC.md 3.3).
+- **The size of `int`.** A file that includes the runtime's C++ headers and is compiled apart from the program
+  takes the program's `SNAKEHEAD_INT_BITS` (0 for an int of any size, 64 or 32) and
+  `SNAKEHEAD_NO_MODULES`: with both, one of another size does not link; without the second, nothing notices.
 - **Which build form a host allows.** A `__cpp_module__` host needs the module form
   (`--modules`). A `__cpp_header__` host that includes only `snakehead/host.h` builds in both
   forms; one that includes the runtime's C++ headers (`snakehead/snakehead.hpp`, for classes
@@ -465,7 +469,10 @@ implemented and tested.
   - An operator is a call of the method (`host_call`), so it costs, raises and is rooted as one. What gives an object
     is written `@allocates` without being asked.
   - `a + b` is the left operand's method where it takes b's type, otherwise the right one's reflected method with a
-    still evaluated first, otherwise an error: as mypy chooses.
+    still evaluated first, otherwise an error that says what each takes: the rule of the program's own classes
+    (`Check.reflected_binop`), and as mypy chooses. So a class of the script's with an `__rmul__(self, v: Vec)` is
+    `v * m` for a host's `Vec` that knows nothing of it. A host's operator is taken to answer `NotImplemented` for a type
+    its C++ does not take, and its CPython twin must: `return Vec(...) if isinstance(other, Vec) else NotImplemented`.
   - `a += b` is `a = a + b`, on a name, a field, an item and a property with a setter (the getter, then b, then the
     setter, whose C++ field has the write barrier). An `iadd` in the class stops stubgen: `a += b` does not change
     an object other names hold.
@@ -572,7 +579,11 @@ implemented and tested.
   on a name, on `self`, through a field and through a call's result, with the order printed),
   `tests/rejects/host/host_setter_*.py`, and in whole games by
   tests/test_hooks_props.py. `function(optional=True)` writes the
-  result, a pointer to a class of the API, as `T | None`: the host returns null for None. A
+  result, a pointer to a class of the API, as `T | None`: the host returns null for None. A property that may be
+  None may have a setter too, which takes None: with `optional=True` and `setter=` the setter gets a null pointer
+  for it, and `std::optional<X> x()` with `set_x(std::optional<X>)` is `X | None` both ways without `optional=`
+  (`tests/hosts/attrs/nullable.py`). So a setter of an `optional=True` property must take a null pointer. `obj.x op= v`
+  of such a property is an error: read it into a local and test it. A
   property read is not narrowed (each read calls the method again, so `if n.parent is not None:
   n.parent.x` is rejected): read it into a local first. A script subclass's field may not hide
   a host property or method (`self.parent = ...` in `__init__`; CPython would set the host's
@@ -602,7 +613,8 @@ implemented and tested.
   `[[clang::annotate("snakehead::noraise")]]`, and carried to a C++ override in a derived host
   class): then the host's implementation raises nothing, a call of it needs no test for the
   host's own exception (it goes through `snakehead::host_noraise`, which makes one the fatal error
-  "a host broke its contract", `tests/expect/noraise_host`), and every script override, through
+  "a host broke its contract", `tests/expect/noraise_host`) but for an int argument past 64 bits, which is
+  the call's `OverflowError` (`Effects.claimed_raises_overflow`; `tests/hosts/attrs/claimed_ints.py`), and every script override, through
   any script or host classes between, is checked as an override of a claimed script method is
   (`Effects.claims_and_rules`; `tests/rejects/host/override_host_raises.py`,
   `override_host_noraise_call.py`; a host function claimed `@noraise` in a stub is rejected,
@@ -610,7 +622,13 @@ implemented and tested.
   as `Exception` and the host's own classes under `BaseException` (its stubs'). A host class's
   constructor and its `init()` are such methods too: what they report is raised where the object is
   made (`Lexpr.host_make`; `Tag` in tests/hosts/attrs), unless the stub claims `@noraise` on
-  `__init__`. A class whose stub has no `__init__` is made with its default constructor, which must
+  `__init__`: `functions={"ns::Vec::Vec": function(noraise=True)}` (or of `ns::Vec::init`), or
+  `[[clang::annotate("snakehead::noraise")]]` before either. The claim is of both, and saves a test and a root where
+  an object is made; a claimed one that reports an error is the fatal error (`tests/expect/noraise_init`). What else the
+  `.snkstub` says of a constructor is said of `ns::Vec::init`. An `int` argument past 64 bits is an `OverflowError` of the
+  call, claimed or not (`Effects.claimed_raises_overflow`): a `@noraise` function of the script's may pass one whose form
+  or range shows that it fits (a constant, `len()`, `n` after `if 0 <= n < 1000:`), or in a `try`; any other is an error that names
+  the argument (`Effects.converted`; `tests/rejects/host/host_noraise_int*.py`). A class whose stub has no `__init__` is made with its default constructor, which must
   report nothing.
 - **Host code never faults by `longjmp`** (SPEC.md 5.2 B4, B6, B7). **A host function raises any
   exception class** through the C API in `snakehead/host.h` (which needs no module import):
@@ -738,6 +756,13 @@ implemented and tested.
 
   `build(libs="system")` is another matter: where the C libraries of standard modules (`zlib`, `sqlite3`) come from
   (usage.md, "Build profiles").
+
+  `build(host_threads=True)` (`--host-threads`) says that threads of the host's run the program's code, so
+  the compiler proves nothing of an object another thread may change (an index into a list in a field
+  or a parameter keeps its bounds check; docs/design/relations.md, section 3). It is for
+  the proofs only and does not make the runtime safe for threads: that takes one thread at a time
+  (SPEC.md 9.3 rule 1) in a program that does not import `threading`.
+
   `build(opt=False)` turns off the compiler's rewrites of the checked program, `build(opt=["fuse"])` all
   but those named ([usage.md](usage.md)).
 
@@ -975,7 +1000,7 @@ print(lib.tiny_add(1, 2))
 - **Other differences from CPython**: an int argument's OverflowError is a fault, which
   compiled code cannot catch (CPython can). An unsigned 64-bit result above 2**63 - 1 is that
   int, made after the call (`snakehead::ffi::int_result`), as CPython gives it; with
-  `--no-bigint` it is an OverflowError at the call.
+  an int of a fixed size (`--int`) one that does not fit is an OverflowError at the call.
 - **cdata** (`compiler/lib/semantic/cdata_check.ml`, `runtime/include/snakehead/ffi.hpp`): a
   pointer or an array of C's, or a number `ffi.cast` made.
   - *What a program writes*, with cffi's meaning, messages and `repr()`: `ffi.new("T *", init)`,
@@ -1043,6 +1068,11 @@ print(lib.tiny_add(1, 2))
     liveness says (`Shadow.frame`). C's memory does not count in the collector's pace, so
     `ffi.new` asks for a mark (`snakehead::gc::request_mark`) once as much was made since the last
     collection as was live after it (4 MiB at least).
+  - *A destructor*: `ffi.gc(p, lib.f)` gives a cdata of its own over the pointer `p`, whose finalizer
+    calls the C function when the collector finds the cdata unreachable, where CPython calls it at the
+    last reference; not at the program's end. `f` takes one pointer and returns nothing or a number.
+    Not supported: `ffi.gc(p, None)`, `size=`, and a function of a module with `extern "Python"`
+    functions (a finalizer cannot run the program's code).
   - *A lent bytearray or array*. While a cdata of `ffi.from_buffer(..., b)` (or one made from it) lives, what
     would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
     Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards
@@ -1072,7 +1102,7 @@ print(lib.tiny_add(1, 2))
     outside the heap and `owner` is traced as an edge; the finalizer of a moved CMemory needs
     only its fields.
   - *Differences from CPython*: a list is not taken where a pointer argument is (cffi makes a
-    temporary array: write `ffi.new("int[]", xs)`); `ffi.typeof`, `ffi.gc`,
+    temporary array: write `ffi.new("int[]", xs)`); `ffi.typeof`,
     `ffi.from_buffer` of anything but a bytes, a bytearray or an `array.array` and a function pointer called from Python are errors that
     say so.
     C that writes through a literal's `char *` changes what the program passes for that literal
@@ -1107,7 +1137,7 @@ print(lib.tiny_add(1, 2))
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
 - **Planned** (order): global variables,
-  `ffi.errno`, `ffi.gc`, calls of a
+  `ffi.errno`, calls of a
   function pointer; how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs

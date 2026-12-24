@@ -100,7 +100,7 @@ SNK_SMALL void Half::init_(bool on)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 29};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->on = on;
     if (on) {
         snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 5;
@@ -115,7 +115,7 @@ SNK_SMALL snakehead::str Half::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "super_init_branches.py", 36};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "half";
 }
 
@@ -219,7 +219,7 @@ SNK_SMALL Quiet* Quiet::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "super_init_branches.py", 63};
     SNK_FRAME(Quiet*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -228,7 +228,7 @@ SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "super_init_branches.py", 66};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -282,7 +282,7 @@ SNK_SMALL void A::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 86};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &A::a, &A::fields_set_, 0) = 1;
 }
 

@@ -26,6 +26,12 @@ let dir : string option Lazy.t =
 (* The directories the standard modules add to the search path: theirs. *)
 let search_dirs () = Option.to_list (Lazy.force dir)
 
+(* snakehead.ffi's build file of the standard library: snakehead_system, the C functions of the system that
+   io and os call (docs/design/files.md). *)
+let build_file = function
+  | "snakehead_system" -> Option.map (fun d -> Filename.concat d "snakehead_system_build.py") (Lazy.force dir)
+  | _ -> None
+
 (* Whether [path] is in the directory of the standard modules. *)
 let in_dir path =
   match Lazy.force dir with
@@ -37,6 +43,11 @@ let in_dir path =
 
 (* Whether the C++ module [m] (Hir's module names) is a standard module. *)
 let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_dir f | None -> false
+
+(* The standard modules that are engines, a loop over a program of their own that everything else
+   waits for: the dev profile optimises them too (Toolchain.opt_flags ~engine). C++ module names. *)
+let engines = [ "re._engine" ]
+let is_engine m = List.mem m engines && is_std_module m
 
 (* Whether the module being checked is a standard module: it may take Iterable[T] parameters. *)
 let in_std_module () = is_std_module !Hir.cur_mod
@@ -174,7 +185,7 @@ let files = "files and storage come from a host API, a stub named in snakehead.b
 let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Future`, or use async def and await of a host API's awaitables"
 
 let unsupported = [
-  ("os", files); ("io", files); ("pathlib", files); ("shutil", files); ("tempfile", files);
+   
   ("subprocess", "a program does not start processes; " ^ files);
   ("socket", "the network comes from a host API, a stub named in snakehead.build");
   ("signal", "a compiled program does not handle signals");
@@ -184,11 +195,26 @@ let unsupported = [
 
 let top n = List.hd (String.split_on_char '.' n)
 
+(* Files and the operating system (docs/design/files.md): open() and these modules, for a program
+   with a generated main, or as build(files=True | False) of snakehead.build says
+   (Project.has_files; Front.load_program sets it). Without them, the import is the error above. *)
+let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib" ]
+let files_allowed = ref true
+
+(* What a build without files finds first: posixpath with the functions that read the string alone. *)
+let without_files dirs =
+  if !files_allowed then dirs
+  else List.concat_map (fun d -> if Some d = Lazy.force dir then [ Filename.concat d "nofiles"; d ] else [ d ]) dirs
+let files_refused = files ^ "; build(files=True) in snakehead.build gives a program that runs under a host files of its own"
+
 let unsupported_message n =
   (* concurrent.futures is supported: its InterpreterPoolExecutor and Future (jobs, SPEC.md 5.3) *)
   if n = "concurrent.futures" then None else
   (* concurrent's other modules by their own names (concurrent.interpreters) *)
   let m = if top n = "concurrent" && n <> "concurrent" then n else top n in
+  if List.mem m files_modules then
+    if !files_allowed then None else Some (Printf.sprintf "import of %s: this build has no files (%s)" n files_refused)
+  else
   Option.map (fun why -> Printf.sprintf "import of %s: Snakehead does not support the module %s (%s)" n m why)
     (List.assoc_opt (top n) unsupported)
 
@@ -221,6 +247,28 @@ let import_place names =
       | exception _ -> None
       | m -> Option.map (fun loc -> (f, loc)) (find m.body)) files
 
+(* The standard modules that compute on ints of any size, with an int of a fixed size: an error where one is
+   imported. *)
+let any_size = [ "statistics"; "ipaddress" ]
+let rec check_any_size (body : A.stmt list) =
+  let one loc n =
+    if List.mem n any_size then
+      Syntax.Diag.error loc "import of %s: it needs ints of any size, and int has %d bits (--int %d)" n (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()) in
+  if not !Syntax.Int_mode.bigint then
+    List.iter (fun (s : A.stmt) ->
+        (match s.s with
+         | A.Import aliases -> List.iter (fun (a : A.alias) -> one a.alias_loc a.aname) aliases
+         | A.ImportFrom (Some m, _, 0) -> one s.sloc m
+         | A.FunctionDef f -> check_any_size f.body
+         | A.ClassDef c -> check_any_size c.cbody
+         | _ -> ());
+        List.iter check_any_size (W.blocks s)) body
+
+(* The first import of [body] (a module of the program) that a build without files refuses *)
+let check_files (body : A.stmt list) =
+  if not !files_allowed then
+    match unsupported_imports body with (at, why) :: _ -> Syntax.Diag.error at "%s" why | [] -> ()
+
 let within (outer : A.loc) (l : A.loc) =
   (l.line > outer.line || (l.line = outer.line && l.col >= outer.col))
   && (l.end_line < outer.end_line || (l.end_line = outer.end_line && l.end_col <= outer.end_col))
@@ -239,8 +287,13 @@ let explain ~file (l : A.loc) msg =
 (* A module of the program named like an unsupported one: CPython would import its own (os and
    io are loaded before the program runs), so it is an error. *)
 let check_module_name ~pyname =
+  if List.mem (top pyname) [ "io"; "os" ] && not (in_std_module ()) then
+    Syntax.Diag.error A.no_loc "this module is named like the CPython module %s, which CPython loads before the program runs (its import gives that one): rename it" (top pyname);
   if List.mem_assoc (top pyname) unsupported then
     Syntax.Diag.error A.no_loc "this module is named like the CPython module %s, which Snakehead does not support: rename it" (top pyname)
 
 (* open(): no files. *)
-let open_message = "open() is not supported: " ^ files
+let no_files what = Printf.sprintf "%s: this build has no files (%s)" what files_refused
+
+let open_message () =
+  if !files_allowed then "open can only be called here" else "open(): this build has no files (" ^ files_refused ^ ")"

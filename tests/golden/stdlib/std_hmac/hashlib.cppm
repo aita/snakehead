@@ -270,18 +270,20 @@ inline const snakehead::dyn::Field snk_dyn_Hash_p_fields_[] = {
     {"digest_size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Hash_*>(o)->digest_size); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Hash_*>(o)->digest_size = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
     {"block_size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Hash_*>(o)->block_size); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Hash_*>(o)->block_size = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Hash_p_params0_[] = {{"data", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_Hash_p_params1_[] = {{"length", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_Hash_p_params0_[] = {{"algorithm", 0, false}, {"state", 0, false}, {"digest_size", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Hash_p_params1_[] = {{"data", 1, false}};
 inline const snakehead::dyn::Param snk_dyn_Hash_p_params2_[] = {{"length", 1, true}};
+inline const snakehead::dyn::Param snk_dyn_Hash_p_params3_[] = {{"length", 1, true}};
 inline const snakehead::dyn::Method snk_dyn_Hash_p_methods_[] = {
-    {"update", snk_dyn_Hash_p_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Hash_*>(o)->update(snakehead::dyn::to_bytes(a[0])); return snakehead::Any(); }},
-    {"digest", snk_dyn_Hash_p_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Hash_*>(o)->digest((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
-    {"hexdigest", snk_dyn_Hash_p_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Hash_*>(o)->hexdigest((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+    {"__init__", snk_dyn_Hash_p_params0_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Hash_*>(o)->init_(snakehead::dyn::to_int(a[0]), a[1], snakehead::dyn::to_int(a[2])); return snakehead::Any(); }},
+    {"update", snk_dyn_Hash_p_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Hash_*>(o)->update(snakehead::dyn::to_bytes(a[0])); return snakehead::Any(); }},
+    {"digest", snk_dyn_Hash_p_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Hash_*>(o)->digest((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
+    {"hexdigest", snk_dyn_Hash_p_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Hash_*>(o)->hexdigest((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
     {"copy", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Hash_*>(o)->copy()); }},
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Hash_*>(o)->repr_()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Hash_p_init_[] = {{"algorithm", 0, false}, {"state", 0, false}, {"digest_size", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Hash_p_{&Hash_::descriptor, snk_dyn_Hash_p_fields_, 5, snk_dyn_Hash_p_methods_, 5, nullptr, 0, nullptr, snk_dyn_Hash_p_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Hash_>(), snakehead::dyn::to_int(a[0]), a[1], snakehead::dyn::to_int(a[2])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Hash_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Hash_p_{&Hash_::descriptor, snk_dyn_Hash_p_fields_, 5, snk_dyn_Hash_p_methods_, 6, nullptr, 0, nullptr, snk_dyn_Hash_p_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Hash_>(), snakehead::dyn::to_int(a[0]), a[1], snakehead::dyn::to_int(a[2])))); }, "_Hash.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Hash_>};
 inline const bool snk_dyn_Hash_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Hash_p_);
 
 }  // namespace snk::hashlib

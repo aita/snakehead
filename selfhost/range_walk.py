@@ -10,6 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from folding import Folding, Ints
+from hidden import holds_operand, is_hidden
 from hir import (
     Arith,
     Assign,
@@ -218,13 +219,6 @@ def has_break(ss: list[Stmt]) -> bool:
     return False
 
 
-def separate_items(vs: list[Var], xs: list[Expr]) -> bool:
-    """An unpacking of a tuple written there, none of whose items reads one of the targets: the assignments of the items,
-    in any order."""
-    ids = [v.id for v in vs]
-    return len(vs) == len(xs) and not any(n in ids for x in xs for n in locals_in(x))
-
-
 # -- facts ------------------------------------------------------------------------------------------------------------------------
 
 
@@ -316,11 +310,6 @@ class Frame:
         self.at = 0
         self.count = count
         self.vars = vars
-
-
-def holds_operand(name: str) -> bool:
-    """A temporary an assignment expression made: of an operand read before it, or of the value it binds (Names)."""
-    return name.startswith("$held") or name.startswith("$bound_value") or name.startswith("$walrus")
 
 
 class Value:
@@ -512,7 +501,7 @@ class Walk:
                 return self.by_type(x)
             case Comp(body, out):
                 self.block(facts, body)
-                if is_int(x.ty) and out.name.startswith("$") and not holds_operand(out.name):
+                if is_int(x.ty) and is_hidden(out.name) and not holds_operand(out.name):
                     # what a comprehension's loops out; an assignment expression's is by its type
                     result = Expr(Local(out), out.ty, x.line, x.col)
                     self.results.append(result)
@@ -867,13 +856,17 @@ class Walk:
 
     def unpack(self, facts: list[Fact], s: Stmt, vs: list[Var], x: Expr) -> None:
         match x.e:
-            case Items(xs, False) if separate_items(vs, xs):
-                # i, x = count, item: as an assignment of each (an enumerate()'s position)
+            case Items(xs, False) if len(vs) == len(xs):
+                # a, b = x, y: each target takes its own item, evaluated before any is stored (reported with the tuple)
                 reporting = self.report
                 self.report = False
-                for v, y in zip(vs, xs):
-                    self.define(facts, v, s, self.expr(facts, y).range, False, locals_in(y))
+                infos = [self.expr(facts, y) for y in xs]
                 self.report = reporting
+                for v, y, i in zip(vs, xs, infos):
+                    if is_int(y.ty):
+                        self.define(facts, v, s, i.range, False, locals_in(y))
+                    else:
+                        self.opaque(facts, v, s, "a target of an unpacking", y)
             case _:
                 for v in vs:
                     self.opaque(facts, v, s, "a target of an unpacking", x)
@@ -1147,7 +1140,7 @@ class Analysis:
             return Counted(None, f"the sum its counts give leaves {self.ranges.wide} bits")
         if not self.ranges.wrapping(r).full():
             bits = self.ranges.ints.bits
-            return Counted(None, f"the sum its counts give may leave {bits} bits, where an int wraps (--no-bigint)")
+            return Counted(None, f"the sum its counts give may leave {bits} bits, where an int wraps (--int {bits})")
         return Counted(r, "")
 
     def hold(self) -> None:

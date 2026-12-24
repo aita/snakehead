@@ -37,7 +37,7 @@ std::variant<snakehead::str, std::monostate> Box::level()
 {
     static constexpr snakehead::Function fn_{"level", "box.py", 14};
     SNK_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return _level;
 }
 
@@ -61,7 +61,7 @@ SNK_SMALL snakehead::Int Box::fixed()
 {
     static constexpr snakehead::Function fn_{"fixed", "box.py", 25};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 5;
 }
 
@@ -95,7 +95,7 @@ SNK_SMALL void Loud::snk_h_set_level(std::variant<snakehead::str, std::monostate
 {
     static constexpr snakehead::Function fn_{"level", "box.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     stores += 10;
     _level = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, value);
 }

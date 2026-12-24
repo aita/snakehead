@@ -3,7 +3,7 @@
 # mypy: disable-error-code="empty-body"
 """Python bindings to the Zstandard (zstd) compression library (RFC-8878).
 
-Snakehead: all of the module but open() and ZstdFile, which are files, over the C library libzstd itself, which
+Snakehead: all of the module but open() and ZstdFile (not written yet), over the C library libzstd itself, which
 snakehead build links into a program that imports this module (docs/design/native-libs.md; runtime/native/zstd.cpp
 calls it). Data is bytes (bytes(b) of a bytearray b). A parameter in options is its number: that a key is of
 CompressionParameter for a compressor, and of DecompressionParameter for a decompressor, is not checked.

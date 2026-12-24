@@ -4,7 +4,7 @@
 
 Snakehead: compress(), decompress(), BZ2Compressor and BZ2Decompressor, of bytes (bytes(b) of a bytearray b),
 over the C library libbzip2 itself, which snakehead build links into a program that imports this module
-(docs/design/native-libs.md; runtime/native/bz2.cpp calls it). Not there: BZ2File and open(), which are files.
+(docs/design/native-libs.md; runtime/native/bz2.cpp calls it). Not there: BZ2File and open() (not written yet).
 
 This is CPython 3.14's Lib/bz2.py, and its Modules/_bz2module.c in Python over functions of the runtime's.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License

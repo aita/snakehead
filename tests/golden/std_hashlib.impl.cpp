@@ -76,7 +76,7 @@ void main()
     snakehead::list<snakehead::bytes> snk_h_comp_10_12;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_10_12);
     {
-        auto&& snk_held_3 = [] {
+        auto&& snk_held_5 = [] {
             static constexpr std::int32_t snk_rows_[] = {
                 0,
                 1,
@@ -95,8 +95,8 @@ void main()
             };
             return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
         }();
-        snakehead::shadow::root<3>(snk_roots_, snk_held_3);
-        for (snakehead::Int snk_h_v_size_10_12 : snk_held_3) {
+        snakehead::shadow::root<3>(snk_roots_, snk_held_5);
+        for (snakehead::Int snk_h_v_size_10_12 : snk_held_5) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_size_10_12);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(10);
@@ -278,9 +278,9 @@ void main()
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_4 = snakehead::list<::snk::hashlib::Hash_*>{shake_128_1, shake_256_1};
-        snakehead::shadow::root<30>(snk_roots_, snk_held_4);
-        for (::snk::hashlib::Hash_* shake : snk_held_4) {
+        auto&& snk_held_6 = snakehead::list<::snk::hashlib::Hash_*>{shake_128_1, shake_256_1};
+        snakehead::shadow::root<30>(snk_roots_, snk_held_6);
+        for (::snk::hashlib::Hash_* shake : snk_held_6) {
             snakehead::shadow::root<31>(snk_roots_, shake);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(21);
@@ -577,9 +577,9 @@ void main()
     snakehead::shadow::unroot<78>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::Int>{1, 32, 64};
-        snakehead::shadow::root<80>(snk_roots_, snk_held_5);
-        for (snakehead::Int size : snk_held_5) {
+        auto&& snk_held_7 = snakehead::list<snakehead::Int>{1, 32, 64};
+        snakehead::shadow::root<80>(snk_roots_, snk_held_7);
+        for (snakehead::Int size : snk_held_7) {
             snakehead::shadow::root<81>(snk_roots_, size);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(36);
@@ -601,18 +601,18 @@ void main()
         }
     }
     {
-        auto&& snk_held_6 = names.slice(0, 10);
-        snakehead::shadow::root<83>(snk_roots_, snk_held_6);
+        auto&& snk_held_8 = names.slice(0, 10);
+        snakehead::shadow::root<83>(snk_roots_, snk_held_8);
         snakehead::shadow::safe_point();
-        for (snakehead::str name_item_2 : snk_held_6) {
+        for (snakehead::str name_item_2 : snk_held_8) {
             snakehead::shadow::root<84>(snk_roots_, name_item_2);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<11>(snk_roots_, name = name_item_2);
             SNK_SAFEPOINT(39);
             {
-                auto&& snk_held_7 = snakehead::list<snakehead::Int>{1, 2, 50};
-                snakehead::shadow::root<85>(snk_roots_, snk_held_7);
-                for (snakehead::Int rounds : snk_held_7) {
+                auto&& snk_held_9 = snakehead::list<snakehead::Int>{1, 2, 50};
+                snakehead::shadow::root<85>(snk_roots_, snk_held_9);
+                for (snakehead::Int rounds : snk_held_9) {
                     snakehead::shadow::root<86>(snk_roots_, rounds);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(40);

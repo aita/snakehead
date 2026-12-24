@@ -6,7 +6,7 @@
 //
 // Python bindings to the Zstandard (zstd) compression library (RFC-8878).
 //
-// Snakehead: all of the module but open() and ZstdFile, which are files, over the C library libzstd itself, which
+// Snakehead: all of the module but open() and ZstdFile (not written yet), over the C library libzstd itself, which
 // snakehead build links into a program that imports this module (docs/design/native-libs.md; runtime/native/zstd.cpp
 // calls it). Data is bytes (bytes(b) of a bytearray b). A parameter in options is its number: that a key is of
 // CompressionParameter for a compressor, and of DecompressionParameter for a decompressor, is not checked.
@@ -239,7 +239,7 @@ void ZstdCompressor::init_(std::variant<snakehead::Int, std::monostate> level,
                   454);
     }
     snakehead::shadow::root<4>(snk_roots_, reply = snakehead::zstd::open(true));
-    ::snk::compression::zstd::_raise(reply);
+    ::snk::compression::zstd::snk_u_Zuraise(reply);
     SNK_CHECK(456);
     // L457: self._stream: Any = _made(reply)
     snakehead::Any tmp_1 = snakehead::zstd::made(reply);
@@ -285,7 +285,7 @@ void ZstdCompressor::init_(std::variant<snakehead::Int, std::monostate> level,
                                                               *std::get_if<0>(&level));
         snakehead::shadow::root<1>(snk_roots_, level);
         SNK_CHECK(463);
-        ::snk::compression::zstd::_raise(tmp_4);
+        ::snk::compression::zstd::snk_u_Zuraise(tmp_4);
         SNK_CHECK(463);
     }
     snakehead::shadow::unroot<6>(snk_roots_);
@@ -328,7 +328,7 @@ SNK_SMALL snakehead::bytes ZstdCompressor::_run(snakehead::bytes data, snakehead
     snakehead::store(this, last_mode,
                      snakehead::stored<snakehead::Int>(this, tmp_1 == 0 ? mode : snakehead::Int(2)));
     snakehead::shadow::unroot<2>(snk_roots_);
-    ::snk::compression::zstd::_raise(reply);
+    ::snk::compression::zstd::snk_u_Zuraise(reply);
     SNK_CHECK(472);
     // L473: return _data(reply)
     snakehead::bytes tmp_2 = snakehead::zstd::data(reply);
@@ -431,7 +431,7 @@ void ZstdCompressor::set_pledged_input_size(std::variant<snakehead::Int, std::mo
     snakehead::shadow::root<1>(snk_roots_, size);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(526);
-    ::snk::compression::zstd::_raise(tmp_1);
+    ::snk::compression::zstd::snk_u_Zuraise(tmp_1);
     SNK_CHECK(526);
 }
 
@@ -483,7 +483,7 @@ void ZstdDecompressor::init_(snakehead::Any zstd_dict, std::variant<snakehead::d
     snakehead::shadow::root<3>(snk_roots_, reply);
     SNK_CHECK(542);
     snakehead::shadow::root<3>(snk_roots_, reply = snakehead::zstd::open(false));
-    ::snk::compression::zstd::_raise(reply);
+    ::snk::compression::zstd::snk_u_Zuraise(reply);
     SNK_CHECK(543);
     // L544: self._stream: Any = _made(reply)
     snakehead::Any tmp_1 = snakehead::zstd::made(reply);
@@ -558,7 +558,7 @@ snakehead::bytes ZstdDecompressor::decompress(snakehead::bytes data, snakehead::
     snakehead::shadow::root<8>(snk_roots_, snk_u);
     snakehead::shadow::root<9>(snk_roots_, tmp_1);
     SNK_CHECK(583);
-    ::snk::compression::zstd::_raise(reply);
+    ::snk::compression::zstd::snk_u_Zuraise(reply);
     SNK_CHECK(584);
     // L585: out = _data(reply)
     snakehead::bytes tmp_2 = snakehead::zstd::data(reply);
@@ -858,7 +858,7 @@ SNK_SMALL snakehead::Any _frame_info(snakehead::bytes frame)
 }
 
 // L139: def _raise(reply: Any) -> None:
-void _raise(snakehead::Any reply)
+void snk_u_Zuraise(snakehead::Any reply)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(reply), snakehead::Any, snakehead::Int, snakehead::str,
@@ -932,7 +932,7 @@ FrameInfo* get_frame_info(snakehead::bytes frame_buffer)
     SNK_CHECK(180);
     snakehead::shadow::root<1>(snk_roots_, reply = snakehead::zstd::frame_info(frame_buffer));
     snakehead::shadow::root<0>(snk_roots_, frame_buffer);
-    ::snk::compression::zstd::_raise(reply);
+    ::snk::compression::zstd::snk_u_Zuraise(reply);
     SNK_CHECK(195);
     // L196: size = _message(reply)
     snakehead::str tmp_1 = snakehead::zstd::message(reply);
@@ -977,7 +977,7 @@ SNK_SMALL snakehead::Int get_frame_size(snakehead::bytes frame_buffer)
     snakehead::shadow::root<1>(snk_roots_, reply = snakehead::zstd::frame_size(frame_buffer));
     snakehead::shadow::root<0>(snk_roots_, frame_buffer);
     snakehead::shadow::unroot<0>(snk_roots_);
-    ::snk::compression::zstd::_raise(reply);
+    ::snk::compression::zstd::snk_u_Zuraise(reply);
     SNK_CHECK(208);
     // L209: return _left(reply)
     snakehead::Int tmp_1 = snakehead::zstd::left(reply);
@@ -996,7 +996,7 @@ std::pair<snakehead::bytes, snakehead::bytes> _samples(snakehead::Iterator<snake
 {
     SNK_LIB_FRAME(std::pair<snakehead::bytes, snakehead::bytes>);
     SNK_ROOTS(snakehead::ctx(), decltype(samples), decltype(empty), snakehead::Any, snakehead::Any,
-              snakehead::list<snakehead::bytes>, snakehead::bytes,
+              snakehead::list<snakehead::Any>, snakehead::bytes,
               snakehead::Iterator<snakehead::bytes>*, snakehead::bytes, snakehead::Any,
               snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*, snakehead::Int, snakehead::Any, snakehead::Any);
@@ -1008,7 +1008,7 @@ std::pair<snakehead::bytes, snakehead::bytes> _samples(snakehead::Iterator<snake
     snakehead::Any chunks = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<3>(snk_roots_, chunks);
     SNK_CHECK(290);
-    snakehead::list<snakehead::bytes> snk_h_comp_291_11;
+    snakehead::list<snakehead::Any> snk_h_comp_291_11;
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_291_11);
     snakehead::bytes snk_h_v_sample_291_11;
     snakehead::shadow::root<5>(snk_roots_, snk_h_v_sample_291_11);
@@ -1017,14 +1017,13 @@ std::pair<snakehead::bytes, snakehead::bytes> _samples(snakehead::Iterator<snake
     snakehead::shadow::root<6>(snk_roots_, generator_1);
     while (generator_1->next(snk_h_v_sample_291_11)) {
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_sample_291_11);
-        snk_h_comp_291_11.append(snk_h_v_sample_291_11);
+        snk_h_comp_291_11.append(snakehead::box(snk_h_v_sample_291_11));
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_sample_291_11);
     }
     snakehead::shadow::root<5>(snk_roots_, snk_h_v_sample_291_11);
     SNK_CHECK(291);
-    snakehead::shadow::root<2>(snk_roots_,
-                               each = snakehead::dyn::eval(snakehead::dyn::Op(41), "", {snakehead::dyn::box_copy(snk_h_comp_291_11)}));
+    snakehead::shadow::root<2>(snk_roots_, each = snakehead::box(snk_h_comp_291_11));
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_291_11);
-    SNK_CHECK(291);
     snakehead::shadow::root<3>(snk_roots_,
                                chunks = snakehead::dyn::eval(snakehead::dyn::Op(36), "join", {snakehead::box(snakehead::bytes_literal<"">()), each}));
     SNK_CHECK(292);
@@ -1154,7 +1153,7 @@ ZstdDict* train_dict(snakehead::Iterator<snakehead::bytes>* samples, snakehead::
     snakehead::shadow::root<6>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    ::snk::compression::zstd::_raise(reply);
+    ::snk::compression::zstd::snk_u_Zuraise(reply);
     SNK_CHECK(310);
     // L311: return ZstdDict(_data(reply))
     snakehead::bytes tmp_3 = snakehead::zstd::data(reply);
@@ -1232,7 +1231,7 @@ ZstdDict* finalize_dict(ZstdDict* zstd_dict, snakehead::Iterator<snakehead::byte
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
-    ::snk::compression::zstd::_raise(reply);
+    ::snk::compression::zstd::snk_u_Zuraise(reply);
     SNK_CHECK(337);
     // L338: return ZstdDict(_data(reply))
     snakehead::bytes tmp_3 = snakehead::zstd::data(reply);
@@ -1262,7 +1261,7 @@ SNK_SMALL std::pair<snakehead::Int, snakehead::Int> _bounds(snakehead::Int param
     snakehead::shadow::root<1>(snk_roots_,
                                lowest = snakehead::zstd::bound(parameter, compressing, false));
     snakehead::shadow::root<0>(snk_roots_, parameter);
-    ::snk::compression::zstd::_raise(lowest);
+    ::snk::compression::zstd::snk_u_Zuraise(lowest);
     SNK_CHECK(409);
     // L410: return _left(lowest), _left(_bound(parameter, compressing, True))
     snakehead::Int tmp_1 = snakehead::zstd::left(lowest);
@@ -1327,7 +1326,7 @@ void _set_options(snakehead::Any stream, snakehead::dict<snakehead::Int, snakehe
             snakehead::shadow::root<0>(snk_roots_, stream);
             snakehead::shadow::root<6>(snk_roots_, _c_int_1);
             SNK_CHECK(421);
-            ::snk::compression::zstd::_raise(tmp_3);
+            ::snk::compression::zstd::snk_u_Zuraise(tmp_3);
             SNK_CHECK(421);
         }
     }
@@ -1404,7 +1403,7 @@ void _set_dict(snakehead::Any stream, snakehead::Any zstd_dict, snakehead::Int h
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(431);
-    ::snk::compression::zstd::_raise(tmp_7);
+    ::snk::compression::zstd::snk_u_Zuraise(tmp_7);
     SNK_CHECK(431);
 }
 

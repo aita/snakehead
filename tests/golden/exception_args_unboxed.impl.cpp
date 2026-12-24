@@ -41,7 +41,7 @@ SNK_SMALL void ParseError::init_(const Pos& pos, snakehead::list<snakehead::str>
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_unboxed.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->pos = snakehead::stored<Pos>(this, pos);
     this->expected = snakehead::stored<snakehead::list<snakehead::str>>(this, expected);
 }

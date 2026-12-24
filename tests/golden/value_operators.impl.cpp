@@ -27,7 +27,7 @@ SNK_SMALL M M::snk_u_ZuZumatmul_Zu(const M& o) const
 {
     static constexpr snakehead::Function fn_{"__matmul__", "value_operators.py", 11};
     SNK_FRAME(M);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x * o.x};
 }
 
@@ -37,7 +37,7 @@ SNK_SMALL M M::operator*(const M& o) const
     static constexpr snakehead::Function fn_{"__mul__", "value_operators.py", 14};
     SNK_FRAME(M);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x + o.x};
 }
 
@@ -46,7 +46,7 @@ SNK_SMALL M M::snk_u_ZuZufloordiv_Zu(double k) const
 {
     static constexpr snakehead::Function fn_{"__floordiv__", "value_operators.py", 17};
     SNK_FRAME(M);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L18: return M(self.x // k)
     double floordiv_1{};
     SNK_REQUIRE(snakehead::floordiv(x, k, floordiv_1), 18);
@@ -58,7 +58,7 @@ SNK_SMALL double M::snk_u_ZuZumod_Zu(double k) const
 {
     static constexpr snakehead::Function fn_{"__mod__", "value_operators.py", 20};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L21: return self.x % k
     double mod_1{};
     SNK_REQUIRE(snakehead::mod(x, k, mod_1), 21);
@@ -70,7 +70,7 @@ SNK_SMALL M M::snk_u_ZuZupow_Zu(snakehead::Int k) const
 {
     static constexpr snakehead::Function fn_{"__pow__", "value_operators.py", 23};
     SNK_FRAME(M);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L24: return M(self.x**k)
     double fpow_1{};
     SNK_REQUIRE(snakehead::fpow(x, snakehead::to_float(k), fpow_1), 24);
@@ -82,7 +82,7 @@ SNK_SMALL bool M::snk_u_ZuZuand_Zu(const M& o) const
 {
     static constexpr snakehead::Function fn_{"__and__", "value_operators.py", 26};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x > 0 && o.x > 0;
 }
 
@@ -91,7 +91,7 @@ SNK_SMALL bool M::snk_u_ZuZuor_Zu(const M& o) const
 {
     static constexpr snakehead::Function fn_{"__or__", "value_operators.py", 29};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x > 0 || o.x > 0;
 }
 
@@ -100,7 +100,7 @@ SNK_SMALL bool M::snk_u_ZuZuxor_Zu(const M& o) const
 {
     static constexpr snakehead::Function fn_{"__xor__", "value_operators.py", 32};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x > 0 != o.x > 0;
 }
 
@@ -109,7 +109,7 @@ SNK_SMALL M M::snk_u_ZuZulshift_Zu(snakehead::Int k) const
 {
     static constexpr snakehead::Function fn_{"__lshift__", "value_operators.py", 35};
     SNK_FRAME(M);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L36: return M(self.x * 2**k)
     snakehead::Int ipow_1{};
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), k, ipow_1), 36);
@@ -121,7 +121,7 @@ SNK_SMALL M M::snk_u_ZuZurshift_Zu(snakehead::Int k) const
 {
     static constexpr snakehead::Function fn_{"__rshift__", "value_operators.py", 38};
     SNK_FRAME(M);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L39: return M(self.x / 2**k)
     snakehead::Int ipow_1{};
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), k, ipow_1), 39);
@@ -135,7 +135,7 @@ SNK_SMALL M M::snk_u_ZuZurmatmul_Zu(double k) const
 {
     static constexpr snakehead::Function fn_{"__rmatmul__", "value_operators.py", 41};
     SNK_FRAME(M);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {k * x};
 }
 
@@ -144,7 +144,7 @@ SNK_SMALL M M::snk_u_ZuZuradd_Zu(double k) const
 {
     static constexpr snakehead::Function fn_{"__radd__", "value_operators.py", 44};
     SNK_FRAME(M);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {k + x};
 }
 
@@ -248,7 +248,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_,
                                snk_h_aug_item62_4 = snk_h_aug_item62_4.snk_u_ZuZumatmul_Zu(h->m));
     SNK_CHECK(62);
-    snk_h_object62_4.set(1, snk_h_aug_item62_4);
+    snk_h_object62_4.set_unchecked(1, snk_h_aug_item62_4);
     snakehead::shadow::unroot<4>(snk_roots_);
     // L63: print(h.m, h.ms, (h.m @ M(2.0)).x)
     M snk_u = h->m;

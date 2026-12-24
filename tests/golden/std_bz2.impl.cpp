@@ -130,20 +130,20 @@ void main()
     snakehead::Int at;
     snakehead::shadow::root<15>(snk_roots_, at);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"">(),
+        auto&& snk_held_5 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"">(),
                                                               snakehead::bytes_literal<"a">(), text,
                                                               noise,
                                                               snakehead::bytes_literal<"\000">() * 200000};
-        snakehead::shadow::root<16>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<16>(snk_roots_, snk_held_5);
         snakehead::shadow::safe_point();
-        for (snakehead::bytes data : snk_held_3) {
+        for (snakehead::bytes data : snk_held_5) {
             snakehead::shadow::root<17>(snk_roots_, data);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(18);
             {
-                auto&& snk_held_4 = snakehead::list<snakehead::Int>{1, 5, 9};
-                snakehead::shadow::root<18>(snk_roots_, snk_held_4);
-                for (snakehead::Int level : snk_held_4) {
+                auto&& snk_held_6 = snakehead::list<snakehead::Int>{1, 5, 9};
+                snakehead::shadow::root<18>(snk_roots_, snk_held_6);
+                for (snakehead::Int level : snk_held_6) {
                     snakehead::shadow::root<19>(snk_roots_, level);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(19);
@@ -254,7 +254,7 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(27);
                 // L28: got += d.decompress(out[at:at + 101])
-                snakehead::bytes decompress_2 = d->decompress(out_.slice(at, at + 101), -1);
+                snakehead::bytes decompress_2 = d->decompress(out_.slice(at, at.value() + 101), -1);
                 snakehead::shadow::root<15>(snk_roots_, at);
                 SNK_CHECK(28);
                 snakehead::shadow::root<14>(snk_roots_, got += decompress_2);
@@ -376,10 +376,10 @@ void main()
     snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::Int>{0, 3, 6, 12, 40,
+        auto&& snk_held_7 = snakehead::list<snakehead::Int>{0, 3, 6, 12, 40,
                                                             snakehead::len(packed).value() - 1};
-        snakehead::shadow::root<45>(snk_roots_, snk_held_5);
-        for (snakehead::Int at_item_1 : snk_held_5) {
+        snakehead::shadow::root<45>(snk_roots_, snk_held_7);
+        for (snakehead::Int at_item_1 : snk_held_7) {
             snakehead::shadow::root<46>(snk_roots_, at_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<15>(snk_roots_, at = at_item_1);
@@ -388,10 +388,10 @@ void main()
             snakehead::bytes tmp_2 = packed.slice(0, at);
             snakehead::shadow::root<47>(snk_roots_, tmp_2);
             snakehead::shadow::root<15>(snk_roots_, at);
-            snakehead::bytes tmp_3 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{packed[at] ^ 64});
+            snakehead::bytes tmp_3 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{packed[at].value() ^ 64});
             snakehead::shadow::root<48>(snk_roots_, tmp_3);
             SNK_CHECK(43);
-            snakehead::str tried_6 = ::snk::std_bz2::tried(tmp_2 + tmp_3 + packed.slice(at + 1,
+            snakehead::str tried_6 = ::snk::std_bz2::tried(tmp_2 + tmp_3 + packed.slice(at.value() + 1,
                                                                                         snakehead::int_constant<std::int64_t{9223372036854775807}>()));
             snakehead::shadow::unroot<47>(snk_roots_);
             snakehead::shadow::unroot<48>(snk_roots_);

@@ -223,204 +223,204 @@ g 166
 1029 373 if not _is_ipv4(parts[-1]):
 1032 374 return False
 1034 375 parts.pop()
-1036 376 parts.append("0")
-1037 377 parts.append("0")
-1039 378 if len(parts) > 9:
-1040 379 return False
-1042 380 skip = -1
-1043 381 for i in range(1, len(parts) - 1):
-1044 382 if not parts[i]:
-1045 383 if skip >= 0:
-1046 384 return False
-1048 385 skip = i
-1051 386 before = 0
-1052 387 after = 0
-1053 388 if skip >= 0:
-1054 389 before = skip
-1055 390 after = len(parts) - skip - 1
-1056 391 if not parts[0]:
-1057 392 before -= 1
-1058 393 if before:
-1059 394 return False
-1062 395 if not parts[-1]:
-1063 396 after -= 1
-1064 397 if after:
-1065 398 return False
-1068 399 if 8 - (before + after) < 1:
-1069 400 return False
-1071 401 elif len(parts) != 8 or not parts[0] or not parts[-1]:
-1073 402 return False
-1075 403 for part in parts:
-1077 404 if len(part) > 4:
-1078 405 return False
-1080 406 for c in part:
-1084 407 if c not in "0123456789abcdefABCDEF":
-1085 408 return False
-1090 409 return True
-1094 412 def _check_bracketed_host(hostname: str) -> None:
-1100 413 if hostname.startswith("v"):
-1101 415 version, dot, rest = hostname[1:].partition(".")
-1105 416 good = bool(version) and bool(dot) and bool(rest) and "\n" not in rest
-1108 417 for c in version:
-1112 418 if c not in "0123456789abcdefABCDEF":
-1113 419 good = False
-1117 420 if not good:
-1119 421 raise ValueError("IPvFuture address is invalid")
-1127 422 elif _is_ipv4(hostname):
-1131 423 raise ValueError("An IPv4 address cannot be in brackets")
-1136 424 elif not _is_ipv6(hostname):
-1140 425 raise ValueError(f"{hostname!r} does not appear to be an IPv4 or IPv6 address")
-1148 428 def _check_bracketed_netloc(netloc: str) -> None:
-1157 429 hostname_and_port = netloc.rpartition("@")[2]
-1162 430 before_bracket, have_open_br, bracketed = hostname_and_port.partition("[")
-1172 431 if have_open_br:
-1173 432 if before_bracket:
-1175 433 raise ValueError("Invalid IPv6 URL")
-1179 434 hostname, _, port = bracketed.partition("]")
-1189 435 if port and not port.startswith(":"):
-1191 436 raise ValueError("Invalid IPv6 URL")
-1196 438 hostname, _, port = hostname_and_port.partition(":")
-1210 439 _check_bracketed_host(hostname)
-1216 442 def _split(url: str, scheme: str | None, allow_fragments: bool) -> tuple[str | None, str | None, str, str | None, str | None]:
-1234 445 url = url.lstrip(_C0_CONTROL_OR_SPACE)
-1236 446 url = url.replace("\t", "").replace("\r", "").replace("\n", "")
-1238 447 if scheme is not None:
-1239 448 scheme = scheme.strip(_C0_CONTROL_OR_SPACE).replace("\t", "").replace("\r", "").replace("\n", "")
-1243 449 netloc: str | None = None
-1245 450 query: str | None = None
-1247 451 fragment: str | None = None
-1249 452 i = url.find(":")
-1253 453 if i > 0 and url[0].isascii() and url[0].isalpha():
-1254 454 valid = True
-1255 455 for c in url[:i]:
-1261 456 if c not in _scheme_chars:
-1263 457 valid = False
-1264 458 break
-1268 459 if valid:
-1270 460 scheme, url = url[:i].lower(), url[i + 1:]
-1279 461 if url[:2] == "//":
-1280 462 delim = len(url)  # position of end of domain part of url, default is end
-1282 463 for c in "/?#":  # look for delimiters; the order is NOT important
-1288 464 found = url.find(c, 2)
-1290 465 if found >= 0:
-1291 466 delim = min(delim, found)
-1297 467 host, url = url[2:delim], url[delim:]
-1303 468 if ("[" in host and "]" not in host) or ("]" in host and "[" not in host):
-1305 469 raise ValueError("Invalid IPv6 URL")
-1308 470 if "[" in host and "]" in host:
-1309 471 _check_bracketed_netloc(host)
-1312 472 netloc = host
-1320 473 if allow_fragments and "#" in url:
-1322 474 url, _, rest = url.partition("#")
-1332 475 fragment = rest
-1335 476 if "?" in url:
-1337 477 url, _, rest = url.partition("?")
-1347 478 query = rest
-1352 479 if netloc is not None and not netloc.isascii():
-1354 480 for c in netloc:
-1361 481 if c in _NFKC_DELIMITERS:
-1364 482 raise ValueError("netloc '" + netloc + "' contains invalid characters under NFKC normalization")
-1372 483 return scheme, netloc, url, query, fragment
-1376 486 def _join_parts(scheme: str | None, netloc: str | None, url: str, query: str | None, fragment: str | None) -> str:
-1389 487 if netloc is not None:
-1390 488 if url and url[:1] != "/":
-1391 489 url = "/" + url
-1394 490 url = "//" + netloc + url
-1399 491 elif url[:2] == "//":
-1400 492 url = "//" + url
-1404 493 if scheme is not None and scheme:
-1406 494 url = scheme + ":" + url
-1415 495 if query is not None:
-1416 496 url = url + "?" + query
-1422 497 if fragment is not None:
-1423 498 url = url + "#" + fragment
-1428 499 return url
-1433 502 def _unsplit(scheme: str, netloc: str, url: str, query: str, fragment: str, params: str = "") -> str:
-1437 504 host: str | None = netloc
-1448 505 if not netloc:
-1449 506 if scheme and scheme in _uses_netloc and (not url or url[:1] == "/"):
-1452 507 host = ""
-1456 509 host = None
-1461 510 if params:
-1462 511 url = url + ";" + params
-1468 512 return _join_parts(scheme if scheme else None, host, url, query if query else None,
-1493 516 def urlsplit(url: str, scheme: str = "", allow_fragments: bool = True) -> SplitResult:
-1501 526 found, netloc, path, query, fragment = _split(url, scheme, allow_fragments)
-1509 527 return SplitResult("" if found is None else found, "" if netloc is None else netloc, path,
-1524 531 def urlparse(url: str, scheme: str = "", allow_fragments: bool = True) -> ParseResult:
-1528 540 split = urlsplit(url, scheme, allow_fragments)
-1531 541 path = split.path
-1533 542 params = ""
-1535 543 if split.scheme in _uses_params and ";" in path:
-1539 544 if "/" in path:
-1540 545 i = path.find(";", path.rfind("/"))
-1542 547 i = path.find(";")
-1544 548 if i >= 0:
-1546 549 path, params = path[:i], path[i + 1:]
-1553 550 return ParseResult(split.scheme, split.netloc, path, params, split.query, split.fragment)
-1560 553 def urlunsplit(components: tuple[str, str, str, str, str] | SplitResult) -> str:
-1567 557 if isinstance(components, SplitResult):
-1568 558 return components.geturl()
-1570 559 scheme, netloc, url, query, fragment = components
-1575 560 return _unsplit(scheme, netloc, url, query, fragment)
-1580 563 def urlunparse(components: tuple[str, str, str, str, str, str] | ParseResult) -> str:
-1587 566 if isinstance(components, ParseResult):
-1588 567 return components.geturl()
-1590 568 scheme, netloc, url, params, query, fragment = components
-1595 569 return _unsplit(scheme, netloc, url, query, fragment, params)
-1601 572 def urljoin(base: str, url: str, allow_fragments: bool = True) -> str:
-1604 576 if not base:
-1605 577 return url
-1607 578 if not url:
-1608 579 return base
-1621 580 bscheme, bnetloc, bpath, bquery, bfragment = _split(base, None, allow_fragments)
-1628 581 scheme, netloc, path, query, fragment = _split(url, None, allow_fragments)
-1635 582 if scheme is None:
-1636 583 scheme = bscheme
-1639 584 kind = "" if scheme is None else scheme
-1641 585 if scheme != bscheme or (kind and kind not in _uses_relative):
-1644 586 return url
-1649 587 if kind in _uses_netloc:
-1651 588 if netloc is not None and netloc != "":
-1652 589 return _join_parts(scheme, netloc, path, query, fragment)
-1656 590 netloc = bnetloc
-1662 591 if not path:
-1663 592 path = bpath
-1665 593 if query is None:
-1666 594 query = bquery
-1668 595 if fragment is None:
-1669 596 fragment = bfragment
-1673 597 return _join_parts(scheme, netloc, path, query, fragment)
-1675 598 base_parts = bpath.split("/")
-1678 599 if base_parts[-1] != "":
-1679 602 base_parts.pop()
-1682 604 segments = path.split("/")
-1685 605 if path[:1] != "/":
-1686 606 segments = base_parts + segments
-1687 609 if len(segments) > 2:
-1689 610 segments = [segments[0], *[s for s in segments[1:-1] if s], segments[-1]]
-1712 611 resolved: list[str] = []
-1714 612 for seg in segments:
-1716 613 if seg == "..":
-1717 614 if resolved:
-1718 615 resolved.pop()
-1721 616 elif seg != ".":
-1722 617 resolved.append(seg)
-1725 618 if segments[-1] == "." or segments[-1] == "..":
-1726 621 resolved.append("")
-1728 622 joined = "/".join(resolved)
-1732 623 return _join_parts(scheme, netloc, joined if joined else "/", query, fragment)
-1743 626 def urldefrag(url: str) -> DefragResult:
-1746 633 frag: str | None = ""
-1748 634 defrag = url
-1759 635 if "#" in url:
-1761 636 s, n, p, q, frag = _split(url, None, True)
-1782 637 defrag = _join_parts(s, n, p, q, None)
-1790 638 return DefragResult(defrag, "" if frag is None else frag)
-1795 24 _uses_relative: Final = ("", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
-1817 26 _uses_netloc: Final = ("", "ftp", "http", "gopher", "nntp", "telnet", "imap", "wais", "file", "mms", "https",
-1844 29 _uses_params: Final = ("", "ftp", "hdl", "prospero", "http", "imap", "https", "shttp", "rtsp", "rtsps", "rtspu",
-1863 24 _uses_relative: Final = ("", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
+1035 376 parts.append("0")
+1036 377 parts.append("0")
+1038 378 if len(parts) > 9:
+1039 379 return False
+1041 380 skip = -1
+1042 381 for i in range(1, len(parts) - 1):
+1043 382 if not parts[i]:
+1044 383 if skip >= 0:
+1045 384 return False
+1047 385 skip = i
+1050 386 before = 0
+1051 387 after = 0
+1052 388 if skip >= 0:
+1053 389 before = skip
+1054 390 after = len(parts) - skip - 1
+1055 391 if not parts[0]:
+1056 392 before -= 1
+1057 393 if before:
+1058 394 return False
+1061 395 if not parts[-1]:
+1062 396 after -= 1
+1063 397 if after:
+1064 398 return False
+1067 399 if 8 - (before + after) < 1:
+1068 400 return False
+1070 401 elif len(parts) != 8 or not parts[0] or not parts[-1]:
+1072 402 return False
+1074 403 for part in parts:
+1076 404 if len(part) > 4:
+1077 405 return False
+1079 406 for c in part:
+1083 407 if c not in "0123456789abcdefABCDEF":
+1084 408 return False
+1089 409 return True
+1093 412 def _check_bracketed_host(hostname: str) -> None:
+1099 413 if hostname.startswith("v"):
+1100 415 version, dot, rest = hostname[1:].partition(".")
+1104 416 good = bool(version) and bool(dot) and bool(rest) and "\n" not in rest
+1107 417 for c in version:
+1111 418 if c not in "0123456789abcdefABCDEF":
+1112 419 good = False
+1116 420 if not good:
+1118 421 raise ValueError("IPvFuture address is invalid")
+1126 422 elif _is_ipv4(hostname):
+1130 423 raise ValueError("An IPv4 address cannot be in brackets")
+1135 424 elif not _is_ipv6(hostname):
+1139 425 raise ValueError(f"{hostname!r} does not appear to be an IPv4 or IPv6 address")
+1147 428 def _check_bracketed_netloc(netloc: str) -> None:
+1156 429 hostname_and_port = netloc.rpartition("@")[2]
+1161 430 before_bracket, have_open_br, bracketed = hostname_and_port.partition("[")
+1171 431 if have_open_br:
+1172 432 if before_bracket:
+1174 433 raise ValueError("Invalid IPv6 URL")
+1178 434 hostname, _, port = bracketed.partition("]")
+1188 435 if port and not port.startswith(":"):
+1190 436 raise ValueError("Invalid IPv6 URL")
+1195 438 hostname, _, port = hostname_and_port.partition(":")
+1209 439 _check_bracketed_host(hostname)
+1215 442 def _split(url: str, scheme: str | None, allow_fragments: bool) -> tuple[str | None, str | None, str, str | None, str | None]:
+1233 445 url = url.lstrip(_C0_CONTROL_OR_SPACE)
+1235 446 url = url.replace("\t", "").replace("\r", "").replace("\n", "")
+1237 447 if scheme is not None:
+1238 448 scheme = scheme.strip(_C0_CONTROL_OR_SPACE).replace("\t", "").replace("\r", "").replace("\n", "")
+1242 449 netloc: str | None = None
+1244 450 query: str | None = None
+1246 451 fragment: str | None = None
+1248 452 i = url.find(":")
+1252 453 if i > 0 and url[0].isascii() and url[0].isalpha():
+1253 454 valid = True
+1254 455 for c in url[:i]:
+1260 456 if c not in _scheme_chars:
+1262 457 valid = False
+1263 458 break
+1267 459 if valid:
+1269 460 scheme, url = url[:i].lower(), url[i + 1:]
+1278 461 if url[:2] == "//":
+1279 462 delim = len(url)  # position of end of domain part of url, default is end
+1281 463 for c in "/?#":  # look for delimiters; the order is NOT important
+1287 464 found = url.find(c, 2)
+1289 465 if found >= 0:
+1290 466 delim = min(delim, found)
+1296 467 host, url = url[2:delim], url[delim:]
+1302 468 if ("[" in host and "]" not in host) or ("]" in host and "[" not in host):
+1304 469 raise ValueError("Invalid IPv6 URL")
+1307 470 if "[" in host and "]" in host:
+1308 471 _check_bracketed_netloc(host)
+1311 472 netloc = host
+1319 473 if allow_fragments and "#" in url:
+1321 474 url, _, rest = url.partition("#")
+1331 475 fragment = rest
+1334 476 if "?" in url:
+1336 477 url, _, rest = url.partition("?")
+1346 478 query = rest
+1351 479 if netloc is not None and not netloc.isascii():
+1353 480 for c in netloc:
+1360 481 if c in _NFKC_DELIMITERS:
+1363 482 raise ValueError("netloc '" + netloc + "' contains invalid characters under NFKC normalization")
+1371 483 return scheme, netloc, url, query, fragment
+1375 486 def _join_parts(scheme: str | None, netloc: str | None, url: str, query: str | None, fragment: str | None) -> str:
+1388 487 if netloc is not None:
+1389 488 if url and url[:1] != "/":
+1390 489 url = "/" + url
+1393 490 url = "//" + netloc + url
+1398 491 elif url[:2] == "//":
+1399 492 url = "//" + url
+1403 493 if scheme is not None and scheme:
+1405 494 url = scheme + ":" + url
+1414 495 if query is not None:
+1415 496 url = url + "?" + query
+1421 497 if fragment is not None:
+1422 498 url = url + "#" + fragment
+1427 499 return url
+1432 502 def _unsplit(scheme: str, netloc: str, url: str, query: str, fragment: str, params: str = "") -> str:
+1436 504 host: str | None = netloc
+1447 505 if not netloc:
+1448 506 if scheme and scheme in _uses_netloc and (not url or url[:1] == "/"):
+1451 507 host = ""
+1455 509 host = None
+1460 510 if params:
+1461 511 url = url + ";" + params
+1467 512 return _join_parts(scheme if scheme else None, host, url, query if query else None,
+1492 516 def urlsplit(url: str, scheme: str = "", allow_fragments: bool = True) -> SplitResult:
+1500 526 found, netloc, path, query, fragment = _split(url, scheme, allow_fragments)
+1508 527 return SplitResult("" if found is None else found, "" if netloc is None else netloc, path,
+1523 531 def urlparse(url: str, scheme: str = "", allow_fragments: bool = True) -> ParseResult:
+1527 540 split = urlsplit(url, scheme, allow_fragments)
+1530 541 path = split.path
+1532 542 params = ""
+1534 543 if split.scheme in _uses_params and ";" in path:
+1538 544 if "/" in path:
+1539 545 i = path.find(";", path.rfind("/"))
+1541 547 i = path.find(";")
+1543 548 if i >= 0:
+1545 549 path, params = path[:i], path[i + 1:]
+1552 550 return ParseResult(split.scheme, split.netloc, path, params, split.query, split.fragment)
+1559 553 def urlunsplit(components: tuple[str, str, str, str, str] | SplitResult) -> str:
+1566 557 if isinstance(components, SplitResult):
+1567 558 return components.geturl()
+1569 559 scheme, netloc, url, query, fragment = components
+1574 560 return _unsplit(scheme, netloc, url, query, fragment)
+1579 563 def urlunparse(components: tuple[str, str, str, str, str, str] | ParseResult) -> str:
+1586 566 if isinstance(components, ParseResult):
+1587 567 return components.geturl()
+1589 568 scheme, netloc, url, params, query, fragment = components
+1594 569 return _unsplit(scheme, netloc, url, query, fragment, params)
+1600 572 def urljoin(base: str, url: str, allow_fragments: bool = True) -> str:
+1603 576 if not base:
+1604 577 return url
+1606 578 if not url:
+1607 579 return base
+1620 580 bscheme, bnetloc, bpath, bquery, bfragment = _split(base, None, allow_fragments)
+1627 581 scheme, netloc, path, query, fragment = _split(url, None, allow_fragments)
+1634 582 if scheme is None:
+1635 583 scheme = bscheme
+1638 584 kind = "" if scheme is None else scheme
+1640 585 if scheme != bscheme or (kind and kind not in _uses_relative):
+1643 586 return url
+1648 587 if kind in _uses_netloc:
+1650 588 if netloc is not None and netloc != "":
+1651 589 return _join_parts(scheme, netloc, path, query, fragment)
+1653 590 netloc = bnetloc
+1659 591 if not path:
+1660 592 path = bpath
+1662 593 if query is None:
+1663 594 query = bquery
+1665 595 if fragment is None:
+1666 596 fragment = bfragment
+1670 597 return _join_parts(scheme, netloc, path, query, fragment)
+1672 598 base_parts = bpath.split("/")
+1675 599 if base_parts[-1] != "":
+1676 602 base_parts.pop()
+1678 604 segments = path.split("/")
+1681 605 if path[:1] != "/":
+1682 606 segments = base_parts + segments
+1683 609 if len(segments) > 2:
+1685 610 segments = [segments[0], *[s for s in segments[1:-1] if s], segments[-1]]
+1708 611 resolved: list[str] = []
+1710 612 for seg in segments:
+1712 613 if seg == "..":
+1713 614 if resolved:
+1714 615 resolved.pop()
+1716 616 elif seg != ".":
+1717 617 resolved.append(seg)
+1720 618 if segments[-1] == "." or segments[-1] == "..":
+1721 621 resolved.append("")
+1723 622 joined = "/".join(resolved)
+1727 623 return _join_parts(scheme, netloc, joined if joined else "/", query, fragment)
+1738 626 def urldefrag(url: str) -> DefragResult:
+1741 633 frag: str | None = ""
+1743 634 defrag = url
+1754 635 if "#" in url:
+1756 636 s, n, p, q, frag = _split(url, None, True)
+1777 637 defrag = _join_parts(s, n, p, q, None)
+1785 638 return DefragResult(defrag, "" if frag is None else frag)
+1790 24 _uses_relative: Final = ("", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
+1812 26 _uses_netloc: Final = ("", "ftp", "http", "gopher", "nntp", "telnet", "imap", "wais", "file", "mms", "https",
+1839 29 _uses_params: Final = ("", "ftp", "hdl", "prospero", "http", "imap", "https", "shttp", "rtsp", "rtsps", "rtspu",
+1858 24 _uses_relative: Final = ("", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https", "shttp", "mms",
 file std_urllib_parse.cppm std_urllib_parse.py
 file std_urllib_parse.impl.cpp std_urllib_parse.py
 24 2 from urllib import parse

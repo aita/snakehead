@@ -76,7 +76,7 @@ SNK_SMALL snakehead::Int g(std::variant<snakehead::Int, snakehead::str> v, bool 
 {
     static constexpr snakehead::Function fn_{"g", "narrowed_by_assignment.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3};
     if (c) {
         v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "abc"};

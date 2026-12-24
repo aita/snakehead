@@ -215,11 +215,15 @@ class Instances:
         """Raises the error of the first such call; `file` is then its module's."""
         for mod in self.p.modules:
             self.file = mod.file
-            for f in mod.funcs:
-                self.start(of_func(f), [Scoped(n, of_func(f)) for n in f.tparams], f.body)
-            for c in mod.classes:
-                for m in c.methods:
-                    self.start(of_meth(m), [Scoped(n, of_meth(m)) for n in m.tparams + c.tparams], m.body)
+            for item in mod.items:
+                match item:
+                    case Func():
+                        self.start(of_func(item), [Scoped(n, of_func(item)) for n in item.tparams], item.body)
+                    case Cls():
+                        for m in item.methods:
+                            self.start(of_meth(m), [Scoped(n, of_meth(m)) for n in m.tparams + item.tparams], m.body)
+                    case _:
+                        pass
             # a nested function called by its name: its own type parameters, then those around it
             for f, o in zip(mod.closures, mod.closure_outers):
                 around = [Scoped(n, of_func(o)) for n in o.tparams]

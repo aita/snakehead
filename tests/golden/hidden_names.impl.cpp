@@ -541,7 +541,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "hidden_names.py", 74};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 
@@ -815,13 +815,13 @@ void nested_parts(snakehead::list<snakehead::list<snakehead::Int>> xs)
     auto [_item_156_14, _matched_155_4] = std::pair<snakehead::str, snakehead::str>{"o", "m"};
     bool snk_h_matched_155_4 = false;
     if (snakehead::len(xs) == 2) {
-        snakehead::list<snakehead::Int> snk_h_part_item_156_14 = xs[0];
+        snakehead::list<snakehead::Int> snk_h_part_item_156_14 = xs.unchecked(0);
         if (snakehead::len(snk_h_part_item_156_14) == 2) {
-            snakehead::list<snakehead::Int> snk_h_part_item_156_22 = xs[1];
+            snakehead::list<snakehead::Int> snk_h_part_item_156_22 = xs.unchecked(1);
             if (snakehead::len(snk_h_part_item_156_22) == 1) {
-                snakehead::Int a = snk_h_part_item_156_14[0];
-                snakehead::Int b = snk_h_part_item_156_14[1];
-                snakehead::Int c = snk_h_part_item_156_22[0];
+                snakehead::Int a = snk_h_part_item_156_14.unchecked(0);
+                snakehead::Int b = snk_h_part_item_156_14.unchecked(1);
+                snakehead::Int c = snk_h_part_item_156_22.unchecked(0);
                 snk_h_matched_155_4 = true;
                 snakehead::print("nested", a, b, c);
             }

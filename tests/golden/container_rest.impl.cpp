@@ -320,7 +320,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "container_rest.py", 121};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 
@@ -487,7 +487,7 @@ void chains()
     snakehead::shadow::root<4>(snk_roots_, words);
     // L121: print("a" < words[0] + "b" <= "ab" < max(words, key=len))
     bool chain_9 = false;
-    snakehead::str tmp_12 = words[0] + "b";
+    snakehead::str tmp_12 = words.unchecked(0) + "b";
     snakehead::shadow::root<5>(snk_roots_, tmp_12);
     snakehead::shadow::safe_point();
     chain_9 = "a" < tmp_12;

@@ -1,4 +1,4 @@
-# error: 6:26: isinstance() of an Any takes int, float, bool, str, list, tuple, dict or a class
+# error: 6:26: isinstance() of an Any takes int, float, bool, str, bytes, bytearray, list, dict, tuple or a class
 from typing import Any
 
 

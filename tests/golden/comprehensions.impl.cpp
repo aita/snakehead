@@ -53,7 +53,7 @@ SNK_SMALL void Box::init_(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"__init__", "comprehensions.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
 }
 
@@ -742,7 +742,7 @@ void main()
     snakehead::shadow::root<46>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<45>(snk_roots_);
     snakehead::shadow::safe_point();
-    bool and_1 = xs[0] > 1;
+    bool and_1 = xs.unchecked(0) > 1;
     if (and_1) {
         bool snk_h_comp_65_35 = false;
         for (snakehead::Int snk_h_v_x_65_35 : xs) {

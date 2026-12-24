@@ -37,6 +37,7 @@ import concurrent.futures
 import hashlib
 import os
 import pathlib
+import re
 import shutil
 import struct
 import subprocess
@@ -219,8 +220,10 @@ def main() -> int:
     ap.add_argument("--arena", type=int, default=None, help="the collector's arena in bytes")
     ap.add_argument("--gc-measure", action="store_true",
                     help="build the collector's measurement of what moving objects would gain (docs/design/moving_gc.md)")
-    ap.add_argument("--no-bigint", action="store_true",
-                    help="int as 64 bits that wrap (SPEC.md 3.3), without the big integers' code")
+    ap.add_argument("--int", choices=["big", "native", "64", "32"], default=None,
+                    help="the size of int (SPEC.md 3.3): of any size (big), or so many bits that wrap, without the big "
+                    "integers' code; native: the board's, 32 bits (64 on posix); default: the project file's, else big")
+    ap.add_argument("--no-bigint", action="store_true", help="--int native")
     ap.add_argument("--libstdcxx", action=argparse.BooleanOptionalAction, default=None,
                     help="a board without FreeRTOS: link libstdc++. Without it, the default there, bare/libstdcxx.cpp gives "
                     "the few functions used, and the C heap's end is a fatal error with a message")
@@ -251,9 +254,12 @@ def main() -> int:
     gen.mkdir(parents=True, exist_ok=True)
     objdir.mkdir(parents=True, exist_ok=True)
 
-    int_mode = ["--no-bigint"] if a.no_bigint else []
-    if a.vm and int_mode:
-        raise SystemExit("build.py: --no-bigint is of programs compiled to C++, not of --vm")
+    if a.no_bigint and a.int not in (None, "native"):
+        raise SystemExit("build.py: --no-bigint is --int native")
+    size = "native" if a.no_bigint else a.int
+    if a.vm and size not in (None, "big"):
+        raise SystemExit("build.py: --int and --no-bigint are of programs compiled to C++, not of --vm")
+    int_mode = ["--native-bits", "64" if a.board == "posix" else "32"] + (["--int", size] if size else [])
     vm_program = a.vm and a.program is not None
     if not a.vm:
         program = pathlib.Path(a.program).resolve()
@@ -289,8 +295,11 @@ def main() -> int:
     jobs: list[tuple[list[str], pathlib.Path, pathlib.Path]] = []
     for src in b["c_sources"]:
         jobs.append(([b["cc"]] + cflags, src, objdir / (src.stem + ".c.o")))
-    if int_mode:
-        cflags = cflags + ["-DSNAKEHEAD_BIGINT=0"]
+    # the size of int the program was compiled for (the option's or its project file's), which its C++ says
+    said = None if a.vm else next(filter(None, (re.search(r"int_bits == (\d+)", f.read_text(encoding="utf-8"))
+                                                for f in gen.glob("*_main.cpp"))), None)
+    if said:
+        cflags = cflags + [f"-DSNAKEHEAD_INT_BITS={said[1]}"]
     cxx = [b["cxx"]] + COMMON_CXX + cflags + b["cxxflags"] + [f"-I{gen}"]
     rt = sorted((RUNTIME / "src").glob("*.cpp")) + [
         RUNTIME / "src" / "gc" / "mini.cpp", b.get("port", HERE / "freertos" / "snakehead_freertos.cpp")]

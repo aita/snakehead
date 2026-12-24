@@ -1,2 +1,2 @@
 describe: noraise; may allocate: line 5 allocates a str
-main: may raise UnicodeEncodeError, UnicodeDecodeError, ValueError, TypeError, IndexError; may allocate: line 9 allocates a bytes
+main: may raise UnicodeEncodeError, UnicodeDecodeError, ValueError, TypeError; may allocate: line 9 allocates a bytes

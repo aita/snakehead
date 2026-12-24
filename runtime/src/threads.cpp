@@ -81,12 +81,12 @@ std::uint64_t ns_between(Clock::time_point a, Clock::time_point b)
 enum class State : std::uint8_t { running, blocked, stopped };
 
 // A small int as a field of the program's holds it (a Lock's _state, a Thread's _done).
-constexpr std::int64_t int_word(std::int64_t n)
+constexpr Word::value_type int_word(std::int64_t n)
 {
 #if SNAKEHEAD_BIGINT
     return Int(n).word();
 #else
-    return n;
+    return static_cast<Word::value_type>(n);
 #endif
 }
 
@@ -551,6 +551,16 @@ void open_main()
     link(w, r);
 }
 
+namespace {
+std::atomic<void (*)()> when_cut_short{nullptr};
+}
+extern "C" void snakehead_when_cut_short(void (*run)()) { when_cut_short.store(run); }
+void cut_short() noexcept
+{
+    if (void (*const run)() = when_cut_short.load())
+        run();
+}
+
 bool wait_all()
 {
     if (self == nullptr)
@@ -922,7 +932,7 @@ Int get_ident() { return self != nullptr ? self->ident : 0; }
 
 void detail::start(Object* thread, Word& started, Word& ident, Word& done, const str& name, fn<void()> run)
 {
-    std::int64_t was = int_word(0);
+    Word::value_type was = int_word(0);
     if (!started.compare_exchange_strong(was, int_word(1), std::memory_order_acq_rel)) {
         raise_kind(FaultKind::RuntimeError, "threads can only be started once");
         return;
@@ -973,8 +983,8 @@ void detail::start(Object* thread, Word& started, Word& ident, Word& done, const
 
 bool detail::acquire(Word& w, bool blocking, double timeout, bool interruptible)
 {
-    const std::int64_t held = int_word(1), waited = int_word(2);
-    std::int64_t was = int_word(0);
+    const Word::value_type held = int_word(1), waited = int_word(2);
+    Word::value_type was = int_word(0);
     if (w.compare_exchange_strong(was, held, std::memory_order_acquire, std::memory_order_relaxed))
         return true;
     if (!blocking)
@@ -1014,7 +1024,7 @@ void detail::release(Word& w)
 
 bool detail::wait_done(Word& done, double timeout)
 {
-    const std::int64_t not_yet = int_word(0);
+    const Word::value_type not_yet = int_word(0);
     if (done.load(std::memory_order_acquire) != not_yet)
         return true;
     Clock::time_point deadline;

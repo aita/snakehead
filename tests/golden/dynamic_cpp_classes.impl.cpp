@@ -20,7 +20,7 @@ SNK_SMALL void Money::init_(snakehead::Any cents, snakehead::Any cur)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_cpp_classes.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->cents = snakehead::stored<snakehead::Any>(this, cents);
     this->cur = snakehead::stored<snakehead::Any>(this, cur);
 }
@@ -577,7 +577,7 @@ SNK_SMALL bool Empty::snk_u_ZuZubool_Zu()
 {
     static constexpr snakehead::Function fn_{"__bool__", "dynamic_cpp_classes.py", 79};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -598,7 +598,7 @@ SNK_SMALL void Shape::init_(snakehead::Any size)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_cpp_classes.py", 87};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->size = snakehead::stored<snakehead::Any>(this, size);
 }
 
@@ -1470,25 +1470,25 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_cpp_classes.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Money_Zurate = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Shape_Zusides = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Shape_Zuname = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Square_Zusides = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Square_Zuname = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Money_Zurate = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(1)));
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(1)));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Shape_Zusides = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(0)));
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(0)));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Shape_Zuname = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("shape")));
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("shape")));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Square_Zusides = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(4)));
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(4)));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Square_Zuname = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("square")));
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("square")));
     snakehead::shadow::safe_point();
     ::snk::dynamic_cpp_classes::money();
     SNK_CHECK(192);

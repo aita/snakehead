@@ -7,7 +7,7 @@
 // Functions that read and write gzipped files.
 //
 // Snakehead: compress() and decompress() alone, of bytes (bytes(b) of a bytearray b), over the C library
-// zlib (zlib.py). Not there: GzipFile and open(), which are files; the command line.
+// zlib (zlib.py). Not there: GzipFile and open() (not written yet); the command line.
 //
 // This is CPython 3.14's Lib/gzip.py.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License

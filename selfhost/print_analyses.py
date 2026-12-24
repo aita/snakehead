@@ -4,8 +4,11 @@ writes the same with the compiler's, and tests/analyses_test.py compares.
 
     print_analyses.py LIST              lines "DOCUMENT OUTPUT": unset.py, levels.py, small.py, escape.py,
                                         cpp_shape.py, cpp_place.py
-    print_analyses.py --instances LIST  only instances.py
-    print_analyses.py --restrictions LIST  only restrictions.py"""
+    print_analyses.py --instances LIST  only instances.py, and hashed_keys.py on what generic code is given as keys
+    print_analyses.py --restrictions LIST  only restrictions.py, the C++ names of a generator's locals, may_differ.py, and
+                                           hashed_keys.py on each dataclass
+    print_analyses.py --claims LIST        allocations.py, claims.py: what each function's claims would say
+    print_analyses.py --names LIST         lines "NAMES OUTPUT": names.py, on the names in a file"""
 
 from __future__ import annotations
 
@@ -14,7 +17,9 @@ from collections.abc import Callable
 
 import cpp_shape
 import unset
-from callgraph import func_key, meth_key
+from allocations import Allocations, describe
+from callgraph import func_id, func_key, meth_id, meth_key
+from claims import Claims
 from cpp_place import (
     ClassOrder,
     GeneratorOrder,
@@ -26,20 +31,25 @@ from cpp_place import (
     gen_closes,
     has_yield,
     place_params,
+    unique_generator_locals,
 )
 from cpp_shape import Shape
 from effects import Effects
 from escape import Escape
-from folding import Ints
-from hir import Cls, Const, Expr, Func, Module, Param, Program, Stmt, Var, children, stmt_exprs, sub_blocks
+from folding import Folding, Ints
+from hashed_keys import HashedClasses, HashedTypes
+from hidden import hidden, holds_operand, is_hidden, is_made
+from hir import Cls, Const, Expr, Func, Meth, Module, Param, Program, Stmt, Var, children, stmt_exprs, sub_blocks
 from hir_json import read_document
 from hostio import read_text, write_text
 from instances import Instances
 from json_value import parse
 from levels import Levels
+from may_differ import MayDiffer
+from names import cpp, escape, join, reserved, type_cpp
 from pyast import SourceError
 from ranges import Ranges
-from restrictions import Restrictions
+from restrictions import PrivateNames, Restrictions
 from small import Small
 from unset import ProtocolReads, Unset
 
@@ -204,13 +214,33 @@ class Printer:
         return "".join([f"{line}\n" for line in self.out + cpp.out])
 
 
+def error_text(file: str, e: SourceError) -> str:
+    return f"{file.split('/')[-1]}:{e.loc.line}:{e.loc.col} {e.text}"
+
+
+def unmark(p: Program) -> None:
+    for c in p.classes:
+        c.hashed = False
+        c.compared = False
+        c.printed = False
+
+
 def instances(p: Program) -> str:
     q = Instances(p)
+    ends = "an end"
     try:
         q.check()
-        return "an end\n"
     except SourceError as e:
-        return f"{q.file.split('/')[-1]}:{e.loc.line}:{e.loc.col} {e.text}\n"
+        ends = error_text(q.file, e)
+    unmark(p)
+    keys = "fine"
+    types = HashedTypes(p)
+    try:
+        types.check()
+    except SourceError as e:
+        keys = error_text(types.file, e)
+    marked = [named(c) for m in p.modules for c in m.classes if c.hashed]
+    return f"{ends}\nkeys {keys}\nhashed: {' '.join(marked)}\n"
 
 
 class Asked:
@@ -248,6 +278,8 @@ class Asked:
                 self.ask("function", func_key(f), lambda: self.r.func(f))
 
     def module(self, m: Module) -> None:
+        self.ask("names", m.name, lambda: self.r.names(m))
+        self.ask("private names", m.name, lambda: PrivateNames(self.p, m).check())
         self.ask("value classes", m.name, lambda: self.r.value_classes(m.classes))
         for f in m.closures + m.method_closures:
             self.closure(f)
@@ -255,10 +287,43 @@ class Asked:
             self.item(item)
         self.ask("None", m.name, lambda: self.r.none_values_of(m))
 
+    def fields(self) -> None:
+        """(The documents have the names made unique already.)"""
+        for f in self.r.effects.funcs:
+            if f.generator:
+                variables = [q.var for q in f.params] + collect_vars(f.body)
+                for v in variables:
+                    v.cpp_name = cpp(v.name)
+                unique_generator_locals(self.p, f)
+                self.out.append(f"fields {func_key(f)}: {' '.join([v.cpp_name for v in variables])}: fine\n")
+
     def text(self) -> str:
+        self.fields()
         for m in self.p.modules:
             self.module(m)
+        for w in MayDiffer(self.r.effects, Folding(Ints()), {}).run():
+            place = f"{w.file.split('/')[-1]}:{w.line}:{w.col}"
+            self.out.append(f"warning {place} [{w.once}] {w.what}; {w.hint}: fine\n")
+        self.hashed()
         return "".join(self.out)
+
+    def hashed(self) -> None:
+        """What hashing each dataclass by its fields asks of it and marks."""
+        classes = [c for m in self.p.modules for c in m.classes]
+        for c in classes:
+            if c.dhash:
+                unmark(self.p)
+                c.hashed = True
+                said = "fine"
+                q = HashedClasses(self.p)
+                try:
+                    q.check()
+                except SourceError as e:
+                    said = error_text(q.file, e)
+                hashed = " ".join([named(k) for k in classes if k.hashed])
+                compared = " ".join([named(k) for k in classes if k.compared])
+                printed = " ".join([named(k) for k in classes if k.printed])
+                self.out.append(f"{named(c)}, hashed: {hashed}, compared: {compared}, printed: {printed}: {said}\n")
 
 
 def restrictions(p: Program) -> str:
@@ -268,20 +333,120 @@ def restrictions(p: Program) -> str:
         return f"{e.loc.line}:{e.loc.col} {e.text}\n"
 
 
+CLAIMED = 60  # of a big program not every function is claimed
+
+
+class Claimed:
+    """What allocations.py and claims.py find, and what each function's claims @noalloc and @noraise would say."""
+
+    def __init__(self, p: Program) -> None:
+        Unset(p).run()
+        effects = Effects(p)
+        effects.run()
+        escape = Escape(effects)
+        escape.run()
+        # (the document has no ends of the places: no text of the source is quoted)
+        self.allocations = Allocations(escape, lambda module, line, col: f"the expression on line {line}")
+        self.allocations.run()
+        self.claims = Claims(self.allocations)
+        self.funcs = effects.funcs
+        self.meths = effects.meths
+        self.out: list[str] = []
+
+    def ask(self, what: str, check: Callable[[], None]) -> None:
+        said = "fine"
+        try:
+            check()
+        except SourceError as e:
+            said = error_text(self.claims.file, e)
+        self.out.append(f"{what}: {said}\n")
+
+    def allocates(self, id: str, key: str, steps: dict[str, bool]) -> None:
+        a = self.allocations
+        u = a.sites.get(id)
+        why = "-" if u is None else f"{u.at[0]}:{u.at[1]} {describe(u)}"
+        self.out.append(f"allocates {key}: step {flag(key in steps)} stop {flag(key in a.stopping)} {why}\n")
+
+    def text(self) -> str:
+        c = self.claims
+        self.ask("claims", c.run)
+        steps = self.allocations.steps
+        self.allocations.find_stops()
+        for f in self.funcs:
+            self.allocates(func_id(f), func_key(f), steps)
+            f.noalloc = None
+            f.noraise = None
+        for m in self.meths:
+            self.allocates(meth_id(m), meth_key(m), steps)
+            m.noalloc_at = None
+            m.noraise_at = None
+        for i, f in enumerate(self.funcs):
+            if i % (1 + len(self.funcs) // CLAIMED) == 0:
+                f.noalloc = (7, 1)
+                f.noraise = (7, 1)
+                self.each(func_key(f), [f], [])
+                f.noalloc = None
+                f.noraise = None
+        for i, m in enumerate(self.meths):
+            if i % (1 + len(self.meths) // CLAIMED) == 0:
+                m.noalloc_at = (7, 1)
+                m.noraise_at = (7, 1)
+                self.each(meth_key(m), [], [m])
+                m.noalloc_at = None
+                m.noraise_at = None
+        return "".join(self.out)
+
+    def each(self, key: str, funcs: list[Func], meths: list[Meth]) -> None:
+        c = self.claims
+        self.ask(f"noalloc {key}", lambda: c.noalloc(funcs, meths))
+        self.ask(f"noraise {key}", lambda: c.noraise(funcs, meths))
+        self.ask(f"text {key}", lambda: c.noraise_texts(self.funcs, self.meths))
+
+
+def claims_of(p: Program) -> str:
+    try:
+        return Claimed(p).text()
+    except SourceError as e:  # (of an analysis before them)
+        return f"{e.loc.line}:{e.loc.col} {e.text}\n"
+
+
+def names(ns: list[str]) -> str:
+    """How each name is written in C++, alone and joined to the one after it, and what it says of itself."""
+    hidden_types = {cpp(n): True for i, n in enumerate(ns) if i % 3 == 0}
+    out: list[str] = []
+    for i, a in enumerate(ns[:-1]):
+        says = "".join([flag(b) for b in [is_hidden(a), is_made(a), holds_operand(a), reserved(a)]])
+        out.append(f"{cpp(a)} {type_cpp(a, hidden_types)} {escape(a)} {hidden(a)} {join(a, ns[i + 1])} {says}\n")
+    return "".join(out)
+
+
 def main() -> None:
     sys.setrecursionlimit(100_000)
     args = sys.argv[1:]
     only = ""
-    if len(args) == 2 and (args[0] == "--instances" or args[0] == "--restrictions"):
-        only = args[0]
+    first = args[0] if len(args) == 2 else ""
+    if first in ("--instances", "--restrictions", "--claims", "--names"):
+        only = first
         args = args[1:]
     if len(args) != 1:
-        print("usage: print_analyses.py [--instances | --restrictions] LIST")
+        print("usage: print_analyses.py [--instances | --restrictions | --claims | --names] LIST")
         sys.exit(2)
     for job in read_text(args[0]).splitlines():
         path, _, out = job.partition(" ")
+        if only == "--names":
+            write_text(out, names(read_text(path).splitlines()))
+            continue
         p = read_document(parse(read_text(path))).program
-        write_text(out, instances(p) if only == "--instances" else restrictions(p) if only != "" else Printer(p).text())
+        match only:
+            case "--instances":
+                text = instances(p)
+            case "--restrictions":
+                text = restrictions(p)
+            case "--claims":
+                text = claims_of(p)
+            case _:
+                text = Printer(p).text()
+        write_text(out, text)
 
 
 if __name__ == "__main__":

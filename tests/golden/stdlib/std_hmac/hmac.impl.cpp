@@ -29,6 +29,22 @@ import hashlib;
 
 namespace snk::hmac {
 
+void HMAC::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->_outer);
+    snakehead::trace(t, this->_inner);
+    snakehead::trace(t, this->digest_size);
+    snakehead::trace(t, this->block_size);
+    snakehead::trace(t, this->dyn_attrs_);
+}
+
+const snakehead::GcType HMAC::gc_type{sizeof(HMAC), &snakehead::trace_object<HMAC>, nullptr, false,
+                                      0, &HMAC::descriptor};
+const snakehead::Descriptor HMAC::descriptor{"hmac.HMAC", nullptr, &HMAC::gc_type, "hmac",
+                                             snakehead::type_id("hmac", "HMAC"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<HMAC>};
+
 // L71: def __init__(self, key: bytes, msg: bytes | None = None, digestmod: Any = "") -> None:
 // Create a new HMAC object.
 //
@@ -61,11 +77,13 @@ void HMAC::init_(snakehead::bytes key, std::variant<snakehead::bytes, std::monos
                   84);
     }
     // L85: self._outer: hashlib._Hash = _hash(digestmod)
-    ::snk::hashlib::Hash_* _hash_1 = ::snk::hmac::_hash(digestmod, snakehead::bytes_literal<"">());
+    ::snk::hashlib::Hash_* _hash_1 = ::snk::hmac::_hash(digestmod,
+                                                        ::snk::hmac::snk_h_default_ZuhashZd_data);
     SNK_CHECK(85);
     _outer = _hash_1;
     // L86: self._inner: hashlib._Hash = _hash(digestmod)
-    ::snk::hashlib::Hash_* _hash_2 = ::snk::hmac::_hash(digestmod, snakehead::bytes_literal<"">());
+    ::snk::hashlib::Hash_* _hash_2 = ::snk::hmac::_hash(digestmod,
+                                                        ::snk::hmac::snk_h_default_ZuhashZd_data);
     SNK_CHECK(86);
     _inner = _hash_2;
     digest_size = snakehead::stored<snakehead::Int>(this, _inner->digest_size);
@@ -101,14 +119,14 @@ void HMAC::init_(snakehead::bytes key, std::variant<snakehead::bytes, std::monos
 }
 
 // L99: def name(self) -> str:
-SNK_SMALL snakehead::str HMAC::name()
+snakehead::str HMAC::name()
 {
     return snakehead::format("hmac-", _inner->name);
 }
 
 // L102: def update(self, msg: bytes) -> None:
 // Feed data from msg into this hashing object.
-SNK_SMALL void HMAC::update(snakehead::bytes msg)
+void HMAC::update(snakehead::bytes msg)
 {
     SNK_LIB_FRAME(void);
     _inner->update(msg);
@@ -150,9 +168,13 @@ HMAC* HMAC::copy()
     SNK_CHECK(113);
     snakehead::dyn::eval(snakehead::dyn::Op(35), "digest_size",
                          {other, snakehead::box(digest_size)});
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(114);
     // L115: return other
     HMAC* tmp_1 = snakehead::dyn::to_object<HMAC>(other, false);
+    snakehead::shadow::root<1>(snk_roots_, other);
     SNK_CHECK(115);
     return tmp_1;
 }
@@ -194,7 +216,7 @@ snakehead::bytes HMAC::digest()
 
 // L128: def hexdigest(self) -> str:
 // Like digest(), but returns a string of hexadecimal digits instead.
-SNK_SMALL snakehead::str HMAC::hexdigest()
+snakehead::str HMAC::hexdigest()
 {
     SNK_LIB_FRAME(snakehead::str);
     // L130: return self.digest().hex()
@@ -204,22 +226,6 @@ SNK_SMALL snakehead::str HMAC::hexdigest()
     SNK_CHECK(130);
     return digest_1.hex();
 }
-
-void HMAC::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->_outer);
-    snakehead::trace(t, this->_inner);
-    snakehead::trace(t, this->digest_size);
-    snakehead::trace(t, this->block_size);
-    snakehead::trace(t, this->dyn_attrs_);
-}
-
-const snakehead::GcType HMAC::gc_type{sizeof(HMAC), &snakehead::trace_object<HMAC>, nullptr, false,
-                                      0, &HMAC::descriptor};
-const snakehead::Descriptor HMAC::descriptor{"hmac.HMAC", nullptr, &HMAC::gc_type, "hmac",
-                                             snakehead::type_id("hmac", "HMAC"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<HMAC>};
 
 }  // namespace snk::hmac
 
@@ -351,7 +357,7 @@ namespace snk::hmac {
 ::snk::hashlib::Hash_* _hash(snakehead::Any digestmod, snakehead::bytes data)
 {
     SNK_LIB_FRAME(::snk::hashlib::Hash_*);
-    SNK_ROOTS(snakehead::ctx(), decltype(digestmod), decltype(data), snakehead::Any);
+    SNK_ROOTS(snakehead::ctx(), decltype(digestmod), decltype(data));
     snakehead::shadow::root<0>(snk_roots_, digestmod);
     snakehead::shadow::root<1>(snk_roots_, data);
     if (snakehead::any_is_str(digestmod)) {
@@ -369,8 +375,9 @@ namespace snk::hmac {
     // L61: made: hashlib._Hash = digestmod(data)
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
                                                 {digestmod, snakehead::box(data)});
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::root<1>(snk_roots_, data);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(61);
     ::snk::hashlib::Hash_* made = snakehead::dyn::to_object<::snk::hashlib::Hash_>(tmp_2, false);
     SNK_CHECK(61);
@@ -447,6 +454,7 @@ void snk_h_top()
     ::snk::hashlib::snk_h_init();
     SNK_CHECK(18);
     ::snk::hmac::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::hmac::snk_h_default_ZuhashZd_data = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"">());
 }
 
 // The module's initialisation (../../stdlib/hmac.py's top): it runs once, at the first import of the module (again after one that raised).

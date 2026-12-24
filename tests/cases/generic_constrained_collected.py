@@ -15,7 +15,7 @@ def churn(n: int) -> int:
     return len(kept)
 
 
-class Joiner[T: (str, int)]:
+class Joiner[T: (str, bytes)]:
     def __init__(self, sep: T) -> None:
         self.sep: T = sep
 
@@ -36,12 +36,12 @@ class Joiner[T: (str, int)]:
         while node is not None:
             n += len(node.text)
             node = node.next
-        return n + sum([len(str(y)) for y in out])
+        return n + sum([len(y) for y in out])
 
 
 def main() -> None:
     print(Joiner("-").length("abc", 12))
-    print(Joiner(1).length(41, 12))
+    print(Joiner(b"-").length(b"abc", 12))
 
 
 if __name__ == "__main__":

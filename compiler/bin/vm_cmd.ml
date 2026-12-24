@@ -33,10 +33,28 @@ let native_args ~runtime ~libs ~dir =
         @ List.map (fun c -> "--native-cflag=" ^ c) (f.cflags @ if f.inside then [ "-DSNAKEHEAD_NATIVE_INSIDE" ] else [])
         @ List.map (fun l -> "--native-link=" ^ l) (f.objects @ f.libs)) found
 
+(* Whether [out] has a shvm that runtime/vm/build.py made with these arguments (it notes them) from the
+   sources as they are: the script need not run to find that out, which takes longer than all else at
+   the start of a REPL. *)
+let built root out args =
+  let exe = Filename.concat out "shvm" in
+  let env n = Option.value (Sys.getenv_opt n) ~default:"" in
+  let made = String.concat "\n" (args @ [ env "CXX"; env "SNAKEHEAD_SHVM_JIT" ]) ^ "\n" in
+  let mtime f = (Unix.stat f).Unix.st_mtime in
+  let rec older than d =
+    Array.for_all (fun f ->
+        let f = Filename.concat d f in
+        if Sys.is_directory f then Filename.basename f = "__pycache__" || older than f else mtime f <= than) (Sys.readdir d) in
+  try
+    if In_channel.with_open_bin (Filename.concat out "shvm.made") In_channel.input_all = made
+    && List.for_all (fun d -> older (mtime exe) (Filename.concat root d)) [ "runtime/include"; "runtime/src"; "runtime/vm"; "runtime/native"; "runtime/modules" ] then Some exe
+    else None
+  with Sys_error _ | Unix.Unix_error _ -> None
+
 (* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm (with
    the project's VM options, build/vm-PROFILE...; for a program that needs C libraries, with those:
    build/vm-native-zlib). *)
-let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Auto) () =
+let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Auto) ?(building = fun () -> ()) () =
   match Sys.getenv_opt "SNAKEHEAD_SHVM" with
   | Some p -> p
   | None ->
@@ -54,6 +72,10 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
       | needed -> String.concat "-" ((out ^ "-native") :: List.map (fun (l : Driver.Native.t) -> l.name) needed
                                      @ (if libs = Driver.Native.Auto then [] else [ Driver.Native.mode_name libs ])) in
     let opts = opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out in
+    match built root out ([ "-o"; out ] @ opts) with
+    | Some exe -> exe
+    | None ->
+    building ();
     let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> "python3" in
     let cmd = Filename.quote_command python ([ script; "-o"; out ] @ opts) in
     let ic = Unix.open_process_in cmd in
@@ -156,9 +178,11 @@ let vm ?program ~project ?runtime ~libs ~out ~run ~args file =
       | _ -> exit 1
     end
 
-(* The REPL (Repl) on shvm, or on another device: a command that speaks its protocol. *)
-let repl ~project ?runtime ~device ~dynamic () =
+(* The REPL (Repl), after the program [program] (a file and its arguments, or []), on shvm, or on another device: a command that speaks its protocol. *)
+let repl ~project ?runtime ~device ~dynamic ~program () =
+  let building () = prerr_endline "repl: building the register VM with runtime/vm/build.py, once" in
   let device = match device with
     | Some d -> "exec " ^ d
-    | None -> Filename.quote_command (shvm ?runtime ~project ()) [ "--repl" ] in
-  Repl.run ~project ~device ~dynamic ()
+    (* (exec: no shell between, which Ctrl-C would end) *)
+    | None -> (if Sys.win32 then "" else "exec ") ^ Filename.quote_command (shvm ?runtime ~project ~building ()) ("--repl" :: program) in
+  Repl.run ~project ~device ~dynamic ~program ()

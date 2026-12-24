@@ -36,7 +36,7 @@ SNK_SMALL void Swallow::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "jump_cancelled.py", 73};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L76: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:

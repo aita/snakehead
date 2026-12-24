@@ -209,6 +209,7 @@ let rec ty w t : json =
     | TUnion ts -> node "union" [ ("members", list ty ts) ]
     | TAny -> node "any" []
     | TType t -> node "type" [ ("of", ty t) ]
+    | TMaybe t -> node "maybe" [ ("item", ty t) ]
     | TLiteral (t, ls) -> node "literal" [ ("base", ty t); ("values", list literal ls) ] in
   intern w.types v
 
@@ -314,7 +315,7 @@ and meth_row w
           @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files mcls.cmod) mname mloc.line));
               ("host", opt host mhost); ("virtual", bool mvirtual); ("overridden_by", list (meth w) moverrides);
               ("instances", list (fun (ts, m) -> obj [ ("type_args", list (ty w) ts); ("method", meth w m) ]) mmono);
-              ("noalloc", opt loc mnoalloc); ("noraise", opt loc mnoraise); ("raises", list (cls w) mraises);
+              ("noalloc", opt loc mnoalloc); ("noraise", opt loc mnoraise); ("raises", list (cls w) (Semantic.Effects.settled mraises));
               ("fails", bool mfails); ("allocation", opt unsafe munsafe); ("body", ranged w msig.params mbody) ])
 
 and func w f : json = entry w w.functions func_row f
@@ -329,7 +330,7 @@ and func_row w
               ("host", opt (fun h -> obj (extern h)) host); ("captures", list (var w) captures);
               ("captures_self", opt (cls w) captures_self);
               ("instances", list (fun (ts, f) -> obj [ ("type_args", list (ty w) ts); ("function", func w f) ]) mono);
-              ("noalloc", opt loc noalloc); ("noraise", opt loc noraise); ("raises", list (cls w) raises); ("fails", bool fails);
+              ("noalloc", opt loc noalloc); ("noraise", opt loc noraise); ("raises", list (cls w) (Semantic.Effects.settled raises)); ("fails", bool fails);
               ("allocation", opt unsafe why); ("body", ranged w fsig.params body) ])
 
 and var w v : json = entry w w.variables var_row v
@@ -417,6 +418,8 @@ and none_use : none_use -> json = function
   | Passed -> node "passed" []
   | Attr a -> node "attr" [ ("name", str a) ]
   | AttrStore a -> node "attr_store" [ ("name", str a) ]
+  | KeyOf -> node "key" []
+  | Raises s -> node "raises" [ ("text", str s) ]
 
 and callee w : callee -> json = function
   | Func f -> node "function" [ ("function", func w f) ]
@@ -593,7 +596,8 @@ let to_string ?(beside : w -> (string * json) list = fun _ -> []) ~source ({ nam
   key false "version" (int Format.version);
   key false "name" (str pname);
   key false "source" (str source);
-  key false "int" (string (if !Syntax.Int_mode.bigint then "big" else "wrap64"));
+  key false "int" (string (if !Syntax.Int_mode.bigint then "big" else if Syntax.Int_mode.narrow () then "wrap32" else "wrap64"));
+  key false "host_threads" (bool !Semantic.Relations.host_threads);
   key false "root" (int (index_of (( == ) root) 0 modules));
   key false "modules" (rows (module_ w) modules);
   (* the facts on the whole program the checker keeps beside the HIR *)

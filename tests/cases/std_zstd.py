@@ -111,12 +111,12 @@ def main() -> None:
     # a frame written by hand: one raw block, no checksum
     print(zstd.decompress(bytes.fromhex("28b52ffd200529000068656c6c6f")))
 
-    for given in ({100: 5, 201: 1}, {100: 100}, {101: 10, 107: 9}, {101: 5}, {200: 0}, {202: 0}, {999: 1}, {100: 2**40}, {2**40: 1}, {160: 1, 164: 4}):
+    for given in ({100: 5, 201: 1}, {100: 100}, {101: 10, 107: 9}, {102: 5}, {200: 0}, {202: 0}, {999: 1}, {100: 2**40}, {2**40: 1}, {160: 1, 164: 4}):
         options(given)
     options({CompressionParameter.compression_level: 10, CompressionParameter.strategy: Strategy.btopt})
-    for p in (CompressionParameter.window_log, CompressionParameter.strategy, CompressionParameter.checksum_flag, CompressionParameter.min_match):
+    for p in (CompressionParameter.hash_log, CompressionParameter.strategy, CompressionParameter.checksum_flag, CompressionParameter.min_match):
         print(p.name, p.value, p.bounds())
-    print(DecompressionParameter.window_log_max.bounds(), [s.name for s in Strategy])
+    print(DecompressionParameter.window_log_max.bounds()[0], [s.name for s in Strategy])
     dictionaries(rng)
 
     small: dict[int, int] = {DecompressionParameter.window_log_max: 10}

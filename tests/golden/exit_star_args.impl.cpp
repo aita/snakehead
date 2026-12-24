@@ -21,7 +21,7 @@ SNK_SMALL void Quiet::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "exit_star_args.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -101,7 +101,7 @@ SNK_SMALL void Swallows::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_star_args.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L30: def __exit__(self, *args: Any) -> bool:
@@ -109,7 +109,7 @@ SNK_SMALL bool Swallows::exit_(snakehead::BaseException* snk_h_args_value)
 {
     static constexpr snakehead::Function fn_{"__exit__", "exit_star_args.py", 30};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::is<snakehead::ValueError>(snk_h_args_value);
 }
 
@@ -128,7 +128,7 @@ SNK_SMALL void Outer::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_star_args.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L38: def done(self, e: BaseException | None) -> bool:

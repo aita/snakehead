@@ -12,7 +12,7 @@ container formats, as well as raw compressed data streams.
 Snakehead: compress(), decompress(), LZMACompressor and LZMADecompressor, of bytes (bytes(b) of a bytearray b),
 over the C library liblzma itself, which snakehead build links into a program that imports this module
 (docs/design/native-libs.md; runtime/native/lzma.cpp calls it). Filters are a list[Any] of dicts. Not there: LZMAFile
-and open(), which are files.
+and open() (not written yet).
 
 This is CPython 3.14's Lib/lzma.py, and its Modules/_lzmamodule.c in Python over functions of the runtime's.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License

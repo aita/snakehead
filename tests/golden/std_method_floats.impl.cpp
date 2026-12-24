@@ -28,7 +28,6 @@ SNK_SMALL double R::twice()
     // L11: return super().uniform(1, 1) + self.uniform(2, 2)
     double uniform_1 = ::snk::random::Random::uniform(1.0, 1.0);
     SNK_CHECK(11);
-    snakehead::shadow::safe_point();
     double uniform_2 = uniform(2.0, 2.0);
     SNK_CHECK(11);
     return uniform_1 + uniform_2;

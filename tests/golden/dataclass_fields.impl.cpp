@@ -100,7 +100,7 @@ bool Inventory::add(Item* item)
 {
     static constexpr snakehead::Function fn_{"add", "dataclass_fields.py", 40};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(item));
     snakehead::shadow::root<0>(snk_roots_, item);
     if (snakehead::len(items) >= Inventory::LIMIT) {
@@ -288,7 +288,7 @@ SNK_SMALL double Size::scaled()
 {
     static constexpr snakehead::Function fn_{"scaled", "dataclass_fields.py", 85};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::to_float(w) * Size::SCALE;
 }
 

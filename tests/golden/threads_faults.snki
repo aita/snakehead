@@ -1,7 +1,7 @@
 snakehead-interface 1
 module threads_faults (threads_faults.py)
 imports threading
-def refuse(k: int) -> None: may raise ValueError, IndexError, KeyError, RecursionError; may allocate
+def refuse(k: int) -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
 def work(out: list[str]) -> None: may raise KeyError, RecursionError, ValueError, KeyboardInterrupt; may allocate
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, KeyError, ValueError, OverflowError, IndexError; may allocate
 def $init() -> None: may raise RecursionError; may allocate

@@ -440,104 +440,111 @@ void snk_h_init();
 
 // the names of class Lock for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Lock_fields_[] = {
-    {"_state", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(o)->_state); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Lock*>(o)->_state = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"_state", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<Lock*>(o)->_state)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Lock*>(o)->_state, snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v))); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Lock_params0_[] = {{"blocking", 0, true}, {"timeout", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Lock_params4_[] = {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Lock_params1_[] = {{"blocking", 0, true}, {"timeout", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Lock_params5_[] = {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Lock_methods_[] = {
-    {"acquire", snk_dyn_Lock_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(o)->acquire((snakehead::dyn::missing(a[0]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<double>(-1.0) : snakehead::dyn::to_float(a[1])))); }},
+    {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Lock*>(o)->init_(); return snakehead::Any(); }},
+    {"acquire", snk_dyn_Lock_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(o)->acquire((snakehead::dyn::missing(a[0]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<double>(-1.0) : snakehead::dyn::to_float(a[1])))); }},
     {"release", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Lock*>(o)->release(); return snakehead::Any(); }},
     {"locked", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(o)->locked()); }},
     {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(o)->enter_()); }},
-    {"__exit__", snk_dyn_Lock_params4_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { snakehead::detail::run_exit(static_cast<Lock*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any(); }},
+    {"__exit__", snk_dyn_Lock_params5_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { snakehead::detail::run_exit(static_cast<Lock*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, snk_dyn_Lock_fields_, 1, snk_dyn_Lock_methods_, 5, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Lock>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Lock>};
+inline const snakehead::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, snk_dyn_Lock_fields_, 1, snk_dyn_Lock_methods_, 6, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Lock>()))); }, "Lock.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Lock>};
 inline const bool snk_dyn_Lock_registered_ = snakehead::dyn::register_class(&snk_dyn_Lock_);
 
 // the names of class RLock for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_RLock_fields_[] = {
-    {"_block", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(static_cast<RLock*>(o)->_block)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<RLock*>(o)->_block = snakehead::dyn::to_object<Lock>(v, false); }},
-    {"_owner", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->_owner); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<RLock*>(o)->_owner = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
-    {"_count", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->_count); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<RLock*>(o)->_count = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"_block", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(snakehead::load(static_cast<RLock*>(o)->_block))); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<RLock*>(o)->_block, snakehead::dyn::to_object<Lock>(v, false)); }},
+    {"_owner", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<RLock*>(o)->_owner)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<RLock*>(o)->_owner, snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v))); }, true},
+    {"_count", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<RLock*>(o)->_count)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<RLock*>(o)->_count, snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v))); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_RLock_params0_[] = {{"blocking", 0, true}, {"timeout", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_RLock_params4_[] = {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_RLock_params5_[] = {{"count", 0, false}, {"owner", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_RLock_params1_[] = {{"blocking", 0, true}, {"timeout", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_RLock_params5_[] = {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_RLock_params6_[] = {{"count", 0, false}, {"owner", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_RLock_methods_[] = {
-    {"acquire", snk_dyn_RLock_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->acquire((snakehead::dyn::missing(a[0]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<double>(-1.0) : snakehead::dyn::to_float(a[1])))); }},
+    {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<RLock*>(o)->init_(); return snakehead::Any(); }},
+    {"acquire", snk_dyn_RLock_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->acquire((snakehead::dyn::missing(a[0]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<double>(-1.0) : snakehead::dyn::to_float(a[1])))); }},
     {"release", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<RLock*>(o)->release(); return snakehead::Any(); }},
     {"locked", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->locked()); }},
     {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->enter_()); }},
-    {"__exit__", snk_dyn_RLock_params4_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { snakehead::detail::run_exit(static_cast<RLock*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any(); }},
-    {"_acquire_restore", snk_dyn_RLock_params5_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<RLock*>(o)->_acquire_restore(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1])); return snakehead::Any(); }},
+    {"__exit__", snk_dyn_RLock_params5_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { snakehead::detail::run_exit(static_cast<RLock*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any(); }},
+    {"_acquire_restore", snk_dyn_RLock_params6_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<RLock*>(o)->_acquire_restore(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1])); return snakehead::Any(); }},
     {"_release_save", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->_release_save()); }},
     {"_is_owned", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->_is_owned()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_RLock_{&RLock::descriptor, snk_dyn_RLock_fields_, 3, snk_dyn_RLock_methods_, 8, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<RLock>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<RLock>};
+inline const snakehead::dyn::ClassTable snk_dyn_RLock_{&RLock::descriptor, snk_dyn_RLock_fields_, 3, snk_dyn_RLock_methods_, 9, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<RLock>()))); }, "RLock.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<RLock>};
 inline const bool snk_dyn_RLock_registered_ = snakehead::dyn::register_class(&snk_dyn_RLock_);
 
 // the names of class Condition for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Condition_fields_[] = {
-    {"_lock", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(static_cast<Condition*>(o)->_lock)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Condition*>(o)->_lock = snakehead::dyn::to_object<Lock>(v, true); }},
-    {"_rlock", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(static_cast<Condition*>(o)->_rlock)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Condition*>(o)->_rlock = snakehead::dyn::to_object<RLock>(v, true); }},
-    {"_waiters", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_field_list(static_cast<Condition*>(o)->_waiters); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Condition*>(o)->_waiters = snakehead::stored<snakehead::list<Lock*>>(o, snakehead::dyn::to_list_by<Lock*>(v, "list[Lock]", [](const snakehead::Any& x) -> Lock* { return snakehead::dyn::to_object<Lock>(x, false); })); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Condition*>(o)->_waiters, set, fill); }},
+    {"_lock", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(snakehead::load(static_cast<Condition*>(o)->_lock))); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Condition*>(o)->_lock, snakehead::dyn::to_object<Lock>(v, true)); }},
+    {"_rlock", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(snakehead::load(static_cast<Condition*>(o)->_rlock))); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Condition*>(o)->_rlock, snakehead::dyn::to_object<RLock>(v, true)); }},
+    {"_waiters", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_field_list(snakehead::load(static_cast<Condition*>(o)->_waiters)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Condition*>(o)->_waiters, snakehead::stored<snakehead::list<Lock*>>(o, snakehead::dyn::to_list_by<Lock*>(v, "list[Lock]", [](const snakehead::Any& x) -> Lock* { return snakehead::dyn::to_object<Lock>(x, false); }))); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Condition*>(o)->_waiters, set, fill); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Condition_params0_[] = {{"blocking", 0, true}, {"timeout", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Condition_params4_[] = {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Condition_params6_[] = {{"timeout", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Condition_params7_[] = {{"predicate", 0, false}, {"timeout", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Condition_params8_[] = {{"n", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Condition_params0_[] = {{"lock", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Condition_params1_[] = {{"blocking", 0, true}, {"timeout", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Condition_params5_[] = {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Condition_params7_[] = {{"timeout", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Condition_params8_[] = {{"predicate", 0, false}, {"timeout", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Condition_params9_[] = {{"n", 0, true}};
 inline const snakehead::dyn::Method snk_dyn_Condition_methods_[] = {
-    {"acquire", snk_dyn_Condition_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(o)->acquire((snakehead::dyn::missing(a[0]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<double>(-1.0) : snakehead::dyn::to_float(a[1])))); }},
+    {"__init__", snk_dyn_Condition_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Condition*>(o)->init_((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<Lock*, RLock*, std::monostate>>(std::variant<Lock*, RLock*, std::monostate>{std::in_place_index<2>}) : snakehead::dyn::to_union<std::variant<Lock*, RLock*, std::monostate>>(a[0], "Lock | RLock | None"))); return snakehead::Any(); }},
+    {"acquire", snk_dyn_Condition_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(o)->acquire((snakehead::dyn::missing(a[0]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<double>(-1.0) : snakehead::dyn::to_float(a[1])))); }},
     {"release", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Condition*>(o)->release(); return snakehead::Any(); }},
     {"locked", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(o)->locked()); }},
     {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(o)->enter_()); }},
-    {"__exit__", snk_dyn_Condition_params4_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { snakehead::detail::run_exit(static_cast<Condition*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any(); }},
+    {"__exit__", snk_dyn_Condition_params5_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { snakehead::detail::run_exit(static_cast<Condition*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any(); }},
     {"_is_owned", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(o)->_is_owned()); }},
-    {"wait", snk_dyn_Condition_params6_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(o)->wait((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<double, std::monostate>>(std::variant<double, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[0], "float | None")))); }},
-    {"wait_for", snk_dyn_Condition_params7_, 2, nullptr},
-    {"notify", snk_dyn_Condition_params8_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Condition*>(o)->notify((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(1) : snakehead::dyn::to_int(a[0]))); return snakehead::Any(); }},
+    {"wait", snk_dyn_Condition_params7_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(o)->wait((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<double, std::monostate>>(std::variant<double, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[0], "float | None")))); }},
+    {"wait_for", snk_dyn_Condition_params8_, 2, nullptr},
+    {"notify", snk_dyn_Condition_params9_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Condition*>(o)->notify((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(1) : snakehead::dyn::to_int(a[0]))); return snakehead::Any(); }},
     {"notify_all", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Condition*>(o)->notify_all(); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Condition_init_[] = {{"lock", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Condition_{&Condition::descriptor, snk_dyn_Condition_fields_, 3, snk_dyn_Condition_methods_, 10, nullptr, 0, nullptr, snk_dyn_Condition_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Condition>(), (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<Lock*, RLock*, std::monostate>>(std::variant<Lock*, RLock*, std::monostate>{std::in_place_index<2>}) : snakehead::dyn::to_union<std::variant<Lock*, RLock*, std::monostate>>(a[0], "Lock | RLock | None"))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Condition>};
+inline const snakehead::dyn::ClassTable snk_dyn_Condition_{&Condition::descriptor, snk_dyn_Condition_fields_, 3, snk_dyn_Condition_methods_, 11, nullptr, 0, nullptr, snk_dyn_Condition_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Condition>(), (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<Lock*, RLock*, std::monostate>>(std::variant<Lock*, RLock*, std::monostate>{std::in_place_index<2>}) : snakehead::dyn::to_union<std::variant<Lock*, RLock*, std::monostate>>(a[0], "Lock | RLock | None"))))); }, "Condition.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Condition>};
 inline const bool snk_dyn_Condition_registered_ = snakehead::dyn::register_class(&snk_dyn_Condition_);
 
 // the names of class Event for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Event_fields_[] = {
-    {"_cond", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(static_cast<Event*>(o)->_cond)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Event*>(o)->_cond = snakehead::dyn::to_object<Condition>(v, false); }},
-    {"_flag", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Event*>(o)->_flag); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Event*>(o)->_flag = snakehead::dyn::to_bool(v); }, true},
+    {"_cond", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Condition*>(snakehead::load(static_cast<Event*>(o)->_cond))); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Event*>(o)->_cond, snakehead::dyn::to_object<Condition>(v, false)); }},
+    {"_flag", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<Event*>(o)->_flag)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Event*>(o)->_flag, snakehead::dyn::to_bool(v)); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Event_params3_[] = {{"timeout", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Event_params4_[] = {{"timeout", 0, true}};
 inline const snakehead::dyn::Method snk_dyn_Event_methods_[] = {
+    {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Event*>(o)->init_(); return snakehead::Any(); }},
     {"is_set", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Event*>(o)->is_set()); }},
     {"set", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Event*>(o)->set(); return snakehead::Any(); }},
     {"clear", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Event*>(o)->clear(); return snakehead::Any(); }},
-    {"wait", snk_dyn_Event_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Event*>(o)->wait((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<double, std::monostate>>(std::variant<double, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[0], "float | None")))); }},
+    {"wait", snk_dyn_Event_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Event*>(o)->wait((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<double, std::monostate>>(std::variant<double, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[0], "float | None")))); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Event_{&Event::descriptor, snk_dyn_Event_fields_, 2, snk_dyn_Event_methods_, 4, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Event>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Event>};
+inline const snakehead::dyn::ClassTable snk_dyn_Event_{&Event::descriptor, snk_dyn_Event_fields_, 2, snk_dyn_Event_methods_, 5, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Event>()))); }, "Event.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Event>};
 inline const bool snk_dyn_Event_registered_ = snakehead::dyn::register_class(&snk_dyn_Event_);
 
 // the names of class Thread for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Thread_fields_[] = {
     {"_target", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute '_target' of a 'Thread'"); }, nullptr, true},
-    {"name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Thread*>(o)->name); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Thread*>(o)->name = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
-    {"_ident", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Thread*>(o)->_ident); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Thread*>(o)->_ident = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
-    {"_started", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Thread*>(o)->_started); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Thread*>(o)->_started = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
-    {"_done", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Thread*>(o)->_done); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Thread*>(o)->_done = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<Thread*>(o)->name)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Thread*>(o)->name, snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v))); }, true},
+    {"_ident", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<Thread*>(o)->_ident)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Thread*>(o)->_ident, snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v))); }, true},
+    {"_started", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<Thread*>(o)->_started)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Thread*>(o)->_started, snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v))); }, true},
+    {"_done", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<Thread*>(o)->_done)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Thread*>(o)->_done, snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v))); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Thread_params2_[] = {{"timeout", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_Thread_params0_[] = {{"target", 2, true}, {"name", 2, true}, {"_target_name", 2, true}};
+inline const snakehead::dyn::Param snk_dyn_Thread_params3_[] = {{"timeout", 0, true}};
 inline const snakehead::dyn::Method snk_dyn_Thread_methods_[] = {
+    {"__init__", snk_dyn_Thread_params0_, 3, nullptr},
     {"start", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Thread*>(o)->start(); return snakehead::Any(); }},
     {"run", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Thread*>(o)->run(); return snakehead::Any(); }},
-    {"join", snk_dyn_Thread_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Thread*>(o)->join((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<double, std::monostate>>(std::variant<double, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[0], "float | None"))); return snakehead::Any(); }},
+    {"join", snk_dyn_Thread_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Thread*>(o)->join((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<double, std::monostate>>(std::variant<double, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[0], "float | None"))); return snakehead::Any(); }},
     {"is_alive", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Thread*>(o)->is_alive()); }},
 };
 inline const snakehead::dyn::Field snk_dyn_Thread_attrs_[] = {
-    {"ident", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Thread*>(o)->ident()); }, &snakehead::dyn::property_set},
+    {"ident", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Thread*>(o)->ident()); }, &snakehead::dyn::property_set},
 };
 inline const snakehead::dyn::Param snk_dyn_Thread_init_[] = {{"target", 2, true}, {"name", 2, true}, {"_target_name", 2, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Thread_{&Thread::descriptor, snk_dyn_Thread_fields_, 5, snk_dyn_Thread_methods_, 4, snk_dyn_Thread_attrs_, 1, nullptr, snk_dyn_Thread_init_, 3, nullptr, 0, nullptr, 0, &snakehead::dyn::clone_object<Thread>};
+inline const snakehead::dyn::ClassTable snk_dyn_Thread_{&Thread::descriptor, snk_dyn_Thread_fields_, 5, snk_dyn_Thread_methods_, 5, snk_dyn_Thread_attrs_, 1, nullptr, snk_dyn_Thread_init_, 3, nullptr, "Thread.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Thread>};
 inline const bool snk_dyn_Thread_registered_ = snakehead::dyn::register_class(&snk_dyn_Thread_);
 
 }  // namespace snk::threading

@@ -110,7 +110,7 @@ SNK_SMALL void clear()
 {
     static constexpr snakehead::Function fn_{"clear", "global_narrowed_others.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::global_narrowed_others::it = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(nullptr);
     ::snk::global_narrowed_others::ex = snakehead::stored_global<snakehead::Exception*>(nullptr);
     ::snk::global_narrowed_others::ty = snakehead::stored_global<const snakehead::Descriptor*>(nullptr);

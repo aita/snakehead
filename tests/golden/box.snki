@@ -16,4 +16,4 @@ def store(o: Any, value: Any) -> None: may raise TypeError, AttributeError, Valu
 def by_name(o: Any, name: str, value: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o, name, value
 def row(n: int) -> Any: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def other(n: int) -> Any: may raise RecursionError; may allocate; escapes n
-cpp-interface ebb383d69bdc44514e5fc9009d323235
+cpp-interface ce1115d1501528bdeadf73a6ef7f4b6b

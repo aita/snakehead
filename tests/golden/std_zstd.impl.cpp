@@ -7,6 +7,7 @@ module;
 
 #include <cstdint>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -70,13 +71,13 @@ void options(snakehead::dict<snakehead::Int, snakehead::Int> given)
     snakehead::shadow::root<0>(snk_roots_, given);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_14);
     {
-        auto&& snk_held_6 = given.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_6);
+        auto&& snk_held_8 = given.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_8);
         snakehead::shadow::safe_point();
-        for (auto snk_held_5 : snk_held_6) {
-            snakehead::shadow::root<3>(snk_roots_, snk_held_5);
+        for (auto snk_held_7 : snk_held_8) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_7);
             snakehead::shadow::safe_point();
-            auto& [snk_h_v_k_18_14, snk_h_v_v_18_14] = snk_held_5;
+            auto& [snk_h_v_k_18_14, snk_h_v_v_18_14] = snk_held_7;
             SNK_SAFEPOINT(18);
             snk_h_comp_18_14.append(std::pair<snakehead::Int,
                                     snakehead::Int>{snk_h_v_k_18_14 + 0, snk_h_v_v_18_14 + 0});
@@ -464,11 +465,10 @@ void main()
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::shadow::ErasedWide,
               snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::shadow::ErasedWide,
               ::snk::compression::zstd::CompressionParameter, snakehead::str, snakehead::Int,
-              std::pair<snakehead::Int, snakehead::Int>, snakehead::list<snakehead::str>,
-              snakehead::shadow::ErasedWide, ::snk::compression::zstd::Strategy,
-              snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::bytes, snakehead::Any,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              ::snk::compression::zstd::FrameInfo*);
+              snakehead::Int, snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide,
+              ::snk::compression::zstd::Strategy, snakehead::dict<snakehead::Int, snakehead::Int>,
+              snakehead::bytes, snakehead::Any, snakehead::bytes, snakehead::bytes,
+              snakehead::bytes, ::snk::compression::zstd::FrameInfo*);
     snakehead::stack<::snk::compression::zstd::ZstdCompressor> zstdcompressor_obj;
     snakehead::shadow::root<0>(snk_roots_, zstdcompressor_obj);
     snakehead::stack<::snk::compression::zstd::ZstdDecompressor> zstddecompressor_obj;
@@ -527,20 +527,20 @@ void main()
     snakehead::Int at;
     snakehead::shadow::root<15>(snk_roots_, at);
     {
-        auto&& snk_held_7 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"">(),
+        auto&& snk_held_9 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"">(),
                                                               snakehead::bytes_literal<"a">(), text,
                                                               noise,
                                                               snakehead::bytes_literal<"\000">() * 100000};
-        snakehead::shadow::root<16>(snk_roots_, snk_held_7);
+        snakehead::shadow::root<16>(snk_roots_, snk_held_9);
         snakehead::shadow::safe_point();
-        for (snakehead::bytes data : snk_held_7) {
+        for (snakehead::bytes data : snk_held_9) {
             snakehead::shadow::root<17>(snk_roots_, data);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(80);
             {
-                auto&& snk_held_8 = snakehead::list<snakehead::Int>{-5, 0, 1, 12};
-                snakehead::shadow::root<18>(snk_roots_, snk_held_8);
-                for (snakehead::Int level : snk_held_8) {
+                auto&& snk_held_10 = snakehead::list<snakehead::Int>{-5, 0, 1, 12};
+                snakehead::shadow::root<18>(snk_roots_, snk_held_10);
+                for (snakehead::Int level : snk_held_10) {
                     snakehead::shadow::root<19>(snk_roots_, level);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(81);
@@ -671,7 +671,8 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(94);
                 // L95: got += d.decompress(packed[at:at + 401])
-                snakehead::bytes decompress_2 = d->decompress(packed.slice(at, at + 401), -1);
+                snakehead::bytes decompress_2 = d->decompress(packed.slice(at, at.value() + 401),
+                                                              -1);
                 snakehead::shadow::root<15>(snk_roots_, at);
                 SNK_CHECK(95);
                 snakehead::shadow::root<14>(snk_roots_, got += decompress_2);
@@ -793,9 +794,9 @@ void main()
     snakehead::shadow::unroot<41>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_9 = snakehead::list<snakehead::Int>{0, 3};
-        snakehead::shadow::root<42>(snk_roots_, snk_held_9);
-        for (snakehead::Int at_item_1 : snk_held_9) {
+        auto&& snk_held_11 = snakehead::list<snakehead::Int>{0, 3};
+        snakehead::shadow::root<42>(snk_roots_, snk_held_11);
+        for (snakehead::Int at_item_1 : snk_held_11) {
             snakehead::shadow::root<43>(snk_roots_, at_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<15>(snk_roots_, at = at_item_1);
@@ -804,10 +805,10 @@ void main()
             snakehead::bytes tmp_1 = packed.slice(0, at);
             snakehead::shadow::root<44>(snk_roots_, tmp_1);
             snakehead::shadow::root<15>(snk_roots_, at);
-            snakehead::bytes tmp_2 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{packed[at] ^ 64});
+            snakehead::bytes tmp_2 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{packed[at].value() ^ 64});
             snakehead::shadow::root<45>(snk_roots_, tmp_2);
             SNK_CHECK(110);
-            snakehead::str tried_6 = ::snk::std_zstd::tried(tmp_1 + tmp_2 + packed.slice(at + 1,
+            snakehead::str tried_6 = ::snk::std_zstd::tried(tmp_1 + tmp_2 + packed.slice(at.value() + 1,
                                                                                          snakehead::int_constant<std::int64_t{9223372036854775807}>()));
             snakehead::shadow::unroot<44>(snk_roots_);
             snakehead::shadow::unroot<45>(snk_roots_);
@@ -834,14 +835,14 @@ void main()
     snakehead::shadow::unroot<47>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_10 = snakehead::list<snakehead::dict<snakehead::Int, snakehead::Int>>{snakehead::dict<snakehead::Int,
+        auto&& snk_held_12 = snakehead::list<snakehead::dict<snakehead::Int, snakehead::Int>>{snakehead::dict<snakehead::Int,
                                                                                               snakehead::Int>{{100, 5}, {201, 1}},
                                                                                               snakehead::dict<snakehead::Int,
                                                                                               snakehead::Int>{{100, 100}},
                                                                                               snakehead::dict<snakehead::Int,
                                                                                               snakehead::Int>{{101, 10}, {107, 9}},
                                                                                               snakehead::dict<snakehead::Int,
-                                                                                              snakehead::Int>{{101, 5}},
+                                                                                              snakehead::Int>{{102, 5}},
                                                                                               snakehead::dict<snakehead::Int,
                                                                                               snakehead::Int>{{200, 0}},
                                                                                               snakehead::dict<snakehead::Int,
@@ -854,8 +855,8 @@ void main()
                                                                                               snakehead::Int>{{std::int64_t{1099511627776}, 1}},
                                                                                               snakehead::dict<snakehead::Int,
                                                                                               snakehead::Int>{{160, 1}, {164, 4}}};
-        snakehead::shadow::root<48>(snk_roots_, snk_held_10);
-        for (snakehead::dict<snakehead::Int, snakehead::Int> given : snk_held_10) {
+        snakehead::shadow::root<48>(snk_roots_, snk_held_12);
+        for (snakehead::dict<snakehead::Int, snakehead::Int> given : snk_held_12) {
             snakehead::shadow::root<49>(snk_roots_, given);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(114);
@@ -868,12 +869,12 @@ void main()
     SNK_CHECK(116);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_11 = snakehead::list<::snk::compression::zstd::CompressionParameter>{::snk::compression::zstd::CompressionParameter::window_log,
+        auto&& snk_held_13 = snakehead::list<::snk::compression::zstd::CompressionParameter>{::snk::compression::zstd::CompressionParameter::hash_log,
                                                                                              ::snk::compression::zstd::CompressionParameter::strategy,
                                                                                              ::snk::compression::zstd::CompressionParameter::checksum_flag,
                                                                                              ::snk::compression::zstd::CompressionParameter::min_match};
-        snakehead::shadow::root<50>(snk_roots_, snk_held_11);
-        for (::snk::compression::zstd::CompressionParameter p : snk_held_11) {
+        snakehead::shadow::root<50>(snk_roots_, snk_held_13);
+        for (::snk::compression::zstd::CompressionParameter p : snk_held_13) {
             snakehead::shadow::root<51>(snk_roots_, p);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(117);
@@ -892,28 +893,29 @@ void main()
             snakehead::shadow::unroot<52>(snk_roots_);
         }
     }
-    // L119: print(DecompressionParameter.window_log_max.bounds(), [s.name for s in Strategy])
+    // L119: print(DecompressionParameter.window_log_max.bounds()[0], [s.name for s in Strategy])
     std::pair<snakehead::Int, snakehead::Int> DecompressionParameter_bounds_1 = ::snk::compression::zstd::DecompressionParameter_bounds(::snk::compression::zstd::DecompressionParameter::window_log_max);
-    snakehead::shadow::root<54>(snk_roots_, DecompressionParameter_bounds_1);
     SNK_CHECK(119);
-    snakehead::list<snakehead::str> snk_h_comp_119_58;
-    snakehead::shadow::root<55>(snk_roots_, snk_h_comp_119_58);
+    snakehead::Int snk_u_10 = std::get<0>(DecompressionParameter_bounds_1);
+    snakehead::shadow::root<54>(snk_roots_, snk_u_10);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::str> snk_h_comp_119_61;
+    snakehead::shadow::root<55>(snk_roots_, snk_h_comp_119_61);
     {
-        auto&& snk_held_12 = enum_members_(::snk::compression::zstd::Strategy{});
-        snakehead::shadow::root<56>(snk_roots_, snk_held_12);
+        auto&& snk_held_14 = enum_members_(::snk::compression::zstd::Strategy{});
+        snakehead::shadow::root<56>(snk_roots_, snk_held_14);
         snakehead::shadow::safe_point();
-        for (::snk::compression::zstd::Strategy snk_h_v_s_119_58 : snk_held_12) {
-            snakehead::shadow::root<57>(snk_roots_, snk_h_v_s_119_58);
+        for (::snk::compression::zstd::Strategy snk_h_v_s_119_61 : snk_held_14) {
+            snakehead::shadow::root<57>(snk_roots_, snk_h_v_s_119_61);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(119);
-            snk_h_comp_119_58.append(snakehead::str(enum_name_(snk_h_v_s_119_58)));
-            snakehead::shadow::root<57>(snk_roots_, snk_h_v_s_119_58);
+            snk_h_comp_119_61.append(snakehead::str(enum_name_(snk_h_v_s_119_61)));
+            snakehead::shadow::root<57>(snk_roots_, snk_h_v_s_119_61);
         }
     }
-    snakehead::print(DecompressionParameter_bounds_1, snk_h_comp_119_58);
-    snakehead::shadow::root<54>(snk_roots_, DecompressionParameter_bounds_1);
-    snakehead::shadow::root<55>(snk_roots_, snk_h_comp_119_58);
-    snakehead::shadow::unroot<54>(snk_roots_);
+    snakehead::print(snk_u_10, snk_h_comp_119_61);
+    snakehead::shadow::root<55>(snk_roots_, snk_h_comp_119_61);
+    snakehead::shadow::root<54>(snk_roots_, snk_u_10);
     snakehead::shadow::unroot<55>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::std_zstd::dictionaries(rng);
@@ -973,11 +975,11 @@ void main()
                         // L134: print(len(c.flush()) > 0, len(c.flush()) > 0)
                         snakehead::bytes flush_3 = c->flush(2);
                         SNK_CHECK(134);
-                        bool snk_u_10 = snakehead::len(flush_3) > 0;
+                        bool snk_u_11 = snakehead::len(flush_3) > 0;
                         snakehead::bytes flush_4 = c->flush(2);
                         SNK_CHECK(134);
-                        bool snk_u_11 = snakehead::len(flush_4) > 0;
-                        snakehead::print(snk_u_10, snk_u_11);
+                        bool snk_u_12 = snakehead::len(flush_4) > 0;
+                        snakehead::print(snk_u_11, snk_u_12);
                     } else if (turn == 3) {
                         c->set_pledged_input_size(std::variant<snakehead::Int,
                                                   std::monostate>{std::in_place_index<0>, snakehead::int_constant<std::int64_t{4611686018427387904}>()});

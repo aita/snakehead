@@ -433,6 +433,10 @@ read exactly that. The code generator reads it too, and may also do what no prog
 small, test a tag once for a whole expression): that is not a range, changes no report and
 makes nothing acceptable under `@noalloc`.
 
+Snakehead 0.3 adds relations between values (relations.md): the constant bounds they give an
+operation, an operand or an augmented assignment are intersected with the range these rules give,
+wherever it is computed; and `a, b = x, y` defines each target with its own item's range.
+
 ### 2.1 Bounds
 
 A range is a pair of bounds `[lo, hi]`, `lo <= hi`, each a mathematical integer. While it is
@@ -1518,6 +1522,8 @@ literals, constant folding of any size, big constants in the program's data (and
 for reloadable modules), the debugger views. It needs I3; C9a then needs I3 only through I2.
 
 ## Turning big integers off
+
+(Now one choice of `--int`, which also has 32 bits: [int-size.md](int-size.md).)
 
 Decided after this note (SPEC.md 3.3): a build option keeps Snakehead 0.1's `int`, 64 bits that
 wrap, for a program that wants no tag test and no allocation in its integer arithmetic. Its

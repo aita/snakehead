@@ -84,7 +84,7 @@ void Key::init_(snakehead::Int n, snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_key_changes_table.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
@@ -127,7 +127,7 @@ snakehead::Int Key::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dict_key_changes_table.py", 24};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::small(static_cast<std::int64_t>(n.low_bits() & 7ULL));
 }
 
@@ -150,7 +150,7 @@ void Key2::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_key_changes_table.py", 38};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -174,7 +174,7 @@ snakehead::Int Key2::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dict_key_changes_table.py", 47};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 

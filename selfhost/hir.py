@@ -82,6 +82,7 @@ class TFrozenSet:
 @dataclass(frozen=True)
 class TOptional:
     item: "Ty"
+    maybe: bool = field(default=False, compare=False)  # a `T | Any`, held as this and named as itself
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,7 @@ class TTuple:
 @dataclass(frozen=True)
 class TUnion:
     members: tuple["Ty", ...]
+    maybe: bool = field(default=False, compare=False)  # a `T | Any`, held as this and named as itself
 
 
 @dataclass(frozen=True)
@@ -262,6 +264,7 @@ class Enum:
     properties: list[str] = field(default_factory=list)
     own_str: "Func | None" = None
     own_repr: "Func | None" = None
+    loc: tuple[int, int] = (0, 0)
 
 
 @dataclass(frozen=True)
@@ -312,6 +315,16 @@ class Entry:
     value: Tag
 
 
+@dataclass(frozen=True)
+class Unsafe:
+    """Why code breaks a claim (@noalloc, @noraise): the place, the calls from there down, and what the last one does where."""
+
+    at: tuple[int, int]
+    path: list[str]
+    root_at: tuple[int, int]
+    root: str
+
+
 @dataclass(eq=False)
 class Cls:
     index: int
@@ -324,6 +337,7 @@ class Cls:
     base: "Cls | None" = None
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)  # which of them have constraints, (int, str)
+    constraints: dict[str, list[str]] = field(default_factory=dict)  # their names, as written
     skips_base_init: bool = False  # its __init__ may not call a base's that has fields
     printed: bool = False  # printed or formatted somewhere
     two_phase: bool = False  # made by a constructor and its __init__
@@ -345,6 +359,7 @@ class Cls:
     maybe_unset: list[str] = field(default_factory=list)
     loc: tuple[int, int] = (0, 0)
     cpp: str = ""  # a host class's C++ name
+    host_module: str | None = None  # and its Python module
     not_required: list[str] = field(default_factory=list)  # a TypedDict's keys that may be missing
     class_vars: list["Const"] = field(default_factory=list)
     frozen: bool = False
@@ -384,6 +399,11 @@ class Func:
     captures: list[Var] = field(default_factory=list)
     captures_self: Cls | None = None
     instances: list["tuple[list[Ty], Func]"] = field(default_factory=list)
+    cpp_name: str | None = None  # its C++ name, if not its name's
+    allocates: bool = False  # a host's: its stub says @allocates
+    noalloc: tuple[int, int] | None = None  # where it is claimed @noalloc
+    noraise: tuple[int, int] | None = None
+    constraints: dict[str, list[str]] = field(default_factory=dict)
 
 
 @dataclass(eq=False)
@@ -412,6 +432,11 @@ class Meth:
     setter: "Meth | None" = None
     traceback_name: str | None = None
     instances: list["tuple[list[Ty], Meth]"] = field(default_factory=list)
+    allocates: bool = False
+    noalloc_at: tuple[int, int] | None = None
+    noraise_at: tuple[int, int] | None = None
+    constraints: dict[str, list[str]] = field(default_factory=dict)
+    allocation: Unsafe | None = None  # of a method the compiler makes, why it allocates
 
 
 @dataclass(eq=False)
@@ -442,6 +467,8 @@ class Module:
     method_closures: list[Func]
     method_closure_classes: list[Cls]  # the class whose method each is in
     items: list["Func | Cls | Const"]  # the module's definitions in their order, without its Enums
+    enums: list[Enum]
+    private_names: list[str]  # the definitions its C++ module does not export
 
 
 @dataclass(eq=False)
@@ -479,6 +506,8 @@ class Builtin:
     level: int = 0  # its side effects: levels.PURE, ORDERED or HEAP
     args: str = "read"  # what it does with its arguments: "read", "stored" (in the first) or "passed" to code unknown
     stored: str = ""  # "stored in a list"
+    allocates: str | None = None  # what it allocates ("allocates a list")
+    waits: bool = False  # it may wait, where a thread may stop
 
 
 @dataclass(eq=False)
@@ -582,7 +611,6 @@ class Arith:
     op: str
     left: "Expr"
     right: "Expr"
-    overflows: bool = False  # (of the document: the compiler's own have none)
 
 
 @dataclass(eq=False)
@@ -661,7 +689,6 @@ class Format:
 @dataclass(eq=False)
 class ToFloat:
     value: "Expr"
-    overflows: bool = False  # (of the document: the compiler's own have none)
 
 
 @dataclass(eq=False)
@@ -1005,11 +1032,11 @@ def children(x: Expr) -> list[Expr]:
     match x.e:
         case Call(_, xs) | BoolOp(xs) | ListLit(xs) | Items(xs) | Chain(xs, _) | Format(xs):
             return xs
-        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y, _) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
+        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
             return [y]
         case NotNone(y, _) | BoundMethod(y, _):
             return [y]
-        case Arith(_, a, b, _) | Compare(_, a, b) | Index(a, b) | Operator(_, a, b):
+        case Arith(_, a, b) | Compare(_, a, b) | Index(a, b) | Operator(_, a, b):
             return [a, b]
         case IfExp(a, b, c):
             return [a, b, c]

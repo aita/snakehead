@@ -182,7 +182,7 @@ SNK_SMALL void Shape::init_(snakehead::str tag, std::pair<snakehead::Int, snakeh
 {
     static constexpr snakehead::Function fn_{"__init__", "match_or_nested.py", 97};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->tag = snakehead::stored<snakehead::str>(this, tag);
     this->at = snakehead::stored<std::pair<snakehead::Int, snakehead::Int>>(this, at);
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
@@ -667,7 +667,7 @@ snakehead::Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 {
     static constexpr snakehead::Function fn_{"captured_last", "match_or_nested.py", 84};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int n = 100;
     bool snk_h_matched_86_4 = false;
     bool snk_h_matched_alt_87_13 = false;
@@ -822,7 +822,7 @@ snakehead::str shapes(Shape* s)
                 snakehead::list<snakehead::Int> snk_h_part_xs_113_22 = s->xs;
                 if (snakehead::len(snk_h_part_xs_113_22) >= 2) {
                     snakehead::shadow::root<11>(snk_roots_,
-                                                snk_h_part_capture_first_113_13 = snk_h_part_xs_113_22[0]);
+                                                snk_h_part_capture_first_113_13 = snk_h_part_xs_113_22.unchecked(0));
                     snakehead::shadow::root<12>(snk_roots_,
                                                 snk_h_part_capture_last_113_13 = snk_h_part_xs_113_22[-1]);
                     snk_h_matched_alt_113_13 = true;
@@ -833,9 +833,9 @@ snakehead::str shapes(Shape* s)
                     snakehead::list<snakehead::Int> snk_h_part_xs_113_52 = s->xs;
                     if (snakehead::len(snk_h_part_xs_113_52) == 1) {
                         snakehead::shadow::root<11>(snk_roots_,
-                                                    snk_h_part_capture_first_113_13 = snk_h_part_xs_113_52[0]);
+                                                    snk_h_part_capture_first_113_13 = snk_h_part_xs_113_52.unchecked(0));
                         snakehead::shadow::root<12>(snk_roots_,
-                                                    snk_h_part_capture_last_113_13 = snk_h_part_xs_113_52[0]);
+                                                    snk_h_part_capture_last_113_13 = snk_h_part_xs_113_52.unchecked(0));
                         snk_h_matched_alt_113_13 = true;
                     }
                 }
@@ -892,9 +892,9 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
         snakehead::list<snakehead::Int> snk_h_part_value_123_19 = d["a"];
         if (snakehead::len(snk_h_part_value_123_19) == 2) {
             snakehead::shadow::root<2>(snk_roots_,
-                                       snk_h_part_capture_x_123_13 = snk_h_part_value_123_19[0]);
+                                       snk_h_part_capture_x_123_13 = snk_h_part_value_123_19.unchecked(0));
             snakehead::shadow::root<3>(snk_roots_,
-                                       snk_h_part_capture_y_123_13 = snk_h_part_value_123_19[1]);
+                                       snk_h_part_capture_y_123_13 = snk_h_part_value_123_19.unchecked(1));
             snk_h_matched_alt_123_13 = true;
         }
     }
@@ -904,9 +904,9 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
             snakehead::list<snakehead::Int> snk_h_part_value_123_35 = d["b"];
             if (snakehead::len(snk_h_part_value_123_35) == 2) {
                 snakehead::shadow::root<3>(snk_roots_,
-                                           snk_h_part_capture_y_123_13 = snk_h_part_value_123_35[0]);
+                                           snk_h_part_capture_y_123_13 = snk_h_part_value_123_35.unchecked(0));
                 snakehead::shadow::root<2>(snk_roots_,
-                                           snk_h_part_capture_x_123_13 = snk_h_part_value_123_35[1]);
+                                           snk_h_part_capture_x_123_13 = snk_h_part_value_123_35.unchecked(1));
                 snk_h_matched_alt_123_13 = true;
             }
         }
@@ -928,7 +928,7 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
             snakehead::list<snakehead::Int> snk_h_part_value_125_19 = d["a"];
             if (snakehead::len(snk_h_part_value_125_19) == 1) {
                 snakehead::shadow::root<5>(snk_roots_,
-                                           snk_h_part_capture_x_125_13 = snk_h_part_value_125_19[0]);
+                                           snk_h_part_capture_x_125_13 = snk_h_part_value_125_19.unchecked(0));
                 snk_h_matched_alt_125_13 = true;
             }
         }
@@ -938,7 +938,7 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
                 snakehead::list<snakehead::Int> snk_h_part_value_125_32 = d["b"];
                 if (snakehead::len(snk_h_part_value_125_32) == 1) {
                     snakehead::shadow::root<5>(snk_roots_,
-                                               snk_h_part_capture_x_125_13 = snk_h_part_value_125_32[0]);
+                                               snk_h_part_capture_x_125_13 = snk_h_part_value_125_32.unchecked(0));
                     snk_h_matched_alt_125_13 = true;
                 }
             }

@@ -26,14 +26,20 @@
 // Special cases (only available in native format):
 // n:ssize_t; N:size_t; P:void* (an int).
 //
-// Snakehead: pack(), unpack(), unpack_from(), pack_into(), iter_unpack() and Struct take a
-// constant format, which the compiler reads and writes out as typed reads and writes (the
-// functions of this module whose names start with _ are what it writes).
+// Snakehead: in typed code the format of pack(), unpack(), unpack_from(), pack_into(), iter_unpack()
+// and Struct is a constant, which the compiler reads and writes out as typed reads and writes (the
+// functions of this module whose names start with _ are what it writes); dynamic code takes any
+// format, and calls the functions below. After an error of pack_into() the bytes of the buffer that
+// it was to write are unspecified (CPython leaves other ones).
 //
 // The layout, the checks and the messages are CPython 3.14's Modules/_struct.c.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: written in the Snakehead subset.
+module;
+
+#include "snakehead/check.hpp"
+
 module struct_;
 
 import snakehead;
@@ -51,5 +57,33 @@ const snakehead::Descriptor error::descriptor{"struct.error", &snakehead::Except
                                               snakehead::object_offset_of<error>, 2,
                                               snakehead::ancestors<snakehead::BaseException,
                                               snakehead::Exception>};
+
+// ../../stdlib/struct.py's top, which the initialisation runs.
+void snk_h_top()
+{
+    ::snk::struct_::AS_INT_ = 0;
+    ::snk::struct_::AS_FLOAT_ = 1;
+    ::snk::struct_::AS_BOOL_ = 2;
+    ::snk::struct_::TYPE_NAME_ = 3;
+}
+
+// The module's initialisation (../../stdlib/struct.py's top): it runs once, at the first import of the module (again after one that raised).
+void snk_h_init()
+{
+    static bool snk_h_done = false;
+    if (snk_h_done) {
+        return;
+    }
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    }
+    snk_h_top();
+    if (snakehead::raised()) {
+        snk_h_done = false;
+    }
+}
 
 }  // namespace snk::struct_

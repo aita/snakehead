@@ -38,7 +38,7 @@ void own(snakehead::Int seed)
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     con->execute("create table t (id integer primary key, v int, s text)",
-                 snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
+                 snakehead::load_global(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     // L15: con.executemany("insert into t (v, s) values (?, ?)", [(i * seed, "text " + str(i)) for i in range(400)])
@@ -112,7 +112,7 @@ void own(snakehead::Int seed)
             SNK_CHECK(18);
             // L23: con.execute("select id from t").fetchone()   # (left in the middle of its rows)
             ::snk::sqlite3::Cursor* execute_2 = con->execute("select id from t",
-                                                             snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
+                                                             snakehead::load_global(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
             snakehead::shadow::root<7>(snk_roots_, execute_2);
             SNK_CHECK(23);
             execute_2->fetchone();
@@ -221,7 +221,7 @@ void add(snakehead::Int who)
             //                  with lock:
             //                      sums.append(-1)
             ::snk::sqlite3::Cursor* execute_1 = snakehead::load_global(::snk::threads_sqlite3::shared)->execute(snakehead::format("select count(*) from c where who = ", who),
-                                                                                                                snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
+                                                                                                                snakehead::load_global(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
             snakehead::shadow::root<0>(snk_roots_, who);
             SNK_CHECK(45);
             ::snk::sqlite3::Cursor_ZuZuiter_Zu* Cursor_iter_1 = snakehead::make<::snk::sqlite3::Cursor_ZuZuiter_Zu>(execute_1);
@@ -297,7 +297,7 @@ void texts(snakehead::Int who)
             //                  with lock:
             //                      sums.append(-2)
             ::snk::sqlite3::Cursor* execute_1 = snakehead::load_global(::snk::threads_sqlite3::small)->execute(snakehead::format("select ", snakehead::mod64(n, 7), " + ", who, " * 10"),
-                                                                                                               snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
+                                                                                                               snakehead::load_global(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
             snakehead::shadow::root<0>(snk_roots_, who);
             SNK_CHECK(59);
             ::snk::sqlite3::Cursor_ZuZuiter_Zu* Cursor_iter_1 = snakehead::make<::snk::sqlite3::Cursor_ZuZuiter_Zu>(execute_1);
@@ -361,7 +361,7 @@ void refused()
         [&] {
             SNK_FRAME(void);
             snakehead::load_global(::snk::threads_sqlite3::strict)->execute("select 1",
-                                                                            snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
+                                                                            snakehead::load_global(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
             SNK_CHECK(73);
             snakehead::shadow::safe_point();
         },
@@ -439,7 +439,7 @@ void snk_h_top()
                             snakehead::stored_global<::snk::sqlite3::Connection*>(connect_1));
     SNK_CHECK(37);
     snakehead::load_global(::snk::threads_sqlite3::shared)->execute("create table c (who int, n int)",
-                                                                    snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
+                                                                    snakehead::load_global(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
     // L54: small = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None, cached_statements=2)
@@ -600,7 +600,7 @@ void snk_h_top()
         [&] {
             SNK_FRAME(void);
             snakehead::load_global(::snk::threads_sqlite3::endless)->execute("with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c",
-                                                                             snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
+                                                                             snakehead::load_global(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
             SNK_CHECK(94);
             snakehead::shadow::safe_point();
             snakehead::print("it ended");
@@ -648,7 +648,7 @@ void snk_h_top()
     //           if isinstance(row, tuple):
     //               print([v for v in row if isinstance(v, int)])
     ::snk::sqlite3::Cursor* execute_1 = snakehead::load_global(::snk::threads_sqlite3::shared)->execute("select who, count(*) = 100 from c group by who order by who",
-                                                                                                        snakehead::load_global(::snk::sqlite3::snk_h_default_Connection_execute_parameters));
+                                                                                                        snakehead::load_global(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
     snakehead::shadow::root<22>(snk_roots_, execute_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);

@@ -84,7 +84,7 @@ SNK_SMALL void Value::init_(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_twice.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->xs, snakehead::stored<snakehead::list<snakehead::Int>>(this, xs));
 }
 
@@ -105,7 +105,7 @@ void Key::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_twice.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
@@ -115,7 +115,7 @@ snakehead::Int Key::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "threads_twice.py", 24};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::load(n) % 3;
 }
 
@@ -180,7 +180,7 @@ SNK_SMALL snakehead::Int key_of(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"key_of", "threads_twice.py", 62};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -n;
 }
 
@@ -1266,7 +1266,7 @@ void main()
             // L164: [Thread(target=take_out, args=(shared[0], 100)) for _ in range(3)]
             ::snk::threading::Thread* thread_4 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                         ::snk::threading::_call2<snakehead::list<Key*>,
-                                                                        snakehead::Int>(::snk::threads_twice::take_out, shared[0], 100),
+                                                                        snakehead::Int>(::snk::threads_twice::take_out, shared.unchecked(0), 100),
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "take_out");

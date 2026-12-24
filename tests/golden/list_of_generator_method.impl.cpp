@@ -263,7 +263,7 @@ void C::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "list_of_generator_method.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 3;
 }
 

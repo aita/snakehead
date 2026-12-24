@@ -97,12 +97,24 @@ def _plain(pattern):
     return out
 
 
+# what addCleanup() was given: one test a program runs at a time
+_cleanups = []
+
+
 class TestCase:
     def setUp(self):
         pass
 
     def tearDown(self):
         pass
+
+    def addCleanup(self, f, *args, **kwargs):
+        _cleanups.append((f, args))
+
+    def doCleanups(self):
+        while _cleanups:
+            f, args = _cleanups.pop()
+            f(*args)
 
     def fail(self, msg=None):
         raise AssertionError(msg)
@@ -120,6 +132,15 @@ class TestCase:
     def assertFalse(self, x, msg=None):
         if x:
             raise AssertionError(repr(x) + " is not false")
+
+    def assertCountEqual(self, a, b, msg=None):
+        rest = list(b)
+        for x in a:
+            if x not in rest:
+                raise AssertionError(repr(x) + " not found in " + repr(b))
+            rest.remove(x)
+        if rest:
+            raise AssertionError(repr(rest) + " not found in " + repr(a))
 
     def assertEqual(self, a, b, msg=None):
         if not a == b:

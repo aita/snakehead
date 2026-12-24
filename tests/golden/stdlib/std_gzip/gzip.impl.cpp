@@ -7,7 +7,7 @@
 // Functions that read and write gzipped files.
 //
 // Snakehead: compress() and decompress() alone, of bytes (bytes(b) of a bytearray b), over the C library
-// zlib (zlib.py). Not there: GzipFile and open(), which are files; the command line.
+// zlib (zlib.py). Not there: GzipFile and open() (not written yet); the command line.
 //
 // This is CPython 3.14's Lib/gzip.py.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
@@ -64,8 +64,8 @@ snakehead::Int _past(snakehead::bytes data, snakehead::Int start, snakehead::Int
 // The four bytes at a position as an int, the lowest first.
 SNK_SMALL snakehead::Int _number(snakehead::bytes data, snakehead::Int at)
 {
-    return snakehead::own::or_<3>(snakehead::own::or_<3>(snakehead::own::or_<2>(data[at], snakehead::lshift(data[at + 1], snakehead::Int(8))), snakehead::lshift(data[at + 2], snakehead::Int(16))),
-                                  snakehead::lshift(data[at + 3], snakehead::Int(24)));
+    return snakehead::small(data[at].value() | snakehead::lshift64(data[at.value() + 1].value(),
+                                                                   8) | snakehead::lshift64(data[at.value() + 2].value(), 16) | snakehead::lshift64(data[at.value() + 3].value(), 24));
 }
 
 // L47: def _past_text(data: bytes, start: int) -> int:
@@ -97,21 +97,21 @@ snakehead::Int _header_end(snakehead::bytes data)
                   59);
     }
     snakehead::Int flag = data[3];
-    if (static_cast<std::int64_t>(flag.low_bits() & 4ULL) != 0) {
+    if ((flag.value() & FEXTRA) != 0) {
         snakehead::Int start = at;
         snakehead::shadow::root<1>(snk_roots_, at = ::snk::gzip::_past(data, start, 2));
         SNK_CHECK(64);
         snakehead::shadow::root<1>(snk_roots_,
-                                   at = ::snk::gzip::_past(data, at, snakehead::own::or_<2>(data[start], snakehead::lshift(data[start + 1], snakehead::Int(8)))));
+                                   at = ::snk::gzip::_past(data, at, snakehead::small(data[start].value() | snakehead::lshift64(data[start.value() + 1].value(), 8))));
         SNK_CHECK(65);
     }
-    if (static_cast<std::int64_t>(flag.low_bits() & 8ULL) != 0) {
+    if ((flag.value() & FNAME) != 0) {
         snakehead::shadow::root<1>(snk_roots_, at = ::snk::gzip::_past_text(data, at));
     }
-    if (static_cast<std::int64_t>(flag.low_bits() & 16ULL) != 0) {
+    if ((flag.value() & FCOMMENT) != 0) {
         snakehead::shadow::root<1>(snk_roots_, at = ::snk::gzip::_past_text(data, at));
     }
-    if (static_cast<std::int64_t>(flag.low_bits() & 2ULL) != 0) {
+    if ((flag.value() & FHCRC) != 0) {
         snakehead::shadow::root<1>(snk_roots_, at = ::snk::gzip::_past(data, at, 2));
         SNK_CHECK(73);
     }
@@ -228,6 +228,7 @@ snakehead::bytes decompress(snakehead::bytes data)
 // ../../stdlib/gzip.py's top, which the initialisation runs.
 void snk_h_top()
 {
+    ::snk::struct_::snk_h_init();
     ::snk::zlib::snk_h_init();
 }
 

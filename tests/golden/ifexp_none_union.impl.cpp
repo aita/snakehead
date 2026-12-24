@@ -24,7 +24,7 @@ SNK_SMALL snakehead::str f(bool flag)
 {
     static constexpr snakehead::Function fn_{"f", "ifexp_none_union.py", 11};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     std::variant<snakehead::str, std::monostate> z = flag ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                                          "q"} : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     if (z.index() == 1) {

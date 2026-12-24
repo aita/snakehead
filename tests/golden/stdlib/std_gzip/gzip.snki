@@ -8,7 +8,7 @@ const FCOMMENT: int = 16
 const _COMPRESS_LEVEL_BEST: int = 9
 class BadGzipFile(OSError): heap
 def _past(data: bytes, start: int, n: int) -> int: may raise EOFError; may allocate
-def _number(data: bytes, at: int) -> int: may raise IndexError; may allocate
+def _number(data: bytes, at: int) -> int: may raise IndexError; noalloc
 def _past_text(data: bytes, start: int) -> int: may allocate; escapes start
 def _header_end(data: bytes) -> int: may raise gzip.BadGzipFile, EOFError, IndexError; may allocate; escapes data
 def compress(data: bytes, compresslevel: int, mtime: float | None) -> bytes: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, struct.error; may allocate; escapes compresslevel, mtime

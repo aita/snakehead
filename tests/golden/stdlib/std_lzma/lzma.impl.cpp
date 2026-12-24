@@ -15,7 +15,7 @@
 // Snakehead: compress(), decompress(), LZMACompressor and LZMADecompressor, of bytes (bytes(b) of a bytearray b),
 // over the C library liblzma itself, which snakehead build links into a program that imports this module
 // (docs/design/native-libs.md; runtime/native/lzma.cpp calls it). Filters are a list[Any] of dicts. Not there: LZMAFile
-// and open(), which are files.
+// and open() (not written yet).
 //
 // This is CPython 3.14's Lib/lzma.py, and its Modules/_lzmamodule.c in Python over functions of the runtime's.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
@@ -147,7 +147,7 @@ void LZMACompressor::init_(snakehead::Int format, snakehead::Int check, std::var
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
-    ::snk::lzma::_raise(reply);
+    ::snk::lzma::snk_u_Zuraise(reply);
     SNK_CHECK(257);
     // L258: self._stream: Any = _made(reply)
     snakehead::Any tmp_3 = snakehead::lzma::made(reply);
@@ -169,7 +169,7 @@ SNK_SMALL snakehead::bytes LZMACompressor::compress(snakehead::bytes data)
     snakehead::shadow::root<2>(snk_roots_, reply = snakehead::lzma::compress(_stream, data, false));
     snakehead::shadow::root<1>(snk_roots_, data);
     SNK_CHECK(268);
-    ::snk::lzma::_raise(reply);
+    ::snk::lzma::snk_u_Zuraise(reply);
     SNK_CHECK(269);
     // L270: return _data(reply)
     snakehead::bytes tmp_1 = snakehead::lzma::data(reply);
@@ -190,7 +190,7 @@ SNK_SMALL snakehead::bytes LZMACompressor::flush()
     snakehead::shadow::root<1>(snk_roots_,
                                reply = snakehead::lzma::compress(_stream, snakehead::bytes_literal<"">(), true));
     SNK_CHECK(279);
-    ::snk::lzma::_raise(reply);
+    ::snk::lzma::snk_u_Zuraise(reply);
     SNK_CHECK(280);
     // L281: return _data(reply)
     snakehead::bytes tmp_1 = snakehead::lzma::data(reply);
@@ -289,7 +289,7 @@ void LZMADecompressor::init_(snakehead::Int format, std::variant<snakehead::Int,
     snakehead::shadow::root<7>(snk_roots_, value_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
-    ::snk::lzma::_raise(reply);
+    ::snk::lzma::snk_u_Zuraise(reply);
     SNK_CHECK(320);
     // L321: self._stream: Any = _made(reply)
     snakehead::Any tmp_2 = snakehead::lzma::made(reply);
@@ -359,7 +359,7 @@ snakehead::bytes LZMADecompressor::decompress(snakehead::bytes data, snakehead::
     snakehead::shadow::root<10>(snk_roots_, tmp_2);
     SNK_CHECK(350);
     check = snakehead::stored<snakehead::Int>(this, tmp_2);
-    ::snk::lzma::_raise(reply);
+    ::snk::lzma::snk_u_Zuraise(reply);
     SNK_CHECK(351);
     // L352: out = _data(reply)
     snakehead::bytes tmp_3 = snakehead::lzma::data(reply);
@@ -593,7 +593,7 @@ SNK_SMALL bool _is_check_supported(snakehead::Int check_id)
 }
 
 // L131: def _raise(reply: Any) -> None:
-void _raise(snakehead::Any reply)
+void snk_u_Zuraise(snakehead::Any reply)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(reply), snakehead::Any, snakehead::Int, snakehead::str,
@@ -808,40 +808,48 @@ snakehead::bytes _packed(snakehead::Any spec)
     snakehead::Any value = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<8>(snk_roots_, value);
     SNK_CHECK(181);
-    if (!snakehead::any_is_dict(spec)) {
-        snakehead::shadow::root<0>(snk_roots_, spec);
+    // L182: if not isinstance(spec, dict):
+    //           raise TypeError("Filter specifier must be a dict or dict-like object")
+    bool or_1 = snakehead::any_is_dict(spec);
+    snakehead::shadow::root<0>(snk_roots_, spec);
+    if (!or_1) {
+        bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(49),
+                                                                  "isinstance_builtin",
+                                                                  {spec, snakehead::box(snakehead::str("dict"))}));
+        SNK_CHECK(182);
+        or_1 = tmp_1;
+    }
+    if (!or_1) {
         // L183: raise TypeError("Filter specifier must be a dict or dict-like object")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("Filter specifier must be a dict or dict-like object"))),
                   183);
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, spec);
     }
     // L184: if "id" not in spec:
     //           raise ValueError('Filter specifier must have an "id" entry')
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(20), "",
+    bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(20), "",
                                                               {snakehead::box(snakehead::str("id")), spec}));
     SNK_CHECK(184);
-    if (tmp_1) {
+    if (tmp_2) {
         // L185: raise ValueError('Filter specifier must have an "id" entry')
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Filter specifier must have an \"id\" entry"))),
                   185);
     }
     // L186: filter_id = _unsigned(spec["id"], 64, "lzma_vli")
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
+    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
                                                 {spec, snakehead::box(snakehead::str("id"))});
-    snakehead::shadow::root<9>(snk_roots_, tmp_2);
+    snakehead::shadow::root<9>(snk_roots_, tmp_3);
     SNK_CHECK(186);
-    snakehead::Int _unsigned_1 = ::snk::lzma::_unsigned(tmp_2, 64, "lzma_vli");
+    snakehead::Int _unsigned_1 = ::snk::lzma::_unsigned(tmp_3, 64, "lzma_vli");
     snakehead::shadow::root<10>(snk_roots_, _unsigned_1);
     SNK_CHECK(186);
     snakehead::shadow::root<1>(snk_roots_, filter_id = snakehead::box(_unsigned_1));
     snakehead::shadow::root<10>(snk_roots_, _unsigned_1);
     // L187: names = _options(filter_id)
-    snakehead::Int tmp_3 = snakehead::dyn::to_int(filter_id);
-    snakehead::shadow::root<11>(snk_roots_, tmp_3);
+    snakehead::Int tmp_4 = snakehead::dyn::to_int(filter_id);
+    snakehead::shadow::root<11>(snk_roots_, tmp_4);
     snakehead::shadow::root<1>(snk_roots_, filter_id);
     SNK_CHECK(187);
-    snakehead::shadow::root<2>(snk_roots_, names = ::snk::lzma::_options(tmp_3));
+    snakehead::shadow::root<2>(snk_roots_, names = ::snk::lzma::_options(tmp_4));
     SNK_CHECK(187);
     snakehead::shadow::root<3>(snk_roots_, given = snakehead::box(snakehead::Int(0)));
     snakehead::shadow::root<4>(snk_roots_,
@@ -862,12 +870,12 @@ snakehead::bytes _packed(snakehead::Any spec)
     //                   values[i] = value
     //               else:
     //                   given |= _WRONG
-    snakehead::Iterator<snakehead::Any>* tmp_4 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+    snakehead::Iterator<snakehead::Any>* tmp_5 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
                                                                                               "",
                                                                                               {names}));
-    snakehead::shadow::root<14>(snk_roots_, tmp_4);
+    snakehead::shadow::root<14>(snk_roots_, tmp_5);
     SNK_CHECK(191);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_4;
+    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_5;
     snakehead::shadow::root<15>(snk_roots_, generator_1);
     while (generator_1->next(snk_h_counted191_19)) {
         snakehead::shadow::root<13>(snk_roots_, snk_h_counted191_19);
@@ -889,20 +897,20 @@ snakehead::bytes _packed(snakehead::Any spec)
         //               values[i] = value
         //           else:
         //               given |= _WRONG
-        bool tmp_5 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",
+        bool tmp_6 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",
                                                                   {name, spec}));
         SNK_CHECK(192);
-        if (tmp_5) {
+        if (tmp_6) {
             snakehead::shadow::root<5>(snk_roots_,
                                        known = snakehead::dyn::eval(snakehead::dyn::Op(50), "", {known, snakehead::box(snakehead::Int(1))}));
             SNK_CHECK(193);
             // L194: given |= 1 << i
-            snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(8), "",
+            snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(8), "",
                                                         {snakehead::box(snakehead::Int(1)), i});
-            snakehead::shadow::root<17>(snk_roots_, tmp_6);
+            snakehead::shadow::root<17>(snk_roots_, tmp_7);
             SNK_CHECK(194);
             snakehead::shadow::root<3>(snk_roots_,
-                                       given = snakehead::dyn::eval(snakehead::dyn::Op(61), "", {given, tmp_6}));
+                                       given = snakehead::dyn::eval(snakehead::dyn::Op(61), "", {given, tmp_7}));
             SNK_CHECK(194);
             snakehead::shadow::root<8>(snk_roots_,
                                        value = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {spec, name}));
@@ -913,10 +921,10 @@ snakehead::bytes _packed(snakehead::Any spec)
             //           values[i] = value
             //       else:
             //           given |= _WRONG
-            bool tmp_7 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
+            bool tmp_8 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
                                                                       {name, snakehead::box(snakehead::str("preset"))}));
             SNK_CHECK(196);
-            if (tmp_7) {
+            if (tmp_8) {
                 // L197: values[i] = _unsigned(value, 32, "uint32_t")
                 snakehead::Int _unsigned_2 = ::snk::lzma::_unsigned(value, 32, "uint32_t");
                 snakehead::shadow::root<18>(snk_roots_, _unsigned_2);
@@ -934,13 +942,13 @@ snakehead::bytes _packed(snakehead::Any spec)
                 snakehead::shadow::root<8>(snk_roots_, value);
                 if (and_1) {
                     bool chain_1 = false;
-                    snakehead::Int tmp_8 = snakehead::unbox_int(value, nullptr);
+                    snakehead::Int tmp_9 = snakehead::unbox_int(value, nullptr);
                     snakehead::shadow::root<8>(snk_roots_, value);
                     SNK_CHECK(198);
-                    snakehead::Int tmp_9 = tmp_8;
-                    chain_1 = 0 <= tmp_9;
+                    snakehead::Int tmp_10 = tmp_9;
+                    chain_1 = 0 <= tmp_10;
                     if (chain_1) {
-                        chain_1 = tmp_9 < std::int64_t{4294967296};
+                        chain_1 = tmp_10 < std::int64_t{4294967296};
                     }
                     and_1 = chain_1;
                 }
@@ -960,15 +968,15 @@ snakehead::bytes _packed(snakehead::Any spec)
     SNK_CHECK(191);
     // L202: if known != len(spec):   # (a key that is no option of this filter's)
     //           given |= _WRONG
-    snakehead::Int tmp_10 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28), "",
+    snakehead::Int tmp_11 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28), "",
                                                                         {spec}));
-    snakehead::shadow::root<19>(snk_roots_, tmp_10);
+    snakehead::shadow::root<19>(snk_roots_, tmp_11);
     SNK_CHECK(202);
-    bool tmp_11 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(14), "",
-                                                               {known, snakehead::box(tmp_10)}));
-    snakehead::shadow::root<19>(snk_roots_, tmp_10);
+    bool tmp_12 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(14), "",
+                                                               {known, snakehead::box(tmp_11)}));
+    snakehead::shadow::root<19>(snk_roots_, tmp_11);
     SNK_CHECK(202);
-    if (tmp_11) {
+    if (tmp_12) {
         snakehead::shadow::root<3>(snk_roots_,
                                    given = snakehead::dyn::eval(snakehead::dyn::Op(61), "", {given, ::snk::lzma::WRONG_}));
         SNK_CHECK(203);
@@ -981,31 +989,31 @@ snakehead::bytes _packed(snakehead::Any spec)
     snakehead::Any snk_h_v_n_204_20;
     snakehead::shadow::root<22>(snk_roots_, snk_h_v_n_204_20);
     // L204: [n.to_bytes(8, "little") for n in [filter_id, given, *values]])
-    snakehead::Any tmp_12 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*001",
+    snakehead::Any tmp_13 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*001",
                                                  {filter_id, given, values});
-    snakehead::shadow::root<23>(snk_roots_, tmp_12);
+    snakehead::shadow::root<23>(snk_roots_, tmp_13);
     SNK_CHECK(204);
-    snakehead::Iterator<snakehead::Any>* tmp_13 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+    snakehead::Iterator<snakehead::Any>* tmp_14 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
                                                                                                "",
-                                                                                               {tmp_12}));
-    snakehead::shadow::root<24>(snk_roots_, tmp_13);
+                                                                                               {tmp_13}));
+    snakehead::shadow::root<24>(snk_roots_, tmp_14);
     SNK_CHECK(204);
-    snakehead::Iterator<snakehead::Any>* generator_2 = tmp_13;
+    snakehead::Iterator<snakehead::Any>* generator_2 = tmp_14;
     snakehead::shadow::root<25>(snk_roots_, generator_2);
     while (generator_2->next(snk_h_v_n_204_20)) {
         snakehead::shadow::root<22>(snk_roots_, snk_h_v_n_204_20);
         // L204: [n.to_bytes(8, "little") for n in [filter_id, given, *values]])
-        snakehead::Any tmp_14 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
+        snakehead::Any tmp_15 = snakehead::dyn::eval(snakehead::dyn::Op(36), "to_bytes",
                                                      {snk_h_v_n_204_20, snakehead::box(snakehead::Int(8)), snakehead::box(snakehead::str("little"))});
         SNK_CHECK(204);
-        snk_h_comp_204_20.append(tmp_14);
+        snk_h_comp_204_20.append(tmp_15);
     }
     snakehead::shadow::root<22>(snk_roots_, snk_h_v_n_204_20);
     SNK_CHECK(204);
     snakehead::Any snk_u_1 = snakehead::box(snk_h_comp_204_20);
     snakehead::shadow::root<26>(snk_roots_, snk_u_1);
     snakehead::shadow::root<21>(snk_roots_, snk_h_comp_204_20);
-    snakehead::Any tmp_15 = snakehead::dyn::eval(snakehead::dyn::Op(36), "join", {snk_u, snk_u_1});
+    snakehead::Any tmp_16 = snakehead::dyn::eval(snakehead::dyn::Op(36), "join", {snk_u, snk_u_1});
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<25>(snk_roots_);
@@ -1027,9 +1035,9 @@ snakehead::bytes _packed(snakehead::Any spec)
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(204);
-    snakehead::bytes tmp_16 = snakehead::dyn::to_bytes(tmp_15);
+    snakehead::bytes tmp_17 = snakehead::dyn::to_bytes(tmp_16);
     SNK_CHECK(204);
-    return tmp_16;
+    return tmp_17;
 }
 
 // L207: def _packed_chain(filters: list[Any]) -> bytes:
@@ -1256,10 +1264,10 @@ void snk_h_top()
     ::snk::lzma::DELTA_OPTIONS_ = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::str("dist"))}));
     ::snk::lzma::BCJ_OPTIONS_ = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::str("start_offset"))}));
     ::snk::lzma::WRONG_ = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(512)));
-    ::snk::lzma::snk_h_default_LZZMACompressor_ZuZuinit_ZuZuformat = snakehead::stored_global<snakehead::Int>(FORMAT_XZ);
-    ::snk::lzma::snk_h_default_LZZMADecompressor_ZuZuinit_ZuZuformat = snakehead::stored_global<snakehead::Int>(FORMAT_AUTO);
-    ::snk::lzma::snk_h_default_compress_format = snakehead::stored_global<snakehead::Int>(FORMAT_XZ);
-    ::snk::lzma::snk_h_default_decompress_format = snakehead::stored_global<snakehead::Int>(FORMAT_AUTO);
+    ::snk::lzma::snk_h_default_LZZMACompressorZd_ZuZuinit_ZuZd_format = snakehead::stored_global<snakehead::Int>(FORMAT_XZ);
+    ::snk::lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format = snakehead::stored_global<snakehead::Int>(FORMAT_AUTO);
+    ::snk::lzma::snk_h_default_compressZd_format = snakehead::stored_global<snakehead::Int>(FORMAT_XZ);
+    ::snk::lzma::snk_h_default_decompressZd_format = snakehead::stored_global<snakehead::Int>(FORMAT_AUTO);
 }
 
 // The module's initialisation (../../stdlib/lzma.py's top): it runs once, at the first import of the module (again after one that raised).

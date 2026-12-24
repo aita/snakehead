@@ -144,7 +144,7 @@ SNK_SMALL snakehead::Int hello()
 {
     static constexpr snakehead::Function fn_{"hello", "std_deepcopy_fields.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 5;
 }
 
@@ -179,6 +179,8 @@ void main()
     snakehead::shadow::safe_point();
     Tree* s = snakehead::dyn::to_object<Tree>(deepcopy_1, false);
     snakehead::shadow::root<3>(snk_roots_, s);
+    snakehead::shadow::root<2>(snk_roots_, deepcopy_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     k->name = snakehead::stored<snakehead::str>(k, "changed");
@@ -190,7 +192,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::str snk_u_1 = s->kids[0]->name;
     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
-    bool snk_u_2 = snakehead::same_object(s->kids[0]->up, s);
+    bool snk_u_2 = snakehead::same_object(s->kids.unchecked(0)->up, s);
     bool snk_u_3 = s->c == Color::RED;
     std::tuple<snakehead::Int, snakehead::str, double> snk_u_4 = s->t;
     snakehead::shadow::root<6>(snk_roots_, snk_u_4);
@@ -218,17 +220,6 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, snk_u_5);
     snakehead::shadow::root<8>(snk_roots_, snk_u_6);
     snakehead::shadow::root<11>(snk_roots_, snk_u_9);
-    snakehead::shadow::safe_point();
-    // L56: s2 = copy.copy(r)
-    snakehead::Any copy_1 = ::snk::copy::copy(snakehead::box(r));
-    snakehead::shadow::root<13>(snk_roots_, copy_1);
-    snakehead::shadow::root<0>(snk_roots_, r);
-    SNK_CHECK(56);
-    snakehead::shadow::safe_point();
-    Tree* s2 = snakehead::dyn::to_object<Tree>(copy_1, false);
-    snakehead::shadow::root<14>(snk_roots_, s2);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -238,6 +229,17 @@ void main()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::safe_point();
+    // L56: s2 = copy.copy(r)
+    snakehead::Any copy_1 = ::snk::copy::copy(snakehead::box(r));
+    snakehead::shadow::root<13>(snk_roots_, copy_1);
+    snakehead::shadow::root<0>(snk_roots_, r);
+    SNK_CHECK(56);
+    snakehead::shadow::safe_point();
+    Tree* s2 = snakehead::dyn::to_object<Tree>(copy_1, false);
+    snakehead::shadow::root<14>(snk_roots_, s2);
+    snakehead::shadow::root<13>(snk_roots_, copy_1);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
     snakehead::print(s2->name, snakehead::py_eq(s2->ps, r->ps),

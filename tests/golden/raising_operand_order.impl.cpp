@@ -22,7 +22,7 @@ SNK_SMALL snakehead::Int tick(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"tick", "raising_operand_order.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::raising_operand_order::LOG.append(s);
     return snakehead::len(::snk::raising_operand_order::LOG);
 }
@@ -41,7 +41,7 @@ SNK_SMALL snakehead::str strs(snakehead::str a, snakehead::str b)
 {
     static constexpr snakehead::Function fn_{"strs", "raising_operand_order.py", 15};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
@@ -541,7 +541,7 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::root<65>(snk_roots_, tmp_16);
         SNK_CHECK(50);
         snakehead::shadow::safe_point();
-        snakehead::str a_8 = tmp_16[0];
+        snakehead::str a_8 = tmp_16.unchecked(0);
         snakehead::shadow::root<66>(snk_roots_, a_8);
         snakehead::shadow::unroot<65>(snk_roots_);
         snakehead::Int tick_38 = ::snk::raising_operand_order::tick("a");
