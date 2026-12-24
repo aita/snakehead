@@ -158,6 +158,7 @@ python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test
 python tests/corpus_test.py                         # corpus, tests/cases and tests/modules, each toolchain, against CPython
                                                     # (a file whose first line is `# python: >= 3.14` is skipped under an older CPython)
 python tests/corpus_test.py --no-modules            # the same in the header form (hosts given as C++ modules must be rejected)
+python tests/corpus_test.py --release [--debug-checks]  # the optimised build; with the runtime's debug checks, which it leaves out
 python tests/corpus_test.py --assert-ranges         # the same with every range the compiler proved checked where it runs
                                                     # (snakehead build --assert-ranges): the range rules' soundness test
 python tests/corpus_test.py --shard K/N             # one of N parts of the list, for several machines or several processes at once

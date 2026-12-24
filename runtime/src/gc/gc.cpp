@@ -12,8 +12,8 @@
  * shared heap and promotion) and world.inc (a stopped world's cycle, a
  * thread's end) are its parts.
  */
-/* Snakehead's debug builds (-DSNAKEHEAD_DEBUG, which its driver passes for every source it
- * compiles, this one included) turn the collector's debug checks on, as the runtime's headers
+/* Snakehead's debug builds (-DSNAKEHEAD_DEBUG, which its driver passes in the dev
+ * profile and with --debug-checks, for this file as for every other) turn the collector's debug checks on, as the runtime's headers
  * do (snakehead/core.hpp): the headers' inline checks and this file's agree. */
 #if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)
 #define SNAKEHEAD_GC_DEBUG 1

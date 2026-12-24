@@ -765,7 +765,7 @@ implemented and tested.
   MSVC or clang on Windows with the static C runtime, `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`
   in CMake, which Snakehead's toolchains link), and write `include_dirs=` its headers' root,
   its `defines=` and `libraries=` that file. `snakehead_gc` is not listed: the collector is
-  in Snakehead's runtime. A library that uses the collector is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's debug builds define it with
+  in Snakehead's runtime. A library that uses the collector is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's dev builds, and `--debug-checks`, define it with
   `SNAKEHEAD_DEBUG`) and, with MSVC, without `/D_HAS_EXCEPTIONS=0`; neither changes what the
   headers declare.
 

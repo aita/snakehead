@@ -111,8 +111,27 @@ the optimised build, the one to ship and to time:
   created with a stack size of 0 (`std::thread`, `CreateThread(..., 0, ...)`) takes the same
   8 MiB reserve, from the executable's header. The link options are part of the executable's cache key, so one
   linked without them is linked again.
-- Debug information is a separate choice, `--no-debug`, in both profiles: `-g -DSNAKEHEAD_DEBUG`
-  (and on Windows `-gcodeview`) by default, as before.
+- **Debug information is a separate choice**, `--no-debug`, in both profiles: `-g` (and on Windows
+  `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a traceback its line numbers, in the
+  release profile as in dev; it costs no instruction a program runs, but the size of the executable.
+- **The runtime's debug checks** (`SNAKEHEAD_DEBUG`) are the dev profile's. `--release` leaves them
+  out; **`--release --debug-checks`** has the optimiser and the checks together, for a host's own
+  tests of an optimised build. (`--no-debug` leaves them out of a dev build too, unless
+  `--debug-checks` is given.) They look for mistakes of a host, of the runtime and of the compiler,
+  never of a script, and stop the program with the fatal error "a host broke its contract" or the
+  like:
+
+  | only with the debug checks | in every build |
+  |---|---|
+  | an exception still pending at a function's entry, before an operation that can raise, or where a host function raises (its caller did not test for it) | what CPython raises: an index past the end, a missing key, a division by zero, an attribute not set, recursion too deep, ... |
+  | a host function that raises twice before it returns | a `@noraise` host function that raises |
+  | a finalizer that allocates, raises, makes a handle or runs script code | a host function that allocates although its stub does not say so (`allocates=True`) |
+  | an object whose type the runtime was not told of, a descriptor without its base classes | |
+  | a heap destroyed while it is the current one | |
+  | freed objects filled with 0xdb, so that a pointer kept with no root reads the pattern | |
+
+  A release build that breaks one of the left column goes on, and what it does then is undefined.
+  So test a host in the dev profile, or with `--debug-checks`, before it is shipped.
 - `--gc mini` builds with the mini conservative collector, the microcontroller's, instead of the
   precise one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md).
@@ -170,8 +189,8 @@ the optimised build, the one to ship and to time:
   build uses link-time optimisation and the lld found are also among the options every object's key and
   `<program>.inputs` hold ("The build cache"). The runtime's objects are keyed by the same
   flags (`<object>.key` beside each, with the runtime's newest file): a runtime built as LLVM
-  bitcode is not linked by GNU ld once lld is gone, nor one built without `SNAKEHEAD_DEBUG` with a
-  program built with it. `--explain` prints their compiles as `compile (runtime) NAME`.
+  bitcode is not linked by GNU ld once lld is gone, nor one built without the debug checks with a
+  program built with them. `--explain` prints their compiles as `compile (runtime) NAME`.
 - Run times are measured on `release`: the build commands of `tools/bench_drafts` pass `--release`
   (with `--no-debug`).
 
