@@ -1,0 +1,8 @@
+snakehead-interface 1
+module io_held (io_held.py)
+imports io os tempfile os.path
+def show(path: str, data: bytes, sizes: list[int], encoding: str, newline: str | None) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate; escapes path, encoding, newline
+def main() -> None: may raise IndexError, Exception, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, ZeroDivisionError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, ZeroDivisionError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, ZeroDivisionError; may allocate
+cpp-interface c9763581f11e4053acc8f3fe961628af

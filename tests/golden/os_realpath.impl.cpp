@@ -49,6 +49,8 @@ void main()
               ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, std::variant<snakehead::Int, std::monostate>, snakehead::str,
+              snakehead::str, snakehead::str, std::variant<snakehead::Int, std::monostate>,
               snakehead::str);
     ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*,
                           snakehead::str>{std::in_place_index<1>, ::snk::os_realpath::ROOT}, true,
@@ -167,11 +169,25 @@ void main()
                 },
                 snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
                     SNK_FRAME(void);
-                    // L34: print("  strict", type(e).__name__, shown(str(e), base))
+                    // L34: print("  strict", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
                     snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
                     snakehead::shadow::root<10>(snk_roots_, snk_u_1);
-                    snakehead::str shown_3 = ::snk::os_realpath::shown(snakehead::exception_str(e),
+                    snakehead::str snk_u_2 = snakehead::exception_str(e);
+                    snakehead::shadow::root<11>(snk_roots_, snk_u_2);
+                    std::variant<snakehead::Int, std::monostate> snk_h_part_operand_34_81 = snakehead::os_error_errno(e);
+                    snakehead::shadow::root<12>(snk_roots_, snk_h_part_operand_34_81);
+                    SNK_CHECK(34);
+                    snakehead::Int snk_h_part_chosen_34_81 = snk_h_part_operand_34_81.index() != 1 && *std::get_if<0>(&snk_h_part_operand_34_81) != 0 ? *std::get_if<0>(&snk_h_part_operand_34_81) : snakehead::Int(0);
+                    snakehead::shadow::root<12>(snk_roots_, snk_h_part_operand_34_81);
+                    snakehead::shadow::unroot<12>(snk_roots_);
+                    snakehead::str strerror_1 = ::snk::os::strerror(snk_h_part_chosen_34_81);
+                    snakehead::shadow::root<13>(snk_roots_, strerror_1);
+                    SNK_CHECK(34);
+                    snakehead::str shown_3 = ::snk::os_realpath::shown(snk_u_2.replace(strerror_1, "..."),
                                                                        base);
+                    snakehead::shadow::root<13>(snk_roots_, strerror_1);
+                    snakehead::shadow::unroot<11>(snk_roots_);
+                    snakehead::shadow::unroot<13>(snk_roots_);
                     SNK_CHECK(34);
                     snakehead::print("  strict", snk_u_1, shown_3);
                     snakehead::shadow::root<10>(snk_roots_, snk_u_1);
@@ -194,15 +210,29 @@ void main()
                 },
                 snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
                     SNK_FRAME(void);
-                    // L38: print("  missing", type(e).__name__, shown(str(e), base))
-                    snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(e));
-                    snakehead::shadow::root<11>(snk_roots_, snk_u_2);
-                    snakehead::str shown_5 = ::snk::os_realpath::shown(snakehead::exception_str(e),
-                                                                       base);
+                    // L38: print("  missing", type(e).__name__, shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
+                    snakehead::str snk_u_3 = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<14>(snk_roots_, snk_u_3);
+                    snakehead::str snk_u_4 = snakehead::exception_str(e);
+                    snakehead::shadow::root<15>(snk_roots_, snk_u_4);
+                    std::variant<snakehead::Int, std::monostate> snk_h_part_operand_38_82 = snakehead::os_error_errno(e);
+                    snakehead::shadow::root<16>(snk_roots_, snk_h_part_operand_38_82);
                     SNK_CHECK(38);
-                    snakehead::print("  missing", snk_u_2, shown_5);
-                    snakehead::shadow::root<11>(snk_roots_, snk_u_2);
-                    snakehead::shadow::unroot<11>(snk_roots_);
+                    snakehead::Int snk_h_part_chosen_38_82 = snk_h_part_operand_38_82.index() != 1 && *std::get_if<0>(&snk_h_part_operand_38_82) != 0 ? *std::get_if<0>(&snk_h_part_operand_38_82) : snakehead::Int(0);
+                    snakehead::shadow::root<16>(snk_roots_, snk_h_part_operand_38_82);
+                    snakehead::shadow::unroot<16>(snk_roots_);
+                    snakehead::str strerror_2 = ::snk::os::strerror(snk_h_part_chosen_38_82);
+                    snakehead::shadow::root<17>(snk_roots_, strerror_2);
+                    SNK_CHECK(38);
+                    snakehead::str shown_5 = ::snk::os_realpath::shown(snk_u_4.replace(strerror_2, "..."),
+                                                                       base);
+                    snakehead::shadow::root<17>(snk_roots_, strerror_2);
+                    snakehead::shadow::unroot<15>(snk_roots_);
+                    snakehead::shadow::unroot<17>(snk_roots_);
+                    SNK_CHECK(38);
+                    snakehead::print("  missing", snk_u_3, shown_5);
+                    snakehead::shadow::root<14>(snk_roots_, snk_u_3);
+                    snakehead::shadow::unroot<14>(snk_roots_);
                 }));
             SNK_PASS
         }

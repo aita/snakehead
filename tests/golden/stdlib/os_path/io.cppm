@@ -1021,32 +1021,32 @@ struct TextIOWrapper : TextIOBase {
 
 namespace snk::io {
 
-// L2448: class _Standard(BufferedIOBase):
+// L2466: class _Standard(BufferedIOBase):
 // What sys.stdout and sys.stderr write to: the runtime's output, as print() does.
 struct Standard_ : BufferedIOBase {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int _which{};
 
-    // L2451: def __init__(self, which: int) -> None:
+    // L2469: def __init__(self, which: int) -> None:
     SNK_SMALL void init_(snakehead::Int which);
 
-    // L2456: def name(self) -> str:
+    // L2474: def name(self) -> str:
     SNK_SMALL snakehead::str name();
 
-    // L2459: def fileno(self) -> int:
+    // L2477: def fileno(self) -> int:
     SNK_SMALL snakehead::Int fileno() override;
 
-    // L2462: def isatty(self) -> bool:
+    // L2480: def isatty(self) -> bool:
     SNK_SMALL bool isatty() override;
 
-    // L2465: def writable(self) -> bool:
+    // L2483: def writable(self) -> bool:
     SNK_SMALL bool writable() override;
 
-    // L2468: def write(self, data: bytes, /) -> int:
+    // L2486: def write(self, data: bytes, /) -> int:
     snakehead::Int write(snakehead::bytes data) override;
 
-    // L2475: def flush(self) -> None:
+    // L2493: def flush(self) -> None:
     void flush() override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1288,7 +1288,7 @@ struct TextIOBase_Zusnk_iterate final : snakehead::Generator<snakehead::str, sna
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L2092: def __iter__(self) -> Iterator[str]:
+// L2110: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOWrapper_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1315,7 +1315,7 @@ struct TextIOWrapper_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, sn
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L2112: def __next__(self) -> str:
+// L2130: def __next__(self) -> str:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOWrapper_Zusnk_iterate final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1353,7 +1353,7 @@ SNK_SMALL void _request_collection();
 SNK_SMALL bool _claim(IOBase* file);
 
 // L74: def _leave(file: IOBase) -> None:
-SNK_SMALL void _leave(IOBase* file);
+SNK_SMALL void snk_u_Zuleave(IOBase* file);
 
 // L80: def _claim_now(file: IOBase) -> bool:
 SNK_SMALL bool _claim_now(IOBase* file);
@@ -1386,11 +1386,11 @@ std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int see
 // L1792: def _check_newline(newline: str | None) -> None:
 void _check_newline(std::variant<snakehead::str, std::monostate> newline);
 
-// L2439: def _write_output(which: int, data: bytes, /) -> int:
+// L2457: def _write_output(which: int, data: bytes, /) -> int:
 // Bytes to the output print() writes to (1) or the errors' (2), after what was printed.
 SNK_SMALL snakehead::Int _write_output(snakehead::Int which, snakehead::bytes data);
 
-// L2445: def _flush_output(which: int, /) -> int:
+// L2463: def _flush_output(which: int, /) -> int:
 SNK_SMALL snakehead::Int _flush_output(snakehead::Int which);
 
 }  // namespace snk::io
