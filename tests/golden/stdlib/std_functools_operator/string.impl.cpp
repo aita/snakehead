@@ -45,7 +45,7 @@ snakehead::str capwords(snakehead::str s, std::variant<snakehead::str, std::mono
 {
     SNK_LIB_FRAME(snakehead::str);
     // L46: words = s.split() if sep is None else s.split(sep)
-    snakehead::list<snakehead::str> value_1;
+    snakehead::list<snakehead::str> value_1 = snakehead::unset<snakehead::list<snakehead::str>>();
     SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(sep), snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
               snakehead::str);

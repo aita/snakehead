@@ -1044,7 +1044,7 @@ template <class T> void Popen<T>::_execute(std::variant<snakehead::list<snakehea
             }
         }
     }
-    snakehead::list<snakehead::bytes> programs;
+    snakehead::list<snakehead::bytes> programs = snakehead::unset<snakehead::list<snakehead::bytes>>();
     snakehead::shadow::root<19>(snk_roots_, programs);
     // L485: if os.path.dirname(name):
     //           programs = [encode_path(name)]

@@ -656,7 +656,7 @@ void main()
                                                                                                                     snk_h_comp_105_18);
                     snakehead::shadow::unroot<1>(snk_roots_);
                     // L106: W.k = {Item(i): i for i in range(4)} if k == 15 else {}
-                    snakehead::dict<Item*, snakehead::Int> value_1;
+                    snakehead::dict<Item*, snakehead::Int> value_1 = snakehead::unset<snakehead::dict<Item*, snakehead::Int>>();
                     snakehead::shadow::root<2>(snk_roots_, value_1);
                     if (k == 15) {
                         snakehead::dict<Item*, snakehead::Int> snk_h_comp_106_18;

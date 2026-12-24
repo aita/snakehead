@@ -178,7 +178,7 @@ void Pools_::closed(ThreadPoolExecutor* executor)
 void Pools_::end()
 {
     SNK_LIB_FRAME(void);
-    snakehead::list<ThreadPoolExecutor*> still;
+    snakehead::list<ThreadPoolExecutor*> still = snakehead::unset<snakehead::list<ThreadPoolExecutor*>>();
     SNK_ROOTS(snakehead::ctx(), snakehead::list<ThreadPoolExecutor*>, snakehead::shadow::ErasedWide,
               ThreadPoolExecutor*);
     snakehead::shadow::root<0>(snk_roots_, still);

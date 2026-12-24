@@ -267,7 +267,7 @@ snakehead::bytes DecompressReader::read(snakehead::Int size)
         return _next(size);
     }
     // L142: parts: list[bytes] = [self._next(have)] if have else []
-    snakehead::list<snakehead::bytes> value_1;
+    snakehead::list<snakehead::bytes> value_1 = snakehead::unset<snakehead::list<snakehead::bytes>>();
     snakehead::shadow::root<3>(snk_roots_, value_1);
     if (have != 0) {
         snakehead::bytes _next_1 = _next(have);

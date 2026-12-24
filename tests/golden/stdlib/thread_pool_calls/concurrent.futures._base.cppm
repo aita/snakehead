@@ -1445,7 +1445,7 @@ template <class T> DoneAndNotDoneFutures<T>* wait(snakehead::Iterator<Future<T>*
         SNK_CHECK(398);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::set<Future<T>*> ended;
+    snakehead::set<Future<T>*> ended = snakehead::unset<snakehead::set<Future<T>*>>();
     snakehead::shadow::root<7>(snk_roots_, ended);
     {
         auto snk_held_41 = snakehead::load(waiter->lock);

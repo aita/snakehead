@@ -90,7 +90,7 @@ template <class T> void Call_<T>::run()
     if (!set_running_or_notify_cancel_1) {
         return;
     }
-    T result{};
+    T result = snakehead::unset<T>();
     snakehead::shadow::root<0>(snk_roots_, result);
     snakehead::try_(
         [&] {
@@ -239,7 +239,7 @@ struct _results final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     std::variant<double, std::monostate> timeout;
     double end_time;
     ::snk::concurrent::futures::_base::Future<T>* future = nullptr;
-    T result{};
+    T result = snakehead::unset<T>();
     ::snk::concurrent::futures::_base::Future<T>* tmp_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -826,7 +826,7 @@ template <class A, class T> snakehead::Iterator<T>* _map1(ThreadPoolExecutor* ex
     double end_time = ::snk::concurrent::futures::thread::_end_time(timeout);
     // L337: return _results([_submit1(executor, fn, x) for x in xs], timeout, end_time)
     snakehead::list<::snk::concurrent::futures::_base::Future<T>*> snk_h_comp_337_20;
-    A snk_h_v_x_337_20{};
+    A snk_h_v_x_337_20 = snakehead::unset<A>();
     // L337: [_submit1(executor, fn, x) for x in xs], timeout, end_time)
     snakehead::Iterator<A>* generator_1 = xs;
     SNK_ROOTS(snakehead::ctx(), decltype(executor), decltype(fn), decltype(xs),
@@ -867,7 +867,7 @@ template <class A, class B, class T> snakehead::Iterator<T>* _map2(ThreadPoolExe
     double end_time = ::snk::concurrent::futures::thread::_end_time(timeout);
     // L343: return _results([_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout, end_time)
     snakehead::list<::snk::concurrent::futures::_base::Future<T>*> snk_h_comp_343_20;
-    std::pair<A, B> snk_h_item343_54_343_20;
+    std::pair<A, B> snk_h_item343_54_343_20 = snakehead::unset<std::pair<A, B>>();
     // L343: [_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout, end_time)
     SNK_ROOTS(snakehead::ctx(), decltype(executor), decltype(fn), decltype(xs), decltype(ys),
               snakehead::list<::snk::concurrent::futures::_base::Future<T>*>, std::pair<A, B>,

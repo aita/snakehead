@@ -188,7 +188,7 @@ snakehead::list<snakehead::Int> chain(snakehead::Int n)
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER_POLL();
     // L29: return [] if n == 0 else [*chain(n - 1), n]
-    snakehead::list<snakehead::Int> value_1;
+    snakehead::list<snakehead::Int> value_1 = snakehead::unset<snakehead::list<snakehead::Int>>();
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::Int);

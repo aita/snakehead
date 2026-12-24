@@ -4,7 +4,7 @@ imports traceback
 class Report: heap
   field tb: TracebackType
   field at: float
-  def __init__(tb: TracebackType, at: float) -> None: may raise RecursionError; noalloc; escapes tb, at
+  def __init__(tb: TracebackType, at: float) -> None: noalloc; escapes tb, at
 class Late(Report): heap
   field urgent: bool
   def __init__(tb: TracebackType, at: float, urgent: bool) -> None: may raise RecursionError; noalloc; escapes tb, at, urgent

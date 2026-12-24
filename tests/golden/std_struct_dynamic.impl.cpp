@@ -205,7 +205,7 @@ void t0()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_29_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_29_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_29_8);
             // L29: for x in struct.iter_unpack('b', bytes(range(1, 3))):
             //          print(x)
@@ -455,7 +455,7 @@ void t1()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_55_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_55_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_55_8);
             // L55: for x in struct.iter_unpack('<l3s 1cs', bytes(range(1, 19))):
             //          print(x)
@@ -705,7 +705,7 @@ void t2()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_81_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_81_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_81_8);
             // L81: for x in struct.iter_unpack('<1lqs0Q', bytes(range(1, 27))):
             //          print(x)
@@ -955,7 +955,7 @@ void t3()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_107_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_107_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_107_8);
             // L107: for x in struct.iter_unpack('<0q1b 1xBc', bytes(range(1, 9))):
             //           print(x)
@@ -1205,7 +1205,7 @@ void t4()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_133_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_133_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_133_8);
             // L133: for x in struct.iter_unpack('= 0e B', bytes(range(1, 3))):
             //           print(x)
@@ -1455,7 +1455,7 @@ void t5()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_159_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_159_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_159_8);
             // L159: for x in struct.iter_unpack('> 3Q', bytes(range(1, 50))):
             //           print(x)
@@ -1705,7 +1705,7 @@ void t6()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_185_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_185_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_185_8);
             // L185: for x in struct.iter_unpack('@ 1f', bytes(range(1, 10))):
             //           print(x)
@@ -1955,7 +1955,7 @@ void t7()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_211_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_211_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_211_8);
             // L211: for x in struct.iter_unpack('>1?i 0d', bytes(range(1, 11))):
             //           print(x)
@@ -2205,7 +2205,7 @@ void t8()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_237_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_237_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_237_8);
             // L237: for x in struct.iter_unpack('<0le', bytes(range(1, 5))):
             //           print(x)
@@ -2455,7 +2455,7 @@ void t9()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_263_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_263_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_263_8);
             // L263: for x in struct.iter_unpack('=3i?h b', bytes(range(1, 33))):
             //           print(x)
@@ -2705,7 +2705,7 @@ void t10()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_289_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_289_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_289_8);
             // L289: for x in struct.iter_unpack('<h p3B q d', bytes(range(1, 45))):
             //           print(x)
@@ -2955,7 +2955,7 @@ void t11()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_315_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_315_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_315_8);
             // L315: for x in struct.iter_unpack('!3xB', bytes(range(1, 9))):
             //           print(x)
@@ -3205,7 +3205,7 @@ void t12()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_341_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_341_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_341_8);
             // L341: for x in struct.iter_unpack('=1l2d2I3p', bytes(range(1, 63))):
             //           print(x)
@@ -3455,7 +3455,7 @@ void t13()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_367_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_367_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_367_8);
             // L367: for x in struct.iter_unpack('>B l2h2e', bytes(range(1, 28))):
             //           print(x)
@@ -3705,7 +3705,7 @@ void t14()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_393_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_393_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_393_8);
             // L393: for x in struct.iter_unpack('=0f1b3e1Qx', bytes(range(1, 33))):
             //           print(x)
@@ -3982,7 +3982,7 @@ void t15()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_419_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_419_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<22>(snk_roots_, _dyn_x_419_8);
             // L419: for x in struct.iter_unpack('<?2d2h b3p', bytes(range(1, 52))):
             //           print(x)
@@ -4232,7 +4232,7 @@ void t16()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_445_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_445_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_445_8);
             // L445: for x in struct.iter_unpack('< I2Lq3Q', bytes(range(1, 89))):
             //           print(x)
@@ -4482,7 +4482,7 @@ void t17()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_471_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_471_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_471_8);
             // L471: for x in struct.iter_unpack('<2I0s i 2e', bytes(range(1, 33))):
             //           print(x)
@@ -4732,7 +4732,7 @@ void t18()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_497_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_497_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_497_8);
             // L497: for x in struct.iter_unpack('=p2qh ?', bytes(range(1, 41))):
             //           print(x)
@@ -4982,7 +4982,7 @@ void t19()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_523_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_523_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_523_8);
             // L523: for x in struct.iter_unpack('@0ef', bytes(range(1, 10))):
             //           print(x)
@@ -5232,7 +5232,7 @@ void t20()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_549_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_549_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_549_8);
             // L549: for x in struct.iter_unpack('<?BQ', bytes(range(1, 21))):
             //           print(x)
@@ -5482,7 +5482,7 @@ void t21()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_575_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_575_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_575_8);
             // L575: for x in struct.iter_unpack('?h1si', bytes(range(1, 25))):
             //           print(x)
@@ -5732,7 +5732,7 @@ void t22()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_601_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_601_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_601_8);
             // L601: for x in struct.iter_unpack('@1x0fexe', bytes(range(1, 21))):
             //           print(x)
@@ -5982,7 +5982,7 @@ void t23()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::tuple_of<snakehead::Any> _dyn_x_627_8;
+            snakehead::tuple_of<snakehead::Any> _dyn_x_627_8 = snakehead::unset<snakehead::tuple_of<snakehead::Any>>();
             snakehead::shadow::root<17>(snk_roots_, _dyn_x_627_8);
             // L627: for x in struct.iter_unpack('>0?B', bytes(range(1, 4))):
             //           print(x)

@@ -304,7 +304,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                     snakehead::Int below_11 = r->below(2);
                     snakehead::shadow::root<24>(snk_roots_, below_11);
                     SNK_CHECK(55);
-                    snakehead::set<snakehead::Int> value_1;
+                    snakehead::set<snakehead::Int> value_1 = snakehead::unset<snakehead::set<snakehead::Int>>();
                     snakehead::shadow::root<25>(snk_roots_, value_1);
                     if (below_11 != 0) {
                         snakehead::set<snakehead::Int> tmp_1 = snakehead::set_of(b);
@@ -504,7 +504,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                         snakehead::Int below_24 = r->below(2);
                         snakehead::shadow::root<38>(snk_roots_, below_24);
                         SNK_CHECK(55);
-                        snakehead::set<snakehead::Int> value_2;
+                        snakehead::set<snakehead::Int> value_2 = snakehead::unset<snakehead::set<snakehead::Int>>();
                         snakehead::shadow::root<39>(snk_roots_, value_2);
                         if (below_24 != 0) {
                             snakehead::set<snakehead::Int> tmp_3 = snakehead::set_of(b);

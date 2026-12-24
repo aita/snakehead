@@ -1893,7 +1893,7 @@ bool Sniffer::has_header(snakehead::str sample)
     }
     snakehead::Int checked = 0;
     snakehead::shadow::root<7>(snk_roots_, checked);
-    snakehead::list<snakehead::str> row;
+    snakehead::list<snakehead::str> row = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<8>(snk_roots_, row);
     snakehead::Int col;
     snakehead::shadow::root<9>(snk_roots_, col);

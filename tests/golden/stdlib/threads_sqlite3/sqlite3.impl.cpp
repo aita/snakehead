@@ -1194,7 +1194,7 @@ void Row::init_(Cursor* cursor, snakehead::tuple_of<snakehead::Any> data)
     std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> described = snakehead::load(cursor->description);
     snakehead::shadow::root<3>(snk_roots_, described);
     // L470: self._names: list[str] = [] if described is None else [str(d[0]) for d in described]
-    snakehead::list<snakehead::str> value_1;
+    snakehead::list<snakehead::str> value_1 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<4>(snk_roots_, value_1);
     if (described.index() == 1) {
         snakehead::shadow::root<4>(snk_roots_, value_1 = snakehead::list<snakehead::str>());
