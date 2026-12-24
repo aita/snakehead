@@ -602,7 +602,7 @@ timedelta.__lt__: noraise; may allocate: line 881 calls timedelta._to_microsecon
 timedelta.__le__: noraise; may allocate: line 884 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
 timedelta.__gt__: noraise; may allocate: line 887 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
 timedelta.__ge__: noraise; may allocate: line 890 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
-timedelta.__hash__: noraise; noalloc
+timedelta.__hash__: noraise; may allocate: line 893 makes an int that has no range (`hash((self._days, self._seconds, self._microseconds))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 timedelta.__bool__: noraise; noalloc
 timedelta.$get0_max: noraise; noalloc
 timedelta.$get0_min: noraise; noalloc
@@ -634,7 +634,7 @@ date.__lt__: noraise; noalloc
 date.__ge__: noraise; noalloc
 date.__gt__: noraise; noalloc
 date._cmp: noraise; noalloc
-date.__hash__: noraise; noalloc
+date.__hash__: noraise; may allocate: line 1076 makes an int that has no range (`hash((self._year, self._month, self._day))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 date.__add__: may raise IndexError, ValueError, ZeroDivisionError, OverflowError; may allocate: line 1081 calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
 date.__sub__: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 1090 calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 87)
 date.$get0_max: noraise; noalloc
@@ -649,7 +649,7 @@ tzinfo.dst: may raise NotImplementedError; noalloc
 tzinfo.fromutc: may raise ValueError, NotImplementedError, ZeroDivisionError, TypeError, OverflowError, IndexError; may allocate: line 1139 calls datetime.utcoffset, which calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
 timezone.__init__: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 1165 calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 861)
 timezone.__eq__: noraise; noalloc
-timezone.__hash__: noraise; noalloc
+timezone.__hash__: noraise; may allocate: line 1175 calls timedelta.__hash__, which makes an int that has no range (`hash((self._days, self._seconds, self._microseconds))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 893)
 timezone.__repr__: may raise ZeroDivisionError, TypeError; may allocate: line 1191 allocates a str
 timezone.__str__: may raise ZeroDivisionError; may allocate: line 1195 calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 519)
 timezone._tzname: may raise ZeroDivisionError; may allocate: line 1202 calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 519)
