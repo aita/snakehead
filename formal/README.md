@@ -572,12 +572,12 @@ reference counting).
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
 module as plain Python), as `tests/corpus_test.py` does. The corpus (1037
-programs) gives: 752 identical to CPython, 31 stopping as their
+programs) gives: 764 identical to CPython, 32 stopping as their
 `# expect:` line and the compiled program do (some of them replaying a host), 20 rejected by the
-compiler's checker (programs the compiler refuses, exit 1), 23 different, named with why in the test
+compiler's checker (programs the compiler refuses, exit 1), 24 different, named with why in the test
 (`INTERP_GAPS`: five print a set, which the interpreter keeps in insertion order and the runtime in CPython's
 table order; the others meet what the runtime has learned since, such as the limit of 4300 digits or an
-`__eq__` that changes the list being searched), 6 that take more than its 60 s, and 205 not run: they
+`__eq__` that changes the list being searched), 7 that take more than its 60 s, and 190 not run: they
 use what the interpreter does not model (dynamic code, type objects as values, reflection of
 properties and containers, a class attribute read through an object, a set or dict of what has the program's
 own `__eq__`, threads, host code beyond the trace), reach a value it cannot use, or are the demos, which are only checked. In a program built with 64-bit ints
