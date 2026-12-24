@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: MIT
 // The driver of the host's log test (run.py is its CPython twin): a host whose log is standard output.
+#include <cstdint>
 #include <cstdio>
+#include <span>
 #include <string>
+#include <string_view>
 
 #include "snakehead/host.h"
-#include "snakehead/snakehead.hpp"
+#ifdef SNAKEHEAD_NO_MODULES
 #include "journal.hpp"
+#include "snakehead/snakehead.hpp"
+#else
+import snakehead;
+import journal;
+#endif
 
 namespace {
 
