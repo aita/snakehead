@@ -57,7 +57,8 @@ class Tools:
 FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
 FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal and the test programs in OCaml, which the compiler's job builds
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
-DEBUG = Tools(LINUX, ("llvm", "gdb"))
+DEBUG = Tools(LINUX, ("llvm", "gdb", "libs"))       # (libs: the system's zlib, sqlite3..., which native_test takes)
+DOCS = Tools(LINUX, ("docs",))
 SPEED = Tools(LINUX, ("llvm", "valgrind"))
 FFI = Tools(LINUX, ("llvm", "pip"))
 GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld and llvm-symbolizer
@@ -153,6 +154,8 @@ JOBS = [
         py("tests/io_test.py"),
         py("tests/repl_tty_test.py"),
     ]),
+    # the documentation as Sphinx builds it: links, anchors, tables of contents
+    Job("docs", FAST, DOCS, [py("tests/docs_test.py")]),
     # stdlib/re against CPython's re, compiled and on the register VM
     Job("re", FAST, LLVM, [
         py("tests/re_test.py", "--random", "50000"),

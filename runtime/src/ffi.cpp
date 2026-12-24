@@ -456,7 +456,7 @@ CData* Destructor::operator()(const CData* c, Int size) const
     }
     if (size.is_small() && size.value() > 0) {
         r->size = size.value();
-        count_outside(static_cast<std::size_t>(r->size));
+        detail::outside_taken(static_cast<std::size_t>(r->size));
     }
     g->record = r;
     return d;
