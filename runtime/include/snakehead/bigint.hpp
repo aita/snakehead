@@ -101,7 +101,7 @@ inline Int int_constant() noexcept
 }
 }  // namespace snakehead
 
-namespace snakehead::bigint {
+SNAKEHEAD_EXPORT namespace snakehead::bigint {
 #endif
 
 // -- making words -------------------------------------------------------------------------

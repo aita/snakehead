@@ -41,6 +41,7 @@ inline ::snk::threading::Thread* THREAD{};
 inline snakehead::Executor* POOL{};
 inline snakehead::Future<snakehead::Int>* FUTURE{};
 inline snakehead::list<snakehead::str> OUT_ = snakehead::list<snakehead::str>::of_object(nullptr);
+inline ::snk::threading::Event* STARTED{};
 
 // L17: def slow(n: int) -> int:
 SNK_SMALL snakehead::Int slow(snakehead::Int n);
@@ -48,56 +49,59 @@ SNK_SMALL snakehead::Int slow(snakehead::Int n);
 // L22: def nap() -> None:
 SNK_SMALL void nap();
 
-// L36: def garbage() -> int:
+// L37: def garbage() -> int:
 // Objects of the sizes that were freed, so that a freed one's place is taken again.
 snakehead::Int garbage();
 
-// L48: def on_lock() -> None:
+// L49: def on_lock() -> None:
 SNK_SMALL void on_lock();
 
-// L52: def on_with() -> None:
+// L53: def on_with() -> None:
 void on_with();
 
-// L57: def on_rlock() -> None:
+// L58: def on_rlock() -> None:
 void on_rlock();
 
-// L61: def on_condition() -> None:
+// L62: def on_condition() -> None:
 void on_condition();
 
-// L68: def on_event() -> None:
+// L69: def on_event() -> None:
 SNK_SMALL void on_event();
 
-// L72: def on_join() -> None:
+// L73: def on_join() -> None:
 SNK_SMALL void on_join();
 
-// L77: def on_result() -> None:
+// L78: def on_result() -> None:
 SNK_SMALL void on_result();
 
-// L81: def during(wait: Callable[[], None], replace: Callable[[], None]) -> None:
+// L82: def begin(wait: Callable[[], None]) -> None:
+void begin(snakehead::fn<void()> wait);
+
+// L87: def during(wait: Callable[[], None], replace: Callable[[], None]) -> None:
 void during(snakehead::fn<void()> wait, snakehead::fn<void()> replace);
 
-// L91: def new_lock() -> None:
+// L99: def new_lock() -> None:
 SNK_SMALL void new_lock();
 
-// L96: def let_go_and_new_lock() -> None:
+// L104: def let_go_and_new_lock() -> None:
 SNK_SMALL void let_go_and_new_lock();
 
-// L103: def new_rlock() -> None:
+// L111: def new_rlock() -> None:
 SNK_SMALL void new_rlock();
 
-// L108: def new_condition() -> None:
+// L116: def new_condition() -> None:
 SNK_SMALL void new_condition();
 
-// L113: def new_event() -> None:
+// L121: def new_event() -> None:
 SNK_SMALL void new_event();
 
-// L118: def new_thread() -> None:
+// L126: def new_thread() -> None:
 SNK_SMALL void new_thread();
 
-// L123: def new_future() -> None:
+// L131: def new_future() -> None:
 SNK_SMALL void new_future();
 
-// L128: def main() -> None:
+// L136: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -111,6 +115,7 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, POOL);
     snakehead::trace(snk_h_tracer, FUTURE);
     snakehead::trace(snk_h_tracer, OUT_);
+    snakehead::trace(snk_h_tracer, STARTED);
 }
 
 // threads_waits.py's top, which the initialisation runs.
@@ -119,7 +124,7 @@ void snk_h_top();
 // The module's initialisation (threads_waits.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L128: def main() -> None:
+// L136: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::threads_waits

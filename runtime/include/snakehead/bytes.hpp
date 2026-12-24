@@ -39,8 +39,31 @@ struct ByteArrayObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::HeapVec<std::uint8_t> items;
+    bool lent = false;   // its bytes are lent (snakehead.ffi): no change of length while they are
     inline void trace_fields(Tracer& t) const { items.trace_buffer(t); }
 };
+
+namespace detail {
+// One more (or, with -1, one fewer) buffer lent of o's bytes, a bytearray or an array: counted by its
+// address, which alone is read when a buffer ends (the same collection may have freed o).
+void count_lent(const Object* o, int change);
+bool still_lent(const Object* o);
+// Whether o's length is held by a buffer lent, asked under o's lock before a change of it; the
+// BufferError is raised once the lock is let go (fault_lent)
+template <class O>
+SNAKEHEAD_INLINE bool held_fast(O* o)
+{
+    return o->lent && (o->lent = still_lent(o));
+}
+template <class O>
+SNAKEHEAD_INLINE void lend(O* o)
+{
+    const LockedWrite hold(o);
+    count_lent(o, 1);
+    o->lent = true;
+}
+[[noreturn]] SNAKEHEAD_COLD void fault_lent(const ByteArrayObject* o);
+}  // namespace detail
 
 // The bytes of a bytes or a bytearray, read for one call (a bytes-like argument).
 struct ByteView {
@@ -460,41 +483,58 @@ public:
     SNAKEHEAD_INLINE void append(Int value) const
     {
         const std::uint8_t b = detail::byte_of(value);
-        const LockedWrite hold(o_);
-        o_->items.push_back(b);
+        {
+            const LockedWrite hold(o_);
+            if (!detail::held_fast(o_)) [[likely]] {
+                o_->items.push_back(b);
+                return;
+            }
+        }
+        detail::fault_lent(o_);
     }
-    inline void extend(ByteView b) const
+    SNAKEHEAD_INLINE void extend(ByteView b) const
     {
-        const LockedWrite hold(o_);
-        o_->items.insert(o_->items.end(), b.data, b.data + b.size);
+        {
+            const LockedWrite hold(o_);
+            if (b.size == 0 || !detail::held_fast(o_)) [[likely]] {
+                o_->items.insert(o_->items.end(), b.data, b.data + b.size);
+                return;
+            }
+        }
+        detail::fault_lent(o_);
     }   // safe when b is this one
     SNAKEHEAD_INLINE void extend(const list<Int>& xs) const { *this += bytearray::of_ints(xs); }
     SNAKEHEAD_INLINE Int pop() const
     {
+        bool lent = false;
         {
             const LockedWrite hold(o_);
-            if (!o_->items.empty()) [[likely]] {
+            if (!o_->items.empty() && !(lent = detail::held_fast(o_))) [[likely]] {
                 const Int v = o_->items.back();
                 o_->items.pop_back();
                 return v;
             }
         }
+        if (lent)
+            detail::fault_lent(o_);
         fault(FaultKind::IndexError, "pop from empty bytearray");
     }
     SNAKEHEAD_INLINE Int pop(Int index) const
     {
         const std::int64_t given = index.value();
-        bool empty;
+        bool empty, lent = false;
         {
             const LockedWrite hold(o_);
             empty = o_->items.empty();
             const std::int64_t i = position(given);
-            if (i >= 0) [[likely]] {
+            if (i >= 0 && !(lent = detail::held_fast(o_))) [[likely]] {
                 const Int v = o_->items[static_cast<std::size_t>(i)];
                 o_->items.erase(o_->items.begin() + i);
                 return v;
             }
         }
+        if (lent)
+            detail::fault_lent(o_);
         fault(FaultKind::IndexError, empty ? "pop from empty bytearray" : "pop index out of range");
     }
     // ba.insert(i, x): the index clamped, as CPython does
@@ -502,31 +542,53 @@ public:
     {
         std::int64_t i = index.value();
         const std::uint8_t b = detail::byte_of(value);
-        const LockedWrite hold(o_);
-        const auto n = static_cast<std::int64_t>(o_->items.size());
-        if (i < 0)
-            i = i + n < 0 ? 0 : i + n;
-        i = i > n ? n : i;
-        o_->items.insert(o_->items.begin() + i, b);
+        {
+            const LockedWrite hold(o_);
+            if (!detail::held_fast(o_)) [[likely]] {
+                const auto n = static_cast<std::int64_t>(o_->items.size());
+                if (i < 0)
+                    i = i + n < 0 ? 0 : i + n;
+                i = i > n ? n : i;
+                o_->items.insert(o_->items.begin() + i, b);
+                return;
+            }
+        }
+        detail::fault_lent(o_);
     }
     SNAKEHEAD_INLINE void remove(Int value) const
     {
         const std::uint8_t b = detail::byte_of(value);
+        bool lent = false;
         {
             const LockedWrite hold(o_);
             for (std::uint8_t* p = o_->items.begin(); p != o_->items.end(); ++p)
                 if (*p == b) {
+                    lent = detail::held_fast(o_);
+                    if (lent)
+                        break;
                     o_->items.erase(p);
                     return;
                 }
         }
+        if (lent)
+            detail::fault_lent(o_);
         fault(FaultKind::ValueError, "value not found in bytearray");
     }
-    inline void clear() const
+    SNAKEHEAD_INLINE void clear() const
     {
-        const LockedWrite hold(o_);
-        o_->items.clear();
+        {
+            const LockedWrite hold(o_);
+            if (o_->items.empty() || !detail::held_fast(o_)) [[likely]] {
+                o_->items.clear();
+                return;
+            }
+        }
+        detail::fault_lent(o_);
     }
+    // a buffer lent (snakehead.ffi): data() stays valid until unlend(), as the length stays
+    inline void lend() const { detail::lend(o_); }
+    inline void unlend() const { detail::count_lent(o_, -1); }
+    inline std::uint8_t* data() const { return o_->items.begin(); }
     inline void reverse() const
     {
         const LockedWrite hold(o_);
@@ -544,43 +606,57 @@ public:
     SNAKEHEAD_INLINE void erase(Int index) const
     {
         const std::int64_t given = index.index();
+        bool lent = false;
         {
             const LockedWrite hold(o_);
             const std::int64_t i = position(given);
-            if (i >= 0) [[likely]] {
+            if (i >= 0 && !(lent = detail::held_fast(o_))) [[likely]] {
                 o_->items.erase(o_->items.begin() + i);
                 return;
             }
         }
+        if (lent)
+            detail::fault_lent(o_);
         fault(FaultKind::IndexError, "bytearray index out of range");
     }
-    inline void erase_slice(Bound start, Bound stop) const { erase_stepped(start, stop, 1); }
+    SNAKEHEAD_INLINE void erase_slice(Bound start, Bound stop) const
+    {
+        if (!erase_stepped(start, stop, 1)) [[unlikely]]
+            detail::fault_lent(o_);
+    }
     SNAKEHEAD_INLINE void erase_slice(Bound start, Bound stop, Int step) const
     {
         check_step(step);
-        erase_stepped(start, stop, step);
+        if (!erase_stepped(start, stop, step)) [[unlikely]]
+            detail::fault_lent(o_);
     }
-    void erase_stepped(Bound start, Bound stop, Int step) const;
+    // (false where a buffer lent holds the length; so does replace_slice)
+    bool erase_stepped(Bound start, Bound stop, Int step) const;
     // ba[a:b] = b2 (any length), ba[a:b:c] = b2 (as many as the positions, or none, which
     // deletes them: ValueError otherwise)
-    inline void set_slice(Bound start, Bound stop, ByteView values) const { replace_slice(start, stop, 1, std::string(values.view())); }
+    SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, ByteView values) const
+    {
+        if (!replace_slice(start, stop, 1, std::string(values.view()))) [[unlikely]]
+            detail::fault_lent(o_);
+    }
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, ByteView values) const
     {
         check_step(step);
         if (step != Int(1)) {
             if (values.size == 0) {   // CPython deletes the positions (a list raises instead)
-                erase_stepped(start, stop, step);
+                erase_slice(start, stop, step);
                 return;
             }
             const std::int64_t count = slice_range(start, stop, step, size().value()).count;
             if (static_cast<std::int64_t>(values.size) != count) [[unlikely]]
                 fault_built(FaultKind::ValueError, [&] { return extended_slice_message(static_cast<std::int64_t>(values.size), count); });
         }
-        replace_slice(start, stop, step, std::string(values.view()));
+        if (!replace_slice(start, stop, step, std::string(values.view()))) [[unlikely]]
+            detail::fault_lent(o_);
     }
 
     // ba += b and ba *= n change the bytearray itself (other names for it see the change)
-    friend inline const bytearray& operator+=(const bytearray& a, ByteView b)
+    friend SNAKEHEAD_INLINE const bytearray& operator+=(const bytearray& a, ByteView b)
     {
         a.extend(b);
         return a;
@@ -591,19 +667,28 @@ public:
         const std::int64_t times = n.repeat_count();   // (before the lock: a fault past 64 bits)
         std::uint64_t count = request_bytes(static_cast<std::size_t>(a.size().value()), times > 0 ? static_cast<std::uint64_t>(times) : 0);
         check_request(count, count);
+        if (!a.repeat(times, count)) [[unlikely]]
+            detail::fault_lent(a.o_);
+        return a;
+    }
+    inline bool repeat(std::int64_t times, std::uint64_t count) const
+    {
+        const bytearray& a = *this;
         const LockedWrite hold(a.o_);
         // (what it holds now: another thread's append may have come after the check)
         const std::string copy(reinterpret_cast<const char*>(a.o_->items.begin()), a.o_->items.size());
         if constexpr (atomic_operations)
             count = copy.size() * static_cast<std::uint64_t>(times > 0 ? times : 0);
+        if (count != copy.size() && detail::held_fast(a.o_))
+            return false;
         a.o_->items.clear();
         a.o_->items.reserve(static_cast<std::size_t>(count));
         if (count == 0)
-            return a;
+            return true;
         for (std::int64_t k = 0; k < times; ++k)
             a.o_->items.insert(a.o_->items.end(), reinterpret_cast<const std::uint8_t*>(copy.data()),
                                reinterpret_cast<const std::uint8_t*>(copy.data()) + copy.size());
-        return a;
+        return true;
     }
 
     // for x in ba: by index, rereading the length each step, as CPython does
@@ -657,7 +742,7 @@ private:
     static bytearray make_count(Int n);
     static bytearray make_ints(const list<Int>& xs);
     static std::string extended_slice_message(std::int64_t given, std::int64_t positions);
-    void replace_slice(Bound start, Bound stop, Int step, const std::string& values) const;
+    bool replace_slice(Bound start, Bound stop, Int step, const std::string& values) const;
     // the place index names, or -1 (the bytearray's lock held)
     SNAKEHEAD_INLINE std::int64_t position(std::int64_t i) const
     {

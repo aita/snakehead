@@ -36,6 +36,9 @@
 #define SNAKEHEAD_GC_DEBUG 1
 #endif
 #include "snakehead/gc/gc.hpp"
+#ifdef SNAKEHEAD_GC_MINI
+#include "snakehead/gc/mini.hpp"   // (ffi.hpp: what C has the address of stays in place)
+#endif
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)   // (as core.hpp: a program with threads, gc.hpp)
 #include "snakehead/gc/shared.hpp"
 #endif

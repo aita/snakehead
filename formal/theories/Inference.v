@@ -488,6 +488,7 @@ Definition passign_narrow (G : list pty) (x : nat) (t : pty) (n : list fact) : l
   | PClass _ => [FIsNot x VKNone]
   | PInt => [FIs x VKInt] | PBool => [FIs x VKBool] | PNone => [FIs x VKNone]
   | PStr => [FIs x VKStr] | PFloat => [FIs x VKFloat]
+  | PList _ | PDict _ _ => [FIs x VKRef] | PTuple _ => [FIs x VKTuple]
   | _ => []
   end end ++ forget x n.
 

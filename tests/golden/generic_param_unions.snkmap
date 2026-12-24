@@ -11,24 +11,24 @@ f 35 40 6 __init__
 f 66 83 15 compiled
 87 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
 96 22 return len(compiled(p).text) * 100 + len(s)
-f 89 102 21 size
-104 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
-113 22 return len(compiled(p).text) * 100 + len(s)
-f 106 119 21 size
-123 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
-130 26 if p is None:
-131 27 return other
-135 28 if isinstance(p, Pattern):
-136 29 return p.text[:1]
-138 30 return p[:1]
-f 126 139 25 first
-141 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
-148 26 if p is None:
-149 27 return other
-153 28 if isinstance(p, Pattern):
-154 29 return p.text[:1]
-156 30 return p[:1]
-f 144 157 25 first
+f 89 101 21 size
+103 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
+112 22 return len(compiled(p).text) * 100 + len(s)
+f 105 117 21 size
+121 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
+128 26 if p is None:
+129 27 return other
+133 28 if isinstance(p, Pattern):
+134 29 return p.text[:1]
+136 30 return p[:1]
+f 124 137 25 first
+139 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
+146 26 if p is None:
+147 27 return other
+151 28 if isinstance(p, Pattern):
+152 29 return p.text[:1]
+154 30 return p[:1]
+f 142 155 25 first
 file generic_param_unions.impl.cpp generic_param_unions.py
 19 9 def same(self, other: "S | Pattern[S]") -> bool:
 25 10 if isinstance(other, Pattern):

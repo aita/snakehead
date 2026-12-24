@@ -581,7 +581,7 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
               @ [ (gc_source runtime, false, [], "snakehead_") ] in
   (* a runtime object is rebuilt when the runtime changed (its newest file) or when it was built
      with other flags (<object>.key: the profile, link-time optimisation, the debug information,
-     SNAKEHEAD_CLANG_FLAGS): a bitcode runtime is no use to a link without lld, and an object built
+     the debug checks, SNAKEHEAD_CLANG_FLAGS): a bitcode runtime is no use to a link without lld, and an object built
      without SNAKEHEAD_DEBUG is not one the program's may be linked with. Another runtime's (a
      build directory used from two checkouts) is not this one's either, however new *)
   let key = Toolchain.flags_key t ^ " modules " ^ string_of_bool modules ^ " runtime " ^ norm_path runtime in
@@ -952,7 +952,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
   (* what every object is keyed by: the compiler, the profile and the linker (their flags, and
      whether an object is LLVM bitcode for ThinLTO), the form and the project's options *)
-  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "bigint " ^ string_of_bool !Syntax.Int_mode.bigint; "racy " ^ string_of_bool !Syntax.Threads.racy;
+  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "checks " ^ string_of_bool t.checks; "bigint " ^ string_of_bool !Syntax.Int_mode.bigint; "racy " ^ string_of_bool !Syntax.Threads.racy;
                "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
                ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t);
                "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());
@@ -1261,6 +1261,6 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   if !Syntax.Timing.enabled then
     Timings.report ~dir ~program:prog_name ~unchanged ~functions:!functions ~facts:!facts
       ~context:[ ("toolchain", t.name); ("compiler", compiler); ("profile", Toolchain.profile_name t.profile);
-                 ("debug", string_of_bool t.debug); ("lto", string_of_bool (Toolchain.lto t));
+                 ("debug", string_of_bool t.debug); ("debug_checks", string_of_bool t.checks); ("lto", string_of_bool (Toolchain.lto t));
                  ("form", if modules then "modules" else "headers") ];
   exe

@@ -45,7 +45,7 @@ SNK_SMALL snakehead::Int Box::size()
     // L13: return len(self.v) * 10
     SNK_REQUIRE(snakehead::holds_member<0>(v, "field 'v' of 'Box'", "bytes", "bytes|str|NoneType"),
                 13);
-    return snakehead::Int::from_i128(snakehead::i128(snakehead::len(*std::get_if<0>(&v)).value()) * 10);
+    return snakehead::small(snakehead::len(*std::get_if<0>(&v)).value() * 10);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const

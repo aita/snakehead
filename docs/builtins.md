@@ -441,8 +441,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `tests/cases/bytes_unions.py`.
 
 **Left out** (each an error that says so):
-- `memoryview` and the buffer protocol (a later step, with snakehead.ffi's `ffi.buffer` and
-  `from_buffer`, step 2, so that a bytearray's storage can be lent without a copy);
+- `memoryview` and the buffer protocol (a later step; snakehead.ffi's `from_buffer`
+  lends a bytearray's bytes to C without a copy);
 - error handlers other than `"strict"`, codecs other than the three (above);
 - a union that holds a `bytes` as a dict key or a set element, a tuple key, `sorted`/`min`/`max` of
   bytes values, a job's argument (`submit()`: not sendable yet; a bytes constant may be

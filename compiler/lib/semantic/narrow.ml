@@ -178,7 +178,7 @@ let plain_field (c : cls) = List.for_all (fun (k : cls) -> k.chost = None && not
 
 (* the language's own containers: their len() and truth run nothing (their items' ==, text and
    hash may) *)
-let container = function TList _ | TTuple _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TBytes | TByteArray -> true | _ -> false
+let container = function TList _ | TTuple _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TBytes | TByteArray | TArray _ -> true | _ -> false
 
 (* built-ins that, given int, float, bool and str values, run nothing of the program's *)
 let quiet_builtin (b : builtin) =
@@ -244,7 +244,7 @@ let drop_lit_fields narrowed = List.filter (fun (id, _) -> not (is_lit_field id 
 
 (* Types whose comparisons and hashing run no code of the program's. *)
 let rec plain_ty = function
-  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TLiteral _ | TEnum _ | TFixed _ -> true
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TLiteral _ | TEnum _ | TFixed _ -> true
   | TList t | TSet t | TFrozenSet t | TTupleOf t | TOptional t | TMaybe t -> plain_ty t
   | TDict (k, v) | TDictView (_, k, v) -> plain_ty k && plain_ty v
   | TTuple ts | TUnion ts -> List.for_all plain_ty ts

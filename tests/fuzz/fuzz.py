@@ -2,9 +2,9 @@
 """Random programs under CPython 3.14, the compiled C++ (dev and release) and the VM.
 
     python tests/fuzz/fuzz.py [--seeds 0:100] [--target vm|dev|release]... [--jobs 4] [--out DIR]
-                              [--shvm EXE] [--rejections] [--kind programs|tables]
+                              [--shvm EXE] [--rejections] [--kind programs|tables|loops]
 
-Each program of gen.py (or of tables.py: dicts and sets whose keys run code) is compiled and run; stdout, the exit status, the exception that escapes and
+Each program of gen.py (or of tables.py: dicts and sets whose keys run code; or of loops.py: loops that change what they walk) is compiled and run; stdout, the exit status, the exception that escapes and
 its frames must be CPython's. A failing program is kept as DIR/SEED.py with DIR/SEED.txt, what
 differed; reduce.py makes it small. --rejections lists what the compiler refused, the most frequent
 first (what the generator should not write, or might).
@@ -25,16 +25,19 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import gen
+import loops
 import tables
 from harness import ROOT, TARGETS, Result, examine, seeds
 from oracle import require_oracle
+
+KINDS = {"programs": gen, "tables": tables, "loops": loops}
 
 
 def one(job: tuple[int, list[str], str, str, str]) -> tuple[int, Result]:
     seed, targets, shvm, work, kind = job
     folder = Path(work) / f"w{os.getpid()}"
     try:
-        return seed, examine((tables if kind == "tables" else gen).program(seed), folder, targets, shvm)
+        return seed, examine(KINDS[kind].program(seed), folder, targets, shvm)
     except Exception as e:
         return seed, Result(note=f"the runner: {type(e).__name__}: {e}")
 
@@ -47,7 +50,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=Path("build/fuzz"))
     ap.add_argument("--shvm")
     ap.add_argument("--rejections", action="store_true")
-    ap.add_argument("--kind", choices=["programs", "tables"], default="programs")
+    ap.add_argument("--kind", choices=list(KINDS), default="programs")
     opts = ap.parse_args()
     require_oracle("tests/fuzz/fuzz.py")
     targets = opts.target or TARGETS

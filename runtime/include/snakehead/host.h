@@ -65,6 +65,24 @@ typedef void (*snakehead_low_memory_fn)(unsigned long long live_bytes, unsigned 
 void snakehead_set_low_memory(unsigned long long limit, double fraction, snakehead_low_memory_fn fn, void* data);
 void snakehead_memory_figures(unsigned long long* live_bytes, unsigned long long* in_use, unsigned long long* limit);
 
+// The calling thread's heap and what its collector cost: what snakehead.heap_info() gives a script. A pause is
+// one uninterrupted piece of work (a step, a stop of all threads), not a whole collection.
+struct snakehead_heap_info {
+    unsigned long long live_bytes;    // after the last collection
+    unsigned long long used_bytes;    // with what was allocated since
+    unsigned long long collections;
+    unsigned long long shared_bytes;  // several threads: their shared heap, an upper figure; what this one shared is in both
+    unsigned long long shared_collections;
+    long long last_pause_ns;
+    long long longest_pause_ns;       // since the thread began
+};
+void snakehead_heap_info(struct snakehead_heap_info* out);
+// The collector's work for about ns nanoseconds at most, for what is left of a frame
+// (snakehead::collect_within()); call it between frames. 0, and nothing done, while script code runs. It is
+// a goal, not a guarantee: some pieces are not cut, such as the end of a mark. Of the thread's own heap, not of
+// the one its threads share.
+int snakehead_collect_within(long long ns);
+
 #ifdef __cplusplus
 }
 #endif

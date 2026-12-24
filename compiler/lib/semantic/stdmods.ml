@@ -92,9 +92,9 @@ let cpp_info (d : A.expr) : Hir.builtin_info =
       | Some kw -> Syntax.Diag.error kw.kloc "@cpp's allocates takes a str or None" in
     List.iter (fun (kw : A.keyword) ->
         match kw.arg with
-        | Some ("raises" | "pure" | "keeps" | "allocates") -> ()
-        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes raises=, pure=, keeps= and allocates= only") kws;
-    { Hir.bcall = Hir.CFunc name; bfails = flag "raises" true; balloc = allocates;
+        | Some ("raises" | "pure" | "keeps" | "allocates" | "waits") -> ()
+        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes raises=, pure=, keeps=, waits= and allocates= only") kws;
+    { Hir.bcall = Hir.CFunc name; bfails = flag "raises" true; balloc = allocates; bwaits = flag "waits" false;
       level = (if flag "pure" false then Hir.Pure else Hir.Ordered); writes_receiver = false; args_escape = (if flag "keeps" false then Hir.ArgsPassed else Hir.ArgsPrinted) }
   | _ -> Syntax.Diag.error d.loc "@cpp takes the C++ name, a str"
 

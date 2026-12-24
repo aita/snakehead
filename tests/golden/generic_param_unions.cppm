@@ -97,8 +97,7 @@ template <> inline snakehead::Int size<snakehead::str>(std::variant<Pattern<snak
     snakehead::shadow::root<1>(snk_roots_, compiled_1);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
-    return snakehead::own::add<1>(snakehead::Int::from_i128(snakehead::i128(snakehead::len(compiled_1->text).value()) * 100),
-                                  snakehead::len(s));
+    return snakehead::small(snakehead::len(compiled_1->text).value() * 100 + snakehead::len(s).value());
 }
 
 template <> inline snakehead::Int size<snakehead::bytes>(std::variant<Pattern<snakehead::bytes>*,
@@ -114,8 +113,7 @@ template <> inline snakehead::Int size<snakehead::bytes>(std::variant<Pattern<sn
     snakehead::shadow::root<1>(snk_roots_, compiled_1);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
-    return snakehead::own::add<1>(snakehead::Int::from_i128(snakehead::i128(snakehead::len(compiled_1->text).value()) * 100),
-                                  snakehead::len(s));
+    return snakehead::small(snakehead::len(compiled_1->text).value() * 100 + snakehead::len(s).value());
 }
 
 template <class S> S first(std::variant<Pattern<S>*, S, std::monostate> p, S other);

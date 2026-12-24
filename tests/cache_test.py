@@ -225,6 +225,13 @@ def main() -> int:
     everything = named(EVERYTHING)
     step("the release profile (--release: its own directory)", everything | {"(runtime)"}, env, py_env, ["--release"])
     step("no change (release)", set(), env, py_env, ["--release"])
+    # (a release build leaves the runtime's debug checks out: with them, the runtime is another one)
+    checks = ["--release", "--debug-checks"]
+    step("release with --debug-checks: the runtime and the program", everything | {"(runtime)"}, env, py_env, checks)
+    step("no change (release, --debug-checks)", set(), env, py_env, checks)
+    # (MSVC's runtime is not in the shared cache: Driver.Build.runtime_cache_dir)
+    from_cache = {"(runtime)"} if args.cc.split("=")[0] == "msvc" else set()
+    step("release without them: the program again, the runtime from the cache", everything | from_cache, env, py_env, ["--release"])
     step("back to dev (its cache kept)", set(), env, py_env)
     # an edit then concerns each profile's cache on its own
     util = work / "farm" / "util.py"
@@ -237,8 +244,6 @@ def main() -> int:
     flags_env = {**env, "SNAKEHEAD_CLANG_FLAGS": (env.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_CACHE_TEST_FLAG").strip()}
     step("other compiler flags (SNAKEHEAD_CLANG_FLAGS): the runtime and the program", everything | {"(runtime)"}, flags_env, py_env)
     step("no change (those flags)", set(), flags_env, py_env)
-    # (MSVC's runtime is not in the shared cache: Driver.Build.runtime_cache_dir)
-    from_cache = {"(runtime)"} if args.cc.split("=")[0] == "msvc" else set()
     step("the flags as before: the program again, the runtime from the cache", everything | from_cache, env, py_env)
     # a module found through SNAKEHEADPATH (PYTHONPATH for CPython): moved out of the program's
     # directory, it is found there, and its new place is in its summary and its C++ (the comment

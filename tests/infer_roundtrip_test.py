@@ -69,6 +69,7 @@ POST_INIT = "__post_init__ is not filled before the run as __init__ is (-> None,
 VARARGS = "*args and **kwargs parameters are not inferred"
 NEVER_FILLED = "an empty dict nothing fills before it is read (the KeyError is the test): its types are the hint's alone"
 RECURSION = "a recursive function whose every return is a recursive call"
+DEFAULT_COMPUTED = "a parameter whose default is computed where the def runs (a module variable, a list): it needs a hint, which types the variable that holds it (Semantic.Def_defaults)"
 LINKED_POSITIONS = "the calls need type parameters that link positions (tuples, Callables) in a way inference does not write"
 GENERIC_CLASSES = "generic classes and bounds: methods written in the class's type parameters, or a bound inference cannot write"
 PROTOCOL_CONFORMANCE = "a class checked against a Protocol before its methods' types are inferred"
@@ -129,6 +130,9 @@ STAR_ARGUMENT = "a function called with a * argument: how many arguments a call 
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/heap_figures_threads.py::work": THREAD_TARGETS,
+    "tests/cases/heap_figures.py::Node.__init__:self.next": PARTIAL_TYPES,
+    "tests/cases/heap_figures.py::total": PARTIAL_TYPES,
     "tests/cases/dynamic_typed_place_keeps.py::keep": DYNAMIC_MODULE,
     "tests/cases/star_args_derived.py::chorus": STAR_ARGUMENT,
     "tests/cases/star_args_derived.py::kept": STAR_ARGUMENT,
@@ -473,6 +477,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_copy.py::Node.__init__": PARTIAL_TYPES,
     "tests/cases/std_copy.py::Counted.__deepcopy__": "called by copy.deepcopy() alone, by name from dynamic code: no call of it types it",
     "tests/cases/std_graphlib.py::order": INTO_DYNAMIC,
+    "tests/cases/std_csv.py::Out.write": PROTOCOL_CONFORMANCE,
     "tests/cases/std_json.py::total": BY_DESIGN_ANY,
     "tests/cases/std_json.py::main:loop": INTO_DYNAMIC,
     "tests/cases/generator_generic.py::each": LINKED_POSITIONS,
@@ -1171,6 +1176,15 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/decorators_wrappers.py::positive.check": DECORATORS,
     "tests/cases/decorators_wrappers.py::even": DECORATORS,
     "tests/cases/decorators_wrappers.py::clash": DECORATORS,
+    "tests/cases/default_values_computed.py::P.__init__": DEFAULT_COMPUTED,
+    "tests/cases/default_values_computed.py::f": DEFAULT_COMPUTED,
+    "tests/cases/default_values_computed.py::g": DEFAULT_COMPUTED,
+    "tests/cases/default_values_computed.py::h": DEFAULT_COMPUTED,
+    "tests/cases/default_values_computed.py::C.m": DEFAULT_COMPUTED,
+    "tests/cases/default_values_computed.py::C.n": DEFAULT_COMPUTED,
+    "tests/cases/default_values_computed.py::D.m": DEFAULT_COMPUTED,
+    "tests/cases/default_values_computed.py::late": DEFAULT_COMPUTED,
+    "tests/cases/default_values_computed.py::recursive": DEFAULT_COMPUTED,
     "tests/cases/assign_reads_itself.py::bad": BY_DESIGN_RAISE_ONLY,
     "tests/cases/assign_reads_itself.py::reads": NARROWED_UNIONS,
     "tests/cases/decorators_exit.py::log": DECORATORS,

@@ -1,5 +1,5 @@
 Box.__init__: noraise; noalloc
-Box.size: may raise TypeError; may allocate: line 13 may make an int outside the small range ([0, 2**63 + 2**61]), a big int, which allocates
+Box.size: may raise TypeError; noalloc
 kind: may raise ValueError; may allocate: line 20 allocates a str
 either: noraise; noalloc
 flip: may raise UnicodeEncodeError, UnicodeDecodeError; may allocate: line 35 allocates a bytes

@@ -41,7 +41,7 @@ def get_ident() -> int:
 # The runtime's (runtime/include/snakehead/threads.hpp): each works on a field of the object.
 
 
-@cpp("snakehead::threading::lock_acquire", allocates=None)
+@cpp("snakehead::threading::lock_acquire", allocates=None, waits=True)
 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 
 
@@ -54,7 +54,7 @@ def _lock_locked(lock: Lock) -> bool: ...
 
 
 # What Condition.wait() takes its lock back with: a KeyboardInterrupt waits until it has it.
-@cpp("snakehead::threading::lock_restore", raises=False, allocates=None)
+@cpp("snakehead::threading::lock_restore", raises=False, allocates=None, waits=True)
 def _lock_restore(lock: Lock) -> None: ...
 
 
@@ -62,7 +62,7 @@ def _lock_restore(lock: Lock) -> None: ...
 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
 
 
-@cpp("snakehead::threading::thread_join", allocates=None)
+@cpp("snakehead::threading::thread_join", allocates=None, waits=True)
 def _thread_join(thread: Thread, timeout: float) -> bool: ...
 
 
@@ -75,7 +75,7 @@ def _isnan(x: float) -> bool: ...
 
 
 def _check_range(timeout: float) -> None:
-    if _isnan(timeout):  # (not timeout != timeout, which MSVC was seen to take for false)
+    if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
         raise ValueError("Invalid value NaN (not a number)")
     if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
         raise OverflowError("timestamp out of range for platform time_t")
