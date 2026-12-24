@@ -1122,14 +1122,27 @@ let iterate_object (e : expr) : expr option =
 (* A value held as the Protocol [p] (a wrapper of its object) where the union [ts] also has a class
    that conforms to it: what the object is of is not known here, and isinstance(x, C) of the union
    would answer by its member, False. [known]: the classes it was asked about before. *)
+let good_as_text (c : cls) = c.cname = "PurePath" && Stdmods.is_std_module c.cmod
+
 let no_hidden_member loc (ts : ty list) ?(known = []) (p : cls) =
   List.iter (function
-      (* (a pure path is as good as its text, but for the separators of the other system's: pathlib) *)
-      | TClass c when c.cname = "PurePath" && Stdmods.is_std_module c.cmod -> ()
+      (* (a pure path is as good as its text, but for the separators of the other system's: pathlib,
+         which alone asks what it is: may_be_hidden) *)
+      | TClass c when good_as_text c -> ()
       | TClass c when not (is_protocol c) && not (List.exists (equal_ty (TClass c)) known) && conform_error c p = None ->
         error loc "a value held as the Protocol %s where %s is expected is not supported yet: it may be a %s, which isinstance() would not see"
           p.cname (ty_name (TUnion ts)) c.cname
       | _ -> ()) ts
+
+(* isinstance() or narrow() of a value of the union [ts] with its member [c], or a class below it, in a program:
+   an error where no_hidden_member let such an object be held as a Protocol of the union's *)
+let may_be_hidden ?(what = "isinstance()") loc (ts : ty list) (c : cls) =
+  if good_as_text c && not (Stdmods.in_std_module ()) then
+    List.iter (function
+        | TClass p when is_protocol p && conform_error c p = None ->
+          error loc "%s of a %s with a %s is not supported yet: one may be held there as the Protocol %s, which it would not see"
+            what (ty_name (TUnion ts)) c.cname p.cname
+        | _ -> ()) ts
 
 (* The members [us] of a union as [ts], which has more *)
 let widened_union loc ts us =

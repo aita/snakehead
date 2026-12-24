@@ -428,6 +428,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `pathlib`: `PurePath`, `PurePosixPath`, `PureWindowsPath`, `Path`, `PosixPath`, `WindowsPath`.
     - A `Path` is a `Path` on every system, and is shown as the `PosixPath` or `WindowsPath` it is in
       CPython; `isinstance(p, PosixPath)` of one is False. `parents` is a tuple.
+    - A path is taken where a `str | os.PathLike[str] | PurePath` is expected. `isinstance()`, `narrow()`
+      or a pattern that asks such a union for a `PurePath`, or a class below it, is a compile error: one
+      held as the `PathLike` would not be seen. `str | PurePath` has no such limit.
     - `rename()`, `copy()` and the others that give a path back give one of the object's class.
     - `glob()` and `rglob()` yield CPython's paths, without a regular expression (`snakehead_glob`).
     - Not here: `owner()`, `group()`, `from_uri()`, `is_reserved()`, `info`, `bytes(p)`, and `min()`,

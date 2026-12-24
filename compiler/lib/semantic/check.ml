@@ -3392,7 +3392,9 @@ and snakehead_narrow fs loc args kws =
           | TInt | TFloat | TBool | TStr | TNone | TClass _ -> ()
           | _ -> unsupported m') ts;
       (match (m, cls) with
-       | TClass _, Some d -> narrowed (TClass d)
+       | TClass c, Some d ->
+         may_be_hidden ~what:"narrow()" t.A.loc ts c;
+         narrowed (TClass d)
        | _ -> narrowed m)
     | [] -> always x.ty
     | m :: _ -> error a.loc "narrow() of a %s with %s, which several of its members may hold (%s ...), is not supported yet" (ty_name x.ty) n (ty_name m))
@@ -4762,7 +4764,9 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
       | ty -> error a.loc "isinstance() is supported only on an object or a union yet (this is %s)" (ty_name ty) in
     if ts = [] then mk (Bool true) TBool loc else
     (match List.filter_map (fun (i, m) -> if matches m then Some i else None) (List.mapi (fun i m -> (i, m)) ts) with
-     | [ k ] -> mk (IsInstance (x, k)) TBool loc
+     | [ k ] ->
+       (match List.nth ts k with TClass c -> may_be_hidden t.A.loc ts c | _ -> ());
+       mk (IsInstance (x, k)) TBool loc
      | _ :: _ :: _ as ks ->
        (* several instances of a generic class (Box[int] | Box[str]): any of them *)
        if not (plain_read x) then error a.loc "isinstance() of a %s with a generic class several of its members are instances of is supported on a name or a field yet" (ty_name x.ty);
@@ -4777,6 +4781,7 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
          | None -> [] in
        match d, above with
        | Some d, [ (k, c) ] when plain_read x ->
+         may_be_hidden t.A.loc ts c;
          mk (And [ mk (IsInstance (x, k)) TBool loc; mk (InstanceOf (mk (UnionGet (x, k)) (TClass c) loc, d)) TBool loc ]) TBool loc
        | Some _, [ _ ] -> error a.loc "isinstance() of a %s with a subclass of a member is supported on a name or a field yet" (ty_name x.ty)
        | Some _, _ :: _ :: _ -> error t.A.loc "isinstance() of a %s with a class derived from several of its members is not supported yet" (ty_name x.ty)
