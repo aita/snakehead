@@ -18,6 +18,8 @@ import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
+from ffi_test import build_tiny
+
 ROOT = Path(__file__).resolve().parent.parent
 
 BINARY: dict[str, Callable[[int, int], int]] = {
@@ -335,6 +337,10 @@ def main() -> int:
                 failed += 1
                 print(f"FAIL a host's optional: status {r.returncode}\n{r.stdout}{r.stderr[-1500:]}")
             # C calls the program with an unsigned long long of 2**63: reported as cffi reports a callback's error
+            why = build_tiny()   # (the library it calls)
+            if why is not None:
+                failed += 1
+                print(f"FAIL {why}")
             r = subprocess.run([a.snakehead, "run", "callbacks.py", "--cc", a.cc, "-o", str(Path(tmp) / "build"), "--int", "32"],
                                capture_output=True, text=True, encoding="utf-8", cwd=ROOT / "tests" / "ffi")
             if r.returncode != 0 or "cffi callback <function on_mix>" not in r.stderr or "OverflowError: a C value past 32 bits" not in r.stderr:
