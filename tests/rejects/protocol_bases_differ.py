@@ -1,4 +1,4 @@
-# error: 13:18: Both has a member size of its own or of another base with another type
+# error: 13:19: Both has a member size of its own or of another base with another type
 from typing import Protocol
 
 
