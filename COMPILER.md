@@ -19,6 +19,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | Programs of several modules | [docs/modules.md](docs/modules.md) |
 | Standard modules | [docs/stdlib.md](docs/stdlib.md) |
 | Porting a module of CPython's Lib | [docs/stdlib-port.md](docs/stdlib-port.md) |
+| Writing a host | [docs/hosts.md](docs/hosts.md) |
 | The host API and the project file | [docs/hosts.md](docs/hosts.md) |
 | snakehead.ffi | [docs/hosts.md](docs/hosts.md) |
 
@@ -82,6 +83,7 @@ note and the sections above disagree about what is built, the sections above are
 | Integers (planned) | [docs/design/integers.md](docs/design/integers.md) |
 | Integers: where the work stands | [docs/design/integers-status.md](docs/design/integers-status.md) |
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
+| Threads: collecting the shared heap while they run | [docs/design/threads-gc.md](docs/design/threads-gc.md) |
 | Self-hosting: a pilot with the C++ printer (built, `selfhost/`) | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator (planned) | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |

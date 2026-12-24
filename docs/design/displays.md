@@ -21,7 +21,7 @@ names = [] {
 
 ## What is a table
 
-- **The items:** `int` within 64 bits, `float`, `bool`, `str` without a NUL, the fixed widths (`u8(3)`), and tuples of
+- **The items:** `int` within 64 bits, `float` (`float("inf")` and `float("nan")` too), `bool`, `str` without a NUL, the fixed widths (`u8(3)`), and tuples of
   these, nested too. An int written as a sum or a shift of literals counts. (`Cpp_shape.is_table`)
 - **Every item,** or it is an ordinary display: one with a call, a name, a `None`, a union's member, an int past 64 bits
   or a list inside.

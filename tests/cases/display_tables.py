@@ -20,6 +20,7 @@ WIDE: list[int] = [0, 1, -1, 2**31 - 1, 2**31, -(2**31), 2**62, 2**63 - 1, -(2**
 BIG: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 2**64, -(2**70)]
 RATIOS = [0.5, -0.0, 1e300, float(3), -2.5, 1e-7, 3.0, 100000.0]
 MIXED: list[float] = [1, 2.5, -3, 4, 5, 6, 7, 8]
+LIMITS = [float("inf"), float("-inf"), float("nan"), 0.0, 1.0, 2.0, 3.0, 4.0]
 FLAGS = [True, False, True, True, False, False, True, False]
 NUL = ["a\0b", "c", "d", "e", "f", "g", "h", "i"]
 
@@ -85,6 +86,7 @@ def main() -> None:
     print(CODES, len(CODES))
     print(WIDE, BIG)
     print(RATIOS, [x / 2 for x in MIXED], FLAGS)
+    print(LIMITS)
     print([len(s) for s in NUL])
     print(points())
     print(grid(), list(grid())[0])

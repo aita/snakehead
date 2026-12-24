@@ -542,7 +542,7 @@ inline void exception_add_note(BaseException* e, const str& note)
 template <class E>
 E* with_traceback(E* e, Traceback* tb)
 {
-    e->traceback = stored(e, tb);
+    store(e->traceback, stored(e, tb));
     return e;
 }
 
@@ -551,7 +551,7 @@ E* with_traceback(E* e, Traceback* tb)
 template <class E>
 E* with_cause(E* e, BaseException* cause)
 {
-    e->cause = stored(e, cause);
+    store(e->cause, stored(e, cause));
     e->suppress_context = true;
     return e;
 }

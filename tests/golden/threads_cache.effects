@@ -1,0 +1,51 @@
+[../../stdlib/functools.py]
+[../../stdlib/threading.py]
+get_ident: noraise; noalloc
+_lock_acquire: noraise; noalloc
+_lock_release: may raise RuntimeError; noalloc
+_lock_locked: noraise; noalloc
+_thread_start: may raise IndexError, RuntimeError; noalloc
+_thread_join: noraise; noalloc
+_thread_done: noraise; noalloc
+_check_range: may raise ValueError, OverflowError; noalloc
+_check_timeout: may raise ValueError, OverflowError; noalloc
+Lock.__init__: noraise; noalloc
+Lock.acquire: may raise ValueError, OverflowError; noalloc
+Lock.release: may raise RuntimeError; noalloc
+Lock.locked: noraise; noalloc
+Lock.__enter__: noraise; noalloc
+Lock.__exit__: may raise RuntimeError; noalloc
+_newname: may raise RuntimeError; may allocate: line 403 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 428 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 403)
+Thread.start: may raise IndexError, RuntimeError; may allocate: line 439 makes a function value, which allocates
+Thread.run: may raise IndexError; may allocate: line 450 calls a function value, which may do anything
+Thread.join: may raise RuntimeError, ValueError, OverflowError; noalloc
+Thread.ident: noraise; noalloc
+Thread.is_alive: noraise; noalloc
+_call2: noraise; may allocate: line 497 makes a function value, which allocates
+$init: noraise; may allocate: line 396 allocates a Lock object (it escapes: stored in a module variable at line 396)
+run (line 497): may raise IndexError; may allocate: line 498 calls a function value, which may do anything
+[threads_cache.py]
+_decorated_small: noraise; may allocate: line 10 allocates a str
+$cached_small: noraise; may allocate: line 8 makes an int that has no range (`$hits_small` is a module variable), which may be a big int, which allocates
+$value_small: noraise; may allocate: line 8 calls $cached_small, which makes an int that has no range (`$hits_small` is a module variable), which may be a big int, which allocates (line 8)
+small: noraise; may allocate: line 8 calls $cached_small, which makes an int that has no range (`$hits_small` is a module variable), which may be a big int, which allocates (line 8)
+$info_small: noraise; may allocate: line 8 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_small: noraise; noalloc
+_decorated_every: noraise; may allocate: line 15 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+$cached_every: noraise; may allocate: line 13 makes an int that has no range (`$hits_every` is a module variable), which may be a big int, which allocates
+$value_every: noraise; may allocate: line 13 calls $cached_every, which makes an int that has no range (`$hits_every` is a module variable), which may be a big int, which allocates (line 13)
+every: noraise; may allocate: line 13 calls $cached_every, which makes an int that has no range (`$hits_every` is a module variable), which may be a big int, which allocates (line 13)
+$info_every: noraise; may allocate: line 13 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_every: noraise; noalloc
+Shape.__init__: noraise; noalloc
+Shape._cached_threads_cache_5_Shape_area: noraise; may allocate: line 24 makes an int that has no range (`self.side` is a field of plain int), which may be a big int, which allocates
+Shape.area: noraise; may allocate: line 22 calls $cached_method_5_Shape_area, which makes an int that has no range (`$hits_method_5_Shape_area` is a module variable), which may be a big int, which allocates (line 22)
+$cached_method_5_Shape_area: noraise; may allocate: line 22 makes an int that has no range (`$hits_method_5_Shape_area` is a module variable), which may be a big int, which allocates
+$value_method_5_Shape_area: noraise; may allocate: line 22 calls $cached_method_5_Shape_area, which makes an int that has no range (`$hits_method_5_Shape_area` is a module variable), which may be a big int, which allocates (line 22)
+$info_method_5_Shape_area: noraise; may allocate: line 22 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_method_5_Shape_area: noraise; noalloc
+work: may raise IndexError; may allocate: line 32 makes an int that has no range (`seed` is a parameter of plain int), which may be a big int, which allocates
+main: may raise RuntimeError, IndexError, ValueError, OverflowError; may allocate: line 43 allocates a list
+$init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
+$start: may raise RuntimeError, IndexError, ValueError, OverflowError; may allocate: line 42 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)

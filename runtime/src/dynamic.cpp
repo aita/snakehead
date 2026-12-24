@@ -1759,11 +1759,12 @@ Any indexed(const Any& x)
 
 const char* binary_dunder(Op op, bool reflected)
 {
-    static const char* const names[] = {"add", "sub", "mul", "matmul", "truediv", "floordiv", "mod", "pow",
-                                        "lshift", "rshift", "and", "or", "xor"};
-    static char buf[24];
-    std::snprintf(buf, sizeof buf, "__%s%s__", reflected ? "r" : "", names[static_cast<int>(op)]);
-    return buf;
+    static const char* const names[][2] = {
+        {"__add__", "__radd__"}, {"__sub__", "__rsub__"}, {"__mul__", "__rmul__"}, {"__matmul__", "__rmatmul__"},
+        {"__truediv__", "__rtruediv__"}, {"__floordiv__", "__rfloordiv__"}, {"__mod__", "__rmod__"}, {"__pow__", "__rpow__"},
+        {"__lshift__", "__rlshift__"}, {"__rshift__", "__rrshift__"}, {"__and__", "__rand__"}, {"__or__", "__ror__"},
+        {"__xor__", "__rxor__"}};
+    return names[static_cast<int>(op)][reflected ? 1 : 0];
 }
 
 // a op b by a dunder method of either operand's class (a.__add__(b), then b.__radd__(a))

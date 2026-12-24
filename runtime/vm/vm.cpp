@@ -1821,8 +1821,21 @@ const NativeEntry native_table[] = {
     {"max_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), true); NE},
     // jobs (dynamic.inc): an executor, a Future made (RuntimeError after shutdown), its value
     // or exception set, result() (what left the job raised again, each time), shutdown
+    {"struct.read_uint", NV(x) *r = wI(snakehead::structs::read_uint(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
+    {"struct.read_int", NV(x) *r = wI(snakehead::structs::read_int(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
+    {"struct.read_bool", NV(x) *r = wi(snakehead::structs::read_bool(bview(a[0]), iv(a[1])) ? 1 : 0); NE},
+    {"struct.read_float", NV(x) *r = wf(snakehead::structs::read_float(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
+    {"struct.read_bytes", NV(x) *r = wbytes(snakehead::structs::read_bytes(bview(a[0]), iv(a[1]), iv(a[2]))); NE},
+    {"struct.read_pascal", NV(x) *r = wbytes(snakehead::structs::read_pascal(bview(a[0]), iv(a[1]), iv(a[2]))); NE},
+    {"struct.write_int", NV(x) snakehead::structs::write_int(ba(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0, iv(a[4])); *r = wp(nullptr); NE},
+    {"struct.write_float", NV(x) snakehead::structs::write_float(ba(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0, a[4].f); *r = wp(nullptr); NE},
+    {"struct.write_bytes", NV(x) snakehead::structs::write_bytes(ba(a[0]), iv(a[1]), iv(a[2]), bview(a[3])); *r = wp(nullptr); NE},
+    {"struct.write_pascal", NV(x) snakehead::structs::write_pascal(ba(a[0]), iv(a[1]), iv(a[2]), bview(a[3])); *r = wp(nullptr); NE},
+    {"struct.native_long", NV(x) *r = wI(snakehead::structs::native_long()); NE},
+    {"struct.native_pointer", NV(x) *r = wI(snakehead::structs::native_pointer()); NE},
     {"random.seed", NV(x) snakehead::random::seed(iv(a[0])); *r = wp(nullptr); NE},
     {"random.random", NV(x) *r = wf(snakehead::random::random()); NE},
+    {"random.word", NV(x) *r = wI(snakehead::random::word()); NE},
     {"third_party_notices", NV(x) *r = of_str(snakehead::third_party_notices()); NE},
     // tracebacks (SPEC.md 4.2): the shared runtime's entries, added as an exception passes a frame
     {"exc.with_tb", NV(x) snakehead::with_traceback(static_cast<BaseException*>(a[0].p), static_cast<Traceback*>(a[1].p)); *r = a[0]; NE},
@@ -2085,6 +2098,7 @@ const NativeEntry native_table[] = {
             l.set_slice(lo, hi, iv(a[3]), list_at<T>(a[4].p));
         });
         *r = wp(nullptr); NE},
+    {"list.erase", NV(x) visit_list(a[0].p, [&](auto l) { l.erase(iv(a[1])); }); *r = wi(0); NE},
     {"list.erase_slice", NV(x)
         const std::int64_t flags = iv(a[5]).value();
         const Bound lo = (flags & 1) ? Bound(nullptr) : Bound(iv(a[1]));

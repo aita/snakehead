@@ -1,0 +1,83 @@
+[../../stdlib/threading.py]
+get_ident: noraise; noalloc
+_lock_acquire: noraise; noalloc
+_lock_release: may raise RuntimeError; noalloc
+_lock_locked: noraise; noalloc
+_lock_restore: noraise; noalloc
+_thread_start: may raise IndexError, KeyError, ValueError, OverflowError, AssertionError, RuntimeError, TypeError; noalloc
+_thread_join: noraise; noalloc
+_thread_done: noraise; noalloc
+_check_range: may raise ValueError, OverflowError; noalloc
+_check_timeout: may raise ValueError, OverflowError; noalloc
+Lock.__init__: noraise; noalloc
+Lock.acquire: may raise ValueError, OverflowError; noalloc
+Lock.release: may raise RuntimeError; noalloc
+Lock.locked: noraise; noalloc
+Lock.__enter__: noraise; noalloc
+Lock.__exit__: may raise RuntimeError; noalloc
+RLock.__init__: noraise; may allocate: line 132 allocates a Lock object (it escapes: stored in a field at line 132)
+RLock.acquire: may raise ValueError, OverflowError; may allocate: line 141 makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates
+RLock.release: may raise RuntimeError; may allocate: line 153 makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates
+RLock.locked: noraise; noalloc
+RLock.__enter__: may raise ValueError, OverflowError; may allocate: line 163 calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+RLock.__exit__: may raise RuntimeError; may allocate: line 166 calls RLock.release, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 153)
+RLock._acquire_restore: noraise; noalloc
+RLock._release_save: may raise RuntimeError; noalloc
+RLock._is_owned: noraise; noalloc
+Condition.__init__: noraise; may allocate: line 204 allocates a RLock object (it escapes: stored in a field at line 204)
+Condition.acquire: may raise ValueError, OverflowError, AssertionError; may allocate: line 218 calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+Condition.release: may raise RuntimeError, AssertionError; may allocate: line 228 calls RLock.release, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 153)
+Condition.locked: may raise AssertionError; noalloc
+Condition.__enter__: may raise ValueError, OverflowError, AssertionError; may allocate: line 240 calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+Condition.__exit__: may raise RuntimeError, AssertionError; may allocate: line 243 calls Condition.release, which calls RLock.release, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 153)
+Condition._is_owned: may raise ValueError, OverflowError, RuntimeError, AssertionError; noalloc
+Condition.wait: may raise ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError; may allocate: line 270 allocates a Lock object (it escapes: stored in a list at line 272)
+Condition.wait_for: may raise ValueError, OverflowError, RuntimeError, AssertionError, TypeError, KeyError; may allocate: line 305 calls a function value, which may do anything
+Condition.notify: may raise ValueError, OverflowError, RuntimeError, AssertionError, IndexError, KeyError; may allocate: line 330 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Condition.notify_all: may raise ValueError, OverflowError, RuntimeError, AssertionError, IndexError, KeyError; may allocate: line 338 calls Condition.notify, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 330)
+_time: noraise; noalloc
+Event.__init__: noraise; may allocate: line 354 allocates a Lock object (it escapes: passed to Condition(), which keeps it at line 354)
+Event.is_set: noraise; noalloc
+Event.set: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 367 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+Event.clear: may raise ValueError, OverflowError, AssertionError, RuntimeError; may allocate: line 377 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+Event.wait: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 389 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+_newname: may raise RuntimeError; may allocate: line 403 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 428 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 403)
+Thread.start: may raise IndexError, KeyError, ValueError, OverflowError, AssertionError, RuntimeError, TypeError; may allocate: line 439 makes a function value, which allocates
+Thread.run: may raise IndexError, KeyError, ValueError, OverflowError, AssertionError, RuntimeError, TypeError; may allocate: line 450 calls a function value, which may do anything
+Thread.join: may raise RuntimeError, ValueError, OverflowError; noalloc
+Thread.ident: noraise; noalloc
+Thread.is_alive: noraise; noalloc
+_call0: noraise; may allocate: line 485 makes a function value, which allocates
+_call1: noraise; may allocate: line 491 makes a function value, which allocates
+_call2: noraise; may allocate: line 497 makes a function value, which allocates
+$init: noraise; may allocate: line 396 allocates a Lock object (it escapes: stored in a module variable at line 396)
+run (line 485): may raise IndexError, KeyError, ValueError, OverflowError, AssertionError, RuntimeError, TypeError; may allocate: line 486 calls a function value, which may do anything
+run (line 491): may raise IndexError, KeyError, ValueError, OverflowError, AssertionError, RuntimeError, TypeError; may allocate: line 492 calls a function value, which may do anything
+run (line 497): noraise; may allocate: line 498 calls a function value, which may do anything
+[threads_asked.py]
+Cell.__init__: noraise; noalloc
+Box.__init__: noraise; may allocate: line 17 allocates a list
+total: may raise IndexError; may allocate: line 33 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+nested: may raise IndexError; may allocate: line 53 makes an int that has no range (`a.v` is a field of plain int), which may be a big int, which allocates
+tolerant: noraise; may allocate: line 67 makes an int that has no range (`bad` has no range), which may be a big int, which allocates
+shorten: may raise IndexError, KeyError, ValueError, OverflowError, AssertionError, RuntimeError; may allocate: line 88 appends to a list, which can allocate
+give: noraise; noalloc
+give_deeper: noraise; noalloc
+shares_by_field: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 108 calls Event.set, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+shares_by_call: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 122 calls Event.set, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+shares_by_start: may raise RuntimeError, IndexError, KeyError, ValueError, OverflowError, AssertionError, TypeError; may allocate: line 133 allocates a list
+clear_slowly: may raise IndexError, KeyError, ValueError; noalloc
+shares_by_closure: may raise RuntimeError, IndexError, KeyError, ValueError, OverflowError, AssertionError, TypeError; may allocate: line 155 makes a function value, which allocates
+tables: may raise KeyError, IndexError, ValueError; may allocate: line 177 makes an int that has no range (`d.get(i % 50, 0)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+fill: noraise; may allocate: line 197 stores into a dict, which can allocate
+shares_a_dict: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 206 calls Event.set, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+take_out: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 216 calls Event.wait, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+shares_and_grows: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 227 calls Event.set, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+grow: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 233 calls Event.wait, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+drain_when: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, IndexError; may allocate: line 240 calls Event.wait, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`self._count` is a field of plain int), which may be a big int, which allocates (line 141)
+with_drain: may raise RuntimeError, IndexError, KeyError, ValueError, OverflowError, AssertionError, TypeError; may allocate: line 247 allocates a Event object (it escapes: passed to _call1, which keeps it at line 248)
+main: may raise IndexError, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, Exception; may allocate: line 257 allocates a list
+$init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
+$start: may raise IndexError, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, Exception; may allocate: line 256 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
+drain (line 155): may raise IndexError, KeyError, ValueError; noalloc

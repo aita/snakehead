@@ -1,0 +1,32 @@
+snakehead-interface 1
+module threads_racefree (threads_racefree.py)
+imports threading time
+class Node: heap
+  field key: int
+  field below: Node | None
+  field names: list[str]
+  def __init__(key: int, below: Node | None) -> None: may raise RecursionError; may allocate; escapes key, below
+class Account: heap
+  field lock: RLock
+  field total: int
+  field log: dict[int, int]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def add(n: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes n
+  def note(n: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes n
+class Channel: heap
+  field changed: Condition
+  field items: list[Node]
+  field room: int
+  field closed: bool
+  def __init__(room: int) -> None: may raise RecursionError; may allocate; escapes room
+  def put(node: Node) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, RecursionError; may allocate; escapes node
+  def take() -> Node | None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, RecursionError; may allocate
+  def close() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate
+def pay(rounds: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def produce(ch: Channel, first: int, n: int) -> None: may raise RecursionError, ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError; may allocate
+def consume(ch: Channel, out: list[int]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, RecursionError; may allocate
+def poll(ready: Event, seen: list[int]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate
+cpp-interface dddd61bdf6c17b4c945ffed19587b504

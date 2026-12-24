@@ -7,6 +7,10 @@
  * The records use the standard containers: without exceptions, running out of
  * memory for them stops the program.
  * Running out of memory for the heap itself is a Status.
+ *
+ * It is one translation unit: space.inc (the reserved range), shared.inc (the
+ * shared heap and promotion) and world.inc (a stopped world's cycle, a
+ * thread's end) are its parts.
  */
 /* Snakehead's debug builds (-DSNAKEHEAD_DEBUG, which its driver passes for every source it
  * compiles, this one included) turn the collector's debug checks on, as the runtime's headers
@@ -212,6 +216,23 @@ struct Stack {
         while (top != nullptr)
             drop();
     }
+
+    /* The top chunk of `from` (not empty()) on top of this stack; no object is copied. */
+    void take_chunk(Stack &from) noexcept
+    {
+        Chunk *c = from.top;
+        from.top = c->next;
+        from.chunks -= 1;
+        c->next = top;
+        top = c;
+        chunks += 1;
+    }
+    /* All of `from`'s. */
+    void take_all(Stack &from) noexcept
+    {
+        while (!from.empty())
+            take_chunk(from);
+    }
 };
 
 /* A heap's records: made at its first use (the default heap's may be first used
@@ -262,6 +283,10 @@ struct Records {
     ClockFn clock = nullptr;  /* null: the steady clock */
     void *clock_data = nullptr;
     bool test_mode = false;
+    /* An object of the heap was promoted since the mark under way started: one that was grey
+     * is not the heap's to read any more (left_to_shared()). */
+    bool promoted_in_mark = false;
+    std::uint64_t promoted_bytes = 0;  /* of the heap's own objects, by its thread, so far */
     bool in_box = false;  /* a time box is under way (collect_until()) */
     bool within = false;  /* the time box under way is collect_within()'s or collect_paced()'s */
     bool paced = false;   /* ... collect_paced()'s: it ends what has no room left */
@@ -481,12 +506,18 @@ void *take_block(std::uint16_t id, detail::BlockClass *blocks, std::vector<PageH
     return p;
 }
 
+/* A run about to go back to the range has no promotion bits any more: its owner's
+ * record forgets it (shared.inc). */
+void forget_bits(PageHeader *pg) noexcept;
+
 /* A large object's cell back: a run to the range, a medium cell to its class
  * (*emptied counts the pages whose last taken cell this was). */
 void give_block(detail::BlockClass *blocks, void *p, std::size_t bytes, std::uint32_t *emptied = nullptr) noexcept
 {
     PageHeader *pg = detail::page_of(p);
     if (bytes > medium_max) {
+        if (pg->bits.load(std::memory_order_acquire) != nullptr) [[unlikely]]
+            forget_bits(pg);
         release_pages(pg, pg->run_pages, true, pg->used);
         return;
     }
@@ -1333,6 +1364,22 @@ bool grey_left(const Heap &h, const Records &r) noexcept
     return !r.grey.empty() || !r.log.empty() || h.state.partial != nullptr;
 }
 
+/* Whether o, grey, was promoted with all it refers to since it was marked: other threads may be
+ * changing it, and nothing it refers to is the heap's to mark any more (it is shared, or in the
+ * inbound set). It is the shared cycle's, if one is under way. */
+bool left_to_shared(const Records &r, const Object *o) noexcept
+{
+    if (!r.promoted_in_mark)
+        return false;
+    const Cell c = cell_of(o);
+    const Bits *b = bits_of(c.page);
+    if (b == nullptr || !test_bit(b->shared, c) || !test_bit_ordered(b->scanned, c) || SNAKEHEAD_GC_MUT(53))
+        return false;
+    if (detail::shared_marking.load(std::memory_order_acquire))
+        shade(o, nullptr);
+    return true;
+}
+
 /* The rest of the object partway traced, if any, now. */
 void trace_rest(Heap &h, Records &r, Tracer &t) noexcept
 {
@@ -1340,6 +1387,8 @@ void trace_rest(Heap &h, Records &r, Tracer &t) noexcept
         return;
     auto *o = const_cast<Object *>(h.state.partial);
     h.state.partial = nullptr;
+    if (left_to_shared(r, o))
+        return;
     std::size_t next = r.partial_next;
     while (next != trace_done)
         next = o->type->trace_range(o, t, next, ~std::uint64_t{0});
@@ -1391,7 +1440,8 @@ std::uint64_t drain(Heap &h, Records &r, Tracer &t, std::int64_t budget) noexcep
         budget -= static_cast<std::int64_t>(logged);
     while (!r.grey.empty() && budget != 0) {
         Object *o = r.grey.pop();
-        trace_whole(o, t);
+        if (!left_to_shared(r, o))
+            trace_whole(o, t);
         if (budget > 0)
             budget -= 1;
         n += 1;
@@ -1437,11 +1487,15 @@ void start_mark(Heap &h, Records &r) noexcept
     log_point(h, r);
     h.state.partial = nullptr;
     r.cross_heap = false;
+    r.promoted_in_mark = false;
     /* the keep phase starts with the mark */
     r.keep_snapshot = false;
     r.keep_final_done = false;
     r.keep_cursor = 0;
     r.unreached.clear();
+    /* its handles that other threads let go of */
+    if (h.state.id != 0)
+        drain_released(owner(h.state.id).released, h.state.id, false);
     /* the promoted objects the last shared cycle found unreached are plain
      * objects of the heap again, for this mark to judge */
     take_back_unreached(h);
@@ -1730,7 +1784,7 @@ void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std:
         } else {
             break;
         }
-        const Type *type = o->type;
+        const Type *type = left_to_shared(r, o) ? nullptr : o->type;
         if (type != nullptr && type->trace_range != nullptr) {
             const std::size_t next = type->trace_range(o, t, from, max_marks - used);
             if (next != trace_done) {
@@ -1782,6 +1836,9 @@ Heap::~Heap() noexcept
     for (Root *n = r.root_list.next; n != &r.root_list;) {
         Root *next = n->next;
         n->next = n->prev = n;
+#if defined(SNAKEHEAD_THREADS)
+        reinterpret_cast<RootCell *>(n)->home.store(0, std::memory_order_release);  /* (every root is one there) */
+#endif
         n = next;
     }
     {
@@ -1913,6 +1970,8 @@ void plan_step(Heap &h, const Records &r) noexcept
 
 Status step_once() noexcept;
 
+std::atomic<bool> g_cut_steps{false};  /* cut_steps() */
+
 /* collect_within()'s next step: soon enough that a mark and its sweep end well before their room is used
  * up, and sooner the more of it is. */
 constexpr std::uint64_t within_quantum = 16 * 1024, least_quantum = 2 * 1024;
@@ -1998,6 +2057,11 @@ Status collect_paced(std::int64_t ns) noexcept
     const Status st = fine_box(h, r, std::max(ns, owed_ns(h, r)));
     r.paced = false;
     return st;
+}
+
+void cut_steps(bool cut) noexcept
+{
+    g_cut_steps.store(cut, std::memory_order_relaxed);
 }
 
 void postpone_step() noexcept
@@ -2473,7 +2537,8 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     std::int64_t now = start;
     r.in_box = true;
     bool first = r.paced;  /* (a paced step does something, however late the clock says it is) */
-    while (now < deadline_ns || first || (r.paced && out_of_room(h, r))) {
+    while ((now < deadline_ns || first || (r.paced && out_of_room(h, r))) &&
+           !(r.within && g_cut_steps.load(std::memory_order_relaxed))) {
         first = false;
         std::uint64_t done = 0;
         std::uint64_t marks = 0;
@@ -2551,6 +2616,10 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
                 break;
             continue;
         } else if (mark_due(h, r)) {
+            if (r.within && take_back_some(h, 4)) {
+                now = read_clock(r);
+                continue;
+            }
             /* uncut: the root scan */
             start_mark(h, r);
             const std::int64_t started = read_clock(r);
@@ -2630,4 +2699,6 @@ LogStats log_stats() noexcept
 }
 
 }  // namespace snakehead::gc
+
+#include "world.inc"
 #endif

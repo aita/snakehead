@@ -9,6 +9,7 @@
 module;
 
 #include <cstdint>
+#include <limits>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -20,14 +21,14 @@ import snakehead;
 
 export namespace snk::display_tables {
 
-// L61: class Table:
+// L62: class Table:
 struct Table : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> primes{};
     snakehead::dict<snakehead::str, snakehead::Int> names{};
 
-    // L62: def __init__(self) -> None:
+    // L63: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -38,28 +39,29 @@ inline snakehead::list<snakehead::Int> WIDE = snakehead::list<snakehead::Int>::o
 inline snakehead::list<snakehead::Int> BIG = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::list<double> RATIOS = snakehead::list<double>::of_object(nullptr);
 inline snakehead::list<double> MIXED = snakehead::list<double>::of_object(nullptr);
+inline snakehead::list<double> LIMITS = snakehead::list<double>::of_object(nullptr);
 inline snakehead::list<bool> FLAGS = snakehead::list<bool>::of_object(nullptr);
 inline snakehead::list<snakehead::str> NUL = snakehead::list<snakehead::str>::of_object(nullptr);
 
-// L27: def points() -> list[tuple[int, str, tuple[float, bool]]]:
+// L28: def points() -> list[tuple[int, str, tuple[float, bool]]]:
 snakehead::list<std::tuple<snakehead::Int, snakehead::str, std::pair<double, bool>>> points();
 
-// L40: def grid() -> dict[tuple[int, int], str]:
+// L41: def grid() -> dict[tuple[int, int], str]:
 SNK_SMALL snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str> grid();
 
-// L53: def fixed() -> tuple[list[i32], list[u8], list[u64]]:
+// L54: def fixed() -> tuple[list[i32], list[u8], list[u64]]:
 std::tuple<snakehead::list<std::int32_t>, snakehead::list<std::uint8_t>, snakehead::list<std::uint64_t>> fixed();
 
-// L67: def noisy(n: int) -> int:
+// L68: def noisy(n: int) -> int:
 SNK_SMALL snakehead::Int noisy(snakehead::Int n);
 
-// L72: def total(xs: list[int], start: int) -> int:
+// L73: def total(xs: list[int], start: int) -> int:
 SNK_SMALL snakehead::Int total(snakehead::list<snakehead::Int> xs, snakehead::Int start);
 
-// L76: def rows_of_words() -> list[list[str]]:
+// L77: def rows_of_words() -> list[list[str]]:
 SNK_SMALL snakehead::list<snakehead::list<snakehead::str>> rows_of_words();
 
-// L84: def main() -> None:
+// L85: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -70,6 +72,7 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, BIG);
     snakehead::trace(snk_h_tracer, RATIOS);
     snakehead::trace(snk_h_tracer, MIXED);
+    snakehead::trace(snk_h_tracer, LIMITS);
     snakehead::trace(snk_h_tracer, FLAGS);
     snakehead::trace(snk_h_tracer, NUL);
 }
@@ -80,7 +83,7 @@ void snk_h_top();
 // The module's initialisation (display_tables.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L84: def main() -> None:
+// L85: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::display_tables

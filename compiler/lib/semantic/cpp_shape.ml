@@ -30,6 +30,13 @@ let literal_int (x : expr) =
     | _ -> false in
   if x.ty = TInt && literal x && Types.const_exact x then Types.const_value x else None
 
+(* float("inf") and float("nan"), which Python has no literal of. *)
+let literal_special (x : expr) =
+  match x.e with
+  | Call (Builtin { bk = ParseFloat; _ }, [ { e = Str s; _ } ], _) ->
+    List.assoc_opt s [ ("inf", Float.infinity); ("-inf", Float.neg_infinity); ("nan", Float.nan) ]
+  | _ -> None
+
 (* Whether an item of a display is a literal the rows of a constant table can hold (docs/design/displays.md):
    a number, a bool, a str without a NUL, a tuple of these. What makes it neither fails nor runs code. *)
 let rec literal_item (x : expr) =
@@ -38,6 +45,7 @@ let rec literal_item (x : expr) =
   | Str s, TStr -> not (String.contains s '\000')
   | Bool _, TBool | Float _, TFloat -> true
   | ToFloat { e = Int _; _ }, TFloat -> true
+  | Call _, TFloat -> literal_special x <> None
   | Neg ({ e = Float _ | ToFloat _; _ } as a), TFloat -> literal_item a
   | (Int _ | Neg _ | Arith _), TInt -> literal_int x <> None
   | Call (Builtin { bk = WrapFixed _; _ }, [ a ], _), TFixed _ -> literal_int a <> None
