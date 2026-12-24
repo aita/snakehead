@@ -608,7 +608,7 @@ snakehead::list<snakehead::Any> _items(snakehead::str format, snakehead::bytes b
                     snakehead::shadow::root<11>(snk_roots_, k_big_1);
                     for (; k_range_1.next(k_big_1); ) {
                         snakehead::shadow::root<11>(snk_roots_, k_big_1);
-                        snakehead::shadow::root<10>(snk_roots_, k_range_1);
+                        snakehead::shadow::root_moved<10>(snk_roots_, k_range_1);
                         if (code == "c") {
                             out_.append(snakehead::box(snakehead::structs::read_bytes(buffer,
                                                                                       at + k_big_1,
@@ -1068,7 +1068,7 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
                     snakehead::shadow::root<11>(snk_roots_, k_big_1);
                     for (; k_range_1.next(k_big_1); ) {
                         snakehead::shadow::root<11>(snk_roots_, k_big_1);
-                        snakehead::shadow::root<10>(snk_roots_, k_range_1);
+                        snakehead::shadow::root_moved<10>(snk_roots_, k_range_1);
                         snakehead::Any value = values[i];
                         snakehead::shadow::root<12>(snk_roots_, value);
                         i += 1;

@@ -309,7 +309,7 @@ void main()
                 snakehead::shadow::root<8>(snk_roots_, i_big_1);
                 for (; i_range_1.next(i_big_1); ) {
                     snakehead::shadow::root<8>(snk_roots_, i_big_1);
-                    snakehead::shadow::root<7>(snk_roots_, i_range_1);
+                    snakehead::shadow::root_moved<7>(snk_roots_, i_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(70);
                     snakehead::print(i_big_1);

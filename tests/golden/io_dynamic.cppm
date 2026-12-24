@@ -7,7 +7,6 @@
 // open() and os in dynamic code: a path that is an Any, and a mode known when the program runs.
 module;
 
-#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -17,16 +16,16 @@ import snakehead;
 
 export namespace snk::io_dynamic {
 
-inline snakehead::Any place{};
+inline snakehead::str place{};
 
 // L7: def write(p, text):
-snakehead::Any write(snakehead::Any p, snakehead::Any text);
+snakehead::Int write(snakehead::str p, snakehead::str text);
 
 // L11: def read(p):
-snakehead::Any read(snakehead::Any p);
+snakehead::str read(snakehead::str p);
 
 // L15: def attempt(p, mode):
-snakehead::Any attempt(snakehead::Any p, snakehead::Any mode);
+snakehead::str attempt(snakehead::str p, snakehead::str mode);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

@@ -880,7 +880,7 @@ snakehead::list<snakehead::Int> rotations(snakehead::Int n)
         snakehead::shadow::root<6>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, _big_1);
-            snakehead::shadow::root<5>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(249);
             // L250: a, b, c = b, c, a
@@ -976,7 +976,7 @@ snakehead::list<snakehead::Int> raising(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, d);
         for (; d_range_1.next(d); ) {
             snakehead::shadow::root<4>(snk_roots_, d);
-            snakehead::shadow::root<3>(snk_roots_, d_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, d_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(262);
             snakehead::try_(

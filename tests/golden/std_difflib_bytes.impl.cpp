@@ -29,8 +29,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::std_difflib_bytes::B = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::std_difflib_bytes::line = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
     ::snk::std_difflib_bytes::A = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes_literal<"one\012">()),
                                                                                                                           snakehead::box(snakehead::bytes_literal<"two\012">()),
                                                                                                                           snakehead::box(snakehead::bytes_literal<"caf\303\251\012">()),
@@ -70,11 +68,10 @@ void snk_h_top()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (diff_bytes_1->snk_h_next(::snk::std_difflib_bytes::_dyn_line_7_0)) {
+            while (diff_bytes_1->snk_h_next(::snk::std_difflib_bytes::line)) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(7);
-                ::snk::std_difflib_bytes::snk_h_set_Zudyn_line_7_0 = true;
-                ::snk::std_difflib_bytes::line = snakehead::stored_global<snakehead::Any>(snakehead::box(::snk::std_difflib_bytes::_dyn_line_7_0));
+                ::snk::std_difflib_bytes::snk_h_set_line = true;
                 snakehead::print(::snk::std_difflib_bytes::line);
             }
             SNK_CHECK(7);
@@ -114,11 +111,10 @@ void snk_h_top()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (diff_bytes_2->snk_h_next(::snk::std_difflib_bytes::_dyn_line_9_0)) {
+            while (diff_bytes_2->snk_h_next(::snk::std_difflib_bytes::line)) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(9);
-                ::snk::std_difflib_bytes::snk_h_set_Zudyn_line_9_0 = true;
-                ::snk::std_difflib_bytes::line = snakehead::stored_global<snakehead::Any>(snakehead::box(::snk::std_difflib_bytes::_dyn_line_9_0));
+                ::snk::std_difflib_bytes::snk_h_set_line = true;
                 snakehead::print(::snk::std_difflib_bytes::line);
             }
             SNK_CHECK(9);

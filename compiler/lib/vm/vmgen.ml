@@ -4104,11 +4104,17 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
   let sent = temp loc fc in
   abc fc "LOADNIL" sent 0 0;
   let ends = ref [] in
+  let calls = ref [] in
+  (* where the program's code runs: an exception from it does not end the iterator, as CPython's
+     (a handler of class -2, vm.cpp's goes_on; image version 29) *)
+  let go_on call =
+    let start = here fc in
+    call ();
+    calls := (start, here fc) :: !calls in
   (* the next value of the generator in register g into t (its end: to the generator's end) *)
   let next_of g =
     let t = temps loc fc 2 in
-    abc fc "RESUME" t g sent;
-    word fc 1;
+    go_on (fun () -> abc fc "RESUME" t g sent; word fc 1);
     ends := jump fc "JT" (t + 1) :: !ends;
     t in
   let top = here fc in
@@ -4186,7 +4192,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      let base = temps loc fc n in
      List.iteri (fun i _ -> if i > 0 then (let t = next_of (p i) in abc fc "MOV" (base + i) t 0)) tys;
      abc fc "MOV" base (p 0) 0;
-     abc fc "CALLF" base (n - 1) 0;
+     go_on (fun () -> abc fc "CALLF" base (n - 1) 0);
      abc fc "YIELD" base 0 0;
      jump_to fc "LOOP" 0 top
    | "zip", _ ->
@@ -4217,7 +4223,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      if op = "filter" then begin
        abc fc "MOV" c (p 0) 0;
        abc fc "MOV" (c + 1) x 0;
-       abc fc "CALLF" c 1 0
+       go_on (fun () -> abc fc "CALLF" c 1 0)
      end else abc fc "MOV" c x 0;
      let r = match op, List.hd tys with "filter", TFunc (_, r) -> r | _ -> y in
      if base_ty r <> TBool then (abc fc "TRUTH" c c 0; word fc (type_index loc r));
@@ -4227,6 +4233,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      jump_to fc "LOOP" 0 top
    | _ -> unsupported loc "the iterator %s of %s in the VM" op (String.concat ", " (List.map ty_name tys)));
   let stop = here fc in
+  fc.handlers <- fc.handlers @ List.rev_map (fun (a, b) -> { hstart = a; hend = b; htarget = top; hcls = -2; hreg = 0 }) !calls;
   (* its end, its close and an exception leaving it let go of the generators it owns, as
      CPython's drop of the iterator closes them *)
   let let_go () =
@@ -4236,7 +4243,8 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
   abc fc "RET0" 0 0 0;
   if List.mem true owned then begin
     let e = temp loc fc in
-    fc.handlers <- fc.handlers @ [ { hstart = top; hend = stop; htarget = here fc; hcls = -1; hreg = e } ];
+    (* (from the instruction before the loop: where a close finds one that went on) *)
+    fc.handlers <- fc.handlers @ [ { hstart = top - 1; hend = stop; htarget = here fc; hcls = -1; hreg = e } ];
     let_go ();
     abc fc "RERAISE" e 0 0
   end;
@@ -4528,7 +4536,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 28;
+  u16 b 29;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

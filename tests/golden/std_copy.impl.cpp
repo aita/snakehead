@@ -326,8 +326,8 @@ void main()
     snakehead::list<snakehead::Int> numbers{3, 1, 2};
     snakehead::shadow::root<26>(snk_roots_, numbers);
     // L70: more = copy.copy(numbers)
-    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(numbers)});
+    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
+                                               {snakehead::dyn::box_copy(numbers)});
     snakehead::shadow::root<27>(snk_roots_, tmp_4);
     snakehead::shadow::root<26>(snk_roots_, numbers);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -372,20 +372,16 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int tmp_5 = snakehead::dyn::to_int(deepcopy_5);
     snakehead::shadow::root<30>(snk_roots_, tmp_5);
-    snakehead::shadow::root<29>(snk_roots_, deepcopy_5);
     snakehead::shadow::unroot<29>(snk_roots_);
     SNK_CHECK(72);
-    snakehead::shadow::safe_point();
     snakehead::Any copy_5 = ::snk::copy::copy(snakehead::box(snakehead::str("text")));
     snakehead::shadow::root<31>(snk_roots_, copy_5);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
     snakehead::str tmp_6 = snakehead::dyn::to_str(copy_5);
     snakehead::shadow::root<32>(snk_roots_, tmp_6);
-    snakehead::shadow::root<31>(snk_roots_, copy_5);
     snakehead::shadow::unroot<31>(snk_roots_);
     SNK_CHECK(72);
-    snakehead::shadow::safe_point();
     snakehead::print(numbers, more, tmp_5 + 1, tmp_6.upper());
     snakehead::shadow::root<28>(snk_roots_, more);
     snakehead::shadow::root<26>(snk_roots_, numbers);

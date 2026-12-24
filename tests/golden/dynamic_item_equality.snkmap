@@ -20,58 +20,59 @@ file dynamic_item_equality.impl.cpp dynamic_item_equality.py
 f 27 42 10 __repr__
 45 13 def __hash__(self):
 55 14 return hash(self.x)
-f 46 66 13 __hash__
-69 16 def __eq__(self, other):
-77 17 return self.x == (other.x if isinstance(other, K) else other)
-f 70 107 16 __eq__
-123 21 def __eq__(self, other):
-125 22 return False
-129 24 def __hash__(self):
-131 25 return 1
-135 27 def __lt__(self, other):
-137 28 return True
-171 36 def f():
-174 40 def g():
-177 44 def main():
-193 45 for v in [1, 2.5, True, None, "a", (1, 2)]:
-226 46 k = K(v)
-228 47 s = {v}
-232 48 print(k in s, v in {k}, len({v, k}), len({k, v}), {v: 1}.get(k), {k: 1}.get(v), [v] == [k], [k] == [v], v == k, k == v, k != v, (v,) == (k,))
-290 49 s.add(k)
-292 50 s.discard(k)
-295 51 print(s, {v: 1} == {k: 1}, {v: k} == {v: v}, [v, 3].index(k), [v, v].count(k), k in [v], v in [k], k in {1: v}.values())
-361 52 n = Never()
-364 53 print({1: n} == {1: n}, [n] == [n], (n, 1) == (n, 1), n == n, n in [n], n in {1: n}.values(), {n} == {n}, n in {n})
-427 54 print([1, n] < [1, n, 3], (1, n) < (1, n, 3), [n, 2] < [n, 3], [n].index(n), [n].count(n))
-451 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 453
-454 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 458
-459 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 467
-468 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 472
-473 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 481
-482 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 486
-487 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 494
-495 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 498
-499 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 502
-503 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 510
-511 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 515
-516 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 525
-526 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-g 530
-531 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-546 56 x = {1: 2, 3: 4}
-551 57 print(x == x, (1, 2) in x.items(), 2 in x.values())
-f 178 610 44 main
-613 60 main()
-f 614 621 1 <module>
+f 46 62 13 __hash__
+65 16 def __eq__(self, other):
+73 17 return self.x == (other.x if isinstance(other, K) else other)
+f 66 97 16 __eq__
+113 21 def __eq__(self, other):
+115 22 return False
+119 24 def __hash__(self):
+121 25 return 1
+125 27 def __lt__(self, other):
+127 28 return True
+161 36 def f():
+164 40 def g():
+167 44 def main():
+184 45 for v in [1, 2.5, True, None, "a", (1, 2)]:
+223 46 k = K(v)
+225 47 s = {v}
+229 48 print(k in s, v in {k}, len({v, k}), len({k, v}), {v: 1}.get(k), {k: 1}.get(v), [v] == [k], [k] == [v], v == k, k == v, k != v, (v,) == (k,))
+281 49 s.add(k)
+283 50 s.discard(k)
+286 51 print(s, {v: 1} == {k: 1}, {v: k} == {v: v}, [v, 3].index(k), [v, v].count(k), k in [v], v in [k], k in {1: v}.values())
+351 52 n = Never()
+354 53 print({1: n} == {1: n}, [n] == [n], (n, 1) == (n, 1), n == n, n in [n], n in {1: n}.values(), {n} == {n}, n in {n})
+411 54 print([1, n] < [1, n, 3], (1, n) < (1, n, 3), [n, 2] < [n, 3], [n].index(n), [n].count(n))
+437 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 439
+440 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 444
+445 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 451
+452 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 456
+457 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 463
+464 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 468
+469 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 473
+g 474
+475 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 478
+479 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 482
+483 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 490
+491 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 495
+496 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 503
+504 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+g 508
+509 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+522 56 x = {1: 2, 3: 4}
+527 57 print(x == x, (1, 2) in x.items(), 2 in x.values())
+f 168 583 44 main
+586 60 main()
+f 587 594 1 <module>

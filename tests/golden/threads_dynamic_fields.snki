@@ -11,7 +11,7 @@ class Node: heap
   field xs: list[int]
   def __init__(v: Any) -> None: may raise RecursionError; may allocate; escapes v
 def work(o: Any, k: Any, bad: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate; escapes o, k, bad
-def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface e77e66f3dbb4f6c06dad19297c6fcbb2
+def main() -> None: may raise IndexError, KeyboardInterrupt, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $init() -> None: may raise IndexError, KeyboardInterrupt, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $start() -> None: may raise IndexError, KeyboardInterrupt, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface acafd30029888073957b75ed3f325457

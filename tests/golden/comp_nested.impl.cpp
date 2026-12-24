@@ -545,7 +545,7 @@ void main()
         snakehead::shadow::root<26>(snk_roots_, snk_h_v_c1_15_399_big_1);
         for (; snk_h_v_c1_15_399_range_1.next(snk_h_v_c1_15_399_big_1); ) {
             snakehead::shadow::root<26>(snk_roots_, snk_h_v_c1_15_399_big_1);
-            snakehead::shadow::root<25>(snk_roots_, snk_h_v_c1_15_399_range_1);
+            snakehead::shadow::root_moved<25>(snk_roots_, snk_h_v_c1_15_399_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snk_h_comp_15_399.append(snk_h_v_c1_15_399_big_1);
@@ -588,7 +588,7 @@ void main()
         snakehead::shadow::root<29>(snk_roots_, snk_h_v_c2_15_362_big_1);
         for (; snk_h_v_c2_15_362_range_1.next(snk_h_v_c2_15_362_big_1); ) {
             snakehead::shadow::root<29>(snk_roots_, snk_h_v_c2_15_362_big_1);
-            snakehead::shadow::root<28>(snk_roots_, snk_h_v_c2_15_362_range_1);
+            snakehead::shadow::root_moved<28>(snk_roots_, snk_h_v_c2_15_362_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snk_h_comp_15_362.append(snk_h_v_c2_15_362_big_1);
@@ -631,7 +631,7 @@ void main()
         snakehead::shadow::root<32>(snk_roots_, snk_h_v_c3_15_325_big_1);
         for (; snk_h_v_c3_15_325_range_1.next(snk_h_v_c3_15_325_big_1); ) {
             snakehead::shadow::root<32>(snk_roots_, snk_h_v_c3_15_325_big_1);
-            snakehead::shadow::root<31>(snk_roots_, snk_h_v_c3_15_325_range_1);
+            snakehead::shadow::root_moved<31>(snk_roots_, snk_h_v_c3_15_325_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snk_h_comp_15_325.append(snk_h_v_c3_15_325_big_1);
@@ -674,7 +674,7 @@ void main()
         snakehead::shadow::root<35>(snk_roots_, snk_h_v_c4_15_288_big_1);
         for (; snk_h_v_c4_15_288_range_1.next(snk_h_v_c4_15_288_big_1); ) {
             snakehead::shadow::root<35>(snk_roots_, snk_h_v_c4_15_288_big_1);
-            snakehead::shadow::root<34>(snk_roots_, snk_h_v_c4_15_288_range_1);
+            snakehead::shadow::root_moved<34>(snk_roots_, snk_h_v_c4_15_288_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snk_h_comp_15_288.append(snk_h_v_c4_15_288_big_1);
@@ -717,7 +717,7 @@ void main()
         snakehead::shadow::root<38>(snk_roots_, snk_h_v_c5_15_251_big_1);
         for (; snk_h_v_c5_15_251_range_1.next(snk_h_v_c5_15_251_big_1); ) {
             snakehead::shadow::root<38>(snk_roots_, snk_h_v_c5_15_251_big_1);
-            snakehead::shadow::root<37>(snk_roots_, snk_h_v_c5_15_251_range_1);
+            snakehead::shadow::root_moved<37>(snk_roots_, snk_h_v_c5_15_251_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snk_h_comp_15_251.append(snk_h_v_c5_15_251_big_1);
@@ -760,7 +760,7 @@ void main()
         snakehead::shadow::root<41>(snk_roots_, snk_h_v_c6_15_214_big_1);
         for (; snk_h_v_c6_15_214_range_1.next(snk_h_v_c6_15_214_big_1); ) {
             snakehead::shadow::root<41>(snk_roots_, snk_h_v_c6_15_214_big_1);
-            snakehead::shadow::root<40>(snk_roots_, snk_h_v_c6_15_214_range_1);
+            snakehead::shadow::root_moved<40>(snk_roots_, snk_h_v_c6_15_214_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snk_h_comp_15_214.append(snk_h_v_c6_15_214_big_1);
@@ -803,7 +803,7 @@ void main()
         snakehead::shadow::root<44>(snk_roots_, snk_h_v_c7_15_177_big_1);
         for (; snk_h_v_c7_15_177_range_1.next(snk_h_v_c7_15_177_big_1); ) {
             snakehead::shadow::root<44>(snk_roots_, snk_h_v_c7_15_177_big_1);
-            snakehead::shadow::root<43>(snk_roots_, snk_h_v_c7_15_177_range_1);
+            snakehead::shadow::root_moved<43>(snk_roots_, snk_h_v_c7_15_177_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snk_h_comp_15_177.append(snk_h_v_c7_15_177_big_1);
@@ -846,7 +846,7 @@ void main()
         snakehead::shadow::root<47>(snk_roots_, snk_h_v_c8_15_140_big_1);
         for (; snk_h_v_c8_15_140_range_1.next(snk_h_v_c8_15_140_big_1); ) {
             snakehead::shadow::root<47>(snk_roots_, snk_h_v_c8_15_140_big_1);
-            snakehead::shadow::root<46>(snk_roots_, snk_h_v_c8_15_140_range_1);
+            snakehead::shadow::root_moved<46>(snk_roots_, snk_h_v_c8_15_140_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snk_h_comp_15_140.append(snk_h_v_c8_15_140_big_1);
@@ -889,7 +889,7 @@ void main()
         snakehead::shadow::root<50>(snk_roots_, snk_h_v_c9_15_103_big_1);
         for (; snk_h_v_c9_15_103_range_1.next(snk_h_v_c9_15_103_big_1); ) {
             snakehead::shadow::root<50>(snk_roots_, snk_h_v_c9_15_103_big_1);
-            snakehead::shadow::root<49>(snk_roots_, snk_h_v_c9_15_103_range_1);
+            snakehead::shadow::root_moved<49>(snk_roots_, snk_h_v_c9_15_103_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snk_h_comp_15_103.append(snk_h_v_c9_15_103_big_1);
@@ -932,7 +932,7 @@ void main()
         snakehead::shadow::root<53>(snk_roots_, snk_h_v_c10_15_64_big_1);
         for (; snk_h_v_c10_15_64_range_1.next(snk_h_v_c10_15_64_big_1); ) {
             snakehead::shadow::root<53>(snk_roots_, snk_h_v_c10_15_64_big_1);
-            snakehead::shadow::root<52>(snk_roots_, snk_h_v_c10_15_64_range_1);
+            snakehead::shadow::root_moved<52>(snk_roots_, snk_h_v_c10_15_64_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snk_h_comp_15_64.append(snk_h_v_c10_15_64_big_1);
@@ -975,7 +975,7 @@ void main()
         snakehead::shadow::root<56>(snk_roots_, snk_h_v_c11_15_25_big_1);
         for (; snk_h_v_c11_15_25_range_1.next(snk_h_v_c11_15_25_big_1); ) {
             snakehead::shadow::root<56>(snk_roots_, snk_h_v_c11_15_25_big_1);
-            snakehead::shadow::root<55>(snk_roots_, snk_h_v_c11_15_25_range_1);
+            snakehead::shadow::root_moved<55>(snk_roots_, snk_h_v_c11_15_25_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snk_h_comp_15_25.append(snk_h_v_c11_15_25_big_1);

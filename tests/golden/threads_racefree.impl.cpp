@@ -289,7 +289,7 @@ void pay(snakehead::Int rounds)
         snakehead::shadow::root<3>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<3>(snk_roots_, i_big_1);
-            snakehead::shadow::root<2>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<2>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(71);
             snakehead::load_global(::snk::threads_racefree::ACCOUNT)->add(i_big_1 % 7);
@@ -351,7 +351,7 @@ void produce(Channel* ch, snakehead::Int first, snakehead::Int n)
         snakehead::shadow::root<3>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<3>(snk_roots_, i);
-            snakehead::shadow::root<2>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<2>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(80);
             Node* made = snakehead::init_rooted(snakehead::make<Node>(), i,

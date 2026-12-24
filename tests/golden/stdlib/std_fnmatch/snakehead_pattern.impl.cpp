@@ -268,7 +268,7 @@ Piece* _set(snakehead::str stuff)
         snakehead::shadow::root<6>(snk_roots_, k_range_1);
         for (; k_range_1.next(k); ) {
             snakehead::shadow::root<5>(snk_roots_, k);
-            snakehead::shadow::root<6>(snk_roots_, k_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, k_range_1);
             snakehead::str chunk = chunks.unchecked(k.value());
             snakehead::shadow::root<7>(snk_roots_, chunk);
             std::int64_t start = (k > 0 ? snakehead::Int(1) : snakehead::Int(0)).value();

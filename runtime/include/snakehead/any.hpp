@@ -57,9 +57,8 @@ public:
     inline Kind kind() const { return type_ != nullptr ? type_->kind : Kind::None; }
     // The heap object it holds (a str, a container, an object), or null.
     inline Object* object() const { return holds_object() ? p_ : nullptr; }
-
-    // The same, of one known to hold an object (re.hpp's texts)
-    inline const Object* object_unchecked() const { return p_; }
+    // The same where its type is known to be an object's.
+    inline Object* object_unchecked() const { return p_; }
 
     inline void trace_fields(Tracer& t) const
     {
@@ -111,6 +110,31 @@ public:
         return a;
     }
     inline const Descriptor* type_value() const { return d_; }
+
+#if !defined(SNAKEHEAD_THREADS)
+    // The first of [p, end) that a trace has to look at: groups of small ints and of floats, which
+    // hold no reference, are passed over (a long list of numbers: ListObject::trace_from).
+    static inline const Any* past_numbers(const Any* p, const Any* end)
+    {
+        for (; end - p >= 4; p += 4) {
+            const Descriptor* const type = p->type_;
+            if (type != &int_type && type != &float_type)
+                break;
+            const std::uintptr_t t = reinterpret_cast<std::uintptr_t>(type);
+            std::uintptr_t other = 0;
+            std::uint64_t words = 0;
+            for (int k = 0; k < 4; k++) {
+                std::uint64_t w;
+                std::memcpy(&w, &p[k].i_, sizeof w);
+                other |= reinterpret_cast<std::uintptr_t>(p[k].type_) ^ t;
+                words |= w;
+            }
+            if (other != 0 || (type == &int_type && (words & 1) != 0))
+                break;
+        }
+        return p;
+    }
+#endif
 
     inline Int int_value() const { return i_; }
     inline double float_value() const { return f_; }

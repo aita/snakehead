@@ -641,7 +641,7 @@ inline const bool snk_dyn_Frame_p_registered_ = snakehead::dyn::register_class(&
 // the names of class State for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_State_fields_[] = {
     {"program", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Program*>(static_cast<State*>(o)->program)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<State*>(o)->program = snakehead::dyn::to_object<Program>(v, false); }},
-    {"text", [](snakehead::Object* o) -> snakehead::Any { return static_cast<State*>(o)->text; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<State*>(o)->text = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("text", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<State*>(o)->text; }),
     {"begin", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute 'begin' of a 'State'"); }, nullptr, true},
     {"start", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute 'start' of a 'State'"); }, nullptr, true},
     {"end", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute 'end' of a 'State'"); }, nullptr, true},

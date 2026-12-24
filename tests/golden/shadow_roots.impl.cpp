@@ -441,7 +441,7 @@ snakehead::Int churn(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snakehead::list<snakehead::str> xs = snakehead::list<snakehead::str>{snakehead::to_str(i_big_1)} * 20;
@@ -873,7 +873,7 @@ snakehead::Int dead(snakehead::Int n, Resource* first)
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(148);
             snakehead::list<snakehead::Int> a = ::snk::shadow_roots::made(i_big_1);

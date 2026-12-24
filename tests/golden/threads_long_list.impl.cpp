@@ -280,7 +280,7 @@ void slices(snakehead::Int k)
                 snakehead::shadow::root<15>(snk_roots_, snk_h_v_j_83_22_big_1);
                 for (; snk_h_v_j_83_22_range_1.next(snk_h_v_j_83_22_big_1); ) {
                     snakehead::shadow::root<15>(snk_roots_, snk_h_v_j_83_22_big_1);
-                    snakehead::shadow::root<14>(snk_roots_, snk_h_v_j_83_22_range_1);
+                    snakehead::shadow::root_moved<14>(snk_roots_, snk_h_v_j_83_22_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(83);
                     // L83: [fresh(j) for j in range(len(mine[1::50]))]
@@ -429,7 +429,7 @@ void main()
         snakehead::shadow::root<3>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<3>(snk_roots_, i_big_1);
-            snakehead::shadow::root<2>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<2>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(107);
             // L108: MIDDLE.append(fresh(i))
@@ -485,7 +485,7 @@ void main()
                 snakehead::shadow::root<8>(snk_roots_, snk_h_v_i_110_19_big_1);
                 for (; snk_h_v_i_110_19_range_1.next(snk_h_v_i_110_19_big_1); ) {
                     snakehead::shadow::root<8>(snk_roots_, snk_h_v_i_110_19_big_1);
-                    snakehead::shadow::root<7>(snk_roots_, snk_h_v_i_110_19_range_1);
+                    snakehead::shadow::root_moved<7>(snk_roots_, snk_h_v_i_110_19_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(110);
                     // L110: [fresh(i) for i in range(SIZE)])
@@ -652,7 +652,7 @@ void main()
         snakehead::shadow::root<26>(snk_roots_, snk_h_elt_118_66_big_1);
         for (; snk_h_elt_118_66_range_1.next(snk_h_elt_118_66_big_1); ) {
             snakehead::shadow::root<26>(snk_roots_, snk_h_elt_118_66_big_1);
-            snakehead::shadow::root<25>(snk_roots_, snk_h_elt_118_66_range_1);
+            snakehead::shadow::root_moved<25>(snk_roots_, snk_h_elt_118_66_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(118);
             snk_h_comp_118_66.append(snk_h_elt_118_66_big_1,

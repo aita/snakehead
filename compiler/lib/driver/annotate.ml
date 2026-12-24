@@ -176,16 +176,18 @@ let update_record ~read ~write (r : I.result) =
 
 (* snakehead annotate: each program's modules written with their hints (or, with --check, listed;
    with --diff, the change printed). The number of files that change, or would. *)
-let run ?project ~check ~diff (files : string list) =
+let run ?project ?dynamic ~check ~diff (files : string list) =
   let changed = ref 0 in
   List.iter (fun file ->
       let project = Semantic.Project.load ?project file in
+      let project = match dynamic with Some d -> { project with dynamic = d } | None -> project in
       ignore (Semantic.Front.load_program ~project file);
       match !I.last with
       | None -> ()
       | Some r ->
+        (* (dynamic code with names that are Anys is left as it is: a hint is checked where it was not) *)
         List.iter (fun (u : I.unit_in) ->
-            let before, after = rewrite r u in
+            let before, after = if Hashtbl.mem Semantic.Types.mixed_mods u.cname then ("", "") else rewrite r u in
             if before <> after then begin
               incr changed;
               if diff then print_string (Formatter.Udiff.diff ~name:u.display before after);

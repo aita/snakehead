@@ -345,8 +345,8 @@ void main()
     snakehead::shadow::root<15>(snk_roots_, ds);
     snakehead::shadow::safe_point();
     // L105: es = copy.deepcopy(ds)
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(ds)});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
+                                               {snakehead::dyn::box_copy(ds)});
     snakehead::shadow::root<16>(snk_roots_, tmp_1);
     snakehead::shadow::root<15>(snk_roots_, ds);
     SNK_CHECK(105);

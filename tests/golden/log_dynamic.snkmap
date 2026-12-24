@@ -216,39 +216,39 @@ f 65 80 17 write
 101 23 print(r.level, r.logger, r.msg, sorted(r.values), r.line)
 f 96 125 22 keep
 128 26 def work(a, b):
-144 27 log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret": a}]})
-192 28 try:
-196 29 return a / b
-l 193 203
-206 31 log.error("failed", error=e)
-l 204 226
-235 28 try:
-f 129 240 26 work
-243 34 def main():
-261 35 log.configure(sink=log.Json(Out()))
-290 36 work(1, 0)
-293 37 work(4, 2.5)
-301 38 for v in ({1: 2}, {1, 2}, frozenset([1]), {"a": {None: 1}}, [{(1, 2): 3}]):
-343 39 try:
-345 40 log.info("x", v=v)
-l 344 364
-366 42 print("TypeError:", e)
-l 365 367
-368 39 try:
-371 43 d = {"n": 1}
-375 44 d["self"] = [d]
-379 45 log.info("a cycle", d=d)
-400 46 f = None
-402 47 for _ in range(200):
-406 48 f = {"f": f}
-410 49 log.info("deep", f=f)
-432 50 x: log.Logger = log.bind(who=P(1))
-442 51 x.warning("bound", more={"a": [P(2)]})
-478 52 log.configure(sink=keep, values={"v": P(9)})
-490 53 x.info("kept", n=1)
-511 54 x.debug("off")
-f 244 532 34 main
-535 5 from snakehead import log
-543 57 main()
-f 536 545 1 <module>
-548 5 from snakehead import log
+143 27 log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret": a}]})
+197 28 try:
+201 29 return a / b
+l 198 205
+208 31 log.error("failed", error=e)
+l 206 228
+231 28 try:
+f 129 236 26 work
+239 34 def main():
+257 35 log.configure(sink=log.Json(Out()))
+283 36 work(1, 0)
+286 37 work(4, 2.5)
+294 38 for v in ({1: 2}, {1, 2}, frozenset([1]), {"a": {None: 1}}, [{(1, 2): 3}]):
+336 39 try:
+338 40 log.info("x", v=v)
+l 337 357
+359 42 print("TypeError:", e)
+l 358 360
+361 39 try:
+364 43 d = {"n": 1}
+368 44 d["self"] = [d]
+372 45 log.info("a cycle", d=d)
+393 46 f = None
+395 47 for _ in range(200):
+399 48 f = {"f": f}
+403 49 log.info("deep", f=f)
+425 50 x: log.Logger = log.bind(who=P(1))
+435 51 x.warning("bound", more={"a": [P(2)]})
+471 52 log.configure(sink=keep, values={"v": P(9)})
+483 53 x.info("kept", n=1)
+504 54 x.debug("off")
+f 240 525 34 main
+528 5 from snakehead import log
+536 57 main()
+f 529 538 1 <module>
+541 5 from snakehead import log

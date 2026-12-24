@@ -527,7 +527,7 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
             for (; i_range_1.next(i_big_1); ) {
                 snakehead::shadow::root<6>(snk_roots_, i_big_1);
-                snakehead::shadow::root<5>(snk_roots_, i_range_1);
+                snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
                 if (words.unchecked(i_big_1.value()).code_at(0) == U'#') {
                     words.erase_slice(i_big_1, nullptr);
                     snakehead::shadow::root<6>(snk_roots_, i_big_1);

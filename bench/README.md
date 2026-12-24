@@ -48,6 +48,11 @@ counts the instructions a frame under valgrind, against `figures.json`, which al
 before. The CI's job `speed` fails when one is over by more than 3%; `--update` stores the new figures, for a change
 whose commit says why.
 
+`bench/dynamic/` measures code without type hints (`# snakehead: dynamic`): five small programs on the C++
+path and the VM against CPython and Cython, with the instructions of a step under valgrind, and with
+`--ops` those of each operation on values of no known type (`measure.py`; docs/design/dynamic-speed.md
+has the figures).
+
 `bench/shadow_stack/` measures something else: the cost of a shadow stack in generated code
 (docs/memory.md, "A shadow stack, measured"), each program built with and without frames
 (`measure.py`), and Snakehead 0.2 against 0.1 on the same programs (`versus.py`).

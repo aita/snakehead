@@ -422,7 +422,8 @@ let cpython_diffs (p : program) =
 (* The program the analyses began on last: of one they reject, all a test has of it. *)
 let given : program option ref = ref None
 
-let analyse (p : program) =
+(* [trial]: a program whose set of Anys is still being looked for (Anys.trial): what may add to it *)
+let analyse ?(trial = false) (p : program) =
   given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   Eq_object.program p;
@@ -432,6 +433,7 @@ let analyse (p : program) =
   Ordered_args.program p ~order_check:Check.order_check;
   check_type_args p;
   definite_assignment p;
+  if not trial then begin
   Jobs_check.program p;
   Unset.classes p;
   Cdata_views.program p;
@@ -450,6 +452,7 @@ let analyse (p : program) =
   Restrictions.program p;
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
   cpython_diffs p
+  end
 
 (* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
    back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may

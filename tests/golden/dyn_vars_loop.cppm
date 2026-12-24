@@ -121,8 +121,8 @@ inline const bool snk_dyn_N_registered_ = snakehead::dyn::register_class(&snk_dy
 
 // the names of class M for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_M_fields_[] = {
-    {"a", [](snakehead::Object* o) -> snakehead::Any { return static_cast<M*>(o)->a; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<M*>(o)->a = snakehead::stored<snakehead::Any>(o, v); }},
-    {"xs", [](snakehead::Object* o) -> snakehead::Any { return static_cast<M*>(o)->xs; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<M*>(o)->xs = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("a", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<M*>(o)->a; }),
+    snakehead::dyn::any_field("xs", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<M*>(o)->xs; }),
 };
 inline const snakehead::dyn::Method snk_dyn_M_methods_[] = {
     {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<M*>(o)->init_(); return snakehead::Any(); }},
@@ -135,7 +135,7 @@ inline const bool snk_dyn_M_registered_ = snakehead::dyn::register_class(&snk_dy
 
 // the names of class K for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_K_fields_[] = {
-    {"late", [](snakehead::Object* o) -> snakehead::Any { return static_cast<K*>(o)->late; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<K*>(o)->late = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("late", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<K*>(o)->late; }),
 };
 inline const snakehead::dyn::Method snk_dyn_K_methods_[] = {
     {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<K*>(o)->init_(); return snakehead::Any(); }},

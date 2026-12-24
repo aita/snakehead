@@ -143,7 +143,7 @@ void Retry::init_(snakehead::Int tries)
         snakehead::shadow::root<3>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<3>(snk_roots_, i_big_1);
-            snakehead::shadow::root<2>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<2>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
             Base::init_(i_big_1 * 10);

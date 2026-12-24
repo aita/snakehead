@@ -66,9 +66,9 @@ void snk_h_start();
 
 // the names of class Holder for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Holder_fields_[] = {
-    {"s", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Holder*>(o)->s; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Holder*>(o)->s = snakehead::stored<snakehead::Any>(o, v); }},
-    {"xs", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Holder*>(o)->xs; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Holder*>(o)->xs = snakehead::stored<snakehead::Any>(o, v); }},
-    {"first", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Holder*>(o)->first; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Holder*>(o)->first = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("s", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Holder*>(o)->s; }),
+    snakehead::dyn::any_field("xs", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Holder*>(o)->xs; }),
+    snakehead::dyn::any_field("first", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Holder*>(o)->first; }),
 };
 inline const snakehead::dyn::Method snk_dyn_Holder_methods_[] = {
     {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Holder*>(o)->init_(); return snakehead::Any(); }},
@@ -78,7 +78,7 @@ inline const bool snk_dyn_Holder_registered_ = snakehead::dyn::register_class(&s
 
 // the names of class V for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_V_fields_[] = {
-    {"x", [](snakehead::Object* o) -> snakehead::Any { return static_cast<V*>(o)->x; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<V*>(o)->x = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("x", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<V*>(o)->x; }),
 };
 inline const snakehead::dyn::Param snk_dyn_V_params0_[] = {{"x", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_V_params1_[] = {{"n", 0, false}};

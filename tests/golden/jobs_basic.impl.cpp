@@ -147,7 +147,7 @@ Tally* tally(snakehead::str name, snakehead::Int n, snakehead::Int step)
         snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_32_12_big_1);
         for (; snk_h_v_i_32_12_range_1.next(snk_h_v_i_32_12_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_32_12_big_1);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_32_12_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, snk_h_v_i_32_12_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(32);
             snk_h_comp_32_12.append(snk_h_v_i_32_12_big_1 * step);
@@ -273,7 +273,7 @@ void nothing(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_57_9_big_1);
         for (; snk_h_v_i_57_9_range_1.next(snk_h_v_i_57_9_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_57_9_big_1);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_57_9_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, snk_h_v_i_57_9_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(57);
             snk_h_comp_57_9.append(snakehead::to_str(snk_h_v_i_57_9_big_1));

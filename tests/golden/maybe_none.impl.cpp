@@ -755,7 +755,8 @@ void errors(snakehead::Int x)
                             snakehead::shadow::root<18>(snk_roots_, snk_h_elt_168_26_big_1);
                             for (; snk_h_elt_168_26_range_1.next(snk_h_elt_168_26_big_1); ) {
                                 snakehead::shadow::root<18>(snk_roots_, snk_h_elt_168_26_big_1);
-                                snakehead::shadow::root<17>(snk_roots_, snk_h_elt_168_26_range_1);
+                                snakehead::shadow::root_moved<17>(snk_roots_,
+                                                                  snk_h_elt_168_26_range_1);
                                 snakehead::shadow::safe_point();
                                 SNK_SAFEPOINT(168);
                                 snakehead::shadow::root<14>(snk_roots_,

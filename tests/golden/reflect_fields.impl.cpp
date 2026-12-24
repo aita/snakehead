@@ -775,7 +775,7 @@ void main()
         snakehead::shadow::root<41>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<41>(snk_roots_, i_big_1);
-            snakehead::shadow::root<40>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<40>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(162);
             snakehead::reflect::setattr(d, key, snakehead::box(xs.unchecked(i_big_1.value())));

@@ -181,7 +181,7 @@ snakehead::str Tokenizer::getwhile(snakehead::Int n, snakehead::str charset)
         snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
             if (!next_in(charset)) {
                 break;
             }

@@ -439,7 +439,7 @@ snakehead::Int bounds(snakehead::list<snakehead::Int> xs)
         snakehead::shadow::root<3>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<3>(snk_roots_, i);
-            snakehead::shadow::root<2>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<2>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(92);
             snakehead::shadow::root<1>(snk_roots_,

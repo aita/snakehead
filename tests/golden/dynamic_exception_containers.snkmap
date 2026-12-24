@@ -3,19 +3,19 @@ file dynamic_exception_containers.cppm dynamic_exception_containers.py
 18 2 class X(Exception):
 file dynamic_exception_containers.impl.cpp dynamic_exception_containers.py
 28 6 def f(v):
-36 7 e = ValueError(KeyError(v))
-45 8 print(repr(e), str(e), e)
-60 9 e = ValueError(KeyError(v), v)
-65 10 print(repr(e), str(e), e)
-80 11 e = X(v)
-84 12 print(repr(e), str(e), e)
-f 29 107 6 f
-110 15 f([1, "a"])
-121 16 f({"a": 1})
-129 17 f({1: 2.5})
-137 18 f({1})
-147 19 f((1, 2))
-151 20 f(None)
-154 21 f(3)
-f 111 157 1 <module>
-160 15 f([1, "a"])
+33 7 e = ValueError(KeyError(v))
+44 8 print(repr(e), str(e), e)
+59 9 e = ValueError(KeyError(v), v)
+64 10 print(repr(e), str(e), e)
+79 11 e = X(v)
+83 12 print(repr(e), str(e), e)
+f 29 106 6 f
+109 15 f([1, "a"])
+120 16 f({"a": 1})
+128 17 f({1: 2.5})
+136 18 f({1})
+146 19 f((1, 2))
+150 20 f(None)
+153 21 f(3)
+f 110 156 1 <module>
+159 15 f([1, "a"])

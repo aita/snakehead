@@ -113,7 +113,7 @@ void snk_h_start();
 
 // the names of class I for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_I_fields_[] = {
-    {"v", [](snakehead::Object* o) -> snakehead::Any { return static_cast<I*>(o)->v; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<I*>(o)->v = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("v", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<I*>(o)->v; }),
 };
 inline const snakehead::dyn::Param snk_dyn_I_params0_[] = {{"v", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_I_methods_[] = {
@@ -147,8 +147,8 @@ inline const bool snk_dyn_Raises_registered_ = snakehead::dyn::register_class(&s
 
 // the names of class Grow for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Grow_fields_[] = {
-    {"b", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Grow*>(o)->b; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Grow*>(o)->b = snakehead::stored<snakehead::Any>(o, v); }},
-    {"grow", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Grow*>(o)->grow; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Grow*>(o)->grow = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("b", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Grow*>(o)->b; }),
+    snakehead::dyn::any_field("grow", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Grow*>(o)->grow; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Grow_params0_[] = {{"b", 0, false}, {"grow", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Grow_methods_[] = {

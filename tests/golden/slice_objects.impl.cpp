@@ -161,7 +161,7 @@ void Row::snk_u_ZuZusetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_sli
             snakehead::shadow::root<10>(snk_roots_, snk_h_part_range_at_17_21_big_1);
             for (; snk_h_part_range_at_17_21_range_1.next(snk_h_part_range_at_17_21_big_1); ) {
                 snakehead::shadow::root<10>(snk_roots_, snk_h_part_range_at_17_21_big_1);
-                snakehead::shadow::root<9>(snk_roots_, snk_h_part_range_at_17_21_range_1);
+                snakehead::shadow::root_moved<9>(snk_roots_, snk_h_part_range_at_17_21_range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(17);
                 snakehead::Int i = snakehead::own::add<2>(snk_h_part_range_start_17_21,
@@ -371,7 +371,7 @@ void show(::snk::snakehead_slice::slice* s)
         snakehead::shadow::root<12>(snk_roots_, snk_h_part_range_at_42_80_42_68_big_1);
         for (; snk_h_part_range_at_42_80_42_68_range_1.next(snk_h_part_range_at_42_80_42_68_big_1); ) {
             snakehead::shadow::root<12>(snk_roots_, snk_h_part_range_at_42_80_42_68_big_1);
-            snakehead::shadow::root<11>(snk_roots_, snk_h_part_range_at_42_80_42_68_range_1);
+            snakehead::shadow::root_moved<11>(snk_roots_, snk_h_part_range_at_42_80_42_68_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(42);
             snakehead::Int i = snakehead::own::add<2>(snk_h_part_range_start_42_80,
@@ -567,8 +567,8 @@ void every()
                     for (; snk_h_part_range_at_60_46_60_30_range_1.next(snk_h_part_range_at_60_46_60_30_big_1); ) {
                         snakehead::shadow::root<20>(snk_roots_,
                                                     snk_h_part_range_at_60_46_60_30_big_1);
-                        snakehead::shadow::root<19>(snk_roots_,
-                                                    snk_h_part_range_at_60_46_60_30_range_1);
+                        snakehead::shadow::root_moved<19>(snk_roots_,
+                                                          snk_h_part_range_at_60_46_60_30_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(60);
                         snakehead::Int i = snakehead::own::add<2>(snk_h_part_range_start_60_46,

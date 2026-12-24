@@ -81,8 +81,8 @@ void snk_h_init();
 
 // the names of class Writer for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Writer_fields_[] = {
-    {"_file", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Writer*>(o)->_file; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Writer*>(o)->_file = snakehead::stored<snakehead::Any>(o, v); }},
-    {"_dialect", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Writer*>(o)->_dialect; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Writer*>(o)->_dialect = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_file", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer*>(o)->_file; }),
+    snakehead::dyn::any_field("_dialect", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer*>(o)->_dialect; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Writer_params0_[] = {{"f", 0, false}, {"dialect", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Writer_params1_[] = {{"row", 0, false}};

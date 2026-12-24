@@ -60,9 +60,9 @@ void snk_h_start();
 
 // the names of class Node for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Node_fields_[] = {
-    {"v", [](snakehead::Object* o) -> snakehead::Any { return snakehead::load(static_cast<Node*>(o)->v); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Node*>(o)->v, snakehead::stored<snakehead::Any>(o, v)); }},
-    {"name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::load(static_cast<Node*>(o)->name); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Node*>(o)->name, snakehead::stored<snakehead::Any>(o, v)); }},
-    {"next", [](snakehead::Object* o) -> snakehead::Any { return snakehead::load(static_cast<Node*>(o)->next); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Node*>(o)->next, snakehead::stored<snakehead::Any>(o, v)); }},
+    snakehead::dyn::any_field("v", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Node*>(o)->v; }),
+    snakehead::dyn::any_field("name", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Node*>(o)->name; }),
+    snakehead::dyn::any_field("next", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Node*>(o)->next; }),
     {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<Node*>(o)->n)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Node*>(o)->n, snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v))); }, true},
     {"f", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<Node*>(o)->f)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Node*>(o)->f, snakehead::dyn::to_float(v)); }, true},
     {"s", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<Node*>(o)->s)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Node*>(o)->s, snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v))); }, true},

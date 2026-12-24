@@ -20,9 +20,60 @@ let active = ref false
 
 (* A run must start over: a record changed. *)
 exception Restart
+(* In a dynamic module (Anys): the statement settled a partial type; it is left out, and the run goes on to
+   settle others before it starts over *)
+exception Settled
+let settled_some = ref false
 
 (* A recursive call of an instance whose result is not known yet. *)
 exception Pending of string
+
+(* A field read whose class nothing has made yet in this run: its __init__'s parameters, and so the
+   field's type, are filled by a call the run has not reached (one of another module's, or main's).
+   The place, the error if none comes, and its file. *)
+exception Unfilled of A.loc * string * string
+
+(* The run's roots that met one, to be checked again once every module has been: each with what
+   checks it (Check.check_bodies). *)
+let postponed : (unit -> unit) list ref = ref []
+let in_root = ref false
+
+(* With dynamic modules whose types are inferred, an error of one of them that no statement caught is noted
+   (Anys), and the run goes on *)
+let noting f =
+  try f () with
+  | Syntax.Diag.Error (l, m) when Hashtbl.length Anys.trees > 0 && Anys.ours !Syntax.Diag.file -> Anys.fail !Syntax.Diag.file l m
+  | Unfilled (l, m, file) when Hashtbl.length Anys.trees > 0 && Anys.ours file -> Anys.fail file l m
+
+(* A root checked, or put off. *)
+let root f =
+  let was = !in_root in
+  in_root := true;
+  Fun.protect ~finally:(fun () -> in_root := was) (fun () -> noting (fun () -> try f () with Unfilled _ -> postponed := f :: !postponed))
+
+(* The roots put off, until none is left or none gets further: then the first one's error, or with dynamic
+   modules ([go_on]) each one's, noted where it is met (Check.check_stmt_counted). *)
+let last_chance = ref false
+let rec run_postponed ?(last = true) ~go_on () =
+  match List.rev !postponed with
+  | [] -> ()
+  | fs ->
+    postponed := [];
+    List.iter root fs;
+    if List.length !postponed < List.length fs then run_postponed ~last ~go_on ()
+    else if last then begin
+      let first = List.hd fs in
+      postponed := [];
+      if go_on then begin
+        last_chance := true;
+        Fun.protect ~finally:(fun () -> last_chance := false) (fun () -> List.iter noting fs)
+      end
+      else first ()
+    end
+
+(* In dynamic modules, the functions a call has to fill whose types: each by its key, with what makes its
+   names Anys and checks it as one that anything calls (Check.check_bodies); in the modules' order *)
+let unseen : (string * (unit -> unit)) list ref = ref []
 
 (* One instance of an implicit template: its function, its argument types (by parameter), its
    result once checked. *)
@@ -164,6 +215,15 @@ let find_partial k = note_read ("p:" ^ k); Hashtbl.find_opt partial_res k
 let mem_partial k = note_read ("p:" ^ k); Hashtbl.mem partial_res k
 let set_partial k v = Hashtbl.replace writes ("p:" ^ k) (); Hashtbl.replace partial_res k v
 
+(* The first partial type that nothing settled in a run *)
+let unsettled () =
+  let number n = Option.value (int_of_string_opt (String.sub n 2 (String.length n - 2))) ~default:max_int in
+  let first = Hashtbl.fold (fun n p acc -> match p with
+      | PPartial (k, _) when not (Hashtbl.mem partial_res k) && String.length n > 2 -> (
+          match acc with Some (m, _) when m <= number n -> acc | _ -> Some (number n, k))
+      | _ -> acc) placeholders None in
+  Option.map snd first
+
 let note_called k =
   Hashtbl.replace called k ();
   match !frames with f :: _ -> f.fcalled <- k :: f.fcalled | [] -> ()
@@ -207,22 +267,34 @@ let replayed key (e : entry) ~(fields : (cls * field) list) ~(done_ : cls list) 
     p.fdone <- List.rev_append done_ p.fdone
   | [] -> ()
 
+(* Those no call reached: one after the other, as each may call others with types *)
+let rec run_unseen () =
+  run_postponed ~last:false ~go_on:true ();
+  if !Anys.failures = [] && not !settled_some then
+    match List.partition (fun (k, _) -> Hashtbl.mem called k) (List.rev !unseen) with
+    | _, [] -> ()
+    | _, (_, f) :: rest -> unseen := List.rev rest; root f; run_unseen ()
+
 let reset_run () =
+  unseen := [];
   Hashtbl.reset wanted;
   Hashtbl.reset instances; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues;
-  Hashtbl.reset called; unresolved := 0; swallowed := None; hints := []
+  Hashtbl.reset called; postponed := []; unresolved := 0; swallowed := None; hints := []
 
 (* A run starts: what the run before recorded is what this one may reuse. *)
 let start_run ~reuse:r =
   reset_run ();
+  settled_some := false;
   Hashtbl.reset prev_entries; Hashtbl.iter (Hashtbl.replace prev_entries) entries; Hashtbl.reset entries;
   Hashtbl.reset prev_writes; Hashtbl.iter (Hashtbl.replace prev_writes) writes; Hashtbl.reset writes;
   diverged := false; reused := 0; frames := [];
   reuse := r;
   recording := reuse_enabled ()
 
-let reset_all () =
-  reset_run (); Hashtbl.reset ret_guess; Hashtbl.reset partial_res;
+(* [keep]: but the records *)
+let reset_all ?(keep = false) () =
+  reset_run ();
+  if not keep then (Hashtbl.reset ret_guess; Hashtbl.reset partial_res);
   Hashtbl.reset prev_entries; Hashtbl.reset entries; Hashtbl.reset prev_writes; Hashtbl.reset writes;
   diverged := false; reused := 0; reused_total := 0; frames := []; reuse := false; recording := false
 
@@ -259,6 +331,7 @@ let rec bases (c : cls) = c :: (match c.base with Some b -> bases b | None -> []
 
 (* The joins of the revised design: T | None, and the nearest common user base class; an array of
    C's and a pointer to its items. Numbers and container elements never join. *)
+let join_any = ref false   (* with dynamic modules whose types are inferred, an Any and another type are an Any *)
 let join (a : ty) (b : ty) : ty option =
   let eq = !equal_hook in
   if eq a b then Some a
@@ -268,6 +341,7 @@ let join (a : ty) (b : ty) : ty option =
     let (a', an), (b', bn) = (strip a, strip b) in
     let opt t n = if n then !union_hook [ t; TNone ] else t in
     match (a', b') with
+    | TAny, _ | _, TAny when !join_any -> Some TAny
     | TNone, t | t, TNone -> Some (opt t true)
     | _ when eq a' b' -> Some (opt a' (an || bn))
     | _ when !cdata_join a' b' <> None -> Some (opt (Option.get (!cdata_join a' b')) (an || bn))

@@ -125,7 +125,7 @@ void churn(snakehead::Int rounds)
         snakehead::shadow::root<3>(snk_roots_, n_big_1);
         for (; n_range_1.next(n_big_1); ) {
             snakehead::shadow::root<3>(snk_roots_, n_big_1);
-            snakehead::shadow::root<2>(snk_roots_, n_range_1);
+            snakehead::shadow::root_moved<2>(snk_roots_, n_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(24);
             snakehead::load_global(::snk::threads_zlib::kept).append(snakehead::list<snakehead::str>{snakehead::to_str(n_big_1),

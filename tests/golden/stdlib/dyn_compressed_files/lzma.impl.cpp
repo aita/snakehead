@@ -264,8 +264,8 @@ void LZMAFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
                 SNK_PASS
             }));
         SNK_PASS
-        snakehead::dyn::eval(snakehead::dyn::Op(49), "setattr",
-                             {snakehead::box(this), snakehead::box(snakehead::str("_reader")), snakehead::box(snakehead::init(snakehead::make<::snk::compression::_streams::DecompressReader>(), _fp, decoder))});
+        snakehead::dyn::run(snakehead::dyn::Op(49), "setattr",
+                            {snakehead::box(this), snakehead::box(snakehead::str("_reader")), snakehead::box(snakehead::init(snakehead::make<::snk::compression::_streams::DecompressReader>(), _fp, decoder))});
         SNK_CHECK(146);
     }
 }
@@ -357,6 +357,14 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(std::variant<::snk::snak
                                                         std::monostate> newline)
 {
     SNK_LIB_FRAME(std::variant<LZMAFile*, ::snk::io::TextIOWrapper*>);
+    snakehead::Any text = snakehead::dyn::unbound();
+    SNK_CHECK(174);
+    snakehead::Any file = snakehead::dyn::unbound();
+    SNK_CHECK(174);
+    // L196: text = check_text(mode, encoding, errors, newline, "'")
+    bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
+                                                                 "'");
+    SNK_CHECK(196);
     SNK_ROOTS(snakehead::ctx(), decltype(filename), decltype(mode), decltype(format),
               decltype(check), decltype(preset), decltype(filters), decltype(encoding),
               decltype(errors), decltype(newline), snakehead::Any, snakehead::Any, LZMAFile*,
@@ -370,16 +378,8 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(std::variant<::snk::snak
     snakehead::shadow::root<6>(snk_roots_, encoding);
     snakehead::shadow::root<7>(snk_roots_, errors);
     snakehead::shadow::root<8>(snk_roots_, newline);
-    snakehead::Any text = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<9>(snk_roots_, text);
-    SNK_CHECK(174);
-    snakehead::Any file = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<10>(snk_roots_, file);
-    SNK_CHECK(174);
-    // L196: text = check_text(mode, encoding, errors, newline, "'")
-    bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
-                                                                 "'");
-    SNK_CHECK(196);
     snakehead::shadow::root<9>(snk_roots_, text = snakehead::box(check_text_1));
     // L197: file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
     LZMAFile* lzmafile_1 = snakehead::init_rooted(snakehead::make<LZMAFile>(), filename,
@@ -391,7 +391,7 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(std::variant<::snk::snak
     snakehead::shadow::root<11>(snk_roots_, lzmafile_1);
     // L198: if text:
     //           return io.TextIOWrapper(file, encoding, errors, newline)
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "", {text}));
+    bool tmp_1 = snakehead::dyn::truth(text);
     SNK_CHECK(198);
     if (tmp_1) {
         // L199: return io.TextIOWrapper(file, encoding, errors, newline)
@@ -409,8 +409,8 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(std::variant<::snk::snak
                                                                   textiowrapper_1};
     }
     // L200: return file
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {file, snakehead::box(snakehead::str("LZMAFile | TextIOWrapper")), snakehead::box(&LZMAFile::descriptor), snakehead::box(&::snk::io::TextIOWrapper::descriptor)});
+    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {file, snakehead::box(snakehead::str("LZMAFile | TextIOWrapper")), snakehead::box(&LZMAFile::descriptor), snakehead::box(&::snk::io::TextIOWrapper::descriptor)});
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);

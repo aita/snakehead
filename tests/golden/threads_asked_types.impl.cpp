@@ -201,7 +201,7 @@ snakehead::Int picks(snakehead::list<Item*> items)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(61);
             snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_1 = items.unchecked_asked(items_own_1,
@@ -278,7 +278,7 @@ snakehead::Int by_subclass(snakehead::list<Item*> items, Bag* bag, snakehead::In
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(72);
             if (i_big_1 == 0) {
@@ -362,7 +362,7 @@ snakehead::Int by_base(snakehead::list<Item*> items, SmallBag* bag, snakehead::I
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(85);
             if (i_big_1 == 0) {
@@ -446,7 +446,7 @@ snakehead::Int deeper(snakehead::list<Item*> items, Link* link, snakehead::Int t
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(98);
             if (i_big_1 == 0) {
@@ -530,7 +530,7 @@ snakehead::Int by_object(snakehead::list<Item*> items, Bag* bag, snakehead::Int 
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(111);
             if (i_big_1 == 0) {
@@ -616,7 +616,7 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
         snakehead::shadow::root<5>(snk_roots_, y_big_1);
         for (; y_range_1.next(y_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, y_big_1);
-            snakehead::shadow::root<4>(snk_roots_, y_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, y_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(125);
             snakehead::list<Item*> row = rows.unchecked_asked(rows_own_1, y_big_1.value());
@@ -645,7 +645,7 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                 snakehead::shadow::root<10>(snk_roots_, x_big_2);
                 for (; x_range_2.next(x_big_2); ) {
                     snakehead::shadow::root<10>(snk_roots_, x_big_2);
-                    snakehead::shadow::root<9>(snk_roots_, x_range_2);
+                    snakehead::shadow::root_moved<9>(snk_roots_, x_range_2);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(127);
                     snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_1 = row.unchecked_asked(row_own_2,
@@ -692,7 +692,7 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                     snakehead::shadow::root<14>(snk_roots_, x_big_1);
                     for (; x_range_1.next(x_big_1); ) {
                         snakehead::shadow::root<14>(snk_roots_, x_big_1);
-                        snakehead::shadow::root<13>(snk_roots_, x_range_1);
+                        snakehead::shadow::root_moved<13>(snk_roots_, x_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(127);
                         snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_2 = row.unchecked_asked(row_own_1,

@@ -100,6 +100,11 @@ options:
                      build), 64 elsewhere, WebAssembly too. The project file's build(int=...) is the same
   --no-bigint        --int native; build(bigint=False)
   --native-bits 32   cpp: what native is, from the build of a board
+  --dynamic[=NAME,...]
+                     check, build, run, vm, cpp, hir, annotate: every module of the program is dynamic
+                     code (SPEC.md 3.2), as if each had the line `# snakehead: dynamic`, the standard
+                     library and installed packages excepted; with names, those modules alone (as
+                     Python imports them). Also build(dynamic=True) or build(dynamic=["NAME", ...])
   --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
                      machine integer when the program runs (a fault where one does not hold)
   --no-eager-free    cpp, build, run: leave every big integer to the collector, none given back
@@ -201,6 +206,7 @@ type opts = {
   mutable typed_repl : bool;  (** repl --typed *)
   mutable libs : string option;  (** --libs=...; the project's build(libs=...) otherwise *)
   mutable int_size : Syntax.Int_mode.size option;  (** --int, --no-bigint; the project's build(int=...) otherwise *)
+  mutable dynamic : Semantic.Project.dynamic option;  (** --dynamic; the project's build(dynamic=...) otherwise *)
   mutable from_hir : bool;  (** cpp, vm, hir --from-hir *)
   mutable analyse : bool;  (** hir --from-hir --analyse *)
 }
@@ -209,6 +215,16 @@ let jobs_count n =
   match int_of_string_opt n with
   | Some k when k > 0 -> k
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
+
+(* --dynamic, --dynamic=NAME[,NAME] *)
+let dynamic_option x =
+  let p = "--dynamic=" in
+  if x = "--dynamic" then Some Semantic.Project.Every
+  else if String.starts_with ~prefix:p x then
+    match Semantic.Project.dynamic_named (String.sub x (String.length p) (String.length x - String.length p)) with
+    | Named [] -> prerr_endline "--dynamic= takes the names of modules: --dynamic=NAME[,NAME]"; exit 2
+    | d -> Some d
+  else None
 
 (* An image does not say which int it was made for, and the VM's is Python's: it would give another
    result where 64 bits wrap. *)
@@ -229,7 +245,7 @@ let int_size s =
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
-            vm_run = false; vm_uses = None; device = None; typed_repl = false; from_hir = false; analyse = false } in
+            vm_run = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false } in
   let cpp_only x =
     List.mem x [ "--release"; "--size"; "--dev"; "--static-cxx"; "--debug-checks"; "--shipping"; "--gc"; "--no-debug"; "--modules"; "--no-modules"; "--assert-ranges"; "--no-eager-free"; "--timings"; "--explain" ]
     || String.starts_with ~prefix:"--threads=" x || String.starts_with ~prefix:"--size=" x in
@@ -259,6 +275,7 @@ let parse_opts args =
     | "--int" :: s :: rest -> o.int_size <- with_size o.int_size (int_size s); go rest
     | "--no-bigint" :: rest -> o.int_size <- with_size o.int_size Syntax.Int_mode.Native; go rest
     | "--native-bits" :: (("32" | "64") as n) :: rest -> Syntax.Int_mode.native_bits := int_of_string n; go rest
+    | x :: rest when dynamic_option x <> None -> o.dynamic <- dynamic_option x; go rest
     | "--threads=racy" :: rest -> Syntax.Threads.racy := true; go rest
     | "--threads=atomic" :: rest -> Syntax.Threads.racy := false; go rest
     | "--threads=always" :: rest -> Syntax.Threads.always := true; go rest   (* (a test's: Syntax.Threads.always) *)
@@ -345,7 +362,9 @@ let () =
        over each program, and the hints it filled written into its modules; --check lists the
        files that lack hints (exit 1), --diff prints the change *)
     let check = List.mem "--check" rest and diff = List.mem "--diff" rest in
+    let dynamic = List.find_map dynamic_option rest in
     let rec opts project = function
+      | x :: r when dynamic_option x <> None -> opts project r
       | "--project" :: p :: r -> opts (Some p) r
       | "--record" :: f :: r -> Semantic.Infer.record_file := Some f; opts project r
       | ("--check" | "--diff") :: r -> opts project r
@@ -356,7 +375,7 @@ let () =
     if files = [] then (prerr_string usage; exit 2);
     try
 
-      let changed = Driver.Annotate.run ?project ~check ~diff files in
+      let changed = Driver.Annotate.run ?project ?dynamic ~check ~diff files in
       if (check || diff) && changed > 0 then
         prerr_endline (Printf.sprintf "%d file%s would be annotated" changed (if changed = 1 then "" else "s"));
       exit (if (check || diff) && changed > 0 then 1 else 0)
@@ -508,6 +527,10 @@ let () =
     prerr_endline "--int and --no-bigint are of a program's check: its HIR says what int is";
     exit 2
   end;
+  if o.from_hir && o.dynamic <> None then begin
+    prerr_endline "--dynamic is of a program's check: its HIR says which modules are dynamic code";
+    exit 2
+  end;
   if o.analyse && not (cmd = "hir" && o.from_hir) then begin
     prerr_endline "--analyse goes with hir --from-hir (a program just checked is analysed)";
     exit 2
@@ -523,6 +546,7 @@ let () =
         else Semantic.Relations.program p ~text:Semantic.Ranges.source_text;   (* the ranges, which the writer asks, read them *)
         (Some p, source) in
     let project = Semantic.Project.load ?project:o.project file in
+    let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
     if program = None then begin
       if project.host_threads then Semantic.Relations.host_threads := true;
       match o.int_size, project.int_size with
@@ -546,6 +570,7 @@ let () =
             | u :: _ -> set_binary_mode_out stdout true; print_string (Semantic.Infer.annotated_source r u)
             | [] -> ())
        | None -> ());
+      if o.show_inferred then List.iter print_endline (Semantic.Anys_report.lines p);
       if o.emit_annotated then exit 0;
       (* a program of several modules: each module's lines under its name *)
       if o.effects then

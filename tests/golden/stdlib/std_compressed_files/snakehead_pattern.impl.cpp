@@ -297,7 +297,7 @@ Piece* _set(snakehead::str stuff)
         snakehead::shadow::root<6>(snk_roots_, k_range_1);
         for (; k_range_1.next(k); ) {
             snakehead::shadow::root<5>(snk_roots_, k);
-            snakehead::shadow::root<6>(snk_roots_, k_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, k_range_1);
             snakehead::str chunk = chunks.unchecked(k.value());
             snakehead::shadow::root<7>(snk_roots_, chunk);
             std::int64_t start = (k > 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
@@ -364,7 +364,7 @@ bool match_from(snakehead::list<snakehead::str> names, snakehead::Int i,
                 snakehead::shadow::root<6>(snk_roots_, j);
                 for (; j_range_1.next(j); ) {
                     snakehead::shadow::root<6>(snk_roots_, j);
-                    snakehead::shadow::root<5>(snk_roots_, j_range_1);
+                    snakehead::shadow::root_moved<5>(snk_roots_, j_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(173);
                     // L175: if not (j == i + 1 and not names[i]) and match_from(names, j, parts, k + 1):

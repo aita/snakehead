@@ -27,17 +27,17 @@ f 79 85 31 level
 90 36 self.stores += 10
 91 37 self._level = value
 108 40 def store(o: Any, value: Any) -> None:
-116 41 o.level = value
-f 109 121 40 store
-124 44 def by_name(o: Any, name: str, value: Any) -> None:
-133 45 setattr(o, name, value)
-f 125 140 44 by_name
-143 48 def row(n: int) -> Any:
-149 49 return tuple([i * i if i % 2 else str(i) for i in range(n)])
-f 144 205 48 row
-208 52 def other(n: int) -> Any:
-215 53 return [n] if n else None
-f 209 216 52 other
+114 41 o.level = value
+f 109 117 40 store
+120 44 def by_name(o: Any, name: str, value: Any) -> None:
+129 45 setattr(o, name, value)
+f 121 136 44 by_name
+139 48 def row(n: int) -> Any:
+145 49 return tuple([i * i if i % 2 else str(i) for i in range(n)])
+f 140 201 48 row
+204 52 def other(n: int) -> Any:
+211 53 return [n] if n else None
+f 205 212 52 other
 file dynprop.cppm dynprop.py
 0 86 main()
 66 71 b.anything = lambda x: x

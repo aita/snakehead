@@ -106,6 +106,11 @@ struct ListObject : ContainerObject {
         const std::size_t end = left / 8 > max_marks ? from + static_cast<std::size_t>(max_marks) * 8 : items.size();
         std::size_t i = from;
         while (i < end) {
+            if constexpr (requires(const T* p) { T::past_numbers(p, p); }) {
+                i = static_cast<std::size_t>(T::past_numbers(&items[i], &items[0] + end) - &items[0]);
+                if (i == end)
+                    break;
+            }
             trace(t, detail::ListSlot<T>::get(items[i]));
             ++i;
             if (t.marks() - start >= max_marks)

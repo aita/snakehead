@@ -1707,7 +1707,7 @@ void _drop_marks(State* st, std::int64_t lastmark)
         snakehead::shadow::root<4>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
-            snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, _range_1);
             snakehead::load(st->saved).pop();
             SNK_CHECK(898);
         }

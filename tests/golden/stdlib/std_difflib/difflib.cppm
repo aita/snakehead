@@ -480,6 +480,8 @@ struct SequenceMatcher_get_grouped_opcodes final : snakehead::Generator<snakehea
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
+    static inline constinit const snakehead::dyn::Site site_append_1{"append"};
+    static inline constinit const snakehead::dyn::Site site_append_2{"append"};
     SequenceMatcher* self = nullptr;
     snakehead::Int n;
     snakehead::Any codes;
@@ -891,6 +893,7 @@ struct diff_bytes final : snakehead::Generator<snakehead::bytes, snakehead::None
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
+    static inline constinit const snakehead::dyn::Site site_encode_1{"encode"};
     snakehead::Any dfunc;
     snakehead::Any a;
     snakehead::Any b;
@@ -963,6 +966,19 @@ struct _line_iterator final : snakehead::Generator<snakehead::Any, snakehead::No
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
+    static inline constinit const snakehead::dyn::Site site_append_1{"append"};
+    static inline constinit const snakehead::dyn::Site site_startswith_1{"startswith"};
+    static inline constinit const snakehead::dyn::Site site_startswith_2{"startswith"};
+    static inline constinit const snakehead::dyn::Site site_startswith_3{"startswith"};
+    static inline constinit const snakehead::dyn::Site site_startswith_4{"startswith"};
+    static inline constinit const snakehead::dyn::Site site_startswith_5{"startswith"};
+    static inline constinit const snakehead::dyn::Site site_startswith_6{"startswith"};
+    static inline constinit const snakehead::dyn::Site site_startswith_7{"startswith"};
+    static inline constinit const snakehead::dyn::Site site_startswith_8{"startswith"};
+    static inline constinit const snakehead::dyn::Site site_startswith_9{"startswith"};
+    static inline constinit const snakehead::dyn::Site site_startswith_10{"startswith"};
+    static inline constinit const snakehead::dyn::Site site_startswith_11{"startswith"};
+    static inline constinit const snakehead::dyn::Site site_startswith_12{"startswith"};
     snakehead::Any diff_lines_iterator;
     snakehead::Any lines;
     snakehead::Any num_lines;
@@ -1067,6 +1083,10 @@ struct _line_pair_iterator final : snakehead::Generator<snakehead::Any, snakehea
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
+    static inline constinit const snakehead::dyn::Site site_append_1{"append"};
+    static inline constinit const snakehead::dyn::Site site_append_2{"append"};
+    static inline constinit const snakehead::dyn::Site site_pop_1{"pop"};
+    static inline constinit const snakehead::dyn::Site site_pop_2{"pop"};
     snakehead::Any line_iterator;
     snakehead::Any fromlines;
     snakehead::Any tolines;
@@ -1420,6 +1440,8 @@ struct Differ_Zuqformat final : snakehead::Generator<snakehead::Any, snakehead::
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
+    static inline constinit const snakehead::dyn::Site site_rstrip_1{"rstrip"};
+    static inline constinit const snakehead::dyn::Site site_rstrip_2{"rstrip"};
     Differ* self = nullptr;
     snakehead::Any aline;
     snakehead::Any bline;
@@ -1459,6 +1481,13 @@ struct Differ_Zufancy_replace final : snakehead::Generator<snakehead::Any, snake
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     void close_dropped() override { snakehead::close_generator(this); }
+    static inline constinit const snakehead::dyn::Site site_real_quick_ratio_1{"real_quick_ratio"};
+    static inline constinit const snakehead::dyn::Site site_quick_ratio_1{"quick_ratio"};
+    static inline constinit const snakehead::dyn::Site site_ratio_1{"ratio"};
+    static inline constinit const snakehead::dyn::Site site_set_seq2_1{"set_seq2"};
+    static inline constinit const snakehead::dyn::Site site_set_seq1_1{"set_seq1"};
+    static inline constinit const snakehead::dyn::Site site_set_seqs_1{"set_seqs"};
+    static inline constinit const snakehead::dyn::Site site_opcodes_1{"_opcodes"};
     Differ* self = nullptr;
     snakehead::Any a;
     snakehead::Any alo;
@@ -1531,66 +1560,66 @@ struct Differ_Zufancy_replace final : snakehead::Generator<snakehead::Any, snake
     snakehead::Any tmp_28;
     snakehead::Any tmp_29;
     std::pair<snakehead::Any, snakehead::Any> values_1;
-    snakehead::Any tmp_76;
-    snakehead::Int tmp_77;
+    snakehead::Any tmp_30;
+    snakehead::Int tmp_31;
     snakehead::Int _dyn_j_969_8_from_1;
-    snakehead::Any tmp_78;
-    snakehead::Int tmp_79;
+    snakehead::Any tmp_32;
+    snakehead::Int tmp_33;
     snakehead::Int _dyn_j_969_8_to_1;
     snakehead::RangeLoop<true> _dyn_j_969_8_range_1;
-    snakehead::Any tmp_30;
-    snakehead::Any tmp_31;
-    snakehead::Any tmp_32;
-    snakehead::Any tmp_33;
     snakehead::Any tmp_34;
     snakehead::Any tmp_35;
     snakehead::Any tmp_36;
     snakehead::Any tmp_37;
     snakehead::Any tmp_38;
-    bool tmp_39;
-    snakehead::Iterator<snakehead::Any>* tmp_40 = nullptr;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    snakehead::Any tmp_39;
+    snakehead::Any tmp_40;
     snakehead::Any tmp_41;
     snakehead::Any tmp_42;
     bool tmp_43;
-    bool and_1;
-    snakehead::Any tmp_44;
-    bool tmp_45;
+    snakehead::Iterator<snakehead::Any>* tmp_44 = nullptr;
+    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    snakehead::Any tmp_45;
     snakehead::Any tmp_46;
     bool tmp_47;
+    bool and_1;
     snakehead::Any tmp_48;
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_2;
-    snakehead::Any tmp_49;
+    bool tmp_49;
     snakehead::Any tmp_50;
-    std::pair<snakehead::Any, snakehead::Any> values_3;
     bool tmp_51;
-    snakehead::Any tmp_73;
     snakehead::Any tmp_52;
-    snakehead::Iterator<snakehead::Any>* tmp_53 = nullptr;
+    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_2;
+    snakehead::Any tmp_53;
+    snakehead::Any tmp_54;
+    std::pair<snakehead::Any, snakehead::Any> values_3;
+    bool tmp_55;
+    snakehead::Any tmp_77;
+    snakehead::Any tmp_56;
+    snakehead::Iterator<snakehead::Any>* tmp_57 = nullptr;
     snakehead::Iterator<snakehead::Any>* generator_2 = nullptr;
     std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any> values_4;
-    snakehead::Any tmp_54;
-    snakehead::Any tmp_55;
-    std::pair<snakehead::Any, snakehead::Any> values_5;
-    bool tmp_56;
-    bool tmp_61;
-    bool tmp_64;
-    bool tmp_67;
-    snakehead::Any tmp_72;
-    snakehead::Any tmp_68;
-    snakehead::Any tmp_69;
-    snakehead::Any tmp_70;
-    snakehead::Any tmp_71;
-    snakehead::Any tmp_65;
-    snakehead::Any tmp_66;
-    snakehead::Any tmp_62;
-    snakehead::Any tmp_63;
-    snakehead::Any tmp_57;
     snakehead::Any tmp_58;
     snakehead::Any tmp_59;
-    snakehead::Any tmp_60;
+    std::pair<snakehead::Any, snakehead::Any> values_5;
+    bool tmp_60;
+    bool tmp_65;
+    bool tmp_68;
+    bool tmp_71;
+    snakehead::Any tmp_76;
+    snakehead::Any tmp_72;
+    snakehead::Any tmp_73;
     snakehead::Any tmp_74;
     snakehead::Any tmp_75;
+    snakehead::Any tmp_69;
+    snakehead::Any tmp_70;
+    snakehead::Any tmp_66;
+    snakehead::Any tmp_67;
+    snakehead::Any tmp_61;
+    snakehead::Any tmp_62;
+    snakehead::Any tmp_63;
+    snakehead::Any tmp_64;
+    snakehead::Any tmp_78;
+    snakehead::Any tmp_79;
     std::pair<snakehead::Any, snakehead::Any> values_6;
     ::snk::difflib::Differ_Zufancy_helper* inner_1 = nullptr;
     ::snk::difflib::Differ_Zuqformat* inner_2 = nullptr;
@@ -1619,6 +1648,7 @@ struct Differ_compare final : snakehead::Generator<snakehead::str, snakehead::No
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
+    static inline constinit const snakehead::dyn::Site site_opcodes_1{"_opcodes"};
     Differ* self = nullptr;
     snakehead::Any a;
     snakehead::Any b;
@@ -1696,6 +1726,8 @@ struct HtmlDiff_Zuline_wrapper final : snakehead::Generator<snakehead::Any, snak
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
+    static inline constinit const snakehead::dyn::Site site_pop_1{"pop"};
+    static inline constinit const snakehead::dyn::Site site_pop_2{"pop"};
     HtmlDiff* self = nullptr;
     snakehead::Any diffs;
     snakehead::Any fromdata;
@@ -1939,10 +1971,10 @@ inline const bool snk_dyn_Match_registered_ = snakehead::dyn::register_class(&sn
 
 // the names of class SequenceMatcher for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_SequenceMatcher_fields_[] = {
-    {"isjunk", [](snakehead::Object* o) -> snakehead::Any { return static_cast<SequenceMatcher*>(o)->isjunk; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<SequenceMatcher*>(o)->isjunk = snakehead::stored<snakehead::Any>(o, v); }},
-    {"a", [](snakehead::Object* o) -> snakehead::Any { return static_cast<SequenceMatcher*>(o)->a; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<SequenceMatcher*>(o)->a = snakehead::stored<snakehead::Any>(o, v); }},
-    {"b", [](snakehead::Object* o) -> snakehead::Any { return static_cast<SequenceMatcher*>(o)->b; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<SequenceMatcher*>(o)->b = snakehead::stored<snakehead::Any>(o, v); }},
-    {"autojunk", [](snakehead::Object* o) -> snakehead::Any { return static_cast<SequenceMatcher*>(o)->autojunk; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<SequenceMatcher*>(o)->autojunk = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("isjunk", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<SequenceMatcher*>(o)->isjunk; }),
+    snakehead::dyn::any_field("a", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<SequenceMatcher*>(o)->a; }),
+    snakehead::dyn::any_field("b", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<SequenceMatcher*>(o)->b; }),
+    snakehead::dyn::any_field("autojunk", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<SequenceMatcher*>(o)->autojunk; }),
 };
 inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params0_[] = {{"isjunk", 0, true}, {"a", 0, true}, {"b", 0, true}, {"autojunk", 0, true}};
 inline const snakehead::dyn::Param snk_dyn_SequenceMatcher_params1_[] = {{"a", 0, false}, {"b", 0, false}};
@@ -1973,8 +2005,8 @@ inline const bool snk_dyn_SequenceMatcher_registered_ = snakehead::dyn::register
 
 // the names of class Differ for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Differ_fields_[] = {
-    {"linejunk", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Differ*>(o)->linejunk; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Differ*>(o)->linejunk = snakehead::stored<snakehead::Any>(o, v); }},
-    {"charjunk", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Differ*>(o)->charjunk; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Differ*>(o)->charjunk = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("linejunk", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Differ*>(o)->linejunk; }),
+    snakehead::dyn::any_field("charjunk", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Differ*>(o)->charjunk; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Differ_params0_[] = {{"linejunk", 0, true}, {"charjunk", 0, true}};
 inline const snakehead::dyn::Param snk_dyn_Differ_params1_[] = {{"a", 0, false}, {"b", 0, false}};
@@ -1998,10 +2030,10 @@ inline const bool snk_dyn_Differ_registered_ = snakehead::dyn::register_class(&s
 
 // the names of class HtmlDiff for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_HtmlDiff_fields_[] = {
-    {"_tabsize", [](snakehead::Object* o) -> snakehead::Any { return static_cast<HtmlDiff*>(o)->_tabsize; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<HtmlDiff*>(o)->_tabsize = snakehead::stored<snakehead::Any>(o, v); }},
-    {"_wrapcolumn", [](snakehead::Object* o) -> snakehead::Any { return static_cast<HtmlDiff*>(o)->_wrapcolumn; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<HtmlDiff*>(o)->_wrapcolumn = snakehead::stored<snakehead::Any>(o, v); }},
-    {"_linejunk", [](snakehead::Object* o) -> snakehead::Any { return static_cast<HtmlDiff*>(o)->_linejunk; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<HtmlDiff*>(o)->_linejunk = snakehead::stored<snakehead::Any>(o, v); }},
-    {"_charjunk", [](snakehead::Object* o) -> snakehead::Any { return static_cast<HtmlDiff*>(o)->_charjunk; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<HtmlDiff*>(o)->_charjunk = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_tabsize", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HtmlDiff*>(o)->_tabsize; }),
+    snakehead::dyn::any_field("_wrapcolumn", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HtmlDiff*>(o)->_wrapcolumn; }),
+    snakehead::dyn::any_field("_linejunk", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HtmlDiff*>(o)->_linejunk; }),
+    snakehead::dyn::any_field("_charjunk", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<HtmlDiff*>(o)->_charjunk; }),
 };
 inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params0_[] = {{"tabsize", 0, true}, {"wrapcolumn", 0, true}, {"linejunk", 0, true}, {"charjunk", 0, true}};
 inline const snakehead::dyn::Param snk_dyn_HtmlDiff_params1_[] = {{"fromlines", 0, false}, {"tolines", 0, false}, {"fromdesc", 0, true}, {"todesc", 0, true}, {"context", 0, true}, {"numlines", 0, true}, {"charset", 2, true}};

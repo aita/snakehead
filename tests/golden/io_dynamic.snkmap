@@ -2262,30 +2262,29 @@ l 1431 1449
 1577 19 from io import open as fdopen
 file io_dynamic.cppm io_dynamic.py
 file io_dynamic.impl.cpp io_dynamic.py
-26 7 def write(p, text):
-36 8 return open(p, "w").write(text)
-f 27 73 7 write
-76 11 def read(p):
-84 12 return open(p).read()
-f 77 113 11 read
-116 15 def attempt(p, mode):
-129 16 try:
-133 17 open(p, mode)
-l 130 160
-162 19 return str(e)
-l 161 166
-167 16 try:
-171 20 return "opened"
-f 117 172 15 attempt
-175 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
-186 4 import os
-189 0 
-191 23 os.makedirs("build", exist_ok=True)
-194 24 place = "build/io_dynamic.tmp"
-197 25 print(write(place, "one\ntwo\n"), read(place), os.path.getsize(place), os.path.basename(place))
-233 26 print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
-260 27 print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
-292 28 os.remove(place)
-300 29 print(os.path.exists(place))
-f 176 332 1 <module>
-335 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
+25 7 def write(p, text):
+37 8 return open(p, "w").write(text)
+f 26 63 7 write
+66 11 def read(p):
+76 12 return open(p).read()
+f 67 103 11 read
+106 15 def attempt(p, mode):
+119 16 try:
+123 17 open(p, mode)
+l 120 139
+141 19 return str(e)
+l 140 144
+145 16 try:
+148 20 return "opened"
+f 107 149 15 attempt
+152 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
+161 4 import os
+164 23 os.makedirs("build", exist_ok=True)
+167 24 place = "build/io_dynamic.tmp"
+169 25 print(write(place, "one\ntwo\n"), read(place), os.path.getsize(place), os.path.basename(place))
+188 26 print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
+212 27 print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
+237 28 os.remove(place)
+241 29 print(os.path.exists(place))
+f 153 247 1 <module>
+250 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""

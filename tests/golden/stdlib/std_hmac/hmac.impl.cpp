@@ -68,8 +68,7 @@ void HMAC::init_(snakehead::bytes key, std::variant<snakehead::bytes, std::monos
     snakehead::shadow::root<1>(snk_roots_, key);
     snakehead::shadow::root<2>(snk_roots_, msg);
     snakehead::shadow::root<3>(snk_roots_, digestmod);
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                              {digestmod}));
+    bool tmp_1 = snakehead::dyn::truth(digestmod);
     SNK_CHECK(83);
     if (!tmp_1) {
         // L84: raise TypeError("Missing required argument 'digestmod'.")
@@ -137,44 +136,41 @@ void HMAC::update(snakehead::bytes msg)
 HMAC* HMAC::copy()
 {
     SNK_LIB_FRAME(HMAC*);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, HMAC*, ::snk::hashlib::Hash_*,
-              ::snk::hashlib::Hash_*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::Any other = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<1>(snk_roots_, other);
+    static constinit const snakehead::dyn::Site site_inner_1{"_inner"};
+    static constinit const snakehead::dyn::Site site_outer_1{"_outer"};
+    static constinit const snakehead::dyn::Site site_digest_size_1{"digest_size"};
+    snakehead::Any other = snakehead::dyn::unbound();
     SNK_CHECK(107);
     // L111: other = HMAC(b"", None, self._inner.name)
+    SNK_ROOTS(snakehead::ctx(), snakehead::Any, ::snk::hashlib::Hash_*, ::snk::hashlib::Hash_*);
+    snakehead::shadow::root<0>(snk_roots_, other);
     HMAC* hmac_1 = snakehead::init_rooted(snakehead::make<HMAC>(), snakehead::bytes_literal<"">(),
                                           std::variant<snakehead::bytes,
                                           std::monostate>{std::in_place_index<1>},
                                           snakehead::box(_inner->name));
-    snakehead::shadow::root<2>(snk_roots_, hmac_1);
     SNK_CHECK(111);
-    snakehead::shadow::root<1>(snk_roots_, other = snakehead::box(hmac_1));
-    snakehead::shadow::root<2>(snk_roots_, hmac_1);
+    snakehead::shadow::root<0>(snk_roots_, other = snakehead::box(hmac_1));
     // L112: other._inner = self._inner.copy()
     ::snk::hashlib::Hash_* copy_1 = _inner->copy();
-    snakehead::shadow::root<3>(snk_roots_, copy_1);
+    snakehead::shadow::root<1>(snk_roots_, copy_1);
     SNK_CHECK(112);
-    snakehead::dyn::eval(snakehead::dyn::Op(35), "_inner", {other, snakehead::box(copy_1)});
-    snakehead::shadow::root<3>(snk_roots_, copy_1);
+    snakehead::dyn::setattr(site_inner_1, other, snakehead::box(copy_1));
+    snakehead::shadow::root<1>(snk_roots_, copy_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(112);
     // L113: other._outer = self._outer.copy()
     ::snk::hashlib::Hash_* copy_2 = _outer->copy();
-    snakehead::shadow::root<4>(snk_roots_, copy_2);
+    snakehead::shadow::root<2>(snk_roots_, copy_2);
     SNK_CHECK(113);
-    snakehead::dyn::eval(snakehead::dyn::Op(35), "_outer", {other, snakehead::box(copy_2)});
-    snakehead::shadow::root<4>(snk_roots_, copy_2);
-    SNK_CHECK(113);
-    snakehead::dyn::eval(snakehead::dyn::Op(35), "digest_size",
-                         {other, snakehead::box(digest_size)});
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::dyn::setattr(site_outer_1, other, snakehead::box(copy_2));
+    snakehead::shadow::root<2>(snk_roots_, copy_2);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(113);
+    snakehead::dyn::setattr(site_digest_size_1, other, snakehead::box(digest_size));
     SNK_CHECK(114);
     // L115: return other
     HMAC* tmp_1 = snakehead::dyn::to_object<HMAC>(other, false);
-    snakehead::shadow::root<1>(snk_roots_, other);
+    snakehead::shadow::root<0>(snk_roots_, other);
     SNK_CHECK(115);
     return tmp_1;
 }
@@ -183,31 +179,28 @@ HMAC* HMAC::copy()
 snakehead::bytes HMAC::digest()
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, ::snk::hashlib::Hash_*,
-              snakehead::bytes);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::Any h = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<1>(snk_roots_, h);
+    static constinit const snakehead::dyn::Site site_update_1{"update"};
+    static constinit const snakehead::dyn::Site site_digest_1{"digest"};
+    snakehead::Any h = snakehead::dyn::unbound();
     SNK_CHECK(118);
     // L124: h = self._outer.copy()
+    SNK_ROOTS(snakehead::ctx(), snakehead::Any, snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, h);
     ::snk::hashlib::Hash_* copy_1 = _outer->copy();
-    snakehead::shadow::root<2>(snk_roots_, copy_1);
     SNK_CHECK(124);
-    snakehead::shadow::root<1>(snk_roots_, h = snakehead::box(copy_1));
-    snakehead::shadow::root<2>(snk_roots_, copy_1);
+    snakehead::shadow::root<0>(snk_roots_, h = snakehead::box(copy_1));
     // L125: h.update(self._inner.digest())
     snakehead::bytes digest_1 = _inner->digest(std::variant<snakehead::Int,
                                                std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<3>(snk_roots_, digest_1);
+    snakehead::shadow::root<1>(snk_roots_, digest_1);
     SNK_CHECK(125);
-    snakehead::dyn::eval(snakehead::dyn::Op(36), "update", {h, snakehead::box(digest_1)});
-    snakehead::shadow::root<3>(snk_roots_, digest_1);
+    snakehead::dyn::callmethod(site_update_1, h, {snakehead::box(digest_1)});
+    snakehead::shadow::root<1>(snk_roots_, digest_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(125);
     // L126: return h.digest()
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "digest", {h});
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_digest_1, h, {});
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(126);
     snakehead::bytes tmp_2 = snakehead::dyn::to_bytes(tmp_1);
     SNK_CHECK(126);
@@ -251,14 +244,14 @@ namespace snk::hmac {
 bool compare_digest(snakehead::Any a, snakehead::Any b)
 {
     SNK_LIB_FRAME(bool);
+    snakehead::Any x = snakehead::dyn::unbound();
+    SNK_CHECK(36);
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b), snakehead::Any, snakehead::str,
               snakehead::str, snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::Any,
               snakehead::str, snakehead::Any, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::Any x = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<2>(snk_roots_, x);
-    SNK_CHECK(36);
     if (snakehead::any_is_str(a) && snakehead::any_is_str(b)) {
         snakehead::shadow::root<0>(snk_roots_, a);
         snakehead::shadow::root<1>(snk_roots_, b);
@@ -308,23 +301,22 @@ bool compare_digest(snakehead::Any a, snakehead::Any b)
             snakehead::shadow::root<2>(snk_roots_, x = _dyn_x_52_4);
             // L53: if not isinstance(x, (bytes, bytearray)):
             //          raise TypeError(f"a bytes-like object is required, not '{type(x).__name__}'")
-            bool tmp_7 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(49),
-                                                                      "isinstance_builtin",
-                                                                      {x, snakehead::box(snakehead::str("bytes"))}));
+            bool tmp_7 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(49),
+                                                                     "isinstance_builtin",
+                                                                     {x, snakehead::box(snakehead::str("bytes"))}));
             SNK_CHECK(53);
             bool or_2 = tmp_7;
             if (!or_2) {
-                bool tmp_8 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(49),
-                                                                          "isinstance_builtin",
-                                                                          {x, snakehead::box(snakehead::str("bytearray"))}));
+                bool tmp_8 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(49),
+                                                                         "isinstance_builtin",
+                                                                         {x, snakehead::box(snakehead::str("bytearray"))}));
                 SNK_CHECK(53);
                 or_2 = tmp_8;
             }
             if (!or_2) {
                 // L54: raise TypeError(f"a bytes-like object is required, not '{type(x).__name__}'")
-                snakehead::str tmp_9 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(49),
-                                                                                   "typename",
-                                                                                   {x}));
+                snakehead::str tmp_9 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(49),
+                                                                                  "typename", {x}));
                 snakehead::shadow::root<8>(snk_roots_, tmp_9);
                 SNK_CHECK(54);
                 SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("a bytes-like object is required, not '", tmp_9, "'"))),
@@ -333,14 +325,14 @@ bool compare_digest(snakehead::Any a, snakehead::Any b)
         }
     }
     // L55: return _same(bytes(a), bytes(b))
-    snakehead::Any tmp_10 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes", {a});
+    snakehead::Any tmp_10 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes", {a});
     snakehead::shadow::root<9>(snk_roots_, tmp_10);
     SNK_CHECK(55);
     snakehead::bytes tmp_11 = snakehead::dyn::to_bytes(tmp_10);
     snakehead::shadow::root<10>(snk_roots_, tmp_11);
     snakehead::shadow::root<9>(snk_roots_, tmp_10);
     SNK_CHECK(55);
-    snakehead::Any tmp_12 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bytes", {b});
+    snakehead::Any tmp_12 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes", {b});
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(55);
@@ -373,8 +365,7 @@ namespace snk::hmac {
         snakehead::shadow::root<0>(snk_roots_, digestmod);
     }
     // L61: made: hashlib._Hash = digestmod(data)
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
-                                                {digestmod, snakehead::box(data)});
+    snakehead::Any tmp_2 = snakehead::dyn::call(digestmod, {snakehead::box(data)});
     snakehead::shadow::root<1>(snk_roots_, data);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);

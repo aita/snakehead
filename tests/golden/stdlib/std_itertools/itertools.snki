@@ -52,4 +52,4 @@ def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T
 def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: generator; may raise IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes self
 def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes self, id
 def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes self
-cpp-interface 8e024501defe41300f93b6fd5791db34
+cpp-interface 116110bf4652933ab89933d6ba5a478a

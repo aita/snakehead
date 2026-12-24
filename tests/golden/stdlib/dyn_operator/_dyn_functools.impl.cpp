@@ -27,27 +27,27 @@ namespace snk::_dyn_functools {
 snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehead::Any initial)
 {
     SNK_LIB_FRAME(snakehead::Any);
+    snakehead::Any it = snakehead::dyn::unbound();
+    SNK_CHECK(17);
+    snakehead::Any value = snakehead::dyn::unbound();
+    SNK_CHECK(17);
+    snakehead::Any element = snakehead::dyn::unbound();
+    SNK_CHECK(17);
+    // L16: _missing, /):
     SNK_ROOTS(snakehead::ctx(), decltype(function), decltype(iterable), decltype(initial),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*);
+              snakehead::Iterator<snakehead::Any>*);
     snakehead::shadow::root<0>(snk_roots_, function);
     snakehead::shadow::root<1>(snk_roots_, iterable);
     snakehead::shadow::root<2>(snk_roots_, initial);
-    snakehead::Any it = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<3>(snk_roots_, it);
-    SNK_CHECK(17);
-    snakehead::Any value = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<4>(snk_roots_, value);
-    SNK_CHECK(17);
-    snakehead::Any element = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<5>(snk_roots_, element);
-    SNK_CHECK(17);
-    // L16: _missing, /):
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "omitted", {});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "omitted", {});
     snakehead::shadow::root<6>(snk_roots_, tmp_1);
     SNK_CHECK(16);
-    bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(21), "",
-                                                              {initial, tmp_1}));
+    bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
+                                                             {initial, tmp_1}));
     SNK_CHECK(16);
     if (tmp_2) {
         snakehead::shadow::root<2>(snk_roots_,
@@ -57,7 +57,7 @@ snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehea
         [&] {
             SNK_LIB_FRAME(void);
             // L19: it = iter(iterable)
-            snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "iter", {iterable});
+            snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter", {iterable});
             SNK_CHECK(19);
             snakehead::shadow::root<3>(snk_roots_, it = tmp_3);
         },
@@ -74,17 +74,17 @@ snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehea
     //              raise TypeError("reduce() of empty iterable with no initial value")
     //      else:
     //          value = initial
-    bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(21), "",
-                                                              {initial, ::snk::_dyn_functools::_missing}));
+    bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
+                                                             {initial, ::snk::_dyn_functools::_missing}));
     SNK_CHECK(22);
     if (tmp_4) {
         snakehead::shadow::root<4>(snk_roots_,
-                                   value = snakehead::dyn::eval(snakehead::dyn::Op(42), "", {it, ::snk::_dyn_functools::_missing}));
+                                   value = snakehead::dyn::run(snakehead::dyn::Op(42), "", {it, ::snk::_dyn_functools::_missing}));
         SNK_CHECK(23);
         // L24: if value is _missing:
         //          raise TypeError("reduce() of empty iterable with no initial value")
-        bool tmp_5 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(21), "",
-                                                                  {value, ::snk::_dyn_functools::_missing}));
+        bool tmp_5 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
+                                                                 {value, ::snk::_dyn_functools::_missing}));
         SNK_CHECK(24);
         if (tmp_5) {
             // L25: raise TypeError("reduce() of empty iterable with no initial value")
@@ -98,18 +98,21 @@ snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehea
     snakehead::shadow::root<7>(snk_roots_, _dyn_element_28_4);
     // L28: for element in it:
     //          value = function(value, element)
-    snakehead::Iterator<snakehead::Any>* tmp_6 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
-                                                                                              "",
-                                                                                              {it}));
-    snakehead::shadow::root<8>(snk_roots_, tmp_6);
+    snakehead::Iterator<snakehead::Any>* tmp_6 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
+                                                                                             "",
+                                                                                             {it}));
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(28);
     snakehead::Iterator<snakehead::Any>* generator_1 = tmp_6;
-    snakehead::shadow::root<9>(snk_roots_, generator_1);
+    snakehead::shadow::root<8>(snk_roots_, generator_1);
     while (generator_1->next(_dyn_element_28_4)) {
         snakehead::shadow::root<7>(snk_roots_, _dyn_element_28_4);
         snakehead::shadow::root<5>(snk_roots_, element = _dyn_element_28_4);
         snakehead::shadow::root<4>(snk_roots_,
-                                   value = snakehead::dyn::eval(snakehead::dyn::Op(37), "", {function, value, element}));
+                                   value = snakehead::dyn::call(function, {value, element}));
         SNK_CHECK(29);
     }
     snakehead::shadow::root<7>(snk_roots_, _dyn_element_28_4);
@@ -126,14 +129,14 @@ void snk_h_top()
     ::snk::_dyn_functools::snk_u_Zudyndef_reduceZd_initial = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     ::snk::_dyn_functools::_kwd_mark = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     // L13: _missing = object()
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "object", {});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "object", {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(13);
     ::snk::_dyn_functools::_missing = snakehead::stored_global<snakehead::Any>(tmp_1);
     SNK_CHECK(13);
     ::snk::_dyn_functools::snk_u_Zudyndef_reduceZd_initial = snakehead::stored_global<snakehead::Any>(::snk::_dyn_functools::_missing);
     // L33: _kwd_mark = (object(),)
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "object", {});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "object", {});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(33);

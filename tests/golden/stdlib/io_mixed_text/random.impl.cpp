@@ -394,7 +394,7 @@ snakehead::bytes Random::randbytes(snakehead::Int n)
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             out_.append(snakehead::small(static_cast<std::int64_t>(value.low_bits() & 255ULL)));
             snakehead::shadow::root<1>(snk_roots_,
                                        value = snakehead::rshift(value, snakehead::Int(8)));
@@ -452,7 +452,7 @@ snakehead::bytes Random::_bytes_of_words(snakehead::Int n)
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
             for (; i_range_1.next(i_big_1); ) {
                 snakehead::shadow::root<5>(snk_roots_, i_big_1);
-                snakehead::shadow::root<4>(snk_roots_, i_range_1);
+                snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
                 out_.append(snakehead::small(static_cast<std::int64_t>(snakehead::fixed_and<std::uint32_t>(r,
                                                                                                            static_cast<std::uint32_t>(255)))));
                 r = snakehead::fixed_rshift<std::uint32_t>(r, snakehead::Int(8).value());
@@ -523,7 +523,7 @@ snakehead::Int Random::_step_below(snakehead::Int start, std::uint64_t last, std
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
             for (; i_range_1.next(i_big_1); ) {
                 snakehead::shadow::root<5>(snk_roots_, i_big_1);
-                snakehead::shadow::root<4>(snk_roots_, i_range_1);
+                snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
                 // L232: w = u64(self._next())
                 std::uint32_t _next_1 = _next();
                 SNK_CHECK(232);
@@ -807,7 +807,7 @@ snakehead::list<snakehead::Int> Random::_sample_indices(snakehead::Int n, snakeh
             snakehead::shadow::root<11>(snk_roots_, snk_h_elt_305_24_big_1);
             for (; snk_h_elt_305_24_range_1.next(snk_h_elt_305_24_big_1); ) {
                 snakehead::shadow::root<11>(snk_roots_, snk_h_elt_305_24_big_1);
-                snakehead::shadow::root<10>(snk_roots_, snk_h_elt_305_24_range_1);
+                snakehead::shadow::root_moved<10>(snk_roots_, snk_h_elt_305_24_range_1);
                 snk_h_comp_305_24.append(snk_h_elt_305_24_big_1);
             }
         } else {
@@ -841,7 +841,7 @@ snakehead::list<snakehead::Int> Random::_sample_indices(snakehead::Int n, snakeh
             snakehead::shadow::root<16>(snk_roots_, i_big_1);
             for (; i_range_1.next(i_big_1); ) {
                 snakehead::shadow::root<16>(snk_roots_, i_big_1);
-                snakehead::shadow::root<15>(snk_roots_, i_range_1);
+                snakehead::shadow::root_moved<15>(snk_roots_, i_range_1);
                 snakehead::shadow::root<6>(snk_roots_,
                                            j = _randbelow(snakehead::small(n.value() - i_big_1.value())));
                 SNK_CHECK(307);
@@ -885,7 +885,7 @@ snakehead::list<snakehead::Int> Random::_sample_indices(snakehead::Int n, snakeh
             snakehead::shadow::root<21>(snk_roots_, i_big_2);
             for (; i_range_2.next(i_big_2); ) {
                 snakehead::shadow::root<21>(snk_roots_, i_big_2);
-                snakehead::shadow::root<20>(snk_roots_, i_range_2);
+                snakehead::shadow::root_moved<20>(snk_roots_, i_range_2);
                 snakehead::shadow::root<6>(snk_roots_, j = _randbelow(n));
                 SNK_CHECK(313);
                 while (selected.contains(j)) {
@@ -966,7 +966,7 @@ snakehead::list<snakehead::Int> Random::_weighted(snakehead::Int n,
                 snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_325_23_big_1);
                 for (; snk_h_v_i_325_23_range_1.next(snk_h_v_i_325_23_big_1); ) {
                     snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_325_23_big_1);
-                    snakehead::shadow::root<8>(snk_roots_, snk_h_v_i_325_23_range_1);
+                    snakehead::shadow::root_moved<8>(snk_roots_, snk_h_v_i_325_23_range_1);
                     // L325: [_math.floor(self.random() * fn) for i in range(k)]
                     double random_1 = random();
                     SNK_CHECK(325);
@@ -1059,7 +1059,7 @@ snakehead::list<snakehead::Int> Random::_weighted(snakehead::Int n,
         snakehead::shadow::root<15>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<15>(snk_roots_, i_big_1);
-            snakehead::shadow::root<14>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<14>(snk_roots_, i_range_1);
             // L345: x = self.random() * total
             double random_3 = random();
             SNK_CHECK(345);

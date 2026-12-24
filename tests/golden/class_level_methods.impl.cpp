@@ -65,7 +65,7 @@ snakehead::str Temperature::names(snakehead::Int n, snakehead::str sep)
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_19_24_big_1);
         for (; snk_h_v_i_19_24_range_1.next(snk_h_v_i_19_24_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_19_24_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_19_24_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_i_19_24_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(19);
             snk_h_comp_19_24.append(snakehead::format("t", snk_h_v_i_19_24_big_1));
@@ -151,7 +151,7 @@ snakehead::list<Temperature*> Temperature::many(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(32);
             Temperature* self = snk_h_new_0_Temperature_1(snakehead::to_float(i_big_1));

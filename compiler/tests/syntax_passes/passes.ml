@@ -23,7 +23,7 @@ let passes = [
   ("threads", Threads.module_, true);
   ("decorate", (fun m -> Decorate.module_ ~dynamic:!dynamic m), true);
   ("mangle", Mangle.module_, true);
-  ("dynamic", (fun m -> Semantic.Dynamic.module_ m), true) ]   (* (of every program, as if it said it is dynamic code) *)
+  ("dynamic", (fun m -> Semantic.Anys.everything ""; Semantic.Dynamic.module_ ~path:"" m), true) ]   (* (of every program, as if it said it is dynamic code) *)
 
 (* what Ctxmgr and Decorate keep of a module for later passes *)
 let facts () =

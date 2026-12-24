@@ -4,7 +4,7 @@
    {}, set() or None, PEP 695 type parameters of functions called with several types) in the
    syntax tree, and the checker then checks the filled program as if they were written; it stays
    the judge. Written hints are fixed; an error names the slot and the hint that settles it.
-   Inference never writes Any.
+   Inference never writes Any, but in a dynamic module (Anys).
 
    The engine is the checker itself (Implicit): in an inference run an unannotated function is
    an implicit template, checked once per tuple of argument types from the roots. This module
@@ -275,6 +275,8 @@ let rec relocate (l : A.loc) (e : A.expr) : A.expr =
   { A.desc; loc = l }
 
 let ann_expr (l : A.loc) text = relocate l (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0)
+(* ... written into the tree of the module [u] *)
+let written (u : unit_in) (l : A.loc) text = Hashtbl.replace Types.inferred_anns (u.cname, l) (); ann_expr l text
 
 (* The names hints use, by the module they are imported from *)
 let hint_names = [ ("collections.abc", [ "Callable"; "Iterator"; "Generator" ]); ("typing", [ "Annotated" ]) ]
@@ -361,19 +363,19 @@ let apply (r : result) (u : unit_in) : A.module_ =
         match form_of s with
         | Some fm ->
           let arg (x : A.arg) = match List.assoc_opt x.aloc fm.params with
-            | Some t when x.annotation = None -> { x with annotation = Some (ann_expr x.aloc t) }
+            | Some t when x.annotation = None -> { x with annotation = Some (written u x.aloc t) }
             | _ -> x in
           let a = f.fargs in
           let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
                                kwonlyargs = List.map arg a.kwonlyargs } in
-          let returns = match (f.returns, fm.ret) with None, Some t -> Some (ann_expr s.sloc t) | r, _ -> r in
+          let returns = match (f.returns, fm.ret) with None, Some t -> Some (written u s.sloc t) | r, _ -> r in
           let tps = List.map (fun (n, b) -> { A.tname = n; tbound = Option.map (ann_expr s.sloc) b; tloc = s.sloc }) fm.tparams in
           blocks (A.FunctionDef { f with fargs; returns; type_params = f.type_params @ tps; body = stmts f.body })
         | None -> blocks (A.FunctionDef { f with body = stmts f.body }))
       | A.ClassDef c -> blocks (A.ClassDef { c with cbody = stmts c.cbody })
       | A.Assign ([ t ], v) -> (
         match local_hint s.sloc with
-        | Some ty -> blocks (A.AnnAssign (t, ann_expr t.loc ty, Some v, (match t.desc with A.Name _ -> true | _ -> false)))
+        | Some ty -> blocks (A.AnnAssign (t, written u t.loc ty, Some v, (match t.desc with A.Name _ -> true | _ -> false)))
         | None -> Some s)
       | A.If (c, b, o) -> blocks (A.If (c, stmts b, stmts o))
       | A.While (c, b, o) -> blocks (A.While (c, stmts b, stmts o))
@@ -396,6 +398,7 @@ let apply (r : result) (u : unit_in) : A.module_ =
 (* -- the type of a hint ------------------------------------------------------------------- *)
 
 exception Unwritable of string
+let writing : string list ref = ref []   (* the function values whose types are being written, by key *)
 
 (* The names of the type aliases of the last module body aliases_in read (type_alias reads the
    whole body, and hint is called many times per module). *)
@@ -492,9 +495,14 @@ and hint_spelled (u : unit_in) (t : ty) : string =
   | TFrozenSet t -> "frozenset[" ^ h t ^ "]"
   | TUnion ts -> String.concat " | " (List.map h ts)
   | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map h ps) ^ "], " ^ h r ^ "]"
+  | TAny when Hashtbl.mem Types.mixed_mods u.cname -> "Any"
   | TAny -> raise (Unwritable "it would be Any, which inference never writes")
   | TDictView (w, _, _) -> raise (Unwritable (Printf.sprintf "it would be %s, which typing has no name for (write list(...) for a list, or the hint)" (dview_name w)))
-  | TVar n when String.length n > 4 && String.sub n 0 4 = "?fn:" -> h (function_type (String.sub n 4 (String.length n - 4)))
+  | TVar n when String.length n > 4 && String.sub n 0 4 = "?fn:" ->
+    let key = String.sub n 4 (String.length n - 4) in
+    if List.mem key !writing then raise (Unwritable "it is a function that takes or gives itself");
+    writing := key :: !writing;
+    Fun.protect ~finally:(fun () -> writing := List.tl !writing) (fun () -> h (function_type key))
   | TVar n when String.length n > 0 && n.[0] = '?' -> raise (Unwritable "nothing decided it")
   | t -> ty_name t
 
@@ -873,6 +881,10 @@ let record_of (r : result) : Record.t =
           Option.map (fun tg -> (Record.slot_local ff.fu ff.qual tg, t)) (target_at ff.fdef.body l)) fm.locals
       | [] -> []) r.fns
 
+(* The warnings of a run, printed once the program is loaded: a module taken again with its names as Anys
+   starts them over (Front.load_program). *)
+let notes : string list ref = ref []
+
 (* Runs inference over [units] with [check] (the checker over the given trees, its state
    reset). The record [record] gives the hints inferred again. *)
 let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module_ list -> unit) (units : unit_in list) : result * unit_in list =
@@ -898,7 +910,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
     let units = List.map (fun u -> { u with ast = apply pre u }) units in
     let fns = functions units in
     (* the runs *)
-    Implicit.reset_all ();
+    Implicit.reset_all ~keep:!Anys.trial ();
     let runs = ref 0 and t0 = Sys.time () in
     (* Each run checks the program, reusing (when [reuse]) the instances of the run before that
        read no record it wrote (Implicit, "instances reused across runs"). A run that reused
@@ -908,21 +920,32 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
       incr runs;
       Implicit.start_run ~reuse;
       Implicit.active := true;
-      let again () = !Implicit.reused > 0 in
-      match check (List.map (fun (u : unit_in) -> u.ast) units) with
+      let again () = !Implicit.reused > 0 && not !Anys.trial in
+      match (try check (List.map (fun (u : unit_in) -> u.ast) units)
+             with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
+      | () when !Implicit.settled_some -> Implicit.active := false; loop (n + 1) reuse
       | () ->
         Implicit.active := false;
         if again () then loop n false
         else (
           match !Implicit.swallowed with
+          (* with a dynamic module: Any, and what waited for it is looked at in another run *)
+          | Some _ when Hashtbl.length Types.mixed_mods > 0 && Implicit.unsettled () <> None ->
+            Implicit.set_partial (Option.get (Implicit.unsettled ())) "Any";
+            loop (n + 1) reuse
           | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, Implicit.reword msg))
           | None -> ())
-      | exception Implicit.Restart ->
+      | exception (Implicit.Restart | Implicit.Settled) ->
         Implicit.active := false;
         if n > 500 then failwith "type inference did not settle";
         loop (n + 1) reuse
       | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
-      | exception (Class_consts.Load_again as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
+      (* (no function of that name was under way: what checked it stopped before its end) *)
+      | exception Implicit.Pending k when not (again ()) ->
+        Implicit.active := false;
+        let name = match String.index_opt k '(' with Some i -> String.sub k 0 i | None -> k in
+        raise (Syntax.Diag.Error (A.no_loc, "cannot infer the result of " ^ Implicit.short name ^ ": add a hint"))
+      | exception ((Class_consts.Load_again | Anys.Widened) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then loop n false else raise e in
     loop 0 (Implicit.reuse_enabled ());
     (* SNAKEHEAD_INFER_STATS=1: how many runs the records took, and the instances they reused *)
@@ -938,6 +961,11 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
                                && fi.istmt.sloc.line > fj.istmt.sloc.line && fi.istmt.sloc.end_line <= fj.istmt.sloc.end_line) fns
       else true in
     let uncalled = List.filter (fun fi -> unannotated fi && reached fi && not (Hashtbl.mem Implicit.called fi.ikey)) fns in
+    (* in a dynamic module something the compiler does not see may call it, with anything (not a function
+       of the module's top that nothing names: it is not compiled) *)
+    let named fi = fi.icls <> None || String.contains fi.ikey '@' || List.mem fi.idef.fname fi.iu.reachable in
+    List.iter (fun fi -> if Hashtbl.mem Types.mixed_mods fi.iu.cname && named fi then Anys.fail fi.iu.display fi.istmt.sloc "is never called") uncalled;
+    Anys.finish_run ();
     List.iter (fun fi ->
         (* a module a host drives: its callers are not in the program (R1) *)
         let public n = List.mem n fi.iu.registered in
@@ -963,13 +991,19 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
              error fi.iu fi.istmt.sloc "%s overrides a method called in a module checked before this one, which does not see it: its types cannot be inferred there yet, so it needs written hints"
                fi.iqual
          | _ -> ());
-        prerr_endline (Printf.sprintf "%s:%d:%d: warning: %s is never called, so its types are not inferred: it is not compiled (add hints, or call it)"
-                         fi.iu.display fi.istmt.sloc.line (fi.istmt.sloc.col + 1) fi.iqual)) uncalled;
+        (* (dynamic code runs without its types: nothing to tell) *)
+        if not (Hashtbl.mem Types.marked_mods fi.iu.cname || Hashtbl.mem Types.mixed_mods fi.iu.cname) then
+        notes := !notes @ [ Printf.sprintf "%s:%d:%d: warning: %s is never called, so its types are not inferred: it is not compiled (add hints, or call it)"
+                         fi.iu.display fi.istmt.sloc.line (fi.istmt.sloc.col + 1) fi.iqual ]) uncalled;
     (* each function's hints *)
     let insts fkey = List.rev (List.filter (fun (i : Implicit.inst) -> i.fkey = fkey && i.done_) !Implicit.order) in
+    (* in a dynamic module, what has no one type is an Any in the next run: the others are looked at too *)
+    let settled (u : unit_in) f =
+      if not (Hashtbl.mem Types.mixed_mods u.cname) then f ()
+      else try f () with Syntax.Diag.Error (l, m) -> Anys.fail u.display l m; None in
     let fills = List.filter_map (fun fi ->
         if List.memq fi uncalled then None
-        else begin
+        else settled fi.iu begin fun () ->
           let ps = List.filter (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method:fi.imethod fi.idef) in
           let slots = List.map (fun x -> SParam x) ps @ (if fi.idef.returns = None then [ SRet ] else []) in
           let is = insts fi.ikey in
@@ -1019,20 +1053,22 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
         else match List.find_opt (fun (m', l', t', _) -> m' = m && l' = l && t' = t) acc with
           | Some _ -> List.map (fun (m', l', t', tys) -> if m' = m && l' = l && t' = t then (m', l', t', ty :: tys) else (m', l', t', tys)) acc
           | None -> acc @ [ (m, l, t, [ ty ]) ]) [] (List.rev !Implicit.hints) in
-    let vars = List.map (fun (m, (l : A.loc), t, tys) ->
+    let vars = List.filter_map (fun (m, (l : A.loc), t, tys) ->
         let u = List.find (fun (u : unit_in) -> u.cname = m) units in
+        settled u @@ fun () ->
         let qual = match List.filter (fun fi -> fi.iu.cname = m && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line) fns with
           | [] -> ""
           | cands -> (List.fold_left (fun a b -> if b.istmt.sloc.line > a.istmt.sloc.line then b else a) (List.hd cands) cands).iqual in
         match join_all (List.map resolve tys) with
         | Some ty -> (
-          try { vu = u; vloc = l; vtarget = t; vhint = hint u ty; vqual = qual }
+          try Some { vu = u; vloc = l; vtarget = t; vhint = hint u ty; vqual = qual }
           with Unwritable why -> error u l "cannot write the type of %s: %s; add a hint" t why)
         | None ->
           let seen = String.concat " and " (List.sort_uniq compare (List.map ty_name tys)) in
           if String.length t > 5 && String.sub t 0 5 = "self." then
             error u l "cannot infer one type for field %s: it gets %s (generic classes are not inferred yet); add a hint" t seen
           else error u l "cannot infer one type for %s: %s; add a hint" t seen) grouped in
+    Anys.finish_run ();
     ({ fns = fills; vars; units; dropped = List.map (fun fi -> fi.istmt.sloc) uncalled }, units)
   end
 

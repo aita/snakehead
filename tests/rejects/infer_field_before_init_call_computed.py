@@ -10,7 +10,8 @@ def show(p: Pair) -> int:
 
 
 def main() -> None:
-    print(show(Pair(1, 2)))
+    pairs: list[Pair] = []
+    print([show(p) for p in pairs])
 
 
 if __name__ == "__main__":

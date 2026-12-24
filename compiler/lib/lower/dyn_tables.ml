@@ -44,6 +44,9 @@ let not_yet what =
 let immutable = Semantic.Types.immutable
 
 let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) (name : string) (t : ty) (read : string) =
+  if t = TAny && self_of <> "" && has = None && written = None && not boxed then
+    Printf.sprintf "    snakehead::dyn::any_field(%s, [](snakehead::Object* %s) -> snakehead::Any* { return &%s; })," (c_string name) self_of read
+  else
   (* with threads, one atomic read and store, as the program's own (Lexpr.loaded); not of a value in
      its box, which no thread changes *)
   let atomic = Syntax.Threads.atomic_fields () && not boxed in

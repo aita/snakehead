@@ -1002,7 +1002,7 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*,
         snakehead::shadow::root<9>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<9>(snk_roots_, i_big_1);
-            snakehead::shadow::root<8>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<8>(snk_roots_, i_range_1);
             // L402: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else "/").matches(path_parts[extra + i]):
             //           return False
             ::snk::snakehead_pattern::Pattern* pattern_1 = snakehead::init_rooted(pattern_obj.make(),

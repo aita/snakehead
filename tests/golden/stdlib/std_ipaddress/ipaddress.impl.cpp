@@ -1295,7 +1295,7 @@ snakehead::Int _v6_from_string(snakehead::str text)
             snakehead::shadow::root<11>(snk_roots_, i_range_1);
             for (; i_range_1.next(i); ) {
                 snakehead::shadow::root<7>(snk_roots_, i);
-                snakehead::shadow::root<11>(snk_roots_, i_range_1);
+                snakehead::shadow::root_moved<11>(snk_roots_, i_range_1);
                 // L357: value = value << 16 | _parse_hextet(parts[i])
                 snakehead::Int _parse_hextet_1 = ::snk::ipaddress::_parse_hextet(parts[i]);
                 SNK_CHECK(357);
@@ -1315,7 +1315,7 @@ snakehead::Int _v6_from_string(snakehead::str text)
             snakehead::shadow::root<12>(snk_roots_, i_range_2);
             for (; i_range_2.next(i); ) {
                 snakehead::shadow::root<7>(snk_roots_, i);
-                snakehead::shadow::root<12>(snk_roots_, i_range_2);
+                snakehead::shadow::root_moved<12>(snk_roots_, i_range_2);
                 // L360: value = value << 16 | _parse_hextet(parts[i])
                 snakehead::Int _parse_hextet_2 = ::snk::ipaddress::_parse_hextet(parts[i]);
                 SNK_CHECK(360);
@@ -1368,7 +1368,7 @@ snakehead::str _v6_to_string(snakehead::Int ip, snakehead::Int count)
         snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_367_14_big_1);
         for (; snk_h_v_i_367_14_range_1.next(snk_h_v_i_367_14_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_367_14_big_1);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_367_14_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, snk_h_v_i_367_14_range_1);
             snk_h_comp_367_14.append(snakehead::format(snakehead::format_int(static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(ip, snakehead::own::mul<2>(snakehead::Int(16), snakehead::own::sub<1>(count - 1, snk_h_v_i_367_14_big_1)))) & 65535ULL),
                                                                              "x")));
         }
@@ -1419,7 +1419,7 @@ snakehead::str _v6_to_string(snakehead::Int ip, snakehead::Int count)
         snakehead::shadow::root<11>(snk_roots_, index_big_1);
         for (; index_range_1.next(index_big_1); ) {
             snakehead::shadow::root<11>(snk_roots_, index_big_1);
-            snakehead::shadow::root<10>(snk_roots_, index_range_1);
+            snakehead::shadow::root_moved<10>(snk_roots_, index_range_1);
             if (hextets.unchecked(index_big_1.value()) == "0") {
                 length += 1;
                 if (start == -1) {

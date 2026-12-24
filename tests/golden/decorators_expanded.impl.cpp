@@ -90,7 +90,7 @@ snakehead::Int inner_closure_1::operator()(snakehead::Int x)
         snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(24);
             snakehead::shadow::root<1>(snk_roots_, total += n);

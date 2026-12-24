@@ -4204,7 +4204,7 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
                 snakehead::shadow::root<20>(snk_roots_, k_big_1);
                 for (; k_range_1.next(k_big_1); ) {
                     snakehead::shadow::root<20>(snk_roots_, k_big_1);
-                    snakehead::shadow::root<19>(snk_roots_, k_range_1);
+                    snakehead::shadow::root_moved<19>(snk_roots_, k_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(490);
                     out_.set_unchecked(k_big_1.value(), out_.unchecked(k_big_1.value()).upper());

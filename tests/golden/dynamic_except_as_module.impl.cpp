@@ -53,9 +53,9 @@ void snk_h_top()
                     snakehead::str snk_u = snakehead::exception_repr(snk_h_v_s_11_0);
                     snakehead::shadow::root<0>(snk_roots_, snk_u);
                     snakehead::shadow::safe_point();
-                    snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
-                                                                                       "",
-                                                                                       {::snk::dynamic_except_as_module::rd()}));
+                    snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
+                                                                                      "",
+                                                                                      {::snk::dynamic_except_as_module::rd()}));
                     snakehead::shadow::root<1>(snk_roots_, tmp_1);
                     SNK_CHECK(12);
                     snakehead::shadow::safe_point();

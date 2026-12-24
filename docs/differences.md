@@ -194,8 +194,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the others are CPython's.)
 - CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
   object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
-- On the VM, an iterator of `map()` or `filter()` of typed code whose function raised StopIteration is over: a later
-  `next()` gives StopIteration, where CPython's goes on with the source's next element.
+- On the VM, an iterator built-in that takes from another (`map(f, map(g, xs))`) is over where the inner one's function
+  raised StopIteration; in CPython a later `next()` asks it again. (The inner one itself goes on, as CPython's.)
 - A generator expression given to `any()` or `all()` has no `<genexpr>` frame in a traceback, being a
   loop here (item 33), and a `range()` counter past 64 bits raises `OverflowError` where the loop's
   variable is a machine integer (item 34).

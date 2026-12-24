@@ -56,7 +56,7 @@ void work(snakehead::Int k)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(14);
             snakehead::str pad_15_51_ = snakehead::str("x") * (i_big_1 % 40);
@@ -233,7 +233,7 @@ void main()
             snakehead::shadow::root<9>(snk_roots_, snk_h_v_k_22_18_big_1);
             for (; snk_h_v_k_22_18_range_1.next(snk_h_v_k_22_18_big_1); ) {
                 snakehead::shadow::root<9>(snk_roots_, snk_h_v_k_22_18_big_1);
-                snakehead::shadow::root<8>(snk_roots_, snk_h_v_k_22_18_range_1);
+                snakehead::shadow::root_moved<8>(snk_roots_, snk_h_v_k_22_18_range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(22);
                 // L22: [threading.Thread(target=work, args=(k,)) for k in range(THREADS)]

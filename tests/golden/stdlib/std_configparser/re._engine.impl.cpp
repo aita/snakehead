@@ -1615,7 +1615,7 @@ void _save_marks(State* st, std::int64_t lastmark)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             st->saved.append(st->marks[i_big_1]);
         }
     } else {
@@ -1655,7 +1655,7 @@ void _restore_marks(State* st, std::int64_t lastmark)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             st->marks.set(i_big_1, st->saved[at.value() + i_big_1.value()]);
         }
     } else {
@@ -1693,7 +1693,7 @@ void _drop_marks(State* st, std::int64_t lastmark)
         snakehead::shadow::root<4>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
-            snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, _range_1);
             st->saved.pop();
             SNK_CHECK(898);
         }
