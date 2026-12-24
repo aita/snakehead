@@ -878,6 +878,17 @@ let fixed_arith ctx pre (t : ty) op a b =
     keep_fixed t (arith op a (F.IfExp (xp (F.PCmp F.Gt0) [ b; int 64 ], int 64, b)))
   | _ -> keep_fixed t (arith op a b)
 
+(* An int whose text is made: past 4300 digits, CPython's ValueError *)
+let short_int ctx pre (a : F.expr) =
+  match[@warning "-4"] a with
+  | F.Int n when Z.numbits n < 14000 -> a
+  | _ ->
+    let a = spill ctx pre a in
+    let limit = F.Int (Z.pow (Z.of_int 10) 4300) in
+    push pre (F.If (F.Or (xp (F.PCmp F.GtE) [ a; limit ], xp (F.PCmp F.GtE) [ xp F.PNeg [ a ]; limit ]),
+                    [ raise_ (new_exc "ValueError" [ str "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit" ]) ], []));
+    a
+
 (* The same as spill, a local's value too: what a loop runs over, or a `with`'s manager, stays the object it
    was when the body assigns the local. *)
 let hold ctx pre e = let t = fresh ctx in push pre (F.Assign (t, e)); F.Local t
@@ -887,6 +898,10 @@ let hold ctx pre e = let t = fresh ctx in push pre (F.Assign (t, e)); F.Local t
 let generated (m : meth) = m.mast.body = [] && m.mhost = None
 
 let unset_mark = xp F.PTuple [ str "\000unset" ]
+
+(* What an __eq__ or a __ne__ that returns NotImplemented gives here *)
+let declined = xp F.PTuple [ str "\000declined" ]
+let has_declined r = xp (F.PCmp F.Eq0) [ r; declined ]
 
 (* A field's name as CPython stores it (Syntax.Mangle has mangled the private ones, __x) *)
 let pub (_ : cls) name = name
@@ -1600,7 +1615,12 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
        else List.fold_left (fun acc p -> xp (F.PBin F.Add) [ acc; p ]) p r)
   | Format parts ->
     let vals = List.filter_map (function FValue e | FFixed (e, _) -> Some e | FLit _ -> None) parts in
-    let vs = ref (exprs env ctx pre vals) in
+    (* an int too long to be text: the error, once the values are there (one that comes before an operand's
+       own effects has its test there, snakehead::int_text) *)
+    let texts = List.filter_map (function FValue e -> Some (e.ty = TInt) | FFixed _ -> Some false | FLit _ -> None) parts in
+    let vs = exprs env ctx pre vals in
+    let vs = if List.mem true texts then List.map2 (fun int v -> if int then short_int ctx pre v else v) texts (List.map (spill ctx pre) vs) else vs in
+    let vs = ref vs in
     F.Format (List.map (function
         | FLit s -> str s
         | FValue e ->
@@ -2183,6 +2203,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | Sorted, _ -> xp F.PSorted (vs () @ [ F.Bool false ])
   | StrOf, [ a ] when (match a.ty with TDictView _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _ | TMaybe _) -> false) -> view_text a (List.hd (raw_vs ()))
   | ReprOf, [ a ] when (match a.ty with TDictView _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _ | TMaybe _) -> false) -> view_text a (List.hd (raw_vs ()))
+  | (StrOf | ReprOf), [ { ty = TInt; _ } ] -> F.X (F.XShow false, List.map (short_int ctx pre) (vs ()))
   | StrOf, [ _ ] -> F.X (F.XShow false, vs ())
   | ReprOf, [ { ty = TType _; _ } ] -> List.hd (vs ())   (* a type's text is its repr *)
   | ReprOf, [ _ ] -> F.X (F.XShow true, vs ())
@@ -3112,6 +3133,21 @@ and rich_eq env ctx pre ~ne (ta : ty) (tb : ty) (v : F.expr) (w : F.expr) : F.ex
   let dflt = if ca = [] then F.Bool true else F.Or (xp F.PIs [ v; F.None_ ], isinst (List.filter default ca) v) in
   let w_obj = match cb with [] -> F.Bool false | _ -> xp F.PNot [ xp F.PIs [ w; F.None_ ] ] in
   let identity = if ne then xp F.PNot [ same ] else same in
+  if List.exists Semantic.Dunders.eq_may_decline (ca @ cb) then begin
+    (* one operand's method, the other's where it declines, then identity *)
+    let swap = spill ctx pre swap in
+    let first = spill ctx pre (F.IfExp (swap, w, v)) in
+    let second = spill ctx pre (F.IfExp (swap, v, w)) in
+    let plain = List.filter default (ca @ cb) in
+    let r = fresh ctx in
+    let ask x y = F.If (F.Or (xp F.PIs [ x; F.None_ ], isinst plain x), [], [ F.Assign (r, F.X (F.XInvoke (mname env name), [ x; y ])) ]) in
+    push pre (F.Assign (r, declined));
+    push pre (ask first second);
+    push pre (F.If (has_declined (F.Local r), [ ask second first ], []));
+    push pre (F.If (has_declined (F.Local r), [ F.Assign (r, identity) ], []));
+    spill ctx pre (xp F.PTruth [ F.Local r ])
+  end
+  else
   spill ctx pre
     (F.IfExp (swap, call w v,
               F.IfExp (dflt, F.IfExp (same, F.Bool (not ne), F.IfExp (w_obj, call w v, identity)), call v w)))
@@ -3897,7 +3933,16 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         (* max(a, b, ..., key=f): over the arguments *)
         let ks, a = keyed env ctx pre key (F.ListLit (F.TNone, xs)) in
         xp (if fn = "snakehead::max_by" then F.PMaxBy else F.PMinBy) [ ks; a ]
+      (* an int whose text is made later: its error, past 4300 digits, here *)
+      | "snakehead::int_text", [ a ] -> short_int ctx pre a
       | "snakehead::same_object", [ a; b ] -> xp F.PIs [ a; b ]
+      | "snakehead::decline", [] -> declined   (* (rich_eq asks the other operand then) *)
+      (* (a declined answer is a value here, which nothing a finally clause does can reach) *)
+      | "snakehead::put_aside", [] -> F.Bool false
+      | "snakehead::put_back", [ a ] -> a
+      | "snakehead::undeclined", [ a ] ->
+        let r = spill ctx pre a in
+        F.IfExp (has_declined r, F.Bool false, r)
       | "snakehead::Int", [ a ] -> xp F.PIntOf [ a ]   (* int() of a bool *)
       (* id() of an object: its place in the heap. A value's (an int, a str) hangs on the
          implementation: outside *)
@@ -4422,6 +4467,14 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       List.iter (push pre) (grow_note env l None); xp F.PAppend [ l; x ]
     | "append", _, _ -> xp F.PAppend xs
     | "contains", _, [ c; v ] -> xp F.PContains [ v; c ]
+    (* d[k] = d.get(k, c) + x, one lookup (Opt's probe) *)
+    | "add_or", TDict _, [ d; k; c; x ] ->
+      let d = spill ctx pre d in
+      let k = spill ctx pre k in
+      let c = spill ctx pre c in
+      let x = spill ctx pre x in
+      push pre (F.ExprStmt (xp F.PSetItem [ d; k; arith Add (F.IfExp (xp F.PContains [ k; d ], xp F.PGetItem [ d; k ], c)) x ]));
+      F.None_
     | ("keys_view" | "values_view" | "items_view"), _, [ d ] -> d   (* the view's value: its dict *)
     | "replace", _, [ s; a; b ] -> xp F.PReplace [ s; a; b; F.None_ ]
     | "replace", _, [ s; a; b; n ] -> xp F.PReplace [ s; a; b; n ]
@@ -5908,7 +5961,7 @@ and translate_plain env (k : key) : F.func =
     ignore (fresh ctx); ignore (fresh ctx); ignore (fresh ctx);
     if f.captures_self <> None then ignore (fresh ctx);
     ctx.varargs <- varargs_of f.fsig;
-    ctx.frame <- frame_of f.fmod f.name (Semantic.Names.is_hidden f.name);
+    ctx.frame <- frame_of f.fmod f.name (Semantic.Names.is_made f.name);
     let r = gen_func env ctx ~caps:f.captures (param_vars f.fsig) f.body in
     Hashtbl.replace gen_try_table (fidx env k) !gen_try_states;
     r
@@ -5945,7 +5998,7 @@ and translate_plain env (k : key) : F.func =
     if f.captures_self <> None then ignore (fresh ctx);
     ctx.varargs <- varargs_of f.fsig;
     ctx.frame <- frame_of f.fmod (if f.name = "$init" then "<module>" else if f.name = "lambda" then "<lambda>" else f.name)
-                   (Semantic.Names.is_hidden f.name && f.name <> "$init");
+                   (Semantic.Names.is_made f.name && f.name <> "$init");
     func_body env ctx ~caps:f.captures (param_vars f.fsig) f.body
   | KMeth m when generated m -> generated_body env m
   | KMeth m when List.mem_assq m !inst_binds && !cur_binds == [] ->
@@ -6268,10 +6321,12 @@ and translate_plain env (k : key) : F.func =
     { F.fparams = [ F.TNone; F.TNone ]; fextra = List.init (ctx.n - 2) (fun _ -> F.TNone); fret = F.TNone;
       fbody = [ F.If (same, stmts_of pre @ checks @ [ F.Return (Some (F.Bool true)) ],
                       [ F.Return (Some (xp F.PIs [ F.Local 0; F.Local 1 ])) ]) ] }
-  | KDefault n ->
-    let e = if n = "__eq__" then xp (F.PCmp F.Eq0) [ F.Local 0; F.Local 1 ]
-      else xp F.PNot [ F.X (F.XInvoke (mname env "__eq__"), [ F.Local 0; F.Local 1 ]) ] in
-    { F.fparams = [ F.TNone; F.TNone ]; fextra = []; fret = F.TNone; fbody = [ F.Return (Some e) ] }
+  | KDefault "__eq__" -> { F.fparams = [ F.TNone; F.TNone ]; fextra = []; fret = F.TNone; fbody = [ F.Return (Some (xp (F.PCmp F.Eq0) [ F.Local 0; F.Local 1 ])) ] }
+  | KDefault _ ->
+    (* not __eq__'s answer, a NotImplemented as it is *)
+    { F.fparams = [ F.TNone; F.TNone ]; fextra = [ F.TNone ]; fret = F.TNone;
+      fbody = [ F.Assign (2, F.X (F.XInvoke (mname env "__eq__"), [ F.Local 0; F.Local 1 ]));
+                F.Return (Some (F.IfExp (has_declined (F.Local 2), F.Local 2, xp F.PNot [ F.Local 2 ]))) ] }
   | KPerm (f, perm) ->
     (* called with the arguments in the order given: calls f with them in parameter order *)
     let n = List.length perm in

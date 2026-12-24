@@ -33,19 +33,19 @@ f 210 258 29 nested
 274 44 print(total(e), e == nested(1050), e == nested(1049), {e: 1}[nested(1050)])
 298 45 print(len(repr(e)))
 302 46 print(sum(count(1050)))
-f 262 321 42 deep
-324 49 def main() -> None:
-330 50 try:
-334 51 print(total(nested(1050)))
-l 331 343
-345 53 print("past the default")
-l 344 347
-348 50 try:
-349 54 sys.setrecursionlimit(10000)
-352 55 try:
-355 56 deep()
-l 353 357
-359 58 print("past what this target holds")
-l 358 361
-362 55 try:
-f 325 363 49 main
+f 262 320 42 deep
+323 49 def main() -> None:
+329 50 try:
+333 51 print(total(nested(1050)))
+l 330 342
+344 53 print("past the default")
+l 343 346
+347 50 try:
+348 54 sys.setrecursionlimit(10000)
+351 55 try:
+354 56 deep()
+l 352 356
+358 58 print("past what this target holds")
+l 357 360
+361 55 try:
+f 324 362 49 main

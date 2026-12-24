@@ -134,8 +134,7 @@ void main()
     tags.set("t", old_4);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
-                                                                                             3)));
+    snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<16>(snk_roots_, b);
     snakehead::shadow::safe_point();
     b.set(0, 65);

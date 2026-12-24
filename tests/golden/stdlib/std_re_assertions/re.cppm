@@ -405,6 +405,7 @@ struct Pattern : snakehead::Object {
     snakehead::dict<AnyStr, Template_<AnyStr>*> _templates{};
     snakehead::list<std::int64_t> _nothing{};
     snakehead::list<::snk::re::_engine::State*> _states{};
+    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     void init_(AnyStr pattern, snakehead::Int flags, snakehead::list<snakehead::Int> code,
                snakehead::Int groups, snakehead::dict<snakehead::str, snakehead::Int> names);

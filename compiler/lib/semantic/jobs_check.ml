@@ -11,7 +11,7 @@
      host class made, its methods and operators, a host object used as a context manager, and
      any value of a host class: not thread-safe yet;
    - the random module's functions: one stream for the process;
-   - another job's submission (not supported yet).
+   - another job's submission (not supported yet), and a thread.
 
    The walk follows calls, constructors, methods with their overrides, and the function values
    the code makes (a closure, a function or method named as a value). The runtime calls some
@@ -36,6 +36,10 @@ let rec immutable (t : ty) =
   | TTupleOf t | TFrozenSet t -> immutable t
   | TClass c -> c.value && c.chost = None
   | _ -> false
+
+(* threading.Thread, or a class derived from it. *)
+let rec is_thread (c : cls) =
+  exc_type_name c = "threading.Thread" || (match c.base with Some b -> is_thread b | None -> false)
 
 let check_job (site : loc) (root : func) =
   let seen_f = ref [] and seen_m = ref [] and seen_c = ref [] and seen_e = ref [] in
@@ -112,6 +116,7 @@ let check_job (site : loc) (root : func) =
     | Func f | Generic (f, _) -> func path f
     | Method m | GenericMethod (m, _) | Super m -> meth path loc m
     | Ctor (c, _) when c.chost <> None -> fail path loc (Printf.sprintf "makes an object of the host class %s" c.cname)
+    | Ctor (c, _) when is_thread c -> fail path loc "makes a Thread (a job starts no threads)"
     | Ctor (c, _) -> cls path loc c; Option.iter (meth path loc) (ctor_meth c)
     | Builtin { bk = RandomRandom | RandomSeed; _ } -> fail path loc "uses the random module"
     | Builtin { info = { bcall = CFunc n; _ }; _ } when String.length n > 19 && String.sub n 0 19 = "snakehead::random::" ->

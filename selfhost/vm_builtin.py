@@ -44,7 +44,6 @@ from vm_code import BIAS, Code
 from vm_dyn import (
     bytes_method,
     bytes_native,
-    raw_native,
     dynamic,
     flag_function,
     flag_members,
@@ -53,6 +52,7 @@ from vm_dyn import (
     job_submit,
     keeps_view,
     live_view,
+    raw_native,
     reflect,
     special,
     view_list,
@@ -178,12 +178,13 @@ NATIVES = {
     "snakehead::time::time_ns": "time.time_ns",
     "snakehead::time::local_offset": "time.local_offset",
     "snakehead::time::local_name_of": "time.local_name",
+    "snakehead::random::seed": "random.seed",
+    "snakehead::random::random": "random.random",
+    "snakehead::random::word": "random.word",
     "snakehead::time::sleep_float": "time.sleep",
     "snakehead::flush_output": "flush",
     "snakehead::time::sleep": "time.sleep_any",
     "snakehead::time::sleep_int": "time.sleep_any",
-    "snakehead::time::local_offset": "time.local_offset",
-    "snakehead::time::local_name_of": "time.local_name",
     "snakehead::random::seed": "random.seed",
     "snakehead::random::random": "random.random",
     "snakehead::random::word": "random.word",
@@ -217,6 +218,11 @@ NATIVES = {
     "snakehead::exception_type_name": "exc.type_name",
     "snakehead::exception_report_str": "exc.report_str",
     "snakehead::len_result": "len_result",
+    "snakehead::reflected_first": "reflected_first",
+    "snakehead::decline": "decline",
+    "snakehead::undeclined": "undeclined",
+    "snakehead::put_aside": "put_aside",
+    "snakehead::put_back": "put_back",
     "snakehead::hash_result": "hash_result",
     "snakehead::exception_args": "exc.args",
     "snakehead::to_tuple": "list.copy",
@@ -436,7 +442,17 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
                 case IntLit() if b.name == "i64":
                     into(g, code, args[0], d)  # a literal of 64 bits: itself
                 case Call(
-                    CBuiltin(Builtin("runtime", cpp=("snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits") as name)),
+                    CBuiltin(
+                        Builtin(
+                            "runtime",
+                            cpp=(
+                                "snakehead::floor_bits"
+                                | "snakehead::ceil_bits"
+                                | "snakehead::trunc_bits"
+                                | "snakehead::round_bits"
+                            ) as name,
+                        )
+                    ),
                     [y],
                 ):
                     # the int of a float inside the conversion: whole, then wrapped
@@ -885,6 +901,14 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
             keyed(g, code, line, "max_by", args, order, d)
         case "sort_by" if b.form == "method":
             keyed(g, code, line, "list.sort_by", args, order, d)
+        case "snakehead::sorted_less":
+            native_call(g, code, line, "sorted_less", args, order, d)
+        case "snakehead::list_min_less":
+            native_call(g, code, line, "min_less", args, order, d)
+        case "snakehead::list_max_less":
+            native_call(g, code, line, "max_less", args, order, d)
+        case "sort_less" if b.form == "method":
+            native_call(g, code, line, "list.sort_less", args, order, d)
         case "snakehead::free_var":
             return False
         case _:

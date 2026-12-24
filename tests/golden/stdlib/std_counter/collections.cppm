@@ -582,9 +582,6 @@ template <class K> bool Counter<K>::eq_(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    if (!true) {
-        return false;
-    }
     // L868: return self <= other and other <= self
     bool _le_1 = snk_u_ZuZule_Zu(other);
     SNK_CHECK(868);

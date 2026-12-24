@@ -74,10 +74,10 @@ const snakehead::Descriptor State::descriptor{"re._parser.State", nullptr, &Stat
 // L247: def __init__(self, state: State, data: list[Item]) -> None:
 SNK_SMALL void SubPattern::init_(State* state_, snakehead::list<Item*> data)
 {
-    snakehead::store(this->state_, state_);
-    snakehead::store(this->data, snakehead::stored<snakehead::list<Item*>>(this, data));
-    snakehead::store(lo, snakehead::stored<snakehead::Int>(this, -1));
-    snakehead::store(hi, snakehead::stored<snakehead::Int>(this, -1));
+    snakehead::store(this, this->state_, state_);
+    snakehead::store(this, this->data, snakehead::stored<snakehead::list<Item*>>(this, data));
+    snakehead::store(this, lo, snakehead::stored<snakehead::Int>(this, -1));
+    snakehead::store(this, hi, snakehead::stored<snakehead::Int>(this, -1));
 }
 
 // L253: def dump(self, level: int = 0) -> None:
@@ -230,7 +230,6 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
         snakehead::shadow::root<3>(snk_roots_, snk_held_5);
         for (Item* item : snk_held_5) {
             snakehead::shadow::root<4>(snk_roots_, item);
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(300);
             snakehead::Int op = snakehead::load(item->op);
             snakehead::shadow::root<5>(snk_roots_, op);
@@ -239,6 +238,7 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
             snakehead::Int h;
             snakehead::shadow::root<7>(snk_roots_, h);
             if (op == ::snk::re::_constants::BRANCH) {
+                snakehead::shadow::safe_point();
                 snakehead::Int i = MAXWIDTH;
                 snakehead::shadow::root<8>(snk_roots_, i);
                 snakehead::Int j = 0;
@@ -269,6 +269,7 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
                 snakehead::shadow::root<2>(snk_roots_, hi = hi + j);
             } else if (op == ::snk::re::_constants::ATOMIC_GROUP ||
             op == ::snk::re::_constants::SUBPATTERN) {
+                snakehead::shadow::safe_point();
                 // L312: l, h = item.get_sub().getwidth()
                 SubPattern* get_sub_1 = item->get_sub();
                 snakehead::shadow::root<12>(snk_roots_, get_sub_1);
@@ -281,6 +282,7 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
                 snakehead::shadow::root<1>(snk_roots_, lo = lo + l);
                 snakehead::shadow::root<2>(snk_roots_, hi = hi + h);
             } else if (::snk::re::_parser::_is_repeat(op)) {
+                snakehead::shadow::safe_point();
                 // L316: l, h = item.get_sub().getwidth()
                 SubPattern* get_sub_2 = item->get_sub();
                 snakehead::shadow::root<13>(snk_roots_, get_sub_2);
@@ -308,13 +310,22 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
             op == ::snk::re::_constants::NOT_LITERAL ||
             op == ::snk::re::_constants::CATEGORY) {
                 snakehead::shadow::root<1>(snk_roots_, lo = lo + 1);
+                snakehead::shadow::safe_point_big(lo);
+                snakehead::shadow::root<1>(snk_roots_, lo);
                 snakehead::shadow::root<2>(snk_roots_, hi = hi + 1);
+                snakehead::shadow::safe_point_big(hi);
+                snakehead::shadow::root<2>(snk_roots_, hi);
             } else if (op == ::snk::re::_constants::GROUPREF) {
                 snakehead::shadow::root<1>(snk_roots_,
                                            lo = lo + snakehead::load(snakehead::load(state_)->groupwidths_lo)[snakehead::load(item->arg)]);
+                snakehead::shadow::safe_point_big(lo);
+                snakehead::shadow::root<1>(snk_roots_, lo);
                 snakehead::shadow::root<2>(snk_roots_,
                                            hi = hi + snakehead::load(snakehead::load(state_)->groupwidths_hi)[snakehead::load(item->arg)]);
+                snakehead::shadow::safe_point_big(hi);
+                snakehead::shadow::root<2>(snk_roots_, hi);
             } else if (op == ::snk::re::_constants::GROUPREF_EXISTS) {
+                snakehead::shadow::safe_point();
                 // L330: l, h = item.get_sub().getwidth()
                 SubPattern* get_sub_3 = item->get_sub();
                 snakehead::shadow::root<14>(snk_roots_, get_sub_3);
@@ -350,8 +361,8 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
                                        hi = snakehead::min_of<snakehead::Int>(hi, MAXWIDTH));
         }
     }
-    snakehead::store(this->lo, snakehead::stored<snakehead::Int>(this, lo));
-    snakehead::store(this->hi, snakehead::stored<snakehead::Int>(this, hi));
+    snakehead::store(this, this->lo, snakehead::stored<snakehead::Int>(this, lo));
+    snakehead::store(this, this->hi, snakehead::stored<snakehead::Int>(this, hi));
     return {lo, hi};
 }
 
@@ -377,9 +388,9 @@ SNK_SMALL void Tokenizer::init_(snakehead::str string, bool istext)
 {
     SNK_LIB_FRAME(void);
     snakehead::store(this->istext, istext);
-    snakehead::store(this->string, snakehead::stored<snakehead::str>(this, string));
-    snakehead::store(index, 0);
-    snakehead::store(next, snakehead::stored<std::variant<snakehead::str,
+    snakehead::store(this, this->string, snakehead::stored<snakehead::str>(this, string));
+    snakehead::store(this, index, 0);
+    snakehead::store(this, next, snakehead::stored<std::variant<snakehead::str,
                      std::monostate>>(this, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));
     _advance();
     SNK_CHECK(371);
@@ -392,7 +403,7 @@ void Tokenizer::_advance()
     std::uint64_t char_room = 0;
     snakehead::Int index = snakehead::load(this->index);
     if (index >= snakehead::len(snakehead::load(string))) {
-        snakehead::store(next, snakehead::stored<std::variant<snakehead::str,
+        snakehead::store(this, next, snakehead::stored<std::variant<snakehead::str,
                          std::monostate>>(this, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));
         return;
     }
@@ -429,8 +440,8 @@ void Tokenizer::_advance()
                                    char_ = snakehead::own::append(char_, char_room, snakehead::load(string)[index]));
         snakehead::shadow::root<2>(snk_roots_, char_);
     }
-    snakehead::store(this->index, snakehead::stored<snakehead::Int>(this, index + 1));
-    snakehead::store(next, snakehead::stored<std::variant<snakehead::str,
+    snakehead::store(this, this->index, snakehead::stored<snakehead::Int>(this, index + 1));
+    snakehead::store(this, next, snakehead::stored<std::variant<snakehead::str,
                      std::monostate>>(this, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, snakehead::own::share(char_, char_room)}));
 }
 
@@ -610,7 +621,7 @@ SNK_SMALL snakehead::Int Tokenizer::tell()
 SNK_SMALL void Tokenizer::seek(snakehead::Int index)
 {
     SNK_LIB_FRAME(void);
-    snakehead::store(this->index, snakehead::stored<snakehead::Int>(this, index));
+    snakehead::store(this, this->index, snakehead::stored<snakehead::Int>(this, index));
     _advance();
     SNK_CHECK(441);
 }
@@ -695,17 +706,19 @@ void Item::init_(snakehead::Int op, snakehead::Int arg, snakehead::Int lo, snake
                  std::monostate> branches, std::variant<snakehead::list<snakehead::Int>,
                  std::monostate> data)
 {
-    snakehead::store(this->op, snakehead::stored<snakehead::Int>(this, op));
-    snakehead::store(this->arg, snakehead::stored<snakehead::Int>(this, arg));
-    snakehead::store(this->lo, snakehead::stored<snakehead::Int>(this, lo));
-    snakehead::store(this->hi, snakehead::stored<snakehead::Int>(this, hi));
-    snakehead::store(this->items, snakehead::stored<std::variant<snakehead::list<Item*>,
+    snakehead::store(this, this->op, snakehead::stored<snakehead::Int>(this, op));
+    snakehead::store(this, this->arg, snakehead::stored<snakehead::Int>(this, arg));
+    snakehead::store(this, this->lo, snakehead::stored<snakehead::Int>(this, lo));
+    snakehead::store(this, this->hi, snakehead::stored<snakehead::Int>(this, hi));
+    snakehead::store(this, this->items, snakehead::stored<std::variant<snakehead::list<Item*>,
                      std::monostate>>(this, items));
-    snakehead::store(this->sub, sub);
-    snakehead::store(this->other, other);
-    snakehead::store(this->branches, snakehead::stored<std::variant<snakehead::list<SubPattern*>,
+    snakehead::store(this, this->sub, sub);
+    snakehead::store(this, this->other, other);
+    snakehead::store(this, this->branches,
+                     snakehead::stored<std::variant<snakehead::list<SubPattern*>,
                      std::monostate>>(this, branches));
-    snakehead::store(this->data, snakehead::stored<std::variant<snakehead::list<snakehead::Int>,
+    snakehead::store(this, this->data,
+                     snakehead::stored<std::variant<snakehead::list<snakehead::Int>,
                      std::monostate>>(this, data));
 }
 
@@ -847,17 +860,17 @@ snakehead::list<snakehead::Int> Item::get_data()
 // L194: def __init__(self) -> None:
 void State::init_()
 {
-    snakehead::store(flags, 0);
+    snakehead::store(this, flags, 0);
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(groupdict, snakehead::stored<snakehead::dict<snakehead::str,
+    snakehead::store(this, groupdict, snakehead::stored<snakehead::dict<snakehead::str,
                      snakehead::Int>>(this, snakehead::dict<snakehead::str, snakehead::Int>()));
-    snakehead::store(groupwidths_lo,
+    snakehead::store(this, groupwidths_lo,
                      snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>{-1}));
-    snakehead::store(groupwidths_hi,
+    snakehead::store(this, groupwidths_hi,
                      snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>{-1}));
-    snakehead::store(lookbehindgroups, snakehead::stored<snakehead::Int>(this, -1));
-    snakehead::store(grouprefpos, snakehead::stored<snakehead::dict<snakehead::Int,
+    snakehead::store(this, lookbehindgroups, snakehead::stored<snakehead::Int>(this, -1));
+    snakehead::store(this, grouprefpos, snakehead::stored<snakehead::dict<snakehead::Int,
                      snakehead::Int>>(this, snakehead::dict<snakehead::Int, snakehead::Int>()));
 }
 
@@ -1662,7 +1675,6 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
     bool snk_h_broke597_4 = false;
     for (SubPattern* p_item_2 : items) {
         snakehead::shadow::root<8>(snk_roots_, p_item_2);
-        snakehead::shadow::safe_point();
         snakehead::shadow::root<5>(snk_roots_, p = p_item_2);
         SNK_SAFEPOINT(597);
         if (snakehead::len(snakehead::load(p->data)) != 1) {
@@ -1672,6 +1684,7 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
         Item* item = snakehead::load(p->data)[0];
         snakehead::shadow::root<9>(snk_roots_, item);
         if (snakehead::load(item->op) == ::snk::re::_constants::LITERAL) {
+            snakehead::shadow::safe_point();
             charset.append(item);
         } else {
             // L603: elif item.op == IN and item.get_items()[0].op != NEGATE:
@@ -1685,6 +1698,7 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
                 and_1 = snakehead::load(get_items_1[0]->op) != ::snk::re::_constants::NEGATE;
             }
             if (and_1) {
+                snakehead::shadow::safe_point();
                 // L604: charset.extend(item.get_items())
                 snakehead::list<Item*> get_items_2 = item->get_items();
                 SNK_CHECK(604);
@@ -2579,7 +2593,8 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                         snakehead::shadow::root<18>(snk_roots_,
                                                                                     lookbehindgroups = snakehead::load(state_->lookbehindgroups));
                                                         if (lookbehindgroups < 0) {
-                                                            snakehead::store(state_->lookbehindgroups,
+                                                            snakehead::store(state_,
+                                                                             state_->lookbehindgroups,
                                                                              snakehead::stored<snakehead::Int>(state_, state_->groups()));
                                                         }
                                                     } else {
@@ -2591,7 +2606,8 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                     SNK_CHECK(847);
                                                     if (direction < 0) {
                                                         if (lookbehindgroups < 0) {
-                                                            snakehead::store(state_->lookbehindgroups,
+                                                            snakehead::store(state_,
+                                                                             state_->lookbehindgroups,
                                                                              snakehead::stored<snakehead::Int>(state_, -1));
                                                         }
                                                     }
@@ -2863,9 +2879,9 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
         snakehead::shadow::root<23>(snk_roots_, snk_held_7);
         for (Item* item : snk_held_7) {
             snakehead::shadow::root<24>(snk_roots_, item);
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(914);
             if (snakehead::load(item->op) == ::snk::re::_constants::SUBPATTERN && snakehead::load(item->arg) == 0 && snakehead::load(item->lo) == 0 && snakehead::load(item->hi) == 0) {
+                snakehead::shadow::safe_point();
                 // L916: data.extend(item.get_sub().data)
                 SubPattern* get_sub_1 = item->get_sub();
                 snakehead::shadow::root<25>(snk_roots_, get_sub_1);
@@ -2873,11 +2889,13 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                 data.extend(snakehead::load(get_sub_1->data));
                 snakehead::shadow::unroot<25>(snk_roots_);
             } else {
+                snakehead::shadow::safe_point();
                 data.append(item);
             }
         }
     }
-    snakehead::store(subpattern->data, snakehead::stored<snakehead::list<Item*>>(subpattern, data));
+    snakehead::store(subpattern, subpattern->data,
+                     snakehead::stored<snakehead::list<Item*>>(subpattern, data));
     return subpattern;
 }
 
@@ -3093,7 +3111,7 @@ std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> _parse_f
         }
     }
     if (char_ == ")") {
-        snakehead::store(state_->flags,
+        snakehead::store(state_, state_->flags,
                          snakehead::stored<snakehead::Int>(state_, snakehead::load(state_->flags) | snakehead::Int(add_flags)));
         return std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{std::in_place_index<1>};
     }
@@ -3233,7 +3251,7 @@ SubPattern* parse(snakehead::str string, bool istext, snakehead::Int flags)
     SNK_CHECK(1037);
     State* state_ = snakehead::init_rooted(snakehead::make<State>());
     snakehead::shadow::root<3>(snk_roots_, state_);
-    snakehead::store(state_->flags, snakehead::stored<snakehead::Int>(state_, flags));
+    snakehead::store(state_, state_->flags, snakehead::stored<snakehead::Int>(state_, flags));
     SubPattern* p = ::snk::re::_parser::_parse_sub(source, state_,
                                                    static_cast<std::int64_t>(flags.low_bits() & 64ULL) != 0,
                                                    0);
@@ -3244,7 +3262,7 @@ SubPattern* parse(snakehead::str string, bool istext, snakehead::Int flags)
                                                                snakehead::load(state_->flags));
     snakehead::shadow::root<5>(snk_roots_, fix_flags_1);
     SNK_CHECK(1043);
-    snakehead::store(state_->flags, snakehead::stored<snakehead::Int>(state_, fix_flags_1));
+    snakehead::store(state_, state_->flags, snakehead::stored<snakehead::Int>(state_, fix_flags_1));
     if (snakehead::load(source->next).index() != 1) {
         // L1046: assert source.next == ")"
         std::variant<snakehead::str, std::monostate> value_1 = snakehead::load(source->next);

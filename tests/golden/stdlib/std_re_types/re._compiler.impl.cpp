@@ -95,8 +95,11 @@ void Dis_::line(snakehead::Int start, snakehead::str text, snakehead::Int to)
     snakehead::str mark = labels.contains(start) ? snakehead::str(":") : snakehead::str(".");
     snakehead::shadow::root<4>(snk_roots_, mark);
     snakehead::shadow::root<1>(snk_roots_, start);
-    snakehead::print(snakehead::to_str(start).rjust(offset_width) + mark + " " + snakehead::str("  ") * (level - 1) + text);
+    snakehead::print(snakehead::format(snakehead::to_str(start).rjust(offset_width), mark, " ",
+                                       snakehead::str("  ") * (level - 1), text));
+    snakehead::shadow::root<4>(snk_roots_, mark);
     snakehead::shadow::root<1>(snk_roots_, start);
+    snakehead::shadow::root<2>(snk_roots_, text);
 }
 
 // L696: def more(self, text: str) -> None:
@@ -466,12 +469,12 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                                                                                          "#02x")));
                         snakehead::shadow::root<34>(snk_roots_, snk_h_v_x_803_55);
                     }
-                    snakehead::str tmp_9 = "  prefix [" +
-                                           snakehead::str(", ").join(snk_h_comp_803_55);
+                    snakehead::str tmp_9 = snakehead::str(", ").join(snk_h_comp_803_55);
                     snakehead::shadow::root<35>(snk_roots_, tmp_9);
                     snakehead::shadow::root<33>(snk_roots_, snk_h_comp_803_55);
-                    more(tmp_9 + snakehead::format("] (", snakehead::repr(text), ")"));
+                    more(snakehead::format("  prefix [", tmp_9, "] (", snakehead::repr(text), ")"));
                     snakehead::shadow::root<32>(snk_roots_, text);
+                    snakehead::shadow::root<35>(snk_roots_, tmp_9);
                     snakehead::shadow::unroot<29>(snk_roots_);
                     snakehead::shadow::unroot<30>(snk_roots_);
                     snakehead::shadow::unroot<33>(snk_roots_);
@@ -1815,7 +1818,7 @@ snakehead::str _hex_code(snakehead::list<snakehead::Int> code)
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_677_27);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    return "[" + snakehead::str(", ").join(snk_h_comp_677_27) + "]";
+    return snakehead::format("[", snakehead::str(", ").join(snk_h_comp_677_27), "]");
 }
 
 // L819: def _count(n: int) -> str:

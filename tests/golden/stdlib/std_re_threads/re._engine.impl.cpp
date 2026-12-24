@@ -41,25 +41,25 @@ void Node_::init_(std::int64_t op)
 {
     snakehead::store(this->op, op);
     snakehead::store(arg, static_cast<std::int64_t>(0));
-    snakehead::store(nxt, this);
-    snakehead::store(sub, this);
+    snakehead::store(this, nxt, this);
+    snakehead::store(this, sub, this);
     snakehead::store(lo, static_cast<std::int64_t>(0));
     snakehead::store(hi, static_cast<std::int64_t>(0));
     snakehead::store(size, static_cast<std::int64_t>(0));
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(text,
-                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("", 0))));
-    snakehead::store(table,
-                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("", 0))));
-    snakehead::store(wide,
-                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("", 0))));
+    snakehead::store(this, text,
+                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">()));
+    snakehead::store(this, table,
+                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">()));
+    snakehead::store(this, wide,
+                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">()));
     snakehead::store(high, static_cast<std::int64_t>(0));
     snakehead::store(fold, static_cast<std::int64_t>(0));
     snakehead::store(negated, false);
-    snakehead::store(words,
+    snakehead::store(this, words,
                      snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>()));
-    snakehead::store(alts,
+    snakehead::store(this, alts,
                      snakehead::stored<snakehead::list<Node_*>>(this, snakehead::list<Node_*>()));
 }
 
@@ -93,9 +93,10 @@ const snakehead::Descriptor Node_::descriptor{"re._engine._Node", nullptr, &Node
 // L334: def __init__(self, code: list[int], istext: bool) -> None:
 SNK_SMALL void Linker_::init_(snakehead::list<snakehead::Int> code, bool istext)
 {
-    snakehead::store(this->code, snakehead::stored<snakehead::list<snakehead::Int>>(this, code));
+    snakehead::store(this, this->code,
+                     snakehead::stored<snakehead::list<snakehead::Int>>(this, code));
     snakehead::store(this->istext, istext);
-    snakehead::store(at, 0);
+    snakehead::store(this, at, 0);
     snakehead::store(refers, false);
 }
 
@@ -108,7 +109,8 @@ Node_* Linker_::set_node(snakehead::list<snakehead::Int> words, snakehead::Int f
     snakehead::shadow::root<1>(snk_roots_, fold);
     Node_* node = snakehead::init_rooted(snakehead::make<Node_>(), static_cast<std::int64_t>(2));
     snakehead::shadow::root<2>(snk_roots_, node);
-    snakehead::store(node->words, snakehead::stored<snakehead::list<snakehead::Int>>(node, words));
+    snakehead::store(node, node->words,
+                     snakehead::stored<snakehead::list<snakehead::Int>>(node, words));
     snakehead::store(node->fold, static_cast<std::int64_t>(fold.low_bits()));
     snakehead::store(node->negated, negated);
     snakehead::bytearray table = snakehead::bytearray::of_count(256);
@@ -125,7 +127,7 @@ Node_* Linker_::set_node(snakehead::list<snakehead::Int> words, snakehead::Int f
             table.set(c, 1);
         }
     }
-    snakehead::store(node->table,
+    snakehead::store(node, node->table,
                      snakehead::stored<snakehead::bytes>(node, snakehead::bytes::of_view(table)));
     snakehead::shadow::root<3>(snk_roots_, table);
     if (snakehead::load(istext)) {
@@ -136,11 +138,11 @@ Node_* Linker_::set_node(snakehead::list<snakehead::Int> words, snakehead::Int f
         for (std::int64_t c = 128; c < 256; c++) {
             table.set(c, 1);
         }
-        snakehead::store(node->wide,
+        snakehead::store(node, node->wide,
                          snakehead::stored<snakehead::bytes>(node, snakehead::bytes::of_view(table)));
         snakehead::shadow::root<3>(snk_roots_, table);
     } else {
-        snakehead::store(node->wide,
+        snakehead::store(node, node->wide,
                          snakehead::stored<snakehead::bytes>(node, snakehead::load(node->table)));
     }
     return node;
@@ -160,7 +162,7 @@ Node_* Linker_::one(snakehead::Int i)
     snakehead::shadow::root<2>(snk_roots_, code);
     snakehead::shadow::root<3>(snk_roots_, op);
     if (op == ::snk::re::_constants::LITERAL && (code[i + 1] < 128 || !snakehead::load(istext))) {
-        snakehead::store(at, snakehead::stored<snakehead::Int>(this, i + 2));
+        snakehead::store(this, at, snakehead::stored<snakehead::Int>(this, i + 2));
         snakehead::Int c = code[i + 1];
         snakehead::shadow::root<4>(snk_roots_, c);
         if (c > 255) {
@@ -176,11 +178,11 @@ Node_* Linker_::one(snakehead::Int i)
         return node;
     }
     if (op == ::snk::re::_constants::ANY_ALL) {
-        snakehead::store(at, snakehead::stored<snakehead::Int>(this, i + 1));
+        snakehead::store(this, at, snakehead::stored<snakehead::Int>(this, i + 1));
         return snakehead::init_rooted(snakehead::make<Node_>(), static_cast<std::int64_t>(3));
     }
     if (op == ::snk::re::_constants::ANY) {
-        snakehead::store(at, snakehead::stored<snakehead::Int>(this, i + 1));
+        snakehead::store(this, at, snakehead::stored<snakehead::Int>(this, i + 1));
         // L377: return self.set_node([NEGATE, LITERAL, 10, FAILURE], _FOLD_NONE, False)
         Node_* set_node_2 = set_node(snakehead::list<snakehead::Int>{::snk::re::_constants::NEGATE, ::snk::re::_constants::LITERAL, 10, ::snk::re::_constants::FAILURE},
                                      FOLD_NONE_, false);
@@ -192,7 +194,7 @@ Node_* Linker_::one(snakehead::Int i)
     if (op == ::snk::re::_constants::IN_ || op == ::snk::re::_constants::IN_IGNORE || op == ::snk::re::_constants::IN_UNI_IGNORE || op == ::snk::re::_constants::IN_LOC_IGNORE) {
         snakehead::Int skip = code[i + 1];
         snakehead::shadow::root<6>(snk_roots_, skip);
-        snakehead::store(at,
+        snakehead::store(this, at,
                          snakehead::stored<snakehead::Int>(this, snakehead::own::add<1>(i + 1, skip)));
         snakehead::shadow::root<5>(snk_roots_,
                                    words = code.slice(i + 2, snakehead::own::add<1>(i + 1, skip)));
@@ -212,14 +214,14 @@ Node_* Linker_::one(snakehead::Int i)
         return set_node_3;
     }
     if (op == ::snk::re::_constants::FAILURE) {
-        snakehead::store(at, snakehead::stored<snakehead::Int>(this, i + 1));
+        snakehead::store(this, at, snakehead::stored<snakehead::Int>(this, i + 1));
         // L393: return self.set_node([FAILURE], _FOLD_NONE, False)
         Node_* set_node_4 = set_node(snakehead::list<snakehead::Int>{::snk::re::_constants::FAILURE},
                                      FOLD_NONE_, false);
         SNK_CHECK(393);
         return set_node_4;
     }
-    snakehead::store(at, snakehead::stored<snakehead::Int>(this, i + 2));
+    snakehead::store(this, at, snakehead::stored<snakehead::Int>(this, i + 2));
     snakehead::shadow::root<5>(snk_roots_,
                                words = snakehead::list<snakehead::Int>{::snk::re::_constants::LITERAL, code[i + 1], ::snk::re::_constants::FAILURE});
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -359,7 +361,7 @@ snakehead::list<Node_*> Linker_::block(snakehead::Int i, snakehead::Int stop,
             // L458: node.sub = self.one(i + 4)
             Node_* one_1 = one(i + 4);
             SNK_CHECK(458);
-            snakehead::store(node->sub, one_1);
+            snakehead::store(node, node->sub, one_1);
             snakehead::shadow::root<1>(snk_roots_, i += 1 + code[i + 1]);
             snakehead::shadow::root<3>(snk_roots_,
                                        ends = ::snk::re::_engine::_after_ends(ends, node));
@@ -406,11 +408,11 @@ snakehead::list<Node_*> Linker_::block(snakehead::Int i, snakehead::Int stop,
                     Node_* last = snakehead::init_rooted(snakehead::make<Node_>(),
                                                          static_cast<std::int64_t>((code[until] == ::snk::re::_constants::MAX_UNTIL ? snakehead::Int(MAX_UNTIL_) : snakehead::Int(MIN_UNTIL_)).low_bits()));
                     snakehead::shadow::root<12>(snk_roots_, last);
-                    snakehead::store(node->nxt, last);
+                    snakehead::store(node, node->nxt, last);
                     // L484: node.sub = self.body(i + 4, until, last)
                     Node_* body_1 = body(i + 4, until, last);
                     SNK_CHECK(484);
-                    snakehead::store(node->sub, body_1);
+                    snakehead::store(node, node->sub, body_1);
                     snakehead::shadow::root<3>(snk_roots_, ends = snakehead::list<Node_*>{last});
                     snakehead::shadow::unroot<12>(snk_roots_);
                     snakehead::shadow::root<1>(snk_roots_, i = until + 1);
@@ -427,7 +429,7 @@ snakehead::list<Node_*> Linker_::block(snakehead::Int i, snakehead::Int stop,
                     Node_* body_2 = body(i + 4, until,
                                          snakehead::init_rooted(snakehead::make<Node_>(), static_cast<std::int64_t>(4)));
                     SNK_CHECK(494);
-                    snakehead::store(node->sub, body_2);
+                    snakehead::store(node, node->sub, body_2);
                     snakehead::shadow::root<1>(snk_roots_, i = until + 1);
                 } else if (op == ::snk::re::_constants::ATOMIC_GROUP) {
                     snakehead::shadow::root<8>(snk_roots_,
@@ -440,7 +442,7 @@ snakehead::list<Node_*> Linker_::block(snakehead::Int i, snakehead::Int stop,
                     Node_* body_3 = body(i + 2, skip - 1,
                                          snakehead::init_rooted(snakehead::make<Node_>(), static_cast<std::int64_t>(4)));
                     SNK_CHECK(501);
-                    snakehead::store(node->sub, body_3);
+                    snakehead::store(node, node->sub, body_3);
                     snakehead::shadow::root<1>(snk_roots_, i = skip);
                 } else if (op == ::snk::re::_constants::ASSERT ||
                 op == ::snk::re::_constants::ASSERT_NOT) {
@@ -455,7 +457,7 @@ snakehead::list<Node_*> Linker_::block(snakehead::Int i, snakehead::Int stop,
                     Node_* body_4 = body(i + 3, skip - 1,
                                          snakehead::init_rooted(snakehead::make<Node_>(), static_cast<std::int64_t>(4)));
                     SNK_CHECK(509);
-                    snakehead::store(node->sub, body_4);
+                    snakehead::store(node, node->sub, body_4);
                     if (snakehead::load(snakehead::load(node->sub)->op) <= ALL_ && snakehead::load(snakehead::load(snakehead::load(node->sub)->nxt)->op) == SUCCESS_) {
                         snakehead::store(node->lo, static_cast<std::int64_t>(1));
                     }
@@ -532,7 +534,7 @@ snakehead::list<Node_*> Linker_::block(snakehead::Int i, snakehead::Int stop,
         snakehead::shadow::root<3>(snk_roots_,
                                    ends = ::snk::re::_engine::_after_ends(ends, _literal_node_2));
     }
-    snakehead::store(at, snakehead::stored<snakehead::Int>(this, i));
+    snakehead::store(this, at, snakehead::stored<snakehead::Int>(this, i));
     return ends;
 }
 
@@ -583,9 +585,9 @@ SNK_SMALL void First_::init_()
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytearray tmp_1 = snakehead::bytearray::of_count(256);
     SNK_CHECK(580);
-    snakehead::store(table, snakehead::stored<snakehead::bytearray>(this, tmp_1));
+    snakehead::store(this, table, snakehead::stored<snakehead::bytearray>(this, tmp_1));
     snakehead::store(known, true);
-    snakehead::store(budget, 200);
+    snakehead::store(this, budget, 200);
 }
 
 // L584: def add(self, node: _Node) -> None:
@@ -593,15 +595,15 @@ void First_::add(Node_* node)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(node), snakehead::bytes,
-              snakehead::shadow::ErasedWide, Node_*);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(node), snakehead::shadow::ErasedWide,
+              Node_*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, node);
     while (snakehead::load(known)) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(585);
-        snakehead::store(budget,
+        snakehead::store(this, budget,
                          snakehead::stored<snakehead::Int>(this, snakehead::load(budget) - 1));
+        snakehead::shadow::safe_point_big(snakehead::load(budget));
         std::int64_t op = snakehead::load(node->op);
         if (snakehead::load(budget) < 0) {
             snakehead::store(known, false);
@@ -609,21 +611,20 @@ void First_::add(Node_* node)
             snakehead::load(this->table).set(snakehead::load(node->arg), 1);
             return;
         } else if (op == SET_) {
-            snakehead::store(budget,
+            snakehead::store(this, budget,
                              snakehead::stored<snakehead::Int>(this, snakehead::load(budget) - 12));
+            snakehead::shadow::safe_point_big(snakehead::load(budget));
             snakehead::bytes table = snakehead::load(node->high) == HIGH_NONE_ ? snakehead::load(node->table) : snakehead::load(node->wide);
-            snakehead::shadow::root<2>(snk_roots_, table);
             for (std::int64_t c = 0; c < 256; c++) {
                 if (table[c] != 0) {
-                    snakehead::shadow::safe_point();
                     snakehead::load(this->table).set(c, 1);
                 }
             }
-            snakehead::shadow::unroot<2>(snk_roots_);
             return;
         } else if (op == MARK_ || op == AT_ || op == ASSERT_ || op == ASSERT_NOT_ || op == ALT_) {
             snakehead::shadow::root<1>(snk_roots_, node = snakehead::load(node->nxt));
         } else if (op == REPEAT_ONE_ || op == MIN_REPEAT_ONE_ || op == POSSESSIVE_REPEAT_ONE_) {
+            snakehead::shadow::safe_point();
             add(snakehead::load(node->sub));
             SNK_CHECK(603);
             if (snakehead::load(node->lo) > 0) {
@@ -631,6 +632,7 @@ void First_::add(Node_* node)
             }
             snakehead::shadow::root<1>(snk_roots_, node = snakehead::load(node->nxt));
         } else if (op == REPEAT_) {
+            snakehead::shadow::safe_point();
             add(snakehead::load(node->sub));
             SNK_CHECK(608);
             if (snakehead::load(node->lo) > 0) {
@@ -639,6 +641,7 @@ void First_::add(Node_* node)
             snakehead::shadow::root<1>(snk_roots_,
                                        node = snakehead::load(snakehead::load(node->nxt)->nxt));
         } else if (op == POSSESSIVE_REPEAT_) {
+            snakehead::shadow::safe_point();
             add(snakehead::load(node->sub));
             SNK_CHECK(613);
             if (snakehead::load(node->lo) > 0) {
@@ -648,11 +651,12 @@ void First_::add(Node_* node)
         } else if (op == ATOMIC_GROUP_) {
             snakehead::shadow::root<1>(snk_roots_, node = snakehead::load(node->sub));
         } else if (op == BRANCH_ || op == GROUPREF_EXISTS_) {
+            snakehead::shadow::safe_point();
             {
                 auto snk_held_17 = snakehead::load(node->alts);
-                snakehead::shadow::root<3>(snk_roots_, snk_held_17);
+                snakehead::shadow::root<2>(snk_roots_, snk_held_17);
                 for (Node_* alt : snk_held_17) {
-                    snakehead::shadow::root<4>(snk_roots_, alt);
+                    snakehead::shadow::root<3>(snk_roots_, alt);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(620);
                     add(snakehead::load(alt->nxt));
@@ -698,7 +702,7 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
     snakehead::shadow::root<2>(snk_roots_, _linker_obj);
     snakehead::stack<First_> _first_obj;
     snakehead::shadow::root<3>(snk_roots_, _first_obj);
-    snakehead::store(this->groups, snakehead::stored<snakehead::Int>(this, groups));
+    snakehead::store(this, this->groups, snakehead::stored<snakehead::Int>(this, groups));
     snakehead::store(this->istext, istext);
     Linker_* linker = snakehead::init(_linker_obj.make(), code, istext);
     snakehead::shadow::root<4>(snk_roots_, linker);
@@ -706,17 +710,17 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
     snakehead::shadow::root<5>(snk_roots_, head);
     linker->block(0, snakehead::len(code), snakehead::list<Node_*>{head});
     SNK_CHECK(643);
-    snakehead::store(this->node, snakehead::load(head->nxt));
+    snakehead::store(this, this->node, snakehead::load(head->nxt));
     snakehead::store(search_kind, static_cast<std::int64_t>(0));
     snakehead::store(least, static_cast<std::int64_t>(0));
-    snakehead::store(this->part,
-                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("", 0))));
+    snakehead::store(this, this->part,
+                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">()));
     snakehead::store(size, static_cast<std::int64_t>(0));
     snakehead::store(byte, static_cast<std::int64_t>(0));
     snakehead::store(literal, false);
-    snakehead::store(this->first,
-                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("", 0))));
-    snakehead::store(set, head);
+    snakehead::store(this, this->first,
+                     snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">()));
+    snakehead::store(this, set, head);
     snakehead::shadow::unroot<5>(snk_roots_);
     ::snk::re::_engine::_mark_alternatives(snakehead::load(this->node));
     SNK_CHECK(653);
@@ -729,7 +733,7 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
     } else {
         snakehead::shadow::root<6>(snk_roots_, value_1 = nullptr);
     }
-    snakehead::store(run, value_1);
+    snakehead::store(this, run, value_1);
     snakehead::shadow::unroot<6>(snk_roots_);
     if (code[0] == ::snk::re::_constants::INFO) {
         snakehead::Int flags = code[2];
@@ -756,7 +760,7 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
                 }
             }
             if (fits) {
-                snakehead::store(this->part,
+                snakehead::store(this, this->part,
                                  snakehead::stored<snakehead::bytes>(this, snakehead::bytes::of_view(part)));
                 snakehead::shadow::root<8>(snk_roots_, part);
                 snakehead::store(size, static_cast<std::int64_t>(snakehead::len(part).low_bits()));
@@ -772,8 +776,8 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
             // L680: self.set = linker.set_node(code[5:1 + code[1]], _FOLD_NONE, False)
             Node_* set_node_1 = linker->set_node(code.slice(5, 1 + code[1]), FOLD_NONE_, false);
             SNK_CHECK(680);
-            snakehead::store(set, set_node_1);
-            snakehead::store(this->first,
+            snakehead::store(this, set, set_node_1);
+            snakehead::store(this, this->first,
                              snakehead::stored<snakehead::bytes>(this, snakehead::load(snakehead::load(set)->high) == HIGH_NONE_ ? snakehead::load(snakehead::load(set)->table) : snakehead::load(snakehead::load(set)->wide)));
             snakehead::store(search_kind, static_cast<std::int64_t>(4));
             return;
@@ -793,7 +797,7 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
     snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(688);
     if (snakehead::load(first->known)) {
-        snakehead::store(this->first,
+        snakehead::store(this, this->first,
                          snakehead::stored<snakehead::bytes>(this, snakehead::bytes::of_view(snakehead::load(first->table))));
         snakehead::store(search_kind, static_cast<std::int64_t>(3));
     }
@@ -831,8 +835,8 @@ namespace snk::re::_engine {
 SNK_SMALL void Repeat_::init_(Node_* node, Repeat_* prev)
 {
     snakehead::store(count, static_cast<std::int64_t>(-1));
-    snakehead::store(this->node, node);
-    snakehead::store(this->prev, prev);
+    snakehead::store(this, this->node, node);
+    snakehead::store(this, this->prev, prev);
     snakehead::store(last_ptr, static_cast<std::int64_t>(-1));
 }
 
@@ -856,16 +860,16 @@ const snakehead::Descriptor Repeat_::descriptor{"re._engine._Repeat", nullptr, &
 void Frame_::init_(Node_* node)
 {
     snakehead::store(jump, static_cast<std::int64_t>(0));
-    snakehead::store(this->node, node);
+    snakehead::store(this, this->node, node);
     snakehead::store(ptr, static_cast<std::int64_t>(0));
     snakehead::store(toplevel, false);
     snakehead::store(count, static_cast<std::int64_t>(0));
     snakehead::store(lastmark, static_cast<std::int64_t>(-1));
     snakehead::store(lastindex, static_cast<std::int64_t>(-1));
     snakehead::store(last_ptr, static_cast<std::int64_t>(-1));
-    snakehead::store(rep, nullptr);
-    snakehead::store(below, this);
-    snakehead::store(above, nullptr);
+    snakehead::store(this, rep, nullptr);
+    snakehead::store(this, below, this);
+    snakehead::store(this, above, nullptr);
 }
 
 void Frame_::trace_fields(snakehead::Tracer& t) const
@@ -899,8 +903,8 @@ namespace snk::re::_engine {
 void State::init_(Program* program, snakehead::Any text, std::int64_t begin, std::int64_t start,
                   std::int64_t end)
 {
-    snakehead::store(this->program, program);
-    snakehead::store(this->text, snakehead::stored<snakehead::Any>(this, text));
+    snakehead::store(this, this->program, program);
+    snakehead::store(this, this->text, snakehead::stored<snakehead::Any>(this, text));
     snakehead::store(this->begin, begin);
     snakehead::store(this->start, start);
     snakehead::store(this->end, end);
@@ -908,17 +912,17 @@ void State::init_(Program* program, snakehead::Any text, std::int64_t begin, std
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(program));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, program);
-    snakehead::store(marks,
+    snakehead::store(this, marks,
                      snakehead::stored<snakehead::list<std::int64_t>>(this, snakehead::list<std::int64_t>{static_cast<std::int64_t>(-1)} * (snakehead::load(program->groups) * 2)));
     snakehead::store(lastmark, static_cast<std::int64_t>(-1));
     snakehead::store(lastindex, static_cast<std::int64_t>(-1));
     snakehead::store(must_advance, false);
     snakehead::store(match_all, false);
-    snakehead::store(repeat, nullptr);
-    snakehead::store(saved,
+    snakehead::store(this, repeat, nullptr);
+    snakehead::store(this, saved,
                      snakehead::stored<snakehead::list<std::int64_t>>(this, snakehead::list<std::int64_t>()));
     snakehead::store(steps, static_cast<std::int64_t>(0));
-    snakehead::store(top,
+    snakehead::store(this, top,
                      snakehead::init(snakehead::make<Frame_>(), snakehead::load(program->node)));
 }
 
@@ -926,7 +930,7 @@ void State::init_(Program* program, snakehead::Any text, std::int64_t begin, std
 // Ready for another text: as a new one, but for the memory it holds already.
 void State::again(snakehead::Any text, std::int64_t begin, std::int64_t start, std::int64_t end)
 {
-    snakehead::store(this->text, snakehead::stored<snakehead::Any>(this, text));
+    snakehead::store(this, this->text, snakehead::stored<snakehead::Any>(this, text));
     snakehead::store(this->begin, begin);
     snakehead::store(this->start, start);
     snakehead::store(this->end, end);
@@ -941,7 +945,7 @@ SNK_SMALL void State::reset()
 {
     snakehead::store(lastmark, static_cast<std::int64_t>(-1));
     snakehead::store(lastindex, static_cast<std::int64_t>(-1));
-    snakehead::store(repeat, nullptr);
+    snakehead::store(this, repeat, nullptr);
     snakehead::load(saved).clear();
 }
 
@@ -1404,7 +1408,7 @@ void _utf8(snakehead::Int c, snakehead::bytearray out_)
 snakehead::list<Node_*> _after_ends(snakehead::list<Node_*> ends, Node_* node)
 {
     for (Node_* e : ends) {
-        snakehead::store(e->nxt, node);
+        snakehead::store(e, e->nxt, node);
     }
     return snakehead::list<Node_*>{node};
 }
@@ -1423,7 +1427,7 @@ Node_* _literal_node(snakehead::bytearray literal)
     }
     snakehead::shadow::root<1>(snk_roots_,
                                node = snakehead::init_rooted(snakehead::make<Node_>(), static_cast<std::int64_t>(1)));
-    snakehead::store(node->text,
+    snakehead::store(node, node->text,
                      snakehead::stored<snakehead::bytes>(node, snakehead::bytes::of_view(literal)));
     snakehead::shadow::root<0>(snk_roots_, literal);
     snakehead::store(node->size, static_cast<std::int64_t>(snakehead::len(literal).low_bits()));
@@ -1635,7 +1639,7 @@ void _mark_alternative(Node_* alt)
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(777);
     if (snakehead::load(first->known)) {
-        snakehead::store(alt->table,
+        snakehead::store(alt, alt->table,
                          snakehead::stored<snakehead::bytes>(alt, snakehead::bytes::of_view(snakehead::load(first->table))));
         snakehead::store(alt->arg, static_cast<std::int64_t>(-2));
     }
@@ -2107,12 +2111,12 @@ SNK_SMALL Frame_* _wait(State* st, std::int64_t jump, Node_* node, std::int64_t 
         f = free;
     } else {
         f = snakehead::init(snakehead::make<Frame_>(), node);
-        snakehead::store(f->below, top);
-        snakehead::store(top->above, f);
+        snakehead::store(f, f->below, top);
+        snakehead::store(top, top->above, f);
     }
-    snakehead::store(st->top, f);
+    snakehead::store(st, st->top, f);
     snakehead::store(f->jump, jump);
-    snakehead::store(f->node, node);
+    snakehead::store(f, f->node, node);
     snakehead::store(f->ptr, ptr);
     snakehead::store(f->toplevel, toplevel);
     return f;
@@ -2331,7 +2335,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                         snakehead::store(rep->count, count);
                         snakehead::shadow::root<4>(snk_roots_,
                                                    f = ::snk::re::_engine::_wait(st, static_cast<std::int64_t>(5), node, ptr, toplevel));
-                        snakehead::store(f->rep, rep);
+                        snakehead::store(f, f->rep, rep);
                         snakehead::store(f->count, count);
                         snakehead::shadow::root<1>(snk_roots_,
                                                    node = snakehead::load(snakehead::load(rep->node)->sub));
@@ -2341,7 +2345,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                         snakehead::store(rep->count, count);
                         snakehead::shadow::root<4>(snk_roots_,
                                                    f = ::snk::re::_engine::_wait(st, static_cast<std::int64_t>(6), node, ptr, toplevel));
-                        snakehead::store(f->rep, rep);
+                        snakehead::store(f, f->rep, rep);
                         snakehead::store(f->count, count);
                         snakehead::store(f->lastmark, snakehead::load(st->lastmark));
                         snakehead::store(f->lastindex, snakehead::load(st->lastindex));
@@ -2353,19 +2357,19 @@ bool _match(State* st, Node_* node, bool toplevel)
                                                    node = snakehead::load(snakehead::load(rep->node)->sub));
                         continue;
                     }
-                    snakehead::store(st->repeat, snakehead::load(rep->prev));
+                    snakehead::store(st, st->repeat, snakehead::load(rep->prev));
                     snakehead::shadow::root<4>(snk_roots_,
                                                f = ::snk::re::_engine::_wait(st, static_cast<std::int64_t>(7), node, ptr, toplevel));
-                    snakehead::store(f->rep, rep);
+                    snakehead::store(f, f->rep, rep);
                     snakehead::shadow::root<1>(snk_roots_, node = snakehead::load(node->nxt));
                     continue;
                 } else if (op == REPEAT_) {
                     snakehead::shadow::root<5>(snk_roots_,
                                                rep = snakehead::init(snakehead::make<Repeat_>(), node, snakehead::load(st->repeat)));
-                    snakehead::store(st->repeat, rep);
+                    snakehead::store(st, st->repeat, rep);
                     snakehead::shadow::root<4>(snk_roots_,
                                                f = ::snk::re::_engine::_wait(st, static_cast<std::int64_t>(4), node, ptr, toplevel));
-                    snakehead::store(f->rep, rep);
+                    snakehead::store(f, f->rep, rep);
                     snakehead::shadow::root<1>(snk_roots_, node = snakehead::load(node->nxt));
                     continue;
                 } else if (op == MIN_REPEAT_ONE_) {
@@ -2486,16 +2490,16 @@ bool _match(State* st, Node_* node, bool toplevel)
                         snakehead::store(rep->count, count);
                         snakehead::shadow::root<4>(snk_roots_,
                                                    f = ::snk::re::_engine::_wait(st, static_cast<std::int64_t>(8), node, ptr, toplevel));
-                        snakehead::store(f->rep, rep);
+                        snakehead::store(f, f->rep, rep);
                         snakehead::store(f->count, count);
                         snakehead::shadow::root<1>(snk_roots_,
                                                    node = snakehead::load(snakehead::load(rep->node)->sub));
                         continue;
                     }
-                    snakehead::store(st->repeat, snakehead::load(rep->prev));
+                    snakehead::store(st, st->repeat, snakehead::load(rep->prev));
                     snakehead::shadow::root<4>(snk_roots_,
                                                f = ::snk::re::_engine::_wait(st, static_cast<std::int64_t>(9), node, ptr, toplevel));
-                    snakehead::store(f->rep, rep);
+                    snakehead::store(f, f->rep, rep);
                     snakehead::store(f->count, count);
                     snakehead::store(f->lastmark, snakehead::load(st->lastmark));
                     snakehead::store(f->lastindex, snakehead::load(st->lastindex));
@@ -2514,10 +2518,10 @@ bool _match(State* st, Node_* node, bool toplevel)
                 } else if (op == POSSESSIVE_REPEAT_) {
                     snakehead::shadow::root<5>(snk_roots_,
                                                rep = snakehead::init(snakehead::make<Repeat_>(), node, snakehead::load(st->repeat)));
-                    snakehead::store(st->repeat, rep);
+                    snakehead::store(st, st->repeat, rep);
                     snakehead::shadow::root<4>(snk_roots_,
                                                f = ::snk::re::_engine::_wait(st, static_cast<std::int64_t>(11), node, ptr, toplevel));
-                    snakehead::store(f->rep, rep);
+                    snakehead::store(f, f->rep, rep);
                     snakehead::store(f->count, static_cast<std::int64_t>(0));
                     toplevel = false;
                     if (snakehead::load(node->lo) > 0) {
@@ -2538,7 +2542,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                 }
                 return ret;
             }
-            snakehead::store(st->top, snakehead::load(f->below));
+            snakehead::store(st, st->top, snakehead::load(f->below));
             std::int64_t jump = snakehead::load(f->jump);
             toplevel = snakehead::load(f->toplevel);
             if (jump == J_BRANCH_) {
@@ -2562,7 +2566,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                 SNK_CHECK(1414);
                 if (i >= 0) {
                     snakehead::store(f->count, i);
-                    snakehead::store(st->top, f);
+                    snakehead::store(st, st->top, f);
                     snakehead::shadow::root<1>(snk_roots_,
                                                node = snakehead::load(snakehead::load(snakehead::load(f->node)->alts)[i]->nxt));
                     break;
@@ -2601,7 +2605,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                     }
                     if (ptr >= floor) {
                         snakehead::store(f->ptr, ptr);
-                        snakehead::store(st->top, f);
+                        snakehead::store(st, st->top, f);
                         snakehead::shadow::root<1>(snk_roots_, node = snakehead::load(node->nxt));
                         break;
                     }
@@ -2633,7 +2637,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                         snakehead::store(f->count,
                                          snakehead::fixed_add<std::int64_t>(snakehead::load(f->count), static_cast<std::int64_t>(1)));
                         snakehead::store(f->ptr, ptr);
-                        snakehead::store(st->top, f);
+                        snakehead::store(st, st->top, f);
                         snakehead::shadow::root<1>(snk_roots_, node = snakehead::load(node->nxt));
                         break;
                     }
@@ -2645,7 +2649,7 @@ bool _match(State* st, Node_* node, bool toplevel)
             } else if (jump == J_REPEAT_) {
                 snakehead::shadow::root<5>(snk_roots_, rep = snakehead::load(f->rep));
                 if (rep != nullptr) {
-                    snakehead::store(st->repeat, snakehead::load(rep->prev));
+                    snakehead::store(st, st->repeat, snakehead::load(rep->prev));
                 }
             } else if (jump == J_MAX_UNTIL_1_ || jump == J_MIN_UNTIL_1_) {
                 snakehead::shadow::root<5>(snk_roots_, rep = snakehead::load(f->rep));
@@ -2671,20 +2675,20 @@ bool _match(State* st, Node_* node, bool toplevel)
                     snakehead::store(rep->count,
                                      snakehead::fixed_sub<std::int64_t>(snakehead::load(f->count), static_cast<std::int64_t>(1)));
                     ptr = snakehead::load(f->ptr);
-                    snakehead::store(st->repeat, snakehead::load(rep->prev));
+                    snakehead::store(st, st->repeat, snakehead::load(rep->prev));
                     snakehead::store(f->jump, static_cast<std::int64_t>(7));
-                    snakehead::store(st->top, f);
+                    snakehead::store(st, st->top, f);
                     snakehead::shadow::root<1>(snk_roots_,
                                                node = snakehead::load(snakehead::load(f->node)->nxt));
                     break;
                 }
             } else if (jump == J_MAX_UNTIL_3_) {
-                snakehead::store(st->repeat, snakehead::load(f->rep));
+                snakehead::store(st, st->repeat, snakehead::load(f->rep));
             } else if (jump == J_MIN_UNTIL_2_) {
                 snakehead::shadow::root<5>(snk_roots_, rep = snakehead::load(f->rep));
                 if (rep != nullptr) {
                     bool repeat_of_tail = snakehead::load(st->repeat) != nullptr;
-                    snakehead::store(st->repeat, rep);
+                    snakehead::store(st, st->repeat, rep);
                     if (ret) {
                         if (repeat_of_tail) {
                             ::snk::re::_engine::_drop_marks(st, snakehead::load(f->lastmark));
@@ -2707,7 +2711,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                         snakehead::store(f->last_ptr, snakehead::load(rep->last_ptr));
                         snakehead::store(rep->last_ptr, ptr);
                         snakehead::store(f->jump, static_cast<std::int64_t>(10));
-                        snakehead::store(st->top, f);
+                        snakehead::store(st, st->top, f);
                         snakehead::shadow::root<1>(snk_roots_,
                                                    node = snakehead::load(snakehead::load(rep->node)->sub));
                         break;
@@ -2728,13 +2732,13 @@ bool _match(State* st, Node_* node, bool toplevel)
                 if (rep != nullptr) {
                     if (jump == J_POSS_REPEAT_1_) {
                         if (!ret) {
-                            snakehead::store(st->repeat, snakehead::load(rep->prev));
+                            snakehead::store(st, st->repeat, snakehead::load(rep->prev));
                             continue;
                         }
                         snakehead::store(f->count,
                                          snakehead::fixed_add<std::int64_t>(snakehead::load(f->count), static_cast<std::int64_t>(1)));
                         if (snakehead::load(f->count) < snakehead::load(node->lo)) {
-                            snakehead::store(st->top, f);
+                            snakehead::store(st, st->top, f);
                             toplevel = false;
                             snakehead::shadow::root<1>(snk_roots_,
                                                        node = snakehead::load(node->sub));
@@ -2764,12 +2768,12 @@ bool _match(State* st, Node_* node, bool toplevel)
                         ::snk::re::_engine::_save_marks(st, snakehead::load(st->lastmark));
                         SNK_CHECK(1571);
                         snakehead::store(f->ptr, ptr);
-                        snakehead::store(st->top, f);
+                        snakehead::store(st, st->top, f);
                         toplevel = false;
                         snakehead::shadow::root<1>(snk_roots_, node = snakehead::load(node->sub));
                         break;
                     }
-                    snakehead::store(st->repeat, snakehead::load(rep->prev));
+                    snakehead::store(st, st->repeat, snakehead::load(rep->prev));
                     snakehead::shadow::root<1>(snk_roots_, node = snakehead::load(node->nxt));
                     break;
                 }

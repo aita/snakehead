@@ -32,6 +32,8 @@ struct Shape : snakehead::Object {
 
     // L16: def scale(self, k: float) -> None:
     virtual void scale(double k) = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Shape, stored as a Shape (type erasure): its functions call the object's
@@ -46,6 +48,8 @@ struct Shape_of final : Shape {
     double area() override;
 
     void scale(double k) override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -87,6 +91,8 @@ struct Named : snakehead::Object {
 
     // (the attributes: references to the object's own fields)
     explicit Named(snakehead::str& name);
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -97,6 +103,8 @@ struct Named_of final : Named {
     T obj;
 
     explicit Named_of(T obj);
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -221,18 +229,10 @@ template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L77: return s.name + " " + str(s.area())
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::str tmp_1 = s->name + " ";
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::safe_point();
+    snakehead::str tmp_1 = s->name;
     double area_1 = s->area();
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(77);
-    snakehead::str tmp_2 = snakehead::to_str(area_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
-    return tmp_1 + tmp_2;
+    return snakehead::format(tmp_1, " ", area_1);
 }
 
 // L80: def label(n: Named) -> str:
@@ -243,7 +243,7 @@ template <Named_protocol Named_n> snakehead::str label(Named_n n)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
-    return "<" + n->name + ">";
+    return snakehead::format("<", n->name, ">");
 }
 
 // L84: def grow(s: Shape) -> Shape:

@@ -82,9 +82,10 @@ void main()
             snakehead::shadow::root<5>(snk_roots_, sub);
             {
                 auto&& snk_held_28 = snakehead::list<snakehead::str>{a + "\\w", a, "\\w" + a,
-                                                                     "(?:" + a + "(\\w))+",
-                                                                     a + a + "."};
+                                                                     snakehead::format("(?:", a, "(\\w))+"),
+                                                                     snakehead::format(a, a, ".")};
                 snakehead::shadow::root<8>(snk_roots_, snk_held_28);
+                snakehead::shadow::root<7>(snk_roots_, a);
                 for (snakehead::str whole : snk_held_28) {
                     snakehead::shadow::root<9>(snk_roots_, whole);
                     snakehead::shadow::safe_point();
@@ -150,7 +151,7 @@ void main()
         }
     }
     ::snk::re::Pattern<snakehead::bytes>* b = ::snk::re::compile<snakehead::bytes>(std::variant<::snk::re::Pattern<snakehead::bytes>*,
-                                                                                   snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("(\?<=\\xe9)[\\x80-\\xff]|(\?<!a)b", 28))},
+                                                                                   snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"(\?<=\\xe9)[\\x80-\\xff]|(\?<!a)b">()},
                                                                                    0);
     snakehead::shadow::root<14>(snk_roots_, b);
     SNK_CHECK(19);
@@ -160,7 +161,7 @@ void main()
     snakehead::shadow::root<15>(snk_roots_, snk_h_comp_20_10);
     ::snk::re::Match<snakehead::bytes>* snk_h_v_m_20_10 = nullptr;
     // L20: [m.span() for m in b.finditer(b"\xe9\xe9bab")])
-    snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>* generator_2 = b->finditer(snakehead::bytes(std::string_view("\351\351bab", 5)),
+    snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>* generator_2 = b->finditer(snakehead::bytes_literal<"\351\351bab">(),
                                                                                         0,
                                                                                         std::int64_t{4611686018427387903});
     snakehead::shadow::root<17>(snk_roots_, generator_2);
@@ -203,7 +204,8 @@ void main()
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(23);
                     snakehead::shadow::root<3>(snk_roots_,
-                                               p = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{std::in_place_index<1>, snakehead::str("(\\w)?-") * groups + "=" + last}, 0));
+                                               p = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{std::in_place_index<1>, snakehead::format(snakehead::str("(\\w)?-") * groups, "=", last)}, 0));
+                    snakehead::shadow::root<19>(snk_roots_, last);
                     SNK_CHECK(24);
                     {
                         auto&& snk_held_30 = snakehead::list<snakehead::str>{"a-é-c-d-=z",

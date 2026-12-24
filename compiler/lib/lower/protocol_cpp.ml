@@ -54,7 +54,8 @@ let lower_protocol src (p : cls) : C.decl list =
       @ List.map (fun l -> C.MText ("// " ^ l)) (header_comment src ~decorators:[] me.mloc)
       @ [ C.MText (Printf.sprintf "virtual %s %s(%s) = 0;" (ret_text me.msig.ret) (Semantic.Names.cpp me.mname) (String.concat ", " (params_text me))) ])
       p.methods in
-  let iface = C.DStruct (comment, name, Some "snakehead::Object", refs @ ctor @ virtuals, None) in
+  let object_ = [ C.MBlank; C.MText "virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from" ] in
+  let iface = C.DStruct (comment, name, Some "snakehead::Object", refs @ ctor @ virtuals @ object_, None) in
   (* the wrapper *)
   let forward (me : meth) =
     let call = C.Call (C.Arrow (C.Id "obj", Semantic.Names.cpp me.mname), List.map (fun (q : param) -> C.Id (Semantic.Names.cpp q.pname)) me.msig.params) in
@@ -80,6 +81,7 @@ let lower_protocol src (p : cls) : C.decl list =
       C.MFunc { comment = []; ret = ""; name = wrapper; params = [ "T obj" ]; qual = ""; inits = base_init @ [ ("obj", C.Id "obj") ];
                 body = []; fsrc = None; prefix = "explicit " } ]
     @ List.concat_map (fun me -> [ C.MBlank; forward me ]) p.methods
+    @ [ C.MBlank; C.MText "snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }" ]
     @ [ C.MBlank;
         C.MFunc { comment = []; ret = "void"; name = "trace_fields"; params = [ "snakehead::Tracer& t" ]; qual = " const"; inits = [];
                   body = [ C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id "t"; C.Id "this->obj" ]))) ]; fsrc = None; prefix = "" } ] in

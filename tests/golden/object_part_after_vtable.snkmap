@@ -31,23 +31,23 @@ f 230 257 51 names
 260 58 def main() -> None:
 265 59 kept: list[Labelled] = []
 267 60 shapes: list[Shape] = [Shape(0)]
-277 61 for i in range(200):
-283 62 kept.append(Labelled(i, i * 0.25, "l" + str(i)))
-286 63 if i % 3 != 2:
-288 64 kept.append(Skipping())
-292 66 kept.append(Tagged(i))
-295 67 if i % 2 == 0:
-297 68 shapes.append(Square(i))
-302 70 shapes.append(Shape(i))
-309 71 print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
-334 72 s = kept[3]
-336 73 label = getattr(s, ["label"][0], "?")
-344 74 print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
-378 75 print(sum((sh.area() for sh in shapes), 0.0))
-394 76 total = 0
-396 77 for p in kept:
-400 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
-415 79 print(total)
-f 261 418 58 main
-421 82 main()
-f 422 429 1 <module>
+276 61 for i in range(200):
+282 62 kept.append(Labelled(i, i * 0.25, "l" + str(i)))
+285 63 if i % 3 != 2:
+287 64 kept.append(Skipping())
+291 66 kept.append(Tagged(i))
+294 67 if i % 2 == 0:
+296 68 shapes.append(Square(i))
+301 70 shapes.append(Shape(i))
+308 71 print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
+333 72 s = kept[3]
+335 73 label = getattr(s, ["label"][0], "?")
+343 74 print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
+377 75 print(sum((sh.area() for sh in shapes), 0.0))
+401 76 total = 0
+403 77 for p in kept:
+407 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
+422 79 print(total)
+f 261 425 58 main
+428 82 main()
+f 429 436 1 <module>

@@ -130,7 +130,7 @@ SNK_SMALL snakehead::str describe(Mem* m)
                 32);
     SNK_ROOTS(depth_.context(), decltype(m));
     snakehead::shadow::root<0>(snk_roots_, m);
-    return "base " + snakehead::to_str((*std::get_if<0>(&m->base)).num);
+    return snakehead::format("base ", (*std::get_if<0>(&m->base)).num);
 }
 
 // L35: def main() -> None:

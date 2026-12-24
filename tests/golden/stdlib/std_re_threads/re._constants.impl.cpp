@@ -35,14 +35,14 @@ namespace snk::re::_constants {
 void PatternError::init_(snakehead::str msg, std::variant<snakehead::bytes, snakehead::str,
                          std::monostate> pattern, std::variant<snakehead::Int, std::monostate> pos)
 {
-    snakehead::store(this->msg, snakehead::stored<snakehead::str>(this, msg));
-    snakehead::store(this->pattern, snakehead::stored<std::variant<snakehead::bytes, snakehead::str,
-                     std::monostate>>(this, pattern));
-    snakehead::store(this->pos, snakehead::stored<std::variant<snakehead::Int,
+    snakehead::store(this, this->msg, snakehead::stored<snakehead::str>(this, msg));
+    snakehead::store(this, this->pattern, snakehead::stored<std::variant<snakehead::bytes,
+                     snakehead::str, std::monostate>>(this, pattern));
+    snakehead::store(this, this->pos, snakehead::stored<std::variant<snakehead::Int,
                      std::monostate>>(this, pos));
-    snakehead::store(this->lineno, snakehead::stored<std::variant<snakehead::Int,
+    snakehead::store(this, this->lineno, snakehead::stored<std::variant<snakehead::Int,
                      std::monostate>>(this, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
-    snakehead::store(this->colno, snakehead::stored<std::variant<snakehead::Int,
+    snakehead::store(this, this->colno, snakehead::stored<std::variant<snakehead::Int,
                      std::monostate>>(this, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg), decltype(pattern), decltype(pos),
               snakehead::str, snakehead::Int, snakehead::Int);
@@ -64,9 +64,9 @@ void PatternError::init_(snakehead::str msg, std::variant<snakehead::bytes, snak
         snakehead::Int colno = *std::get_if<0>(&pos) - text.rfind("\n", 0, *std::get_if<0>(&pos));
         snakehead::shadow::root<6>(snk_roots_, colno);
         snakehead::shadow::root<3>(snk_roots_, pos);
-        snakehead::store(this->lineno, snakehead::stored<std::variant<snakehead::Int,
+        snakehead::store(this, this->lineno, snakehead::stored<std::variant<snakehead::Int,
                          std::monostate>>(this, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, lineno}));
-        snakehead::store(this->colno, snakehead::stored<std::variant<snakehead::Int,
+        snakehead::store(this, this->colno, snakehead::stored<std::variant<snakehead::Int,
                          std::monostate>>(this, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, colno}));
         if (text.contains("\n")) {
             snakehead::shadow::root<1>(snk_roots_,

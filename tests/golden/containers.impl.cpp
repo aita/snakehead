@@ -32,14 +32,8 @@ snakehead::dict<snakehead::str, snakehead::Int> word_counts(snakehead::list<snak
         snakehead::shadow::root<2>(snk_roots_, w);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(7);
-        if (counts.contains(w)) {
-            snakehead::shadow::root<2>(snk_roots_, w);
-            counts.update(w, snakehead::aug_add{}, 1);
-            snakehead::shadow::root<2>(snk_roots_, w);
-        } else {
-            snakehead::shadow::root<2>(snk_roots_, w);
-            counts.set(w, 1);
-        }
+        counts.add_or(w, 0, 1);
+        snakehead::shadow::root<2>(snk_roots_, w);
     }
     return counts;
 }

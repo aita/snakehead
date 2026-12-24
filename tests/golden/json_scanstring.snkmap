@@ -652,42 +652,42 @@ l 282 287
 494 40 if c == 8:
 495 41 return "\\b"
 499 42 return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
-506 45 def _plain(s: str) -> bool:
-508 48 return s.isprintable() and '"' not in s and "\\" not in s
-512 51 def _plain_ascii(s: str) -> bool:
-514 52 return s.isascii() and _plain(s)
-523 55 def encode_basestring(s: str) -> str:
-529 57 if _plain(s):
-530 58 return '"' + s + '"'
-533 59 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
-561 62 def encode_basestring_ascii(s: str) -> str:
-567 64 if _plain_ascii(s):
-568 65 return '"' + s + '"'
-570 66 out: list[str] = []
-572 67 for ch in s:
-578 68 n = ord(ch)
-581 69 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
-583 70 out.append(_escape(n))
-586 71 elif n < 127:
-587 72 out.append(ch)
-589 74 n -= 0x10000
-591 75 out.append(_escape(0xD800 | n >> 10))
-596 76 out.append(_escape(0xDC00 | n & 0x3FF))
-602 77 return '"' + "".join(out) + '"'
-606 80 def float_text(o: float, allow_nan: bool) -> str:
-612 81 if o != o:
-613 82 text = "NaN"
-621 83 elif o == float("inf"):
-624 84 text = "Infinity"
-630 85 elif o == float("-inf"):
-633 86 text = "-Infinity"
-635 88 return repr(o)
-639 89 if not allow_nan:
-641 90 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
-644 91 return text
-648 17 _HEX = "0123456789abcdef"
-651 20 _DEPTH = 50
-655 17 _HEX = "0123456789abcdef"
+509 45 def _plain(s: str) -> bool:
+511 48 return s.isprintable() and '"' not in s and "\\" not in s
+515 51 def _plain_ascii(s: str) -> bool:
+517 52 return s.isascii() and _plain(s)
+526 55 def encode_basestring(s: str) -> str:
+532 57 if _plain(s):
+533 58 return '"' + s + '"'
+536 59 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
+564 62 def encode_basestring_ascii(s: str) -> str:
+570 64 if _plain_ascii(s):
+571 65 return '"' + s + '"'
+573 66 out: list[str] = []
+575 67 for ch in s:
+581 68 n = ord(ch)
+584 69 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
+586 70 out.append(_escape(n))
+589 71 elif n < 127:
+590 72 out.append(ch)
+592 74 n -= 0x10000
+594 75 out.append(_escape(0xD800 | n >> 10))
+599 76 out.append(_escape(0xDC00 | n & 0x3FF))
+605 77 return '"' + "".join(out) + '"'
+609 80 def float_text(o: float, allow_nan: bool) -> str:
+615 81 if o != o:
+616 82 text = "NaN"
+624 83 elif o == float("inf"):
+627 84 text = "Infinity"
+633 85 elif o == float("-inf"):
+636 86 text = "-Infinity"
+638 88 return repr(o)
+642 89 if not allow_nan:
+644 90 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
+647 91 return text
+651 17 _HEX = "0123456789abcdef"
+654 20 _DEPTH = 50
+658 17 _HEX = "0123456789abcdef"
 file json.encoder.cppm ../../stdlib/json/encoder.py
 59 25 class JSONEncoder:
 101 187 class _Writer:

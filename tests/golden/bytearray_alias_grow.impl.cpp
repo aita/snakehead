@@ -56,8 +56,7 @@ snakehead::Int grow(snakehead::bytearray ba)
             snakehead::shadow::root<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(11);
-            snakehead::shadow::root<1>(snk_roots_,
-                                       other += snakehead::bytes(std::string_view("x", 1)));
+            snakehead::shadow::root<1>(snk_roots_, other += snakehead::bytes_literal<"x">());
             snakehead::shadow::root<2>(snk_roots_, n = snakehead::own::add<1>(n, ba[i_big_1]));
         }
         snakehead::shadow::safe_point();
@@ -68,8 +67,7 @@ snakehead::Int grow(snakehead::bytearray ba)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<1>(snk_roots_,
-                                           other += snakehead::bytes(std::string_view("x", 1)));
+                snakehead::shadow::root<1>(snk_roots_, other += snakehead::bytes_literal<"x">());
                 snakehead::shadow::root<2>(snk_roots_, n = snakehead::own::add<1>(n, ba[i]));
             }
         }
@@ -86,8 +84,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::bytearray, snakehead::Int, snakehead::bytearray,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::Int);
-    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
-                                                                                              3)));
+    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<0>(snk_roots_, ba);
     snakehead::shadow::safe_point();
     // L19: print(grow(ba), ba, len(ba))
@@ -149,7 +146,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, ba);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    ::snk::bytearray_alias_grow::BUFFER.extend(snakehead::bytes(std::string_view("zz", 2)));
+    ::snk::bytearray_alias_grow::BUFFER.extend(snakehead::bytes_literal<"zz">());
     snakehead::shadow::safe_point();
     // L26: print(grow(BUFFER), len(BUFFER), BUFFER)
     snakehead::Int grow_2 = ::snk::bytearray_alias_grow::grow(::snk::bytearray_alias_grow::BUFFER);

@@ -608,7 +608,7 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
 template <> bool Pattern<snakehead::str>::eq_(Pattern<snakehead::str>* other)
 {
     if (!(other != nullptr)) {
-        return false;
+        return snakehead::decline();
     }
     return snakehead::load(flags) == snakehead::load(other->flags) && snakehead::py_eq(snakehead::load(_code),
                                                                                        snakehead::load(other->_code)) && snakehead::load(pattern) == snakehead::load(other->pattern);
@@ -618,7 +618,7 @@ template <> bool Pattern<snakehead::str>::eq_(Pattern<snakehead::str>* other)
 template <> bool Pattern<snakehead::bytes>::eq_(Pattern<snakehead::bytes>* other)
 {
     if (!(other != nullptr)) {
-        return false;
+        return snakehead::decline();
     }
     return snakehead::load(flags) == snakehead::load(other->flags) && snakehead::py_eq(snakehead::load(_code),
                                                                                        snakehead::load(other->_code)) && snakehead::load(pattern) == snakehead::load(other->pattern);

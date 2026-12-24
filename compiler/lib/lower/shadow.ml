@@ -128,7 +128,7 @@ let quiet_calls = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
     [ "len"; "small"; "abs"; "div"; "truediv"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
       "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "stamp_field"; "holds_member"; "not_none"; "not_none_attr_ok";
-      "narrowed_ok"; "narrowed_cast"; "same_object"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_bounds";
+      "narrowed_ok"; "narrowed_cast"; "same_object"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_bounds";
       "floordiv64"; "mod64"; "lshift64"; "rshift64"; "pow64"; "own::low_bits"; "drop"; "hash_int"; "hash_float"; "line_arg";
       "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
@@ -141,7 +141,7 @@ let no_room = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
     [ "len"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
       "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "holds_member"; "not_none"; "not_none_attr_ok";
-      "narrowed_ok"; "narrowed_cast"; "same_object"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps";
+      "narrowed_ok"; "narrowed_cast"; "same_object"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps";
       "floordiv64"; "mod64"; "rshift64"; "own::low_bits"; "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
@@ -180,7 +180,7 @@ let reach_of (g : C.expr) =
 let roomless (g : C.expr) =
   match g with
   | C.Lined (k, _) -> k = C.mark_pure
-  | C.Id f -> Hashtbl.mem no_room f || Hashtbl.mem no_room (bare f) || starts "static_cast<" f
+  | C.Id f -> Hashtbl.mem no_room f || Hashtbl.mem no_room (bare f) || starts "static_cast<" f || is_access f
   | C.Dot (_, m) -> List.mem m no_room_methods
   | _ -> false
 
@@ -220,7 +220,7 @@ let rec allocates_any (e : C.expr) =
   | C.Call (C.Id f, xs) when is_root_fn f -> !in_roots && List.exists go xs
   | C.Lined (k, _) when k = C.mark_bulk || k = C.mark_int -> true
   | C.Call (C.Dot (a, "index"), []) -> go a
-  | C.Call (C.Dot (s, ("code_at" | "code_unchecked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
   | C.Call (C.Id "snakehead::text_has", xs) -> List.exists go xs
   | C.Call (g, xs) -> not (roomless g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
@@ -506,13 +506,17 @@ let rec step_safe_points (xs : C.stmt list) : C.stmt list =
   (* the place whose new value is the one thing the statement may allocate *)
   let one_int (x : C.stmt) =
     let quiet e = not (allocates_any e) in
+    let is_stored f = String.starts_with ~prefix:"snakehead::stored<" f in
+    let value (e : C.expr) = match e with C.Call (C.Id f, [ _; r ]) when is_stored f -> r | e -> e in
     let made (e : C.expr) = match e with
       | C.Bin (_, C.Lined (k, a), b) when k = C.mark_int -> quiet a && quiet b
       | C.Un (_, C.Lined (k, a)) when k = C.mark_int -> quiet a
       | _ -> false in
     match x.st with
     | C.ExprS (C.Bin (("+=" | "-=" | "*="), p, C.Lined (k, r))) when k = C.mark_int && place p && quiet r -> Some p
-    | C.ExprS (C.Bin ("=", p, C.Call (C.Id "snakehead::stored", [ _; r ]))) when place p && made r -> Some p
+    | C.ExprS (C.Bin ("=", p, C.Call (C.Id f, [ _; r ]))) when is_stored f && place p && made r -> Some p
+    (* a program with threads (Lexpr.stores): the place read again as any other is *)
+    | C.ExprS (C.Call (C.Id "snakehead::store", ([ p; r ] | [ _; p; r ]))) when place p && made (value r) -> Some (C.Call (C.Id "snakehead::load", [ p ]))
     | C.ExprS (C.Bin ("=", p, r)) when place p && made r -> Some p
     | C.Decl ("snakehead::Int", n, C.Eq r) when made r -> Some (C.Id n)
     | _ -> None in
@@ -598,7 +602,7 @@ let quiet_checks (body : C.stmt list) : C.stmt list =
     let around x k =
       incr n;
       let v = Printf.sprintf "snk_quiet_%d" !n in
-      let read = C.s (C.Decl ("const std::uint64_t", v, C.Eq (C.Call (C.Id "snakehead::shadow::allocations", [])))) in
+      let read = C.s (C.Decl ("const auto", v, C.Eq (C.Call (C.Id "snakehead::shadow::allocations", [])))) in
       let test = C.s (C.ExprS (C.Call (C.Id "snakehead::shadow::said_quiet", [ C.Id v; C.Id "__func__"; C.Id "__LINE__" ]))) in
       ignore x; read :: k test in
     let quiet (x : C.stmt) = List.exists calls (own_exprs x) && not (own_allocates x) in

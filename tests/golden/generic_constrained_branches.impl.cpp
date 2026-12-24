@@ -73,7 +73,7 @@ void main()
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(53);
     Text<snakehead::bytes>* text_2 = snakehead::init(text_obj_1.make(),
-                                                     snakehead::bytes(std::string_view("abc", 3)));
+                                                     snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<8>(snk_roots_, text_2);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
@@ -90,7 +90,7 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(53);
     Text<snakehead::bytes>* text_4 = snakehead::init(text_obj_3.make(),
-                                                     snakehead::bytes(std::string_view("abc", 3)));
+                                                     snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<12>(snk_roots_, text_4);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
@@ -115,7 +115,7 @@ void main()
     snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(54);
     Text<snakehead::bytes>* text_6 = snakehead::init(text_obj_5.make(),
-                                                     snakehead::bytes(std::string_view("abc", 3)));
+                                                     snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<15>(snk_roots_, text_6);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
@@ -129,8 +129,7 @@ void main()
     snakehead::str ends_1 = ::snk::generic_constrained_branches::ends<snakehead::str>("hello");
     snakehead::shadow::root<16>(snk_roots_, ends_1);
     SNK_CHECK(55);
-    snakehead::bytes ends_2 = ::snk::generic_constrained_branches::ends<snakehead::bytes>(snakehead::bytes(std::string_view("hello",
-                                                                                                                            5)));
+    snakehead::bytes ends_2 = ::snk::generic_constrained_branches::ends<snakehead::bytes>(snakehead::bytes_literal<"hello">());
     snakehead::shadow::root<17>(snk_roots_, ends_2);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
@@ -138,7 +137,7 @@ void main()
                                                                                             "xé");
     snakehead::shadow::root<18>(snk_roots_, encoded_1);
     SNK_CHECK(55);
-    snakehead::bytes encoded_2 = ::snk::generic_constrained_branches::encoded<snakehead::bytes>(snakehead::bytes(std::string_view("", 0)),
+    snakehead::bytes encoded_2 = ::snk::generic_constrained_branches::encoded<snakehead::bytes>(snakehead::bytes_literal<"">(),
                                                                                                 "xé");
     snakehead::shadow::root<19>(snk_roots_, encoded_2);
     SNK_CHECK(55);
@@ -157,8 +156,7 @@ void main()
     snakehead::str kind_1 = ::snk::generic_constrained_branches::kind<snakehead::str>("a");
     snakehead::shadow::root<20>(snk_roots_, kind_1);
     SNK_CHECK(56);
-    snakehead::str kind_2 = ::snk::generic_constrained_branches::kind<snakehead::bytes>(snakehead::bytes(std::string_view("a",
-                                                                                                                          1)));
+    snakehead::str kind_2 = ::snk::generic_constrained_branches::kind<snakehead::bytes>(snakehead::bytes_literal<"a">());
     snakehead::shadow::root<21>(snk_roots_, kind_2);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();

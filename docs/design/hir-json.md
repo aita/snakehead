@@ -14,6 +14,9 @@ snakehead vm --from-hir app.hir.json -o app.shbc
 snakehead hir --from-hir app.hir.json --analyse # read, analysed again, written again
 ```
 
+The document is of the program as written: the compiler's rewrites ([hir-opt.md](hir-opt.md)) run after
+it, on what `--from-hir` reads as on a program just checked.
+
 Without `-o`, `snakehead hir` writes to the standard output. `--from-hir` takes the project
 (`snakehead.build`) of the program's `source`, or `--project`. `snakehead build` and `run` do not take
 `--from-hir`; build the files `cpp` writes.

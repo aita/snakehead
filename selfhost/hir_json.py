@@ -19,8 +19,8 @@ from hir import (
     BoundMethod,
     Builtin,
     Call,
-    CallValue,
     Callee,
+    CallValue,
     CBuiltin,
     CCtor,
     CFunc,
@@ -82,9 +82,9 @@ from hir import (
     StmtDesc,
     StrLit,
     StrTag,
+    Tag,
     TAny,
     TArray,
-    Tag,
     TBool,
     TByteArray,
     TBytes,
@@ -119,8 +119,8 @@ from hir import (
     Ty,
     UnionCast,
     UnionGet,
-    ValueTag,
     Unpack,
+    ValueTag,
     Var,
     While,
     Widen,
@@ -128,7 +128,7 @@ from hir import (
     Yield,
     YieldFrom,
 )
-from json_value import JInt, JList, JNull, JObj, Json, JStr, as_int, as_list, as_obj, as_text
+from json_value import JInt, JNull, JObj, Json, JStr, as_int, as_obj, as_text
 
 
 @dataclass
@@ -212,6 +212,9 @@ def builtin_ref(op: JObj) -> int:
             return op.integer("class")
         case _:
             return -1
+
+
+EFFECTS = ["pure", "ordered", "heap"]  # (levels.PURE, ORDERED, HEAP)
 
 
 class Reader:
@@ -359,6 +362,7 @@ class Reader:
     def read_builtin(self, o: JObj) -> Builtin:
         op = o.obj("op")
         cpp = o.obj("cpp")
+        args = o.obj("args")
         form = cpp.text("k")
         name = op.text("name") if "name" in op.values else op.text("fixed") if "fixed" in op.values else ""
         of: Ty | None = None
@@ -379,6 +383,9 @@ class Reader:
             builtin_flag(op),
             "sep_end" in op.values and op.flag("sep_end"),
             builtin_ref(op),
+            EFFECTS.index(o.text("effect")),
+            args.text("k"),
+            args.text("why") if args.text("k") == "stored" else "",
         )
 
     def read_enum(self, i: int, o: JObj) -> Enum:
@@ -457,6 +464,7 @@ class Reader:
         f.default = self.optional_expr(o, "default")
         f.factory = self.optional_expr(o, "factory")
         f.init = o.flag("init")
+        f.loc = place(o)
         f.init_var = o.flag("init_var")
         f.keyword_only = o.flag("keyword_only")
         f.in_repr = o.flag("repr")
@@ -503,6 +511,9 @@ class Reader:
         c.tparams = [as_obj(x).text("name") for x in o.items("type_params")]
         c.constrained = constrained(o)
         c.skips_base_init = o.flag("skips_base_init")
+        c.init_skipped = o.flag("init_skipped")
+        c.printed = o.flag("printed")
+        c.two_phase = o.flag("two_phase")
         c.class_values = [(as_obj(x).text("name"), as_obj(x).text("variable")) for x in o.items("class_values")]
         c.object_values = [as_text(x) for x in o.items("object_values")]
 
@@ -523,6 +534,7 @@ class Reader:
         if f.host:
             host = o.obj("host")
             f.cpp = host.text("cpp")
+            f.must_be_statement = host.flag("reenters")
             # (a call of a C function, through its wrapper, may run what C calls)
             f.reenters = host.flag("reenters") or (host.text("cpp").startswith("ffi_fn_") and self.c_calls())
         f.body = self.block(o, "body")
@@ -536,6 +548,9 @@ class Reader:
         m.tparams = [as_obj(x).text("name") for x in o.items("type_params")]
         m.constrained = constrained(o)
         m.user_property = any(is_name(as_obj(x), "property") for x in o.items("decorators"))
+        script = null(o.at("host"))
+        m.static = script and any(is_name(as_obj(x), "staticmethod") for x in o.items("decorators"))
+        m.class_level = m.static or (script and any(is_name(as_obj(x), "classmethod") for x in o.items("decorators")))
         m.traceback_name = optional_text(o, "traceback_name")
         m.instances = [
             (self.tys(as_obj(x), "type_args"), self.methods[as_obj(x).integer("method")]) for x in o.items("instances")
@@ -682,7 +697,7 @@ class Reader:
             case "super":
                 return CSuper(self.methods[o.integer("method")])
             case "constructor":
-                return CCtor(self.classes[o.integer("class")], leading_args(o.at("exception_args")))
+                return CCtor(self.classes[o.integer("class")], leading_args(o.at("exception_args")), o.integer("site"))
             case "builtin":
                 return CBuiltin(self.builtins[o.integer("builtin")])
             case k:
@@ -777,22 +792,27 @@ class Reader:
                 raise ValueError(f"unknown statement {k}")
 
     def handler(self, o: JObj) -> Handler:
-        return Handler(
-            [self.classes[i] for i in ints(o, "classes")], self.var(o, "var"), self.block(o, "body"), self.var(o, "unbind")
-        )
+        classes = [self.classes[i] for i in ints(o, "classes")]
+        loc = ints(o, "loc")
+        return Handler(classes, self.var(o, "var"), self.block(o, "body"), self.var(o, "unbind"), loc[0], loc[1])
 
     # -- the program --
 
     def module(self, o: JObj) -> Module:
         funcs: list[Func] = []
         classes: list[Cls] = []
+        items: list[Func | Cls | Const] = []
         for item in o.items("items"):
             x = as_obj(item)
             match x.text("k"):
                 case "function":
                     funcs.append(self.func(x, "function"))
+                    items.append(funcs[-1])
                 case "class":
                     classes.append(self.classes[x.integer("class")])
+                    items.append(classes[-1])
+                case "const":
+                    items.append(self.constants[x.integer("const")])
                 case _:
                     pass
         path = o.at("path")
@@ -811,6 +831,8 @@ class Reader:
             [self.func(as_obj(x), "function") for x in o.items("closures")],
             [self.func(as_obj(x), "outer") for x in o.items("closures")],
             [self.func(as_obj(x), "function") for x in o.items("method_closures")],
+            [self.classes[as_obj(x).integer("class")] for x in o.items("method_closures")],
+            items,
         )
 
     def c_calls(self) -> bool:

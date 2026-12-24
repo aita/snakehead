@@ -44,7 +44,7 @@ let is_recursive_meth (m : meth) =
 let counts_func (f : func) =
   let r =
     f.extern = None
-    && (Hashtbl.fold (fun _ (g : func) acc -> acc || g == f) Context.mod_inits false || not (Names.is_hidden f.name))
+    && (Hashtbl.fold (fun _ (g : func) acc -> acc || g == f) Context.mod_inits false || not (Names.is_made f.name))
     && ((not (Stdmods.is_std_module f.fmod)) || is_recursive_func f) in
   Facts.note "counts" (fact_func_key f) (fun () -> fact_bool r); r
 
@@ -216,6 +216,7 @@ let host_exceptions () =
    of its own. *)
 let host_raised () = Exceptions.exc :: List.filter (fun c -> not (subclass c Exceptions.exc)) (host_exceptions ())
 let host_own_raises (m : meth) = if m.mnoraise <> None then m.mraises else union m.mraises (host_raised ())
+let own_raises (m : meth) = if m.mhost <> None then host_own_raises m else m.mraises
 
 (* What a job's result() may raise: what any function the program submits as a job raises
    (their union, kept by the fixed point of [run] with the generators' set). *)
@@ -288,6 +289,7 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::str_maketrans" | "snakehead::str_translate" | "index" | "py_index" | "snakehead::py_index"
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
+  | "snakehead::list_min_less" | "snakehead::list_max_less"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
   | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" -> [ keyboard_interrupt ]
   | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
@@ -319,7 +321,7 @@ and runtime_raises_ (call : bcpp) =
   | "contains" | "extend" -> [ value_error; type_error ]
   | "snakehead::list_fsum" -> []
   | "snakehead::sorted" | "sort" -> []
-  | "snakehead::sorted_by" | "sort_by" -> [ value_error ]   (* list modified during sort *)
+  | "snakehead::sorted_by" | "sort_by" | "snakehead::sorted_less" | "sort_less" -> [ value_error ]   (* list modified during sort *)
   | "snakehead::frozenset_of" | "snakehead::hash_float" | "snakehead::hash_tuple" | "snakehead::hash_frozenset" -> [ value_error ]   (* a nan *)
   | "snakehead::py_contains" | "snakehead::py_count" -> []
   | _ when prefix "snakehead::overload_member" -> [ type_error ]
@@ -389,12 +391,12 @@ and callee_raises_raw = function
   | Func { extern = Some _; _ } | Generic ({ extern = Some _; _ }, _) -> host_raised ()   (* what the host raised *)
   | Func f | Generic (f, _) -> f.raises
   | Method m ->
-    let own = if m.mhost <> None then host_own_raises m else m.mraises in   (* what the host raised *)
+    let own = own_raises m in
     let own = List.fold_left (fun acc o -> union acc (callee_raises_raw (Method o))) own m.moverrides in
     (* a default __format__ or __str__: what it runs, with that method's overrides *)
     List.fold_left (fun acc n -> match n with Callgraph.V r when r != m -> union acc (callee_raises_raw (Method r)) | _ -> acc) own (default_runs m)
-  | GenericMethod (m, _) | Super m -> m.mraises   (* never virtual *)
-  | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
+  | GenericMethod (m, _) | Super m -> own_raises m   (* never virtual *)
+  | Ctor (c, _) -> ( match ctor_meth c with Some m -> own_raises m | None -> [])   (* (a host class's too) *)
   (* each may find the generator running (ValueError) *)
   | Builtin { bk = GenOp "send"; _ } ->   (* a value sent to a just-started generator *)
     union !any_generator_raises (union [ Exceptions.stop_iteration; Exceptions.type_error ] (resumption_errors ()))
@@ -631,7 +633,7 @@ let op_tested (e : expr) =
   match e.e with
   | Widen { ty = TFixed U64; _ } -> not !Syntax.Int_mode.bigint   (* an int of any size holds it *)
   | UnionGet (x, _) when may_change x -> true
-  | UnionCast { e = Call (Func _, _, _); _ } -> true
+  | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> true
   | UnionCast x when may_change x -> true
   | NotNone _ | NarrowedAs _ -> true
   | Field (o, _, f) -> checked o f
@@ -657,7 +659,7 @@ let op_raises (e : expr) =
     | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
     | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray | TArray _ -> [ index_error ]
     | _ -> [ index_error; key_error ])
-  | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
+  | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
   | Local _ when optional_global e -> [ type_error ]
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> [ overflow ]   (* above 2**63 - 1 *)
@@ -912,7 +914,7 @@ let rec expr_fails (e : expr) = Settled.ask fails_answers e @@ fun () ->
   | ToFloat x when float_overflows x -> true
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
   | Neg x -> expr_fails x
-  | UnionCast { e = Call (Func _, _, _); _ } -> true   (* another member again, an overload's result: TypeError *)
+  | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> true   (* another member again, an overload's result: TypeError *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> true
   | Local _ when optional_global e -> true
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> true   (* above 2**63 - 1: OverflowError *)
@@ -1701,7 +1703,7 @@ let raises_and_fails (p : program) =
       | S k when k = resumed_by_loop -> iterator_values ()
       | S k when k = host_reentry ->
         List.filter_map (fun (o : meth) ->
-            match Option.bind o.mcls.base (fun b -> find_method b o.mname) with
+            match Option.bind o.mcls.base (fun b -> plain_method b o.mname) with
             | Some bm when bm.mcls.chost <> None -> Some (Callgraph.V o)
             | _ -> None) meths
         @ List.map value (List.rev !host_fns)
@@ -2232,16 +2234,7 @@ let claims_and_rules (p : program) =
           Syntax.Diag.error loc
             "generator %s may let StopIteration out from this next() or send(), which CPython turns into a RuntimeError: catch it inside, or use next(g, default)"
             f.name
-        | None -> ()) funcs;
-  (* the methods C++ operators and runtime templates call may not raise an exception of the
-     program's classes: the operators of a value struct (+ - * /; another class's are called as
-     its methods are), __eq__ and __hash__ (dict keys, sets), __repr__ (printing a container);
-     __lt__ too, which nothing calls yet (the checker rejects it in an Enum). A runtime error in them jumps, as before. A class
-     of dynamic code's are called by the runtime's dynamic operations, which pass one on *)
-  List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
-      if user_classes me.mraises <> [] && not (Hashtbl.mem Types.dynamic_mods me.mcls.cmod)
-         && List.mem me.mname ((if me.mcls.value then [ "__add__"; "__sub__"; "__mul__"; "__truediv__" ] else []) @ [ "__eq__"; "__hash__"; "__lt__"; "__repr__" ])
-      then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths
+        | None -> ()) funcs
 
 (* The effects report (snakehead check --effects): one line per function and method, with what
    the two claims (SPEC.md 4.5) would find: "noraise" or what it may raise, "noalloc" or the first
@@ -2273,12 +2266,14 @@ let report (m : module_) =
    of a function that may allocate, at a loop's interrupt check, or in a wait of the runtime's (a
    Lock's, a join's, a sleep, a job's result). A function that may stop, itself or in a call, keeps
    its references in a frame as one that may allocate does (Lower.Shadow). Not at a function's
-   entry check: the caller's arguments may be in no slot there. Computed beside the @noalloc sites
+   entry check: the caller's arguments may be in no slot there. An import is such a wait. Computed beside the @noalloc sites
    and apart from them: a @noalloc function may stop. A function of the runtime's that may wait says so (bwaits:
    @cpp's waits=True, Builtin_facts); the stress mode ends a program that waits under a function said not to. *)
 let find_stops funcs meths =
   Hashtbl.reset stopping;
   if !Syntax.Threads.on then begin
+    (* an import waits for a thread that is initialising the module (snakehead::threading::Import) *)
+    Hashtbl.iter (fun _ (f : func) -> Hashtbl.replace stopping (func_key f) ()) Context.mod_inits;
     let func (f : func) = (if f.extern = None && f.generator = None then func_steps f else f.unsafe <> None) || Hashtbl.mem stopping (func_key f) in
     let meth (m : meth) = List.exists (fun (m : meth) -> if m.mhost = None then meth_steps m else m.munsafe <> None) (m :: all_overrides m) in
     let expr (x : expr) = match x.e with

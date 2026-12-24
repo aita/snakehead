@@ -510,6 +510,7 @@ let rec ann_ty menv (e : A.expr) : ty =
     | Some (GAlias t) -> t
     | Some (GTyping "TracebackType") -> TTraceback
     | Some (GTyping "Any") -> TAny
+    | None when n = Syntax.Exit_args.traceback -> TTraceback
     | None when n = "object" -> TAny   (* SPEC.md 8.1 item 30: the Any-like top type *)
     | _ when List.mem_assoc n bare_generics ->
       (* mypy --strict (disallow_any_generics): a bare generic type would have Any arguments *)
@@ -620,6 +621,8 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript (({ desc = A.Attribute _; _ } as f), args) when W.dotted_name f <> None ->
     (* module.Class[T], as inference may write a generic class that `import module` gives *)
     ann_ty menv { e with desc = A.Subscript ({ f with desc = A.Name (Option.get (W.dotted_name f)) }, args) }
+  | A.List [ _ ] -> error e.loc "[...] is not a type: write list[T] for a list"
+  | A.List _ -> error e.loc "[...] is not a type: write list[T] for a list, tuple[A, B] for a tuple"
   | _ -> error e.loc "unsupported type annotation"
 
 (* Literal[v, ...]: ints, strs, bools or members of one Enum, all of one type (mypy would
@@ -676,10 +679,13 @@ and type_param_bounds menv (tps : A.type_param list) =
       | Some b -> Some (t.tname, TBound (plain b))) tps
 
 (* Whether a value of type [t] may be stored where a [target] is expected as it is. *)
+(* A `T | Any` (TMaybe) as the `T | None` it is held as *)
+let held = function TMaybe t -> or_none t | t -> t
+
 let rec assignable ~target (t : ty) =
   equal_ty target t
   ||
-  match (target, t) with
+  match (held target, held t) with
   | TOptional _, TNone -> true
   | TOptional a, TOptional b -> assignable ~target:a b   (* Sub | None where Base | None *)
   | TOptional a, b -> assignable ~target:a b
@@ -700,7 +706,7 @@ let rec assignable ~target (t : ty) =
 (* Whether a value of type [t] is stored in the union [target] as it is: a member's value (or a
    subclass's), or a union of some of the members. *)
 let member_of_union ~target (t : ty) =
-  match (target, t) with
+  match (held target, held t) with
   | TUnion ts, TUnion us -> List.for_all (fun u -> List.exists (fun m -> assignable ~target:m u) ts) us
   | TUnion ts, _ -> List.exists (fun m -> assignable ~target:m t) ts
   | _ -> false
@@ -910,6 +916,7 @@ let rec dyn_tuple_item (t : ty) =
   | TTupleOf TAny -> true
   | TList e -> dyn_boxed e
   | TOptional e -> dyn_tuple_item e
+  | TMaybe e -> dyn_tuple_item (or_none e)
   | t -> unboxable t = None
 
 (* [e] stored where an Any is expected: boxed. *)
@@ -974,7 +981,8 @@ let rec dyn_reads_as (t : ty) =
   match t with
   | TAny | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
   | TOptional t -> dyn_reads_as t
-  | TList e -> dyn_reads_as e && (match e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
+  | TMaybe t -> dyn_reads_as (or_none t)
+  | TList e -> dyn_reads_as e && (match held e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
   (* a function or an iterator of dynamic code takes and gives Anys, which typed code would read as
      its own types' values *)
   | TFunc (ps, r) -> List.for_all (fun p -> p = TAny) ps && (r = TAny || r = TNone)
@@ -996,7 +1004,7 @@ let rec immutable (t : ty) =
   match t with
   | TInt | TFloat | TBool | TStr | TNone | TBytes | TEnum _ | TFixed _ | TLiteral _ | TFunc _ | TType _ -> true
   | TTuple ts | TUnion ts -> List.for_all immutable ts
-  | TTupleOf t | TOptional t | TFrozenSet t -> immutable t
+  | TTupleOf t | TOptional t | TMaybe t | TFrozenSet t -> immutable t
   | _ -> false
 
 (* Whether copy.deepcopy copies a field of type [t]: dynamic code reads it and writes it back *)
@@ -1006,7 +1014,8 @@ let rec deep_copied (t : ty) =
   || match t with
      | TAny | TByteArray | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
      | TClass _ | TOptional (TClass _) -> unboxable t = None
-     | TList e -> (match e with TList _ | TDict _ | TOptional _ | TUnion _ -> false | _ -> dyn_reads_as e && deep_copied e)
+     | TMaybe t -> deep_copied (or_none t)
+     | TList e -> (match held e with TList _ | TDict _ | TOptional _ | TUnion _ -> false | _ -> dyn_reads_as e && deep_copied e)
      | TTuple ts -> List.for_all deep_copied ts
      | TUnion _ -> dyn_reads_as t
      | _ -> false
@@ -1386,7 +1395,7 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
   | TFunc (ps, r), TFunc (ts, s) when List.length ps = List.length ts -> List.iter2 unify ps ts; unify r s
   | TClass { origin = Some g; targs = ps; _ }, TClass ({ targs = ts; _ } as j)
     when generic_of j == g && List.length ps = List.length ts -> List.iter2 unify ps ts
-  | (TMaybe p, t | p, TMaybe t) when p <> t -> unify (or_none p) (match t with TMaybe t -> or_none t | t -> t)
+  | (TMaybe _, _ | _, TMaybe _) when not (equal_ty p t) -> unify (match p with TMaybe p | p -> or_none p) (held t)
   | TClass { origin = Some g; targs = ps; _ }, TClass j when j == g ->
     List.iter2 unify ps (List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams)
   (* an object of a class below an instance of it: IntBox(Box[int]) for Box[T] *)
@@ -1488,6 +1497,7 @@ let rec const_big (e : expr) : Syntax.Bigint.t option =
     let y = const_big b in   (* (first, as const_value's) *)
     match ((if y = None then None else const_big a), y) with
     | Some x, Some y -> (
+      (* (compared so that no count overflows: 3 ** (2**62 - 1)) *)
       let small_count y = match B.to_int y with Some k when k >= 0 -> Some k | _ -> None in
       match op with
       | A.Add -> Some (B.add x y)
@@ -1501,7 +1511,7 @@ let rec const_big (e : expr) : Syntax.Bigint.t option =
       | A.LShift -> (
         match small_count y with
         | Some k when B.is_zero x -> ignore k; Some B.zero
-        | Some k when B.bit_length x + k <= big_fold_bits -> Some (B.shift_left x k)
+        | Some k when k <= big_fold_bits - B.bit_length x -> Some (B.shift_left x k)
         | _ -> None)
       | A.RShift -> (
         match small_count y with
@@ -1510,7 +1520,7 @@ let rec const_big (e : expr) : Syntax.Bigint.t option =
         | None -> None)
       | A.Pow -> (
         match small_count y with
-        | Some k when B.is_zero x || B.equal (B.abs x) B.one || B.bit_length x * k <= big_fold_bits -> Some (B.pow x k)
+        | Some k when B.is_zero x || B.equal (B.abs x) B.one || k <= big_fold_bits / B.bit_length x -> Some (B.pow x k)
         | _ -> None)
       | _ -> None)
     | _ -> None)

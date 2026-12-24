@@ -148,7 +148,10 @@ def errors() -> None:
     attempt("make", lambda: print(arr("B", [-1])))
     attempt("make", lambda: print(arr("h", [2**15])))
     attempt("make", lambda: print(arr("H", [2**16])))
-    attempt("make", lambda: print(arr("i", [2**31])))
+    try:
+        print(arr("i", [2**31]))
+    except OverflowError:
+        print("make i")   # (its text tells whether a C long has 32 bits, as on WebAssembly)
     attempt("make", lambda: print(arr("l", [2**63])))
     attempt("make", lambda: print(arr("q", [2**63])))
     attempt("make", lambda: print(arr("Q", [-1])))

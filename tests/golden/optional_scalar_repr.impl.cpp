@@ -114,8 +114,7 @@ SNK_SMALL snakehead::str label(std::tuple<snakehead::str, snakehead::Int, double
     SNK_ROOTS(depth_.context(), decltype(t), decltype(sep));
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::shadow::root<1>(snk_roots_, sep);
-    return std::get<0>(t) + sep + snakehead::to_str(std::get<1>(t)) + sep +
-           snakehead::to_str(std::get<2>(t));
+    return snakehead::format(std::get<0>(t), sep, std::get<1>(t), sep, std::get<2>(t));
 }
 
 // L30: def nested(t: tuple[tuple[int, int], bool] = ((1, 2), True)) -> str:

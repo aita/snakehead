@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "std_array.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::std_array::main, argc, argv, &snk_module_, 167);
+    return snakehead::run_main(snk::std_array::main, argc, argv, &snk_module_, 170);
 }

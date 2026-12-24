@@ -729,10 +729,20 @@ let host_unchecked : (string, meth) Hashtbl.t = Hashtbl.create 8
 let setter_prefix = "$set_"
 
 (* A method's name in a traceback *)
+(* The name of a method behind a bridge (bridges, below): `$own_4_plus_B` for B's plus, the 4 its length *)
+let own_prefix = "$own_"
+
+let shown_own n =
+  let k = String.length own_prefix in
+  if String.starts_with ~prefix:own_prefix n then
+    let u = String.index_from n k '_' in
+    String.sub n (u + 1) (int_of_string (String.sub n k (u - k)))
+  else n
+
 let shown_method (m : meth) =
   if String.starts_with ~prefix:setter_prefix m.mname then
     let k = String.length setter_prefix in String.sub m.mname k (String.length m.mname - k)
-  else m.mname
+  else shown_own m.mname
 
 let property_setter (m : meth) =
   if m.mhost <> None then host_setter m
@@ -1094,16 +1104,29 @@ let rec classes_in_ty acc = function
   | TFunc (ps, r) -> List.fold_left classes_in_ty acc (r :: ps)
   | _ -> acc
 
-let rec find_method c name =
+(* An override of another signature than its base's (a result of a subclass, more parameters, with
+   defaults) is two methods: the bridge, of the base's name and signature, which a call through the
+   base reaches, and the method itself under a hidden name, which the bridge calls (Decl.make_bridge).
+   Each bridge with its method. Lifetime: one run of the checker. *)
+let bridges : (meth * meth) list ref = ref []
+
+let rec plain_method c name =
   let c = generic_of c in
   match List.find_opt (fun m -> m.mname = name) c.methods with
   | Some m -> Some m
-  | None -> ( match c.base with Some b -> find_method b name | None -> None)
+  | None -> ( match c.base with Some b -> plain_method b name | None -> None)
+
+(* The method [name] an object of a [c] has: of a bridge, the method behind it, or what a class at
+   or above [c] overrides that with *)
+let rec find_method c name =
+  match plain_method c name with
+  | Some m when !bridges <> [] -> (match List.assq_opt m !bridges with Some w -> find_method c w.mname | None -> Some m)
+  | m -> m
 
 (* A static method outside any family of overrides: in C++, a static member function. *)
 let static_member (m : meth) =
   is_static_method m && not m.mvirtual
-  && match Option.bind m.mcls.base (fun b -> find_method b m.mname) with Some bm -> not bm.mvirtual | None -> true
+  && match Option.bind m.mcls.base (fun b -> plain_method b m.mname) with Some bm -> not bm.mvirtual | None -> true
 
 (* Whether a value of type [a] may be one of type [b], as a call of a function value sees it
    (Effects, Check.check_init_order): type parameters match any type. *)

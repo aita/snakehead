@@ -581,6 +581,7 @@ struct Pattern : snakehead::Object {
     snakehead::dict<AnyStr, Template_<AnyStr>*> _templates{};
     snakehead::list<std::int64_t> _nothing{};
     snakehead::list<::snk::re::_engine::State*> _states{};
+    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // (object.__str__: its __repr__)
     snakehead::str str_();

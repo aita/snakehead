@@ -843,14 +843,21 @@ module Record = struct
           { u with ast = { body = stmts "" u.ast.body } }) units
 end
 
+(* The parameters' hints written: those filled, and `*exc: object` of an __exit__ that takes its
+   arguments so (Syntax.Exit_args) *)
+let written_params (ff : fn_fill) (fm : form) =
+  fm.params @ (match (Syntax.Exit_args.original ff.fdef.fargs).vararg with
+      | Some x when Hashtbl.mem Syntax.Exit_args.unhinted (ff.fu.display, x.aloc) -> [ (x.aloc, "object") ]
+      | _ -> [])
+
 (* The record of what [r] wrote. *)
 let record_of (r : result) : Record.t =
   List.concat_map (fun ff ->
       match ff.forms with
       | [] -> []
       | fm :: _ ->
-        let a = ff.fdef.fargs in
-        List.filter_map (fun (x : A.arg) -> Option.map (fun t -> (Record.slot_param ff.fu ff.qual x, t)) (List.assoc_opt x.aloc fm.params))
+        let a = Syntax.Exit_args.original ff.fdef.fargs in
+        List.filter_map (fun (x : A.arg) -> Option.map (fun t -> (Record.slot_param ff.fu ff.qual x, t)) (List.assoc_opt x.aloc (written_params ff fm)))
           (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs)
         @ (match fm.ret with Some t -> [ (Record.slot_ret ff.fu ff.qual, t) ] | None -> [])
         @ (if fm.tparams = [] then [] else
@@ -1033,7 +1040,7 @@ let retry_at (r : result) ~file (loc : A.loc) =
 
 let signature_text (ff : fn_fill) (fm : form) =
   let f = ff.fdef in
-  let a = f.fargs in
+  let a = Syntax.Exit_args.original f.fargs in
   let ann (x : A.arg) =
     match List.assoc_opt x.aloc fm.params with
     | Some t -> ": " ^ t
@@ -1103,7 +1110,8 @@ let annotated_source (r : result) (u : unit_in) =
         let f = ff.fdef in
         List.iter (fun ((l : A.loc), t) ->
             let at = off l.end_line l.end_col in
-            if at < n && src.[at] = '=' then (insert at (": " ^ t ^ " "); insert (at + 1) " ") else insert at (": " ^ t)) fm.params;
+            if at < n && src.[at] = '=' then (insert at (": " ^ t ^ " "); insert (at + 1) " ") else insert at (": " ^ t))
+          (written_params ff fm);
         let i = ref (off ff.fstmt.sloc.line ff.fstmt.sloc.col) in
         let word w = String.length src >= !i + String.length w && String.sub src !i (String.length w) = w in
         if word "async" then (i := !i + 5; while src.[!i] = ' ' do incr i done);

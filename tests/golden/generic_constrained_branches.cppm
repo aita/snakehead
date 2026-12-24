@@ -225,7 +225,6 @@ template <> inline snakehead::str kind<snakehead::str>(snakehead::str s)
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     return "str " + s.upper();
-    return "int";
 }
 
 template <> inline snakehead::str kind<snakehead::bytes>(snakehead::bytes s)

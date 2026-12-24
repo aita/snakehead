@@ -74,9 +74,9 @@ SNK_SMALL void Random::init_(std::variant<snakehead::Int, std::monostate> x)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::store(_state,
+    snakehead::store(this, _state,
                      snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>()));
-    snakehead::store(_index, 625);
+    snakehead::store(this, _index, 625);
     snakehead::store(_gauss_next, std::variant<double, std::monostate>{std::in_place_index<1>});
     _start(x);
     SNK_CHECK(98);
@@ -211,8 +211,8 @@ void Random::_init_by_array(snakehead::list<snakehead::Int> key)
         }
     }
     mt.set(0, std::int64_t{2147483648});
-    snakehead::store(_state, snakehead::stored<snakehead::list<snakehead::Int>>(this, mt));
-    snakehead::store(_index, 624);
+    snakehead::store(this, _state, snakehead::stored<snakehead::list<snakehead::Int>>(this, mt));
+    snakehead::store(this, _index, 624);
 }
 
 // L143: def _next(self) -> int:
@@ -232,7 +232,7 @@ snakehead::Int Random::_next()
         i = 0;
     }
     y = mt[i];
-    snakehead::store(_index, snakehead::stored<snakehead::Int>(this, i + 1));
+    snakehead::store(this, _index, snakehead::stored<snakehead::Int>(this, i + 1));
     y = y ^ snakehead::Int(snakehead::rshift(y, snakehead::Int(11)));
     y = y ^ snakehead::Int(static_cast<std::int64_t>(y.low_bits() << 7 & 2636928640ULL));
     y = y ^ snakehead::Int(static_cast<std::int64_t>(y.low_bits() << 15 & 4022730752ULL));

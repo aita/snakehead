@@ -117,7 +117,7 @@ def console_child(exe: str, codepage: int, out: Path) -> None:
     import ctypes
     import msvcrt
     from ctypes import wintypes
-    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k = getattr(ctypes, "WinDLL")("kernel32", use_last_error=True)
     k.CreateFileW.restype = wintypes.HANDLE
     k.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
     k.ReadConsoleOutputCharacterW.argtypes = [wintypes.HANDLE, wintypes.LPWSTR, wintypes.DWORD, wintypes._COORD, ctypes.POINTER(wintypes.DWORD)]

@@ -191,7 +191,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> text(snakehead::Int x)
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
     return x < 0 ? std::variant<snakehead::str, std::monostate>{std::in_place_index<1>} : std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                                                                                                                       "text" + snakehead::to_str(x)};
+                                                                                                                                       snakehead::format("text", x)};
 }
 
 // L28: def number(x: int) -> int | Any:
@@ -217,7 +217,7 @@ SNK_SMALL Node* node(snakehead::Int x)
     if (x < 0) {
         snakehead::shadow::root<1>(snk_roots_, value_1 = nullptr);
     } else {
-        Node* node_1 = snakehead::init(snakehead::make<Node>(), "n" + snakehead::to_str(x));
+        Node* node_1 = snakehead::init(snakehead::make<Node>(), snakehead::format("n", x));
         snakehead::shadow::root<2>(snk_roots_, node_1);
         snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(33);
@@ -489,9 +489,9 @@ void errors(snakehead::Int x)
               std::variant<snakehead::str, std::monostate>, snakehead::shadow::ErasedWide,
               snakehead::str, Node*, Node*, Node*, std::variant<snakehead::list<snakehead::str>,
               std::monostate>, std::variant<snakehead::list<snakehead::str>, std::monostate>,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::Int, std::variant<snakehead::list<snakehead::str>, std::monostate>,
+              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
+              std::variant<snakehead::list<snakehead::str>, std::monostate>,
               snakehead::dict<snakehead::str, snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, x);
     std::variant<snakehead::str, std::monostate> t = ::snk::maybe_none::text(x);
@@ -754,8 +754,8 @@ void errors(snakehead::Int x)
                         snakehead::shadow::unroot<13>(snk_roots_);
                     } else if (k == 30) {
                         // L168: print(sum(range(n)))
-                        snakehead::list<snakehead::Int> snk_h_comp_168_26;
-                        snakehead::shadow::root<14>(snk_roots_, snk_h_comp_168_26);
+                        snakehead::Int snk_h_sum_of_comp_168_26 = 0;
+                        snakehead::shadow::root<14>(snk_roots_, snk_h_sum_of_comp_168_26);
                         // L168: range(n)))
                         snakehead::Int snk_h_elt_168_26_from_1 = snakehead::Int(0);
                         snakehead::shadow::root<15>(snk_roots_, snk_h_elt_168_26_from_1);
@@ -786,7 +786,8 @@ void errors(snakehead::Int x)
                                 snakehead::shadow::root<17>(snk_roots_, snk_h_elt_168_26_range_1);
                                 snakehead::shadow::safe_point();
                                 SNK_SAFEPOINT(168);
-                                snk_h_comp_168_26.append(snk_h_elt_168_26_big_1);
+                                snakehead::shadow::root<14>(snk_roots_,
+                                                            snk_h_sum_of_comp_168_26 += snk_h_elt_168_26_big_1);
                             }
                         } else {
                             for (std::int64_t snk_h_elt_168_26 = snk_h_elt_168_26_a_1; snk_h_elt_168_26 < snk_h_elt_168_26_b_1; ) {
@@ -796,14 +797,16 @@ void errors(snakehead::Int x)
                                                                                                        snk_h_elt_168_26_b_1,
                                                                                                        1);
                                 for (; snk_h_elt_168_26 < snk_h_elt_168_26_end_1; snk_h_elt_168_26++) {
-                                    snakehead::shadow::safe_point();
-                                    snk_h_comp_168_26.append(snk_h_elt_168_26);
+                                    snakehead::shadow::root<14>(snk_roots_,
+                                                                snk_h_sum_of_comp_168_26 += snk_h_elt_168_26);
+                                    snakehead::shadow::safe_point_big(snk_h_sum_of_comp_168_26);
+                                    snakehead::shadow::root<14>(snk_roots_,
+                                                                snk_h_sum_of_comp_168_26);
                                 }
                             }
                         }
-                        snakehead::print(snakehead::list_sum(snk_h_comp_168_26));
-                        snakehead::shadow::root<14>(snk_roots_, snk_h_comp_168_26);
-                        snakehead::shadow::unroot<14>(snk_roots_);
+                        snakehead::print(snk_h_sum_of_comp_168_26);
+                        snakehead::shadow::root<14>(snk_roots_, snk_h_sum_of_comp_168_26);
                     } else if (k == 31) {
                         // L170: print(1 << n, n & 1, n // 1)
                         SNK_REQUIRE(snakehead::not_none_or(n, "unsupported operand type(s) for <<: 'int' and 'NoneType'"),

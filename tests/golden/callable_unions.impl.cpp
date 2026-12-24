@@ -36,7 +36,7 @@ SNK_SMALL snakehead::str Adder::text(snakehead::Int n)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
-    return "m" + snakehead::to_str(n + by);
+    return snakehead::format("m", n + by);
 }
 
 // L32: def shown(self, n: int) -> str:
@@ -280,7 +280,7 @@ snakehead::bytes lambda_closure_6::operator()(Holder<snakehead::bytes>* h)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(h));
     snakehead::shadow::root<0>(snk_roots_, h);
-    return h->s + snakehead::bytes(std::string_view("!", 1));
+    return h->s + snakehead::bytes_literal<"!">();
 }
 
 void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
@@ -505,18 +505,18 @@ void main()
     snakehead::shadow::safe_point();
     // L68: print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
     Holder<snakehead::bytes>* holder_4 = snakehead::init(snakehead::make<Holder<snakehead::bytes>>(),
-                                                         snakehead::bytes(std::string_view("a", 1)));
+                                                         snakehead::bytes_literal<"a">());
     snakehead::shadow::root<25>(snk_roots_, holder_4);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::bytes put_4 = holder_4->put(std::variant<snakehead::fn<snakehead::bytes(Holder<snakehead::bytes>*)>,
-                                           snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("b", 1))});
+                                           snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"b">()});
     snakehead::shadow::root<26>(snk_roots_, put_4);
     snakehead::shadow::unroot<25>(snk_roots_);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
     Holder<snakehead::bytes>* holder_5 = snakehead::init(snakehead::make<Holder<snakehead::bytes>>(),
-                                                         snakehead::bytes(std::string_view("a", 1)));
+                                                         snakehead::bytes_literal<"a">());
     snakehead::shadow::root<27>(snk_roots_, holder_5);
     snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(68);

@@ -496,8 +496,11 @@ snakehead::str _escape(snakehead::Int c)
     }
     SNK_ROOTS(snakehead::ctx(), decltype(c));
     snakehead::shadow::root<0>(snk_roots_, c);
-    return "\\u" + ::snk::json::_encode::HEX_[static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c,
-                                                                                                                   snakehead::Int(12))) & 15ULL)] + ::snk::json::_encode::HEX_[static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(8))) & 15ULL)] + ::snk::json::_encode::HEX_[static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(4))) & 15ULL)] + ::snk::json::_encode::HEX_[static_cast<std::int64_t>(c.low_bits() & 15ULL)];
+    return snakehead::format("\\u",
+                             ::snk::json::_encode::HEX_[static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(12))) & 15ULL)],
+                             ::snk::json::_encode::HEX_[static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(8))) & 15ULL)],
+                             ::snk::json::_encode::HEX_[static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(4))) & 15ULL)],
+                             ::snk::json::_encode::HEX_[static_cast<std::int64_t>(c.low_bits() & 15ULL)]);
 }
 
 // L45: def _plain(s: str) -> bool:
@@ -527,7 +530,7 @@ snakehead::str encode_basestring(snakehead::str s)
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     if (::snk::json::_encode::_plain(s)) {
-        return "\"" + s + "\"";
+        return snakehead::format("\"", s, "\"");
     }
     // L59: return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
     snakehead::list<snakehead::str> snk_h_comp_59_25;
@@ -553,7 +556,7 @@ snakehead::str encode_basestring(snakehead::str s)
             snakehead::shadow::unroot<4>(snk_roots_);
         }
     }
-    return "\"" + snakehead::str("").join(snk_h_comp_59_25) + "\"";
+    return snakehead::format("\"", snakehead::str("").join(snk_h_comp_59_25), "\"");
 }
 
 // L62: def encode_basestring_ascii(s: str) -> str:
@@ -565,7 +568,7 @@ snakehead::str encode_basestring_ascii(snakehead::str s)
               snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     if (::snk::json::_encode::_plain_ascii(s)) {
-        return "\"" + s + "\"";
+        return snakehead::format("\"", s, "\"");
     }
     snakehead::list<snakehead::str> out_;
     snakehead::shadow::root<1>(snk_roots_, out_);
@@ -599,7 +602,7 @@ snakehead::str encode_basestring_ascii(snakehead::str s)
             }
         }
     }
-    return "\"" + snakehead::str("").join(out_) + "\"";
+    return snakehead::format("\"", snakehead::str("").join(out_), "\"");
 }
 
 // L80: def float_text(o: float, allow_nan: bool) -> str:
@@ -638,7 +641,7 @@ snakehead::str float_text(double o, bool allow_nan)
     }
     if (!allow_nan) {
         // L90: raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("Out of range float values are not JSON compliant: " + snakehead::to_str(o))),
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Out of range float values are not JSON compliant: ", o))),
                   90);
     }
     return text;

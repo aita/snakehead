@@ -652,42 +652,42 @@ l 282 287
 494 40 if c == 8:
 495 41 return "\\b"
 499 42 return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
-506 45 def _plain(s: str) -> bool:
-508 48 return s.isprintable() and '"' not in s and "\\" not in s
-512 51 def _plain_ascii(s: str) -> bool:
-514 52 return s.isascii() and _plain(s)
-523 55 def encode_basestring(s: str) -> str:
-529 57 if _plain(s):
-530 58 return '"' + s + '"'
-533 59 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
-561 62 def encode_basestring_ascii(s: str) -> str:
-567 64 if _plain_ascii(s):
-568 65 return '"' + s + '"'
-570 66 out: list[str] = []
-572 67 for ch in s:
-578 68 n = ord(ch)
-581 69 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
-583 70 out.append(_escape(n))
-586 71 elif n < 127:
-587 72 out.append(ch)
-589 74 n -= 0x10000
-591 75 out.append(_escape(0xD800 | n >> 10))
-596 76 out.append(_escape(0xDC00 | n & 0x3FF))
-602 77 return '"' + "".join(out) + '"'
-606 80 def float_text(o: float, allow_nan: bool) -> str:
-612 81 if o != o:
-613 82 text = "NaN"
-621 83 elif o == float("inf"):
-624 84 text = "Infinity"
-630 85 elif o == float("-inf"):
-633 86 text = "-Infinity"
-635 88 return repr(o)
-639 89 if not allow_nan:
-641 90 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
-644 91 return text
-648 17 _HEX = "0123456789abcdef"
-651 20 _DEPTH = 50
-655 17 _HEX = "0123456789abcdef"
+509 45 def _plain(s: str) -> bool:
+511 48 return s.isprintable() and '"' not in s and "\\" not in s
+515 51 def _plain_ascii(s: str) -> bool:
+517 52 return s.isascii() and _plain(s)
+526 55 def encode_basestring(s: str) -> str:
+532 57 if _plain(s):
+533 58 return '"' + s + '"'
+536 59 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
+564 62 def encode_basestring_ascii(s: str) -> str:
+570 64 if _plain_ascii(s):
+571 65 return '"' + s + '"'
+573 66 out: list[str] = []
+575 67 for ch in s:
+581 68 n = ord(ch)
+584 69 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
+586 70 out.append(_escape(n))
+589 71 elif n < 127:
+590 72 out.append(ch)
+592 74 n -= 0x10000
+594 75 out.append(_escape(0xD800 | n >> 10))
+599 76 out.append(_escape(0xDC00 | n & 0x3FF))
+605 77 return '"' + "".join(out) + '"'
+609 80 def float_text(o: float, allow_nan: bool) -> str:
+615 81 if o != o:
+616 82 text = "NaN"
+624 83 elif o == float("inf"):
+627 84 text = "Infinity"
+633 85 elif o == float("-inf"):
+636 86 text = "-Infinity"
+638 88 return repr(o)
+642 89 if not allow_nan:
+644 90 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
+647 91 return text
+651 17 _HEX = "0123456789abcdef"
+654 20 _DEPTH = 50
+658 17 _HEX = "0123456789abcdef"
 file json.encoder.cppm ../../stdlib/json/encoder.py
 59 25 class JSONEncoder:
 101 187 class _Writer:
@@ -927,63 +927,63 @@ file std_json.cppm std_json.py
 file std_json.impl.cpp std_json.py
 0 62 main()
 23 9 def total(x: Any) -> float:
-33 10 if isinstance(x, bool):
-35 11 return 0.0
-40 12 if isinstance(x, int):
-43 13 return float(x)
-53 14 if isinstance(x, float):
-56 15 return x
-65 16 if isinstance(x, list):
-68 17 return sum([total(y) for y in x], 0.0)
-91 18 if isinstance(x, dict):
-94 19 return sum([total(y) for y in x.values()], 0.0)
-122 20 return 0.0
-f 24 123 9 total
-126 23 def main() -> None:
-131 24 text = '{"name": "caf\\u00e9 \\ud83d\\ude00", "n": [1, -2.5, 1e3, true, null], "o": {"big": 123456789012345678901234567890}}'
-142 25 v = json.loads(text)
-151 26 print(total(v))
-156 27 print(json.dumps(v))
-168 28 print(json.dumps(v, ensure_ascii=False, sort_keys=True))
-180 29 print(json.dumps(v, indent=2, separators=(",", ": ")))
-192 30 if isinstance(v, dict):
-195 31 v["extra"] = ["a\tb", '"q"', 0.1, {}, []]
-211 32 print(json.dumps(v["extra"]), json.dumps(v, indent="\t") == json.dumps(json.loads(json.dumps(v)), indent="\t"))
-273 33 for bad in ["", "[1, 2", "[1,]", '{"a" 1}', '{"é": tru}', '"\\x"', '"a\nb"', "1 2", '"\\u00"', '"\\ud800\\u12"', "[1\n, x]", '{"a": 1,}', "\ufeff1"]:
-298 34 try:
-301 35 json.loads(bad)
-305 36 print("no error")
-l 299 306
-309 38 print(repr(bad), "->", e, "|", e.msg, e.pos, e.lineno, e.colno)
-l 307 331
-332 34 try:
-335 40 wide = '{"名前": "日本", "é": ["\\n日", "日\\n", "日\\n本\\u00e9", "", "\\\\"], "名前 ": "a", "n": [12, -0.5e1]} '
-338 41 print(json.dumps(json.loads(wide), ensure_ascii=False), json.dumps(json.loads(wide)))
-375 42 for bad in ['["日", ]', '["日", x]', '{"日": }', '{"日": -}', "[-]", "[tru]", '["日\\q"]', '"日']:
-395 43 try:
-398 44 json.loads(bad)
-402 45 print("no error")
-l 396 403
-406 47 print(repr(bad), "->", e, "|", e.pos)
-l 404 417
-418 43 try:
-422 48 loop: list[Any] = []
-424 49 loop.append(loop)
-427 50 try:
-430 51 json.dumps(loop)
-l 428 436
-438 53 print(e)
-l 437 440
-442 50 try:
-443 54 try:
-447 55 json.dumps(float("nan"), allow_nan=False)
-l 444 455
-457 57 print(e)
-l 456 459
-460 54 try:
-462 58 print(json.dumps([float("inf"), float("nan")]), json.dumps("\u2028\x7f"), json.dumps("\u2028\x7f", ensure_ascii=False))
-f 127 504 23 main
-507 4 import json
-f 508 515 1 <module>
-532 23 def main() -> None:
-537 62 main()
+32 10 if isinstance(x, bool):
+34 11 return 0.0
+39 12 if isinstance(x, int):
+42 13 return float(x)
+52 14 if isinstance(x, float):
+55 15 return x
+64 16 if isinstance(x, list):
+67 17 return sum([total(y) for y in x], 0.0)
+100 18 if isinstance(x, dict):
+103 19 return sum([total(y) for y in x.values()], 0.0)
+142 20 return 0.0
+f 24 143 9 total
+146 23 def main() -> None:
+151 24 text = '{"name": "caf\\u00e9 \\ud83d\\ude00", "n": [1, -2.5, 1e3, true, null], "o": {"big": 123456789012345678901234567890}}'
+162 25 v = json.loads(text)
+171 26 print(total(v))
+176 27 print(json.dumps(v))
+188 28 print(json.dumps(v, ensure_ascii=False, sort_keys=True))
+200 29 print(json.dumps(v, indent=2, separators=(",", ": ")))
+212 30 if isinstance(v, dict):
+215 31 v["extra"] = ["a\tb", '"q"', 0.1, {}, []]
+231 32 print(json.dumps(v["extra"]), json.dumps(v, indent="\t") == json.dumps(json.loads(json.dumps(v)), indent="\t"))
+293 33 for bad in ["", "[1, 2", "[1,]", '{"a" 1}', '{"é": tru}', '"\\x"', '"a\nb"', "1 2", '"\\u00"', '"\\ud800\\u12"', "[1\n, x]", '{"a": 1,}', "\ufeff1"]:
+318 34 try:
+321 35 json.loads(bad)
+325 36 print("no error")
+l 319 326
+329 38 print(repr(bad), "->", e, "|", e.msg, e.pos, e.lineno, e.colno)
+l 327 351
+352 34 try:
+355 40 wide = '{"名前": "日本", "é": ["\\n日", "日\\n", "日\\n本\\u00e9", "", "\\\\"], "名前 ": "a", "n": [12, -0.5e1]} '
+358 41 print(json.dumps(json.loads(wide), ensure_ascii=False), json.dumps(json.loads(wide)))
+395 42 for bad in ['["日", ]', '["日", x]', '{"日": }', '{"日": -}', "[-]", "[tru]", '["日\\q"]', '"日']:
+415 43 try:
+418 44 json.loads(bad)
+422 45 print("no error")
+l 416 423
+426 47 print(repr(bad), "->", e, "|", e.pos)
+l 424 437
+438 43 try:
+442 48 loop: list[Any] = []
+444 49 loop.append(loop)
+447 50 try:
+450 51 json.dumps(loop)
+l 448 456
+458 53 print(e)
+l 457 460
+462 50 try:
+463 54 try:
+467 55 json.dumps(float("nan"), allow_nan=False)
+l 464 475
+477 57 print(e)
+l 476 479
+480 54 try:
+482 58 print(json.dumps([float("inf"), float("nan")]), json.dumps("\u2028\x7f"), json.dumps("\u2028\x7f", ensure_ascii=False))
+f 147 524 23 main
+527 4 import json
+f 528 535 1 <module>
+552 23 def main() -> None:
+557 62 main()

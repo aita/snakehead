@@ -25,20 +25,20 @@ f 85 104 9 many
 107 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}
 119 28 print(d.get(b"a"), d.get(b"z"), d.get(b"e"))
 123 29 v = d.get(b"a")
-126 30 if v is not None:
-127 31 print(v[0], len(v))
-132 32 print(d.get(b"q", b"dflt"), show(d.get(b"a")), show(d.get(b"zz")))
-152 33 print(many(b"q"), many("q"), many(1), many(None), many(d.pop(b"a", None)), len(d))
-194 34 h = H()
-198 35 print(h.data, h.buf)
-201 36 h.put(b"xy")
-204 37 print(h.data, h.buf, h.data == b"xy", h.data is None)
-209 38 xs: list[bytes | None] = [b"1", None, b""]
-213 39 print(xs, [repr(x) if x is not None else "-" for x in xs])
-230 40 e: dict[int, bytearray] = {1: bytearray(b"z")}
-233 41 w = e.get(1)
-235 42 if w is not None:
-236 43 w.append(33)
-240 44 print(e, e.get(2), d.get(b"e") == b"", d.get(b"n") == None)
-f 108 245 1 <module>
-248 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}
+125 30 if v is not None:
+126 31 print(v[0], len(v))
+131 32 print(d.get(b"q", b"dflt"), show(d.get(b"a")), show(d.get(b"zz")))
+149 33 print(many(b"q"), many("q"), many(1), many(None), many(d.pop(b"a", None)), len(d))
+191 34 h = H()
+195 35 print(h.data, h.buf)
+198 36 h.put(b"xy")
+201 37 print(h.data, h.buf, h.data == b"xy", h.data is None)
+206 38 xs: list[bytes | None] = [b"1", None, b""]
+210 39 print(xs, [repr(x) if x is not None else "-" for x in xs])
+227 40 e: dict[int, bytearray] = {1: bytearray(b"z")}
+230 41 w = e.get(1)
+232 42 if w is not None:
+233 43 w.append(33)
+237 44 print(e, e.get(2), d.get(b"e") == b"", d.get(b"n") == None)
+f 108 242 1 <module>
+245 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}

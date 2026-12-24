@@ -148,7 +148,7 @@ snakehead::str found(Named* n, std::variant<snakehead::str, std::monostate> s,
         return "nothing";
     }
     SNK_ROOTS(depth_.context(), decltype(n), decltype(s), decltype(k), snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str);
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::shadow::root<2>(snk_roots_, k);
@@ -160,12 +160,7 @@ snakehead::str found(Named* n, std::variant<snakehead::str, std::monostate> s,
         snakehead::shadow::root<3>(snk_roots_, label_1);
         SNK_CHECK(47);
         snakehead::shadow::safe_point();
-        snakehead::str tmp_1 = label_1 + (*std::get_if<0>(&s)).upper();
-        snakehead::shadow::root<4>(snk_roots_, tmp_1);
-        snakehead::shadow::root<1>(snk_roots_, s);
-        snakehead::shadow::unroot<3>(snk_roots_);
-        snakehead::shadow::safe_point();
-        return tmp_1 + snakehead::to_str(*std::get_if<0>(&k) + 1);
+        return snakehead::format(label_1, (*std::get_if<0>(&s)).upper(), *std::get_if<0>(&k) + 1);
     } else {
         snakehead::shadow::root<2>(snk_roots_, k);
         snakehead::shadow::root<1>(snk_roots_, s);
@@ -175,9 +170,9 @@ snakehead::str found(Named* n, std::variant<snakehead::str, std::monostate> s,
         snakehead::shadow::root<1>(snk_roots_, s);
         // L49: return n.label() + " " + repr(s)
         snakehead::str label_2 = n->label();
-        snakehead::shadow::root<5>(snk_roots_, label_2);
+        snakehead::shadow::root<4>(snk_roots_, label_2);
         SNK_CHECK(49);
-        return label_2 + " " + snakehead::str(::snk::bool_values::union_repr_(s));
+        return snakehead::format(label_2, " ", snakehead::str(::snk::bool_values::union_repr_(s)));
     } else {
         snakehead::shadow::root<1>(snk_roots_, s);
     }
@@ -194,16 +189,11 @@ snakehead::str found(Named* n, std::variant<snakehead::str, std::monostate> s,
     snakehead::shadow::safe_point();
     // L52: return n.label() + s + str(k)
     snakehead::str label_3 = n->label();
-    snakehead::shadow::root<6>(snk_roots_, label_3);
+    snakehead::shadow::root<5>(snk_roots_, label_3);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(52);
-    snakehead::str tmp_2 = label_3 + *std::get_if<0>(&s);
-    snakehead::shadow::root<7>(snk_roots_, tmp_2);
-    snakehead::shadow::root<1>(snk_roots_, s);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return tmp_2 + snakehead::str(::snk::bool_values::union_text_(k));
+    return snakehead::format(label_3, *std::get_if<0>(&s),
+                             snakehead::str(::snk::bool_values::union_text_(k)));
 }
 
 // L55: def main() -> None:

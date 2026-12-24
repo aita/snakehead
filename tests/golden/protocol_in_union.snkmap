@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file protocol_in_union.cppm protocol_in_union.py
-68 10 class A:
-79 15 class B:
-90 20 class Plain:
-105 34 def g(p: Named) -> str:
-111 35 return f(p)
-f 106 115 34 g
+72 10 class A:
+83 15 class B:
+94 20 class Plain:
+109 34 def g(p: Named) -> str:
+115 35 return f(p)
+f 110 119 34 g
 file protocol_in_union.impl.cpp protocol_in_union.py
 21 11 def name(self) -> str:
 26 12 return "a"

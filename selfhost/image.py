@@ -5,7 +5,7 @@ each giving a key the next index the first time, whose entries are written as th
 from __future__ import annotations
 
 IMAGE_MAGIC = 0x43424853
-IMAGE_VERSION = 25
+IMAGE_VERSION = 28
 
 
 class Unsupported(Exception):
@@ -100,6 +100,7 @@ class Image:
         self.ints: dict[int, int] = {}
         self.floats: dict[int, int] = {}
         self.strs: dict[bytes, int] = {}
+        self.bytes_: dict[bytes, int] = {}
         self.raws: dict[int, int] = {}
         self.types: dict[str, int] = {}
         self.types_out = bytearray()
@@ -149,6 +150,15 @@ class Image:
             return i
         self.strs[s] = self.nconsts
         u8(self.consts, 2)
+        text(self.consts, s)
+        return self.next_const()
+
+    def bytes_const(self, s: bytes) -> int:
+        i = self.bytes_.get(s)
+        if i is not None:
+            return i
+        self.bytes_[s] = self.nconsts
+        u8(self.consts, 3)
         text(self.consts, s)
         return self.next_const()
 

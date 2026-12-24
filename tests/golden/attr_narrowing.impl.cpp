@@ -525,7 +525,7 @@ snakehead::str survives_plain_code(Top* t, snakehead::list<snakehead::Int> xs)
     static constexpr snakehead::Function fn_{"survives_plain_code", "attr_narrowing.py", 169};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(t), decltype(xs), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(t), decltype(xs));
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::shadow::root<1>(snk_roots_, xs);
     if (t->mode == "walk") {
@@ -536,9 +536,8 @@ snakehead::str survives_plain_code(Top* t, snakehead::list<snakehead::Int> xs)
         snakehead::shadow::safe_point();
         // L175: return land_name(t.mode) + str(n)
         snakehead::str land_name_1 = ::snk::attr_narrowing::land_name(t->mode);
-        snakehead::shadow::root<2>(snk_roots_, land_name_1);
         SNK_CHECK(175);
-        return land_name_1 + snakehead::to_str(snakehead::Int(n));
+        return snakehead::format(land_name_1, n);
     }
     return "-";
 }

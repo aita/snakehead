@@ -96,6 +96,7 @@ struct Record {
     snakehead::gc::Heap own;                    // its region, but the main thread's
     snakehead::gc::Heap* heap = &own;
     Context* context = nullptr;                 // its thread's, once it runs
+    std::atomic<bool>* due = nullptr;           // and what its safe points test (snakehead::gc::ask_to_stop)
     std::int64_t ident = 0;
     // what it runs, and the Thread object with the word its end sets: roots of its heap
     fn<void()> run;
@@ -245,6 +246,9 @@ bool stop_world(Record& me)
     w.withdrawn = false;
     snakehead::gc::cut_steps(true);
     snakehead::detail::interrupt_state.fetch_or(snakehead::detail::interrupt_stop, std::memory_order_seq_cst);
+    for (Record* r = w.first; r != nullptr; r = r->next)
+        if (r != &me && r->due != nullptr)
+            snakehead::gc::ask_to_stop(*r->due);
     const Clock::time_point until = Clock::now() + std::chrono::nanoseconds(look_ns);
     for (;;) {
         bool all = true;
@@ -409,6 +413,11 @@ void thread_main(Record* r)
     // (written once it runs: until then a stopped world's collector may be reading the record)
     r->context = &ctx();
     {
+        // (raised as every thread's is at first: a stop asked for before this is found all the same)
+        std::lock_guard<std::mutex> hold(world().lock);
+        r->due = &snakehead::gc::detail::step_due;
+    }
+    {
         snakehead::gc::Heap::Scope in(r->own);
         const bool failed = guarded_call([r] {
             // its frames are all compiled code's (Context::rooted_depth, put back by the entry)
@@ -529,6 +538,7 @@ void open_main()
     auto* r = new Record;
     r->heap = &snakehead::gc::current_heap();
     r->context = &ctx();
+    r->due = &snakehead::gc::detail::step_due;
     r->ident = next_ident.fetch_add(1, std::memory_order_relaxed);
     r->name = "MainThread";
 #if !defined(SNAKEHEAD_THREADS_RACY)
@@ -918,6 +928,7 @@ void detail::start(Object* thread, Word& started, Word& ident, Word& done, const
         return;
     }
     open_main();
+    snakehead::detail::begin_sharing();   // (the first start())
     // a Thread's arguments are a shared holder (T7): what the thread is given is promoted whole
     snakehead::detail::publish(run);
     snakehead::detail::publish(thread);

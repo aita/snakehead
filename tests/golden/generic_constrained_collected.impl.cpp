@@ -49,7 +49,7 @@ template <> snakehead::Int Joiner<snakehead::str>::length(snakehead::str x, snak
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, Node*,
-              snakehead::list<snakehead::Int>, snakehead::str);
+              snakehead::Int, snakehead::str);
     auto snk_held_3 = parts(x, k);
     snakehead::shadow::root<0>(snk_roots_, snk_held_3);
     snakehead::shadow::safe_point();
@@ -70,15 +70,16 @@ template <> snakehead::Int Joiner<snakehead::str>::length(snakehead::str x, snak
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     // L39: return n + sum([len(y) for y in out])
-    snakehead::list<snakehead::Int> snk_h_comp_39_23;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_39_23);
+    snakehead::Int snk_h_sum_of_comp_39_23 = 0;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_sum_of_comp_39_23);
     for (snakehead::str snk_h_v_y_39_23 : out_) {
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_y_39_23);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(39);
-        snk_h_comp_39_23.append(snakehead::len(snk_h_v_y_39_23));
+        snakehead::shadow::root<3>(snk_roots_,
+                                   snk_h_sum_of_comp_39_23 = snakehead::own::add<1>(snk_h_sum_of_comp_39_23, snakehead::len(snk_h_v_y_39_23)));
     }
-    return n + snakehead::list_sum(snk_h_comp_39_23);
+    return n + snk_h_sum_of_comp_39_23;
 }
 
 // L31: def length(self, x: T, k: int) -> int:
@@ -88,7 +89,7 @@ template <> snakehead::Int Joiner<snakehead::bytes>::length(snakehead::bytes x, 
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, Node*,
-              snakehead::list<snakehead::Int>, snakehead::bytes);
+              snakehead::Int, snakehead::bytes);
     auto snk_held_4 = parts(x, k);
     snakehead::shadow::root<0>(snk_roots_, snk_held_4);
     snakehead::shadow::safe_point();
@@ -109,15 +110,16 @@ template <> snakehead::Int Joiner<snakehead::bytes>::length(snakehead::bytes x, 
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     // L39: return n + sum([len(y) for y in out])
-    snakehead::list<snakehead::Int> snk_h_comp_39_23;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_39_23);
+    snakehead::Int snk_h_sum_of_comp_39_23 = 0;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_sum_of_comp_39_23);
     for (snakehead::bytes snk_h_v_y_39_23 : out_) {
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_y_39_23);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(39);
-        snk_h_comp_39_23.append(snakehead::len(snk_h_v_y_39_23));
+        snakehead::shadow::root<3>(snk_roots_,
+                                   snk_h_sum_of_comp_39_23 = snakehead::own::add<1>(snk_h_sum_of_comp_39_23, snakehead::len(snk_h_v_y_39_23)));
     }
-    return n + snakehead::list_sum(snk_h_comp_39_23);
+    return n + snk_h_sum_of_comp_39_23;
 }
 
 // L11: def churn(n: int) -> int:
@@ -155,8 +157,8 @@ snakehead::Int churn(snakehead::Int n)
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(13);
             // L14: kept.append(Node("n" + str(i), None))
-            Node* node_1 = snakehead::init(snakehead::make<Node>(),
-                                           "n" + snakehead::to_str(i_big_1), nullptr);
+            Node* node_1 = snakehead::init(snakehead::make<Node>(), snakehead::format("n", i_big_1),
+                                           nullptr);
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
             SNK_CHECK(14);
             kept.append(node_1);
@@ -170,8 +172,8 @@ snakehead::Int churn(snakehead::Int n)
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
                 // L14: kept.append(Node("n" + str(i), None))
-                Node* node_2 = snakehead::init(snakehead::make<Node>(),
-                                               "n" + snakehead::to_str(snakehead::Int(i)), nullptr);
+                Node* node_2 = snakehead::init(snakehead::make<Node>(), snakehead::format("n", i),
+                                               nullptr);
                 SNK_CHECK(14);
                 kept.append(node_2);
             }
@@ -205,11 +207,11 @@ SNK_SMALL void main()
     snakehead::shadow::safe_point();
     // L44: print(Joiner(b"-").length(b"abc", 12))
     Joiner<snakehead::bytes>* joiner_2 = snakehead::init(joiner_obj_1.make(),
-                                                         snakehead::bytes(std::string_view("-", 1)));
+                                                         snakehead::bytes_literal<"-">());
     snakehead::shadow::root<3>(snk_roots_, joiner_2);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
-    snakehead::Int length_2 = joiner_2->length(snakehead::bytes(std::string_view("abc", 3)), 12);
+    snakehead::Int length_2 = joiner_2->length(snakehead::bytes_literal<"abc">(), 12);
     snakehead::shadow::root<4>(snk_roots_, length_2);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(44);

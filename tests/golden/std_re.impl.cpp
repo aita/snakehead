@@ -307,8 +307,7 @@ void functions()
     snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
-    snakehead::bytes escape_2 = ::snk::re::escape<snakehead::bytes>(snakehead::bytes(std::string_view("1.5\377",
-                                                                                                      4)));
+    snakehead::bytes escape_2 = ::snk::re::escape<snakehead::bytes>(snakehead::bytes_literal<"1.5\377">());
     snakehead::shadow::root<30>(snk_roots_, escape_2);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
@@ -467,12 +466,7 @@ snakehead::str double_closure_0::operator()(::snk::re::Match<snakehead::str>* m)
     snakehead::Int end_1 = m->end(std::variant<snakehead::Int,
                                   snakehead::str>{std::in_place_index<0>, 0});
     SNK_CHECK(41);
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::str tmp_2 = snakehead::to_str(end_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
-    return tmp_1 + tmp_2;
+    return snakehead::format(tmp_1, end_1);
 }
 
 void double_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -774,7 +768,8 @@ void wide()
     snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::str long_ = snakehead::str("あ") * 1000 + "x" + snakehead::str("い") * 1000;
+    snakehead::str long_ = snakehead::format(snakehead::str("あ") * 1000, "x",
+                                             snakehead::str("い") * 1000);
     snakehead::shadow::root<23>(snk_roots_, long_);
     snakehead::shadow::safe_point();
     // L56: print(shown(re.search("x", long)), shown(re.search("い{3}$", long)))
@@ -827,16 +822,15 @@ void of_bytes()
               std::variant<snakehead::fn<snakehead::bytes(::snk::re::Match<snakehead::bytes>*)>,
               snakehead::bytes>, snakehead::bytes, std::pair<snakehead::bytes, snakehead::Int>);
     ::snk::re::Pattern<snakehead::bytes>* p = ::snk::re::compile<snakehead::bytes>(std::variant<::snk::re::Pattern<snakehead::bytes>*,
-                                                                                   snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("(\\w+)=(\\d*)", 11))},
+                                                                                   snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"(\\w+)=(\\d*)">()},
                                                                                    0);
     snakehead::shadow::root<0>(snk_roots_, p);
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
     // L61: print(p, p.sub(rb"\2=\1", b"a=1 b=22"), [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
     snakehead::bytes snk_h_print_arg1_61_4 = p->sub(std::variant<snakehead::fn<snakehead::bytes(::snk::re::Match<snakehead::bytes>*)>,
-                                                    snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("\\2=\\1", 5))},
-                                                    snakehead::bytes(std::string_view("a=1 b=22", 8)),
-                                                    0);
+                                                    snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"\\2=\\1">()},
+                                                    snakehead::bytes_literal<"a=1 b=22">(), 0);
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_61_4);
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
@@ -845,7 +839,7 @@ void of_bytes()
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_61_44);
     ::snk::re::Match<snakehead::bytes>* snk_h_v_m_61_44 = nullptr;
     // L61: [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
-    snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>* generator_1 = p->finditer(snakehead::bytes(std::string_view("a=1 b= \377=3", 10)),
+    snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>* generator_1 = p->finditer(snakehead::bytes_literal<"a=1 b= \377=3">(),
                                                                                         0,
                                                                                         std::int64_t{4611686018427387903});
     snakehead::shadow::root<4>(snk_roots_, generator_1);
@@ -881,8 +875,8 @@ void of_bytes()
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_61_4);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
-    ::snk::re::Match<snakehead::bytes>* m = p->search(snakehead::bytes(std::string_view("  key=7", 7)),
-                                                      0, std::int64_t{4611686018427387903});
+    ::snk::re::Match<snakehead::bytes>* m = p->search(snakehead::bytes_literal<"  key=7">(), 0,
+                                                      std::int64_t{4611686018427387903});
     snakehead::shadow::root<5>(snk_roots_, m);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
@@ -915,37 +909,37 @@ void of_bytes()
     snakehead::shadow::unroot<0>(snk_roots_);
     // L65: print(re.split(rb"\W", b"a-b c"), re.sub(b"a", lambda m: m.string[:1] * 2, b"cat"), re.subn(b"", b".", b"ab"))
     ::snk::re::Pattern<snakehead::bytes>* compile_1 = ::snk::re::compile<snakehead::bytes>(std::variant<::snk::re::Pattern<snakehead::bytes>*,
-                                                                                           snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("\\W", 2))},
+                                                                                           snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"\\W">()},
                                                                                            0);
     snakehead::shadow::root<10>(snk_roots_, compile_1);
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::bytes> _split_texts_1 = compile_1->_split_texts(snakehead::bytes(std::string_view("a-b c", 5)),
+    snakehead::list<snakehead::bytes> _split_texts_1 = compile_1->_split_texts(snakehead::bytes_literal<"a-b c">(),
                                                                                0);
     snakehead::shadow::root<11>(snk_roots_, _split_texts_1);
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
     std::variant<::snk::re::Pattern<snakehead::bytes>*, snakehead::bytes> pattern = std::variant<::snk::re::Pattern<snakehead::bytes>*, snakehead::bytes>{std::in_place_index<1>,
-                                                                                                                                                          snakehead::bytes(std::string_view("a", 1))};
+                                                                                                                                                          snakehead::bytes_literal<"a">()};
     snakehead::shadow::root<12>(snk_roots_, pattern);
     snakehead::shadow::safe_point();
     std::variant<snakehead::fn<snakehead::bytes(::snk::re::Match<snakehead::bytes>*)>, snakehead::bytes> repl = std::variant<snakehead::fn<snakehead::bytes(::snk::re::Match<snakehead::bytes>*)>, snakehead::bytes>{std::in_place_index<0>,
                                                                                                                                                                                                                      lambda_closure_2{}};
     snakehead::shadow::root<13>(snk_roots_, repl);
     snakehead::bytes sub_1 = ::snk::re::sub<snakehead::bytes>(pattern, repl,
-                                                              snakehead::bytes(std::string_view("cat", 3)),
-                                                              0, 0);
+                                                              snakehead::bytes_literal<"cat">(), 0,
+                                                              0);
     snakehead::shadow::root<14>(snk_roots_, sub_1);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
     std::pair<snakehead::bytes, snakehead::Int> subn_1 = ::snk::re::subn<snakehead::bytes>(std::variant<::snk::re::Pattern<snakehead::bytes>*,
-                                                                                           snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("", 0))},
+                                                                                           snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"">()},
                                                                                            std::variant<snakehead::fn<snakehead::bytes(::snk::re::Match<snakehead::bytes>*)>,
-                                                                                           snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view(".", 1))},
-                                                                                           snakehead::bytes(std::string_view("ab", 2)),
+                                                                                           snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<".">()},
+                                                                                           snakehead::bytes_literal<"ab">(),
                                                                                            0, 0);
     snakehead::shadow::root<15>(snk_roots_, subn_1);
     SNK_CHECK(65);
@@ -971,9 +965,9 @@ void patterns()
               ::snk::re::Pattern<snakehead::str>*, snakehead::str,
               ::snk::re::Pattern<snakehead::str>*, ::snk::re::RegexFlag,
               ::snk::re::Pattern<snakehead::str>*, ::snk::re::Pattern<snakehead::bytes>*,
-              ::snk::re::Pattern<snakehead::str>*, snakehead::Int, snakehead::str,
-              snakehead::dict<::snk::re::Pattern<snakehead::str>*, snakehead::Int>,
-              ::snk::re::Pattern<snakehead::str>*);
+              ::snk::re::Pattern<snakehead::str>*, snakehead::Int, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::dict<::snk::re::Pattern<snakehead::str>*,
+              snakehead::Int>, ::snk::re::Pattern<snakehead::str>*);
     ::snk::re::Pattern<snakehead::str>* p = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                                snakehead::str>{std::in_place_index<1>, "a b # c"},
                                                                                enum_value_(::snk::re::X | ::snk::re::I));
@@ -989,8 +983,11 @@ void patterns()
     // L71: print(p, p.flags, p == q, p is q, p == re.compile("ab"), hash(p) == hash(q))
     snakehead::Int snk_h_print_arg1_71_4 = p->flags;
     snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_71_4);
-    bool snk_h_print_arg2_71_4 = p->eq_(q);
+    bool snk_h_print_arg2_71_4 = snakehead::asked<false>(p, q,
+                                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, q);
+    snakehead::shadow::safe_point();
     bool snk_h_print_arg3_71_4 = snakehead::same_object(p, q);
     // L71: print(p, p.flags, p == q, p is q, p == re.compile("ab"), hash(p) == hash(q))
     ::snk::re::Pattern<snakehead::str>* compile_1 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
@@ -998,8 +995,11 @@ void patterns()
                                                                                        0);
     snakehead::shadow::root<3>(snk_roots_, compile_1);
     SNK_CHECK(71);
-    bool snk_h_print_arg4_71_4 = p->eq_(compile_1);
+    bool snk_h_print_arg4_71_4 = snakehead::asked<false>(p, compile_1,
+                                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<3>(snk_roots_, compile_1);
+    snakehead::shadow::safe_point();
     bool snk_h_print_arg5_71_4 = snakehead::hash_result(p->hash_()) == snakehead::hash_result(q->hash_());
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_71_4 = p->str_();
@@ -1027,7 +1027,7 @@ void patterns()
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
     ::snk::re::Pattern<snakehead::bytes>* snk_h_print_arg4_72_4 = ::snk::re::compile<snakehead::bytes>(std::variant<::snk::re::Pattern<snakehead::bytes>*,
-                                                                                                       snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("x", 1))},
+                                                                                                       snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"x">()},
                                                                                                        0);
     snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg4_72_4);
     SNK_CHECK(72);
@@ -1037,49 +1037,60 @@ void patterns()
                                                                                        snakehead::str>{std::in_place_index<1>, "(?m)x"},
                                                                                        0);
     snakehead::shadow::root<9>(snk_roots_, compile_3);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_print_arg5_72_4 = compile_3->flags;
     snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg5_72_4);
-    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::str snk_h_print_text1_72_4 = ::snk::re::RegexFlag_str_(::snk::re::I);
     snakehead::shadow::root<11>(snk_roots_, snk_h_print_text1_72_4);
     snakehead::str snk_h_print_text2_72_4 = ::snk::re::RegexFlag_str_(snk_h_print_arg2_72_4);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_print_text2_72_4);
     snakehead::str snk_h_print_text3_72_4 = snk_h_print_arg3_72_4->str_();
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, snk_h_print_text3_72_4);
     SNK_CHECK(72);
     snakehead::str snk_h_print_text4_72_4 = snk_h_print_arg4_72_4->str_();
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_print_text4_72_4);
     SNK_CHECK(72);
     snakehead::print(snk_h_print_arg0_72_4, snk_h_print_text1_72_4, snk_h_print_text2_72_4,
                      snk_h_print_text3_72_4, snk_h_print_text4_72_4, snk_h_print_arg5_72_4);
     snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg5_72_4);
     snakehead::shadow::root<11>(snk_roots_, snk_h_print_text1_72_4);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_print_text2_72_4);
+    snakehead::shadow::root<13>(snk_roots_, snk_h_print_text3_72_4);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_print_text4_72_4);
     snakehead::shadow::safe_point();
     snakehead::dict<::snk::re::Pattern<snakehead::str>*, snakehead::Int> d = snakehead::dict<::snk::re::Pattern<snakehead::str>*, snakehead::Int>{{p,
                                                                                                                                                    1}};
-    snakehead::shadow::root<12>(snk_roots_, d);
+    snakehead::shadow::root<15>(snk_roots_, d);
     d.set(q, 2);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(snakehead::len(d), d[p]);
-    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::re::purge();
     // L77: print(re.compile("a b # c", re.X | re.I) == p)
     ::snk::re::Pattern<snakehead::str>* compile_4 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                                        snakehead::str>{std::in_place_index<1>, "a b # c"},
                                                                                        enum_value_(::snk::re::X | ::snk::re::I));
-    snakehead::shadow::root<13>(snk_roots_, compile_4);
+    snakehead::shadow::root<16>(snk_roots_, compile_4);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
-    snakehead::print(compile_4->eq_(p));
+    snakehead::print(snakehead::asked<false>(compile_4, p,
+                                             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); }));
+    snakehead::shadow::root<16>(snk_roots_, compile_4);
     snakehead::shadow::root<0>(snk_roots_, p);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -1180,7 +1191,7 @@ void errors()
         [&] {
             SNK_FRAME(void);
             ::snk::re::compile<snakehead::bytes>(std::variant<::snk::re::Pattern<snakehead::bytes>*,
-                                                 snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("a\012\377(", 4))},
+                                                 snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"a\012\377(">()},
                                                  0);
             SNK_CHECK(91);
             snakehead::shadow::safe_point();
@@ -1212,10 +1223,10 @@ void errors()
         [&] {
             SNK_FRAME(void);
             ::snk::re::sub<snakehead::bytes>(std::variant<::snk::re::Pattern<snakehead::bytes>*,
-                                             snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("a", 1))},
+                                             snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"a">()},
                                              std::variant<snakehead::fn<snakehead::bytes(::snk::re::Match<snakehead::bytes>*)>,
-                                             snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("\\q", 2))},
-                                             snakehead::bytes(std::string_view("a", 1)), 0, 0);
+                                             snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"\\q">()},
+                                             snakehead::bytes_literal<"a">(), 0, 0);
             SNK_CHECK(95);
             snakehead::shadow::safe_point();
         },

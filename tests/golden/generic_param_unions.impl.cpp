@@ -77,7 +77,7 @@ void main()
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     Pattern<snakehead::bytes>* b = ::snk::generic_param_unions::compiled<snakehead::bytes>(std::variant<Pattern<snakehead::bytes>*,
-                                                                                           snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("xyz", 3))});
+                                                                                           snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"xyz">()});
     snakehead::shadow::root<2>(snk_roots_, b);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
@@ -113,14 +113,14 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, size_2);
     SNK_CHECK(45);
     snakehead::Int size_3 = ::snk::generic_param_unions::size<snakehead::bytes>(std::variant<Pattern<snakehead::bytes>*,
-                                                                                snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("abc", 3))},
-                                                                                snakehead::bytes(std::string_view("", 0)));
+                                                                                snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"abc">()},
+                                                                                snakehead::bytes_literal<"">());
     snakehead::shadow::root<8>(snk_roots_, size_3);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::Int size_4 = ::snk::generic_param_unions::size<snakehead::bytes>(std::variant<Pattern<snakehead::bytes>*,
                                                                                 snakehead::bytes>{std::in_place_index<0>, b},
-                                                                                snakehead::bytes(std::string_view("q", 1)));
+                                                                                snakehead::bytes_literal<"q">());
     snakehead::shadow::root<9>(snk_roots_, size_4);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
@@ -143,7 +143,7 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(46);
     bool same_3 = b->same(std::variant<Pattern<snakehead::bytes>*,
-                          snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("xyz", 3))});
+                          snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"xyz">()});
     SNK_CHECK(46);
     snakehead::shadow::safe_point();
     bool same_4 = b->same(std::variant<Pattern<snakehead::bytes>*,
@@ -166,15 +166,15 @@ void main()
     SNK_CHECK(47);
     snakehead::bytes first_3 = ::snk::generic_param_unions::first<snakehead::bytes>(std::variant<Pattern<snakehead::bytes>*,
                                                                                     snakehead::bytes,
-                                                                                    std::monostate>{std::in_place_index<1>, snakehead::bytes(std::string_view("pq", 2))},
-                                                                                    snakehead::bytes(std::string_view("z", 1)));
+                                                                                    std::monostate>{std::in_place_index<1>, snakehead::bytes_literal<"pq">()},
+                                                                                    snakehead::bytes_literal<"z">());
     snakehead::shadow::root<13>(snk_roots_, first_3);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
     snakehead::bytes first_4 = ::snk::generic_param_unions::first<snakehead::bytes>(std::variant<Pattern<snakehead::bytes>*,
                                                                                     snakehead::bytes,
                                                                                     std::monostate>{std::in_place_index<0>, b},
-                                                                                    snakehead::bytes(std::string_view("z", 1)));
+                                                                                    snakehead::bytes_literal<"z">());
     snakehead::shadow::root<14>(snk_roots_, first_4);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
@@ -198,7 +198,7 @@ void main()
     snakehead::Int plain_2 = ::snk::generic_param_unions::plain(std::variant<Pattern<snakehead::bytes>*,
                                                                 Pattern<snakehead::str>*,
                                                                 snakehead::bytes,
-                                                                snakehead::str>{std::in_place_index<2>, snakehead::bytes(std::string_view("a", 1))});
+                                                                snakehead::str>{std::in_place_index<2>, snakehead::bytes_literal<"a">()});
     snakehead::shadow::root<16>(snk_roots_, plain_2);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();

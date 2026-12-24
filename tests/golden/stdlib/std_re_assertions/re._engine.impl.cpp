@@ -48,9 +48,9 @@ void Node_::init_(std::int64_t op)
     size = static_cast<std::int64_t>(0);
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    text = snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("", 0)));
-    table = snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("", 0)));
-    wide = snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("", 0)));
+    text = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
+    table = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
+    wide = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
     high = static_cast<std::int64_t>(0);
     fold = static_cast<std::int64_t>(0);
     negated = false;
@@ -697,13 +697,11 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
     this->node = head->nxt;
     search_kind = static_cast<std::int64_t>(0);
     least = static_cast<std::int64_t>(0);
-    this->part = snakehead::stored<snakehead::bytes>(this,
-                                                     snakehead::bytes(std::string_view("", 0)));
+    this->part = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
     size = static_cast<std::int64_t>(0);
     byte = static_cast<std::int64_t>(0);
     literal = false;
-    this->first = snakehead::stored<snakehead::bytes>(this,
-                                                      snakehead::bytes(std::string_view("", 0)));
+    this->first = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
     set = head;
     snakehead::shadow::unroot<5>(snk_roots_);
     ::snk::re::_engine::_mark_alternatives(this->node);

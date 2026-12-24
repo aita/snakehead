@@ -532,7 +532,8 @@ struct DataField {
     const char* name;
     std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash
 };
-enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8 };   // (order: over the fields of eq)
+enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8,
+                                 data_namedtuple = 16, data_frozen = 32 };   // (order: over the fields of eq; the last two: whose fields are not set)
 
 struct ClassTable {
     const Descriptor* type;
@@ -715,15 +716,13 @@ const Descriptor* builtin_type(std::string_view name);
 const Descriptor* type_of_value(const Any& a);
 // NotImplemented: a type object of its own, which the operators' dispatch looks for in what a
 // dunder method gives. A method whose result is typed bool (__eq__, __lt__) gives false and sets
-// `declined`, which the dispatch clears before a call and reads after it.
+// `declined` (errors.hpp), which the dispatch clears before a call and reads after it.
 extern const Descriptor not_implemented;
-extern thread_local bool declined;
+using snakehead::declined;
 // Whether a dunder method's result says that it does not take these operands
-inline bool said_no(const Any& result)
+inline bool said_no(Asking& asking, const Any& result)
 {
-    const bool no = declined || (result.kind() == Kind::Type && result.type_value() == &not_implemented);
-    declined = false;
-    return no;
+    return asking.no() || (result.kind() == Kind::Type && result.type_value() == &not_implemented);
 }
 // pow(b, e, m) of ints, as CPython's: the inverse for a negative e
 Any pow_mod(const Any& b, const Any& e, const Any& m);

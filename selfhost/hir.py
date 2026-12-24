@@ -223,6 +223,7 @@ class FieldRec:
     in_hash: bool | None = None  # None: as in_compare
     tags: list["Tag"] = field(default_factory=list)  # Annotated's extras
     metadata: list["Entry"] = field(default_factory=list)
+    loc: tuple[int, int] = (0, 0)
 
 
 @dataclass(eq=False)
@@ -326,6 +327,9 @@ class Cls:
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)  # which of them have constraints, (int, str)
     skips_base_init: bool = False  # its __init__ may not call a base's that has fields
+    printed: bool = False  # printed or formatted somewhere
+    two_phase: bool = False  # made by a constructor and its __init__
+    init_skipped: bool = False  # a subclass's __init__ may not call its own
     subclasses: list["Cls"] = field(default_factory=list)
     origin: "Cls | None" = None
     targs: list[Ty] = field(default_factory=list)
@@ -366,7 +370,8 @@ class Func:
     tparams: list[str]
     generator: bool = False
     host: bool = False
-    reenters: bool = False
+    reenters: bool = False  # what it runs may call the program
+    must_be_statement: bool = False  # the stub says it reenters: a call of it is a statement of its own
     body: list["Stmt"] = field(default_factory=list)
     raises: list[Cls] = field(default_factory=list)
     fails: bool = False
@@ -402,6 +407,8 @@ class Meth:
     cpp: str = ""  # a host method's C++ name
     is_property: bool = False  # a host's, read as an attribute
     user_property: bool = False  # the program's: decorated @property
+    class_level: bool = False  # the program's: decorated @staticmethod or @classmethod
+    static: bool = False  # @staticmethod
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)
     setter: "Meth | None" = None
@@ -435,6 +442,8 @@ class Module:
     closures: list[Func]
     closure_outers: list[Func]  # the function each is in
     method_closures: list[Func]
+    method_closure_classes: list[Cls]  # the class whose method each is in
+    items: list["Func | Cls | Const"]  # the module's definitions in their order, without its Enums
 
 
 @dataclass(eq=False)
@@ -469,6 +478,9 @@ class Builtin:
     flag: bool = False  # print to stderr; a negated contains
     sep_end: bool = False  # print's sep= and end= come first
     ref: int = -1  # the enum or the class an operation is of
+    level: int = 0  # its side effects: levels.PURE, ORDERED or HEAP
+    args: str = "read"  # what it does with its arguments: "read", "stored" (in the first) or "passed" to code unknown
+    stored: str = ""  # "stored in a list"
 
 
 @dataclass(eq=False)
@@ -502,6 +514,7 @@ class CSuper:
 class CCtor:
     cls: Cls
     leading: int  # of a program's exception class: how many arguments are its args too (0: none)
+    site: int = -1  # the allocation, numbered in the program
 
 
 @dataclass(eq=False)
@@ -896,6 +909,8 @@ class Handler:
     var: Var | None
     body: list["Stmt"]
     unbind: Var | None = None  # the `as` name its end deletes
+    line: int = 0
+    col: int = 0
 
 
 @dataclass(eq=False)
@@ -1072,6 +1087,16 @@ def sub_blocks(s: Stmt) -> list[list[Stmt]]:
     return out
 
 
+def own_exprs(body: list[Stmt]) -> list[Expr]:
+    """The expressions of a block's own statements, not those of the comprehensions' in them."""
+    out: list[Expr] = []
+    for s in body:
+        out += stmt_exprs(s)
+        for b in stmt_blocks(s):
+            out += own_exprs(b)
+    return out
+
+
 # -- classes ----------------------------------------------------------------------------------
 
 
@@ -1105,6 +1130,49 @@ def find_method(c: Cls, name: str) -> Meth | None:
                 return m
         k = None if k.base is None else generic_of(k.base)
     return None
+
+
+def shown_own(name: str) -> str:
+    """The name of a method behind a bridge as the program has it: plus of `$own_4_plus_B` (Hir.shown_own)."""
+    if not name.startswith("$own_"):
+        return name
+    end = name.index("_", 5)
+    return name[end + 1 : end + 1 + int(name[5:end])]
+
+
+def is_bridge(m: Meth) -> bool:
+    """Whether m is a bridge to a method of a wider signature (Decl.is_bridge): its body calls that one."""
+    if len(m.body) != 1:
+        return False
+    match m.body[0].s:
+        case Return(x) if x is not None:
+            return calls_own(x, m.name)
+        case ExprStmt(x):
+            return calls_own(x, m.name)
+        case _:
+            return False
+
+
+def is_self(x: Expr) -> bool:
+    match x.e:
+        case Leaf("self"):
+            return True
+        case _:
+            return False
+
+
+def calls_own(x: Expr, name: str) -> bool:
+    match x.e:
+        case Call(CMethod(w), args) if len(args) > 0 and is_self(args[0]):
+            if w.name.startswith("$dflt_"):
+                # (through the trampoline of defaults the overrides disagree on)
+                if shown_own("$" + w.name[6:]) == shown_own(name):
+                    return True
+            elif w.name.startswith("$own_") and w.name != name and shown_own(w.name) == shown_own(name):
+                return True
+        case _:
+            pass
+    return any(calls_own(y, name) for y in children(x))
 
 
 def is_default_text(m: Meth) -> bool:

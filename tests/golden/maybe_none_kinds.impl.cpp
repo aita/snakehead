@@ -189,21 +189,14 @@ snakehead::Int many(snakehead::tuple_of<std::variant<snakehead::str, std::monost
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L65: return sum(1 for x in xs if x is None)
-    snakehead::list<snakehead::Int> snk_h_comp_65_14;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::Int>,
-              std::variant<snakehead::str, std::monostate>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_65_14);
+    std::int64_t snk_h_sum_of_comp_65_14 = 0;
     for (std::variant<snakehead::str, std::monostate> snk_h_v_x_65_14 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_65_14);
         SNK_SAFEPOINT(65);
         if (snk_h_v_x_65_14.index() == 1) {
-            snakehead::shadow::safe_point();
-            snk_h_comp_65_14.append(1);
+            snk_h_sum_of_comp_65_14 += 1;
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    return snakehead::list_sum(snk_h_comp_65_14);
+    return snakehead::small(snk_h_sum_of_comp_65_14);
 }
 
 // L68: def kwargs(a: str | Any = None, b: int | Any = 3) -> str:

@@ -82,7 +82,8 @@ from the module's C++ tree:
   from the debug information: DWARF does (Linux, WebAssembly); CodeView (Windows: MSVC, and
   clang there) gives the statement's first line. This is an accepted run-time difference from
   CPython on Windows: `tests/corpus_test.py` records it as the known line of
-  `fault_continuation_line` and `fault_continuation_arg`. GCC (13 and 14) records the line of
+  `fault_continuation_line` and `fault_continuation_arg`, and the line `lines_of_operations`
+  prints. GCC (13 and 14) records the line of
   an inlined call whose class result is passed by value as another call's argument at the line
   where that call starts (its `DW_AT_call_line`). So the emitter writes a call's argument that
   is a `Cpp.Lined` operand through `snakehead::line_arg` (`core.hpp`), which binds it to a

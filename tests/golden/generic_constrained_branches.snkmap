@@ -36,14 +36,13 @@ f 196 201 37 encoded
 f 205 216 37 encoded
 220 44 def kind[S: (str, bytes, int)](s: S) -> str:
 227 48 return "str " + s.upper()
-228 49 return "int"
-f 221 229 44 kind
-231 44 def kind[S: (str, bytes, int)](s: S) -> str:
-238 46 return "bytes " + s.hex()
-f 232 239 44 kind
-241 44 def kind[S: (str, bytes, int)](s: S) -> str:
-246 49 return "int"
-f 242 247 44 kind
+f 221 228 44 kind
+230 44 def kind[S: (str, bytes, int)](s: S) -> str:
+237 46 return "bytes " + s.hex()
+f 231 238 44 kind
+240 44 def kind[S: (str, bytes, int)](s: S) -> str:
+245 49 return "int"
+f 241 246 44 kind
 file generic_constrained_branches.impl.cpp generic_constrained_branches.py
 18 16 def code(self, i: int) -> int:
 23 17 s = self.s
@@ -57,7 +56,7 @@ f 32 38 16 code
 67 53 print(Text("abc").plain(), Text(b"abc").plain(), Text("abc").part(1), Text(b"abc").part(2))
 109 54 print(Text("abc").code(1), Text(b"abc").code(1))
 129 55 print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
-157 56 print(kind("a"), kind(b"a"))
-f 42 171 52 main
-174 59 main()
-f 175 182 1 <module>
+156 56 print(kind("a"), kind(b"a"))
+f 42 169 52 main
+172 59 main()
+f 173 180 1 <module>

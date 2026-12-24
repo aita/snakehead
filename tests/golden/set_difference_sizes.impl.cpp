@@ -57,11 +57,8 @@ bool K::eq_(K* o)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    if (true) {
-        ::snk::set_difference_sizes::LOG.append(snakehead::own::add<1>(x * 100, o->x));
-        return x == o->x;
-    }
-    return false;
+    ::snk::set_difference_sizes::LOG.append(snakehead::own::add<1>(x * 100, o->x));
+    return x == o->x;
 }
 
 // L21: def main() -> None:

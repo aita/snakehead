@@ -2,7 +2,6 @@
 // Snakehead runtime, text: to_text (float repr in Python's spelling), print.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
-#include <charconv>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -18,14 +17,18 @@
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/core/bytes.hpp"
+#include "snakehead/core/message.hpp"
 #include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
 #if defined(SNAKEHEAD_HOST_TRACE)
 #include "snakehead/trace.hpp"
 #endif
 #include "snakehead/bigint.hpp"
+#include "snakehead/core/number.hpp"
 #endif
-#include "float_text.hpp"
+
+#include "message.hpp"
 
 namespace snakehead {
 
@@ -48,71 +51,40 @@ void int_text_big(Int v) { (void)to_text(v); }
 #else
 std::string to_text(Int v) { return to_text(v.value()); }
 #endif
-std::string to_text(std::uint64_t v) { return std::to_string(v); }
+std::string to_text(std::uint64_t v)
+{
+    char buf[snk_int_text_max];
+    return std::string(buf, snk_u64_text(buf, v));
+}
 
 std::string to_text(std::int64_t v)
 {
-    char buf[24];
-    auto r = std::to_chars(buf, buf + sizeof buf, v);
-    return std::string(buf, r.ptr);
+    char buf[snk_int_text_max];
+    return std::string(buf, snk_i64_text(buf, v));
 }
 
-// repr(float): the shortest digits that round-trip, laid out as CPython's
-// float_repr_style 'short' does: fixed notation when the decimal point falls
-// within [-4, 16), scientific otherwise, and always a '.0' on whole numbers.
+// repr(float), by the core (snakehead/core/number.hpp)
 std::string to_text(double v)
 {
-    if (std::isnan(v))
-        return "nan";
-    if (std::isinf(v))
-        return v < 0 ? "-inf" : "inf";
-    if (v == 0.0)
-        return std::signbit(v) ? "-0.0" : "0.0";
-
-    char buf[64];
-    std::string s(buf, detail::shortest_scientific(buf, buf + sizeof buf, v));   // "-d.ddde+XX"
-    std::string sign;
-    if (s[0] == '-') {
-        sign = "-";
-        s.erase(0, 1);
-    }
-    const auto e_at = s.find('e');
-    const int exponent = std::stoi(s.substr(e_at + 1));
-    std::string digits = s.substr(0, e_at);
-    digits.erase(std::remove(digits.begin(), digits.end(), '.'), digits.end());
-    const int decpt = exponent + 1;   // value = 0.digits * 10^decpt
-
-    std::string out;
-    if (decpt > -4 && decpt <= 16) {
-        if (decpt <= 0) {
-            out = "0." + std::string(static_cast<std::size_t>(-decpt), '0') + digits;
-        } else if (static_cast<std::size_t>(decpt) >= digits.size()) {
-            out = digits + std::string(static_cast<std::size_t>(decpt) - digits.size(), '0') + ".0";
-        } else {
-            out = digits.substr(0, static_cast<std::size_t>(decpt)) + "." +
-                  digits.substr(static_cast<std::size_t>(decpt));
-        }
-    } else {
-        out = digits.substr(0, 1);
-        if (digits.size() > 1)
-            out += "." + digits.substr(1);
-        char ebuf[8];
-        std::snprintf(ebuf, sizeof ebuf, "e%c%02d", exponent < 0 ? '-' : '+', std::abs(exponent));
-        out += ebuf;
-    }
-    return sign + out;
+    char buf[snk_float_repr_max];
+    return std::string(buf, snk_float_repr(buf, v));
 }
 
 std::string fixed(double v, int digits)
 {
-    if (std::isnan(v))   // CPython never writes a sign for a nan, whatever its sign bit
-        return "nan";
-    if (std::isinf(v))
-        return v < 0 ? "-inf" : "inf";
-    std::string buf(static_cast<std::size_t>(digits < 0 ? 6 : digits) + 400, '\0');
-    buf.resize(static_cast<std::size_t>(
-        detail::float_chars(buf.data(), buf.data() + buf.size(), v, std::chars_format::fixed, digits < 0 ? 6 : digits) - buf.data()));
-    return buf;
+    if (!std::isfinite(v))   // CPython never writes a sign for a nan, whatever its sign bit
+        return to_text(v);
+    const snk_float_form form{'f', false, digits < 0 ? 6 : digits};
+    const double a = std::fabs(v);
+    const std::size_t sign = std::signbit(v) ? 1 : 0, room = snk_float_text_room(a, form) + 1;
+    char here[512];
+    if (room <= sizeof here) {
+        here[0] = '-';
+        return std::string(here, sign + snk_float_text(here + sign, a, form));
+    }
+    std::string out(room, '-');
+    out.resize(sign + snk_float_text(out.data() + sign, a, form));
+    return out;
 }
 
 #if defined(__EMSCRIPTEN__)
@@ -200,9 +172,8 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
                 text += piece[at];
                 continue;
             }
-            char esc[8];
-            std::snprintf(esc, sizeof esc, "\\u%04x", static_cast<unsigned>(surrogate_value(piece, at)));
-            text += esc;
+            char esc[snk_escape_max];
+            text.append(esc, snk_escape_hex(esc, surrogate_value(piece, at)));
             at += 2;
         }
         return;
@@ -220,15 +191,13 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
     if (!text.empty())
         write_text(stream, text);
     char message[160];
-    const int n = count == 1
-        ? std::snprintf(message, sizeof message,
-              "'utf-8' codec can't encode character '\\u%04x' in position %lu: surrogates not allowed",
-              static_cast<unsigned>(surrogate_value(piece, at)), static_cast<unsigned long>(position))
-        : std::snprintf(message, sizeof message,
-              "'utf-8' codec can't encode characters in position %lu-%lu: surrogates not allowed",
-              static_cast<unsigned long>(position), static_cast<unsigned long>(position + count - 1));
+    const std::size_t n = count == 1
+        ? detail::message(message, "'utf-8' codec can't encode character '\\u", detail::Hex{surrogate_value(piece, at), 4},
+                          "' in position ", position, ": surrogates not allowed")
+        : detail::message(message, "'utf-8' codec can't encode characters in position ", position, "-", position + count - 1,
+                          ": surrogates not allowed");
     detail::stage_unicode_error("utf-8", piece, position, position + count, "surrogates not allowed");
-    fault_message(FaultKind::UnicodeEncodeError, message, static_cast<std::size_t>(n));
+    fault_message(FaultKind::UnicodeEncodeError, message, n);
 }
 
 void write_line(std::FILE* stream, const std::string& line)

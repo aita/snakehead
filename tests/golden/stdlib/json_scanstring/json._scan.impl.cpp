@@ -265,7 +265,7 @@ snakehead::Any Scanner::value(snakehead::Int pos, snakehead::str missing)
         snakehead::shadow::safe_point();
         return number_1;
     }
-    if (c == 110 && data.startswith(snakehead::bytes(std::string_view("null", 4)), pos)) {
+    if (c == 110 && data.startswith(snakehead::bytes_literal<"null">(), pos)) {
         snakehead::shadow::root<1>(snk_roots_, pos);
         end = snakehead::stored<snakehead::Int>(this, pos + 4);
         return snakehead::Any();
@@ -273,7 +273,7 @@ snakehead::Any Scanner::value(snakehead::Int pos, snakehead::str missing)
         snakehead::shadow::root<1>(snk_roots_, pos);
     }
     snakehead::shadow::safe_point();
-    if (c == 116 && data.startswith(snakehead::bytes(std::string_view("true", 4)), pos)) {
+    if (c == 116 && data.startswith(snakehead::bytes_literal<"true">(), pos)) {
         snakehead::shadow::root<1>(snk_roots_, pos);
         end = snakehead::stored<snakehead::Int>(this, pos + 4);
         return snakehead::box(true);
@@ -281,7 +281,7 @@ snakehead::Any Scanner::value(snakehead::Int pos, snakehead::str missing)
         snakehead::shadow::root<1>(snk_roots_, pos);
     }
     snakehead::shadow::safe_point();
-    if (c == 102 && data.startswith(snakehead::bytes(std::string_view("false", 5)), pos)) {
+    if (c == 102 && data.startswith(snakehead::bytes_literal<"false">(), pos)) {
         snakehead::shadow::root<1>(snk_roots_, pos);
         end = snakehead::stored<snakehead::Int>(this, pos + 5);
         return snakehead::box(false);
@@ -289,7 +289,7 @@ snakehead::Any Scanner::value(snakehead::Int pos, snakehead::str missing)
         snakehead::shadow::root<1>(snk_roots_, pos);
     }
     snakehead::shadow::safe_point();
-    if (c == 78 && data.startswith(snakehead::bytes(std::string_view("NaN", 3)), pos)) {
+    if (c == 78 && data.startswith(snakehead::bytes_literal<"NaN">(), pos)) {
         snakehead::shadow::root<1>(snk_roots_, pos);
         end = snakehead::stored<snakehead::Int>(this, pos + 3);
         // L123: return float("nan")
@@ -301,7 +301,7 @@ snakehead::Any Scanner::value(snakehead::Int pos, snakehead::str missing)
         snakehead::shadow::root<1>(snk_roots_, pos);
     }
     snakehead::shadow::safe_point();
-    if (c == 73 && data.startswith(snakehead::bytes(std::string_view("Infinity", 8)), pos)) {
+    if (c == 73 && data.startswith(snakehead::bytes_literal<"Infinity">(), pos)) {
         snakehead::shadow::root<1>(snk_roots_, pos);
         end = snakehead::stored<snakehead::Int>(this, pos + 8);
         // L126: return float("inf")
@@ -354,7 +354,7 @@ snakehead::Any Scanner::number(snakehead::Int start, snakehead::str missing)
     snakehead::shadow::root<5>(snk_roots_, pos);
     if (data[pos] == 45) {
         snakehead::shadow::root<5>(snk_roots_, pos += 1);
-        if (this->data.startswith(snakehead::bytes(std::string_view("Infinity", 8)), pos)) {
+        if (this->data.startswith(snakehead::bytes_literal<"Infinity">(), pos)) {
             snakehead::shadow::root<5>(snk_roots_, pos);
             end = snakehead::stored<snakehead::Int>(this, pos + 8);
             // L143: return float("-inf")

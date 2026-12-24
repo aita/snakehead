@@ -233,21 +233,21 @@ void main()
             snakehead::shadow::root<23>(snk_roots_, snk_h_item26_21_26_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(26);
-            snakehead::tuple_of<snakehead::str> snk_h_unpacked26_21 = snk_h_item26_21_26_10;
-            snakehead::shadow::root<24>(snk_roots_, snk_h_unpacked26_21);
-            if (snakehead::len(snk_h_unpacked26_21) < 2) {
+            snakehead::tuple_of<snakehead::str> snk_h_unpacked26_21_26_10 = snk_h_item26_21_26_10;
+            snakehead::shadow::root<24>(snk_roots_, snk_h_unpacked26_21_26_10);
+            if (snakehead::len(snk_h_unpacked26_21_26_10) < 2) {
                 // L26: [x + y for x, y in [pair("1=2"), pair("3=4")]])
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked26_21), ")"))),
+                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked26_21_26_10), ")"))),
                           26);
             }
-            if (snakehead::len(snk_h_unpacked26_21) > 2) {
+            if (snakehead::len(snk_h_unpacked26_21_26_10) > 2) {
                 // L26: [x + y for x, y in [pair("1=2"), pair("3=4")]])
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked26_21), ")"))),
+                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked26_21_26_10), ")"))),
                           26);
             }
-            snakehead::str snk_h_v_x_26_10 = snk_h_unpacked26_21[0];
+            snakehead::str snk_h_v_x_26_10 = snk_h_unpacked26_21_26_10[0];
             snakehead::shadow::root<25>(snk_roots_, snk_h_v_x_26_10);
-            snakehead::str snk_h_v_y_26_10 = snk_h_unpacked26_21[1];
+            snakehead::str snk_h_v_y_26_10 = snk_h_unpacked26_21_26_10[1];
             snakehead::shadow::root<26>(snk_roots_, snk_h_v_y_26_10);
             snakehead::shadow::unroot<24>(snk_roots_);
             snk_h_comp_26_10.append(snk_h_v_x_26_10 + snk_h_v_y_26_10);
@@ -281,20 +281,20 @@ void main()
         snakehead::shadow::root<31>(snk_roots_, snk_h_item27_27_27_10);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(27);
-        snakehead::list<snakehead::str> snk_h_unpacked27_27 = snk_h_item27_27_27_10;
-        snakehead::shadow::root<32>(snk_roots_, snk_h_unpacked27_27);
-        if (snakehead::len(snk_h_unpacked27_27) < 2) {
+        snakehead::list<snakehead::str> snk_h_unpacked27_27_27_10 = snk_h_item27_27_27_10;
+        snakehead::shadow::root<32>(snk_roots_, snk_h_unpacked27_27_27_10);
+        if (snakehead::len(snk_h_unpacked27_27_27_10) < 2) {
             // L27: {name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked27_27), ")"))),
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked27_27_27_10), ")"))),
                       27);
         }
-        if (snakehead::len(snk_h_unpacked27_27) > 2) {
+        if (snakehead::len(snk_h_unpacked27_27_27_10) > 2) {
             // L27: {name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked27_27), ")"))),
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked27_27_27_10), ")"))),
                       27);
         }
-        snakehead::str snk_h_v_name_27_10 = snk_h_unpacked27_27[0];
-        snakehead::str snk_h_v_value_27_10 = snk_h_unpacked27_27[1];
+        snakehead::str snk_h_v_name_27_10 = snk_h_unpacked27_27_27_10[0];
+        snakehead::str snk_h_v_value_27_10 = snk_h_unpacked27_27_27_10[1];
         snakehead::shadow::unroot<32>(snk_roots_);
         snk_h_comp_27_10.set(snk_h_v_name_27_10, snk_h_v_value_27_10);
     }
@@ -416,20 +416,20 @@ void main()
                     snakehead::shadow::root<47>(snk_roots_, snk_h_item42_25_42_14);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(42);
-                    snakehead::list<snakehead::Int> snk_h_unpacked42_25 = snk_h_item42_25_42_14;
-                    snakehead::shadow::root<48>(snk_roots_, snk_h_unpacked42_25);
-                    if (snakehead::len(snk_h_unpacked42_25) < 2) {
+                    snakehead::list<snakehead::Int> snk_h_unpacked42_25_42_14 = snk_h_item42_25_42_14;
+                    snakehead::shadow::root<48>(snk_roots_, snk_h_unpacked42_25_42_14);
+                    if (snakehead::len(snk_h_unpacked42_25_42_14) < 2) {
                         // L42: [m + n for m, n in [[1, 2], [3]]])
-                        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked42_25), ")"))),
+                        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked42_25_42_14), ")"))),
                                   42);
                     }
-                    if (snakehead::len(snk_h_unpacked42_25) > 2) {
+                    if (snakehead::len(snk_h_unpacked42_25_42_14) > 2) {
                         // L42: [m + n for m, n in [[1, 2], [3]]])
-                        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked42_25), ")"))),
+                        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked42_25_42_14), ")"))),
                                   42);
                     }
-                    snakehead::Int snk_h_v_m_42_14 = snk_h_unpacked42_25[0];
-                    snakehead::Int snk_h_v_n_42_14 = snk_h_unpacked42_25[1];
+                    snakehead::Int snk_h_v_m_42_14 = snk_h_unpacked42_25_42_14[0];
+                    snakehead::Int snk_h_v_n_42_14 = snk_h_unpacked42_25_42_14[1];
                     snakehead::shadow::unroot<48>(snk_roots_);
                     snk_h_comp_42_14.append(snk_h_v_m_42_14 + snk_h_v_n_42_14);
                 }

@@ -7,8 +7,8 @@
 #include <string_view>
 
 #include "snakehead/re.hpp"
+#include "snakehead/core/unicode.hpp"
 #endif
-#include "unicode_data.hpp"
 
 namespace snakehead::re {
 
@@ -17,7 +17,7 @@ namespace {
 std::uint32_t mapped(std::uint32_t c, std::int32_t field, bool several)
 {
     if (several)
-        return unicode::special[field & 0xFFFFFF];
+        return snk_unicode_special[field & 0xFFFFFF];
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(c) + field);
 }
 
@@ -25,14 +25,14 @@ std::uint32_t mapped(std::uint32_t c, std::int32_t field, bool several)
 
 std::uint32_t lower_code(std::uint32_t c)
 {
-    const unicode::Record& r = unicode::record(c);
-    return mapped(c, r.lower, (r.flags & unicode::ext_lower) != 0);
+    const snk_unicode_record& r = snk_unicode_records[snk_unicode_find(c)];
+    return mapped(c, r.lower, (r.flags & SNK_UNICODE_EXT_LOWER) != 0);
 }
 
 std::uint32_t upper_code(std::uint32_t c)
 {
-    const unicode::Record& r = unicode::record(c);
-    return mapped(c, r.upper, (r.flags & unicode::ext_upper) != 0);
+    const snk_unicode_record& r = snk_unicode_records[snk_unicode_find(c)];
+    return mapped(c, r.upper, (r.flags & SNK_UNICODE_EXT_UPPER) != 0);
 }
 
 bool in_category(std::int64_t category, std::int64_t c)
@@ -51,14 +51,14 @@ bool in_category(std::int64_t category, std::int64_t c)
     case 2:
     case 4: in = digit || lower_or_upper || u == '_'; break;
     case 3: in = u == '\n'; break;
-    case 5: in = u < 0x80 ? digit : (unicode::record(u).flags & unicode::decimal) != 0; break;
+    case 5: in = u < 0x80 ? digit : (snk_unicode_flags(u) & SNK_UNICODE_DECIMAL) != 0; break;
     case 6:
         in = u == ' ' || (u >= 9 && u <= 13) || (u >= 0x1C && u <= 0x1F) || u == 0x85 || u == 0xA0 || u == 0x1680 ||
              (u >= 0x2000 && u <= 0x200A) || u == 0x2028 || u == 0x2029 || u == 0x202F || u == 0x205F || u == 0x3000;
         break;
     case 7:
         in = u < 0x80 ? digit || lower_or_upper || u == '_'
-                      : (unicode::record(u).flags & (unicode::alpha | unicode::decimal | unicode::digit | unicode::numeric)) != 0;
+                      : (snk_unicode_flags(u) & (SNK_UNICODE_ALPHA | SNK_UNICODE_DECIMAL | SNK_UNICODE_DIGIT | SNK_UNICODE_NUMERIC)) != 0;
         break;
     case 8: in = (u >= 10 && u <= 13) || (u >= 0x1C && u <= 0x1E) || u == 0x85 || u == 0x2028 || u == 0x2029; break;
     default: return false;

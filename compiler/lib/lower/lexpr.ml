@@ -105,10 +105,15 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
 let loaded (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load", [ c ]) else c
 let loaded_global (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load_global", [ c ]) else c
 
-let stores (target : C.expr) (cv : C.expr) =
-  if not (Syntax.Threads.atomic_fields ()) then C.ExprS (C.Bin ("=", target, cv))
-  else match target with
-    | C.Call (C.Id "snakehead::set_field", args) -> C.ExprS (C.Call (C.Id "snakehead::store_set_field", cv :: args))
+(* (holder: the object whose field the target is, a name that may be written again, when what is
+   stored may refer to an object: its header says at once whether other threads reach it, and if
+   none does the store is a plain one) *)
+let stores ?holder (target : C.expr) (cv : C.expr) =
+  let set_field = match target with C.Call (C.Id "snakehead::set_field", _) -> true | _ -> false in
+  if not (Syntax.Threads.atomic_fields ()) && (holder = None || set_field || not !Syntax.Threads.on) then C.ExprS (C.Bin ("=", target, cv))
+  else match (target, holder) with
+    | C.Call (C.Id "snakehead::set_field", args), _ -> C.ExprS (C.Call (C.Id "snakehead::store_set_field", cv :: args))
+    | _, Some h -> C.ExprS (C.Call (C.Id "snakehead::store", [ h; target; cv ]))
     | _ -> C.ExprS (C.Call (C.Id "snakehead::store", [ target; cv ]))
 let stores_global (target : C.expr) (cv : C.expr) =
   if Syntax.Threads.atomic_fields () then C.ExprS (C.Call (C.Id "snakehead::store_global", [ target; cv ])) else C.ExprS (C.Bin ("=", target, cv))
@@ -577,6 +582,18 @@ let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr 
     else call
   end
 
+(* An object of the C++ class [name] made with a host class's constructor ([c]: the host class or a
+   script class without an __init__ below it), through snakehead::host_call_allocating as a host
+   function that makes one: what the constructor reports is raised where the object is made. *)
+let host_make (c : cls) name (cargs : C.expr list) =
+  let make = "snakehead::make<" ^ name ^ ">" in
+  match ctor_meth c with
+  | None -> C.Call (C.Id make, cargs)   (* no __init__ in the stub (a host's exception class): it reports nothing *)
+  | Some m ->
+    let target = C.Id (Printf.sprintf "[](auto... a) { return %s(a...); }" make) in
+    let target = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ target ]) else target in
+    C.Call (C.Id "snakehead::host_call_allocating", target :: cargs)
+
 (* The first operand of an operator that may allocate any amount, marked so for the shadow stack's
    pass (Cpp.mark_bulk) *)
 let bulk_operand (c : C.expr) = if Shadow.enabled () then C.Lined (C.mark_bulk, c) else c
@@ -762,7 +779,9 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CFunc n, _ when String.starts_with ~prefix:"snakehead::overload_" n ->
     (* an overloaded function's result as its chosen overload gives it (SPEC.md 4.3 row 12): the
        function's name and the types, for the TypeError's text *)
-    let fname = match args with { e = Call (Func fn, _, _); _ } :: _ -> fn.name | _ -> internal "%s of no call" n in
+    let fname = match args with { e = Call (Func fn, _, _); _ } :: _ -> fn.name
+      | { e = (Call ((Method m | Super m), _, _) | Operator (_, _, m, _, _)); _ } :: _ -> m.mcls.cname ^ "." ^ m.mname
+      | _ -> internal "%s of no call" n in
     let names = if n = "snakehead::overload_not_none" then [] else [ union_names first_ty ] in
     C.Call (C.Id n, cargs @ [ C.Id (c_string fname); narrow_expected e.ty ] @ names)
   (* a dynamic loop's iterator is its own (made for the loop): nothing to borrow *)
@@ -960,6 +979,12 @@ let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
      callee's frame gives the innermost entry; this frame's entry gives the call's line) *)
   let operation = match e.e with
     | Index _ | Field _ -> true
+    (* an int past a float's range, a negative count *)
+    | ToFloat _ | Arith ((Syntax.Ast.LShift | Syntax.Ast.RShift), _, _) -> Semantic.Effects.op_raises e <> []
+    | Arith (Syntax.Ast.Div, a, _) when Semantic.Effects.float_overflows a -> true
+    (* the text of an int past 4300 digits *)
+    | Call (Builtin { bk = StrOf | ReprOf; _ }, [ x ], _) when !Syntax.Int_mode.bigint && Semantic.Effects.int_in_text x.ty ->
+      Semantic.Check.const_value x = None
     | Arith ((Syntax.Ast.Div | Syntax.Ast.FloorDiv | Syntax.Ast.Mod), _, b) -> (
       (* a division by a constant other than zero cannot fail *)
       match (b.e, Semantic.Check.const_value b) with
@@ -1024,7 +1049,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
     let pre = !lblock_ref fx sx b in
-    if not (Semantic.Hold.reads_as_local v) then (pre, C.Id v.cname_, KNone)
+    if not (Semantic.Hold.reads_as_local v) then (pre, C.Id v.cname_, if v.raw then KRaw else int_k e)
     else
       (* (x := e), or what Hold took into a temporary: read as any other local *)
       let more, c, k = lexpr_k fx sx ~text { e with e = Local v } in
@@ -1062,7 +1087,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let d = Option.get (narrowed_class v.vty e.ty) in
     let c = if v.boxed then loaded (C.Arrow (C.Id v.cname_, "value"))
       else if v.vglobal <> None then loaded_global (C.Id (var_id v)) else C.Id (var_id v) in
-    ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ c ]), KNone)
+    ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ object_of v.vty c ]), KNone)
   | Local v when v.boxed -> ([], loaded (C.Arrow (C.Id v.cname_, "value")), int_k e)   (* in its cell *)
   | Local v when Semantic.Effects.optional_global e ->
     ([], C.Call (C.Id "snakehead::still_object", [ loaded_global (C.Id (var_id v)); C.Id (c_string v.vname) ]), KNone)
@@ -1089,6 +1114,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     | t -> (pre, C.Id (type_desc t), KNone))   (* known when compiling (the checker reads no effect away) *)
   | InstanceOf (x, k) ->
     let pre, c = lexpr fx sx x in
+    let c = object_of x.ty c in
     if k.tparams <> [] then
       (* a generic class: an object of any instance of it, which share its type id *)
       let id = Printf.sprintf "snakehead::type_id(\"%s\", \"%s\")" (Hir.py_module_of k) k.cname in
@@ -1422,17 +1448,19 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
           | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } when b.ty <> TAny -> box_value b (cb, kb)
           | _ -> cb in
         C.Call ((if c.value then C.Dot (ca, name) else C.Arrow (ca, name)), [ arg ]) in
-      let ne = match find_method c "__ne__" with Some m -> Some m | None -> find_ne_default c in
+      let ne = match plain_method c "__ne__" with Some m -> Some m | None -> find_ne_default c in
       match (op, ne) with
       | NotEq, Some ne -> call "ne_" (Some ne)
       | _ ->
-        let eq = call "eq_" (find_method c "__eq__") in
+        let eq = call "eq_" (plain_method c "__eq__") in
         if op = NotEq then C.Un ("!", eq) else eq in
     let r =
-      if (if op = NotEq then reflects_ne c else reflects_eq c) then
+      let declines = eq_declines c in
+      if declines || (if op = NotEq then reflects_ne c else reflects_eq c) then
         (* (the lambda's parameters in the compiler's own prefix: no program's name meets them) *)
         let body = Cppgen.Emit.expr (compare (C.Id "snk_l") (C.Id "snk_r")) in
-        C.Call (C.Id "snakehead::reflected", [ ca; cb; C.Id (Printf.sprintf "[](auto* snk_l, auto* snk_r) { return %s; }" body) ])
+        let by = if not declines then "snakehead::reflected" else if op = NotEq then "snakehead::asked<true>" else "snakehead::asked<false>" in
+        C.Call (C.Id by, [ ca; cb; C.Id (Printf.sprintf "[](auto* snk_l, auto* snk_r) { return %s; }" body) ])
       else compare ca cb in
     if Semantic.Effects.compare_raises op a <> [] then begin
       let t = fresh_temp fx (if op = NotEq then "ne" else "eq") in
@@ -1649,7 +1677,14 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
         | FValue { ty = TUnion _; _ } -> let c = List.hd !cs in cs := List.tl !cs; union_text "union_text_" c
         | FValue _ -> let c = List.hd !cs in cs := List.tl !cs; c
         | FFixed (_, n) -> let c = List.hd !cs in cs := List.tl !cs; C.Call (C.Id "snakehead::fixed", [ c; C.Id (string_of_int n) ])) parts in
-    (pre, C.Call (C.Id "snakehead::format", args), KNone)
+    (* a long one in nested calls, the first parts innermost: clang folds a pack of 256 at most *)
+    let rec format args =
+      if List.length args <= 200 then C.Call (C.Id "snakehead::format", args)
+      else
+        let n = List.length args - 199 in
+        let first = List.filteri (fun i _ -> i < n) args and rest = List.filteri (fun i _ -> i >= n) args in
+        C.Call (C.Id "snakehead::format", format first :: rest) in
+    (pre, format args, KNone)
   | ToFloat x -> (
     match x.e with
     | Int n -> ([], C.Id (Int64.to_string n ^ ".0"), KNone)
@@ -1832,7 +1867,8 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     (test pre ok, C.Call (C.Id "snakehead::not_none", [ c ]), int_k e)
   | NarrowedAs (x, k, attr, use) ->
     let pre, c = operand x in
-    let from = match x.ty with TClass b | TOptional (TClass b) -> desc_owner b | _ -> "snakehead::Object" in
+    let from = match x.ty with (TClass b | TOptional (TClass b)) when not (is_protocol b) -> desc_owner b | _ -> "snakehead::Object" in
+    let object_ = object_of x.ty c in
     let targs = Printf.sprintf "<%s, %s>" (desc_owner k) from in
     let ok = match attr with
       | None ->
@@ -1841,9 +1877,9 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
           | Attr a -> [ C.Id (c_string a); C.Id "false" ]
           | AttrStore a -> [ C.Id (c_string a); C.Id "true" ]
           | Passed | KeyOf | Raises _ -> [] in
-        C.Call (C.Id ("snakehead::narrowed_ok" ^ targs), [ c; field_where x ] @ none_attr)
-      | Some a -> C.Call (C.Id ("snakehead::attr_ok" ^ targs), [ c; C.Id (c_string a) ]) in
-    (test pre ok, C.Call (C.Id ("snakehead::narrowed_cast" ^ targs), [ c ]), KNone)
+        C.Call (C.Id ("snakehead::narrowed_ok" ^ targs), [ object_; field_where x ] @ none_attr)
+      | Some a -> C.Call (C.Id ("snakehead::attr_ok" ^ targs), [ object_; C.Id (c_string a) ]) in
+    (test pre ok, C.Call (C.Id ("snakehead::narrowed_cast" ^ targs), [ object_ ]), KNone)
   | Field (obj, _, f) ->
     (* a field that may be unset: CPython's AttributeError *)
     let pre, o = operand obj in
@@ -2123,7 +2159,8 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     (* a host class's constructor takes its arguments as a host function does (a str as
        std::string_view), also as the constructor of a script class that has no __init__ of its own *)
     | Ctor (c, site) when c.chost <> None || (match find_method c "__init__" with Some { mhost = Some _; _ } -> true | _ -> false) ->
-      ctor_call fx c site (host_args (Semantic.Check.ctor_params c) args kargs)
+      if Semantic.Escape.is_frame site then internal "line %d: an object of a host class in the frame" e.loc.line;
+      host_make c (match c.chost with Some q -> q | None -> cls_cpp c) (host_args (Semantic.Check.ctor_params c) args kargs)
     | Ctor (c, site) when cargs <> [] && Hashtbl.find_opt exception_sites site = Some Boxed && subclass c Semantic.Exceptions.base_exc ->
       (* an exception class without an __init__ of its own: its arguments, boxed, are its args *)
       C.Call (C.Id ("snakehead::exception_with<" ^ cls_cpp c ^ ">"), cargs)

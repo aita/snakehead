@@ -144,8 +144,7 @@ SNK_SMALL snakehead::bytes standard_b64encode(snakehead::bytes s)
     // L50: return b64encode(s)
     SNK_ROOTS(snakehead::ctx(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::bytes b64encode_1 = ::snk::base64::b64encode(s,
-                                                            snakehead::bytes(std::string_view("", 0)));
+    snakehead::bytes b64encode_1 = ::snk::base64::b64encode(s, snakehead::bytes_literal<"">());
     SNK_CHECK(50);
     return b64encode_1;
 }
@@ -158,8 +157,7 @@ snakehead::bytes urlsafe_b64encode(snakehead::bytes s)
     // L60: return _swap(b64encode(s), 43, 47, 45, 95)
     SNK_ROOTS(snakehead::ctx(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::bytes b64encode_1 = ::snk::base64::b64encode(s,
-                                                            snakehead::bytes(std::string_view("", 0)));
+    snakehead::bytes b64encode_1 = ::snk::base64::b64encode(s, snakehead::bytes_literal<"">());
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(60);
     snakehead::bytes _swap_1 = ::snk::base64::_swap(b64encode_1, 43, 47, 45, 95);
@@ -177,8 +175,7 @@ snakehead::bytes urlsafe_b64decode(snakehead::bytes s)
     snakehead::bytes _swap_1 = ::snk::base64::_swap(s, 45, 95, 43, 47);
     snakehead::shadow::root<0>(snk_roots_, _swap_1);
     SNK_CHECK(65);
-    snakehead::bytes b64decode_1 = ::snk::base64::b64decode(_swap_1,
-                                                            snakehead::bytes(std::string_view("", 0)),
+    snakehead::bytes b64decode_1 = ::snk::base64::b64decode(_swap_1, snakehead::bytes_literal<"">(),
                                                             false);
     SNK_CHECK(65);
     return b64decode_1;
@@ -201,7 +198,7 @@ snakehead::bytes _b32encode(snakehead::bytes alphabet, snakehead::bytes s)
     snakehead::shadow::root<1>(snk_roots_, s);
     if (leftover != 0) {
         snakehead::shadow::root<1>(snk_roots_,
-                                   s = s + snakehead::bytes(std::string_view("\000", 1)) * (5 - leftover));
+                                   s = s + snakehead::bytes_literal<"\000">() * (5 - leftover));
     }
     snakehead::bytearray encoded = snakehead::bytearray();
     snakehead::shadow::root<2>(snk_roots_, encoded);
@@ -330,8 +327,7 @@ snakehead::bytes _b32decode(snakehead::bytes alphabet, snakehead::bytes s, bool 
         snakehead::shadow::root<1>(snk_roots_, s = s.upper());
     }
     std::int64_t length = snakehead::len(s).value();
-    snakehead::shadow::root<1>(snk_roots_,
-                               s = s.rstrip(snakehead::bytes(std::string_view("=", 1))));
+    snakehead::shadow::root<1>(snk_roots_, s = s.rstrip(snakehead::bytes_literal<"=">()));
     std::int64_t padchars = length - snakehead::len(s).value();
     snakehead::bytearray decoded = snakehead::bytearray();
     snakehead::shadow::root<4>(snk_roots_, decoded);
@@ -559,7 +555,7 @@ SNK_SMALL snakehead::bytes b32hexdecode(snakehead::bytes s, bool casefold)
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::bytes _b32decode_1 = ::snk::base64::_b32decode(::snk::base64::_b32hexalphabet, s,
                                                               casefold,
-                                                              snakehead::bytes(std::string_view("", 0)));
+                                                              snakehead::bytes_literal<"">());
     SNK_CHECK(149);
     return _b32decode_1;
 }
@@ -648,7 +644,7 @@ snakehead::bytes b85encode(snakehead::bytes b, bool pad)
     snakehead::shadow::root<0>(snk_roots_, b);
     if (padding != 0) {
         snakehead::shadow::root<0>(snk_roots_,
-                                   b = b + snakehead::bytes(std::string_view("\000", 1)) * padding);
+                                   b = b + snakehead::bytes_literal<"\000">() * padding);
     }
     snakehead::bytearray out_ = snakehead::bytearray();
     snakehead::shadow::root<1>(snk_roots_, out_);
@@ -748,8 +744,7 @@ snakehead::bytes b85decode(snakehead::bytes b)
         rev.set(::snk::base64::_b85alphabet[i], snakehead::small(i));
     }
     std::int64_t padding = snakehead::mod64(-snakehead::len(b).value(), 5);
-    snakehead::shadow::root<0>(snk_roots_,
-                               b = b + snakehead::bytes(std::string_view("~", 1)) * padding);
+    snakehead::shadow::root<0>(snk_roots_, b = b + snakehead::bytes_literal<"~">() * padding);
     snakehead::bytearray out_ = snakehead::bytearray();
     snakehead::shadow::root<2>(snk_roots_, out_);
     snakehead::Int acc;
@@ -946,12 +941,9 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
     ::snk::binascii::snk_h_init();
     SNK_CHECK(14);
-    ::snk::base64::_b32alphabet = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",
-                                                                                                               32)));
-    ::snk::base64::_b32hexalphabet = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view("0123456789ABCDEFGHIJKLMNOPQRSTUV",
-                                                                                                                  32)));
-    ::snk::base64::_b85alphabet = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>\?@^_`{|}~",
-                                                                                                               85)));
+    ::snk::base64::_b32alphabet = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567">());
+    ::snk::base64::_b32hexalphabet = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789ABCDEFGHIJKLMNOPQRSTUV">());
+    ::snk::base64::_b85alphabet = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>\?@^_`{|}~">());
 }
 
 // The module's initialisation (../../stdlib/base64.py's top): it runs once, at the first import of the module (again after one that raised).

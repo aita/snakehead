@@ -1,0 +1,189 @@
+# SPDX-License-Identifier: MIT
+"""The ports of the whole-program analyses after the checker (selfhost/unset.py: the fields that may be read before they are
+set; levels.py: side-effect levels; small.py: the functions to inline; escape.py: which objects live in a frame;
+instances.py: generic functions whose instances have no end; cpp_shape.py and cpp_place.py: how an expression's C++ is written
+and where a local is declared; restrictions.py: what the lowering cannot write) against the compiler's (compiler/lib/semantic/), on the HIR of
+the test programs. No program that compiles has instances without an end, so instances.py is asked about documents
+whose generic calls are changed at random: another generic function, other type arguments
+(compiler/tests/analyses/analyses.ml and selfhost/print_analyses.py write the answers).
+
+    python tests/analyses_test.py                # the port under CPython
+    python tests/analyses_test.py --compiled     # and compiled by Snakehead (the release profile)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def generic_calls(node: Any, out: list[Any]) -> None:
+    """The nodes that name a generic function or method with its type arguments."""
+    todo = [node]
+    while todo:
+        x = todo.pop()
+        if isinstance(x, dict):
+            if x.get("k") in ("generic", "generic_ref", "generic_method"):
+                out.append(x)
+            todo.extend(x.values())
+        elif isinstance(x, list):
+            todo.extend(x)
+
+
+def changed(path: Path, count: int) -> list[Path]:
+    """Documents with this one's generic calls changed."""
+    size = path.stat().st_size
+    if size > 2_000_000:
+        return []  # (each is read again for each change)
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    calls: list[Any] = []
+    generic_calls(doc, calls)
+    if not calls:
+        return []
+    rng = random.Random(path.name)
+    functions = [i for i, f in enumerate(doc["functions"]) if f["type_params"]]
+    # (the types that are or hold a type parameter more often than the others)
+    holding = [i for i, t in enumerate(doc["types"]) if t["k"] == "type_var"]
+    holding += [i for i, t in enumerate(doc["types"]) if any(t.get(k) in holding for k in ("item", "key", "value", "result"))]
+    was = [(c.get("function"), c["type_args"]) for c in calls]
+    out = []
+    for n in range(8 * count if size < 200_000 else count):
+        for c, (function, args) in zip(calls, was):
+            if function is not None:
+                c["function"] = rng.choice(functions) if rng.random() < 0.5 else function
+                arity = len(doc["functions"][c["function"]]["type_params"])
+            else:
+                arity = len(args)
+            c["type_args"] = [rng.choice(holding) if holding and rng.random() < 0.6 else rng.randrange(len(doc["types"])) for _ in range(arity)]
+        to = path.with_suffix(f".{n}.changed")
+        to.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+        out.append(to)
+    return out
+
+
+def moved(path: Path, count: int) -> list[Path]:
+    """Documents with some of this one's statements in other blocks too, and expressions in the place of others of their
+    type (none with a comprehension: one inside another is walked twice as often)."""
+    if path.stat().st_size > 400_000:
+        return []
+    text = path.read_text(encoding="utf-8")
+    out = []
+    for n in range(count):
+        rng = random.Random(f"{path.name} {n}")
+        doc = json.loads(text)
+        exprs: dict[int, list[Any]] = {}
+        blocks: list[list[Any]] = []
+        todo = [row["body"] for table in ("functions", "methods") for row in doc[table]]
+        while todo:
+            x = todo.pop()
+            if isinstance(x, dict) and x.get("k") != "comp":
+                if "k" in x and "loc" in x and isinstance(x.get("type"), int):
+                    exprs.setdefault(x["type"], []).append(x)
+                todo.extend(x.values())
+            elif isinstance(x, list):
+                if x and all(isinstance(v, dict) and "id" in v and "loc" in v for v in x):
+                    blocks.append(x)
+                todo.extend(x)
+        if len(blocks) < 2 or not exprs:
+            return out
+        for _ in range(4):
+            into, statement = rng.choice(blocks), json.dumps(rng.choice(rng.choice(blocks)))
+            if '"comp"' not in statement and len(statement) < 20_000:
+                into.insert(rng.randrange(len(into) + 1), json.loads(statement))
+            same = rng.choice(list(exprs.values()))
+            old, new = rng.choice(same), json.dumps(rng.choice(same))
+            if '"comp"' not in new and '"comp"' not in json.dumps(old):
+                old.clear()
+                old.update(json.loads(new))
+        to = path.with_suffix(f".{n}.moved")
+        to.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+        out.append(to)
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    build = ROOT / "_build" / "default" / "compiler"
+    ap.add_argument("--snakehead", type=Path, default=build / "bin" / "main.exe")
+    ap.add_argument("--analyses", type=Path, default=build / "tests" / "analyses" / "analyses.exe")
+    ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
+    ap.add_argument("--changed", type=int, default=5, metavar="N", help="how many changed documents of each program with generic calls (eight times as many of a small one)")
+    args = ap.parse_args()
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
+    port = str(ROOT / "selfhost" / "print_analyses.py")
+    sides = {"ocaml": [str(args.analyses)], "cpython": [sys.executable, port]}
+    if args.compiled:
+        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "selfhost"), port],
+                           capture_output=True, text=True, cwd=ROOT)
+        if r.returncode != 0:
+            print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
+            return 1
+        sides["compiled"] = [str(ROOT / r.stdout.splitlines()[-1])]
+
+    ok = True
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp)
+        tests = ROOT / "tests"
+        programs = [p for d in ("cases", "escapes", "ranges", "ffi") for p in sorted((tests / d).glob("*.py"))]
+        programs += [tests / "analyses" / "leaves.py", *sorted((tests / "hosts").glob("*/*.py")), *(ROOT / "selfhost" / f"{n}.py" for n in ("vmgen", "print_passes", "print_analyses"))]
+
+        def hir(p: Path) -> Path | None:
+            to = out / f"{p.parent.name}.{p.stem}.json"
+            r = subprocess.run([str(args.snakehead), "hir", "--no-cpython-may-diff-warnings", str(p), "-o", str(to)], capture_output=True, text=True)
+            return to if r.returncode == 0 else None
+
+        with ThreadPoolExecutor(os.cpu_count()) as pool:
+            written = [p for p in pool.map(hir, programs) if p is not None]
+        others = [q for p in written for q in changed(p, args.changed)]
+        print(f"{len(written)} of {len(programs)} programs, {len(others)} documents with their generic calls changed")
+        # the programs the analyses reject, as they were then
+        rejects = [(p, out / f"reject.{i}.json") for i, p in enumerate(sorted((tests / "rejects").rglob("*.py")))]
+        (out / "rejects").write_text("".join(f"{p} {q}\n" for p, q in rejects), encoding="utf-8")
+        r = subprocess.run([str(args.analyses), "--rejected", str(out / "rejects")], capture_output=True, text=True, cwd=ROOT)
+        rejected = [q for _, q in rejects if q.exists()]
+        shuffled = [q for p in written + rejected for q in moved(p, 2)]
+        print(f"{len(rejected)} programs the analyses reject, {len(shuffled)} documents with statements and expressions moved")
+        ok &= r.returncode == 0 and len(written) > 0 and len(others) > 0 and len(rejected) > 0
+        for what, docs in (([], written), (["--instances"], written + others), (["--restrictions"], written + rejected + shuffled)):
+            for side, cmd in sides.items():
+                jobs = out / "list"
+                jobs.write_text("".join(f"{p} {p}.{side}\n" for p in docs), encoding="utf-8")
+                r = subprocess.run([*cmd, *what, str(jobs)], capture_output=True, text=True, env=env)
+                if r.returncode != 0:
+                    print(f"FAIL {side}: {r.stdout[-1000:]}{r.stderr[-3000:]}")
+                    return 1
+                texts = [Path(f"{p}.{side}").read_text(encoding="utf-8").splitlines() for p in docs]
+                if side == "ocaml":
+                    wants = texts
+                    kinds = Counter(line.split()[0] for want in wants for line in want if not line.startswith(" "))
+                    if what == ["--restrictions"]:
+                        kinds = Counter("fine" if line.endswith(": fine") else "rejected" for want in wants for line in want)
+                    elif what:
+                        kinds = Counter("an end" if want == ["an end"] else "no end" for want in wants)
+                    print(", ".join(f"{n} {kind}" for kind, n in kinds.most_common()))
+                    continue
+                same = differ = 0
+                for p, want, got in zip(docs, wants, texts):
+                    wrong = [i for i in range(max(len(want), len(got))) if want[i:i + 1] != got[i:i + 1]]
+                    same += len(want) - len(wrong)
+                    differ += len(wrong)
+                    for i in wrong[:5]:
+                        print(f"FAIL {side}, {p.name}:\n  want {want[i:i + 1]}\n  got  {got[i:i + 1]}")
+                print(f"{side}, {what[0][2:] if what else 'analyses'}: {same} lines the same, {differ} differ")
+                ok &= differ == 0
+    print("analyses: the same answers" if ok else "analyses: FAILED")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

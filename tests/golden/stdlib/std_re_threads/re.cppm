@@ -264,8 +264,9 @@ struct Template_ : snakehead::Object {
 template <class AnyStr> void Template_<AnyStr>::init_(snakehead::list<AnyStr> literals,
                                                       snakehead::list<snakehead::Int> groups)
 {
-    snakehead::store(this->literals, snakehead::stored<snakehead::list<AnyStr>>(this, literals));
-    snakehead::store(this->groups,
+    snakehead::store(this, this->literals,
+                     snakehead::stored<snakehead::list<AnyStr>>(this, literals));
+    snakehead::store(this, this->groups,
                      snakehead::stored<snakehead::list<snakehead::Int>>(this, groups));
 }
 
@@ -418,6 +419,7 @@ struct Pattern : snakehead::Object {
     snakehead::dict<AnyStr, Template_<AnyStr>*> _templates{};
     snakehead::list<std::int64_t> _nothing{};
     snakehead::list<::snk::re::_engine::State*> _states{};
+    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     void init_(AnyStr pattern, snakehead::Int flags, snakehead::list<snakehead::Int> code,
                snakehead::Int groups, snakehead::dict<snakehead::str, snakehead::Int> names);
@@ -667,11 +669,11 @@ template <class AnyStr> void Match<AnyStr>::init_(Pattern<AnyStr>* re, AnyStr st
                                                   snakehead::Int pos, snakehead::Int endpos,
                                                   ::snk::re::_engine::State* st)
 {
-    snakehead::store(this->re, re);
-    snakehead::store(this->string, snakehead::stored<AnyStr>(this, string));
-    snakehead::store(this->pos, snakehead::stored<snakehead::Int>(this, pos));
-    snakehead::store(this->endpos, snakehead::stored<snakehead::Int>(this, endpos));
-    snakehead::store(lastindex, snakehead::stored<std::variant<snakehead::Int,
+    snakehead::store(this, this->re, re);
+    snakehead::store(this, this->string, snakehead::stored<AnyStr>(this, string));
+    snakehead::store(this, this->pos, snakehead::stored<snakehead::Int>(this, pos));
+    snakehead::store(this, this->endpos, snakehead::stored<snakehead::Int>(this, endpos));
+    snakehead::store(this, lastindex, snakehead::stored<std::variant<snakehead::Int,
                      std::monostate>>(this, snakehead::load(st->lastindex) >= 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, snakehead::load(st->lastindex)} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
     snakehead::store(_begin, snakehead::load(st->begin));
     snakehead::store(_start, snakehead::load(st->start));
@@ -688,7 +690,7 @@ template <class AnyStr> void Match<AnyStr>::init_(Pattern<AnyStr>* re, AnyStr st
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, re);
     snakehead::shadow::root<2>(snk_roots_, marks);
-    snakehead::store(_marks,
+    snakehead::store(this, _marks,
                      snakehead::stored<snakehead::list<std::int64_t>>(this, n > 4 ? marks.slice(0, n) : snakehead::load(re->_nothing)));
 }
 
@@ -1161,12 +1163,12 @@ template <class AnyStr> void Pattern<AnyStr>::init_(AnyStr pattern, snakehead::I
                                                     snakehead::Int> names)
 {
     SNK_LIB_FRAME(void);
-    snakehead::store(this->pattern, snakehead::stored<AnyStr>(this, pattern));
-    snakehead::store(this->flags, snakehead::stored<snakehead::Int>(this, flags));
-    snakehead::store(this->groups, snakehead::stored<snakehead::Int>(this, groups));
-    snakehead::store(_names, snakehead::stored<snakehead::dict<snakehead::str,
+    snakehead::store(this, this->pattern, snakehead::stored<AnyStr>(this, pattern));
+    snakehead::store(this, this->flags, snakehead::stored<snakehead::Int>(this, flags));
+    snakehead::store(this, this->groups, snakehead::stored<snakehead::Int>(this, groups));
+    snakehead::store(this, _names, snakehead::stored<snakehead::dict<snakehead::str,
                      snakehead::Int>>(this, names));
-    snakehead::store(_code, snakehead::stored<snakehead::list<snakehead::Int>>(this, code));
+    snakehead::store(this, _code, snakehead::stored<snakehead::list<snakehead::Int>>(this, code));
     snakehead::store(_istext, ::snk::re::_is_text<AnyStr>(pattern));
     // L372: self._program: Program = Program(code, groups, self._istext)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(code), decltype(groups));
@@ -1179,12 +1181,12 @@ template <class AnyStr> void Pattern<AnyStr>::init_(AnyStr pattern, snakehead::I
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(372);
-    snakehead::store(_program, program_1);
-    snakehead::store(_templates, snakehead::stored<snakehead::dict<AnyStr,
+    snakehead::store(this, _program, program_1);
+    snakehead::store(this, _templates, snakehead::stored<snakehead::dict<AnyStr,
                      Template_<AnyStr>*>>(this, snakehead::dict<AnyStr, Template_<AnyStr>*>()));
-    snakehead::store(_nothing,
+    snakehead::store(this, _nothing,
                      snakehead::stored<snakehead::list<std::int64_t>>(this, snakehead::list<std::int64_t>()));
-    snakehead::store(_states,
+    snakehead::store(this, _states,
                      snakehead::stored<snakehead::list<::snk::re::_engine::State*>>(this, snakehead::list<::snk::re::_engine::State*>()));
 }
 
@@ -1255,7 +1257,7 @@ template <class AnyStr> void Pattern<AnyStr>::_left(::snk::re::_engine::State* s
 {
     SNK_ROOTS(snakehead::ctx(), decltype(st));
     snakehead::shadow::root<0>(snk_roots_, st);
-    snakehead::store(st->text, snakehead::stored<snakehead::Any>(st, snakehead::Any()));
+    snakehead::store(st, st->text, snakehead::stored<snakehead::Any>(st, snakehead::Any()));
     if (snakehead::len(snakehead::load(_states)) < 4) {
         snakehead::load(_states).append(st);
     }

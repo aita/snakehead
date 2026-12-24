@@ -47,7 +47,7 @@ void Thermostat::snk_h_set_celsius(double value)
     SNK_ENTER();
     if (value < -273.15) {
         // L20: raise ValueError("below absolute zero: " + str(value))
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("below absolute zero: " + snakehead::to_str(value))),
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("below absolute zero: ", value))),
                   20);
     }
     _c = value;
