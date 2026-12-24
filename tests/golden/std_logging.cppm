@@ -44,17 +44,6 @@ struct Point : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L78: class OnlyShort:
-struct OnlyShort : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-
-    // L79: def filter(self, record: logging.LogRecord) -> bool:
-    SNK_SMALL bool filter(::snk::logging::LogRecord* record);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
 inline ::snk::logging::Logger* log{};
 inline ::snk::logging::Logger* db{};
 inline ::snk::logging::Logger* app{};
@@ -63,12 +52,6 @@ inline snakehead::Int level{};
 inline bool snk_h_set_level{};
 inline snakehead::Any named{};
 inline bool snk_h_set_named{};
-inline ::snk::logging::Logger* child{};
-inline OnlyShort* short_{};
-inline ::snk::logging::StreamHandler* tagged{};
-inline ::snk::logging::LoggerAdapter* adapter{};
-inline ::snk::logging::Logger* early{};
-inline ::snk::logging::Logger* middle{};
 
 // L28: def use(n: int, name: str) -> None:
 void use(snakehead::Int n, snakehead::str name);
@@ -85,12 +68,6 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, own);
     snakehead::trace(snk_h_tracer, level);
     snakehead::trace(snk_h_tracer, named);
-    snakehead::trace(snk_h_tracer, child);
-    snakehead::trace(snk_h_tracer, short_);
-    snakehead::trace(snk_h_tracer, tagged);
-    snakehead::trace(snk_h_tracer, adapter);
-    snakehead::trace(snk_h_tracer, early);
-    snakehead::trace(snk_h_tracer, middle);
 }
 
 // std_logging.py's top, which the initialisation runs.
@@ -121,13 +98,5 @@ inline const snakehead::dyn::Method snk_dyn_Point_methods_[] = {
 inline const snakehead::dyn::Param snk_dyn_Point_init_[] = {{"x", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 1, snk_dyn_Point_methods_, 1, nullptr, 0, nullptr, snk_dyn_Point_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Point>(), snakehead::dyn::to_int(a[0])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Point>};
 inline const bool snk_dyn_Point_registered_ = snakehead::dyn::register_class(&snk_dyn_Point_);
-
-// the names of class OnlyShort for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_OnlyShort_params0_[] = {{"record", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_OnlyShort_methods_[] = {
-    {"filter", snk_dyn_OnlyShort_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<OnlyShort*>(o)->filter(snakehead::dyn::to_object<::snk::logging::LogRecord>(a[0], false))); }},
-};
-inline const snakehead::dyn::ClassTable snk_dyn_OnlyShort_{&OnlyShort::descriptor, nullptr, 0, snk_dyn_OnlyShort_methods_, 1, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<OnlyShort>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<OnlyShort>};
-inline const bool snk_dyn_OnlyShort_registered_ = snakehead::dyn::register_class(&snk_dyn_OnlyShort_);
 
 }  // namespace snk::std_logging

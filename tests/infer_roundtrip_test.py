@@ -392,7 +392,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_csv.py::Out.write": PROTOCOL_CONFORMANCE,
     "tests/cases/std_ipaddress.py::flags": "called with two classes: inference does not write their union",
     "tests/cases/std_logging.py::Out.write": "a method only dynamic code calls (logging writes to it)",
-    "tests/cases/std_logging.py::OnlyShort.filter": "a method only dynamic code calls (logging's filters)",
     "tests/cases/std_logging.py::through": "a class of a module the program does not import by name: inference cannot write it",
     "tests/cases/std_json.py::total": BY_DESIGN_ANY,
     "tests/cases/std_json.py::main:loop": INTO_DYNAMIC,
