@@ -4452,6 +4452,9 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
             return w;
         if (name == "trunc")
             throw_text<TypeError>(std::string("type ") + any_type_name(x[0]) + " doesn't define __trunc__ method");
+        // (float() reads a str too)
+        if (const VClass* c = script_class(x[0]); c == nullptr || (find_method(c, "__float__") == nullptr && find_method(c, "__index__") == nullptr))
+            throw_text<TypeError>(std::string("must be real number, not ") + any_type_name(x[0]));
         Word f = box_float(dyn_exec(DOp::Float, "", x, 1).f);
         return dyn_builtin(name, &f, 1);
     }
