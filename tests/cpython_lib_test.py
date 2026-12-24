@@ -392,9 +392,6 @@ SUITES: dict[str, Suite] = {
             "UrlParseTestCase.test_parse_qsl_errors",
         ], "passes bytes to a parsing function, which takes str"),
         **dict.fromkeys([
-            "UrlParseTestCase.test_RFC2368",
-        ], "compares a result with a plain tuple (a NamedTuple is not one here)"),
-        **dict.fromkeys([
             "UrlParseTestCase.test_parse_fragments",
         ], "the unittest of these tests has no such assertion"),
         **dict.fromkeys([
