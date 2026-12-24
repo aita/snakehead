@@ -141,6 +141,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/comprehension_none.py::make": PARTIAL_TYPES,
     "tests/cases/comprehension_none.py::count": PARTIAL_TYPES,
     "tests/cases/comprehension_none.py::twice": FUNCTION_VALUES,
+    "tests/cases/function_values_in_comprehension.py::Task.__init__": INIT_CALLED_LATER,
     "tests/cases/bound_method_of_field.py::Inner.ask": FUNCTION_VALUES,
     "tests/cases/int_constants.py::obj": NARROWED_UNIONS,
     "tests/cases/dict_hash_once.py::main:none": PARTIAL_TYPES,

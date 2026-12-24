@@ -1463,7 +1463,7 @@ class Effects:
                     pass
             for x in stmt_exprs(s):
                 self.collect_expr(x)
-            for b in sub_blocks(s):
+            for b in stmt_blocks(s):
                 self.collect(b)
 
     def collect_expr(self, x: Expr) -> None:
@@ -1483,6 +1483,8 @@ class Effects:
                 self.sites.values.append((x.ty, NVirtual(m)))
             case Call(CCtor() | CBuiltin()):
                 self.texts.note_call(x)
+            case Comp(b):  # (where it is: the order of the values is the raise sets')
+                self.collect(b)
             case _:
                 pass
         for y in children(x):
@@ -1612,7 +1614,8 @@ class FixedPoint:
         if not same_sets(before, e.fn_raises):
             # (the next round's generators' set reads the function values')
             self.stale = True
-            self.work.again()
+            if [len(rs) for _, rs in before] != [len(rs) for _, rs in e.fn_raises]:
+                self.work.again()
             changed = True
         if changed:
             for i in self.shared:
