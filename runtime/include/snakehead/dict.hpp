@@ -35,6 +35,8 @@ Object* key_args(const K& key);
 
 template <class T>
 class set;
+class bytes;       // (bytes.hpp; py_eq of a union of the two)
+class bytearray;
 
 namespace detail {
 
@@ -3178,12 +3180,33 @@ bool py_eq(const set<T>& a, const set<T>& b)
     return a.within(b);
 }
 
-// a union (a dataclass's field): the same member, holding equal values (the checker takes only
-// unions no value of one member of which equals a value of another)
+// a union (a dataclass's field, a list's item): the same member, holding equal values; or an int
+// or a bool and a float, or bytes and a bytearray, that are equal (the checker takes only unions no
+// value of one member of which equals a value of another, but these)
+namespace detail {
+template <class X, class Y, class... Ts>
+bool equal_across(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
+{
+    if constexpr ((std::is_same_v<Ts, X> || ...) && (std::is_same_v<Ts, Y> || ...)) {
+        if (const X* x = std::get_if<X>(&a))
+            if (const Y* y = std::get_if<Y>(&b)) {
+                if constexpr (std::is_same_v<X, bool>)
+                    return *y == (*x ? 1.0 : 0.0);
+                else
+                    return *x == *y;
+            }
+    }
+    return false;
+}
+}  // namespace detail
 template <class... Ts>
 bool py_eq(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
 {
-    return a.index() == b.index() && std::visit([&](const auto& x) -> bool {
+    if (a.index() != b.index())
+        return detail::equal_across<Int, double>(a, b) || detail::equal_across<Int, double>(b, a)
+               || detail::equal_across<bool, double>(a, b) || detail::equal_across<bool, double>(b, a)
+               || detail::equal_across<bytes, bytearray>(a, b) || detail::equal_across<bytes, bytearray>(b, a);
+    return std::visit([&](const auto& x) -> bool {
         using X = std::decay_t<decltype(x)>;
         if constexpr (std::is_same_v<X, std::monostate>)
             return true;

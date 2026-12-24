@@ -644,6 +644,10 @@ instead, converted at the call ("The host API and the project file").
   None or a union of some of the members; both convert to the union of all
   (`Builtins.union_operands`). Rejected where a member's class has an `__eq__` of its own:
   CPython calls it with a value of another member, which it may find equal (tests/rejects/union_eq_own_eq.py).
+  An int or a bool equals a float member of the same value, and bytes a bytearray's
+  (`tests/cases/union_equal_numbers.py`); so do they in a list's `in`, `index()`, `count()` and
+  `remove()`. A union of an int and an IntEnum, a str and a StrEnum, a set and a frozenset, or a
+  tuple and a NamedTuple is refused in all of these.
 - A local narrowed to some of its members converts to the union of those where it is expected
   (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an
   `int | str`. A field so narrowed is checked again there: another member by then is a TypeError

@@ -230,6 +230,26 @@ let rec generated_by flag name (c : cls) =
 
 let has_gen_eq (c : cls) = generated_by (fun g -> g.deq) "__eq__" c <> None
 
+(* The members of a union less those whose values may equal another member's and which the
+   runtime's py_eq compares with it (std::variant's == does not): a float beside an int or a bool,
+   a bytearray beside bytes *)
+let less_met ts =
+  List.filter (function
+      | TFloat -> not (List.mem TInt ts || List.mem TBool ts)
+      | TByteArray -> not (List.mem TBytes ts)
+      | _ -> true) ts
+
+(* Whether no value of one member of a union equals a value of another (True == 1, an IntEnum
+   member equals its int, a StrEnum member its str), so that == compares the member held. *)
+let members_apart ts =
+  let one p = List.length (List.filter p ts) <= 1 in
+  one (function TInt | TFloat | TBool | TFixed _ | TEnum { ekind = EIntEnum | EIntFlag; _ } -> true | _ -> false)
+  && one (function TStr | TEnum { ekind = EStrEnum; _ } -> true | _ -> false)
+  (* a NamedTuple equals the tuple of its fields, and another NamedTuple of equal ones *)
+  && one (function TTuple _ | TTupleOf _ -> true | TClass c -> is_namedtuple c | _ -> false)
+  && one (function TSet _ | TFrozenSet _ -> true | _ -> false)
+  && one (function TBytes | TByteArray -> true | _ -> false)
+
 (* A type whose == CPython takes from an __eq__ (a dataclass's or a class's own), where the
    generated code would compare objects by identity: `in`, index(), count() and remove() on a
    list of it call each element's __eq__ in order (snakehead::py_contains). *)
@@ -238,7 +258,7 @@ let rec compared_by_eq = function
   | TVar n -> param_may_be_object n
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t -> compared_by_eq t
-  | TUnion ts -> List.exists compared_by_eq ts
+  | TUnion ts -> not (members_apart ts) || List.exists compared_by_eq ts
   (* a container in a list: compared item by item, which only the runtime's py_eq does *)
   | TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ -> true
   | _ -> false
@@ -276,16 +296,8 @@ let rec subtree (c : cls) = c :: List.concat_map subtree (generic_of c).subclass
 let dc_eq_dispatches (c : cls) =
   List.for_all (fun (s : cls) -> s == generic_of c || not (List.exists (fun m -> m.mname = "__eq__") s.methods)) (subtree c)
 
-(* A union whose members' values never equal across members (1 == 1.0, True == 1, an IntEnum
-   member equals its int, a StrEnum member its str): == compares the member held. *)
-let union_eq_ok ts =
-  let one p = List.length (List.filter p ts) <= 1 in
-  one (function TInt | TFloat | TBool | TFixed _ | TEnum { ekind = EIntEnum | EIntFlag; _ } -> true | _ -> false)
-  && one (function TStr | TEnum { ekind = EStrEnum; _ } -> true | _ -> false)
-  (* a NamedTuple equals the tuple of its fields, and another NamedTuple of equal ones *)
-  && one (function TTuple _ | TTupleOf _ -> true | TClass c -> is_namedtuple c | _ -> false)
-  && one (function TSet _ | TFrozenSet _ -> true | _ -> false)
-  && one (function TBytes | TByteArray -> true | _ -> false)
+(* A union == compares as CPython does: members apart, or those that py_eq compares *)
+let union_eq_ok ts = members_apart (less_met ts)
 
 (* A union of ints, strs, bools, None and plain Enum members: a std::variant C++'s == compares
    as it is. *)

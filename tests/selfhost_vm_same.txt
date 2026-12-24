@@ -802,6 +802,8 @@ union_classes
 union_containers_equal
 union_containers_narrowed
 union_containers_typed
+union_equal_nested
+union_equal_numbers
 union_features
 union_fields
 union_many
