@@ -116,7 +116,7 @@ JOBS = [
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
     ]),
     # the parts of the compiler written in Python give what the OCaml ones give
-    Job("selfhost", FULL, FRONT, [py("tests/selfhost_test.py")]),
+    Job("selfhost", FULL, FRONT, [py("tests/selfhost_test.py"), py("tests/lexer_test.py")]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
     Job("formal", FULL, FORMAL, [py("tests/formal_test.py", "--corpus", "--hint-free")]),
