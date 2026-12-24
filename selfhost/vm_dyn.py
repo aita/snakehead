@@ -41,7 +41,7 @@ from vm_code import BIAS, Code, HandlerRange
 from vm_expr import any_box, box_reg, compare, expr, full_order, int_expr, into, native, runtime_call, window
 from vm_iter import dict_iterator, dict_walked, item_of, iterator_op
 from vm_natives import DYN2_OPS, NATIVES_KNOWN, OP_CODES
-from vm_ops import CALL, DLEN, DYN, DYN2, DYNTO, JMP, LOADB, LOADI, LOADK, MOV, NEWLIST
+from vm_ops import BOX, CALL, DLEN, DYN, DYN2, DYNTO, JMP, LOADB, LOADI, LOADK, MOV, NEWLIST
 from vm_types import (
     ANY,
     BOOL,
@@ -100,6 +100,16 @@ def cmp_op(op: str) -> str:
 def dynamic(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: list[int], d: int) -> None:
     """A dynamic operation (runtime/vm/dynamic.inc): its arguments (Anys) in a window."""
     line = x.line
+    if name == "boxlist":
+        match args[0].ty:
+            case TList(t) if enum_of(g, t) is not None:
+                # a list of an Enum's members, positions there: by its type
+                r = expr(g, code, args[0])
+                code.abc(BOX, d, r, 0)
+                code.word(type_index(g, args[0].ty, line))
+                return
+            case _:
+                pass
     if name == "builtin:dict_of" and len(args) > MAX_DISPLAY:
         long_dict(g, code, line, x.ty, args, d)
         return

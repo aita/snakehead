@@ -2303,8 +2303,6 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     (* (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed) *)
     | TList (TTuple _) when Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
-    (* a list of an Enum's members, positions there (Enum_twins) *)
-    | TList t when enum_of t <> None -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | TNone -> abc fc "LOADNIL" d 0 0
     | TUnion _ when union_ok x.ty -> into fc x d
     | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
@@ -2322,6 +2320,9 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | _ -> 0 in
     let r = expr fc x in
     abc fc "UNBOX" d r c; word fc w; word fc where
+  (* a list of an Enum's members, positions there (Enum_twins): by its type *)
+  | Dyn "boxlist" when (match (arg 0).ty with TList t -> enum_of t <> None | _ -> false) ->
+    let r = expr fc (arg 0) in abc fc "BOX" d r 0; word fc (type_index loc (arg 0).ty)
   | Dyn "builtin:dict_of" when List.length args > max_display -> long_dict fc loc ty args d
   | Dyn "builtin:set_of" when List.length args > max_display -> long_set fc loc ty args d   (* (set_ofc's are 30 at most) *)
   | Dyn op ->

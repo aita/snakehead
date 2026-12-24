@@ -875,8 +875,6 @@ let to_any loc (e : expr) =
   (* an Any narrowed by isinstance, stored as Any again: its box as it is (a bool narrowed to int
      stays a bool, an object keeps its own class) *)
   | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y
-  (* a typed list of an Enum's members, positions there: a copy, each dynamic code's object (box_as) *)
-  | _, TList (TEnum en) when dynamic_now () && Enum_twins.has_twin en -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* a typed list in dynamic code (str.split()'s): a list[Any] of its elements, a copy *)
   | _, TList t when dynamic_now () && t <> TAny && dyn_boxed t -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
   (* a typed list of typed tuples: a list[Any] of tuples of Anys, a copy (box_as) *)
