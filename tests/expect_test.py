@@ -113,7 +113,7 @@ def main() -> int:
     if args.stress:
         os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "check")
         os.environ["SNAKEHEAD_NO_CACHE"] = "1"
-        os.environ["SNAKEHEAD_CLANG_FLAGS"] = " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), "-DSNAKEHEAD_GC_STRESS"]).strip()
+        os.environ["SNAKEHEAD_CLANG_FLAGS"] = " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), "-DSNAKEHEAD_GC_STRESS", "-ftrivial-auto-var-init=pattern"]).strip()
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "cpython-compat"), env.get("PYTHONPATH", "")])
     for f in files:

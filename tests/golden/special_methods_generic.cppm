@@ -230,7 +230,7 @@ struct Box_ZuZuiter_Zu final : snakehead::Generator<T, snakehead::NoneType, snak
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     Box<T>* self = nullptr;
-    T x;
+    T x{};
     snakehead::list<T> x_seq_1;
     snakehead::iterator_of<snakehead::list<T>> x_it_1;
 
@@ -442,7 +442,7 @@ template <class T> T first(Box<T>* b)
     SNK_ENTER();
     T result = {};
     bool returning = false;
-    T x;
+    T x{};
     // L75: for x in b:
     //          return x
     snakehead::Iterator<T>* _iter_1 = b->snk_u_ZuZuiter_Zu();

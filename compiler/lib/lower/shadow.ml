@@ -70,6 +70,9 @@ let is_root_fn s = starts root_fn s || starts unroot_fn s
 let root k x = C.Call (C.Id (Printf.sprintf "%s%d>" root_fn k), [ C.Id frame_name; x ])
 let unroot k = C.Call (C.Id (Printf.sprintf "%s%d>" unroot_fn k), [ C.Id frame_name ])
 
+(* A C++ type that is one name: a type parameter, or a class of the module's own *)
+let bare_name t = t <> "" && String.for_all Syntax.Lexer.is_ident_char t && not (List.mem t [ "bool"; "double"; "float"; "int" ])
+
 (* An object in its function's frame (snakehead::stack<T>, SPEC.md 5.1): its storage is a slot
    from its declaration on, whatever the liveness of the locals that point to it. *)
 let is_stack t =
@@ -730,6 +733,12 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
          |> List.filter (fun v -> not (List.mem v gone)) |> List.map store)
         @ List.map clear gone in
       let pointer t = let t = String.trim t in String.length t > 0 && t.[String.length t - 1] = '*' in
+      (* A local of a type parameter's type with no value yet: a raw pointer for some arguments,
+         which its declaration would leave unset (what the stack held), and its slot takes the
+         local's value at the declaration *)
+      let valued (x : C.stmt) = match x.st with
+        | C.Decl (t, name, C.NoInit) when slotted name && bare_name t -> { x with st = C.Decl (t, name, C.Brace []) }
+        | _ -> x in
       (* A slot whose local is not used again holds an object the program no longer reaches (a
          large structure, for as long as the function runs: a tree that main() built, walked and
          left), so it is cleared after the statement that last uses the local, where a
@@ -800,6 +809,7 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
       and one (x : C.stmt) = match st ~later:true x with [ y ] -> y | ys -> { x with st = C.Block ys }
       and st ~later (x : C.stmt) : C.stmt list =
         let loop = blk ~later:true and blk = blk ~later in
+        let x = valued x in
         let init = function C.NoInit -> C.NoInit | C.Eq e -> C.Eq (ex e) | C.Brace es -> C.Brace (List.map ex es) in
         (* (of two copies of a body, a range loop's two, each binds the names to its own) *)
         binding x;
@@ -867,7 +877,7 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
         let held = List.filter_map (fun (x : C.stmt) -> match x.st with
             | C.Decl (_, name, _) when slotted name -> Some name
             | _ -> None) before in
-        before @ head @ List.map store held @ blk ~held:(List.map fst params @ held) ~later:false rest
+        List.map valued before @ head @ List.map store held @ blk ~held:(List.map fst params @ held) ~later:false rest
       end
     end
   end

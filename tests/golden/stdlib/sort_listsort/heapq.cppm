@@ -68,7 +68,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     }
     snakehead::list<T> snk_h_comp_102_12;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_102_12);
-    T snk_h_v_x_102_12;
+    T snk_h_v_x_102_12{};
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_102_12);
     // L102: [x for x in iterable]
     snakehead::Iterator<T>* generator_1 = iterable;
@@ -245,7 +245,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     }
     snakehead::list<T> snk_h_comp_137_12;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_137_12);
-    T snk_h_v_x_137_12;
+    T snk_h_v_x_137_12{};
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_137_12);
     // L137: [x for x in iterable]
     snakehead::Iterator<T>* generator_1 = iterable;

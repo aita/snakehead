@@ -330,7 +330,7 @@ namespace snk::itertools {
 template <class T> bool _advance(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(bool);
-    T _;
+    T _{};
     // L359: for _ in it:
     //           return True
     snakehead::Iterator<T>* generator_1 = it;
@@ -350,7 +350,7 @@ template <class T> bool _advance(snakehead::Iterator<T>* it)
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    T x;
+    T x{};
     // L365: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
