@@ -1017,7 +1017,9 @@ at each use (`Types.conform_error`), and an error names what differs (`its metho
 (`Decl.protocol_members`, `tests/cases/protocol_bases.py`); a member that two of them have must be of one type.
 
 A Protocol's method may have default values (`def seek(self, pos: int, whence: int = 0) -> int: ...`), which a call through the
-Protocol gives. The class's method must have the same ones there: CPython gives the class's, whatever the Protocol says.
+Protocol gives, and the class's method must have one there. CPython gives the default of the object's class, and reads the names of
+its parameters: a call that leaves an argument out, or gives one by keyword, is an error where a class it may reach, or one below it, has
+another there (`Decl.check_protocol_calls`).
 
 Two C++ shapes, by where the value is:
 

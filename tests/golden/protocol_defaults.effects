@@ -1,0 +1,11 @@
+Pr.go: noraise; noalloc
+Pr.named: noraise; noalloc
+A.go: noraise; may allocate: line 13 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+A.named: noraise; may allocate: line 16 makes an int that has no range (`b` is a parameter of plain int), which may be a big int, which allocates
+A.$dflt_go: may raise TypeError; may allocate: line 12 calls A.go, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 13)
+C.go: noraise; may allocate: line 21 makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates
+C.$dflt_go: may raise TypeError; may allocate: line 20 calls C.go, which makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates (line 21)
+run: noraise; may allocate: line 25 calls A.go, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 13)
+bound: noraise; may allocate: line 29 calls A.go, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 13)
+$init: may raise TypeError; may allocate: line 32 allocates a C object (it escapes: stored in a module variable at line 32)
+$start: may raise TypeError; may allocate: line 32 calls $init, which allocates a C object (it escapes: stored in a module variable at line 32) (line 32)

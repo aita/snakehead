@@ -1,4 +1,4 @@
-# error: 18:1: Other does not conform to the Protocol Greeter: the default value of name in its method greet is not Greeter's, which a call through Greeter gives
+# error: 15:11: this call through Greeter.greet gives its default value of name, where Other.greet, which it may call, has another (CPython gives the object's class's): give the argument here, or write the same default value there
 from typing import Protocol
 
 
