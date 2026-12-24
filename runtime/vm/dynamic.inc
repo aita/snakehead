@@ -184,7 +184,8 @@ Word box_field(Word v, const Image* im, std::uint32_t t)
         if (const std::int64_t m = any_member(v, im, d); m >= 0 && im->types[static_cast<std::size_t>(m)].tag == T_LIST)
             return box_field(v, im, static_cast<std::uint32_t>(m));
     const Word x = box_dynamic(v, im, t);
-    if (d.tag != T_LIST || im->types[d.a].tag == T_ANY || x.p == nullptr || x.p == v.p)
+    // (a list of bytes too, whose items are words of an Any as they are)
+    if (d.tag != T_LIST || im->types[d.a].any_value() || x.p == nullptr)
         return x;
     FieldListW* out = snakehead::make<FieldListW>();
     out->of = v.p;

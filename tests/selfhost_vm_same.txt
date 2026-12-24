@@ -214,8 +214,11 @@ dynamic_int_or_float
 dynamic_item_equality
 dynamic_list_of_tuples
 dynamic_map_function_stops
+dynamic_math_floor
 dynamic_math_log
+dynamic_mul_errors
 dynamic_namedtuple
+dynamic_namedtuple_eq
 dynamic_namedtuple_values
 dynamic_object_identity
 dynamic_properties
@@ -232,6 +235,8 @@ dyneq
 dynexit
 dynfrozen
 dyniters
+dynlists
+dynlists_tuples
 dynsigs
 dyntuple
 dyntyped
