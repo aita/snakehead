@@ -480,9 +480,8 @@ let traits_of (globals : (string, global) Hashtbl.t) (b : A.expr) =
       | _ -> no_traits)
   | A.Tuple [ _; { desc = A.Name n; _ } ] when n = Syntax.Read_params.numeric_mark -> { no_traits with numeric = true }
   | _ -> no_traits
-(* The types of snakehead.types.Numeric, a closed list: those of a body checked once for each. Decimal is one in a
-   program that loads the module decimal (Front has it checked before every module that names Numeric); Fraction once
-   its arithmetic has types here. *)
+(* The types of snakehead.types.Numeric, a closed list: those of a body checked once for each. Decimal and
+   Fraction are two in a program that loads their module (Front has it checked before every module that names Numeric). *)
 let numbers = [ TInt; TFloat; TFixed I8; TFixed I16; TFixed I32; TFixed I64; TFixed U8; TFixed U16; TFixed U32; TFixed U64 ]
 let numeric = ref numbers
 let is_numeric ts = ts == !numeric   (* (the list itself: a program's own list of the same types is not it) *)
