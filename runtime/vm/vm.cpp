@@ -3028,15 +3028,14 @@ int user_compare(Object* a, Object* b, const char* name)
     // __eq__ negated, which the caller makes)
     if (!b_first && fa == nullptr && !eq)
         return -1;
+    snakehead::Asking asking;
     for (const bool of_b : {b_first, !b_first}) {
         const Func* f = of_b ? fb : fa;
         if (f == nullptr)
             continue;
-        snakehead::declined = false;
         const int r = of_b ? call(f, b, a) : call(f, a, b);
-        if (!snakehead::declined || raised())
+        if (!asking.no())
             return r;
-        snakehead::declined = false;
         any = true;
     }
     return any ? ((a == b) == eq ? 1 : 0) : -1;

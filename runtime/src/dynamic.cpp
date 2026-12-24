@@ -1819,9 +1819,9 @@ bool dunder(const Any& v, const char* name, const Any* rest, std::size_t n, Any&
     const ClassMember c = find_member(v, name);
     if (c.method == nullptr)
         return false;
-    declined = false;
+    Asking asking;
     out = call_bound(v, c.method, rest, n, nullptr, 0);
-    return !said_no(out);
+    return !said_no(asking, out);
 }
 
 // whether v is an object of a class of dynamic code with the method `name`

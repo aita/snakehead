@@ -719,11 +719,9 @@ const Descriptor* type_of_value(const Any& a);
 extern const Descriptor not_implemented;
 using snakehead::declined;
 // Whether a dunder method's result says that it does not take these operands
-inline bool said_no(const Any& result)
+inline bool said_no(Asking& asking, const Any& result)
 {
-    const bool no = declined || (result.kind() == Kind::Type && result.type_value() == &not_implemented);
-    declined = false;
-    return no;
+    return asking.no() || (result.kind() == Kind::Type && result.type_value() == &not_implemented);
 }
 // pow(b, e, m) of ints, as CPython's: the inverse for a negative e
 Any pow_mod(const Any& b, const Any& e, const Any& m);

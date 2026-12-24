@@ -372,7 +372,7 @@ inline constinit thread_local Context context = {
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
 // `return NotImplemented` of a method whose result is a bool (__eq__, __lt__): false, and this mark, which
-// the comparison clears before it calls the method and reads after it (asked, dyn::said_no).
+// the comparison clears before it calls the method and reads after it (Asking).
 inline constinit thread_local bool declined = false;
 SNAKEHEAD_INLINE bool decline()
 {
@@ -786,6 +786,26 @@ void fault_report(char* out, std::size_t size);
 // see it: a fatal error (COMPILER.md "Exceptions", question 5, "a raise where nothing can test").
 SNAKEHEAD_NOINLINE void raise(BaseException* e);
 inline bool raised() { return ctx().raised != nullptr; }
+
+// One comparison's calls of methods that may decline: no() after each says whether it did (not where it
+// raised). The mark is then as it was: the comparison may run in the finally clause of a method that
+// declined.
+class Asking {
+public:
+    Asking() : outer_(declined) { declined = false; }
+    ~Asking() { declined = outer_; }
+    Asking(const Asking&) = delete;
+    Asking& operator=(const Asking&) = delete;
+    bool no()
+    {
+        const bool said = declined;
+        declined = false;
+        return said && !raised();
+    }
+
+private:
+    const bool outer_;
+};
 // The safety net after a try, with or generator loop that the compiler found lets no exception
 // out (Effects): a fault that the statement turned into the pending exception and that no clause
 // caught, which happens only when Effects' tables miss a class a runtime function faults with, goes

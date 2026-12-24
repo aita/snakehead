@@ -1935,15 +1935,13 @@ bool asked(const A& a, const B& b, F op)
     auto* x = detail::raw_object(a);
     auto* y = detail::raw_object(b);
     const bool swap = reflected_first(x, y);
-    declined = false;
+    Asking asking;
     const bool first = swap ? op(y, x) : op(x, y);
-    if (!declined) [[likely]]
+    if (!asking.no()) [[likely]]
         return first;
-    declined = false;
     const bool second = swap ? op(x, y) : op(y, x);
-    if (!declined)
+    if (!asking.no())
         return second;
-    declined = false;
     return (static_cast<const Object*>(x) == static_cast<const Object*>(y)) != Ne;
 }
 

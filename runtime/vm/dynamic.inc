@@ -1587,9 +1587,9 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
     args[0] = self;
     for (std::uint32_t i = 0; i < n; i++)
         args[1 + i] = rest[i];
-    snakehead::dyn::declined = false;
+    snakehead::Asking asking;
     *out = dyn_call(f, args, n + 1, 1);
-    return !snakehead::dyn::said_no(is_typebox(*out) ? to_any(*out) : snakehead::Any());
+    return !snakehead::dyn::said_no(asking, is_typebox(*out) ? to_any(*out) : snakehead::Any());
 }
 
 // whether w is an object whose class has an __eq__ of an Any
