@@ -118,8 +118,10 @@ add_gives_back keeps: N: heap (it escapes: passed to C_add_gives_back_keeps.__ad
 add_gives_back keeps: C_add_gives_back_keeps: frame
 add_gives_back reads: N: heap (it escapes: passed to C_add_gives_back_reads.__add__, which keeps it at line 50)
 add_gives_back reads: C_add_gives_back_reads: frame
-add_reflected keeps: not taken: unsupported operand types int and C_add_reflected_keeps
-add_reflected reads: not taken: unsupported operand types int and C_add_reflected_reads
+add_reflected keeps: C_add_reflected_keeps: heap (it escapes: passed to C_add_reflected_keeps.__radd__, which keeps it at line 51)
+add_reflected keeps: C_add_reflected_keeps: frame
+add_reflected reads: C_add_reflected_reads: frame
+add_reflected reads: C_add_reflected_reads: frame
 add_in_place keeps: C_add_in_place_keeps: heap (it escapes: passed to C_add_in_place_keeps.__iadd__, which keeps it at line 51)
 add_in_place keeps: C_add_in_place_keeps: heap (it escapes: passed to C_add_in_place_keeps.__iadd__, which keeps it at line 51)
 add_in_place reads: C_add_in_place_reads: frame

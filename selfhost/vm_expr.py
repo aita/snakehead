@@ -239,6 +239,10 @@ def lappend(t: Ty) -> int:
     return LAPPENDV if narrow_kind(t) != 0 else LAPPENDS[list_kind(t)]
 
 
+# What the C++ names of the wrappers of stdlib/'s own C functions start with (Ffi.wrapper_cpp)
+SYSTEM_WRAPPER = "ffi_fn_snakehead_system_"
+
+
 def native(g: Gen, code: Code, base: int, n: int, name: str) -> None:
     """The native `name` called on the n registers from base, its result in base."""
     code.abx(CALLN, base, n)
@@ -1355,6 +1359,12 @@ def call(g: Gen, code: Code, x: Expr, callee: Callee, args: list[Expr], order: l
     line = x.line
     match callee:
         case CFunc(f):
+            if f.cpp.startswith(SYSTEM_WRAPPER):
+                # a function of the system that stdlib/ calls (snakehead_system): a native of a desktop's shvm
+                base = window(g, code, line, args, order)
+                native(g, code, base, len(args), "sys:" + f.name)
+                code.move(d, base)
+                return
             if f.host:
                 raise NotPorted("hosts")
             base = window(g, code, line, args, order)
@@ -1572,17 +1582,18 @@ def new_exception(g: Gen, code: Code, line: int, c: Cls, args: list[Expr], order
     e = code.temp(line)
     code.abc(NEWEXC, e, 0, 0)
     code.word(classref(g, c))
-    set_args(g, code, line, e, [values + i for i in range(n)])
-    code.abc(MOV, d, e, 0)
+    code.abc(MOV, d, set_args(g, code, line, e, [values + i for i in range(n)]), 0)
 
 
-def set_args(g: Gen, code: Code, line: int, e: int, anys: list[int]) -> None:
-    """Exception e's args set from registers, each holding an Any."""
+def set_args(g: Gen, code: Code, line: int, e: int, anys: list[int]) -> int:
+    """Exception e's args set from registers, each holding an Any; the register of the exception, which for
+    an OSError made from an errno is another object."""
     w = code.temps(1 + len(anys), line)
     code.abc(MOV, w, e, 0)
     for i, r in enumerate(anys):
         code.abc(MOV, w + 1 + i, r, 0)
     native(g, code, w, 1 + len(anys), "exc.setargs")
+    return w
 
 
 # The modules of this cycle: after the definitions they import from here.

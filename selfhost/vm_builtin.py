@@ -191,6 +191,15 @@ NATIVES = {
     "snakehead::structs::native_pointer": "struct.native_pointer",
     "snakehead::math::vector_norm": "math.vector_norm",
     "snakehead::exception_notes": "exc.notes",
+    # the operations of cdata that stdlib/ uses with its own C functions, and the runtime's that it calls
+    "snakehead::ffi::of_bytes": "sys:$of_bytes",
+    "snakehead::ffi::buffer": "sys:$buffer",
+    "snakehead::ffi::buffer_bytes": "sys:$buffer_bytes",
+    "snakehead::check_signals": "sys:$check_signals",
+    "snakehead::write_output": "sys:$write_output",
+    "snakehead::flush_output": "sys:$flush_output",
+    "snakehead::sys_platform": "sys:$platform",
+    "snakehead::request_collection": "vm.collect",
     "snakehead::exception_add_note": "exc.add_note",
     "snakehead::int_to_bytes": "int.to_bytes",
     "snakehead::int_bit_length": "int.bit_length",
@@ -1001,7 +1010,7 @@ def made_by_view(x: Expr) -> bool:
 
 
 def known_native(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
-    if name not in NATIVES_KNOWN:
+    if name not in NATIVES_KNOWN and not name.startswith("sys:"):
         raise Unsupported(f"the built-in {name} in the VM", line)
     native_call(g, code, line, name, args, order, d)
 
@@ -1237,6 +1246,10 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
                 union_member(g, code, line, args[0], x.ty, d)
             elif name.startswith("snakehead::unicode_error_"):
                 known_native(g, code, line, "ue." + name[25:], args, order, d)
+            elif name.startswith("snakehead::os_error_"):
+                known_native(g, code, line, "ose." + name[20:], args, order, d)
+            elif name.startswith("snakehead::ffi::Destructor{&ffi_fn_snakehead_system_"):
+                known_native(g, code, line, "sys:$gc_file", args, order, d)
             elif name.startswith("snakehead::bytes::") or name.startswith("snakehead::bytearray::"):
                 known_native(g, code, line, name[11:].replace("::", "."), args, order, d)
             elif name.startswith("snakehead::") and name.endswith("_u64") and name[11:-4] in U64_METHODS:

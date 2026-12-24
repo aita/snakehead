@@ -413,4 +413,9 @@ NATIVES_KNOWN = {
     "view.new": True,
     "vm.collect": True,
     "vm.live_bytes": True,
+    "ose.errno": True,
+    "ose.strerror": True,
+    "ose.filename": True,
+    "ose.filename2": True,
+    "ose.winerror": True,
 }

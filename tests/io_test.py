@@ -30,7 +30,8 @@ from oracle import require_oracle
 ROOT = Path(__file__).resolve().parent.parent
 PROGRAMS = ROOT / "tests" / "io"
 BUILD = ROOT / "build" / "io"
-ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+# (PYTHONUNBUFFERED would have CPython write each print() at once, and end otherwise when its reader is gone)
+ENV = {**{k: v for k, v in os.environ.items() if k != "PYTHONUNBUFFERED"}, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
 INPUT = "Bob é\n41\n\nx y\nlast\nrest\r\nof\rit".encode()   # (universal newlines on Windows alone)
 
 
