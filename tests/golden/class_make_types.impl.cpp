@@ -655,7 +655,7 @@ SNK_SMALL Problem* Problem::of(snakehead::str text)
 Problem* Problem::snk_h_new_2_Problem_1(snakehead::Any snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(Problem*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::exception_with<Problem>(snk_h_maker_arg0);
 }
 

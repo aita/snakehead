@@ -53,7 +53,7 @@ SNK_SMALL snakehead::Int move()
 {
     static constexpr snakehead::Function fn_{"move", "replace_rebinding.py", 16};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::replace_rebinding::origin = snakehead::stored_global<P*>(snakehead::init_rooted(snakehead::make<P>(),
                                                                                            50, 60));
     snakehead::shadow::safe_point();
@@ -64,7 +64,7 @@ snakehead::Int change_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"change", "replace_rebinding.py", 25};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     p->value = snakehead::stored<P*>(p, snakehead::init_rooted(snakehead::make<P>(), 70, 80));
     snakehead::shadow::safe_point();
     return 5;
@@ -151,7 +151,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "replace_rebinding.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::replace_rebinding::origin = snakehead::stored_global<P*>(snakehead::init_rooted(snakehead::make<P>(),
                                                                                            1, 2));
     snakehead::shadow::safe_point();

@@ -27,7 +27,7 @@ SNK_SMALL Vec Vec::operator+(const Vec& other) const
     static constexpr snakehead::Function fn_{"__add__", "claims.py", 18};
     SNK_FRAME(Vec);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x + other.x, y + other.y};
 }
 
@@ -36,7 +36,7 @@ SNK_SMALL Vec Vec::scaled(double k) const
 {
     static constexpr snakehead::Function fn_{"scaled", "claims.py", 21};
     SNK_FRAME(Vec);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x * k, y * k};
 }
 

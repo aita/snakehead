@@ -83,7 +83,7 @@ snakehead::Int Q::v()
 {
     static constexpr snakehead::Function fn_{"v", "print_top_order.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::print_top_order::d = snakehead::stored_global<D*>(snakehead::init_rooted(snakehead::make<D>(),
                                                                                     5, 6));
     snakehead::shadow::safe_point();

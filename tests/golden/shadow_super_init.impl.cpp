@@ -425,7 +425,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "shadow_super_init.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::shadow_super_init::quiet = snakehead::stored_global<Quiet*>(snakehead::make<Quiet>());
 }
 

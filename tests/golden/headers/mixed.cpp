@@ -163,7 +163,7 @@ SNK_SMALL Item* make(snakehead::Int n, double weight, snakehead::Int tag)
 {
     static constexpr snakehead::Function fn_{"make", "mixed.py", 31};
     SNK_FRAME(Item*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(n), decltype(tag));
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, tag);

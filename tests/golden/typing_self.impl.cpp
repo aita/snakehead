@@ -224,7 +224,7 @@ SNK_SMALL Vec Vec::operator+(const Vec& other) const
     static constexpr snakehead::Function fn_{"__add__", "typing_self.py", 109};
     SNK_FRAME(Vec);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x + other.x, y + other.y};
 }
 
@@ -233,7 +233,7 @@ SNK_SMALL Vec Vec::unit() const
 {
     static constexpr snakehead::Function fn_{"unit", "typing_self.py", 113};
     SNK_FRAME(Vec);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {1, 0};
 }
 
@@ -242,7 +242,7 @@ SNK_SMALL Vec Vec::times(snakehead::Int k) const
 {
     static constexpr snakehead::Function fn_{"times", "typing_self.py", 116};
     SNK_FRAME(Vec);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x * k, y};
 }
 
@@ -332,7 +332,7 @@ SNK_SMALL Tree* Tree::snk_h_new_0_Tree_3(snakehead::Int snk_h_maker_arg0, Tree* 
                                          Tree* snk_h_maker_arg2)
 {
     SNK_LIB_FRAME(Tree*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(snk_h_maker_arg0), decltype(snk_h_maker_arg1),
               decltype(snk_h_maker_arg2));
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);

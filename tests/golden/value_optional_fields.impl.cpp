@@ -67,7 +67,7 @@ SNK_SMALL Mem* Mem::with_base(std::variant<Reg, std::monostate> base)
 {
     static constexpr snakehead::Function fn_{"with_base", "value_optional_fields.py", 20};
     SNK_FRAME(Mem*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(base));
     snakehead::shadow::root<0>(snk_roots_, base);
     return snakehead::init_rooted(snakehead::make<Mem>(), base, disp);

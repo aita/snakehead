@@ -52,7 +52,7 @@ SNK_SMALL E* E::of(snakehead::Int n)
 E* E::snk_h_new_2_E_2(snakehead::Any snk_h_maker_arg0, snakehead::Any snk_h_maker_arg1)
 {
     SNK_LIB_FRAME(E*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::exception_with<E>(snk_h_maker_arg0, snk_h_maker_arg1);
 }
 
@@ -70,7 +70,7 @@ const snakehead::Descriptor E::descriptor{"E", &snakehead::Exception::descriptor
 SNK_SMALL E* F::snk_h_new_2_E_2(snakehead::Any snk_h_maker_arg0, snakehead::Any snk_h_maker_arg1)
 {
     SNK_LIB_FRAME(E*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::exception_with<F>(snk_h_maker_arg0, snk_h_maker_arg1);
 }
 
@@ -98,7 +98,7 @@ SNK_SMALL P P::swap() const
 {
     static constexpr snakehead::Function fn_{"swap", "typing_self_more.py", 24};
     SNK_FRAME(P);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {y, x};
 }
 

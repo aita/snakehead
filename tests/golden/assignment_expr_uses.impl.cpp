@@ -175,7 +175,7 @@ SNK_SMALL Base* make(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"make", "assignment_expr_uses.py", 56};
     SNK_FRAME(Base*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k == 0 ? nullptr : k == 1 ? static_cast<Base*>(snakehead::make<Sub>()) : snakehead::make<Base>();
 }
 

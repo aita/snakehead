@@ -57,7 +57,7 @@ SNK_SMALL P2* P2::_decorated_decorators_methods_classes_2_P2_plus(P2* o)
 {
     static constexpr snakehead::Function fn_{"plus", "decorators_methods_classes.py", 52};
     SNK_FRAME(P2*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::init_rooted(snakehead::make<P2>(), x + o->x);

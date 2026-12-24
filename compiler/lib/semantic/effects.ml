@@ -128,6 +128,13 @@ let begins_nothing (b : stmt list) =
   let sized = function TDict _ | TSet _ | TFrozenSet _ | TByteArray -> true | t -> sequence t in
   (* (a host class's attribute may be a function's, and a Protocol's is read through its adapter) *)
   let own (c : cls) = c.chost = None && (match (generic_of c).ckind with CKPlain | CKNamedTuple -> true | _ -> false) in
+  (* an object made of its arguments alone: no __init__ or __post_init__ of the program's, and no
+     default_factory of a field outside __init__ (one in it is an argument) *)
+  let generated_ctor (c : cls) =
+    ctor_meth c = None
+    && (match init_source c with
+        | `Gen d -> List.for_all (fun (f : field) -> f.fopts.finit || f.fopts.ffactory = None) (generic_of d).dfields
+        | _ -> true) in
   let all = List.for_all in
   let rec e (x : expr) = match x.e with
     | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Self | EnumMember _ -> true
@@ -143,6 +150,7 @@ let begins_nothing (b : stmt list) =
     | And xs | Or xs | TupleLit xs -> all e xs
     | IfExp (c, a, b) -> e c && e a && e b
     | Index (a, i) -> sequence a.ty && e a && e i
+    | Call (Ctor (c, _), xs, _) -> own c && generated_ctor c && all e xs
     | Call (Builtin { bk = Len; _ }, [ a ], _) -> sized a.ty && e a
     | Call (Builtin { bk = Abs; _ }, [ a ], _) -> plain a.ty && e a
     | Call (Builtin { bk = Append; _ }, xs, _) -> all e xs

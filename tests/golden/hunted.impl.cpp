@@ -768,7 +768,7 @@ SNK_SMALL Shade* shade_of(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"shade_of", "hunted.py", 154};
     SNK_FRAME(Shade*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k > 1 ? static_cast<Shade*>(snakehead::make<Light>()) : snakehead::make<Shade>();
 }
 
@@ -777,7 +777,7 @@ SNK_SMALL Shade* maybe_shade(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"maybe_shade", "hunted.py", 158};
     SNK_FRAME(Shade*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k > 1 ? static_cast<Shade*>(snakehead::make<Dark>()) : k == 1 ? static_cast<Shade*>(snakehead::make<Light>()) : nullptr;
 }
 

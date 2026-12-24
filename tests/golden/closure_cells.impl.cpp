@@ -86,7 +86,7 @@ Vec lambda_closure_13::operator()(double k)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_cells.py", 95};
     SNK_FRAME(Vec);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {self_.x * k, self_.y * k};
 }
 

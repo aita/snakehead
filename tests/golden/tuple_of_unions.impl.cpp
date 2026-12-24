@@ -129,7 +129,7 @@ SNK_SMALL std::variant<std::pair<std::variant<A, B*>, snakehead::str>, std::mono
 {
     static constexpr snakehead::Function fn_{"maybe", "tuple_of_unions.py", 39};
     SNK_FRAME(std::variant<std::pair<std::variant<A, B*>, snakehead::str>, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     return k == 0 ? std::variant<std::pair<std::variant<A, B*>, snakehead::str>, std::monostate>{std::in_place_index<1>} : std::variant<std::pair<std::variant<A, B*>, snakehead::str>, std::monostate>{std::in_place_index<0>,

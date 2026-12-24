@@ -31,7 +31,7 @@ SNK_SMALL P P::operator+(const P& o) const
     static constexpr snakehead::Function fn_{"__add__", "classes.py", 20};
     SNK_FRAME(P);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x + o.x, y + o.y};
 }
 

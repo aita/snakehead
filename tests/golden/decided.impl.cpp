@@ -406,7 +406,7 @@ SNK_SMALL snakehead::Int link(Box* a, Box* b)
 {
     static constexpr snakehead::Function fn_{"link", "decided.py", 63};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(a), decltype(b), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);

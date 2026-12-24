@@ -24,6 +24,18 @@ void Point::init_(snakehead::Int x, snakehead::Int y)
     this->y = snakehead::stored<snakehead::Int>(this, y);
 }
 
+// (the __repr__ @dataclass generates)
+snakehead::str Point::repr_() const
+{
+    return snakehead::format("Point(x=", x, ", y=", y, ")");
+}
+
+// (object.__str__: its __repr__)
+snakehead::str Point::str_()
+{
+    return repr_();
+}
+
 // L26: def total(self) -> int:
 SNK_SMALL snakehead::Int Point::total()
 {
@@ -66,10 +78,42 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Point>};
 
-// L38: def __str__(self) -> str:
+// (the __init__ @dataclass generates)
+void Made::init_(snakehead::Int n, snakehead::list<snakehead::Int> xs)
+{
+    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
+}
+
+// (the __repr__ @dataclass generates)
+snakehead::str Made::repr_() const
+{
+    return snakehead::format("Made(n=", n, ", xs=", xs, ")");
+}
+
+// (object.__str__: its __repr__)
+snakehead::str Made::str_()
+{
+    return repr_();
+}
+
+void Made::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+    snakehead::trace(t, this->xs);
+}
+
+const snakehead::GcType Made::gc_type{sizeof(Made), &snakehead::trace_object<Made>, nullptr, false,
+                                      0, &Made::descriptor};
+const snakehead::Descriptor Made::descriptor{"Made", nullptr, &Made::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Made"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Made>};
+
+// L56: def __str__(self) -> str:
 SNK_SMALL snakehead::str Text::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "recursion_leaf.py", 38};
+    static constexpr snakehead::Function fn_{"__str__", "recursion_leaf.py", 56};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
@@ -85,17 +129,17 @@ const snakehead::Descriptor Text::descriptor{"Text", nullptr, &Text::gc_type, "_
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Text>};
 
-// L43: def __repr__(self) -> str:
+// L61: def __repr__(self) -> str:
 SNK_SMALL snakehead::str Shown::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "recursion_leaf.py", 43};
+    static constexpr snakehead::Function fn_{"__repr__", "recursion_leaf.py", 61};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    // L44: return "shown " + str(inner(3))
+    // L62: return "shown " + str(inner(3))
     snakehead::Int inner_1 = ::snk::recursion_leaf::inner(3);
-    SNK_CHECK(44);
+    SNK_CHECK(62);
     return "shown " + snakehead::to_str(inner_1);
 }
 
@@ -142,9 +186,48 @@ SNK_SMALL snakehead::Int caller(snakehead::Int n)
     return inner_1 + 1;
 }
 
+// L37: def fresh() -> list[int]:
+SNK_SMALL snakehead::list<snakehead::Int> fresh()
+{
+    static constexpr snakehead::Function fn_{"fresh", "recursion_leaf.py", 37};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
+    // L38: return [inner(1)]
+    snakehead::Int inner_1 = ::snk::recursion_leaf::inner(1);
+    SNK_CHECK(38);
+    return snakehead::list<snakehead::Int>{inner_1};
+}
+
+// L47: def pair(n: int) -> Point:
+SNK_SMALL Point* pair(snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"pair", "recursion_leaf.py", 47};
+    SNK_FRAME(Point*);
+    SNK_ENTER_LEAF();
+    SNK_ROOTS(depth_.context(), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, n);
+    return snakehead::init_rooted(snakehead::make<Point>(), n, n);
+}
+
+// L51: def made(n: int) -> Made:
+SNK_SMALL Made* made(snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"made", "recursion_leaf.py", 51};
+    SNK_FRAME(Made*);
+    SNK_ENTER();
+    // L52: return Made(n)
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::list<snakehead::Int> fresh_1 = ::snk::recursion_leaf::fresh();
+    snakehead::shadow::root<1>(snk_roots_, fresh_1);
+    SNK_CHECK(52);
+    snakehead::shadow::safe_point();
+    return snakehead::init_rooted(snakehead::make<Made>(), n, fresh_1);
+}
+
 snakehead::Int lambda_closure_0::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "recursion_leaf.py", 59};
+    static constexpr snakehead::Function fn_{"<lambda>", "recursion_leaf.py", 81};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
     return v;
@@ -152,11 +235,11 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int v)
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
-// L47: def deepest(kind: int, p: Point, depth: int) -> int:
+// L65: def deepest(kind: int, p: Point, depth: int) -> int:
 // The depth at which a call of this kind raises, counted by the recursion.
 snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth)
 {
-    static constexpr snakehead::Function fn_{"deepest", "recursion_leaf.py", 47};
+    static constexpr snakehead::Function fn_{"deepest", "recursion_leaf.py", 65};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     snakehead::Int result = 0;
@@ -172,19 +255,27 @@ snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth)
             SNK_FRAME(void);
             if (kind == 0) {
                 ::snk::recursion_leaf::leaf(depth);
-                SNK_CHECK(51);
+                SNK_CHECK(69);
                 snakehead::shadow::safe_point();
             } else if (kind == 1) {
                 ::snk::recursion_leaf::caller(depth);
-                SNK_CHECK(53);
+                SNK_CHECK(71);
                 snakehead::shadow::safe_point();
             } else if (kind == 2) {
                 p->total();
-                SNK_CHECK(55);
+                SNK_CHECK(73);
                 snakehead::shadow::safe_point();
             } else if (kind == 3) {
                 p->put(snakehead::list<snakehead::Int>{0}, 0);
-                SNK_CHECK(57);
+                SNK_CHECK(75);
+                snakehead::shadow::safe_point();
+            } else if (kind == 4) {
+                ::snk::recursion_leaf::pair(depth);
+                SNK_CHECK(77);
+                snakehead::shadow::safe_point();
+            } else if (kind == 5) {
+                ::snk::recursion_leaf::made(depth);
+                SNK_CHECK(79);
                 snakehead::shadow::safe_point();
             } else {
                 snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_0{};
@@ -192,7 +283,7 @@ snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth)
                 f(depth);
                 snakehead::shadow::root<2>(snk_roots_, depth);
                 snakehead::shadow::unroot<4>(snk_roots_);
-                SNK_CHECK(60);
+                SNK_CHECK(82);
                 snakehead::shadow::safe_point();
             }
         },
@@ -206,10 +297,10 @@ snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L64: return deepest(kind, p, depth + 1)
+            // L86: return deepest(kind, p, depth + 1)
             snakehead::Int deepest_1 = ::snk::recursion_leaf::deepest(kind, p, depth + 1);
             snakehead::shadow::root<5>(snk_roots_, deepest_1);
-            SNK_CHECK(64);
+            SNK_CHECK(86);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<3>(snk_roots_, result = deepest_1);
         },
@@ -220,14 +311,14 @@ snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth)
     return result;
 }
 
-// L69: def many_leaves(n: int) -> int:
+// L91: def many_leaves(n: int) -> int:
 snakehead::Int many_leaves(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"many_leaves", "recursion_leaf.py", 69};
+    static constexpr snakehead::Function fn_{"many_leaves", "recursion_leaf.py", 91};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    // L71: for i in range(n):
+    // L93: for i in range(n):
     //          total += leaf(i)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::Int i_to_1 = n;
@@ -252,23 +343,23 @@ snakehead::Int many_leaves(snakehead::Int n)
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
             snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(71);
-            // L72: total += leaf(i)
+            SNK_SAFEPOINT(93);
+            // L94: total += leaf(i)
             snakehead::Int leaf_1 = ::snk::recursion_leaf::leaf(i_big_1);
-            SNK_CHECK(72);
+            SNK_CHECK(94);
             snakehead::shadow::root<0>(snk_roots_, total = snakehead::own::add<1>(total, leaf_1));
         }
         snakehead::shadow::safe_point();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(71);
+            SNK_SAFEPOINT(93);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                // L72: total += leaf(i)
+                // L94: total += leaf(i)
                 snakehead::Int leaf_2 = ::snk::recursion_leaf::leaf(i);
-                SNK_CHECK(72);
+                SNK_CHECK(94);
                 snakehead::shadow::root<0>(snk_roots_,
                                            total = snakehead::own::add<1>(total, leaf_2));
             }
@@ -277,11 +368,11 @@ snakehead::Int many_leaves(snakehead::Int n)
     return total;
 }
 
-// L76: def at_the_limit(depth: int, p: Point) -> str:
+// L98: def at_the_limit(depth: int, p: Point) -> str:
 // Out of room by one: the error's own text, and an index error of a leaf before it.
 snakehead::str at_the_limit(snakehead::Int depth, Point* p)
 {
-    static constexpr snakehead::Function fn_{"at_the_limit", "recursion_leaf.py", 76};
+    static constexpr snakehead::Function fn_{"at_the_limit", "recursion_leaf.py", 98};
     SNK_FRAME(snakehead::str);
     SNK_ENTER_POLL();
     snakehead::str result = {};
@@ -293,19 +384,19 @@ snakehead::str at_the_limit(snakehead::Int depth, Point* p)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L79: return at_the_limit(depth + 1, p)
+            // L101: return at_the_limit(depth + 1, p)
             snakehead::str at_the_limit_1 = ::snk::recursion_leaf::at_the_limit(depth + 1, p);
             snakehead::shadow::root<3>(snk_roots_, at_the_limit_1);
-            SNK_CHECK(79);
+            SNK_CHECK(101);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, result = at_the_limit_1);
         },
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
             SNK_FRAME(void);
-            // L81: return str(e).split(" in ")[0]
+            // L103: return str(e).split(" in ")[0]
             snakehead::list<snakehead::str> tmp_1 = snakehead::exception_str(e).split(" in ");
             snakehead::shadow::root<4>(snk_roots_, tmp_1);
-            SNK_CHECK(81);
+            SNK_CHECK(103);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, result = tmp_1[0]);
         }));
@@ -313,17 +404,18 @@ snakehead::str at_the_limit(snakehead::Int depth, Point* p)
     return result;
 }
 
-// L84: def main() -> None:
+// L106: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "recursion_leaf.py", 84};
+    static constexpr snakehead::Function fn_{"main", "recursion_leaf.py", 106};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Point>, snakehead::stack<Point>,
               snakehead::stack<Point>, snakehead::stack<Text>, snakehead::stack<Shown>,
               snakehead::stack<Shown>, Point*, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::shadow::ErasedWide, snakehead::Int, Point*, snakehead::Int, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int);
     snakehead::stack<Point> point_obj;
     snakehead::shadow::root<0>(snk_roots_, point_obj);
     snakehead::stack<Point> point_obj_1;
@@ -341,42 +433,61 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int base = ::snk::recursion_leaf::deepest(0, p, 0);
     snakehead::shadow::root<7>(snk_roots_, base);
-    SNK_CHECK(86);
-    // L88: print([deepest(k, p, 0) - base for k in range(5)])
-    snakehead::list<snakehead::Int> snk_h_comp_88_10;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_88_10);
-    for (std::int64_t snk_h_v_k_88_10 = 0; snk_h_v_k_88_10 < 5; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(88);
-        const std::int64_t snk_h_v_k_88_10_end_1 = snakehead::range_block_end(snk_h_v_k_88_10, 5,
-                                                                              1);
-        for (; snk_h_v_k_88_10 < snk_h_v_k_88_10_end_1; snk_h_v_k_88_10++) {
+    SNK_CHECK(108);
+    // L110: print([deepest(k, p, 0) - base for k in (0, 1, 2, 3, 6)])
+    snakehead::list<snakehead::Int> snk_h_comp_110_10;
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_110_10);
+    {
+        auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1, 2, 3, 6};
+        snakehead::shadow::root<9>(snk_roots_, snk_held_1);
+        for (snakehead::Int snk_h_v_k_110_10 : snk_held_1) {
+            snakehead::shadow::root<10>(snk_roots_, snk_h_v_k_110_10);
             snakehead::shadow::safe_point();
-            // L88: [deepest(k, p, 0) - base for k in range(5)])
-            snakehead::Int deepest_1 = ::snk::recursion_leaf::deepest(snakehead::small(snk_h_v_k_88_10),
-                                                                      p, 0);
-            SNK_CHECK(88);
-            snk_h_comp_88_10.append(deepest_1 - base);
+            SNK_SAFEPOINT(110);
+            // L110: [deepest(k, p, 0) - base for k in (0, 1, 2, 3, 6)])
+            snakehead::Int deepest_1 = ::snk::recursion_leaf::deepest(snk_h_v_k_110_10, p, 0);
+            SNK_CHECK(110);
+            snk_h_comp_110_10.append(deepest_1 - base);
         }
     }
-    snakehead::print(snk_h_comp_88_10);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_88_10);
+    snakehead::print(snk_h_comp_110_10);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_110_10);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L89: print(many_leaves(5000), at_the_limit(0, p))
+    // L112: print(deepest(4, p, 0) >= base - 1, deepest(5, p, 0) < base, pair(2), made(3))
+    // L112: print(deepest(4, p, 0) >= base - 1, deepest(5, p, 0) < base, pair(2), made(3))
+    snakehead::Int deepest_2 = ::snk::recursion_leaf::deepest(4, p, 0);
+    SNK_CHECK(112);
+    bool snk_h_print_arg0_112_4 = deepest_2 >= base - 1;
+    // L112: print(deepest(4, p, 0) >= base - 1, deepest(5, p, 0) < base, pair(2), made(3))
+    snakehead::Int deepest_3 = ::snk::recursion_leaf::deepest(5, p, 0);
+    SNK_CHECK(112);
+    bool snk_h_print_arg1_112_4 = deepest_3 < base;
+    Point* snk_h_print_arg2_112_4 = ::snk::recursion_leaf::pair(2);
+    snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg2_112_4);
+    SNK_CHECK(112);
+    Made* snk_h_print_arg3_112_4 = ::snk::recursion_leaf::made(3);
+    SNK_CHECK(112);
+    snakehead::str snk_h_print_text2_112_4 = snk_h_print_arg2_112_4->str_();
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::str snk_h_print_text3_112_4 = snk_h_print_arg3_112_4->str_();
+    snakehead::print(snk_h_print_arg0_112_4, snk_h_print_arg1_112_4, snk_h_print_text2_112_4,
+                     snk_h_print_text3_112_4);
+    snakehead::shadow::safe_point();
+    // L113: print(many_leaves(5000), at_the_limit(0, p))
     snakehead::Int many_leaves_1 = ::snk::recursion_leaf::many_leaves(5000);
-    snakehead::shadow::root<9>(snk_roots_, many_leaves_1);
-    SNK_CHECK(89);
+    snakehead::shadow::root<12>(snk_roots_, many_leaves_1);
+    SNK_CHECK(113);
     snakehead::str at_the_limit_1 = ::snk::recursion_leaf::at_the_limit(0, p);
-    SNK_CHECK(89);
+    SNK_CHECK(113);
     snakehead::print(many_leaves_1, at_the_limit_1);
-    snakehead::shadow::root<9>(snk_roots_, many_leaves_1);
+    snakehead::shadow::root<12>(snk_roots_, many_leaves_1);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             p->put(snakehead::list<snakehead::Int>(), 2);
-            SNK_CHECK(92);
+            SNK_CHECK(116);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
@@ -384,62 +495,62 @@ void main()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L95: print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
-    snakehead::Int deepest_2 = ::snk::recursion_leaf::deepest(0, p, 0);
-    SNK_CHECK(95);
-    bool snk_u = deepest_2 == base;
+    // L119: print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
+    snakehead::Int deepest_4 = ::snk::recursion_leaf::deepest(0, p, 0);
+    SNK_CHECK(119);
+    bool snk_u = deepest_4 == base;
     bool eq_1 = p->eq_(snakehead::init_rooted(point_obj_1.make(), 3, 9));
-    SNK_CHECK(95);
+    SNK_CHECK(119);
     snakehead::shadow::safe_point();
     bool ne_1 = !p->eq_(snakehead::init_rooted(point_obj_2.make(), 1, 1));
-    SNK_CHECK(95);
+    SNK_CHECK(119);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, eq_1, ne_1);
     snakehead::shadow::safe_point();
-    // L96: print(str(Text()), repr(Shown()), str(Shown()))
+    // L120: print(str(Text()), repr(Shown()), str(Shown()))
     snakehead::str _str_1 = text_obj.make()->str_();
-    snakehead::shadow::root<10>(snk_roots_, _str_1);
-    SNK_CHECK(96);
+    snakehead::shadow::root<13>(snk_roots_, _str_1);
+    SNK_CHECK(120);
     snakehead::shadow::safe_point();
     snakehead::str snk_u_1 = snakehead::str(repr_text(shown_obj.make()));
-    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     snakehead::str _str_2 = shown_obj_1.make()->str_();
-    snakehead::shadow::root<12>(snk_roots_, _str_2);
-    SNK_CHECK(96);
+    snakehead::shadow::root<15>(snk_roots_, _str_2);
+    SNK_CHECK(120);
     snakehead::shadow::safe_point();
     snakehead::print(_str_1, snk_u_1, _str_2);
-    snakehead::shadow::root<10>(snk_roots_, _str_1);
-    snakehead::shadow::root<12>(snk_roots_, _str_2);
-    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, _str_1);
+    snakehead::shadow::root<15>(snk_roots_, _str_2);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::sys::setrecursionlimit(200);
-    SNK_CHECK(97);
+    SNK_CHECK(121);
     snakehead::shadow::safe_point();
-    // L98: print(deepest(0, p, 0) - deepest(1, p, 0), base - deepest(0, p, 0))
-    snakehead::Int deepest_3 = ::snk::recursion_leaf::deepest(0, p, 0);
-    snakehead::shadow::root<13>(snk_roots_, deepest_3);
-    SNK_CHECK(98);
-    snakehead::Int deepest_4 = ::snk::recursion_leaf::deepest(1, p, 0);
-    snakehead::shadow::root<14>(snk_roots_, deepest_4);
-    SNK_CHECK(98);
+    // L122: print(deepest(0, p, 0) - deepest(1, p, 0), base - deepest(0, p, 0))
     snakehead::Int deepest_5 = ::snk::recursion_leaf::deepest(0, p, 0);
-    snakehead::shadow::root<15>(snk_roots_, deepest_5);
-    SNK_CHECK(98);
-    snakehead::print(deepest_3 - deepest_4, base - deepest_5);
+    snakehead::shadow::root<16>(snk_roots_, deepest_5);
+    SNK_CHECK(122);
+    snakehead::Int deepest_6 = ::snk::recursion_leaf::deepest(1, p, 0);
+    snakehead::shadow::root<17>(snk_roots_, deepest_6);
+    SNK_CHECK(122);
+    snakehead::Int deepest_7 = ::snk::recursion_leaf::deepest(0, p, 0);
+    snakehead::shadow::root<18>(snk_roots_, deepest_7);
+    SNK_CHECK(122);
+    snakehead::print(deepest_5 - deepest_6, base - deepest_7);
     snakehead::shadow::safe_point();
     snakehead::sys::setrecursionlimit(1000);
-    SNK_CHECK(99);
+    SNK_CHECK(123);
     snakehead::shadow::safe_point();
-    // L100: print(deepest(0, p, 0) == base)
-    snakehead::Int deepest_6 = ::snk::recursion_leaf::deepest(0, p, 0);
-    snakehead::shadow::root<16>(snk_roots_, deepest_6);
+    // L124: print(deepest(0, p, 0) == base)
+    snakehead::Int deepest_8 = ::snk::recursion_leaf::deepest(0, p, 0);
+    snakehead::shadow::root<19>(snk_roots_, deepest_8);
     snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(100);
-    snakehead::print(deepest_6 == base);
+    SNK_CHECK(124);
+    snakehead::print(deepest_8 == base);
     snakehead::shadow::safe_point();
 }
 

@@ -1197,7 +1197,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "step_without_alloc.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::step_without_alloc::quiet = snakehead::stored_global<Quiet*>(snakehead::make<Quiet>());
 }
 

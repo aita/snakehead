@@ -3,7 +3,7 @@
 function does, and counts nothing for what follows it."""
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 def leaf(n: int) -> int:
@@ -34,6 +34,24 @@ class Point:
         return isinstance(other, Point) and self.x == other.x
 
 
+def fresh() -> list[int]:
+    return [inner(1)]
+
+
+@dataclass
+class Made:
+    n: int
+    xs: list[int] = field(default_factory=fresh)
+
+
+def pair(n: int) -> Point:
+    return Point(n, n)
+
+
+def made(n: int) -> Made:
+    return Made(n)
+
+
 class Text:
     def __str__(self) -> str:
         return "text"
@@ -55,6 +73,10 @@ def deepest(kind: int, p: Point, depth: int) -> int:
             p.total()
         elif kind == 3:
             p.put([0], 0)
+        elif kind == 4:
+            pair(depth)
+        elif kind == 5:
+            made(depth)
         else:
             f: Callable[[int], int] = lambda v: v
             f(depth)
@@ -85,7 +107,9 @@ def main() -> None:
     p = Point(3, 4)
     base = deepest(0, p, 0)
     # one that calls another function raises one activation sooner
-    print([deepest(k, p, 0) - base for k in range(5)])
+    print([deepest(k, p, 0) - base for k in (0, 1, 2, 3, 6)])
+    # (a generated constructor counts nothing here and one in CPython)
+    print(deepest(4, p, 0) >= base - 1, deepest(5, p, 0) < base, pair(2), made(3))
     print(many_leaves(5000), at_the_limit(0, p))
     # the count is what it was after leaves that raised
     try:

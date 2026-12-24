@@ -210,7 +210,7 @@ SNK_SMALL snakehead::Int Square::sides()
 SNK_SMALL Shape* Square::snk_h_new_1_Shape_0()
 {
     SNK_LIB_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::make<Square>();
 }
 
