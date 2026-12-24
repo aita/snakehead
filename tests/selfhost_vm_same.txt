@@ -299,6 +299,7 @@ fixed_u64
 fixed_width
 fixed_wrap
 float_nan_branches
+float_nan_conditions
 float_percent_inf
 for_concat
 for_tuple_items
