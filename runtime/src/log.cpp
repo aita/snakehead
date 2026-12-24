@@ -1795,7 +1795,7 @@ void set_redact(Text keys)
 
 void set_values(const Value& values)
 {
-    const auto kept = std::make_shared<Store>();
+    const std::shared_ptr<Store> kept(new Store);   // (make_shared asks for type_info, which a board's link has not)
     Value* all = kept->values(1);
     *all = deep_copy(*kept, values);
     change([&](Config& c) {
