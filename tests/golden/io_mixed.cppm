@@ -20,29 +20,29 @@ export namespace snk::io_mixed {
 
 inline snakehead::str PATH{};
 
-// L11: def content() -> bytes:
+// L12: def content() -> bytes:
 snakehead::bytes content();
 
-// L16: def start() -> None:
+// L17: def start() -> None:
 void start();
 
-// L21: def mixed(mode: str, size: int, seed: int) -> None:
+// L22: def mixed(mode: str, size: int, seed: int) -> None:
 void mixed(snakehead::str mode, snakehead::Int size, snakehead::Int seed);
 
-// L68: def update() -> None:
+// L65: def update() -> None:
 // Records changed in place, near each other and far.
 void update();
 
-// L86: def text() -> None:
+// L83: def text() -> None:
 void text();
 
-// L101: def reader(size: int, seed: int) -> None:
+// L98: def reader(size: int, seed: int) -> None:
 void reader(snakehead::Int size, snakehead::Int seed);
 
-// L129: def large() -> None:
+// L126: def large() -> None:
 void large();
 
-// L145: def main() -> None:
+// L142: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -57,7 +57,7 @@ void snk_h_top();
 // The module's initialisation (io_mixed.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the position, and what another file object finds on the disk after a flush, as CPython's.""" import io import os import random os.makedirs("build", exist_ok=True) PATH = "build/io_mixed.tmp" def content() -> bytes:
+// L1: """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the position, and what another file object finds on the disk after a flush, as CPython's.""" import binascii import io import os import random os.makedirs("build", exist_ok=True) PATH = "build/io_mixed.tmp" def content() -> bytes:
 void snk_h_start();
 
 }  // namespace snk::io_mixed

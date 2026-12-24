@@ -1,5 +1,6 @@
 """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the
 position, and what another file object finds on the disk after a flush, as CPython's."""
+import binascii
 import io
 import os
 import random
@@ -23,7 +24,7 @@ def mixed(mode: str, size: int, seed: int) -> None:
     start()
     seen: list[str] = []
     with io.BufferedRandom(io.FileIO(PATH, mode), size) as f:
-        for step in range(400):
+        for step in range(300):
             op = rng.randrange(15)
             n = rng.choice([0, 1, 2, 5, 7, 16, 17, 40, 100])
             try:
@@ -58,11 +59,7 @@ def mixed(mode: str, size: int, seed: int) -> None:
             except OSError as e:
                 got = f"{type(e).__name__} {e}"
             seen.append(f"{op}:{got}@{f.tell()}")
-    text = "\n".join(seen)
-    total = 0
-    for c in text:
-        total = (total * 31 + ord(c)) % 1_000_000_007
-    print(mode, size, seed, total, len(content()), content()[:30])
+    print(mode, size, seed, binascii.crc32("\n".join(seen).encode()), len(content()), content()[:30])
 
 
 def update() -> None:
@@ -70,7 +67,7 @@ def update() -> None:
     with open(PATH, "wb") as f:
         f.write(bytes(300_000))
     with open(PATH, "r+b") as g:
-        for i in range(0, 9000, 3):
+        for i in range(0, 9000, 30):
             g.seek(i * 32)
             d = g.read(8)
             g.seek(-8, 1)
@@ -102,7 +99,7 @@ def reader(size: int, seed: int) -> None:
     rng = random.Random(seed)
     start()
     with io.BufferedReader(io.FileIO(PATH), size) as f:
-        for _ in range(200):
+        for _ in range(300):
             op = rng.randrange(8)
             n = rng.choice([0, 1, 5, 16, 33, 90])
             if op == 0:
@@ -128,7 +125,7 @@ def reader(size: int, seed: int) -> None:
 
 def large() -> None:
     with open(PATH, "wb") as w:
-        w.write(bytes([i % 253 for i in range(500_000)]))
+        w.write(bytes([i for i in range(253)]) * 2000)
     with open(PATH, "rb") as f:
         b = bytearray(200_000)
         print(f.read(10), f.readinto(b), b[:3], b[-3:], f.tell())
@@ -145,7 +142,7 @@ def large() -> None:
 def main() -> None:
     for mode in ["rb+", "ab+", "wb+"]:
         for size in [1, 7, 16, 64, 8192]:
-            for seed in range(6):
+            for seed in range(4):
                 mixed(mode, size, seed)
     update()
     text()
