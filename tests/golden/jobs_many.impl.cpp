@@ -260,7 +260,7 @@ void main()
         snakehead::shadow::root<6>(snk_roots_, snk_h_v_j_50_22);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(50);
-        // L50: (j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
+        // L50: j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
         std::pair<snakehead::str, snakehead::Int> tmp_4 = snk_h_v_j_50_22->result();
         SNK_CHECK(50);
         snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_50_22 += std::get<1>(tmp_4));

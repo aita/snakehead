@@ -122,7 +122,7 @@ snakehead::Int mix(snakehead::Int h, snakehead::str r)
             snakehead::shadow::root<5>(snk_roots_, snk_held_2);
             auto& [snk_h_v_j_20_25, snk_h_v_c_20_25] = snk_held_2;
             snk_h_count20_55_20_25 += 1;
-            // L20: [ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
+            // L20: ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
             snakehead::Int tmp_1 = snakehead::ord(snk_h_v_c_20_25);
             SNK_CHECK(20);
             snakehead::shadow::root<2>(snk_roots_,

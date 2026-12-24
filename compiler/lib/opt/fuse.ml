@@ -54,7 +54,9 @@ let replace_list (v : var) (b : stmt list) ~(first : loc -> stmt list) ~(step : 
   let rec block b = List.concat_map stmt b
   and stmt (s : stmt) =
     match s.s with
-    | ExprStmt { e = Call (Builtin { bk = Append; _ }, [ { e = Local w; _ }; x ], _); _ } when w.vid = v.vid -> incr appended; step s.sloc x
+    | ExprStmt { e = Call (Builtin { bk = Append; _ }, [ { e = Local w; _ }; x ], _); _ } when w.vid = v.vid -> 
+      incr appended;
+      step (if x.loc.line > 0 then x.loc else s.sloc) x   (* (its line, where an error in it is reported) *)
     | _ -> [ map_stmt Fun.id block s ] in
   let b = List.concat_map (fun (s : stmt) ->
       match s.s with

@@ -62,7 +62,7 @@ snakehead::str tried(snakehead::Int k, snakehead::list<snakehead::Int> xs)
                     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_11_27);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(11);
-                    // L11: [x / 3 for x in xs]))
+                    // L11: x / 3 for x in xs]))
                     double truediv_1{};
                     SNK_REQUIRE(snakehead::truediv(snk_h_v_x_11_27, 3, truediv_1), 11);
                     double snk_h_item_of_comp_11_27 = truediv_1;

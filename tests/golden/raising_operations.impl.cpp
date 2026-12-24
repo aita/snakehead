@@ -604,7 +604,7 @@ double direct(snakehead::Int k, snakehead::Int n, snakehead::Int z)
                                 snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_101_34);
                                 snakehead::shadow::safe_point();
                                 SNK_SAFEPOINT(101);
-                                // L101: [x / 3 for x in [1, n, 2]], 0.0)
+                                // L101: x / 3 for x in [1, n, 2]], 0.0)
                                 double truediv_9{};
                                 SNK_REQUIRE(snakehead::truediv(snk_h_v_x_101_34, 3, truediv_9),
                                             101);

@@ -134,7 +134,7 @@ bool chain::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            // L58: ((last := it).v for it in items)
+            // L58: (last := it).v for it in items)
             last = snk_h_v_it_58_13;
             snk_h_sum_of_comp_58_13 += last->v;
         }

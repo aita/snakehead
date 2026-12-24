@@ -1714,9 +1714,16 @@ and bytes_native fc loc name (args : expr list) order d =
   if base <> d then abc fc "MOV" d base 0
 
 and to_str fc (e : expr) d =
+  (* (an int whose text is tested in its place: made here, on its own line, as a call's) *)
+  let line = fc.line in
+  let later = match e.e with
+    | Call (Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ }, _, _) -> e.loc.line > line && line > 0
+    | _ -> false in
+  if later then at_line fc e.loc;
   let r = expr fc e in
   if base_ty e.ty = TStr then (if r <> d then abc fc "MOV" d r 0)
-  else (abc fc "TOSTR" d r 0; word fc (type_index e.loc e.ty))
+  else (abc fc "TOSTR" d r 0; word fc (type_index e.loc e.ty));
+  if later then at_line fc { e.loc with line }
 
 and index fc loc (a : expr) (i : expr) d =
   if (match base_ty a.ty with TBytes | TByteArray -> true | _ -> false) then

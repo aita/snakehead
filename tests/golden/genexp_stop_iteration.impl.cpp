@@ -73,7 +73,7 @@ snakehead::str runs(snakehead::Int k)
                 for (snakehead::Int snk_h_v_x_23_26 : xs) {
                     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_23_26);
                     SNK_SAFEPOINT(23);
-                    // L23: (fail(x) for x in xs))
+                    // L23: fail(x) for x in xs))
                     snakehead::Int fail_1 = ::snk::genexp_stop_iteration::fail(snk_h_v_x_23_26);
                     SNK_CHECK(23);
                     snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_23_26 += fail_1);
@@ -186,7 +186,7 @@ snakehead::str runs(snakehead::Int k)
                     snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_31_29);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(31);
-                    // L31: (fail(x) for x in xs))
+                    // L31: fail(x) for x in xs))
                     snakehead::Int fail_4 = ::snk::genexp_stop_iteration::fail(snk_h_v_x_31_29);
                     SNK_CHECK(31);
                     snk_h_comp_31_29.append(fail_4);
@@ -425,7 +425,7 @@ snakehead::str runs(snakehead::Int k)
                     SNK_SAFEPOINT(49);
                     if (snk_h_v_x_49_26 == 3) {
                         snakehead::shadow::safe_point();
-                        // L49: (fail(x) for x in xs if x == 3) + len(list(x for x in xs)))
+                        // L49: fail(x) for x in xs if x == 3) + len(list(x for x in xs)))
                         snakehead::Int fail_10 = ::snk::genexp_stop_iteration::fail(snk_h_v_x_49_26);
                         SNK_CHECK(49);
                         snakehead::shadow::root<27>(snk_roots_,

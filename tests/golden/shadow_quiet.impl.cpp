@@ -898,7 +898,7 @@ void main()
                 snakehead::shadow::root<6>(snk_roots_, snk_h_v_n_142_17);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(142);
-                // L142: (check(n, 30) for n in nodes))
+                // L142: check(n, 30) for n in nodes))
                 snakehead::Int check_1 = ::snk::shadow_quiet::check(snk_h_v_n_142_17, 30);
                 SNK_CHECK(142);
                 snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_142_17 += check_1);

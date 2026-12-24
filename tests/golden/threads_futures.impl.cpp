@@ -249,7 +249,7 @@ void submits(snakehead::Executor* pool, snakehead::Int k, ::snk::threading::Lock
         snakehead::shadow::root<7>(snk_roots_, snk_h_v_f_55_15);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(55);
-        // L55: (len(f.result()) for f in fs)
+        // L55: len(f.result()) for f in fs)
         snakehead::list<snakehead::str> tmp_2 = snk_h_v_f_55_15->result();
         SNK_CHECK(55);
         snakehead::shadow::root<6>(snk_roots_, snk_h_sum_of_comp_55_15 += snakehead::len(tmp_2));

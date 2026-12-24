@@ -211,7 +211,7 @@ void main()
             snakehead::shadow::root<16>(snk_roots_, snk_h_v_t0_20_13);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(20);
-            // L20: ((t := t0) for t0 in [1, 2, 3]), t)
+            // L20: t := t0) for t0 in [1, 2, 3]), t)
             t = snk_h_v_t0_20_13;
             snakehead::shadow::root<0>(snk_roots_, snk_held_1);
             snakehead::shadow::root<14>(snk_roots_, snk_h_sum_of_comp_20_13 += t);

@@ -212,7 +212,8 @@ use these built-ins on comprehensions; the compiler's own port waits for the nex
   The text of an int past 4300 digits is a ValueError. Where the chain made an `int`'s text before an
   operand that does more than give its value, and nothing shows the int to be small, the piece is
   `snakehead::int_text(n)`, the test the checker puts into such an f-string: the first error wins, and
-  nothing after it runs.
+  nothing after it runs. An int on a later line than the chain's first is tested so too, for the line a
+  traceback names; for the same reason a step of `fuse` has the place of its element.
 - `s += a + b` and `s = s + a + b` of a local are left: their text goes into the object `s` holds
   (`Lowering.Eager`). A read of `s` as a piece of an f-string lends it now, as one in a `+` does.
 
@@ -307,6 +308,10 @@ Linux x86-64:
 The sum of floats is left as it is for the VM: its steps written out took 23% more instructions than the
 native that adds a list. This is the one place where the two back ends are given different HIR, and
 `snakehead check --opts` reports the C++ path's.
+
+A function there has 256 registers, one for each local. A body that rewritten would need more than 200, by a
+count of its locals and of the operands an expression holds, is left as it is written, so that `snakehead vm`
+takes the programs it takes with `--no-opt`.
 
 `concat` makes f-strings of at most 32 pieces, since the VM holds each piece in a register; a longer
 chain is the sum of several.

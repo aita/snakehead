@@ -84,7 +84,7 @@ snakehead::Int tot(snakehead::list<snk_h_type_Shape*> xs)
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_27_14);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(27);
-        // L27: (x.area() for x in xs)
+        // L27: x.area() for x in xs)
         snakehead::Int area_1 = snk_h_v_x_27_14->area();
         SNK_CHECK(27);
         snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_27_14 += area_1);

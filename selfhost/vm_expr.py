@@ -880,12 +880,24 @@ def format_(g: Gen, code: Code, line: int, f: Format, d: int) -> None:
 
 
 def to_str(g: Gen, code: Code, x: Expr, d: int) -> None:
+    # (an int whose text is tested in its place: made here, on its own line, as a call's)
+    was = code.line
+    later = False
+    match x.e:
+        case Call(CBuiltin(b), _, _) if b.cpp == "snakehead::int_text":
+            later = x.line > was and was > 0
+        case _:
+            pass
+    if later:
+        code.at_line(x.line)
     r = expr(g, code, x)
     if is_str(x.ty):
         code.move(d, r)
     else:
         code.abc(TOSTR, d, r, 0)
         code.word(type_index(g, x.ty, x.line))
+    if later:
+        code.at_line(was)
 
 
 def union_member(g: Gen, code: Code, line: int, a: Expr, m: Ty, d: int) -> None:

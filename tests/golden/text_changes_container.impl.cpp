@@ -503,7 +503,7 @@ snakehead::str attempt(snakehead::Int k)
             snakehead::shadow::root<22>(snk_roots_, snk_h_v_x_90_23);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(90);
-            // L90: [x.key() for x in xs]))
+            // L90: x.key() for x in xs]))
             snakehead::Int key_3 = snk_h_v_x_90_23->key();
             SNK_CHECK(90);
             snakehead::shadow::root<21>(snk_roots_, snk_h_sum_of_comp_90_23 += key_3);

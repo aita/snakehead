@@ -58,6 +58,19 @@ let rewrite_body ~owner ~params active (body : stmt list) =
       let after = r.body cx b in
       ((if cx.changed then after else b), changed || cx.changed, met @ List.rev cx.verdicts)) (body, false, []) active
 
+(* A function of the VM's has 256 registers: each local has one, and an expression holds the operands
+   evaluated before the one it is at. A body that rewritten may come near that is left as it is written: it
+   is accepted, or not, as without the rewrites. *)
+let most_registers = 200
+
+let registers (params : param list) (body : stmt list) =
+  let rec held (x : expr) =
+    List.fold_left max 1 (List.mapi (fun i y -> i + held y) (children x) @ List.map block (comp_blocks x))
+  and block b = List.fold_left max 0 (List.map held (own_exprs b)) in
+  let vars = List.fold_left (fun acc (p : param) -> if List.memq p.pvar acc then acc else p.pvar :: acc)
+      (Semantic.Cpp_shape.collect_vars [] body) params in
+  List.length vars + block body
+
 (* [vm]: for the register VM, whose instructions weigh otherwise: a rewrite may leave what is
    cheaper there as it is *)
 let run ?(vm = false) (p : program) : report =
@@ -74,6 +87,7 @@ let run ?(vm = false) (p : program) : report =
       | Some (m, met) ->
         enter_mod md;
         let after, changed, found = rewrite_body ~owner ~params active body in
+        let changed = changed && not (vm && registers params after > most_registers) in
         met := !met @ found;
         if changed then (any := true; set (Rewrite.renumber m.stmt_locs after));
         changed in

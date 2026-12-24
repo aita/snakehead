@@ -654,7 +654,7 @@ void arithmetic()
                                                                               1);
         for (; snk_h_v_k_77_14 < snk_h_v_k_77_14_end_1; snk_h_v_k_77_14++) {
             snakehead::shadow::safe_point();
-            // L77: [(made(float(k)) + b * c).x for k in range(5)], 0.0), max([(k * a - b).y for k in [1.0, 5.0]]))
+            // L77: (made(float(k)) + b * c).x for k in range(5)], 0.0), max([(k * a - b).y for k in [1.0, 5.0]]))
             vectors::Vec* made_6 = ::snk::motion::made(static_cast<double>(snk_h_v_k_77_14));
             snakehead::shadow::root<48>(snk_roots_, made_6);
             SNK_CHECK(77);
@@ -695,7 +695,7 @@ void arithmetic()
         for (double snk_h_v_k_77_72 : snk_held_4) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(77);
-            // L77: [(k * a - b).y for k in [1.0, 5.0]]))
+            // L77: (k * a - b).y for k in [1.0, 5.0]]))
             vectors::Vec* _rmul_2 = snakehead::host_call_allocating([](vectors::Vec* o, auto... a) { return o->rmul(a...); },
                                                                     a, snk_h_v_k_77_72);
             snakehead::shadow::root<52>(snk_roots_, _rmul_2);

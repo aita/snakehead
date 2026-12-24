@@ -115,7 +115,7 @@ template <Sized2_protocol Sized2_extra> snakehead::Int measure(snakehead::list<S
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_32_14);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(32);
-        // L32: (x.size() for x in xs) + extra.size()
+        // L32: x.size() for x in xs) + extra.size()
         snakehead::Int size_1 = snk_h_v_x_32_14->size();
         SNK_CHECK(32);
         snakehead::shadow::root<2>(snk_roots_,

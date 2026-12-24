@@ -61,7 +61,7 @@ snakehead::list<snakehead::str> order(snakehead::dict<snakehead::str, snakehead:
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_n_16_27);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(16);
-            // L16: [narrow(str, n) for n in ready]):
+            // L16: narrow(str, n) for n in ready]):
             snakehead::str tmp_1 = snakehead::narrow_any_str(snk_h_v_n_16_27);
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_n_16_27);
             SNK_CHECK(16);

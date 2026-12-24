@@ -474,7 +474,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
                                                                                        1, 1);
                 for (; snk_h_v_j_101_21 < snk_h_v_j_101_21_end_1; snk_h_v_j_101_21++) {
                     snakehead::shadow::safe_point();
-                    // L101: [f(j) for j in range(1)])
+                    // L101: f(j) for j in range(1)])
                     snakehead::Int result_2 = f(snakehead::Int(snk_h_v_j_101_21));
                     SNK_CHECK(101);
                     snakehead::shadow::root<25>(snk_roots_,

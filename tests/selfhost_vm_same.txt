@@ -11,6 +11,7 @@ assign_reads_first
 assign_reads_itself
 assign_targets
 assignment_expr_comprehensions
+assignment_expr_constrained
 assignment_expr_effects
 assignment_expr_idioms
 assignment_expr_narrowing
@@ -544,6 +545,7 @@ operators
 opt_concat
 opt_fuse
 opt_len_conversions
+opt_lines
 opt_probe
 opt_simplify
 optional_equals_none
