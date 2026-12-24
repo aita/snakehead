@@ -88,7 +88,8 @@ def errors() -> None:
                 hashlib.blake2s(inner_size=-1)
             print(turn, "no error")
         except (ValueError, OverflowError) as e:
-            print(turn, type(e).__name__, e)
+            # (the text of an OverflowError is by the size of the platform's C long)
+            print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
 
 
 main()

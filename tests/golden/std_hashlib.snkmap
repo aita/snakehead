@@ -705,13 +705,13 @@ f 23 649 7 main
 796 88 hashlib.blake2s(inner_size=-1)
 803 89 print(turn, "no error")
 l 664 804
-806 91 print(turn, type(e).__name__, e)
+806 92 print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
 l 805 808
 809 46 try:
 f 653 812 44 errors
 815 3 import hashlib
 823 4 import random
-825 94 main()
-827 95 errors()
+825 95 main()
+827 96 errors()
 f 816 829 1 <module>
 832 3 import hashlib

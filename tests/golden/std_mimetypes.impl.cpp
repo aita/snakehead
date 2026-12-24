@@ -30,25 +30,32 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::mimetypes::MimeTypes>,
+              snakehead::stack<::snk::mimetypes::MimeTypes>,
               snakehead::stack<::snk::mimetypes::MimeTypes>, snakehead::list<snakehead::str>,
-              snakehead::str, std::pair<std::variant<snakehead::str, std::monostate>,
-              std::variant<snakehead::str, std::monostate>>, std::pair<std::variant<snakehead::str,
+              ::snk::mimetypes::MimeTypes*, snakehead::str, std::pair<std::variant<snakehead::str,
               std::monostate>, std::variant<snakehead::str, std::monostate>>,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::list<snakehead::str>,
-              std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
-              std::monostate>, std::pair<std::variant<snakehead::str, std::monostate>,
-              std::variant<snakehead::str, std::monostate>>, std::variant<snakehead::str,
-              std::monostate>, ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*,
-              ::snk::mimetypes::MimeTypes*, std::pair<std::variant<snakehead::str, std::monostate>,
-              std::variant<snakehead::str, std::monostate>>, std::pair<std::variant<snakehead::str,
+              std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
+              std::monostate>>, snakehead::shadow::ErasedWide, snakehead::str,
+              snakehead::list<snakehead::str>, std::variant<snakehead::str, std::monostate>,
+              std::variant<snakehead::str, std::monostate>, std::pair<std::variant<snakehead::str,
               std::monostate>, std::variant<snakehead::str, std::monostate>>,
-              snakehead::list<snakehead::str>, std::variant<snakehead::dict<snakehead::str,
-              snakehead::str>, std::monostate>, std::variant<snakehead::dict<snakehead::str,
-              snakehead::str>, std::monostate>, ::snk::mimetypes::MimeTypes*);
+              std::variant<snakehead::str, std::monostate>, std::pair<std::variant<snakehead::str,
+              std::monostate>, std::variant<snakehead::str, std::monostate>>,
+              std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
+              std::monostate>>, snakehead::list<snakehead::str>, ::snk::io::TextIOWrapper*,
+              ::snk::io::TextIOWrapper*, ::snk::mimetypes::MimeTypes*,
+              std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
+              std::monostate>>, std::pair<std::variant<snakehead::str, std::monostate>,
+              std::variant<snakehead::str, std::monostate>>, snakehead::list<snakehead::str>,
+              std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>,
+              std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>,
+              ::snk::mimetypes::MimeTypes*);
     snakehead::stack<::snk::mimetypes::MimeTypes> mimetypes_obj;
     snakehead::shadow::root<0>(snk_roots_, mimetypes_obj);
     snakehead::stack<::snk::mimetypes::MimeTypes> mimetypes_obj_1;
     snakehead::shadow::root<1>(snk_roots_, mimetypes_obj_1);
+    snakehead::stack<::snk::mimetypes::MimeTypes> mimetypes_obj_2;
+    snakehead::shadow::root<2>(snk_roots_, mimetypes_obj_2);
     snakehead::list<snakehead::str> urls = [] {
         static constexpr snakehead::TextRow snk_rows_[] = {
             "a.html",
@@ -79,85 +86,110 @@ void main()
         };
         return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
     }();
-    snakehead::shadow::root<2>(snk_roots_, urls);
+    snakehead::shadow::root<3>(snk_roots_, urls);
+    ::snk::mimetypes::MimeTypes* types = snakehead::init_rooted(mimetypes_obj.make(),
+                                                                std::variant<snakehead::list<snakehead::str>,
+                                                                std::monostate>{std::in_place_index<1>},
+                                                                true);
+    snakehead::shadow::root<4>(snk_roots_, types);
+    SNK_CHECK(12);
+    snakehead::shadow::safe_point();
     for (snakehead::str url : urls) {
-        snakehead::shadow::root<3>(snk_roots_, url);
+        snakehead::shadow::root<5>(snk_roots_, url);
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(11);
-        // L12: print(url, mimetypes.guess_type(url), mimetypes.guess_type(url, False), mimetypes.guess_file_type(url))
-        std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_1 = ::snk::mimetypes::guess_type(url,
-                                                                                                                                                          true);
-        snakehead::shadow::root<4>(snk_roots_, guess_type_1);
-        SNK_CHECK(12);
-        std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_2 = ::snk::mimetypes::guess_type(url,
-                                                                                                                                                          false);
-        snakehead::shadow::root<5>(snk_roots_, guess_type_2);
-        SNK_CHECK(12);
-        std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_file_type_1 = ::snk::mimetypes::guess_file_type(url,
-                                                                                                                                                                    true);
-        SNK_CHECK(12);
+        SNK_SAFEPOINT(13);
+        // L14: print(url, types.guess_type(url), types.guess_type(url, False), types.guess_file_type(url))
+        std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_1 = types->guess_type(url,
+                                                                                                                                               true);
+        snakehead::shadow::root<6>(snk_roots_, guess_type_1);
+        SNK_CHECK(14);
+        std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_2 = types->guess_type(url,
+                                                                                                                                               false);
+        snakehead::shadow::root<7>(snk_roots_, guess_type_2);
+        SNK_CHECK(14);
+        std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_file_type_1 = types->guess_file_type(url,
+                                                                                                                                                         true);
+        SNK_CHECK(14);
         snakehead::print(url, guess_type_1, guess_type_2, guess_file_type_1);
-        snakehead::shadow::root<4>(snk_roots_, guess_type_1);
-        snakehead::shadow::root<5>(snk_roots_, guess_type_2);
-        snakehead::shadow::root<3>(snk_roots_, url);
-        snakehead::shadow::unroot<4>(snk_roots_);
-        snakehead::shadow::unroot<5>(snk_roots_);
+        snakehead::shadow::root<6>(snk_roots_, guess_type_1);
+        snakehead::shadow::root<7>(snk_roots_, guess_type_2);
+        snakehead::shadow::root<5>(snk_roots_, url);
+        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<7>(snk_roots_);
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     {
         auto&& snk_held_49 = snakehead::list<snakehead::str>{"text/html", "TEXT/PLAIN", "image/jpg",
                                                              "application/octet-stream",
                                                              "nope/nope", "text/javascript"};
-        snakehead::shadow::root<6>(snk_roots_, snk_held_49);
+        snakehead::shadow::root<8>(snk_roots_, snk_held_49);
         for (snakehead::str t : snk_held_49) {
-            snakehead::shadow::root<7>(snk_roots_, t);
+            snakehead::shadow::root<9>(snk_roots_, t);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(13);
-            // L14: print(t, sorted(mimetypes.guess_all_extensions(t)), mimetypes.guess_extension(t), mimetypes.guess_extension(t, False))
-            snakehead::list<snakehead::str> guess_all_extensions_1 = ::snk::mimetypes::guess_all_extensions(t,
-                                                                                                            true);
-            SNK_CHECK(14);
+            SNK_SAFEPOINT(15);
+            // L16: print(t, sorted(types.guess_all_extensions(t)), types.guess_extension(t), types.guess_extension(t, False))
+            snakehead::list<snakehead::str> guess_all_extensions_1 = types->guess_all_extensions(t,
+                                                                                                 true);
+            SNK_CHECK(16);
             snakehead::list<snakehead::str> snk_u = snakehead::sorted(guess_all_extensions_1,
                                                                       false);
-            snakehead::shadow::root<8>(snk_roots_, snk_u);
-            std::variant<snakehead::str, std::monostate> guess_extension_1 = ::snk::mimetypes::guess_extension(t,
-                                                                                                               true);
-            snakehead::shadow::root<9>(snk_roots_, guess_extension_1);
-            SNK_CHECK(14);
-            std::variant<snakehead::str, std::monostate> guess_extension_2 = ::snk::mimetypes::guess_extension(t,
-                                                                                                               false);
-            snakehead::shadow::root<10>(snk_roots_, guess_extension_2);
-            SNK_CHECK(14);
+            snakehead::shadow::root<10>(snk_roots_, snk_u);
+            std::variant<snakehead::str, std::monostate> guess_extension_1 = types->guess_extension(t,
+                                                                                                    true);
+            snakehead::shadow::root<11>(snk_roots_, guess_extension_1);
+            SNK_CHECK(16);
+            std::variant<snakehead::str, std::monostate> guess_extension_2 = types->guess_extension(t,
+                                                                                                    false);
+            snakehead::shadow::root<12>(snk_roots_, guess_extension_2);
+            SNK_CHECK(16);
             snakehead::print(t, snk_u, ::snk::std_mimetypes::union_text_(guess_extension_1),
                              ::snk::std_mimetypes::union_text_(guess_extension_2));
-            snakehead::shadow::root<8>(snk_roots_, snk_u);
-            snakehead::shadow::root<7>(snk_roots_, t);
-            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::root<10>(snk_roots_, snk_u);
+            snakehead::shadow::root<9>(snk_roots_, t);
+            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::unroot<12>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
-            snakehead::shadow::unroot<8>(snk_roots_);
         }
     }
     ::snk::mimetypes::add_type("application/x-mine", ".mine", true);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    // L16: print(mimetypes.guess_type("f.mine"), mimetypes.guess_extension("application/x-mine"))
+    SNK_CHECK(17);
+    // L18: print(mimetypes.guess_type("f.mine"), mimetypes.guess_extension("application/x-mine"),
+    //            mimetypes.guess_type("f.mine", False), mimetypes.guess_file_type("a/f.mine"), mimetypes.guess_all_extensions("application/x-mine"))
     std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_3 = ::snk::mimetypes::guess_type("f.mine",
                                                                                                                                                       true);
-    snakehead::shadow::root<11>(snk_roots_, guess_type_3);
-    SNK_CHECK(16);
+    snakehead::shadow::root<13>(snk_roots_, guess_type_3);
+    SNK_CHECK(18);
     std::variant<snakehead::str, std::monostate> guess_extension_3 = ::snk::mimetypes::guess_extension("application/x-mine",
                                                                                                        true);
-    snakehead::shadow::root<12>(snk_roots_, guess_extension_3);
-    SNK_CHECK(16);
-    snakehead::print(guess_type_3, ::snk::std_mimetypes::union_text_(guess_extension_3));
-    snakehead::shadow::root<11>(snk_roots_, guess_type_3);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<14>(snk_roots_, guess_extension_3);
+    SNK_CHECK(18);
+    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_4 = ::snk::mimetypes::guess_type("f.mine",
+                                                                                                                                                      false);
+    snakehead::shadow::root<15>(snk_roots_, guess_type_4);
+    SNK_CHECK(19);
+    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_file_type_2 = ::snk::mimetypes::guess_file_type("a/f.mine",
+                                                                                                                                                                true);
+    snakehead::shadow::root<16>(snk_roots_, guess_file_type_2);
+    SNK_CHECK(19);
+    snakehead::list<snakehead::str> guess_all_extensions_2 = ::snk::mimetypes::guess_all_extensions("application/x-mine",
+                                                                                                    true);
+    snakehead::shadow::root<17>(snk_roots_, guess_all_extensions_2);
+    SNK_CHECK(19);
+    snakehead::print(guess_type_3, ::snk::std_mimetypes::union_text_(guess_extension_3),
+            snakehead::line_arg(guess_type_4), guess_file_type_2, guess_all_extensions_2);
+    snakehead::shadow::root<17>(snk_roots_, guess_all_extensions_2);
+    snakehead::shadow::root<16>(snk_roots_, guess_file_type_2);
+    snakehead::shadow::root<13>(snk_roots_, guess_type_3);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
                         snakehead::str>{std::in_place_index<1>, "build"}, 511, true);
-    SNK_CHECK(17);
-    // L18: with open("build/std_mimetypes.types", "w") as f:
+    SNK_CHECK(20);
+    // L21: with open("build/std_mimetypes.types", "w") as f:
     //          f.write("# comment\ntext/x-foo foo bar  # trailing\nempty/type\n\n")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 = ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                                                                                              snakehead::Int,
@@ -171,95 +203,95 @@ void main()
                                                                                                                                                                              std::variant<snakehead::str,
                                                                                                                                                                              std::monostate>{std::in_place_index<1>},
                                                                                                                                                                              true);
-    SNK_CHECK(18);
+    SNK_CHECK(21);
     ::snk::io::TextIOWrapper* tmp_1 = snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<13>(snk_roots_, tmp_1);
-    SNK_CHECK(18);
+    snakehead::shadow::root<18>(snk_roots_, tmp_1);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 18, tmp_1, [&](::snk::io::TextIOWrapper* f) {
+    snakehead::with_(snk_fn_, 21, tmp_1, [&](::snk::io::TextIOWrapper* f) {
         SNK_FRAME(void);
-        snakehead::shadow::root<14>(snk_roots_, f);
+        snakehead::shadow::root<19>(snk_roots_, f);
         f->write("# comment\ntext/x-foo foo bar  # trailing\nempty/type\n\n");
-        SNK_CHECK(19);
+        SNK_CHECK(22);
     });
     SNK_PASS
-    ::snk::mimetypes::MimeTypes* db = snakehead::init_rooted(mimetypes_obj.make(),
+    ::snk::mimetypes::MimeTypes* db = snakehead::init_rooted(mimetypes_obj_1.make(),
                                                              std::variant<snakehead::list<snakehead::str>,
                                                              std::monostate>{std::in_place_index<1>},
                                                              true);
-    snakehead::shadow::root<15>(snk_roots_, db);
-    SNK_CHECK(20);
+    snakehead::shadow::root<20>(snk_roots_, db);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
-    // L21: print(db.guess_type("a.foo"))
-    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_4 = db->guess_type("a.foo",
-                                                                                                                                        true);
-    SNK_CHECK(21);
-    snakehead::print(guess_type_4);
-    snakehead::shadow::safe_point();
-    db->read("build/std_mimetypes.types", true);
-    SNK_CHECK(22);
-    // L23: print(db.guess_type("a.foo"), db.guess_type("a.bar"), sorted(db.guess_all_extensions("text/x-foo")))
+    // L24: print(db.guess_type("a.foo"))
     std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_5 = db->guess_type("a.foo",
                                                                                                                                         true);
-    snakehead::shadow::root<16>(snk_roots_, guess_type_5);
-    SNK_CHECK(23);
-    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_6 = db->guess_type("a.bar",
+    SNK_CHECK(24);
+    snakehead::print(guess_type_5);
+    snakehead::shadow::safe_point();
+    db->read("build/std_mimetypes.types", true);
+    SNK_CHECK(25);
+    // L26: print(db.guess_type("a.foo"), db.guess_type("a.bar"), sorted(db.guess_all_extensions("text/x-foo")))
+    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_6 = db->guess_type("a.foo",
                                                                                                                                         true);
-    snakehead::shadow::root<17>(snk_roots_, guess_type_6);
-    SNK_CHECK(23);
-    snakehead::list<snakehead::str> guess_all_extensions_2 = db->guess_all_extensions("text/x-foo",
+    snakehead::shadow::root<21>(snk_roots_, guess_type_6);
+    SNK_CHECK(26);
+    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_7 = db->guess_type("a.bar",
+                                                                                                                                        true);
+    snakehead::shadow::root<22>(snk_roots_, guess_type_7);
+    SNK_CHECK(26);
+    snakehead::list<snakehead::str> guess_all_extensions_3 = db->guess_all_extensions("text/x-foo",
                                                                                       true);
-    snakehead::shadow::root<18>(snk_roots_, guess_all_extensions_2);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(23);
-    snakehead::print(guess_type_5, guess_type_6, snakehead::sorted(guess_all_extensions_2, false));
-    snakehead::shadow::root<18>(snk_roots_, guess_all_extensions_2);
-    snakehead::shadow::root<16>(snk_roots_, guess_type_5);
-    snakehead::shadow::root<17>(snk_roots_, guess_type_6);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::root<23>(snk_roots_, guess_all_extensions_3);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(26);
+    snakehead::print(guess_type_6, guess_type_7, snakehead::sorted(guess_all_extensions_3, false));
+    snakehead::shadow::root<23>(snk_roots_, guess_all_extensions_3);
+    snakehead::shadow::root<21>(snk_roots_, guess_type_6);
+    snakehead::shadow::root<22>(snk_roots_, guess_type_7);
+    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::safe_point();
     std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> made = ::snk::mimetypes::read_mime_types("build/std_mimetypes.types");
-    snakehead::shadow::root<19>(snk_roots_, made);
-    SNK_CHECK(24);
+    snakehead::shadow::root<24>(snk_roots_, made);
+    SNK_CHECK(27);
     if (made.index() != 1) {
         snakehead::print((*std::get_if<0>(&made))[".foo"], (*std::get_if<0>(&made))[".html"]);
-        snakehead::shadow::root<19>(snk_roots_, made);
+        snakehead::shadow::root<24>(snk_roots_, made);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<19>(snk_roots_);
-    // L27: print(mimetypes.read_mime_types("does-not-exist"))
+    snakehead::shadow::unroot<24>(snk_roots_);
+    // L30: print(mimetypes.read_mime_types("does-not-exist"))
     std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> read_mime_types_1 = ::snk::mimetypes::read_mime_types("does-not-exist");
-    snakehead::shadow::root<20>(snk_roots_, read_mime_types_1);
-    SNK_CHECK(27);
+    snakehead::shadow::root<25>(snk_roots_, read_mime_types_1);
+    SNK_CHECK(30);
     snakehead::print(::snk::std_mimetypes::union_text_(read_mime_types_1));
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L28: print(mimetypes.MimeTypes(["build/std_mimetypes.types"], strict=False).guess_type("a.bar", strict=False))
-    ::snk::mimetypes::MimeTypes* mimetypes_1 = snakehead::init_rooted(mimetypes_obj_1.make(),
+    // L31: print(mimetypes.MimeTypes(["build/std_mimetypes.types"], strict=False).guess_type("a.bar", strict=False))
+    ::snk::mimetypes::MimeTypes* mimetypes_1 = snakehead::init_rooted(mimetypes_obj_2.make(),
                                                                       std::variant<snakehead::list<snakehead::str>,
                                                                       std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::str>{"build/std_mimetypes.types"}},
                                                                       false);
-    snakehead::shadow::root<21>(snk_roots_, mimetypes_1);
-    SNK_CHECK(28);
+    snakehead::shadow::root<26>(snk_roots_, mimetypes_1);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
-    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_7 = mimetypes_1->guess_type("a.bar",
+    std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_8 = mimetypes_1->guess_type("a.bar",
                                                                                                                                                  false);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    SNK_CHECK(28);
-    snakehead::print(guess_type_7);
+    snakehead::shadow::unroot<26>(snk_roots_);
+    SNK_CHECK(31);
+    snakehead::print(guess_type_8);
     snakehead::shadow::safe_point();
     ::snk::mimetypes::init(std::variant<snakehead::list<snakehead::str>,
                            std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(29);
-    snakehead::print(::snk::mimetypes::inited, ::snk::mimetypes::types_map[".py"], ::snk::mimetypes::encodings_map[".gz"], ::snk::mimetypes::suffix_map[".tgz"],
+    SNK_CHECK(32);
+    snakehead::print(::snk::mimetypes::inited, ::snk::mimetypes::types_map.contains(".py"), ::snk::mimetypes::encodings_map[".gz"], ::snk::mimetypes::suffix_map[".tgz"],
             snakehead::line_arg(::snk::mimetypes::common_types[".pic"]), snakehead::len(::snk::mimetypes::knownfiles));
     snakehead::shadow::safe_point();
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*,
                       snakehead::str>{std::in_place_index<1>, "build/std_mimetypes.types"});
-    SNK_CHECK(33);
+    SNK_CHECK(36);
 }
 
 // std_mimetypes.py's top, which the initialisation runs.
@@ -275,7 +307,7 @@ void snk_h_top()
     ::snk::os::snk_h_init();
     SNK_CHECK(4);
     ::snk::std_mimetypes::main();
-    SNK_CHECK(36);
+    SNK_CHECK(39);
 }
 
 // The module's initialisation (std_mimetypes.py's top): it runs once, at the first import of the module (again after one that raised).

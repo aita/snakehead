@@ -2724,14 +2724,14 @@ l 765 775
 823 116 lzma.compress(b"", 2**40)
 831 117 print("no error")
 l 725 832
-834 119 print(turn, type(e).__name__, e)
+834 120 print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
 l 833 836
 837 85 try:
 f 140 840 28 main
 843 3 import lzma
 850 4 import random
-852 122 HELLO_XZ = "fd377a585a000004e6d6b4460200210116000000742fe5a301000468656c6c6f00000000b137b9dbe5da1e9b00011d05b82d80af1fb6f37d010000000004595a"
-853 123 HELLO_ALONE = "5d00008000ffffffffffffffff00341949ee8e6821ffffffb9e00000"
-854 125 main()
+852 123 HELLO_XZ = "fd377a585a000004e6d6b4460200210116000000742fe5a301000468656c6c6f00000000b137b9dbe5da1e9b00011d05b82d80af1fb6f37d010000000004595a"
+853 124 HELLO_ALONE = "5d00008000ffffffffffffffff00341949ee8e6821ffffffb9e00000"
+854 126 main()
 f 844 856 1 <module>
 859 3 import lzma
