@@ -199,6 +199,8 @@ PROGRAMS += [
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
+    # dynamic code of a program with threads sets a typed object's fields that were not set yet
+    ("dynunset", "tests/modules/dynunset/dynunset.py", "tests/modules/dynunset/dynunset.py", []),
     # ints past 64 bits where the runtime reads a machine integer (functions called from a list)
     ("intword", "tests/modules/intword/intword.py", "tests/modules/intword/intword.py", []),
     ("lazyimport", "tests/modules/lazyimport/lazyimport.py", "tests/modules/lazyimport/lazyimport.py", []),
@@ -289,7 +291,12 @@ PROGRAMS += [
     ("dynsigs", "tests/modules/dynsigs/dynsigs.py", "tests/modules/dynsigs/dynsigs.py", []),
     ("dyntuple", "tests/modules/dyntuple/dyntuple.py", "tests/modules/dyntuple/dyntuple.py", []),
     # typed NamedTuples of values only, held and read by dynamic code
+    # typed lists as dynamic code reaches them: a change is seen by typed code or refused
+    ("dynlists", "tests/modules/dynlists/dynlists.py", "tests/modules/dynlists/dynlists.py", []),
+    ("dynlists_tuples", "tests/modules/dynlists/dynlists_tuples.py", "tests/modules/dynlists/dynlists_tuples.py", []),
     ("dynvalues", "tests/modules/dynvalues/dynvalues.py", "tests/modules/dynvalues/dynvalues.py", []),
+    ("dynvalueclasses", "tests/modules/dynvalues/dynvalueclasses.py", "tests/modules/dynvalues/dynvalueclasses.py", []),
+    ("dynvalues_threads", "tests/modules/dynvalues/dynvalues_threads.py", "tests/modules/dynvalues/dynvalues_threads.py", []),
     # a class with methods that give iterators of dicts, beside a dynamic module
     ("dyniters", "tests/modules/dyniters/dyniters.py", "tests/modules/dyniters/dyniters.py", []),
     ("dynfrozen", "tests/modules/dynfrozen/dynfrozen.py", "tests/modules/dynfrozen/dynfrozen.py", []),

@@ -604,14 +604,14 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::_dyn_collections::snk_h_init();
-    ::snk::dynamic_namedtuple::snk_u_Zudyncls_M_ZuZufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_namedtuple::snk_u_Zudyncls_Q_ZuZufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_namedtuple::snk_u_Zudyncls_M_ZuZufields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::pair<snakehead::Any,
+    ::snk::dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::pair<snakehead::Any,
                                                                                                                      snakehead::Any>{snakehead::box(snakehead::str("x")), snakehead::box(snakehead::str("y"))}));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_namedtuple::snk_u_Zudyncls_Q_ZuZufields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::str("k"))}));
+    ::snk::dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::str("k"))}));
     snakehead::shadow::safe_point();
     ::snk::dynamic_namedtuple::main();
     SNK_CHECK(57);

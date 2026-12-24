@@ -1987,12 +1987,9 @@ let add_makers menv classes =
                   (Option.value (Hashtbl.find_opt class_method_calls (meth_key m)) ~default:[])) cls.methods
       end) classes
 
-(* A frozen dataclass whose objects may be held by value. Not one of dynamic code, an object like any
-   other's: an untyped name holds it, with its type and identity. Nor a NamedTuple of a program with
-   dynamic code, of any module: dynamic code takes it as a tuple, through its class's table (Dyn_tables.reached) *)
-let may_be_value (c : cls) =
-  c.frozen && c.base = None && not (c.ckind = CKPlain && Hashtbl.mem Types.dynamic_mods c.cmod)
-  && not (is_namedtuple c && Hashtbl.length Types.dynamic_mods > 0)
+(* A frozen dataclass whose objects may be held by value. Not a class of a dynamic module, whose
+   names are Anys: they keep one object. (A typed module's goes into an Any in a box: snakehead::ValueBox) *)
+let may_be_value (c : cls) = c.frozen && c.base = None && not (Hashtbl.mem dynamic_mods c.cmod)
 
 (* Value structs, decided first from the field annotations alone, before class_members types
    the fields and methods: `T | None` of a value struct is a union (std::variant), of a heap

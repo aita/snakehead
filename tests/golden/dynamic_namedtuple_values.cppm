@@ -55,7 +55,7 @@ struct Q : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::Any snk_u_Zudyncls_P_ZuZufields{};
+inline snakehead::Any snk_u_Zudyncls_PZd_Zufields{};
 
 // L32: def tryit(f, *a, **k):
 snakehead::Any tryit(snakehead::Any f, snakehead::tuple_of<snakehead::Any> _dyn_a,
@@ -132,7 +132,7 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_P_ZuZufields);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_PZd_Zufields);
 }
 
 // dynamic_namedtuple_values.py's top, which the initialisation runs.
@@ -150,7 +150,7 @@ inline const snakehead::dyn::Field snk_dyn_P_fields_[] = {
     {"b", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->b; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->b = snakehead::stored<snakehead::Any>(o, v); }},
 };
 inline const snakehead::dyn::Field snk_dyn_P_attrs_[] = {
-    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple_values::snk_u_Zudyncls_P_ZuZufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple_values::snk_u_Zudyncls_P_ZuZufields = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_P_init_[] = {{"a", 0, false}, {"b", 0, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, nullptr, 0, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<P>(), snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1])))); }, "P.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<P>};

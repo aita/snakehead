@@ -61,7 +61,7 @@ struct Box : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::Any snk_u_Zudyncls_P_ZuZufields{};
+inline snakehead::Any snk_u_Zudyncls_PZd_Zufields{};
 
 // L29: def main():
 void main();
@@ -69,7 +69,7 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_P_ZuZufields);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_PZd_Zufields);
 }
 
 // dynamic_copy_frozen.py's top, which the initialisation runs.
@@ -89,7 +89,7 @@ inline const snakehead::dyn::Field snk_dyn_P_fields_[] = {
     {"z", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->z; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->z = snakehead::stored<snakehead::Any>(o, v); }},
 };
 inline const snakehead::dyn::Field snk_dyn_P_attrs_[] = {
-    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_copy_frozen::snk_u_Zudyncls_P_ZuZufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_copy_frozen::snk_u_Zudyncls_P_ZuZufields = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}, {"ys", 0, false}, {"any", 0, false}, {"z", 0, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 4, nullptr, 0, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<P>(), snakehead::dyn::to_int(a[0]), snakehead::dyn::to_list_int(a[1]), a[2], (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::str>("z") : snakehead::dyn::to_str(a[3]))))); }, "P.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<P>};

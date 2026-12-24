@@ -459,9 +459,9 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::copy::snk_h_init();
     ::snk::_dyn_collections::snk_h_init();
-    ::snk::dynamic_copy_frozen::snk_u_Zudyncls_P_ZuZufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_copy_frozen::snk_u_Zudyncls_P_ZuZufields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<snakehead::Any,
+    ::snk::dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<snakehead::Any,
                                                                                                                       snakehead::Any,
                                                                                                                       snakehead::Any,
                                                                                                                       snakehead::Any>{snakehead::box(snakehead::str("x")), snakehead::box(snakehead::str("ys")), snakehead::box(snakehead::str("any")), snakehead::box(snakehead::str("z"))}));

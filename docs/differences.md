@@ -107,6 +107,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   during the merge is not the "dict mutated during update" it is in CPython.
 - In dynamic code, the TypeError of a static method given too many arguments counts one more than CPython's
   on both sides ("takes 2 positional arguments but 3 were given"), as if it had a `self`.
+- On the C++ path, a frozen dataclass or NamedTuple of a typed module whose fields are all values (ints, floats, bools)
+  is held by value: each time it goes into an `Any` of dynamic code it is an object of its own, so `is` and `id()`
+  tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
+- A bool that dynamic code gives to typed code as an `int` (an argument, a field, an item of a `list[int]`) arrives
+  as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
+- `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises
+  TypeError; here it is done, and the test goes on with the resized bytearray. (`b.find()`, `b.insert()`, `b[x]` and
+  the others are CPython's.)
 - CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
   object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
 - On the VM, an iterator of `map()` or `filter()` of typed code whose function raised StopIteration is over: a later
@@ -131,6 +139,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   a field of its object, a list of dynamic code passed as a `list[int]`. No error says so, but for a
   typed list read from an object's field, whose change through the copy is a `TypeError`. A
   `list[Any]` is not copied.
+- What typed code gives dynamic code as a `list[int] | None`, and each list an `Iterator[list[str]]` gives it, is such a
+  copy too, without an error where it is changed. A list within a list or a tuple (`list[list[int]]`,
+  `tuple[list[int], int]`) is a `TypeError` on the C++ path; the VM gives a copy of the one a tuple holds.
 - An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
   taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
   where CPython raises `TypeError` (the class has none).

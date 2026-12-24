@@ -145,8 +145,8 @@ struct Y : X {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::Any snk_u_Zudyncls_D_Zuz{};
-inline snakehead::Any snk_u_Zudyncls_N_ZuZufields{};
+inline snakehead::Any snk_u_Zudyncls_DZd_z{};
+inline snakehead::Any snk_u_Zudyncls_NZd_Zufields{};
 
 // L67: def main():
 void main();
@@ -154,8 +154,8 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_D_Zuz);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_N_ZuZufields);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_DZd_z);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_NZd_Zufields);
 }
 
 // dynamic_class_call_errors.py's top, which the initialisation runs.
@@ -190,7 +190,7 @@ inline const bool snk_dyn_C_registered_ = snakehead::dyn::register_class(&snk_dy
 
 // the names of class D for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_D_attrs_[] = {
-    {"z", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_class_call_errors::snk_u_Zudyncls_D_Zuz; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_class_call_errors::snk_u_Zudyncls_D_Zuz = snakehead::stored_global<snakehead::Any>(v); }},
+    {"z", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_class_call_errors::snk_u_Zudyncls_DZd_z; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = snakehead::stored_global<snakehead::Any>(v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_D_init_[] = {{"x", 0, false}, {"y", 0, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, nullptr, 0, snk_dyn_D_attrs_, 1, nullptr, snk_dyn_D_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<D>(), a[0], (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(2))) : a[1])))); }, "C.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<D>};
@@ -244,7 +244,7 @@ inline const snakehead::dyn::Field snk_dyn_N_fields_[] = {
     {"b", [](snakehead::Object* o) -> snakehead::Any { return static_cast<N*>(o)->b; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<N*>(o)->b = snakehead::stored<snakehead::Any>(o, v); }},
 };
 inline const snakehead::dyn::Field snk_dyn_N_attrs_[] = {
-    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_class_call_errors::snk_u_Zudyncls_N_ZuZufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_class_call_errors::snk_u_Zudyncls_N_ZuZufields = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_N_init_[] = {{"a", 0, false}, {"b", 0, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 2, nullptr, 0, snk_dyn_N_attrs_, 1, nullptr, snk_dyn_N_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<N>(), snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(0))) : a[1])))); }, "N.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<N>};

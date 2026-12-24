@@ -1808,7 +1808,7 @@ Any data_tuple(const Any& v, const ClassTable* t, std::uint8_t method)
 bool defines(const Any& v, const char* name) { return has_table(v) && find_member(v, name).method != nullptr; }
 const ClassTable* namedtuple_table(const Any& a)
 {
-    if (nclass_tables == 0 || a.object() == nullptr || a.kind() != Kind::Class)
+    if (nclass_tables == 0 || a.object() == nullptr || (a.kind() != Kind::Class && a.kind() != Kind::Value))
         return nullptr;
     for (const Descriptor* d = a.type(); d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_tuple_bit) != 0)
@@ -5136,6 +5136,9 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return r;
         if (name == "trunc")
             type_error(std::string("type ") + type_name(x[0]) + " doesn't define __trunc__ method");
+        // (float() reads a str too)
+        if (!has_table(x[0]) || (find_member(x[0], "__float__").method == nullptr && find_member(x[0], "__index__").method == nullptr))
+            type_error(std::string("must be real number, not ") + type_name(x[0]));
         return builtin(s, std::initializer_list<Any>{eval(Op::Float, "", {x[0]})}.begin(), 1);
     }
     if (name == "ord") {

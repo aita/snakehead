@@ -1,77 +1,77 @@
 snakehead-sourcemap 1
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
-32 570 class NamedTupleBase:
+32 594 class NamedTupleBase:
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
-29 577 def _values(self):
-34 578 return tuple([getattr(self, name) for name in self._fields])
-83 580 def __len__(self):
-89 581 return len(self._fields)
-100 583 def __iter__(self):
-106 584 return iter(self._values())
-115 586 def __getitem__(self, i):
-122 587 return self._values()[i]
-131 589 def __contains__(self, value):
-138 590 return value in self._values()
-148 592 def __repr__(self):
-159 593 return type(self).__name__ + "(" + ", ".join([f"{name}={getattr(self, name)!r}" for name in self._fields]) + ")"
-214 595 def __hash__(self):
-223 596 return hash(self._values())
-242 598 def __eq__(self, other):
-253 599 if not isinstance(other, tuple):
-260 600 return NotImplemented
-267 601 return self._values() == tuple(other)
-285 603 def __lt__(self, other):
-295 604 if not isinstance(other, tuple):
-301 605 return NotImplemented
-307 606 return self._values() < tuple(other)
-320 608 def __le__(self, other):
-328 609 if not isinstance(other, tuple):
-334 610 return NotImplemented
-340 611 return self._values() <= tuple(other)
-353 613 def __gt__(self, other):
-361 614 if not isinstance(other, tuple):
-367 615 return NotImplemented
-373 616 return self._values() > tuple(other)
-386 618 def __ge__(self, other):
-394 619 if not isinstance(other, tuple):
-400 620 return NotImplemented
-406 621 return self._values() >= tuple(other)
-419 623 def __add__(self, other):
-429 624 if not isinstance(other, tuple):
-435 625 return NotImplemented
-440 626 return self._values() + tuple(other)
-452 628 def __radd__(self, other):
-460 629 if not isinstance(other, tuple):
-466 630 return NotImplemented
-471 631 return tuple(other) + self._values()
-483 633 def __mul__(self, n):
-492 634 return self._values() * n
-501 636 def __rmul__(self, n):
-508 637 return self._values() * n
-517 639 def index(self, value, *where):
-530 640 return self._values().index(value, *where)
-546 642 def count(self, value):
-553 643 return self._values().count(value)
-563 646 def _make(cls, iterable):
-570 647 "Make a new object from a sequence or iterable"
-573 648 made = cls
-575 649 return made(*iterable)
-588 651 def _asdict(self):
-592 653 return {name: getattr(self, name) for name in self._fields}
-633 655 def _replace(self, /, **kwds):
-646 656 "Return a new object replacing specified fields with new values"
-655 657 values = self._asdict()
-663 658 for name in kwds:
-675 659 if name not in values:
-680 660 raise TypeError(f"Got unexpected field names: {[k for k in kwds if k not in values]!r}")
-719 661 values[name] = kwds[name]
-727 658 for name in kwds:
-728 662 cls = type(self)
-730 663 return cls(**values)
-742 665 def __copy__(self):
-744 666 return self
+29 601 def _values(self):
+34 602 return tuple([getattr(self, name) for name in self._fields])
+83 604 def __len__(self):
+89 605 return len(self._fields)
+100 607 def __iter__(self):
+106 608 return iter(self._values())
+115 610 def __getitem__(self, i):
+122 611 return self._values()[i]
+131 613 def __contains__(self, value):
+138 614 return value in self._values()
+148 616 def __repr__(self):
+159 617 return type(self).__name__ + "(" + ", ".join([f"{name}={getattr(self, name)!r}" for name in self._fields]) + ")"
+214 619 def __hash__(self):
+223 620 return hash(self._values())
+242 622 def __eq__(self, other):
+253 623 if not isinstance(other, tuple):
+260 624 return NotImplemented
+267 625 return self._values() == tuple(other)
+285 627 def __lt__(self, other):
+295 628 if not isinstance(other, tuple):
+301 629 return NotImplemented
+307 630 return self._values() < tuple(other)
+320 632 def __le__(self, other):
+328 633 if not isinstance(other, tuple):
+334 634 return NotImplemented
+340 635 return self._values() <= tuple(other)
+353 637 def __gt__(self, other):
+361 638 if not isinstance(other, tuple):
+367 639 return NotImplemented
+373 640 return self._values() > tuple(other)
+386 642 def __ge__(self, other):
+394 643 if not isinstance(other, tuple):
+400 644 return NotImplemented
+406 645 return self._values() >= tuple(other)
+419 647 def __add__(self, other):
+429 648 if not isinstance(other, tuple):
+435 649 return NotImplemented
+440 650 return self._values() + tuple(other)
+452 652 def __radd__(self, other):
+460 653 if not isinstance(other, tuple):
+466 654 return NotImplemented
+471 655 return tuple(other) + self._values()
+483 657 def __mul__(self, n):
+492 658 return self._values() * n
+501 660 def __rmul__(self, n):
+508 661 return self._values() * n
+517 663 def index(self, value, *where):
+530 664 return self._values().index(value, *where)
+546 666 def count(self, value):
+553 667 return self._values().count(value)
+563 670 def _make(cls, iterable):
+570 671 "Make a new object from a sequence or iterable"
+573 672 made = cls
+575 673 return made(*iterable)
+588 675 def _asdict(self):
+592 677 return {name: getattr(self, name) for name in self._fields}
+633 679 def _replace(self, /, **kwds):
+646 680 "Return a new object replacing specified fields with new values"
+655 681 values = self._asdict()
+663 682 for name in kwds:
+675 683 if name not in values:
+680 684 raise TypeError(f"Got unexpected field names: {[k for k in kwds if k not in values]!r}")
+719 685 values[name] = kwds[name]
+727 682 for name in kwds:
+728 686 cls = type(self)
+730 687 return cls(**values)
+742 689 def __copy__(self):
+744 690 return self
 762 0 
-765 575 _fields = ()
+765 599 _fields = ()
 769 0 
 file dynamic_namedtuple.cppm dynamic_namedtuple.py
 22 10 class F:

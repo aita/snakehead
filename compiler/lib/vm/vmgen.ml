@@ -4337,6 +4337,10 @@ let emit_class (c : cls) =
     List.filter_map (fun (f : field) -> if keep f && not f.fopts.finitvar then Some (index_of f.fname) else None) (generic_of dc).dfields in
   let repr_gen = generated (fun g -> g.drepr) "__repr__" in
   let eq_gen = generated (fun g -> g.deq) "__eq__" in
+  (* a NamedTuple with an __eq__ of its own, or one below it: a tuple of its fields all the same *)
+  let own_eq_tuple =
+    let rec nearest (x : cls) = if is_namedtuple x then Some x else match x.base with Some b when not b.cbuiltin -> nearest b | _ -> None in
+    if eq_gen = None then nearest c else None in
   (* the generated __hash__ (eq and frozen, or unsafe_hash): its eq fields' as a tuple's *)
   let hash_gen = match eq_gen with
     | Some x -> ((generic_of x).dhash || Hir.is_namedtuple x) && generated (fun g -> g.deq) "__hash__" <> None
@@ -4368,15 +4372,17 @@ let emit_class (c : cls) =
     let names = Semantic.Unset.vars_order g in
     let all = List.filter (fun (n, _) -> n.[0] <> '<') fields in
     if List.sort Stdlib.compare names = List.sort Stdlib.compare (List.map fst all) then Some (List.map index_of names) else None in
-  Buffer.add_uint8 b ((if repr_gen <> None then 1 else 0) lor (if eq_gen <> None then 2 else 0) lor (if closed then 4 else 0)
+  Buffer.add_uint8 b ((if repr_gen <> None then 1 else 0) lor (if eq_gen <> None || own_eq_tuple <> None then 2 else 0) lor (if closed then 4 else 0)
                       lor (if slots c then 8 else 0) lor (if order <> None then 16 else 0) lor (if hash_gen then 32 else 0)
                       lor (if List.exists (fun (k : cls) -> k.dataclass && k.frozen) (Semantic.Unset.chain c) then 64 else 0)
                       lor (if facts_needed then 128 else 0));
   let write_fields dc bits keep = Option.iter (fun dc -> let l = gen_fields dc keep in u32 b (List.length l lor bits dc); List.iter (u32 b) l) dc in
   write_fields repr_gen (fun _ -> 0) (fun f -> f.fopts.frepr);
   (* (the count's bit 30: @dataclass(order=True), for a comparison of dynamic code; image version 23;
-     bit 29: a NamedTuple, which dynamic code takes as a tuple too; image version 26) *)
+     bit 29: a NamedTuple, which dynamic code takes as a tuple too; bit 28: one whose == is its class's own,
+     so that these are its fields only; image version 26) *)
   write_fields eq_gen (fun x -> (if (generic_of x).dorder then 1 lsl 30 else 0) lor (if is_namedtuple x then 1 lsl 29 else 0)) (fun f -> f.fopts.fcompare);
+  write_fields own_eq_tuple (fun _ -> 3 lsl 28) (fun _ -> true);
   (match order with Some l -> u32 b (List.length l); List.iter (u32 b) l | None -> ());
   (* reflect.set()'s facts of each field: its fixed width (0 i8 ... 7 u64, 8 f32, 9 f64; 255
      none) and whether its class body annotates it (a dataclass's field) *)

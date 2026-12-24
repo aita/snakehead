@@ -382,13 +382,13 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::_dyn_collections::snk_h_init();
-    ::snk::dynamic_class_call_errors::snk_u_Zudyncls_D_Zuz = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_class_call_errors::snk_u_Zudyncls_N_ZuZufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_class_call_errors::snk_u_Zudyncls_D_Zuz = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(1)));
+    ::snk::dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(1)));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_class_call_errors::snk_u_Zudyncls_N_ZuZufields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::pair<snakehead::Any,
+    ::snk::dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::pair<snakehead::Any,
                                                                                                                             snakehead::Any>{snakehead::box(snakehead::str("a")), snakehead::box(snakehead::str("b"))}));
     snakehead::shadow::safe_point();
     ::snk::dynamic_class_call_errors::main();

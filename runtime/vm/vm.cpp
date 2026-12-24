@@ -4956,6 +4956,10 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                     c->namedtuple = true;
                     n &= ~(1u << 29);
                 }
+                if (which == 1 && (n & (1u << 28)) != 0) {   // (its __eq__ is its class's own)
+                    c->dataclass_eq = false;
+                    n &= ~(1u << 28);
+                }
                 for (std::uint32_t j = 0; j < n && r.error == nullptr; j++) {
                     const std::uint32_t k = r.u32();
                     if (k >= nfl)

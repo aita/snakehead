@@ -25,4 +25,4 @@ class NamedTupleBase: heap
   def _replace(_dyn_kwds: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, _dyn_kwds
   def __copy__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; noalloc; escapes self
 def $init() -> None: noalloc
-cpp-interface aca35a9ac5e33fb5ed3a6aca19f33372
+cpp-interface 963bdaddc4cf4dc4bc8788f002d98d9a

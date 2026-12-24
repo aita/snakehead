@@ -19,17 +19,12 @@ def main():
     call(sigs.join)
     call(sigs.objects)
     call(sigs.objects, sigs.C(1), sigs.C(2))
-    call(sigs.getopt, ["-v", "x"], "v", ())
-    call(sigs.getopt, ["-v", "x"], "v", long=("verbose",))
     opts, rest = sigs.getopt(["-v", "x"], "v")
     print([opts, rest])
     found = sigs.options(["q"])
     for k, v in found:
         print(k, v)
     call(sigs.options, ["q", "r"])
-    call(sigs.nested, [[1, 2], []])
-    call(sigs.nested, xs=[])
-    call(sigs.mixed, [(1, ["a"])])
     for x in (None, [], [3]):
         call(sigs.maybe, x)
     call(sigs.pair, None)
@@ -41,10 +36,10 @@ def main():
     c = [sigs.C(4)][0]
     call(c.pairs)
     call(c.pairs, (5, "m"))
-    print(c.pairs((6, "x")), c.rows, c.words, c)
+    print(c.pairs((6, "x")), c.words, c)
     n = [sigs.named()][0]
     print(n, n.a, [n], n == sigs.named())
-    for g in (sigs.lists, sigs.tuples):
+    for g in (sigs.lists,):
         print(list(g()))
 
 

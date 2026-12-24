@@ -25,7 +25,7 @@ import snakehead;
 
 export namespace snk::_dyn_collections {
 
-// L570: class NamedTupleBase:
+// L594: class NamedTupleBase:
 // The base of a NamedTuple and of what namedtuple() makes (Dynamic.named_tuples): a tuple of its
 // fields, which `_fields` names. isinstance(p, tuple) is True of one, which the runtime knows by this
 // class, and its fields cannot be set.
@@ -35,72 +35,72 @@ struct NamedTupleBase : snakehead::Object {
     snakehead::Any dyn_attrs_{};
     static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
 
-    // L577: def _values(self):
+    // L601: def _values(self):
     snakehead::Any _values();
 
-    // L580: def __len__(self):
+    // L604: def __len__(self):
     SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
-    // L583: def __iter__(self):
+    // L607: def __iter__(self):
     SNK_SMALL snakehead::Any snk_u_ZuZuiter_Zu();
 
-    // L586: def __getitem__(self, i):
+    // L610: def __getitem__(self, i):
     SNK_SMALL snakehead::Any snk_u_ZuZugetitem_Zu(snakehead::Any i);
 
-    // L589: def __contains__(self, value):
+    // L613: def __contains__(self, value):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::Any value);
 
-    // L592: def __repr__(self):
+    // L616: def __repr__(self):
     snakehead::str repr_();
 
-    // L595: def __hash__(self):
+    // L619: def __hash__(self):
     snakehead::Int hash_();
 
-    // L598: def __eq__(self, other):
+    // L622: def __eq__(self, other):
     bool eq_(snakehead::Any other);
 
-    // L603: def __lt__(self, other):
+    // L627: def __lt__(self, other):
     SNK_SMALL bool snk_u_ZuZult_Zu(snakehead::Any other);
 
-    // L608: def __le__(self, other):
+    // L632: def __le__(self, other):
     SNK_SMALL bool snk_u_ZuZule_Zu(snakehead::Any other);
 
-    // L613: def __gt__(self, other):
+    // L637: def __gt__(self, other):
     SNK_SMALL bool snk_u_ZuZugt_Zu(snakehead::Any other);
 
-    // L618: def __ge__(self, other):
+    // L642: def __ge__(self, other):
     SNK_SMALL bool snk_u_ZuZuge_Zu(snakehead::Any other);
 
-    // L623: def __add__(self, other):
+    // L647: def __add__(self, other):
     SNK_SMALL snakehead::Any operator+(snakehead::Any other);
 
-    // L628: def __radd__(self, other):
+    // L652: def __radd__(self, other):
     SNK_SMALL snakehead::Any snk_u_ZuZuradd_Zu(snakehead::Any other);
 
-    // L633: def __mul__(self, n):
+    // L657: def __mul__(self, n):
     SNK_SMALL snakehead::Any operator*(snakehead::Any n);
 
-    // L636: def __rmul__(self, n):
+    // L660: def __rmul__(self, n):
     SNK_SMALL snakehead::Any snk_u_ZuZurmul_Zu(snakehead::Any n);
 
-    // L639: def index(self, value, *where):
+    // L663: def index(self, value, *where):
     SNK_SMALL snakehead::Any index(snakehead::Any value,
                                    snakehead::tuple_of<snakehead::Any> _dyn_where);
 
-    // L642: def count(self, value):
+    // L666: def count(self, value):
     SNK_SMALL snakehead::Any count(snakehead::Any value);
 
-    // L646: def _make(cls, iterable):
+    // L670: def _make(cls, iterable):
     SNK_SMALL snakehead::Any _make(snakehead::Any iterable);
 
-    // L651: def _asdict(self):
+    // L675: def _asdict(self):
     // Return a new dict which maps field names to their values.
     snakehead::Any _asdict();
 
-    // L655: def _replace(self, /, **kwds):
+    // L679: def _replace(self, /, **kwds):
     snakehead::Any _replace(snakehead::dict<snakehead::str, snakehead::Any> _dyn_kwds);
 
-    // L665: def __copy__(self):
+    // L689: def __copy__(self):
     SNK_SMALL snakehead::Any snk_u_ZuZucopy_Zu();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -108,12 +108,12 @@ struct NamedTupleBase : snakehead::Object {
 inline std::uint64_t hash_key(NamedTupleBase* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(NamedTupleBase* a, NamedTupleBase* b) { return snakehead::py_eq(a, b); }
 
-inline snakehead::Any snk_u_Zudyncls_NamedTupleBase_ZuZufields{};
+inline snakehead::Any snk_u_Zudyncls_NamedTupleBaseZd_Zufields{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_NamedTupleBase_ZuZufields);
+    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_NamedTupleBaseZd_Zufields);
 }
 
 // ../../stdlib/_dyn_collections.py's top, which the initialisation runs.
@@ -163,7 +163,7 @@ inline const snakehead::dyn::Method snk_dyn_NamedTupleBase_methods_[] = {
     {"__copy__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<NamedTupleBase*>(o)->snk_u_ZuZucopy_Zu(); }},
 };
 inline const snakehead::dyn::Field snk_dyn_NamedTupleBase_attrs_[] = {
-    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::_dyn_collections::snk_u_Zudyncls_NamedTupleBase_ZuZufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::_dyn_collections::snk_u_Zudyncls_NamedTupleBase_ZuZufields = snakehead::stored_global<snakehead::Any>(v); }},
+    {"_fields", [](snakehead::Object* ) -> snakehead::Any { return ::snk::_dyn_collections::snk_u_Zudyncls_NamedTupleBaseZd_Zufields; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::_dyn_collections::snk_u_Zudyncls_NamedTupleBaseZd_Zufields = snakehead::stored_global<snakehead::Any>(v); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_NamedTupleBase_{&NamedTupleBase::descriptor, nullptr, 0, snk_dyn_NamedTupleBase_methods_, 22, snk_dyn_NamedTupleBase_attrs_, 1, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<NamedTupleBase*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<NamedTupleBase>())); }, "NamedTupleBase", 0, nullptr, 0, &snakehead::dyn::clone_object<NamedTupleBase>};
 inline const bool snk_dyn_NamedTupleBase_registered_ = snakehead::dyn::register_class(&snk_dyn_NamedTupleBase_);
