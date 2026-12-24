@@ -87,7 +87,7 @@ Protocols, Protocols with several bases and defaults in a Protocol's method, all
 | `Sum`, `Product` | `sum(xs, start)`, `math.prod` | no: `Additive` and a start |
 | `Zero`, `One` | nothing | no: pass the value |
 | `Default` | a class is a function of no arguments: `fill(int, 3)`, `make: Callable[[], T]` | no type: works today |
-| `FromStr`, `TryFrom` | a classmethod `parse(cls, s)`, given as a value: `read_all(Color.parse, text)` | no type: works today, except that `int` and `float` cannot be given for a `Callable[[str], T]`: **0.3** |
+| `FromStr`, `TryFrom` | a classmethod `parse(cls, s)`, given as a value: `read_all(Color.parse, text)` | no type: works, `int` and `float` given for a `Callable[[str], T]` too |
 | `From`, `Into` | a constructor or a classmethod | no: implicit conversion is what types prevent |
 | `Display`, `Debug` | `__str__`, `__repr__`, always there | no; printing a T without a bound is refused today: allow it, 0.4 |
 | `Clone` | `copy.copy`, `dataclasses.replace` | no: both work today |
@@ -138,7 +138,7 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 
 | | Items |
 |---|---|
-| **0.3** | `Ordered` (built), and the text for it as a plain type; `total_ordering` (built); `int` and `float` as `Callable[[str], T]`; Protocols with several bases; `Hashable`, `Iterable`, `Mapping`, `Sequence`, each as section 1 says; `Numeric` as a closed list |
+| **0.3** | `Ordered` (built), and the text for it as a plain type; `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases; `Hashable`, `Iterable`, `Mapping`, `Sequence`, each as section 1 says; `Numeric` as a closed list |
 | **with files** | `io.Reader`, `io.Writer`, `Seekable`, `Closable`, `LineReader`, `ReadSeeker`; generic Protocols, defaults in them |
 | **0.4** | operators on an open T and `Additive`; `Sized` and its kin; `SupportsInt` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
 | **no** | everything marked so above |

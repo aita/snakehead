@@ -7054,11 +7054,11 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
     | None, Some (GFunc { fast = { type_params = _ :: _; _ }; _ }) -> true | _ -> false in
   (* a class for a Callable parameter (defaultdict(int, ...)): what it makes, where that is known *)
   let class_fn n pt = match pt with
-    | (TFunc (_, r) | TOptional (TFunc (_, r))) when class_as_callable fs n ->
+    | (TFunc (ps, r) | TOptional (TFunc (ps, r))) when class_as_callable fs n ->
       let made = match n with
         | "int" -> Some TInt | "float" -> Some TFloat | "str" -> Some TStr | "bool" -> Some TBool
         | _ -> (match global_of fs n with Some (GClass c) when c.tparams = [] -> Some (TClass c) | _ -> None) in
-      (match made with Some t when open_ r -> Some (TFunc ([], t)) | _ -> Some pt)
+      (match made with Some t when open_ r && not (List.exists open_ ps) -> Some (TFunc (ps, t)) | _ -> Some pt)
     | _ -> None in
   let later (_, (i, (a : A.expr), how)) = (match a.desc with
       | A.Name n when class_fn n (pt_of i how) <> None -> open_ (pt_of i how)
