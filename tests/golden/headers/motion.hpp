@@ -12,12 +12,43 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
+#include <variant>
 
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 #include "vectors.hpp"
+
+namespace snk::motion {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using snakehead::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using snakehead::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace snk::motion
 
 namespace snk::motion {
 
@@ -96,22 +127,26 @@ SNK_SMALL bool longer(vectors::Vec* v, vectors::Vec* w);
 // L60: def tracks() -> None:
 void tracks();
 
-// L66: def arithmetic() -> None:
+// L66: def heading() -> None:
+// Properties that may be None, both ways: a pointer, and a std::optional.
+void heading();
+
+// L90: def arithmetic() -> None:
 void arithmetic();
 
-// L86: def in_place() -> None:
+// L110: def in_place() -> None:
 void in_place();
 
-// L109: def equality() -> None:
+// L133: def equality() -> None:
 void equality();
 
-// L126: def numbers() -> None:
+// L150: def numbers() -> None:
 void numbers();
 
-// L134: def unpacking() -> None:
+// L158: def unpacking() -> None:
 void unpacking();
 
-// L159: def main() -> None:
+// L183: def main() -> None:
 SNK_SMALL void main();
 
 }  // namespace snk::motion

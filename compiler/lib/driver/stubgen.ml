@@ -780,7 +780,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
               skip "a host method cannot re-enter script code: make it a host function marked @reenters (SPEC.md 5.2 B19)"
             else
               (* the property's setter: `void set_x(T) noexcept` of the same class, T the
-                 property's type *)
+                 property's type (with optional=True it takes None too, a null pointer) *)
               let setter_lines =
                 match setter with
                 | None -> ""
@@ -794,6 +794,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                   | Some s -> (
                     match (ty (snd (List.hd s.m_params)), ty m.m_ret) with
                     | Ok p, Ok r when p = r ->
+                      let p = if optional then p ^ " | None" else p in
                       let allocates = s.m_allocates_attr
                                       || (match List.assoc_opt sq spec.functions with Some f -> f.allocates | None -> false) in
                       Printf.sprintf "\n    @%s.setter\n    @cpp(%S)\n%s    def %s(self, value: %s) -> None: ...\n" m.m_name sq

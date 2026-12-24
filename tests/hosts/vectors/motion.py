@@ -63,6 +63,30 @@ def tracks() -> None:
     print([text(t.end()) for t in laps], laps[-1].laps, text(Track().end()), text(Loop(3.0).twice()))
 
 
+def heading() -> None:
+    """Properties that may be None, both ways: a pointer, and a std::optional."""
+    body = Body(Vec(0.0, 0.0))
+    print(body.goal is None, body.cap)
+    body.goal = made(2.0) + Vec(1.0, 0.0)
+    body.cap = 1.5
+    for _ in range(4):
+        garbage(5)
+        goal, cap = body.goal, body.cap
+        if goal is None:
+            print("there")
+            continue
+        step = goal - body.pos
+        if cap is not None and step.x > cap:
+            step = step * (cap / step.x)
+            body.cap = cap * 2.0
+        else:
+            body.goal = None
+        body.pos += step
+        print(text(body.pos), body.cap)
+    body.cap = None
+    print(body.goal is None, body.cap is None)
+
+
 def arithmetic() -> None:
     pos, stick = Vec(1.0, 2.0), Vec(0.5, -1.0)
     speed, dt = 100.0, 0.25
@@ -163,6 +187,7 @@ def main() -> None:
     numbers()
     unpacking()
     tracks()
+    heading()
 
 
 if __name__ == "__main__":

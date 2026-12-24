@@ -145,6 +145,7 @@ PROGRAMS = [
     # generated descriptors (tests/vm/hosts/gauge)
     ("points", "tests/hosts/attrs/points.py", "tests/hosts/attrs/points.py", []),
     ("optionals", "tests/hosts/attrs/optionals.py", "tests/hosts/attrs/optionals.py", []),
+    ("nullable", "tests/hosts/attrs/nullable.py", "tests/hosts/attrs/nullable.py", []),
     ("meter", "tests/vm/hosts/gauge/meter.py", "tests/vm/hosts/gauge/meter.py", []),
     # host classes as containers: len(), indexes, loops, `in` (tests/hosts/pads)
     ("players", "tests/hosts/pads/players.py", "tests/hosts/pads/players.py", []),
@@ -333,7 +334,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.p
 PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycles/faults/faults.py", [w]) for w in ("a", "b")]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
-MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "optionals", "boundary"}
+MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "optionals", "nullable", "boundary"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 # the programs against a host header that includes the runtime's C++ headers (its classes derive
 # snakehead::Object): the module form imports the runtime as a module, so the build falls back to

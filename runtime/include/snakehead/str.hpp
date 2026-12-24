@@ -1152,7 +1152,7 @@ SNAKEHEAD_INLINE auto host_optional(const std::variant<T, std::monostate>& v)
 {
     if constexpr (std::is_same_v<T, Int>) {
         if (const Int* x = std::get_if<0>(&v))
-            return std::optional<std::int64_t>(x->value());
+            return std::optional<std::int64_t>(host_int(*x));
         return std::optional<std::int64_t>();
     } else if constexpr (std::is_same_v<T, str>) {
         if (const str* x = std::get_if<0>(&v))

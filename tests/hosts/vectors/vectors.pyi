@@ -121,6 +121,20 @@ class Body:
     @property
     def sets(self) -> int: ...
 
+    @property
+    def goal(self) -> Vec | None: ...
+
+    @goal.setter
+    @cpp("vectors::Body::set_goal")
+    def goal(self, value: Vec | None) -> None: ...
+
+    @property
+    def cap(self) -> float | None: ...
+
+    @cap.setter
+    @cpp("vectors::Body::set_cap")
+    def cap(self, value: float | None) -> None: ...
+
 
 @cpp("vectors::Track")
 class Track:

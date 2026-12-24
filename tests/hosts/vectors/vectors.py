@@ -99,6 +99,8 @@ class Body:
     def __init__(self, pos: Vec | None = None) -> None:
         self._pos = pos
         self._sets = 0
+        self.goal: Vec | None = None
+        self.cap: float | None = None
 
     @property
     def pos(self) -> Vec:

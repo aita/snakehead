@@ -572,7 +572,11 @@ implemented and tested.
   on a name, on `self`, through a field and through a call's result, with the order printed),
   `tests/rejects/host/host_setter_*.py`, and in whole games by
   tests/test_hooks_props.py. `function(optional=True)` writes the
-  result, a pointer to a class of the API, as `T | None`: the host returns null for None. A
+  result, a pointer to a class of the API, as `T | None`: the host returns null for None. A property that may be
+  None may have a setter too, which takes None: with `optional=True` and `setter=` the setter gets a null pointer
+  for it, and `std::optional<X> x()` with `set_x(std::optional<X>)` is `X | None` both ways without `optional=`
+  (`tests/hosts/attrs/nullable.py`). So a setter of an `optional=True` property must take a null pointer. `obj.x op= v`
+  of such a property is an error: read it into a local and test it. A
   property read is not narrowed (each read calls the method again, so `if n.parent is not None:
   n.parent.x` is rejected): read it into a local first. A script subclass's field may not hide
   a host property or method (`self.parent = ...` in `__init__`; CPython would set the host's
