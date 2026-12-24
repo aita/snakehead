@@ -580,8 +580,8 @@ and check_unary fs loc op (a : A.expr) =
     let a = enum_as_value (as_bound (check_expr fs a)) in
     if dyn_any [ a ] || dyn_object a then dyn "pos" TAny loc [ a ] else
     if fixed_int_of a <> None then unwiden a   (* +x keeps the type *)
-    else if a.ty = TInt || a.ty = TFloat then a
-    else if a.ty = TBool then bool_int a   (* +True is the int 1 *)
+    else if a.ty = TFloat then a
+    else if a.ty = TInt || a.ty = TBool then int_of loc a   (* +True is the int 1 *)
     else error loc "unary + on %s is not supported" (ty_name a.ty)
   | A.Not -> mk (Not (check_cond fs a)) TBool loc
   | A.Invert -> (
