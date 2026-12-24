@@ -1086,19 +1086,19 @@ struct SimpleQueue : snakehead::Object {
     T get(bool block = true, std::variant<double, std::monostate> timeout = std::variant<double,
           std::monostate>{std::in_place_index<1>});
 
-    // L422: def put_nowait(self, item: T) -> None:
+    // L423: def put_nowait(self, item: T) -> None:
     // Put an item into the queue without blocking.
     void put_nowait(T item);
 
-    // L426: def get_nowait(self) -> T:
+    // L427: def get_nowait(self) -> T:
     // Remove and return an item from the queue without blocking.
     T get_nowait();
 
-    // L430: def empty(self) -> bool:
+    // L431: def empty(self) -> bool:
     // Return True if the queue is empty, False otherwise (not reliable!).
     bool empty();
 
-    // L434: def qsize(self) -> int:
+    // L435: def qsize(self) -> int:
     // Return the approximate size of the queue (not reliable!).
     snakehead::Int qsize();
 
@@ -1161,22 +1161,22 @@ template <class T> T SimpleQueue<T>::get(bool block, std::variant<double, std::m
     T result = {};
     SNK_ROOTS(snakehead::ctx(), T, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, result);
-    if (timeout.index() != 1 && *std::get_if<0>(&timeout) < 0) {
-        // L405: raise ValueError("'timeout' must be a non-negative number")
+    if (block && timeout.index() != 1 && *std::get_if<0>(&timeout) < 0) {
+        // L406: raise ValueError("'timeout' must be a non-negative number")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("'timeout' must be a non-negative number"))),
-                  405);
+                  406);
     }
     {
         auto snk_held_19 = snakehead::load(_ready);
         snakehead::shadow::root<1>(snk_roots_, snk_held_19);
-        snakehead::with_(snk_fn_, 406, snk_held_19, [&](bool) {
+        snakehead::with_(snk_fn_, 407, snk_held_19, [&](bool) {
             SNK_LIB_FRAME(void);
             if (block) {
                 if (timeout.index() == 1) {
                     while (!(snakehead::load(_queue)->snk_u_ZuZulen_Zu() != 0)) {
                         snakehead::load(_ready)->wait(std::variant<double,
                                                       std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(410);
+                        SNK_CHECK(411);
                     }
                 } else {
                     double endtime = snakehead::time::perf_counter() + *std::get_if<0>(&timeout);
@@ -1187,17 +1187,17 @@ template <class T> T SimpleQueue<T>::get(bool block, std::variant<double, std::m
                         }
                         snakehead::load(_ready)->wait(std::variant<double,
                                                       std::monostate>{std::in_place_index<0>, remaining});
-                        SNK_CHECK(417);
+                        SNK_CHECK(418);
                     }
                 }
             }
             if (!(snakehead::load(_queue)->snk_u_ZuZulen_Zu() != 0)) {
-                // L419: raise Empty
-                SNK_RAISE(snakehead::make<Empty>(), 419);
+                // L420: raise Empty
+                SNK_RAISE(snakehead::make<Empty>(), 420);
             }
-            // L420: return self._queue.popleft()
+            // L421: return self._queue.popleft()
             T popleft_1 = snakehead::load(_queue)->popleft();
-            SNK_CHECK(420);
+            SNK_CHECK(421);
             snakehead::shadow::root<0>(snk_roots_, result = popleft_1);
         });
     }
@@ -1205,34 +1205,34 @@ template <class T> T SimpleQueue<T>::get(bool block, std::variant<double, std::m
     return result;
 }
 
-// L422: def put_nowait(self, item: T) -> None:
+// L423: def put_nowait(self, item: T) -> None:
 // Put an item into the queue without blocking.
 template <class T> void SimpleQueue<T>::put_nowait(T item)
 {
     SNK_LIB_FRAME(void);
     put(item, false, std::variant<double, std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(424);
+    SNK_CHECK(425);
 }
 
-// L426: def get_nowait(self) -> T:
+// L427: def get_nowait(self) -> T:
 // Remove and return an item from the queue without blocking.
 template <class T> T SimpleQueue<T>::get_nowait()
 {
     SNK_LIB_FRAME(T);
-    // L428: return self.get(False)
+    // L429: return self.get(False)
     T get_1 = get(false, std::variant<double, std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(428);
+    SNK_CHECK(429);
     return get_1;
 }
 
-// L430: def empty(self) -> bool:
+// L431: def empty(self) -> bool:
 // Return True if the queue is empty, False otherwise (not reliable!).
 template <class T> bool SimpleQueue<T>::empty()
 {
     return snakehead::load(_queue)->snk_u_ZuZulen_Zu() == 0;
 }
 
-// L434: def qsize(self) -> int:
+// L435: def qsize(self) -> int:
 // Return the approximate size of the queue (not reliable!).
 template <class T> snakehead::Int SimpleQueue<T>::qsize()
 {

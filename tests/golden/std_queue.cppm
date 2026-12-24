@@ -25,13 +25,13 @@ void alone();
 // L39: def orders() -> None:
 void orders();
 
-// L53: def shut() -> None:
+// L60: def shut() -> None:
 void shut();
 
-// L72: def worker() -> None:
+// L79: def worker() -> None:
 void worker();
 
-// L82: def threads() -> None:
+// L89: def threads() -> None:
 void threads();
 
 // The module variables that hold references: roots of the collector.

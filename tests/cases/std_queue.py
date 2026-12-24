@@ -48,6 +48,13 @@ def orders() -> None:
         simple.get_nowait()
     except Empty:
         print("empty")
+    for block in [False, True]:
+        try:
+            simple.get(block, -1.0)
+        except Empty:
+            print("empty")
+        except ValueError as e:
+            print(e)
 
 
 def shut() -> None:

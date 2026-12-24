@@ -401,7 +401,8 @@ class SimpleQueue[T]:
         available, else raise the Empty exception ('timeout' is ignored
         in that case).
         """
-        if timeout is not None and timeout < 0:
+        # (CPython reads the timeout only where it blocks)
+        if block and timeout is not None and timeout < 0:
             raise ValueError("'timeout' must be a non-negative number")
         with self._ready:
             if block:
