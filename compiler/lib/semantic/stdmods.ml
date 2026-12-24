@@ -172,7 +172,7 @@ let trivial_abstract_body (body : A.stmt list) =
    or network modules; no asyncio): what Snakehead offers, or a host API (a stub
    named in snakehead.build), naming no host. *)
 let files = "files and storage come from a host API, a stub named in snakehead.build"
-let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Future`, or use async def and await of a host API's awaitables"
+let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Future` (or ThreadPoolExecutor), or use async def and await of a host API's awaitables"
 
 let unsupported = [
    
@@ -214,6 +214,7 @@ let rec unsupported_imports (body : A.stmt list) : (A.loc * string) list =
   List.concat_map (fun (s : A.stmt) ->
       (match s.s with
        | A.Import aliases -> List.filter_map (fun (a : A.alias) -> Option.map (fun m -> (a.alias_loc, m)) (unsupported_message a.aname)) aliases
+       | A.ImportFrom (Some "concurrent", names, 0) when List.for_all (fun (a : A.alias) -> a.aname = "futures") names -> []
        | A.ImportFrom (Some m, _, 0) -> Option.to_list (Option.map (fun msg -> (s.sloc, msg)) (unsupported_message m))
        | A.FunctionDef f -> unsupported_imports f.body
        | A.ClassDef c -> unsupported_imports c.cbody
@@ -262,7 +263,7 @@ let explain ~file (l : A.loc) msg =
 let check_module_name ~pyname =
   if List.mem (top pyname) [ "io"; "os" ] && not (in_std_module ()) then
     Syntax.Diag.error A.no_loc "this module is named like the CPython module %s, which CPython loads before the program runs (its import gives that one): rename it" (top pyname);
-  if List.mem_assoc (top pyname) unsupported then
+  if List.mem_assoc (top pyname) unsupported && not (in_std_module ()) then
     Syntax.Diag.error A.no_loc "this module is named like the CPython module %s, which Snakehead does not support: rename it" (top pyname)
 
 (* open(): no files. *)

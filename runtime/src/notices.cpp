@@ -59,6 +59,8 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/csv/_writer.py: the behaviour and messages of Modules/_csv.c and Lib/csv.py. Changes: written in the Snakehead subset; named dialects only, no Sniffer.
 - snakehead/stdlib/ipaddress.py: Lib/ipaddress.py (Copyright 2007 Google Inc.; the addresses). Changes: type annotations; the constant networks written as numbers; no networks or interfaces.
 - snakehead/stdlib/queue.py: Lib/queue.py. Changes: type annotations; each class written out; no PriorityQueue.
+- snakehead/stdlib/concurrent/futures/_base.py: Lib/concurrent/futures/_base.py (Copyright 2009 Brian Quinlan. All Rights Reserved. Licensed to PSF under a Contributor Agreement). Changes: type annotations; one class of waiters; the futures locked one after another; those done already in the order given.
+- snakehead/stdlib/concurrent/futures/thread.py: Lib/concurrent/futures/thread.py and _base.py (Copyright 2009 Brian Quinlan. All Rights Reserved. Licensed to PSF under a Contributor Agreement). Changes: type annotations; one lock and a condition in place of a queue and a semaphore; no initializer, no buffersize.
 - snakehead/stdlib/quopri.py: Lib/quopri.py. Changes: type annotations; encodestring() and decodestring() over binascii alone.
 - snakehead/stdlib/logging/__init__.py: a part of Lib/logging/__init__.py's behaviour, with its docstrings. Changes: written for the Snakehead subset; no filters, files or configuration modules.
 - snakehead/stdlib/http/__init__.py: Lib/http/__init__.py. Changes: HTTPStatus and HTTPMethod only, as plain enum classes, the phrases and descriptions in tables.
@@ -78,12 +80,12 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/functools.py: Lib/functools.py (reduce; Copyright (C) 2006 Python Software Foundation) and Modules/_functoolsmodule.c (reduce's docstring). Changes: type annotations; the first element taken with a helper; None for no initial value.
 - snakehead/stdlib/threading.py: Lib/threading.py (Thread's checks and messages, RLock, Condition and Event, with their docstrings) and Modules/_threadmodule.c (Lock's messages). Changes: type annotations; the target's arguments bound when the Thread is made; a Lock's state a field the runtime waits on; the condition's waiters a list; no weak references, daemons, hooks or names of the native thread.
 - snakehead/stdlib/math.py: Modules/mathmodule.c (math_fsum, after Shewchuk and Raymond Hettinger's msum recipe; math_isqrt, Mark Dickinson's algorithm; math_isclose_impl; math_degrees_impl and math_radians_impl; the int functions' argument checks; the functions' docstrings). Changes: written in the Snakehead subset; fsum's partials in a list; isqrt over 64-bit ints, its last test without squaring; the int functions on 64-bit ints.
-- snakehead/stdlib/abc.py: Lib/abc.py (the docstrings of ABC and abstractmethod; Copyright 2007 Google, Inc. All Rights Reserved. Licensed to PSF under a Contributor Agreement). Changes: a Snakehead note where the module is narrower.
+)notice",
+R"notice(- snakehead/stdlib/abc.py: Lib/abc.py (the docstrings of ABC and abstractmethod; Copyright 2007 Google, Inc. All Rights Reserved. Licensed to PSF under a Contributor Agreement). Changes: a Snakehead note where the module is narrower.
 - snakehead/stdlib/operator.py: Modules/_operator.c (the functions' docstrings). Changes: none.
 - snakehead/stdlib/statistics.py: Lib/statistics.py. Changes: written for floats, the exact sums with ints; NormalDist typed, without reflected operators; a Snakehead note where the module is narrower.
 - snakehead/stdlib/time.py: Modules/timemodule.c (the functions' docstrings). Changes: none.
-)notice",
-R"notice(- snakehead/stdlib/io.py: Lib/_pyio.py and Modules/_io/ (fileio.c, bufferedio.c, bytesio.c, textio.c, stringio.c, iobase.c, _iomodule.c: the behaviour, the messages and the public docstrings). Changes: written in the Snakehead subset, with type annotations; the buffers; the system's calls through snakehead.ffi.
+- snakehead/stdlib/io.py: Lib/_pyio.py and Modules/_io/ (fileio.c, bufferedio.c, bytesio.c, textio.c, stringio.c, iobase.c, _iomodule.c: the behaviour, the messages and the public docstrings). Changes: written in the Snakehead subset, with type annotations; the buffers; the system's calls through snakehead.ffi.
 - snakehead/stdlib/errno.py: Modules/errnomodule.c (the docstring). Changes: the numbers read through snakehead.ffi; those that Linux, macOS and Windows all have.
 - snakehead/stdlib/ntpath.py: Lib/ntpath.py and Lib/genericpath.py. Changes: type annotations; strs alone; expandvars() by hand; realpath() asks the system for the final path; no isdevdrive.
 - snakehead/stdlib/os/__init__.py: Lib/os.py and Modules/posixmodule.c (the behaviour and the docstrings). Changes: type annotations; str paths alone; walk() by a list of what is left; scandir() reads the directory whole; no processes, users or dir_fd.
@@ -145,7 +147,8 @@ National Research Initiatives (CNRI, see https://www.cnri.reston.va.us)
 in Reston, Virginia where he released several versions of the
 software.
 
-In May 2000, Guido and the Python core development team moved to
+)notice",
+R"notice(In May 2000, Guido and the Python core development team moved to
 BeOpen.com to form the BeOpen PythonLabs team.  In October of the same
 year, the PythonLabs team moved to Digital Creations, which became
 Zope Corporation.  In 2001, the Python Software Foundation (PSF, see
@@ -155,8 +158,7 @@ Zope Corporation was a sponsoring member of the PSF.
 
 All Python releases are Open Source (see https://opensource.org for
 the Open Source Definition).  Historically, most, but not all, Python
-)notice",
-R"notice(releases have also been GPL-compatible; the table below summarizes
+releases have also been GPL-compatible; the table below summarizes
 the various releases.
 
     Release         Derived     Year        Owner       GPL-
@@ -386,7 +388,8 @@ provided that the above copyright notice appear in all copies and that
 both that copyright notice and this permission notice appear in
 supporting documentation, and that the name of Stichting Mathematisch
 Centrum or CWI not be used in advertising or publicity pertaining to
-distribution of the software without specific, written prior
+)notice",
+R"notice(distribution of the software without specific, written prior
 permission.
 
 STICHTING MATHEMATISCH CENTRUM DISCLAIMS ALL WARRANTIES WITH REGARD TO
@@ -398,8 +401,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ZERO-CLAUSE BSD LICENSE FOR CODE IN THE PYTHON DOCUMENTATION
-)notice",
-R"notice(----------------------------------------------------------------------
+----------------------------------------------------------------------
 
 Permission to use, copy, modify, and/or distribute this software for any
 purpose with or without fee is hereby granted.
@@ -627,7 +629,8 @@ The str methods' tables (case mappings and character properties, Unicode 16.0.0)
 from the Unicode Character Database, through CPython's str methods.
 
 What is used, from where, and what was changed:
-- snakehead/runtime/src/core_unicode.cpp: the Unicode Character Database 16.0.0, as CPython 3.14's str methods give it. Changes: tables generated by snakehead/tools/unicode_tables.py.
+)notice",
+R"notice(- snakehead/runtime/src/core_unicode.cpp: the Unicode Character Database 16.0.0, as CPython 3.14's str methods give it. Changes: tables generated by snakehead/tools/unicode_tables.py.
 
 UNICODE LICENSE V3
 
@@ -643,8 +646,7 @@ DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
 
 Permission is hereby granted, free of charge, to any person obtaining a
 copy of data files and any associated documentation (the "Data Files") or
-)notice",
-R"notice(software and any associated documentation (the "Software") to deal in the
+software and any associated documentation (the "Software") to deal in the
 Data Files or Software without restriction, including without limitation
 the rights to use, copy, modify, merge, publish, distribute, and/or sell
 copies of the Data Files or Software, and to permit persons to whom the

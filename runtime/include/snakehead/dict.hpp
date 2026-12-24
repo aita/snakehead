@@ -2484,6 +2484,17 @@ public:
         o_->table.clear();
     }
 
+    // its items as they lie in it (a set of a thread pool's Futures, whose order says nothing in CPython either)
+    list<T> items() const
+    {
+        std::vector<T> found;
+        each_([&](const T& item) { found.push_back(item); });
+        list<T> out;
+        for (const T& item : found)
+            out.append(item);
+        return out;
+    }
+
     // sorted(s): the one way to walk a set
     list<T> sorted() const
     {

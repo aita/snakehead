@@ -36,8 +36,17 @@ let view_list (x : expr) =
       (TList (dview_elt w k v)) x.loc [ x ]
   | _ -> x
 
+let is_pool_future (c : cls) =
+  (match c.origin with Some g -> g | None -> c).cname = "Future" && Hashtbl.find_opt mod_pynames c.cmod = Some "concurrent.futures._base"
+
 (* The same for a dict view: its elements as a list (view_list). *)
-let as_seq (x : expr) = match x.ty with TDictView _ -> view_list x | _ -> as_seq_tuple x
+let as_seq (x : expr) = match x.ty with
+  | TDictView _ -> view_list x
+  (* a set of a thread pool's Futures (what wait() gives), which has no other order: CPython's is that of their
+     addresses, another at each run *)
+  | TSet (TClass c as t) when is_pool_future c ->
+    Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:(Some "allocates a list") ~writes:false ~fails:false "items") (TList t) x.loc [ x ]
+  | _ -> as_seq_tuple x
 
 (* A dict where its keys are taken at once (list(d), sorted(d), tuple(d), set(d), min(d)...): the
    list of its keys, as iterating the dict gives them (its keys view's list, view_list). *)
@@ -513,6 +522,8 @@ let rec ann_ty menv (e : A.expr) : ty =
       error e.loc "%s takes %d type argument(s), not %d" n (List.length g.tparams) (List.length args);
     let tys = List.map (fun (a : A.expr) ->
         let t = ann_ty menv a in
+        (* (a thread pool's Future[None]: a Future[Any], which gives None) *)
+        let t = if t = TNone && is_pool_future g then TAny else t in
         if t = TNone then error a.loc "None as a type argument is not supported yet";
         t) args in
     (* each argument meets its parameter's bound or constraints (a type parameter of the code

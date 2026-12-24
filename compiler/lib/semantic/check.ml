@@ -349,6 +349,8 @@ let settling uses f =
   settles := uses @ saved;
   Fun.protect ~finally:(fun () -> settles := saved) f
 
+let pool_module = "concurrent.futures.thread"
+
 (* gc's, of stdlib/gc.py *)
 let gc_function name (f : func) = f.fmod = "gc" && f.name = name && Stdmods.is_std_module "gc" && !cur_mod <> "gc"
 let collected_count loc =
@@ -6372,6 +6374,11 @@ and enum_class_value fs (v : expr) =
 
 (* Whether a call of struct's is typed code's: the module's own functions, which read a format when
    they run, call one another, and dynamic code calls them *)
+(* the module of stdlib/'s ThreadPoolExecutor, where [c] is it or derives from it *)
+and thread_pool (c : cls) =
+  let g = generic_of c in
+  if g.cname = "ThreadPoolExecutor" && Hashtbl.find_opt mod_pynames g.cmod = Some pool_module && Stdmods.is_std_module g.cmod then Some g.cmod
+  else Option.bind c.base thread_pool
 and struct_module m = Hashtbl.find_opt mod_pynames m = Some "struct" && Stdmods.is_std_module m
 and struct_typed m = struct_module m && !cur_mod <> m && not (dynamic_now ())
 
@@ -6988,6 +6995,32 @@ and base_method_call fs loc (b : cls) (m : meth) _attr args kws =
       call_rt (runtime ~allocates:nothing ~level:Pure (CFunc Dunders.undeclined)) TBool loc [ call TBool ]
     else call (member_ty b m.msig.ret)
 
+(* ThreadPoolExecutor's submit(f, a, b) and map(f, xs): _submit2 and _map1 of stdlib/concurrent/futures/thread.py,
+   generic in the arguments' types *)
+and pool_function loc home name n =
+  match Option.bind (Hashtbl.find_opt pctx.module_globals home) (fun g -> Hashtbl.find_opt g (Printf.sprintf "%s%d" name n)) with
+  | Some (GFunc fn) -> fn
+  | _ -> error loc "internal error: stdlib/concurrent/futures/thread.py has no %s%d" name n
+and pool_call fs loc home (b : expr) attr (args : A.expr list) kws =
+  let most = if attr = "submit" then 6 else 3 in
+  List.iter (fun (a : A.expr) -> match a.desc with
+      | A.Starred _ -> error a.loc "%s() takes its arguments one by one here (no *)" attr | _ -> ()) args;
+  let n = List.length args - 1 in
+  if n < 0 then error loc "%s() takes the function to call" attr;
+  if attr = "submit" then
+    List.iter (fun (k : A.keyword) -> error k.kloc "submit() passes its arguments by position here: write a lambda, or a function that makes the call with its keywords") kws;
+  if attr = "map" && n = 0 then error loc "map() takes an iterable for each parameter of the function";
+  if n > most then
+    (if attr = "submit" then error loc "submit() passes at most %d arguments here: pass an object" most
+     else error loc "map() takes at most %d iterables here: zip() them" most);
+  pool_function_call fs loc home ("_" ^ attr) b args kws
+and pool_function_call fs loc home name (b : expr) args kws =
+  let fn = pool_function loc home name (List.length args - if name = "_done" then 0 else 1) in
+  bind_first ~always:true fs "pool" loc b (fun x ->
+      match x.e with
+      | Local v -> Hashtbl.replace fs.local_names v.vname (); generic_call fs loc fn (a_name v.vname loc :: args) kws
+      | _ -> assert false)
+
 (* A call of a method of an object of class [c] (or of a field holding a function) *)
 and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   (* an overloaded method of a class of stdlib/ (pathlib's Path.open): the module's overloaded
@@ -6999,6 +7032,12 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
       (match Hashtbl.find_opt g ("_snk_method_" ^ attr) with Some (GFunc fn) -> Some fn | _ -> None)
     | _ -> Option.bind k.base overloaded in
   match find_method c attr with
+  | Some _ when attr = "add_done_callback" && is_pool_future c && !cur_mod <> c.cmod && not (Stdmods.in_std_module ()) ->
+    (* (_done1: a callback may return anything, which is dropped) *)
+    let home = Hashtbl.fold (fun m py found -> if py = pool_module then m else found) mod_pynames "" in
+    if List.length args <> 1 || kws <> [] then error loc "add_done_callback() takes the function to call";
+    pool_function_call fs loc home "_done" b args kws
+  | None when (attr = "submit" || attr = "map") && thread_pool c <> None -> pool_call fs loc (Option.get (thread_pool c)) b attr args kws
   | None when overloaded c <> None -> overload_call ~self:b ~name:attr fs loc (Option.get (overloaded c)) args kws
   | None when is_namedtuple c && attr = "_replace" && dynamic_now () && (match b.e with Local _ | Self | Field ({ e = Local _ | Self; _ }, _, _) -> false | _ -> true) ->
     (* (of a value that is no name: held as an Any, whose method the runtimes have) *)
@@ -7849,6 +7888,9 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
           fst (iter_source fs (call_rt (runtime ~allocates:(Some "allocates a list") ~escape:ArgsPrinted (CFunc "snakehead::list_as_floats")) (TList TFloat) x.loc [ x ]))
         | (TIter _ | TOptional (TIter _)), (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           fst (iter_source fs x)
+        (* (wait() and as_completed() of a dict's keys or a set: CPython makes a set of them itself) *)
+        | TIter _, (TDict _ | TSet _) when how <> `Spread && Option.bind home (Hashtbl.find_opt mod_pynames) = Some "concurrent.futures._base" ->
+          fst (iter_source fs (dict_keys_list x))
         | TIter _, TClass _ when how <> `Spread && Dunders.find x.ty "__iter__" <> None && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           fst (iter_source fs x)
         | TIter _, TAny when dynamic_now () && how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
@@ -7858,6 +7900,11 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
          returns is dropped, as CPython drops it *)
       let x = match x.ty with
         | TFunc (ps, _) when i = 0 && home = Some "threading" && String.starts_with ~prefix:"_call" name -> { x with ty = TFunc (ps, TNone) }
+        (* a thread pool's, whose Future is then a Future[Any] that gives None (None is no type argument yet) *)
+        | TFunc (ps, TNone) when i = 1 && !cur_mod <> Option.value home ~default:!cur_mod && Option.bind home (Hashtbl.find_opt mod_pynames) = Some pool_module ->
+          let given = mk (Call ((match pool_function a.loc (Option.get home) "_none" (List.length ps) with
+              | { fast = { type_params = []; _ }; _ } as f -> Func f | f -> Generic (f, ps)), [ x ], [ 0 ])) (TFunc (ps, TAny)) a.loc in
+          given
         | _ -> x in
       (match how with
        | `Spread -> (
@@ -10863,6 +10910,7 @@ and range_args fs loc (args : A.expr list) =
    generator ([loop]: check_for's). *)
 and for_iterate fs (iter : A.expr) loop (it : expr) =
   let it = enum_class_value fs (settle (Raises "'NoneType' object is not iterable") it) in
+  let it = match it.ty with TSet _ -> as_seq it | _ -> it in
   match it.ty with
   | TList t -> loop t (fun var b -> ForList (var, it, b))
   | TTupleOf t -> loop t (fun var b -> ForList (var, as_seq it, b))
@@ -13065,7 +13113,13 @@ and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
       dyn (Printf.sprintf "unpack:%d" n) (TTuple (List.init n (fun _ -> TAny))) loc [ x ]
     else x in
   no_any x "unpacking it";
-  let x = match x.ty with TClass c when is_namedtuple c -> as_tuple x | _ -> x in   (* a, b = point *)
+  let x = match x.ty with
+    | TClass c when is_namedtuple c -> as_tuple x   (* a, b = point *)
+    (* done, not_done = wait(futures) *)
+    | TClass c when (generic_of c).cname = "DoneAndNotDoneFutures" && Hashtbl.find_opt mod_pynames c.cmod = Some "concurrent.futures._base" ->
+      let m = Option.get (find_method c "_pair") in
+      mk (Call (Method m, [ x ], [ 0 ])) (member_ty c m.msig.ret) loc
+    | _ -> x in
   match x.ty with
   | TTuple ts when List.length ts = List.length names ->
     let ns = List.filter_map (fun (n : A.expr) -> match n.desc with A.Name n' -> Some n' | _ -> None) names in
@@ -13563,8 +13617,7 @@ let import_module menv ~stub_for (names : A.alias list) =
       let r = match a.aname with
         | "random" -> MRandom | "sys" -> MSys | "array" -> MArray
         | "dataclasses" -> error a.alias_loc "import dataclasses: write `from dataclasses import dataclass, field, ...`"
-        | "concurrent" | "concurrent.futures" ->
-          error a.alias_loc "import %s: write `from concurrent.futures import InterpreterPoolExecutor, Future`" a.aname
+        | "concurrent" -> error a.alias_loc "import concurrent: write `import concurrent.futures`"
         | n when List.hd (String.split_on_char '.' n) = "snakehead" ->
           (* the support package is used by its names, not as a module value (this said
              "reserved", as if a module of the program had taken the name) *)
@@ -13623,8 +13676,8 @@ let import_names menv modname (names : A.alias list) =
         | ("concurrent.futures" | "snakehead.futures"), ("InterpreterPoolExecutor" | "Future") -> true
         | "array", "array" -> true
         | "array", n -> error a.alias_loc "from array import %s is not supported (only array)" n
-        | ("concurrent.futures" | "snakehead.futures"), n ->
-          error a.alias_loc "from %s import %s is not supported (only InterpreterPoolExecutor and Future: jobs on heaps of their own)" modname n
+        | "snakehead.futures", n ->
+          error a.alias_loc "from snakehead.futures import %s is not supported (only InterpreterPoolExecutor and Future: jobs on heaps of their own)" n
         | "snakehead", "jobs" ->
           error a.alias_loc "from snakehead import jobs: snakehead.jobs is gone; write `from concurrent.futures import InterpreterPoolExecutor` and submit to an executor"
         | "typing", ("final" | "override") -> true

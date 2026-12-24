@@ -215,6 +215,44 @@ scheduler (`tests/hosts/tasks`).
   one an `except Exception` does not catch, a fetch that fails, a task spawned by a task, and with and
   try/finally around awaits.
 
+## Thread pools
+
+`from concurrent.futures import ThreadPoolExecutor` or `import concurrent.futures` (`stdlib/concurrent/futures/`, CPython's
+package with types): calls run by a pool of `threading`'s threads on the program's own heap, so a call may read and
+change what the program has, as any thread does. Not under a host, on WebAssembly, with `--gc mini` or in the register VM,
+as `threading`.
+
+- **What there is**: `ThreadPoolExecutor(max_workers=None, thread_name_prefix="")` with `submit`, `map`, `shutdown(wait=,
+  cancel_futures=)` and `with`; `Future[T]` with `result`, `exception`, `done`, `running`, `cancel`, `cancelled`,
+  `add_done_callback`, `set_result`, `set_exception` and `set_running_or_notify_cancel`; `wait`, `as_completed` and their
+  constants; `CancelledError`, `InvalidStateError`, `BrokenExecutor`, and `TimeoutError`, the built-in one. Not yet:
+  `initializer=`, `map`'s `buffersize=`, `Executor` as a name, `ProcessPoolExecutor`.
+- **One kind of executor in a program** (`compiler/lib/semantic/pools.ml`). CPython has one class `Future` for all
+  executors. Here an `InterpreterPoolExecutor`'s is the compiler's (a job's result comes from a heap of its own, below)
+  and a thread pool's is a class of the package: another class, so **what differs from CPython is the identity of
+  `Future` across the two, and an `isinstance` with it**. A program that names both executors is therefore a compile error. Which
+  one `from concurrent.futures import Future` means is the program's to say, not the module's: any module that
+  imports another name of the package than `InterpreterPoolExecutor` and `Future`, or the package itself, makes it the
+  thread pool's in all of them.
+- **`submit(f, a, b)`** is checked against `f`'s parameters: the compiler calls `_submit2`, generic in the arguments' types
+  (`Check.pool_call`); so is `map(f, xs, ys)`. Arguments are passed by position, six at most, each written at the call, and `map` takes up to three iterables. A parameter
+  left to its default needs a lambda: `submit(lambda: f(a))`.
+- **A function that returns nothing** gives a `Future[None]`, which is a `Future[Any]` inside: its `result()` is None and, as any
+  `Any`, is narrowed before it is printed.
+- **A set of Futures** (what `wait()` gives) is iterated, where another set is only through `sorted()`: its order in CPython is that of
+  addresses, which no program relies on. A loop walks the items the set had when it began; CPython raises
+  `RuntimeError` where the set changes meanwhile. `wait()`'s result has `done` and `not_done`, is unpacked and indexed,
+  and is no tuple (a generic NamedTuple is not supported yet).
+- **The end of the program.** As in CPython, a pool that nobody shut down finishes the calls it has, then its idle threads
+  end (`snakehead::threading::at_end`, run before the program waits for its threads). A pool that the program lets go of
+  keeps its idle threads until then; CPython lets them end when it collects the executor.
+- Smaller differences: the `repr` of a finished Future has no result type (`state=finished`), and an exception
+  in a callback is written to stderr directly, where CPython logs it to `concurrent.futures`' logger.
+- **Dynamic code** has no thread pools yet: an `Any` holds no object of a generic class.
+- A submit and its result take about 20 microseconds in a release build (50000 calls on 4 threads: 1.1 s; CPython 3.14: 0.45 s).
+- **Tests**: `tests/cases/thread_pool.py`, `thread_pool_calls.py`, `tests/modules/threadpool/` (a module that imports `Future`
+  alone), `tests/rejects/thread_pool_*.py`, `executor_two_kinds.py`.
+
 ## Jobs
 
 `from concurrent.futures import InterpreterPoolExecutor, Future` (SPEC.md 5.3 J1 and J2): a job on
@@ -229,10 +267,10 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   on its own heap: jobs run one after another in the order they were submitted, so a run's output
   is the same each time (`tests/cases/jobs_ordered.py`). CPython's other parameters
   (`thread_name_prefix`, `initializer`, `initargs`) are rejected, and so are `map()`,
-  `shutdown(cancel_futures=...)`, CPython's other executors and `concurrent.interpreters`.
+  `shutdown(cancel_futures=...)` and `concurrent.interpreters`; `ThreadPoolExecutor` is another matter (above).
   **`from snakehead.futures import InterpreterPoolExecutor, Future`** is the same two names: under
   CPython it is the support package's executor whether or not its startup hook ran (below).
-  `import concurrent.futures` is rejected too: the names are imported from it (`as` other names
+  With `import concurrent.futures` the package is the thread pool's: this executor is imported by its name (`as` another
   too). A module or package of the program named `snakehead` (or `concurrent`) is an error that
   asks to rename it: it would hide the support package.
 - **`executor.shutdown(wait=True)`** (`JobOp "shutdown"`): later submits raise CPython's

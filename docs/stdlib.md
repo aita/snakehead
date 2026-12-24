@@ -446,6 +446,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     groups gives a `list[str]`. A variable or a result annotated with another type mypy accepts
     (`list[tuple[str, str]]`) takes it, each item tested. `tests/cases/std_re.py`,
     `std_re_types.py`.
+  - `concurrent.futures`: `ThreadPoolExecutor`, `Future`, `wait` and `as_completed` over `threading`
+    ([concurrency.md](concurrency.md), "Thread pools"), or `InterpreterPoolExecutor` (Jobs, there): one of the two in a program.
   - `threading`: `Thread` (`target=`, `args=` a tuple written at the call, of up to six, `name=`;
     `start`, `join`, `is_alive`, `run` overridden in a subclass), `Lock`, `RLock`, `Condition`,
     `Event`, `Barrier` (with `BrokenBarrierError`), `get_ident`, `TIMEOUT_MAX`, on real threads (SPEC.md 5.3). The program ends when its
