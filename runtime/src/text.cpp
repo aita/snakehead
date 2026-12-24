@@ -166,6 +166,26 @@ char32_t surrogate_value(const std::string& s, std::size_t at)
 
 }  // namespace
 
+namespace {
+
+bool marks_escaped = false;
+
+#if !defined(__EMSCRIPTEN__)
+bool put(std::FILE* stream, const std::string& text)
+{
+    if (!marks_escaped || stream != stdout || text.find('\x1e') == std::string::npos)
+        return std::fwrite(text.data(), 1, text.size(), stream) == text.size();
+    for (const char c : text)
+        if (std::fputc(c, stream) == EOF || (c == '\x1e' && std::fputc(c, stream) == EOF))
+            return false;
+    return true;
+}
+#endif
+
+}  // namespace
+
+void escape_marks(bool on) noexcept { marks_escaped = on; }
+
 void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
 {
     if (!has_surrogate(piece)) {
@@ -283,7 +303,7 @@ void write_line(std::FILE* stream, const std::string& line)
             const std::string text = line + "\n";
             snakehead_write_bytes(stream == stderr ? 2 : 1, text.data(), static_cast<int>(text.size()));
 #else
-            note_output(stream, std::fwrite(line.data(), 1, line.size(), stream) == line.size() && std::fputc('\n', stream) != EOF);
+            note_output(stream, put(stream, line) && std::fputc('\n', stream) != EOF);
 #endif
             return;
         }
@@ -319,7 +339,7 @@ void write_text(std::FILE* stream, const std::string& text)
 #if defined(__EMSCRIPTEN__)
             snakehead_write_bytes(stream == stderr ? 2 : 1, text.data(), static_cast<int>(text.size()));
 #else
-            note_output(stream, std::fwrite(text.data(), 1, text.size(), stream) == text.size());
+            note_output(stream, put(stream, text));
 #endif
             return;
         }

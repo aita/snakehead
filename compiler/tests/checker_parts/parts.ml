@@ -192,7 +192,7 @@ let type_answers (p : program) =
   Semantic.Context.pctx.instances <- List.filter is_instance_cls classes;
   Semantic.Context.fctx.cls <- List.find_opt (fun (c : cls) -> c.tparams <> []) classes;   (* its body is being read *)
   List.iteri (fun i (s, t) ->
-      line "%s: %s" s (flags T.[ is_reference t; compared_by_eq t; own_eq t; hashable t; ordered t; mentions_any t; mentions_self t; has_type_var t; any_reads_as t; dyn_boxed t;
+      line "%s: %s" s (flags T.[ is_reference t; compared_by_eq t; own_eq t; hashable t; ordered t; mentions_any t; mentions_self t; has_type_var t; any_reads_as t; unboxable t = None;
                                  dyn_tuple_item t; dyn_reads_as t; dyn_union_member t; immutable t; deep_copied t ]);
       line "  any %s" (Option.value (T.unboxable t) ~default:"");
       line "  is %s" (match T.class_of_value t with Some c -> spelled (TClass c) | None -> "-");

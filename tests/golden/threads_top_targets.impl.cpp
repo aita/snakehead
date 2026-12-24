@@ -161,7 +161,7 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_top_targets::KINDS,
                             snakehead::stored_global<snakehead::tuple_of<snakehead::str>>(snakehead::tuple_of<snakehead::str>{"a", snakehead::str("b") * 3}));
     snakehead::shadow::safe_point();
-    snakehead::store_global(::snk::threads_top_targets::snk_h_class_Node_next,
+    snakehead::store_global(::snk::threads_top_targets::snk_h_class_NodeZd_next,
                             snakehead::stored_global<Node*>(nullptr));
     snakehead::store_global(::snk::threads_top_targets::number, 0);
     snakehead::store_global(::snk::threads_top_targets::word,
@@ -341,7 +341,7 @@ void snk_h_top()
                                     snk_h_attribute_value_7 = snakehead::load(snakehead::get_field(value_1, &Node::next, &Node::fields_set_, 0, "next")));
     } else {
         snakehead::shadow::root<20>(snk_roots_,
-                                    snk_h_attribute_value_7 = snakehead::load_global(::snk::threads_top_targets::snk_h_class_Node_next));
+                                    snk_h_attribute_value_7 = snakehead::load_global(::snk::threads_top_targets::snk_h_class_NodeZd_next));
     }
     SNK_REQUIRE(snakehead::not_none_attr_ok(snk_h_attribute_value_7, "text"), 54);
     snakehead::str snk_u = snakehead::load(snakehead::not_none(snk_h_attribute_value_7)->text);

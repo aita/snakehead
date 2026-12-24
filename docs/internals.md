@@ -9,6 +9,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3); `threads.ml`: the mode of a program that imports `threading`, and its `Thread(...)` calls made typed |
 | `compiler/lib/syntax/walrus.ml` | where an assignment expression may stand: CPython's errors of its scopes, and the places not supported yet |
 | `compiler/lib/syntax/decorate.ml` | the program's own decorators, rewritten on the tree: as values, or written into the functions they decorate (types.md, "Decorators") |
+| `compiler/lib/syntax/made.ml` | the names of what the compiler puts beside a definition (a default, a decorator's argument, a class's attribute, a cache), made and taken apart: the REPL tells the definitions of one name apart by them |
 | `compiler/lib/syntax/memo.ml` | `functools.cache` and `lru_cache`: the lookup written into the module (types.md, "Decorators") |
 | `compiler/lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
 | `compiler/lib/semantic/host_spans.ml` | the arguments of a host function's `*args` and `T \| list[T]` parameters, as they are evaluated and as the VM gives them (hosts.md) |
@@ -18,6 +19,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
 | `compiler/lib/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
 | `compiler/lib/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
+| `compiler/lib/semantic/struct_expand.ml` | `struct` calls with a constant format, written out as typed reads and writes |
 | `compiler/lib/semantic/context.ml` | what the checker knows while it checks: a module's names, a function's scope, the checker's state (the body, the module and the program being checked), the names of the locals it makes |
 | `compiler/lib/semantic/ranges.ml` | the range rules of SPEC.md 3.3 as `docs/design/integers.md` section 2 makes them an algorithm: each int expression's range or why it has none (`of_expr`), each int local's, whether a value is held in 64 bits, 128 bits or tagged (`held`), the conversions to a plain int that may allocate (`conversions`); `snakehead check --ranges` prints them (`report`). Nothing reads them yet but the report: C9a's `@noalloc` rule and C9b's lowering will |
 | `compiler/lib/semantic/types.ml` | annotations, unions, type parameters and bounds, generic class instances, hashability, `assignable`, `expect_ty`, the unifier, constant folding |
@@ -50,6 +52,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point |
 | `compiler/lib/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form) |
 | `compiler/lib/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build, running a wasm build |
+| `compiler/bin/repl.ml`, `compiler/lib/term/` | the REPL's host side ([design/repl.md](design/repl.md)): what was typed as cells, compiled again when a name in them is bound anew; the line editor, its keys, its history file, the columns of characters (`width_data.ml`, written by `tools/unicode_tables.py`) |
 | `compiler/lib/fmt/` | `snakehead fmt`: the layout IR and printer (`doc.ml`), what the formatter reads of the source besides the tree (`src.ml`), literals (`strings.ml`), the AST printer (`pyfmt.ml`), `--diff` (`udiff.ml`) |
 | `bin/` | the `snakehead` command |
 | `selfhost/` | `compiler/lib/cpp` ported to Snakehead, a pilot no part of the compiler uses (docs/design/self-hosting.md); its input is what `snakehead cpp --dump-cpp-tree FILE` writes (`compiler/lib/driver/tree_dump.ml`) |
@@ -58,7 +61,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `tools/number_tables.py` | writes the powers of ten the float conversions use |
 | `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
 | `cpython-compat/snakehead/` | the support package user code and stubs import: `cpp`, `reenters`, `virtual`, `noalloc`, `noraise`, the fixed-width types, `wrap_*`, `Ordered` |
-| `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules) |
+| `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules); `_dyn_NAME.py`: NAME's generic functions and classes as dynamic code gets them (`compiler/lib/syntax/twins.ml`), `_enum.py` its Enum, `_dyn_builtins.py` the built-in functions as values |
 | `tests/` | the HIR walkers' unit test (`tests/hir`), parser differential test, corpus and feature cases (`tests/cases`) against CPython, rejects, golden C++ of the cases, host API tests, mypy, the support package |
 
 ## Restrictions
@@ -224,6 +227,8 @@ python tests/checker_replay_test.py [--compiled]    # selfhost/: parts of the ch
 python tests/analyses_test.py [--compiled]          # selfhost/: the analyses over the HIR after the checker, against the compiler's
 python tests/selfhost_test.py [--compiled]          # selfhost/: the ports (the C++ printer, the effects pass, a part of the VM's
                                                     # generator) give what the OCaml ones give, byte for byte
+python tests/vm_test.py [--corpus] [--repl]         # the register VM against CPython; the REPL's sessions (--repl: those alone)
+python tests/repl_tty_test.py [NAME ...] [--show]   # the REPL in a pseudo-terminal: keys typed, the screen compared (not on Windows)
 python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]
                                                     # random well-typed programs (tests/fuzz/gen.py) on CPython and on each target: a
                                                     # program that behaves otherwise is written to DIR; tests/fuzz/reduce.py makes it small,
@@ -232,6 +237,7 @@ python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [
                                                     # (tests/fuzz/tables.py). --kind loops: loops that change the dict or the
                                                     # set they walk (tests/fuzz/loops.py). Not in the CI
 python tests/dynamic_tables_test.py [--shard K/N]   # every program with classes, a dynamic module's import added: its C++ (the class tables) compiles
+python tests/dynamic_signatures_test.py [--shvm EXE] [--shard K/N] [--sample]   # every kind of signature of a typed module called from dynamic code: runs as in CPython or is refused with a message
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python tests/demos_test.py                          # demos/: snakehead check and mypy --strict (nothing is run)
 python -m unittest discover -s tests/cpython-compat         # the support package

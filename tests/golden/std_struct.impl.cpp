@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 module std_struct;
@@ -27,9 +28,9 @@ void snk_h_top()
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::str, ::snk::struct_::Struct*);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"", "@", "=", "<", ">", "!"};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
-        for (snakehead::str prefix_item_1 : snk_held_1) {
+        auto&& snk_held_7 = snakehead::list<snakehead::str>{"", "@", "=", "<", ">", "!"};
+        snakehead::shadow::root<0>(snk_roots_, snk_held_7);
+        for (snakehead::str prefix_item_1 : snk_held_7) {
             snakehead::shadow::root<1>(snk_roots_, prefix_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_struct::prefix = prefix_item_1;
@@ -47,14 +48,15 @@ void snk_h_top()
             snakehead::list<snakehead::Int> snk_h_comp_8_24;
             snakehead::shadow::root<3>(snk_roots_, snk_h_comp_8_24);
             {
-                auto&& snk_held_2 = ::snk::std_struct::codes.chars();
-                snakehead::shadow::root<4>(snk_roots_, snk_held_2);
-                for (snakehead::str snk_h_v_c_8_24 : snk_held_2) {
+                auto&& snk_held_8 = ::snk::std_struct::codes.chars();
+                snakehead::shadow::root<4>(snk_roots_, snk_held_8);
+                for (snakehead::str snk_h_v_c_8_24 : snk_held_8) {
                     snakehead::shadow::root<5>(snk_roots_, snk_h_v_c_8_24);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(8);
                     // L8: [struct.calcsize(prefix + c) for c in codes])
-                    snakehead::Int calcsize_1 = ::snk::struct_::calcsize(::snk::std_struct::prefix + snk_h_v_c_8_24);
+                    snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                         snakehead::str>{std::in_place_index<1>, ::snk::std_struct::prefix + snk_h_v_c_8_24});
                     SNK_CHECK(8);
                     snk_h_comp_8_24.append(calcsize_1);
                 }
@@ -68,16 +70,15 @@ void snk_h_top()
             snakehead::list<snakehead::Int> snk_h_comp_9_10;
             snakehead::shadow::root<6>(snk_roots_, snk_h_comp_9_10);
             {
-                auto&& snk_held_3 = ::snk::std_struct::codes.chars();
-                snakehead::shadow::root<7>(snk_roots_, snk_held_3);
-                for (snakehead::str snk_h_v_c_9_10 : snk_held_3) {
+                auto&& snk_held_9 = ::snk::std_struct::codes.chars();
+                snakehead::shadow::root<7>(snk_roots_, snk_held_9);
+                for (snakehead::str snk_h_v_c_9_10 : snk_held_9) {
                     snakehead::shadow::root<8>(snk_roots_, snk_h_v_c_9_10);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(9);
                     // L9: [struct.calcsize(prefix + "c" + c) for c in codes])
-                    snakehead::Int calcsize_2 = ::snk::struct_::calcsize(snakehead::format(::snk::std_struct::prefix,
-                                                                                           "c",
-                                                                                           snk_h_v_c_9_10));
+                    snakehead::Int calcsize_2 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                         snakehead::str>{std::in_place_index<1>, snakehead::format(::snk::std_struct::prefix, "c", snk_h_v_c_9_10)});
                     snakehead::shadow::root<8>(snk_roots_, snk_h_v_c_9_10);
                     SNK_CHECK(9);
                     snk_h_comp_9_10.append(calcsize_2);
@@ -90,18 +91,15 @@ void snk_h_top()
             snakehead::list<snakehead::Int> snk_h_comp_10_10;
             snakehead::shadow::root<9>(snk_roots_, snk_h_comp_10_10);
             {
-                auto&& snk_held_4 = ::snk::std_struct::codes.chars();
-                snakehead::shadow::root<10>(snk_roots_, snk_held_4);
-                for (snakehead::str snk_h_v_c_10_10 : snk_held_4) {
+                auto&& snk_held_10 = ::snk::std_struct::codes.chars();
+                snakehead::shadow::root<10>(snk_roots_, snk_held_10);
+                for (snakehead::str snk_h_v_c_10_10 : snk_held_10) {
                     snakehead::shadow::root<11>(snk_roots_, snk_h_v_c_10_10);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(10);
                     // L10: [struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
-                    snakehead::Int calcsize_3 = ::snk::struct_::calcsize(snakehead::format(::snk::std_struct::prefix,
-                                                                                           "B3",
-                                                                                           snk_h_v_c_10_10,
-                                                                                           "0",
-                                                                                           snk_h_v_c_10_10));
+                    snakehead::Int calcsize_3 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                         snakehead::str>{std::in_place_index<1>, snakehead::format(::snk::std_struct::prefix, "B3", snk_h_v_c_10_10, "0", snk_h_v_c_10_10)});
                     snakehead::shadow::root<11>(snk_roots_, snk_h_v_c_10_10);
                     SNK_CHECK(10);
                     snk_h_comp_10_10.append(calcsize_3);
@@ -113,7 +111,7 @@ void snk_h_top()
         }
     }
     {
-        auto&& snk_held_5 = [] {
+        auto&& snk_held_11 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
                 "",
                 "<",
@@ -130,8 +128,8 @@ void snk_h_top()
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
         }();
-        snakehead::shadow::root<12>(snk_roots_, snk_held_5);
-        for (snakehead::str f_item_1 : snk_held_5) {
+        snakehead::shadow::root<12>(snk_roots_, snk_held_11);
+        for (snakehead::str f_item_1 : snk_held_11) {
             snakehead::shadow::root<13>(snk_roots_, f_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_struct::f = f_item_1;
@@ -140,7 +138,8 @@ void snk_h_top()
             // L13: print(repr(f), struct.calcsize(f))
             snakehead::str snk_u_1 = snakehead::repr(::snk::std_struct::f);
             snakehead::shadow::root<14>(snk_roots_, snk_u_1);
-            snakehead::Int calcsize_4 = ::snk::struct_::calcsize(::snk::std_struct::f);
+            snakehead::Int calcsize_4 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, ::snk::std_struct::f});
             SNK_CHECK(13);
             snakehead::print(snk_u_1, calcsize_4);
             snakehead::shadow::root<14>(snk_roots_, snk_u_1);
@@ -148,7 +147,7 @@ void snk_h_top()
         }
     }
     {
-        auto&& snk_held_6 = [] {
+        auto&& snk_held_12 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
                 "z",
                 "3",
@@ -162,8 +161,8 @@ void snk_h_top()
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
         }();
-        snakehead::shadow::root<15>(snk_roots_, snk_held_6);
-        for (snakehead::str f_item_2 : snk_held_6) {
+        snakehead::shadow::root<15>(snk_roots_, snk_held_12);
+        for (snakehead::str f_item_2 : snk_held_12) {
             snakehead::shadow::root<16>(snk_roots_, f_item_2);
             snakehead::shadow::safe_point();
             ::snk::std_struct::f = f_item_2;
@@ -173,7 +172,8 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     // L17: print(struct.calcsize(f))
-                    snakehead::Int calcsize_5 = ::snk::struct_::calcsize(::snk::std_struct::f);
+                    snakehead::Int calcsize_5 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                         snakehead::str>{std::in_place_index<1>, ::snk::std_struct::f});
                     SNK_CHECK(17);
                     snakehead::print(calcsize_5);
                 },
@@ -185,7 +185,8 @@ void snk_h_top()
     }
     // L21: s = struct.Struct("<IHH")
     ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                              "<IHH");
+                                                              std::variant<snakehead::bytes,
+                                                              snakehead::str>{std::in_place_index<1>, "<IHH"});
     snakehead::shadow::root<17>(snk_roots_, struct_1);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();

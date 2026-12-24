@@ -772,6 +772,7 @@ let of_string s : string * program =
           Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())) j));
       Semantic.Type_args.classes := get o "type_arguments" (list cls);
       let modules = get o "modules" (list (module_ r)) in
+      Semantic.Enum_twins.read modules;
       (* (as Front.load_program: the module's presence says it) *)
       Syntax.Threads.on := List.exists (fun (m : module_) -> m.mod_name = "threading") modules;
       List.iter (fun (m, name, line, shown) ->

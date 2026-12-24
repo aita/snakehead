@@ -868,6 +868,7 @@ IndexError: list index out of range
 33. **[Proposed]** **A traceback has no `<genexpr>` frame** for a generator expression that `any()` or `all()` takes: compiled code runs it as a loop.
 34. **[Proposed]** **A `range()` counter past 64 bits** raises `OverflowError` in a loop whose variable is held as a machine integer (`docs/design/integers.md`), where CPython counts on.
 35. **[Decided]** **`print` to a host's line sink from several threads** (5.3 T4): each thread's partial line is its own until it ends, so lines may come in another order, and are never mixed, where CPython writes each piece to the one stream as it is printed.
+36. **[Decided]** **Identity of a value class in dynamic code** (on the C++ path): a typed module's frozen dataclass or `NamedTuple` whose fields are all values is held by value, so it is copied each time it goes into an `Any`: `is` and `id()` tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()`, `in` and dict keys are CPython's; the register VM, and a class of a dynamic module, keep the one object.
 
 **[Decided]** **The compiler warns where it compiles code whose behaviour differs from CPython**, at each site it can see: `warning: differs from CPython: ... [cpython-diff]` where it certainly does, `warning: may differ from CPython: ... [cpython-may-diff]` where it depends on the run, each with a hint that says how to write it so that it matches. A cause that does not depend on the site is printed once per build. COMPILER.md (Warnings) has the options and the sites warned about so far.
 
@@ -907,6 +908,7 @@ What the compiler says of each item above:
 | 30. A generator resumed on another thread | not warned: which thread resumes a generator is known only at run time |
 | 30. `object` as an annotation | not warned: the run-time behaviour is CPython's; only what mypy rejects statically is accepted |
 | 31. `cls(...)` and `Self` | not warned: which class a call makes is known only at run time |
+| 36. Identity of a value class in dynamic code | not warned: whether two Anys came from one value is known only at run time |
 
 Considered and **not** on the list: the order in which `vars()` lists fields (it is CPython's, 4.2), and the order of `__eq__` calls among keys of equal hash (it is CPython's, 4.2).
 

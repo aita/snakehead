@@ -57,6 +57,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # why inference cannot recover a hint yet ("by design": what inference writes on purpose)
 BY_DESIGN_ANY = "by design: Any is never inferred, only written (SPEC.md 3.1)"
+BY_DESIGN_NARROWED = "by design: what a comprehension keeps by `is Color.RED` is a list of that Literal, narrower than the hint (as mypy has it)"
 BY_DESIGN_LITERAL = "by design: a Literal hint is narrower than the type inference gives the values passed"
 BY_DESIGN_ENUM = "by design: an enum member passed where int/str is written (IntEnum/StrEnum): inference writes the enum"
 BY_DESIGN_PROTOCOL = "by design: a Protocol parameter or result; inference writes the class the calls pass"
@@ -177,6 +178,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/star_args_derived.py::passed_on": STAR_ARGUMENT,
     "tests/cases/star_args_derived.py::Zoo.__init__": STAR_ARGUMENT,
     "tests/cases/dict_hash_once.py::main:log": PARTIAL_TYPES,
+    "tests/cases/any_bytes.py::row": BY_DESIGN_ANY,
+    "tests/cases/any_bytes.py::execute": BY_DESIGN_ANY,
+    "tests/cases/any_bytes.py::execute:out": BY_DESIGN_ANY,
     "tests/cases/int_constants.py::C.__init__": PLACEHOLDER_USE,
     "tests/cases/comprehension_none.py::Box.size": PROTOCOL_CONFORMANCE,
     "tests/cases/comprehension_none.py::make": PARTIAL_TYPES,
@@ -293,6 +297,31 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/alias_beside_module_var.py::count": ALIAS_OF_NAMED_TYPE,
     "tests/cases/any_features.py::Node.__init__:self.data": PARTIAL_TYPES,
     "tests/cases/any_features.py::kind_of": NARROWED_UNIONS,
+    "tests/cases/std_struct_formats.py::anys": NARROWED_UNIONS,
+    "tests/cases/std_struct_dynamic.py::t0": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t1": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t2": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t3": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t4": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t5": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t6": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t7": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t8": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t9": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t10": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t11": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t12": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t13": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t14": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t15": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t16": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t17": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t18": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t19": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t20": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t21": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t22": DYNAMIC_MODULE,
+    "tests/cases/std_struct_dynamic.py::t23": DYNAMIC_MODULE,
     "tests/cases/aug_narrowed_container.py::H.__init__": NARROWED_UNIONS,
     "tests/cases/aug_narrowed_container.py::opt": NARROWED_UNIONS,
     "tests/cases/aug_narrowed_container.py::uni": NARROWED_UNIONS,
@@ -586,6 +615,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/jump_cancelled.py::Swallow.__exit__": WITH_UNHINTED,
     "tests/cases/list_starred.py::chain": PARTIAL_TYPES,
     "tests/cases/lists.py::main:zs": PARTIAL_TYPES,
+    "tests/cases/literal_in_comprehension.py::reds": BY_DESIGN_NARROWED,
+    "tests/cases/literal_in_comprehension.py::repeated": BY_DESIGN_LITERAL,
     "tests/cases/literals.py::speed": NARROWED_UNIONS,
     "tests/cases/literals.py::pick": PLACEHOLDER_USE,
     "tests/cases/literals.py::dice": BY_DESIGN_LITERAL,

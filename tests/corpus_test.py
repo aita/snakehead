@@ -201,6 +201,14 @@ PROGRAMS += [
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
+    # a typed module's Enums in dynamic code (Semantic.Enum_twins)
+    ("enum_dynamic", "tests/modules/enum_dynamic/enum_dynamic.py", "tests/modules/enum_dynamic/enum_dynamic.py", []),
+    ("enum_crossing", "tests/modules/enum_crossing/enum_crossing.py", "tests/modules/enum_crossing/enum_crossing.py", []),
+    # and a dynamic module's IntEnum and StrEnum in typed code
+    ("enum_kinds", "tests/modules/enum_kinds/enum_kinds.py", "tests/modules/enum_kinds/enum_kinds.py", []),
+    ("enum_imports", "tests/modules/enum_crossing/enum_imports.py", "tests/modules/enum_crossing/enum_imports.py", []),
+    # dynamic code of a program with threads sets a typed object's fields that were not set yet
+    ("dynunset", "tests/modules/dynunset/dynunset.py", "tests/modules/dynunset/dynunset.py", []),
     # ints past 64 bits where the runtime reads a machine integer (functions called from a list)
     ("intword", "tests/modules/intword/intword.py", "tests/modules/intword/intword.py", []),
     ("lazyimport", "tests/modules/lazyimport/lazyimport.py", "tests/modules/lazyimport/lazyimport.py", []),
@@ -242,6 +250,8 @@ PROGRAMS += [
      "tests/modules/std_statistics_normal/std_statistics_normal.py", []),
     ("std_statistics_spread", "tests/modules/std_statistics_spread/std_statistics_spread.py",
      "tests/modules/std_statistics_spread/std_statistics_spread.py", []),
+    ("dynamic_std_functions", "tests/modules/dynamic_std_functions/dynamic_std_functions.py",
+     "tests/modules/dynamic_std_functions/dynamic_std_functions.py", []),
     # division and gcd of large integers: in a directory of its own, since CPython's division past
     # its threshold (_pylong) imports decimal, and tests/cases/numbers.py would shadow numbers
     ("int_divide_big", "tests/modules/int_divide_big/int_divide_big.py", "tests/modules/int_divide_big/int_divide_big.py", []),
@@ -292,7 +302,18 @@ PROGRAMS += [
     ("tryimport", "tests/modules/tryimport/tryimport.py", "tests/modules/tryimport/tryimport.py", []),
     ("defaults", "tests/modules/defaults/defaults.py", "tests/modules/defaults/defaults.py", []),
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
-    # a typed module's frozen dataclass, whose fields dynamic code cannot set
+    # typed functions, methods and generators of every kind of signature called by dynamic code, by name and as values
+    ("dynsigs", "tests/modules/dynsigs/dynsigs.py", "tests/modules/dynsigs/dynsigs.py", []),
+    ("dyntuple", "tests/modules/dyntuple/dyntuple.py", "tests/modules/dyntuple/dyntuple.py", []),
+    # typed NamedTuples of values only, held and read by dynamic code
+    # typed lists as dynamic code reaches them: a change is seen by typed code or refused
+    ("dynlists", "tests/modules/dynlists/dynlists.py", "tests/modules/dynlists/dynlists.py", []),
+    ("dynlists_tuples", "tests/modules/dynlists/dynlists_tuples.py", "tests/modules/dynlists/dynlists_tuples.py", []),
+    ("dynvalues", "tests/modules/dynvalues/dynvalues.py", "tests/modules/dynvalues/dynvalues.py", []),
+    ("dynvalueclasses", "tests/modules/dynvalues/dynvalueclasses.py", "tests/modules/dynvalues/dynvalueclasses.py", []),
+    ("dynvalues_threads", "tests/modules/dynvalues/dynvalues_threads.py", "tests/modules/dynvalues/dynvalues_threads.py", []),
+    # a class with methods that give iterators of dicts, beside a dynamic module
+    ("dyniters", "tests/modules/dyniters/dyniters.py", "tests/modules/dyniters/dyniters.py", []),
     ("dynfrozen", "tests/modules/dynfrozen/dynfrozen.py", "tests/modules/dynfrozen/dynfrozen.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
     # methods without hints that override a typed module's

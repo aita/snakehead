@@ -120,13 +120,13 @@ struct E : C {
 };
 
 inline snakehead::Int W{};
-inline snakehead::Int snk_h_class_C_X{};
-inline snakehead::Int snk_h_class_C_S{};
-inline snakehead::Int snk_h_class_C_T{};
-inline snakehead::list<snakehead::Int> snk_h_class_C_L = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> snk_h_class_C_M = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::Int snk_h_class_C_U{};
-inline snakehead::Int snk_h_class_C_V{};
+inline snakehead::Int snk_h_class_CZd_X{};
+inline snakehead::Int snk_h_class_CZd_S{};
+inline snakehead::Int snk_h_class_CZd_T{};
+inline snakehead::list<snakehead::Int> snk_h_class_CZd_L = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> snk_h_class_CZd_M = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::Int snk_h_class_CZd_U{};
+inline snakehead::Int snk_h_class_CZd_V{};
 
 // L6: def made() -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> made();
@@ -135,13 +135,13 @@ SNK_SMALL snakehead::list<snakehead::Int> made();
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, W);
-    snakehead::trace(snk_h_tracer, snk_h_class_C_X);
-    snakehead::trace(snk_h_tracer, snk_h_class_C_S);
-    snakehead::trace(snk_h_tracer, snk_h_class_C_T);
-    snakehead::trace(snk_h_tracer, snk_h_class_C_L);
-    snakehead::trace(snk_h_tracer, snk_h_class_C_M);
-    snakehead::trace(snk_h_tracer, snk_h_class_C_U);
-    snakehead::trace(snk_h_tracer, snk_h_class_C_V);
+    snakehead::trace(snk_h_tracer, snk_h_class_CZd_X);
+    snakehead::trace(snk_h_tracer, snk_h_class_CZd_S);
+    snakehead::trace(snk_h_tracer, snk_h_class_CZd_T);
+    snakehead::trace(snk_h_tracer, snk_h_class_CZd_L);
+    snakehead::trace(snk_h_tracer, snk_h_class_CZd_M);
+    snakehead::trace(snk_h_tracer, snk_h_class_CZd_U);
+    snakehead::trace(snk_h_tracer, snk_h_class_CZd_V);
 }
 
 // class_constants_unpacked.py's top, which the initialisation runs.

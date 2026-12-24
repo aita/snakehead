@@ -24,8 +24,8 @@ export namespace snk::threads_cache {
 
 struct Shape;
 snakehead::Int snk_h_cached_every(snakehead::Int snk_h_how, snakehead::Int n);
-snakehead::Int snk_h_cached_method_5_Shape_area(snakehead::Int snk_h_how, Shape* snk_h_self,
-                                                snakehead::Int times);
+snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, Shape* snk_h_self,
+                                         snakehead::Int times);
 
 // L18: class Shape:
 struct Shape : snakehead::Object {
@@ -53,9 +53,9 @@ inline snakehead::Int snk_h_misses_small{};
 inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_every = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(nullptr);
 inline snakehead::Int snk_h_hits_every{};
 inline snakehead::Int snk_h_misses_every{};
-inline snakehead::dict<std::tuple<snakehead::Int, Shape*, snakehead::Int>, snakehead::Int> snk_h_cache_method_5_Shape_area = snakehead::dict<std::tuple<snakehead::Int, Shape*, snakehead::Int>, snakehead::Int>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_method_5_Shape_area{};
-inline snakehead::Int snk_h_misses_method_5_Shape_area{};
+inline snakehead::dict<std::tuple<snakehead::Int, Shape*, snakehead::Int>, snakehead::Int> snk_h_cache_ShapeZd_area = snakehead::dict<std::tuple<snakehead::Int, Shape*, snakehead::Int>, snakehead::Int>::of_object(nullptr);
+inline snakehead::Int snk_h_hits_ShapeZd_area{};
+inline snakehead::Int snk_h_misses_ShapeZd_area{};
 inline snakehead::list<Shape*> SHAPES = snakehead::list<Shape*>::of_object(nullptr);
 
 }  // namespace snk::threads_cache
@@ -111,17 +111,17 @@ SNK_SMALL snakehead::Int every(snakehead::Int n);
 void snk_h_clear_every();
 
 // L22: e def area(self, times: int) -> int:
-snakehead::Int snk_h_cached_method_5_Shape_area(snakehead::Int snk_h_how, Shape* snk_h_self,
-                                                snakehead::Int times);
+snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, Shape* snk_h_self,
+                                         snakehead::Int times);
 
 // L22: def area(self, times: int) -> int:
-snakehead::Int snk_h_value_method_5_Shape_area(Shape* snk_h_self, snakehead::Int times);
+snakehead::Int snk_h_value_ShapeZd_area(Shape* snk_h_self, snakehead::Int times);
 
 // L22: def area(self, times: int) -> int:
-::snk::functools::CacheInfo* snk_h_info_method_5_Shape_area();
+::snk::functools::CacheInfo* snk_h_info_ShapeZd_area();
 
 // L22: def area(self, times: int) -> int:
-void snk_h_clear_method_5_Shape_area();
+void snk_h_clear_ShapeZd_area();
 
 // L30: def work(seed: int, bad: list[str]) -> None:
 void work(snakehead::Int seed, snakehead::list<snakehead::str> bad);
@@ -138,9 +138,9 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, snk_h_cache_every);
     snakehead::trace(snk_h_tracer, snk_h_hits_every);
     snakehead::trace(snk_h_tracer, snk_h_misses_every);
-    snakehead::trace(snk_h_tracer, snk_h_cache_method_5_Shape_area);
-    snakehead::trace(snk_h_tracer, snk_h_hits_method_5_Shape_area);
-    snakehead::trace(snk_h_tracer, snk_h_misses_method_5_Shape_area);
+    snakehead::trace(snk_h_tracer, snk_h_cache_ShapeZd_area);
+    snakehead::trace(snk_h_tracer, snk_h_hits_ShapeZd_area);
+    snakehead::trace(snk_h_tracer, snk_h_misses_ShapeZd_area);
     snakehead::trace(snk_h_tracer, SHAPES);
 }
 

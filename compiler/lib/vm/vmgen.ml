@@ -63,7 +63,7 @@ type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict o
            | DKind of int   (* isinstance's: any dict (0), set (1) or frozenset (2) *)
            | DType   (* a type object: its descriptor's address *)
            | DBytes of int   (* an Any word that holds a bytes (1) or a bytearray (2) *)
-           | DEnum of int * int * (int * int) list * int * int
+           | DEnum of int * int * (int * int) list * int * int * int   (* (.., what its members are known by to dynamic code + 1: Enum_twins) *)
                (* its name, kind, members' (name, value) consts, its own __str__'s and __repr__'s funcrefs + 1 (0 none) *)
 
 type img = {
@@ -99,8 +99,8 @@ let const_index k =
 
 (* -- names ----------------------------------------------------------------------------- *)
 
-let func_link (f : func) = f.fmod ^ "." ^ device_name f.fmod f.name
-let meth_link (m : meth) = m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ m.mname
+let func_link (f : func) = device_module f.fmod ^ "." ^ device_name f.fmod f.name
+let meth_link (m : meth) = device_module m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ m.mname
 (* a class's; a generic class's instance (Box[int]) is a class of its own, its name with its type
    arguments *)
 (* a host's exception class (its stub's): made and known by the glue's table *)
@@ -112,10 +112,10 @@ let class_link (c : cls) =
   if c.cbuiltin then c.cname
   else if c.chost <> None && not (Semantic.Reflect_types.is_runtime_class c) then "host:" ^ Option.get c.chost
   else match c.origin with
-    | Some g when c.targs = [] -> g.cmod ^ "." ^ device_name g.cmod g.cname   (* a class's Self *)
-    | Some g -> g.cmod ^ "." ^ device_name g.cmod g.cname ^ "[" ^ String.concat ", " (List.map link_ty c.targs) ^ "]"
-    | None -> c.cmod ^ "." ^ device_name c.cmod c.cname
-let global_link (v : var) = match v.vglobal with Some m -> m ^ "." ^ device_name m v.vname | None -> "." ^ v.vname
+    | Some g when c.targs = [] -> device_module g.cmod ^ "." ^ device_name g.cmod g.cname   (* a class's Self *)
+    | Some g -> device_module g.cmod ^ "." ^ device_name g.cmod g.cname ^ "[" ^ String.concat ", " (List.map link_ty c.targs) ^ "]"
+    | None -> device_module c.cmod ^ "." ^ device_name c.cmod c.cname
+let global_link (v : var) = match v.vglobal with Some m -> device_module m ^ "." ^ device_name m v.vname | None -> "." ^ v.vname
 let dc_init_link (c : cls) = class_link c ^ ".__init__"
 
 (* Closures may share a name (two functions may each have a helper): theirs has their place. *)
@@ -149,7 +149,7 @@ let natives_known =
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
     "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "random.word"; "random.entropy"; "struct.read_uint"; "struct.read_int"; "struct.read_bool"; "struct.read_float"; "struct.read_bytes"; "struct.read_pascal"; "struct.write_int"; "struct.write_float"; "struct.write_bytes"; "struct.write_pascal"; "struct.native_long"; "struct.native_pointer"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.local_offset"; "time.local_name"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "math.hypot2"; "math.hypot3"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "reflect.fields"; "hash_result"; "len_result"; "reflect.tag"; "reflect.tags"; "reflect.get"; "reflect.get_optional"; "reflect.get_list"; "reflect.get_dict"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code"; "type.form"; "ose.errno"; "ose.strerror"; "ose.filename"; "ose.filename2"; "ose.winerror"; "flush";
     "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.own_str"; "exc.own_repr"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "int.bit_length"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "module_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv"; "type.generic"; "sys.getrecursionlimit"; "sys.setrecursionlimit"; "int.to_bytes"; "arr.new"; "arr.of_list"; "arr.of_bytes"; "arr.of_array"; "arr.len"; "arr.get"; "arr.set"; "arr.append"; "arr.extend"; "arr.extend_array"; "arr.extend_ints"; "arr.insert"; "arr.pop"; "arr.remove"; "arr.index"; "arr.count"; "arr.contains"; "arr.reverse"; "arr.clear"; "arr.byteswap"; "arr.tolist"; "arr.tobytes"; "arr.frombytes"; "arr.typecode"; "arr.itemsize"; "arr.slice"; "arr.set_slice"; "arr.erase"; "arr.erase_slice"; "arr.add"; "arr.mul"; "arr.iadd"; "arr.imul"; "arr.eq"; "arr.ne"; "arr.lt"; "arr.le"; "arr.gt"; "arr.ge";
-     "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "int.from_bytes"; "list.erase";
+     "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "int.from_bytes"; "list.erase"; "struct.snapshot";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
     "str.expandtabs"; "str.rsplit"; "math.floor"; "math.gcd2"; "heap.live_bytes"; "heap.used_bytes"; "heap.collections"; "heap.shared_bytes"; "heap.shared_collections"; "heap.last_pause"; "heap.longest_pause"; "heap.collect_for"; "math.ceil"; "math.trunc";
@@ -512,6 +512,14 @@ let rec flag_of (t : ty) =
 (* an enum's own __str__ or __repr__ (a function taking the member): its funcref + 1, 0 for none *)
 let enum_dunder (f : func option) = match f with Some f -> funcref (func_link f) + 1 | None -> 0
 
+(* the modules the image is compiled from: a global of any other (sys.argv) is not in the VM *)
+let own_modules : (string, unit) Hashtbl.t = Hashtbl.create 4
+
+(* What dynamic code's members of a typed module's Enum are known by in the runtime, as a constant's
+   index + 1; 0: it has no twin (Semantic.Enum_twins) *)
+let enum_twin (e : enum_) =
+  if Hashtbl.mem own_modules (Semantic.Enum_twins.twin_cname e.emod) then const_index (KStr (device_module e.emod ^ "." ^ e.ename)) + 1 else 0
+
 (* whether a value of type t holds words that only their type explains, where nothing says it: held
    as an Any (a union's member, a dict of dynamic code's value), a list or a dict keeps its elements
    as typed code has them, so an enum's member is an int there, a tuple's fields and a typed dict's
@@ -541,7 +549,7 @@ let rec type_index loc (t : ty) : int =
       let e = Option.get (flag_of raw) in
       DEnum (const_index (KStr e.ename), 32 lor (if e.ekind = EIntFlag then 64 else 0),
              List.map (fun (n, v) -> (const_index (KStr n), const_index (match v with EInt i -> KInt i | EStr s -> KStr s))) e.members,
-             enum_dunder e.estr, enum_dunder e.erepr)
+             enum_dunder e.estr, enum_dunder e.erepr, 0)
     | _ when enum_of raw <> None ->
       let e = Option.get (enum_of raw) in
       let strs = List.exists (fun (_, v) -> match v with EStr _ -> true | EInt _ -> false) e.members in
@@ -550,7 +558,7 @@ let rec type_index loc (t : ty) : int =
       let kind = (match e.ekind with EIntEnum -> 1 | EStrEnum -> 2 | _ -> 0) lor (if strs then 16 else 0) in
       DEnum (const_index (KStr e.ename), kind,
              List.map (fun (n, v) -> (const_index (KStr n), const_index (match v with EInt i -> KInt i | EStr s -> KStr s))) e.members,
-             enum_dunder e.estr, enum_dunder e.erepr)
+             enum_dunder e.estr, enum_dunder e.erepr, enum_twin e)
     | TInt -> DInt
     | TFloat -> DFloat
     | TBool -> DBool
@@ -586,7 +594,7 @@ let rec type_index loc (t : ty) : int =
     | DList (e, 0) -> Printf.sprintf "l%d" e
     | DList (e, k) -> Printf.sprintf "l%d/%d" e k
     | DTupleOf e -> Printf.sprintf "T%d" e
-    | DEnum (n, k, ms, sf, rf) -> Printf.sprintf "E%d,%d,%d,%d:%s" n k sf rf (String.concat "," (List.map (fun (a, b) -> Printf.sprintf "%d/%d" a b) ms))
+    | DEnum (n, k, ms, sf, rf, tw) -> Printf.sprintf "E%d,%d,%d,%d,%d:%s" n k sf rf tw (String.concat "," (List.map (fun (a, b) -> Printf.sprintf "%d/%d" a b) ms))
     | DDict (k, v) -> Printf.sprintf "d%d,%d" k v
     | DView (t, m) -> Printf.sprintf "v%d,%d" t m
     | DClass c -> Printf.sprintf "c%d" c
@@ -640,8 +648,6 @@ let items_type loc t =
   | TDict (k, v) -> tuple_type loc (TTuple [ k; v ])
   | t -> unsupported loc "the items of a %s in the VM" (ty_name t)
 
-(* the modules the image is compiled from: a global of any other (sys.argv) is not in the VM *)
-let own_modules : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 let global_index loc (v : var) =
   (match v.vglobal with
@@ -1002,8 +1008,14 @@ let cmp_suffix (o : A.cmpop) = match o with
 (* A read of a local of dynamic code that may come before its first assignment (Defassign): the
    value checked, UnboundLocalError where it is still "unbound". The read inside is placed on
    line -1, a place no read is recorded at. *)
+(* the REPL's variables that may not be bound where the chunk's code reads them *)
+let maybe_undefined : (string -> loc -> bool) ref = ref (fun _ _ -> false)
+
 let unbound_check (x : expr) (v : var) =
   match x.e with
+  | Local { vglobal = Some md; _ } when x.loc.line >= 0 && md = !chunk_mod && !maybe_undefined v.vname x.loc ->
+    Some (Semantic.Builtin_facts.call (Dyn "builtin:defined") TAny x.loc
+            [ { x with loc = { x.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = x.loc } ])
   (* a module variable the top may leave unassigned (Hir.var.vmaybe), read outside the top: its flag
      tested, CPython's NameError, or another module's AttributeError *)
   (* (the REPL's module's were set by the chunks before this one) *)
@@ -2359,10 +2371,17 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | _ -> 0 in
     let r = expr fc x in
     abc fc "UNBOX" d r c; word fc w; word fc where
+  (* a list of an Enum's members, positions there (Enum_twins): by its type *)
+  | Dyn "boxlist" when (match (arg 0).ty with TList t -> enum_of t <> None | _ -> false) ->
+    let r = expr fc (arg 0) in abc fc "BOX" d r 0; word fc (type_index loc (arg 0).ty)
   | Dyn "builtin:dict_of" when List.length args > max_display -> long_dict fc loc ty args d
   | Dyn "builtin:set_of" when List.length args > max_display -> long_set fc loc ty args d   (* (set_ofc's are 30 at most) *)
   | Dyn op ->
     (* a dynamic operation (runtime/vm/dynamic.inc): its arguments (Anys) in a window *)
+    let args = match op, args with
+      | "builtin:enum_twin", ({ e = Call (f, [ ({ e = Str md; _ } as s) ], o); _ } as x) :: rest ->
+        { x with e = Call (f, [ { s with e = Str (device_module md) } ], o) } :: rest   (* (of a module loaded again: as [enum_twin]) *)
+      | _ -> args in
     let name, rest = match String.index_opt op ':' with
       | Some i -> (String.sub op 0 i, Some (String.sub op (i + 1) (String.length op - i - 1)))
       | None -> (op, None) in
@@ -3783,6 +3802,7 @@ let rec default_word b (d : expr option) =
   | Some { e = Float (f, _); _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float f)
   | Some { e = Neg { e = Float (f, _); _ }; _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float (-.f))
   | Some { e = Str x; _ } -> Buffer.add_uint8 b 6; u32 b (String.length x); Buffer.add_string b x
+  | Some { e = Call (Builtin { bk = Dyn "builtin:omitted"; _ }, [], _); _ } -> Buffer.add_uint8 b 8
   | Some { e = Local ({ vglobal = Some _; _ } as v); loc; _ } ->   (* computed where the def ran (Def_defaults) *)
     Buffer.add_uint8 b 9; u32 b (global_index loc v); u32 b (type_index loc v.vty)
   | Some _ -> Buffer.add_uint8 b 7
@@ -3804,6 +3824,7 @@ let source_line file line =
   if line >= 1 && line <= Array.length lines then String.trim lines.(line - 1) else ""
 
 let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?ret fc =
+  let file = if file = "" then file else image_file !here_mod file defloc.line in
   let b = Buffer.create 256 in
   (* (each with a NUL after it, not counted: the loader reads them where the image is, as C
      strings; image version 20) *)
@@ -3928,7 +3949,7 @@ let meth_file (m : meth) file = if Semantic.Decl.hidden_frame m then "" else fil
 
 let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>"
-  else Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files f.fmod) f.name f.floc_.line) ~default:(written_name f.name)
+  else Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files f.fmod) f.name f.floc_.line) ~default:(written_name (func_shown f))
 
 (* a decorated method and its wrapper go by their own names, as functions do (Syntax.Decorate) *)
 let shown_meth (m : meth) =
@@ -4391,6 +4412,10 @@ let emit_class (c : cls) =
     List.filter_map (fun (f : field) -> if keep f && not f.fopts.finitvar then Some (index_of f.fname) else None) (generic_of dc).dfields in
   let repr_gen = generated (fun g -> g.drepr) "__repr__" in
   let eq_gen = generated (fun g -> g.deq) "__eq__" in
+  (* a NamedTuple with an __eq__ of its own, or one below it: a tuple of its fields all the same *)
+  let own_eq_tuple =
+    let rec nearest (x : cls) = if is_namedtuple x then Some x else match x.base with Some b when not b.cbuiltin -> nearest b | _ -> None in
+    if eq_gen = None then nearest c else None in
   (* the generated __hash__ (eq and frozen, or unsafe_hash): its eq fields' as a tuple's *)
   let hash_gen = match eq_gen with
     | Some x -> ((generic_of x).dhash || Hir.is_namedtuple x) && generated (fun g -> g.deq) "__hash__" <> None
@@ -4422,14 +4447,17 @@ let emit_class (c : cls) =
     let names = Semantic.Unset.vars_order g in
     let all = List.filter (fun (n, _) -> n.[0] <> '<') fields in
     if List.sort Stdlib.compare names = List.sort Stdlib.compare (List.map fst all) then Some (List.map index_of names) else None in
-  Buffer.add_uint8 b ((if repr_gen <> None then 1 else 0) lor (if eq_gen <> None then 2 else 0) lor (if closed then 4 else 0)
+  Buffer.add_uint8 b ((if repr_gen <> None then 1 else 0) lor (if eq_gen <> None || own_eq_tuple <> None then 2 else 0) lor (if closed then 4 else 0)
                       lor (if slots c then 8 else 0) lor (if order <> None then 16 else 0) lor (if hash_gen then 32 else 0)
                       lor (if List.exists (fun (k : cls) -> k.dataclass && k.frozen) (Semantic.Unset.chain c) then 64 else 0)
                       lor (if facts_needed then 128 else 0));
   let write_fields dc bits keep = Option.iter (fun dc -> let l = gen_fields dc keep in u32 b (List.length l lor bits dc); List.iter (u32 b) l) dc in
   write_fields repr_gen (fun _ -> 0) (fun f -> f.fopts.frepr);
-  (* (the count's bit 30: @dataclass(order=True), for a comparison of dynamic code; image version 23) *)
-  write_fields eq_gen (fun x -> if (generic_of x).dorder then 1 lsl 30 else 0) (fun f -> f.fopts.fcompare);
+  (* (the count's bit 30: @dataclass(order=True), for a comparison of dynamic code; image version 23;
+     bit 29: a NamedTuple, which dynamic code takes as a tuple too; bit 28: one whose == is its class's own,
+     so that these are its fields only; image version 26) *)
+  write_fields eq_gen (fun x -> (if (generic_of x).dorder then 1 lsl 30 else 0) lor (if is_namedtuple x then 1 lsl 29 else 0)) (fun f -> f.fopts.fcompare);
+  write_fields own_eq_tuple (fun _ -> 3 lsl 28) (fun _ -> true);
   (match order with Some l -> u32 b (List.length l); List.iter (u32 b) l | None -> ());
   (* reflect.set()'s facts of each field: its fixed width (0 i8 ... 7 u64, 8 f32, 9 f64; 255
      none) and whether its class body annotates it (a dataclass's field) *)
@@ -4519,7 +4547,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 26;
+  u16 b 27;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -4548,8 +4576,8 @@ let write_image ~entry =
       | DType -> Buffer.add_uint8 b 17
       | DKind k -> Buffer.add_uint8 b 19; Buffer.add_uint8 b k
       | DBytes k -> Buffer.add_uint8 b 20; Buffer.add_uint8 b k
-      | DEnum (n, k, ms, sf, rf) ->
-        Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf) types;
+      | DEnum (n, k, ms, sf, rf, tw) ->
+        Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf; u32 b tw) types;
   u32 b im.nfuncs;
   List.iter (fun (hd, rest) ->
       Buffer.add_buffer b hd;

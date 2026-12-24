@@ -28,8 +28,9 @@ let usage =
                      formats (the one mode for now)
   vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
                      run it with shvm (docs/design/microcontroller.md)
-  repl               the tethered REPL: each chunk is compiled here and runs on the device
-                     (shvm --repl, or --device CMD: a command speaking its protocol on stdin/stdout);
+  repl [FILE [ARGS]] the REPL, after FILE has run, if one is given, with its names: each chunk is
+                     compiled here and runs on the device (shvm --repl, or --device CMD: a command
+                     speaking its protocol on stdin/stdout); %reload MODULE loads a changed module again;
                      what is typed is dynamic code (unannotated names are Any), --typed: checked
                      as a typed module
   stubgen [FILE.snkstub ...] [--check]
@@ -381,13 +382,24 @@ let () =
     | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
   if cmd = "repl" then begin
-    let o = parse_opts rest in
+    (* the options end where the file is: what is after it is the program's (python -i FILE ARGS) *)
+    let rec split options = function
+      | "-i" :: rest -> split options rest
+      | ("--device" | "--project" | "--runtime" as o) :: v :: rest -> split (v :: o :: options) rest
+      | o :: rest when String.starts_with ~prefix:"-" o && o <> "--" -> split (o :: options) rest
+      | "--" :: rest | rest -> (List.rev options, rest) in
+    let options, program = split [] rest in
+    let o = parse_opts options in
     try
-      let project = Semantic.Project.load ?project:o.project (Filename.concat (Sys.getcwd ()) "repl.py") in
+      (match program with
+       | f :: _ when not (Sys.file_exists f) || Sys.is_directory f -> failwith ("can't open file '" ^ f ^ "'")
+       | _ -> ());
+      let near = match program with f :: _ -> f | [] -> Filename.concat (Sys.getcwd ()) "repl.py" in
+      let project = Semantic.Project.load ?project:o.project near in
       (match o.int_size, project.int_size with
        | (Some (Native | Bits _), _ | None, Some (Native | Bits _)) -> failwith vm_without_bigint
        | _ -> ());
-      Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ()
+      Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ~program ()
     with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
   let o = parse_opts rest in
@@ -475,7 +487,9 @@ let () =
       (* every module's file *)
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in
-         let files = List.map (fun (m : Hir.module_) -> Hashtbl.find Hir.mod_files m.mod_name) p.modules in
+         (* (but a module made here, which is in no file: Enum_twins) *)
+         let made = Hashtbl.fold (fun _ (path, _) acc -> path :: acc) Semantic.Enum_twins.made [] in
+         let files = List.filter (fun f -> not (List.mem f made)) (List.map (fun (m : Hir.module_) -> Hashtbl.find Hir.mod_files m.mod_name) p.modules) in
          let note why = prerr_endline ("note: not compared with CPython's ast (" ^ why ^ ")") in
          (* CPython's dumps of every file, from one process *)
          match Driver.Astcheck.cpython_dumps ~root files with

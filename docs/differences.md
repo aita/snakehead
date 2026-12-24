@@ -105,7 +105,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
-  `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is
+  `dict(d)` is one), and `isinstance(d, dict)` is not True of it (in dynamic code it is). A `defaultdict` whose factory is
   a function or a lambda shows it as `<function>` in its repr, where CPython shows its name and
   address. An iterator that raised "deque mutated during iteration" (or OrderedDict's) is over: a
   `next()` after that raises StopIteration, where CPython raises the RuntimeError again.
@@ -143,6 +143,16 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   another number of times than CPython before it raises "list modified during sort".
 - `{**d, ...}` in typed code copies `d` before it is merged in: a key's `__eq__` that changes the size of `d`
   during the merge is not the "dict mutated during update" it is in CPython.
+- In dynamic code, the TypeError of a static method given too many arguments counts one more than CPython's
+  on both sides ("takes 2 positional arguments but 3 were given"), as if it had a `self`.
+- On the C++ path, a frozen dataclass or NamedTuple of a typed module whose fields are all values (ints, floats, bools)
+  is held by value: each time it goes into an `Any` of dynamic code it is an object of its own, so `is` and `id()`
+  tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
+- A bool that dynamic code gives to typed code as an `int` (an argument, a field, an item of a `list[int]`) arrives
+  as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
+- `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises
+  TypeError; here it is done, and the test goes on with the resized bytearray. (`b.find()`, `b.insert()`, `b[x]` and
+  the others are CPython's.)
 - CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
   object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
 - On the VM, an iterator of `map()` or `filter()` of typed code whose function raised StopIteration is over: a later
@@ -167,6 +177,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   a field of its object, a list of dynamic code passed as a `list[int]`. No error says so, but for a
   typed list read from an object's field, whose change through the copy is a `TypeError`. A
   `list[Any]` is not copied.
+- What typed code gives dynamic code as a `list[int] | None`, and each list an `Iterator[list[str]]` gives it, is such a
+  copy too, without an error where it is changed. A list within a list or a tuple (`list[list[int]]`,
+  `tuple[list[int], int]`) is a `TypeError` on the C++ path; the VM gives a copy of the one a tuple holds.
 - `xs.sort()` whose elements' `__lt__` raises leaves the list as it was; CPython leaves it partly sorted.
 - `__radd__ = __add__` in a class body: a traceback names the method `__radd__` where CPython's says
   `__add__`, the function's own name.
@@ -190,9 +203,28 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 `snakehead repl` compiles each chunk before it runs, so some of what CPython finds when a line runs
 is an error when it is typed, and nothing of that chunk runs:
 
-- A function that uses a name not bound yet is refused (`unknown function f`): define `f` first.
-- `def` and `class` inside an `if` or another block, `del x` and `global x` of a variable that has no
-  value yet are not supported at the prompt.
+- `class` inside an `if` or another block is not supported.
+- An error of the checker (`error: ...`) has no counterpart in CPython: the construct is outside the
+  language, or what dynamic code can hold (a Flag's value in a variable, "Not yet" below).
+- `import threading` is refused, and a module that imports it: the register VM runs one thread.
+- With `--typed` a function that uses a name not bound yet is refused: define that first.
+- A hint that is a number's type, `str`, `bool` or a class is checked: `f("a")` of `def f(x: int)` is a
+  `TypeError`, and an int given for a `float` becomes one. Hints of containers and functions
+  (`list[int]`, `Callable[...]`) and type parameters (`class Box[T]`) say nothing there, as in CPython.
+
+`dir()` and `vars()` without an argument give the session's names, without CPython's `__builtins__` and
+the like, and `vars()` no modules, which are no values here; `vars(x)` is a copy. `help(x)` shows the
+signatures and docstrings of the session's definitions and of modules written in Python; for a
+built-in it names CPython's documentation.
+
+`%reload mod` (or `importlib.reload(mod)`) also loads again the program's modules that import `mod`,
+and gives the names imported from it their new values, which CPython leaves; a class derived from one
+of the module's, or a variable of its type, is not defined any more after it.
+After `snakehead repl FILE` of a program with hints, a name bound again at the prompt is not what the
+program's own functions see: they are a module of their own.
+
+A name nothing binds raises `NameError` when it is read, as in CPython, so a function may be typed
+before the ones it calls. The compiler's warnings are not shown at the prompt.
 
 A name bound again (`def f` typed a second time, `f = 5`, an import) means the new thing in the
 functions, methods, lambdas and nested functions typed before, whose code is compiled again. Where
@@ -271,6 +303,32 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
+- An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
+  members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in
+  CPython, and so are those of a typed module that dynamic code imports. Not yet: `Flag` and `IntFlag`, and
+  the Enums of a standard module or of one in an import cycle with the dynamic one, whose members dynamic
+  code does not hold in an untyped name; `_missing_`, `__new__`, `_generate_next_value_` and `_ignore_`;
+  another base class beside `Enum`; a base `Enum` of another module; a member that is not written as a
+  literal where the Enum has an `__init__`. `C.__members__` is a dict, not a read-only view, and typed code
+  that imports such an Enum of a dynamic module reads a member's `value` as an `Any`. A `StrEnum`'s member is
+  taken where a str is by a str's methods, `ord()`, a str parameter and `%`, not by every built-in
+  (`print(sep=)`).
+- Dynamic code has `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
+  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap` and
+  `zip_longest` for values of any types (`stdlib/_dyn_*.py`); a `NamedTuple`, or what `namedtuple()`
+  makes, is an object there that behaves as a tuple (`isinstance(p, tuple)`, unpacking, `==`, slices).
+  Not yet there: a class derived from `dict`, `list`, `int` or `str`, and `namedtuple()` with names that
+  are not written in the call, or assigned to another name than its own.
+- In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`), but
+  for a `def` in a loop, a lambda, a parameter with a hint of a `def` within a function, and a default
+  that reads a name of the method's own class: there it must be a constant, or the call that leaves the
+  argument out raises a `TypeError`. A method may take other parameters than the one it
+  overrides, but not a special method, nor one of another module's class (at the REPL's prompt it may).
+- In dynamic code and at the REPL's prompt these are refused as well: a `type P = ...` statement, `...` as a
+  value, a lambda with `*args`, `super().m` of a method without a call of it. A call of a known function
+  with an argument missing is an error of the checker, not a `TypeError`.
+- `functools.wraps(f)` changes nothing of a wrapper that dynamic code makes at the top of a module or at the
+  prompt: its `__name__` is the wrapper's own. No error says so (types.md, "Decorators").
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
@@ -409,7 +467,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   fixed-width members.
 - `Any` beyond the supported part: narrowing by `isinstance` with a tuple of types, by
   `type(x) is T` or by a `match` value pattern; storing a list, dict or set of another element
-  type, a tuple, an Enum member, a function or an instance of a generic class as `Any`; `is`
+  type, a tuple, an Enum member (typed code's), a function or an instance of a generic class as `Any`; `is`
   between two `Any` values; printing or comparing a container of `Any` values; an augmented
   assignment to a narrowed field.
 - Host APIs beyond the supported part: a `frozenset` across the boundary; a host method that

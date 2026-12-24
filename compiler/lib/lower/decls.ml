@@ -162,16 +162,22 @@ let const_fctx () =
     need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None;
     self_via = None; frames = Hashtbl.create 1; asked = Hashtbl.create 1; frame_decls = ref []; framed = false; entries = false }
 
+(* A default as C++ of no statements: dynamic code's `$omitted`, which stands for one its def
+   computed (Dynamic.defaults), is written out *)
+let rec default_cpp (d : expr) =
+  match d.e with
+  | Call (Builtin { bk = AnyBox; _ }, [ ({ ty = TAny; _ } as x) ], _) -> default_cpp x
+  | Call (Builtin { bk = Dyn "builtin:omitted"; _ }, [], _) -> "snakehead::Any::of_type(&snakehead::dyn::omitted)"
+  | _ -> let _, e = lexpr (const_fctx ()) top_sx d in Cppgen.Emit.expr e
+
 (* a function value's defaults, boxed into dynamic code (Lexpr.box_value) *)
-let () = Lexpr.lower_default := (fun d -> let _, e = lexpr (const_fctx ()) top_sx d in Some (Cppgen.Emit.expr e))
+let () = Lexpr.lower_default := (fun d -> Some (default_cpp d))
 
 let default_text (p : param) =
   match p.pdefault with
   | None -> ""
   | Some { e = Local _; _ } -> ""   (* computed when its def ran (Def_defaults, or a nested function's): each call passes it *)
-  | Some d ->
-    let _, e = lexpr (const_fctx ()) top_sx d in
-    " = " ^ Cppgen.Emit.expr e
+  | Some d -> " = " ^ default_cpp d
 
 (* A parameter; [by_value]: one the body assigns (a value struct is then copied, not const&);
    [defaults]: false on a prototype, whose definition has them. *)
@@ -1311,7 +1317,9 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
   (* a two-phase class's __init__ is its method init_ *)
   let methods = List.filter (fun me -> me.mname <> "__init__" || c.two_phase) c.methods in
   let members =
-    (if c.value then [ C.MText "static const snakehead::Descriptor descriptor;" ]
+    (if c.value then
+       C.MText "static const snakehead::Descriptor descriptor;"
+       :: (if value_boxes c then [ C.MText "using value_box_ = void;   // (dynamic code holds it in a snakehead::ValueBox)" ] else [])
      else [ C.MText "static const snakehead::GcType gc_type;"; C.MText "static const snakehead::Descriptor descriptor;" ])
     @ classvars
     @ fields
@@ -1442,8 +1450,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
          let rest = match members_arg with
            | Some t -> Printf.sprintf ", %s, 0, 0, nullptr, %s" (String.concat " | " ("0" :: Reflect_tables.desc_flags c)) t
            | None -> "" in
-         [ C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, nullptr, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Value%s};"
-                      head cn (exc_type_name c) md md c.cname rest) ]
+         [ C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, %s, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Value%s};"
+                      head cn (exc_type_name c) (if value_boxes c then "&snakehead::ValueBox<" ^ cn ^ ">::gc_type" else "nullptr") md md c.cname rest) ]
        else
          (* a base class's finalizer (a host class's) is inherited: its resources are freed too *)
          let finalize = match c.base with
@@ -1863,6 +1871,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let pieces =
     let default_of = function
       | None | Some { e = Local { vglobal = None; _ }; _ } -> None
+      | Some { e = Call (Builtin { bk = Dyn "builtin:omitted"; _ }, _, _); _ } as d -> Option.map default_cpp d
       | Some d -> (match lexpr (const_fctx ()) top_sx d with
           | [], e -> Some (Cppgen.Emit.expr e)
           | _ -> None) in   (* (statements before it) *)

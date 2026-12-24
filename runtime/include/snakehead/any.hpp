@@ -169,6 +169,54 @@ inline Any box(const Object* o)
 {
     return o == nullptr ? Any() : Any::of_object(descriptor_of(o), const_cast<Object*>(o));
 }
+// A typed module's Enum that dynamic code uses (compiler/lib/semantic/enum_twins.ml), which has an
+// enum_twin_ giving the name its members are known by there: in an Any it is dynamic code's object for the
+// member. (dynamic.cpp; None before that code has given them)
+namespace dyn {
+int enum_twin(const char* name);   // the Enum's number here, for the program
+Any enum_member(int twin, int position);
+int enum_position(int twin, const Any& a);   // -1: a is no member of it
+template <class E>
+    requires (requires { enum_twin_(E{}); })
+inline int enum_number()
+{
+    static const int number = enum_twin(enum_twin_(E{}));
+    return number;
+}
+}  // namespace dyn
+template <class E>
+    requires (requires { enum_twin_(E{}); })
+inline Any box(E member)
+{
+    return dyn::enum_member(dyn::enum_number<E>(), static_cast<int>(member));
+}
+// A value class (a frozen dataclass or NamedTuple of values, a C++ struct) that dynamic code may
+// hold: the value goes into an Any in an object of its own, a copy, whose type is the class's
+// descriptor; what reads it back copies it out. Typed code pays for none of it.
+template <class T>
+concept BoxedValue = requires { typename T::value_box_; };
+template <class T>
+struct ValueBox final : Object {
+    static const GcType gc_type;
+    static constexpr const Descriptor& descriptor = T::descriptor;
+    T value;
+    // (nothing but copy.deepcopy, on its own new copy, stores into one again)
+    explicit ValueBox(const T& v) : value(stored_new(this, v)) {}
+    void trace_fields(Tracer& t) const
+    {
+        if constexpr (requires { value.trace_fields(t); })
+            value.trace_fields(t);
+    }
+};
+template <class T>
+const GcType ValueBox<T>::gc_type = heap_type<ValueBox<T>>();
+template <class T>
+T* boxed_value(Object* o) { return &static_cast<ValueBox<T>*>(o)->value; }
+template <BoxedValue T>
+inline Any box(const T& v)
+{
+    return Any::of_object(&T::descriptor, make<ValueBox<T>>(v));
+}
 // a union's value, by the member it holds (an element of a tuple: zip_longest's)
 template <class... Ts>
     requires ((requires (const Ts& x) { box(x); }) && ...)
@@ -304,11 +352,18 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const 
     return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
 }
 template <class T>
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* unbox_object(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto unbox_object(const Any& a, const char* where = nullptr)
+    -> std::conditional_t<BoxedValue<T>, T, T*>
 {
-    if (!any_is_object<T>(a)) [[unlikely]]
-        return detail::raise_unbox(a, type_short_name(&T::descriptor), where), nullptr;
-    return static_cast<T*>(a.object());
+    if constexpr (BoxedValue<T>) {
+        if (!any_is_object<T>(a)) [[unlikely]]
+            return detail::raise_unbox(a, type_short_name(&T::descriptor), where), T{};
+        return *boxed_value<T>(a.object());
+    } else {
+        if (!any_is_object<T>(a)) [[unlikely]]
+            return detail::raise_unbox(a, type_short_name(&T::descriptor), where), nullptr;
+        return static_cast<T*>(a.object());
+    }
 }
 
 // dict.hpp's key_args: a KeyError's (key,), boxed; its repr text where Any cannot box the key, or
@@ -688,12 +743,19 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> narrow_any_dict(const Any& a)
     return dict<str, Any>();
 }
 template <class T>
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* narrow_any_object(const Any& a)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto narrow_any_object(const Any& a) -> std::conditional_t<BoxedValue<T>, T, T*>
 {
-    if (any_is_object<T>(a)) [[likely]]
-        return static_cast<T*>(a.object());
-    detail::narrow_any_failed(type_short_name(&T::descriptor), a);
-    return nullptr;
+    if constexpr (BoxedValue<T>) {
+        if (any_is_object<T>(a)) [[likely]]
+            return *boxed_value<T>(a.object());
+        detail::narrow_any_failed(type_short_name(&T::descriptor), a);
+        return T{};
+    } else {
+        if (any_is_object<T>(a)) [[likely]]
+            return static_cast<T*>(a.object());
+        detail::narrow_any_failed(type_short_name(&T::descriptor), a);
+        return nullptr;
+    }
 }
 
 // x an object (or None) of class U, T a class deriving from U (or U itself)

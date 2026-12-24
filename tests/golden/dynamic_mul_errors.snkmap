@@ -1,0 +1,35 @@
+snakehead-sourcemap 1
+file dynamic_mul_errors.cppm dynamic_mul_errors.py
+20 6 class R:
+32 11 class M:
+44 16 class S:
+53 20 class Three:
+65 29 for f in (lambda: s * x, lambda: x * s):
+file dynamic_mul_errors.impl.cpp dynamic_mul_errors.py
+20 7 def __rmul__(self, o):
+25 8 return ("r", o)
+f 21 27 7 __rmul__
+42 12 def __mul__(self, o):
+48 13 return ("m", o)
+f 43 50 12 __mul__
+77 21 def __index__(self):
+82 22 return 3
+f 78 83 21 __index__
+97 29 for f in (lambda: s * x, lambda: x * s):
+f 98 109 29 <lambda>
+f 118 129 29 <lambda>
+138 25 def main():
+152 26 seqs = [(1,), [2], "ab", b"cd", bytearray(b"ef")]
+177 27 for x in [R(), M(), S(), Three(), 2, True, 2.0, None, (3,), [4], "x", b"y"]:
+204 28 for s in seqs:
+221 29 for f in (lambda: s * x, lambda: x * s):
+237 30 try:
+241 31 print(f())
+l 238 245
+247 33 print(e)
+l 246 248
+249 30 try:
+257 28 for s in seqs:
+f 139 260 25 main
+263 36 main()
+f 264 271 1 <module>

@@ -574,6 +574,25 @@ def main() -> int:
             failed += 1
             print(f"FAIL {what}: output {got!r}, expected {expected!r}")
         rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+    # nothing changed: the front end does not run (--timings says so); it does where the build had a
+    # warning to show, which is shown again, and where a warning is now an error
+    quiet, warns = work / "quiet.py", work / "warns.py"
+    quiet.write_text("print(1)\n", encoding="utf-8")
+    warns.write_text("x: float = 3\nprint(x)\n", encoding="utf-8")
+    for what, prog, extra, status, expected in [
+            ("a first build", quiet, [], 0, "timings (seconds):"),
+            ("the same again", quiet, [], 0, "timings (seconds), nothing changed:"),
+            ("ranges checked", quiet, ["--assert-ranges"], 0, "timings (seconds):"),
+            ("a build with a warning", warns, [], 0, "warning: differs from CPython"),
+            ("the same again, with a warning", warns, [], 0, "warning: differs from CPython"),
+            ("the warning off", warns, ["--no-cpython-diff-warnings"], 0, "timings (seconds):"),
+            ("the warning off, again", warns, ["--no-cpython-diff-warnings"], 0, "timings (seconds), nothing changed:"),
+            ("the warning an error", warns, ["--cpython-diff-warnings=error"], 1, "error: differs from CPython")]:
+        r = subprocess.run([str(args.snakehead), "build", str(prog), "--cc", args.cc, "-o", str(work / "no_change"), "--timings", *form, *extra],
+                           capture_output=True, text=True, env=env)
+        if r.returncode != status or expected not in r.stderr:
+            failed += 1
+            print(f"FAIL {what}: exit status {r.returncode}, no {expected!r} in {r.stderr!r}")
     # a deep import chain: mod_i imports mod_{i-1}, and the program imports the last (B6:
     # a unit's whole import closure and each interface digest are computed once per build, the
     # plan's O(N^2) part). Every object is keyed by its whole closure, not only its direct

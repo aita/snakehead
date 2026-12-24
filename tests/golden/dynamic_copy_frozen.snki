@@ -1,0 +1,24 @@
+snakehead-interface 1
+module dynamic_copy_frozen (dynamic_copy_frozen.py)
+imports copy
+class P: heap dataclass frozen
+  field x: int
+  field ys: list[int]
+  field any: Any
+  field z: str
+  dataclass eq repr; init(x: int, ys: list[int], any: Any, z: str = "z")
+  def _make(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes iterable
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
+class F: heap dataclass frozen
+  field p: P
+  field q: P
+  field d: Any
+  dataclass eq hash repr; init(p: P, q: P, d: Any)
+class Box: heap
+  field v: Any
+  field w: Any
+  def __init__(v: Any) -> None: may raise RecursionError; noalloc; escapes v
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
+cpp-interface 715215b6a09507bb32172b2fb434a6e8

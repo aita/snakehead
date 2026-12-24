@@ -520,6 +520,11 @@ struct TypeDesc {
     // an Any of any value (not one that only a bytes or a bytearray fits: a is 1 or 2)
     bool any_value() const { return tag == T_ANY && a == 0; }
     std::uint32_t str_fn = 0, repr_fn = 0;   // ENUM: its own __str__'s, __repr__'s funcref + 1 (0 none)
+    // ENUM: the name dynamic code's members of it are known by, a const + 1 (0: it has none), and once
+    // that code gave them the global that holds the list of them, by position (enum_twins)
+    std::uint32_t twin = 0;
+    mutable const Word* members = nullptr;
+    mutable std::int32_t place = -1;   // the field of theirs that keeps the position
 };
 
 struct VClass;
@@ -586,7 +591,7 @@ struct Func {
         std::string_view name;
         std::uint8_t kind = 0;   // 0 by position or keyword, 1 by position only, 2 by keyword only, 3 *args
         std::uint8_t dflt = 0;   // its default: 0 none, 1 None, 2 False, 3 True, 4 int, 5 float, 6 str, 7 not kept,
-                                 // 9 a global that holds it, and its type
+                                 // 8 omitted (dyn::omitted), 9 a global that holds it, and its type
         const unsigned char* value = nullptr;   // an int's or a float's 8 bytes, a str's length and bytes
         std::int64_t i() const
         {
@@ -674,7 +679,7 @@ struct VClass {
     Descriptor desc{};
     Descriptor* descp = &desc;   // its descriptor: desc, or one the glue defines (host::Class::bound)
     std::string name, module, qualname;
-    std::string link;   // as the image names it ("mod.C"): its class attributes' globals are mod._dyncls_C__attr
+    std::string link;   // as the image names it ("mod.C"): its class attributes' globals are mod._dyncls_C$_attr
     std::vector<const Descriptor*> display;
     std::vector<std::string_view> fields;   // (where the image is, each with a NUL after it)
     std::vector<std::uint32_t> field_types;   // in the defining image's type table
@@ -686,6 +691,8 @@ struct VClass {
     bool dataclass_repr = false;   // the generated __repr__ (a dataclass's, or its subclass's): repr_fields
     bool dataclass_eq = false;     // the generated __eq__: eq_fields compared
     bool dataclass_order = false;  // the generated __lt__ and the rest: eq_fields as tuples
+    bool namedtuple = false;       // a NamedTuple (or below one): dynamic code takes it as the tuple of eq_fields
+    std::string new_name;          // ... its "N.__new__", as CPython's errors name what makes it
     bool dataclass_hash = false;   // the generated __hash__ (eq and frozen): eq_fields' as a tuple's
     std::vector<std::uint32_t> repr_fields, eq_fields;   // indices of fields
     // reflection (docs/design/microcontroller.md, 9.12): closed (an absent name is CPython's
@@ -1651,6 +1658,24 @@ void partition_native(Word* a, Word* r, bool from_right)
     *r = wp(t);
 }
 
+// time.sleep(secs): Ctrl-C ends it, as CPython's (a compiled program takes it at the next safe point)
+void sleep_float(double seconds)
+{
+#if !defined(SNAKEHEAD_MCU)
+    constexpr double step = 0.02;
+    if (seconds > step && seconds < 1e9) {
+        const double end = snakehead::time::perf_counter() + seconds;
+        for (double left = seconds; left > 0; left = end - snakehead::time::perf_counter()) {
+            if (snakehead::interrupt_pending() && !snakehead::detail::safepoint_slow())
+                raise_onward();
+            snakehead::time::sleep_seconds(std::min(left, step));
+        }
+        return;
+    }
+#endif
+    snakehead::time::sleep_float(seconds);
+}
+
 struct NativeEntry {
     const char* name;
     Native fn;
@@ -2015,6 +2040,7 @@ const NativeEntry native_table[] = {
     {"max_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), true); NE},
     // jobs (dynamic.inc): an executor, a Future made (RuntimeError after shutdown), its value
     // or exception set, result() (what left the job raised again, each time), shutdown
+    {"struct.snapshot", NV(x) *r = wbytes(snakehead::structs::snapshot(ba(a[0]))); NE},
     {"struct.read_uint", NV(x) *r = wI(snakehead::structs::read_uint(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
     {"struct.read_int", NV(x) *r = wI(snakehead::structs::read_int(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
     {"struct.read_bool", NV(x) *r = wi(snakehead::structs::read_bool(bview(a[0]), iv(a[1])) ? 1 : 0); NE},
@@ -2202,14 +2228,15 @@ const NativeEntry native_table[] = {
         *r = wi(snakehead::detail::collecting() ? 0 : 1); NE},
     {"time.local_offset", NV(x) *r = wI(snakehead::time::local_offset(iv(a[0]))); NE},
     {"time.local_name", NV(x) *r = of_str(snakehead::time::local_name_of(iv(a[0]))); NE},
-    {"time.sleep", NV(x) snakehead::time::sleep_float(a[0].f); *r = wp(nullptr); NE},
+    {"time.sleep", NV(x) sleep_float(a[0].f); *r = wp(nullptr); NE},
     // time.sleep(secs) of an int | float (an Any word)
     {"time.sleep_any", NV(x)
         const snakehead::Any v = to_any(a[0]);
         if (v.kind() == Kind::Int)
-            snakehead::time::sleep_int(v.int_value());
+            v.int_value().is_small() && v.int_value().value() < 1000000000 ? sleep_float(static_cast<double>(v.int_value().value()))
+                                                                          : snakehead::time::sleep_int(v.int_value());
         else
-            snakehead::time::sleep_float(v.float_value());
+            sleep_float(v.float_value());
         *r = wp(nullptr); NE},
     {"math.hypot2", NV(x) *r = wf(snakehead::math::hypot2(a[0].f, a[1].f)); NE},
     {"math.hypot3", NV(x) *r = wf(snakehead::math::hypot3(a[0].f, a[1].f, a[2].f)); NE},
@@ -3731,6 +3758,18 @@ Word box_enum(const Image* im, std::uint32_t t, std::int64_t pos)
     e->pos = static_cast<std::uint32_t>(pos);
     return wp(e);
 }
+const VClass* script_class(Word w);
+// A typed module's Enum in dynamic code (compiler/lib/semantic/enum_twins.ml): the list of its members'
+// objects there, by position, or null (dynamic code has none of it, or its module has not run yet)
+Object* enum_twins(const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    if (d.twin == 0)
+        return nullptr;
+    if (d.members == nullptr)
+        d.members = find_named(linker.globals, "<enum>" + as_str_text(im->consts[d.twin - 1]));
+    return d.members == nullptr ? nullptr : d.members->p;
+}
 inline const EnumBox* enum_box(Word w)
 {
     return any_kind(w) == A_OBJ && w.p != nullptr && w.p->type == &enumbox_class.gctype ? static_cast<const EnumBox*>(w.p) : nullptr;
@@ -3744,6 +3783,31 @@ inline bool enum_box_value(const EnumBox* e, Word* out)
     const Word v = e->im->consts[d.items[2 * e->pos + 1]];
     *out = (d.b & 16) != 0 ? v : box_int(iv(v));
     return true;
+}
+// the position of w, a member of dynamic code's of Enum t; -1: it is none
+std::int64_t enum_twin_position(Word w, const Image* im, std::uint32_t t)
+{
+    Object* all = any_kind(w) == A_OBJ ? enum_twins(im, t) : nullptr;
+    if (all == nullptr)
+        return -1;
+    const VClass* c = script_class(w);
+    if (c == nullptr || c != script_class(list_get(all, 0)))
+        return -1;
+    const TypeDesc& d = im->types[t];
+    if (d.place < 0)
+        for (std::size_t i = 0; i < c->fields.size(); i++)
+            if (c->fields[i] == "_sort_order_")
+                d.place = static_cast<std::int32_t>(i);
+    const std::int64_t at = any_int(fields_of(w.p)[d.place]);   // (stdlib/_enum.py: its position)
+    return at < list_size(all) && list_get(all, at).p == w.p ? at : -1;
+}
+// a member boxed before dynamic code had its own, as that one
+Word enum_twin_of(Word w)
+{
+    if (const EnumBox* e = enum_box(w))
+        if (Object* all = enum_twins(e->im, e->t))
+            return list_get(all, e->pos);
+    return w;
 }
 inline std::string enum_box_name(const EnumBox* e) { return as_str_text(e->im->consts[e->im->types[e->t].a]); }
 
@@ -3765,6 +3829,8 @@ const char* any_type_name(Word w)
             name = enum_box_name(e);
             return name.c_str();
         }
+        if (is_typebox(w) && snakehead::dyn::type_of_value(to_any(w)) != &snakehead::type_type)
+            return "NotImplementedType";
         return is_bound_method(w.p) ? "method" : type_short_name(descriptor_of(w.p));
     }
     return "?";
@@ -3998,10 +4064,17 @@ std::string any_text(Word w, bool as_str_)
 
 // x == y of two Anys, as CPython compares them: numbers by value (a bool is an int), strs by
 // their text, lists element by element, objects by identity (a dataclass by its fields).
+bool is_namedtuple_w(Word w);   // dynamic.inc
+Word as_tuple_w(Word w);
+const Func* find_method(const VClass* c, std::string_view name);
 bool any_equal(Word a, Word b)
 {
     nested_check();
     // an enum's member: one of its type at its position; an IntEnum's or a StrEnum's as its value
+    if (enum_box(a) != nullptr || enum_box(b) != nullptr) {
+        a = enum_twin_of(a);
+        b = enum_twin_of(b);
+    }
     const EnumBox* ea = enum_box(a);
     const EnumBox* eb = enum_box(b);
     if (ea != nullptr && eb != nullptr && ea->im == eb->im && ea->t == eb->t)
@@ -4016,6 +4089,12 @@ bool any_equal(Word a, Word b)
     }
     if (is_typebox(a) || is_typebox(b))   // type objects: the same class
         return same_typebox(a, b);
+    if (is_namedtuple_w(a) || is_namedtuple_w(b)) {   // a tuple too, unless its class has an __eq__ of its own
+        auto own = [](Word w) { return is_namedtuple_w(w) && find_method(class_of(w.p), "__eq__") != nullptr; };
+        const Word s = as_tuple_w(a), t = as_tuple_w(b);
+        if (any_kind(s) == A_OBJ && any_kind(t) == A_OBJ && is_tuple_object(s.p) && is_tuple_object(t.p) && !own(a) && !own(b))
+            return any_equal(s, t);
+    }
     const AnyKind ka = any_kind(a), kb = any_kind(b);
     // an object and a value of another kind: its class's __eq__, where that takes any value (one
     // written `other: object` takes its own class: SPEC.md 8.1 item 28)
@@ -4139,6 +4218,10 @@ inline bool fits_any(Word w, const TypeDesc& d)
     return d.a == 0 || (any_kind(w) == A_OBJ && w.p->type == (d.a == 1 ? &BytesObject::gc_type : &ByteArrayObject::gc_type));
 }
 
+// an IntEnum's member of dynamic code (text: a StrEnum's), and the int or the str it is (dynamic.inc)
+bool enum_prim(Word w, bool text, Word* out);
+bool enum_value_read(const snakehead::Any& a, snakehead::Any& out);
+
 // isinstance(w, what) of an Any: a type of the image's table, or (cls) a classref
 bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
 {
@@ -4146,14 +4229,14 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     if (cls)
         return k == A_OBJ && is_instance(w.p, im->classrefs[what].desc);
     switch (im->types[what].tag) {
-    case T_INT: return k == A_INT || k == A_BOOL;
+    case T_INT: { Word x; return k == A_INT || k == A_BOOL || (k == A_OBJ && enum_prim(w, false, &x)); }
     case T_FLOAT: return k == A_FLOAT;
     case T_BOOL: return k == A_BOOL;
     case T_NONE: return k == A_NONE;
-    case T_STR: return k == A_OBJ && w.p->type == &StrObject::gc_type;
+    case T_STR: { Word x; return k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, &x)); }
     case T_LIST: return k == A_OBJ && is_list_object(w.p);
     case T_DICT: return k == A_OBJ && is_dict_object(w.p);
-    case T_ENUM: { const EnumBox* e = enum_box(w); return e != nullptr && e->im == im && e->t == what; }
+    case T_ENUM: { const EnumBox* e = enum_box(w); return (e != nullptr && e->im == im && e->t == what) || enum_twin_position(w, im, what) >= 0; }
     case T_TUPLE: case T_TUPOF: { Word x; return dyn_to(w, im, what, &x, true); }
     case T_KIND:
         return k == A_OBJ && (im->types[what].a == 0 ? is_dict_object(w.p)
@@ -4193,6 +4276,8 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
         switch (im->types[what].tag) {
         case T_INT:
             ok = k == A_INT;
+            if (Word x; !ok && k == A_OBJ && enum_prim(w, false, &x))
+                ok = true, w = x;
             if (ok)
                 *out = wI(any_Int(w));
             break;
@@ -4205,7 +4290,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             ok = k == A_BOOL;
             *out = wi(w.u == anyw::true_ ? 1 : 0);
             break;
-        case T_STR: ok = k == A_OBJ && w.p->type == &StrObject::gc_type; *out = w; break;
+        case T_STR: *out = w; ok = k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, out)); break;
         case T_LIST: {
             // a typed list (a union's member: list[int] | None) as its elements' kind keeps them
             // (vmgen's list_kind: an Optional of an int, a float or a bool in words, of a reference
@@ -4229,6 +4314,9 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             if (const EnumBox* e = enum_box(w); e != nullptr && e->im == im && e->t == what) {
                 ok = true;
                 *out = wI(std::int64_t{e->pos});
+            } else if (const std::int64_t at = enum_twin_position(w, im, what); at >= 0) {
+                ok = true;
+                *out = wI(at);
             }
             break;
         case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out, true); break;   // (a tuple of Anys: a typed copy)
@@ -4488,6 +4576,8 @@ std::string fn_text(Object* o)
     auto* f = static_cast<FnObj*>(o);
     if (f->self_ != nullptr)   // as CPython shows it: the object's repr
         return "<bound method " + std::string(f->fn->qualname) + " of " + any_text(wp(f->self_), false) + ">";
+    if (f->fn->name.starts_with("_dyn_builtins."))   // (stdlib/_dyn_builtins.py)
+        return "<built-in function " + std::string(f->fn->qualname) + ">";
     return "<function " + std::string(f->fn->qualname) + " at " + snakehead::detail::address_text(o) + ">";
 }
 
@@ -4845,7 +4935,8 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 26)
+    snakehead::dyn::enum_member_value = enum_value_read;
+    if (r.u16() != 27)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -4901,6 +4992,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                 d.items.push_back(r.u32());
             d.str_fn = r.u32();
             d.repr_fn = r.u32();
+            d.twin = r.u32();
         } else if (d.tag == 20) {   // a bytes (a: 1) or a bytearray (2), held as an Any word
             d.tag = T_ANY;
             d.a = r.u8();
@@ -4938,8 +5030,11 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         f->image = im;
         f->name = r.ztext();
         f->shown = r.ztext();
-        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_");
+        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_") || f->shown.starts_with("$called_");
         f->qualname = r.ztext();
+        // (a standard module's function as a value, called through one the compiler made: its own name)
+        if (constexpr std::string_view made = "$called_"; f->qualname.starts_with(made))
+            f->shown = f->qualname = f->qualname.substr(made.size(), f->qualname.rfind("_of_") - made.size());
         f->file = r.ztext();
         const std::uint32_t defline = r.u32();
         f->nparams = r.u16();
@@ -5031,6 +5126,14 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                 if (which == 1 && (n & (1u << 30)) != 0) {
                     c->dataclass_order = true;
                     n &= ~(1u << 30);
+                }
+                if (which == 1 && (n & (1u << 29)) != 0) {
+                    c->namedtuple = true;
+                    n &= ~(1u << 29);
+                }
+                if (which == 1 && (n & (1u << 28)) != 0) {   // (its __eq__ is its class's own)
+                    c->dataclass_eq = false;
+                    n &= ~(1u << 28);
                 }
                 for (std::uint32_t j = 0; j < n && r.error == nullptr; j++) {
                     const std::uint32_t k = r.u32();
@@ -5135,6 +5238,12 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                 if (const std::size_t n = own_name_length(own); n != 0)
                     c->methods.emplace(c->methods.begin(), own.substr(own.find('_', 5) + 1, n), f);
             }
+        if (VClass* bc = c->namedtuple ? find_named(linker.classes, base) : nullptr; c->namedtuple && (bc == nullptr || !bc->namedtuple)) {
+            c->new_name = std::string(c->name) + ".__new__";
+            for (Func* f : im->funcs)
+                if (find_method(c, "__init__") == f)
+                    f->qualname = c->new_name;
+        }
         // the base: a built-in exception class, or a script class loaded before
         const Descriptor* base_desc = nullptr;
         bool host_base = false;
@@ -5310,6 +5419,26 @@ inline std::uint32_t opBx(std::uint32_t i) { return i >> 16; }
 inline std::int32_t opsBx(std::uint32_t i) { return static_cast<std::int32_t>(i >> 16) - 32768; }
 
 #include "dynamic.inc"
+
+// The last value the prompt showed, in the variable the host reads as `_` ("repl.$last")
+void keep_shown(Word v, const Image* im, std::uint32_t t)
+{
+    static Word* slot = nullptr;
+    if (slot == nullptr) {
+        // (the chunk's function is "module.$chunkN")
+        const std::string name = std::string(im->entry->name.substr(0, im->entry->name.rfind('.'))) + ".$last";
+        slot = find_named(linker.globals, name);
+        if (slot == nullptr) {
+            slot = new Word;
+            slot->u = 0;
+            linker.globals.emplace_back(name, slot);
+        }
+    }
+    // (a typed dict of plain words is no Any: `_` is not bound then, rather than an earlier value)
+    slot->u = UNBOUND;
+    if (typed_dict_in(im, t) < 0)
+        *slot = box_dynamic(v, im, t);
+}
 
 // CALLM's method: o's class's method named `name` (found once per instruction and class)
 #if SNAKEHEAD_VM_CACHES
@@ -7021,6 +7150,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 break;
             const std::string text = text_of(R[a], im, t, false);
             write_line(stdout, text);
+            keep_shown(R[a], im, t);
             break;
         }
         case CHECK: L_CHECK:
@@ -7343,10 +7473,15 @@ void close_suspended_at_end()
     }
     snakehead::detail::finalizing_globals = false;
 }
+
+// whether the image run last ended by an uncaught SystemExit, and its status
+bool exit_asked = false;
+int exit_code = 0;
 }  // namespace
 
 int run(Image* image, bool program)
 {
+    exit_asked = false;
     if (image->entry == nullptr)
         return 0;
     if (program)
@@ -7377,9 +7512,11 @@ int run(Image* image, bool program)
         // an uncaught SystemExit (sys.exit()): its status, with no report, as CPython ends
         if (is_instance(e, &SystemExit::descriptor)) {
             // a program's status is the code's, as CPython's; a REPL chunk's only says whether
-            // it ended well (its 2 and 3 mean stopped and refused)
+            // it ended well (its 2 and 3 mean stopped and refused; repl() tells the host the code)
             const int code = system_exit_status(e);
             status = program ? code : code == 0 ? 0 : 1;
+            exit_asked = true;
+            exit_code = code;
         } else {
             const std::string text = format_exception(e).text();
             std::fwrite(text.data(), 1, text.size(), stderr);   // (a message may hold a NUL)
@@ -7794,7 +7931,7 @@ std::uint64_t make_object(const char* link)
     return wp(new_object(c)).u;
 }
 
-void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data)
+void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data, const char* features)
 {
     std::vector<std::uint32_t> keep;   // (a chunk's code stays: its functions live on)
     for (;;) {
@@ -7808,6 +7945,14 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
         }
         std::uint32_t n;
         std::memcpy(&n, head + 4, 4);
+        if (n == 0) {
+            // no image: the host asks what this device does beside running images (docs/design/repl.md,
+            // 2); one from before the question answers that this is no image
+            std::printf("features: exit shown escaped%s\n\x1e" "0\n", features);
+            snakehead::escape_marks(true);   // (a host that asks reads what a program writes so)
+            std::fflush(stdout);
+            continue;
+        }
         auto* buf = new std::uint32_t[(n + 3) / 4];   // kept: the image's code is used in place
         if (!read(data, reinterpret_cast<std::uint8_t*>(buf), n))
             return;
@@ -7821,7 +7966,10 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
             status = run(im, false);
         }
         std::fflush(stderr);
-        std::printf("\x1e%d\n", status);
+        if (err == nullptr && exit_asked)
+            std::printf("\x1e" "4 %d\n", exit_code);
+        else
+            std::printf("\x1e%d\n", status);
         std::fflush(stdout);
     }
 }

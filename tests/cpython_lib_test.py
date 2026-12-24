@@ -251,7 +251,7 @@ SUITES: dict[str, Suite] = {
         (r"\.format\(\*\*format_\)\.encode\(res\)", ".format(**format_)"),
         (r"\bdatetime\.MAXYEAR\b", "9999"), (r"\bsys\.getdefaultencoding\(\)", "'utf-8'"),
         (r"(?ms)^class CommandLineTestCase.*?(?=^class MiscTestCase)", "")], not_run={
-        "OutputTestCase.test_yeardatescalendar": "stores a list of lists of lists where an Any is taken", "OutputTestCase.test_illegal_month_error_bases": "a class of two bases",
+        "OutputTestCase.test_illegal_month_error_bases": "a class of two bases",
         **{f"OutputTestCase.test_{t}": "captures what print() writes" for t in ("prweek", "prmonth", "pryear", "format")},
         "CalendarTestCase.test_deprecation_warning": "the module's __getattr__",
         "CalendarTestCase.test_days": "a module as a value", "CalendarTestCase.test_months": "a module as a value",
@@ -286,7 +286,7 @@ SUITES: dict[str, Suite] = {
         **{f"{t}": "a private function of the module" for t in (
             "TestSFbugs.test_mdiff_catch_stop_iteration", "TestOutputFormat.test_range_format_unified", "TestOutputFormat.test_range_format_context")},
         "TestSFpatches.test_html_diff": "reads a file",
-        "TestInputTypes.test_mixed_types_content": BYTES, "TestInputTypes.test_mixed_types_filenames": BYTES,
+        "TestInputTypes.test_mixed_types_filenames": BYTES,
         "TestInputTypes.test_mixed_types_dates": BYTES,
     }),
     "fractions": Suite(["test_fractions.py"], changes=[
@@ -307,18 +307,15 @@ SUITES: dict[str, Suite] = {
             "test_int_subclass", "testIntGuaranteesIntReturn", "testBoolGuarateesBoolReturn", "test_copy_deepcopy_pickle", "testFromNumber",
             "testFromNumber_subclass")},
         **{f"FractionTest.{t}": "setattr as a value (and no __slots__)" for t in ("testImmutable", "test_slots")},
-        "FractionTest.test_three_argument_pow": "pow as a value", "FractionTest.testInitFromIntegerRatio": "a metaclass",
+        "FractionTest.testInitFromIntegerRatio": "a metaclass",
         "FractionTest.testSupportsInt": "isinstance() with typing.SupportsInt", "FractionTest.test_float_format_testfile": "reads a file",
         "FractionTest.test_limit_int": "sets sys.set_int_max_str_digits()",
     }),
     "html": Suite(["test_html.py"]),
     "colorsys": Suite(["test_colorsys.py"]),
     "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
-        **{name: "dynamic code cannot pass a list to a typed Iterable[float] parameter" for name in (
-            "TestFMean.test_error_cases", "TestFMean.test_special_values", "TestFMean.test_weights",
-            "TestGeometricMean.test_big_and_small", "TestGeometricMean.test_error_cases",
-            "TestGeometricMean.test_special_values", "TestGeometricMean.test_mixed_int_and_float",
-            "TestQuantiles.test_equal_inputs", "TestQuantiles.test_error_cases")},
+        **{name: "dynamic code cannot pass an Any to a typed parameter of list[float] | None (weights)" for name in (
+            "TestFMean.test_error_cases", "TestFMean.test_special_values", "TestFMean.test_weights")},
         **{name: "Decimal or Fraction data" for name in (
             "TestFMean.test_basics", "TestGeometricMean.test_various_input_types",
             "TestLinearRegression.test_float_output")},
@@ -387,9 +384,6 @@ SUITES: dict[str, Suite] = {
             "UrlParseTestCase.test_parse_qsl_errors",
         ], "passes bytes to a parsing function, which takes str"),
         **dict.fromkeys([
-            "UrlParseTestCase.test_RFC2368",
-        ], "compares a result with a plain tuple (a NamedTuple is not one here)"),
-        **dict.fromkeys([
             "UrlParseTestCase.test_parse_fragments",
         ], "the unittest of these tests has no such assertion"),
         **dict.fromkeys([
@@ -434,14 +428,8 @@ SUITES: dict[str, Suite] = {
             "Test_Csv.test_reader_kw_attrs",
             "Test_Csv.test_reader_dialect_attrs",
             "Test_Csv.test_read_oddinputs",
-            "Test_Csv.test_read_eol",
-            "Test_Csv.test_read_eof",
-            "Test_Csv.test_read_nul",
-            "Test_Csv.test_read_delimiter",
-            "Test_Csv.test_read_escape",
             "Test_Csv.test_read_quoting",
             "Test_Csv.test_read_skipinitialspace",
-            "Test_Csv.test_read_space_delimiter",
             "Test_Csv.test_read_bigfield",
         ], "dynamic code cannot pass a list to a typed Iterable parameter"),
         **dict.fromkeys([
@@ -634,7 +622,7 @@ SUITES: dict[str, Suite] = {
             "MersenneTwister_TestBasicOps.test_getrandbits_4G_bits", "MersenneTwister_TestBasicOps.test_randbytes_256M",
             "MersenneTwister_TestBasicOps.test_autoseed", "MersenneTwister_TestBasicOps.test_seedargs",
             "MersenneTwister_TestBasicOps.test_seed_no_mutate_bug_44018", "MersenneTwister_TestBasicOps.test_choice_with_numpy",
-            "MersenneTwister_TestBasicOps.test_sample_on_seqsets", "MersenneTwister_TestBasicOps.test_randbelow_logic",
+            "MersenneTwister_TestBasicOps.test_sample_on_seqsets",
             "MersenneTwister_TestBasicOps.test_pickling", "TestRandomSubclassing.test_subclasses_overriding_methods", "TestModule.test__all__",
         ), "a form of the test's own code Snakehead does not take"),
         **dict.fromkeys((
@@ -760,9 +748,6 @@ SUITES: dict[str, Suite] = {
             "*.test_fromisoformat_fails_datetime_valueerror", "*.test_fromisoformat_fails_surrogate", "*.test_strptime_tz", "*.test_strptime_errors",
         ), "needs strptime() or re"),
         **dict.fromkeys((
-            "*.test_isocalendar", "*.test_iso_long_years", "*.test_fromisocalendar",
-        ), "IsoCalendarDate is a NamedTuple, which dynamic code does not read as a tuple"),
-        **dict.fromkeys((
             "*.test_timetuple", "*.test_more_timetuple", "TestDateTimeTZ.test_tzinfo_timetuple", "TestDateTimeTZ.test_utctimetuple",
         ), "needs timetuple() (there is no struct_time)"),
         **dict.fromkeys((
@@ -812,10 +797,9 @@ SUITES: dict[str, Suite] = {
             "TestDecode.test_object_pairs_hook": COLLECTIONS,
             "TestDecode.test_invalid_input_type": "loads() takes a str: the TypeError is Snakehead's (expected str, got int)",
             "TestDecode.test_limit_int": "sets sys.set_int_max_str_digits()",
-            "TestDefault.test_bad_default": COLLECTIONS, "TestDefault.test_ordereddict": COLLECTIONS,
+            "TestDefault.test_bad_default": COLLECTIONS,
             "TestDump.test_encode_evil_dict": "derives a class from dict",
-            "TestEncodeBasestringAscii.test_ordered_dict": COLLECTIONS,
-            "TestEnum.*": "Enums of floats, and members whose values are computed",
+            **{f"TestEnum.test_{name}": "Enums of floats, and members whose values are computed" for name in ("floats", "weird_floats", "dict_keys", "dict_values", "list")},
             "TestFail.test_not_serializable": "takes a module as a value",
             "TestRecursion.test_endless_recursion": "encodes a complex",
             "TestUnicode.test_bytes_decode": BYTES,

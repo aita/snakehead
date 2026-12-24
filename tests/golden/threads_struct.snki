@@ -1,0 +1,9 @@
+snakehead-interface 1
+module threads_struct (threads_struct.py)
+imports threading struct_
+def reader(buf: bytearray, bad: list[int], lock: Lock) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def resizer(buf: bytearray) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, struct.error, RecursionError; may allocate
+def $init() -> None: may raise UnicodeEncodeError, struct.error, IndexError, TypeError, ZeroDivisionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, struct.error, IndexError, TypeError, ZeroDivisionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
+cpp-interface eccc6e4fd9795522f30b84abf96dfa07

@@ -15,11 +15,11 @@ import snakehead;
 
 export namespace snk::decorators_raise {
 
-inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> _decorated_f_2{};
-inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> _decorated_f_3{};
-inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> _decorated_f_4{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> _decorated_f_5{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> _decorated_f_6{};
+inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> snk_u_Zudecorated_fZd_2{};
+inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> snk_u_Zudecorated_fZd_3{};
+inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> snk_u_Zudecorated_fZd_4{};
+inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_Zudecorated_fZd_5{};
+inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_Zudecorated_fZd_6{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> f{};
 
 // L7: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
@@ -47,11 +47,11 @@ export namespace snk::decorators_raise {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _decorated_f_2);
-    snakehead::trace(snk_h_tracer, _decorated_f_3);
-    snakehead::trace(snk_h_tracer, _decorated_f_4);
-    snakehead::trace(snk_h_tracer, _decorated_f_5);
-    snakehead::trace(snk_h_tracer, _decorated_f_6);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_fZd_2);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_fZd_3);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_fZd_4);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_fZd_5);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_fZd_6);
     snakehead::trace(snk_h_tracer, f);
 }
 

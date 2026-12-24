@@ -1,0 +1,6 @@
+; dune test: the REPL's history (compiler/lib/term/history.ml) of sessions at once: no entry is lost
+; while one of them writes the file anew
+
+(test
+ (name history_test)
+ (libraries term unix))

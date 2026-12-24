@@ -216,11 +216,11 @@ file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 311 54 dialect = self._dialect
 312 55 for row in rows:
 319 56 write(join_strs(row, dialect))
-356 59 def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
-370 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
-382 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
-385 0 
-389 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+357 59 def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+371 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+383 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+386 0 
+390 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
 file csv.cppm ../../stdlib/csv/__init__.py
 130 43 class _Parser:
 158 283 class DictWriter:

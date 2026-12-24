@@ -89,7 +89,7 @@ inline const snakehead::dyn::Method snk_dyn_Writer_methods_[] = {
     {"writerows", snk_dyn_Writer_params1_, 1, nullptr},
 };
 inline const snakehead::dyn::Param snk_dyn_Writer_init_[] = {{"f", 0, false}, {"dialect", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Writer_{&Writer::descriptor, snk_dyn_Writer_fields_, 2, snk_dyn_Writer_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer*>(o)->dyn_attrs_; }, snk_dyn_Writer_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Writer>(), a[0], snakehead::dyn::to_object<::snk::csv::_core::Dialect>(a[1], false)))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Writer>};
+inline const snakehead::dyn::ClassTable snk_dyn_Writer_{&Writer::descriptor, snk_dyn_Writer_fields_, 2, snk_dyn_Writer_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer*>(o)->dyn_attrs_; }, snk_dyn_Writer_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Writer>(), a[0], snakehead::dyn::to_object<::snk::csv::_core::Dialect>(a[1], false)))); }, "Writer.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Writer>};
 inline const bool snk_dyn_Writer_registered_ = snakehead::dyn::register_class(&snk_dyn_Writer_);
 
 }  // namespace snk::csv::_writer

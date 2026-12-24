@@ -66,7 +66,9 @@ str type_repr(const Descriptor* d)
 {
     if ((d->flags & DescFlags::type_form) != 0)   // list[int], int | None: as written
         return str(std::string_view(d->name));
-    const bool enum_ = d->kind == Kind::Enum;
+    bool enum_ = d->kind == Kind::Enum;
+    for (const Descriptor* b = d; b != nullptr && !enum_; b = b->base)   // (one of dynamic code: a class derived from stdlib/_enum.py's)
+        enum_ = b->module != nullptr && std::strcmp(b->module, "_enum") == 0;
     std::string out = enum_ ? "<enum '" : "<class '";
     if (d->module != nullptr && std::strcmp(d->module, "builtins") != 0 && !enum_) {
         out += d->module;

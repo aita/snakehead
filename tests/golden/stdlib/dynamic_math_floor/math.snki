@@ -1,0 +1,11 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def _floor(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def _ceil(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def _trunc(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def floor(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
+def ceil(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
+def trunc(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 07264992ed4daf90a910bce6aaa29f32

@@ -177,7 +177,7 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class Error for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Error>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Error>};
+inline const snakehead::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Error>())); }, "Error", 0, nullptr, 0, &snakehead::dyn::clone_object<Error>};
 inline const bool snk_dyn_Error_registered_ = snakehead::dyn::register_class(&snk_dyn_Error_);
 
 }  // namespace snk::copy

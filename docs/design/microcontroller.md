@@ -1020,7 +1020,7 @@ a typed module instead). Other modules keep today's checks.
     exception's `__str__`): its own fields (each read boxed, written through `to_int` and the
     rest), its own methods (a function that takes the arguments the runtime bound, converts
     them, fills an omitted one from its default, calls the member and boxes the result) with
-    their parameters' names, kinds and defaults, its class attributes (the `_dyncls_C__x`
+    their parameters' names, kinds and defaults, its class attributes (the `_dyncls_C$_x`
     module variables), and, on the root of a chain of plain classes, the member `dyn_attrs_`
     that holds the attributes set after `__init__` (a dict, made at the first). The runtime
     finds a table by the object's descriptor and walks the bases: `o.x` reads a field, an
@@ -1118,9 +1118,12 @@ a typed module instead). Other modules keep today's checks.
   keys are not ints, bools or strs; a `for` over them, and `in`, use the dict itself.
 - `*args` and `**kwargs` parameters, `f(*xs, **kw)` and displays with `*` and `**` work as in
   CPython, but for a call of `super().m(...)`, of a built-in exception class, of an overloaded or
-  generic function with spread arguments of unknown length, which is a compile-time error. A call of a function value that leaves out a parameter whose default is
-  not a constant (`def f(x=[])`) is a `TypeError`: the image keeps constant defaults only,
-  and, of a parameter with a hint, the module variable that holds one computed where the `def` ran (image version 25).
+  generic function with spread arguments of unknown length, which is a compile-time error. A default that is
+  not a constant (`def f(x=[])`) is a module variable set where the `def` runs. For a parameter without a
+  hint the function reads it (`Dynamic.defaults`), and the image says so (default kind 8, `$omitted`, an object no program can name); for
+  one with a hint the image names the variable (`Def_defaults`, kind 9). Where there is no such variable (a
+  `def` in a loop, a lambda), a call of a function value that leaves the parameter out is a `TypeError`.
+  The image version is 27.
 - A set of strs iterates in the order CPython gives it under `PYTHONHASHSEED=0` (its str hashes
   are random per run otherwise, so its order is not fixed either). Sets of None, bools, ints,
   floats and tuples iterate, print and `pop()` in CPython's order: the VM keeps CPython's table (`Objects/setobject.c`'s probing,
@@ -1183,6 +1186,12 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   word whose type says which of the two it is (type tag 20; image version 24), so that an Any is
   checked where one is expected; both may be members of a union (`bytes | None`, what
   `dict[bytes, bytes].get(k)` gives).
+- **A NamedTuple** is a tuple too, on both engines: `==`, order and hash with plain tuples (a dict key
+  equal to one), `isinstance(n, tuple)`, items, slices, `len`, loops, unpacking, `+`, `*`, `in`,
+  `index` and `count`, `_fields`, `_asdict()` and `_replace()`, and where typed code takes a tuple
+  (the image says which class is one: version 26). Not yet: `_make`, `N._fields` of the class, and a
+  NamedTuple whose fields are all values in a typed module (a C++ value without a type of its own).
+- **A frozen dataclass**'s fields are not set: CPython's FrozenInstanceError.
 - **Typed classes reached from dynamic code on the C++ path**: a program with dynamic code gives
   every plain class a table of its names, not dynamic modules' classes alone.
 - **`Base.m(self, ...)`** in a method, as `super().m(...)`.
@@ -1592,6 +1601,37 @@ by position (a change of its size the RuntimeError). Where a function takes an i
 (sorted(), zip(), list(), ...) the compiler gives it the view's elements as a list; == of a
 keys or items view and the set operators compare and combine it as a set, a values view
 equal only to itself.
+
+An `Enum` that dynamic code defines is an ordinary class (`Dynamic.enums`, `stdlib/_enum.py`): its
+members are objects held as class attributes, and its `__members__`, a dict of them by name, is what
+both runtimes read where the class itself is iterated, indexed, called, asked for its length or tested
+with `in` (`enum_members`). What follows is about typed code's Enums, values of the compiler's own.
+
+How the two kinds meet (`Semantic.Enum_twins`). Typed code that imports an Enum of a dynamic module has
+the class itself, and its members are the same objects. The other way round there are two
+representations, a position in typed code and an object in dynamic code, and one member has to be one
+object there (`is`, a dict's key, `match` on `E.X`, also after a way there and back, in another module and
+in another image of a REPL's session). So a typed module that dynamic code imports, or that a module it
+imports does, has a **twin** beside it: a module of dynamic code the compiler makes, with a class of the
+dynamic kind for each of its `Enum`s, `IntEnum`s and `StrEnum`s: the members in order with their values,
+and methods that call the typed ones. In dynamic code the name `shapes.Color` is the twin's class
+(`Syntax.Twins` rewrites the imports), so that isinstance, iteration, `E(value)`, `E["NAME"]`, aliases and
+auto() are those of dynamic code's Enums. The twin's top gives the runtime its members by position
+(`builtin:enum_twin`), and what makes an Any of a typed value or reads one as typed (an argument, a
+result, a field, an item of a list or a tuple, by the checker's conversions, a class table's or a function
+value's) turns a position into the object and back: `enum_twin_position` in the VM, `box()` and
+`to_enum` on the C++ path (an Enum with a twin has an `enum_twin_` with its name beside it). Where a value
+is known to be typed code's Enum in dynamic code, it becomes the object at once (`Check.twinned`).
+
+The HIR has nothing for it: the twin is a module like any other. The image's record of an Enum has one
+word more, the name its members are known by (image version 27). A crossing costs about 20 ns into typed
+code on both paths (the object's class and its `_sort_order_` are read) and nothing measurable out of it.
+An Enum has no twin where it is a Flag, of a standard module, or of a module still being imported (an
+import cycle): there an unhinted name does not hold its member, and an error says so. Pickling is left out.
+
+An `IntEnum`'s member of dynamic code is an object whose operators work on its value (`stdlib/_enum.py`),
+and which the runtimes take where an int is expected: isinstance(x, int), an int parameter, an index,
+`%d` (`enum_prim`); a `StrEnum`'s in the same way for a str.
 
 An enum's member held as an Any (a set of members, a union with an enum, a dict of dynamic
 code's values) is an object of its type and position, made where it is boxed: equal to a

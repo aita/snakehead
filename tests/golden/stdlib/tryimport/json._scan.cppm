@@ -123,7 +123,7 @@ inline const snakehead::dyn::Field snk_dyn_ScanError_fields_[] = {
     {"pos", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<ScanError*>(o)->pos); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<ScanError*>(o)->pos = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_ScanError_init_[] = {{"msg", 0, false}, {"pos", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_ScanError_{&ScanError::descriptor, snk_dyn_ScanError_fields_, 2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_ScanError_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<ScanError>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_int(a[1])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<ScanError>};
+inline const snakehead::dyn::ClassTable snk_dyn_ScanError_{&ScanError::descriptor, snk_dyn_ScanError_fields_, 2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_ScanError_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<ScanError>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_int(a[1])))); }, "ScanError.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<ScanError>};
 inline const bool snk_dyn_ScanError_registered_ = snakehead::dyn::register_class(&snk_dyn_ScanError_);
 
 // the names of class Scanner for dynamic code (snakehead::dyn::ClassTable)
@@ -165,7 +165,7 @@ inline const snakehead::dyn::Method snk_dyn_Scanner_methods_[] = {
     {"object", snk_dyn_Scanner_params12_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->object(snakehead::dyn::to_int(a[0]))); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Scanner_init_[] = {{"text", 0, false}, {"strict", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Scanner_{&Scanner::descriptor, snk_dyn_Scanner_fields_, 7, snk_dyn_Scanner_methods_, 13, nullptr, 0, nullptr, snk_dyn_Scanner_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Scanner>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_bool(a[1])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Scanner>};
+inline const snakehead::dyn::ClassTable snk_dyn_Scanner_{&Scanner::descriptor, snk_dyn_Scanner_fields_, 7, snk_dyn_Scanner_methods_, 13, nullptr, 0, nullptr, snk_dyn_Scanner_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Scanner>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_bool(a[1])))); }, "Scanner.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Scanner>};
 inline const bool snk_dyn_Scanner_registered_ = snakehead::dyn::register_class(&snk_dyn_Scanner_);
 
 }  // namespace snk::json::_scan

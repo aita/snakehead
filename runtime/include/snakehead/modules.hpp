@@ -363,6 +363,10 @@ Int entropy();               // a seed no other call of the run has given (seed(
 // a float too large for its format.
 SNAKEHEAD_EXPORT namespace snakehead::structs {
 
+// What a format is read from: the bytearray itself, or a copy where another thread may change it,
+// so that the bounds tested once hold for every read (T7), and the items are of one moment.
+SNAKEHEAD_INLINE bytearray snapshot(const bytearray& b) { return b.stable(); }
+
 // the size bytes at `at`, least significant first where little
 SNAKEHEAD_INLINE std::uint64_t load(ByteView b, Int at, Int size, bool little)
 {
