@@ -2629,6 +2629,9 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     let same = call_rt (runtime ~allocates:nothing (CFunc "snakehead::any_is")) TBool loc [ to_any x.loc x; to_any y.loc y ] in
     if op = A.IsNot then mk (Not same) TBool loc else same end
   | [ op ], [ x; y ] when dyn_any xs -> dyn (dyn_cmpop op) TBool loc [ x; y ]
+  (* objects of two classes, or one and another value, in dynamic code: what the classes say when it runs *)
+  | [ op ], [ x; y ] when (dyn_object x || dyn_object y) && x.ty <> TNone && y.ty <> TNone && not (equal_ty x.ty y.ty) && dyn_boxable xs ->
+    dyn (dyn_cmpop op) TBool loc [ x; y ]
   (* functions of dynamic code (f is g, f == g), whatever their types *)
   | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ { ty = TFunc _; _ }; { ty = TFunc _; _ } ] when dynamic_now () -> dyn (dyn_cmpop op) TBool loc xs
   | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ]
@@ -8701,6 +8704,20 @@ and dyn_class_target fs (t : A.expr) =
     | _ -> None)
   | _ -> None
 
+(* C.RED as a target in dynamic code, RED a member of the Enum C: the statements that raise CPython's
+   AttributeError, [value] evaluated first *)
+and enum_member_set fs loc (t : A.expr) (value : A.expr) =
+  match t.desc with
+  | A.Attribute (b, f) when dynamic_now () -> (
+    match Option.bind (W.dotted_name b) (fun n -> if lookup_local fs n = None then global_of fs n else None) with
+    | Some (GClass c) when List.mem f (Option.value (Dynamic.enum_members c) ~default:[]) ->
+      let st s = { A.s; sloc = loc } in
+      let text = A.mk (A.Constant (A.Str (Printf.sprintf "cannot reassign member '%s'" f))) loc in
+      Some (List.concat_map (check_stmt fs) ((if a_runs_nothing value then [] else [ st (A.Expr value) ])
+        @ [ st (A.Raise (Some (A.mk (A.Call (a_name "AttributeError" loc, [ text ], [])) loc), None)) ]))
+    | _ -> None)
+  | _ -> None
+
 (* x op= v as an expression, <iadd>(x, v) *)
 and inplace_call loc op (x : A.expr) (v : A.expr) =
   A.mk (A.Call (A.mk (A.Name (Dynamic.inplace_name (dyn_binop op))) loc, [ x; v ], [])) loc
@@ -8841,6 +8858,9 @@ and narrowed_container fs (target : A.expr) =
 and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
   let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
+  match enum_member_set fs loc target (A.mk (A.BinOp (target, op, value)) loc) with
+  | Some raised -> raised
+  | None ->
   match dyn_class_target fs target with
   | Some var ->
     let v = as_bound (check_expr fs value) in
@@ -8956,6 +8976,7 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
     | _ ->
     fs.narrowed <- drop_field f fs.narrowed;
     match t.e with
+    | Field (_, c, _) when Dynamic.is_tuple_class c -> assign_field fs loc target f (A.mk (A.BinOp (target, op, value)) loc)
     | Field (obj, c, fld) ->
       if c.frozen then error loc "%s is frozen" c.cname;
       (* (a field of a generic class, on an instance: of the type it has there) *)
@@ -9751,6 +9772,27 @@ and dyn_with fs loc (it : A.withitem) rest body m =
 (* assert: a failed one is an error (AssertionError); the message is made only then *)
 (* -- match statements (PEP 634) ---------------------------------------------------- *)
 
+(* A match with a case for each member of the Enum of dynamic code that its subject's hint names: no value
+   goes past it, which a last case says (a typed Enum's cases are known to cover it by its type). *)
+and covering_match fs (subject : A.expr) (cases : A.match_case list) =
+  let subject_class = match subject.desc with
+    | A.Name n when dynamic_now () -> (match lookup_local fs n with Some { vty = TClass c; _ } -> Some c | _ -> None)
+    | _ -> None in
+  match Option.bind subject_class (fun c -> Option.map (fun ms -> (c, ms)) (Dynamic.enum_members c)) with
+  | None -> cases
+  | Some (c, members) ->
+    let rec covered (p : A.pattern) = match p.p with
+      | A.MatchValue { desc = A.Attribute (b, x); _ } when (match Option.bind (W.dotted_name b) (global_of fs) with Some (GClass k) -> k == c | _ -> false) -> [ x ]
+      | A.MatchOr qs -> List.concat_map covered qs
+      | A.MatchAs (Some q, _) -> covered q
+      | _ -> [] in
+    let seen = List.concat_map (fun (k : A.match_case) -> if k.guard = None then covered k.pattern else []) cases in
+    if List.exists (fun (k : A.match_case) -> k.guard = None && irrefutable k.pattern) cases || not (List.for_all (fun m -> List.mem m seen) members) then cases
+    else
+      let l = (List.nth cases (List.length cases - 1)).pattern.ploc in
+      cases @ [ { A.pattern = { A.p = A.MatchAs (None, None); ploc = l }; guard = None;
+                  mbody = [ { A.s = A.Raise (Some (A.mk (A.Name "AssertionError") l), None); sloc = l } ] } ]
+
 (* A match statement, checked as the if statements it is: the subject evaluated once (into a
    hidden local, unless it is a local already, which then narrows as mypy narrows it), then each
    case's tests in turn. Cases made of tests alone (their captures bound after the tests pass)
@@ -9758,6 +9800,7 @@ and dyn_with fs loc (it : A.withitem) rest body m =
    subject out before testing it further, sets a flag that the later cases test instead (CPython
    binds the captures before it runs the guard). *)
 and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
+  let cases = covering_match fs subject cases in
   let captured = List.concat_map (fun (c : A.match_case) -> W.pattern_names c.pattern) cases in
   (* the class patterns (their places) with a field that may not be set (item 6): such a
      pattern does not match where it is not set, so it covers no member of the subject's type *)
@@ -10944,6 +10987,9 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
 
 and check_assign fs loc (target : A.expr) (value : A.expr) =
   let target = Option.value (class_attr_target fs target) ~default:target in
+  match enum_member_set fs loc target value with
+  | Some raised -> raised
+  | None ->
   match dyn_class_target fs target with
   | Some v -> [ mk_stmt (Assign (v, to_any loc (as_bound (check_expr fs value)))) loc ]
   | None ->
@@ -11105,6 +11151,10 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
       one (ExprStmt (mk (Call (Method setter, [ obj; x ], [ 1; 0 ])) TNone loc))   (* v, then obj *)
     | _ -> assert false in
   match t.e with
+  (* a named tuple's (but in the __init__ written for it): refused when it runs, as CPython's *)
+  | Field (obj, c, _) when Dynamic.is_tuple_class c && not (fs.in_init && obj.e = Self) ->
+    let x = as_bound (check_expr fs value) in
+    one (ExprStmt (for_dynamic (fun () -> dyn_ordered ("setattr:" ^ f) TNone loc [ obj; x ] [ 1; 0 ])))
   | Field (obj, c, fld) ->
     if c.frozen then error loc "%s is frozen" c.cname;
     let fty = member_ty c fld.fty in

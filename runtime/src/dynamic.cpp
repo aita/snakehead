@@ -4377,6 +4377,8 @@ Any arithmetic(Op o, const Any& a, const Any& b, bool in)
 {
     Any r;
     if (o == Op::Mod && a.kind() == Kind::Str) {   // fmt % args: a tuple's values, or the one value
+        if (Any values; has_table(b) && collections_class(b, "NamedTupleBase") && dunder(b, "_values", nullptr, 0, values))
+            return arithmetic(o, a, values, in);   // (a named tuple's too)
         const bool tup = is_tuple(b);
         const list<Any> items = tup ? list_of(b) : list<Any>{b};
         const std::function<Any(const str&)> member = [&](const str& k) { return eval(Op::GetItem, "", {b, of_str(k)}); };
@@ -5264,7 +5266,7 @@ bool instance_of(const Any& a, const Descriptor* t)
     if (d == t || (d == &bool_type && t == &int_type))
         return true;
     // a defaultdict, a Counter, an OrderedDict; a NamedTuple: a dict's and a tuple's subclasses in CPython
-    if (a.object() != nullptr && !known(a) && ((t == builtin_type("dict") && collections_class(a, "_Dict")) || (t == builtin_type("tuple") && collections_class(a, "NamedTupleBase"))))
+    if (a.object() != nullptr && !known(a) && ((t == builtin_type("dict") && collections_class(a, "DictBase")) || (t == builtin_type("tuple") && collections_class(a, "NamedTupleBase"))))
         return true;
     return a.object() != nullptr && !known(a) && is_subtype(a.type(), t);
 }

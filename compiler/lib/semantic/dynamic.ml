@@ -495,6 +495,9 @@ let made_base = "<namedtuple>"   (* the base of one that a namedtuple() call mak
 let rec is_tuple_class (c : Hir.cls) =
   match c.base with Some b -> (b.cname = "NamedTupleBase" && b.cmod = "_dyn_collections") || is_tuple_class b | None -> false
 
+let keywords = String.split_on_char ' '
+    "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield"
+
 (* The class statement for P = namedtuple("P", fields), where [callee] is that function *)
 let made_tuple callee (s : A.stmt) : A.stmt option =
   match s.s with
@@ -513,6 +516,10 @@ let made_tuple callee (s : A.stmt) : A.stmt option =
         | [ { arg = Some "defaults"; value = { desc = A.List xs | A.Tuple xs; _ }; _ } ] -> xs
         | k :: _ -> bad k.kloc in
       let skip = List.length names - List.length defaults in
+      List.iteri (fun i n ->
+          if List.exists (( = ) n) (List.filteri (fun j _ -> j < i) names) then
+            Syntax.Diag.error fields.loc "Encountered duplicate field name: '%s' (CPython raises ValueError)" n;
+          if List.mem n keywords then Syntax.Diag.error fields.loc "Type names and field names cannot be a keyword: '%s' (CPython raises ValueError)" n) names;
       if skip < 0 then Syntax.Diag.error loc "Got more default values than field names (CPython raises TypeError)";
       let body = List.mapi (fun i n ->
           { s with A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, (if i >= skip then Some (List.nth defaults (i - skip)) else None), true) }) names in
@@ -576,7 +583,12 @@ let enum_hooks = [ "__new__"; "_missing_"; "_generate_next_value_"; "__init_subc
 
 (* the classes [enums] has rewritten, by their file: another whose base is an Enum has it from
    another module, where [enums] does not see what it is *)
-let own_enums : (string * string, unit) Hashtbl.t = Hashtbl.create 8
+let own_enums : (string * string, string list) Hashtbl.t = Hashtbl.create 8   (* with their members' names *)
+
+(* The members' names of [c], an Enum of dynamic code *)
+let enum_members (c : Hir.cls) =
+  if not (is_enum_class c) then None
+  else Option.bind (Hashtbl.find_opt Hir.mod_files c.cmod) (fun file -> Hashtbl.find_opt own_enums (file, c.cname))
 
 let enums (body : A.stmt list) =
   let names, modules, body = enum_imports body in
@@ -602,7 +614,10 @@ let enums (body : A.stmt list) =
           if List.length c.bases > 1 then Syntax.Diag.error s.sloc "an Enum with another base class is not supported yet";
           let mk d l = A.mk d l in
           let init = ref inherited in
-          let is_member n = n.[0] <> '_' in
+          (* (not _sunder_, __dunder__ and what the class makes private: `__x`) *)
+          let is_member n =
+            let l = String.length n in
+            not ((l > 2 && n.[0] = '_' && n.[l - 1] = '_') || String.starts_with ~prefix:"__" n || String.starts_with ~prefix:("_" ^ c.cname ^ "__") n) in
           let made = ref [] in
           let rest = List.filter_map (fun (b : A.stmt) ->
               match b.s with
@@ -630,7 +645,7 @@ let enums (body : A.stmt list) =
                 Some { b with s = A.FunctionDef { f with fargs; body = base :: f.body } }
               | _ -> Some b) c.cbody in
           Hashtbl.replace known c.cname !init;
-          Hashtbl.replace own_enums (!Syntax.Diag.file, c.cname) ();
+          Hashtbl.replace own_enums (!Syntax.Diag.file, c.cname) (List.rev_map (fun (n, _, _) -> n) !made);
           begin
             if !made <> [] then Hashtbl.replace has_members c.cname ();
             let var n l = mk (A.Name (class_attr_global c.cname n)) l in
@@ -692,13 +707,13 @@ let class_attrs (body : A.stmt list) =
 (* A parameter's default that is no constant (def f(x=[]), def f(x=n * 2)) is one value, made when the
    def runs, which every call without that argument gets:
 
-       def f(x=n * 2): ...    -->    _dyndef_f__x = n * 2
+       def f(x=n * 2): ...    -->    _dyndef_f$x = n * 2
                                      def f(x=NotImplemented):
-                                         if x is NotImplemented: x = _dyndef_f__x
+                                         if x is NotImplemented: x = _dyndef_f$x
 
-   the variable beside the function, a method's beside its class. Not in a loop, where each function
+   the variable beside the function, a method's (_dyndef_C$m$x) beside its class. Not in a loop, where each function
    made has a value of its own, nor where the parameter has a hint: those stay errors. *)
-let default_var owner f x = Printf.sprintf "_dyndef_%s%s__%s" (match owner with Some c -> c ^ "_" | None -> "") f x
+let default_var path f x = "_dyndef_" ^ String.concat "$" (List.rev_append path [ f; x ])
 
 let rec constant_default (e : A.expr) = match e.desc with
   | A.Constant A.Ellipsis -> false
@@ -717,18 +732,19 @@ let is_dataclass (c : A.classdef) =
       | A.Name "dataclass" | A.Attribute (_, "dataclass") | A.Call ({ desc = A.Name "dataclass" | A.Attribute (_, "dataclass"); _ }, _, _) -> true
       | _ -> false) c.cdecorators
 
-let rec defaults ~loop (body : A.stmt list) : A.stmt list =
-  let block ?(loop = loop) b = defaults ~loop b in
+(* [path]: the functions and the class around, the innermost first, whose names the variables' have *)
+let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
+  let block ?(loop = loop) b = defaults ~path ~loop b in
   (* f with the variables its defaults are held in, [class_names]: those a method's class body binds,
      which a default would read there *)
-  let func ?owner ?(class_names = []) (f : A.funcdef) =
+  let func ?(path = path) ?(class_names = []) (f : A.funcdef) =
     let made = ref [] in
     let one (x : A.arg) (d : A.expr) =
       let reads = Hashtbl.create 4 in
       Ast_walk.names_in_expr reads d;
       if x.annotation <> None || constant_default d || loop || List.exists (Hashtbl.mem reads) class_names then d
       else begin
-        made := (x, default_var owner f.fname x.name, d) :: !made;
+        made := (x, default_var path f.fname x.name, d) :: !made;
         A.mk (A.Name "NotImplemented") d.loc
       end in
     let a = f.fargs in
@@ -746,7 +762,7 @@ let rec defaults ~loop (body : A.stmt list) : A.stmt list =
       | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d) :: rest -> ([ d ], rest)
       | b -> ([], b) in
     (List.map (fun (_, n, (d : A.expr)) -> assign n d d.loc) made,
-     { f with fargs = { a with defaults = ds; kw_defaults = kds }; body = doc @ List.map fill made @ defaults ~loop:false rest }) in
+     { f with fargs = { a with defaults = ds; kw_defaults = kds }; body = doc @ List.map fill made @ defaults ~path:(f.fname :: path) ~loop:false rest }) in
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f -> let before, f = func f in before @ [ { s with s = A.FunctionDef f } ]
@@ -759,7 +775,7 @@ let rec defaults ~loop (body : A.stmt list) : A.stmt list =
         let before = ref [] in
         let cbody = List.map (fun (b : A.stmt) -> match b.s with
             | A.FunctionDef f ->
-              let made, f = func ~owner:c.cname ~class_names f in
+              let made, f = func ~path:(c.cname :: path) ~class_names f in
               before := !before @ made;
               { b with s = A.FunctionDef f }
             (* a dataclass's field with such a default, one value for every object: a factory gives it
@@ -769,7 +785,7 @@ let rec defaults ~loop (body : A.stmt list) : A.stmt list =
                    && (match d.desc with A.List _ | A.Dict _ | A.Set _ | A.Call ({ desc = A.Name "field" | A.Attribute (_, "field"); _ }, _, _) -> false | _ -> true)
                    && (match ann.desc with A.Subscript ({ desc = A.Name "ClassVar"; _ }, _) -> false | _ -> true) ->
               needs_field := true;
-              let var = default_var None c.cname x in
+              let var = default_var path c.cname x in
               let name n = A.mk (A.Name n) d.loc in
               before := !before @ [ { A.s = A.Assign ([ name var ], d); sloc = d.loc } ];
               let factory = A.mk (A.Lambda ({ A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }, name var)) d.loc in

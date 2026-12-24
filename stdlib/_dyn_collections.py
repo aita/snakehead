@@ -2,7 +2,7 @@
 # snakehead: dynamic
 """collections for dynamic code: defaultdict, Counter, OrderedDict and ChainMap, whose keys and
 values may be anything (compiler/lib/syntax/twins.ml). Each is a class that holds a dict; isinstance(x,
-dict) is True of one as in CPython, which the runtime knows by the base class _Dict.
+dict) is True of one as in CPython, which the runtime knows by the base class DictBase.
 
 The methods of Counter, OrderedDict and ChainMap are adapted from CPython 3.14's
 Lib/collections/__init__.py, which says:
@@ -11,7 +11,7 @@ Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this re
 """
 
 
-class _Dict:
+class DictBase:
     """What a dict subclass has of dict: the methods, on the dict held."""
 
     def __init__(self):
@@ -30,7 +30,10 @@ class _Dict:
         return key in self._d
 
     def __getitem__(self, key):
-        return self._d[key]
+        return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
+
+    def __missing__(self, key) -> object:   # (a subclass may give any value)
+        raise KeyError(key)
 
     def __setitem__(self, key, value):
         self._d[key] = value
@@ -39,7 +42,7 @@ class _Dict:
         del self._d[key]
 
     def __eq__(self, other):
-        if isinstance(other, _Dict):
+        if isinstance(other, DictBase):
             return self._d == other._d
         if isinstance(other, dict):
             return self._d == other
@@ -80,13 +83,13 @@ class _Dict:
 
 def _fill(d, other):
     """dict.update()'s part for its positional argument: a mapping, or (key, value) pairs"""
-    if isinstance(other, _Dict):
+    if isinstance(other, DictBase):
         d.update(other._d)
     else:
         d.update(other)
 
 
-class defaultdict(_Dict):
+class defaultdict(DictBase):
     """defaultdict(default_factory=None, /, [...]) --> dict with default factory
 
     The default factory is called without arguments to produce
@@ -108,18 +111,21 @@ class defaultdict(_Dict):
             self._d[key] = kwds[key]
 
     def __getitem__(self, key):
-        if key in self._d or self.default_factory is None:
-            return self._d[key]
+        return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
+
+    def __missing__(self, key):
+        if self.default_factory is None:
+            raise KeyError(key)
         value = self.default_factory()
         self._d[key] = value
         return value
 
     def __repr__(self):
         if self._in_repr:   # it holds itself
-            return f"defaultdict({self.default_factory!r}, {{...}})"
+            return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
         self._in_repr = True
         try:
-            return f"defaultdict({self.default_factory!r}, {self._d!r})"
+            return f"{type(self).__name__}({self.default_factory!r}, {self._d!r})"
         finally:
             self._in_repr = False
 
@@ -149,23 +155,37 @@ class defaultdict(_Dict):
         return self
 
 
-class OrderedDict(_Dict):
+class OrderedDict(DictBase):
     "Dictionary that remembers insertion order"
 
     def __init__(self, other=None, /, **kwds):
         self._d = {}
-        if other is not None:
-            _fill(self._d, other)
+        self.update(other, **kwds)
+
+    def update(self, other=None, /, **kwds):
+        """As MutableMapping's: each item set by self[key] = value, which a subclass may have of its own"""
+        if type(self) is OrderedDict:
+            if other is not None:
+                _fill(self._d, other)
+            for key in kwds:
+                self._d[key] = kwds[key]
+            return
+        if isinstance(other, dict):
+            for key in other:
+                self[key] = other[key]
+        elif other is not None:
+            for key, value in other:
+                self[key] = value
         for key in kwds:
-            self._d[key] = kwds[key]
+            self[key] = kwds[key]
 
     def __repr__(self):
-        return f"OrderedDict({self._d!r})" if self._d else "OrderedDict()"
+        return f"{type(self).__name__}({self._d!r})" if self._d else f"{type(self).__name__}()"
 
     def __eq__(self, other):
         if isinstance(other, OrderedDict):
             return self._d == other._d and list(self._d) == list(other._d)
-        if isinstance(other, _Dict):
+        if isinstance(other, DictBase):
             return self._d == other._d
         if isinstance(other, dict):
             return self._d == other
@@ -227,7 +247,7 @@ def _count_of(item):
     return item[1]
 
 
-class Counter(_Dict):
+class Counter(DictBase):
     """Dict subclass for counting hashable items.  Sometimes called a bag
     or multiset.  Elements are stored as dictionary keys and their counts
     are stored as dictionary values.
@@ -265,14 +285,16 @@ class Counter(_Dict):
     def update(self, iterable=None, /, **kwds):
         """Like dict.update() but add counts instead of replacing them."""
         if iterable is not None:
-            if isinstance(iterable, dict):
+            if isinstance(iterable, dict) and not self._d:
+                _fill(self._d, iterable)   # (values that are no numbers too)
+            elif isinstance(iterable, dict):
                 for elem, count in iterable.items():
                     self._d[elem] = count + self._d.get(elem, 0)
             else:
                 for elem in iterable:
                     self._d[elem] = self._d.get(elem, 0) + 1
-        for elem in kwds:
-            self._d[elem] = kwds[elem] + self._d.get(elem, 0)
+        if kwds:
+            self.update(kwds)
 
     def subtract(self, iterable=None, /, **kwds):
         """Like dict.update() but subtracts counts instead of replacing them.
@@ -298,17 +320,17 @@ class Counter(_Dict):
 
     def __repr__(self):
         if not self._d:
-            return "Counter()"
+            return f"{type(self).__name__}()"
         try:
             d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
         except TypeError:
             d = self._d                    # handle case where values are not orderable
-        return f"Counter({d!r})"
+        return f"{type(self).__name__}({d!r})"
 
     def __eq__(self, other):
         "True if all counts agree. Missing counts are treated as zero."
         if not isinstance(other, Counter):
-            return NotImplemented
+            return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
         for c in (self, other):
             for e in c._d:
                 if self[e] != other[e]:

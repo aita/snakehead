@@ -1821,6 +1821,9 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
 {
     if (op == DOp::Mod && any_kind(a) == A_OBJ && a.p->type == &StrObject::gc_type) {
         // fmt % args: a tuple's values, or the one value
+        if (Word values; script_class(b) != nullptr && snakehead::dyn::collections_class(to_any(b), "NamedTupleBase")
+                         && dunder(b, "_values", nullptr, 0, &values))
+            return dyn_binary(op, a, values, inplace);   // (a named tuple's too)
         const bool tup = is_tuple_w(b);
         const std::size_t n = tup ? static_cast<std::size_t>(tuple_size(b.p)) : 1;
         auto item = [&](std::size_t i) { return tup ? fields_of(b.p)[i] : b; };
@@ -2694,7 +2697,7 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool any = false)
     if (const VClass* c = script_class(v)) {
         if (c->frozen && !any)
             throw_text<FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
-        if (!any && snakehead::dyn::collections_class(to_any(v), "NamedTupleBase"))
+        if (!any && c->named_tuple)
             throw_text<AttributeError>("can't set attribute");
         const int i = field_of(c, name);
         if (i >= 0) {
@@ -2788,6 +2791,8 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
     const VClass* c = script_class(x[0]);
     if (c == nullptr || c->set_slot >= 0)   // (a field that may not be set: read_field, record_set)
         return false;
+    if (op == DOp::SetAttr && (c->frozen || c->named_tuple))
+        return false;   // (dyn_setattr's error)
     int i;
     if (e != nullptr && e->c == c) {
         i = e->i;
@@ -4641,6 +4646,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         return x[0];
     }
     if (name == "dir" || name == "members") {   // the prompt's dir(x), and what it completes x. with
+        if (Word own; name == "dir" && !is_typebox(x[0]) && dunder(x[0], "__dir__", nullptr, 0, &own))
+            return dyn_builtin("sorted", &own, 1);   // (what its class says)
         const std::vector<std::string> names = attribute_names(x[0], name == "members");
         x[0] = wp(new_list(K_W));   // (in the argument window: what a collection finds)
         for (const std::string& s : names) {

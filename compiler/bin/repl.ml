@@ -338,7 +338,7 @@ let rec function_at line (s : A.stmt) =
 
 (* A cell's statement as the program has it now; None: nothing of it is left (an import whose
    names are all bound to something else). *)
-let cell_stmt (st : state) c =
+let cell_stmt ~dynamic (st : state) c =
   let s = stubbed c.stubs c.stmt in
   (* [n] as it was when the cell was typed *)
   let then_ kinds n =
@@ -363,6 +363,18 @@ let cell_stmt (st : state) c =
   | A.AnnAssign (t, a, v, simple) when c.kind = Typed_var -> Some { s with s = A.AnnAssign ({ t with desc = A.Name name }, a, v, simple) }
   | A.Import names -> (match List.filter still names with [] -> None | names -> Some { s with s = A.Import names })
   | A.ImportFrom (m, names, level) -> (match List.filter still names with [] -> None | names -> Some { s with s = A.ImportFrom (m, names, level) })
+  (* a statement kept for the functions it made: what it assigned is not bound again by it, and may be
+     a def or a class now *)
+  | A.Assign (ts, v) when c.kind = Code && dynamic ->
+    let taken n = not (List.mem n st.vars)   (* (deleted since) *)
+                  || List.exists (fun d -> (d.name = n || (d.kind = Import && List.mem n (W.import_names d.stmt))) && not (replaced st d)) st.cells in
+    let rec target (t : A.expr) = match t.desc with
+      | A.Name n when taken n -> { t with desc = A.Name ("_was_" ^ n) }
+      | A.Tuple xs -> { t with desc = A.Tuple (List.map target xs) }
+      | A.List xs -> { t with desc = A.List (List.map target xs) }
+      | A.Starred x -> { t with desc = A.Starred (target x) }
+      | _ -> t in
+    Some { s with s = A.Assign (List.map target ts, v) }
   | _ -> Some s
 
 (* -- a chunk's place in the session ----------------------------------------------------- *)
@@ -561,7 +573,7 @@ let program ~dynamic ~whole (p : plan) =
           wanted := (c, s) :: !wanted;
           (* (as the program has it: an earlier definition as `f$1`) *)
           need (if s == c.stmt then Lazy.force c.names else names_in s);
-          if c.kind = Class then List.iter want (Hashtbl.find_all derived c.name)) (cell_stmt st c)
+          if c.kind = Class then List.iter want (Hashtbl.find_all derived c.name)) (cell_stmt ~dynamic st c)
   and need names =
     Hashtbl.iter (fun n () ->
         if not (Hashtbl.mem seen n) then begin
@@ -1180,7 +1192,10 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     (* parsed at its lines of the session's text *)
     Diag.file := "";
     match Syntax.Parse.module_ (String.make (first - 1) '\n' ^ chunk ^ "\n") with
-    | exception Diag.Error (l, msg) -> complain ~kind:"SyntaxError" l msg
+    | exception Diag.Error (l, msg) ->
+      (* (an indent before all else is found at the text's start) *)
+      let l = if l.line < first then { l with line = first; end_line = first; end_col = l.col } else l in
+      complain ~kind:"SyntaxError" l msg
     | { A.body } ->
       match Semantic.Front.strip_future body with
       | exception Diag.Error (l, msg) -> complain ~kind:"SyntaxError" l msg
@@ -1204,7 +1219,9 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
               | [ { s = A.Expr { desc = A.Call ({ desc = A.Name "help"; _ }, args, []); _ }; _ } as s ] when dynamic && not (bound "help") ->
                 (* (what there is no help of: its own error, if it is one to evaluate it) *)
                 help args || chunk_run (List.map (fun a -> no_values { s with s = A.Expr a }) args) ~first ~last
-              | _ -> chunk_run (hush (List.map (as_typed ~bound) (if dynamic then session_built_ins group else group))) ~first ~last:(if rest = [] then last else stop) in
+              | _ ->
+                try chunk_run (hush (List.map (as_typed ~bound) (if dynamic then session_built_ins group else group))) ~first ~last:(if rest = [] then last else stop)
+                with Diag.Error (l, msg) -> complain l msg; false in   (* (found before there is a program to check) *)
             if ran then go (stop + 1) rest in
         go first body in
   (* A program run before the first prompt, its names the session's. One of dynamic code (it says so, or a

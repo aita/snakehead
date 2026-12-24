@@ -8,6 +8,8 @@ Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under t
 Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 """
 
+from _dyn_builtins import abs_ as _abs  # (the built-in, whose name this module's own function has)
+
 
 def lt(a, b, /):
     "Same as a < b."
@@ -132,10 +134,6 @@ def not_(a, /):
 def truth(a, /):
     "Return True if a is true, False otherwise."
     return True if a else False
-
-
-def _abs(a):
-    return a if a >= 0 else -a
 
 
 def abs(a, /):

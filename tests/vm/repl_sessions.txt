@@ -1556,3 +1556,165 @@ it = iter([1])
 f(it), f(it, 5)
 f(it)
 f(it, 1, 2)
+
+=== a decorated function typed again, the first kept
+h = []
+def on(f):
+    h.append(f)
+    return f
+
+@on
+def go(): return "first"
+
+@on
+def go(): return "second"
+
+[f() for f in h]
+def t(): return 1
+
+u = t
+def t(): return 2
+
+u(), t()
+from functools import cache
+@cache
+def c(x): return ("old", x)
+
+k = c
+@cache
+def c(x): return ("new", x)
+
+k(1), c(1)
+class A:
+    def m(self): return "a"
+
+a = A().m
+class A:
+    def m(self): return "b"
+
+a(), A().m()
+
+=== defaults of a function and of a method typed again
+def f(x=[1]): return x
+
+h = f
+def f(x=[2]): return x
+
+h(), f()
+class C:
+    def m(self, x=[1]): x.append(0); return x
+
+o = C()
+o.m()
+class C:
+    def m(self, x=[2]): x.append(0); return x
+
+o.m(), C().m()
+
+=== a def over a lambda, and after del
+sq = lambda x: x*x
+def sq(x): return x+1
+
+sq(3)
+g = lambda: 1
+del g
+def g(): return 2
+
+g()
+
+=== a name deleted that a function reads
+f = lambda: 7
+del f
+def r(): return f()
+
+r()
+
+=== class attributes typed again
+class C:
+    x = [1]
+
+o = C()
+class C:
+    x = [2]
+
+o.x, C.x, C().x
+
+=== a def, a class and an import over a lambda
+sq = lambda x: x*x
+k = sq
+def sq(x): return x+1
+
+sq(3), k(3)
+g = lambda: 1
+del g
+def g(): return 2
+
+g()
+a, b = lambda: 1, lambda: 2
+class a: v = 5
+
+a.v, b()
+def b(): return 9
+
+b()
+z = lambda: sq(1)
+def z(): return 3
+
+def sq(x): return 100
+
+z(), k(2)
+z = 4
+z
+w = lambda: sq(1)
+import math
+math = lambda: sq(2)
+math()
+import math
+math.floor(2.5), w()
+
+=== a name deleted before and after a function that reads it
+f = lambda: 7
+def r(): return f()
+
+r()
+del f
+r()
+
+=== an indent too many
+x = 1
+  y = 2
+x
+
+=== dir() of a class's own __dir__
+class W:
+    def __dir__(self): return ["b", "a"]
+
+dir(W())
+
+=== an indent too many inside a chunk
+class A:
+    pass
+
+if True:
+    x = 1
+     y = 2
+
+3
+
+=== a defaultdict's subclass with __missing__, an Enum's member set
+from collections import defaultdict
+d = defaultdict(int)
+d["a"] += 1
+d
+class D(defaultdict):
+    def __missing__(self, k): return k
+
+D()["z"]
+from enum import Enum
+class C(Enum):
+    RED = 1
+
+C.RED = 5
+C.RED
+import operator
+operator.abs(-3)
