@@ -321,9 +321,10 @@ inline float from_w<float>(Word w) { return static_cast<float>(w.f); }
 template <class T>
 inline list<T> list_at(Object* o) { return list<T>::of_object(static_cast<ListObject<T>*>(o)); }
 
-// f(list<T>) for the list's element type
+// f(list<T>) for the list's element type; o is no typed list held by an Any, which typed code's registers never
+// hold: its loops do not ask
 template <class F>
-decltype(auto) visit_list(Object* o, F&& f)
+decltype(auto) visit_own_list(Object* o, F&& f)
 {
     const auto* t = o->type;
     if (t == &ListObject<Int>::gc_type)
@@ -350,9 +351,13 @@ decltype(auto) visit_list(Object* o, F&& f)
     if (t == &ListObject<float>::gc_type)
         return f(list_at<float>(o));
 #endif
-    if (is_typed_ref(o)) [[unlikely]]
-        return f(list_at<Word>(any_list_of(o)));
     return f(list_at<Word>(o));
+}
+// ... of any list
+template <class F>
+decltype(auto) visit_list(Object* o, F&& f)
+{
+    return visit_own_list(is_typed_ref(o) ? any_list_of(o) : o, static_cast<F&&>(f));
 }
 
 // the kind a list of kind `kind` is kept as: with SNAKEHEAD_VM_NARROW_LISTS 0, a list of a
@@ -453,6 +458,8 @@ inline void hold_raw(list<Word>& l)
     l.object()->type = &v;
 }
 
+inline std::int64_t own_list_size(Object* o) { return visit_own_list(o, [](auto l) { return l.size().value(); }); }
+inline Word own_list_get(Object* o, std::int64_t i) { return visit_own_list(o, [&](auto l) { return to_w(l[Int(i)]); }); }
 inline std::int64_t list_size(Object* o)
 {
     if (is_typed_ref(o)) [[unlikely]]
@@ -467,7 +474,7 @@ inline Word list_get(Object* o, std::int64_t i)
 }
 inline void list_append(Object* o, Word w)
 {
-    visit_list(o, [&](auto l) {
+    visit_own_list(o, [&](auto l) {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         l.append(from_w<T>(w));
     });
@@ -475,11 +482,11 @@ inline void list_append(Object* o, Word w)
 // x[i] and x[i] = w of a list of any kind, i as Python indexes (IndexError where it is out of range)
 inline Word list_get_checked(Object* o, Int i)
 {
-    return visit_list(o, [&](auto l) { return to_w(l[i]); });
+    return visit_own_list(o, [&](auto l) { return to_w(l[i]); });
 }
 inline void list_set_checked(Object* o, Int i, Word w)
 {
-    visit_list(o, [&](auto l) {
+    visit_own_list(o, [&](auto l) {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         l.set(i, from_w<T>(w));
     });
@@ -6126,8 +6133,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             const std::uint32_t t = w & 0x3fffffffu, mode = w >> 30;
             const Word x = R[opB(ins)];
             std::int64_t found = -1, count = 0;
-            for (std::int64_t i = 0; i < list_size(R[opC(ins)].p); i++) {
-                const bool eq = equal(list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
+            for (std::int64_t i = 0; i < own_list_size(R[opC(ins)].p); i++) {
+                const bool eq = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
                 if (raised())
                     return {false, {}};
                 if (eq) {
@@ -6147,7 +6154,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 return {false, {}};
             }
             if (mode == 2) {
-                visit_list(R[opC(ins)].p, [&](auto l) { (void)l.pop(Int(found)); });
+                visit_own_list(R[opC(ins)].p, [&](auto l) { (void)l.pop(Int(found)); });
                 R[a].u = 0;
             } else {
                 R[a] = wi(found);
@@ -6592,14 +6599,14 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         case LGETV: L_LGETV: R[a] = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); break;
         case LSETV: L_LSETV: list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); break;
         case LAPPENDV: L_LAPPENDV: list_append(R[a].p, R[opB(ins)]); break;
-        case LLEN: L_LLEN: R[a] = wi(list_size(R[opB(ins)].p)); break;
+        case LLEN: L_LLEN: R[a] = wi(own_list_size(R[opB(ins)].p)); break;
         case LIN: L_LIN: {
             const std::uint32_t t = *ip++;
             const Word x = R[opB(ins)];
             // (an __eq__ it calls may change the list: its length read at each step)
             bool found = false;
-            for (std::int64_t i = 0; !found && i < list_size(R[opC(ins)].p); i++) {
-                found = equal(list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
+            for (std::int64_t i = 0; !found && i < own_list_size(R[opC(ins)].p); i++) {
+                found = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
                 if (raised())
                     return {false, {}};
             }
@@ -6607,7 +6614,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             break;
         }
         case LSLICE: L_LSLICE:
-            R[a] = wp(visit_list(R[opB(ins)].p, [&](auto l) -> Object* {
+            R[a] = wp(visit_own_list(R[opB(ins)].p, [&](auto l) -> Object* {
                 return l.slice(iv(R[opC(ins)]), iv(R[opC(ins) + 1])).object();
             }));
             break;
