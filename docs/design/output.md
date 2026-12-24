@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed; nothing is built.** `print()`, reports, traces and fatal errors go through one small stream of the runtime's own, with its own buffer, and no longer through C's `FILE`. The runtime and the generated C++ then
+**Status: proposed; step 3 is built.** `print()`, reports, traces and fatal errors go through one small stream of the runtime's own, with its own buffer, and no longer through C's `FILE`. The runtime and the generated C++ then
 need neither `<cstdio>` nor `<iostream>`. (The files of a program, `stdlib/io.py`, have buffers of their own over descriptors already.)
 
 ## Today
@@ -62,13 +62,43 @@ As the branch for files and the system has them, unchanged; the stream only give
 
 ## Beside `os` and `io`
 
+What the branch for files (read at e695b0527) has, and what becomes of it:
+
+| There now | With the stream |
+|---|---|
+| `write_output`, `flush_output` (`bytes.cpp`): `stdlib/io.py` calls them and gets 0 or minus the error's number | the same from outside |
+| `note_output`, `take_output_error`, `output_lost`, the interrupt's bit `interrupt_output`, `finish_output` | kept; the error's number comes from the stream's result, not from `errno` and `ferror` |
+| `write_raw`: on Windows it flushes, sets the descriptor to binary, writes, flushes and sets it back | a mark on the call: the bytes go in without `\n` made `\r\n`. No flush, and no moment in which another thread's `print()` would meet the other mode |
+| `flush_stream`: `fflush`, outside `output_lock` | under the lock, as the buffer is ours |
+| `set_stand_alone`: `SIGPIPE` ignored, a closed descriptor 1 or 2 opened on the null device | kept |
+| `main_status` and the VM: flush standard output, `fwrite` the report to standard error | step 2: the report through the stream |
+| `sys.stdout` is a `TextIOWrapper` that keeps nothing back and gives each text to `write_output` | nothing to do: `print()` and `sys.stdout.write()` meet in one buffer, in order |
+| `os._exit()`: what is in the buffer is lost | the same, as in CPython |
+
+The generated C++ names no stream (`print_to(stderr, ...)` is chosen in `lexpr.ml` by a function's name), so it does not change.
+
+**What the stream has to keep:**
+
 - `os.write(1, ...)` and a file opened on descriptor 1 write past the buffer, as in CPython. So the stream writes to descriptor 1 itself, and `sys.stdout.flush()` before them is enough to keep the order.
 - After `os.close(1)` a write or a flush gives `EBADF`, and nothing worse.
-- A program that starts with descriptor 1 or 2 closed has them opened on the null device (`set_stand_alone`), so that no file of the program gets the number. That stays.
 - Files left open are flushed by an `atexit` function, after `finish_output`; one on descriptor 1 writes its bytes there, last.
 - `print()` counts as blocked while it writes, as `write_output` and `flush_output` do already: today a `print()` that waits for a full pipe holds up the other threads' collections.
 
+**What it can do better than today:**
+
+- *WebAssembly.* `fs.writeSync` may write a part, and throws where the pipe is full or closed. Today the count is not looked at, so a part of a long output may be lost, and an error is no `OSError`. The stream's loop needs both from the
+  JavaScript side: how many bytes, or which error.
+- *Ctrl+C in a `print()` that waits.* The signal's handler restarts a `write()` (`SA_RESTART`), so the program goes on waiting, and a second Ctrl+C ends it. CPython raises `KeyboardInterrupt` at once. The files' reads wait in `poll()` first, which is never
+  restarted; the stream can do the same where a write would wait. What is not written then stays in the buffer.
+
 `tests/io_test.py` holds the closed, full and broken outputs, for compiled programs and the VM.
+
+**To be asked of the files' session before its branch is merged:**
+
+1. Whether a file's *write* that waits is meant to be ended by Ctrl+C as its read is: `sys_write` calls `write()` without `poll()`. The stream should not differ from it.
+2. Whether `sys.stdout.reconfigure(line_buffering=True)` is meant to change what `print()` does. In CPython it does; here it changes the wrapper, and `print()` goes past it. It is no row of differences.md yet.
+3. A test of the order of `print()`, `sys.stdout.write()`, `sys.stdout.buffer.write()` and, after a flush, `os.write(1, ...)`, to a file and to a pipe. `io_text.py` has the first three once, with a flush between. It is wanted before the change.
+4. On WebAssembly `note_output` is not called: whether an error of the output is left out there on purpose.
 
 ## Hosts
 
@@ -82,8 +112,14 @@ buffer; `WriteConsoleW` is not part of this work.
 
 ## Numbers and texts without `snprintf`
 
-Ints: `snk_i64_text`. Floats: the core writes `repr()` and `e`, `f` and `g` with any precision already, so no exception is expected for them. Hexadecimal is `snk_escape_hex` and its like. What `snprintf` still does is put messages together, in about ten files:
-a small writer over a fixed array takes its place.
+*Built, but for one call in the boards' own code (`runtime/mcu/bare`).* None of the sixty calls wrote a float: they put messages together of texts, ints, hexadecimal digits and addresses. The core writes such a message into an array of a fixed
+size (`snakehead/core/message.hpp`), with no allocation and no lock, as a fatal error's path needs; `runtime/src/message.hpp` is a call with the parts one after another. What differs from `snprintf`:
+
+- a message that does not fit is cut between two characters, not inside one;
+- a position is a number of 64 bits on every target (`%lu` has 32 on Windows);
+- the address in an object's `repr()` is `0x...` everywhere, on Windows with CPython's digits: the C library there writes no `0x`.
+
+The core's functions are never inlined: put into each message's place by the link, they made a program 11 KB larger, now 3 (1.1%). A board's program is 0.7 KB smaller. newlib's `printf` stays in it until the steps before are done.
 
 ## Steps
 

@@ -24,6 +24,9 @@ let usage =
                  compiler's raise sets, every parameter said to be lent, or each generator said to
                  yield another type, check must fail where it matters
 
+  check --opt, interp --opt: FILE's program as a build compiles it, its HIR rewritten (lib/opt). check says
+                 how many places were rewritten first, and nothing else where none was
+
   --project FILE, --no-bigint, and for build -o DIR, --cc clang|gcc[=PATH], --modules: as snakehead's
 |}
 
@@ -36,10 +39,11 @@ type opts = {
   mutable out : string;
   mutable cc : string;
   mutable modules : bool option;
+  mutable opt : bool;
 }
 
 let parse_opts args =
-  let o = { file = None; project = None; bigint = None; out = "build"; cc = "clang"; modules = None } in
+  let o = { file = None; project = None; bigint = None; out = "build"; cc = "clang"; modules = None; opt = false } in
   let rec go = function
     | [] -> o
     | "--project" :: p :: rest -> o.project <- Some p; go rest
@@ -47,6 +51,7 @@ let parse_opts args =
     | "--forget-raise" :: x :: rest -> Formal.Bridge.forget_raise := Some x; go rest
     | "--lend-all" :: rest -> Formal.Bridge.lend_all := true; go rest
     | "--wrong-yield" :: rest -> Formal.Bridge.wrong_yield := true; go rest
+    | "--opt" :: rest -> o.opt <- true; go rest
     | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
     | "-o" :: d :: rest -> o.out <- d; go rest
     | "--cc" :: c :: rest -> o.cc <- c; go rest
@@ -67,8 +72,9 @@ let report (lines, ok) =
   List.iter print_endline lines;
   if not ok then exit 1
 
-let interp ~(project : Semantic.Project.t) file =
+let interp ~(project : Semantic.Project.t) ~opt file =
   let p = Semantic.Front.load_program ~project file in
+  if opt then ignore (Rewrites.run ~project p);
   (* a program that runs too long for the interpreter (its heap is a list) is not run *)
   ignore (Domain.spawn (fun () ->
       Unix.sleepf 60.0;
@@ -128,6 +134,11 @@ let () =
     match cmd with
     | "check" ->
       let p = Semantic.Front.load_program ~project file in
+      if o.opt then begin
+        let n = Rewrites.run ~project p in
+        Printf.printf "rewritten: %d place%s\n" n (if n = 1 then "" else "s");
+        if n = 0 then exit 0
+      end;
       let lines, ok = Formal.Bridge.report p in
       let ranges, ranges_ok = Formal.Range_bridge.report p in
       report (ranges @ lines, ok && ranges_ok)
@@ -138,7 +149,7 @@ let () =
       let typed, left = Formal.Bridge.verified_inference (Semantic.Front.load_program ~project file) in
       Printf.printf "verified inference: %d function%s typed by it, %d outside its slice (the compiler's inference)\n"
         typed (if typed = 1 then "" else "s") left
-    | "interp" -> interp ~project file
+    | "interp" -> interp ~project ~opt:o.opt file
     | "build" -> build ~project o file
     | _ -> fail_usage ("unknown command " ^ cmd)
   with

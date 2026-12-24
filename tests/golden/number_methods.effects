@@ -1,0 +1,17 @@
+Span.__init__: noraise; noalloc
+Span.__repr__: noraise; may allocate: line 13 allocates a str
+Span.__abs__: noraise; may allocate: line 17 makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates
+Span.__int__: noraise; noalloc
+Span.__float__: may raise OverflowError; noalloc
+Span.__round__: noraise; may allocate: line 26 allocates a str
+Span.__divmod__: may raise ZeroDivisionError; may allocate: line 29 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+Index.__init__: noraise; noalloc
+Index.__index__: noraise; noalloc
+Money.__init__: noraise; noalloc
+Money.__round__: may raise OverflowError, ValueError; may allocate: line 51 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+Money.__neg__: noraise; may allocate: line 55 makes an int that has no range (`self.cents` is a field of plain int), which may be a big int, which allocates
+Money.__abs__: noraise; may allocate: line 58 calls Money.__neg__, which makes an int that has no range (`self.cents` is a field of plain int), which may be a big int, which allocates (line 55)
+Debt.__abs__: noraise; may allocate: line 63 allocates a Money object (it escapes: returned at line 63)
+total: noraise; may allocate: line 67 calls Money.__abs__, which calls Money.__neg__, which makes an int that has no range (`self.cents` is a field of plain int), which may be a big int, which allocates (line 55)
+$init: may raise OverflowError, ZeroDivisionError, ValueError, TypeError; may allocate: line 70 allocates a Span object (it escapes: stored in a module variable at line 70)
+$start: may raise OverflowError, ZeroDivisionError, ValueError, TypeError; may allocate: line 70 calls $init, which allocates a Span object (it escapes: stored in a module variable at line 70) (line 70)

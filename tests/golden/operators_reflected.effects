@@ -1,0 +1,21 @@
+Delta.__init__: noraise; noalloc
+Delta.__repr__: noraise; may allocate: line 14 allocates a str
+Delta.__mul__: noraise; may allocate: line 18 makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates
+Delta.__rmul__: noraise; may allocate: line 22 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Delta.__radd__: may raise TypeError; may allocate: line 26 calls Delta.__add__, which makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates (line 34)
+Delta.__rsub__: noraise; may allocate: line 30 allocates a str
+Delta.__add__: may raise TypeError; may allocate: line 34 makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates
+Delta.__floordiv__: may raise ZeroDivisionError, TypeError; may allocate: line 41 makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates
+Date.__init__: noraise; noalloc
+Date.__repr__: noraise; may allocate: line 50 allocates a str
+Date.__add__: may raise TypeError; may allocate: line 55 makes an int that has no range (`self.day` is a field of plain int), which may be a big int, which allocates
+Date.__radd__: noraise; may allocate: line 60 makes an int that has no range (`self.day` is a field of plain int), which may be a big int, which allocates
+Scale.__rmul__: noraise; may allocate: line 65 makes an int that has no range (`d.day` is a field of plain int), which may be a big int, which allocates
+Scale.__radd__: noraise; may allocate: line 68 allocates a str
+Vec.__mul__: noraise; noalloc
+Vec.__rmul__: noraise; noalloc
+Vec.__rmatmul__: may raise OverflowError, IndexError; noalloc
+num: noraise; noalloc
+delta: noraise; may allocate: line 93 allocates a Delta object (it escapes: returned at line 93)
+$init: may raise TypeError, OverflowError, IndexError, ZeroDivisionError; may allocate: line 96 calls delta, which allocates a Delta object (it escapes: returned at line 93) (line 93)
+$start: may raise TypeError, OverflowError, IndexError, ZeroDivisionError; may allocate: line 96 calls $init, which calls delta, which allocates a Delta object (it escapes: returned at line 93) (line 93)
