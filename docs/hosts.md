@@ -277,7 +277,12 @@ inline int run_program(void (*entry)(), int argc, char** argv, const char*) noex
 - **The host runs script code through an entry**: `snakehead::enter(f)` for one call (false where it raised),
   `snakehead::enter_each(n, body, on_raised)` for a loop. The script has a node whose `update` raises once; the host prints
   "node 2 in frame 99 RuntimeError" and the others go on.
-- **The host collects between frames**, with `snakehead::collect_step()`, and never while script code runs.
+- **The host collects between frames**, with `snakehead::collect_step()`, and never while script code runs. With a time to
+  give, what is left of the frame: `snakehead::collect_within(ns)` (C: `snakehead_collect_within`). It is a goal, not a
+  guarantee: some pieces are not cut, such as the end of a mark. `snakehead::memory_figures()` (C: `snakehead_heap_info`)
+  tells the bytes live and in use, the collections, and the last and the longest pause: one uninterrupted piece of the
+  collector's work on this thread, not a whole collection. A script reads the same with `heap_info()`; its own
+  `collect_for(us)` does nothing under a host and returns False (docs/stdlib.md).
 - A host function reports an error of its own with `snakehead_host_fault("ValueError", text, size)` and returns; the
   script gets the exception at the line of the call.
 
@@ -760,7 +765,7 @@ implemented and tested.
   MSVC or clang on Windows with the static C runtime, `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`
   in CMake, which Snakehead's toolchains link), and write `include_dirs=` its headers' root,
   its `defines=` and `libraries=` that file. `snakehead_gc` is not listed: the collector is
-  in Snakehead's runtime. A library that uses the collector is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's debug builds define it with
+  in Snakehead's runtime. A library that uses the collector is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's dev builds, and `--debug-checks`, define it with
   `SNAKEHEAD_DEBUG`) and, with MSVC, without `/D_HAS_EXCEPTIONS=0`; neither changes what the
   headers declare.
 

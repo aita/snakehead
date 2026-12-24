@@ -85,16 +85,16 @@ f 242 743 68 main
 820 108 print(ints(len(LOG), len(s | {c}), len(LOG)), ints(d.setdefault(c, 5), len(LOG), d.setdefault(c, 6)))
 845 109 print(ints(len(LOG), len([x for x in s_of(a, b)]), len(LOG)))
 869 110 print(len(LOG) + len(str(a)) * 1000 + len(LOG), len(LOG) - len(f"{b}") - len(LOG) * 1000)
-902 111 print(bools({a: 1} == {a: 1}, len(LOG), {a: a} == {a: b}, len(LOG)), bools([a] == [b], len(LOG), (a, 1) == (a, 1), len(LOG)))
-931 112 print(ints(d.pop(c, 9), len(LOG), d.pop(c, 9)), len({a, b, c}), len(LOG), len({a: 1, b: 2}), len(LOG))
-957 113 print(LOG)
-f 748 959 100 more
-962 116 def s_of(a: K, b: K) -> list[int]:
-967 117 return [a.n, b.n]
-f 963 968 116 s_of
-971 6 LOG: list[str] = []
-978 7 COUNT: dict[str, int] = {"n": 0}
-980 97 main()
-982 120 more()
-f 972 984 1 <module>
-987 6 LOG: list[str] = []
+891 111 print(bools({a: 1} == {a: 1}, len(LOG), {a: a} == {a: b}, len(LOG)), bools([a] == [b], len(LOG), (a, 1) == (a, 1), len(LOG)))
+920 112 print(ints(d.pop(c, 9), len(LOG), d.pop(c, 9)), len({a, b, c}), len(LOG), len({a: 1, b: 2}), len(LOG))
+946 113 print(LOG)
+f 748 948 100 more
+951 116 def s_of(a: K, b: K) -> list[int]:
+956 117 return [a.n, b.n]
+f 952 957 116 s_of
+960 6 LOG: list[str] = []
+967 7 COUNT: dict[str, int] = {"n": 0}
+969 97 main()
+971 120 more()
+f 961 973 1 <module>
+976 6 LOG: list[str] = []
