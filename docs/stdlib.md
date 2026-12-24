@@ -441,6 +441,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `countOf` and `indexOf` compare
     with `==` alone, where CPython also matches the object itself, which only a nan shows
     (`operator.contains([x], x)` of a nan `x` is True in CPython and False compiled).
+    A module of dynamic code has `stdlib/_dyn_operator.py`: the same functions and the rest of
+    CPython's operator (`itemgetter`, `attrgetter`, `methodcaller`, `pow`, `concat`, `is_`, `not_`,
+    `iadd`, ...), of any values; `length_hint`, `matmul`, `imatmul` and `call` are left out.
   - `abc`: `ABC` and `@abstractmethod` (the compiler knows the decorator). Instantiating a
     class that leaves an abstract method unimplemented is CPython's TypeError at compile time,
     with its message (the names sorted); as mypy, whether or not the class derives from ABC.

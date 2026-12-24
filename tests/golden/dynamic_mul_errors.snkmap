@@ -5,6 +5,12 @@ file dynamic_mul_errors.cppm dynamic_mul_errors.py
 44 16 class S:
 53 20 class Three:
 65 29 for f in (lambda: s * x, lambda: x * s):
+g 97
+98 29 for f in (lambda: s * x, lambda: x * s):
+g 105
+106 29 for f in (lambda: s * x, lambda: x * s):
+g 116
+117 29 for f in (lambda: s * x, lambda: x * s):
 file dynamic_mul_errors.impl.cpp dynamic_mul_errors.py
 20 7 def __rmul__(self, o):
 27 8 return ("r", o)
@@ -23,6 +29,10 @@ f 123 134 29 <lambda>
 182 27 for x in [R(), M(), S(), Three(), 2, True, 2.0, None, (3,), [4], "x", b"y"]:
 209 28 for s in seqs:
 226 29 for f in (lambda: s * x, lambda: x * s):
+g 228
+229 29 for f in (lambda: s * x, lambda: x * s):
+g 232
+233 29 for f in (lambda: s * x, lambda: x * s):
 242 30 try:
 246 31 print(f())
 l 243 250

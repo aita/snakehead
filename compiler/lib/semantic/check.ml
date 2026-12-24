@@ -858,8 +858,8 @@ and check_unary fs loc op (a : A.expr) =
     let a = enum_as_value (as_bound (settle (Raises "bad operand type for unary +: 'NoneType'") (check_expr fs a))) in
     if dyn_any [ a ] || dyn_object a then dyn "pos" TAny loc [ a ] else
     if fixed_int_of a <> None then unwiden a   (* +x keeps the type *)
-    else if a.ty = TInt || a.ty = TFloat then a
-    else if a.ty = TBool then bool_int a   (* +True is the int 1 *)
+    else if a.ty = TFloat then a
+    else if a.ty = TInt || a.ty = TBool then int_of loc a   (* +True is the int 1 *)
     else error loc "unary + on %s is not supported" (ty_name a.ty)
   | A.Not -> mk (Not (check_cond fs a)) TBool loc
   | A.Invert -> (
@@ -10321,7 +10321,8 @@ and bound_super fs loc shown (m : meth option) args kws =
                           str (String.concat "" (List.map (fun d -> if d = None then "0" else "1") defaults));
                           e (A.List (List.map (Option.value ~default:(e (A.Constant A.None_))) defaults));
                           e (A.List args);
-                          e (A.Dict (List.map (fun (k : A.keyword) -> Option.map str k.arg) kws, List.map (fun (k : A.keyword) -> k.value) kws)) ], [])) in
+                          e (A.List (List.map (fun (k : A.keyword) -> e (A.Dict ([ Option.map str k.arg ], [ k.value ]))) kws));
+                          str (match m with Some m -> py_module_of m.mcls ^ "." | None -> "") ], [])) in
   let pre = check_stmt fs { A.s = A.AnnAssign (a_name held loc, Dynamic.any_ann loc, Some call, true); sloc = loc } in
   let at i = e (A.Subscript (a_name held loc, e (A.Constant (A.Int (string_of_int i))))) in
   let indexed = List.mapi (fun i p -> (i, p)) params in
@@ -10342,7 +10343,7 @@ and super_init fs loc (st : A.stmt) =
     | _ -> None in
   match base_params with
   | Some (b, m) when dynamic_now () && spreads_args args kws ->
-    let pre, args, kws = bound_super fs loc (b.cname ^ ".__init__") (Some m) args kws in
+    let pre, args, kws = bound_super fs loc (m.mcls.cname ^ ".__init__") (Some m) args kws in
     let params = List.map (fun p -> { p with pty = member_ty b p.pty }) m.msig.params in
     let xs, order = bind_args fs loc params args kws in
     pre @ [ mk_stmt (BaseInit (m, xs, order)) loc ]

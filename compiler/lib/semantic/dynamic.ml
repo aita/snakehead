@@ -375,21 +375,9 @@ and cls (c : A.classdef) : A.classdef =
       | A.Name n | A.Attribute (_, n) ->
         List.exists (fun suffix -> String.ends_with ~suffix n) [ "Error"; "Exception"; "Warning"; "Exit"; "Interrupt"; "Iteration" ]
       | _ -> false) c.bases) in
-  (* Base.__init__(self, ...) as super().__init__(...), where Base is the one base *)
-  let base = match c.bases with [ { desc = A.Name b; _ } ] -> Some b | _ -> None in
-  let rec base_init (s : A.stmt) =
-    let block = List.map base_init in
-    match s.s with
-    | A.Expr ({ desc = A.Call ({ desc = A.Attribute ({ desc = A.Name b; _ } as n, "__init__"); _ } as at, { desc = A.Name "self"; _ } :: args, kws); _ } as e)
-      when Some b = base ->
-      let super = { n with desc = A.Call ({ n with desc = A.Name "super" }, [], []) } in
-      { s with s = A.Expr { e with desc = A.Call ({ at with desc = A.Attribute (super, "__init__") }, args, kws) } }
-    | A.If (t, a, b) -> { s with s = A.If (t, block a, block b) }
-    | _ -> s in
   let cbody = List.map (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f ->
-        let f = if f.fname = "__init__" then { f with body = List.map base_init f.body } else f in
         let static = List.exists (fun (d : A.expr) -> match d.desc with A.Name "staticmethod" -> true | _ -> false) f.decorators in
         { s with s = A.FunctionDef (func ~is_method:(not static) ~may_lack ~class_fields:annotated f) }
       | A.ClassDef k -> { s with s = A.ClassDef (cls k) }
@@ -947,6 +935,35 @@ let erase_hints ~vars (stmts : A.stmt list) : A.stmt list =
   List.map (Ctxmgr.map_stmt expr)
     (List.concat_map (fun s -> match stmt ~cls:`No [] s with [] -> [ { s with A.s = A.Pass } ] | l -> l) stmts)
 
+(* Base.__init__(self, ...) in __init__ as super().__init__(...), where Base is the one base: before
+   built_in_values, which gives a super() call with *args or **kw what binds them *)
+let base_init base body =
+  let rec stmt (s : A.stmt) =
+    let block = List.map stmt in
+    match s.s with
+    | A.Expr ({ desc = A.Call ({ desc = A.Attribute ({ desc = A.Name b; _ } as n, "__init__"); _ } as at, { desc = A.Name "self"; _ } :: args, kws); _ } as e)
+      when b = base ->
+      let super = { n with desc = A.Call ({ n with desc = A.Name "super" }, [], []) } in
+      { s with s = A.Expr { e with desc = A.Call ({ at with desc = A.Attribute (super, "__init__") }, args, kws) } }
+    | A.If (t, a, b) -> { s with s = A.If (t, block a, block b) }
+    | _ -> s in
+  List.map stmt body
+
+let rec base_inits (body : A.stmt list) : A.stmt list =
+  List.map (fun (s : A.stmt) ->
+      match s.s with
+      | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = base_inits f.body } }
+      | A.ClassDef c ->
+        let cbody = base_inits c.cbody in
+        let cbody = match List.filter (fun (b : A.expr) -> b.desc <> A.Name "object") c.bases with
+          | [ { desc = A.Name base; _ } ] ->
+            List.map (fun (s : A.stmt) -> match s.s with
+                | A.FunctionDef f when f.fname = "__init__" -> { s with s = A.FunctionDef { f with body = base_init base f.body } }
+                | _ -> s) cbody
+          | _ -> cbody in
+        { s with s = A.ClassDef { c with cbody } }
+      | _ -> Ast_walk.map_blocks base_inits s) body
+
 (* The built-in functions read as values (f = max, key=len, [min, max]): stdlib/_dyn_builtins.py's
    max_, a function like any other. Not where one is called, nor a name the module binds anywhere, a
    parameter's or an earlier chunk's among them ([known]); a type (int, list) is its type object. *)
@@ -1008,7 +1025,7 @@ let built_in_values ~known (body : A.stmt list) =
 
 let module_ ?(known = []) (m : A.module_) : A.module_ =
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~known (enums body) in
+  let body, built_in = built_in_values ~known (base_inits (enums body)) in
   needs_field := false;
   let m = { A.body = class_attrs (defaults ~loop:false body) } in
   let declared = to_declare ~params:[] m.body in

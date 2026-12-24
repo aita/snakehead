@@ -346,6 +346,8 @@ PROGRAMS += [
     ("dynprop", "tests/modules/dynprop/dynprop.py", "tests/modules/dynprop/dynprop.py", []),
     # methods without hints that override a typed module's
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
+    ("dynbaseinit", "tests/modules/dynbaseinit/dynbaseinit.py", "tests/modules/dynbaseinit/dynbaseinit.py", []),
+    ("dynnesteddict", "tests/modules/dynnesteddict/dynnesteddict.py", "tests/modules/dynnesteddict/dynnesteddict.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     ("dyntop", "tests/modules/dyntop/dyntop.py", "tests/modules/dyntop/dyntop.py", []),
     # an item of another module's tuple, in a module that names no tuple of its own

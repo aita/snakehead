@@ -8,6 +8,17 @@ file dynamic_callee_keeps.cppm dynamic_callee_keeps.py
 117 113 def run(x):
 128 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
 135 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
+g 170
+g 171
+g 172
+g 173
+g 174
+g 175
+176 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
+g 187
+g 188
+g 189
+190 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
 file dynamic_callee_keeps.impl.cpp dynamic_callee_keeps.py
 37 79 def __init__(self):
 42 80 self.f = None
@@ -75,6 +86,8 @@ f 565 627 59 run
 680 59 def run(x, y=5):
 682 64 return run
 f 637 685 55 closure
+g 684
+685 64 return run
 687 70 def run(*args, **kw):
 709 71 box.clear()
 712 72 churn(40)
@@ -85,6 +98,8 @@ f 689 810 70 run
 844 70 def run(*args, **kw):
 848 75 return run
 f 819 851 67 keeper
+g 850
+851 75 return run
 853 95 def run(holder, x):
 862 96 holder.f = None
 865 97 churn(40)
@@ -95,6 +110,8 @@ f 854 892 95 run
 925 95 def run(holder, x):
 927 100 return run
 f 901 930 92 lets_go
+g 929
+930 100 return run
 933 103 def armed(name):
 940 105 h = pick(Holder())
 954 106 h.f = lets_go(name)
@@ -110,6 +127,8 @@ f 967 996 113 run
 1029 113 def run(x):
 1031 118 return run
 f 1005 1034 110 raises
+g 1033
+1034 118 return run
 1036 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
 f 1037 1054 159 <lambda>
 1058 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
@@ -131,8 +150,12 @@ f 1059 1071 160 <lambda>
 1387 135 box["n"] = Node("call" + str(r))
 1402 136 print(box["n"](Node("x")))
 1418 137 box["n"] = Node("bound" + str(r)).alone
+g 1428
+1429 137 box["n"] = Node("bound" + str(r)).alone
 1434 138 print(box["n"]())
 1444 139 box["n"] = Node("bound" + str(r)).swap
+g 1454
+1455 139 box["n"] = Node("bound" + str(r)).swap
 1460 140 print(box["n"](Node("x")))
 1476 141 box["n"] = closure("clo" + str(r))
 1487 142 print(box["n"](Node("x")))
@@ -155,7 +178,11 @@ l 1690 1707
 l 1708 1713
 1838 154 try:
 1842 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
+g 1865
+1866 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
 1886 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
+g 1893
+1894 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
 f 1077 1967 121 main
 1970 0 
 1979 7 box = {}

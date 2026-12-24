@@ -326,11 +326,13 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   (* one source map: a `file` section per generated file; a cycle's unit, of several modules,
      has a section per module *)
   let sections = List.concat_map (fun ((m : Hir.module_), _, files, _, _, _) ->
-      List.map (fun (cpp_name, _, records) -> Lowering.Decls.source_map m ~cpp_name records) files) outs
+      List.map (fun (cpp_name, text, records) -> Lowering.Decls.source_map m ~cpp_name ~thunks:(Lowering.Dyn_conv.thunk_lines text) records) files) outs
     @ List.concat_map (fun (u, ms, text, records) ->
         let ns = Cppgen.Cycle_unit.line_namespaces text in
         let in_ns (m : Hir.module_) (line, _) = line < Array.length ns && ns.(line) = Hir.namespace_of m.mod_name in
-        List.map (fun m -> Lowering.Decls.source_map m ~cpp_name:(u ^ if modules then ".cppm" else ".hpp") (List.filter (in_ns m) records)) ms)
+        let thunks = List.map (fun n -> (n, 0)) (Lowering.Dyn_conv.thunk_lines text) in
+        List.map (fun m -> Lowering.Decls.source_map m ~cpp_name:(u ^ if modules then ".cppm" else ".hpp")
+                     ~thunks:(List.map fst (List.filter (in_ns m) thunks)) (List.filter (in_ns m) records)) ms)
         cycle_units in
   let smap = String.concat "" (List.mapi (fun i s ->
       if i = 0 then s else (match String.index_opt s '\n' with Some k -> String.sub s (k + 1) (String.length s - k - 1) | None -> s)) sections) in

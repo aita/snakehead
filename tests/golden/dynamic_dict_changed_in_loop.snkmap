@@ -2,6 +2,11 @@ snakehead-sourcemap 1
 file dynamic_dict_changed_in_loop.cppm dynamic_dict_changed_in_loop.py
 19 3 class K:
 43 23 def change() -> None:
+g 71
+g 72
+g 73
+g 74
+75 23 def change() -> None:
 file dynamic_dict_changed_in_loop.impl.cpp dynamic_dict_changed_in_loop.py
 19 4 def __init__(self, x: int) -> None:
 24 5 self.x = x

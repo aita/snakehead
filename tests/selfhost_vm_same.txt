@@ -190,6 +190,8 @@ dict_unpack
 dict_views
 display_tables
 driven
+dyn_int_of_bool
+dyn_operator
 dyn_slice_texts
 dynamic_bytes
 dynamic_bytes_basics
@@ -960,6 +962,8 @@ union_classes
 union_containers_equal
 union_containers_narrowed
 union_containers_typed
+union_equal_nested
+union_equal_numbers
 union_family_equal
 union_features
 union_fields
