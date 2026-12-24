@@ -166,6 +166,12 @@ used as a value). For those the function has two bodies: the typed one, and toda
 two instructions each, and takes the typed body when all fit; the general body is behind it, so nothing is assumed. The
 same at a loop's head for names the loop does not assign, or assigns only from operations that keep the type.
 
+**Measured by hand, before building it**, on the engine of section 9: `wall_col`, `mask_col` and `flat_col` tested `type(x) is int`
+for each parameter that is always an int, and called a copy of themselves with those hints. The frame rate did not change (64 a
+second with and without, on a busy machine). The three take a fifth of the time, and in them it goes to the items of lists of `Any`s, which
+the ints beside them do not make faster. What did help was in the runtime: a slice replaced where it is, and the trace of a long list
+of numbers, 77 to 105 frames/s. So the entries wait until a list's element type is tested with them.
+
 A second body is made only where the typed one has a loop or an operation the types make faster, and while the
 function is under a size limit, since code size is itself a cost here.
 
@@ -183,7 +189,8 @@ instructions), dict access (626) and writing an attribute (254) are the slowest 
 4. Tested entries.
 5. The VM's slowest operations.
 
-The count in section 9 says that 4 comes before the rest of 2 and 3 for a program whose data are read when it runs.
+The count in section 9 said that 4 comes before the rest of 2 and 3 for a program whose data are read when it runs; the
+measurement in section 5 says that it does not alone.
 
 Each with golden, rejects, `vm --corpus`, hir_json, selfhost, dynamic_tables, the fuzzers, the clang corpus and its stress run. A generator of programs that
 mix types on purpose (int, float, bool, None, two classes; lists shared by two names) compares both back ends with CPython
@@ -264,7 +271,7 @@ A str's hash is computed at each lookup (CPython keeps it in the object), which 
 | fields | 47 | 29 |
 | module variables | 57 | 13 |
 
-Three quarters are `Any`, and the types of the rest made it no faster. What did is section 8: 70 to 79 frames/s, where
+Three quarters are `Any`, and the types of the rest made it no faster. What did is section 8 and the runtime: 101 to 110 frames/s, where
 it ran at 40 to 45 before the last parts of it (`--release --no-debug`; CPython runs the original of it at 30). The reasons for the `Any`s are not errors of the inference:
 
 - its numbers are read from a file: `unpack()` gives ints or strs, as a format says that is only known when it runs, and what is
@@ -272,6 +279,6 @@ it ran at 40 to 45 before the last parts of it (`--release --no-debug`; CPython 
 - its canvas comes through a method called on an object of a type that is not known, so each parameter of the 25 methods that
   draw is an `Any`, and they hold two thirds of the time.
 
-Both are what section 5 is for: at the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats, every time.
+At the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats every time; section 5 says what testing them gives.
 
-Checking it takes 1.9 s and 20 loads of the program, where a check of it with every name an `Any` takes 0.4 s.
+Checking it takes 1.8 s and 20 loads of the program, where a check of it with every name an `Any` takes 0.4 s.
