@@ -53,6 +53,7 @@ range_nested_big: ints past 64 bits
 range_reversed_big: the bounds of its ranges wrap, and a list of 2**64 ints is made
 set_constants_shared: ints past 64 bits
 set_text: ints past 64 bits
+shadow_math: it imports statistics, which needs ints of any size
 shadow_quiet: ints past 64 bits
 shadow_roots: ints past 64 bits
 slice_big: indexes past 64 bits
