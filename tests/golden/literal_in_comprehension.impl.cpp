@@ -26,14 +26,10 @@ snakehead::list<Color> reds(snakehead::list<Color> cs)
     SNK_FRAME(snakehead::list<Color>);
     SNK_ENTER();
     snakehead::list<Color> snk_h_comp_15_11;
-    SNK_ROOTS(depth_.context(), decltype(cs), snakehead::list<Color>, Color);
-    snakehead::shadow::root<0>(snk_roots_, cs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_15_11);
     for (Color snk_h_v_c_15_11 : cs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_c_15_11);
         SNK_SAFEPOINT(15);
         if (snk_h_v_c_15_11 == Color::RED) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(cs, snk_h_comp_15_11, snk_h_v_c_15_11);
             snk_h_comp_15_11.append(snk_h_v_c_15_11);
         }
     }

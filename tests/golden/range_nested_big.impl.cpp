@@ -23,47 +23,30 @@ snakehead::list<snakehead::Int> up(snakehead::Int a, snakehead::Int b, snakehead
     snakehead::list<snakehead::Int> out_;
     snakehead::Int i_from_1 = a;
     snakehead::Int i_to_1 = a + 2;
-    SNK_ROOTS(depth_.context(), decltype(b), decltype(c), snakehead::list<snakehead::Int>,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::shadow::root<1>(snk_roots_, c);
-    snakehead::shadow::root<2>(snk_roots_, out_);
     snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-    snakehead::shadow::root<3>(snk_roots_, i_range_1);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(b, c, out_, i_range_1);
     {
         snakehead::Int i;
-        snakehead::shadow::root<4>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
-            snakehead::shadow::root<4>(snk_roots_, i);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(b, c, out_, i_range_1, i);
             SNK_SAFEPOINT(5);
             snakehead::Int j_from_1 = b;
             snakehead::Int j_to_1 = b + 3;
             snakehead::RangeLoop<true> j_range_1 = snakehead::RangeLoop<true>(j_from_1, j_to_1, 1);
-            snakehead::shadow::root<5>(snk_roots_, j_range_1);
             {
                 snakehead::Int j;
-                snakehead::shadow::root<6>(snk_roots_, j);
                 for (; j_range_1.next(j); ) {
-                    snakehead::shadow::root<6>(snk_roots_, j);
-                    snakehead::shadow::root<5>(snk_roots_, j_range_1);
-                    snakehead::shadow::safe_point();
+                    snakehead::shadow::safe_point_with(b, c, out_, i_range_1, i, j_range_1, j);
                     SNK_SAFEPOINT(6);
                     snakehead::Int k_from_1 = c;
                     snakehead::Int k_to_1 = c + 2;
                     snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1,
                                                                                       k_to_1, 1);
-                    snakehead::shadow::root<7>(snk_roots_, k_range_1);
                     {
                         snakehead::Int k;
-                        snakehead::shadow::root<8>(snk_roots_, k);
                         for (; k_range_1.next(k); ) {
-                            snakehead::shadow::root<8>(snk_roots_, k);
-                            snakehead::shadow::root<7>(snk_roots_, k_range_1);
-                            snakehead::shadow::safe_point();
+                            snakehead::shadow::safe_point_with(b, c, out_, i_range_1, i, j_range_1,
+                                                               j, k_range_1, k);
                             SNK_SAFEPOINT(7);
                             out_.append(snakehead::own::add<1>(snakehead::own::add<3>(i * 100, j * 10),
                                                                k));
@@ -73,7 +56,7 @@ snakehead::list<snakehead::Int> up(snakehead::Int a, snakehead::Int b, snakehead
                 }
             }
         }
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(out_);
     }
     return out_;
 }

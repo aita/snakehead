@@ -41,44 +41,44 @@ f 129 139 37 show
 f 144 165 43 kind
 168 51 def total(xs: list[int | str]) -> int:
 173 52 t = 0
-178 53 for x in xs:
-181 54 if isinstance(x, int):
-183 55 t += x
-188 56 return t
-f 169 189 51 total
-192 59 def first_word(n: Node) -> str:
-197 60 v = n.value
-201 61 if v is not None:
-203 62 return show(v)
-211 63 return "-"
-f 193 212 59 first_word
-215 66 def main() -> None:
-220 67 a = Node("a")
-221 68 b = Node("b")
-231 69 print(a.describe(), b.describe())
-241 70 a.next = b
-243 71 print(a.describe())
-247 72 a.value = 41
-251 73 b.value = "hi"
-256 74 print(a.value_text(), b.value_text(), Node("c").value_text())
-272 75 if a.next is not None and a.next.value is not None:
-279 76 print("next has", a.next.value)
-285 77 print(first_word(a), first_word(b), first_word(Node("z")))
-301 78 print(kind(3), kind(2.5), kind("s"), kind(None))
-328 79 mixed: list[int | str] = [1, "two", 3]
-336 80 print(mixed, total(mixed))
-341 81 maybe: list[int | None] = [None, 4]
-345 82 print(maybe, {"k": mixed})
-349 83 tags: dict[int | str, Color] = {1: Color.RED, "x": Color.BLUE}
-352 84 tags[2] = Color.BLUE
-353 85 print(tags[1], tags["x"], 2 in tags, "y" in tags, len(tags), tags)
-361 86 seen: set[str | int | None] = {1, "a", None}
-372 87 seen.add(1)
-375 88 seen.add("b")
-379 89 print(len(seen), None in seen, "a" in seen, 2 in seen)
-385 90 h = Holder(Spot(1))
-388 91 print(isinstance(h.p, int), Holder(2).p)
-392 92 if a.next is not None:
-393 93 a.unlink()
-395 94 print(a.next.name)
-f 216 399 66 main
+174 53 for x in xs:
+176 54 if isinstance(x, int):
+178 55 t += x
+181 56 return t
+f 169 182 51 total
+185 59 def first_word(n: Node) -> str:
+190 60 v = n.value
+194 61 if v is not None:
+196 62 return show(v)
+204 63 return "-"
+f 186 205 59 first_word
+208 66 def main() -> None:
+213 67 a = Node("a")
+214 68 b = Node("b")
+224 69 print(a.describe(), b.describe())
+234 70 a.next = b
+236 71 print(a.describe())
+240 72 a.value = 41
+244 73 b.value = "hi"
+249 74 print(a.value_text(), b.value_text(), Node("c").value_text())
+265 75 if a.next is not None and a.next.value is not None:
+272 76 print("next has", a.next.value)
+278 77 print(first_word(a), first_word(b), first_word(Node("z")))
+294 78 print(kind(3), kind(2.5), kind("s"), kind(None))
+321 79 mixed: list[int | str] = [1, "two", 3]
+329 80 print(mixed, total(mixed))
+334 81 maybe: list[int | None] = [None, 4]
+338 82 print(maybe, {"k": mixed})
+342 83 tags: dict[int | str, Color] = {1: Color.RED, "x": Color.BLUE}
+345 84 tags[2] = Color.BLUE
+346 85 print(tags[1], tags["x"], 2 in tags, "y" in tags, len(tags), tags)
+354 86 seen: set[str | int | None] = {1, "a", None}
+365 87 seen.add(1)
+368 88 seen.add("b")
+372 89 print(len(seen), None in seen, "a" in seen, 2 in seen)
+378 90 h = Holder(Spot(1))
+381 91 print(isinstance(h.p, int), Holder(2).p)
+385 92 if a.next is not None:
+386 93 a.unlink()
+388 94 print(a.next.name)
+f 209 392 66 main

@@ -9,7 +9,9 @@
      slot for each local that holds a reference and may be used after a call made while it
      holds its value in which a collection may run (Live below), and for each object in the
      function's frame; no frame without a slot; the frame pushed before the first statement of
-     the body in which a collection may run; a slot emptied once its local is not used again;
+     the body in which a collection may run; a slot emptied once its local is not used again; and
+     no frame where collections run only at safe points of the function's own, each given what it
+     keeps (without_frame below);
    - "check": as "live", and a function without a frame ends the program when a collection runs under it
      (tests/corpus_test.py --stress);
    - "alloc": as "live", but a slot for every local of a type that is not a number, and the
@@ -640,6 +642,86 @@ and after_tests = function
   | x :: rest -> x :: after_tests rest
   | [] -> []
 
+(* A function under which collections run only at safe points of its own (it calls nothing that
+   reaches one, and a try's or a with's body is not in it) has no frame: each safe point is given
+   the references live across it, safe_point_with(xs, ys), and puts them into a frame only where it
+   takes a step. On the way round a loop nothing is stored, and the locals stay in registers.
+   [slotted]: the locals that need a slot (needed), by name; [kept]: those among them that count as used to
+   the end of their scope (a bound range, a local something refers to, `this`). None where the body
+   does not qualify. *)
+exception Framed
+let safe_point_with_fn = "snakehead::shadow::safe_point_with"
+let safe_point_big_with_fn = "snakehead::shadow::safe_point_big_with"
+type scope = { mutable names : string list; mutable rest : C.stmt list; around : C.stmt option (* the loop whose body it is *) }
+
+(* Functions of the runtime that may take any room but run no code of the program's or a host's (read one by one:
+   any.hpp, builtins.hpp, int.hpp, str.hpp), so that no collection runs in them *)
+let runs_nothing = [ "snakehead::RangeLoop"; "snakehead::str"; "snakehead::i128"; "std::get_if"; "snakehead::format_int"; "snakehead::int_text";
+                     "snakehead::exception_with"; "snakehead::box"; "snakehead::unreachable"; "snakehead::parse_int"; "snakehead::ipow" ]
+
+let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (body : C.stmt list) : C.stmt list option =
+  let safe (x : C.stmt) = match x.st with
+    | C.ExprS (C.Call (C.Id f, xs)) when f = safe_point_fn || f = safe_point_big_fn -> not (List.exists collects xs)
+    | _ -> false in
+  let collects = calls_but (fun g ->
+      reach_of g = Quiet
+      || (match g with
+          | C.Id f -> List.mem (bare f) runs_nothing
+          | C.Dot (C.Id v, "next") -> in_place v
+          | C.Lined (_, C.Lined (k, _)) -> k = C.mark_copies
+          | _ -> false)) in
+  let live scopes =
+    (* from the innermost scope out: what follows in each, and the loops entered since the name's declaration *)
+    let rec go later acc = function
+      | [] -> acc
+      | s :: out ->
+        let used v = kept v || List.exists (List.exists (stmt_uses v)) (s.rest :: later) in
+        let acc = List.filter used (List.rev s.names) @ acc in
+        go ((match s.around with Some l -> [ l ] | None -> []) :: s.rest :: later) acc out in
+    go [] [] scopes in
+  let rec block ?around ?(names = []) scopes (xs : C.stmt list) =
+    let s = { names = []; rest = []; around } in
+    let scopes = s :: scopes in
+    let declare v =
+      if List.exists (fun s -> List.mem v s.names) scopes then raise Framed;
+      s.names <- v :: s.names in
+    List.iter declare names;
+    let rec go = function
+      | [] -> []
+      | (x : C.stmt) :: rest ->
+        s.rest <- rest;
+        let x' = one scopes x in
+        (match x.st with C.Decl (_, v, _) when slotted v -> declare v | _ -> ());
+        x' :: go rest in
+    go xs
+  and one scopes (x : C.stmt) =
+    if safe x then
+      match live scopes, x.st with
+      | [], _ -> x
+      | vs, C.ExprS (C.Call (C.Id f, xs)) ->
+        let f = if f = safe_point_fn then safe_point_with_fn else safe_point_big_with_fn in
+        { x with st = C.ExprS (C.Call (C.Id f, xs @ List.map (fun v -> C.Id v) vs)) }
+      | _ -> x
+    else if List.exists collects (own_exprs x) then raise Framed
+    else
+      let sub = block scopes and loop ?names = block ~around:x ?names scopes in
+      { x with st = (match x.st with
+          (* what no value was given yet is null until it has one *)
+          | C.Decl (t, v, C.NoInit) when slotted v && pointer t -> C.Decl (t, v, C.Eq (C.Id "nullptr"))
+          | C.Decl (t, v, C.NoInit) when slotted v && bare_name t -> C.Decl (t, v, C.Brace [])
+          | C.If (c, a, d) -> C.If (c, sub a, sub d)
+          | C.Check (c, s) -> C.Check (c, one scopes s)
+          | C.While (c, a) -> C.While (c, loop a)
+          | C.For (h, a) -> C.For (h, loop a)
+          | C.ForEach (t, v, r, a) -> C.ForEach (t, v, r, loop ~names:(if slotted v then [ v ] else []) a)
+          | C.Block a -> C.Block (sub a)
+          | C.TryGuard _ | C.WithGuard _ | C.Switch _ | C.Case _ -> raise Framed
+          | C.Test (C.TSafepoint _) when !Syntax.Threads.on -> raise Framed
+          | st -> st) } in
+  match block ~names:params [] body with
+  | body -> Some body
+  | exception Framed -> None
+
 (* [params]: the parameters (and `this`) that are references, by C++ name, with their C++
    types. [allocates]: the function may allocate (or, in a program with threads, may stop:
    Effects.may_stop_func). [enter]: it counts its depth (its
@@ -908,6 +990,11 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
             go (sub_stmts x)) xs in
         if clears then go body;
         acc in
+      let plain = clears && always = [] && Hashtbl.length kept_whole = 0 && Hashtbl.length stacks = 0 in
+      match (if plain then without_frame ~slotted ~pointer ~in_place ~params:(List.map fst params) body
+                 ~kept:(fun v -> v = "this" || is_held v || Hashtbl.mem referred v) else None) with
+      | Some body -> body
+      | None ->
       let clearable name =
         slotted name && not (Hashtbl.mem referred name) && not (Hashtbl.mem stacks name) && not (is_held name)
         && not (Hashtbl.mem kept_whole name) && not (is_as name) && not (List.mem name always) && not (in_place name)

@@ -33,14 +33,10 @@ snakehead::Int Row::total()
     SNK_ENTER();
     // L110: return sum(c for c in self.cells)
     snakehead::Int snk_h_sum_of_comp_110_18 = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_sum_of_comp_110_18);
     for (snakehead::Int snk_h_v_c_110_18 : cells) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_c_110_18);
         SNK_SAFEPOINT(110);
-        snakehead::shadow::root<0>(snk_roots_, snk_h_sum_of_comp_110_18 += snk_h_v_c_110_18);
-        snakehead::shadow::safe_point_big(snk_h_sum_of_comp_110_18);
-        snakehead::shadow::root<0>(snk_roots_, snk_h_sum_of_comp_110_18);
+        snk_h_sum_of_comp_110_18 += snk_h_v_c_110_18;
+        snakehead::shadow::safe_point_big_with(snk_h_sum_of_comp_110_18, snk_h_sum_of_comp_110_18);
     }
     return snk_h_sum_of_comp_110_18;
 }

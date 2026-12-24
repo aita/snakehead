@@ -1150,86 +1150,58 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::list<snakehead::Int>>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, rows);
-    snakehead::shadow::root<1>(snk_roots_, _from_1);
-    snakehead::shadow::root<2>(snk_roots_, _to_1);
     if (_cut_1) {
         snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
-        snakehead::shadow::root<3>(snk_roots_, _range_1);
-        snakehead::shadow::root<1>(snk_roots_, _from_1);
-        snakehead::shadow::root<2>(snk_roots_, _to_1);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(rows, _range_1);
         snakehead::Int _big_1;
-        snakehead::shadow::root<4>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
-            snakehead::shadow::root<4>(snk_roots_, _big_1);
-            snakehead::shadow::root<3>(snk_roots_, _range_1);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(rows, _range_1, _big_1);
             SNK_SAFEPOINT(266);
             snakehead::list<snakehead::Int> prev = rows[-1];
-            snakehead::shadow::root<5>(snk_roots_, prev);
             // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
             snakehead::list<snakehead::Int> tmp_1 = snakehead::list<snakehead::Int>{1};
-            snakehead::shadow::root<6>(snk_roots_, tmp_1);
             snakehead::list<snakehead::Int> snk_h_comp_268_26;
-            snakehead::shadow::root<7>(snk_roots_, snk_h_comp_268_26);
             for (std::int64_t snk_h_v_i_268_26 = 0; snk_h_v_i_268_26 < snakehead::len(prev).value() - 1; ) {
-                snakehead::shadow::safe_point();
+                snakehead::shadow::safe_point_with(rows, _range_1, _big_1, prev, tmp_1,
+                                                   snk_h_comp_268_26);
                 SNK_SAFEPOINT(268);
                 const std::int64_t snk_h_v_i_268_26_end_2 = snakehead::range_block_end(snk_h_v_i_268_26,
                                                                                        snakehead::len(prev).value() - 1,
                                                                                        1);
                 for (; snk_h_v_i_268_26 < snk_h_v_i_268_26_end_2; snk_h_v_i_268_26++) {
-                    snakehead::shadow::safe_point();
+                    snakehead::shadow::safe_point_with(rows, _range_1, _big_1, prev, tmp_1,
+                                                       snk_h_comp_268_26);
                     snk_h_comp_268_26.append(prev.unchecked(snk_h_v_i_268_26) + prev.unchecked(snk_h_v_i_268_26 + 1));
                 }
             }
-            snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::list<snakehead::Int> tmp_2 = tmp_1 + snk_h_comp_268_26;
-            snakehead::shadow::root<8>(snk_roots_, tmp_2);
-            snakehead::shadow::unroot<7>(snk_roots_);
-            snakehead::shadow::unroot<6>(snk_roots_);
             rows.append(tmp_2 + snakehead::list<snakehead::Int>{1});
-            snakehead::shadow::unroot<8>(snk_roots_);
         }
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(rows);
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; ) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(rows);
             SNK_SAFEPOINT(266);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
-                snakehead::shadow::safe_point();
+                snakehead::shadow::safe_point_with(rows);
                 snakehead::list<snakehead::Int> prev = rows[-1];
-                snakehead::shadow::root<5>(snk_roots_, prev);
                 // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
                 snakehead::list<snakehead::Int> tmp_3 = snakehead::list<snakehead::Int>{1};
-                snakehead::shadow::root<9>(snk_roots_, tmp_3);
                 snakehead::list<snakehead::Int> snk_h_comp_268_26;
-                snakehead::shadow::root<7>(snk_roots_, snk_h_comp_268_26);
                 for (std::int64_t snk_h_v_i_268_26 = 0; snk_h_v_i_268_26 < snakehead::len(prev).value() - 1; ) {
-                    snakehead::shadow::safe_point();
+                    snakehead::shadow::safe_point_with(rows, prev, tmp_3, snk_h_comp_268_26);
                     SNK_SAFEPOINT(268);
                     const std::int64_t snk_h_v_i_268_26_end_1 = snakehead::range_block_end(snk_h_v_i_268_26,
                                                                                            snakehead::len(prev).value() - 1,
                                                                                            1);
                     for (; snk_h_v_i_268_26 < snk_h_v_i_268_26_end_1; snk_h_v_i_268_26++) {
-                        snakehead::shadow::safe_point();
+                        snakehead::shadow::safe_point_with(rows, prev, tmp_3, snk_h_comp_268_26);
                         snk_h_comp_268_26.append(prev.unchecked(snk_h_v_i_268_26) + prev.unchecked(snk_h_v_i_268_26 + 1));
                     }
                 }
-                snakehead::shadow::unroot<5>(snk_roots_);
                 snakehead::list<snakehead::Int> tmp_4 = tmp_3 + snk_h_comp_268_26;
-                snakehead::shadow::root<10>(snk_roots_, tmp_4);
-                snakehead::shadow::unroot<7>(snk_roots_);
-                snakehead::shadow::unroot<9>(snk_roots_);
                 rows.append(tmp_4 + snakehead::list<snakehead::Int>{1});
-                snakehead::shadow::unroot<10>(snk_roots_);
             }
         }
     }

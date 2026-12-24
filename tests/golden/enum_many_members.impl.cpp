@@ -404,8 +404,6 @@ snakehead::Int objs()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int k = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, P*);
-    snakehead::shadow::root<0>(snk_roots_, k);
     {
         auto&& snk_held_1 = snakehead::list<P*>{snakehead::init(snakehead::make<P>(), 0),
                                                 snakehead::init(snakehead::make<P>(), 1),
@@ -447,12 +445,10 @@ snakehead::Int objs()
                                                 snakehead::init(snakehead::make<P>(), 37),
                                                 snakehead::init(snakehead::make<P>(), 38),
                                                 snakehead::init(snakehead::make<P>(), 39)};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
         for (P* p : snk_held_1) {
-            snakehead::shadow::root<2>(snk_roots_, p);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(k, snk_held_1, p);
             SNK_SAFEPOINT(112);
-            snakehead::shadow::root<0>(snk_roots_, k = snakehead::own::add<1>(k, p->n));
+            k = snakehead::own::add<1>(k, p->n);
         }
     }
     return k;

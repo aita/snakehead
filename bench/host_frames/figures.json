@@ -1,10 +1,10 @@
 {
   "now": {
-    "lcg": 920655,
-    "entities": 169075,
-    "tiles": 752274,
-    "churn": 494943,
-    "pool": 68814,
+    "lcg": 920643,
+    "entities": 167064,
+    "tiles": 738199,
+    "churn": 494861,
+    "pool": 66755,
     "lcg+threads": 1380711,
     "entities+threads": 260046,
     "tiles+threads": 1005875,
@@ -16,10 +16,10 @@
     "churn+global": 600823,
     "pool+global": 112946,
     "lcg+started": 3320714,
-    "entities+started": 384109,
-    "tiles+started": 3584781,
-    "churn+started": 2189530,
-    "pool+started": 233623
+    "entities+started": 384036,
+    "tiles+started": 3584769,
+    "churn+started": 2190249,
+    "pool+started": 233624
   },
   "release": {
     "lcg": 800446,

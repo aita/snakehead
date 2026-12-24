@@ -58,10 +58,8 @@ snakehead::Int signature(snakehead::list<double> xs)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     std::int64_t h = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs));
-    snakehead::shadow::root<0>(snk_roots_, xs);
     for (double x : xs) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs);
         SNK_SAFEPOINT(27);
         // L28: code = 1000003 if x != x else int(x) + 1
         snakehead::Int value_1;
@@ -86,11 +84,8 @@ snakehead::Int index_signature(snakehead::list<snakehead::Int> idx)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     std::int64_t h = 0;
-    SNK_ROOTS(depth_.context(), decltype(idx), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, idx);
     for (snakehead::Int i : idx) {
-        snakehead::shadow::root<1>(snk_roots_, i);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(idx, i);
         SNK_SAFEPOINT(35);
         h = snakehead::own::mod<1>(snakehead::own::add<1>(snakehead::small(h * 131) + i, snakehead::Int(1)),
                                    snakehead::Int(1000000007)).value();

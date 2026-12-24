@@ -694,8 +694,6 @@ SNK_SMALL snakehead::Any X::snk_h_own_4_pair_X(snakehead::Any n)
     static constexpr snakehead::Function fn_{"pair", "dynoverride.py", 96};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     return snakehead::box(std::pair<snakehead::Any,
                           snakehead::Any>{n, snakehead::box(snakehead::str("x"))});
 }

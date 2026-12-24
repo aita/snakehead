@@ -187,8 +187,6 @@ SNK_SMALL snakehead::str hexa(snakehead::Int n)
 SNK_SMALL snakehead::str twice(Holder<snakehead::str>* h)
 {
     static constexpr snakehead::Function fn_{"twice", "callable_unions.py", 47};
-    SNK_ROOTS(snakehead::ctx(), decltype(h));
-    snakehead::shadow::root<0>(snk_roots_, h);
     return h->s * 2;
 }
 
@@ -251,8 +249,6 @@ void lambda_closure_4::trace_fields(snakehead::Tracer& t) const
 
 snakehead::str lambda_closure_5::operator()(Holder<snakehead::str>* h)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(h));
-    snakehead::shadow::root<0>(snk_roots_, h);
     return h->s + "!";
 }
 

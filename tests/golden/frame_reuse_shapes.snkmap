@@ -98,63 +98,63 @@ f 432 454 101 conditional
 f 458 484 108 two_locals
 487 116 def values() -> int:
 492 117 v = V(1, 2)
-496 118 for i in range(5):
-502 119 v = V(v.y, v.x + v.y)
-505 120 w = V(3, 4)
-507 121 for i in range(3):
-513 122 w = V(w.y, V(w.x, w.y).x)
-516 123 return v.x * 1000 + v.y + w.x * 100000 + w.y
-f 488 518 116 values
-521 126 def nested_objects() -> int:
-529 127 p = Pair(Acc(1, [1]), 0)
-534 128 for i in range(4):
-540 129 p = Pair(Acc(p.left.n + 1, p.left.big), p.k + i)
-544 130 return p.left.n * 100 + p.k + p.left.big[0]
-f 522 545 126 nested_objects
-548 133 def containers() -> int:
-553 134 xs = [1, 2]
-554 135 d = {1: 2}
-562 136 for i in range(4):
-564 137 xs = [xs[1], xs[0] + xs[1]]
-566 138 d = {i: d.get(i - 1, 1) + len(d)}
-569 139 t = 0
-571 140 for i in range(3):
-577 141 ys = [i, t]
-579 142 for y in ys:
-586 143 ys = [y + 1, ys[0]]
-588 144 t += ys[0] + ys[1]
-593 145 return xs[0] * 100 + xs[1] + d[3] + t
-f 549 595 133 containers
-598 148 def targets() -> int:
-603 149 t = 0
-606 150 for a in [Acc(1, [1]), Acc(2, [2])]:
-614 151 for i in range(2):
-620 152 a = Acc(a.n + i, a.big)
-622 153 t += a.n
-625 154 t += a.big[0]
-628 155 return t
-f 599 629 148 targets
-631 169 def step(k: int) -> int:
-640 170 b = Acc(k, [k])
-644 171 for i in range(3):
-650 172 b = Acc(b.n + a.n, b.big + [i])
-654 173 return b.n + len(b.big)
-f 632 655 169 step
-662 174 get: Callable[[], int] = lambda: a.n
-673 166 def closure() -> int:
-679 167 a = Acc(1, [1])
-681 169 def step(k: int) -> int:
-682 174 get: Callable[[], int] = lambda: a.n
-683 175 t = 0
-691 176 for i in range(3):
-698 177 a = Acc(a.n + step(i), [i])
-704 178 t += get()
-707 179 return t
-f 674 708 166 closure
-711 182 def main() -> None:
-721 183 print(through_call(), through_field(), in_finally(), in_with(), nested(), in_while())
-748 184 print(conditional(0), conditional(1), two_locals(), values(), nested_objects(), containers(), targets())
-778 185 print(list(gen(4)), closure(), peek(fresh(3)))
-f 712 805 182 main
-808 188 main()
-f 809 816 1 <module>
+494 118 for i in range(5):
+500 119 v = V(v.y, v.x + v.y)
+503 120 w = V(3, 4)
+504 121 for i in range(3):
+510 122 w = V(w.y, V(w.x, w.y).x)
+513 123 return v.x * 1000 + v.y + w.x * 100000 + w.y
+f 488 515 116 values
+518 126 def nested_objects() -> int:
+526 127 p = Pair(Acc(1, [1]), 0)
+531 128 for i in range(4):
+537 129 p = Pair(Acc(p.left.n + 1, p.left.big), p.k + i)
+541 130 return p.left.n * 100 + p.k + p.left.big[0]
+f 519 542 126 nested_objects
+545 133 def containers() -> int:
+550 134 xs = [1, 2]
+551 135 d = {1: 2}
+559 136 for i in range(4):
+561 137 xs = [xs[1], xs[0] + xs[1]]
+563 138 d = {i: d.get(i - 1, 1) + len(d)}
+566 139 t = 0
+568 140 for i in range(3):
+574 141 ys = [i, t]
+576 142 for y in ys:
+583 143 ys = [y + 1, ys[0]]
+585 144 t += ys[0] + ys[1]
+590 145 return xs[0] * 100 + xs[1] + d[3] + t
+f 546 592 133 containers
+595 148 def targets() -> int:
+600 149 t = 0
+601 150 for a in [Acc(1, [1]), Acc(2, [2])]:
+607 151 for i in range(2):
+613 152 a = Acc(a.n + i, a.big)
+614 153 t += a.n
+617 154 t += a.big[0]
+620 155 return t
+f 596 621 148 targets
+623 169 def step(k: int) -> int:
+632 170 b = Acc(k, [k])
+636 171 for i in range(3):
+642 172 b = Acc(b.n + a.n, b.big + [i])
+646 173 return b.n + len(b.big)
+f 624 647 169 step
+654 174 get: Callable[[], int] = lambda: a.n
+665 166 def closure() -> int:
+671 167 a = Acc(1, [1])
+673 169 def step(k: int) -> int:
+674 174 get: Callable[[], int] = lambda: a.n
+675 175 t = 0
+683 176 for i in range(3):
+690 177 a = Acc(a.n + step(i), [i])
+696 178 t += get()
+699 179 return t
+f 666 700 166 closure
+703 182 def main() -> None:
+713 183 print(through_call(), through_field(), in_finally(), in_with(), nested(), in_while())
+740 184 print(conditional(0), conditional(1), two_locals(), values(), nested_objects(), containers(), targets())
+770 185 print(list(gen(4)), closure(), peek(fresh(3)))
+f 704 797 182 main
+800 188 main()
+f 801 808 1 <module>

@@ -8391,9 +8391,6 @@ std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int see
     if (snakehead::len(found) == 0) {
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     }
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
-              snakehead::list<snakehead::str>);
-    snakehead::shadow::root<2>(snk_roots_, found);
     if (snakehead::len(found) > 1) {
         // L1805: raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("newlines: the text has line ends of several kinds, which str | None cannot hold here"))),

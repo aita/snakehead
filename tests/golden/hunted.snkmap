@@ -167,35 +167,35 @@ f 1065 1135 256 none_sent
 1138 264 def triangle(n: int) -> list[list[int]]:
 1143 265 rows: list[list[int]] = [[1]]
 1147 266 for _ in range(n - 1):
-1174 267 prev = rows[-1]
-1177 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-1204 266 for _ in range(n - 1):
-1208 267 prev = rows[-1]
-1211 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-1236 269 return rows
-f 1139 1237 264 triangle
-1240 272 def negative_literal_index() -> None:
-1248 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
-f 1241 1267 272 negative_literal_index
-1270 280 def constant_indexes() -> None:
-1278 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
-f 1271 1297 280 constant_indexes
-1300 285 def main() -> None:
-1305 286 narrowed_updates()
-1308 287 removed_between_reads()
-1310 288 repeated_text()
-1312 289 zero_padding()
-1314 290 smallest_int()
-1316 291 flag_updates()
-1318 292 narrowed_in_values()
-1320 293 subclass_branches()
-1322 294 literal_chains()
-1324 295 empty_strs()
-1326 296 empty_into_unions()
-1328 297 unicode_decimals()
-1330 298 converted_with_spec()
-1332 299 self_holding_dataclass()
-1334 300 none_sent()
-1336 301 negative_literal_index()
-1338 302 constant_indexes()
-f 1301 1340 285 main
+1160 267 prev = rows[-1]
+1162 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+1184 266 for _ in range(n - 1):
+1188 267 prev = rows[-1]
+1190 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+1208 269 return rows
+f 1139 1209 264 triangle
+1212 272 def negative_literal_index() -> None:
+1220 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
+f 1213 1239 272 negative_literal_index
+1242 280 def constant_indexes() -> None:
+1250 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
+f 1243 1269 280 constant_indexes
+1272 285 def main() -> None:
+1277 286 narrowed_updates()
+1280 287 removed_between_reads()
+1282 288 repeated_text()
+1284 289 zero_padding()
+1286 290 smallest_int()
+1288 291 flag_updates()
+1290 292 narrowed_in_values()
+1292 293 subclass_branches()
+1294 294 literal_chains()
+1296 295 empty_strs()
+1298 296 empty_into_unions()
+1300 297 unicode_decimals()
+1302 298 converted_with_spec()
+1304 299 self_holding_dataclass()
+1306 300 none_sent()
+1308 301 negative_literal_index()
+1310 302 constant_indexes()
+f 1273 1312 285 main

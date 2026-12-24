@@ -106,3 +106,8 @@ too many for 8 MiB with MSVC in the dev profile: `RecursionError`, as it should 
 **More stack for programs that ask**: a stand-alone program could run its `main` on a thread whose stack
 is made to a size given in `snakehead.build`. 64 MiB of address space would give the dev profile some
 28,000 levels of the `match` above.
+
+- **A function whose own frame is larger than what is kept free** (256 KiB) crashes at the end of the stack: its
+  prologue writes below the stack before its entry test runs. In a dev build that takes some 350 operators in one
+  function (`k ** k // k`, clang). The mending: a function that `has_small_frame`'s count puts above 128 KiB tests the
+  stack with room for its frame, and then calls its body out of line. For 0.4.

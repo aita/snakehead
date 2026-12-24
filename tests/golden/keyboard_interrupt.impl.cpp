@@ -47,46 +47,34 @@ snakehead::Int work(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, total);
-    snakehead::shadow::root<1>(snk_roots_, i_from_1);
-    snakehead::shadow::root<2>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<3>(snk_roots_, i_range_1);
-        snakehead::shadow::root<1>(snk_roots_, i_from_1);
-        snakehead::shadow::root<2>(snk_roots_, i_to_1);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(total, i_range_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(total, i_range_1, i_big_1);
             SNK_SAFEPOINT(12);
             if (i_big_1 == 3) {
                 // L14: raise Stop("at", i)
                 SNK_RAISE(snakehead::exception_with<Stop>(snakehead::box(snakehead::str("at")), snakehead::box(i_big_1)),
                           14);
             }
-            snakehead::shadow::root<0>(snk_roots_, total = snakehead::own::add<1>(total, i_big_1));
+            total = snakehead::own::add<1>(total, i_big_1);
         }
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(total);
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(total);
             SNK_SAFEPOINT(12);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point();
+                snakehead::shadow::safe_point_with(total);
                 if (i == 3) {
                     // L14: raise Stop("at", i)
                     SNK_RAISE(snakehead::exception_with<Stop>(snakehead::box(snakehead::str("at")), snakehead::box(snakehead::Int(i))),
                               14);
                 }
-                snakehead::shadow::root<0>(snk_roots_,
-                                           total = snakehead::own::add<1>(total, snakehead::Int(i)));
+                total = snakehead::own::add<1>(total, snakehead::Int(i));
             }
         }
     }
