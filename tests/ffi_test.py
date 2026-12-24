@@ -366,7 +366,7 @@ def main() -> int:
                 r = run([str(args.snakehead), "run", str(src), "--cc", cc, "-o", str(out), *form, "--", *pargs])
             return r
 
-        for program in (*COMPARED, "args", "missing", "overflow", "drift", "archive"):
+        for program in (*COMPARED, "args", "missing", "overflow", "released", "drift", "archive"):
             if program == "archive" and wasm:
                 continue
             src = source_of(program)
@@ -430,6 +430,13 @@ def main() -> int:
                 got = outcome(run_exe(exe, src), program)
                 good = got["status"] == 0 and got["stdout"] == "0\n42\n"
                 row(program, cc, good, "linked from the static archive" if good else "DIFFERENT", f"--- compiled\n{got}\n")
+            elif program == "released":
+                got = outcome(run_exe(exe, src), program)
+                gone = "cdata used after ffi.release() of the buffer it is in"
+                good = got["status"] == 0 and str(got["stdout"]).splitlines()[-8:] == [
+                    gone, gone, *(f"{what} RuntimeError {gone}" for what in ("kept", "kept =", "p", "p[1]")),
+                    "ps IndexError index too large for cdata 'tiny_rgb[]' (expected 0 < 0)", "bytearray(b'')"]
+                row(program, cc, good, "refused, what was made from the buffer too" if good else "DIFFERENT", f"--- compiled\n{got}\n")
             elif program == "missing":
                 got = outcome(run_exe(exe, src), program)
                 good = (got["status"] == 1 and got["stdout"] == "0\n" and got["line"] == 9

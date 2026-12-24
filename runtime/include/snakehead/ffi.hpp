@@ -246,6 +246,7 @@ struct CData : Object {
     std::int64_t length = -1;        // an array's length
     Object* owner = nullptr;         // what keeps `data` alive: a CMemory, a bytes; null for C's own
     bool buffer = false;             // ffi.from_buffer's own result
+    bool lent = false;               // its memory is a buffer lent: refused once that is released
     bool owns = false;               // ffi.new's own result (cffi: "owning"), indexed by 0 alone
     std::uint64_t number = 0;        // a number's bits (a double's, a signed or unsigned integer's)
 
@@ -296,6 +297,7 @@ namespace detail {
 // The errors, out of line, each a pending exception.
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_bad_index(const CData* c, Int i);   // at() below found it bad
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_null(const CData* c);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_released();
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_does_not_fit(Int v, bool is_unsigned, const char* name);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_not_one_byte(const char* name);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_too_many(const char* what, const CType* type, std::int64_t given);
@@ -431,6 +433,10 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool store(unsigned char* p, const python_t<T>
     return true;
 }
 
+// Whether c's memory was a buffer lent (ffi.from_buffer) that ffi.release() has given back: c is one made
+// from the released cdata, a p[i], a p + n, a member.
+SNAKEHEAD_INLINE bool released(const CData* c) { return c->lent && static_cast<const Lent*>(c->owner)->array == nullptr; }
+
 // The address of item i of a pointer or an array, its items of `size` bytes: null with cffi's
 // error pending where cffi raises (an index out of an array, any but 0 of an owning pointer,
 // a null pointer).
@@ -442,7 +448,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE unsigned char* at(const CData* c, Int i, std::
 #endif
     const std::int64_t k = i.value();
     if (c->length >= 0 ? static_cast<std::uint64_t>(k) >= static_cast<std::uint64_t>(c->length)
-                       : (c->data == nullptr || (c->owns && k != 0))) [[unlikely]]
+                       : (c->data == nullptr || (c->owns && k != 0)) || released(c)) [[unlikely]]
         return detail::raise_bad_index(c, i), nullptr;
     return reinterpret_cast<unsigned char*>(reinterpret_cast<std::uintptr_t>(c->data) + static_cast<std::uintptr_t>(k) * size);
 }
@@ -477,7 +483,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* item_cdata(const CData* c, Int i)
 template <const std::size_t* L, int K>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE unsigned char* member(const CData* c)
 {
-    if (c->data == nullptr) [[unlikely]]
+    if (c->data == nullptr || released(c)) [[unlikely]]
         return detail::raise_null(c), nullptr;
     return c->data + L[K];
 }
@@ -527,6 +533,61 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_field_of_item_pointer(CData* c, Int
     if (p != nullptr) [[likely]]
         std::memcpy(p + L[K], &v->data, sizeof(void*));
     return c;
+}
+
+// A struct inside C's memory that a local names (o = p[i], o = r.lo) and whose members alone are used:
+// where it is, and the cdata it was read from, which keeps the memory alive (Semantic.Cdata_views).
+struct StructView {
+    const CData* of = nullptr;
+    unsigned char* data = nullptr;
+    inline void trace_fields(Tracer& t) const { t.edge(of); }
+};
+template <const CType& T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE StructView item_view(const CData* c, Int i)
+{
+    unsigned char* p = at(c, i, T.size());
+    return {c, p};
+}
+template <const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE unsigned char* member(const StructView& v)
+{
+    if (v.of->data == nullptr || released(v.of)) [[unlikely]]
+        return detail::raise_released(), nullptr;
+    return v.data + L[K];
+}
+template <const CType& T, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE StructView member_view(const CData* c) { return {c, member<L, K>(c)}; }
+template <const CType& T, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE StructView member_view(const StructView& v) { return {v.of, member<L, K>(v)}; }
+template <class T, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE python_t<T> field(const StructView& v)
+{
+    const unsigned char* p = member<L, K>(v);
+    if (p == nullptr) [[unlikely]]
+        return python_t<T>{};
+    return read_value<T>(p);
+}
+template <const CType& T, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* field_cdata(const StructView& v)
+{
+    unsigned char* p = member<L, K>(v);
+    return p != nullptr ? read_cdata(T, p, v.of->owner) : nullptr;
+}
+template <class T, const CType& F, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE const StructView& set_field(const StructView& v, const python_t<T>& x)
+{
+    unsigned char* p = member<L, K>(v);
+    if (p != nullptr) [[likely]]
+        store<T>(p, x, &F);
+    return v;
+}
+template <const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE const StructView& set_field_pointer(const StructView& v, const CData* x)
+{
+    unsigned char* p = member<L, K>(v);
+    if (p != nullptr) [[likely]]
+        std::memcpy(p, &x->data, sizeof(void*));
+    return v;
 }
 
 // c[i] = v; gives c, so that an initializer is a chain of them

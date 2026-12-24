@@ -50,7 +50,7 @@ const snakehead::Descriptor Mesh::descriptor{"Mesh", nullptr, &Mesh::gc_type, "_
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Mesh>};
 
-// L11: def total(a: array.array[int]) -> int:
+// L11: def total(a: arr[int]) -> int:
 snakehead::Int total(snakehead::array<snakehead::Int> a)
 {
     static constexpr snakehead::Function fn_{"total", "std_array.py", 11};

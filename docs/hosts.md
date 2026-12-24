@@ -960,9 +960,11 @@ print(lib.tiny_add(1, 2))
     `ffi.memmove(to, from, n)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
     `[a:b]` (both also assigned), `len()` and `bytes()`; `p[i]`, `p[i] = v` and `p[i] op= v`;
     `p.name` of a struct or a pointer to one, read and written the same way;
-    `p[i].name` of an array of structs reads and writes the member in place, with no cdata made
-    for `p[i]` (`o = p[i]` makes one), so a loop of `out[i].x = v` fills a C buffer as fast as
-    one over a `float *`;
+    `p[i].name` of an array of structs reads and writes the member in place, and so does `o = p[i]`,
+    then `o.name` (`for o in ps` too), where the function only uses `o`'s members: no cdata is made
+    (`Semantic.Cdata_views`: the local holds the address and the cdata it came from, which keeps the
+    memory alive), so a loop that fills a C buffer costs what one over a `float *` does, and `@noalloc`
+    code may do it. Passed on, returned, stored, printed or shared with a closure, `o` is a cdata;
     `p + n`, `p - n`, `p - q`; `==`, `!=` and the order comparisons, of the addresses; a pointer
     as a condition (not null); `len(a)`, `for x in a` and `list(a)` of an array; `int()` and
     `float()` of a cast number.
@@ -1015,7 +1017,8 @@ print(lib.tiny_add(1, 2))
   - *A lent bytearray or array*. While a cdata of `ffi.from_buffer(..., b)` (or one made from it) lives, what
     would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
     Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards
-    calls `ffi.release(p)`. A released cdata's items raise IndexError (cffi reads the memory still).
+    calls `ffi.release(p)`. A released cdata's items raise IndexError, and what was made from it
+    (`p[i]`, `p + n`) RuntimeError (cffi reads the memory still).
     A list of a fixed width (`list[u32]`) initializes an array of that C type in one copy.
   - *A `bytes` argument* passes the address of the bytes object's own bytes (a literal's, of a
     constant of the program, which a pointer C gives back may point into for good, as under
@@ -1068,12 +1071,6 @@ print(lib.tiny_add(1, 2))
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs
   (step 4); the sandboxed VM rejecting `snakehead.ffi` (open point 4).
-- **Later: `o = p[i]` without a cdata made.** `p[i].name` makes none; `o = p[i]` makes one an item
-  (about 5 ns a float of four, against 1 in place). It could live in the function's frame, as an object
-  that does not escape does (`Semantic.Escape`), given: an id on the call that makes a cdata, in the
-  HIR and its JSON, as a constructor's; an escape site for it; the runtime's functions that only read
-  their cdata marked as borrowing it (an argument of a built-in escapes now); its storage and shadow
-  slot in the lowering (`snakehead::stack`); the same in the proofs' check.
 - **PyPy**: the tests' programs were run once with PyPy 7.3.15 (Python 3.9) and its cffi: the build
   files, the values and the order of evaluation agree. Several errors have other words there
   (`does not fit 'int8_t'` for `'8-bit int'`), and PyPy lets a bytearray that `ffi.from_buffer` lends

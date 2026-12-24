@@ -34,7 +34,7 @@ file std_array.impl.cpp std_array.py
 28 26 self.points = arr("f")
 31 27 self.index: arr[int] = arr("I", [0, 1, 2])
 f 22 38 25 __init__
-54 11 def total(a: array.array[int]) -> int:
+54 11 def total(a: arr[int]) -> int:
 59 12 n = 0
 63 13 for x in a:
 67 14 n += x

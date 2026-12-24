@@ -304,6 +304,7 @@ CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* ow
     c->data = static_cast<unsigned char*>(data);
     c->length = length;
     c->owner = snakehead::shaded(owner);
+    c->lent = owner != nullptr && owner->type == &Lent::gc_type;
     return c;
 }
 
@@ -521,8 +522,12 @@ void raise_bad_bool(unsigned value)
     raise_text(FaultKind::ValueError, "got a _Bool of value " + std::to_string(value) + ", expected 0 or 1");
 }
 
+void raise_released() { raise_text(FaultKind::RuntimeError, "cdata used after ffi.release() of the buffer it is in"); }
+
 void raise_null(const CData* c)
 {
+    if (c->data != nullptr)
+        return raise_released();
     raise_text(FaultKind::RuntimeError, std::string("cannot dereference null pointer from cdata '") + c->type->name + "'");
 }
 

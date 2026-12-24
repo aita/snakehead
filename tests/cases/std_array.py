@@ -8,7 +8,7 @@ from typing import Final
 CODE: Final = "H"
 
 
-def total(a: array.array[int]) -> int:
+def total(a: arr[int]) -> int:
     n = 0
     for x in a:
         n += x

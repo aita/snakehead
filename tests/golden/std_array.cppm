@@ -29,7 +29,7 @@ struct Mesh : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L11: def total(a: array.array[int]) -> int:
+// L11: def total(a: arr[int]) -> int:
 snakehead::Int total(snakehead::array<snakehead::Int> a);
 
 // L18: def fill(a: arr[float], v: float) -> None:

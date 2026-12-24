@@ -418,7 +418,11 @@ let cdata_converted : (ty -> expr -> expr option) ref = ref (fun _ _ -> None)
 (* Whether an annotation or a callee is array.array: `array` of `from array import array`, or
    `array.array` of `import array` *)
 let is_array_type menv (e : A.expr) = match e.desc with
-  | A.Name n -> Hashtbl.find_opt menv.globals n = Some (GTyping "array")
+  | A.Name n ->
+    (match Hashtbl.find_opt menv.globals n with
+     | Some g -> g = GTyping "array"
+     (* in a type's own text (ty_name's), which the inference reads back, placed on line 1 *)
+     | None -> n = "array" && e.loc.line = 1)
   | A.Attribute ({ desc = A.Name m; _ }, ("array" | "ArrayType")) -> Hashtbl.find_opt menv.globals m = Some (GModule MArray)
   | _ -> false
 
