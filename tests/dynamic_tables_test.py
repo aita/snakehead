@@ -25,6 +25,7 @@ import shard
 ROOT = Path(__file__).resolve().parent.parent
 INCLUDE = ROOT / "runtime" / "include"
 FLAGS = ["-std=c++20", "-DSNAKEHEAD_NO_MODULES", "-fbracket-depth=4096", "-Wno-everything", f"-I{INCLUDE}"]
+THREADS = ["-DSNAKEHEAD_THREADS"]   # a program that imports threading (Toolchain)
 PROBE = "dynamic_probe"   # the module added
 # programs a dynamic module in them changes for a reason of its own: file -> why
 NOT_RUN: dict[str, str] = {}
@@ -50,9 +51,15 @@ def with_import(source: str) -> str:
     return "\n".join([*lines[:line], f"import {PROBE}", *lines[line:]])
 
 
-def check(snakehead: Path, clang: str, pch: Path, work: Path, file: Path) -> str:
+def uses_threads(file: Path) -> bool:
+    return any((isinstance(n, ast.ImportFrom) and n.module == "threading") or (isinstance(n, ast.Import) and any(a.name == "threading" for a in n.names))
+               for n in ast.walk(ast.parse(file.read_text(encoding="utf-8"))))
+
+
+def check(snakehead: Path, clang: str, pchs: dict[bool, Path], work: Path, file: Path) -> str:
     """What is wrong with the program's C++, or ""."""
     d = work / file.parent.name / file.stem
+    threads = uses_threads(file)
     d.mkdir(parents=True)
     (d / file.name).write_text(with_import(file.read_text(encoding="utf-8")), encoding="utf-8")
     (d / f"{PROBE}.py").write_text("# snakehead: dynamic\nx = 1\n", encoding="utf-8")
@@ -62,7 +69,7 @@ def check(snakehead: Path, clang: str, pch: Path, work: Path, file: Path) -> str
     if r.returncode != 0:
         return f"snakehead cpp: {(r.stdout + r.stderr)[-1500:]}"
     for cpp in sorted((d / "cpp").glob("*.cpp")):
-        r = subprocess.run([clang, *FLAGS, "-fsyntax-only", "-include-pch", str(pch), f"-I{d / 'cpp'}", str(cpp)],
+        r = subprocess.run([clang, *FLAGS, *(THREADS if threads else []), "-fsyntax-only", "-include-pch", str(pchs[threads]), f"-I{d / 'cpp'}", str(cpp)],
                            capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL)
         if r.returncode != 0:
             return f"{cpp.name}: {r.stderr[:1500]}"
@@ -99,9 +106,10 @@ def main() -> int:
     failed = 0
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(args.j) as pool:
         work = Path(tmp)
-        pch = work / "snakehead.pch"
-        subprocess.run([clang, *FLAGS, "-x", "c++-header", str(INCLUDE / "snakehead" / "snakehead.hpp"), "-o", str(pch)], check=True)
-        for f, problem in zip(files, pool.map(lambda f: check(args.snakehead.resolve(), clang, pch, work, f), files)):
+        pchs = {threads: work / f"snakehead{int(threads)}.pch" for threads in (False, True)}
+        for threads, pch in pchs.items():
+            subprocess.run([clang, *FLAGS, *(THREADS if threads else []), "-x", "c++-header", str(INCLUDE / "snakehead" / "snakehead.hpp"), "-o", str(pch)], check=True)
+        for f, problem in zip(files, pool.map(lambda f: check(args.snakehead.resolve(), clang, pchs, work, f), files)):
             if problem:
                 failed += 1
                 print(f"FAIL {f.relative_to(ROOT) if f.is_relative_to(ROOT) else f}: {problem}")

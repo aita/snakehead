@@ -295,6 +295,7 @@ void byte_seqs(snakehead::Int n)
     snakehead::try_(
         [&] {
             snakehead::shadow::root<1>(snk_roots_, ba *= n);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);

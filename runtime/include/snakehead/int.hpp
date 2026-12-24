@@ -841,10 +841,10 @@ public:
         requires(std::is_integral_v<T> && std::is_signed_v<T> && !std::is_same_v<T, int> && !std::is_same_v<T, std::int64_t>
                  && sizeof(T) <= sizeof(std::int64_t))
     inline constexpr Int(T v) : Int(static_cast<std::int64_t>(v)) {}
-    // long and unsigned long where they are neither int nor std::int64_t (arm-none-eabi, whose
-    // int32_t is a long; Windows): exact, so not ambiguous between the two above.
+    // unsigned long where long is not std::int64_t (arm-none-eabi; Windows): exact, so not
+    // ambiguous between the two above.
     template <class L>
-        requires((std::is_same_v<L, long> || std::is_same_v<L, unsigned long>) && !std::is_same_v<long, std::int64_t>)
+        requires(std::is_same_v<L, unsigned long> && !std::is_same_v<long, std::int64_t>)
     inline constexpr Int(L v) : v_(static_cast<std::int64_t>(v)) {}
     inline constexpr std::int64_t value() const { return v_; }
     // (the word's interface, for code written once for both: every value is small here)
@@ -1566,6 +1566,37 @@ SNAKEHEAD_INLINE std::int64_t host_int(Int n)
 #else
 SNAKEHEAD_INLINE std::int64_t host_int(Int n) { return n.value(); }
 #endif
+
+// The index of a host container (o[i], a host class's __getitem__): host_index converts it before
+// host_call, as host_int does, with a list's IndexError for an int past 64 bits; host_in_range puts
+// i in 0 <= i < n inside the call, a negative one counted from the end, or reports a list's IndexError
+// as a host's own and answers false.
+namespace detail {
+SNAKEHEAD_COLD void host_index_too_big();
+SNAKEHEAD_COLD void host_index_out_of_range();
+}
+#if SNAKEHEAD_BIGINT
+SNAKEHEAD_INLINE std::int64_t host_index(Int n)
+{
+    if (n.is_small()) [[likely]]
+        return bigint::small_value(n.word());
+    std::int64_t v = 0;
+    if (!bigint::to_i64(n.word(), v)) [[unlikely]]
+        detail::host_index_too_big();
+    return v;
+}
+#else
+SNAKEHEAD_INLINE std::int64_t host_index(Int n) { return n.value(); }
+#endif
+SNAKEHEAD_INLINE bool host_in_range(std::int64_t& i, std::int64_t n)
+{
+    if (i < 0)
+        i += n;
+    if (i >= 0 && i < n) [[likely]]
+        return true;
+    detail::host_index_out_of_range();
+    return false;
+}
 
 // The range-assertion build (snakehead build --assert-ranges, docs/design/integers.md C9b): each
 // operation the compiler computes as a std::int64_t because I2 proved its range is computed as

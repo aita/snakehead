@@ -140,9 +140,27 @@ struct Roots : Frame {
 
     static void trace_roots(const Frame* f, Tracer& t) noexcept
     {
-        const Roots* r = static_cast<const Roots*>(f);
-        // (a list, not a fold over the comma: clang nests that one's brackets, 256 at most)
-        std::apply([&](const auto&... s) { [[maybe_unused]] const int each[] = {(s.trace_slot(t), 0)...}; }, r->slots);
+        trace_range<0, sizeof...(Ts)>(*static_cast<const Roots*>(f), t);
+    }
+
+private:
+    // (no generic lambda: MSVC looks its std::size_t up where a module's importer instantiates it)
+    template <std::size_t B, std::size_t... I>
+    static void trace_some(const Roots& r, Tracer& t, std::index_sequence<I...>) noexcept
+    {
+        (std::get<B + I>(r.slots).trace_slot(t), ...);
+    }
+    // The slots from B to E, in halves down to 64: clang nests a fold over all of a large function's
+    // slots 256 deep at most, and so do the checks of libstdc++'s std::apply.
+    template <std::size_t B, std::size_t E>
+    static void trace_range(const Roots& r, Tracer& t) noexcept
+    {
+        if constexpr (E - B <= 64) {
+            trace_some<B>(r, t, std::make_index_sequence<E - B>{});
+        } else {
+            trace_range<B, B + (E - B) / 2>(r, t);
+            trace_range<B + (E - B) / 2, E>(r, t);
+        }
     }
 };
 
@@ -165,6 +183,27 @@ struct Unlink {
     snakehead::shadow::Roots<__VA_ARGS__> snk_roots_{snk_roots_ctx_};                              \
     snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.prev}
 #endif
+
+// A value the runtime holds while it runs user code (a copy of a container another thread may
+// change, an element out of one), kept in a frame of its own. A jump past it drops the frame, as
+// it drops generated code's. In a program without threads what it would keep is in the container,
+// which its caller keeps: nothing.
+template <class T>
+class Kept {
+public:
+#if defined(SNAKEHEAD_THREADS)
+    SNAKEHEAD_INLINE explicit Kept(const T& v) noexcept : roots_(ctx()), unlink_{ctx(), roots_.prev}
+    {
+        std::get<0>(roots_.slots).set(v);
+    }
+
+private:
+    Roots<T> roots_;
+    Unlink unlink_;
+#else
+    SNAKEHEAD_INLINE explicit Kept(const T&) noexcept {}
+#endif
+};
 
 // The store of a local into its slot k; gives the value back.
 template <std::size_t K, class F, class T>
@@ -201,10 +240,10 @@ private:
     const char* name_;
 };
 
-// The frames of this thread's shadow stack above `base` (null: all of them).
+// The frames of this thread's shadow stack (or of the one a stopped world is collected for: roots_context()) above `base` (null: all of them).
 inline void trace_frames_until(Tracer& t, const void* base) noexcept
 {
-    for (const Frame* f = static_cast<const Frame*>(ctx().shadow_frames); f != nullptr && f != base; f = f->prev)
+    for (const Frame* f = static_cast<const Frame*>(roots_context().shadow_frames); f != nullptr && f != base; f = f->prev)
         f->trace(f, t);
 }
 
@@ -228,6 +267,11 @@ SNAKEHEAD_INLINE void safe_point()
 {
 #if defined(SNAKEHEAD_GC_STRESS)
     step();
+#elif defined(SNAKEHEAD_THREADS)
+    // (or the shared heap's collector asks every thread to stop: threads.hpp)
+    if (snakehead::gc::step_wanted()
+        || (detail::interrupt_state.load(std::memory_order_relaxed) & detail::interrupt_stop) != 0) [[unlikely]]
+        step();
 #else
     if (snakehead::gc::step_wanted()) [[unlikely]]
         step();

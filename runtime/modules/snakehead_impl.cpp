@@ -21,6 +21,7 @@ module;
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <bit>
 #include <cstring>
 #include <functional>
@@ -68,6 +69,7 @@ module;
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <corecrt_startup.h>  // _configure_wide_argv (modules.cpp)
 #include <dbghelp.h>
 #include <malloc.h>
 #endif
@@ -81,6 +83,9 @@ module;
 #define SNAKEHEAD_GC_DEBUG 1
 #endif
 #include "snakehead/gc/gc.hpp"
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)   // (as core.hpp: a program with threads, gc.hpp)
+#include "snakehead/gc/shared.hpp"
+#endif
 #include "../include/snakehead/host.h"   // the C entries core.cpp defines
 #include "snakehead/gc/ref.hpp"
 #include "snakehead/os.hpp"   // the runtime's mutex (text.cpp, report.cpp)
@@ -109,6 +114,7 @@ extern "C++" {
 #include "../src/report.cpp"
 #include "../src/str.cpp"
 #include "../src/text.cpp"
+#include "../src/threads.cpp"
 #if defined(SNAKEHEAD_HOST_TRACE)
 #include "../src/trace.cpp"
 #endif

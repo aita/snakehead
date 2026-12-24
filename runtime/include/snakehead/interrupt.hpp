@@ -39,7 +39,10 @@ namespace detail {
 
 // The interrupt state, shared by every thread: 0 while there is nothing to do, which is all a
 // safe point tests. Bits: a request is waiting; a poll callback is set.
-enum : std::uint32_t { interrupt_requested = 1u, interrupt_poll_set = 2u };
+// Also, in a program with threads: the shared heap's collector asks every thread to stop at its
+// next stopping point (interrupt_stop), or for the mark of its own region of one that may be in a
+// loop that allocates nothing (interrupt_mark; threads.hpp).
+enum : std::uint32_t { interrupt_requested = 1u, interrupt_poll_set = 2u, interrupt_stop = 4u, interrupt_mark = 8u };
 inline constinit std::atomic<std::uint32_t> interrupt_state{0};
 // a signal handler may touch it: it must be lock-free on every target (a microcontroller has no
 // signals; Cortex-M0+ has no atomic read-modify-write, and the board port's atomics turn
@@ -51,6 +54,11 @@ static_assert(std::atomic<std::uint32_t>::is_always_lock_free);
 // A safe point found the state non-zero: delivers a request (KeyboardInterrupt pending, false),
 // or counts down to the poll callback. Not inlined.
 SNAKEHEAD_RAISES SNAKEHEAD_COLD bool safepoint_slow();
+#if defined(SNAKEHEAD_THREADS)
+// A loop's check, where a stop of every thread is asked for (threads.cpp): the compiler keeps
+// what the loop's function holds in a frame.
+SNAKEHEAD_COLD void loop_stop();
+#endif
 
 }  // namespace detail
 
@@ -70,6 +78,7 @@ inline bool interrupt_pending() noexcept
 // Whether the calling thread takes interrupt requests at its safe points (every thread does but
 // those that say not: a job's workers).
 void set_takes_interrupts(bool takes) noexcept;
+bool takes_interrupts() noexcept;
 
 // The host's poll callback (null: none). It is called at a safe point of the thread that set it
 // (no other thread polls), once every `every` of its safe points at which no request waits
@@ -88,8 +97,14 @@ void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every = 1
 // A safe point: true to go on; false with KeyboardInterrupt pending.
 [[nodiscard]] SNAKEHEAD_INLINE bool safepoint()
 {
-    if (detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]]
+    if (detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]] {
+#if defined(SNAKEHEAD_THREADS)
+        // (not at a function's entry, enter_and_poll: its arguments may be in no frame there)
+        if ((detail::interrupt_state.load(std::memory_order_relaxed) & (detail::interrupt_stop | detail::interrupt_mark)) != 0)
+            detail::loop_stop();
+#endif
         return detail::safepoint_slow();
+    }
     return true;
 }
 

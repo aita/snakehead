@@ -44,7 +44,12 @@ let make_func ?fdoc ?generator ?(fails = false) ?extern ?noalloc ?noraise ?(capt
     captures_self; fmod; fcname; mono = [] }
 
 (* A function's C++ name (unqualified) *)
-let func_cname (f : func) = match f.fcname with Some n -> n | None -> Names.cpp f.name
+let func_cname (f : func) =
+  match f.fcname with
+  | Some n -> n
+  (* a generator is a struct of its name, which would hide these members of its base in it *)
+  | None when f.generator <> None && List.mem f.name [ "sent"; "returned"; "close_dropped" ] -> Names.escape f.name
+  | None -> Names.cpp f.name
 
 (* -- hidden locals ---------------------------------------------------------------- *)
 
@@ -80,6 +85,9 @@ module Hidden = struct
 
   (* the object of `obj.prop op= v` and the value of `obj.prop = v` of a host property, evaluated
      once and in Python's order before the setter is called *)
+  let host_container (loc : A.loc) = h (Printf.sprintf "container%d_%d" loc.line loc.col)
+  let host_index (loc : A.loc) = h (Printf.sprintf "index%d_%d" loc.line loc.col)
+  let host_sought (loc : A.loc) = h (Printf.sprintf "sought%d_%d" loc.line loc.col)
   let prop_object (loc : A.loc) = h (Printf.sprintf "object%d_%d" loc.line loc.col)
 
   (* k of `o[k] op= v` where o's class has a __getitem__ and k runs code, evaluated once *)

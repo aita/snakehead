@@ -632,10 +632,11 @@ let own_attribute_read (x : expr) = match x.e with
   | _ -> None
 
 (* A place a call may change between a test of it and a read: a field, a local a nested function
-   assigns, a module variable a function rebinds. A narrowed read of one is checked again. *)
+   assigns, a module variable a function rebinds, and in a program with threads any module variable,
+   which another thread may store into (T7). A narrowed read of one is checked again. *)
 let may_change (x : expr) = match x.e with
   | Field _ -> true
-  | Local v -> v.boxed || is_rebound v
+  | Local v -> v.boxed || is_rebound v || (v.vglobal <> None && Syntax.Threads.atomic ())
   | _ -> own_attribute_read x <> None
 
 (* Each module's Python name, for its exceptions' type names (CPython prints
@@ -688,6 +689,20 @@ let host_setters : (string, meth) Hashtbl.t = Hashtbl.create 8
 
 let host_setter (m : meth) =
   match m.mhost with Some h -> Hashtbl.find_opt host_setters h.cpp | None -> None
+
+(* A special method of a host class that the language's operations call, `@cpp("ns::Pads::len") def
+   __len__`: the stub names its C++, whose name is another. (One a hand-written stub declares
+   without @cpp is a method like any other, which no operation calls.) *)
+let last_part q =
+  match String.rindex_opt q ':' with Some i -> String.sub q (i + 1) (String.length q - i - 1) | None -> q
+let is_host_special (m : meth) =
+  match m.mhost with
+  | Some h -> String.starts_with ~prefix:"__" m.mname && last_part h.cpp <> m.mname
+  | None -> false
+
+(* The C++ method behind a host container's __getitem__, by its C++ name: a loop calls it as it is,
+   with an index it knows to be in range; __getitem__ tests the index first. *)
+let host_unchecked : (string, meth) Hashtbl.t = Hashtbl.create 8
 
 (* The setter of a script class's property (`@x.setter`): a method of the same class of one
    argument, under a hidden name (which a traceback shows as the property's). *)
@@ -1409,7 +1424,8 @@ let closure_qualnames (m : module_) : (func * string) list =
               match List.find_opt (fun (body, _) -> holds body c) outers with
               | Some (_, name) -> Some (name ())
               | None -> Option.map (fun (o : func) -> o.name) (List.assq_opt c m.closures)) in
-        let q = match parent with Some p -> p ^ ".<locals>." ^ own c | None -> own c in
+        (* (one made at the module's top, in no function: by its name alone) *)
+        let q = match parent with Some p when p <> "$init" -> p ^ ".<locals>." ^ own c | _ -> own c in
         memo := (c, q) :: !memo;
         q in
   List.map (fun c -> (c, qual c)) inner

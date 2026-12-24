@@ -261,6 +261,8 @@ struct Cell {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Cell& o) { return snakehead::hash_fields(o.x, o.y); }
+inline std::int64_t tuple_hash(const Cell& o) { return snakehead::detail::hash_of_fields(o.x,
+                                                                                         o.y); }
 inline bool key_equal(const Cell& a, const Cell& b) { return snakehead::py_eq(a, b); }
 
 // L21: @dataclass(frozen=True)
@@ -282,6 +284,9 @@ struct Tag {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Tag& o) { return snakehead::hash_fields(o.rank, o.cell,
                                                                             o.weight); }
+inline std::int64_t tuple_hash(const Tag& o) { return snakehead::detail::hash_of_fields(o.rank,
+                                                                                        o.cell,
+                                                                                        o.weight); }
 inline bool key_equal(const Tag& a, const Tag& b) { return snakehead::py_eq(a, b); }
 
 // L41: class Oops(Exception):

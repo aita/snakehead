@@ -3,15 +3,16 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). Why this pass:
 [self-hosting.md](self-hosting.md), "The next pass". **Started** (December 2026): the first part is ported, below; the OCaml is the one in use.
 
-`compiler/lib/vm/vmgen.ml` (4,440 lines) makes the image of a checked program (`runtime/vm`). The port reads the
-HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only the REPL uses (`compile_chunk`,
-`late_bind`, `line_base`, echo) and the host glue (`host_glue.ml`) are left out: no document describes them.
+`compiler/lib/vm/vmgen.ml` (4,565 lines) makes the image of a checked program (`runtime/vm`). The port reads the
+HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only the REPL uses (`chunk.ml`,
+`repl_chunk.ml`; in `vmgen.ml` `chunk_line`, `late_bind`, echo and the device's names are asked, and give a whole program nothing)
+and the host glue (`host_glue.ml`) are left out: no document describes them.
 
 ## Where it stands
 
-`selfhost/vmgen.py` makes 752 of the 785 programs' images, each byte for byte the OCaml's, under CPython and
-compiled. Of the other 33 it refuses 28 for a host (the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for
-`reflect.fields()`, whose record classes no document describes, and one as the OCaml does.
+`selfhost/vmgen.py` makes 827 of the 866 documents' images, each byte for byte the OCaml's, under CPython and
+compiled. Of the other 39 it refuses 32 for a host (the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for
+`reflect.fields()`, whose record classes no document describes, and 3 as the OCaml does.
 
 **Hardly an image differed**: an arm not ported raises `NotPorted`, and the tables' indices
 follow the OCaml's order of evaluation (the arguments of a constructor and the items of a list from right to left, `List.map` from
@@ -68,7 +69,9 @@ port gives its own (as hex digits, below) or says what it does not take yet, or 
 
 - **same**: byte for byte;
 - **not yet**: refused by the port. `tests/selfhost_vm_same.txt` lists the programs that are the same; the test
-  fails when one is lost, and `--update-same` writes the list, which only grows;
+  fails when one is lost, and `--update-same` writes the list, which only grows. It also writes
+  `tests/selfhost_vmgen_blob.txt`, the `vmgen.ml` the port follows: when images differ later, the test prints the
+  `git diff` of what the port lacks;
 - **differs**: always a failure. The message is the first difference, in the image's terms (table and index;
   or function, instruction and source line), from a reader of the image (`tests/vm_image.py`). An arm not ported must
   refuse, never guess, so that this count is zero from the first day.

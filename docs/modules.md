@@ -28,9 +28,8 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   use before it is rejected (CPython's UnboundLocalError), and so is the import inside an `if`,
   loop, `try` or `with` (whether it ran would decide what the name is) or in a class body. The
   module is loaded and compiled as any other (it has no import-time effects to delay), the
-  standard modules (math, time, ...) too. An import of random or sys, the checker's own modules,
-  inside a function becomes one at the module's top under a name of the function's own; `import
-  random as r` works at the top too.
+  standard modules (math, time, ...) too. An import of sys, the checker's own module, inside a
+  function becomes one at the module's top under a name of the function's own.
 - **`if TYPE_CHECKING:`** (`from typing import TYPE_CHECKING`): CPython does not run the
   block (`TYPE_CHECKING` is `False` at run time, which the checker writes as the literal where
   it is read), so the program does not emit it. Its imports bind their names for the checker —

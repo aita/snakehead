@@ -106,7 +106,7 @@ JOBS = [
     Job("front-end", FAST, FORMAL, [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
-            "spdx_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "header_depth_test")),
+            "spdx_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         py("tools/unicode_tables.py", "--check"),
     ]),
@@ -116,6 +116,8 @@ JOBS = [
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs"),
     ]),
+    # the parts of the compiler written in Python give what the OCaml ones give
+    Job("selfhost", FULL, FRONT, [py("tests/selfhost_test.py")]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
     Job("formal", FULL, FORMAL, [py("tests/formal_test.py", "--corpus", "--hint-free")]),
@@ -137,6 +139,7 @@ JOBS = [
         py("tests/debug_test.py"),
         py("tests/notices_test.py"),
         py("tests/stubgen_test.py"),
+        py("tests/argv_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),
         py("tests/vm_test.py"),
     ]),
@@ -164,6 +167,23 @@ JOBS = [
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
+    # threads (SPEC.md 5.3), under the sanitizers; --stress: a cycle of the shared heap at every safe point
+    Job("threads-clang", FULL, FFI, [
+        py("tests/runtime_test.py", "--tsan", "--only", "threads"),
+        py("tests/runtime_test.py", "--sanitize", "--only", "threads"),
+        py("runtime/tests/gc/build.py", "--tsan"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--no-bigint"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_FULL_STOP"),
+    ]),
+    Job("threads-gcc", FULL, GCC, [
+        py("tests/runtime_test.py", "--cc", "gcc", "--tsan", "--only", "threads"),
+        py("tests/corpus_test.py", "--cc", "gcc", "--threads", "--sanitize", "thread"),
+    ]),
     # random operations and programs against CPython, of fixed seeds
     Job("random-clang", FULL, LLVM, [
         py("tests/model_test.py", "--seed", "1", "--count", "100"),
@@ -187,6 +207,7 @@ JOBS = [
     # Windows, MSVC
     Job("front-end-windows", FULL, MSVC, [*FRONT_END, py("tests/fmt_test.py")]),
     Job("build-msvc", FULL, MSVC, [
+        py("tests/argv_test.py", "--cc", "msvc"),
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),
     ]),
@@ -198,6 +219,10 @@ JOBS = [
     expect("msvc", FULL, MSVC, "--cc", "msvc"),
     corpus("msvc", FULL, MSVC, "--cc", "msvc", machines=4),
     corpus("msvc-modules", FULL, MSVC, "--cc", "msvc", "--modules", machines=4),
+    Job("threads-msvc", FULL, MSVC, [
+        py("tests/corpus_test.py", "--cc", "msvc", "--threads"),
+        py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release"),
+    ]),
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", FULL, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),

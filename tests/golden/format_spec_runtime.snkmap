@@ -1,0 +1,53 @@
+snakehead-sourcemap 1
+file format_spec_runtime.cppm format_spec_runtime.py
+file format_spec_runtime.impl.cpp format_spec_runtime.py
+17 5 def big(k: int) -> int:
+22 6 return (1 << 70) + k
+f 18 25 5 big
+28 9 def main() -> None:
+33 10 specs = [
+46 17 for spec in specs:
+50 18 out: list[str] = []
+52 19 try:
+56 20 out.append(format(-1234567, spec))
+l 53 63
+65 22 out.append(str(e))
+l 64 66
+67 19 try:
+68 23 try:
+72 24 out.append(format(big(5), spec))
+l 69 83
+85 26 out.append(str(e))
+l 84 86
+87 23 try:
+88 27 try:
+92 28 out.append(format(True, spec))
+l 89 99
+101 30 out.append(str(e))
+l 100 102
+103 27 try:
+104 31 try:
+108 32 out.append(format(-1234.56789012, spec))
+l 105 116
+118 34 out.append(str(e))
+l 117 119
+120 31 try:
+121 35 try:
+125 36 out.append(f"{1.797e308:{spec}}"[:40])
+l 122 132
+134 38 out.append(str(e))
+l 133 135
+136 35 try:
+137 39 try:
+141 40 out.append(format("héy", spec))
+l 138 148
+150 42 out.append(str(e))
+l 149 151
+152 39 try:
+153 43 print(repr(spec))
+155 44 for line in out:
+159 45 print("   ", repr(line))
+165 46 print(f"{1234.56789012:.7_f} {0.5:.,f} {12345.678:,.5,f}")
+f 29 169 9 main
+172 49 main()
+f 173 180 1 <module>

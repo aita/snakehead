@@ -139,6 +139,13 @@ bool is_unscanned(const Object *o) noexcept;
 
 namespace detail {
 bool shared_at_slow(const void *p, std::uint16_t entry) noexcept;
+/* Whether the entry is of a region's page in which nothing was promoted, and an object may start:
+ * one comparison, that asks neither for the calling thread's heap nor whose the page is (another
+ * region's object that is not promoted is not shared either). */
+SNAKEHEAD_GC_INLINE bool nothing_shared(std::uint16_t entry) noexcept
+{
+    return static_cast<std::uint16_t>(entry - first_heap_id) <= id_mask - first_heap_id;
+}
 }  // namespace detail
 
 /* Whether the object at p is shared: p is its address or any address inside it
@@ -150,7 +157,7 @@ bool shared_at_slow(const void *p, std::uint16_t entry) noexcept;
 SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
 {
     const std::uint16_t e = detail::entry_of(p);
-    if (e == detail::current->state.id) [[likely]]
+    if (detail::nothing_shared(e)) [[likely]]
         return false;
     return detail::shared_at_slow(p, e);
 }
@@ -160,8 +167,10 @@ SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
  * unpromoted data object of the region it reaches, each one marked scanned, so
  * that a shared object never refers to an unpromoted one and no load needs a
  * check. A region-bound object it reaches (a generator) is put into the
- * region's inbound set and not entered; a local one, and another region's
- * unshared one, are refused (what was promoted before stays promoted). Null,
+ * region's inbound set and not entered; another region's that came out of a
+ * shared object is in its region's set already, and stays there. A local
+ * object, and another region's unshared one, are refused (what was promoted
+ * before stays promoted). Null,
  * memory outside every heap and shared objects are ok at once. */
 [[nodiscard]] Access promote_graph(const Object *value) noexcept;
 
@@ -456,6 +465,164 @@ void shared_boundary_end() noexcept;
 void mutator_enter() noexcept;
 void mutator_safepoint() noexcept;
 void mutator_leave() noexcept;
+
+/* -- threads (SPEC.md 5.3 T1, T5, T7; src/gc/world.inc) -------------------------------
+ *
+ * A thread of a program is a region: a Heap of its own. These are what the
+ * runtime's threads (snakehead/threads.hpp) need beside the entries above. They
+ * assume T7's transitive promotion (promote_graph() at every store into a shared
+ * holder), under which no shared object refers to an unpromoted data object. */
+
+/* One region of a stopped world, in a list the caller makes. enter(data), where
+ * given, is called with the region's heap current before its roots are traced
+ * and leave(data) after: the caller's root tracers may read which thread's
+ * roots they are asked for. */
+struct Region {
+    Heap *heap = nullptr;
+    void (*enter)(void *data) noexcept = nullptr;
+    void (*leave)(void *data) noexcept = nullptr;
+    void *data = nullptr;
+    Region *next = nullptr;
+};
+
+/* A whole shared cycle, its marking, on the calling thread, with every mutator
+ * stopped (the full stop: SPEC.md 5.3 T5): the shared roots, a mark of each
+ * region from its roots, the shared trace, the mark's end. No sweep: each
+ * region's is lazy, by the thread that uses it (collect_step()), and the shared
+ * space's is shared_sweep()'s. shared_sweep_pending() must be false (the sweep of
+ * the cycle before is done, outside the stop). */
+[[nodiscard]] Status collect_stopped(Region *regions) noexcept;
+
+/* -- the same cycle, marked while the threads run (T5; docs/design/threads-gc.md) --
+ *
+ * Two short stops, and between them the marking, a piece at a time, by whichever
+ * thread is at a safe point:
+ *
+ *   shared_mark_begin()   stopped: the shared roots traced, the barriers on; from
+ *                         here on every region owes a mark begun after it.
+ *   shared_mark_some()    a piece of the shared trace, by any number of threads at once.
+ *   collect_step()        each region's own mark (region_owes_mark() until it is
+ *                         done), by its thread, or by another while that one is
+ *                         blocked with its heap made current.
+ *   shared_mark_end()     stopped: what is left, and the mark's end.
+ *
+ * Why it is enough. A shared object alive at the end was reached from a shared
+ * root, or from what a region holds. The first are traced in the first stop, and
+ * a value stored in one later is shaded as it is stored (W1). A region's mark,
+ * begun after the first stop, shades every shared object the region holds (W2);
+ * what the thread loads afterwards comes out of a shared object that is marked,
+ * and is shaded by that object's trace, or, when the reference is overwritten or
+ * removed first, by the change: a change that replaces or removes a value shades it
+ * (shade_overwritten()), and one of many values first shades all the object
+ * refers to, once a cycle (before_change()).
+ *
+ * The trace of a shared object holds its lock byte (below), as an operation on it
+ * does, so it sees no change half made. A byte that is held is not waited for: the
+ * object is tried again. A long array (Type::trace_range) is traced in
+ * pieces, the byte let go between them: a change in between shades the rest first. */
+void shared_mark_begin(Region *regions) noexcept;
+/* Up to `objects` objects traced, `marks` references marked. True when nothing is
+ * left to trace for now. */
+bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept;
+/* Within the budget (marks): false when it did not reach, with the cycle still
+ * under way. `verify`: a full stop's mark is made as well, and every object it
+ * reaches must have been marked (Status::mark_missed). `in_stop`: how many
+ * regions still owed their mark, which was made here. */
+[[nodiscard]] Status shared_mark_end(Region *regions, std::uint64_t marks, bool verify, bool *ended,
+                                     std::uint32_t *in_stop) noexcept;
+bool region_owes_mark(const Heap &heap) noexcept;
+/* A heap, not used yet, that will refer to no shared object but ones that live as long as the program,
+ * and that nobody stops for a cycle or marks in its thread's stead (a job's, which reaches nothing of the
+ * program's but its constants): no cycle waits for it. */
+inline void set_apart(Heap &heap) noexcept { heap.state.apart = true; }
+
+inline bool shared_mark_under_way() noexcept { return detail::shared_marking.load(std::memory_order_relaxed); }
+
+/* The barriers of changes to a shared object while shared_mark_under_way() (a flag that
+ * changes only while every thread is stopped). before_change(p): the object p
+ * points into, whose lock byte the caller holds, is about to change otherwise than
+ * by a store of one word. shade_overwritten(o): o was overwritten in a field. */
+void before_change(const void *p) noexcept;
+/* Of a change that only adds, or that replaces or removes values it shades itself
+ * (shade_overwritten()): nothing, unless it moves an array's elements. Then this, called before
+ * they move: an array whose trace is partway is traced to its end first. */
+void before_shift(const void *p) noexcept;
+void shade_overwritten(const Object *o, void *data = nullptr) noexcept;  /* (a Tracer::VisitFn) */
+
+/* Whether a shared cycle is due: as much was promoted since the last one as was
+ * live after it (at least the settings' floor_bytes). Read by any thread. */
+bool shared_cycle_due() noexcept;
+
+/* The bytes allocated in the shared space or promoted, so far. */
+std::uint64_t shared_allocated() noexcept;
+/* The part of them since the last cycle's mark ended. */
+std::uint64_t shared_since_cycle() noexcept;
+/* What a region's thread promoted of it so far (bytes; read by that thread, or in a stop). */
+std::uint64_t promoted_from(const Heap &heap) noexcept;
+/* What was live in the shared heap after the last cycle (bytes). */
+std::uint64_t shared_live() noexcept;
+
+/* The shared space's sweep: up to `pages` pages. True when none is left. Any
+ * thread may call it, one at a time (another caller does nothing: false). */
+bool shared_sweep(std::uint32_t pages) noexcept;
+bool shared_sweep_pending() noexcept;
+
+/* The end of a thread's region (T1): the calling thread's `heap`, not its
+ * current one, with no root left and no frame under way. Its finalizers run
+ * for what is unpromoted; what a shared object refers to of what is bound to
+ * the region (a generator the thread made) is bound to nothing from here on and is
+ * promoted with what it reaches; the pages with promoted objects become the
+ * shared space's at once, the others go back, and the heap's id is free. */
+void hand_over(Heap &heap) noexcept;
+
+/* -- a root any thread may let go of (T6) --
+ *
+ * A root apart from its holder (a host's Handle<T>), as it outlives it: a thread that is
+ * not the one of the heap it is linked in only puts it on a queue, with no lock and
+ * no wait. A region's queue is emptied by its thread as that region's mark starts; the
+ * shared space's, and what reached another region's too late, at the first stop of a
+ * shared cycle. hand_over() makes a region's cells the shared space's, with what
+ * they hold promoted. */
+struct RootCell {
+    Root root;                        /* first: trace_root() is given its address */
+    RootCell *released = nullptr;     /* on a queue: the next */
+    std::atomic<std::uint16_t> home{0};  /* the id of the region it is linked in; shared_id; 0: none */
+};
+/* cell, from std::malloc(), joins the current heap's roots (link_root()'s status). */
+[[nodiscard]] Status link_root_cell(RootCell *cell) noexcept;
+/* It is let go of, and freed at once or when its queue is emptied. `own`: the calling thread is
+ * the one that uses its current heap (one the program did not start is not). */
+void release_root_cell(RootCell *cell, bool own) noexcept;
+
+/* -- the lock of a shared object (T7) --
+ *
+ * One byte for each cell of a page that has promotion bits, for the runtime to
+ * lock a promoted object with (the collector gives it a place and no meaning):
+ * null for an object that is not promoted, which no other thread can reach, and
+ * for memory outside every heap. p is any address inside the object. */
+/* The byte's values, and the runtime's two functions for a thread that has to wait for
+ * one: wait() returns with the byte taken; wake() lets one waiter go, when the byte let
+ * go was lock_waited. The collector calls them (none set: it tries again until it has it). */
+using LockWord = std::uint32_t;
+inline constexpr LockWord lock_free = 0, lock_held = 1, lock_waited = 2;
+/* The word's lowest two bits are the state; the rest counts how often the lock was let go, so that a
+ * read that took no lock knows whether a change came between. */
+inline constexpr LockWord lock_state = 3, lock_count = 4;
+using LockWaitFn = void (*)(std::atomic<LockWord> &byte) noexcept;
+using LockWakeFn = void (*)(std::atomic<LockWord> &byte) noexcept;
+void set_lock_waits(LockWaitFn wait, LockWakeFn wake) noexcept;
+
+namespace detail {
+std::atomic<LockWord> *lock_byte_slow(const void *p, std::uint16_t entry) noexcept;
+}  // namespace detail
+
+SNAKEHEAD_GC_INLINE std::atomic<LockWord> *lock_byte(const void *p) noexcept
+{
+    const std::uint16_t e = detail::entry_of(p);
+    if (detail::nothing_shared(e)) [[likely]]
+        return nullptr;
+    return detail::lock_byte_slow(p, e);
+}
 
 }  // namespace snakehead::gc
 

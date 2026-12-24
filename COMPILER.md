@@ -19,6 +19,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | Programs of several modules | [docs/modules.md](docs/modules.md) |
 | Standard modules | [docs/stdlib.md](docs/stdlib.md) |
 | Porting a module of CPython's Lib | [docs/stdlib-port.md](docs/stdlib-port.md) |
+| Writing a host | [docs/hosts.md](docs/hosts.md) |
 | The host API and the project file | [docs/hosts.md](docs/hosts.md) |
 | snakehead.ffi | [docs/hosts.md](docs/hosts.md) |
 
@@ -82,11 +83,15 @@ note and the sections above disagree about what is built, the sections above are
 | Integers (planned) | [docs/design/integers.md](docs/design/integers.md) |
 | Integers: where the work stands | [docs/design/integers-status.md](docs/design/integers-status.md) |
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
+| Threads: collecting the shared heap while they run | [docs/design/threads-gc.md](docs/design/threads-gc.md) |
 | Self-hosting: a pilot with the C++ printer (built, `selfhost/`) | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator (planned) | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
+| The size of `int` as an option: `--int big`, `native`, `64`, `32` (proposal) | [docs/design/int-size.md](docs/design/int-size.md) |
+| Game consoles without an operating system: Game Boy Advance, PlayStation (experiment) | [docs/design/consoles.md](docs/design/consoles.md) |
 | Decorators | [docs/design/decorators.md](docs/design/decorators.md) |
+| The host API: containers, operators, parameters (built, 0.3) | [docs/design/host-api.md](docs/design/host-api.md) |
 | A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | MIR ahead of the plan: a report (experiment) | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |

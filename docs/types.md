@@ -209,8 +209,8 @@ order, with the order Python evaluates them in.
   them (a generic call infers its type parameters from the items of `*args` too; a spread
   there goes only to `*args`). A function with `*args` or keyword-only parameters is not a
   value yet (a `Callable[[...], R]` takes every parameter by position): call it, or wrap it in
-  a lambda. A lambda takes plain parameters only. Host functions take plain parameters (C++
-  has no `*args`): a stub's function with others is left out with why.
+  a lambda. A lambda takes plain parameters only. A host function's `*args` is a `std::span<const T>` in
+  its C++ (hosts.md); one with `/` or `**kwargs` is left out with why.
 - `**kwargs` and `f(**d)` are out (SPEC.md 3.4).
 - An override's defaults: a call that leaves an argument out takes the
   default of the receiver's class. Where the methods of an override family (the top method and
@@ -364,6 +364,12 @@ give every argument by position, with a frame of their own. Rejected, each by na
 `super().m()` of one, methods of generic classes, nested, generic, generator and
 async functions, another decorator beside it, `cache(f)` as a call. `tests/cases/functools_cache*.py`,
 `tests/modules/cachemain`.
+
+In a program that imports `threading` each step of a lookup is one operation of the dict
+(`Syntax.Memo.for_threads`): a key another thread drops between the test and the read is a miss, a use
+moves its key to the end without taking it out, and a value is stored before the oldest is dropped, so that
+for a moment a cache may hold as many too many as there are threads storing. Hits and misses are counted
+without a loss. A function called with one key by two threads at once may run twice, as in CPython.
 
 Not yet: decorators of generator and async functions (which are not function values),
 of generic functions with a `ParamSpec`, on overloaded functions;

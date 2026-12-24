@@ -1,0 +1,6 @@
+K.__init__: noraise; noalloc
+K.__hash__: noraise; noalloc
+K.__eq__: noraise; noalloc
+main: may raise KeyError; may allocate: line 23 allocates a K object (it escapes: passed to P(), which keeps it at line 23)
+$init: may raise KeyError; may allocate: line 31 calls main, which allocates a K object (it escapes: passed to P(), which keeps it at line 23) (line 23)
+$start: may raise KeyError; may allocate: line 31 calls $init, which calls main, which allocates a K object (it escapes: passed to P(), which keeps it at line 23) (line 23)

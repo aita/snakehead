@@ -1,0 +1,3 @@
+main: may raise ValueError, KeyError, IndexError; may allocate: line 21 allocates a dict
+$init: may raise ValueError, KeyError, IndexError; may allocate: line 13 allocates a dict
+$start: may raise ValueError, KeyError, IndexError; may allocate: line 13 calls $init, which allocates a dict (line 13)

@@ -1,0 +1,3 @@
+many: may raise ValueError; may allocate: line 5 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+$init: may raise ValueError; may allocate: line 309 calls many, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 5)
+$start: may raise ValueError; may allocate: line 309 calls $init, which calls many, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 5)

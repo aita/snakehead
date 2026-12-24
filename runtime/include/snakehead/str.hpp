@@ -368,7 +368,8 @@ struct Piece {
     std::string_view text;
     std::int64_t length;   // in code points; -1: not counted
     inline Piece(const str& s) : text(s.view()), length(s.size().value()) {}
-    inline Piece(const char* s) : text(s), length(-1) {}
+    template <std::size_t N>   // a literal, which may hold a NUL
+    inline Piece(const char (&s)[N]) : text(s, N - 1), length(-1) {}
 };
 str append_pieces(const str& s, std::uint64_t& room, const Piece* pieces, std::size_t n);
 
@@ -795,6 +796,14 @@ SNAKEHEAD_INLINE Int int_text(Int v)
 SNAKEHEAD_INLINE Int int_text(Int v) { return v; }
 #endif
 std::string to_text(int v);
+// std::int32_t where it is a long, neither int nor std::int64_t (newlib on a 32-bit target):
+// without it a list[i32] had no text of its items.
+template <class T>
+    requires(std::is_same_v<T, std::int32_t> && !std::is_same_v<T, int>)
+std::string to_text(T v)
+{
+    return to_text(static_cast<int>(v));
+}
 std::string to_text(double v);          // repr(): shortest round trip, Python's spelling
 std::string to_text(bool v);
 // a fixed-width unsigned number (u32, u64; the narrower ones are promoted to int)
@@ -906,7 +915,9 @@ std::string repr_text(const std::variant<Ts...>& v)
 template <class T>
 std::string str_text(const T& v)
 {
-    if constexpr (std::is_pointer_v<T>) {
+    if constexpr (std::is_array_v<T>)
+        return std::string(v, std::extent_v<T> - 1);   // a literal, which may hold a NUL
+    else if constexpr (std::is_pointer_v<T>) {
         if constexpr (requires { v->str_(); })
             return v ? v->str_().text() : std::string("None");
         else
