@@ -38,6 +38,7 @@ bool shared(const void* o)
 // it counted. Not one finished: the fatal error.
 std::uint64_t shared_cycle()
 {
+    gc::set_violation_fault(nullptr);   // (counted, where a program is stopped)
     const std::uint64_t before = gc::shared_stats().violations;
     gc::shared_boundary_begin(true);
     for (int round = 0; round < 8 && gc::shared_marking(); ++round) {
