@@ -1043,10 +1043,14 @@ struct EnumerateIter final : Iterator<std::pair<Int, detail::source_t<S>>> {
             return false;
         }
         out = std::pair<Int, T>(count, x);
-        count = count + Int(1);
+        count = shaded(count + Int(1));   // (past 64 bits an object of the heap)
         return true;
     }
-    void trace_fields(Tracer& t) const { detail::trace_source(t, source); }
+    void trace_fields(Tracer& t) const
+    {
+        detail::trace_source(t, source);
+        trace(t, count);
+    }
 };
 template <class S>
 const GcType EnumerateIter<S>::gc_type = heap_type<EnumerateIter<S>>();
