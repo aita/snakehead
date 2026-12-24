@@ -1,0 +1,305 @@
+snakehead-sourcemap 1
+file _functools.cppm ../../stdlib/_functools.py
+file _functools.impl.cpp ../../stdlib/_functools.py
+25 17 def reduce(function, iterable, /, *args):
+39 18 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right.
+50 27 if len(args) > 1:
+56 28 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+63 29 try:
+67 30 it = iter(iterable)
+l 64 70
+74 32 raise TypeError("reduce() arg 2 must support iteration") from None
+l 71 76
+77 29 try:
+84 33 if args:
+87 34 value = args[0]
+91 36 value = next(it, _MISSING)
+96 37 if value is _MISSING:
+101 38 raise TypeError("reduce() of empty iterable with no initial value")
+109 39 for element in it:
+119 40 value = function(value, element)
+124 39 for element in it:
+125 41 return value
+129 0 
+135 14 _MISSING = object()
+142 0 
+file functools.cppm ../../stdlib/functools.py
+file functools.impl.cpp ../../stdlib/functools.py
+file _operator.cppm ../../stdlib/_operator.py
+228 312 return lambda obj: obj[item]
+236 314 return lambda obj: tuple([obj[i] for i in all_items])
+258 332 return lambda obj: _resolve(obj, path)
+266 333 return lambda obj: tuple([_resolve(obj, p) for p in paths])
+277 340 return lambda obj: getattr(obj, name)(*args)
+file _operator.impl.cpp ../../stdlib/_operator.py
+29 24 def lt(a, b, /):
+36 26 return a < b
+45 29 def le(a, b, /):
+52 31 return a <= b
+61 34 def eq(a, b, /):
+68 36 return a == b
+77 39 def ne(a, b, /):
+84 41 return a != b
+93 44 def ge(a, b, /):
+100 46 return a >= b
+109 49 def gt(a, b, /):
+116 51 return a > b
+125 54 def not_(a, /):
+131 56 return not a
+139 59 def truth(a, /):
+145 61 return True if a else False
+153 64 def is_(a, b, /):
+160 66 return a is b
+169 69 def is_not(a, b, /):
+176 71 return a is not b
+185 74 def is_none(a, /):
+187 76 return a is None
+192 79 def is_not_none(a, /):
+194 81 return a is not None
+199 84 def add(a, b, /):
+206 86 return a + b
+213 89 def sub(a, b, /):
+220 91 return a - b
+227 94 def mul(a, b, /):
+234 96 return a * b
+241 99 def truediv(a, b, /):
+248 101 return a / b
+255 104 def floordiv(a, b, /):
+262 106 return a // b
+269 109 def mod(a, b, /):
+276 111 return a % b
+283 114 def pow(a, b, /):
+290 116 return a ** b
+297 119 def lshift(a, b, /):
+304 121 return a << b
+311 124 def rshift(a, b, /):
+318 126 return a >> b
+325 129 def and_(a, b, /):
+332 131 return a & b
+339 134 def or_(a, b, /):
+346 136 return a | b
+353 139 def xor(a, b, /):
+360 141 return a ^ b
+367 144 def neg(a, /):
+373 146 return -a
+380 149 def pos(a, /):
+386 151 return +a
+393 154 def invert(a, /):
+399 156 return ~a
+406 159 def inv(a, /):
+412 161 return ~a
+419 164 def abs(a, /):
+424 167 if isinstance(a, (int, float)):
+427 168 return +a if a > 0 else 0 - a
+448 169 if not hasattr(a, "__abs__"):
+456 170 raise TypeError(f"bad operand type for abs(): '{type(a).__name__}'")
+464 171 return a.__abs__()
+471 174 def index(a, /):
+476 176 if isinstance(a, int):
+479 177 return int(a)
+488 178 if not hasattr(a, "__index__"):
+496 179 raise TypeError(f"'{type(a).__name__}' object cannot be interpreted as an integer")
+504 180 return a.__index__()
+511 183 def concat(a, b, /):
+519 185 if not hasattr(a, "__getitem__"):
+527 186 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
+535 187 return a + b
+542 190 def contains(a, b, /):
+549 192 return b in a
+557 195 def countOf(a, b, /):
+565 196 """Return the number of items in a which are, or which equal, b."""
+571 197 n = 0
+577 198 for x in a:
+589 199 if x is b or x == b:
+600 200 n += 1
+606 198 for x in a:
+607 201 return n
+611 204 def indexOf(a, b, /):
+619 205 """Return the first index of b in a."""
+625 206 i = 0
+632 207 for x in a:
+644 208 if x is b or x == b:
+655 209 return i
+657 210 i += 1
+662 207 for x in a:
+664 211 raise ValueError("sequence.index(x): x not in sequence")
+670 214 def getitem(a, b, /):
+677 216 return a[b]
+684 219 def setitem(a, b, c, /):
+691 221 a[b] = c
+697 224 def delitem(a, b, /):
+703 226 del a[b]
+709 229 def iadd(a, b, /):
+715 231 a += b
+718 232 return a
+723 235 def isub(a, b, /):
+729 237 a -= b
+732 238 return a
+737 241 def imul(a, b, /):
+743 243 a *= b
+746 244 return a
+751 247 def itruediv(a, b, /):
+757 249 a /= b
+760 250 return a
+765 253 def ifloordiv(a, b, /):
+771 255 a //= b
+774 256 return a
+779 259 def imod(a, b, /):
+785 261 a %= b
+788 262 return a
+793 265 def ipow(a, b, /):
+799 267 a **= b
+802 268 return a
+807 271 def ilshift(a, b, /):
+813 273 a <<= b
+816 274 return a
+821 277 def irshift(a, b, /):
+827 279 a >>= b
+830 280 return a
+835 283 def iand(a, b, /):
+841 285 a &= b
+844 286 return a
+849 289 def ior(a, b, /):
+855 291 a |= b
+858 292 return a
+863 295 def ixor(a, b, /):
+869 297 a ^= b
+872 298 return a
+877 301 def iconcat(a, b, /):
+885 303 if not hasattr(a, "__getitem__"):
+893 304 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
+900 305 a += b
+903 306 return a
+906 312 return lambda obj: obj[item]
+922 314 return lambda obj: tuple([obj[i] for i in all_items])
+964 309 def itemgetter(item, /, *items):
+977 310 """Return a callable object that fetches the given item(s) from its operand."""
+984 311 if not items:
+987 312 return lambda obj: obj[item]
+992 313 all_items = (item,) + items
+998 314 return lambda obj: tuple([obj[i] for i in all_items])
+1008 317 def _resolve(obj, path):
+1015 318 for name in path:
+1032 319 obj = getattr(obj, name)
+1037 318 for name in path:
+1038 320 return obj
+1045 332 return lambda obj: _resolve(obj, path)
+1059 333 return lambda obj: tuple([_resolve(obj, p) for p in paths])
+1100 323 def attrgetter(attr, /, *attrs):
+1119 324 """Return a callable object that fetches the given attribute(s) from its operand."""
+1133 325 paths = []
+1141 326 for a in (attr,) + attrs:
+1155 327 if not isinstance(a, str):
+1158 328 raise TypeError("attribute name must be a string")
+1164 329 paths.append(a.split("."))
+1186 326 for a in (attr,) + attrs:
+1190 330 if not attrs:
+1194 331 path = paths[0]
+1200 332 return lambda obj: _resolve(obj, path)
+1204 333 return lambda obj: tuple([_resolve(obj, p) for p in paths])
+1209 340 return lambda obj: getattr(obj, name)(*args)
+1237 336 def methodcaller(name, /, *args):
+1246 338 if not isinstance(name, str):
+1249 339 raise TypeError("method name must be a string")
+1254 340 return lambda obj: getattr(obj, name)(*args)
+1260 0 
+file dyn_operator.cppm dyn_operator.py
+18 10 class V:
+73 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+94 48 lambda: operator.indexOf([1], 3), lambda: operator.attrgetter(3), lambda: operator.neg("a")):
+115 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
+129 69 for h in (lambda: reduce(add, []), lambda: reduce(add, [1], 2, 3), lambda: reduce(add, 5)):
+150 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
+file dyn_operator.impl.cpp dyn_operator.py
+21 11 def __init__(self, x):
+26 12 self.x = x
+f 22 27 11 __init__
+30 14 def __add__(self, o):
+38 15 return V(self.x + o.x)
+f 31 59 14 __add__
+62 17 def __iadd__(self, o):
+67 18 self.x += o.x
+85 19 return self
+f 63 86 17 __iadd__
+89 21 def __abs__(self):
+97 22 return V(-self.x if self.x < 0 else self.x)
+f 90 117 21 __abs__
+120 24 def __repr__(self):
+130 25 return f"V({self.x})"
+f 121 136 24 __repr__
+139 27 def times(self, n):
+148 28 return V(self.x * n)
+f 140 157 27 times
+173 56 def fold(f, xs, *start):
+189 57 return functools.reduce(f, xs, *start)
+f 175 215 56 fold
+218 60 def local(xs):
+223 62 from operator import mul as m
+227 63 return fn.reduce(m, xs)
+f 219 239 60 local
+241 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+f 242 254 47 <lambda>
+f 259 271 47 <lambda>
+f 276 288 47 <lambda>
+292 48 lambda: operator.indexOf([1], 3), lambda: operator.attrgetter(3), lambda: operator.neg("a")):
+f 293 305 48 <lambda>
+f 310 322 48 <lambda>
+f 327 338 48 <lambda>
+342 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
+f 343 358 68 <lambda>
+f 363 378 68 <lambda>
+382 69 for h in (lambda: reduce(add, []), lambda: reduce(add, [1], 2, 3), lambda: reduce(add, 5)):
+f 383 401 69 <lambda>
+f 406 424 69 <lambda>
+f 429 446 69 <lambda>
+450 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
+f 451 466 78 <lambda>
+f 471 484 78 <lambda>
+f 489 502 78 <lambda>
+f 507 520 78 <lambda>
+f 525 539 78 <lambda>
+f 544 557 78 <lambda>
+f 562 577 78 <lambda>
+582 3 import functools
+615 5 import operator
+616 0 
+637 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+683 32 for k, f in ops.items():
+713 33 print(k, f(7, 2), f(7.5, 2))
+726 32 for k, f in ops.items():
+728 34 v = V(-3)
+736 35 w = operator.iadd(v, V(1))
+748 36 print(w is v, abs(v), operator.abs(v), operator.abs(-4), operator.abs(-0.5), operator.add(v, v))
+778 37 xs = [[3, 1], [1, 2], [2, 0]]
+783 38 print(sorted(xs, key=itemgetter(1)), sorted(xs, key=itemgetter(0, 1)), itemgetter("a")({"a": 5}))
+824 39 print(operator.attrgetter("x")(v), operator.attrgetter("x", "x")(v), operator.methodcaller("times", 3)(v))
+860 40 print(operator.methodcaller("upper")("abc"), operator.contains("abc", "b"), operator.countOf([1, 1.0, 2], 1))
+886 41 print(operator.concat([1], [2]), operator.not_([]), operator.truth("x"), operator.is_(v, w), operator.eq({1: 2}, {1: 2}))
+923 42 d = {}
+929 43 operator.setitem(d, (1, 2), "q")
+935 44 print(d, operator.getitem(d, (1, 2)))
+943 45 operator.delitem(d, (1, 2))
+948 46 print(d, operator.iconcat([1], (2, 3)), operator.xor({1, 2}, {2, 3}), operator.or_({1: 2}, {3: 4}), operator.invert(5))
+995 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+1036 49 try:
+1040 50 print(g())
+l 1037 1044
+1046 52 print(type(e).__name__, e)
+l 1045 1048
+1049 49 try:
+1053 53 print(operator.abs(True), operator.abs(0.0), operator.abs(-0.0), operator.abs(float("nan")), operator.index(True), operator.index(7))
+1089 66 print(fold(add, [1, 2, 3]), fold(operator.mul, [2, 3], 10), fold(add, [[1], [2]]), fold(add, "abc", "z"), local([2, 3, 4]))
+1141 67 r = functools.reduce
+1145 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
+1203 69 for h in (lambda: reduce(add, []), lambda: reduce(add, [1], 2, 3), lambda: reduce(add, 5)):
+1228 70 try:
+1232 71 print(h())
+l 1229 1236
+1238 73 print(e)
+l 1237 1239
+1240 70 try:
+1244 74 total: int = functools.reduce(operator.add, [1, 2, 3])
+1262 75 print(total + 1, reduce(add, [], None))
+1276 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
+f 583 1453 1 <module>
+1456 3 import functools

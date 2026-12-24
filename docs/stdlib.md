@@ -366,6 +366,12 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `countOf` and `indexOf` compare
     with `==` alone, where CPython also matches the object itself, which only a nan shows
     (`operator.contains([x], x)` of a nan `x` is True in CPython and False compiled).
+    In a module of dynamic code `operator` is `stdlib/_operator.py` and `functools.reduce` is
+    `stdlib/_functools.py`'s: the same functions, and the rest of CPython's operator
+    (`itemgetter`, `attrgetter`, `methodcaller`, `pow`, `concat`, `is_`, `not_`, `iadd`, ...), of
+    any values, each a value itself (`ops = {"+": operator.add}`, `reduce(operator.add, xs)`).
+    `length_hint`, `matmul`, `call` and `methodcaller`'s keyword arguments are left out; the
+    three getters are functions, not classes, and the others print as functions, not built-ins.
   - `abc`: `ABC` and `@abstractmethod` (the compiler knows the decorator). Instantiating a
     class that leaves an abstract method unimplemented is CPython's TypeError at compile time,
     with its message (the names sorted); as mypy, whether or not the class derives from ABC.

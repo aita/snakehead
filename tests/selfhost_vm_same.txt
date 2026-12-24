@@ -178,6 +178,8 @@ dict_unpack
 dict_views
 display_tables
 driven
+dyn_int_of_bool
+dyn_operator
 dyn_slice_texts
 dynamic_bytes
 dynamic_bytes_basics

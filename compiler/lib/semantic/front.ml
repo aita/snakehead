@@ -665,6 +665,8 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
+          let ast = if Stdmods.in_dir u.path then ast
+            else Dyn_operator.module_ ~std:(fun n -> match find_file st n with Some (p, _) -> Stdmods.in_dir p | None -> false) ast in
           Dynamic.module_ ~known:(if forced then !Dynamic.known else [])
             (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.unpacked ast))
         end
