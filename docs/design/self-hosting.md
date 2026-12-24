@@ -217,6 +217,8 @@ makes the trees, which a small text format hands over (`ast_text.py`).
 | `selfhost/ctxmgr.py`, `threads.py`, `ast_map.py` | `@contextmanager` and `nullcontext()`; `Thread(target=..., args=...)`; the map over a tree both use |
 | `selfhost/decorate.py`, `wrappers.py`, `memo.py` | decorators written in the program: applied, or their wrapper written out; `functools.cache` and `lru_cache` |
 | `selfhost/dynamic.py` | a module of dynamic code: what it leaves unannotated declared as `Any` (`semantic/dynamic.ml`) |
+| `selfhost/dynamic_classes.py` | what comes before that: named tuples, Enums, built-in functions as values, defaults held in variables |
+| `selfhost/made.py` | the names of what is put beside a definition (`syntax/made.ml`) |
 
 **The same result.** `tests/syntax_passes_test.py` compares the tree after each pass, every place included, or the error and its
 place: 13,247 programs with `--stdlib --damaged 20000`, 1,299 errors, the same under CPython and compiled. Its own cases put 44 expressions with a

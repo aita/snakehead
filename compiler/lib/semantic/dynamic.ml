@@ -789,9 +789,8 @@ let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
   let func ?(path = path) ?(class_names = []) (f : A.funcdef) =
     let made = ref [] in
     let one (x : A.arg) (d : A.expr) =
-      let reads = Hashtbl.create 4 in
-      Ast_walk.names_in_expr reads d;
-      if x.annotation <> None || constant_default d || loop || List.exists (Hashtbl.mem reads) class_names then d
+      let reads (e : A.expr) = match e.desc with A.Name n -> List.mem n class_names | _ -> false in
+      if x.annotation <> None || constant_default d || loop || Ast_walk.exists_expr reads d then d
       else begin
         made := (x, default_var path f.fname x.name, d) :: !made;
         A.mk (A.Name omitted) d.loc

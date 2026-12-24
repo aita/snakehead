@@ -20,6 +20,7 @@ and the checker makes a call of f one of $cached_f, with how the call gives its 
 from __future__ import annotations
 
 from ctxmgr import contains_yield
+from made import path
 from pyast import (
     AnnAssign,
     Arg,
@@ -319,7 +320,7 @@ def lookup(
 
 def method_key(c: str, name: str) -> str:
     """The name $cached_ and the others are given for a method of a class."""
-    return f"method_{len(c.encode('utf-8'))}_{c}_{name}"
+    return path([c, name])
 
 
 def expand_method(

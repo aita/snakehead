@@ -20,6 +20,7 @@ from ast_map import map_block, map_blocks
 from ast_names import assigned_names, binding_sites, main_guard, scope_bindings
 from ast_walk import blocks, children, own_exprs, target_names
 from ctxmgr import Facts, Used, after_doc, contains_yield, import_at, import_one
+from made import DECORATED, made
 from pyast import (
     AnnAssign,
     Arg,
@@ -299,14 +300,17 @@ class Rewriter:
         self.after_class: list[Stmt] = []  # what the decorated methods of the class being read leave for after it
 
     def fresh(self, name: str) -> str:
+        return self.fresh_part([name])
+
+    def fresh_part(self, parts: list[str]) -> str:
+        """A name made of a function, or of parts of it."""
         used = Used(self.whole) if self.used is None else self.used
         self.used = used
-        base = "_decorated_" + name
-        n = base
+        n = made(DECORATED, parts)
         k = 1
         while n in used.names:
             k += 1
-            n = f"{base}_{k}"
+            n = made(DECORATED, parts + [str(k)])
         used.names[n] = True
         return n
 
@@ -366,14 +370,14 @@ class Rewriter:
 
     # -- a decorated function --
 
-    def arguments(self, name: str, d: Expr, shape: Shape) -> Held:
+    def arguments(self, of: list[str], d: Expr, shape: Shape) -> Held:
         out = Held()
         # (their place is the decorator's end, its start being the wrapper's; after the wrapper, whose uses are else
         # taken for theirs)
         after = Loc(d.loc.end_line, d.loc.end_col, d.loc.end_line, d.loc.end_col)
         used = [g for g in shape.given if uses(g.name, shape.wrapping.wrapper.body)]
         for g in used:
-            x = self.fresh(f"{name}_{g.name}")
+            x = self.fresh_part(of + [g.name])
             out.names[g.name] = x
             out.sets.append(Stmt(AnnAssign(name_expr(x, after), g.annotation, g.value, True), after))
         # (one of another type than a number, a str or a bool, `str | None`: read into a local of the wrapper first,
@@ -383,7 +387,7 @@ class Rewriter:
                 case Name("int" | "float" | "str" | "bool"):
                     pass
                 case _:
-                    l = self.fresh(f"{name}_{g.name}")
+                    l = self.fresh_part(of + [g.name])
                     out.locals.append(Local(l, out.names[g.name], g.annotation))
                     out.names[g.name] = l
         return out
@@ -483,7 +487,7 @@ class Rewriter:
             d = ds[i]
             w = shapes[i].wrapping
             name = f.name if i == 0 else self.fresh(f.name)
-            held = self.arguments(f.name, d, shapes[i])
+            held = self.arguments([f.name], d, shapes[i])
             g = Expansion(w, held.names, target, shown, below).function(name, d.loc, self.fresh, self.copy())
             self.source(name, d.loc.line, w.wrapper.name)
             if not w.spec:
@@ -557,7 +561,7 @@ class Rewriter:
             w = shapes[i].wrapping
             name = f.name if i == 0 else self.own(cname, f.name)
             self.check_count(w, d, under.args, f"{cname}.{f.name}")
-            held = self.arguments(f"{cname}_{f.name}", d, shapes[i])
+            held = self.arguments([cname, f.name], d, shapes[i])
             made = expand_method(w, held.names, cname, target, shown, under, name, d.loc, self.fresh, self.copy())
             g = held.with_locals(made, d.loc)
             self.source(name, d.loc.line, w.wrapper.name)
@@ -635,7 +639,7 @@ class Rewriter:
             raise SourceError(d, what + ": put the class at the module's top")
         if f.name.startswith("__"):
             raise SourceError(d, f"functools.cache on {f.name} is not supported yet")
-        impl = f"_cached_{self.stem}_{memo.method_key(within.name, f.name).removeprefix('method_')}"
+        impl = f"_cached_{self.stem}_{len(within.name.encode('utf-8'))}_{within.name}_{f.name}"
         self.source(impl, at.line, f.name)
         here, after = memo.expand_method(size, f, within.name, impl, at, self.cache_info(), d)
         self.after_class.extend(after)

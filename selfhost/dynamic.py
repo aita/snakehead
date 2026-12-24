@@ -14,9 +14,10 @@
 from __future__ import annotations
 
 from ast_map import Mapper, map_blocks
-from ast_names import Names, add_all, handler_names
+from ast_names import Names, add_all, handler_names, pattern_names
 from ast_walk import blocks, children, own_exprs, target_names
 from ctxmgr import is_doc
+from dynamic_classes import BuiltIns, Defaults, Enums, any_type, class_attr, named_tuples
 from pyast import (
     NO_LOC,
     Alias,
@@ -97,11 +98,7 @@ RESULTS = {
     "__float__": "float",
 }
 EXCEPTIONS = ["Error", "Exception", "Warning", "Exit", "Interrupt", "Iteration"]
-ENUMS = ["Enum", "IntEnum", "StrEnum", "Flag", "IntFlag"]
-
-
-def any_type(loc: Loc) -> Expr:
-    return name_expr("Any", loc)
+FLAGS = ["Flag", "IntFlag"]  # Enums whose members are values of the compiler's own
 
 
 def none(loc: Loc) -> Expr:
@@ -174,8 +171,15 @@ class Scan:
             case For(t, it):
                 self.assign(target_names(t))
                 self.expr(it)
-            case While(c) | If(c) | ExprStmt(c) | Match(c):
+            case While(c) | If(c) | ExprStmt(c):
                 self.expr(c)
+            case Match(subject, cases):
+                self.expr(subject)
+                for k in cases:
+                    self.assign(pattern_names(k.pattern))
+                    self.expr(k.guard)
+                    self.block(k.body)
+                return
             case With(items, _):
                 for i in items:
                     self.expr(i.context)
@@ -615,12 +619,6 @@ def class_def(c: ClassDef) -> ClassDef:
 # -- class attributes ---------------------------------------------------------------------------------------------------
 
 
-def class_attr(cname: str, name: str) -> str:
-    """The module variable of a class's attribute (class C: x = 1), which the VM finds by the object's class and its
-    bases, so that a subclass's own value is read."""
-    return f"_dyncls_{cname}__{name}"
-
-
 class Attributes:
     """A value may read the attributes before it (b = a)."""
 
@@ -636,6 +634,33 @@ class Attributes:
                 return x
 
 
+    def own(self, x: Expr) -> bool:
+        """The class's own name in a value (outside a function in it, which runs later)."""
+        match x.e:
+            case Lambda() | GeneratorExp():
+                return False
+            case Name(n):
+                return n == self.cname and n not in self.seen
+            case _:
+                return any(self.own(y) for y in children(x))
+
+    def check(self, name: str, value: Expr, loc: Loc, before: list[Stmt]) -> None:
+        if self.own(value) and not any(binds(self.cname, s) for s in before):
+            what = "is bound only when its class statement ends: CPython raises NameError here"
+            raise SourceError(loc, f"{self.cname} {what} (set {self.cname}.{name} after the class)")
+
+
+def binds(name: str, s: Stmt) -> bool:
+    """Whether a def, a class or an import binds the name."""
+    match s.s:
+        case FunctionDef(n) | ClassDef(n):
+            return n == name
+        case Import(names) | ImportFrom(_, names):
+            return any(a.name == "*" or (a.name if a.asname is None else a.asname) == name for a in names)
+        case _:
+            return any(binds(name, t) for b in blocks(s) for t in b)
+
+
 def is_none(x: Expr) -> bool:
     match x.e:
         case Constant("None"):
@@ -646,10 +671,10 @@ def is_none(x: Expr) -> bool:
 
 def class_attrs(ss: list[Stmt]) -> list[Stmt]:
     out: list[Stmt] = []
-    for s in ss:
+    for i, s in enumerate(ss):
         match s.s:
-            # (an Enum's assignments are its members)
-            case ClassDef() as c if not any(base_name(b) in ENUMS for b in c.bases):
+            # (a Flag's assignments are its members)
+            case ClassDef() as c if not any(base_name(b) in FLAGS for b in c.bases):
                 rest: list[Stmt] = []
                 after: list[Stmt] = []
                 values = Attributes(c.name)
@@ -660,6 +685,7 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
                                 # (looked up as a method it would not be found, and the operation go on without it)
                                 what = "in a class (the operation taken away) is not supported yet"
                                 raise SourceError(t.loc, f"{n} = None {what}")
+                            values.check(n, v, t.loc, ss[:i])
                             value = Mapper(values.expr).expr(v)
                             after.append(Stmt(Assign([name_expr(class_attr(c.name, n), t.loc)], value), t.loc))
                             values.seen[n] = True
@@ -734,7 +760,11 @@ def imports(module_name: str, name: str, ss: list[Stmt]) -> bool:
 
 def module(ss: list[Stmt], known: list[str]) -> list[Stmt]:
     """`known`: the variables a REPL's program has beside those it assigns."""
-    whole = class_attrs(ss)
+    given, tuples = named_tuples(ss)
+    built_ins = BuiltIns(known)
+    body = built_ins.module(Enums().module(given))
+    defaults = Defaults()
+    whole = class_attrs(defaults.block([], body, False))
     declared = known + [n for n in to_declare([], whole) if n not in known]
     body = Loops(declared).block(nested(whole))
     # the declarations after the docstring and the imports at the top
@@ -743,18 +773,26 @@ def module(ss: list[Stmt], known: list[str]) -> list[Stmt]:
         top += 1
     # at line 0: the REPL compiles a chunk's lines only, and must not set a global again
     at = Loc(0, body[top].loc.col, 0, body[top].loc.end_col) if top < len(body) else NO_LOC
-    genexp = has_genexp(ss)
+    genexp = has_genexp(whole)
     wanted = [("typing", "Any")]
     if genexp or has_generator(whole):
         wanted.append(("collections.abc", "Iterator"))
     if genexp:
         wanted.append(("collections.abc", "Callable"))
+    if defaults.needs_field:
+        wanted.append(("dataclasses", "field"))
     out = body[:top]
-    for m, n in wanted:
-        if not imports(m, n, whole):
-            out.append(Stmt(ImportFrom(m, [Alias(n, None, at)], 0), at))
+    out.extend(imported(wanted, whole, at))
+    out.extend(built_ins.imports())
+    if tuples:
+        out.extend(imported([("typing", "NamedTuple")], whole, at))
     out.extend([declaration(at, n, none(at)) for n in declared])
     return out + body[top:]
+
+
+def imported(wanted: list[tuple[str, str]], ss: list[Stmt], at: Loc) -> list[Stmt]:
+    """The imports of these names the module has not."""
+    return [Stmt(ImportFrom(m, [Alias(n, None, at)], 0), at) for m, n in wanted if not imports(m, n, ss)]
 
 
 def is_import(s: Stmt) -> bool:
