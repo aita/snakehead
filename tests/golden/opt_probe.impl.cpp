@@ -179,7 +179,7 @@ void paired(snakehead::list<snakehead::str> ws)
         snakehead::shadow::root<4>(snk_roots_, snk_held_2);
         auto& [i, w] = snk_held_2;
         snk_h_count48_16 += 1;
-        std::pair<snakehead::Int, snakehead::str> key = std::pair<snakehead::Int, snakehead::str>{static_cast<std::int64_t>(i.low_bits() & 1ULL),
+        std::pair<snakehead::Int, snakehead::str> key = std::pair<snakehead::Int, snakehead::str>{snakehead::mod64(i.value(), 2),
                                                                                                   w};
         snakehead::shadow::root<5>(snk_roots_, key);
         n.add_or(key, 5, 1);
@@ -188,8 +188,8 @@ void paired(snakehead::list<snakehead::str> ws)
         snakehead::shadow::root<5>(snk_roots_, key);
         snakehead::shadow::unroot<5>(snk_roots_);
         t.set(std::pair<snakehead::str, std::pair<snakehead::Int,
-              bool>>{w, std::pair<snakehead::Int, bool>{static_cast<std::int64_t>(i.low_bits() & 1ULL), i > 2}},
-              t.get(std::pair<snakehead::str, std::pair<snakehead::Int, bool>>{w, std::pair<snakehead::Int, bool>{static_cast<std::int64_t>(i.low_bits() & 1ULL), i > 2}}, "") + w);
+              bool>>{w, std::pair<snakehead::Int, bool>{snakehead::mod64(i.value(), 2), i > 2}},
+              t.get(std::pair<snakehead::str, std::pair<snakehead::Int, bool>>{w, std::pair<snakehead::Int, bool>{snakehead::mod64(i.value(), 2), i > 2}}, "") + w);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(n, t);

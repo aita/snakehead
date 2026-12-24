@@ -114,53 +114,53 @@ file csv._core.impl.cpp ../../stdlib/csv/_core.py
 492 183 field = "".join(chars)
 497 184 if wrap and quote is not None:
 498 185 field = quote + field + quote
-502 186 out.append(field)
-506 150 field = fields[i]
-508 151 wrap = quoted[i]
-509 152 if not field and delimiter == " " and d.skipinitialspace:
-510 153 if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-512 154 raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
-515 155 wrap = True
-517 156 special = False
-520 157 for c in field:
-526 158 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
-530 159 special = True
-531 160 break
-537 161 if special:
-538 162 chars: list[str] = []
-540 163 for c in field:
-546 164 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
-550 165 want_escape = False
-551 166 if d.quoting == QUOTE_NONE:
-552 167 want_escape = True
-554 169 if c == quote:
-556 170 if d.doublequote:
-557 171 chars.append(c)
-559 173 want_escape = True
-561 174 elif c == escape:
-563 175 want_escape = True
-565 176 if not want_escape:
-566 177 wrap = True
-569 178 if want_escape:
-570 179 if escape is None:
-572 180 raise Error("need to escape, but no escapechar set")
-575 181 chars.append(escape)
-581 182 chars.append(c)
-584 183 field = "".join(chars)
-589 184 if wrap and quote is not None:
-590 185 field = quote + field + quote
-594 186 out.append(field)
-598 187 line = delimiter.join(out)
-603 189 if len(fields) > 0 and not line:
-604 190 if d.quoting == QUOTE_NONE or (
-605 191 nulls[len(nulls) - 1] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-608 192 raise Error("single empty field record must be quoted")
-611 193 if quote is not None:
-612 194 line = quote + quote
-622 195 return line + terminator
-626 42 _dialects: dict[str, Dialect] = {
-630 130 _limit: list[int] = [131072]
-634 42 _dialects: dict[str, Dialect] = {
+503 186 out.append(field)
+507 150 field = fields[i]
+509 151 wrap = quoted[i]
+510 152 if not field and delimiter == " " and d.skipinitialspace:
+511 153 if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+513 154 raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
+516 155 wrap = True
+518 156 special = False
+521 157 for c in field:
+527 158 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
+531 159 special = True
+532 160 break
+538 161 if special:
+539 162 chars: list[str] = []
+541 163 for c in field:
+547 164 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
+551 165 want_escape = False
+552 166 if d.quoting == QUOTE_NONE:
+553 167 want_escape = True
+555 169 if c == quote:
+557 170 if d.doublequote:
+558 171 chars.append(c)
+560 173 want_escape = True
+562 174 elif c == escape:
+564 175 want_escape = True
+566 176 if not want_escape:
+567 177 wrap = True
+570 178 if want_escape:
+571 179 if escape is None:
+573 180 raise Error("need to escape, but no escapechar set")
+576 181 chars.append(escape)
+582 182 chars.append(c)
+585 183 field = "".join(chars)
+590 184 if wrap and quote is not None:
+591 185 field = quote + field + quote
+596 186 out.append(field)
+600 187 line = delimiter.join(out)
+605 189 if len(fields) > 0 and not line:
+606 190 if d.quoting == QUOTE_NONE or (
+607 191 nulls[len(nulls) - 1] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+610 192 raise Error("single empty field record must be quoted")
+613 193 if quote is not None:
+614 194 line = quote + quote
+624 195 return line + terminator
+628 42 _dialects: dict[str, Dialect] = {
+632 130 _limit: list[int] = [131072]
+636 42 _dialects: dict[str, Dialect] = {
 file csv._writer.cppm ../../stdlib/csv/_writer.py
 26 17 class Writer:
 file csv._writer.impl.cpp ../../stdlib/csv/_writer.py

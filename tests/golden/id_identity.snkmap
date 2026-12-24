@@ -40,17 +40,17 @@ l 185 187
 202 42 ids = [id(x) for x in keep]
 214 43 below.clear()
 216 44 total = 0
-218 45 for i in range(300):
-224 46 junk = [Node(j) for j in range(i % 40)]
-243 47 total += len(junk)
-246 48 same = True
-250 49 for k in range(len(keep)):
-273 50 if id(keep[k]) != ids[k]:
-274 51 same = False
-281 49 for k in range(len(keep)):
-285 50 if id(keep[k]) != ids[k]:
-286 51 same = False
-293 52 print(same, total, len(set(ids)), len(below))
-f 98 304 15 main
-307 55 main()
-f 308 315 1 <module>
+217 45 for i in range(300):
+223 46 junk = [Node(j) for j in range(i % 40)]
+242 47 total += len(junk)
+245 48 same = True
+249 49 for k in range(len(keep)):
+272 50 if id(keep[k]) != ids[k]:
+273 51 same = False
+280 49 for k in range(len(keep)):
+284 50 if id(keep[k]) != ids[k]:
+285 51 same = False
+292 52 print(same, total, len(set(ids)), len(below))
+f 98 302 15 main
+305 55 main()
+f 306 313 1 <module>

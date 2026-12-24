@@ -496,7 +496,8 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
             snakehead::shadow::unroot<14>(snk_roots_);
             if (wrap && quote.index() != 1) {
                 snakehead::shadow::root<13>(snk_roots_,
-                                            field = *std::get_if<0>(&quote) + field + *std::get_if<0>(&quote));
+                                            field = snakehead::format(*std::get_if<0>(&quote), field, *std::get_if<0>(&quote)));
+                snakehead::shadow::root<13>(snk_roots_, field);
                 snakehead::shadow::root<6>(snk_roots_, quote);
             }
             out_.append(field);
@@ -588,7 +589,8 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
             snakehead::shadow::unroot<14>(snk_roots_);
             if (wrap && quote.index() != 1) {
                 snakehead::shadow::root<13>(snk_roots_,
-                                            field = *std::get_if<0>(&quote) + field + *std::get_if<0>(&quote));
+                                            field = snakehead::format(*std::get_if<0>(&quote), field, *std::get_if<0>(&quote)));
+                snakehead::shadow::root<13>(snk_roots_, field);
                 snakehead::shadow::root<6>(snk_roots_, quote);
             }
             out_.append(field);

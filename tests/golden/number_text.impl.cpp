@@ -201,7 +201,7 @@ void texts()
     snakehead::shadow::root<1>(snk_roots_, t);
     {
         auto&& snk_held_2 = snakehead::list<snakehead::str>{middle, middle + ".0",
-                                                            middle + "." + snakehead::str("0") * 400 + "1",
+                                                            snakehead::format(middle, ".", snakehead::str("0") * 400, "1"),
                                                             "9007199254740992." + snakehead::str("9") * 800,
                                                             "9007199254740995",
                                                             "2.4703282292062327e-324",
@@ -210,14 +210,15 @@ void texts()
                                                             "1.7976931348623159e308", "1e400",
                                                             "1e-400",
                                                             snakehead::str("0") * 500 + "1.5",
-                                                            "1" + snakehead::str("0") * 400 + "e-400",
-                                                            "0." + snakehead::str("0") * 400 + "1e401",
+                                                            snakehead::format("1", snakehead::str("0") * 400, "e-400"),
+                                                            snakehead::format("0.", snakehead::str("0") * 400, "1e401"),
                                                             "1_000.5e1_0", " -Infinity ", "+nan",
                                                             "1e99999999999999999999",
                                                             "0e99999999999999999999",
                                                             "123456789012345678901234567890", ".5",
                                                             "5.", "1.e3"};
         snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<0>(snk_roots_, middle);
         snakehead::shadow::safe_point();
         for (snakehead::str t_item_1 : snk_held_2) {
             snakehead::shadow::root<3>(snk_roots_, t_item_1);

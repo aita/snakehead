@@ -76,25 +76,25 @@ f 229 234 64 bools
 739 94 print(LOG)
 f 238 741 68 main
 745 100 def more() -> None:
-759 102 LOG.clear()
-762 103 a, b, c = K(1), K(2), K(3)
-771 104 d = {a: 1, b: 2}
-773 105 s = {a, b}
-776 106 print(d.get(a, 0), COUNT["n"], d.get(c, 0), COUNT["n"], len(LOG))
-794 107 print(len(LOG), a in s, len(LOG), b in d, len(LOG), a == b, len(LOG), a != b, len(LOG))
-818 108 print(ints(len(LOG), len(s | {c}), len(LOG)), ints(d.setdefault(c, 5), len(LOG), d.setdefault(c, 6)))
-843 109 print(ints(len(LOG), len([x for x in s_of(a, b)]), len(LOG)))
-863 110 print(len(LOG) + len(str(a)) * 1000 + len(LOG), len(LOG) - len(f"{b}") - len(LOG) * 1000)
-896 111 print(bools({a: 1} == {a: 1}, len(LOG), {a: a} == {a: b}, len(LOG)), bools([a] == [b], len(LOG), (a, 1) == (a, 1), len(LOG)))
-925 112 print(ints(d.pop(c, 9), len(LOG), d.pop(c, 9)), len({a, b, c}), len(LOG), len({a: 1, b: 2}), len(LOG))
-951 113 print(LOG)
-f 746 953 100 more
-956 116 def s_of(a: K, b: K) -> list[int]:
-961 117 return [a.n, b.n]
-f 957 962 116 s_of
-965 6 LOG: list[str] = []
-972 7 COUNT: dict[str, int] = {"n": 0}
-974 97 main()
-976 120 more()
-f 966 978 1 <module>
-981 6 LOG: list[str] = []
+758 102 LOG.clear()
+761 103 a, b, c = K(1), K(2), K(3)
+770 104 d = {a: 1, b: 2}
+772 105 s = {a, b}
+775 106 print(d.get(a, 0), COUNT["n"], d.get(c, 0), COUNT["n"], len(LOG))
+793 107 print(len(LOG), a in s, len(LOG), b in d, len(LOG), a == b, len(LOG), a != b, len(LOG))
+817 108 print(ints(len(LOG), len(s | {c}), len(LOG)), ints(d.setdefault(c, 5), len(LOG), d.setdefault(c, 6)))
+842 109 print(ints(len(LOG), len([x for x in s_of(a, b)]), len(LOG)))
+862 110 print(len(LOG) + len(str(a)) * 1000 + len(LOG), len(LOG) - len(f"{b}") - len(LOG) * 1000)
+884 111 print(bools({a: 1} == {a: 1}, len(LOG), {a: a} == {a: b}, len(LOG)), bools([a] == [b], len(LOG), (a, 1) == (a, 1), len(LOG)))
+913 112 print(ints(d.pop(c, 9), len(LOG), d.pop(c, 9)), len({a, b, c}), len(LOG), len({a: 1, b: 2}), len(LOG))
+939 113 print(LOG)
+f 746 941 100 more
+944 116 def s_of(a: K, b: K) -> list[int]:
+949 117 return [a.n, b.n]
+f 945 950 116 s_of
+953 6 LOG: list[str] = []
+960 7 COUNT: dict[str, int] = {"n": 0}
+962 97 main()
+964 120 more()
+f 954 966 1 <module>
+969 6 LOG: list[str] = []

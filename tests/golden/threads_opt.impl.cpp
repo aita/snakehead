@@ -203,7 +203,7 @@ void reads(Counter* c, snakehead::list<snakehead::Int> out_, snakehead::Int k)
     SNK_ROOTS(depth_.context(), decltype(c), decltype(out_), decltype(k), snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::shadow::ErasedWide, snakehead::list<snakehead::str>,
+              snakehead::shadow::ErasedWide, snakehead::list<snakehead::str>,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::shadow::root<1>(snk_roots_, out_);
@@ -260,27 +260,25 @@ void reads(Counter* c, snakehead::list<snakehead::Int> out_, snakehead::Int k)
             }
             snakehead::Int tmp_1 = snk_h_sum_of_comp_52_21 + snk_h_max_of_comp_52_64;
             snakehead::shadow::root<10>(snk_roots_, tmp_1);
-            snakehead::Int snk_h_len_of_comp_52_99 = 0;
-            snakehead::shadow::root<11>(snk_roots_, snk_h_len_of_comp_52_99);
+            std::int64_t snk_h_len_of_comp_52_99 = 0;
             {
                 auto snk_held_10 = snakehead::load_global(::snk::threads_opt::WORDS);
-                snakehead::shadow::root<12>(snk_roots_, snk_held_10);
+                snakehead::shadow::root<11>(snk_roots_, snk_held_10);
                 for (snakehead::str snk_h_v_ZuZu52_99 : snk_held_10) {
-                    snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(52);
-                    snakehead::shadow::root<11>(snk_roots_,
-                                                snk_h_len_of_comp_52_99 = snakehead::own::add<1>(snk_h_len_of_comp_52_99, snakehead::Int(1)));
+                    snk_h_len_of_comp_52_99 += 1;
                 }
             }
-            out_.set_asked(out_own_1, k, snakehead::own::add<1>(tmp_1, snk_h_len_of_comp_52_99));
+            out_.set_asked(out_own_1, k,
+                           snakehead::own::add<1>(tmp_1, snakehead::small(snk_h_len_of_comp_52_99)));
             // L53: assert sorted([w for w in WORDS])[0] == "a"
             snakehead::list<snakehead::str> snk_h_comp_53_22;
-            snakehead::shadow::root<13>(snk_roots_, snk_h_comp_53_22);
+            snakehead::shadow::root<12>(snk_roots_, snk_h_comp_53_22);
             {
                 auto snk_held_11 = snakehead::load_global(::snk::threads_opt::WORDS);
-                snakehead::shadow::root<14>(snk_roots_, snk_held_11);
+                snakehead::shadow::root<13>(snk_roots_, snk_held_11);
                 for (snakehead::str snk_h_v_w_53_22 : snk_held_11) {
-                    snakehead::shadow::root<15>(snk_roots_, snk_h_v_w_53_22);
+                    snakehead::shadow::root<14>(snk_roots_, snk_h_v_w_53_22);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(53);
                     snk_h_comp_53_22.append(snk_h_v_w_53_22);
@@ -291,16 +289,16 @@ void reads(Counter* c, snakehead::list<snakehead::Int> out_, snakehead::Int k)
                 snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
                 SNK_CHECK(53);
             }
-            snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::shadow::unroot<12>(snk_roots_);
             // L54: assert c.shown().startswith("counter: 1 ")
             snakehead::str shown_1 = c->shown();
-            snakehead::shadow::root<16>(snk_roots_, shown_1);
+            snakehead::shadow::root<15>(snk_roots_, shown_1);
             SNK_CHECK(54);
             if (!shown_1.startswith("counter: 1 ")) {
                 snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
                 SNK_CHECK(54);
             }
-            snakehead::shadow::unroot<16>(snk_roots_);
+            snakehead::shadow::unroot<15>(snk_roots_);
         }
     }
 }
