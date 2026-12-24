@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: MIT
 // A message of the runtime put together in an array (the runtime's own, not installed): over
-// snakehead/core/message.hpp, whose header the units include before it.
+// snakehead/core/message.hpp.
 #pragma once
+
+#ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <cstddef>
+#include <cstdint>
+#include <string_view>
+#include <type_traits>
+
+#include "snakehead/core/message.hpp"
+#endif
 
 namespace snakehead::detail {
 
@@ -21,14 +30,13 @@ struct Start {
 };
 inline void put(snk_message& to, Start s)
 {
-    std::size_t n = s.text.size() < s.most ? s.text.size() : s.most;
-    while (n > 0 && n < s.text.size() && (static_cast<unsigned char>(s.text[n]) & 0xC0) == 0x80)
-        --n;
-    put(to, s.text.substr(0, n));
+    put(to, s.text.size() <= s.most ? s.text : s.text.substr(0, snk_message_cut(s.text.data(), s.most)));
 }
 inline void put(snk_message& to, Hex h) { snk_message_hex(&to, h.value, h.digits); }
 template <class T>
-    requires(std::is_integral_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, char>)
+inline constexpr bool is_message_number = std::is_integral_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, char>;
+template <class T>
+    requires(is_message_number<T>)
 void put(snk_message& to, T v)
 {
     if constexpr (std::is_signed_v<T>)
@@ -36,6 +44,10 @@ void put(snk_message& to, T v)
     else
         snk_message_unsigned(&to, v);
 }
+// anything else (a bool, a double, an enumeration) would be converted to a char and written as one byte
+template <class T>
+    requires(!is_message_number<T> && !std::is_convertible_v<const T&, std::string_view>)
+void put(snk_message& to, const T& v) = delete;
 
 // The parts, one after another, into the array: how many bytes, as many as fit; a NUL follows.
 template <class... Parts>

@@ -16,6 +16,9 @@ struct snk_message {
     size_t size;
     bool full;
 };
+// Where a text cut to its first n bytes ends, n less than its size: n, or before the character the cut would halve.
+// (Bytes that are no UTF-8, as of a path in an old encoding, are cut at n.)
+SNK_OUT size_t snk_message_cut(const char* t, size_t n);
 SNK_OUT snk_message snk_message_on(char* out, size_t room);
 SNK_OUT void snk_message_text(snk_message* to, const char* t, size_t n);   // UTF-8
 SNK_OUT void snk_message_unsigned(snk_message* to, uint64_t v);
