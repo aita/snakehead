@@ -575,6 +575,12 @@ SUITES: dict[str, Suite] = {
             "TestArrayWrites.test_char_write",
         ], "needs array"),
     }),
+    "quopri": Suite(["test_quopri.py"], changes=[
+        # (the decorator runs each test a second time with CPython's Python functions)
+        (r"(?ms)^def withpythonimplementation.*?(?=^class )", ""), (r"(?m)^\s*@withpythonimplementation\n", ""),
+        (r"(?m)^import sys, io, subprocess$", "")], not_run={
+        **dict.fromkeys(["QuopriTestCase.test_encode", "QuopriTestCase.test_decode"], "needs io (files)"),
+        **dict.fromkeys(["QuopriTestCase.test_scriptencode", "QuopriTestCase.test_scriptdecode"], "runs the script")}),
     "posixpath": Suite(["test_posixpath.py"], rewrite=of_str),
     "getopt": Suite(["test_getopt.py"], changes=[
         # a program has no environment, and no option string of the module begins with '-'
@@ -603,6 +609,7 @@ SUITES: dict[str, Suite] = {
     "binascii": Suite(["test_binascii.py"], changes=[
         (r"(?m)^import array$", ""), (r"(?ms)^class ArrayBinASCIITest.*?(?=^class ChecksumBigBufferTestCase)", ""),
         (r"self\.type2test\(", "bytes("), (r"(?m)^    type2test = bytes$", ""),
+        (r"(?m)^        type2test = self\.type2test$", ""), (r"\btype2test\(", "bytes("),
         (r"\n    rawdata \+= ", " + ")], rewrite=typed_asserts, not_run={
         **{f"BinASCIITest.test_{name}": RE for name in ("base64_strict_mode", "base64_excess_data", "base64errors")},
         **{f"BinASCIITest.test_{name}": "uses the module as a value" for name in (
@@ -611,8 +618,9 @@ SUITES: dict[str, Suite] = {
         "BinASCIITest.test_exceptions": "the unittest of these tests has no assertIsSubclass",
         "BinASCIITest.test_c_contiguity": "memoryview",
         "ChecksumBigBufferTestCase.test_big_buffer": "needs gigabytes",
-        **{f"BinASCIITest.test_{name}": "uu, quoted-printable and crc_hqx are not in the module" for name in (
-            "uu", "b2a_roundtrip", "crc_hqx", "qp", "b2a_qp_a2b_qp_round_trip", "empty_string")}}),
+        "BinASCIITest.test_b2a_qp_a2b_qp_round_trip": "needs hypothesis",
+        **{f"BinASCIITest.test_{name}": "uu and crc_hqx are not in the module" for name in (
+            "uu", "b2a_roundtrip", "crc_hqx", "empty_string")}}),
     "keyword": Suite(["test_keyword.py"], {
         "Test_iskeyword.test_none_value_is_not_a_keyword": "a call that is an error when compiling (a str is taken)",
         **dict.fromkeys(("Test_iskeyword.test_changing_the_kwlist_does_not_affect_iskeyword",

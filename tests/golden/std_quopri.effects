@@ -1,0 +1,17 @@
+[../../stdlib/binascii.py]
+_values: may raise IndexError; may allocate: line 36 allocates a list
+_crc_table: noraise; may allocate: line 174 allocates a list
+a2b_qp: may raise IndexError, ValueError; may allocate: line 196 allocates a bytearray
+_hex_value: noraise; noalloc
+_must_quote: may raise IndexError; may allocate: line 246 makes an int that has no range (`at` is a parameter of plain int), which may be a big int, which allocates
+_quoted: may raise ValueError, IndexError; may allocate: line 253 grows a bytearray, which can allocate
+_soft_break: may raise ValueError; may allocate: line 259 grows a bytearray, which can allocate
+b2a_qp: may raise IndexError, ValueError, KeyError; may allocate: line 270 makes an int that has no range (`data.find(b"\n")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$init: may raise IndexError; may allocate: line 42 calls _values, which allocates a list (line 36)
+[../../stdlib/quopri.py]
+encodestring: may raise IndexError, ValueError, KeyError; may allocate: line 20 calls b2a_qp, which makes an int that has no range (`data.find(b"\n")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 270)
+decodestring: may raise IndexError, ValueError; may allocate: line 25 calls a2b_qp, which allocates a bytearray (line 196)
+$init: may raise IndexError; may allocate: line 13 calls $init, which calls _values, which allocates a list (line 36)
+[std_quopri.py]
+$init: may raise IndexError, UnicodeEncodeError, ValueError, KeyError; may allocate: line 2 calls $init, which calls _values, which allocates a list (line 36)
+$start: may raise IndexError, UnicodeEncodeError, ValueError, KeyError; may allocate: line 2 calls $init, which calls $init, which calls _values, which allocates a list (line 36)

@@ -236,8 +236,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `keyword`: `kwlist`, `softkwlist`, `iskeyword` and `issoftkeyword` of a str.
     `tests/cases/std_keyword.py`; 6 of the 11 tests of `test_keyword.py`.
   - `binascii`: `hexlify`/`b2a_hex` (a str `sep`), `unhexlify`/`a2b_hex`, `b2a_base64`,
-    `a2b_base64` (with `strict_mode`) and `crc32`, of bytes only; `Error` and `Incomplete`; the
-    messages of CPython 3.14's `binascii.c`. `tests/cases/std_binascii.py`; 7 of the 24
+    `a2b_base64` (with `strict_mode`), `a2b_qp`, `b2a_qp` and `crc32`, of bytes only; `Error` and `Incomplete`; the
+    messages of CPython 3.14's `binascii.c`. `tests/cases/std_binascii.py`; 8 of the 24
     tests of `test_binascii.py`'s class of bytes.
   - `base64` (CPython 3.14's, typed): base64 (standard, URL-safe, `altchars`, `validate`), base32,
     base32hex, base16, base85, `encodebytes` and `decodebytes`. Bytes only: a str is not decoded
@@ -275,6 +275,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `queue` (CPython 3.14's, typed): `Queue`, `LifoQueue`, `SimpleQueue`, `Empty`, `Full` and
     `ShutDown`, between threads; it needs `threading`, so the register VM does not run it.
     `tests/cases/std_queue.py`.
+  - `quopri` (CPython 3.14's, typed): `encodestring` and `decodestring` of bytes, over
+    `binascii`'s `a2b_qp` and `b2a_qp`. `tests/cases/std_quopri.py`; 7 of the 11 tests of
+    `test_quopri.py`.
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
     `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
     `line`), written in the module after CPython 3.14's `StackSummary.format` and
@@ -522,7 +525,7 @@ module was the root.
 | `struct` | `calcsize`, `error`, `Struct(format).size` (a `stdlib/` module) | constant formats only, once the calls below are there | `pack`, `unpack`, `unpack_from`, `pack_into`, `iter_unpack` (the compiler writes a constant format's reads and writes) | formats known only when running |
 | `colorsys` | the six conversions | floats | | |
 | `keyword` | `kwlist`, `softkwlist`, `iskeyword`, `issoftkeyword` | of a str | | |
-| `binascii` | `hexlify`, `b2a_hex`, `unhexlify`, `a2b_hex`, `b2a_base64`, `a2b_base64`, `crc32`, `Error`, `Incomplete` | of bytes only | str and bytearray arguments | uu, quoted-printable, `crc_hqx` |
+| `binascii` | `hexlify`, `b2a_hex`, `unhexlify`, `a2b_hex`, `b2a_base64`, `a2b_base64`, `crc32`, `a2b_qp`, `b2a_qp`, `Error`, `Incomplete` | of bytes only | str and bytearray arguments | uu, `crc_hqx` |
 | `base64` | `b64encode`, `b64decode`, the standard, URL-safe, base32, base32hex, base16 and base85 forms, `encodebytes`, `decodebytes` | of bytes only; empty `altchars`/`map01` for None | `bytes \| None`, str or bytearray arguments (not yet written) | `a85encode`, `a85decode`, z85, `encode`/`decode` of files, the command line |
 | `posixpath` | `join`, `split`, `splitext`, `splitroot`, `splitdrive`, `basename`, `dirname`, `normpath`, `normcase`, `isabs`, `commonpath`, `commonprefix`, the constants | of str; `commonpath` and `commonprefix` take a list | `bytes` or `os.PathLike` paths (a bytes in a union) | `relpath`, `abspath`, `realpath`, `expanduser`, `expandvars`, and whatever asks a file system (a program has none) |
 | `getopt` | `getopt`, `gnu_getopt`, `GetoptError` | `longopts` is a list; `GetoptError` by that name | an alias of a class in `except` (`error`) | return in order (a leading `-`), `POSIXLY_CORRECT`, translated messages |
@@ -530,6 +533,7 @@ module was the root.
 | `csv` | `reader`, `writer`, `DictReader`, `DictWriter`, `register_dialect`, `get_dialect`, `list_dialects`, `field_size_limit`, `Error` | some 1 to 3 times CPython's time (reading quoted fields 2.4x, `writerow` of each row 1.5x to 2.8x); a dialect is a name; `reader` has no `line_num`; a field is a str (no float or None by the quoting); `writer.writerows` takes lists of strs; `DictReader` has no `fieldnames`; a short row without `restval`, a long row (no `restkey`), and reading with `QUOTE_NONNUMERIC`, `QUOTE_STRINGS` or `QUOTE_NOTNULL` are `csv.Error` where CPython gives None, a list or floats; `DictWriter` takes values of one type among str, int, float, bool | `next()` of a class with `__next__`; a method returning a dict iterator beside dynamic code (C++) | `Sniffer`, `Dialect` classes to derive from |
 | `ipaddress` | `IPv4Address`, `IPv6Address`, `ip_address`, `AddressValueError` | no `int()` of an address and no `__format__`; a result of `ip_address` (a union) is narrowed with `isinstance` before `==`, `+`, sorting or keying a dict | `int()` of a class with `__int__`; `==`, operators and dict keys of a union of classes | `IPv4Network`, `IPv6Network`, the interfaces, `ip_network`, `summarize_address_range`, `collapse_addresses` |
 | `queue` | `Queue`, `LifoQueue`, `SimpleQueue`, `Empty`, `Full`, `ShutDown` (compiled programs; not the VM) | `LifoQueue` is no subclass of `Queue`; no class derives from one | a generic class bounded by a Protocol (below) | `PriorityQueue` (use `heapq` under a `Lock`) |
+| `quopri` | `encodestring`, `decodestring` | of bytes | | `encode` and `decode` of files |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |
