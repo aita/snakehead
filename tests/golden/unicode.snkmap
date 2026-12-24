@@ -45,6 +45,6 @@ f 82 143 29 block
 354 76 print(repr("\u00a0\u00ad\u2028\u200b\ue000\U000f0000\u0378\ufdd0 é ✓ 字"))
 358 77 for k in range(len(starts)):
 382 78 print(starts[k], block(starts[k], stops[k]))
-393 77 for k in range(len(starts)):
-398 78 print(starts[k], block(starts[k], stops[k]))
-f 147 407 44 main
+394 77 for k in range(len(starts)):
+399 78 print(starts[k], block(starts[k], stops[k]))
+f 147 409 44 main

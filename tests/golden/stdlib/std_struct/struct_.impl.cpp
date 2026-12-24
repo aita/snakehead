@@ -134,29 +134,28 @@ snakehead::Int calcsize(snakehead::str format)
 {
     SNK_LIB_FRAME(snakehead::Int);
     bool native = true;
-    snakehead::Int i = 0;
+    std::int64_t i = 0;
     std::int64_t n = snakehead::len(format).value();
-    if (n != 0 && snakehead::text_has("@=<>!", format.code_at(0))) {
-        native = format.code_at(0) == U'@';
+    if (n != 0 && snakehead::text_has("@=<>!", format.code_unchecked(0))) {
+        native = format.code_unchecked(0) == U'@';
         i = 1;
     }
     snakehead::Int size = 0;
     snakehead::Int count;
-    SNK_ROOTS(snakehead::ctx(), decltype(format), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::str, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(format), snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, format);
-    snakehead::shadow::root<1>(snk_roots_, i);
-    snakehead::shadow::root<2>(snk_roots_, size);
-    snakehead::shadow::root<3>(snk_roots_, count);
-    while (i < snakehead::small(n)) {
-        snakehead::str c = format[i];
-        snakehead::shadow::root<4>(snk_roots_, c);
-        snakehead::shadow::root<1>(snk_roots_, i += 1);
+    snakehead::shadow::root<1>(snk_roots_, size);
+    snakehead::shadow::root<2>(snk_roots_, count);
+    while (i < n) {
+        snakehead::str c = format.unchecked(i);
+        snakehead::shadow::root<3>(snk_roots_, c);
+        i += 1;
         if (snakehead::text_has(" \t\n\r\014\013", c)) {
             continue;
         }
         snakehead::replace(count, snakehead::Int(1));
-        snakehead::shadow::root<3>(snk_roots_, count);
+        snakehead::shadow::root<2>(snk_roots_, count);
         if (snakehead::text_has("0123456789", c)) {
             // L212: count = ord(c) - ord("0")
             snakehead::Int tmp_1 = snakehead::ord(c);
@@ -164,11 +163,10 @@ snakehead::Int calcsize(snakehead::str format)
             snakehead::Int tmp_2 = snakehead::ord("0");
             SNK_CHECK(212);
             snakehead::replace(count, snakehead::Int(tmp_1.value() - tmp_2.value()));
-            snakehead::shadow::root<3>(snk_roots_, count);
-            while (i < snakehead::small(n) && snakehead::text_has("0123456789",
-                                                                  format.code_at(i))) {
+            snakehead::shadow::root<2>(snk_roots_, count);
+            while (i < n && snakehead::text_has("0123456789", format.code_unchecked(i))) {
                 // L214: digit = ord(format[i]) - ord("0")
-                snakehead::Int tmp_3 = snakehead::ord(format[i]);
+                snakehead::Int tmp_3 = snakehead::ord(format.unchecked(i));
                 SNK_CHECK(214);
                 snakehead::Int tmp_4 = snakehead::ord("0");
                 SNK_CHECK(214);
@@ -181,46 +179,44 @@ snakehead::Int calcsize(snakehead::str format)
                 }
                 snakehead::replace(count,
                                    snakehead::own::add<1>(count * 10, snakehead::small(digit)));
-                snakehead::shadow::root<3>(snk_roots_, count);
-                snakehead::shadow::root<1>(snk_roots_, i += 1);
+                snakehead::shadow::root<2>(snk_roots_, count);
+                i += 1;
             }
-            if (i >= snakehead::small(n)) {
+            if (i >= n) {
                 // L220: raise error("repeat count given without format specifier")
                 SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::str("repeat count given without format specifier"))),
                           220);
             }
-            snakehead::shadow::root<4>(snk_roots_, c = format[i]);
-            snakehead::shadow::root<1>(snk_roots_, i += 1);
+            snakehead::shadow::root<3>(snk_roots_, c = format.unchecked(i));
+            i += 1;
         }
         snakehead::Int item = ::snk::struct_::_item_size(c, native);
-        snakehead::shadow::root<5>(snk_roots_, item);
-        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::root<4>(snk_roots_, item);
+        snakehead::shadow::unroot<3>(snk_roots_);
         if (item == 0) {
             // L225: raise error("bad char in struct format")
             SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::str("bad char in struct format"))),
                       225);
         }
         if (native && item > 1) {
-            // L227: size = (size + item - 1) // item * item
-            snakehead::Int floordiv_1{};
-            SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(size + item, snakehead::Int(1)), item, floordiv_1),
-                        227);
-            snakehead::replace(size, snakehead::own::mul<1>(floordiv_1, item));
-            snakehead::shadow::root<2>(snk_roots_, size);
+            snakehead::replace(size,
+                               snakehead::own::mul<1>(snakehead::own::floordiv<1>(snakehead::own::sub<1>(size + item, snakehead::Int(1)), item), item));
+            snakehead::shadow::root<4>(snk_roots_, item);
+            snakehead::shadow::root<1>(snk_roots_, size);
         }
         // L228: if count > (_MAX - size) // item:
         //           raise error("total struct size too long")
-        snakehead::Int floordiv_2{};
-        snakehead::shadow::root<6>(snk_roots_, floordiv_2);
-        SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::int_constant<MAX_>() - size, item, floordiv_2),
+        snakehead::Int floordiv_1{};
+        snakehead::shadow::root<5>(snk_roots_, floordiv_1);
+        SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::int_constant<MAX_>() - size, item, floordiv_1),
                     228);
-        snakehead::shadow::root<6>(snk_roots_, floordiv_2);
-        if (count > floordiv_2) {
+        snakehead::shadow::root<5>(snk_roots_, floordiv_1);
+        if (count > floordiv_1) {
             // L229: raise error("total struct size too long")
             SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::str("total struct size too long"))),
                       229);
         }
-        snakehead::shadow::root<2>(snk_roots_, size = snakehead::own::add<3>(size, count * item));
+        snakehead::shadow::root<1>(snk_roots_, size = snakehead::own::add<3>(size, count * item));
     }
     return size;
 }

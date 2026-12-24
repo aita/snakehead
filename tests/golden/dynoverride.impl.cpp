@@ -1172,7 +1172,7 @@ void snk_h_top()
         [&] {
             SNK_FRAME(void);
             snakehead::dyn::eval(snakehead::dyn::Op(36), "off",
-                                 {snakehead::list<snakehead::Any>{::snk::dynoverride::u}[0], snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))});
+                                 {snakehead::list<snakehead::Any>{::snk::dynoverride::u}.unchecked(0), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))});
             SNK_CHECK(115);
             snakehead::shadow::safe_point();
         },
@@ -1189,7 +1189,7 @@ void snk_h_top()
             snakehead::shadow::root<59>(snk_roots_, v_14);
             SNK_CHECK(119);
             snakehead::shadow::safe_point();
-            snakehead::Any snk_u_3 = snakehead::list<snakehead::Any>{snakehead::box(v_14)}[0];
+            snakehead::Any snk_u_3 = snakehead::list<snakehead::Any>{snakehead::box(v_14)}.unchecked(0);
             snakehead::shadow::root<60>(snk_roots_, snk_u_3);
             snakehead::shadow::root<59>(snk_roots_, v_14);
             snakehead::shadow::safe_point();

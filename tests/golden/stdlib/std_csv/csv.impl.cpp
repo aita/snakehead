@@ -573,9 +573,9 @@ bool _dict_rows::body_1(snakehead::dict<snakehead::str, snakehead::str>& out)
                 snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
                 for (i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
                     if (snakehead::small(i) < snakehead::len(row)) {
-                        d.set(names[i], row[i]);
+                        d.set(names.unchecked(i), row.unchecked(i));
                     } else if (restval.index() != 1) {
-                        d.set(names[i], *std::get_if<0>(&restval));
+                        d.set(names.unchecked(i), *std::get_if<0>(&restval));
                     }
                 }
                 // L276: yield d
@@ -689,18 +689,18 @@ std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakeh
 {
     SNK_LIB_FRAME(std::variant<snakehead::list<snakehead::str>, std::monostate>);
     std::int64_t n = snakehead::len(line).value();
-    if (n > 0 && line.code_at(n - 1) == U'\n') {
+    if (n > 0 && line.code_unchecked(n - 1) == U'\n') {
         n -= 1;
-        if (n > 0 && line.code_at(n - 1) == U'\r') {
+        if (n > 0 && line.code_unchecked(n - 1) == U'\r') {
             n -= 1;
         }
-    } else if (n > 0 && line.code_at(n - 1) == U'\r') {
+    } else if (n > 0 && line.code_unchecked(n - 1) == U'\r') {
         n -= 1;
     }
     SNK_ROOTS(snakehead::ctx(), decltype(line), decltype(d), snakehead::str,
               std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
               std::monostate>, snakehead::str, snakehead::list<snakehead::str>, snakehead::Int,
-              snakehead::str, snakehead::Int, snakehead::Int, snakehead::str);
+              snakehead::str, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, line);
     snakehead::shadow::root<1>(snk_roots_, d);
     snakehead::str body = line.slice(0, n);
@@ -763,15 +763,13 @@ std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakeh
     while (true) {
         snakehead::Int end;
         snakehead::shadow::root<9>(snk_roots_, end);
-        if (at < snakehead::small(n) && body[at] == *std::get_if<0>(&quote)) {
+        if (at < snakehead::small(n) && body.unchecked(at.value()) == *std::get_if<0>(&quote)) {
             snakehead::shadow::root<4>(snk_roots_, quote);
-            snakehead::Int start = at + 1;
-            snakehead::shadow::root<10>(snk_roots_, start);
+            std::int64_t start = at.value() + 1;
             snakehead::shadow::root<9>(snk_roots_, end = body.find(*std::get_if<0>(&quote), start));
             snakehead::shadow::root<4>(snk_roots_, quote);
-            snakehead::shadow::root<10>(snk_roots_, start);
             bool doubled = false;
-            while (double_ && (0 <= end && end < n - 1) && body[end.value() + 1] == *std::get_if<0>(&quote)) {
+            while (double_ && (0 <= end && end < n - 1) && body.unchecked(end.value() + 1) == *std::get_if<0>(&quote)) {
                 snakehead::shadow::root<4>(snk_roots_, quote);
                 doubled = true;
                 snakehead::shadow::root<9>(snk_roots_,
@@ -779,17 +777,16 @@ std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakeh
                 snakehead::shadow::root<4>(snk_roots_, quote);
             }
             snakehead::shadow::root<4>(snk_roots_, quote);
-            if (end < 0 || end + 1 < snakehead::small(n) && body[end + 1] != delimiter) {
+            if (end < 0 || end + 1 < snakehead::small(n) && body.unchecked(end.value() + 1) != delimiter) {
                 return std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>};
             }
             snakehead::str text = body.slice(start, end);
-            snakehead::shadow::root<11>(snk_roots_, text);
-            snakehead::shadow::root<10>(snk_roots_, start);
+            snakehead::shadow::root<10>(snk_roots_, text);
             snakehead::shadow::root<9>(snk_roots_, end);
             fields.append(doubled ? text.replace(pair, *std::get_if<0>(&quote)) : text);
             snakehead::shadow::root<8>(snk_roots_, pair);
             snakehead::shadow::root<4>(snk_roots_, quote);
-            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
             snakehead::shadow::root<7>(snk_roots_, at = end + 1);
         } else {
             snakehead::shadow::root<4>(snk_roots_, quote);

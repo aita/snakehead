@@ -9,7 +9,7 @@ line 19, in shifts: 1 << k: none (at least 1); leaves 128 bits
 line 20, in shifts: local e: [-64, 0]; 64 bits
 line 20, in shifts: -a >> 2: [-64, 0]; 64 bits
 line 20, in shifts: -a: [-255, 0]; 64 bits
-line 21, in shifts: b + c + d + e: none (at least -63); leaves 128 bits
+line 21, in shifts: b + c + d + e: none (at least 1); leaves 128 bits
 line 21, in shifts: b + c + d: none (at least 1); leaves 128 bits
 line 21, in shifts: b + c: [0, 2295]; 64 bits
 line 25, in divisions: local a: [0, 999]; 64 bits

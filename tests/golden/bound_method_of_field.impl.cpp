@@ -257,7 +257,7 @@ void main()
                                                                                              inner_4}};
     snakehead::shadow::root<13>(snk_roots_, named);
     snakehead::shadow::unroot<12>(snk_roots_);
-    auto snk_held_2 = std::pair<snakehead::fn<bool(snakehead::Int)>, snakehead::fn<bool(snakehead::Int)>>{snakehead::bind_method(inners[1], &Inner::ask),
+    auto snk_held_2 = std::pair<snakehead::fn<bool(snakehead::Int)>, snakehead::fn<bool(snakehead::Int)>>{snakehead::bind_method(inners.unchecked(1), &Inner::ask),
                                                                                                           snakehead::bind_method(named["a"], &Inner::ask)};
     snakehead::shadow::root<14>(snk_roots_, snk_held_2);
     snakehead::shadow::unroot<13>(snk_roots_);
@@ -274,7 +274,7 @@ void main()
     snakehead::shadow::root<15>(snk_roots_, snk_h_comp_53_40);
     bool snk_h_elt_53_40;
     // L53: map(inners[0].ask, [0, 1, 1])))
-    snakehead::Iterator<bool>* generator_1 = snakehead::map_iter(snakehead::bind_method(inners[0], &Inner::ask),
+    snakehead::Iterator<bool>* generator_1 = snakehead::map_iter(snakehead::bind_method(inners.unchecked(0), &Inner::ask),
                                                                  snakehead::iter_list(snakehead::list<snakehead::Int>{0, 1, 1}));
     snakehead::shadow::root<16>(snk_roots_, generator_1);
     snakehead::shadow::unroot<11>(snk_roots_);

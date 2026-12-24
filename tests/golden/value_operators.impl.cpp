@@ -248,7 +248,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_,
                                snk_h_aug_item62_4 = snk_h_aug_item62_4.snk_u_ZuZumatmul_Zu(h->m));
     SNK_CHECK(62);
-    snk_h_object62_4.set(1, snk_h_aug_item62_4);
+    snk_h_object62_4.set_unchecked(1, snk_h_aug_item62_4);
     snakehead::shadow::unroot<4>(snk_roots_);
     // L63: print(h.m, h.ms, (h.m @ M(2.0)).x)
     M snk_u = h->m;

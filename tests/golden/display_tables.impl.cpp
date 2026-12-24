@@ -314,7 +314,7 @@ void main()
             };
             return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
         }();
-        row.set(i, 0);
+        row.set_unchecked(i, 0);
         seen.append(row);
     }
     snakehead::print(seen);

@@ -192,7 +192,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::str snk_u_1 = s->kids[0]->name;
     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
-    bool snk_u_2 = snakehead::same_object(s->kids[0]->up, s);
+    bool snk_u_2 = snakehead::same_object(s->kids.unchecked(0)->up, s);
     bool snk_u_3 = s->c == Color::RED;
     std::tuple<snakehead::Int, snakehead::str, double> snk_u_4 = s->t;
     snakehead::shadow::root<6>(snk_roots_, snk_u_4);

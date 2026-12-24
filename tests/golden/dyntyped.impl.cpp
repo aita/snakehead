@@ -366,8 +366,9 @@ void main()
     snakehead::shadow::safe_point();
     snk_u.append(node_1);
     snakehead::print(snakehead::len(k->same), snakehead::len(k->peers[0]->other),
-                     snakehead::len(k->peers[0]->peers), snakehead::same_object(k->peers[1], k),
-                     snakehead::len(n->peers), k->peers[0]->name);
+                     snakehead::len(k->peers.unchecked(0)->peers),
+                     snakehead::same_object(k->peers[1], k), snakehead::len(n->peers),
+                     k->peers[0]->name);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> shared{1, 2};
     snakehead::shadow::root<17>(snk_roots_, shared);

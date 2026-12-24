@@ -14,6 +14,6 @@ Text.__str__: noraise; noalloc
 Shown.__repr__: noraise; may allocate: line 124 allocates a str
 deepest: may raise IndexError; may allocate: line 131 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
 many_leaves: noraise; may allocate: line 156 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
-at_the_limit: may raise IndexError, ValueError; may allocate: line 163 makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates
+at_the_limit: may raise ValueError; may allocate: line 163 makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates
 main: may raise IndexError, ValueError, OverflowError; may allocate: line 170 calls deepest, which calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
 lambda (line 143): noraise; noalloc

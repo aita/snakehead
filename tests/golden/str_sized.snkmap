@@ -30,11 +30,11 @@ f 33 164 9 one
 212 33 t = ""
 216 34 for j in range(i % 23):
 223 35 state = (state * 1103515245 + 12345) % 2147483648
-226 36 s += pieces[state // 65536 % (len(pieces) if i % 3 else 12)]
-234 37 for j in range(i % 3):
-241 38 state = (state * 1103515245 + 12345) % 2147483648
-244 39 t += pieces[state // 65536 % len(pieces)]
-252 40 one(s, t, i % 7 - 1, i % 31)
-f 168 261 28 main
-264 43 main()
-f 265 272 1 <module>
+225 36 s += pieces[state // 65536 % (len(pieces) if i % 3 else 12)]
+230 37 for j in range(i % 3):
+237 38 state = (state * 1103515245 + 12345) % 2147483648
+239 39 t += pieces[state // 65536 % len(pieces)]
+244 40 one(s, t, i % 7 - 1, i % 31)
+f 168 253 28 main
+256 43 main()
+f 257 264 1 <module>

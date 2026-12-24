@@ -67,251 +67,253 @@ file json._scan.impl.cpp ../../../stdlib/json/_scan.py
 158 72 return place
 160 73 n = 0
 166 74 for i in range(self.size):
-188 75 if self.data[i] & 0xC0 != 0x80:
-189 76 if n == place:
-190 77 return i
-192 78 n += 1
-198 75 if self.data[i] & 0xC0 != 0x80:
-199 76 if n == place:
-200 77 return i
-202 78 n += 1
-207 79 return self.size + place - n
-212 81 def slice(self, start: int, stop: int) -> str:
-218 83 if self.ascii:
-219 84 return self.text[start:stop]
-222 85 return self.data[start:stop].decode("utf-8", "surrogatepass")
-231 87 def space(self, pos: int) -> int:
-233 89 data = self.data
-234 90 while pos < self.size:
-235 91 c = data[pos]
-236 92 if c != 32 and c != 10 and c != 13 and c != 9:
-237 93 break
-239 94 pos += 1
-241 95 return pos
-246 97 def value(self, pos: int) -> Any:
-255 99 if pos >= self.size:
-257 100 raise ScanError("", pos)
-259 101 c = self.data[pos]
-261 102 if c == 34:   # "
-263 103 return self.string(pos + 1)
-269 104 if c == 123:   # {
-271 105 return self.object(pos + 1)
-277 106 if c == 91:   # [
-279 107 return self.array(pos + 1)
-285 108 if c == 45 or 48 <= c <= 57:
-287 109 return self.number(pos)
-293 110 if c == 110 and self.data.startswith(b"null", pos):
-295 111 self.end = pos + 4
-296 112 return None
-301 113 if c == 116 and self.data.startswith(b"true", pos):
-303 114 self.end = pos + 4
-304 115 return True
-309 116 if c == 102 and self.data.startswith(b"false", pos):
-311 117 self.end = pos + 5
-312 118 return False
-317 119 if c == 78 and self.data.startswith(b"NaN", pos):
-319 120 self.end = pos + 3
-321 121 return float("nan")
-329 122 if c == 73 and self.data.startswith(b"Infinity", pos):
-331 123 self.end = pos + 8
-333 124 return float("inf")
-342 125 raise ScanError("", pos)
-346 127 def digits(self, pos: int) -> int:
-348 128 data = self.data
-351 129 while pos < self.size and 48 <= data[pos] <= 57:
-359 130 pos += 1
-361 131 return pos
-365 133 def number(self, start: int) -> Any:
-368 134 data = self.data
-369 135 size = self.size
-370 136 pos = start
-379 137 if data[pos] == 45:
-380 138 pos += 1
-381 139 if self.data.startswith(b"Infinity", pos):
-383 140 self.end = pos + 8
-385 141 return float("-inf")
-394 142 if pos >= size or not 48 <= data[pos] <= 57:
-401 143 raise ScanError("", start)
-404 144 pos = pos + 1 if data[pos] == 48 else self.digits(pos)
-414 145 real = False
-418 146 if pos + 1 < size and data[pos] == 46 and 48 <= data[pos + 1] <= 57:
-427 147 real = True
-428 148 pos = self.digits(pos + 1)
-431 149 if pos + 1 < size and (data[pos] == 101 or data[pos] == 69):
-432 150 at = pos + 1
-434 151 if data[at] == 43 or data[at] == 45:
-435 152 at += 1
-440 153 if at < size and 48 <= data[at] <= 57:
-446 154 real = True
-447 155 pos = self.digits(at)
-451 156 self.end = pos
-452 157 if not real and pos - start <= _DIGITS:
-453 158 n = 0
-455 159 for i in range(start, pos):
-465 160 if data[i] != 45:
-466 161 n = n * 10 + (data[i] - 48)
-471 162 return -n if data[start] == 45 else n
-474 163 text = self.slice(start, pos)
-478 164 if real:
-480 165 return float(text)
-486 166 return int(text)
-495 168 def string(self, pos: int) -> str:
-498 170 data = self.data
-499 171 size = self.size
-500 172 begin = pos - 1
-501 173 chunks: list[str] = []
-502 174 start = pos
-512 175 while True:
-515 176 while pos < size:
-516 177 c = data[pos]
-517 178 if c == 34 or c == 92 or c < 32:
-518 179 break
-520 180 pos += 1
-522 181 if pos >= size:
-524 182 raise ScanError("Unterminated string starting at", begin)
-527 183 c = data[pos]
-528 184 if c == 34:
-529 185 self.end = pos + 1
-530 186 last = self.slice(start, pos)
-532 187 if not chunks:
-533 188 return last
-535 189 chunks.append(last)
-536 190 return "".join(chunks)
-538 191 if c != 92:
-539 192 if self.strict:
-541 193 raise ScanError("Invalid control character at", pos)
-544 194 pos += 1
-545 195 continue
-547 196 if pos > start:
-549 197 chunks.append(self.slice(start, pos))
-554 198 chunks.append(self.escape(pos + 1, begin))
-557 199 pos = self.end
-558 200 start = pos
-568 202 def escape(self, pos: int, begin: int) -> str:
-571 204 data = self.data
-578 205 if pos >= self.size:
-580 206 raise ScanError("Unterminated string starting at", begin)
-584 207 c = data[pos]
-586 208 self.end = pos + 1
-587 209 if c == 110:
-588 210 return "\n"
-590 211 if c == 34:
-591 212 return '"'
-593 213 if c == 92:
-594 214 return "\\"
-596 215 if c == 47:
-597 216 return "/"
-599 217 if c == 116:
-600 218 return "\t"
-602 219 if c == 114:
-603 220 return "\r"
-605 221 if c == 98:
-606 222 return "\b"
-608 223 if c == 102:
-609 224 return "\f"
-611 225 if c != 117:
-613 226 raise ScanError("Invalid \\escape", pos - 1)
-616 227 code = self.hex4(pos)
-619 228 pos += 5
-620 229 if 0xD800 <= code <= 0xDBFF and pos + 1 < self.size and data[pos] == 92 and data[pos + 1] == 117:
-621 230 low = self.hex4(pos + 1)
-623 231 if 0xDC00 <= low <= 0xDFFF:
-624 232 code = 0x10000 + (((code - 0xD800) << 10) | (low - 0xDC00))
-626 233 pos += 6
-630 234 self.end = pos
-633 235 return chr(code)
-641 237 def hex4(self, pos: int) -> int:
-647 239 if pos + 5 >= self.size:
-649 240 raise ScanError("Invalid \\uXXXX escape", pos)
-652 241 code = 0
-654 242 for i in range(pos + 1, pos + 5):
-664 243 d = _hex_digit(self.data[i])
-666 244 if d < 0:
-668 245 raise ScanError("Invalid \\uXXXX escape", pos)
-671 246 code = code * 16 + d
-675 247 return code
-680 249 def item(self, pos: int) -> Any:
-688 251 try:
-692 252 return self.value(pos)
-l 689 697
-700 254 if e.msg != "":
-702 255 raise
-707 256 raise ScanError("Expecting value", e.pos) from None
-l 698 709
-710 251 try:
-715 258 def array(self, pos: int) -> list[Any]:
-719 259 data = self.data
-720 260 size = self.size
-721 261 values: list[Any] = []
-730 262 pos = self.space(pos)
-733 263 if pos < size and data[pos] == 93:
-734 264 self.end = pos + 1
-735 265 return values
-737 266 while True:
-740 268 c = data[pos] if pos < size else 0
-742 269 if c == 91:
-744 270 values.append(self.array(pos + 1))
-750 271 elif c == 123:
-752 272 values.append(self.object(pos + 1))
-760 274 values.append(self.item(pos))
-764 275 pos = self.space(self.end)
-766 276 c = data[pos] if pos < size else 0
-767 277 if c == 93:
-768 278 self.end = pos + 1
-769 279 return values
-771 280 if c != 44:
-773 281 raise ScanError("Expecting ',' delimiter", pos)
-776 282 comma = pos
-778 283 pos = self.space(pos + 1)
-780 284 if pos < size and data[pos] == 93:
-782 285 raise ScanError("Illegal trailing comma before end of array", comma)
-794 287 def object(self, pos: int) -> dict[str, Any]:
-798 288 data = self.data
-799 289 size = self.size
-800 290 pairs: dict[str, Any] = {}
-810 291 pos = self.space(pos)
-813 292 c = data[pos] if pos < size else 0
-815 293 if c == 125:
-816 294 self.end = pos + 1
-817 295 return pairs
-819 296 if c != 34:
-821 297 raise ScanError("Expecting property name enclosed in double quotes", pos)
-824 298 while True:
-827 299 key = self.string(pos + 1)
-830 300 key = self.keys.setdefault(key, key)
-832 301 pos = self.space(self.end)
-834 302 if pos >= size or data[pos] != 58:
-836 303 raise ScanError("Expecting ':' delimiter", pos)
-839 304 pos = self.space(pos + 1)
-841 305 c = data[pos] if pos < size else 0
-842 306 if c == 91:
-844 307 pairs[key] = self.array(pos + 1)
-850 308 elif c == 123:
-852 309 pairs[key] = self.object(pos + 1)
-860 311 pairs[key] = self.item(pos)
-865 312 pos = self.space(self.end)
-867 313 c = data[pos] if pos < size else 0
-868 314 if c == 125:
-869 315 self.end = pos + 1
-870 316 return pairs
-872 317 if c != 44:
-874 318 raise ScanError("Expecting ',' delimiter", pos)
-877 319 comma = pos
-879 320 pos = self.space(pos + 1)
-881 321 c = data[pos] if pos < size else 0
-882 322 if c == 125:
-884 323 raise ScanError("Illegal trailing comma before end of object", comma)
-887 324 if c != 34:
-889 325 raise ScanError("Expecting property name enclosed in double quotes", pos)
-905 37 def _hex_digit(c: int) -> int:
-907 38 if 48 <= c <= 57:
-908 39 return c - 48
-910 40 if 97 <= c <= 102:
-911 41 return c - 87
-913 42 if 65 <= c <= 70:
-914 43 return c - 55
-916 44 return -1
-924 24 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+176 75 if self.data[i] & 0xC0 != 0x80:
+177 76 if n == place:
+178 77 return i
+180 78 n += 1
+185 75 if self.data[i] & 0xC0 != 0x80:
+186 76 if n == place:
+187 77 return i
+189 78 n += 1
+193 79 return self.size + place - n
+198 81 def slice(self, start: int, stop: int) -> str:
+204 83 if self.ascii:
+205 84 return self.text[start:stop]
+208 85 return self.data[start:stop].decode("utf-8", "surrogatepass")
+217 87 def space(self, pos: int) -> int:
+219 89 data = self.data
+220 90 while pos < self.size:
+221 91 c = data[pos]
+222 92 if c != 32 and c != 10 and c != 13 and c != 9:
+223 93 break
+225 94 pos += 1
+227 95 return pos
+232 97 def value(self, pos: int) -> Any:
+240 99 if pos >= self.size:
+242 100 raise ScanError("", pos)
+244 101 c = self.data[pos]
+246 102 if c == 34:   # "
+248 103 return self.string(pos + 1)
+254 104 if c == 123:   # {
+256 105 return self.object(pos + 1)
+262 106 if c == 91:   # [
+264 107 return self.array(pos + 1)
+270 108 if c == 45 or 48 <= c <= 57:
+272 109 return self.number(pos)
+278 110 if c == 110 and self.data.startswith(b"null", pos):
+280 111 self.end = pos + 4
+281 112 return None
+286 113 if c == 116 and self.data.startswith(b"true", pos):
+288 114 self.end = pos + 4
+289 115 return True
+294 116 if c == 102 and self.data.startswith(b"false", pos):
+296 117 self.end = pos + 5
+297 118 return False
+302 119 if c == 78 and self.data.startswith(b"NaN", pos):
+304 120 self.end = pos + 3
+306 121 return float("nan")
+314 122 if c == 73 and self.data.startswith(b"Infinity", pos):
+316 123 self.end = pos + 8
+318 124 return float("inf")
+327 125 raise ScanError("", pos)
+331 127 def digits(self, pos: int) -> int:
+333 128 data = self.data
+336 129 while pos < self.size and 48 <= data[pos] <= 57:
+344 130 pos += 1
+346 131 return pos
+350 133 def number(self, start: int) -> Any:
+353 134 data = self.data
+354 135 size = self.size
+355 136 pos = start
+364 137 if data[pos] == 45:
+365 138 pos += 1
+366 139 if self.data.startswith(b"Infinity", pos):
+368 140 self.end = pos + 8
+370 141 return float("-inf")
+379 142 if pos >= size or not 48 <= data[pos] <= 57:
+386 143 raise ScanError("", start)
+389 144 pos = pos + 1 if data[pos] == 48 else self.digits(pos)
+399 145 real = False
+403 146 if pos + 1 < size and data[pos] == 46 and 48 <= data[pos + 1] <= 57:
+412 147 real = True
+413 148 pos = self.digits(pos + 1)
+416 149 if pos + 1 < size and (data[pos] == 101 or data[pos] == 69):
+417 150 at = pos + 1
+418 151 if data[at] == 43 or data[at] == 45:
+419 152 at += 1
+424 153 if at < size and 48 <= data[at] <= 57:
+430 154 real = True
+431 155 pos = self.digits(at)
+435 156 self.end = pos
+436 157 if not real and pos - start <= _DIGITS:
+437 158 n = 0
+442 159 for i in range(start, pos):
+462 160 if data[i] != 45:
+463 161 n = n * 10 + (data[i] - 48)
+469 160 if data[i] != 45:
+470 161 n = n * 10 + (data[i] - 48)
+475 162 return -n if data[start] == 45 else n
+478 163 text = self.slice(start, pos)
+482 164 if real:
+484 165 return float(text)
+490 166 return int(text)
+499 168 def string(self, pos: int) -> str:
+502 170 data = self.data
+503 171 size = self.size
+504 172 begin = pos - 1
+505 173 chunks: list[str] = []
+506 174 start = pos
+515 175 while True:
+518 176 while pos < size:
+519 177 c = data[pos]
+520 178 if c == 34 or c == 92 or c < 32:
+521 179 break
+523 180 pos += 1
+525 181 if pos >= size:
+527 182 raise ScanError("Unterminated string starting at", begin)
+530 183 c = data[pos]
+531 184 if c == 34:
+532 185 self.end = pos + 1
+533 186 last = self.slice(start, pos)
+535 187 if not chunks:
+536 188 return last
+538 189 chunks.append(last)
+539 190 return "".join(chunks)
+541 191 if c != 92:
+542 192 if self.strict:
+544 193 raise ScanError("Invalid control character at", pos)
+547 194 pos += 1
+548 195 continue
+550 196 if pos > start:
+552 197 chunks.append(self.slice(start, pos))
+557 198 chunks.append(self.escape(pos + 1, begin))
+560 199 pos = self.end
+561 200 start = pos
+571 202 def escape(self, pos: int, begin: int) -> str:
+574 204 data = self.data
+581 205 if pos >= self.size:
+583 206 raise ScanError("Unterminated string starting at", begin)
+587 207 c = data[pos]
+589 208 self.end = pos + 1
+590 209 if c == 110:
+591 210 return "\n"
+593 211 if c == 34:
+594 212 return '"'
+596 213 if c == 92:
+597 214 return "\\"
+599 215 if c == 47:
+600 216 return "/"
+602 217 if c == 116:
+603 218 return "\t"
+605 219 if c == 114:
+606 220 return "\r"
+608 221 if c == 98:
+609 222 return "\b"
+611 223 if c == 102:
+612 224 return "\f"
+614 225 if c != 117:
+616 226 raise ScanError("Invalid \\escape", pos - 1)
+619 227 code = self.hex4(pos)
+622 228 pos += 5
+623 229 if 0xD800 <= code <= 0xDBFF and pos + 1 < self.size and data[pos] == 92 and data[pos + 1] == 117:
+624 230 low = self.hex4(pos + 1)
+626 231 if 0xDC00 <= low <= 0xDFFF:
+627 232 code = 0x10000 + (((code - 0xD800) << 10) | (low - 0xDC00))
+629 233 pos += 6
+633 234 self.end = pos
+636 235 return chr(code)
+644 237 def hex4(self, pos: int) -> int:
+650 239 if pos + 5 >= self.size:
+652 240 raise ScanError("Invalid \\uXXXX escape", pos)
+655 241 code = 0
+657 242 for i in range(pos + 1, pos + 5):
+667 243 d = _hex_digit(self.data[i])
+669 244 if d < 0:
+671 245 raise ScanError("Invalid \\uXXXX escape", pos)
+674 246 code = code * 16 + d
+678 247 return code
+683 249 def item(self, pos: int) -> Any:
+691 251 try:
+695 252 return self.value(pos)
+l 692 700
+703 254 if e.msg != "":
+705 255 raise
+710 256 raise ScanError("Expecting value", e.pos) from None
+l 701 712
+713 251 try:
+718 258 def array(self, pos: int) -> list[Any]:
+722 259 data = self.data
+723 260 size = self.size
+724 261 values: list[Any] = []
+725 262 pos = self.space(pos)
+727 263 if pos < size and data[pos] == 93:
+728 264 self.end = pos + 1
+729 265 return values
+739 266 while True:
+742 268 c = data[pos] if pos < size else 0
+744 269 if c == 91:
+746 270 values.append(self.array(pos + 1))
+752 271 elif c == 123:
+754 272 values.append(self.object(pos + 1))
+762 274 values.append(self.item(pos))
+766 275 pos = self.space(self.end)
+768 276 c = data[pos] if pos < size else 0
+769 277 if c == 93:
+770 278 self.end = pos + 1
+771 279 return values
+773 280 if c != 44:
+775 281 raise ScanError("Expecting ',' delimiter", pos)
+778 282 comma = pos
+780 283 pos = self.space(pos + 1)
+782 284 if pos < size and data[pos] == 93:
+784 285 raise ScanError("Illegal trailing comma before end of array", comma)
+796 287 def object(self, pos: int) -> dict[str, Any]:
+800 288 data = self.data
+801 289 size = self.size
+802 290 pairs: dict[str, Any] = {}
+803 291 pos = self.space(pos)
+805 292 c = data[pos] if pos < size else 0
+806 293 if c == 125:
+807 294 self.end = pos + 1
+808 295 return pairs
+820 296 if c != 34:
+822 297 raise ScanError("Expecting property name enclosed in double quotes", pos)
+825 298 while True:
+828 299 key = self.string(pos + 1)
+831 300 key = self.keys.setdefault(key, key)
+833 301 pos = self.space(self.end)
+835 302 if pos >= size or data[pos] != 58:
+837 303 raise ScanError("Expecting ':' delimiter", pos)
+840 304 pos = self.space(pos + 1)
+842 305 c = data[pos] if pos < size else 0
+843 306 if c == 91:
+845 307 pairs[key] = self.array(pos + 1)
+851 308 elif c == 123:
+853 309 pairs[key] = self.object(pos + 1)
+861 311 pairs[key] = self.item(pos)
+866 312 pos = self.space(self.end)
+868 313 c = data[pos] if pos < size else 0
+869 314 if c == 125:
+870 315 self.end = pos + 1
+871 316 return pairs
+873 317 if c != 44:
+875 318 raise ScanError("Expecting ',' delimiter", pos)
+878 319 comma = pos
+880 320 pos = self.space(pos + 1)
+882 321 c = data[pos] if pos < size else 0
+883 322 if c == 125:
+885 323 raise ScanError("Illegal trailing comma before end of object", comma)
+888 324 if c != 34:
+890 325 raise ScanError("Expecting property name enclosed in double quotes", pos)
+906 37 def _hex_digit(c: int) -> int:
+908 38 if 48 <= c <= 57:
+909 39 return c - 48
+911 40 if 97 <= c <= 102:
+912 41 return c - 87
+914 42 if 65 <= c <= 70:
+915 43 return c - 55
+917 44 return -1
+925 24 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
 file json.decoder.cppm ../../../stdlib/json/decoder.py
 44 29 class JSONDecodeError(ValueError):
 86 282 class JSONDecoder:

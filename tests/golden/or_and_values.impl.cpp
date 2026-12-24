@@ -505,22 +505,14 @@ void main()
     }
     snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    // L90: while (xs and xs.pop()):
-    //          print("popped", xs)
-    while (true) {
+    while (snakehead::len(xs) != 0 && xs.pop() != 0) {
         snakehead::shadow::safe_point();
-        bool and_1 = snakehead::len(xs) != 0;
-        if (and_1) {
-            snakehead::Int tmp_1 = xs.pop();
-            SNK_CHECK(90);
-            and_1 = tmp_1 != 0;
-        }
-        if (!and_1)
-            break;
         SNK_SAFEPOINT(90);
         snakehead::print("popped", xs);
         snakehead::shadow::root<33>(snk_roots_, xs);
     }
+    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // or_and_values.py's top, which the initialisation runs.

@@ -90,6 +90,9 @@ tests ThinLTO and not the fallback: the build's record of its options (`<program
 the executable, "lto true") says so, also when the build found nothing to do and linked nothing
 (Snakehead's note "... not found: linking with the platform's linker" is printed only at a link).
 
+With --assert-wrapping the programs are built so with ints of 64 bits that wrap (--no-bigint), and only the proven
+ranges are looked at: their output is CPython's only where no number passes 64 bits.
+
 With --shard K/N only every N-th program is run, from the K-th (shard.py), in build directories of
 the part's own, so that the parts can run at once.
 """
@@ -100,6 +103,7 @@ import functools
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -720,7 +724,8 @@ WINDOWS_NOT_RUN = {
 ALL_THREADS_NOT_RUN = {
     name: "its @noraise function reads a module variable twice, which another thread may set between (an error with threads)"
     for name in ("global_narrowed_noraise", "global_narrowed_silent")
-} | {"identity_numbers": "its 60,000 objects, marked at every safe point, take a quarter of an hour"}
+} | {"relations_claims": "its @noraise functions read lists another thread may change (an error with threads)",
+     "identity_numbers": "its 60,000 objects, marked at every safe point, take a quarter of an hour"}
 
 # The programs whose output is that of the runtime's debug checks: a release build of them is asked to
 # keep those (--debug-checks)
@@ -761,6 +766,45 @@ def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:
         return env
     base = env if env is not None else dict(os.environ)
     return {**base, "SNAKEHEAD_CLANG_FLAGS": (base.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + RESERVED_FLAGS).strip()}
+
+
+def limit_memory() -> None:
+    import resource
+
+    resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+
+
+def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard, bits: str) -> int:
+    """Each program with ints of [bits] bits that wrap, every proven range checked where it runs: a wrong proof stops it with
+    its own message. What the program prints is not CPython's where its numbers pass them, so it is not looked at."""
+    ran = refused = slow = failed = 0
+    for program, py_file, snakehead_file, pargs in part.of(PROGRAMS):
+        extra_env = program_env(py_file)
+        for cc in toolchains:
+            out = BUILD / (cc.replace("=", "-").replace("/", "-") + f"-wrapping{bits}" + part.suffix)
+            b = run([str(snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), "--assert-ranges", "--int", bits])
+            if b.returncode != 0:
+                # an int literal past 64 bits, a claim only ints of any size can keep, a host that is a module
+                known = program in MODULE_HOSTS or "error: " in b.stderr and "generated C++" not in b.stderr
+                refused += known
+                failed += not known
+                if not known:
+                    print(f"BUILD FAILED {program} ({cc})\n{b.stdout[-2000:]}{b.stderr[-2000:]}")
+                continue
+            try:
+                r = subprocess.run([b.stdout.strip().splitlines()[-1], *pargs], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                   env={**os.environ, **extra_env}, stdin=subprocess.DEVNULL, timeout=60,
+                                   # (a range that wraps may ask for a list of 2**63 elements: a MemoryError then)
+                                   preexec_fn=None if sys.platform == "win32" else limit_memory)
+            except subprocess.TimeoutExpired:
+                slow += 1      # a loop that ends only where its numbers do not wrap
+                continue
+            ran += 1
+            if "a range the compiler proved does not hold" in r.stderr or r.returncode < 0 and r.returncode != -signal.SIGINT:   # (keyboard_interrupt ends by it)
+                failed += 1
+                print(f"WRONG {program} ({cc}): exit {r.returncode}\n{r.stderr[-2000:]}")
+    print(f"Ints of {bits} bits that wrap (--int {bits}), every proven range checked: {ran} programs run, {refused} refused, {slow} stopped after a minute, {failed} failures")
+    return 1 if failed else 0
 
 
 def main() -> int:
@@ -808,6 +852,9 @@ def main() -> int:
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
     ap.add_argument("--no-opt", action="store_true",
                     help="build the programs as written, without the rewrites of the HIR (SNAKEHEAD_NO_OPT=1)")
+    ap.add_argument("--assert-wrapping", action="store_true",
+                    help="every program with ints of 64 bits that wrap (--int 32: of 32) and its ranges checked (--int 64 --assert-ranges); no output is compared, "
+                         "only that every proven range holds and no program crashes")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     shard.add_option(ap)
@@ -822,6 +869,8 @@ def main() -> int:
     toolchains = args.cc or default_toolchains()
     if args.no_opt:
         os.environ["SNAKEHEAD_NO_OPT"] = "1"
+    if args.assert_wrapping:
+        return wrapping(args.snakehead, toolchains, args.shard, args.int or "64")
     form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["--assert-ranges"] if args.assert_ranges else [])
             + (["--no-bigint"] if args.no_bigint else []) + (["--int", args.int] if args.int else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None

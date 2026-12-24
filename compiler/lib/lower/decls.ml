@@ -82,8 +82,11 @@ let make_fctx ?(captured = []) ?(frameless = false) (m : module_) src ~ret ~self
       Hashtbl.replace names v.cname_ ();
       if List.mem v.cname_ members then Hashtbl.replace shadow v.cname_ ()) vars;
   let place = An.place ~generator:(gen <> None) body ~params:(Semantic.Cpp_shape.place_params ~params body) in
-  (* the list indexes proven in range, which the lowering writes unchecked *)
-  ignore (An.prove_indices place body);
+  (* what relations between values prove of the body, for the record (B6): it rests on what callees
+     may change *)
+  Semantic.Facts.note "relations" (match body with s :: _ -> string_of_int s.id | [] -> "-") (fun () -> Semantic.Relations.answers body);
+  (* in a program with threads, the lists a loop asks of once whether another thread reaches them *)
+  if !Syntax.Threads.on then ignore (An.prove_indices place body);
   if Syntax.Threads.atomic () && gen = None then An.find_asks body;
   (* the locals whose old values are given back at once (after place, which marks the raw ones) *)
   Eager.compute ~params:pvars ~generator:(gen <> None) body;

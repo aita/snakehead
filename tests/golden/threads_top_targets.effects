@@ -17,7 +17,7 @@ $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stor
 Node.__init__: noraise; may allocate: line 13 allocates a str
 Node.__enter__: noraise; may allocate: line 16 allocates a Node object (it escapes: returned at line 16)
 Node.__exit__: noraise; noalloc
-churn: may raise IndexError; may allocate: line 25 allocates a str
+churn: noraise; may allocate: line 25 allocates a str
 seen: noraise; may allocate: line 31 allocates a str
-$init: may raise IndexError, AttributeError; may allocate: line 4 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
-$start: may raise IndexError, AttributeError; may allocate: line 4 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$init: may raise AttributeError; may allocate: line 4 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise AttributeError; may allocate: line 4 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

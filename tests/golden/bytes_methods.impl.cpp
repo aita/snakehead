@@ -411,7 +411,7 @@ void main()
         snakehead::shadow::root<47>(snk_roots_, kv);
         SNK_CHECK(80);
         if (snakehead::len(kv) == 2) {
-            pieces.append(kv[1] + snakehead::bytes_literal<":">() + kv[0]);
+            pieces.append(kv.unchecked(1) + snakehead::bytes_literal<":">() + kv.unchecked(0));
         }
         snakehead::shadow::unroot<47>(snk_roots_);
     }

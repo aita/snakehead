@@ -113,6 +113,10 @@ def compared(was: str, now: str) -> tuple[str, str]:
     return "", "; ".join(weaker + (["no longer run by the interpreter"] if was.endswith("run") and not now.endswith("run") else []))
 
 
+# Programs whose claims (@noraise, @noalloc) hold only by relations between values, which the checks are run
+# without (docs/design/relations.md, section 8): the compiler rejects them too with --no-relations
+BY_RELATIONS = {"relations_claims.py"}
+
 # Where the verified interpreter does not do what CPython does, and why. One that agrees again fails
 # the test, as one that is not here does.
 INTERP_GAPS = {
@@ -508,7 +512,7 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
         n["failed"] += 1
         return n, why, f"FAIL {f.relative_to(ROOT)} (exit {r.returncode})\n{r.stderr}{r.stdout}", names
     if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
-        c = subprocess.run([str(snakehead), "check", "--no-ast-compare", str(f)], capture_output=True, text=True)
+        c = subprocess.run([str(snakehead), "check", "--no-ast-compare", *(["--no-relations"] if f.name in BY_RELATIONS else []), str(f)], capture_output=True, text=True)
         if c.returncode != 1 or ": error: " not in c.stderr:
             n["failed"] += 1
             return n, why, f"FAIL {f.relative_to(ROOT)}: snakehead-formal stops on what the compiler takes\n{r.stderr}{r.stdout}", names

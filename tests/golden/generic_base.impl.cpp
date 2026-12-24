@@ -413,7 +413,7 @@ void main()
     snakehead::print(total_1, first_1);
     snakehead::shadow::root<23>(snk_roots_, total_1);
     snakehead::shadow::safe_point();
-    boxes[0]->swap(b);
+    boxes.unchecked(0)->swap(b);
     SNK_CHECK(159);
     // L160: print(boxes[0].get(), b.get())
     snakehead::Int get_3 = boxes[0]->get();

@@ -1,0 +1,37 @@
+0 of 4 list indexes keep their bounds check
+line 14, in Box.total: 0 <= i
+    h1: 0 <= the pass of line 13
+    h2: the pass of line 13 + 1 <= 0
+    s1 = h1 + h2
+line 14, in Box.total: i < len(self.xs)
+    h1: the pass of line 13 + 1 <= len(self.xs)
+    h2: len(self.xs) <= the pass of line 13
+    s1 = h1 + h2
+line 21, in given: 0 <= i
+    h1: 0 <= the pass of line 20
+    h2: the pass of line 20 + 1 <= 0
+    s1 = h1 + h2
+line 21, in given: i < len(xs)
+    h1: the pass of line 20 + 1 <= len(xs)
+    h2: len(xs) <= the pass of line 20
+    s1 = h1 + h2
+line 28, in made: 0 <= i
+    h1: 0 <= the pass of line 27
+    h2: the pass of line 27 + 1 <= 0
+    s1 = h1 + h2
+line 28, in made: i < len(out)
+    h1: the pass of line 27 <= 7
+    h2: 8 <= the pass of line 27
+    s1 = h2 + h1
+line 41, in unchanging: 0 <= i
+    h1: 0 <= the pass of line 40
+    h2: the pass of line 40 + 1 <= 0
+    s1 = h1 + h2
+line 41, in unchanging: i < len(s)
+    h1: the pass of line 40 + 1 <= len(s)
+    h2: len(s) <= the pass of line 40
+    s1 = h1 + h2
+line 47, in locals_stay: n != 0
+    h1: 1 <= n
+    h2: n <= 0
+    s1 = h1 + h2

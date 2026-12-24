@@ -417,7 +417,7 @@ snakehead::Int k(snakehead::Int w)
             snakehead::shadow::root<2>(snk_roots_,
                                        t = snakehead::own::add<1>(t, snakehead::not_none(::snk::global_narrowed_loops::cur)->n));
             // L144: s = f"{xs[0]}"
-            snakehead::str _format_1 = xs[0]->format_("");
+            snakehead::str _format_1 = xs.unchecked(0)->format_("");
             SNK_CHECK(144);
             snakehead::str s = snakehead::format(_format_1);
             snakehead::shadow::root<2>(snk_roots_,

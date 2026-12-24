@@ -752,6 +752,12 @@ implemented and tested.
         libraries=["../../build/host_core.a"])   # linked after the objects (MSVC, clang, gcc, em++)
   ```
 
+  `build(host_threads=True)` (`--host-threads`) says that threads of the host's run the program's code, so
+  the compiler proves nothing of an object another thread may change (an index into a list in a field
+  or a parameter keeps its bounds check; docs/design/relations.md, section 3). It is for
+  the proofs only and does not make the runtime safe for threads: that takes one thread at a time
+  (SPEC.md 9.3 rule 1) in a program that does not import `threading`.
+
   `build(opt=False)` turns off the compiler's rewrites of the checked program, `build(opt=["fuse"])` all
   but those named ([usage.md](usage.md)).
 

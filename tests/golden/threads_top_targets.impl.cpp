@@ -111,7 +111,7 @@ snakehead::Int churn(snakehead::Int n)
                                                snakehead::to_str(i_big_1 + 2)};
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
             snakehead::shadow::root<0>(snk_roots_,
-                                       total = snakehead::own::add<1>(total, snakehead::len(xs[1])));
+                                       total = snakehead::own::add<1>(total, snakehead::len(xs.unchecked(1))));
         }
         snakehead::shadow::safe_point();
     } else {
@@ -125,7 +125,7 @@ snakehead::Int churn(snakehead::Int n)
                                                    snakehead::to_str(snakehead::Int(i) + 1),
                                                    snakehead::to_str(snakehead::Int(i) + 2)};
                 snakehead::shadow::root<0>(snk_roots_,
-                                           total = snakehead::own::add<1>(total, snakehead::len(xs[1])));
+                                           total = snakehead::own::add<1>(total, snakehead::len(xs.unchecked(1))));
             }
         }
     }

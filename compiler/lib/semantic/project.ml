@@ -191,6 +191,9 @@ type t = {
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
   int_size : Syntax.Int_mode.size option;
       (** build(int="big" | "native" | 64 | 32); build(bigint=False) is "native", True "big" *)
+  host_threads : bool;
+      (** build(host_threads=True) (--host-threads): threads of the host's run the program's code,
+          so what is proven of an object holds only of one no other thread can reach (Relations) *)
   opt : opt;  (** the rewrites of the HIR (docs/design/hir-opt.md): build(opt=...) *)
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
@@ -213,7 +216,7 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; int_size = None; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; int_size = None; host_threads = false; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; vm_profile = None; vm_options = [] }
 
 (* Whether the build's program has files: as build(files=) says; else one with a generated main
    does, and one that runs under a host has the host's (docs/design/files.md) *)
@@ -250,6 +253,7 @@ let read path : t =
                | _ -> p := { !p with int_size = Some size })
             | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
             | "files" -> p := { !p with files = Some (bool_ loc "files" v) }
+            | "host_threads" -> p := { !p with host_threads = bool_ loc "host_threads" v }
             | "opt" ->
               p := { !p with opt = (match v with
                   | VBool true -> Opt_all

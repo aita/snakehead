@@ -399,6 +399,7 @@ let analyse (p : program) =
   Jobs_check.program p;
   Unset.classes p;
   Cdata_views.program p;
+  Relations.program p ~text:Ranges.source_text;
   Effects.raises_and_fails p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);

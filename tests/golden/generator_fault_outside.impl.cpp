@@ -9,6 +9,7 @@
 // those of a generator it iterates) before the fault goes on outward.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module generator_fault_outside;
@@ -438,33 +439,32 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{10};
-    snakehead::Int k = 0;
+    std::int64_t k = 0;
     snakehead::Int s;
     ::snk::generator_fault_outside::stack* stack_1 = snakehead::make<::snk::generator_fault_outside::stack>();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::generator_fault_outside::stack*);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::root<2>(snk_roots_, s);
-    snakehead::shadow::root<3>(snk_roots_, stack_1);
+    snakehead::shadow::root<1>(snk_roots_, s);
+    snakehead::shadow::root<2>(snk_roots_, stack_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (stack_1->snk_h_next(s)) {
-                snakehead::shadow::root<2>(snk_roots_, s);
+                snakehead::shadow::root<1>(snk_roots_, s);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(45);
                 snakehead::print("got", s, xs[k]);
-                snakehead::shadow::root<2>(snk_roots_, s);
-                snakehead::shadow::root<1>(snk_roots_, k += 1);
+                snakehead::shadow::root<1>(snk_roots_, s);
+                k += 1;
             }
-            snakehead::shadow::root<2>(snk_roots_, s);
+            snakehead::shadow::root<1>(snk_roots_, s);
             SNK_CHECK(45);
             snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(stack_1);
-            snakehead::shadow::root<3>(snk_roots_, stack_1);
+            snakehead::shadow::root<2>(snk_roots_, stack_1);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

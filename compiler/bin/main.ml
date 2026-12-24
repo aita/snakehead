@@ -107,6 +107,19 @@ options:
   --escapes          check: print each object made, and whether it lives in its function's frame
   --checks           check: print each list index that keeps its bounds check, and why (the others
                      are proven in range and compile unchecked)
+  --relations        check: print each proof about an index, a divisor, a shift's count or a pop():
+                     the goal, the inequalities it takes and how they add up to it
+                     (docs/design/relations.md)
+  --certificates FILE
+                     check: write every proof about relations between values to FILE as JSON, for a
+                     checker outside the compiler (docs/design/relations.md, section 8)
+  --no-relations     prove nothing by relations between values (for tests: a pass compared with one
+                     that has no prover)
+  --host-threads     check, cpp, build, run: threads of the host's run the program's code, so
+                     nothing is proven of an object another thread may change (a program that
+                     imports threading is compiled so by itself); the project file's
+                     build(host_threads=True) is the same. For the proofs only: it does not make
+                     the runtime safe for threads
   --show-inferred    check: print each signature and annotation type inference filled in, with its line
   --emit-annotated   check: print FILE with the inferred hints written in (for tests, until snakehead fmt)
   --record FILE      the record of hints written by inference (D6): a recorded hint unchanged in
@@ -141,6 +154,7 @@ type opts = {
   mutable effects : bool;
   mutable escapes : bool;
   mutable checks : bool;
+  mutable relations : bool;
   mutable ranges : bool;
   mutable opts : bool;
   mutable no_opt : string option;  (** --no-opt (""), --no-opt=NAMES *)
@@ -182,7 +196,7 @@ let int_size s =
   | None -> prerr_endline ("--int takes big, native, 64 or 32, not " ^ s); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; debug_checks = false; release = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; debug_checks = false; release = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; int_size = None;
             vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
@@ -224,6 +238,10 @@ let parse_opts args =
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
+    | "--no-relations" :: rest -> Semantic.Relations.off := true; go rest
+    | "--host-threads" :: rest -> Semantic.Relations.host_threads := true; go rest
+    | "--relations" :: rest -> o.relations <- true; Semantic.Relations.keep_proofs := true; go rest
+    | "--certificates" :: f :: rest -> Semantic.Certificates.file := Some f; go rest
     | "--ranges" :: rest -> o.ranges <- true; go rest
     | "--opts" :: rest -> o.opts <- true; go rest
     | "--no-opt" :: rest -> o.no_opt <- Some ""; go rest
@@ -435,10 +453,12 @@ let () =
       else
         let json = Syntax.Parse.read_file file in
         let source, p = try Hirjson.Read.of_string json with Failure m -> failwith (file ^ ": " ^ m) in
-        if cmd <> "hir" || o.analyse then Hirjson.Read.analyse p;
+        if cmd <> "hir" || o.analyse then Hirjson.Read.analyse p
+        else Semantic.Relations.program p ~text:Semantic.Ranges.source_text;   (* the ranges, which the writer asks, read them *)
         (Some p, source) in
     let project = Semantic.Project.load ?project:o.project file in
     if program = None then begin
+      if project.host_threads then Semantic.Relations.host_threads := true;
       match o.int_size, project.int_size with
       | Some s, _ | None, Some s -> Syntax.Int_mode.set s
       | None, None -> Syntax.Int_mode.set Syntax.Int_mode.Big
@@ -469,6 +489,10 @@ let () =
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");
             List.iter print_endline (Lowering.Analysis.checks_report m)) p.modules;
+      if o.relations then
+        List.iter (fun (m : Hir.module_) ->
+            if several then print_endline ("[" ^ m.file ^ "]");
+            List.iter print_endline (Semantic.Relations.report m)) p.modules;
       if o.ranges then
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");
@@ -484,6 +508,12 @@ let () =
             | [] -> ()
             | ls -> if several then print_endline ("[" ^ m.file ^ "]"); List.iter print_endline ls) p.modules
       end;
+      Option.iter (fun f ->
+          (* of the code that is compiled: after the rewrites of the HIR, and with every int's range asked *)
+          if not o.opts then ignore (Opt.run p);
+          List.iter (fun m -> ignore (Semantic.Ranges.report m)) p.modules;
+          Semantic.Certificates.write f ~answers:(Semantic.Relations.relied_on ()) (List.map (fun (m : Hir.module_) -> (m.mod_name, m.file)) p.modules))
+        !Semantic.Certificates.file;
       (* every module's file *)
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in

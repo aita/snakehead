@@ -30,33 +30,33 @@ file struct_.impl.cpp ../../stdlib/struct.py
 140 202 native = format[0] == "@"
 141 203 i = 1
 143 204 size = 0
-151 205 while i < n:
-152 206 c = format[i]
-154 207 i += 1
-155 208 if c in " \t\n\r\f\v":
-156 209 continue
-158 210 count = 1
-160 211 if c in "0123456789":
-162 212 count = ord(c) - ord("0")
-168 213 while i < n and format[i] in "0123456789":
-171 214 digit = ord(format[i]) - ord("0")
-176 215 if count > (_MAX - digit) // 10:
-179 216 raise error("total struct size too long")
-182 217 count = count * 10 + digit
-185 218 i += 1
-187 219 if i >= n:
-189 220 raise error("repeat count given without format specifier")
-192 221 c = format[i]
-193 222 i += 1
-195 223 item = _item_size(c, native)
-198 224 if item == 0:
-200 225 raise error("bad char in struct format")
-203 226 if native and item > 1:
-205 227 size = (size + item - 1) // item * item
-213 228 if count > (_MAX - size) // item:
-220 229 raise error("total struct size too long")
-223 230 size += count * item
-225 231 return size
+150 205 while i < n:
+151 206 c = format[i]
+153 207 i += 1
+154 208 if c in " \t\n\r\f\v":
+155 209 continue
+157 210 count = 1
+159 211 if c in "0123456789":
+161 212 count = ord(c) - ord("0")
+167 213 while i < n and format[i] in "0123456789":
+169 214 digit = ord(format[i]) - ord("0")
+174 215 if count > (_MAX - digit) // 10:
+177 216 raise error("total struct size too long")
+180 217 count = count * 10 + digit
+183 218 i += 1
+185 219 if i >= n:
+187 220 raise error("repeat count given without format specifier")
+190 221 c = format[i]
+191 222 i += 1
+193 223 item = _item_size(c, native)
+196 224 if item == 0:
+198 225 raise error("bad char in struct format")
+201 226 if native and item > 1:
+202 227 size = (size + item - 1) // item * item
+209 228 if count > (_MAX - size) // item:
+216 229 raise error("total struct size too long")
+219 230 size += count * item
+221 231 return size
 file std_struct.cppm std_struct.py
 file std_struct.impl.cpp std_struct.py
 18 2 import struct

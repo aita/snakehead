@@ -127,7 +127,7 @@ snakehead::list<Item*> fresh(snakehead::Int n)
     snakehead::range_bounds(snk_h_v_i_26_11_from_1, snk_h_v_i_26_11_to_1, 1, snk_h_v_i_26_11_a_1,
                             snk_h_v_i_26_11_b_1, nullptr, &snk_h_v_i_26_11_cut_1);
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<Item*>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_26_11);
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_26_11_from_1);
@@ -148,13 +148,10 @@ snakehead::list<Item*> fresh(snakehead::Int n)
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(26);
             // L26: [Item("n" + str((i * 7) % n), i) for i in range(n)]
-            snakehead::Int mod_1{};
-            snakehead::shadow::root<6>(snk_roots_, mod_1);
-            SNK_REQUIRE(snakehead::own::mod<1>(snk_h_v_i_26_11_big_1 * 7, n, mod_1), 26);
-            snakehead::shadow::root<6>(snk_roots_, mod_1);
-            Item* item_1 = snakehead::init(snakehead::make<Item>(), snakehead::format("n", mod_1),
+            Item* item_1 = snakehead::init(snakehead::make<Item>(),
+                                           snakehead::format("n", snakehead::own::mod<1>(snk_h_v_i_26_11_big_1 * 7, n)),
                                            snk_h_v_i_26_11_big_1);
-            snakehead::shadow::root<6>(snk_roots_, mod_1);
+            snakehead::shadow::root<0>(snk_roots_, n);
             SNK_CHECK(26);
             snk_h_comp_26_11.append(item_1);
         }
@@ -169,14 +166,10 @@ snakehead::list<Item*> fresh(snakehead::Int n)
             for (; snk_h_v_i_26_11 < snk_h_v_i_26_11_end_1; snk_h_v_i_26_11++) {
                 snakehead::shadow::safe_point();
                 // L26: [Item("n" + str((i * 7) % n), i) for i in range(n)]
-                snakehead::Int mod_2{};
-                snakehead::shadow::root<7>(snk_roots_, mod_2);
-                SNK_REQUIRE(snakehead::own::mod<1>(snakehead::Int(snk_h_v_i_26_11) * 7, n, mod_2),
-                            26);
-                snakehead::shadow::root<7>(snk_roots_, mod_2);
                 Item* item_2 = snakehead::init(snakehead::make<Item>(),
-                                               snakehead::format("n", mod_2), snk_h_v_i_26_11);
-                snakehead::shadow::root<7>(snk_roots_, mod_2);
+                                               snakehead::format("n", snakehead::own::mod<1>(snakehead::Int(snk_h_v_i_26_11) * 7, n)),
+                                               snk_h_v_i_26_11);
+                snakehead::shadow::root<0>(snk_roots_, n);
                 SNK_CHECK(26);
                 snk_h_comp_26_11.append(item_2);
             }

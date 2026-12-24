@@ -761,6 +761,8 @@ let of_string s : string * program =
       let cls = cls r in
       Syntax.Int_mode.set (get o "int" (fun j -> match text j with
           | "big" -> Syntax.Int_mode.Big | "wrap64" -> Bits 64 | "wrap32" -> Bits 32 | k -> unknown "meaning of int" k));
+      (* (the option --host-threads adds to what the file says, never takes away) *)
+      if get o "host_threads" bool then Semantic.Relations.host_threads := true;
       program_reflects := get o "reflects" bool;
       all_classes := List.rev (get o "declared_classes" (list cls));
       get o "protocol_params" (fun j -> ignore (list (fun j -> obj j (fun o ->

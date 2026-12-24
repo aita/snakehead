@@ -135,6 +135,10 @@ let () =
     (* (the checks take an int of any number of bits; the interpreter has 64) *)
     if Syntax.Int_mode.narrow () && (cmd = "interp" || cmd = "build") then
       failwith "the interpreter has ints of any size and of 64 bits, not of 32 (--int 32: docs/design/int-size.md)";
+    (* The checks find raise sets and ranges by their own rules, which know no relations between values, and
+       do not read their certificates yet (docs/design/relations.md, section 8): what they are compared
+       with is the program analysed without them. What the relations add is not verified here. *)
+    if cmd <> "interp" && cmd <> "build" then Semantic.Relations.off := true;
     match cmd with
     | "check" ->
       let p = Semantic.Front.load_program ~project file in

@@ -4,6 +4,6 @@ h: noraise; noalloc
 Holder.__init__: noraise; noalloc
 Holder.kind: noraise; may allocate: line 54 allocates a str
 names: noraise; may allocate: line 61 allocates a list
-first: may raise IndexError; may allocate: line 66 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+first: may raise IndexError; noalloc
 $init: may raise IndexError; may allocate: line 20 calls f, which allocates a str (line 17)
 $start: may raise IndexError; may allocate: line 20 calls $init, which calls f, which allocates a str (line 17)

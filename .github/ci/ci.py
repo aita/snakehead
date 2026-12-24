@@ -99,7 +99,7 @@ def expect(name: str, set: str, tools: Tools, *options: str) -> Job:
 
 FRONT_END = [py(f"tests/{t}.py") for t in (
     "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "cycles_test",
-    "escapes_test", "checks_test", "ranges_test", "opts_test", "golden_test")]
+    "escapes_test", "checks_test", "ranges_test", "relations_test", "opts_test", "golden_test")]
 
 JOBS = [
     # the front end and the generated C++: no program is run
@@ -108,6 +108,8 @@ JOBS = [
         *(py(f"tests/{t}.py") for t in (
             "spdx_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
+        # every check relations removed and every range they cut has its certificate, checked outside the compiler
+        py("tests/certificates.py", "--programs"),
         py("tools/unicode_tables.py", "--check"),
         py("tools/number_tables.py", "--check"),
     ]),
@@ -169,6 +171,7 @@ JOBS = [
     corpus("clang", FAST, LLVM, "--cc", "clang", machines=3),
     corpus("clang-modules", FULL, LLVM, "--cc", "clang", "--modules", machines=3),
     corpus("clang-assert-ranges", FULL, LLVM, "--cc", "clang", "--assert-ranges"),
+    corpus("clang-assert-wrapping", FULL, LLVM, "--cc", "clang", "--assert-wrapping"),
     # the program as written, without the rewrites of the HIR (docs/design/hir-opt.md): the other corpus jobs
     # and the VM's below run it rewritten
     corpus("clang-no-opt", FULL, LLVM, "--cc", "clang", "--no-opt", machines=3),

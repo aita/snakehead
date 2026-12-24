@@ -1526,8 +1526,8 @@ void snk_h_top()
         };
         return snakehead::of_rows<snakehead::list<std::tuple<double, double, double>>>(snk_rows_);
     }());
-    snakehead::print(snakehead::len(::snk::large_tuple_list::P), ::snk::large_tuple_list::P[0],
-                     ::snk::large_tuple_list::P[-1]);
+    snakehead::print(snakehead::len(::snk::large_tuple_list::P),
+                     ::snk::large_tuple_list::P.unchecked(0), ::snk::large_tuple_list::P[-1]);
     snakehead::shadow::safe_point();
 }
 

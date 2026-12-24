@@ -222,12 +222,8 @@ void main()
                     snakehead::shadow::safe_point();
                     state_ = snakehead::mod64(state_ * 1103515245 + 12345,
                                               std::int64_t{2147483648});
-                    // L36: s += pieces[state // 65536 % (len(pieces) if i % 3 else 12)]
-                    std::int64_t mod64_1{};
-                    SNK_REQUIRE(snakehead::mod64(snakehead::floordiv64(state_, 65536), (snakehead::mod64(i, 3) != 0 ? snakehead::len(pieces) : snakehead::Int(12)).value(), mod64_1),
-                                36);
                     snakehead::shadow::root<1>(snk_roots_,
-                                               s = snakehead::own::append(s, s_room, pieces[mod64_1]));
+                                               s = snakehead::own::append(s, s_room, pieces.unchecked(snakehead::mod64(snakehead::floordiv64(state_, 65536), (snakehead::mod64(i, 3) != 0 ? snakehead::len(pieces) : snakehead::Int(12)).value()))));
                     snakehead::shadow::root<1>(snk_roots_, s);
                 }
             }
@@ -240,12 +236,8 @@ void main()
                     snakehead::shadow::safe_point();
                     state_ = snakehead::mod64(state_ * 1103515245 + 12345,
                                               std::int64_t{2147483648});
-                    // L39: t += pieces[state // 65536 % len(pieces)]
-                    std::int64_t mod64_2{};
-                    SNK_REQUIRE(snakehead::mod64(snakehead::floordiv64(state_, 65536), snakehead::len(pieces).value(), mod64_2),
-                                39);
                     snakehead::shadow::root<2>(snk_roots_,
-                                               t = snakehead::own::append(t, t_room, pieces[mod64_2]));
+                                               t = snakehead::own::append(t, t_room, pieces.unchecked(snakehead::mod64(snakehead::floordiv64(state_, 65536), snakehead::len(pieces).value()))));
                     snakehead::shadow::root<2>(snk_roots_, t);
                 }
             }

@@ -532,7 +532,7 @@ snakehead::str at_the_limit(snakehead::Int depth, Point* p)
             snakehead::shadow::root<4>(snk_roots_, tmp_1);
             SNK_CHECK(165);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<2>(snk_roots_, result = tmp_1[0]);
+            snakehead::shadow::root<2>(snk_roots_, result = tmp_1.unchecked(0));
         }));
     SNK_PASS
     return result;

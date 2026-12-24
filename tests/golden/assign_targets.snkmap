@@ -34,32 +34,32 @@ f 93 153 26 scoped
 186 40 xs = [3, 1, 2]
 188 41 i, j = 0, 2
 191 42 xs[i], xs[j] = xs[j], xs[i]
-196 43 print(xs)
-199 45 xs[xs[0] - 1], xs[0] = 9, 1
-204 46 print(xs)
-207 47 a, (s, f) = 1, ("s", 2.5)
-217 48 print(a, s, f)
-220 49 a, (b.hits, (xs[2], f)) = 2, (3, (4, 0.25))
-237 50 print(a, b.hits, xs, f)
-241 51 [u, v] = 4, 5
-244 52 print(u, v)
-246 53 d = {"k": 0}
-248 54 d["k"], u = u, d["k"]
-254 55 print(d, u)
-260 56 for n, (s, f) in pairs():
-275 57 print(n, s, f)
-281 58 for [n, (s, f)] in pairs():
-296 59 print(n + 1, s)
-300 60 print([n * f for n, (s, f) in pairs()])
-323 61 print({s: n for n, (s, _) in pairs()})
-345 63 calls: list[str] = []
-347 64 q = r = "same"
-349 65 print(q, r)
-351 66 m = k = noted(calls, "once", len(xs))
-356 67 print(m, k, calls)
-359 68 b.hits = xs[1] = noted(calls, "again", 7)
-363 69 print(b.hits, xs, calls)
-370 70 t1 = t2 = (1, 2)
-374 71 print(t1, t2)
-376 72 scoped()
-f 157 378 35 main
+197 43 print(xs)
+200 45 xs[xs[0] - 1], xs[0] = 9, 1
+205 46 print(xs)
+208 47 a, (s, f) = 1, ("s", 2.5)
+218 48 print(a, s, f)
+221 49 a, (b.hits, (xs[2], f)) = 2, (3, (4, 0.25))
+238 50 print(a, b.hits, xs, f)
+242 51 [u, v] = 4, 5
+245 52 print(u, v)
+247 53 d = {"k": 0}
+249 54 d["k"], u = u, d["k"]
+255 55 print(d, u)
+261 56 for n, (s, f) in pairs():
+276 57 print(n, s, f)
+282 58 for [n, (s, f)] in pairs():
+297 59 print(n + 1, s)
+301 60 print([n * f for n, (s, f) in pairs()])
+324 61 print({s: n for n, (s, _) in pairs()})
+346 63 calls: list[str] = []
+348 64 q = r = "same"
+350 65 print(q, r)
+352 66 m = k = noted(calls, "once", len(xs))
+357 67 print(m, k, calls)
+360 68 b.hits = xs[1] = noted(calls, "again", 7)
+364 69 print(b.hits, xs, calls)
+371 70 t1 = t2 = (1, 2)
+375 71 print(t1, t2)
+377 72 scoped()
+f 157 379 35 main

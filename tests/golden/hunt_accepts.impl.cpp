@@ -312,18 +312,18 @@ void snk_h_top()
                                                                                                            nullptr,
                                                                                                            snakehead::make<Circle>()});
     snakehead::print(snakehead::len(::snk::hunt_accepts::maybe),
-                     ::snk::hunt_accepts::maybe[1] == nullptr);
+                     ::snk::hunt_accepts::maybe.unchecked(1) == nullptr);
     snakehead::shadow::safe_point();
     ::snk::hunt_accepts::none_first = snakehead::stored_global<snakehead::list<Square*>>(snakehead::list<Square*>{nullptr,
                                                                                                                   snakehead::make<Square>()});
     snakehead::print(snakehead::len(::snk::hunt_accepts::none_first),
-                     ::snk::hunt_accepts::none_first[0] == nullptr);
+                     ::snk::hunt_accepts::none_first.unchecked(0) == nullptr);
     snakehead::shadow::safe_point();
     ::snk::hunt_accepts::mixed = snakehead::stored_global<snakehead::list<double>>(snakehead::list<double>{1.0,
                                                                                                            2.5,
                                                                                                            3.0});
     snakehead::print(snakehead::list_fsum(::snk::hunt_accepts::mixed, 0.0),
-                     ::snk::hunt_accepts::mixed[1]);
+                     ::snk::hunt_accepts::mixed.unchecked(1));
     snakehead::shadow::safe_point();
     // L80: g: Callable[[], int] = scaled
     snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_shorter_fn_80_23 = ::snk::hunt_accepts::scaled;

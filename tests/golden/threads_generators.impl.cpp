@@ -158,7 +158,6 @@ snakehead::Int churn(snakehead::Int k)
             xs.append(snakehead::list<snakehead::Int>{i_big_1}, snakehead::Asked{xs_own_1});
             if (xs.size_asked(xs_own_1) > 100) {
                 xs.pop(snakehead::Asked{xs_own_1});
-                SNK_CHECK(23);
             }
         }
         snakehead::shadow::safe_point();
@@ -172,7 +171,6 @@ snakehead::Int churn(snakehead::Int k)
                 xs.append(snakehead::list<snakehead::Int>{i}, snakehead::Asked{xs_own_1});
                 if (xs.size_asked(xs_own_1) > 100) {
                     xs.pop(snakehead::Asked{xs_own_1});
-                    SNK_CHECK(23);
                 }
             }
         }

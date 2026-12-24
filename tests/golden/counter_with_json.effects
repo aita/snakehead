@@ -3,16 +3,16 @@ ScanError.__init__: noraise; may allocate: line 32 allocates the exception's arg
 _hex_digit: noraise; noalloc
 Scanner.__init__: may raise UnicodeEncodeError, LookupError, ValueError; may allocate: line 50 allocates a bytes
 Scanner.place: may raise IndexError; may allocate: line 66 makes an int that has no range (`n` has no range), which may be a big int, which allocates
-Scanner.byte_at: may raise IndexError; may allocate: line 78 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+Scanner.byte_at: may raise IndexError; may allocate: line 79 makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates
 Scanner.slice: may raise UnicodeDecodeError, LookupError, ValueError; may allocate: line 84 allocates a str
-Scanner.space: may raise IndexError; may allocate: line 94 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
-Scanner.value: may raise ScanError, IndexError, UnicodeDecodeError, LookupError, ValueError; may allocate: line 103 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
-Scanner.digits: may raise IndexError; may allocate: line 130 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
-Scanner.number: may raise IndexError, ValueError, ScanError, UnicodeDecodeError, LookupError; may allocate: line 138 makes an int that has no range (`pos` has no range), which may be a big int, which allocates
+Scanner.space: may raise IndexError; noalloc
+Scanner.value: may raise ScanError, IndexError, UnicodeDecodeError, LookupError, ValueError; may allocate: line 103 calls Scanner.string, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 172)
+Scanner.digits: may raise IndexError; noalloc
+Scanner.number: may raise IndexError, ValueError, ScanError, UnicodeDecodeError, LookupError; may allocate: line 146 makes an int that has no range (`pos` has no range), which may be a big int, which allocates
 Scanner.string: may raise IndexError, ScanError, UnicodeDecodeError, LookupError, ValueError; may allocate: line 172 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
-Scanner.escape: may raise ScanError, IndexError, ValueError; may allocate: line 208 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+Scanner.escape: may raise ScanError, IndexError, ValueError; may allocate: line 227 calls Scanner.hex4, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 239)
 Scanner.hex4: may raise ScanError, IndexError; may allocate: line 239 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
-Scanner.item: may raise IndexError, UnicodeDecodeError, LookupError, ValueError, ScanError; may allocate: line 252 calls Scanner.value, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 103)
+Scanner.item: may raise IndexError, UnicodeDecodeError, LookupError, ValueError, ScanError; may allocate: line 252 calls Scanner.value, which calls Scanner.string, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 172)
 Scanner.array: may raise IndexError, ValueError, ScanError, UnicodeDecodeError, LookupError; may allocate: line 261 allocates a list
 Scanner.object: may raise IndexError, ScanError, UnicodeDecodeError, LookupError, ValueError; may allocate: line 290 allocates a dict
 $init: noraise; noalloc

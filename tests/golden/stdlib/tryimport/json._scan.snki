@@ -18,9 +18,9 @@ class Scanner: heap
   def place(pos: int) -> int: may raise IndexError; may allocate; escapes pos
   def byte_at(place: int) -> int: may raise IndexError; may allocate; escapes place
   def slice(start: int, stop: int) -> str: may raise UnicodeDecodeError, LookupError, ValueError; may allocate; escapes start, stop
-  def space(pos: int) -> int: may raise IndexError; may allocate; escapes pos
+  def space(pos: int) -> int: may raise IndexError; noalloc; escapes pos
   def value(pos: int) -> Any: may raise json._scan.ScanError, IndexError, UnicodeDecodeError, LookupError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes pos
-  def digits(pos: int) -> int: may raise IndexError; may allocate; escapes pos
+  def digits(pos: int) -> int: may raise IndexError; noalloc; escapes pos
   def number(start: int) -> Any: may raise IndexError, ValueError, json._scan.ScanError, UnicodeDecodeError, LookupError; may allocate; escapes start
   def string(pos: int) -> str: may raise IndexError, json._scan.ScanError, UnicodeDecodeError, LookupError, ValueError; may allocate; escapes pos
   def escape(pos: int, begin: int) -> str: may raise json._scan.ScanError, IndexError, ValueError; may allocate; escapes pos, begin

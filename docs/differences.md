@@ -404,9 +404,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - Enums beyond the supported part: dunder methods other than `__str__` and `__repr__`, an
   IntFlag's negative values, and an IntEnum, StrEnum or IntFlag member passed to builtins other
   than those listed under Enums.
-- Range proofs beyond R1's (counters bounded by lengths and length aliases of local
-  lists, below): calls in the loop body (R3, after B2), `while` loops, lists of known length;
-  no hoisting of loop-invariant conversions.
+- Proofs about indexes beyond linear inequalities (docs/design/relations.md): products of two
+  values (`y * w + x` in a flat grid), what holds of every element (the rows of a grid all of one
+  length), what a function gives back; no hoisting of loop-invariant conversions.
 - Classes beyond the supported part: printing an object without `__str__`, `__repr__` or a
   generated `__repr__` (CPython shows its address: rejected, as is printing a
   `@dataclass(repr=False)` object; so is `repr()` of a declared type whose class has only

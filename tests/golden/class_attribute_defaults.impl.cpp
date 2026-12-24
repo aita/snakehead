@@ -474,8 +474,8 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::class_attribute_defaults::xs = snakehead::stored_global<snakehead::list<Base*>>(snakehead::list<Base*>{::snk::class_attribute_defaults::a,
                                                                                                                   ::snk::class_attribute_defaults::b});
-    snakehead::set_field(::snk::class_attribute_defaults::xs[1], &Base::sides, &Base::fields_set_,
-                         4) = 77;
+    snakehead::set_field(::snk::class_attribute_defaults::xs.unchecked(1), &Base::sides,
+                         &Base::fields_set_, 4) = 77;
     // L59: print([x.sides for x in xs])
     snakehead::list<snakehead::Int> snk_h_comp_59_6;
     snakehead::shadow::root<16>(snk_roots_, snk_h_comp_59_6);

@@ -219,13 +219,6 @@ def has_break(ss: list[Stmt]) -> bool:
     return False
 
 
-def separate_items(vs: list[Var], xs: list[Expr]) -> bool:
-    """An unpacking of a tuple written there, none of whose items reads one of the targets: the assignments of the items,
-    in any order."""
-    ids = [v.id for v in vs]
-    return len(vs) == len(xs) and not any(n in ids for x in xs for n in locals_in(x))
-
-
 # -- facts ------------------------------------------------------------------------------------------------------------------------
 
 
@@ -863,13 +856,17 @@ class Walk:
 
     def unpack(self, facts: list[Fact], s: Stmt, vs: list[Var], x: Expr) -> None:
         match x.e:
-            case Items(xs, False) if separate_items(vs, xs):
-                # i, x = count, item: as an assignment of each (an enumerate()'s position)
+            case Items(xs, False) if len(vs) == len(xs):
+                # a, b = x, y: each target takes its own item, evaluated before any is stored (reported with the tuple)
                 reporting = self.report
                 self.report = False
-                for v, y in zip(vs, xs):
-                    self.define(facts, v, s, self.expr(facts, y).range, False, locals_in(y))
+                infos = [self.expr(facts, y) for y in xs]
                 self.report = reporting
+                for v, y, i in zip(vs, xs, infos):
+                    if is_int(y.ty):
+                        self.define(facts, v, s, i.range, False, locals_in(y))
+                    else:
+                        self.opaque(facts, v, s, "a target of an unpacking", y)
             case _:
                 for v in vs:
                     self.opaque(facts, v, s, "a target of an unpacking", x)

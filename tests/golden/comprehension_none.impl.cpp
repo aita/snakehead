@@ -195,7 +195,7 @@ void main()
     snakehead::list<snakehead::list<Node*>> grid = snk_h_comp_42_36;
     snakehead::shadow::root<3>(snk_roots_, grid);
     snakehead::shadow::unroot<1>(snk_roots_);
-    grid[1].set(0, snakehead::init_rooted(snakehead::make<Node>(), 1));
+    grid.unchecked(1).set(0, snakehead::init_rooted(snakehead::make<Node>(), 1));
     snakehead::shadow::safe_point();
     snakehead::print(grid);
     snakehead::shadow::root<3>(snk_roots_, grid);
@@ -231,7 +231,7 @@ void main()
     snakehead::list<Sized*> boxes = snk_h_comp_50_32;
     snakehead::shadow::root<9>(snk_roots_, boxes);
     snakehead::shadow::unroot<8>(snk_roots_);
-    boxes.set(0, snakehead::make<Sized_of<Box*>>(snakehead::make<Box>()));
+    boxes.set_unchecked(0, snakehead::make<Sized_of<Box*>>(snakehead::make<Box>()));
     // L52: print([0 if b is None else b.size() for b in boxes])
     snakehead::list<snakehead::Int> snk_h_comp_52_10;
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_52_10);
@@ -264,7 +264,7 @@ void main()
     snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> calls = snk_h_comp_54_47;
     snakehead::shadow::root<13>(snk_roots_, calls);
     snakehead::shadow::unroot<12>(snk_roots_);
-    calls.set(1, ::snk::comprehension_none::twice);
+    calls.set_unchecked(1, ::snk::comprehension_none::twice);
     for (snakehead::fn<snakehead::Int(snakehead::Int)> f : calls) {
         snakehead::shadow::root<14>(snk_roots_, f);
         snakehead::shadow::safe_point();

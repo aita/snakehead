@@ -371,7 +371,7 @@ void main()
     }
     snakehead::print(snk_h_comp_52_10, seen.contains(node_obj.make()), snakehead::len(seen));
     snakehead::shadow::safe_point();
-    snakehead::set<Node*> s = snakehead::set<Node*>{nodes[0], nodes[1], nodes[0]};
+    snakehead::set<Node*> s = snakehead::set<Node*>{nodes[0], nodes[1], nodes.unchecked(0)};
     snakehead::shadow::root<18>(snk_roots_, s);
     s.discard(nodes[1]);
     snakehead::shadow::safe_point();

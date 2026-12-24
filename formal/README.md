@@ -722,6 +722,16 @@ Not modelled: that an int whose range fits a machine word allocates nothing (`Ra
 range, not what the C++ does with it); that a str is an allocation (the check refuses what makes one, no theorem says so); and all that
 comes after the HIR, the C++ and the collector.
 
+**Relations between values are not covered** ([docs/design/relations.md](../docs/design/relations.md)). The compiler removes
+checks and narrows ranges by proofs that relate one value to another (`i < len(xs)`), which no theorem here
+is about yet. `snakehead-formal` checks each program as it is analysed without them: what it verifies is the wider
+raise sets and ranges, not those a build uses. In the 1003 programs of the corpus test 1554 checks are removed that way
+(1261 of an index, 125 of a divisor, 129 of a shift's count, 39 of a `pop()`; a standard module's again in each program
+that imports it) and 2343 ranges narrowed. Each has a certificate, which `tests/certificates.py --programs`, a checker
+that shares nothing with the compiler and is not itself proved, checks in CI at every push and counts again: a removal
+without one fails it. What the certificates do not say (that a fact holds where it is used) is tested,
+not proved: `tests/relations_test.py`, and `tests/corpus_test.py --assert-ranges`.
+
 How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 792 programs of
 `tests/cases`, 387 have every function in the slice and every raise set and frame placement verified, 370 of
 them given the compiler's word for some opaque part and 17 without it. In the
