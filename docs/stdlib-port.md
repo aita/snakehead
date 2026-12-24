@@ -12,17 +12,29 @@ table of [stdlib.md](stdlib.md); what dynamic code is, SPEC.md 3.2 and
 - **Typed**: written for Snakehead, passing `mypy --strict`, for what must be fast. `fnmatch`,
   `html`, `fractions`, and `json`'s scanner and encoder of plain values (`json/_scan.py`, `json/_encode.py`).
 - **Dynamic**: CPython's own file with `# snakehead: dynamic` and typeshed's types on the public
-  signatures (`Any` where typeshed has a type parameter). `graphlib`, `copy`, `shlex`, `difflib`, `tomllib`,
+  signatures (`Any` where typeshed has a type parameter). `graphlib`, `copy`, `shlex`, `difflib`, `tomllib`, `argparse`,
   `calendar`, `pprint`, and the rest of `json` (hooks, `cls=`, `default=`).
 
 A module may have both, as `json` does: the typed part answers for the common case, and gives up
 (`_Other`) to CPython's code for the rest.
 
-## What comes next
+## What comes next (0.4)
 
-| Module | Waits for |
-|---|---|
-| `argparse` | two gaps of the compiler: `vars()` of dynamic code leaves out the attributes `setattr` made (an empty `Namespace`), and `vars()` with `re` does not build as C++. With the file's own class bodies, `super()` calls and imports rewritten it compiles and parses on the VM |
+0.3 takes no more modules or ports after `argparse` and the typed `fractions`. What is left:
+
+- **The compiler's gaps the ports met** (each is worked around or documented where it matters):
+  - typed code reading a dynamic object: its attributes are a compile error, and `vars()` of it gives
+    nothing where `setattr` made the attributes (wrong, not refused): `argparse`'s `Namespace`;
+  - `divmod()` of a class with `__divmod__` and `__rdivmod__`; a union of two tuple types;
+    `math.floor`, `ceil`, `trunc` of an object; `pow()` of three arguments of a class;
+  - a class and its instances in one union (`type[D] | D`): `csv`'s dialects are instances;
+  - a class method of a typed class from dynamic code (`Fraction.from_float`);
+  - a dynamic override must repeat a typed method's signature (`HTMLParser.handle_starttag`);
+  - dynamic code's `str.join` of a list of Any, `delattr()`, classes in a class body, two base classes;
+  - `from module import Type` of `collections.abc.Iterable` in a program; a tuple from dynamic code
+    where a union of tuple types is taken.
+- **Not written**: `csv`'s `QUOTE_NONNUMERIC` reading, `configparser`'s converters, `logging` over
+  Snakehead's own logging library, `ntpath`'s rest.
 
 ## Not ported, and why
 

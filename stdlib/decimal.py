@@ -993,13 +993,9 @@ class Decimal:
 
     def _ordered(self, other: "Decimal | int | float | Rational") -> "int | None":
         """_cmp for < <= > >=, None where a NaN answers them all False"""
-        context = getcontext()
         if isinstance(other, Rational):
-            if self.is_nan():
-                context._signal(_INVALID, "InvalidOperation")
-                context._check()
-                return None
-            return self._cmp_fraction(other)
+            return self._cmp_rational(other)
+        context = getcontext()
         if isinstance(other, int):
             right = _from_int(other)
         elif isinstance(other, float):
@@ -1029,13 +1025,12 @@ class Decimal:
             getcontext().flags[FloatOperation] = True
             right = _exact_float(other)
         elif isinstance(other, Rational):
-            if self.is_nan():
-                if self.is_snan():
-                    context = getcontext()
-                    context._signal(_INVALID, "InvalidOperation")
-                    context._check()
-                return False
-            return self._cmp_fraction(other) == 0
+            # self == n / d is self * d == n
+            n, d = other._snakehead_ratio()
+            right = _from_int(n)
+            if not self._special:
+                left = _make(self._sign, _to_str(_to_int(self._int) * d), self._exp, "")
+                return left._cmp(right) == 0
         else:
             return NotImplemented
         if self.is_snan() or right.is_snan():
@@ -1047,15 +1042,19 @@ class Decimal:
             return False
         return self._cmp(right) == 0
 
-    def _cmp_fraction(self, other: Rational) -> int:
-        """-1, 0 or 1 of self, no NaN, and a Fraction"""
+    def _cmp_rational(self, other: Rational) -> "int | None":
+        """-1, 0 or 1 of self and n / d, None of a NaN"""
+        if self.is_nan():
+            context = getcontext()
+            context._signal(_INVALID, "InvalidOperation")
+            context._check()
+            return None
         if self.is_infinite():
             return -1 if self._sign else 1
-        n, d = self.as_integer_ratio()
-        numerator, denominator = other._snakehead_ratio()
-        left = n * denominator
-        right = numerator * d
-        return -1 if left < right else 1 if left > right else 0
+        # self < n / d is self * d < n
+        n, d = other._snakehead_ratio()
+        left = _make(self._sign, _to_str(_to_int(self._int) * d), self._exp, "")
+        return left._cmp(_from_int(n))
 
     def __lt__(self, other: "Decimal | int | float | Rational") -> bool:
         self._ordered_float(other)
