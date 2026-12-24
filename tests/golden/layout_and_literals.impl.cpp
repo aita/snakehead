@@ -42,46 +42,41 @@ void snk_h_top()
     ::snk::layout_and_literals::d = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(snakehead::dict<snakehead::str,
                                                                                                               snakehead::Int>{{"}", 1}, {"#", 2}, {"a", 3}});
     // L14: print(f"{f"{"#"}"}", f"{f"{d["}"]}"}", f"{f"{d["a"]:>{f"{4}"}}"}|")
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::bytes,
-              snakehead::bytes, snakehead::str);
-    snakehead::str snk_u = snakehead::format(snakehead::format("#"));
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::bytes, snakehead::bytes,
+              snakehead::str);
+    snakehead::str snk_u = snakehead::format(::snk::layout_and_literals::d["}"]);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_u_1 = snakehead::format(snakehead::format(::snk::layout_and_literals::d["}"]));
-    snakehead::shadow::root<1>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     snakehead::str tmp_1 = snakehead::format_int(::snk::layout_and_literals::d["a"],
-                                                 snakehead::format(">", snakehead::format(4)));
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                                                 snakehead::format(">", 4));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snk_u_1, snakehead::format(snakehead::format(tmp_1), "|"));
+    snakehead::print("#", snk_u, snakehead::format(tmp_1, "|"));
     snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::shadow::root<1>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(255, 2, 15, 1000.50e10, 1e-03, .5, 5., 0);
     snakehead::shadow::safe_point();
     // L16: print(b"\xe9", rb"\d", "\U0010FFFF" == chr(0x10ffff))
-    snakehead::bytes snk_u_2 = snakehead::bytes(std::string_view("\351", 1));
-    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
+    snakehead::bytes snk_u_1 = snakehead::bytes_literal<"\351">();
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
-    snakehead::bytes snk_u_3 = snakehead::bytes(std::string_view("\\d", 2));
-    snakehead::shadow::root<4>(snk_roots_, snk_u_3);
+    snakehead::bytes snk_u_2 = snakehead::bytes_literal<"\\d">();
+    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::chr(1114111);
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_2, snk_u_3, "􏿿" == tmp_2);
+    snakehead::print(snk_u_1, snk_u_2, "􏿿" == tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
     snakehead::shadow::root<3>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<4>(snk_roots_, snk_u_3);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

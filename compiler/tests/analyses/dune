@@ -1,0 +1,4 @@
+; the OCaml side of tests/analyses_test.py: what the passes over the HIR after the checker find
+(executable
+ (name analyses)
+ (libraries syntax hir semantic hirjson))

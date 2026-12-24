@@ -8,8 +8,7 @@ Sunday as the last (the European convention). Use setfirstweekday() to
 set the first day of the week (0=Monday, 6=Sunday).
 
 Snakehead: the names of the months and the days are the C locale's (English): there is no locale
-module, so no LocaleTextCalendar and no LocaleHTMLCalendar. There is no datetime module either:
-the methods that give dates (itermonthdates, monthdatescalendar, yeardatescalendar) are left out.
+module, so no LocaleTextCalendar and no LocaleHTMLCalendar.
 A weekday is an int, not a Day member; IllegalMonthError is a ValueError alone; formatyearpage()
 gives a str, to be encoded by its caller.
 
@@ -17,9 +16,10 @@ Adapted from CPython 3.14's Lib/calendar.py.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 this repository). Changes: dynamic code with typeshed's types on the public signatures; weekdays
-computed without datetime; no locales and no command line.
+computed without datetime.date; no locales and no command line.
 """
 
+import datetime
 from collections.abc import Iterator
 from enum import IntEnum
 from typing import Any, Final
@@ -221,6 +221,19 @@ class Calendar:
         for i in range(self.firstweekday, self.firstweekday + 7):
             yield i%7
 
+    def itermonthdates(self, year: int, month: int) -> Iterator[datetime.date]:
+        """
+        Return an iterator for one month. The iterator will yield datetime.date
+        values and will always iterate through complete weeks, so it will yield
+        dates outside the specified month.
+        """
+        for y, m, d in self.itermonthdays3(year, month):
+            yield datetime.date(y, m, d)
+
+    def _weeks_of_dates(self, year, month):
+        dates = [datetime.date(y, m, d) for y, m, d in self.itermonthdays3(year, month)]
+        return [ dates[i:i+7] for i in range(0, len(dates), 7) ]
+
     def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
         """
         Return an iterator for one month of complete weeks, of day numbers. For days outside
@@ -269,6 +282,13 @@ class Calendar:
         for i, (y, m, d) in enumerate(self.itermonthdays3(year, month)):
             yield y, m, d, (self.firstweekday + i) % 7
 
+    def monthdatescalendar(self, year: int, month: int) -> list[Any]:
+        """
+        Return a matrix (list of lists) representing a month's calendar.
+        Each row represents a week; week entries are datetime.date values.
+        """
+        return self._weeks_of_dates(year, month)
+
     def monthdays2calendar(self, year: int, month: int) -> list[Any]:
         """
         Return a matrix representing a month's calendar.
@@ -286,6 +306,16 @@ class Calendar:
         """
         days = list(self.itermonthdays(year, month))
         return [ days[i:i+7] for i in range(0, len(days), 7) ]
+
+    def yeardatescalendar(self, year: int, width: int = 3) -> list[Any]:
+        """
+        Return the data for the specified year ready for formatting. The return
+        value is a list of month rows. Each month row contains up to width months.
+        Each month contains between 4 and 6 weeks and each week contains 1-7
+        days. Days are datetime.date objects.
+        """
+        months = [self._weeks_of_dates(year, m) for m in range(1, 13)]
+        return [months[i:i+width] for i in range(0, len(months), width) ]
 
     def yeardays2calendar(self, year: int, width: int = 3) -> list[Any]:
         """

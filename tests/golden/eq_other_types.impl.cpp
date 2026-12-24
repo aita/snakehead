@@ -33,9 +33,6 @@ SNK_SMALL bool A::eq_(A* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     return n == other->n;
 }
 
@@ -67,7 +64,7 @@ SNK_SMALL bool B::eq_(B* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && n == other->n;
+    return n == other->n;
 }
 
 void B::trace_fields(snakehead::Tracer& t) const
@@ -89,10 +86,7 @@ SNK_SMALL bool C::eq_(C* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (true) {
-        return true;
-    }
-    return false;
+    return true;
 }
 
 void C::trace_fields(snakehead::Tracer&) const {}
@@ -229,10 +223,8 @@ void snk_h_top()
     bool snk_h_part_compared_2_49_6 = true;
     snakehead::print(snk_h_part_compared_2_49_6);
     snakehead::shadow::safe_point();
-    if (false || true) {
-        snakehead::print("different");
-        snakehead::shadow::safe_point();
-    }
+    snakehead::print("different");
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (eq_other_types.py's top): it runs once, at the first import of the module (again after one that raised).

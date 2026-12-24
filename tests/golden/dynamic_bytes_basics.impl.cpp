@@ -58,8 +58,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_basics::e = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_basics::name = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytes(std::string_view("POSS",
-                                                                                                                                  4))));
+    ::snk::dynamic_bytes_basics::name = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytes_literal<"POSS">()));
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dynamic_bytes_basics::name);
     snakehead::shadow::safe_point();
@@ -98,7 +97,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L7: d = {name: 1, b"x": 2}
     snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict_of",
-                                                {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::bytes(std::string_view("x", 1))), snakehead::box(snakehead::Int(2))});
+                                                {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::bytes_literal<"x">()), snakehead::box(snakehead::Int(2))});
     snakehead::shadow::root<5>(snk_roots_, tmp_6);
     SNK_CHECK(7);
     snakehead::shadow::safe_point();
@@ -106,22 +105,22 @@ void snk_h_top()
     SNK_CHECK(7);
     // L8: print(d[b"POSS"], d.get(b"x"), d.get(b"q"), b"x" in d, d)
     snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                {::snk::dynamic_bytes_basics::d, snakehead::box(snakehead::bytes(std::string_view("POSS", 4)))});
+                                                {::snk::dynamic_bytes_basics::d, snakehead::box(snakehead::bytes_literal<"POSS">())});
     snakehead::shadow::root<6>(snk_roots_, tmp_7);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(36), "get",
-                                                {::snk::dynamic_bytes_basics::d, snakehead::box(snakehead::bytes(std::string_view("x", 1)))});
+                                                {::snk::dynamic_bytes_basics::d, snakehead::box(snakehead::bytes_literal<"x">())});
     snakehead::shadow::root<7>(snk_roots_, tmp_8);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(36), "get",
-                                                {::snk::dynamic_bytes_basics::d, snakehead::box(snakehead::bytes(std::string_view("q", 1)))});
+                                                {::snk::dynamic_bytes_basics::d, snakehead::box(snakehead::bytes_literal<"q">())});
     snakehead::shadow::root<8>(snk_roots_, tmp_9);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
     bool tmp_10 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",
-                                                               {snakehead::box(snakehead::bytes(std::string_view("x", 1))), ::snk::dynamic_bytes_basics::d}));
+                                                               {snakehead::box(snakehead::bytes_literal<"x">()), ::snk::dynamic_bytes_basics::d}));
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_7, tmp_8, tmp_9, tmp_10, ::snk::dynamic_bytes_basics::d);
@@ -129,15 +128,14 @@ void snk_h_top()
     snakehead::shadow::root<7>(snk_roots_, tmp_8);
     snakehead::shadow::root<8>(snk_roots_, tmp_9);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_basics::ba = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("hello",
-                                                                                                                                                              5)))));
+    ::snk::dynamic_bytes_basics::ba = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"hello">())));
     snakehead::shadow::safe_point();
     snakehead::dyn::eval(snakehead::dyn::Op(39), "",
                          {::snk::dynamic_bytes_basics::ba, snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(72))});
     SNK_CHECK(10);
     snakehead::shadow::safe_point();
     snakehead::dyn::eval(snakehead::dyn::Op(45), "",
-                         {::snk::dynamic_bytes_basics::ba, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(3)), snakehead::Any(), snakehead::box(snakehead::bytes(std::string_view("EYA", 3)))});
+                         {::snk::dynamic_bytes_basics::ba, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(3)), snakehead::Any(), snakehead::box(snakehead::bytes_literal<"EYA">())});
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
     snakehead::dyn::eval(snakehead::dyn::Op(36), "append",
@@ -146,7 +144,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L13: ba += b"??"
     snakehead::Any tmp_11 = snakehead::dyn::eval(snakehead::dyn::Op(50), "",
-                                                 {::snk::dynamic_bytes_basics::ba, snakehead::box(snakehead::bytes(std::string_view("\?\?", 2)))});
+                                                 {::snk::dynamic_bytes_basics::ba, snakehead::box(snakehead::bytes_literal<"\?\?">())});
     snakehead::shadow::root<9>(snk_roots_, tmp_11);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
@@ -195,15 +193,15 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L18: print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
     bool tmp_16 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                               {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::bytes(std::string_view("POSS", 4)))}));
+                                                               {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::bytes_literal<"POSS">())}));
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     bool tmp_17 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(14), "",
-                                                               {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::bytes(std::string_view("x", 1)))}));
+                                                               {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::bytes_literal<"x">())}));
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     bool tmp_18 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
-                                                               {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::bytes(std::string_view("Q", 1)))}));
+                                                               {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::bytes_literal<"Q">())}));
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     bool tmp_19 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
@@ -219,7 +217,7 @@ void snk_h_top()
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_21 = snakehead::dyn::eval(snakehead::dyn::Op(36), "find",
-                                                 {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::bytes(std::string_view("S", 1)))});
+                                                 {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::bytes_literal<"S">())});
     snakehead::shadow::root<16>(snk_roots_, tmp_21);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
@@ -234,7 +232,7 @@ void snk_h_top()
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_24 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                 {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::bytes(std::string_view("!", 1)))});
+                                                 {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::bytes_literal<"!">())});
     snakehead::shadow::root<19>(snk_roots_, tmp_24);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
@@ -300,12 +298,12 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L33: print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
     snakehead::Any tmp_33 = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_ofc",
-                                                 {snakehead::box(snakehead::bytes(std::string_view("a", 1))), snakehead::box(snakehead::bytes(std::string_view("b", 1))), snakehead::box(snakehead::bytes(std::string_view("a", 1)))});
+                                                 {snakehead::box(snakehead::bytes_literal<"a">()), snakehead::box(snakehead::bytes_literal<"b">()), snakehead::box(snakehead::bytes_literal<"a">())});
     snakehead::shadow::root<25>(snk_roots_, tmp_33);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_34 = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_of",
-                                                 {snakehead::box(snakehead::bytes(std::string_view("b", 1))), snakehead::box(snakehead::bytes(std::string_view("a", 1)))});
+                                                 {snakehead::box(snakehead::bytes_literal<"b">()), snakehead::box(snakehead::bytes_literal<"a">())});
     snakehead::shadow::root<26>(snk_roots_, tmp_34);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
@@ -319,7 +317,7 @@ void snk_h_top()
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_37 = snakehead::dyn::eval(snakehead::dyn::Op(49), "hash",
-                                                 {snakehead::box(snakehead::bytes(std::string_view("POSS", 4)))});
+                                                 {snakehead::box(snakehead::bytes_literal<"POSS">())});
     snakehead::shadow::root<28>(snk_roots_, tmp_37);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
@@ -329,8 +327,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_35, tmp_38);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_basics::e = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytes(std::string_view("",
-                                                                                                                               0))));
+    ::snk::dynamic_bytes_basics::e = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytes_literal<"">()));
     snakehead::shadow::safe_point();
     // L35: print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
     snakehead::Int tmp_39 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28), "",
@@ -343,7 +340,7 @@ void snk_h_top()
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
     bool tmp_41 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                               {::snk::dynamic_bytes_basics::e, snakehead::box(snakehead::bytes(std::string_view("", 0)))}));
+                                                               {::snk::dynamic_bytes_basics::e, snakehead::box(snakehead::bytes_literal<"">())}));
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
     snakehead::Any snk_u = snakehead::box(snakehead::list<snakehead::Any>{::snk::dynamic_bytes_basics::e,
@@ -371,7 +368,7 @@ void snk_h_top()
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_45 = snakehead::dyn::eval(snakehead::dyn::Op(49), "str",
-                                                 {snakehead::box(snakehead::bytes(std::string_view("abc", 3))), snakehead::box(snakehead::str("ascii"))});
+                                                 {snakehead::box(snakehead::bytes_literal<"abc">()), snakehead::box(snakehead::str("ascii"))});
     snakehead::shadow::root<34>(snk_roots_, tmp_45);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();

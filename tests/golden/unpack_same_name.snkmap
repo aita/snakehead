@@ -32,21 +32,21 @@ f 74 117 25 locals_
 220 43 print([m for _, m, _ in [ints(), (4, 5, 6)]])
 245 44 print({k: k for _, _, k in [ints(), (4, 5, 6)]})
 270 45 print(sum(m for _, m, _ in [ints()]))
-291 46 for w, w in {"a": "b", "c": "d"}.items():
-301 47 print(w)
-f 121 304 36 loops
-307 50 def nested() -> None:
-312 51 k, (k, m), k = 1, (2, 3), 4
-327 52 print(k, m)
-331 53 o, o = Noisy("one"), Noisy("two")
-338 54 print(o.name)
-f 308 340 50 nested
-343 19 _, x, _ = ints()
-363 20 print(x, _)
-366 21 first, first = "a", "b"
-370 22 print(first)
-372 57 locals_()
-374 58 loops()
-376 59 nested()
-f 344 378 1 <module>
-381 19 _, x, _ = ints()
+290 46 for w, w in {"a": "b", "c": "d"}.items():
+300 47 print(w)
+f 121 303 36 loops
+306 50 def nested() -> None:
+311 51 k, (k, m), k = 1, (2, 3), 4
+326 52 print(k, m)
+330 53 o, o = Noisy("one"), Noisy("two")
+337 54 print(o.name)
+f 307 339 50 nested
+342 19 _, x, _ = ints()
+362 20 print(x, _)
+365 21 first, first = "a", "b"
+369 22 print(first)
+371 57 locals_()
+373 58 loops()
+375 59 nested()
+f 343 377 1 <module>
+380 19 _, x, _ = ints()

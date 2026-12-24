@@ -57,19 +57,19 @@ void main()
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int, snakehead::bytes,
               snakehead::Int, snakehead::bytes, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::bytes tmp_1 = snakehead::bytes(std::string_view("", 0));
+    snakehead::bytes tmp_1 = snakehead::bytes_literal<"">();
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_2 = snakehead::bytes(std::string_view("\000", 1));
+    snakehead::bytes tmp_2 = snakehead::bytes_literal<"\000">();
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_3 = snakehead::bytes(std::string_view("\177", 1));
+    snakehead::bytes tmp_3 = snakehead::bytes_literal<"\177">();
     snakehead::shadow::root<2>(snk_roots_, tmp_3);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_4 = snakehead::bytes(std::string_view("\200", 1));
+    snakehead::bytes tmp_4 = snakehead::bytes_literal<"\200">();
     snakehead::shadow::root<3>(snk_roots_, tmp_4);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_5 = snakehead::bytes(std::string_view("\377\376", 2));
+    snakehead::bytes tmp_5 = snakehead::bytes_literal<"\377\376">();
     snakehead::shadow::root<4>(snk_roots_, tmp_5);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_17_65;
@@ -83,11 +83,12 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_17_65);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_7 = snakehead::bytes(std::string_view("\377", 1)) * 8;
+    snakehead::bytes tmp_7 = snakehead::bytes_literal<"\377">() * 8;
     snakehead::shadow::root<7>(snk_roots_, tmp_7);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_8 = snakehead::bytes(std::string_view("\200",
-                                                               1)) + snakehead::bytes(std::string_view("\000", 1)) * 7;
+    snakehead::bytes tmp_8 = snakehead::bytes_literal<"\200">() +
+                             snakehead::bytes_literal<"\000">() *
+    7;
     snakehead::shadow::root<8>(snk_roots_, tmp_8);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_17_121;
@@ -139,7 +140,7 @@ void main()
         }
     }
     // L24: print(int.from_bytes(bytearray(b"\x01\x02"), "big"), int.from_bytes([1, 2, 3], "little"), int.from_bytes((4, 5), "big"))
-    snakehead::Int tmp_14 = snakehead::int_from_bytes(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("\001\002", 2))),
+    snakehead::Int tmp_14 = snakehead::int_from_bytes(snakehead::bytearray::of_view(snakehead::bytes_literal<"\001\002">()),
                                                       "big", false);
     snakehead::shadow::root<17>(snk_roots_, tmp_14);
     SNK_CHECK(24);
@@ -171,7 +172,7 @@ void main()
     snakehead::str order_1 = ::snk::int_from_bytes::order("little", "order");
     snakehead::shadow::root<22>(snk_roots_, order_1);
     SNK_CHECK(25);
-    snakehead::bytes told_1 = ::snk::int_from_bytes::told(snakehead::bytes(std::string_view("\001\000", 2)),
+    snakehead::bytes told_1 = ::snk::int_from_bytes::told(snakehead::bytes_literal<"\001\000">(),
                                                           "bytes");
     snakehead::shadow::root<23>(snk_roots_, told_1);
     SNK_CHECK(25);
@@ -231,7 +232,7 @@ void main()
         }));
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
-    snakehead::bytes header = snakehead::bytes(std::string_view("\000\000\001\002rest", 8));
+    snakehead::bytes header = snakehead::bytes_literal<"\000\000\001\002rest">();
     snakehead::shadow::root<30>(snk_roots_, header);
     snakehead::shadow::safe_point();
     snakehead::Int size = snakehead::int_from_bytes(header.slice(0, 4), "big", false);

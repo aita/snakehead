@@ -205,7 +205,7 @@ public:
     {
         if constexpr (atomic_operations)
             if (detail::shared_now(o_)) [[unlikely]]
-                return size_shared();
+                return itself().size_shared();
         return Int::of_size(o_->items.size());
     }
     SNAKEHEAD_NOINLINE Int size_shared() const
@@ -266,7 +266,7 @@ public:
     {
         if constexpr (atomic_operations)
             if (!unshared) [[unlikely]]
-                return at_shared(at);
+                return itself().at_shared(at);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         const std::int64_t i = at < 0 ? at + n : at;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
@@ -309,10 +309,7 @@ public:
     {
         std::int64_t n;
         {
-            if (asked.unshared)
-                (void)detail::only_shaded(value);
-            else
-                (void)stored(o_, value);   // (published before the lock is taken)
+            (void)stored(o_, value);   // (published before the lock is taken, and also when asked says that none is needed)
             const Locked hold(o_, asked);
             n = static_cast<std::int64_t>(o_->items.size());
             const std::int64_t i = at < 0 ? at + n : at;
@@ -338,13 +335,13 @@ public:
     SNAKEHEAD_INLINE T unchecked_asked(bool unshared, std::int64_t i) const
     {
         if (!unshared) [[unlikely]]
-            return at_shared(i);
+            return itself().at_shared(i);
         return Slot::get(o_->items[static_cast<std::size_t>(i)]);
     }
     SNAKEHEAD_INLINE Int size_asked(bool unshared) const
     {
         if (!unshared) [[unlikely]]
-            return size_shared();
+            return itself().size_shared();
         return Int::of_size(o_->items.size());
     }
     SNAKEHEAD_INLINE void set_asked(bool unshared, Int index, T value) const { set_element(index.index(), std::move(value), Asked{unshared}); }
@@ -942,7 +939,7 @@ public:
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
             if (!unshared_ && detail::shared_now(o_)) [[unlikely]]
-                return next_shared();
+                return next_apart();
             return next();
         }
         // (a generator's: a collection may come between the test and *it, and the list have let go of
@@ -962,16 +959,28 @@ public:
             ::new (static_cast<void*>(at_)) typename Slot::type(o_->items[i_]);
             return filled_ = true;
         }
-        SNAKEHEAD_NOINLINE bool next_shared()
+        // (a function apart that is given this iterator itself would keep it in memory for the whole loop)
+        SNAKEHEAD_INLINE bool next_apart()
+        {
+            alignas(typename Slot::type) unsigned char now[sizeof(typename Slot::type)];
+            filled_ = next_shared(o_, i_, now);
+            if (filled_)
+                std::memcpy(at_, now, sizeof now);
+            return filled_;
+        }
+        SNAKEHEAD_NOINLINE static bool next_shared(ListObject<T>* o, std::size_t i, unsigned char* now)
         {
             if constexpr (detail::one_word<typename Slot::type>) {
                 std::int64_t n;
-                const Read r = list(o_, detail::Adopt{}).template read_unlocked<true>(static_cast<std::int64_t>(i_), n, at_);
+                const Read r = list(o, detail::Adopt{}).template read_unlocked<true>(static_cast<std::int64_t>(i), n, now);
                 if (r != Read::not_now) [[likely]]
-                    return filled_ = r == Read::found;
+                    return r == Read::found;
             }
-            const LockedRead hold(o_);
-            return next();
+            const LockedRead hold(o);
+            if (i >= o->items.size())
+                return false;
+            ::new (static_cast<void*>(now)) typename Slot::type(o->items[i]);
+            return true;
         }
         ListObject<T>* o_ = nullptr;
         std::size_t i_ = 0;
@@ -1032,36 +1041,50 @@ private:
     template <bool Element>
     SNAKEHEAD_INLINE Read read_unlocked(std::int64_t at, std::int64_t& n, void* out) const
     {
-        const std::atomic<detail::LockWord>* const lock = snakehead::gc::lock_byte(o_);
-        if (lock == nullptr || detail::read_with_lock(lock)) [[unlikely]]
+        const std::atomic<detail::LockWord>* const lock = detail::lock_of(o_);
+        if (lock == nullptr) [[unlikely]]
             return Read::not_now;
-        for (int tries = 0; tries < 12; ++tries) {
-            if (tries > 0) [[unlikely]] {
-                detail::read_failed(lock);
-                detail::read_again_after(tries);
-            }
-            const detail::LockWord before = lock->load(std::memory_order_acquire);
-            if ((before & detail::lock_state) != detail::lock_free)
-                continue;
-            if constexpr (!Element) {
-                n = static_cast<std::int64_t>(o_->items.size_now());
-                if (lock->load(std::memory_order_relaxed) != before)
-                    continue;
-            } else {
-                const auto* const data = o_->items.data_now();
-                n = static_cast<std::int64_t>(o_->items.size_now());
-                if (lock->load(std::memory_order_acquire) != before)   // (the two are of one moment: i is inside the block)
-                    continue;
-                const std::int64_t i = at < 0 ? at + n : at;
-                if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-                    return Read::outside;
-                const typename Slot::type v = detail::load_word_after(data[i]);
-                if (lock->load(std::memory_order_relaxed) != before)
-                    continue;
-                ::new (out) typename Slot::type(v);
-            }
-            detail::read_went_well(lock);
+        const Read r = read_once<Element>(*lock, at, n, out);
+        return r != Read::not_now ? r : itself().template read_again<Element>(*lock, at, n, out);
+    }
+    // One such read: not_now, a change was under way or came between.
+    template <bool Element>
+    SNAKEHEAD_INLINE Read read_once(const std::atomic<detail::LockWord>& lock, std::int64_t at, std::int64_t& n, void* out) const
+    {
+        const detail::LockWord before = lock.load(std::memory_order_acquire);
+        if ((before & detail::lock_state) != detail::lock_free) [[unlikely]]
+            return Read::not_now;
+        if constexpr (!Element) {
+            n = static_cast<std::int64_t>(o_->items.size_now());
+            return lock.load(std::memory_order_relaxed) == before ? Read::found : Read::not_now;
+        } else {
+            const auto* const data = o_->items.data_now();
+            n = static_cast<std::int64_t>(o_->items.size_now());
+            if (lock.load(std::memory_order_acquire) != before) [[unlikely]]   // (the two are of one moment: i is inside the block)
+                return Read::not_now;
+            const std::int64_t i = at < 0 ? at + n : at;
+            if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+                return Read::outside;
+            const typename Slot::type v = detail::load_word_after(data[i]);
+            if (lock.load(std::memory_order_relaxed) != before) [[unlikely]]
+                return Read::not_now;
+            ::new (out) typename Slot::type(v);
             return Read::found;
+        }
+    }
+    // The first try failed: more of them, unless this list's reads fail often (read_with_lock).
+    template <bool Element>
+    SNAKEHEAD_NOINLINE Read read_again(const std::atomic<detail::LockWord>& lock, std::int64_t at, std::int64_t& n, void* out) const
+    {
+        if (detail::read_with_lock(&lock))
+            return Read::not_now;
+        for (int tries = 1; tries < 12; ++tries) {
+            detail::read_failed(&lock);
+            detail::read_again_after(tries);
+            if (const Read r = read_once<Element>(lock, at, n, out); r != Read::not_now) {
+                detail::read_went_well(&lock);
+                return r;
+            }
         }
         return Read::not_now;
     }
@@ -1114,6 +1137,8 @@ public:
 
     // Its heap object, and a list of one: how snakehead::Any holds a list[Any].
     ListObject<T>* object() const { return o_; }
+    // (what a function apart is called on: this handle's own address, given away, would keep it in memory)
+    SNAKEHEAD_INLINE list itself() const { return list(o_, detail::Adopt{}); }
     static list of_object(ListObject<T>* o) { return list(o, detail::Adopt{}); }
 
 private:

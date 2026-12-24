@@ -10,7 +10,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <mutex>
 #include <string>
+#include <unordered_set>
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -22,11 +24,19 @@
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/core/message.hpp"
 #include "snakehead/ffi.hpp"
+#include "snakehead/os.hpp"
 #endif
 
 // host.h's C API (defined in core.cpp): a fault the caller raises when the wrapper returns
 extern "C" void snakehead_host_fault(const char* kind, const char* text, std::size_t size);
+
+namespace snakehead {
+std::string any_repr_text(const Any& a);   // errors.cpp
+}
+
+#include "message.hpp"
 
 namespace snakehead::ffi {
 
@@ -39,7 +49,7 @@ namespace {
 [[noreturn]] void cannot_load(const char* path, const char* key, const char* why)
 {
     char text[4096 + 512];
-    std::snprintf(text, sizeof text, "snakehead.ffi: the library '%s' (%s) could not be loaded: %s", key, path, why);
+    snakehead::detail::message(text, "snakehead.ffi: the library '", key, "' (", path, ") could not be loaded: ", why);
     fatal(Fatal::host_contract, text);
 }
 
@@ -50,8 +60,8 @@ struct LoadError {
 };
 void keep_error(LoadError& e, const std::string& path, const char* why)
 {
-    std::snprintf(e.path, sizeof e.path, "%s", path.c_str());
-    std::snprintf(e.why, sizeof e.why, "%s", why);
+    snakehead::detail::message(e.path, path);
+    snakehead::detail::message(e.why, why);
 }
 
 // The directory of the executable, with a separator at its end ("" when it is not known).
@@ -242,6 +252,8 @@ const GcType CMemory::gc_type = heap_type<CMemory, &CMemory::finalize>();
 const Descriptor CMemory::descriptor = snakehead::detail::runtime_descriptor<CMemory>("_cffi_backend.CMemory");
 const GcType Lent::gc_type = heap_type<Lent, &Lent::finalize>();
 const Descriptor Lent::descriptor = snakehead::detail::runtime_descriptor<Lent>("_cffi_backend.Lent");
+const GcType Handle::gc_type = heap_type<Handle, &Handle::finalize>();
+const Descriptor Handle::descriptor = snakehead::detail::runtime_descriptor<Handle>("_cffi_backend.Handle");
 const GcType CData::gc_type = heap_type<CData>();
 const Descriptor CData::descriptor = snakehead::detail::runtime_descriptor<CData>("_cffi_backend._CDataBase");
 const GcType Buffer::gc_type = heap_type<Buffer>();
@@ -295,6 +307,53 @@ void Lent::finalize(Object* o) noexcept
     Lent* l = static_cast<Lent*>(o);
     if (l->array != nullptr)
         snakehead::detail::count_lent(l->array, -1);
+}
+
+namespace {
+// The handles alive, by address: a `void *` that C gives back is told from any other. A program's threads
+// and its jobs' workers share it. The addresses are kept complemented: the mini collector scans C's
+// memory for what looks like a reference, which none of these is.
+struct Handles {
+    snakehead::os::mutex lock;
+    std::unordered_set<std::uintptr_t> alive;
+    static std::uintptr_t key(const void* handle) { return ~reinterpret_cast<std::uintptr_t>(handle); }
+};
+Handles& handles()
+{
+    static Handles* const h = new Handles;   // (never destroyed: a heap may be swept after the statics' end)
+    return *h;
+}
+}  // namespace
+
+void Handle::finalize(Object* o) noexcept
+{
+    Handles& all = handles();
+    const std::lock_guard<snakehead::os::mutex> hold(all.lock);
+    all.alive.erase(Handles::key(o));
+}
+
+CData* new_handle(const Any& x)
+{
+    Handle* h = make<Handle>();
+    // (as a module variable's: another thread may be given the address, through C)
+    h->value = snakehead::stored_global(x);
+    {
+        Handles& all = handles();
+        const std::lock_guard<snakehead::os::mutex> hold(all.lock);
+        all.alive.insert(Handles::key(h));
+    }
+    return make_cdata(void_pointer_type, h, -1, h);
+}
+
+Any from_handle(const CData* c)
+{
+    if (c->data == nullptr)
+        return raise_kind(FaultKind::RuntimeError, "cannot use from_handle() on NULL pointer"), Any();
+    Handles& all = handles();
+    const std::lock_guard<snakehead::os::mutex> hold(all.lock);
+    if (!all.alive.contains(Handles::key(c->data)))
+        return raise_kind(FaultKind::RuntimeError, "ffi.from_handle(): the address is no handle's: the cdata that ffi.new_handle() gave has to be kept while C has it"), Any();
+    return reinterpret_cast<const Handle*>(c->data)->value;
 }
 
 CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* owner)
@@ -424,13 +483,102 @@ CData* lend_bytes(const CType& type, Object* lent, unsigned char* data, std::siz
     }
     static unsigned char none[8];   // an empty one's: no byte to point to
     Lent* l = make<Lent>();
-    l->array = snakehead::stored(l, lent);
+    l->array = lent != nullptr ? snakehead::stored(l, lent) : l;   // (an empty bytes is no object: what is there is not released)
     if (size == 0)
         data = none;
     l->data = data;
     CData* c = make_cdata(type, data, length, l);
     c->buffer = true;
     return c;
+}
+
+CData* lend_constant(const CType& type, const bytes& b)
+{
+    if (b.object() != nullptr)
+        snakehead::detail::count_lent(b.object(), 1);
+    return lend_bytes(type, b.object(), reinterpret_cast<unsigned char*>(const_cast<char*>(b.c_str())), b.view().size());
+}
+
+namespace {
+// p[lo:hi]: false when an exception is pending
+bool span_of(const CData* c, Int lo, Int hi, std::size_t size, Span& out)
+{
+    std::int64_t a = lo.value(), b = hi.value();
+#if SNAKEHEAD_BIGINT
+    if ((!lo.is_small() && !bigint::to_i64(lo.word(), a)) || (!hi.is_small() && !bigint::to_i64(hi.word(), b)))
+        return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C ssize_t"), false;
+#endif
+    if (a > b)
+        return raise_kind(FaultKind::IndexError, "slice start > stop"), false;
+    if (c->length >= 0) {
+        if (a < 0)
+            return raise_kind(FaultKind::IndexError, "negative index"), false;
+        if (b > c->length) {
+            const std::string text = "index too large (expected " + std::to_string(b) + " <= " + std::to_string(c->length) + ")";
+            return raise_kind(FaultKind::IndexError, text.data(), text.size()), false;
+        }
+    }
+    if (released(c))
+        return detail::raise_released(), false;
+    out = {reinterpret_cast<unsigned char*>(reinterpret_cast<std::uintptr_t>(c->data) + static_cast<std::uintptr_t>(a) * size), b - a};
+    return true;
+}
+}  // namespace
+
+Span span_to_write(const CData* c, Int lo, Int hi, std::size_t size)
+{
+    Span s;
+    if (span_of(c, lo, hi, size, s) && s.data == nullptr)
+        detail::raise_null(c);
+    return s;
+}
+
+CData* slice(const CType& type, const CData* c, Int lo, Int hi)
+{
+    Span s;
+    if (!span_of(c, lo, hi, type.item->size(), s))
+        return nullptr;
+    CData* r = make_cdata(type, s.data, s.length, c->owner);
+    r->sliced = true;
+    return r;
+}
+
+void set_slice_cdata(CData* c, Int lo, Int hi, const CData* v)
+{
+    const std::size_t size = v->type->item->size();
+    const Span s = span_to_write(c, lo, hi, size);
+    if (s.data == nullptr)
+        return;
+    if (released(v))
+        return detail::raise_released();
+    if (v->length != s.length)
+        return detail::raise_slice_count(s.length, v->length);
+    if (s.length != 0)
+        std::memmove(s.data, v->data, static_cast<std::size_t>(s.length) * size);
+}
+
+bool can_unpack(const CData* c, Int n)
+{
+    if (n.sign() < 0)
+        return raise_kind(FaultKind::ValueError, "'length' cannot be negative"), false;
+#if SNAKEHEAD_BIGINT
+    if (!n.is_small())
+        return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C ssize_t"), false;
+#endif
+    if (c->data == nullptr) {
+        const std::string text = std::string("cannot use unpack() on <cdata '") + c->type->name + "' NULL>";
+        return raise_kind(FaultKind::RuntimeError, text.data(), text.size()), false;
+    }
+    if (released(c))
+        return detail::raise_released(), false;
+    return true;
+}
+
+bytes unpack_bytes(const CData* c, Int n)
+{
+    if (!can_unpack(c, n))
+        return bytes();
+    return bytes(std::string_view(reinterpret_cast<const char*>(c->data), static_cast<std::size_t>(n.value())));
 }
 
 void release(CData* c)
@@ -448,7 +596,7 @@ void release(CData* c)
         if (c->length > 0)
             c->length = 0;
     }
-    else if (!c->owns && !(c->type->kind == CKind::array && c->owner != nullptr))   // (ffi.new's memory: freed with the last cdata that uses it)
+    else if (c->sliced || (!c->owns && !(c->type->kind == CKind::array && c->owner != nullptr)))   // (ffi.new's memory: freed with the last cdata that uses it)
         raise_kind(FaultKind::ValueError, "only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release()");
 }
 
@@ -457,8 +605,14 @@ str CData::repr_() const
     if (is_lent(this)) {
         const auto* l = static_cast<const Lent*>(owner);
         return str(std::string("<cdata '") + type->name + "' buffer "
-                   + (l->array == nullptr ? "RELEASED>" : (type->kind == CKind::array ? "len " + std::to_string(length) + " " : std::string()) + (l->array->type == &ByteArrayObject::gc_type ? "from 'bytearray' object>" : "from 'array.array' object>")));
+                   + (l->array == nullptr ? "RELEASED>" : (type->kind == CKind::array ? "len " + std::to_string(length) + " " : std::string()) + (l->array == l || l->array->type == &BytesObject::gc_type ? "from 'bytes' object>"
+                        : l->array->type == &ByteArrayObject::gc_type                   ? "from 'bytearray' object>"
+                                                                                        : "from 'array.array' object>")));
     }
+    if (owner != nullptr && owner->type == &Handle::gc_type && type == &void_pointer_type)
+        return str(std::string("<cdata 'void *' handle to ") + snakehead::any_repr_text(static_cast<const Handle*>(owner)->value) + ">");
+    if (sliced)
+        return str(std::string("<cdata '") + type->name + "' sliced length " + std::to_string(length) + ">");
     std::string out = std::string("<cdata '") + type->name + (type->kind == CKind::record && !owns ? " &' " : "' ");
     char text[64];
     if (type->kind == CKind::number) {
@@ -487,13 +641,13 @@ str CData::repr_() const
         }
     }
     else if (owns) {
-        std::snprintf(text, sizeof text, "owning %zu bytes", target_size());
+        snakehead::detail::message(text, "owning ", target_size(), " bytes");
         out += text;
     }
     else if (data == nullptr)
         out += "NULL";
     else {
-        std::snprintf(text, sizeof text, "0x%llx", static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(data)));
+        snakehead::detail::message(text, "0x", snakehead::detail::Hex{reinterpret_cast<std::uintptr_t>(data)});
         out += text;
     }
     return str(out + ">");
@@ -502,7 +656,7 @@ str CData::repr_() const
 str Buffer::repr_() const
 {
     char text[80];
-    std::snprintf(text, sizeof text, "<_cffi_backend.buffer object at 0x%llx>", static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(this)));
+    snakehead::detail::message(text, "<_cffi_backend.buffer object at 0x", snakehead::detail::Hex{reinterpret_cast<std::uintptr_t>(this)}, ">");
     return str(std::string_view(text));
 }
 
@@ -520,6 +674,17 @@ namespace detail {
 void raise_bad_bool(unsigned value)
 {
     raise_text(FaultKind::ValueError, "got a _Bool of value " + std::to_string(value) + ", expected 0 or 1");
+}
+
+void raise_slice_count(std::int64_t wanted, std::int64_t given)
+{
+    raise_text(FaultKind::ValueError, given > wanted ? "got more than " + std::to_string(wanted) + " values to unpack"
+                                                     : "need " + std::to_string(wanted) + " values to unpack, got " + std::to_string(given));
+}
+
+void raise_slice_bytes(std::int64_t wanted, std::int64_t given)
+{
+    raise_text(FaultKind::ValueError, "need a string of length " + std::to_string(wanted) + ", got " + std::to_string(given));
 }
 
 void raise_released() { raise_text(FaultKind::RuntimeError, "cdata used after ffi.release() of the buffer it is in"); }
@@ -613,6 +778,12 @@ bool one_byte(const bytes& b)
     return false;
 }
 
+void refuse_released()
+{
+    static const char text[] = "cdata used after ffi.release() of the buffer it is in";
+    snakehead_host_fault("RuntimeError", text, sizeof text - 1);
+}
+
 Int distance(const CData* a, const CData* b)
 {
     const auto size = static_cast<std::int64_t>(a->type->item->kind == CKind::void_ ? 1 : a->type->item->size());
@@ -628,6 +799,8 @@ bytes string(const CData* c, Int maxlen)
         raise_text(FaultKind::RuntimeError, std::string("cannot use string() on <cdata '") + c->type->name + "' NULL>");
         return bytes();
     }
+    if (released(c))
+        return detail::raise_released(), bytes();
     std::int64_t limit = maxlen.sign() < 0 ? -1 : maxlen.value();
     if (c->length >= 0 && (limit < 0 || limit > c->length))
         limit = c->length;
@@ -651,8 +824,11 @@ void move_bytes(void* to, const void* from, Int n)
 
 Buffer* buffer(const CData* c, Int size)
 {
+    if (released(c) && c->data != nullptr)   // (of the released cdata itself: no bytes)
+        return detail::raise_released(), nullptr;
     Buffer* b = make<Buffer>();
     b->data = c->data;
+    b->lent = c->lent;
     b->size = size.sign() < 0 ? static_cast<std::int64_t>(c->target_size()) : size.value();
     b->owner = snakehead::stored_new(b, c->owner);
     return b;
@@ -695,6 +871,8 @@ unsigned char* buffer_at(const Buffer* b, Int i)
         k += b->size;
     if (k < 0 || k >= b->size)
         return raise_kind(FaultKind::IndexError, "buffer index out of range"), nullptr;
+    if (released(b))
+        return detail::raise_released(), nullptr;
     return b->data + k;
 }
 
@@ -704,6 +882,8 @@ bytes buffer_slice(const Buffer* b, Int start, Int stop)
 {
     std::int64_t i = bound(start), j = bound(stop);
     clamp(b, i, j);
+    if (released(b))
+        return detail::raise_released(), bytes();
     return bytes(std::string_view(reinterpret_cast<const char*>(b->data) + i, static_cast<std::size_t>(j - i)));
 }
 
@@ -729,6 +909,8 @@ void set_buffer_slice(const Buffer* b, Int start, Int stop, ByteView v)
     clamp(b, i, j);
     if (static_cast<std::int64_t>(v.size) != j - i)
         return raise_kind(FaultKind::ValueError, "right operand length must match slice length");
+    if (released(b))
+        return detail::raise_released();
     if (v.size != 0)
         std::memmove(b->data + i, v.data, v.size);
 }

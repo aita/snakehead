@@ -89,7 +89,7 @@ SNK_SMALL snakehead::str Deep::repr_()
     } else {
         snakehead::shadow::root<0>(snk_roots_, value_1 = n);
     }
-    return "Deep" + snakehead::to_str(value_1);
+    return snakehead::format("Deep", value_1);
 }
 
 // L118: def __eq__(self, other: object) -> bool:
@@ -101,17 +101,13 @@ SNK_SMALL bool Deep::eq_(Deep* other)
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L119: return isinstance(other, Deep) and down(0) == other.n
-    bool and_1 = true;
     SNK_ROOTS(depth_.context(), decltype(other), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, other);
-    if (and_1) {
-        snakehead::Int down_1 = ::snk::recursion_caught::down(0);
-        snakehead::shadow::root<1>(snk_roots_, down_1);
-        SNK_CHECK(119);
-        snakehead::shadow::safe_point();
-        and_1 = down_1 == other->n;
-    }
-    return and_1;
+    snakehead::Int down_1 = ::snk::recursion_caught::down(0);
+    snakehead::shadow::root<1>(snk_roots_, down_1);
+    SNK_CHECK(119);
+    snakehead::shadow::safe_point();
+    return down_1 == other->n;
 }
 
 // L121: def __hash__(self) -> int:

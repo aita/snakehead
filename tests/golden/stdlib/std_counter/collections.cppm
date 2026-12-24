@@ -59,7 +59,6 @@ struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::dict<K, snakehead::Int> _d{};
-    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // (object.__str__: its __repr__)
     snakehead::str str_();
@@ -583,9 +582,6 @@ template <class K> bool Counter<K>::eq_(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    if (!true) {
-        return snakehead::decline();
-    }
     // L868: return self <= other and other <= self
     bool _le_1 = snk_u_ZuZule_Zu(other);
     SNK_CHECK(868);
@@ -642,8 +638,7 @@ template <class K> bool Counter<K>::snk_u_ZuZult_Zu(Counter<K>* other)
     SNK_CHECK(882);
     bool and_1 = _le_1;
     if (and_1) {
-        bool ne_1 = snakehead::asked<true>(this, other,
-                                           [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
+        bool ne_1 = !this->eq_(other);
         SNK_CHECK(882);
         and_1 = ne_1;
     }
@@ -671,8 +666,7 @@ template <class K> bool Counter<K>::snk_u_ZuZugt_Zu(Counter<K>* other)
     SNK_CHECK(890);
     bool and_1 = _ge_1;
     if (and_1) {
-        bool ne_1 = snakehead::asked<true>(this, other,
-                                           [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
+        bool ne_1 = !this->eq_(other);
         SNK_CHECK(890);
         and_1 = ne_1;
     }

@@ -53,10 +53,10 @@ f 239 250 58 <lambda>
 306 54 for a in vs:
 325 55 for b in vs:
 338 56 names = type(a).__name__ + " " + type(b).__name__
-350 57 tried(names + " +", lambda: a + b)
-358 58 tried(names + " -", lambda: a - b)
-374 55 for b in vs:
-377 54 for a in vs:
-f 260 378 52 main
-381 61 main()
-f 382 389 1 <module>
+353 57 tried(names + " +", lambda: a + b)
+361 58 tried(names + " -", lambda: a - b)
+377 55 for b in vs:
+380 54 for a in vs:
+f 260 381 52 main
+384 61 main()
+f 385 392 1 <module>

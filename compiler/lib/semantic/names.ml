@@ -79,6 +79,11 @@ let hidden s = "$" ^ s
 
 let is_hidden name = name <> "" && name.[0] = '$'
 
+(* A temporary an assignment expression made (Hold, Narrow, Check.check_walrus): of an operand read
+   before it, or of the value it binds *)
+let holds_operand name =
+  List.exists (fun what -> String.starts_with ~prefix:(hidden what) name) [ "held"; "bound_value"; "walrus" ]
+
 (* Whether a function of this name is the compiler's own: not the def of a generic overload, the
    program's code under a hidden name (Syntax.Overloads.variants) *)
 let is_made name = is_hidden name && not (String.starts_with ~prefix:"$ov" name)

@@ -116,7 +116,14 @@ bool detail::safepoint_slow()
         && ++interrupt_poll_count >= interrupt_poll_every.load(std::memory_order_relaxed)) {
         interrupt_poll_count = 0;
         const interrupt_poll poll = interrupt_poll_fn.load(std::memory_order_acquire);
-        if (poll != nullptr && poll(interrupt_poll_data.load(std::memory_order_relaxed))) {
+#if defined(SNAKEHEAD_THREADS)
+        in_poll = true;   // (begin_sharing)
+        const bool asked = poll != nullptr && poll(interrupt_poll_data.load(std::memory_order_relaxed));
+        in_poll = false;
+#else
+        const bool asked = poll != nullptr && poll(interrupt_poll_data.load(std::memory_order_relaxed));
+#endif
+        if (asked) {
 #if defined(SNAKEHEAD_HOST_TRACE)
             host_trace::interrupted();
 #endif

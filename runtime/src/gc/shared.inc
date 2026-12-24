@@ -34,6 +34,8 @@ namespace snakehead::gc {
 namespace detail {
 
 struct Bits {
+    /* T7's locks, a word for each cell: first, where lock_byte() (shared.hpp) looks for them */
+    std::atomic<LockWord> locks[page_size / alignment];
     std::atomic<std::uint64_t> shared[bitmap_words];
     std::atomic<std::uint64_t> scanned[bitmap_words];
     std::atomic<std::uint64_t> smark[bitmap_words];
@@ -53,9 +55,9 @@ struct Bits {
     std::atomic<std::uint64_t> settled;
     /* test mode (verify_shared_mark()): smark, set aside */
     std::uint64_t *saved;
-    /* T7's locks, a byte for each cell (shared.hpp, lock_byte()) */
-    std::atomic<LockWord> locks[page_size / alignment];
 };
+
+static_assert(offsetof(Bits, locks) == 0);
 
 constinit std::atomic<bool> shared_marking{false};
 
@@ -526,6 +528,17 @@ struct WalkContext {
     std::uint16_t id;
 };
 
+/* The counts of what the thread's stores promoted, kept in its heap's records and brought to the counters all
+ * threads share a few KiB at a time: an atomic addition costs as much as the rest of a small object's promotion. */
+inline constexpr std::uint64_t count_at = 4096;
+void count_promoted(Records &r) noexcept
+{
+    g_counters.promoted_bytes.fetch_add(r.uncounted_bytes, std::memory_order_relaxed);
+    g_counters.promoted_at_store.fetch_add(r.uncounted_objects, std::memory_order_relaxed);
+    r.uncounted_bytes = 0;
+    r.uncounted_objects = 0;
+}
+
 void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counters::*how,
              const WalkContext *walk = nullptr) noexcept
 {
@@ -545,10 +558,14 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
         grey = (b->smark[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel) & c.bit()) == 0;
     if (reinterpret_cast<const char *>(o) != cell_start(c))
         b->offset[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel);
-    else
+    else if ((b->offset[c.word()].load(std::memory_order_acquire) & c.bit()) != 0)
         b->offset[c.word()].fetch_and(~c.bit(), std::memory_order_acq_rel);
     const bool won = (b->shared[c.word()].fetch_or(c.bit(), std::memory_order_seq_cst) & c.bit()) == 0;
     Owner &w = owner(id);
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    if (won && !o->type.may_be_shared())
+        const_cast<Object *>(o)->type.set_shared();
+#endif
     if (won && !SNAKEHEAD_GC_MUT(6)) {
         detail::SideEntry entry = detail::side_entry(page_index(c.page));
         if ((entry.load(std::memory_order_seq_cst) & mixed_bit) == 0 &&
@@ -575,15 +592,18 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
     }
     if (!won)
         return;  /* promoted already (and posted by whoever did) */
+    const std::uint64_t bytes = c.page->kind == detail::PageKind::run ? std::uint64_t{c.page->run_pages} * page_size : c.page->cell;
     if (Heap &h = *detail::current; h.state.id == id) {
         Records &r = records(h);
         r.promoted_in_mark = true;  /* (read in a mark alone) */
-        r.promoted_bytes += c.page->kind == detail::PageKind::run ? std::uint64_t{c.page->run_pages} * page_size : c.page->cell;
+        r.promoted_bytes += bytes;
+        if (how == &Counters::promoted_at_store && walk != nullptr) {  /* (promote_graph()) */
+            r.uncounted_bytes += bytes;
+            r.uncounted_objects += 1;
+            return;
+        }
     }
-    g_counters.promoted_bytes.fetch_add(c.page->kind == detail::PageKind::run
-                                            ? std::uint64_t{c.page->run_pages} * page_size
-                                            : c.page->cell,
-                                        std::memory_order_relaxed);
+    g_counters.promoted_bytes.fetch_add(bytes, std::memory_order_relaxed);
     (g_counters.*how).fetch_add(1, std::memory_order_relaxed);
 }
 
@@ -1203,9 +1223,17 @@ namespace {
 Access promote_from(const Object *value, bool bound) noexcept
 {
     Heap &h = *detail::current;
-    std::vector<Object *> list;
+    {
+        /* (most values are shared already, or refer to nothing else) */
+        const std::uint16_t e = detail::entry_of(value);
+        if (!heap_entry(e) || promoted(value))
+            return Access::ok;
+    }
+    /* (the heap's own two lists, kept from one promotion to the next: nothing in here comes back to it) */
+    std::vector<Object *> &list = records(h).to_enter;
+    std::vector<const Object *> &children = records(h).referred;
+    list.clear();
     const WalkContext context{&list, h.state.id};
-    std::vector<const Object *> children;
     Tracer t(h, Tracer::Mode::collect, &children);
     /* x is referred to by a shared object: settled as the walk would settle it,
      * except that a data object goes onto `list`, to be entered here */
@@ -1238,6 +1266,10 @@ Access promote_from(const Object *value, bool bound) noexcept
     while (!list.empty()) {
         Object *o = list.back();
         list.pop_back();
+        if (o->type->trace == nullptr && o->type->trace_range == nullptr) {
+            set_scanned(o);
+            continue;
+        }
         children.clear();
         trace_whole(o, t);
         for (const Object *x : children)
@@ -1257,8 +1289,15 @@ Access promote_graph(const Object *value) noexcept
         shade_if_shared(value);
     const Access a = promote_from(value, false);
     /* a shared cycle is due: asked for at the storing thread's next safe point */
-    if (shared_cycle_due()) [[unlikely]]
-        detail::set_step_at(detail::current->state, 0);
+    if (Records *r = detail::current->records;
+        r != nullptr && (r->uncounted_bytes >= count_at ||
+                         /* (while a cycle marks, each promotion asks: the steps that this brings are what lets the
+                          * marking keep up with threads that promote much and allocate little else) */
+                         (r->uncounted_bytes != 0 && detail::shared_marking.load(std::memory_order_relaxed)))) {
+        count_promoted(*r);
+        if (shared_cycle_due()) [[unlikely]]
+            detail::set_step_at(detail::current->state, 0);
+    }
     return a;
 }
 
@@ -1474,6 +1513,9 @@ Status adopt_shared(void *cell, Object *o) noexcept
         c.page->shifted[c.word()] |= c.bit();
     }
     const Type *t = o->type;
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    o->type.set_shared();
+#endif
 #if defined(SNAKEHEAD_GC_DEBUG)
     if (region_bound(t))  /* a region-bound object lives in its region's heap */
         std::abort();
@@ -2048,6 +2090,8 @@ void set_shared_settings(const SharedSettings &given) noexcept
 
 SharedStats shared_stats() noexcept
 {
+    if (Records *r = detail::current->records; r != nullptr)
+        count_promoted(*r);
     Shared &s = shared();
     std::lock_guard<std::mutex> g(s.lock);
     SharedStats st;

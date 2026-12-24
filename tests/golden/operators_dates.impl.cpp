@@ -49,32 +49,18 @@ SNK_SMALL snakehead::str timedelta::repr_()
 }
 
 // L16: def __add__(self, other: "timedelta") -> "timedelta":
-timedelta* timedelta::operator+(timedelta* other)
+SNK_SMALL timedelta* timedelta::operator+(timedelta* other)
 {
     static constexpr snakehead::Function fn_{"__add__", "operators_dates.py", 16};
     SNK_FRAME(timedelta*);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    if (true) {
-        // L18: return timedelta(self.days + other.days, self.seconds + other.seconds)
-        timedelta* timedelta_1 = snakehead::init(snakehead::make<timedelta>(), days + other->days,
-                                                 seconds + other->seconds);
-        SNK_CHECK(18);
-        return timedelta_1;
-    }
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
-    snakehead::str snk_h_part_operand_0_19_8 = snakehead::type_attr_name(snakehead::type_of(this));
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_operand_0_19_8);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_part_operand_1_19_8 = snakehead::type_attr_name(snakehead::type_of(other));
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_operand_1_19_8);
-    snakehead::shadow::safe_point();
-    // L19: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("unsupported operand type(s) for +: '", snk_h_part_operand_0_19_8, "' and '", snk_h_part_operand_1_19_8, "'"))),
-              19);
+    // L18: return timedelta(self.days + other.days, self.seconds + other.seconds)
+    timedelta* timedelta_1 = snakehead::init(snakehead::make<timedelta>(), days + other->days,
+                                             seconds + other->seconds);
+    SNK_CHECK(18);
+    return timedelta_1;
 }
 
 // L21: def __radd__(self, other: "timedelta") -> "timedelta":
@@ -93,69 +79,42 @@ SNK_SMALL timedelta* timedelta::snk_u_ZuZuradd_Zu(timedelta* other)
 }
 
 // L24: def __sub__(self, other: "timedelta") -> "timedelta":
-timedelta* timedelta::operator-(timedelta* other)
+SNK_SMALL timedelta* timedelta::operator-(timedelta* other)
 {
     static constexpr snakehead::Function fn_{"__sub__", "operators_dates.py", 24};
     SNK_FRAME(timedelta*);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), timedelta*, snakehead::str,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
-    if (true) {
-        // L26: return self + -other
-        timedelta* _neg_1 = other->snk_u_ZuZuneg_Zu();
-        snakehead::shadow::root<2>(snk_roots_, _neg_1);
-        SNK_CHECK(26);
-        snakehead::shadow::safe_point();
-        timedelta* _add_1 = operator+(_neg_1);
-        snakehead::shadow::unroot<2>(snk_roots_);
-        SNK_CHECK(26);
-        return _add_1;
-    }
-    snakehead::str snk_h_part_operand_0_27_8 = snakehead::type_attr_name(snakehead::type_of(this));
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_operand_0_27_8);
+    // L26: return self + -other
+    SNK_ROOTS(depth_.context(), decltype(other), timedelta*);
+    snakehead::shadow::root<0>(snk_roots_, other);
+    timedelta* _neg_1 = other->snk_u_ZuZuneg_Zu();
+    snakehead::shadow::root<1>(snk_roots_, _neg_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
-    snakehead::str snk_h_part_operand_1_27_8 = snakehead::type_attr_name(snakehead::type_of(other));
-    snakehead::shadow::root<4>(snk_roots_, snk_h_part_operand_1_27_8);
-    snakehead::shadow::safe_point();
-    // L27: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("unsupported operand type(s) for -: '", snk_h_part_operand_0_27_8, "' and '", snk_h_part_operand_1_27_8, "'"))),
-              27);
+    timedelta* _add_1 = operator+(_neg_1);
+    SNK_CHECK(26);
+    return _add_1;
 }
 
 // L29: def __rsub__(self, other: "timedelta") -> "timedelta":
-timedelta* timedelta::snk_u_ZuZursub_Zu(timedelta* other)
+SNK_SMALL timedelta* timedelta::snk_u_ZuZursub_Zu(timedelta* other)
 {
     static constexpr snakehead::Function fn_{"__rsub__", "operators_dates.py", 29};
     SNK_FRAME(timedelta*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), timedelta*, snakehead::str,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
-    if (true) {
-        // L31: return -self + other
-        timedelta* _neg_1 = snk_u_ZuZuneg_Zu();
-        snakehead::shadow::root<2>(snk_roots_, _neg_1);
-        SNK_CHECK(31);
-        snakehead::shadow::safe_point();
-        timedelta* _add_1 = _neg_1->operator+(other);
-        snakehead::shadow::unroot<2>(snk_roots_);
-        SNK_CHECK(31);
-        return _add_1;
-    }
-    snakehead::str snk_h_part_operand_0_32_8 = snakehead::type_attr_name(snakehead::type_of(this));
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_operand_0_32_8);
+    // L31: return -self + other
+    SNK_ROOTS(depth_.context(), decltype(other), timedelta*);
+    snakehead::shadow::root<0>(snk_roots_, other);
+    timedelta* _neg_1 = snk_u_ZuZuneg_Zu();
+    snakehead::shadow::root<1>(snk_roots_, _neg_1);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
-    snakehead::str snk_h_part_operand_1_32_8 = snakehead::type_attr_name(snakehead::type_of(other));
-    snakehead::shadow::root<4>(snk_roots_, snk_h_part_operand_1_32_8);
-    snakehead::shadow::safe_point();
-    // L32: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("unsupported operand type(s) for -: '", snk_h_part_operand_1_32_8, "' and '", snk_h_part_operand_0_32_8, "'"))),
-              32);
+    timedelta* _add_1 = _neg_1->operator+(other);
+    SNK_CHECK(31);
+    return _add_1;
 }
 
 // L34: def __neg__(self) -> "timedelta":
@@ -261,128 +220,80 @@ SNK_SMALL std::variant<double, timedelta*> timedelta::operator/(std::variant<dou
 }
 
 // L59: def __mul__(self, other: "int | float") -> "timedelta":
-timedelta* timedelta::operator*(std::variant<double, snakehead::Int> other)
+SNK_SMALL timedelta* timedelta::operator*(std::variant<double, snakehead::Int> other)
 {
     static constexpr snakehead::Function fn_{"__mul__", "operators_dates.py", 59};
     SNK_FRAME(timedelta*);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), timedelta*, snakehead::Int,
-              snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(other), timedelta*, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, other);
     if (other.index() == 1) {
         // L61: return timedelta(self.days * other, self.seconds * other)
         timedelta* timedelta_1 = snakehead::init(snakehead::make<timedelta>(),
                                                  days * *std::get_if<1>(&other),
                                                  seconds * *std::get_if<1>(&other));
-        snakehead::shadow::root<2>(snk_roots_, timedelta_1);
-        snakehead::shadow::root<1>(snk_roots_, other);
+        snakehead::shadow::root<1>(snk_roots_, timedelta_1);
+        snakehead::shadow::root<0>(snk_roots_, other);
         SNK_CHECK(61);
         snakehead::shadow::safe_point();
         return timedelta_1;
     }
-    if (true) {
-        // L63: return timedelta(0, int((self.days * 86400 + self.seconds) * other))
-        snakehead::Int tmp_1 = snakehead::to_int(snakehead::to_float(snakehead::own::add<1>(days * 86400,
-                                                                                            seconds)) * *std::get_if<0>(&other));
-        snakehead::shadow::root<3>(snk_roots_, tmp_1);
-        snakehead::shadow::root<1>(snk_roots_, other);
-        SNK_CHECK(63);
-        snakehead::shadow::safe_point();
-        timedelta* timedelta_2 = snakehead::init(snakehead::make<timedelta>(), 0, tmp_1);
-        SNK_CHECK(63);
-        return timedelta_2;
-    }
-    snakehead::str snk_h_part_operand_0_64_8 = snakehead::type_attr_name(snakehead::type_of(this));
-    snakehead::shadow::root<4>(snk_roots_, snk_h_part_operand_0_64_8);
+    // L63: return timedelta(0, int((self.days * 86400 + self.seconds) * other))
+    snakehead::Int tmp_1 = snakehead::to_int(snakehead::to_float(snakehead::own::add<1>(days * 86400,
+                                                                                        seconds)) * *std::get_if<0>(&other));
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, other);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
-    snakehead::str snk_h_part_operand_1_64_8;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_part_operand_1_64_8);
-    if (other.index() == 0) {
-        snakehead::shadow::root<5>(snk_roots_, snk_h_part_operand_1_64_8 = "float");
-    } else {
-        snakehead::shadow::root<5>(snk_roots_, snk_h_part_operand_1_64_8 = "int");
-    }
-    // L64: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("unsupported operand type(s) for *: '", snk_h_part_operand_0_64_8, "' and '", snk_h_part_operand_1_64_8, "'"))),
-              64);
+    timedelta* timedelta_2 = snakehead::init(snakehead::make<timedelta>(), 0, tmp_1);
+    SNK_CHECK(63);
+    return timedelta_2;
 }
 
 // L66: __rmul__ = __mul__ def __lt__(self, other: "timedelta") -> bool:
-timedelta* timedelta::snk_u_ZuZurmul_Zu(std::variant<double, snakehead::Int> other)
+SNK_SMALL timedelta* timedelta::snk_u_ZuZurmul_Zu(std::variant<double, snakehead::Int> other)
 {
     static constexpr snakehead::Function fn_{"__rmul__", "operators_dates.py", 66};
     SNK_FRAME(timedelta*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), timedelta*, snakehead::Int,
-              snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(other), timedelta*, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, other);
     if (other.index() == 1) {
         // L61: return timedelta(self.days * other, self.seconds * other)
         timedelta* timedelta_1 = snakehead::init(snakehead::make<timedelta>(),
                                                  days * *std::get_if<1>(&other),
                                                  seconds * *std::get_if<1>(&other));
-        snakehead::shadow::root<2>(snk_roots_, timedelta_1);
-        snakehead::shadow::root<1>(snk_roots_, other);
+        snakehead::shadow::root<1>(snk_roots_, timedelta_1);
+        snakehead::shadow::root<0>(snk_roots_, other);
         SNK_CHECK(61);
         snakehead::shadow::safe_point();
         return timedelta_1;
     }
-    if (true) {
-        // L63: return timedelta(0, int((self.days * 86400 + self.seconds) * other))
-        snakehead::Int tmp_1 = snakehead::to_int(snakehead::to_float(snakehead::own::add<1>(days * 86400,
-                                                                                            seconds)) * *std::get_if<0>(&other));
-        snakehead::shadow::root<3>(snk_roots_, tmp_1);
-        snakehead::shadow::root<1>(snk_roots_, other);
-        SNK_CHECK(63);
-        snakehead::shadow::safe_point();
-        timedelta* timedelta_2 = snakehead::init(snakehead::make<timedelta>(), 0, tmp_1);
-        SNK_CHECK(63);
-        return timedelta_2;
-    }
-    snakehead::str snk_h_part_operand_0_64_100008 = snakehead::type_attr_name(snakehead::type_of(this));
-    snakehead::shadow::root<4>(snk_roots_, snk_h_part_operand_0_64_100008);
+    // L63: return timedelta(0, int((self.days * 86400 + self.seconds) * other))
+    snakehead::Int tmp_1 = snakehead::to_int(snakehead::to_float(snakehead::own::add<1>(days * 86400,
+                                                                                        seconds)) * *std::get_if<0>(&other));
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, other);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
-    snakehead::str snk_h_part_operand_1_64_100008;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_part_operand_1_64_100008);
-    if (other.index() == 0) {
-        snakehead::shadow::root<5>(snk_roots_, snk_h_part_operand_1_64_100008 = "float");
-    } else {
-        snakehead::shadow::root<5>(snk_roots_, snk_h_part_operand_1_64_100008 = "int");
-    }
-    // L64: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("unsupported operand type(s) for *: '", snk_h_part_operand_1_64_100008, "' and '", snk_h_part_operand_0_64_100008, "'"))),
-              64);
+    timedelta* timedelta_2 = snakehead::init(snakehead::make<timedelta>(), 0, tmp_1);
+    SNK_CHECK(63);
+    return timedelta_2;
 }
 
 // L68: def __lt__(self, other: "timedelta") -> bool:
-bool timedelta::snk_u_ZuZult_Zu(timedelta* other)
+SNK_SMALL bool timedelta::snk_u_ZuZult_Zu(timedelta* other)
 {
     static constexpr snakehead::Function fn_{"__lt__", "operators_dates.py", 68};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    snakehead::Unrooted unrooted_;
-    if (true) {
-        return std::pair<snakehead::Int, snakehead::Int>{days,
-                                                         seconds} < std::pair<snakehead::Int, snakehead::Int>{other->days, other->seconds};
-    }
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
-    snakehead::str snk_h_part_operand_0_71_8 = snakehead::type_attr_name(snakehead::type_of(this));
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_operand_0_71_8);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_part_operand_1_71_8 = snakehead::type_attr_name(snakehead::type_of(other));
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_operand_1_71_8);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    // L71: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'<' not supported between instances of '", snk_h_part_operand_0_71_8, "' and '", snk_h_part_operand_1_71_8, "'"))),
-              71);
+    return std::pair<snakehead::Int, snakehead::Int>{days,
+                                                     seconds} < std::pair<snakehead::Int, snakehead::Int>{other->days, other->seconds};
 }
 
 void timedelta::trace_fields(snakehead::Tracer& t) const
@@ -428,115 +339,66 @@ SNK_SMALL snakehead::str date::repr_()
 }
 
 // L81: def __add__(self, other: timedelta) -> "date":
-date* date::operator+(timedelta* other)
+SNK_SMALL date* date::operator+(timedelta* other)
 {
     static constexpr snakehead::Function fn_{"__add__", "operators_dates.py", 81};
     SNK_FRAME(date*);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    if (true) {
-        // L83: return date(self.n + other.days)
-        date* date_1 = snakehead::init(snakehead::make<date>(), n + other->days);
-        SNK_CHECK(83);
-        return date_1;
-    }
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
-    snakehead::str snk_h_part_operand_0_84_8 = snakehead::type_attr_name(snakehead::type_of(this));
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_operand_0_84_8);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_part_operand_1_84_8 = snakehead::type_attr_name(snakehead::type_of(other));
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_operand_1_84_8);
-    snakehead::shadow::safe_point();
-    // L84: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("unsupported operand type(s) for +: '", snk_h_part_operand_0_84_8, "' and '", snk_h_part_operand_1_84_8, "'"))),
-              84);
+    // L83: return date(self.n + other.days)
+    date* date_1 = snakehead::init(snakehead::make<date>(), n + other->days);
+    SNK_CHECK(83);
+    return date_1;
 }
 
 // L86: __radd__ = __add__ @overload def __sub__(self, other: "date") -> timedelta:
-date* date::snk_u_ZuZuradd_Zu(timedelta* other)
+SNK_SMALL date* date::snk_u_ZuZuradd_Zu(timedelta* other)
 {
     static constexpr snakehead::Function fn_{"__radd__", "operators_dates.py", 86};
     SNK_FRAME(date*);
     SNK_ENTER();
-    if (true) {
-        // L83: return date(self.n + other.days)
-        date* date_1 = snakehead::init(snakehead::make<date>(), n + other->days);
-        SNK_CHECK(83);
-        return date_1;
-    }
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
-    snakehead::str snk_h_part_operand_0_84_100008 = snakehead::type_attr_name(snakehead::type_of(this));
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_operand_0_84_100008);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_part_operand_1_84_100008 = snakehead::type_attr_name(snakehead::type_of(other));
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_operand_1_84_100008);
-    snakehead::shadow::safe_point();
-    // L84: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("unsupported operand type(s) for +: '", snk_h_part_operand_1_84_100008, "' and '", snk_h_part_operand_0_84_100008, "'"))),
-              84);
+    // L83: return date(self.n + other.days)
+    date* date_1 = snakehead::init(snakehead::make<date>(), n + other->days);
+    SNK_CHECK(83);
+    return date_1;
 }
 
 // L92: def __sub__(self, other: "timedelta | date") -> "timedelta | date":
-std::variant<date*, timedelta*> date::operator-(std::variant<date*, timedelta*> other)
+SNK_SMALL std::variant<date*, timedelta*> date::operator-(std::variant<date*, timedelta*> other)
 {
     static constexpr snakehead::Function fn_{"__sub__", "operators_dates.py", 92};
     SNK_FRAME(std::variant<date*, timedelta*>);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::stack<timedelta>,
-              timedelta*, timedelta*, snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(other), snakehead::stack<timedelta>, timedelta*,
+              timedelta*);
+    snakehead::shadow::root<0>(snk_roots_, other);
     snakehead::stack<timedelta> timedelta_obj;
-    snakehead::shadow::root<2>(snk_roots_, timedelta_obj);
+    snakehead::shadow::root<1>(snk_roots_, timedelta_obj);
     if (other.index() == 1) {
         // L94: return self + timedelta(-other.days)
         timedelta* timedelta_1 = snakehead::init(timedelta_obj.make(),
                                                  -(*std::get_if<1>(&other))->days, 0);
-        snakehead::shadow::root<3>(snk_roots_, timedelta_1);
-        snakehead::shadow::root<1>(snk_roots_, other);
+        snakehead::shadow::root<2>(snk_roots_, timedelta_1);
+        snakehead::shadow::root<0>(snk_roots_, other);
         SNK_CHECK(94);
         snakehead::shadow::safe_point();
         date* _add_1 = operator+(timedelta_1);
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<2>(snk_roots_);
         SNK_CHECK(94);
         return std::variant<date*, timedelta*>{std::in_place_index<0>, _add_1};
     }
-    if (true) {
-        // L96: return timedelta(self.n - other.n)
-        timedelta* timedelta_2 = snakehead::init(snakehead::make<timedelta>(),
-                                                 n - (*std::get_if<0>(&other))->n, 0);
-        snakehead::shadow::root<4>(snk_roots_, timedelta_2);
-        snakehead::shadow::root<1>(snk_roots_, other);
-        SNK_CHECK(96);
-        snakehead::shadow::safe_point();
-        return std::variant<date*, timedelta*>{std::in_place_index<1>, timedelta_2};
-    }
-    snakehead::str snk_h_part_operand_0_97_8 = snakehead::type_attr_name(snakehead::type_of(this));
-    snakehead::shadow::root<5>(snk_roots_, snk_h_part_operand_0_97_8);
+    // L96: return timedelta(self.n - other.n)
+    timedelta* timedelta_2 = snakehead::init(snakehead::make<timedelta>(),
+                                             n - (*std::get_if<0>(&other))->n, 0);
+    snakehead::shadow::root<3>(snk_roots_, timedelta_2);
+    snakehead::shadow::root<0>(snk_roots_, other);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
-    snakehead::str snk_h_part_operand_1_97_8;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_part_operand_1_97_8);
-    if (other.index() == 0) {
-        snakehead::shadow::root<6>(snk_roots_,
-                                   snk_h_part_operand_1_97_8 = snakehead::type_attr_name(snakehead::type_of(*std::get_if<0>(&other))));
-        snakehead::shadow::root<1>(snk_roots_, other);
-        snakehead::shadow::safe_point();
-    } else {
-        snakehead::shadow::root<6>(snk_roots_,
-                                   snk_h_part_operand_1_97_8 = snakehead::type_attr_name(snakehead::type_of(*std::get_if<1>(&other))));
-        snakehead::shadow::root<1>(snk_roots_, other);
-        snakehead::shadow::safe_point();
-    }
-    // L97: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("unsupported operand type(s) for -: '", snk_h_part_operand_0_97_8, "' and '", snk_h_part_operand_1_97_8, "'"))),
-              97);
+    return std::variant<date*, timedelta*>{std::in_place_index<1>, timedelta_2};
 }
 
 void date::trace_fields(snakehead::Tracer& t) const

@@ -5,7 +5,7 @@ a struct bound to a name makes no cdata, so @noalloc code may do it."""
 from collections.abc import Callable
 from typing import Annotated
 
-from _tiny_structs import ffi
+from _tiny_structs import ffi, lib
 from snakehead import noalloc
 
 
@@ -25,7 +25,72 @@ def attempt(what: str, f: Callable[[], None]) -> None:
         print(what, type(e).__name__, e)
 
 
+def slices() -> None:
+    """A slice and a buffer made before the release: each way to read and to write them."""
+    raw = bytearray(b"0123456789" * 10)
+    p = ffi.from_buffer(raw)
+    q = ffi.from_buffer("unsigned char[]", raw)
+    s, t, b = p[2:6], q[2:6], ffi.buffer(p, 8)
+    print(ffi.string(s), list(t), b[:3], s[1])
+    ffi.release(p)
+    ffi.release(q)
+    del raw[4:]
+    raw.extend(b"x" * 100000)
+    junk = [bytearray(b"J" * 100) for _ in range(100)]
+    fresh = ffi.new("unsigned char[4]")
+
+    def store() -> None:
+        t[0] = 1
+
+    def store_slice() -> None:
+        t[0:2] = b"ab"
+
+    def store_buffer() -> None:
+        b[0:2] = b"ab"
+
+    def store_byte() -> None:
+        b[0] = b"a"
+
+    def copied() -> None:
+        fresh[0:4] = t
+
+    attempt("s[i]", lambda: print(t[0]))
+    attempt("s[i] =", store)
+    attempt("list", lambda: print(list(t)))
+    attempt("string", lambda: print(ffi.string(s)))
+    attempt("buffer", lambda: print(ffi.buffer(s)[:]))
+    attempt("s[a:b]", lambda: print(t[0:1]))
+    attempt("s[a:b] =", store_slice)
+    attempt("= s", copied)
+    attempt("unpack", lambda: print(ffi.unpack(t, 2)))
+    attempt("b[:]", lambda: print(b[:]))
+    attempt("b[a:b]", lambda: print(b[1:3]))
+    attempt("b[i]", lambda: print(b[0]))
+    attempt("bytes(b)", lambda: print(bytes(b)))
+    attempt("b[a:b] =", store_buffer)
+    attempt("b[i] =", store_byte)
+    attempt("memmove from", lambda: ffi.memmove(fresh, t, 4))
+    attempt("memmove to", lambda: ffi.memmove(b, fresh, 4))
+    attempt("past the end", lambda: print(t[4]))
+    print(raw[:6], len(junk), list(fresh))
+
+
+def arguments() -> None:
+    """Given to a C function."""
+    points, colours = bytearray(3 * ffi.sizeof("tiny_point")), bytearray(6)
+    p, c = ffi.from_buffer("tiny_point *", points), ffi.from_buffer("tiny_rgb[]", colours)
+    q, one = p + 1, c[1]
+    print(lib.tiny_point_chain(q), lib.helper_mix(one, one, 0.5).r)
+    ffi.release(p)
+    ffi.release(c)
+    attempt("p to C", lambda: print(lib.tiny_point_chain(p)))
+    attempt("p + 1 to C", lambda: print(lib.tiny_point_chain(q)))
+    attempt("c[1] to C", lambda: print(lib.helper_mix(one, one, 0.5)))
+
+
 def main() -> None:
+    slices()
+    arguments()
     raw = bytearray(9)
     ps = ffi.from_buffer("tiny_rgb[]", raw)
     paint(ps, 3)

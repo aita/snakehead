@@ -72,6 +72,8 @@ public:
     // the object is made once for the array's address, outside the heap, and found
     // again by that address; its bytes are compared, so an array that changes is only slower.
     static str of_literal(const char* text, std::size_t n);
+    // The str of valid UTF-8 whose code points are counted already
+    static str of_counted(std::string_view text, std::int64_t length);
     std::string text() const;   // a copy (the bytes are view())
     std::string_view view() const;
 
@@ -127,7 +129,7 @@ public:
 
     // Case and class methods with CPython's results on any text: full case mappings (special
     // casings: 'ß'.upper() == 'SS') and the final sigma rule wherever CPython lowers a
-    // character, from Unicode tables generated from CPython 3.14 (runtime/src/unicode_data.cpp,
+    // character, from Unicode tables generated from CPython 3.14 (runtime/src/core_unicode.cpp,
     // tools/unicode_tables.py). The names of the predicates end in _: the C library may define
     // isascii and the like as macros.
     str upper() const;
@@ -321,6 +323,10 @@ SNAKEHEAD_INLINE bool text_has(const char (&text)[N], const str& c)
     return std::string_view(text, N - 1).find(v) != std::string_view::npos;
 }
 bool text_has_code(std::string_view text, char32_t c);
+namespace detail {
+std::string address_text(const void* p);   // an object's address as CPython's repr() writes it: 0x7f...
+SNAKEHEAD_COLD void stage_ord(std::int64_t length);   // the message of ord() of a str of another length than 1 (fault_stage)
+}  // namespace detail
 template <std::size_t N>
 SNAKEHEAD_INLINE bool text_has(const char (&text)[N], char32_t c)
 {
@@ -362,6 +368,13 @@ SNAKEHEAD_INLINE str operator*(Int times, const str& s) { return s * times; }
 // a bounded number of times, where a new str for each would copy the whole text every time.
 // The local's `room` is the bytes its object may hold (0: the object may be held elsewhere, or
 // came from elsewhere, and is left as it is); an assignment of another value sets it to 0.
+//
+// A method may return the str it was given where nothing changes: removeprefix(), removesuffix(),
+// zfill(), ljust(), rjust(), center(), partition() and rpartition() do. That is safe because the
+// compiler reads their receiver through share(), below, which sets the room to 0: the next append
+// copies. Only a read that lends the object leaves the room (eager.ml, lends_children): the operands
+// of + and *, an index, a slice, a built-in that gives no str. What those give must be an object of
+// its own, or one of static storage. replace() is one too, though its receiver is shared.
 namespace own {
 
 struct Piece {
@@ -451,11 +464,8 @@ SNAKEHEAD_INLINE Int ord(const str& c)
 {
     const std::int32_t code = detail::single_code_point(c);
     if (code < 0) [[unlikely]] {
-        char message[96];
-        const int n = std::snprintf(message, sizeof message,
-                                    "ord() expected a character, but string of length %ld found",
-                                    static_cast<long>(c.size().value()));
-        fault_message(FaultKind::TypeError, message, static_cast<std::size_t>(n));
+        detail::stage_ord(c.size().value());
+        fault_staged(FaultKind::TypeError);   // here, so the fault is located at the caller
     }
     return code;
 }
@@ -1049,13 +1059,58 @@ inline str to_str(std::uint64_t v) { return str(to_text(v)); }   // a u64: the w
 // f"{x:.3f}"
 std::string fixed(double v, int digits);
 
-// f"..." pieces joined.
+namespace detail {
+// A part of an f-string that is text already: a str's object (null: empty), or `size` bytes.
+struct TextPart {
+    const void* at;
+    std::int64_t size;   // -1: `at` is a StrObject
+};
+// The parts in one str: one allocation of its size.
+str join_parts(const TextPart* parts, std::size_t n);
+
+// Whether a part is text (a str, a literal, a text of the runtime's), or a number, whose text
+// the runtime makes without running any code of the program's: the parts before it may then be
+// read after it.
+template <class T>
+inline constexpr bool is_literal_part = std::is_array_v<T> && std::is_same_v<std::remove_cv_t<std::remove_extent_t<T>>, char>;
+template <class T>
+inline constexpr bool is_number_part = std::is_same_v<T, Int> || std::is_arithmetic_v<T>;
+template <class T>
+inline constexpr bool is_plain_part = std::is_same_v<T, str> || std::is_same_v<T, std::string> || is_literal_part<T> || is_number_part<T>;
+
+// A plain part; a number's text in `held`, the next free of the caller's.
+template <class T>
+SNAKEHEAD_INLINE TextPart plain_part(const T& v, [[maybe_unused]] std::string*& held)
+{
+    if constexpr (std::is_same_v<T, str>)
+        return {v.object(), -1};
+    else if constexpr (is_literal_part<T>)
+        return {v, static_cast<std::int64_t>(std::extent_v<T>) - 1};
+    else if constexpr (std::is_same_v<T, std::string>)
+        return {v.data(), static_cast<std::int64_t>(v.size())};
+    else {
+        *held = to_text(v);
+        const std::string& text = *held++;
+        return {text.data(), static_cast<std::int64_t>(text.size())};
+    }
+}
+}  // namespace detail
+
+// f"..." pieces joined. Strs and numbers are copied once, into the result.
 template <class... Parts>
 str format(const Parts&... parts)
 {
-    std::string out;
-    ((out += str_text(parts)), ...);
-    return str(std::move(out));
+    if constexpr (sizeof...(Parts) > 0 && (detail::is_plain_part<Parts> && ...)) {
+        constexpr std::size_t numbers = (std::size_t{0} + ... + (detail::is_number_part<Parts> ? 1 : 0));
+        std::string held[numbers + 1];
+        std::string* next = held;
+        const detail::TextPart all[] = {detail::plain_part(parts, next)...};
+        return detail::join_parts(all, sizeof...(Parts));
+    } else {
+        std::string out;
+        ((out += str_text(parts)), ...);
+        return str(std::move(out));
+    }
 }
 
 void write_line(std::FILE* stream, const std::string& line);

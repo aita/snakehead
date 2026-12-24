@@ -78,8 +78,8 @@ snakehead::str Base::describe()
     SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 25);
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return "base " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_, 0,
-                                                            "n"));
+    return snakehead::format("base ",
+                             snakehead::get_field(this, &Base::n, &Base::fields_set_, 0, "n"));
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -377,7 +377,7 @@ SNK_SMALL void Checked::init_(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::set_field(this, &Checked::names, &Checked::fields_set_,
-                         1) = snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>{"n" + snakehead::to_str(n)});
+                         1) = snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>{snakehead::format("n", n)});
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::safe_point();
     snakehead::set_field(this, &Checked::tail, &Checked::fields_set_,
@@ -492,14 +492,13 @@ SNK_SMALL snakehead::str show(Base* b)
     SNK_ENTER();
     // L135: return b.label + " / " + str(b.n)
     SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 1, "label"), 135);
+    snakehead::str tmp_1 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1, "label");
+    SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 135);
     SNK_ROOTS(depth_.context(), decltype(b), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::str tmp_1 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1,
-                                                "label") + " / ";
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 135);
-    snakehead::shadow::safe_point();
-    return tmp_1 + snakehead::to_str(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
+    return snakehead::format(tmp_1, " / ",
+                             snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
 }
 
 // L138: def churn(count: int) -> None:

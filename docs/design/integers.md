@@ -13,7 +13,8 @@ predates that: `Int` then checked for overflow and faulted.
 A design note; "What C9a, C9c and C9b built" near the end says what of it is implemented. Built:
 I0 (the comparisons of `Int` with a C++ integer, `int.hpp`), I3
 (`compiler/lib/syntax/bigint.ml`, our own module, not zarith: point 12), I1
-(`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`, adapted from CPython's
+(`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`; since [c-core.md](c-core.md) the
+arithmetic is `runtime/src/core_bigint.cpp`; adapted from CPython's
 `longobject.c`), I2 (`compiler/lib/semantic/ranges.ml`, `snakehead check --ranges`), C9a (the
 word, the default), C9c (literals and constants past 64 bits, the debugger views) and C9b
 (machine integers where I2 proves a range, the host boundary, `--assert-ranges`). Built as a
@@ -458,7 +459,7 @@ still to be accepted (point 6).
 | an integer literal; a module constant (`Final`) folded to an int; an `IntEnum` member; a value of a `Literal[...]` of ints | the value; for a `Literal` type, from its smallest to its largest value |
 | a read of anything whose type is fixed-width: a field, an element, a parameter, a local, a call's result, a host function's result (`Widen`) | the type's: `i8` ... `i64`, `u8` ... `u64` (`u64`: 0 to 2**64 - 1) |
 | a `bool` used as an int | `[0, 1]` |
-| `len(x)` of a list, tuple, str, dict, set or frozenset | `[0, 2**60]` (point 5). These are the only things `len()` takes today; `len(range(...))` (up to 2**63 - 1 in CPython) and a user `__len__` are not in the subset and would need rows of their own |
+| `len(x)` of a list, tuple, str, bytes, dict, set or frozenset | `[0, 2**48]`: an element takes a byte of the heap at least, and a heap reserves less (`core.hpp` checks it), so that `i * 8` of an index is a small int. These are the only things `len()` takes today; `len(range(...))` (up to 2**63 - 1 in CPython) and a user `__len__` are not in the subset and would need rows of their own |
 | the variable of `for v in range(a, b, s)`, `s` a constant | for `s > 0`: `[lo(a), hi(b) - 1]`; for `s < 0`: `[lo(b) + 1, hi(a)]` |
 | a local | its range (2.5), cut by the facts in force (2.4) |
 | a parameter, a field, an element, a dict value, a call's result of plain `int`; an `int` out of an `Any` or a union; `int()`, `round()`, `sum()`, `hash()`, `ord()`, `divmod()`, `list.index()` and every other built-in not in this table | none (rule 4; point 6 lists the built-ins that could have one) |
@@ -643,7 +644,7 @@ It applies to an unsettled local `v` when:
   multiply by the loop's bound and go on. Past the outermost loop, stop. The bound of `for x
   in range(a, b, s)` is `max(0, ceil((hi(b) - lo(a)) / s))` for `s > 0` and `max(0,
   ceil((hi(a) - lo(b)) / -s))` for `s < 0`, when those bounds are present; of a `for` over a
-  list, tuple, set, dict or str, `2**60` (2.2's bound for `len`); a `while` and a `for` over a
+  list, tuple, set, dict or str, `2**48` (2.2's bound for `len`); a `while` and a `for` over a
   generator have none, and the count is then not finite.
 
 Then the range of `v` is the hull of its base definitions, widened at each end by the sum, over its
@@ -716,7 +717,7 @@ def bounded(xs: list[int], n: int, m: i32) -> int:
     count = 0
     for x in xs:
         if x > 0:
-            count += 1        # count 2**60 (a loop over a list), under an if: [0, 2**60]
+            count += 1        # count 2**48 (a loop over a list), under an if: [0, 2**48]
     low = n & 0xFF            # [0, 255] whatever n is
     k = n % 10                # [0, 9]
     c = max(0, min(n, 100))   # [0, 100]; held tagged: it gives n back, which may be a bool
@@ -742,7 +743,7 @@ for i in range(1, 20):
 for row in rows:              # rows: list[list[i32]]
     s = 0                     # a reset at the top of the outer loop's body
     for v in row:
-        s += v                # the count stops at the outer loop: 2**60 times an i32,
+        s += v                # the count stops at the outer loop: 2**48 times an i32,
                               # [-2**91, 2**91]: 128 bits
     if s > best:
         best = s              # best: the hull of 0 and s: 128 bits

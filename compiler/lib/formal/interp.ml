@@ -878,6 +878,17 @@ let fixed_arith ctx pre (t : ty) op a b =
     keep_fixed t (arith op a (F.IfExp (xp (F.PCmp F.Gt0) [ b; int 64 ], int 64, b)))
   | _ -> keep_fixed t (arith op a b)
 
+(* An int whose text is made: past 4300 digits, CPython's ValueError *)
+let short_int ctx pre (a : F.expr) =
+  match[@warning "-4"] a with
+  | F.Int n when Z.numbits n < 14000 -> a
+  | _ ->
+    let a = spill ctx pre a in
+    let limit = F.Int (Z.pow (Z.of_int 10) 4300) in
+    push pre (F.If (F.Or (xp (F.PCmp F.GtE) [ a; limit ], xp (F.PCmp F.GtE) [ xp F.PNeg [ a ]; limit ]),
+                    [ raise_ (new_exc "ValueError" [ str "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit" ]) ], []));
+    a
+
 (* The same as spill, a local's value too: what a loop runs over, or a `with`'s manager, stays the object it
    was when the body assigns the local. *)
 let hold ctx pre e = let t = fresh ctx in push pre (F.Assign (t, e)); F.Local t
@@ -1602,7 +1613,12 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
        else List.fold_left (fun acc p -> xp (F.PBin F.Add) [ acc; p ]) p r)
   | Format parts ->
     let vals = List.filter_map (function FValue e | FFixed (e, _) -> Some e | FLit _ -> None) parts in
-    let vs = ref (exprs env ctx pre vals) in
+    (* an int too long to be text: the error, once the values are there (one that comes before an operand's
+       own effects has its test there, snakehead::int_text) *)
+    let texts = List.filter_map (function FValue e -> Some (e.ty = TInt) | FFixed _ -> Some false | FLit _ -> None) parts in
+    let vs = exprs env ctx pre vals in
+    let vs = if List.mem true texts then List.map2 (fun int v -> if int then short_int ctx pre v else v) texts (List.map (spill ctx pre) vs) else vs in
+    let vs = ref vs in
     F.Format (List.map (function
         | FLit s -> str s
         | FValue e ->
@@ -2183,6 +2199,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | Sorted, _ -> xp F.PSorted (vs () @ [ F.Bool false ])
   | StrOf, [ a ] when (match a.ty with TDictView _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) -> view_text a (List.hd (raw_vs ()))
   | ReprOf, [ a ] when (match a.ty with TDictView _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) -> view_text a (List.hd (raw_vs ()))
+  | (StrOf | ReprOf), [ { ty = TInt; _ } ] -> F.X (F.XShow false, List.map (short_int ctx pre) (vs ()))
   | StrOf, [ _ ] -> F.X (F.XShow false, vs ())
   | ReprOf, [ { ty = TType _; _ } ] -> List.hd (vs ())   (* a type's text is its repr *)
   | ReprOf, [ _ ] -> F.X (F.XShow true, vs ())
@@ -3912,6 +3929,8 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         (* max(a, b, ..., key=f): over the arguments *)
         let ks, a = keyed env ctx pre key (F.ListLit (F.TNone, xs)) in
         xp (if fn = "snakehead::max_by" then F.PMaxBy else F.PMinBy) [ ks; a ]
+      (* an int whose text is made later: its error, past 4300 digits, here *)
+      | "snakehead::int_text", [ a ] -> short_int ctx pre a
       | "snakehead::same_object", [ a; b ] -> xp F.PIs [ a; b ]
       | "snakehead::decline", [] -> declined   (* (rich_eq asks the other operand then) *)
       (* (a declined answer is a value here, which nothing a finally clause does can reach) *)
@@ -4444,6 +4463,14 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       List.iter (push pre) (grow_note env l None); xp F.PAppend [ l; x ]
     | "append", _, _ -> xp F.PAppend xs
     | "contains", _, [ c; v ] -> xp F.PContains [ v; c ]
+    (* d[k] = d.get(k, c) + x, one lookup (Opt's probe) *)
+    | "add_or", TDict _, [ d; k; c; x ] ->
+      let d = spill ctx pre d in
+      let k = spill ctx pre k in
+      let c = spill ctx pre c in
+      let x = spill ctx pre x in
+      push pre (F.ExprStmt (xp F.PSetItem [ d; k; arith Add (F.IfExp (xp F.PContains [ k; d ], xp F.PGetItem [ d; k ], c)) x ]));
+      F.None_
     | ("keys_view" | "values_view" | "items_view"), _, [ d ] -> d   (* the view's value: its dict *)
     | "replace", _, [ s; a; b ] -> xp F.PReplace [ s; a; b; F.None_ ]
     | "replace", _, [ s; a; b; n ] -> xp F.PReplace [ s; a; b; n ]

@@ -7,6 +7,11 @@ open Hir
 
 let error = Syntax.Diag.error
 
+(* The character of [s] that starts at byte [i], for a message: its bytes in UTF-8 *)
+let character s i =
+  let d = String.get_utf_8_uchar s i in
+  String.sub s i (Uchar.utf_decode_length d)
+
 (* A field's spec: none, written out, or made when the program runs from fields of its own
    (f"{x:{w}}"), given as the parts that make it. *)
 type 'p spec = [ `None | `Lit of string | `Dyn of 'p list ]
@@ -56,7 +61,9 @@ let str_format loc (tmpl : string) ~(positional : int -> 'v) ~(named : string ->
     end else if String.for_all (fun c -> c >= '0' && c <= '9') name then begin
       if !numbered then error loc "cannot switch from automatic field numbering to manual field specification";
       manual := true;
-      positional (int_of_string name)
+      (match int_of_string_opt name with
+       | Some k -> positional k
+       | None -> error loc "Too many decimal digits in format string")
     end else named name in
   (* a field from after its "{" to its "}": name, conversion, spec (with its own fields) *)
   let i = ref 0 in
@@ -76,9 +83,9 @@ let str_format loc (tmpl : string) ~(positional : int -> 'v) ~(named : string ->
     let conv =
       if tmpl.[!i] = '!' then begin
         if !i + 1 >= n then error loc "end of string while looking for conversion specifier";
-        let c = tmpl.[!i + 1] in
+        let c = tmpl.[!i + 1] and shown = character tmpl (!i + 1) in
         i := !i + 2;
-        match c with 'r' -> 114 | 's' -> 115 | 'a' -> error loc "the conversion !a is not supported" | _ -> error loc "Unknown conversion specifier %c" c
+        match c with 'r' -> 114 | 's' -> 115 | 'a' -> error loc "the conversion !a is not supported" | _ -> error loc "Unknown conversion specifier %s" shown
       end else 0 in
     if !i < n && tmpl.[!i] = ':' && not nested then begin
       incr i;
@@ -126,6 +133,7 @@ let str_format loc (tmpl : string) ~(positional : int -> 'v) ~(named : string ->
 type conversion = {
   key : string option;
   conv : char;
+  shown : string;   (* the same for a message: a character of several bytes whole *)
   spec : string;
   precision : string option;
   star_width : bool;
@@ -184,8 +192,8 @@ let percent loc (fmt : string) ~(lit : string -> 'p) ~(conversion : conversion -
           end else None in
         while peek () = 'h' || peek () = 'l' || peek () = 'L' do incr i done;   (* ignored, as CPython ignores them *)
         if !i >= n then error loc "incomplete format";
-        let c = fmt.[!i] in
-        incr i;
+        let c = fmt.[!i] and shown = character fmt !i in
+        i := !i + String.length shown;
         let numeric = String.contains "diuxXoeEfFgGc" c && c <> 'c' in
         let spec =
           (if width <> "" && !minus then "<" else if width <> "" && not numeric then ">" else "")
@@ -198,7 +206,7 @@ let percent loc (fmt : string) ~(lit : string -> 'p) ~(conversion : conversion -
           (if !minus then "-" else "") ^ (if !plus then "+" else "") ^ (if !space then " " else "")
           ^ (if !alt then "#" else "") ^ (if !zero then "0" else "") in
         let part =
-          conversion { key; conv = c; spec; precision; star_width; star_precision = !star_precision; flags; width } in
+          conversion { key; conv = c; shown; spec; precision; star_width; star_precision = !star_precision; flags; width } in
         flush ();
         parts := part :: !parts
       end

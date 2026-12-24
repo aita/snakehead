@@ -89,15 +89,15 @@ f 195 200 74 <lambda>
 580 64 fs = [0.1] * 10
 583 65 print(sum(fs, 0.0), sum([1e100, 1.0, -1e100], 0.0), sum([0.1, 0.2, 0.3], 0.0), sum(fs, 1.0), sum([-0.0], 0.0), sum([-0.0], -0.0))
 593 66 print(sum([1.5, float("inf"), 2.0], 0.0), sum([float("inf"), float("-inf")], 0.0), sum((x / 3 for x in range(10)), 0.0), sum([1, 2], 10))
-620 67 print(sum([1e308, 1e308, -1e308], 0.0), sum([2.0 ** 53, 1.0, 1.0], 0.0), sum([1.0, 2.0 ** 53, 1.0], 0.0))
-633 68 k = 3
-635 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
-667 70 for i in range(-1, 2):
-668 71 if i >= 0:
-671 72 print(2 ** i)
-679 73 zs = [5, 3]
-681 74 zs.sort(key=lambda z: len(zs))
-684 75 print(zs)
-687 76 if len(sys.argv) > 0:
-688 77 zs[::2] = [1, 2]
-f 209 692 25 main
+628 67 print(sum([1e308, 1e308, -1e308], 0.0), sum([2.0 ** 53, 1.0, 1.0], 0.0), sum([1.0, 2.0 ** 53, 1.0], 0.0))
+641 68 k = 3
+643 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
+675 70 for i in range(-1, 2):
+676 71 if i >= 0:
+679 72 print(2 ** i)
+687 73 zs = [5, 3]
+689 74 zs.sort(key=lambda z: len(zs))
+692 75 print(zs)
+695 76 if len(sys.argv) > 0:
+696 77 zs[::2] = [1, 2]
+f 209 700 25 main

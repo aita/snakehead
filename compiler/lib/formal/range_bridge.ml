@@ -114,6 +114,8 @@ and exp_ st (x : expr) : F.exp =
     | None, None -> F.EVal none)
   | Local v when followed v -> F.EVar (id st v)
   | Local v -> F.EVal (of_type v.vty)
+  (* a comprehension's value is its hidden local, which its loop, before the statement, set *)
+  | Comp (_, v) when followed v && is_int x -> F.EVar (id st v)
   | Arith (A.Pow, a, b) when is_int x -> (
     match Ranges.const_exponent b with
     | Some n when Int64.compare n 0L >= 0 -> F.EUn (F.UPow (Z.of_int64 n), exp st a)
@@ -255,6 +257,8 @@ let rec stmt st (s : stmt) : F.stm =
   | AugLocal (_, op, e) -> seq (comps [ e ] @ [ aug op e ])
   | AugField (o, _, _, op, e) -> seq (comps [ o; e ] @ [ used o; aug op e ])
   | AugIndex (l, i, op, e) -> seq (comps [ l; i; e ] @ [ used l; used i; aug op e ])
+  | Unpack (vs, { e = TupleLit xs; _ }) when Ranges.separate_items vs xs ->
+    seq (comps xs @ List.map2 (fun v x -> if followed v then F.SAssign (id st v, exp st x) else used x) vs xs)
   | Unpack (vs, e) -> seq (comps [ e ] @ (used e :: anys vs))
   | ExprStmt ({ e = Call (Builtin { bk = AssertFail; _ }, _, _); _ } as e) -> seq (comps [ e ] @ [ used e; F.SExit F.XRaise0 ])
   | ExprStmt e -> seq (comps [ e ] @ [ used e ])

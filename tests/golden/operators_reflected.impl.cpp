@@ -85,32 +85,20 @@ SNK_SMALL Delta* Delta::snk_u_ZuZurmul_Zu(snakehead::Int k)
 }
 
 // L24: def __radd__(self, other: int) -> "Delta":
-Delta* Delta::snk_u_ZuZuradd_Zu(snakehead::Int other)
+SNK_SMALL Delta* Delta::snk_u_ZuZuradd_Zu(snakehead::Int other)
 {
     static constexpr snakehead::Function fn_{"__radd__", "operators_reflected.py", 24};
     SNK_FRAME(Delta*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), Delta*, snakehead::str,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
-    if (true) {
-        // L26: return self + other
-        Delta* _add_1 = operator+(std::variant<Delta*,
-                                  snakehead::Int>{std::in_place_index<1>, other});
-        snakehead::shadow::root<2>(snk_roots_, _add_1);
-        SNK_CHECK(26);
-        snakehead::shadow::safe_point();
-        return _add_1;
-    }
-    snakehead::str snk_h_part_operand_0_27_8 = snakehead::type_attr_name(snakehead::type_of(this));
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_operand_0_27_8);
+    // L26: return self + other
+    SNK_ROOTS(depth_.context(), decltype(other), Delta*);
+    snakehead::shadow::root<0>(snk_roots_, other);
+    Delta* _add_1 = operator+(std::variant<Delta*, snakehead::Int>{std::in_place_index<1>, other});
+    snakehead::shadow::root<1>(snk_roots_, _add_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
-    snakehead::str snk_h_part_operand_1_27_8 = "int";
-    snakehead::shadow::root<4>(snk_roots_, snk_h_part_operand_1_27_8);
-    // L27: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("unsupported operand type(s) for +: '", snk_h_part_operand_1_27_8, "' and '", snk_h_part_operand_0_27_8, "'"))),
-              27);
+    return _add_1;
 }
 
 // L29: def __rsub__(self, other: "int | str") -> str:
@@ -264,33 +252,21 @@ SNK_SMALL snakehead::str Date::repr_()
 }
 
 // L52: def __add__(self, other: Delta) -> "Date":
-Date* Date::operator+(Delta* other)
+SNK_SMALL Date* Date::operator+(Delta* other)
 {
     static constexpr snakehead::Function fn_{"__add__", "operators_reflected.py", 52};
     SNK_FRAME(Date*);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
-    if (true) {
-        snakehead::print("add");
-        snakehead::shadow::safe_point();
-        // L55: return Date(self.day + other.days)
-        Date* date_1 = snakehead::init(snakehead::make<Date>(), day + other->days);
-        SNK_CHECK(55);
-        return date_1;
-    }
-    snakehead::str snk_h_part_operand_0_56_8 = snakehead::type_attr_name(snakehead::type_of(this));
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_operand_0_56_8);
+    SNK_ROOTS(depth_.context(), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, other);
+    snakehead::print("add");
     snakehead::shadow::safe_point();
-    snakehead::str snk_h_part_operand_1_56_8 = snakehead::type_attr_name(snakehead::type_of(other));
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_operand_1_56_8);
-    snakehead::shadow::safe_point();
-    // L56: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("unsupported operand type(s) for +: '", snk_h_part_operand_0_56_8, "' and '", snk_h_part_operand_1_56_8, "'"))),
-              56);
+    // L55: return Date(self.day + other.days)
+    Date* date_1 = snakehead::init(snakehead::make<Date>(), day + other->days);
+    SNK_CHECK(55);
+    return date_1;
 }
 
 // L58: def __radd__(self, other: Delta) -> "Date":

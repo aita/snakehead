@@ -1,0 +1,174 @@
+(* SPDX-License-Identifier: MIT *)
+(* What the whole-program analyses find on a program's HIR (its document, docs/design/hir-json.md), as text:
+   selfhost/print_analyses.py writes the same with their ports, and tests/analyses_test.py compares.
+
+     analyses LIST              lines "DOCUMENT OUTPUT": the fields that may be unset, the levels, the small functions,
+                                what escapes
+     analyses --instances LIST  only whether the generic functions' instances have an end
+     analyses --rejected LIST   lines "SOURCE DOCUMENT": the HIR of the programs that the analyses reject
+     analyses --restrictions LIST  what the lowering cannot write of each definition *)
+
+open Hir
+module U = Semantic.Unset
+module E = Semantic.Escape
+module L = Semantic.Levels
+module C = Semantic.Cpp_shape
+
+let read path = In_channel.with_open_bin path In_channel.input_all
+let write path s = Out_channel.with_open_bin path (fun oc -> output_string oc s)
+let lines s = List.filter (fun l -> l <> "") (String.split_on_char '\n' s)
+let flag b = if b then "1" else "0"
+let named (c : cls) = c.cmod ^ "." ^ c.cname
+let number = function None -> "-" | Some i -> string_of_int i
+
+let unset out (p : program) =
+  let line fmt = Printf.bprintf out fmt in
+  let own = List.filter (fun (c : cls) -> not c.cbuiltin && c.chost = None && c.origin = None) (program_classes p) in
+  List.iter (fun (c : cls) ->
+      let say what xs = if xs <> [] then line "  %s: %s\n" what (String.concat " " xs) in
+      line "class %s: complete %s table %s closed %s sees %s root %s cap %d size %d\n" (named c) (flag (U.complete c)) (flag (U.has_table c)) (flag (U.closed c))
+        (flag (U.construction_sees_self c)) (match U.order_root c with None -> "-" | Some k -> named k) (U.order_cap c) (U.layout_size c);
+      say "maybe unset" c.maybe_unset;
+      say "late" (U.late_fields c);
+      say "made" (U.init_order c);
+      say "above" (List.map string_of_int (U.above_root_order c));
+      say "vars" (U.vars_order c);
+      List.iter (fun (k : cls) -> List.iter (fun (f : field) ->
+          let n = f.fname in
+          line "  .%s %s %s only %s default %s\n" n (number (U.layout_index c n)) (number (U.order_index c n)) (flag (U.class_attribute_only c n))
+            (flag (class_default_of c n <> None))) k.fields) (U.chain c)) own;
+  let sorted what xs = List.iter (fun s -> line "%s %s\n" what s) (List.sort_uniq compare xs) in
+  let field ((c : cls), n) = named c ^ "." ^ n in
+  sorted "defaultable" (List.map field !defaultable);
+  sorted "checked" (List.map field !proto_checked);
+  sorted "exposed" (List.map field !bits_exposed)
+
+(* The answers about each expression, two hexadecimal digits each, a line for each statement *)
+let shapes out (body : stmt list) =
+  let line fmt = Printf.bprintf out fmt in
+  let rec expr codes (x : expr) =
+    let bits = [ C.stable x; C.needs_pre x; C.value_needs_pre x; C.is_table x; C.has_raising_call x; C.constant_init x; C.reads_self x; C.checked_in_place x ] in
+    Printf.bprintf codes " %02x" (List.fold_left (fun n b -> (2 * n) + Bool.to_int b) 0 bits);
+    Option.iter (fun n -> Printf.bprintf codes "=%Ld" n) (C.literal_int x);
+    Option.iter (fun f -> Printf.bprintf codes "=%h" f) (C.literal_special x);
+    Option.iter (fun ((f : func), (g : expr)) ->
+        let args, order = match[@warning "-4"] g.e with Call (_, xs, order) -> (List.length xs, order) | _ -> (0, []) in
+        Printf.bprintf codes "=%s/%d(%s)" f.name args (String.concat "," (List.map string_of_int order))) (C.direct_gen x);
+    List.iter (expr codes) (children x) in
+  let rec stmt (s : stmt) =
+    let codes = Buffer.create 64 in
+    List.iter (expr codes) (stmt_exprs s);
+    line "  %d:%d%s\n" s.sloc.line s.sloc.col (Buffer.contents codes);
+    List.iter (List.iter stmt) (sub_blocks s) in
+  List.iter stmt body
+
+let places out ~generator params (body : stmt list) =
+  let line fmt = Printf.bprintf out fmt in
+  let ids vs = String.concat " " (List.map (fun (v : var) -> string_of_int v.vid) vs) in
+  let given = C.place_params ~params body in
+  let all = C.collect_vars [] body in
+  line "  mentions %s\n  given %s\n" (ids all) (ids given);
+  let p = C.place ~generator body ~params:given in
+  let decision = function C.Init d -> ("init", d) | Before d -> ("before", d) | Header d -> ("header", d) | Param d -> ("param", d) in
+  List.iter (fun (v, d) -> let k, at = decision d in line "  %d %s %d\n" v k at)
+    (List.sort compare (Hashtbl.fold (fun v d acc -> (v, d) :: acc) p.decisions []));
+  line "  raw %s; loops %s\n" (ids (List.filter (fun (v : var) -> v.raw) all))
+    (String.concat " " (List.map string_of_int (List.sort compare (Hashtbl.fold (fun i () acc -> i :: acc) p.raw_loops []))))
+
+let cpp out (p : program) =
+  let line fmt = Printf.bprintf out fmt in
+  let named (f : func) = Printf.sprintf "%s:%d" f.name f.floc_.line in
+  Semantic.Settled.during @@ fun () ->
+  List.iter (fun (f : func) ->
+      line "body of %s: suspends %s closes %s\n" (func_key f) (flag (C.has_yield f.body)) (flag (C.gen_closes f));
+      shapes out f.body) (program_funcs p);
+  List.iter (fun (m : meth) ->
+      line "body of %s: anys %s three %s\n" (meth_key m) (flag (C.exit_takes_anys m)) (flag (C.exit_takes_three m));
+      shapes out m.mbody) (program_meths p);
+  List.iter (fun (f : func) -> line "locals of %s\n" (func_key f); places out ~generator:(f.generator <> None) f.fsig.params f.body) (program_funcs p);
+  List.iter (fun (m : meth) -> line "locals of %s\n" (meth_key m); places out ~generator:false m.msig.params m.mbody) (program_meths p);
+  List.iter (fun (m : module_) ->
+      let gens = List.filter_map (function IFunc f when f.generator <> None -> Some f | IFunc _ | IClass _ | IConst _ | IEnum _ -> None) m.items in
+      let order = match C.order_generators gens with Ok fs -> fs | Error f -> [ f ] in
+      line "generators of %s: %s; deferred %s\n" m.mod_name (String.concat " " (List.map named order))
+        (String.concat " " (List.map named (C.deferred_generators order)));
+      line "classes of %s: %s\n" m.mod_name
+        (match C.order_classes (List.filter_map (function IClass c -> Some c | IFunc _ | IConst _ | IEnum _ -> None) m.items) with
+         | Ok cs -> String.concat " " (List.map (fun (c : cls) -> c.cname) cs)
+         | Error c -> "a cycle at " ^ c.cname)) p.modules
+
+let level = function Pure -> "pure" | Ordered -> "ordered" | Heap -> "heap"
+
+let analyses (p : program) =
+  let out = Buffer.create 4096 in
+  let line fmt = Printf.bprintf out fmt in
+  unset out p;
+  List.iter (fun (k, l) -> line "level %s %s\n" k (level l))
+    (List.sort compare (Hashtbl.fold (fun k l acc -> (k, l) :: acc) L.func_levels []));
+  let size key n = line "small %s %s\n" key (number n) in
+  List.iter (fun f -> size (func_key f) (Semantic.Small.func_size f)) (program_funcs p);
+  List.iter (fun m -> size (meth_key m) (Semantic.Small.meth_size m)) (program_meths p);
+  List.iter (fun (k, a) -> line "keeps %s %s\n" k (String.concat "" (List.map flag (Array.to_list a))))
+    (List.sort compare (Hashtbl.fold (fun k a acc -> (k, a) :: acc) E.summaries []));
+  List.iter (fun (m, (l : loc), c, where) -> line "object %s %d:%d %s %s\n" m l.line l.col c where) (List.rev !E.reports);
+  List.iter (fun s -> line "frame %d\n" s) (List.sort compare (Hashtbl.fold (fun s () acc -> s :: acc) E.frame_sites []));
+  cpp out p;
+  Buffer.contents out
+
+let instances (p : program) =
+  match Semantic.Instances.check p with
+  | () -> "an end\n"
+  | exception Syntax.Diag.Error (l, msg) -> Printf.sprintf "%s:%d:%d %s\n" (Filename.basename !Syntax.Diag.file) l.line l.col msg
+
+(* The HIR as it was where the error came: some of the analyses have marked it *)
+let rejected source out =
+  Semantic.Passes.given := None;
+  match Semantic.Front.load_program ~project:(Semantic.Project.load source) source with
+  | _ -> ()
+  | exception Syntax.Diag.Error _ ->
+    Option.iter (fun p -> enter_mod p.root.mod_name; write out (Hirjson.Write.to_string ~source p)) !Semantic.Passes.given
+
+let restrictions (p : program) =
+  let module R = Semantic.Restrictions in
+  let out = Buffer.create 4096 in
+  let ask what name f x =
+    let said = match f x with () -> "fine" | exception Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d %s" l.line l.col m in
+    Printf.bprintf out "%s %s: %s\n" what name said in
+  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false) (program_funcs p);
+  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false) (program_meths p);
+  Semantic.Unset.classes p;
+  Semantic.Effects.raises_and_fails p;
+  Semantic.Levels.compute p;
+  List.iter (fun (m : module_) ->
+      enter_mod m.mod_name;
+      ask "value classes" m.mod_name R.value_classes m;
+      List.iter (fun ((f : func), _) -> ask "closure" (func_key f) (R.closure ~out_of_line:false) f) (m.closures @ List.map (fun (f, _) -> (f, f)) m.method_closures);
+      List.iter (function
+          | IConst k -> ask "const" k.kname R.const k; ask "constant" k.kname R.constants { m with items = [ IConst k ] }
+          | IClass c -> ask "class" (named c) R.cls c
+          | IFunc f -> ask "function" (func_key f) R.func f
+          | IEnum _ -> ()) m.items;
+      ask "None" m.mod_name Semantic.Passes.none_values m) p.modules;
+  Buffer.contents out
+
+let () =
+  let each f list = List.iter (fun job -> match String.split_on_char ' ' job with
+      | [ json; out ] -> write out (f (snd (Hirjson.Read.of_string (read json))))
+      | _ -> failwith job) (lines (read list)) in
+  match List.tl (Array.to_list Sys.argv) with
+  | [ "--instances"; list ] -> each instances list
+  | [ "--restrictions"; list ] ->
+    (* (an analysis before them may reject the program) *)
+    each (fun p -> try restrictions p with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d %s\n" l.line l.col m) list
+  | [ "--rejected"; list ] ->
+    Syntax.Diag.diff_mode := Off;
+    Syntax.Diag.may_diff_mode := Off;
+    Syntax.Diag.raises_mode := Off;
+    List.iter (fun job -> match String.split_on_char ' ' job with
+        | [ source; out ] -> (try rejected source out with Failure _ | Sys_error _ -> ())
+        | _ -> failwith job) (lines (read list))
+  | [ list ] -> each (fun p ->
+      Hashtbl.reset Semantic.Defassign.maybe_unbound;   (* (the last program's: the compiler has one) *)
+      Hirjson.Read.analyse p;
+      analyses p) list
+  | _ -> prerr_endline "usage: analyses [--instances | --rejected | --restrictions] LIST"; exit 2

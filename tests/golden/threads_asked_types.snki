@@ -1,0 +1,40 @@
+snakehead-interface 1
+module threads_asked_types (threads_asked_types.py)
+imports threading time
+class Item: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+class Shape: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+class Bag(Shape): heap
+  field items: list[Item]
+  def __init__(items: list[Item]) -> None: may raise RecursionError; noalloc; escapes items
+class SmallBag(Bag): heap
+  field small: bool
+  def __init__(items: list[Item]) -> None: may raise RecursionError; noalloc; escapes items
+class Link: heap
+  field bag: SmallBag | None
+  field below: Link | None
+  def __init__(bag: SmallBag | None, below: Link | None) -> None: may raise RecursionError; noalloc; escapes bag, below
+class World: heap
+  field last: Item
+  field shape: Shape
+  field small: SmallBag | None
+  field link: Link
+  field pairs: list[tuple[int, Link]]
+  field any: Any
+  field ready: int
+  def __init__() -> None: may raise RecursionError; may allocate
+def picks(items: list[Item]) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def by_subclass(items: list[Item], bag: Bag, turn: int) -> int: may raise KeyboardInterrupt, RecursionError; noalloc; escapes bag, turn
+def by_base(items: list[Item], bag: SmallBag, turn: int) -> int: may raise KeyboardInterrupt, RecursionError; noalloc; escapes bag, turn
+def deeper(items: list[Item], link: Link, turn: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate; escapes link, turn
+def by_object(items: list[Item], bag: Bag, turn: int) -> int: may raise KeyboardInterrupt, RecursionError; noalloc; escapes bag, turn
+def grid(rows: list[list[Item]]) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def found(which: int) -> list[Item]: may raise IndexError, TypeError, AttributeError, RecursionError; may allocate
+def drain(which: int, turn: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, IndexError, TypeError, AttributeError, RecursionError, KeyError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, RuntimeError, ValueError, OverflowError, TypeError, AttributeError, KeyError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, RuntimeError, ValueError, OverflowError, TypeError, AttributeError, KeyError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, RuntimeError, ValueError, OverflowError, TypeError, AttributeError, KeyError; may allocate
+cpp-interface cdc505e11fcf585a6fd822ae806102cb

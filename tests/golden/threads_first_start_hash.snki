@@ -1,0 +1,14 @@
+snakehead-interface 1
+module threads_first_start_hash (threads_first_start_hash.py)
+imports threading
+def grow() -> None: may raise IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def start() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError; may allocate
+class W: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __hash__() -> int: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError; may allocate
+def work(ws: list[W]) -> int: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError, Exception; may allocate; escapes ws
+def main() -> None: may raise RecursionError, Exception, IndexError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError; may allocate
+def $init() -> None: may raise RecursionError, Exception, IndexError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError; may allocate
+def $start() -> None: may raise RecursionError, Exception, IndexError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError; may allocate
+cpp-interface 4ed712cd1e1583d3dc13f6ff02b70640

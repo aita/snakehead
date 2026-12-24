@@ -468,46 +468,7 @@ Object* new_set()
     return s;
 }
 
-// -- CPython's hashes (Python/pyhash.c, Objects/tupleobject.c) --
-
-constexpr std::uint64_t HASH_MOD = (1ull << 61) - 1;
-inline std::int64_t hash_fix(std::int64_t h) { return h == -1 ? -2 : h; }
-
-std::int64_t int_hash(std::int64_t v)
-{
-    const std::uint64_t a = v < 0 ? 0 - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v);
-    const auto x = static_cast<std::int64_t>(a % HASH_MOD);
-    return hash_fix(v < 0 ? -x : x);
-}
-
-std::int64_t float_hash(double v)
-{
-    if (std::isinf(v))
-        return v > 0 ? 314159 : -314159;
-    if (std::isnan(v))
-        return 0;
-    int e;
-    double m = std::frexp(v, &e);
-    std::uint64_t sign = 1;
-    if (m < 0) {
-        sign = ~0ull;   // -1
-        m = -m;
-    }
-    std::uint64_t x = 0;
-    while (m != 0.0) {
-        x = ((x << 28) & HASH_MOD) | x >> (61 - 28);
-        m *= 268435456.0;
-        e -= 28;
-        const auto y = static_cast<std::uint64_t>(m);
-        m -= static_cast<double>(y);
-        x += y;
-        if (x >= HASH_MOD)
-            x -= HASH_MOD;
-    }
-    e = e >= 0 ? e % 61 : 61 - 1 - ((-1 - e) % 61);
-    x = ((x << e) & HASH_MOD) | x >> (61 - e);
-    return hash_fix(static_cast<std::int64_t>(x * sign));
-}
+// (CPython's hashes: snakehead/core/hash.hpp)
 
 int dview_kind(const Object* o);
 
@@ -547,10 +508,10 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
 {
     nested_check();
     switch (any_kind(w)) {
-    case A_NONE: *out = 0xFCA86420; return true;
+    case A_NONE: *out = snk_hash_none; return true;
     case A_BOOL: *out = w.u == anyw::true_ ? 1 : 0; return true;
     case A_INT: *out = hash_int(any_Int(w)).value(); return true;
-    case A_FLOAT: *out = float_hash(any_float(w)); return true;
+    case A_FLOAT: *out = snk_hash_double(any_float(w)); return true;
     case A_OBJ: break;
     }
     Object* o = w.p;
@@ -574,20 +535,16 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     const VClass* dc = script_class(w);
     const bool by_fields = dc != nullptr && dc->dataclass_hash;
     if (is_tuple_object(o) || by_fields) {
-        constexpr std::uint64_t P1 = 11400714785074694791ull, P2 = 14029467366897019727ull, P5 = 2870177450012600261ull;
-        std::uint64_t acc = P5;
+        std::uint64_t acc = snk_hash_tuple_start;
         const std::int64_t n = by_fields ? static_cast<std::int64_t>(dc->eq_fields.size()) : tuple_size(o);
         for (std::int64_t i = 0; i < n; i++) {
             std::int64_t lane;
             const Word item = by_fields ? box_as(field_value(o, dc->eq_fields[i]), dc->image, dc->field_types[dc->eq_fields[i]]) : fields_of(o)[i];
             if (!hash_of(item, &lane, bad))
                 return false;
-            acc += static_cast<std::uint64_t>(lane) * P2;
-            acc = (acc << 31) | (acc >> 33);
-            acc *= P1;
+            acc = snk_hash_tuple_add(acc, lane);
         }
-        acc += static_cast<std::uint64_t>(n) ^ (P5 ^ 3527539ull);
-        *out = acc == ~0ull ? 1546275796 : static_cast<std::int64_t>(acc);
+        *out = snk_hash_tuple_end(acc, static_cast<std::uint64_t>(n));
         return true;
     }
     if (is_range(w)) {   // the tuple (length, first, step), None for what an empty or a one-value range has not
@@ -629,11 +586,11 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     }
     if (is_bound_method(o)) {   // by its object and its function
         const auto* m = static_cast<const FnObj*>(o);
-        *out = hash_fix(snakehead::identity_hash(m->self_) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(m->fn) >> 4));
+        *out = snk_hash_fix(snakehead::identity_hash(m->self_) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(m->fn) >> 4));
         return true;
     }
     // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
-    *out = hash_fix(snakehead::identity_hash(o));
+    *out = snk_hash_fix(snakehead::identity_hash(o));
     return true;
 }
 
@@ -909,13 +866,8 @@ void set_merge(Object* so, Object* other)
 std::int64_t frozenset_hash(Object* s)
 {
     std::uint64_t h = 0;
-    set_each(s, [&](Word, std::int64_t eh) { h ^= snakehead::detail::shuffle_bits(static_cast<std::uint64_t>(eh)); });
-    h ^= (static_cast<std::uint64_t>(set_used(s)) + 1) * 1927868237ULL;
-    h ^= (h >> 11) ^ (h >> 25);
-    h = h * 69069U + 907133923ULL;
-    if (h == static_cast<std::uint64_t>(-1))
-        h = 590923713ULL;
-    return static_cast<std::int64_t>(h);
+    set_each(s, [&](Word, std::int64_t eh) { h = snk_hash_set_add(h, eh); });
+    return snk_hash_set_end(h, static_cast<std::uint64_t>(set_used(s)));
 }
 
 Object* set_copy(Object* s)
@@ -1670,7 +1622,9 @@ const char* binary_dunder(DOp op, bool reflected)
     static const char* const names[] = {"add", "sub", "mul", "matmul", "truediv", "floordiv", "mod", "pow",
                                         "lshift", "rshift", "and", "or", "xor"};
     static char buf[24];
-    std::snprintf(buf, sizeof buf, "__%s%s__", reflected ? "r" : "", names[static_cast<int>(op)]);
+    snk_message name = snk_message_on(buf, sizeof buf);
+    for (const std::string_view part : {"__", reflected ? "r" : "", names[static_cast<int>(op)], "__"})
+        snk_message_text(&name, part.data(), part.size());
     return buf;
 }
 
@@ -2579,10 +2533,13 @@ Word dyn_getattr(Word v, std::string_view name)
     snakehead::dyn::attribute_error(to_any(v), name);
 }
 
-void dyn_setattr(Word v, std::string_view name, Word x)
+// (put: of an object being made, as object.__setattr__: a frozen one's too)
+void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
 {
     if (const VClass* c = script_class(v)) {
         const int i = field_of(c, name);
+        if (i >= 0 && c->frozen && !put)
+            throw_text<snakehead::FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
         if (i >= 0) {
             const std::string where = "field '" + std::string(name) + "' of '" + c->name + "'";
             fields_of(v.p)[i] = dyn_convert(x, c->image, c->field_types[static_cast<std::size_t>(i)], where.c_str());
@@ -4402,6 +4359,10 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         if (any_kind(x[0]) != A_OBJ || x[0].p->type != &StrObject::gc_type)
             throw_text<TypeError>(std::string("ord() expected string of length 1, but ") + any_type_name(x[0]) + " found");
         return box_int(snakehead::ord(as_str(x[0])).value());
+    }
+    if (name == "__put__") {   // (y, name, x): setattr() of a copy being made
+        dyn_setattr(x[0], as_str(x[1]).view(), x[2], true);
+        return wp(nullptr);
     }
     if (name == "getattr" || name == "hasattr" || name == "setattr") {
         only({});

@@ -55,7 +55,7 @@ snakehead::str lambda_closure_1::operator()(snakehead::Int x)
     static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 73};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::to_str(x) + "!";
+    return snakehead::format(x, "!");
 }
 
 void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
