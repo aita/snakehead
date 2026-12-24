@@ -155,7 +155,7 @@ who writes what).
 
 For 4 the depth row of the table is the figure, not only a bound: of the nine programs bintrees
 alone has functions on a cycle (`make`, `check`), which would go on counting. The reserve of stack
-costs no instruction: the longest chain of functions that do not count, times the 16 KiB a frame may
+costs no instruction: the longest chain of functions that do not count, times the 64 KiB a frame may
 have, is known when the program is built, and a chain past a set length counts at one function on
 it. aobench would need clang told to inline the two functions it then leaves out.
 

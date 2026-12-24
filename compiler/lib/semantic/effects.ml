@@ -49,16 +49,27 @@ let rec value_bytes = function
   | TAny | TFunc _ | TTupleOf _ -> 32
   | _ -> 8
 
-(* What a body's values take at most, one for each expression, as a build without optimisation keeps
-   them. A function that calls nothing leaves the native stack's test to its caller, so its frame
-   must be small beside what that test keeps free (256 KiB: SPEC.md 4.3). *)
-let small_frame = 16 * 1024
+(* What a body's frame takes at most in a build without optimisation, which keeps the values of
+   each operation and, as the runtime's small functions are inlined into it, their locals: up to 620
+   bytes for one (`xs[i] += k`, `k ** k`; clang 18, GCC a third; docs/design/recursion-limit.md) and
+   the copies of a large value. A function that calls nothing leaves the native stack's test to its
+   caller, so its frame must be small beside what that test keeps free (256 KiB: SPEC.md 4.3). *)
+let small_frame = 64 * 1024
+let operation_bytes = 640
 let has_small_frame (params : param list) (body : stmt list) =
   let n = ref (List.fold_left (fun n (p : param) -> n + value_bytes p.pty) 0 params) in
-  let add t = if !n <= small_frame then n := !n + value_bytes t in
-  let rec e (x : expr) = add x.ty; List.iter e (children x) in
+  let take b = if !n <= small_frame then n := !n + b in
+  let rec e (x : expr) =
+    (match x.e with
+     | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Self | EnumMember _ | Const _ -> take (value_bytes x.ty)
+     | _ -> take (operation_bytes + 3 * value_bytes x.ty));
+    List.iter e (children x) in
   let rec st (s : stmt) =
-    (match s.s with Assign (v, _) | AugLocal (v, _, _) -> add v.vty | _ -> ());
+    (match s.s with
+     | Assign (v, _) -> take (value_bytes v.vty)
+     | AugLocal (v, _, _) -> take (operation_bytes + value_bytes v.vty)
+     | SetField _ | AugField _ | SetIndex _ | AugIndex _ -> take operation_bytes
+     | _ -> ());
     List.iter e (stmt_exprs s);
     List.iter (List.iter st) (sub_blocks s) in
   List.iter st body;
