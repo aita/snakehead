@@ -1181,9 +1181,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PosixPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "realpath_curdir realpath_pardir realpath_deep_recursion"
         ).split()},
-        **{f"PosixCommonTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "exists_fd"
-        ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
         ).split()},
@@ -1208,10 +1205,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
         **{f"TestNtpath.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "realpath_curdir realpath_curdir_strict realpath_curdir_missing_ok realpath_pardir realpath_pardir_strict "
-            "realpath_pardir_missing_ok commonpath isfile_anonymous_pipe"
-        ).split()},
-        **{f"NtCommonTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "exists_fd"
+            "realpath_pardir_missing_ok commonpath"
         ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
