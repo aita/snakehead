@@ -1023,12 +1023,13 @@ constexpr std::uint32_t name_hash(std::string_view s)
 struct Answer {
     const Descriptor* type;
     std::uint32_t hash;
-    enum What : std::uint8_t { Nothing, Slot, ByCall, OfClass, IsMethod } what;   // Slot: a field that is an Any, at `offset`
+    // Slot: a field that is an Any, at `offset`; Fixed: a field of a frozen class or a NamedTuple
+    enum What : std::uint8_t { Nothing, Slot, ByCall, OfClass, IsMethod, Fixed } what;
     bool plain;                 // a method that takes its arguments as they come
     std::uint16_t nparams;
     std::int32_t offset;
     std::int32_t extras;        // where the object keeps the attributes set after __init__, or -1
-    const Field* field;         // ByCall, OfClass
+    const Field* field;         // ByCall, OfClass, Fixed
     const Method* method;
     Any (*call)(Object* self, const Any* args);
     const char* name;
