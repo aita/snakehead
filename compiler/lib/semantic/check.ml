@@ -8222,6 +8222,15 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     | _ -> check_aug_assign_ fs loc target op value
   end
 
+(* A list, a set, a dict or a bytearray read out of a union, an Optional or an Any it was narrowed
+   from, by a name or by a field *)
+and narrowed_container fs (target : A.expr) =
+  (match target.desc with A.Name n -> lookup_local fs n <> None | _ -> true)
+  && (let t = check_expr_ fs target in
+      match t.ty, t.e with
+      | (TList _ | TSet _ | TDict _ | TByteArray), (UnionGet _ | NotNone _ | Call (Builtin { bk = AnyGet _; _ }, _, _)) -> true
+      | _ -> false)
+
 and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
   let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
@@ -8242,6 +8251,12 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
         | A.Attribute _ when dynamic_now () -> (check_expr_ fs target).ty = TAny
         | A.Subscript (b, { desc = d; _ }) when dynamic_now () && (match d with A.Slice _ -> false | _ -> true) && (check_expr_ fs b).ty = TAny -> true
         | _ -> let t = (check_expr fs target).ty in Dunders.check_iop_below loc t op; Dunders.aug t op) -> aug_by_item fs loc target op value
+  | A.Name _ | A.Attribute _ when narrowed_container fs target ->
+    (* changed in place, then stored where it was, as CPython does: h = x, h op= v, x = h *)
+    let h = Hidden.aug_object target.loc in
+    let st d = { A.s = d; sloc = loc } in
+    List.concat_map (check_stmt fs)
+      [ a_assign h target loc; st (A.AugAssign (a_name h target.loc, op, value)); st (A.Assign ([ target ], a_name h target.loc)) ]
   | _ ->
   (* xs += [x]: the display is a list of xs's type *)
   let expected =
@@ -8311,9 +8326,6 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
        one (Assign (var, x))
      | UnionGet _ ->
        (* a local narrowed to one member of its union: var = var op v, stored as that member *)
-       (match t.ty with
-        | TList _ -> error loc "an augmented assignment to a list narrowed from a union is not supported yet: call extend() or assign a new list"
-        | _ -> ());
        let _, x = assign_var fs loc n (check_binop fs loc op t v) in
        one (Assign (var, x))
      | _ -> one (AugLocal (var, op, v')))
@@ -8331,9 +8343,6 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
     | NotNone _ | UnionGet _ ->
       (* a field (of a local or self, read once either way) narrowed to a member: obj.f =
          obj.f op v, which narrows it to the result's member *)
-      (match t.ty with
-       | TList _ -> error loc "an augmented assignment to a list narrowed from a union is not supported yet: call extend() or assign a new list"
-       | _ -> ());
       assign_field fs loc target f (A.mk (A.BinOp (target, op, value)) loc)
     | NarrowedAs _ | Call (Builtin { bk = AnyGet _; _ }, _, _) ->
       error loc "an augmented assignment to a narrowed field is not supported yet"

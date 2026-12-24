@@ -1,0 +1,11 @@
+H.__init__: noraise; noalloc
+oset: noraise; may allocate: line 15 allocates a set
+odict: noraise; may allocate: line 24 allocates a dict
+olist: may raise MemoryError; may allocate: line 30 allocates a list
+uni: noraise; may allocate: line 36 allocates a list
+field: may raise TypeError; may allocate: line 44 allocates a set
+anys: may raise TypeError, AttributeError; may allocate: line 53 allocates a list
+rebound: noraise; may allocate: line 61 allocates a set
+main: may raise MemoryError, TypeError, IndexError, AttributeError; may allocate: line 68 allocates a set
+$init: may raise MemoryError, TypeError, IndexError, AttributeError; may allocate: line 90 calls main, which allocates a set (line 68)
+$start: may raise MemoryError, TypeError, IndexError, AttributeError; may allocate: line 90 calls $init, which calls main, which allocates a set (line 68)
