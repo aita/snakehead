@@ -20,6 +20,7 @@
 
 #include "snakehead/builtins.hpp"
 #include "snakehead/modules.hpp"
+#include "snakehead/os.hpp"
 #include "snakehead/reflect.hpp"
 #endif
 
@@ -5592,7 +5593,7 @@ struct EnumTwin {
     std::string name;
     Object* members = nullptr;   // a list[Any]
 };
-std::mutex enum_lock;
+snakehead::os::mutex enum_lock;
 std::deque<EnumTwin> enum_table;
 void trace_enums(Tracer& t, void*) noexcept
 {
@@ -5605,7 +5606,7 @@ void trace_enums(Tracer& t, void*) noexcept
 
 int enum_twin(const char* name)
 {
-    const std::lock_guard<std::mutex> hold(enum_lock);
+    const std::lock_guard<snakehead::os::mutex> hold(enum_lock);
     for (std::size_t i = 0; i < enum_table.size(); i++)
         if (enum_table[i].name == name)
             return static_cast<int>(i);
