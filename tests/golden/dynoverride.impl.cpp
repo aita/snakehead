@@ -676,11 +676,22 @@ SNK_SMALL std::pair<snakehead::Int, snakehead::str> X::pair(snakehead::Int n)
     SNK_ENTER();
     // L96: def pair(self, n):
     //          return n, "x"
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::Any,
+              std::pair<snakehead::Int, snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::Any snk_h_own_4_pair_X_1 = snk_h_own_4_pair_X(snakehead::box(n));
+    snakehead::shadow::root<2>(snk_roots_, snk_h_own_4_pair_X_1);
+    snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(96);
+    snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::str> tmp_1 = [](const snakehead::Any& t) { return std::pair<snakehead::Int,
                                                                                    snakehead::str>{snakehead::dyn::to_int(snakehead::dyn::item(t, 0)), snakehead::dyn::to_str(snakehead::dyn::item(t, 1))}; }(snakehead::dyn::tuple_sized(snk_h_own_4_pair_X_1, 2, "tuple[int, str]"));
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(96);
+    snakehead::shadow::safe_point();
     return tmp_1;
 }
 
@@ -690,6 +701,8 @@ SNK_SMALL snakehead::Any X::snk_h_own_4_pair_X(snakehead::Any n)
     static constexpr snakehead::Function fn_{"pair", "dynoverride.py", 96};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, n);
     return snakehead::box(std::pair<snakehead::Any,
                           snakehead::Any>{n, snakehead::box(snakehead::str("x"))});
 }

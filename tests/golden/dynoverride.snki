@@ -37,8 +37,8 @@ class V(bases.U): heap
   def __add__(n: int) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate; escapes n
   def $own_7___add___V(n: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate; escapes n
 class X(bases.T): heap
-  def pair(n: int) -> tuple[int, str]: may raise TypeError, RecursionError; noalloc; escapes n
-  def $own_4_pair_X(n: Any) -> Any: may raise RecursionError; noalloc; escapes n
+  def pair(n: int) -> tuple[int, str]: may raise TypeError, RecursionError; may allocate; escapes n
+  def $own_4_pair_X(n: Any) -> Any: may raise RecursionError; may allocate; escapes n
   def names() -> list[str]: may raise TypeError, RecursionError; may allocate
   def $own_5_names_X() -> Any: may raise RecursionError; may allocate
   def off() -> int | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate
