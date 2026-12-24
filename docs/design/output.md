@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed; nothing is built.** `print()`, reports, traces and fatal errors go through one small stream of the runtime's own, with its own buffer, and no longer through C's `FILE`. The runtime and the generated C++ then
+**Status: proposed; step 3 is built.** `print()`, reports, traces and fatal errors go through one small stream of the runtime's own, with its own buffer, and no longer through C's `FILE`. The runtime and the generated C++ then
 need neither `<cstdio>` nor `<iostream>`. (The files of a program, `stdlib/io.py`, have buffers of their own over descriptors already.)
 
 ## Today
@@ -82,8 +82,14 @@ buffer; `WriteConsoleW` is not part of this work.
 
 ## Numbers and texts without `snprintf`
 
-Ints: `snk_i64_text`. Floats: the core writes `repr()` and `e`, `f` and `g` with any precision already, so no exception is expected for them. Hexadecimal is `snk_escape_hex` and its like. What `snprintf` still does is put messages together, in about ten files:
-a small writer over a fixed array takes its place.
+*Built, but for the tables of a board's own code (`runtime/mcu/bare`).* None of the sixty calls wrote a float: they put messages together of texts, ints, hexadecimal digits and addresses. The core writes such a message into an array of a fixed
+size (`snakehead/core/message.hpp`), with no allocation and no lock, as a fatal error's path needs; `runtime/src/message.hpp` is a call with the parts one after another. What differs from `snprintf`:
+
+- a message that does not fit is cut between two characters, not inside one;
+- a position is a number of 64 bits on every target (`%lu` has 32 on Windows);
+- the address in an object's `repr()` is `0x...` everywhere, on Windows with CPython's digits: the C library there writes no `0x`.
+
+The core's functions are never inlined: put into each message's place by the link, they made a program 11 KB larger, now 3 (1.1%). A board's program is 0.7 KB smaller. newlib's `printf` stays in it until the steps before are done.
 
 ## Steps
 

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Dynamic code's operations on the values every engine shares (snakehead/dynamic.hpp).
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include "snakehead/core/bytes.hpp"
+#include "snakehead/core/message.hpp"
 #include "snakehead/dynamic.hpp"
 
 #include <algorithm>
@@ -17,6 +19,8 @@
 #include "snakehead/builtins.hpp"
 #include "snakehead/modules.hpp"
 #endif
+
+#include "message.hpp"
 
 namespace snakehead {
 std::string any_repr_text(const Any& a);   // errors.cpp
@@ -391,9 +395,8 @@ std::string ascii_of(const std::string& text)
             out += static_cast<char>(v);
             continue;
         }
-        char buf[16];
-        std::snprintf(buf, sizeof buf, v < 0x100 ? "\\x%02x" : v < 0x10000 ? "\\u%04x" : "\\U%08x", static_cast<unsigned>(v));
-        out += buf;
+        char buf[snk_escape_max];
+        out.append(buf, snk_escape_hex(buf, static_cast<std::uint32_t>(v)));
     }
     return out;
 }
@@ -611,9 +614,8 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
             break;
         default: {
             char buf[96];
-            std::snprintf(buf, sizeof buf, "unsupported format character '%c' (0x%x) at index %lu", conv,
-                          static_cast<unsigned>(static_cast<unsigned char>(conv)), static_cast<unsigned long>(i - 1));
-            fault_message(FaultKind::ValueError, buf, std::strlen(buf));
+            const std::size_t size = detail::message(buf, "unsupported format character '", conv, "' (0x", detail::Hex{static_cast<unsigned char>(conv)}, ") at index ", i - 1);
+            fault_message(FaultKind::ValueError, buf, size);
         }
         }
     }
@@ -3182,16 +3184,14 @@ void repr_into(std::string& out, const Any& a)
         if (!raised())
             out += str_of(r).view();
     } else if (is_func(a)) {
-        char address[32];
-        std::snprintf(address, sizeof address, "%p", static_cast<const void*>(a.object()));
+        const std::string address = detail::address_text(a.object());
         out += "<function ";
         out += func_obj(a)->info->name;
         out += " at ";
         out += address;
         out += '>';
     } else if (is_native_bound(a)) {
-        char address[32];
-        std::snprintf(address, sizeof address, "%p", static_cast<const void*>(native_bound(a)->self.object()));
+        const std::string address = detail::address_text(native_bound(a)->self.object());
         out += "<built-in method " + std::string(str_of(native_bound(a)->name).view()) + " of " + type_name(native_bound(a)->self)
             + " object at " + address + ">";
     } else if (is_bound(a)) {

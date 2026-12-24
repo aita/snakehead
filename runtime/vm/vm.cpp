@@ -45,6 +45,7 @@
 #include <memory>
 #endif
 
+#include "snakehead/core/message.hpp"
 #include "snakehead/gc/mini.hpp"
 #if defined(SNAKEHEAD_VM_MODULES)
 // the module form (a VM linked with hosts given as C++ modules, which import the runtime): the
@@ -2855,9 +2856,7 @@ std::string object_text(Object* o, bool as_str)
         }
         return s + ")";
     }
-    char buf[64];
-    std::snprintf(buf, sizeof buf, " object at %p>", static_cast<void*>(o));
-    return "<" + c->module + "." + c->name + buf;
+    return "<" + c->module + "." + c->name + " object at " + snakehead::detail::address_text(o) + ">";
 }
 
 }  // namespace
@@ -4265,9 +4264,7 @@ void handling_leave(Word prev)
 
 std::string gen_text(Object* o)
 {
-    char addr[32];
-    std::snprintf(addr, sizeof addr, "%p", static_cast<void*>(o));
-    return "<generator object " + std::string(static_cast<GenObj*>(o)->fn->qualname) + " at " + addr + ">";
+    return "<generator object " + std::string(static_cast<GenObj*>(o)->fn->qualname) + " at " + snakehead::detail::address_text(o) + ">";
 }
 
 // -- function values -------------------------------------------------------------------------
@@ -4353,12 +4350,10 @@ Object* function_value(const Func* f)
 
 std::string fn_text(Object* o)
 {
-    char addr[32];
-    std::snprintf(addr, sizeof addr, "%p", static_cast<void*>(o));
     auto* f = static_cast<FnObj*>(o);
     if (f->self_ != nullptr)   // as CPython shows it: the object's repr
         return "<bound method " + std::string(f->fn->qualname) + " of " + any_text(wp(f->self_), false) + ">";
-    return "<function " + std::string(f->fn->qualname) + " at " + addr + ">";
+    return "<function " + std::string(f->fn->qualname) + " at " + snakehead::detail::address_text(o) + ">";
 }
 
 // -- verifying a function's registers at load ----------------------------------------------
@@ -4460,15 +4455,15 @@ const char* verify_registers(const Func* f, const Image* im)
             got = kinds[b];
         // (a reference is an Any as it is: an object's Any is its address, None's is 0)
         if (got != RK_UNKNOWN && got != want && !(got == RK_REF && want == RK_ANY)) {
-            static char text[160];   // (the loader's error: read before the next load)
+            static std::string text;   // (the loader's error: read before the next load)
             static const char* const names[] = {
 #define OP(name) #name,
 #include "opcodes.def"
 #undef OP
             };
-            std::snprintf(text, sizeof text, "%s: the instruction at %u (%s) writes a value of another kind than its register's type",
-                          f->name.data(), pc - 1 - words_after(op), names[op]);
-            return text;
+            text = std::string(f->name.data()) + ": the instruction at " + std::to_string(pc - 1 - words_after(op)) + " (" + names[op]
+                   + ") writes a value of another kind than its register's type";
+            return text.c_str();
         }
     }
     return nullptr;

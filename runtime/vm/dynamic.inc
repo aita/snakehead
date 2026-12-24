@@ -1611,7 +1611,9 @@ const char* binary_dunder(DOp op, bool reflected)
     static const char* const names[] = {"add", "sub", "mul", "matmul", "truediv", "floordiv", "mod", "pow",
                                         "lshift", "rshift", "and", "or", "xor"};
     static char buf[24];
-    std::snprintf(buf, sizeof buf, "__%s%s__", reflected ? "r" : "", names[static_cast<int>(op)]);
+    snk_message name = snk_message_on(buf, sizeof buf);
+    for (const std::string_view part : {"__", reflected ? "r" : "", names[static_cast<int>(op)], "__"})
+        snk_message_text(&name, part.data(), part.size());
     return buf;
 }
 

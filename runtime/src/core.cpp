@@ -10,6 +10,7 @@
 // (Bound) and the step already checked, one function giving the first, the step and the count;
 // the compensated sum as one loop over a list of doubles.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/core/message.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/list.hpp"
 #include "snakehead/threads.hpp"
@@ -56,6 +57,8 @@
 #include <ctime>
 #endif
 
+#include "message.hpp"
+
 namespace snakehead {
 
 // the built-in types without a heap class of their own (type(3), type(None)...)
@@ -78,8 +81,7 @@ const Descriptor type_type = builtin_type("type", Kind::Type);
 void detail::descriptor_without_display(const Descriptor* d)
 {
     char text[240];
-    std::snprintf(text, sizeof text, "the descriptor of %s names a base but has no display (write it with snakehead::describe<T, Ancestors...>)",
-                  d->name);
+    detail::message(text, "the descriptor of ", d->name, " names a base but has no display (write it with snakehead::describe<T, Ancestors...>)");
     fatal(Fatal::host_contract, text);
 }
 
@@ -89,8 +91,7 @@ void detail::unseen_type(const snakehead::gc::Type* t)
         fatal(Fatal::host_contract, "script code received an object of a type it cannot see (its snakehead::gc::Type has no "
                                     "extension pointer)");
     char text[240];
-    std::snprintf(text, sizeof text, "the descriptor of %s names another snakehead::gc::Type than its objects have",
-                  static_cast<const Descriptor*>(t->extension)->name);
+    detail::message(text, "the descriptor of ", static_cast<const Descriptor*>(t->extension)->name, " names another snakehead::gc::Type than its objects have");
     fatal(Fatal::host_contract, text);
 }
 
@@ -158,7 +159,7 @@ const char* name_of(const snakehead::gc::Object* o)
 [[noreturn]] void unshared_below(const snakehead::gc::Object* holder, const snakehead::gc::Object* value)
 {
     static char text[256];
-    std::snprintf(text, sizeof text, "a shared object (%s) refers to an unshared one (%s): a store passed the store entry by", name_of(holder), name_of(value));
+    detail::message(text, "a shared object (", name_of(holder), ") refers to an unshared one (", name_of(value), "): a store passed the store entry by");
     fatal(Fatal::host_contract, text);
 }
 [[maybe_unused]] const bool violation_fault_set = (snakehead::gc::set_violation_fault(&unshared_below), true);
@@ -209,14 +210,14 @@ void detail::check_store_entry()
 void shadow::not_quiet(const char* function, int line) noexcept
 {
     static char text[256];
-    std::snprintf(text, sizeof text, "%s allocates in the C++ statement before line %d, which is said to allocate nothing (Shadow.no_room, Builtin_facts)", function, line);
+    detail::message(text, function, " allocates in the C++ statement before line ", line, ", which is said to allocate nothing (Shadow.no_room, Builtin_facts)");
     fatal(Fatal::host_contract, text);
 }
 
 void shadow::NoStep::collected_under(const char* name) noexcept
 {
     static char text[256];
-    std::snprintf(text, sizeof text, "a collection runs under %s, which has no frame because none can (Effects.func_steps)", name);
+    detail::message(text, "a collection runs under ", name, ", which has no frame because none can (Effects.func_steps)");
     fatal(Fatal::host_contract, text);
 }
 
