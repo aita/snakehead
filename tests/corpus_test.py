@@ -635,7 +635,7 @@ STRESS_NOT_RUN: dict[str, str] = {
 ALL_THREADS_NOT_RUN = {
     name: "its @noraise function reads a module variable twice, which another thread may set between (an error with threads)"
     for name in ("global_narrowed_noraise", "global_narrowed_silent")
-}
+} | {"identity_numbers": "its 60,000 objects, marked at every safe point, take a quarter of an hour"}
 
 # Under --no-bigint: the programs with threads that use ints past 64 bits
 NO_BIGINT_NOT_RUN = {

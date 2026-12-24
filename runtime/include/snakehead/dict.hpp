@@ -1122,10 +1122,25 @@ struct HashedTable {
     {
         if (other.used == 0)
             return;
-        if (other.used >= static_cast<std::int64_t>(other.entries.size()) * 2 / 3)
-            clone(other);
-        else
+        if (other.sparse())
             merge(other);
+        else
+            clone(other);
+    }
+    bool sparse() const { return used != 0 && used < static_cast<std::int64_t>(entries.size()) * 2 / 3; }
+
+    // How a merge begins, which runs no user code: an empty dict becomes a copy of other (true: that was
+    // all), and one with too little room is made larger at once.
+    bool begin_merge(const HashedTable& other)
+    {
+        if (used == 0 && other.used == static_cast<std::int64_t>(other.entries.size())
+            && (other.index.size() == 8 || usable(other.index.size() / 2) < other.used)) {
+            clone(other);
+            return true;
+        }
+        if (usable(index.empty() ? 1 : index.size()) < other.used)
+            resize(((used + other.used) * 3 + 1) / 2);
+        return false;
     }
 
     // dict_dict_merge: other's entries inserted, with the hashes kept
@@ -1133,11 +1148,8 @@ struct HashedTable {
     {
         if (&other == this || other.used == 0)
             return;
-        if (used == 0 && other.used == static_cast<std::int64_t>(other.entries.size())
-            && (other.index.size() == 8 || usable(other.index.size() / 2) < other.used))
-            return clone(other);
-        if (usable(index.empty() ? 1 : index.size()) < other.used)
-            resize(((used + other.used) * 3 + 1) / 2);
+        if (begin_merge(other))
+            return;
         const std::int64_t size = other.used;
         for (std::size_t i = 0; i < other.entries.size(); ++i) {
             if (!other.entries[i].live)
@@ -1360,8 +1372,18 @@ public:
     {
         if constexpr (atomic_operations)
             if (detail::shared_now(o_)) [[unlikely]]
-                return copy();
+                return as_it_is();
         return *this;
+    }
+    // A copy with the same table, which no key is asked about.
+    dict as_it_is() const
+    {
+        dict out;
+        if constexpr (atomic_operations) {
+            const LockedRead hold(o_);
+            out.o_->table.copy_from(o_->table);
+        }
+        return out;
     }
 
     // d[key]: a KeyError fault when absent. A value, not a reference into the table, which an
@@ -1500,14 +1522,24 @@ public:
     // d.copy(): a new dict with the same entries
     SNAKEHEAD_INLINE dict copy() const
     {
-        dict out;
         if constexpr (atomic_operations) {
-            const LockedRead hold(o_);
-            out.o_->table.copy_from(o_->table);
-        } else if constexpr (detail::plain_key<K>) {
+            const dict now = as_it_is();
+            if constexpr (!detail::plain_key<K>)
+                if (now.o_->table.sparse()) [[unlikely]] {
+                    // (inserted one by one, as CPython does, which asks __eq__: of the copy, no lock held)
+                    const shadow::Kept<dict> kept(now);
+                    const dict out;
+                    const shadow::Kept<dict> kept_out(out);
+                    out.o_->table.merge(now.o_->table);
+                    return out;
+                }
+            return now;
+        }
+        dict out;
+        if constexpr (detail::plain_key<K>) {
             for (auto [key, value] : items())
                 out.set(key, value);
-        } else {
+        } else if constexpr (!atomic_operations) {
             out.o_->table.copy(o_->table);
         }
         return out;
@@ -1566,6 +1598,13 @@ public:
             const dict from = other.stable();
             const shadow::Kept<dict> kept(from);
             const Int n = from.size();
+            if (n == 0)
+                return;
+            if constexpr (!detail::plain_key<K>) {
+                const LockedWrite hold(o_);
+                if (o_->table.begin_merge(from.o_->table))
+                    return;
+            }
             for (std::size_t i = 0; const auto e = from.entry_from(i); ++i) {
                 const shadow::Kept<K> kept_key(e->key);
                 const shadow::Kept<V> kept_value(e->value);
